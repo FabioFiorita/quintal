@@ -15,23 +15,21 @@ import {
   Button,
   Card,
   EmptyState,
-  ErrorState,
   HeaderActions,
   Icon,
   ListMark,
   ListScreen,
-  Loading,
   TallyPicture,
   Text,
   useLanguage,
   useWhenReady,
   useWideScreen,
 } from "../../ui/index.ts";
-import { NotSavedYet, OfflineNote } from "../offline/note.tsx";
+import { OfflineNote } from "../offline/note.tsx";
 import { useMadeStarterList } from "../onboarding/made-list.ts";
 import { ReadOnlyNote } from "../paywall/read-only-note.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
-import { problemMessage } from "./problems.ts";
+import { ListNotLoaded } from "./list-not-loaded.tsx";
 import { ListsBeside } from "./beside.tsx";
 import { useNewList } from "./new-list.ts";
 import { reopenOnLaunch } from "./reopen.ts";
@@ -47,12 +45,8 @@ export function ListsScreen() {
   useOpenFirst(made);
 
   const waiting =
-    lists.isPending && offline ? (
-      <NotSavedYet />
-    ) : lists.isPending || made.making ? (
-      <Loading label={t("lists.title")} />
-    ) : lists.data === undefined ? (
-      <ErrorState title={problemMessage(t, lists.error)} onRetry={() => void lists.refetch()} />
+    lists.data === undefined || made.making ? (
+      <ListNotLoaded load={lists} title={t("lists.title")} waiting={made.making} />
     ) : null;
   const note = offline ? (
     <OfflineNote />

@@ -4,10 +4,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
-  EmptyState,
-  ErrorState,
   IconButton,
-  Loading,
+  NotLoaded,
   OfflineNote,
   useLanguage,
   usePageWidth,
@@ -51,14 +49,13 @@ export function MedicinesScreen() {
       <TabHeader
         actions={<IconButton icon="plus" label={t("medicines.add")} onPress={addMedicine} />}
       />
-      {medicines.isPending && offline ? (
-        <View className="flex-1 bg-background px-4 pt-3">
-          <EmptyState title={t("medicines.notSaved")} />
-        </View>
-      ) : medicines.isPending ? (
-        <Loading label={t("medicines.title")} />
-      ) : listed === undefined ? (
-        <ErrorState title={loadProblem(t, medicines.error)} onRetry={medicines.refetch} />
+      {listed === undefined ? (
+        <NotLoaded
+          loads={[medicines]}
+          label={t("medicines.title")}
+          notSaved={t("medicines.notSaved")}
+          problem={(error) => loadProblem(t, error)}
+        />
       ) : (
         <FlatList
           key={columns}

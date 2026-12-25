@@ -46,6 +46,29 @@ describe("editing an item on the phone", () => {
       .toMatchObject({ count: 1.5, amount: 18.5 });
   });
 
+  test("says when the item's list didn't load, and Try again opens it", async () => {
+    const ids = { list: "", item: "" };
+    let loads = false;
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    await show(<Screen />, {
+      lists: [{ name: "Market", kind: "simple", items: [{ name: "Milk" }] }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
+        const getList = local.getList.bind(local);
+        local.getList = (id) =>
+          loads ? getList(id) : Promise.reject(new TastikContractError(404, "Not found"));
+      },
+    });
+    const tryAgain = page.getByRole("button", { name: "Try again" });
+    await expect.element(tryAgain).toBeVisible();
+    loads = true;
+    await tryAgain.click();
+    await expect.element(page.getByRole("textbox", { name: "Item name" })).toHaveValue("Milk");
+  });
+
   test("asks which number 1.500 is and saves the one the person picks", async () => {
     const ids = { list: "", item: "" };
     function Screen() {

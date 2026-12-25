@@ -1,10 +1,4 @@
-import {
-  dayQueryOptions,
-  doseChange,
-  isOnDay,
-  useCapshugClient,
-  useIsOffline,
-} from "@capshug/client";
+import { dayQueryOptions, doseChange, isOnDay, useCapshugClient } from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -13,9 +7,9 @@ import {
   Button,
   CapsuleHeart,
   EmptyState,
-  ErrorState,
   FloatingBar,
-  Loading,
+  ErrorState,
+  NotLoaded,
   Text,
   TwoColumns,
   useLanguage,
@@ -125,31 +119,14 @@ function TodayContent() {
   const day = useDayAsItChanges(today);
   useFollowPhoneTimeZone(day.data, day.dataUpdatedAt);
   const medicines = useNamedMedicines();
-  const offline = useIsOffline();
-
-  if ((day.isPending || medicines.isPending) && offline) {
-    return (
-      <TodayPage date={today}>
-        <EmptyState title={t("today.notSaved")} />
-      </TodayPage>
-    );
-  }
-  if (day.isPending || medicines.isPending) {
-    return (
-      <TodayPage date={today}>
-        <Loading label={t("today.title")} />
-      </TodayPage>
-    );
-  }
   if (!day.data || !medicines.data) {
     return (
       <TodayPage date={today}>
-        <ErrorState
-          title={loadProblem(t, day.error ?? medicines.error)}
-          onRetry={() => {
-            if (day.isError) void day.refetch();
-            if (medicines.isError) medicines.refetch();
-          }}
+        <NotLoaded
+          loads={[day, medicines]}
+          label={t("today.title")}
+          notSaved={<EmptyState title={t("today.notSaved")} />}
+          problem={(error) => loadProblem(t, error)}
         />
       </TodayPage>
     );

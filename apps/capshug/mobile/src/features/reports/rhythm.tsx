@@ -1,4 +1,4 @@
-import { useIsOffline, useRhythm } from "@capshug/client";
+import { useRhythm } from "@capshug/client";
 import type { DayCompleteness, Rhythm, RhythmDay } from "@capshug/contracts";
 import { calendarDay } from "@capshug/i18n/dates";
 import type { Translate } from "@capshug/i18n";
@@ -6,8 +6,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import {
   EmptyState,
-  ErrorState,
-  Loading,
+  NotLoaded,
   Text,
   TwoColumns,
   useLanguage,
@@ -78,20 +77,17 @@ export function YourRhythm({
 
 function NoRhythm({ rhythm, other }: { rhythm: ReturnType<typeof useRhythm>; other: boolean }) {
   const { t } = useLanguage();
-  const offline = useIsOffline();
-  if (rhythm.isPending && offline) {
-    return (
-      <Section>
-        <Text variant="quiet">{t(other ? "reports.notSaved" : "rhythm.notSaved")}</Text>
-      </Section>
-    );
-  }
-  if (rhythm.isPending) return <Loading label={t(other ? "people.rhythm" : "rhythm.title")} />;
   if (!rhythm.data) {
     return (
-      <ErrorState
-        title={t(other ? "reports.didntLoad" : "rhythm.didntLoad")}
-        onRetry={() => void rhythm.refetch()}
+      <NotLoaded
+        loads={[rhythm]}
+        label={t(other ? "people.rhythm" : "rhythm.title")}
+        notSaved={
+          <Section>
+            <Text variant="quiet">{t(other ? "reports.notSaved" : "rhythm.notSaved")}</Text>
+          </Section>
+        }
+        problem={() => t(other ? "reports.didntLoad" : "rhythm.didntLoad")}
       />
     );
   }

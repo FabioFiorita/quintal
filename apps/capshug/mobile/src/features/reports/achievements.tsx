@@ -1,4 +1,4 @@
-import { useAchievements, useIsOffline } from "@capshug/client";
+import { useAchievements } from "@capshug/client";
 import {
   achievementTracks,
   badgeTargets,
@@ -7,7 +7,7 @@ import {
 } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { View } from "react-native";
-import { ErrorState, Icon, Loading, StackedBar, Text, useLanguage } from "../../ui/index.ts";
+import { Icon, NotLoaded, StackedBar, Text, useLanguage } from "../../ui/index.ts";
 import { Section } from "../today/dose-line.tsx";
 
 const targetOf = new Map(badgeTargets.map((entry) => [entry.badge, entry]));
@@ -37,18 +37,18 @@ function earnedDay(locale: Locale, instant: string) {
 export function Achievements() {
   const { t } = useLanguage();
   const achievements = useAchievements();
-  const offline = useIsOffline();
-  if (achievements.isPending && offline) {
-    return (
-      <Section title={t("achievements.title")}>
-        <Text variant="quiet">{t("achievements.notSaved")}</Text>
-      </Section>
-    );
-  }
-  if (achievements.isPending) return <Loading label={t("achievements.title")} />;
   if (!achievements.data) {
     return (
-      <ErrorState title={t("achievements.didntLoad")} onRetry={() => void achievements.refetch()} />
+      <NotLoaded
+        loads={[achievements]}
+        label={t("achievements.title")}
+        notSaved={
+          <Section title={t("achievements.title")}>
+            <Text variant="quiet">{t("achievements.notSaved")}</Text>
+          </Section>
+        }
+        problem={() => t("achievements.didntLoad")}
+      />
     );
   }
   return <Badges achievements={achievements.data} />;

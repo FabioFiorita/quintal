@@ -4,19 +4,19 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActionScreen,
-  Loading,
   MainAction,
   useChanged,
   useDiscardChanges,
   useLanguage,
 } from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { changeProblem } from "../lists/problems.ts";
 
 export function EditListScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const list = useList(listId);
-  if (!list.data) return <Loading label={t("editList.title")} />;
+  if (!list.data) return <ListNotLoaded load={list} title={t("editList.title")} />;
   return <EditListForm list={list.data} />;
 }
 

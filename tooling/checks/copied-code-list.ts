@@ -131,55 +131,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
-      "apps/capshug/mobile/src/features/history/screen.tsx",
-    ],
-    lines: 11,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
-      "apps/capshug/mobile/src/features/took-it/screen.tsx",
-    ],
-    lines: 11,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/history/screen.tsx",
-      "apps/capshug/mobile/src/features/took-it/screen.tsx",
-    ],
-    lines: 11,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
-      "apps/capshug/mobile/src/features/people/screen.tsx",
-    ],
-    lines: 11,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/edit-dose/screen.tsx",
-      "apps/capshug/mobile/src/features/today/screen.tsx",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/history/screen.tsx",
-      "apps/capshug/mobile/src/features/today/screen.tsx",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/today/screen.tsx",
-      "apps/capshug/mobile/src/features/took-it/screen.tsx",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/sharing/invitations.tsx",
       "apps/tastik/web/src/features/sharing/invitations.tsx",
     ],

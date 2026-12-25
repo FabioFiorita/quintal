@@ -2,7 +2,8 @@ import { useList } from "@tastik/client";
 import type { Tag } from "@tastik/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { FormScreen, Icon, Loading, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
+import { FormScreen, Icon, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { NewTagRow } from "./new-tag-row.tsx";
 import { TagSheet } from "./tag-sheet.tsx";
 
@@ -10,7 +11,7 @@ export function TagsScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
   const list = useList(listId);
   const [editing, setEditing] = useState<Tag>();
-  if (!list.data) return <Loading label={t("tags.title")} />;
+  if (!list.data) return <ListNotLoaded load={list} title={t("tags.title")} />;
   const tags = list.data.tags;
 
   return (

@@ -9,7 +9,6 @@ import {
   Choice,
   ErrorState,
   HeaderActions,
-  Loading,
   MainAction,
   NumberField,
   Text,
@@ -22,6 +21,7 @@ import {
 import { useItemMenu } from "../list/item-menu.tsx";
 import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { changeProblem } from "../lists/problems.ts";
 import { draftFields, draftOf, type DraftProblem, type ItemDraft } from "./draft.ts";
 
@@ -41,7 +41,9 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
       </>
     );
   }
-  if (!list.data || !item) return <Loading label={t("editItem.title")} />;
+  if (!list.data || !item) {
+    return <ListNotLoaded load={list} title={t("editItem.title")} waiting={!list.isError} />;
+  }
   return <EditItemForm item={item} listKind={list.data.kind} tags={list.data.tags} />;
 }
 

@@ -5,9 +5,8 @@ import { View } from "react-native";
 import {
   ActionScreen,
   Button,
-  ErrorState,
   Icon,
-  Loading,
+  NotLoaded,
   Row,
   Rows,
   Text,
@@ -23,15 +22,13 @@ export function PeopleScreen() {
   const people = usePeople();
   const medicines = useMedicines();
   const { track } = useTrackingAccess();
-  if (people.isPending || medicines.isPending) return <Loading label={t("people.title")} />;
   if (!people.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, people.error ?? medicines.error)}
-        onRetry={() => {
-          if (people.isError) void people.refetch();
-          if (medicines.isError) void medicines.refetch();
-        }}
+      <NotLoaded
+        loads={[people, medicines]}
+        label={t("people.title")}
+        notSaved={t("medicines.notSaved")}
+        problem={(error) => loadProblem(t, error)}
       />
     );
   }

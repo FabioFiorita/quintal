@@ -9,16 +9,14 @@ import {
   useStopSharing,
 } from "@tastik/client";
 import { inviteSchema, type Invitation, type ListDetail, type Member } from "@tastik/contracts";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   Button,
-  ErrorState,
   IconButton,
-  Loading,
   MainAction,
   Row,
   Rows,
@@ -27,19 +25,14 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { useLeaveScreenOf } from "../lists/open-list.ts";
-import { changeProblem, problemMessage } from "../lists/problems.ts";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
+import { changeProblem } from "../lists/problems.ts";
 import { NameForm } from "../account/screens.tsx";
 
 export function MembersScreen({ listId }: { listId: string }) {
   const { t } = useLanguage();
-  const router = useRouter();
   const list = useList(listId);
-  if (list.isPending) return <Loading label={t("sharing.title")} />;
-  if (!list.data) {
-    return (
-      <ErrorState title={problemMessage(t, list.error)} onRetry={() => router.dismissTo("/")} />
-    );
-  }
+  if (!list.data) return <ListNotLoaded load={list} title={t("sharing.title")} />;
   const detail = list.data;
   const owner = detail.role === "owner";
 

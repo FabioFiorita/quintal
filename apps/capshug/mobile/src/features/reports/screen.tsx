@@ -18,9 +18,8 @@ import {
   Columns,
   Donut,
   EmptyState,
-  ErrorState,
   Icon,
-  Loading,
+  NotLoaded,
   OfflineNote,
   Sheet,
   SheetOption,
@@ -31,6 +30,7 @@ import {
   useLanguage,
   usePageWidth,
   useWideScreen,
+  type Load,
 } from "../../ui/index.ts";
 import { formatPrice } from "../medicines/amounts.ts";
 import { Section } from "../today/dose-line.tsx";
@@ -96,7 +96,7 @@ export function ReportsScreen() {
           }}
         />
         {named.naming || named.unnamed ? (
-          <NoNames named={named} />
+          <NoReport load={named} />
         ) : view === "rhythm" ? (
           <YourRhythm person={person}>{other ? null : <Achievements />}</YourRhythm>
         ) : (
@@ -132,12 +132,16 @@ export function ReportsScreen() {
   );
 }
 
-function NoNames({ named }: { named: ReturnType<typeof useNamedMedicines> }) {
+function NoReport({ load }: { load: Load<unknown> }) {
   const { t } = useLanguage();
-  const offline = useIsOffline();
-  if (named.naming && offline) return <EmptyState title={t("reports.notSaved")} />;
-  if (named.naming) return <Loading label={t("reports.title")} />;
-  return <ErrorState title={t("reports.didntLoad")} onRetry={named.refetch} />;
+  return (
+    <NotLoaded
+      loads={[load]}
+      label={t("reports.title")}
+      notSaved={<EmptyState title={t("reports.notSaved")} />}
+      problem={() => t("reports.didntLoad")}
+    />
+  );
 }
 
 function MedicineFilter({
@@ -192,11 +196,7 @@ function ReportBody({ query }: { query: ReportQuery }) {
   const { t } = useLanguage();
   const report = useReport(query);
   const offline = useIsOffline();
-  if (report.isPending && offline) return <EmptyState title={t("reports.notSaved")} />;
-  if (report.isPending) return <Loading label={t("reports.title")} />;
-  if (!report.data) {
-    return <ErrorState title={t("reports.didntLoad")} onRetry={() => void report.refetch()} />;
-  }
+  if (!report.data) return <NoReport load={report} />;
   const { outcomes, spending } = report.data;
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;
   return (

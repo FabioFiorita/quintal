@@ -18,10 +18,11 @@ import {
   DateField,
   ErrorState,
   ActionScreen,
-  Loading,
+  NotLoaded,
   OfflineNote,
   Text,
   NumberField,
+  useFreshAnswer,
   useLanguage,
   useNow,
   useToday,
@@ -37,22 +38,17 @@ export function EditRefillScreen({ date, refillId }: { date: string; refillId: s
   const { t } = useLanguage();
   const conflict = useEditConflict();
   const router = useRouter();
-  const history = useHistory(date);
+  const history = useFreshAnswer(useHistory(date));
   const medicines = useMedicines();
   const [closing, setClosing] = useState(false);
-  const [opened, setOpened] = useState(false);
-  if (!opened && history.isSuccess && !history.isFetching) setOpened(true);
-  if (closing || (!opened && history.isFetching) || history.isPending || medicines.isPending) {
-    return <Loading label={t("editRefill.title")} />;
-  }
-  if ((!opened && history.isError) || !history.data || !medicines.data) {
+  if (closing || !history.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, history.error ?? medicines.error)}
-        onRetry={() => {
-          if (history.isError) void history.refetch();
-          if (medicines.isError) void medicines.refetch();
-        }}
+      <NotLoaded
+        loads={[history, medicines]}
+        waiting={closing}
+        label={t("editRefill.title")}
+        notSaved={t("history.notSaved")}
+        problem={(error) => loadProblem(t, error)}
       />
     );
   }

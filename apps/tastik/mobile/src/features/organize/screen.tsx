@@ -10,7 +10,6 @@ import { organizeCounts } from "@tastik/i18n";
 import { View } from "react-native";
 import {
   ActionScreen,
-  Loading,
   MainAction,
   Row,
   Rows,
@@ -24,6 +23,7 @@ import {
 } from "../../ui/index.ts";
 import { useAiConsent } from "../ai/consent.ts";
 import { linkHost } from "../edit-item/draft.ts";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 import { TagPill } from "../tags/tag-pill.tsx";
 
@@ -32,7 +32,7 @@ const expectedAnswer = { item: 3000, list: 8000 };
 export function OrganizeScreen({ listId, itemId }: { listId: string; itemId?: string }) {
   const { t } = useLanguage();
   const list = useList(listId);
-  if (!list.data) return <Loading label={t("capture.organize")} />;
+  if (!list.data) return <ListNotLoaded load={list} title={t("capture.organize")} />;
   return <Organizing detail={list.data} itemId={itemId} />;
 }
 

@@ -7,15 +7,7 @@ import { calendarDay } from "@capshug/i18n/dates";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import {
-  ErrorState,
-  Icon,
-  Loading,
-  readableWidth,
-  Text,
-  useLanguage,
-  useWhenReady,
-} from "../../ui/index.ts";
+import { Icon, NotLoaded, readableWidth, Text, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { dosesCount, factLine } from "./wording.ts";
 
 export function RhythmChapterScreen({ milestone }: { milestone: number }) {
@@ -23,10 +15,14 @@ export function RhythmChapterScreen({ milestone }: { milestone: number }) {
   const profile = useRhythmProfile();
   const chapter = profile.data?.chapters.find((found) => found.milestone === milestone);
   const title = t("rhythm.chapter", { doses: dosesCount(locale, milestone) });
-  if (profile.isPending) return <Loading label={title} />;
   if (!chapter) {
     return (
-      <ErrorState title={t("rhythm.chapterDidntLoad")} onRetry={() => void profile.refetch()} />
+      <NotLoaded
+        loads={[profile]}
+        label={title}
+        notSaved={t("rhythm.notSaved")}
+        problem={() => t("rhythm.chapterDidntLoad")}
+      />
     );
   }
   return <Chapter chapter={chapter} title={title} />;

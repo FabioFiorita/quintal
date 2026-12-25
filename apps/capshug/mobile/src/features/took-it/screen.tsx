@@ -8,7 +8,7 @@ import {
   ErrorState,
   Facts,
   ActionScreen,
-  Loading,
+  NotLoaded,
   MainAction,
   Text,
   TimeField,
@@ -30,16 +30,13 @@ export function TookItScreen({ doseId }: { doseId: string }) {
   const day = useDay(today);
   const medicines = useNamedMedicines();
   const take = useTakeDoses();
-  if (day.isPending || medicines.isPending)
-    return <Loading label={t("tookIt.title", { context: doseVerb() })} />;
   if (!day.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, day.error ?? medicines.error)}
-        onRetry={() => {
-          if (day.isError) void day.refetch();
-          if (medicines.isError) medicines.refetch();
-        }}
+      <NotLoaded
+        loads={[day, medicines]}
+        label={t("tookIt.title", { context: doseVerb() })}
+        notSaved={t("today.notSaved")}
+        problem={(error) => loadProblem(t, error)}
       />
     );
   }
