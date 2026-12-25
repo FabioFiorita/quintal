@@ -3,14 +3,12 @@ import type {
   BulkItems,
   Item,
   ItemEdit,
-  ItemKind,
+  ItemRecord,
   List,
   ListPreferences,
   ListsErrorCode,
   Member,
-  Stage,
   Tag,
-  UpdateItem,
 } from "@tastik/contracts";
 import { CodedError } from "@quintal/api/contracts/rules";
 import type { AttachmentRecord } from "../attachments/domain.ts";
@@ -27,17 +25,6 @@ export interface RecentList {
   items: Item[];
   preferences: ListPreferences | undefined;
 }
-
-export interface ItemRecord extends Omit<Extract<Item, { kind: "simple" }>, "kind" | "done"> {
-  kind: ItemKind;
-  done: boolean | null;
-  count: number | null;
-  step: number | null;
-  amount: number | null;
-  stage: Stage | null;
-}
-
-export type ItemChanges = Omit<UpdateItem, "kind" | "version">;
 
 export type ListReference = Pick<List, "id" | "name" | "kind" | "icon" | "color">;
 
@@ -171,7 +158,7 @@ export interface ListStore {
     listId: string,
     changes: { updated: ItemRecord[]; deleted: string[]; updatedAt: string },
   ): Promise<void>;
-  moveItem(item: Item, before: string | null): Promise<void>;
+  moveItem(record: ItemRecord, before: string | null): Promise<void>;
   deleteItem(listId: string, itemId: string, updatedAt: string): Promise<void>;
 }
 

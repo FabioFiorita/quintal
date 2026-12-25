@@ -2,7 +2,7 @@ import type { BulkItems } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { bulkChanged, counted } from "./items.ts";
+import { bulkChangedItems, counted } from "./items.ts";
 import {
   changeCachedList,
   isLastChangeTo,
@@ -24,7 +24,7 @@ export function bulkItemsMutationOptions(client: TastikClient) {
       changeCachedList(queryClient, listId, (detail) =>
         change.action === "undoAdd"
           ? detail
-          : counted({ ...detail, items: bulkChanged(detail.items, change) }),
+          : counted({ ...detail, items: bulkChangedItems(detail.items, change) }),
       ),
     onSuccess: (detail, { listId, change }, before, { client: queryClient }) => {
       if (isLastChangeTo(queryClient, listId)) {

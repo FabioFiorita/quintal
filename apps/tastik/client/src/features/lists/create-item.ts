@@ -1,5 +1,5 @@
 import type { Session } from "@quintal/auth/contracts";
-import type { CreateItem, Item } from "@tastik/contracts";
+import { newItem, newItemKind, type CreateItem, type Item } from "@tastik/contracts";
 import {
   mutationOptions,
   useMutation,
@@ -10,7 +10,7 @@ import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
 import { showsQuickAddRetry } from "./change-failure.ts";
-import { counted, newItem, placedBefore, withAddedItem } from "./items.ts";
+import { counted, placedBefore, withAddedItem } from "./items.ts";
 import {
   addItemChange,
   changeCachedList,
@@ -39,21 +39,19 @@ export function createItemMutationOptions(client: TastikClient, onReceipt?: Addi
       return result;
     },
     onMutate: ({ listId, item }, { client: queryClient }) => {
+      const { id, kind, name, before = null, ...fields } = item;
       checkOfflineV4Change(queryClient, client, listId, "add");
       const addedBy =
         queryClient.getQueryData<Session | null>(tastik.sessionKey)?.account.id ?? null;
-      return changeCachedList(queryClient, listId, (detail) =>
-        detail.items.some((entry) => entry.id === item.id)
-          ? detail
-          : counted({
-              ...detail,
-              items: placedBefore(
-                detail.items,
-                newItem(detail, item, new Date().toISOString(), addedBy),
-                item.before ?? null,
-              ),
-            }),
-      );
+      const createdAt = new Date().toISOString();
+      return changeCachedList(queryClient, listId, (detail) => {
+        if (detail.items.some((entry) => entry.id === id)) return detail;
+        const added = newItem(
+          { id, listId, kind: kind ?? newItemKind(detail.kind), name, addedBy, createdAt },
+          fields,
+        );
+        return counted({ ...detail, items: placedBefore(detail.items, added, before) });
+      });
     },
     onError: (_error, { listId, item }, before, { client: queryClient }) => {
       if (

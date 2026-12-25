@@ -1,9 +1,9 @@
 import type { Session } from "@quintal/auth/contracts";
-import type { DuplicateItem } from "@tastik/contracts";
+import { duplicatedItem, type DuplicateItem } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { duplicatedItem, withAddedItem } from "./items.ts";
+import { withAddedItem } from "./items.ts";
 import { changeCachedList, isLastChangeToItem, itemChange, settleListChange } from "./keys.ts";
 
 export interface DuplicateItemVariables {
@@ -23,7 +23,11 @@ function duplicateItemMutationOptions(client: TastikClient) {
       return changeCachedList(queryClient, listId, (detail) => {
         const source = detail.items.find((item) => item.id === itemId);
         if (!source) return detail;
-        const added = duplicatedItem(source, copy.id, new Date().toISOString(), addedBy);
+        const added = duplicatedItem(source, {
+          id: copy.id,
+          addedBy,
+          createdAt: new Date().toISOString(),
+        });
         return { ...withAddedItem(detail, added, itemId), updatedAt: detail.updatedAt };
       });
     },

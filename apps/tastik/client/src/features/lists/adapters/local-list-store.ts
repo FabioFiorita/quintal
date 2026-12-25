@@ -2,14 +2,14 @@ import {
   changesListAppearance,
   isDone,
   isV4FreeKind,
+  itemOf,
   searchText,
   type Role,
 } from "@tastik/contracts";
 import type { AttachmentRecord, ListAccess, ListRecord, ListStore } from "@tastik/server/domain";
-import { itemOf } from "../items.ts";
 import { TastikApiError } from "../../../product.ts";
 import { requireFreeEdit, type FreeEdit } from "./local-free-edit.ts";
-import { localItemStore, newRow, recordOf, recordsOf, saveRecords } from "./local-item-store.ts";
+import { localItemStore, recordIn, recordsOf, saveRecords } from "./local-item-store.ts";
 import { byTagName, localTagStore, tagOf, tagsOf } from "./local-tag-store.ts";
 import {
   canOpen,
@@ -125,7 +125,7 @@ function searched(
       .sort((a, b) => compareText(b.updatedAt, a.updatedAt))
       .flatMap(inList)
       .slice(0, limit)
-      .map(({ list, row }) => ({ list, record: recordOf(row) })),
+      .map(({ list, row }) => ({ list, record: recordIn(row) })),
   };
 }
 
@@ -226,7 +226,7 @@ export function localListStore(world: LocalTastikWorld, free?: FreeEdit): ListSt
       tables.lists = [...tables.lists, { ...list, ownerId }];
       tables.items = [
         ...tables.items,
-        ...records.map((record, index) => newRow(record, index + 1)),
+        ...records.map((record, index) => ({ ...record, position: index + 1 })),
       ];
       return "saved";
     },
@@ -257,7 +257,7 @@ export function localListStore(world: LocalTastikWorld, free?: FreeEdit): ListSt
       tables.tags = [...tables.tags, ...tags.map((tag) => ({ ...tag, listId: list.id }))];
       tables.items = [
         ...tables.items,
-        ...records.map((record, index) => newRow(record, index + 1)),
+        ...records.map((record, index) => ({ ...record, position: index + 1 })),
       ];
       if (listPreferences) await preferences.saveListPreferences(ownerId, list.id, listPreferences);
       tables.attachments = [

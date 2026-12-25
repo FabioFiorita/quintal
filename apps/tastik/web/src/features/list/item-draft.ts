@@ -2,6 +2,7 @@ import { itemEdits } from "@tastik/client";
 import {
   createItemSchema,
   newItemDefaults,
+  newItemKind,
   updateItemSchema,
   type Item,
   type ItemKind,
@@ -47,7 +48,7 @@ export function draftOf(
   tagId?: string,
   name?: string,
 ): Draft {
-  const kind = item?.kind ?? (list.kind === "multi" ? "simple" : list.kind);
+  const kind = item?.kind ?? newItemKind(list.kind);
   return {
     name: item?.name ?? name ?? "",
     notes: item?.notes ?? "",

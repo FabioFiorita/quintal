@@ -1,5 +1,5 @@
 import { useBulkItems, useDuplicateItem, useNewId } from "@tastik/client";
-import type { Item, ListDetail } from "@tastik/contracts";
+import { isDone, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -188,7 +188,7 @@ export function SelectableRow({
   onToggle: () => void;
 }) {
   const { t } = useLanguage();
-  const done = item.kind === "kanban" ? item.stage === "done" : item.done;
+  const done = isDone(item);
 
   return (
     <li className="border-b">

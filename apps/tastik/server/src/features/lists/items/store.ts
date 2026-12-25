@@ -1,10 +1,10 @@
-import type { Item } from "@tastik/contracts";
+import type { ItemRecord } from "@tastik/contracts";
+import { itemOf } from "@tastik/contracts/rules";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { ListsError, type ItemRecord, type ListStore } from "../model.pure.ts";
+import { ListsError, type ListStore } from "../model.pure.ts";
 import { items, lists, tags } from "../tables.ts";
 import type { ListWrites } from "../writes/store.ts";
-import { itemOf } from "./records.pure.ts";
 
 type ItemRow = typeof items.$inferSelect;
 
@@ -15,38 +15,6 @@ export function toRecord(row: ItemRow): ItemRecord {
 
 export function itemsOf(rows: ItemRow[]) {
   return rows.map((row) => itemOf(toRecord(row)));
-}
-
-function ownKindValues(item: Item) {
-  const base = {
-    name: item.name,
-    notes: item.notes,
-    url: item.url,
-    tagId: item.tagId,
-    version: item.version,
-    updatedAt: item.updatedAt,
-  };
-  switch (item.kind) {
-    case "simple":
-      return { ...base, done: item.done };
-    case "stepper":
-      return { ...base, done: item.done, count: item.count, step: item.step };
-    case "calculator":
-      return { ...base, done: item.done, count: item.count, amount: item.amount };
-    case "kanban":
-      return { ...base, stage: item.stage };
-  }
-}
-
-function newRow(item: Item) {
-  return {
-    ...ownKindValues(item),
-    id: item.id,
-    listId: item.listId,
-    kind: item.kind,
-    addedBy: item.addedBy,
-    createdAt: item.createdAt,
-  };
 }
 
 export function itemsQuery(db: DrizzleD1Database, listId: string) {
@@ -99,15 +67,13 @@ export function itemStore(
       return (await itemsQuery(db, listId)).map(toRecord);
     },
     async insertItem(item, before) {
-      const row = { ...newRow(item), position: await positionFor(item.listId, before) };
+      const row = { ...item, position: await positionFor(item.listId, before) };
       await add(items, row, item.listId, item.updatedAt);
     },
     async insertItems(listId, added, updatedAt) {
       await db.batch([
         touchList(listId, updatedAt),
-        ...added.map((item) =>
-          db.insert(items).values({ ...newRow(item), position: endOf(listId) }),
-        ),
+        ...added.map((item) => db.insert(items).values({ ...item, position: endOf(listId) })),
       ]);
     },
     async updateItem({ id, ...record }) {
@@ -119,14 +85,14 @@ export function itemStore(
         touchList(record.listId, record.updatedAt),
       ]);
     },
-    async moveItem(item, before) {
-      const position = await positionFor(item.listId, before);
+    async moveItem({ id, ...record }, before) {
+      const position = await positionFor(record.listId, before);
       await write([
         db
           .update(items)
-          .set({ ...ownKindValues(item), position })
-          .where(and(eq(items.id, item.id), allowed)),
-        touchList(item.listId, item.updatedAt),
+          .set({ ...record, position })
+          .where(and(eq(items.id, id), allowed)),
+        touchList(record.listId, record.updatedAt),
       ]);
     },
     async undoAddition(listId, expected, updatedAt) {

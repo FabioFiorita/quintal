@@ -1,120 +1,24 @@
 import {
+  bulkChanged,
   type BulkItems,
+  changedRecord,
   compareNames,
-  type CreateItem,
+  convertedRecord,
   isDone,
-  newItemDefaults,
-  versionedItemFields,
+  isEdit,
   type Item,
   type ItemKind,
-  type List,
+  itemOf,
   type ListDetail,
   type MoveItem,
-  type Stage,
+  recordOf,
   type Tag,
   type UpdateItem,
 } from "@tastik/contracts";
 
-export interface ItemRecord {
-  readonly id: string;
-  readonly listId: string;
-  readonly kind: ItemKind;
-  readonly name: string;
-  readonly notes: string;
-  readonly url: string | null;
-  readonly tagId: string | null;
-  readonly addedBy: string | null;
-  readonly version: number;
-  readonly done: boolean | null;
-  readonly count: number | null;
-  readonly step: number | null;
-  readonly amount: number | null;
-  readonly stage: Stage | null;
-  readonly createdAt: string;
-  readonly updatedAt: string;
-}
-
-export function itemOf(record: ItemRecord): Item {
-  const { id, listId, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } = record;
-  const base = { id, listId, name, notes, url, tagId, addedBy, version, createdAt, updatedAt };
-  const done = record.done ?? false;
-  switch (record.kind) {
-    case "simple":
-      return { ...base, kind: "simple", done };
-    case "stepper":
-      return {
-        ...base,
-        kind: "stepper",
-        done,
-        count: record.count ?? newItemDefaults.stepper.count,
-        step: record.step ?? newItemDefaults.stepper.step,
-      };
-    case "calculator":
-      return {
-        ...base,
-        kind: "calculator",
-        done,
-        count: record.count ?? newItemDefaults.calculator.count,
-        amount: record.amount ?? newItemDefaults.calculator.amount,
-      };
-    case "kanban":
-      return { ...base, kind: "kanban", stage: record.stage ?? newItemDefaults.kanban.stage };
-  }
-}
-
-function recordOf(item: Item, previous?: ItemRecord): ItemRecord {
-  const kept = previous ?? { done: null, count: null, step: null, amount: null, stage: null };
-  const { id, listId, kind, name, notes, url, tagId, addedBy, version, createdAt, updatedAt } =
-    item;
-  const base = {
-    ...kept,
-    id,
-    listId,
-    kind,
-    name,
-    notes,
-    url,
-    tagId,
-    addedBy,
-    version,
-    createdAt,
-    updatedAt,
-  };
-  switch (item.kind) {
-    case "simple":
-      return { ...base, done: item.done };
-    case "stepper":
-      return { ...base, done: item.done, count: item.count, step: item.step };
-    case "calculator":
-      return { ...base, done: item.done, count: item.count, amount: item.amount };
-    case "kanban":
-      return { ...base, stage: item.stage };
-  }
-}
-
-function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord {
-  if (record.kind === kind) return record;
-  const filled = {
-    ...record,
-    count: record.count ?? newItemDefaults.stepper.count,
-    step: record.step ?? newItemDefaults.stepper.step,
-    amount: record.amount ?? newItemDefaults.calculator.amount,
-  };
-  if (kind === "kanban") {
-    const kept = record.stage !== null && record.stage !== "done" ? record.stage : "todo";
-    return { ...filled, kind, stage: record.done ? "done" : kept };
-  }
-  const done = record.kind === "kanban" ? record.stage === "done" : (record.done ?? false);
-  return { ...filled, kind, done };
-}
-
 type ItemFields = {
   readonly [Field in Exclude<keyof UpdateItem, "version">]?: UpdateItem[Field] | null;
 };
-
-export function isEdit(changes: ItemFields) {
-  return versionedItemFields.some((field) => changes[field] !== undefined);
-}
 
 export function itemEdits<Fields extends ItemFields>(
   editing: Item,
@@ -127,77 +31,12 @@ export function itemEdits<Fields extends ItemFields>(
   return { ...changes, version: isEdit(changes) ? editing.version : undefined };
 }
 
-export function withKind(item: Item, kind: ItemKind | undefined): Item {
-  if (kind === undefined || kind === item.kind) return item;
+export function withKind(item: Item, kind: ItemKind): Item {
   return itemOf(convertedRecord(recordOf(item), kind));
 }
 
-export function withChanges(source: Item, changes: UpdateItem): Item {
-  const converted = withKind(source, changes.kind);
-  const name = changes.name ?? converted.name;
-  const item = {
-    ...converted,
-    notes: changes.notes ?? converted.notes,
-    url: changes.url === undefined ? converted.url : changes.url,
-    tagId: changes.tagId === undefined ? converted.tagId : changes.tagId,
-    version: isEdit(changes) ? source.version + 1 : source.version,
-  };
-  switch (item.kind) {
-    case "simple":
-      return { ...item, name, done: changes.done ?? item.done };
-    case "stepper":
-      return {
-        ...item,
-        name,
-        done: changes.done ?? item.done,
-        count: changes.count ?? item.count,
-        step: changes.step ?? item.step,
-      };
-    case "calculator":
-      return {
-        ...item,
-        name,
-        done: changes.done ?? item.done,
-        count: changes.count ?? item.count,
-        amount: changes.amount ?? item.amount,
-      };
-    case "kanban":
-      return { ...item, name, stage: changes.stage ?? item.stage };
-  }
-}
-
-export function newItem(
-  list: Pick<List, "id" | "kind">,
-  input: CreateItem,
-  createdAt: string,
-  addedBy: string | null,
-): Item {
-  const { id, kind: requested, name, before: _before, ...fields } = input;
-  const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
-  const base = {
-    id,
-    listId: list.id,
-    name,
-    notes: "",
-    url: null,
-    tagId: null,
-    addedBy,
-    version: 1,
-    createdAt,
-    updatedAt: createdAt,
-  };
-  const item = withChanges({ ...base, kind, ...newItemDefaults[kind] } as Item, fields);
-  return { ...item, version: 1 };
-}
-
-export function duplicatedItem(
-  source: Item,
-  id: string,
-  createdAt: string,
-  addedBy: string | null,
-): Item {
-  const copy = source.kind === "kanban" ? source : { ...source, done: false };
-  return { ...copy, id, addedBy, version: 1, createdAt, updatedAt: createdAt };
+export function withChanges(item: Item, changes: UpdateItem): Item {
+  return itemOf(changedRecord(recordOf(item), changes));
 }
 
 export function withAddedItem(detail: ListDetail, item: Item, afterId?: string): ListDetail {
@@ -244,47 +83,22 @@ export function counted(detail: ListDetail): ListDetail {
   };
 }
 
-function ticked(item: Item, done: boolean): Item {
-  if (item.kind !== "kanban") return item.done === done ? item : { ...item, done };
-  if (done) return item.stage === "done" ? item : { ...item, stage: "done" };
-  return item.stage === "done" ? { ...item, stage: "todo" } : item;
-}
-
-export function bulkChanged(items: readonly Item[], change: BulkItems, updatedAt?: string): Item[] {
-  const chosen = (item: Item) =>
-    !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(item.id);
-  const stamped = (before: Item, after: Item) =>
-    after === before || updatedAt === undefined ? after : { ...after, updatedAt };
-  switch (change.action) {
-    case "edit":
-      return items.map((item) => {
-        const edit = change.edits.find((entry) => entry.id === item.id);
-        return edit?.version === item.version ? withChanges(item, edit) : item;
-      });
-    case "complete":
-    case "reopen":
-      return items.map((item) =>
-        chosen(item) ? stamped(item, ticked(item, change.action === "complete")) : item,
-      );
-    case "undoAdd":
-      return items.filter((item) => !change.expected.some((row) => row.id === item.id));
-    case "delete":
-      return items.filter((item) => !chosen(item));
-    case "tag":
-      return items.map((item) =>
-        chosen(item) && item.tagId !== change.tagId
-          ? stamped(item, { ...item, tagId: change.tagId, version: item.version + 1 })
-          : item,
-      );
-    case "deleteCompleted":
-      return items.filter((item) => !isDone(item));
-    case "reverseSigns":
-      return items.map((item) =>
-        item.kind === "calculator" && item.amount !== 0
-          ? stamped(item, { ...item, amount: -item.amount, version: item.version + 1 })
-          : item,
-      );
+export function bulkChangedItems(
+  items: readonly Item[],
+  change: Exclude<BulkItems, { action: "undoAdd" }>,
+): Item[] {
+  if (change.action === "edit") {
+    return items.map((item) => {
+      const edit = change.edits.find((entry) => entry.id === item.id);
+      return edit?.version === item.version ? withChanges(item, edit) : item;
+    });
   }
+  return items.flatMap((item) => {
+    const record = recordOf(item);
+    const next = bulkChanged(record, change);
+    if (next === record) return [item];
+    return next === undefined ? [] : [itemOf(next)];
+  });
 }
 
 export interface TagSection {
