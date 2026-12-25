@@ -1,3 +1,4 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import type { ServerWording } from "@quintal/auth/server";
 import { actionEmail, type EmailBrand, type RenderedEmail, type SendEmail } from "@quintal/email";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
@@ -154,14 +155,6 @@ export interface SoldOnWeb {
   wording: ServerWording<"trialEmail.manageOnWeb" | "trialEmail.openAccount">;
 }
 
-function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
-  return new Intl.DateTimeFormat(locale, {
-    month: "long",
-    day: "numeric",
-    timeZone: timeZone ?? "UTC",
-  }).format(new Date(endsAt));
-}
-
 export function trialEndingEmail({
   brand,
   wording,
@@ -176,7 +169,10 @@ export function trialEndingEmail({
     write(trial) {
       const { locale, store } = trial;
       const t = (key: TrialEmailWording) =>
-        wording[locale][key].replaceAll("{{date}}", formatDate(trial));
+        wording[locale][key].replaceAll(
+          "{{date}}",
+          dayAndMonth(trial.locale, trial.endsAt, trial.timeZone ?? undefined),
+        );
       const where =
         store === "web" && soldOnWeb
           ? {

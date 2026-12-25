@@ -1,5 +1,6 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import { refusal, refusedWith, TastikOfflineError } from "@tastik/client";
-import { resetDays, type Locale, type Translate } from "@tastik/i18n";
+import { type Locale, type Translate } from "@tastik/i18n";
 
 type SaveFailure =
   | "lists.limitReached"
@@ -67,7 +68,7 @@ export function aiFailure(
 ): string {
   const body = refusal(error);
   if (body?.error === "ai_limit_reached") {
-    return t("ai.limitReached", { date: resetDays(locale)(body.resetsAt) });
+    return t("ai.limitReached", { date: dayAndMonth(locale, body.resetsAt) });
   }
   if (body?.error === "ai_failed") return t(modelFailed);
   return t(saveFailure(error));

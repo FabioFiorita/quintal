@@ -1,3 +1,4 @@
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import {
   useConnectedAssistants,
   useDisconnectAssistant,
@@ -5,7 +6,6 @@ import {
   useTastikClient,
 } from "@tastik/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
-import { calendarDays } from "@tastik/i18n";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
 import { Alert, Linking, View } from "react-native";
@@ -145,7 +145,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         <Text>{name}</Text>
         <Text variant="quiet">{t(`assistants.scope.${assistant.scope}`)}</Text>
         <Text variant="quiet">
-          {t("assistants.connectedOn", { date: calendarDays(locale)(assistant.connectedAt) })}
+          {t("assistants.connectedOn", { date: dayMonthAndYear(locale, assistant.connectedAt) })}
         </Text>
         {disconnection.isError ? (
           <Text variant="error">{problemMessage(t, disconnection.error, "lists.saveFailure")}</Text>

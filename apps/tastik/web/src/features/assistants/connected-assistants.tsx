@@ -1,6 +1,6 @@
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import { useConnectedAssistants, useDisconnectAssistant, useIsOffline } from "@tastik/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
-import { calendarDays } from "@tastik/i18n";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
@@ -68,7 +68,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
             {t(`assistants.scope.${assistant.scope}`)}
           </span>
           <span className="text-sm text-muted-foreground">
-            {t("assistants.connectedOn", { date: calendarDays(locale)(assistant.connectedAt) })}
+            {t("assistants.connectedOn", { date: dayMonthAndYear(locale, assistant.connectedAt) })}
           </span>
         </div>
         <Button

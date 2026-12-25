@@ -1,3 +1,4 @@
+import { dayAndMonth } from "@quintal/i18n/days";
 import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { openPaywall } from "../paywall/refusal.ts";
 
@@ -13,12 +14,7 @@ export function SubscriptionEnded({
   overLimit: boolean;
 }) {
   const { t, locale } = useLanguage();
-  const date =
-    stopsOn === null
-      ? ""
-      : new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).format(
-          Date.parse(`${stopsOn}T00:00:00Z`),
-        );
+  const date = stopsOn === null ? "" : dayAndMonth(locale, stopsOn);
   const stopped = stopsOn !== null && stopsOn < today;
   const body = overLimit
     ? stopsOn === null

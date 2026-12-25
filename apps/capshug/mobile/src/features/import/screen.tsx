@@ -1,6 +1,7 @@
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import { refusal, importLegacyDataMutationOptions, useCapshugClient } from "@capshug/client";
 import { hasImportedMedicines, type LegacyImportReceipt } from "@capshug/contracts";
-import type { Locale, Translate } from "@capshug/i18n";
+import type { Translate } from "@capshug/i18n";
 import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -90,19 +91,6 @@ function receiptCounts(
   });
 }
 
-function formats(locale: Locale) {
-  const numberFormat = new Intl.NumberFormat(locale);
-  const dayFormat = new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-  return {
-    number: (value: number) => numberFormat.format(value),
-    day: (instant: string) => dayFormat.format(new Date(instant)),
-  };
-}
-
 function failureCode(error: unknown) {
   return refusal(error)?.error ?? "unreachable";
 }
@@ -115,7 +103,8 @@ export function ImportScreen() {
   const send = useMutation({ ...importLegacyDataMutationOptions(client), networkMode: "always" });
   const rememberImportHere = useRememberImportHere();
   const askForReminders = useAskForReminders();
-  const { number, day } = formats(locale);
+  const numberFormat = new Intl.NumberFormat(locale);
+  const number = (value: number) => numberFormat.format(value);
   return (
     <ImportRoute
       importing={importing}
@@ -123,7 +112,10 @@ export function ImportScreen() {
       summary={(summary) => importCounts(t, number, summary)}
       receiptView={(receipt) =>
         receipt
-          ? { counts: receiptCounts(t, number, receipt), importedOn: day(receipt.importedAt) }
+          ? {
+              counts: receiptCounts(t, number, receipt),
+              importedOn: dayMonthAndYear(locale, receipt.importedAt),
+            }
           : undefined
       }
       send={async (payload) => {
@@ -140,7 +132,7 @@ export function ImportScreen() {
         }
         return {
           alreadyImported: result.alreadyImported,
-          importedOn: day(result.importedAt),
+          importedOn: dayMonthAndYear(locale, result.importedAt),
           counts: receiptCounts(t, number, result),
         };
       }}
@@ -166,7 +158,7 @@ export function ImportSection() {
         waitingDetail: t("import.rowWaitingDetail"),
         imported: t("import.rowImported"),
       }}
-      importedOn={importedAt ? formats(locale).day(importedAt) : undefined}
+      importedOn={importedAt ? dayMonthAndYear(locale, importedAt) : undefined}
       onOpen={() => router.navigate("/import")}
     />
   );

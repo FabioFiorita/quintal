@@ -734,10 +734,11 @@ export default {
   "aiAdd.cameraDenied":
     "Capshug can't use the camera. Allow it in your device's settings, or choose a photo.",
   "aiAdd.photoUnusable": "That photo can't be read. Try another one.",
-  "aiAdd.micDenied":
+  "dictation.error.permission_denied":
     "Capshug can't use the microphone. Allow it in your device's settings, or type instead.",
-  "aiAdd.noSpeech": "Nothing was heard. Try again, or type instead.",
-  "aiAdd.speechFailed": "Listening stopped working. Try again, or type instead.",
+  "dictation.error.no_speech": "Nothing was heard. Try again, or type instead.",
+  "dictation.error.not_supported": "Listening stopped working. Try again, or type instead.",
+  "dictation.error.failed": "Listening stopped working. Try again, or type instead.",
   "aiAdd.check": "Check before adding",
   "aiAdd.checkPackage":
     "Check the details against the package. If in doubt, ask a doctor or pharmacist.",
