@@ -31,6 +31,8 @@
   "secrets": {
     "required": [
       "BETTER_AUTH_SECRET",
+      "APPLE_PRIVATE_KEY",
+      "GOOGLE_CLIENT_SECRET",
       "RESEND_API_KEY",
       "ANTHROPIC_API_KEY",
       "REVENUECAT_API_KEY",
@@ -71,6 +73,8 @@
       "secrets": {
         "required": [
           "BETTER_AUTH_SECRET",
+          "APPLE_PRIVATE_KEY",
+          "GOOGLE_CLIENT_SECRET",
           "RESEND_API_KEY",
           "ANTHROPIC_API_KEY",
           "REVENUECAT_API_KEY",
@@ -128,6 +132,8 @@
       "secrets": {
         "required": [
           "BETTER_AUTH_SECRET",
+          "APPLE_PRIVATE_KEY",
+          "GOOGLE_CLIENT_SECRET",
           "RESEND_API_KEY",
           "ANTHROPIC_API_KEY",
           "REVENUECAT_API_KEY",
