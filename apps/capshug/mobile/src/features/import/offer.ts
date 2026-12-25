@@ -26,7 +26,7 @@ export function useCapshugImport({ enabled }: { enabled: boolean }) {
     device: importDevice,
     receipt: legacyImportReceiptQueryOptions(client),
     importedAt: (receipt) => receipt?.importedAt ?? null,
-    record: (event) => analytics.import(event),
+    record: ({ event, properties }) => analytics.record(event, properties),
   });
   return { ...offer, checking: offer.checking || (enabled && session.isPending) };
 }

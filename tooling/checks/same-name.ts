@@ -16,13 +16,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "createAnalytics",
-    files: [
-      "apps/tastik/mobile/src/integrations/analytics/events.ts",
-      "apps/tastik/web/src/integrations/analytics/events.ts",
-    ],
-  },
-  {
     name: "itemValue",
     files: [
       "apps/tastik/mobile/src/features/list/item-menu.tsx",

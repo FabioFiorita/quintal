@@ -1,10 +1,6 @@
 import { recordPostHogBatches, stubReactNative } from "@quintal/mobile-testing/posthog";
 import { afterAll, afterEach, describe, expect, test, vi } from "vitest";
-import {
-  createExampleAnalytics,
-  exampleEventSchemas,
-  testErrorReporting,
-} from "../testing/index.ts";
+import { exampleEventSchemas, testErrorReporting } from "../testing/index.ts";
 
 const hook = stubReactNative();
 const phoneContexts = [
@@ -85,16 +81,15 @@ test("PostHog analytics sends only the properties an event declares, even from a
   const { batches } = recordPostHogBatches();
   const { createPostHogAnalytics } = await import("./posthog.ts");
   const analytics = createPostHogAnalytics(
-    createExampleAnalytics,
-    project,
     {
       screen_viewed: exampleEventSchemas.screen_viewed.loose(),
       signed_in: exampleEventSchemas.signed_in.loose(),
     },
+    project,
     phoneStorage().storage,
   );
-  analytics.screenViewed("home");
-  analytics.signedIn();
+  analytics.record("screen_viewed", { screen: "home" });
+  analytics.record("signed_in", {});
   const sent = { $geoip_disable: true };
   await expect
     .poll(() => batches.map(({ event, properties }) => ({ event, properties })))
@@ -110,14 +105,14 @@ test("PostHog analytics keeps one anonymous ID per phone across app launches, wi
   const { createPostHogAnalytics } = await import("./posthog.ts");
   const phone = phoneStorage();
   const launch = (storage: typeof phone.storage) =>
-    createPostHogAnalytics(createExampleAnalytics, project, exampleEventSchemas, storage);
+    createPostHogAnalytics(exampleEventSchemas, project, storage);
 
-  launch(phone.storage).screenViewed("home");
+  launch(phone.storage).record("screen_viewed", { screen: "home" });
   await expect.poll(() => batches.length).toBe(1);
   await expect.poll(() => phone.saved.size).toBeGreaterThan(0);
-  launch(phone.storage).signedIn();
+  launch(phone.storage).record("signed_in", {});
   await expect.poll(() => batches.length).toBe(2);
-  launch(phoneStorage().storage).signedIn();
+  launch(phoneStorage().storage).record("signed_in", {});
   await expect.poll(() => batches.length).toBe(3);
 
   const [today, tomorrow, otherPhone] = batches.map(({ distinct_id }) => distinct_id);

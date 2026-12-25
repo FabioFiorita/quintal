@@ -137,7 +137,7 @@ export function ImportScreen() {
         };
       }}
       onContinueAfterSend={(payload) => void askForReminders(payload.medicines)}
-      record={(event) => analytics.import(event)}
+      record={({ event, properties }) => analytics.record(event, properties)}
       failureCode={failureCode}
     />
   );

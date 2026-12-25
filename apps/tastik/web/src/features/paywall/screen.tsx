@@ -43,7 +43,8 @@ function useCheckSubscription(onSubscribed: () => void) {
 
   return {
     checkSubscription,
-    checkAgain: () => checkSubscription((active) => analytics.subscriptionChecked({ active })),
+    checkAgain: () =>
+      checkSubscription((active) => analytics.record("subscription_checked", { active })),
     checking: refresh.isPending,
     problem: refresh.isError
       ? t(checkFailure(refresh.error))
@@ -105,14 +106,17 @@ function PaywallHere({
               list,
               onPurchaseStarted: (plan) => {
                 setPurchaseFailed(false);
-                analytics.purchaseStarted({ period: plan.period });
+                analytics.record("purchase_started", { period: plan.period });
               },
               onPurchaseFailed: () => setPurchaseFailed(true),
             })
             .then(
               (plan) => {
                 if (plan) {
-                  analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+                  analytics.record("purchase_completed", {
+                    period: plan.period,
+                    free_trial: plan.freeTrial,
+                  });
                 }
                 subscription.checkSubscription();
               },

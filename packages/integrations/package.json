@@ -4,6 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
+    "./analytics": "./src/analytics/events.ts",
     "./analytics/local": "./src/analytics/local.ts",
     "./error-reporting": "./src/error-reporting/reports.ts",
     "./error-reporting/local": "./src/error-reporting/local.ts",
@@ -39,6 +40,7 @@
   },
   "dependencies": {
     "@quintal/api": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "zod": "catalog:"
   },

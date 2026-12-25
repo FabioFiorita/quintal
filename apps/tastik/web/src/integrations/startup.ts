@@ -2,7 +2,7 @@ import { aiChoices, type AiChoices } from "@quintal/ai/client";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
-import { createAnalytics, type Analytics } from "./analytics/events.ts";
+import { eventSchemas, type Analytics } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 import { postHogInTheBackground } from "./posthog.ts";
 import type { PaywallInPage, Purchases } from "./purchases/paywall.ts";
@@ -33,7 +33,7 @@ async function analyticsAndErrorsInThePage() {
     import("@quintal/integrations/analytics/local"),
     import("@quintal/integrations/error-reporting/local"),
   ]);
-  const analytics = createLocalAnalytics(createAnalytics);
+  const analytics = createLocalAnalytics(eventSchemas);
   const errors = createLocalErrorReporting(errorContextSchema);
   return {
     analytics: analytics.analytics,

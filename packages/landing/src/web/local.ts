@@ -5,7 +5,7 @@ import { siteErrorContext, type SiteEvents } from "../contracts/index.ts";
 export function startLocal<Page extends string, Action extends string, Choice extends string>(
   events: SiteEvents<Page, Action, Choice>,
 ) {
-  const analytics = createLocalAnalytics(events.createAnalytics);
+  const analytics = createLocalAnalytics(events.eventSchemas);
   const errors = createLocalErrorReporting(siteErrorContext(events.pages));
   return {
     analytics: analytics.analytics,

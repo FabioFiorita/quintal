@@ -46,7 +46,7 @@ function AccountWorkspace({ accountId }: { accountId: string }) {
         openNewList: () => setCreating(true),
         openAccount: (section) => {
           setAccount({ open: true, section });
-          analytics.screenViewed({ screen: "account", locale });
+          analytics.record("screen_viewed", { screen: "account", locale });
         },
         listView,
         setListView,

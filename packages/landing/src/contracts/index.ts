@@ -5,7 +5,6 @@ export {
   siteErrorContext,
   type CallToActionClick,
   type CallToActionPlace,
-  type SiteAnalytics,
   type SiteEvents,
 } from "./events.ts";
 export { plansCopy } from "./plans.ts";

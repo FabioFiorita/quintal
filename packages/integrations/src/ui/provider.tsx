@@ -1,6 +1,17 @@
+import { useLocale } from "@quintal/i18n/language";
+import type { Locale } from "@quintal/i18n/locales";
 import { createContext, use, type ReactNode } from "react";
 
-export function createIntegrationsContext<Integrations>() {
+interface RecordsScreens<ScreenName> {
+  analytics: {
+    record(event: "screen_viewed", properties: { screen: ScreenName; locale: Locale }): void;
+  };
+}
+
+export function createIntegrationsContext<
+  Integrations extends RecordsScreens<ScreenName>,
+  ScreenName = never,
+>() {
   const IntegrationsContext = createContext<Integrations | undefined>(undefined);
 
   function IntegrationsProvider({
@@ -19,5 +30,11 @@ export function createIntegrationsContext<Integrations>() {
     return integrations;
   }
 
-  return { IntegrationsProvider, useIntegrations };
+  function useScreenViewed() {
+    const locale = useLocale();
+    const { analytics } = useIntegrations();
+    return (screen: ScreenName) => () => analytics.record("screen_viewed", { screen, locale });
+  }
+
+  return { IntegrationsProvider, useIntegrations, useScreenViewed };
 }

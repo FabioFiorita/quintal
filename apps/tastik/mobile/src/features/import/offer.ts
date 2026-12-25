@@ -22,7 +22,7 @@ export function useTastikImport({ enabled }: { enabled: boolean }) {
     device: importDevice,
     receipt: v4ImportReceiptQueryOptions(client),
     importedAt: (receipt) => receipt?.importedAt ?? null,
-    record: (event) => analytics.import(event),
+    record: ({ event, properties }) => analytics.record(event, properties),
   });
   return { ...offer, checking: offer.checking || (enabled && session.isPending) };
 }

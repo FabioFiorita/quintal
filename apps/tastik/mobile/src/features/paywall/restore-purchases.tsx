@@ -20,7 +20,7 @@ export function RestorePurchases({ children }: { children?: ReactNode }) {
     networkMode: "always",
     mutationFn: async (user: PurchasesUserId) => {
       if (!(await purchases.restore(user))) return false;
-      analytics.purchasesRestored();
+      analytics.record("purchases_restored", {});
       return (await check.mutateAsync(undefined)).active;
     },
   });

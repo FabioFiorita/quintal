@@ -103,7 +103,7 @@ function ConsentForm({
       { request, scope },
       {
         onSuccess: ({ redirectTo }) => {
-          analytics.assistantConnected({ scope });
+          analytics.record("assistant_connected", { scope });
           leave(redirectTo);
         },
       },

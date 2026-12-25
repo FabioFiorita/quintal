@@ -17,7 +17,7 @@ import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { startReporting } from "@quintal/integrations/mobile/start-reporting";
-import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { eventSchemas, type Analytics } from "./analytics/events.ts";
 import { createExpoFiles } from "./files/expo.ts";
 import type { DeviceFiles } from "./files/files.ts";
 import type { Haptics } from "@quintal/integrations/haptics";
@@ -50,7 +50,7 @@ function development() {
 function keepReportingOnDevice(key: string | undefined) {
   const kept =
     require("@quintal/integrations/mobile/kept-on-device") as typeof import("@quintal/integrations/mobile/kept-on-device");
-  return kept.keepReportingOnDevice({ name: "Tastik", key, createAnalytics });
+  return kept.keepReportingOnDevice({ name: "Tastik", key, eventSchemas });
 }
 
 export function startIntegrations(locale: Locale): Integrations {
@@ -106,7 +106,6 @@ export function startIntegrations(locale: Locale): Integrations {
       : startReporting({
           name: "Tastik",
           key,
-          createAnalytics,
           eventSchemas,
           storage: AsyncStorage,
         });

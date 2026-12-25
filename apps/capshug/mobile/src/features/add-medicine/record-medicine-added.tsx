@@ -6,7 +6,7 @@ export function RecordMedicineAdded() {
   const { analytics } = useIntegrations();
   useSavedChanges((mutationKey, saved) => {
     const via = addedMedicineVia(mutationKey, saved);
-    if (via !== null) analytics.medicineAdded({ created_via: via });
+    if (via !== null) analytics.record("medicine_added", { created_via: via });
   });
   return null;
 }

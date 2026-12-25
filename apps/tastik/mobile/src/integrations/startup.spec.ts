@@ -80,12 +80,12 @@ test("a development build keeps analytics and error reports on the device", asyn
 
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "development");
   const development = startIntegrations("en");
-  development.analytics.listCreated("kanban");
+  development.analytics.record("list_created", { kind: "kanban" });
   development.reporting.report(new Error("development"), { where: "app", fatal: false });
 
   vi.stubEnv("EXPO_PUBLIC_TASTIK_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  startIntegrations("en").analytics.listCreated("simple");
+  startIntegrations("en").analytics.record("list_created", { kind: "simple" });
 
   await expect.poll(() => batches.map(({ event }) => event)).toContain("list_created");
   expect(batches.map(({ properties }) => properties["kind"])).toEqual(["simple"]);

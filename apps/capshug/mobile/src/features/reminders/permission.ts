@@ -40,7 +40,8 @@ function usePermissionChanged() {
 
 async function requestNotifications(notifications: Notifications, analytics: Analytics) {
   const answer = await notifications.requestPermission();
-  if (answer !== "undetermined") analytics.notificationsAnswered({ allowed: answer === "granted" });
+  if (answer !== "undetermined")
+    analytics.record("notifications_answered", { allowed: answer === "granted" });
 }
 
 export function useNotificationPermission() {
@@ -117,7 +118,7 @@ async function askOnce(
     await notifications.requestCriticalAlerts();
     const answer = await notifications.permission();
     if (before === "undetermined" && answer !== "undetermined") {
-      analytics.notificationsAnswered({ allowed: answer === "granted" });
+      analytics.record("notifications_answered", { allowed: answer === "granted" });
     }
     return true;
   }

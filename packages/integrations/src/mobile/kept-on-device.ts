@@ -1,7 +1,8 @@
+import type { EventSchemas } from "../analytics/events.ts";
+import { createLocalAnalytics } from "../analytics/local.ts";
 import { createLocalErrorReporting, errorDetail } from "../error-reporting/local.ts";
 import { createLocalStoreReview } from "../review/local.ts";
 import { errorContextSchema } from "./error-reporting.ts";
-import { createLocalAnalytics } from "../analytics/local.ts";
 import type { StartReportingOptions, StartedReporting } from "./start-reporting.ts";
 
 export type LogIntegration = (
@@ -9,14 +10,14 @@ export type LogIntegration = (
   entry: object,
 ) => void;
 
-export function keepReportingOnDevice<Entry extends { properties: object }, Analytics>({
+export function keepReportingOnDevice<Schemas extends EventSchemas>({
   name,
   key,
-  createAnalytics,
+  eventSchemas,
   log,
-}: Pick<StartReportingOptions<Entry, Analytics>, "name" | "key" | "createAnalytics"> & {
+}: StartReportingOptions<Schemas> & {
   readonly log?: LogIntegration;
-}): StartedReporting<Analytics> {
+}): StartedReporting<Schemas> {
   if (key?.trim()) {
     throw new Error(
       `Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_${name.toUpperCase()}_INTEGRATIONS=development and delete the test events afterwards.`,
@@ -24,8 +25,7 @@ export function keepReportingOnDevice<Entry extends { properties: object }, Anal
   }
   const store = createLocalStoreReview();
   return {
-    analytics: createLocalAnalytics(createAnalytics, (entry) => log?.("ANALYTICS", entry))
-      .analytics,
+    analytics: createLocalAnalytics(eventSchemas, (entry) => log?.("ANALYTICS", entry)).analytics,
     reporting: createLocalErrorReporting(errorContextSchema, ({ error, where, fatal }) =>
       log?.("ERROR", { message: error.message, where, fatal }),
     ).reporting,

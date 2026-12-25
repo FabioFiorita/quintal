@@ -35,7 +35,7 @@ export const {
     const { analytics, nativeSignIn, notifications } = useIntegrations();
     return {
       nativeSignIn,
-      onSignedIn: () => analytics.signedIn(),
+      onSignedIn: () => analytics.record("signed_in", {}),
       signOutDetail: () =>
         queries.isMutating({ mutationKey: doseChange.mutationKey }) > 0
           ? t("signOut.unsynced")

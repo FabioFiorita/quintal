@@ -35,19 +35,13 @@ function open(
     prices: { yearly: "$9", monthly: "$1" },
     onBought: controls.subscribe,
   });
-  const ignored = () => {};
   const Screen = subscriptionScreens({
     product: example,
     useNeedsNoPaywall: () => needsNoPaywall,
     usePaywall: () => ({
       purchases,
       variables: {},
-      analytics: {
-        purchaseStarted: ignored,
-        purchaseCompleted: ignored,
-        purchasesRestored: ignored,
-        subscriptionChecked: ignored,
-      },
+      analytics: { record: () => {} },
     }),
     usePlanWords: () => ({
       subscribe: "Subscribe",

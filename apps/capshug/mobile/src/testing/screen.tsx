@@ -41,7 +41,7 @@ import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-ad
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { ChosenPersonProvider } from "../features/people/chosen.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
-import { createAnalytics } from "../integrations/analytics/events.ts";
+import { eventSchemas } from "../integrations/analytics/events.ts";
 import {
   createLocalNotifications,
   type LocalNotificationsOptions,
@@ -108,10 +108,7 @@ export function useTestScreen() {
     const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
     const client = createLocalCapshugClient({ newId, ...options });
     await before?.(client);
-    const analytics = screenAnalytics(
-      createLocalAnalytics(createAnalytics),
-      unpromptedImportEvents,
-    );
+    const analytics = screenAnalytics(createLocalAnalytics(eventSchemas), unpromptedImportEvents);
     const haptics = createLocalHaptics();
     const speech = createLocalSpeech(speechOptions);
     const photos = createLocalPhotos();

@@ -120,7 +120,7 @@ export function TryASchedule({ locale }: { locale: Locale }) {
         choices={choices}
         value={choice}
         onChoose={(value) => {
-          analytics.heroChoiceChosen(value);
+          analytics.record("hero_choice_chosen", { choice: value });
           setChoice(value);
         }}
       />

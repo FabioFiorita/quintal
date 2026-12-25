@@ -146,7 +146,7 @@ function useShowCreated(onDone: () => void) {
   const navigate = useNavigate();
   return (created: { id: string; kind: ListKind }) => {
     onDone();
-    analytics.listCreated(created.kind);
+    analytics.record("list_created", { kind: created.kind });
     void navigate({ to: "/lists/$listId", params: { listId: created.id } });
   };
 }

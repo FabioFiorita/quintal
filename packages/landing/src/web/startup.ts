@@ -1,12 +1,8 @@
 import { locales } from "@quintal/i18n/locales";
+import type { EventAnalytics } from "@quintal/integrations/analytics";
 import type { ErrorReporting } from "@quintal/integrations/error-reporting";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
-import {
-  siteErrorContext,
-  visitSource,
-  type SiteAnalytics,
-  type SiteEvents,
-} from "../contracts/index.ts";
+import { siteErrorContext, visitSource, type SiteEvents } from "../contracts/index.ts";
 import { followCallsToAction } from "./page.ts";
 
 export interface SiteRecordings {
@@ -25,8 +21,9 @@ export function connectSite<Page extends string, Action extends string, Choice e
   local: (() => Promise<typeof import("./local.ts")>) | undefined;
   onLocalStart: (read: SiteRecordings) => void;
 }) {
+  type SiteAnalytics = EventAnalytics<SiteEvents<Page, Action, Choice>["eventSchemas"]>;
   interface Integrations {
-    analytics: SiteAnalytics<Page, Action, Choice>;
+    analytics: SiteAnalytics;
     reporting: ErrorReporting<{ where: "page" | "promise"; page: Page }>;
   }
 
@@ -45,7 +42,7 @@ export function connectSite<Page extends string, Action extends string, Choice e
     const { createPostHogAnalytics, createPostHogErrorReporting } =
       await import("@quintal/integrations/web/posthog");
     return {
-      analytics: createPostHogAnalytics(events.createAnalytics, postHogKey, events.eventSchemas),
+      analytics: createPostHogAnalytics(events.eventSchemas, postHogKey),
       reporting: createPostHogErrorReporting(postHogKey, siteErrorContext(events.pages)),
     };
   }
@@ -55,12 +52,9 @@ export function connectSite<Page extends string, Action extends string, Choice e
     started.then(use).catch((error: unknown) => console.error(error));
   }
 
-  const analytics: SiteAnalytics<Page, Action, Choice> = {
-    pageViewed: (view) => withIntegrations((site) => site.analytics.pageViewed(view)),
-    callToActionClicked: (click) =>
-      withIntegrations((site) => site.analytics.callToActionClicked(click)),
-    heroChoiceChosen: (choice) =>
-      withIntegrations((site) => site.analytics.heroChoiceChosen(choice)),
+  const analytics: SiteAnalytics = {
+    record: (event, properties) =>
+      withIntegrations((site) => site.analytics.record(event, properties)),
   };
 
   function watchPage() {
@@ -74,9 +68,11 @@ export function connectSite<Page extends string, Action extends string, Choice e
     );
     if (locale) {
       const source = visitSource({ address: location.href, referrer: document.referrer });
-      analytics.pageViewed({ page, locale, source });
+      analytics.record("page_viewed", { page, locale, source });
     }
-    followCallsToAction(events.actions, (click) => analytics.callToActionClicked(click));
+    followCallsToAction(events.actions, (click) =>
+      analytics.record("call_to_action_clicked", click),
+    );
   }
 
   return { analytics, watchPage };

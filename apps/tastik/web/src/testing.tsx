@@ -19,11 +19,7 @@ import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
-import {
-  createAnalytics,
-  type Analytics,
-  type AnalyticsEntry,
-} from "./integrations/analytics/events.ts";
+import { eventSchemas } from "./integrations/analytics/events.ts";
 import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { checkoutInBrowser } from "./integrations/purchases/checkout-in-browser.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
@@ -32,7 +28,7 @@ export function useTestApp(width: number) {
   const state = {} as {
     root: Root;
     container: HTMLDivElement;
-    analytics: ReturnType<typeof createLocalAnalytics<AnalyticsEntry, Analytics>>;
+    analytics: ReturnType<typeof createLocalAnalytics<typeof eventSchemas>>;
     errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
     client: ReturnType<typeof createLocalTastikClient>;
     purchases: ReturnType<typeof createLocalPurchases>;
@@ -46,7 +42,7 @@ export function useTestApp(width: number) {
 
   beforeEach(async () => {
     await page.viewport(width, 800);
-    state.analytics = createLocalAnalytics(createAnalytics);
+    state.analytics = createLocalAnalytics(eventSchemas);
     state.errors = createLocalErrorReporting(errorContextSchema);
     state.firstRun = firstRunOnDevice(memoryStorage());
     state.container = document.createElement("div");

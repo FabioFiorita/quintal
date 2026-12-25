@@ -6,7 +6,7 @@ export function RecordDosesTaken() {
   const { analytics } = useIntegrations();
   useSavedChanges((mutationKey, saved) => {
     for (const timing of takenDoseTimings(mutationKey, saved)) {
-      analytics.doseTaken({ timing: timing === "late" ? "late" : "on_time" });
+      analytics.record("dose_taken", { timing: timing === "late" ? "late" : "on_time" });
     }
   });
   return null;

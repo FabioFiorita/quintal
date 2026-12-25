@@ -1,7 +1,7 @@
 import { safeErrorProperty } from "../error-reporting/exceptions.ts";
 import { PostHog } from "posthog-react-native";
-import type { ZodObject } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
+import { createAnalytics, type EventAnalytics, type EventSchemas } from "../analytics/events.ts";
 import { createErrorReporting } from "../error-reporting/reports.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting.ts";
 
@@ -15,23 +15,19 @@ export interface DeviceStorage {
   setItem(key: string, value: string): Promise<void>;
 }
 
-export type EventProperties = NonNullable<Parameters<PostHog["capture"]>[1]>;
-
 class WithoutRemoteConfigPostHog extends PostHog {
   override reloadRemoteConfigAsync() {
     return Promise.resolve(undefined);
   }
 }
 
-export function createPostHogAnalytics<
-  Entry extends { event: string; properties: EventProperties },
-  Analytics,
->(
-  createAnalytics: (record: (entry: Entry) => void) => Analytics,
+type EventProperties = NonNullable<Parameters<PostHog["capture"]>[1]>;
+
+export function createPostHogAnalytics<Schemas extends EventSchemas>(
+  eventSchemas: Schemas,
   { key, host }: PostHogProject,
-  eventSchemas: Readonly<Record<Entry["event"], ZodObject>>,
   deviceStorage: DeviceStorage,
-): Analytics {
+): EventAnalytics<Schemas> {
   const sdk = new WithoutRemoteConfigPostHog(key, {
     host,
     captureAppLifecycleEvents: false,
@@ -59,7 +55,9 @@ export function createPostHogAnalytics<
       };
     },
   });
-  return createAnalytics(({ event, properties }) => sdk.capture(event, properties));
+  return createAnalytics(eventSchemas, ({ event, properties }) =>
+    sdk.capture(event, properties as EventProperties),
+  );
 }
 
 const keptErrorProperties = new Set([

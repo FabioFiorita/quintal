@@ -76,7 +76,7 @@ export function FirstRun({
       settings={settings}
       leftOut={leftOut}
       onSignIn={() => router.navigate("/sign-in")}
-      onEvent={(event) => analytics.onboarding(event)}
+      onEvent={({ event, properties }) => analytics.record(event, properties)}
       onComplete={() => void onboarding.forget()}
     />
   );
