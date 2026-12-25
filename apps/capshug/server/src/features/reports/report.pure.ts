@@ -6,7 +6,7 @@ import type {
   ReportPeriod,
   ReportSpending,
 } from "@capshug/contracts";
-import { addDays, firstDayMonthsAway } from "@capshug/contracts/rules";
+import { addDays, compareNames, firstDayMonthsAway } from "@capshug/contracts/rules";
 
 type OutcomeCounts = Omit<ReportOutcomes, "total" | "onTimePercent">;
 type BucketDates = Pick<ReportBucket, "startDate" | "endDate">;
@@ -121,10 +121,7 @@ export function longestStreak(doses: readonly SettledDose[]) {
 }
 
 function byName(a: ReportMedicineFacts, b: ReportMedicineFacts) {
-  return (
-    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-    a.medicineId.localeCompare(b.medicineId)
-  );
+  return compareNames(a.name, b.name) || a.medicineId.localeCompare(b.medicineId);
 }
 
 function spendingIn(

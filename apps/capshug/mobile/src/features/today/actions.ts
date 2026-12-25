@@ -1,4 +1,11 @@
-import { useSkipDoses, useSnoozeDoses, useTakeDoses, useUndoDoses } from "@capshug/client";
+import {
+  resolvedDose,
+  useSkipDoses,
+  useSnoozeDoses,
+  useTakeDoses,
+  useUndoDoses,
+  type Resolution,
+} from "@capshug/client";
 import {
   doseVerb,
   snoozeMinutes,
@@ -43,7 +50,7 @@ export function canTakeTogether(rows: readonly DoseRow[], at: string) {
 }
 
 export interface Undoable {
-  readonly status: "taken" | "skipped";
+  readonly status: Resolution["status"];
   readonly doses: readonly Dose[];
   readonly date: string;
   readonly names: readonly string[];
@@ -77,15 +84,15 @@ export function useDoseActions(now: string, date: string) {
     other ? `${t("people.for", { name: other })}. ${detail}` : detail;
 
   function offerUndo(
-    status: Undoable["status"],
+    resolution: Resolution,
     rows: readonly DoseRow[],
     recording: Promise<DoseChanges>,
   ) {
     const offeredAt = new Date().toISOString();
     const offer = (selected: readonly DoseRow[]): Undoable => ({
-      status,
+      status: resolution.status,
       date,
-      doses: selected.map(({ dose }) => ({ ...dose, status, version: dose.version + 1 })),
+      doses: selected.map(({ dose }) => resolvedDose(dose, resolution)),
       names: selected.map(({ medicine }) => spokenRow(medicine)),
       verb: doseVerb(...selected.map(({ medicine }) => medicine.form)),
       other: selected[0]?.other,
@@ -109,19 +116,21 @@ export function useDoseActions(now: string, date: string) {
 
   function recordTaken(rows: readonly DoseRow[]) {
     haptics.tap("success");
+    const takenAt = new Date().toISOString();
     offerUndo(
-      "taken",
+      { status: "taken", takenAt },
       rows,
-      take.mutateAsync({
-        doses: versions(rows.map(({ dose }) => dose)),
-        takenAt: new Date().toISOString(),
-      }),
+      take.mutateAsync({ doses: versions(rows.map(({ dose }) => dose)), takenAt }),
     );
   }
 
   function recordSkipped(rows: readonly DoseRow[]) {
     haptics.tap("tick");
-    offerUndo("skipped", rows, skip.mutateAsync({ doses: versions(rows.map(({ dose }) => dose)) }));
+    offerUndo(
+      { status: "skipped" },
+      rows,
+      skip.mutateAsync({ doses: versions(rows.map(({ dose }) => dose)) }),
+    );
   }
 
   return {

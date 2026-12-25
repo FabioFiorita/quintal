@@ -45,17 +45,6 @@ function isDueBy(dose: Dose, now: string) {
 
 const byDue = (a: Dose, b: Dose) => Date.parse(a.dueAt) - Date.parse(b.dueAt);
 
-export function dayWith(day: Today, shows: (dose: Dose) => boolean): Today {
-  return {
-    ...day,
-    groups: day.groups
-      .map((group) => ({ ...group, doses: group.doses.filter(shows) }))
-      .filter(({ doses }) => doses.length > 0),
-    missed: day.missed.filter(shows),
-    done: day.done.filter(shows),
-  };
-}
-
 export function todayPlan(day: Today, now: string): TodayPlan {
   const open = day.groups.map((group) => ({
     ...group,

@@ -102,7 +102,7 @@
         "packages/*/src/mobile/**/*.{ts,tsx}",
         "packages/*/src/web/**/*.{ts,tsx}"
       ],
-      "excludeFiles": ["**/*.spec.{ts,tsx}", "apps/capshug/mobile/src/features/today/actions.ts"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
       "rules": {
         "structure-rules/no-version-math": "error"
       }

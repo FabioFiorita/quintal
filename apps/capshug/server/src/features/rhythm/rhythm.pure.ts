@@ -1,5 +1,5 @@
 import type { DayCompleteness, Rhythm, RhythmDay, RhythmMedicine } from "@capshug/contracts";
-import { addDays, firstDayMonthsAway } from "@capshug/contracts/rules";
+import { addDays, compareNames, firstDayMonthsAway } from "@capshug/contracts/rules";
 import {
   onTimePercent,
   type ReportMedicineFacts,
@@ -115,9 +115,5 @@ export function monthAgainstMonth(
         },
       ];
     })
-    .sort(
-      (a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-        a.medicineId.localeCompare(b.medicineId),
-    );
+    .sort((a, b) => compareNames(a.name, b.name) || a.medicineId.localeCompare(b.medicineId));
 }

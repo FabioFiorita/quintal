@@ -16,6 +16,7 @@ export {
   monthBefore,
   wallTimeOn,
 } from "./calendar.pure.ts";
+export { dayOrder } from "./doses/order.pure.ts";
 export {
   amount as doseAmountSchema,
   priceCents as priceCentsSchema,
@@ -65,6 +66,7 @@ export {
   limits,
   medicineColors,
   medicineForms,
+  compareNames,
   inListOrder,
   medicineStatuses,
   newMedicineDefaults,

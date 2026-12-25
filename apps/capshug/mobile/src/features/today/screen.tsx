@@ -1,4 +1,10 @@
-import { dayQueryOptions, doseChange, isOnDay, useCapshugClient } from "@capshug/client";
+import {
+  dayQueryOptions,
+  doseChange,
+  isOnDay,
+  useCapshugClient,
+  withDosesKept,
+} from "@capshug/client";
 import type { Dose, Medicine, Today } from "@capshug/contracts";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
@@ -35,7 +41,6 @@ import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useDoseActions, type DoseActions, type DoseRow } from "./actions.ts";
 import { useFollowPhoneTimeZone } from "./follow-time-zone.ts";
 import {
-  dayWith,
   laterByPerson,
   laterKey,
   laterOpenAtFirst,
@@ -294,7 +299,7 @@ function planFor(
   if (people.length === 0) return everyone;
   const plan = person
     ? todayPlan(
-        dayWith(day, (dose) => personOf(dose) === person.id),
+        withDosesKept(day, (dose) => personOf(dose) === person.id),
         now,
       )
     : everyone;
