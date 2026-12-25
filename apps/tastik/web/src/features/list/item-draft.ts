@@ -1,12 +1,12 @@
+import { itemEdits } from "@tastik/client";
 import {
   createItemSchema,
   newItemDefaults,
-  versionedItemFields,
+  updateItemSchema,
   type Item,
   type ItemKind,
   type ListDetail,
   type Stage,
-  type UpdateItem,
 } from "@tastik/contracts";
 
 export interface Draft {
@@ -58,12 +58,12 @@ export function draftOf(
   };
 }
 
-function kindFields(draft: Draft): Pick<UpdateItem, "count" | "step" | "amount" | "stage"> {
+function kindFields(draft: Draft) {
   switch (draft.kind) {
     case "stepper":
-      return { count: draft.count ?? undefined, step: draft.step ?? undefined };
+      return { count: draft.count, step: draft.step };
     case "calculator":
-      return { count: draft.count ?? undefined, amount: draft.amount ?? undefined };
+      return { count: draft.count, amount: draft.amount };
     case "kanban":
       return { stage: draft.stage };
     case "simple":
@@ -71,24 +71,12 @@ function kindFields(draft: Draft): Pick<UpdateItem, "count" | "step" | "amount" 
   }
 }
 
-export function changesFrom(item: Item, before: Draft, after: Draft): UpdateItem {
-  const converted = after.kind !== before.kind;
-  const { count, step, amount, stage } = kindFields(after);
-  const previous = kindFields(before);
-  const url = after.url.trim() === "" ? null : after.url;
-  const changes: UpdateItem = {
-    name: after.name !== before.name ? after.name : undefined,
-    notes: after.notes !== before.notes ? after.notes : undefined,
-    url: url !== item.url ? url : undefined,
-    tagId: after.tagId !== before.tagId ? after.tagId : undefined,
-    kind: converted ? after.kind : undefined,
-    count: converted || count !== previous.count ? count : undefined,
-    step: converted || step !== previous.step ? step : undefined,
-    amount: converted || amount !== previous.amount ? amount : undefined,
-    stage: converted || stage !== previous.stage ? stage : undefined,
-  };
-  const edited = versionedItemFields.some((field) => changes[field] !== undefined);
-  return edited ? { ...changes, version: item.version } : changes;
+export function changesFrom(item: Item, draft: Draft) {
+  const { name, notes, tagId, kind } = draft;
+  const url = draft.url.trim() === "" ? null : draft.url;
+  return updateItemSchema.safeParse(
+    itemEdits(item, { name, notes, url, tagId, kind, ...kindFields(draft) }),
+  );
 }
 
 const newItemSchema = createItemSchema.omit({ id: true });
