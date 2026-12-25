@@ -3,7 +3,10 @@ import { shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { appleAppIds, appLink, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, test } from "vitest";
-import { phoneConfigTests } from "../../../tooling/checks/phone-config-testing.ts";
+import {
+  phoneConfigTests,
+  phoneWidgetTests,
+} from "../../../tooling/checks/phone-config-testing.ts";
 import identity from "./identity.json" with { type: "json" };
 import config from "./app.config.ts";
 import { wording } from "@tastik/i18n";
@@ -11,9 +14,12 @@ import { appStoreUrl } from "@tastik/i18n/site";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
 
-phoneConfigTests({
+const mobile = new URL("./", import.meta.url);
+
+phoneConfigTests({ mobile, config });
+phoneWidgetTests({
   app: "tastik",
-  mobile: new URL("./", import.meta.url),
+  mobile,
   config,
   strings: {
     "Localizable.xcstrings": widgetStrings(wording),

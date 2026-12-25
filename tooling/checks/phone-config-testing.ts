@@ -14,9 +14,12 @@ interface PhoneConfig {
 }
 
 interface TestedPhone {
-  readonly app: PhoneApp;
   readonly mobile: URL;
   readonly config: PhoneConfig;
+}
+
+interface TestedWidget extends TestedPhone {
+  readonly app: PhoneApp;
   /** What the widget folder's string catalogs should hold, written from the app's wording. */
   readonly strings: {
     readonly "Localizable.xcstrings": string;
@@ -52,10 +55,7 @@ export function actionsInWidget(swift: string, siri: readonly string[]) {
 }
 
 /** The tests every phone app's own app.config.spec.ts runs. What only one app sets up stays there. */
-export function phoneConfigTests({ app, mobile, config, strings, shortcuts }: TestedPhone) {
-  const widget = new URL("targets/widget/", mobile);
-  const read = (path: string) => readFileSync(new URL(path, widget), "utf8");
-
+export function phoneConfigTests({ mobile, config }: TestedPhone) {
   test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
     const introspected = introspectExpoConfig(mobile);
     expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
@@ -74,6 +74,12 @@ export function phoneConfigTests({ app, mobile, config, strings, shortcuts }: Te
       /^com\.googleusercontent\.apps\.[\w-]+$/,
     );
   });
+}
+
+/** The tests of a phone app that has a widget. */
+export function phoneWidgetTests({ app, mobile, config, strings, shortcuts }: TestedWidget) {
+  const widget = new URL("targets/widget/", mobile);
+  const read = (path: string) => readFileSync(new URL(path, widget), "utf8");
 
   test("the widget takes the old widget's bundle ID and shares the app's App Group and session", () => {
     const target = JSON.parse(read("expo-target.config.json")) as {
