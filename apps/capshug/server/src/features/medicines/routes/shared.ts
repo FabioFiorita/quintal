@@ -18,7 +18,6 @@ import {
   guardedRoutes,
   requireAccount,
   validatedRoutes,
-  type AccountRefusal,
   type AccountVariables,
   requestTask,
 } from "@quintal/api/server";
@@ -36,7 +35,7 @@ import { createDosesContext, type DoseStore, type DosesContext } from "../../dos
 import type { ReminderStore } from "../../reminders/domain.ts";
 import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
-import { MedicinesError, type MedicineState, type MedicineStore } from "../domain.ts";
+import { type MedicineState, type MedicineStore } from "../domain.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies {
   medicines: MedicineStore;
@@ -133,8 +132,6 @@ export async function medicinesContext(
   });
 }
 
-const refuse = (code: AccountRefusal) => new MedicinesError(code);
-
 function openMedicines(access: MedicinesAccess) {
   return defineMiddleware<MedicinesEnv>(async (context, next) => {
     context.set("medicines", await medicinesContext(context, access));
@@ -144,7 +141,7 @@ function openMedicines(access: MedicinesAccess) {
 
 export function medicineRoutes(access: MedicinesAccess) {
   return guardedRoutes(validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes), [
-    requireAccount(refuse),
+    requireAccount(),
     openMedicines(access),
   ]);
 }

@@ -15,7 +15,7 @@ interface Boundary {
 
 const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}";
 const server = "apps/*/server";
-const sharedServer = "packages/*/src/server";
+const sharedServer = "packages/{*/src/server,server/src}";
 const servers = `{${server},${sharedServer}}`;
 const besideServers = partsGlob(appParts.filter((part) => part !== "server"));
 const client = "apps/*/client";
@@ -249,13 +249,14 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${servers}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
-    modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@[^/]+\/contracts\/rules$/,
+    modules:
+      /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@(?:quintal\/)?[^/]+\/contracts\/rules$/,
     types: /^@[^/]+\/contracts$/,
     message:
-      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, and values from @<product>/contracts/rules, the entry without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
+      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, and values from @<product>/contracts/rules or @quintal/api/contracts/rules, the entries without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
   },
   {
-    files: "{apps/*/contracts/src/{rules,**/*.pure},packages/*/src/contracts/**/*.pure}.ts",
+    files: "{apps/*/contracts/src,packages/*/src/contracts}/{rules,**/*.pure}.ts",
     mode: "allow-only",
     modules: /^\.\.?\/(?:.*\/)?[^/]*\.pure\.ts$/,
     types: /^\.\.?\//,
@@ -273,7 +274,7 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `{${server},packages/*}/**/${source}`,
     unless: {
-      files: `{${server}/src/features/*/routes/*,${server}/src/app,${server}/src/worker,${sharedServer}/routes/*}.ts`,
+      files: `{${server}/src/features/*/routes/*,${server}/src/app,${server}/src/worker,${sharedServer}/routes/*,packages/server/src/app{,.spec}}.ts`,
     },
     mode: "deny",
     modules: hono,
@@ -283,14 +284,14 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${besideServers}/**/${source}`,
     mode: "deny",
-    modules: /^@quintal\/[^/]+\/server(?:\/|$)/,
+    modules: /^@quintal\/(?:[^/]+\/)?server(?:\/|$)/,
     message:
-      "A shared package's server entry runs only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
+      "@quintal/server and a shared package's server entry run only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
   },
   {
     files: `packages/*/src/{contracts,client,mobile,web}/**/${source}`,
     mode: "deny",
-    modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/[^/]+\/server(?:\/|$)/,
+    modules: /^(?:\.\.\/)+server(?:\/|$)|^@quintal\/(?:[^/]+\/)?server(?:\/|$)/,
     message:
       "Apps import the contracts, client, mobile and web entries, so they can't reach server code, which would ship server secrets and Node-only modules to phones and browsers. Keep what both sides need in src/contracts and import it from src/server, src/client, src/mobile and src/web.",
   },

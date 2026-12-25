@@ -18,11 +18,7 @@ export { createRevenueCat, type RevenueCatProject } from "./revenuecat.ts";
 export { getSubscriptionManagementRoute } from "./routes/get-subscription-management.ts";
 export { revenueCatWebhookRoute, revenueCatWebhookPath } from "./routes/revenuecat-webhook.ts";
 export { getSubscriptionRoute } from "./routes/get-subscription.ts";
-export {
-  subscriptionsContext,
-  subscriptionStatus,
-  type SubscriptionsDependencies,
-} from "./routes/shared.ts";
+export { subscriptionsContext, type SubscriptionsDependencies } from "./routes/shared.ts";
 export { subscriptionStore, trialReminderStore } from "./store.ts";
 export {
   remindTrialsEnding,

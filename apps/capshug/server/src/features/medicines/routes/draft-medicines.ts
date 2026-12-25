@@ -1,5 +1,5 @@
 import {
-  apiErrorSchema,
+  apiErrorWithAiSchema,
   draftMedicinesSchema,
   draftsFromReading,
   medicineDraftsSchema,
@@ -23,7 +23,7 @@ const route = createRoute({
       description: "What the AI read, one draft per medicine",
       content: { "application/json": { schema: medicineDraftsSchema } },
     },
-    ...describeErrors(apiErrorSchema, {
+    ...describeErrors(apiErrorWithAiSchema, {
       400: "The input is invalid",
       401: "Not signed in",
       402: "The account has no active subscription",

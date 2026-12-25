@@ -29,6 +29,7 @@ test("past the limit the request fails with ai_limit_reached and the reset date"
   const refused = generateForAccount(context, "account-1", request);
   await expect(refused).rejects.toMatchObject({
     code: "ai_limit_reached",
+    isReported: false,
     resetsAt: "2027-01-01T00:00:00.000Z",
   });
   expect(local.requests).toHaveLength(2);
@@ -55,6 +56,7 @@ test("a request the model fails doesn't count against the limit", async () => {
   local.unreachable = true;
   await expect(generateForAccount(context, "account-1", request)).rejects.toMatchObject({
     code: "ai_failed",
+    isReported: true,
   });
   expect(await aiUsageThisMonth(context, "account-1")).toMatchObject({ used: 0 });
   local.unreachable = false;

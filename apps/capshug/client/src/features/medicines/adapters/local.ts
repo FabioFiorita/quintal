@@ -45,7 +45,6 @@ import {
   restoreMedicine,
   resumeMedicine,
   setCourseEnd,
-  statusFor,
   suggestCatalogMedicines,
   unlockChapters,
   updateMedicine,
@@ -86,7 +85,7 @@ async function refusing<Result>(work: () => Promise<Result>): Promise<Result> {
   try {
     return await work();
   } catch (error) {
-    if (error instanceof MedicinesError) fail(statusFor[error.code], error.code);
+    if (error instanceof MedicinesError) fail(error.status, error.code);
     throw error;
   }
 }

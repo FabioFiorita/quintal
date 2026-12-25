@@ -1,4 +1,8 @@
-import { apiErrorSchema, chapterMilestoneSchema, rhythmChapterSchema } from "@capshug/contracts";
+import {
+  apiErrorWithAiSchema,
+  chapterMilestoneSchema,
+  rhythmChapterSchema,
+} from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { describeErrors } from "@quintal/api/server";
 import { medicineRoutes } from "../../medicines/routes/shared.ts";
@@ -18,7 +22,7 @@ const route = createRoute({
       description: "The chapter with its sentences",
       content: { "application/json": { schema: rhythmChapterSchema } },
     },
-    ...describeErrors(apiErrorSchema, {
+    ...describeErrors(apiErrorWithAiSchema, {
       400: "The input is invalid",
       401: "Not signed in",
       402: "Generating new text requires a subscription for this account",

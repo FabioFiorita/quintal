@@ -61,7 +61,6 @@ export {
   restoreMedicine,
   resumeMedicine,
   setCourseEnd,
-  statusFor,
   updateMedicine,
   type DoseMove,
   type MedicineRecord,

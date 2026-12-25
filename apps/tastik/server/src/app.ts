@@ -1,30 +1,9 @@
-import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
-import { cors } from "hono/cors";
-import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
-import { appVersionHeader, type AppVersionFile } from "@quintal/api/contracts";
-import { healthRoute, requestTask, requireAppVersion } from "@quintal/api/server";
-import {
-  accountRecoveryPaths,
-  tokenSessionHeader,
-  twoFactorCookieHeader,
-} from "@quintal/auth/contracts";
-import {
-  appleAppSiteAssociationRoute,
-  authRoute,
-  type AuthDependencies,
-} from "@quintal/auth/server";
-import {
-  getSubscriptionManagementRoute,
-  getSubscriptionRoute,
-  revenueCatWebhookRoute,
-  revenueCatWebhookPath,
-  SubscriptionsError,
-  subscriptionStatus,
-} from "@quintal/subscriptions/server";
-import { itemCreatedHeader, appleAppIds, phoneAppWebPaths, type ApiError } from "@tastik/contracts";
+import type { AppVersionFile } from "@quintal/api/contracts";
+import { apiDocument, serverApp } from "@quintal/server";
+import type { AuthDependencies } from "@quintal/auth/server";
+import { itemCreatedHeader, appleAppIds, phoneAppWebPaths } from "@tastik/contracts";
 import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
-import { AssistantsError, OAuthError } from "./features/assistants/domain.ts";
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
 import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
 import { denyConsentRoute } from "./features/assistants/routes/deny-consent.ts";
@@ -35,11 +14,7 @@ import { mcpRoute } from "./features/assistants/routes/mcp.ts";
 import { oauthConsentRoute } from "./features/assistants/routes/oauth-consent.ts";
 import { protectedResourceMetadataRoute } from "./features/assistants/routes/protected-resource-metadata.ts";
 import { registerClientRoute } from "./features/assistants/routes/register-client.ts";
-import {
-  assistantsStatus,
-  oauthStatus,
-  type AssistantsDependencies,
-} from "./features/assistants/routes/shared.ts";
+import type { AssistantsDependencies } from "./features/assistants/routes/shared.ts";
 import { uploadFileRoute } from "./features/assistants/routes/upload-file.ts";
 import { addAttachmentRoute } from "./features/attachments/routes/add-attachment.ts";
 import { attachmentFileRoute } from "./features/attachments/routes/attachment-file.ts";
@@ -50,7 +25,6 @@ import { setActiveListsRoute } from "./features/imports/routes/set-active-lists.
 import { getV4ImportRoute } from "./features/imports/routes/get-v4-import.ts";
 import { importV4Route } from "./features/imports/routes/import-v4.ts";
 import type { ImportsDependencies } from "./features/imports/routes/shared.ts";
-import { ListsError } from "./features/lists/domain.ts";
 import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -75,7 +49,7 @@ import { updatePreferencesRoute } from "./features/lists/routes/update-preferenc
 import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
-import { statusFor, type ListsDependencies } from "./features/lists/routes/shared.ts";
+import type { ListsDependencies } from "./features/lists/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
 import { acceptInvitationRoute } from "./features/sharing/routes/accept-invitation.ts";
@@ -101,31 +75,14 @@ type TastikBindings = ListsDependencies &
 
 export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: TastikBindings }>()
-    .route(
-      "/",
-      appleAppSiteAssociationRoute({ appIds: appleAppIds, appLinkPaths: phoneAppWebPaths }),
-    )
     .route("/", protectedResourceMetadataRoute)
     .route("/", authorizationServerMetadataRoute);
-  const app = site.basePath("/api");
-  app.use(
-    cors({
-      origin: [desktopOrigin],
-      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowHeaders: [
-        "authorization",
-        "content-type",
-        tokenSessionHeader,
-        twoFactorCookieHeader,
-        appVersionHeader,
-      ],
-      exposeHeaders: ["set-auth-token", twoFactorCookieHeader, itemCreatedHeader],
-      maxAge: 600,
-    }),
-  );
-  app.use(
-    requireAppVersion(appVersion, { open: [...accountRecoveryPaths, revenueCatWebhookPath] }),
-  );
+  const app = serverApp(site, {
+    appVersion,
+    phoneApp: { appIds: appleAppIds, appLinkPaths: phoneAppWebPaths },
+    origins: [desktopOrigin],
+    exposedHeaders: [itemCreatedHeader],
+  });
   app.use("/lists/:listId/*", async (context, next) => {
     await next();
     const listId = context.req.param("listId");
@@ -138,40 +95,6 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     }
   });
   return app
-    .onError((error, context) => {
-      if (error instanceof ListsError) {
-        return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
-      }
-      if (error instanceof SubscriptionsError) {
-        return context.json(
-          { error: error.code } satisfies ApiError,
-          subscriptionStatus[error.code],
-        );
-      }
-      if (error instanceof AssistantsError) {
-        return context.json({ error: error.code } satisfies ApiError, assistantsStatus[error.code]);
-      }
-      if (error instanceof OAuthError) {
-        return context.json(
-          { error: error.code, error_description: error.message },
-          oauthStatus[error.code],
-          { "cache-control": "no-store" },
-        );
-      }
-      if (error instanceof AiError) {
-        if (error.code === "ai_failed") {
-          reportRequestError(context.env.reporting, requestTask(context), error);
-        }
-        return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
-      }
-      reportRequestError(context.env.reporting, requestTask(context), error);
-      throw error;
-    })
-    .route("/", healthRoute(appVersion.version))
-    .route("/", authRoute)
-    .route("/", revenueCatWebhookRoute)
-    .route("/", getSubscriptionRoute)
-    .route("/", getSubscriptionManagementRoute)
     .route("/", listListsRoute)
     .route("/", createListRoute)
     .route("/", describeListRoute)
@@ -227,9 +150,4 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", uploadFileRoute);
 }
 
-export function openApiDocument() {
-  return createApp().getOpenAPI31Document({
-    openapi: "3.1.0",
-    info: { title: "Tastik API", version: "1.0.0" },
-  });
-}
+export const openApiDocument = () => apiDocument(createApp(), "Tastik API");

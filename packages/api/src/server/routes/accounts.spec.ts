@@ -1,17 +1,9 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { describe, expect, test } from "vitest";
-import { requireAccount, type AccountEnv, type AccountRefusal } from "./accounts.ts";
+import { CodedError } from "../../contracts/rules.ts";
+import { requireAccount, type AccountEnv } from "./accounts.ts";
 import { guardedRoutes } from "./guards.ts";
 import { jsonBody, validatedRoutes } from "./shared.ts";
-
-class Refused extends Error {
-  readonly code: AccountRefusal;
-
-  constructor(code: AccountRefusal) {
-    super(code);
-    this.code = code;
-  }
-}
 
 const answered = { 200: { description: "Who asked, and what for" } };
 const read = createRoute({ method: "get", path: "/things", responses: answered });
@@ -25,7 +17,7 @@ const change = createRoute({
 function app({ signedIn = "ana", changesLeft = true, closed = false } = {}) {
   const steps: string[] = [];
   const routes = guardedRoutes(validatedRoutes<AccountEnv, "invalid_input">(), [
-    requireAccount((code) => new Refused(code)),
+    requireAccount(),
     async (context, next) => {
       steps.push(`second guard for ${context.var.accountId}`);
       if (closed) return context.json({ error: "closed" }, 403);
@@ -42,7 +34,7 @@ function app({ signedIn = "ana", changesLeft = true, closed = false } = {}) {
       return context.json({ accountId: context.var.accountId, name });
     });
   routes.onError((error, context) => {
-    if (error instanceof Refused) return context.json({ error: error.code }, 418);
+    if (error instanceof CodedError) return context.json(error.body, error.status);
     throw error;
   });
   const env = {
@@ -89,7 +81,7 @@ describe("routes that need an account", () => {
   test("refuse every route without an account, before counting anything", async () => {
     const { steps, read, change } = app({ signedIn: "" });
     for (const answer of [await read(), await change({ name: "Milk" })]) {
-      expect(answer.status).toBe(418);
+      expect(answer.status).toBe(401);
       expect(await answer.json()).toEqual({ error: "not_signed_in" });
     }
     expect(steps).toEqual([]);

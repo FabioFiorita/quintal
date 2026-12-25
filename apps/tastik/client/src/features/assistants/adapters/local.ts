@@ -9,7 +9,6 @@ import {
 import {
   approveConsent,
   AssistantsError,
-  assistantsStatus,
   clientAsking,
   connectedAssistants,
   denyConsent,
@@ -40,7 +39,7 @@ export function localAssistants({ world: { tables }, begin, now, newId }: LocalS
     try {
       return await work(accountId);
     } catch (error) {
-      if (error instanceof AssistantsError) fail(assistantsStatus[error.code], error.code);
+      if (error instanceof AssistantsError) fail(error.status, error.code);
       throw error;
     }
   }

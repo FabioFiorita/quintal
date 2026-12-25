@@ -1,7 +1,6 @@
 export {
   approveConsent,
   AssistantsError,
-  assistantsStatus,
   clientAsking,
   connectedAssistants,
   denyConsent,
@@ -54,7 +53,6 @@ export {
   moveItem,
   renameTag,
   search,
-  statusFor,
   tagIdNamed,
   updateAccountPreferences,
   updateItem,

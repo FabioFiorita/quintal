@@ -94,14 +94,12 @@ export const newItemDefaults = {
 } as const;
 
 export const listsErrorCodes = [
-  "not_signed_in",
   "invalid_input",
   "list_not_found",
   "item_not_found",
   "item_kind_not_allowed",
   "list_limit_reached",
   "item_limit_reached",
-  "too_many_changes",
   "id_taken",
   "item_changed",
   "tag_not_found",

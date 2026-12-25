@@ -906,6 +906,9 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
+      '@quintal/server':
+        specifier: workspace:*
+        version: link:../../../packages/server
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -1083,9 +1086,6 @@ importers:
 
   apps/tastik/contracts:
     dependencies:
-      '@quintal/ai':
-        specifier: workspace:*
-        version: link:../../../packages/ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
@@ -1401,6 +1401,9 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
+      '@quintal/server':
+        specifier: workspace:*
+        version: link:../../../packages/server
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -1650,6 +1653,9 @@ importers:
 
   packages/ai:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth
@@ -1675,9 +1681,6 @@ importers:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@quintal/api':
-        specifier: workspace:*
-        version: link:../api
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -2182,11 +2185,45 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/server:
+    dependencies:
+      '@hono/zod-openapi':
+        specifier: 'catalog:'
+        version: 1.6.4(hono@5.0.3)(zod@4.6.7)
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../integrations
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../subscriptions
+      hono:
+        specifier: 'catalog:'
+        version: 5.0.3
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
   packages/subscriptions:
     dependencies:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.4(hono@5.0.3)(zod@4.6.7)
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../api

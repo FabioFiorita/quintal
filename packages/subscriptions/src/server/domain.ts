@@ -1,13 +1,14 @@
+import { CodedError } from "@quintal/api/contracts/rules";
 import type { PlanPeriod, Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
 
-export class SubscriptionsError extends Error {
-  readonly code: SubscriptionErrorCode;
+const statusFor: Record<SubscriptionErrorCode, 402 | 503> = {
+  subscription_required: 402,
+  subscription_check_failed: 503,
+};
 
-  constructor(code: SubscriptionErrorCode) {
-    super(code);
-    this.name = "SubscriptionsError";
-    this.code = code;
-  }
+export class SubscriptionsError extends CodedError<SubscriptionErrorCode> {
+  override name = "SubscriptionsError";
+  readonly status = statusFor[this.code];
 }
 
 export interface Entitlement {
