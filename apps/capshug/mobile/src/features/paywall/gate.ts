@@ -5,9 +5,9 @@ import {
   subscriptionQueryOptions,
 } from "@capshug/client";
 import { basicMedicineLimit, hasBasicTracking, hasImportedMedicines } from "@capshug/contracts";
+import { openPaywall } from "@quintal/subscriptions/mobile";
 import { useQuery } from "@tanstack/react-query";
 import { firstAnswerPending } from "../../ui/index.ts";
-import { openPaywall } from "./refusal.ts";
 
 function allow(allowed: boolean) {
   return function whenAllowed<Args extends unknown[]>(action: (...args: Args) => unknown) {

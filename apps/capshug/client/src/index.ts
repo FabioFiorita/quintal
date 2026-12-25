@@ -111,7 +111,6 @@ export const {
   subscriptionQueryOptions,
 
   useNewId,
-  useRefreshSubscription,
 
   useSession,
 

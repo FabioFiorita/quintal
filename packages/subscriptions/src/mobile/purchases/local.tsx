@@ -1,21 +1,17 @@
 import { Pressable, Text, View } from "react-native";
 import type { PurchasesUserId } from "../../client/purchases-user.ts";
+import type { PlanPeriod } from "../../contracts/codes.pure.ts";
+import { useSubscriptionLanguage } from "../language.ts";
 import type { PaywallEvents, PaywallProps, PlanChoice, Purchases } from "./purchases.ts";
 
 export type LocalOutcome = "bought" | "cancelled" | "failed";
 type LocalRestoreOutcome = "failed";
 
-export interface LocalPaywallLabels {
-  yearly: string;
-  monthly: string;
-  restore: string;
-}
-
 export function createLocalPurchases({
-  labels,
+  prices,
   onBought,
 }: {
-  labels: LocalPaywallLabels;
+  prices: Readonly<Record<PlanPeriod, string>>;
   onBought?: () => void;
 }) {
   const bought: { user: PurchasesUserId; period: PlanChoice["period"] }[] = [];
@@ -25,8 +21,8 @@ export function createLocalPurchases({
   let restorable = false;
 
   const plans = [
-    { period: "yearly", freeTrial: true, label: labels.yearly },
-    { period: "monthly", freeTrial: false, label: labels.monthly },
+    { period: "yearly", freeTrial: true, label: "paywall.yearlyTrial" },
+    { period: "monthly", freeTrial: false, label: "paywall.monthly" },
   ] as const;
 
   function buy(plan: PlanChoice, events: PaywallEvents) {
@@ -60,6 +56,7 @@ export function createLocalPurchases({
   }
 
   function Paywall({ variables = {}, ...events }: PaywallProps) {
+    const { t } = useSubscriptionLanguage();
     return (
       <View className="flex-1 justify-center gap-3 px-4">
         {Object.entries(variables).map(([name, value]) => (
@@ -71,20 +68,22 @@ export function createLocalPurchases({
           <Pressable
             key={plan.period}
             accessibilityRole="button"
-            accessibilityLabel={label}
+            accessibilityLabel={t(label, { price: prices[plan.period] })}
             onPress={() => buy(plan, events)}
             className="min-h-12 justify-center rounded-4xl border border-border px-5"
           >
-            <Text className="font-sans text-foreground">{label}</Text>
+            <Text className="font-sans text-foreground">
+              {t(label, { price: prices[plan.period] })}
+            </Text>
           </Pressable>
         ))}
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={labels.restore}
+          accessibilityLabel={t("paywall.restore")}
           onPress={() => restoreFromPaywall(events)}
           className="min-h-11 items-center justify-center"
         >
-          <Text className="font-sans text-muted-foreground">{labels.restore}</Text>
+          <Text className="font-sans text-muted-foreground">{t("paywall.restore")}</Text>
         </Pressable>
       </View>
     );

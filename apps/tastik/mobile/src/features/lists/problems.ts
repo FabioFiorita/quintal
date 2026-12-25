@@ -1,6 +1,5 @@
-import { accountProblem } from "@quintal/auth/client";
 import { dayAndMonth } from "@quintal/i18n/days";
-import { requiresSubscription } from "@quintal/subscriptions/client";
+import { requiresSubscription, subscriptionProblem } from "@quintal/subscriptions/client";
 import { refusal } from "@tastik/client";
 import { nameSchema, type ApiErrorCode } from "@tastik/contracts";
 import { type Locale, type Translate, type TranslationKey } from "@tastik/i18n";
@@ -16,7 +15,6 @@ const messages = {
   tag_limit_reached: "tags.limitReached",
   invalid_input: "lists.invalidName",
   subscription_required: "paywall.changeRequired",
-  subscription_check_failed: "subscription.checkFailed",
   forbidden: "sharing.error.forbidden",
   email_not_verified: "sharing.error.email_not_verified",
   already_on_list: "sharing.error.already_on_list",
@@ -37,7 +35,7 @@ export function problemMessage(
 ): string {
   const code = refusal(error)?.error;
   if (code !== undefined && hasMessage(code)) return t(messages[code]);
-  const problem = accountProblem(error);
+  const problem = subscriptionProblem(error);
   return t(problem === "app.unexpectedError" ? fallback : problem);
 }
 

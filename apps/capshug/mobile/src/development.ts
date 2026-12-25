@@ -11,7 +11,7 @@ import type { OldAppData } from "@quintal/import/device";
 import { createDevelopmentOldAppData } from "@quintal/import/device/local";
 import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
 import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
-import type { Locale } from "@capshug/i18n";
+import { pricing, type Locale } from "@capshug/i18n";
 import { randomUUID } from "expo-crypto";
 import {
   sampleBoxPhoto,
@@ -34,7 +34,6 @@ import type { AlarmClock } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { localPaywallLabels } from "./integrations/purchases/local.ts";
 import { deviceTimeZone } from "./server.ts";
 
 let localClient: LocalCapshugClient | undefined;
@@ -47,7 +46,7 @@ let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
 
 export function developmentPurchases(locale: Locale) {
   localPurchases = createLocalPurchases({
-    labels: localPaywallLabels(locale),
+    prices: pricing(locale),
     onBought: subscribeLocalClient,
   });
   return localPurchases.purchases;

@@ -4,7 +4,7 @@ import { createAnalytics } from "./integrations/analytics/events.ts";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
-import type { Locale } from "@tastik/i18n";
+import { pricing, type Locale } from "@tastik/i18n";
 import { createLocalTastikClient } from "@tastik/client/local";
 import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
@@ -20,7 +20,6 @@ import { oldTastikPhones } from "./features/import/fixtures.ts";
 import { tastikDevTools } from "./development-tools.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { localPaywallLabels } from "./integrations/purchases/local.ts";
 
 const developmentDictation = "Oat milk";
 
@@ -34,7 +33,7 @@ let localPurchases: ReturnType<typeof createLocalPurchases> | undefined;
 
 export function developmentPurchases(locale: Locale) {
   localPurchases = createLocalPurchases({
-    labels: localPaywallLabels(locale),
+    prices: pricing(locale),
     onBought: subscribeLocalClient,
   });
   return localPurchases.purchases;

@@ -4,7 +4,6 @@ import { MenuTapGuard } from "@quintal/apple/mobile/menu-tap-guard";
 import { pickLocale } from "@quintal/i18n/locales";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
-  createTastikQueryClient,
   keepOffline,
   onUnseenRemovalFailure,
   sessionQueryOptions,
@@ -21,7 +20,7 @@ import { IntegrationsProvider, useIntegrations } from "../integrations/provider.
 import { startIntegrations } from "../integrations/startup.ts";
 import { changeProblem, problemMessage } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
-import { OpenPaywallOnRefusal } from "../features/paywall/open-on-refusal.tsx";
+import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { UnexpectedErrorScreen } from "../features/unexpected-error/screen.tsx";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
@@ -53,7 +52,7 @@ refetchWhenAppReturns();
 followNetwork();
 const { client, server, keepsData, versionGate } = startClient(locale);
 
-const queryClient = createTastikQueryClient(client);
+const queryClient = createAppQueryClient(client);
 integrations.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 onUnseenRemovalFailure(queryClient, (error) => {
@@ -92,7 +91,6 @@ function Navigator() {
     <EntryGate signedIn={signedIn} verified={verified}>
       {({ signsIn, confirmsEmail, ready, reads, welcomes, firstScreen }) => (
         <>
-          <OpenPaywallOnRefusal />
           <KeepFirstScreenUnder
             sheets={sheetsOverFirstScreen}
             firstScreen={firstScreen}

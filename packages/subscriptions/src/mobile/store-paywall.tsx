@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import type { Session } from "@quintal/auth/contracts";
+import { AccountButton } from "@quintal/auth/mobile";
 import {
   Button,
   ErrorState,
@@ -14,8 +15,9 @@ import {
 import { purchasesUserId, type PurchasesUserId } from "../client/purchases-user.ts";
 import type { PlanPeriod } from "../contracts/codes.pure.ts";
 import type { Subscription } from "../contracts/schemas.ts";
+import { subscriptionProblem } from "../client/subscription-problem.ts";
+import { useSubscriptionLanguage } from "./language.ts";
 import type { PaywallVariables, Purchases } from "./purchases/purchases.ts";
-import type { SubscriptionScreenKey, TranslateSubscriptionScreen } from "./wording.ts";
 
 export interface PaywallAnalytics {
   purchaseStarted(properties: { period: PlanPeriod }): void;
@@ -41,25 +43,22 @@ export interface StorePaywallProps {
   variables: PaywallVariables | undefined;
   check: SubscriptionCheck;
   analytics: PaywallAnalytics;
-  translate: TranslateSubscriptionScreen;
-  checkFailure: (error: unknown) => string;
-  accountButton?: ReactNode;
+  accountHeader?: boolean;
   onPurchased?: () => void;
   onSubscribed?: () => void;
 }
 
 export function StorePaywall({ session, variables, ...paywall }: StorePaywallProps) {
-  if (!session || !variables) {
-    return <Loading label={paywall.translate("app.title", { date: "" })} />;
-  }
+  const { t } = useSubscriptionLanguage();
+  if (!session || !variables) return <Loading label={t("app.title")} />;
   return <AccountPaywall {...paywall} account={purchasesUserId(session)} variables={variables} />;
 }
 
-function AccountHeader({ button }: { button: ReactNode }) {
+function AccountHeader() {
   if (!useFirstInStack()) return null;
   return (
     <FloatingHeader>
-      <StepRow left={button} />
+      <StepRow left={<AccountButton />} />
     </FloatingHeader>
   );
 }
@@ -71,17 +70,15 @@ function AccountPaywall({
   variables,
   check,
   analytics,
-  translate,
-  checkFailure,
-  accountButton,
+  accountHeader = true,
   onPurchased,
   onSubscribed,
 }: Omit<StorePaywallProps, "session" | "variables"> & {
   account: PurchasesUserId;
   variables: PaywallVariables;
 }) {
-  const t = (key: SubscriptionScreenKey) => translate(key, { date: "" });
-  const header = accountButton ? <AccountHeader button={accountButton} /> : null;
+  const { t } = useSubscriptionLanguage();
+  const header = accountHeader ? <AccountHeader /> : null;
   const [problem, setProblem] = useState<Problem>();
   const [storeBusy, setStoreBusy] = useState(false);
   const loggedIn = useQuery({
@@ -112,7 +109,7 @@ function AccountPaywall({
   const message = problem
     ? t(`paywall.${problem}`)
     : check.isError
-      ? checkFailure(check.error)
+      ? t(subscriptionProblem(check.error))
       : check.data?.active === false
         ? t("paywall.notYet")
         : undefined;

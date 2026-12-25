@@ -1,6 +1,6 @@
 import { dayAndMonth } from "@quintal/i18n/days";
+import { openPaywall } from "@quintal/subscriptions/mobile";
 import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
-import { openPaywall } from "../paywall/refusal.ts";
 
 export function SubscriptionEnded({
   today,

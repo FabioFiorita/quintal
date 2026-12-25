@@ -25,7 +25,7 @@ export interface ReviewPromptOptions {
   readonly review: StoreReview;
   readonly storage: ReviewStorage;
   readonly rule: ReviewRule;
-  readonly now: () => Date;
+  readonly now?: () => Date;
 }
 
 export interface ReviewPrompt {
@@ -74,7 +74,7 @@ export function createReviewPrompt({
   review,
   storage,
   rule,
-  now,
+  now = () => new Date(),
 }: ReviewPromptOptions): ReviewPrompt {
   const minActions = rule.minActions ?? 10;
   const cooldownDays = rule.cooldownDays ?? 180;

@@ -7,7 +7,7 @@ import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { OnboardingScreen } from "../onboarding/screen.tsx";
 import { EntryGate } from "./entry-gate.tsx";
-import { PaywallScreen } from "./screen.tsx";
+import { PaywallScreen } from "./screens.ts";
 
 function App({ paywallOverToday = false }: { paywallOverToday?: boolean }) {
   const session = useSession();

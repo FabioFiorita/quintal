@@ -46,7 +46,6 @@ checkPhoneRelease({
     "mobile/src/integrations/photo-picker/local.ts",
     "mobile/src/development-drafts.ts",
     "subscriptions/src/mobile/purchases/local.tsx",
-    "mobile/src/integrations/purchases/local.ts",
     "mobile/src/integrations/notifications/local.ts",
     "integrations/src/review/local.ts",
     "import/src/device/local.ts",

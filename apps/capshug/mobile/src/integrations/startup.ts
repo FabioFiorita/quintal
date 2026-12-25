@@ -13,7 +13,7 @@ import type { Haptics } from "@quintal/integrations/haptics";
 import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { startReporting } from "@quintal/integrations/mobile/start-reporting";
-import type { ReviewPrompt } from "@quintal/integrations/review";
+import { createReviewPrompt, type ReviewPrompt } from "@quintal/integrations/review";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
@@ -28,7 +28,7 @@ import type { PhotoPicker } from "./photo-picker/photos.ts";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
-import { startReviewPrompt } from "./review/prompt.ts";
+import { reviewRule } from "./review.ts";
 import { createExpoSharing } from "./share/expo.ts";
 import type { FileSharing } from "./share/share.ts";
 
@@ -113,7 +113,7 @@ export function startIntegrations(locale: Locale): Integrations {
         onPhone.nativeSignIn,
         process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim(),
       ),
-      reviewPrompt: startReviewPrompt(review, AsyncStorage),
+      reviewPrompt: createReviewPrompt({ review, storage: AsyncStorage, rule: reviewRule }),
       devTools: development().developmentDevTools(firstRun.onboarding, firstRun.firstMedicine),
     };
   }
@@ -135,6 +135,6 @@ export function startIntegrations(locale: Locale): Integrations {
     photos: createExpoPhotos(),
     notifications: phoneNotifications(),
     alarms: phoneAlarms(),
-    reviewPrompt: startReviewPrompt(review, AsyncStorage),
+    reviewPrompt: createReviewPrompt({ review, storage: AsyncStorage, rule: reviewRule }),
   };
 }
