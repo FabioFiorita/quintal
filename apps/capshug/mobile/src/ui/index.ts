@@ -5,7 +5,7 @@ export { atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
 export { DateField, MonthCalendar, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";
-export { Bubbles, ColorDot, Level, type PackColor } from "./blister.tsx";
+export { Bubbles, Level } from "./blister.tsx";
 export { DetailLines, detailList, DoseName, Facts, type Details } from "./dose-name.tsx";
 export { LateTime } from "./late-time.tsx";
 export { MedicineMark, type MarkForm } from "./medicine-mark.tsx";

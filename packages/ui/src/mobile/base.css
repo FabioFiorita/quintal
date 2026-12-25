@@ -15,4 +15,14 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-mark-stone: var(--mark-stone);
+  --color-mark-red: var(--mark-red);
+  --color-mark-orange: var(--mark-orange);
+  --color-mark-amber: var(--mark-amber);
+  --color-mark-green: var(--mark-green);
+  --color-mark-teal: var(--mark-teal);
+  --color-mark-sky: var(--mark-sky);
+  --color-mark-blue: var(--mark-blue);
+  --color-mark-violet: var(--mark-violet);
+  --color-mark-pink: var(--mark-pink);
 }

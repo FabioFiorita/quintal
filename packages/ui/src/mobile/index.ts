@@ -51,6 +51,7 @@ export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
+export { ColorPicker, Mark, markFills, type MarkColor } from "./mark.tsx";
 export {
   HeaderActions,
   MenuSheet,

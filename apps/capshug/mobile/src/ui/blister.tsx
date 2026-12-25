@@ -1,29 +1,14 @@
-import { Exit } from "@quintal/ui/mobile";
+import { Exit, markFills, type MarkColor } from "@quintal/ui/mobile";
 import { View } from "react-native";
-
-const fills = {
-  red: "bg-medicine-red",
-  orange: "bg-medicine-orange",
-  amber: "bg-medicine-amber",
-  green: "bg-medicine-green",
-  teal: "bg-medicine-teal",
-  sky: "bg-medicine-sky",
-  blue: "bg-medicine-blue",
-  violet: "bg-medicine-violet",
-  pink: "bg-medicine-pink",
-  stone: "bg-medicine-stone",
-} as const;
-
-export type PackColor = keyof typeof fills;
 
 function sizeOf(small: boolean) {
   return small ? "size-4" : "size-5";
 }
 
-function FullBubble({ color, pops, small }: { color: PackColor; pops: boolean; small: boolean }) {
+function FullBubble({ color, pops, small }: { color: MarkColor; pops: boolean; small: boolean }) {
   const bubble = (
     <View
-      className={`${sizeOf(small)} rounded-full border border-b-2 border-shade/25 p-[3px] ${fills[color]}`}
+      className={`${sizeOf(small)} rounded-full border border-b-2 border-shade/25 p-[3px] ${markFills[color]}`}
     >
       <View className={`${small ? "size-1" : "size-1.5"} rounded-full bg-gloss/70`} />
     </View>
@@ -50,7 +35,7 @@ export function Bubbles({
 }: {
   full: number;
   rows: readonly (readonly number[])[];
-  color: PackColor;
+  color: MarkColor;
   label: string;
   quiet?: boolean;
   pops?: boolean;
@@ -92,7 +77,7 @@ export function Level({
   quiet = false,
 }: {
   fraction: number;
-  color: PackColor;
+  color: MarkColor;
   label: string;
   quiet?: boolean;
 }) {
@@ -103,13 +88,9 @@ export function Level({
       className={`h-3 overflow-hidden rounded-full bg-muted ${quiet ? "opacity-50" : ""}`}
     >
       <View
-        className={`h-full rounded-full ${fills[color]}`}
+        className={`h-full rounded-full ${markFills[color]}`}
         style={{ width: `${Math.round(Math.min(Math.max(fraction, 0), 1) * 100)}%` }}
       />
     </View>
   );
-}
-
-export function ColorDot({ color }: { color: PackColor }) {
-  return <View className={`size-7 rounded-full ${fills[color]}`} />;
 }
