@@ -304,6 +304,14 @@ describe("Capshug's Medicines screen", () => {
     expect(await client.listMedicines()).toEqual([]);
   });
 
+  test("MED-6: a swipe archives", async () => {
+    const { client } = await show(<MedicinesRoute />, {
+      before: (client) => add(client, { name: "Losartana", form: "pill" }),
+    });
+    await page.getByRole("button", { name: "Archive", exact: true }).click();
+    await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "archived" }]);
+  });
+
   test("the empty state and the header both open the form to add a medicine", async () => {
     await show(<MedicinesRoute />);
     await expect.element(page.getByText("No medicines yet")).toBeVisible();

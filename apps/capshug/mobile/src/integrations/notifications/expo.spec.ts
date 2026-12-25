@@ -392,7 +392,9 @@ describe("expo notifications", () => {
   test("REM-17: the old app's alarms stay cancelled across launches, and the app's own alarms stay", async () => {
     const storage = memoryStorage();
     phone.alarms = ["1d6f0b52-3c1e-4f0a-9a57-1c2b3d4e5f60"];
-    await createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders();
+    const firstLaunch = createExpoNotifications({ storage, newId, criticalAlerts: false });
+    expect(await firstLaunch.hasOldAppReminders()).toBe(true);
+    await firstLaunch.clearOldAppReminders();
     expect(phone.alarms).toEqual([]);
     phone.alarms = ["3f8b2d74-5e3a-4b2c-9c79-3e4d5f6a7b82"];
     await createExpoNotifications({ storage, newId, criticalAlerts: false }).clearOldAppReminders();

@@ -22,7 +22,7 @@ const rows = [
   "123|TYLENOL OLD|Oral Pill||TRUE|11",
   "456|TYLENOL HIDDEN|Oral Pill|C||12",
 ];
-function archive(release: string, medicines = rows) {
+function archive(release: string, medicines = rows, ingredients: string[] = []) {
   return zipSync({
     [`RxTerms${release}.txt`]: strToU8(
       ["RXCUI|DISPLAY_NAME|ROUTE|SUPPRESS_FOR|IS_RETIRED|SXDG_RXCUI", ...medicines].join("\r\n"),
@@ -31,6 +31,7 @@ function archive(release: string, medicines = rows) {
       [
         "RXCUI|INGREDIENT|ING_RXCUI",
         ...rows.map((row) => row.split("|")[0] + "|acetaminophen|161"),
+        ...ingredients,
       ].join("\n"),
     ),
   });
@@ -69,7 +70,8 @@ test("skips an unchanged release and keeps the last good catalog until a replace
 });
 
 test("uses the name group across strengths, normalizes the name and excludes suppressed and retired drugs", () => {
-  expect(readRxTermsFile(archive("202612"), "202612")).toMatchObject([
+  const combined = archive("202612", rows, ["828557|caffeine|1886"]);
+  expect(readRxTermsFile(combined, "202612")).toMatchObject([
     {
       rxcui: "1187315",
       name: "Tylenol (Oral Pill)",
@@ -77,7 +79,7 @@ test("uses the name group across strengths, normalizes the name and excludes sup
       activeIngredient: "acetaminophen",
     },
     { rxcui: "1187310" },
-    { rxcui: "1296526" },
+    { rxcui: "1296526", activeIngredient: "acetaminophen, caffeine" },
   ]);
   const aliases = readRxTermsFile(
     archive("202612", ["1738139|TYLENOL XR (Oral Pill)|Oral Pill|||1187315", ...rows]),

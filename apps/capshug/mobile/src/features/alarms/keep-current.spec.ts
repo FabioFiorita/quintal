@@ -167,14 +167,15 @@ test("REM-9: the next three days of Alarm doses ring on this phone, which tells 
   keeping.stop();
 });
 
-test("REM-9: the server learns which doses are covered when iOS answers with the ids in capitals", async () => {
+test("REM-9: only doses whose alarm iOS scheduled are reported as covered, though it answers in capitals", async () => {
   const { client, alarms, keeping, reports } = setUp();
   const replace = alarms.clock.replace.bind(alarms.clock);
-  alarms.clock.replace = async (planned) => (await replace(planned)).map((id) => id.toUpperCase());
+  alarms.clock.replace = async (planned) =>
+    (await replace(planned.slice(1))).map((id) => id.toUpperCase());
   await addMedicines(client);
   await register(client);
   await keeping.refresh();
-  expect(alarms.scheduled()).toHaveLength(threeDays.length);
+  expect(times(alarms)).toEqual(threeDays.slice(1));
   expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
   keeping.stop();
 });

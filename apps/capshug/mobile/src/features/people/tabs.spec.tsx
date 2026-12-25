@@ -128,6 +128,31 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await expect.element(heading("Mãe")).toBeVisible();
   });
 
+  test("one person's day leaves out the others' as-needed medicines and taken doses", async () => {
+    await show(<TodayRoute />, {
+      ...here,
+      before: async (local) => {
+        await add(local, "Omeprazol", ["08:00"]);
+        const { id: personId } = await local.createPerson({ id: local.newId(), name: "Mãe" });
+        await add(local, "Losartana", ["08:00"], { personId });
+        const schedules = () => [
+          { id: local.newId(), kind: "as_needed", startsOn: today } as const,
+        ];
+        await add(local, "Dipirona", [], { personId, schedules: schedules() });
+        await add(local, "Dorflex", [], { schedules: schedules() });
+        vi.setSystemTime(at(8, 4));
+      },
+    });
+    await button("Take Losartana, Mãe").click();
+    const taken = page.getByRole("button", { name: /Losartana.*Taken at/ });
+    await expect.element(taken).toBeVisible();
+    await expect.element(page.getByText("Dipirona")).toBeVisible();
+    await button("Me").click();
+    await expect.element(button("Take Dorflex")).toBeVisible();
+    await expect.element(taken).not.toBeInTheDocument();
+    await expect.element(page.getByText("Dipirona")).not.toBeInTheDocument();
+  });
+
   test("tapping a dose reminder opens Today on everyone, so it shows the dose it was about", async () => {
     const opened = vi.spyOn(Linking, "openURL");
     function TodayWithReminders() {
@@ -211,7 +236,7 @@ describe("PPL-2: the tabs with several people in one account", () => {
     const { client } = await show(<ReportsRoute />, { ...here, before: morning });
     const rhythm = vi.spyOn(client, "rhythm");
     const report = vi.spyOn(client, "report");
-    const mother = (await client.people()).find(({ name }) => name === "Mãe");
+    const [self, mother] = await client.people();
     await expect.element(heading("Achievements")).toBeVisible();
     await button("Mãe").click();
     await expect.element(button("Rhythm")).toBeVisible();
@@ -220,6 +245,8 @@ describe("PPL-2: the tabs with several people in one account", () => {
     await button("Report").click();
     await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: mother?.id });
     await expect.element(button("Medicine, All medicines")).toBeVisible();
+    await button("Me").click();
+    await expect.poll(() => report.mock.calls.at(-1)?.[0]).toMatchObject({ personId: self?.id });
   });
 
   test("Your rhythm says when another person has no doses yet", async () => {

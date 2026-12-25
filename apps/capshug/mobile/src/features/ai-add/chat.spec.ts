@@ -1,5 +1,6 @@
 import type { MedicineDraft, MedicineDrafts } from "@capshug/contracts";
 import { read as losartana } from "@capshug/contracts/testing";
+import { translator } from "@capshug/i18n";
 import { expect, test } from "vitest";
 import { createInput } from "../medicine-form/draft.ts";
 import {
@@ -14,6 +15,7 @@ import {
   withWeekdays,
   type ChatMedicine,
 } from "./chat.ts";
+import { factsOf } from "./chat-wording.ts";
 
 const today = "2026-12-04";
 
@@ -79,6 +81,22 @@ test("it asks for what is missing in order, and only a lone medicine is asked ho
   expect(schedulesOf(medicine)).toMatchObject([
     { kind: "times", unit: "week", weekdays: [1], times: [{ time: "08:00", amount: 1 }] },
   ]);
+});
+
+test("the answered dose keeps the one typed by hand, and different doses are listed by time", () => {
+  const [read] = chatOf(draft({ amount: null }));
+  const schedules = read!.draft.schedules.map((schedule) => ({
+    ...schedule,
+    times: schedule.times.map((row, at) => (at === 0 ? { ...row, amount: "2" } : row)),
+  }));
+  const { draft: whole } = withAmount({ ...read!, draft: { ...read!.draft, schedules } }, 1, "en");
+  const checked = createInput(whole, "medicine", today);
+  if (!checked.ok) throw new Error("The medicine should be complete.");
+  const facts = factsOf(translator("en"), "en", (time) => time, whole, checked.input);
+  expect(facts).toContainEqual({
+    label: "Times",
+    value: "Every day at 08:00 (2 pills) and 20:00 (1 pill)",
+  });
 });
 
 test("when a second medicine is missing something, the question is about that one", () => {

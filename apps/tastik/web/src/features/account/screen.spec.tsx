@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
@@ -234,6 +234,23 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect
       .element(dialog.getByRole("link", { name: "Manage subscription" }))
       .not.toBeInTheDocument();
+  });
+
+  test("a subscription with no page to manage it is never sold again", async () => {
+    open("/account", {
+      before: (client) =>
+        vi.spyOn(client, "subscriptionManagement").mockResolvedValue({
+          store: null,
+          renews: false,
+          url: null,
+          plan: null,
+          trial: false,
+        }),
+    });
+    await tab("Subscription").click();
+    const panel = page.getByRole("tabpanel");
+    await expect.element(panel.getByText("Your subscription has no end date.")).toBeVisible();
+    expect(panel.getByRole("link").elements()).toHaveLength(0);
   });
 
   test("without a subscription there is nothing to manage, and Subscribe opens the plans", async () => {

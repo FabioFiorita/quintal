@@ -162,6 +162,27 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
   expect({ medicines: medicines(), day: day() }).toEqual(before);
 });
 
+test("a take that fails leaves the newer one on screen", async () => {
+  const { client, queryClient, day } = await openToday();
+  const [first, second] = day().groups.flatMap(({ doses }) => doses);
+  const refusal = Promise.withResolvers<never>();
+  const sent = vi
+    .spyOn(client, "takeDoses")
+    .mockImplementationOnce(() => refusal.promise)
+    .mockImplementationOnce(() => new Promise(() => undefined));
+  const take = ({ id, version } = first!) =>
+    send(queryClient, takeDosesMutationOptions(client), {
+      doses: [{ id, version }],
+      takenAt: "2026-12-04T10:00:00.000Z",
+    });
+  take().catch(() => undefined);
+  void take(second);
+  await vi.waitFor(() => expect(day().done).toHaveLength(2));
+  refusal.reject(new CapshugApiError(409, { error: "dose_changed" }));
+  await vi.waitFor(() => expect(sent).toHaveBeenCalledTimes(2));
+  expect(day().done.map(({ id }) => id)).toContain(second!.id);
+});
+
 test("pausing and archiving move the medicine at once and keep the server's answer", async () => {
   const { client, queryClient, losartana, vitamin, medicines } = await openToday();
   expect(named(medicines())).toEqual(["Losartana active", "Vitamina D active"]);

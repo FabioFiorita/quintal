@@ -30,6 +30,18 @@ describe("editing a list on the phone", () => {
     },
   );
 
+  test("renaming a list keeps its checkboxes hidden", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <EditListScreen listId={listId} />} />,
+      { lists: [{ name: "Trip", kind: "simple", hideCheckboxes: true }] },
+    );
+    await page.getByRole("textbox", { name: "List name" }).fill("Journey");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .poll(() => client.listLists())
+      .toMatchObject([{ name: "Journey", hideCheckboxes: true }]);
+  });
+
   test("keeps a newer list kind when saving only the name", async () => {
     const { client } = await show(
       <FirstList screen={(listId) => <EditListScreen listId={listId} />} />,

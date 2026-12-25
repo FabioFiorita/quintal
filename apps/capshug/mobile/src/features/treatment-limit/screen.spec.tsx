@@ -68,6 +68,25 @@ describe("a medicine's treatment limit", () => {
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
   });
 
+  test("another person's last day ends at midnight on their own clock", async () => {
+    const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
+      timeZone: () => "America/Sao_Paulo",
+      before: async (local) => {
+        const mother = await local.createPerson({
+          id: local.newId(),
+          name: "Mãe",
+          timeZone: "America/New_York",
+        });
+        await addAmoxicilina(local, { personId: mother.id });
+      },
+    });
+    await pick(pickerField("Last day of treatment (optional)"), "2026-12-10");
+    await save();
+    await expect
+      .poll(() => client.listMedicines())
+      .toMatchObject([{ courseEndsAt: "2026-12-11T05:00:00.000Z" }]);
+  });
+
   test("starts from the limit already set, and clearing it removes it", async () => {
     const { client } = await show(<TreatmentLimitScreen medicineId={medicineId} />, {
       before: (local) =>

@@ -104,6 +104,31 @@ describe("Capshug's Took it screen", () => {
       });
   });
 
+  test("another person's dose is taken at the time on their own clock", async () => {
+    vi.setSystemTime(new Date("2026-12-04T10:00:00.000Z"));
+    let doseId = "";
+    const TookIt = () => <TookItScreen doseId={doseId} />;
+    const { client } = await show(<TookIt />, {
+      timeZone: () => "America/Sao_Paulo",
+      before: async (local) => {
+        const mother = await local.createPerson({
+          id: local.newId(),
+          name: "Mãe",
+          timeZone: "America/New_York",
+        });
+        await missLosartana(local, { personId: mother.id }, ["09:00"]);
+        vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
+        const { missed, groups } = await local.day(today);
+        doseId = [...missed, ...groups.flatMap(({ doses }) => doses)][0]!.id;
+      },
+    });
+    await pick(pickerField("What time did Mãe take it?"), "09:30");
+    await page.getByRole("button", { name: /Took it at/ }).click();
+    await expect
+      .poll(async () => (await client.day(today)).done)
+      .toMatchObject([{ id: doseId, takenAt: "2026-12-04T14:30:00.000Z" }]);
+  });
+
   test("a time later than now says to choose an earlier one, in Portuguese on a 24-hour phone", async () => {
     setUses24hourClock(true);
     const { client } = await show(<TookItScreen doseId={missedId} />, {

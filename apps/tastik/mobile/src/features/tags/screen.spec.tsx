@@ -26,6 +26,30 @@ describe("the tags screen on the phone", () => {
       .toEqual(["House"]);
   });
 
+  test("deleting a tag asks first, and Cancel keeps it", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <TagsScreen listId={listId} />} />,
+      {
+        lists: [{ name: "Chores", kind: "simple" }],
+        before: async (local) => {
+          const [list] = await local.listLists();
+          await local.createTag(list!.id, { id: crypto.randomUUID(), name: "Home" });
+        },
+      },
+    );
+    const [list] = await client.listLists();
+    const tags = async () => (await client.getList(list!.id)).tags.length;
+    await page.getByRole("button", { name: "Home" }).click();
+    const asking = page.getByRole("alertdialog");
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await asking.getByRole("button", { name: "Cancel" }).click();
+    await expect.element(asking).not.toBeInTheDocument();
+    expect(await tags()).toBe(1);
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+    await asking.getByRole("button", { name: "Delete" }).click();
+    await expect.poll(tags).toBe(0);
+  });
+
   test("adds a tag from one row, its field named by a placeholder and its button an arrow", async () => {
     const { client } = await show(
       <FirstList screen={(listId) => <TagsScreen listId={listId} />} />,
