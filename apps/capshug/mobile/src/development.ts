@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { phoneUserAgent } from "@quintal/auth/client";
-import { createAnalytics } from "./integrations/analytics/events.ts";
+import { eventSchemas } from "./integrations/analytics/events.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
@@ -111,7 +111,7 @@ export function developmentIntegrations(alarms: AlarmClock) {
     ...keepReportingOnDevice({
       name: "Capshug",
       key: undefined,
-      createAnalytics,
+      eventSchemas,
       log: (kind, entry) => console.info(`CAPSHUG_${kind} ${JSON.stringify(entry)}`),
     }),
     haptics,

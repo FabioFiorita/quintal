@@ -33,7 +33,7 @@ export const {
       void Linking.openURL(new URL(sitePath(locale, page), siteOrigin).href);
     return {
       nativeSignIn,
-      onSignedIn: () => analytics.signedIn(),
+      onSignedIn: () => analytics.record("signed_in", {}),
       nameDetail: t("displayName.detail"),
       privacy: () => openSitePage("privacy"),
       terms: () => openSitePage("terms"),

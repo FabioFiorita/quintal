@@ -2,6 +2,7 @@ import { ErrorTrackingExtensions } from "posthog-js/dist/extension-bundles";
 import { PostHog, type BeforeSendFn } from "posthog-js/dist/module.slim.no-external";
 import type { ZodObject, z } from "zod";
 import { declaredProperties } from "../analytics/declared-properties.ts";
+import { createAnalytics, type EventAnalytics, type EventSchemas } from "../analytics/events.ts";
 import { safeErrorProperty } from "../error-reporting/exceptions.ts";
 import { createErrorReporting, type ErrorReporting } from "../error-reporting/reports.ts";
 
@@ -50,15 +51,11 @@ function kept(properties: Record<string, unknown> | undefined, names: ReadonlySe
   return Object.entries(properties ?? {}).filter(([name]) => names.has(name));
 }
 
-export function createPostHogAnalytics<
-  Entry extends { event: string; properties: object },
-  Analytics,
->(
-  createAnalytics: (record: (entry: Entry) => void) => Analytics,
+export function createPostHogAnalytics<Schemas extends EventSchemas>(
+  eventSchemas: Schemas,
   key: string,
-  eventSchemas: Readonly<Record<Entry["event"], ZodObject>>,
   options: WebPostHogOptions = {},
-): Analytics {
+): EventAnalytics<Schemas> {
   const sdk = startPostHog(key, options, (event) => {
     if (!event) return null;
     const properties = declaredProperties(eventSchemas, event.event, event.properties);
@@ -71,7 +68,7 @@ export function createPostHogAnalytics<
       },
     };
   });
-  return createAnalytics(({ event, properties }) =>
+  return createAnalytics(eventSchemas, ({ event, properties }) =>
     sdk.capture(event, { ...properties, $geoip_disable: true }),
   );
 }

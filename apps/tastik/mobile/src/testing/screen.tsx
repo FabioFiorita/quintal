@@ -1,7 +1,7 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
-import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { screenAnalytics } from "@quintal/mobile-testing/analytics";
 import { createReviewPrompt } from "@quintal/integrations/review";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
@@ -32,7 +32,7 @@ import { tastikDevTools } from "../development-tools.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/query-client.ts";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
-import { createAnalytics } from "../integrations/analytics/events.ts";
+import { eventSchemas } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { IntegrationsProvider } from "../integrations/provider.ts";
@@ -88,10 +88,7 @@ export function useTestScreen() {
     const client = createLocalTastikClient({ ...options, signedIn: true });
     await before?.(client);
     if (signedOut) await client.signOut();
-    const analytics = screenAnalytics(
-      createLocalAnalytics(createAnalytics),
-      unpromptedImportEvents,
-    );
+    const analytics = screenAnalytics(createLocalAnalytics(eventSchemas), unpromptedImportEvents);
     const purchases = createLocalPurchases({
       prices: pricing(locale),
       onBought: client.subscribe,

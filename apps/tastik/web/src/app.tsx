@@ -150,7 +150,7 @@ export function createTastikRouter(
     launching = false;
     const current = screen();
     if (current !== "unknown" && (!fromLocation || pathChanged)) {
-      analytics.screenViewed({ screen: current, locale });
+      analytics.record("screen_viewed", { screen: current, locale });
     }
   });
   function sessionEnded() {

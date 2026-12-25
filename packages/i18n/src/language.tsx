@@ -19,6 +19,10 @@ function useLanguageOf<Translate>() {
   return language as Language<Translate>;
 }
 
+export function useLocale() {
+  return useLanguageOf<unknown>().locale;
+}
+
 export function createLanguage<Translate>(translator: (locale: Locale) => Translate) {
   function LanguageProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
     return <LanguageContext value={{ locale, t: translator(locale) }}>{children}</LanguageContext>;

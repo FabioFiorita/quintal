@@ -1,9 +1,5 @@
-import {
-  type Analytics,
-  type AnalyticsEntry,
-  createAnalytics,
-  eventSchemas,
-} from "./analytics/events.ts";
+import { createAnalytics } from "@quintal/integrations/analytics";
+import { type Analytics, eventSchemas } from "./analytics/events.ts";
 import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
 
 type PostHogModule = Pick<
@@ -18,18 +14,17 @@ export function postHogInTheBackground(
   const options = { keepVisitor: true };
   const started = loading
     .then(({ createPostHogAnalytics, createPostHogErrorReporting }) => ({
-      record: createPostHogAnalytics(
-        (record: (entry: AnalyticsEntry) => void) => record,
-        key,
-        eventSchemas,
-        options,
-      ),
+      analytics: createPostHogAnalytics(eventSchemas, key, options),
       reporting: createPostHogErrorReporting(key, errorContextSchema, options),
     }))
     .catch((error: unknown) => console.error(error));
 
   return {
-    analytics: createAnalytics((entry) => void started.then((postHog) => postHog?.record(entry))),
+    analytics: createAnalytics(
+      eventSchemas,
+      ({ event, properties }) =>
+        void started.then((postHog) => postHog?.analytics.record(event, properties)),
+    ),
     reporting: {
       report: (error, context) =>
         void started.then((postHog) => postHog?.reporting.report(error, context)),

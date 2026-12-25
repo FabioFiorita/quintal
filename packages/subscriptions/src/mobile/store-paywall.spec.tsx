@@ -118,12 +118,7 @@ function open({
         purchases={{ logIn, restore: async () => false, Paywall: StandInPaywall }}
         variables={variables}
         check={check}
-        analytics={{
-          purchaseStarted: ({ period }) => recorded.push(["started", period]),
-          purchaseCompleted: (plan) => recorded.push(["completed", plan]),
-          purchasesRestored: () => recorded.push(["restored"]),
-          subscriptionChecked: ({ active }) => recorded.push(["checked", active]),
-        }}
+        analytics={{ record: (event, properties) => recorded.push([event, properties]) }}
         onPurchased={() => recorded.push(["purchased"])}
         onSubscribed={() => recorded.push(["subscribed"])}
       />
@@ -142,8 +137,8 @@ test("a purchase records the plan and asks the server again", async () => {
   await page.getByRole("button", { name: "Buy yearly" }).click();
   await expect.poll(screen.checks).toBe(1);
   expect(screen.recorded).toEqual([
-    ["started", "yearly"],
-    ["completed", { period: "yearly", free_trial: true }],
+    ["purchase_started", { period: "yearly" }],
+    ["purchase_completed", { period: "yearly", free_trial: true }],
     ["purchased"],
     ["subscribed"],
   ]);
@@ -189,7 +184,10 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
     .toHaveTextContent("Example couldn't restore your purchases. Try again.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
   await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
-  expect(screen.recorded).toEqual([["started", "monthly"], ["restored"]]);
+  expect(screen.recorded).toEqual([
+    ["purchase_started", { period: "monthly" }],
+    ["purchases_restored", {}],
+  ]);
 });
 
 test("returning to a previous account waits for a fresh store login, including after a failure", async () => {

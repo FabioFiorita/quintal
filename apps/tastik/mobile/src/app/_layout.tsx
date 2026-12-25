@@ -16,7 +16,7 @@ import { getLocales } from "expo-localization";
 import { Suspense, use, type ReactNode } from "react";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { Alert } from "react-native";
-import { IntegrationsProvider, useIntegrations } from "../integrations/provider.ts";
+import { IntegrationsProvider, useScreenViewed } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { changeProblem, problemMessage } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -74,7 +74,7 @@ function organizesOneItem(params: object | undefined) {
 function Navigator() {
   use(restored);
   const { t } = useLanguage();
-  const { analytics } = useIntegrations();
+  const viewed = useScreenViewed();
   const session = useSession();
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
@@ -103,7 +103,7 @@ function Navigator() {
               <Stack.Screen
                 name="sign-in"
                 options={{ title: t("signIn.title"), headerLargeTitleEnabled: false }}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "sign-in", locale }) }}
+                listeners={{ focus: viewed("sign-in") }}
               />
               <Stack.Screen
                 name="forgot-password"
@@ -119,7 +119,7 @@ function Navigator() {
                 name="verify-email"
                 options={{ title: t("verifyEmail.title"), headerShown: false }}
                 listeners={{
-                  focus: () => analytics.screenViewed({ screen: "verify-email", locale }),
+                  focus: viewed("verify-email"),
                 }}
               />
             </Stack.Protected>
@@ -128,7 +128,7 @@ function Navigator() {
                 name="welcome"
                 options={{ headerShown: false, title: "", headerLargeTitleEnabled: false }}
                 listeners={{
-                  focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
+                  focus: viewed("onboarding"),
                 }}
               />
             </Stack.Protected>
@@ -136,7 +136,7 @@ function Navigator() {
               <Stack.Screen
                 name="index"
                 options={{ title: t("lists.title"), gestureEnabled: false }}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "lists", locale }) }}
+                listeners={{ focus: viewed("lists") }}
               />
               <Stack.Screen
                 name="lists/[listId]/index"
@@ -145,39 +145,39 @@ function Navigator() {
                   headerLargeTitleEnabled: false,
                   animation: wide ? "none" : "default",
                 }}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "list", locale }) }}
+                listeners={{ focus: viewed("list") }}
               />
               <Stack.Screen
                 name="search"
                 options={{ title: t("search.title"), headerLargeTitleEnabled: false }}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "search", locale }) }}
+                listeners={{ focus: viewed("search") }}
               />
               <Stack.Screen
                 name="first-list"
                 options={{ headerShown: false, title: "", headerLargeTitleEnabled: false }}
                 listeners={{
-                  focus: () => analytics.screenViewed({ screen: "onboarding", locale }),
+                  focus: viewed("onboarding"),
                 }}
               />
               <Stack.Screen
                 name="new-list"
                 options={sheet(t("lists.new"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "new-list", locale }) }}
+                listeners={{ focus: viewed("new-list") }}
               />
               <Stack.Screen
                 name="lists/[listId]/edit"
                 options={sheet(t("editList.title"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "edit-list", locale }) }}
+                listeners={{ focus: viewed("edit-list") }}
               />
               <Stack.Screen
                 name="lists/[listId]/tags"
                 options={sheetOnTablet(t("tags.title"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "tags", locale }) }}
+                listeners={{ focus: viewed("tags") }}
               />
               <Stack.Screen
                 name="lists/[listId]/members"
                 options={sheetOnTablet(t("sharing.title"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "members", locale }) }}
+                listeners={{ focus: viewed("members") }}
               />
               <Stack.Screen
                 name="lists/[listId]/organize"
@@ -186,12 +186,12 @@ function Navigator() {
                     ? sheet(t("capture.organize"), { height: "content" })
                     : sheet(t("organize.items"))
                 }
-                listeners={{ focus: () => analytics.screenViewed({ screen: "organize", locale }) }}
+                listeners={{ focus: viewed("organize") }}
               />
               <Stack.Screen
                 name="lists/[listId]/items/[itemId]"
                 options={sheet(t("editItem.title"))}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "edit-item", locale }) }}
+                listeners={{ focus: viewed("edit-item") }}
               />
             </Stack.Protected>
             <Stack.Protected guard={ready} redirectTo={routeName(firstScreen)}>
@@ -200,12 +200,12 @@ function Navigator() {
                 options={(position) =>
                   paywallRoute(position, { title: "", headerLargeTitleEnabled: false })
                 }
-                listeners={{ focus: () => analytics.screenViewed({ screen: "paywall", locale }) }}
+                listeners={{ focus: viewed("paywall") }}
               />
               <Stack.Screen
                 name="import"
                 options={{ title: "", headerLargeTitleEnabled: false, gestureEnabled: false }}
-                listeners={{ focus: () => analytics.screenViewed({ screen: "import", locale }) }}
+                listeners={{ focus: viewed("import") }}
               />
               <Stack.Screen
                 name="account"

@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { commands } from "vitest/browser";
 import { z } from "zod";
-import {
-  createExampleAnalytics,
-  exampleEventSchemas,
-  testErrorReporting,
-} from "../testing/index.ts";
+import { exampleEventSchemas, testErrorReporting } from "../testing/index.ts";
 import { createPostHogAnalytics, createPostHogErrorReporting } from "./posthog.ts";
 
 const sdkProperties = ["distinct_id", "token", "$process_person_profile", "$geoip_disable"];
@@ -31,7 +27,7 @@ const options = () => ({
   allowHeadless: true,
 });
 const analyticsFor = (extra = {}) =>
-  createPostHogAnalytics(createExampleAnalytics, "phc_contract_test", exampleEventSchemas, {
+  createPostHogAnalytics(exampleEventSchemas, "phc_contract_test", {
     ...options(),
     ...extra,
   });
@@ -77,12 +73,12 @@ test("each PostHog integration on one page sends only its own allowed properties
   const analytics = analyticsFor();
   const reporting = createPostHogErrorReporting("phc_contract_test", contextSchema, options());
 
-  analytics.screenViewed("home");
+  analytics.record("screen_viewed", { screen: "home" });
   reporting.report(new Error(`The page didn't load at ${window.location.href}`), {
     where: "page",
     page: "home",
   });
-  analytics.signedIn();
+  analytics.record("signed_in", {});
 
   await expect
     .poll(async () => (await commands.readPostHog()).map(({ event }) => event))
@@ -101,8 +97,8 @@ test("each PostHog integration on one page sends only its own allowed properties
 
 test("a site keeps nothing in the browser, so each visit is a new anonymous visitor", async () => {
   await commands.recordPostHog();
-  analyticsFor().screenViewed("home");
-  analyticsFor().screenViewed("settings");
+  analyticsFor().record("screen_viewed", { screen: "home" });
+  analyticsFor().record("screen_viewed", { screen: "settings" });
   await expect.poll(async () => (await commands.readPostHog()).length).toBe(2);
   const [first, second] = await commands.readPostHog();
   expect(first?.properties["distinct_id"]).toBeTypeOf("string");
@@ -115,12 +111,12 @@ test("the web app keeps one anonymous ID across visits, with no cookie and no pe
   await commands.recordPostHog();
   const visit = () => analyticsFor({ keepVisitor: true });
 
-  visit().screenViewed("home");
-  visit().screenViewed("settings");
+  visit().record("screen_viewed", { screen: "home" });
+  visit().record("screen_viewed", { screen: "settings" });
   await expect.poll(async () => (await commands.readPostHog()).length).toBe(2);
   const [first, second] = await commands.readPostHog();
   localStorage.clear();
-  visit().screenViewed("home");
+  visit().record("screen_viewed", { screen: "home" });
   await expect.poll(async () => (await commands.readPostHog()).length).toBe(3);
   const cleared = (await commands.readPostHog())[2];
 

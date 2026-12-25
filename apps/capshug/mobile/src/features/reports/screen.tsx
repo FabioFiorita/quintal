@@ -272,7 +272,10 @@ function ShareReport({ query, offline }: { query: ReportQuery; offline: boolean 
         type: "application/pdf",
         bytes,
       });
-      analytics.reportShared({ period: query.period, narrowed: query.medicineId !== undefined });
+      analytics.record("report_shared", {
+        period: query.period,
+        narrowed: query.medicineId !== undefined,
+      });
     } catch {
       setProblem(t("reports.shareFailed"));
     }

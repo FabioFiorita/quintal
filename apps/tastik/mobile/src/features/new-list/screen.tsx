@@ -36,7 +36,7 @@ export function NewListScreen() {
 
   const onCreated: OnCreated = (list) => {
     allowLeaving();
-    analytics.listCreated(list.kind);
+    analytics.record("list_created", { kind: list.kind });
     router.dismissTo(`/lists/${list.id}`);
   };
 

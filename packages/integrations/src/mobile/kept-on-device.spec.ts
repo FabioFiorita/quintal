@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { createExampleAnalytics } from "../testing/index.ts";
+import { exampleEventSchemas } from "../testing/index.ts";
 import { keepReportingOnDevice } from "./kept-on-device.ts";
 
-const example = { name: "Example", key: undefined, createAnalytics: createExampleAnalytics };
+const example = { name: "Example", key: undefined, eventSchemas: exampleEventSchemas };
 
 test("refuses a PostHog key, naming the product's setting", () => {
   expect(() => keepReportingOnDevice({ ...example, key: "phc_example" })).toThrow(

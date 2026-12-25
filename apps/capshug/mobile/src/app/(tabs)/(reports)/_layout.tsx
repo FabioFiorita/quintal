@@ -1,25 +1,21 @@
 import { Stack } from "expo-router";
-import { useIntegrations } from "../../../integrations/provider.ts";
+import { useScreenViewed } from "../../../integrations/provider.ts";
 import { TabStack, useLanguage } from "../../../ui/index.ts";
 
 export default function ReportsLayout() {
-  const { t, locale } = useLanguage();
-  const { analytics } = useIntegrations();
+  const { t } = useLanguage();
+  const viewed = useScreenViewed();
   return (
-    <TabStack
-      screen="reports"
-      title={t("reports.title")}
-      onFocus={() => analytics.screenViewed({ screen: "reports", locale })}
-    >
+    <TabStack screen="reports" title={t("reports.title")} onFocus={viewed("reports")}>
       <Stack.Screen
         name="rhythm/[milestone]"
         options={{ title: "", headerLargeTitleEnabled: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-chapter", locale }) }}
+        listeners={{ focus: viewed("rhythm-chapter") }}
       />
       <Stack.Screen
         name="rhythm/months/[month]"
         options={{ title: "", headerLargeTitleEnabled: false }}
-        listeners={{ focus: () => analytics.screenViewed({ screen: "rhythm-month", locale }) }}
+        listeners={{ focus: viewed("rhythm-month") }}
       />
     </TabStack>
   );

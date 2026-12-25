@@ -31,19 +31,3 @@ export const exampleEventSchemas = {
   screen_viewed: z.object({ screen: z.enum(["home", "settings"]) }),
   signed_in: z.object({}),
 };
-
-type ExampleEntry =
-  | { event: "screen_viewed"; properties: z.infer<typeof exampleEventSchemas.screen_viewed> }
-  | { event: "signed_in"; properties: z.infer<typeof exampleEventSchemas.signed_in> };
-
-export function createExampleAnalytics(record: (entry: ExampleEntry) => void) {
-  return {
-    screenViewed: (screen: "home" | "settings") =>
-      record({
-        event: "screen_viewed",
-        properties: exampleEventSchemas.screen_viewed.parse({ screen }),
-      }),
-    signedIn: () =>
-      record({ event: "signed_in", properties: exampleEventSchemas.signed_in.parse({}) }),
-  };
-}

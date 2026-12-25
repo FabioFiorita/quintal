@@ -86,7 +86,7 @@ export function ImportScreen() {
           counts: receiptCounts(t, number, result),
         };
       }}
-      record={(event) => analytics.import(event)}
+      record={({ event, properties }) => analytics.record(event, properties)}
       failureCode={failureCode}
     />
   );

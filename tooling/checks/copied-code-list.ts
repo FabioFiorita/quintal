@@ -67,7 +67,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/integrations/startup.ts",
       "apps/tastik/mobile/src/integrations/startup.ts",
     ],
-    lines: 73,
+    lines: 72,
   },
   {
     files: [
@@ -165,27 +165,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     lines: 27,
   },
   { files: ["apps/capshug/mobile/src/server.ts", "apps/tastik/mobile/src/server.ts"], lines: 22 },
-  {
-    files: [
-      "apps/capshug/mobile/src/integrations/analytics/events.ts",
-      "apps/tastik/mobile/src/integrations/analytics/events.ts",
-    ],
-    lines: 19,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/integrations/analytics/events.ts",
-      "apps/tastik/web/src/integrations/analytics/events.ts",
-    ],
-    lines: 19,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/integrations/analytics/events.ts",
-      "apps/tastik/web/src/integrations/analytics/events.ts",
-    ],
-    lines: 18,
-  },
   {
     files: [
       "apps/capshug/mobile/src/features/onboarding/screen.tsx",

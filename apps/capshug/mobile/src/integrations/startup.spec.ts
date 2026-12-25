@@ -85,12 +85,12 @@ test("a development build keeps analytics and error reports on the device", asyn
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "development");
   const development = startIntegrations("en");
-  development.analytics.screenViewed({ screen: "account", locale: "en" });
+  development.analytics.record("screen_viewed", { screen: "account", locale: "en" });
   development.reporting.report(new Error("development"), { where: "app", fatal: false });
 
   vi.stubEnv("EXPO_PUBLIC_CAPSHUG_INTEGRATIONS", "");
   vi.stubEnv("EXPO_PUBLIC_POSTHOG_KEY", "phc_mobile_contract_test");
-  startIntegrations("en").analytics.screenViewed({ screen: "sign-in", locale: "pt-BR" });
+  startIntegrations("en").analytics.record("screen_viewed", { screen: "sign-in", locale: "pt-BR" });
 
   await expect.poll(() => batches.map(({ event }) => event)).toContain("screen_viewed");
   expect(batches.map(({ properties }) => properties["screen"])).toEqual(["sign-in"]);

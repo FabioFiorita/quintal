@@ -3,6 +3,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import type { Session } from "@quintal/auth/contracts";
 import { AccountButton } from "@quintal/auth/mobile";
+import type { EventAnalytics } from "@quintal/integrations/analytics";
 import {
   Button,
   ErrorState,
@@ -13,18 +14,11 @@ import {
   useFirstInStack,
 } from "@quintal/ui/mobile";
 import { purchasesUserId, type PurchasesUserId } from "../client/purchases-user.ts";
-import type { PlanPeriod } from "../contracts/codes.pure.ts";
+import type { phonePurchaseEventSchemas } from "../contracts/events.ts";
 import type { Subscription } from "../contracts/schemas.ts";
 import { subscriptionProblem } from "../client/subscription-problem.ts";
 import { useSubscriptionLanguage } from "./language.ts";
 import type { PaywallVariables, Purchases } from "./purchases/purchases.ts";
-
-export interface PaywallAnalytics {
-  purchaseStarted(properties: { period: PlanPeriod }): void;
-  purchaseCompleted(properties: { period: PlanPeriod; free_trial: boolean }): void;
-  purchasesRestored(): void;
-  subscriptionChecked(properties: { active: boolean }): void;
-}
 
 export interface SubscriptionCheck {
   mutateAsync: (variables: undefined) => Promise<Subscription>;
@@ -42,7 +36,7 @@ export interface StorePaywallProps {
   purchases: Purchases;
   variables: PaywallVariables | undefined;
   check: SubscriptionCheck;
-  analytics: PaywallAnalytics;
+  analytics: EventAnalytics<typeof phonePurchaseEventSchemas>;
   accountHeader?: boolean;
   onPurchased?: () => void;
   onSubscribed?: () => void;
@@ -122,11 +116,14 @@ function AccountPaywall({
           onPurchaseStarted={(plan) => {
             setProblem(undefined);
             setStoreBusy(true);
-            analytics.purchaseStarted({ period: plan.period });
+            analytics.record("purchase_started", { period: plan.period });
           }}
           onPurchaseCompleted={(plan) => {
             setStoreBusy(false);
-            analytics.purchaseCompleted({ period: plan.period, free_trial: plan.freeTrial });
+            analytics.record("purchase_completed", {
+              period: plan.period,
+              free_trial: plan.freeTrial,
+            });
             onPurchased?.();
             void checkSubscription();
           }}
@@ -141,7 +138,7 @@ function AccountPaywall({
           }}
           onRestoreCompleted={() => {
             setStoreBusy(false);
-            analytics.purchasesRestored();
+            analytics.record("purchases_restored", {});
             void checkSubscription();
           }}
           onNothingRestored={() => {
@@ -166,7 +163,9 @@ function AccountPaywall({
             loading={check.isPending}
             disabled={storeBusy}
             onPress={() =>
-              void checkSubscription((active) => analytics.subscriptionChecked({ active }))
+              void checkSubscription((active) =>
+                analytics.record("subscription_checked", { active }),
+              )
             }
           />
         </View>

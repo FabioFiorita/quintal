@@ -19,7 +19,7 @@ import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { phoneAlarms } from "./alarms/apple.ts";
-import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
+import { eventSchemas, type Analytics } from "./analytics/events.ts";
 import { firstRunOnDevice, type FirstRunOnDevice } from "@capshug/client";
 import { createExpoNotifications } from "./notifications/expo.ts";
 import type { Notifications } from "./notifications/notifications.ts";
@@ -67,7 +67,7 @@ function phoneNotifications() {
 function keepReportingOnDevice(key: string | undefined) {
   const kept =
     require("@quintal/integrations/mobile/kept-on-device") as typeof import("@quintal/integrations/mobile/kept-on-device");
-  return kept.keepReportingOnDevice({ name: "Capshug", key, createAnalytics });
+  return kept.keepReportingOnDevice({ name: "Capshug", key, eventSchemas });
 }
 
 export function startIntegrations(locale: Locale): Integrations {
@@ -123,7 +123,6 @@ export function startIntegrations(locale: Locale): Integrations {
       : startReporting({
           name: "Capshug",
           key,
-          createAnalytics,
           eventSchemas,
           storage: AsyncStorage,
         });

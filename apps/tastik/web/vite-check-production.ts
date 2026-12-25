@@ -6,8 +6,10 @@ const resolveAll = (relatives: string[]) =>
 const resolveEntries = (entries: string[]) =>
   entries.map((entry) => normalizePath(fileURLToPath(import.meta.resolve(entry))));
 const analyticsAndErrorsInThePage = [
-  ...resolveAll(["./src/integrations/analytics/local.ts"]),
-  ...resolveEntries(["@quintal/integrations/error-reporting/local"]),
+  ...resolveEntries([
+    "@quintal/integrations/analytics/local",
+    "@quintal/integrations/error-reporting/local",
+  ]),
 ];
 const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
 const localSpeech = resolveEntries(["@quintal/integrations/speech/local"]);

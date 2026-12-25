@@ -133,7 +133,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         style: "destructive",
         onPress: () =>
           disconnection.mutate(assistant.id, {
-            onSuccess: () => analytics.assistantDisconnected(),
+            onSuccess: () => analytics.record("assistant_disconnected", {}),
           }),
       },
     ]);

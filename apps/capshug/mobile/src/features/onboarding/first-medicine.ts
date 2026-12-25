@@ -27,7 +27,7 @@ export function useMakeFirstMedicine(account: string | undefined, subscribed: bo
       account ?? "",
       today,
       (medicine) => {
-        analytics.medicineAdded({ created_via: medicine.createdVia });
+        analytics.record("medicine_added", { created_via: medicine.createdVia });
         void askForReminders([medicine]);
       },
       changeAlert(t, (translate, error) =>

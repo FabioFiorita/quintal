@@ -1,6 +1,6 @@
-import { locales, type Locale } from "@quintal/i18n/locales";
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
-import { visitSources, type VisitSource } from "./source.ts";
+import { visitSources } from "./source.ts";
 
 export const callToActionPlaces = ["hero", "price", "final", "sticky"] as const;
 export type CallToActionPlace = (typeof callToActionPlaces)[number];
@@ -8,12 +8,6 @@ export type CallToActionPlace = (typeof callToActionPlaces)[number];
 export interface CallToActionClick<Action extends string = string> {
   place: CallToActionPlace;
   action: Action;
-}
-
-export interface SiteAnalytics<Page extends string, Action extends string, Choice extends string> {
-  pageViewed(view: { page: Page; locale: Locale; source: VisitSource }): void;
-  callToActionClicked(click: CallToActionClick<Action>): void;
-  heroChoiceChosen(choice: Choice): void;
 }
 
 export function siteErrorContext<const Page extends string>(pages: readonly Page[]) {
@@ -45,22 +39,8 @@ export function defineSiteEvents<
     }),
     hero_choice_chosen: z.object({ choice: z.enum(choices) }),
   };
-  type Schemas = typeof eventSchemas;
-  type Entry = {
-    [Name in keyof Schemas]: { event: Name; properties: z.infer<Schemas[Name]> };
-  }[keyof Schemas];
 
-  function createAnalytics(record: (entry: Entry) => void): SiteAnalytics<Page, Action, Choice> {
-    return {
-      pageViewed: ({ page, locale, source }) =>
-        record({ event: "page_viewed", properties: { page, locale, source } }),
-      callToActionClicked: ({ place, action }) =>
-        record({ event: "call_to_action_clicked", properties: { place, action } }),
-      heroChoiceChosen: (choice) => record({ event: "hero_choice_chosen", properties: { choice } }),
-    };
-  }
-
-  return { pages, actions, eventSchemas, createAnalytics };
+  return { pages, actions, eventSchemas };
 }
 
 export type SiteEvents<

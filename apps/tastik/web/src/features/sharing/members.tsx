@@ -78,7 +78,7 @@ function InviteForm({ listId }: { listId: string }) {
           onSuccess: (sent) => {
             formApi.reset();
             setInvited(sent);
-            analytics.invitationSent();
+            analytics.record("invitation_sent", {});
           },
         },
       );

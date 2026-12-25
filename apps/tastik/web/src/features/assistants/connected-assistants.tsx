@@ -48,7 +48,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
   function disconnect() {
     return disconnection
       .mutateAsync(assistant.id)
-      .then(() => analytics.assistantDisconnected())
+      .then(() => analytics.record("assistant_disconnected", {}))
       .catch(() => undefined);
   }
 

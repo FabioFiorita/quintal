@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { phoneUserAgent } from "@quintal/auth/client";
-import { createAnalytics } from "./integrations/analytics/events.ts";
+import { eventSchemas } from "./integrations/analytics/events.ts";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import type { TastikClient } from "@tastik/client";
@@ -88,7 +88,7 @@ export function developmentIntegrations() {
     ...keepReportingOnDevice({
       name: "Tastik",
       key: undefined,
-      createAnalytics,
+      eventSchemas,
       log: (kind, entry) => console.info(`TASTIK_${kind} ${JSON.stringify(entry)}`),
     }),
     haptics,

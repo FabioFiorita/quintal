@@ -2,9 +2,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
 
-const integration = (path: string) =>
-  fileURLToPath(new URL(`./src/integrations/${path}`, import.meta.url));
-const localAnalytics = integration("analytics/local.ts");
+const localAnalytics = fileURLToPath(import.meta.resolve("@quintal/integrations/analytics/local"));
 const localErrors = fileURLToPath(
   import.meta.resolve("@quintal/integrations/error-reporting/local"),
 );

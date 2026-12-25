@@ -29,11 +29,11 @@ test("names a missing server client and a bundled local adapter for the platform
 test("refuses an excluded path that matches no file, so a wrong extension can't switch a guard off", () => {
   const files = [
     "apps/tastik/mobile/src/integrations/purchases/local.tsx",
-    "packages/integrations/src/mobile/local.ts",
+    "packages/integrations/src/analytics/local.ts",
   ];
   expect(
     unknownExcludes(
-      ["mobile/src/integrations/purchases/local.ts", "integrations/src/mobile/local.ts"],
+      ["mobile/src/integrations/purchases/local.ts", "integrations/src/analytics/local.ts"],
       files,
     ),
   ).toEqual([
