@@ -53,6 +53,10 @@ const rejected = {
     'import { Loading } from "../../ui/index.ts";',
     "Return NotLoaded from src/ui",
   ],
+  "mobile/src/features/tags/tag-sheet.tsx": [
+    'import { Alert } from "react-native";',
+    "Ask before doing something with useAskFirst",
+  ],
   "mobile/src/ui/button.tsx": [
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",

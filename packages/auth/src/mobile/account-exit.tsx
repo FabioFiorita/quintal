@@ -1,6 +1,6 @@
-import { Button, FormScreen, Text } from "@quintal/ui/mobile";
+import { Button, FormScreen, Text, useAskFirst } from "@quintal/ui/mobile";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import type { AccountMutation } from "../client/screen-product.ts";
 import type { Session } from "../contracts/schemas.ts";
 import { useAccountLanguage } from "./language.ts";
@@ -27,33 +27,34 @@ export function useAccountExit({
 }: AccountExitOptions) {
   const email = session?.account.email ?? "";
   const { t, problemText } = useAccountLanguage();
+  const askFirst = useAskFirst();
   const [problem, setProblem] = useState<string>();
   const [deleting, setDeleting] = useState(false);
   const onError = (error: unknown) => setProblem(problemText(error));
 
   function confirmSignOut() {
-    Alert.alert(t("signOut.confirm", { email }), signOutDetail?.() ?? t("signOut.detail"), [
-      { text: t("account.cancel"), style: "cancel" },
-      { text: t("account.signOut"), style: "destructive", onPress: () => signOut.mutate() },
-    ]);
+    askFirst(t("signOut.confirm", { email }), signOutDetail?.() ?? t("signOut.detail"), {
+      label: t("account.signOut"),
+      danger: true,
+      onPress: () => signOut.mutate(),
+    });
   }
 
   function confirmDelete() {
     const detail = t("deleteAccount.detail", { email });
-    Alert.alert(t("deleteAccount.confirm"), [detail, deleteNotice].filter(Boolean).join("\n\n"), [
-      { text: t("account.cancel"), style: "cancel" },
-      ...(deleteAlternative
-        ? [{ text: deleteAlternative.label, onPress: deleteAlternative.onPress }]
-        : []),
+    askFirst(
+      t("deleteAccount.confirm"),
+      [detail, deleteNotice].filter(Boolean).join("\n\n"),
+      ...(deleteAlternative ? [deleteAlternative] : []),
       {
-        text: t("deleteAccount.action"),
-        style: "destructive",
+        label: t("deleteAccount.action"),
+        danger: true,
         onPress: () => {
           setProblem(undefined);
           setDeleting(true);
         },
       },
-    ]);
+    );
   }
 
   const finalStep = deleting ? (

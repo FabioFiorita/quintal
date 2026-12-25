@@ -102,7 +102,7 @@ describe("opening Organize on the phone", () => {
     await expect
       .element(question.getByRole("paragraph"))
       .toHaveTextContent(t("organize.confirmDetail", { requests: "2", limit: "50" }));
-    await question.getByRole("button", { name: t("list.cancel") }).click();
+    await question.getByRole("button", { name: t("app.cancel") }).click();
     expect(routerNavigations()).toEqual([]);
 
     await button(t("bulk.menu")).click();

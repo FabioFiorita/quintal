@@ -3,7 +3,6 @@ import type { en } from "./en.ts";
 export function ptBR<const Name extends string>(name: Name) {
   return {
     "account.noMailApp": "Nenhum app de email encontrado. Escreva para {{email}}.",
-    "account.cancel": "Cancelar",
     "account.signOut": "Sair",
     "accountPage.open": `Abrir o ${name}`,
     "changePassword.current": "Senha atual",

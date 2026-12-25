@@ -10,7 +10,7 @@ import {
 import { deleteReopens, doseVerb, limits, type Dose, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, View } from "react-native";
+import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -33,6 +33,7 @@ import {
   useNow,
   useToday,
   detailList,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { localDate, writeDay } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
@@ -128,6 +129,7 @@ function EditDoseForm({
   onDone: () => void;
 }) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const { haptics } = useIntegrations();
   const clock = useClock();
   const now = useNow();
@@ -188,7 +190,7 @@ function EditDoseForm({
   function confirmDelete() {
     const reopens = deleteReopens(dose, other ? localDate(Date.parse(now), other.timeZone) : today);
     const givesStock = dose.status === "taken" && medicine.stock !== null;
-    Alert.alert(
+    askFirst(
       t("editDose.deleteConfirm", { name: medicine.name }),
       [
         reopens
@@ -199,24 +201,21 @@ function EditDoseForm({
       ]
         .filter(Boolean)
         .join(" "),
-      [
-        { text: t("medicines.cancel"), style: "cancel" },
-        {
-          text: t("medicines.delete"),
-          style: "destructive",
-          onPress: () =>
-            remove.mutate(
-              { doses: [{ id: dose.id, version: dose.version }] },
-              {
-                onSuccess: () => {
-                  haptics.tap("tick");
-                  onDone();
-                },
-                onError: failed,
+      {
+        label: t("medicines.delete"),
+        danger: true,
+        onPress: () =>
+          remove.mutate(
+            { doses: [{ id: dose.id, version: dose.version }] },
+            {
+              onSuccess: () => {
+                haptics.tap("tick");
+                onDone();
               },
-            ),
-        },
-      ],
+              onError: failed,
+            },
+          ),
+      },
     );
   }
 

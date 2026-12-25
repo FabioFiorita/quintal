@@ -164,7 +164,7 @@ function Preview({
       <FailureNote failure={organizing.acceptingError} />
       <DialogFooter>
         <Button type="button" variant="outline" disabled={accepting} onClick={onClose}>
-          {t(oneItem ? "organize.keep" : "list.cancel")}
+          {t(oneItem ? "organize.keep" : "app.cancel")}
         </Button>
         <Button
           type="button"

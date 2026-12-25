@@ -65,7 +65,7 @@ export function DisplayNameForm({
         </Button>
         {onCancel ? (
           <Button variant="ghost" type="button" onClick={onCancel}>
-            {t("list.cancel")}
+            {t("app.cancel")}
           </Button>
         ) : null}
       </div>

@@ -159,7 +159,7 @@ function OpenList({
       <HeaderActions
         actions={
           selection
-            ? [{ icon: "close", label: t("list.cancel"), onPress: stopSelecting }]
+            ? [{ icon: "close", label: t("app.cancel"), onPress: stopSelecting }]
             : [
                 { icon: "sort", label: t("list.view"), menu: view },
                 { icon: "more", label: t("bulk.menu"), menu },

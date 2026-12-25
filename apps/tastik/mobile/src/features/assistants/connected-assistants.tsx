@@ -8,7 +8,7 @@ import {
 import type { ConnectedAssistant } from "@tastik/contracts";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
-import { Alert, Linking, View } from "react-native";
+import { Linking, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
@@ -20,6 +20,7 @@ import {
   Rows,
   Text,
   useLanguage,
+  useAskFirst,
 } from "../../ui/index.ts";
 import { problemMessage } from "../lists/problems.ts";
 
@@ -121,22 +122,20 @@ function Note({ children }: { children: string }) {
 
 function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const { analytics } = useIntegrations();
   const disconnection = useDisconnectAssistant();
   const name = assistant.clientName ?? t("assistants.unnamed");
 
   function confirm() {
-    Alert.alert(t("assistants.disconnectTitle", { name }), t("assistants.disconnectDetail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("assistants.disconnect"),
-        style: "destructive",
-        onPress: () =>
-          disconnection.mutate(assistant.id, {
-            onSuccess: () => analytics.record("assistant_disconnected", {}),
-          }),
-      },
-    ]);
+    askFirst(t("assistants.disconnectTitle", { name }), t("assistants.disconnectDetail"), {
+      label: t("assistants.disconnect"),
+      danger: true,
+      onPress: () =>
+        disconnection.mutate(assistant.id, {
+          onSuccess: () => analytics.record("assistant_disconnected", {}),
+        }),
+    });
   }
 
   return (

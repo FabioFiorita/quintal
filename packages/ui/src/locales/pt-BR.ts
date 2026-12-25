@@ -1,6 +1,7 @@
 import type { en } from "./en.ts";
 
 export const ptBR = {
+  "app.cancel": "Cancelar",
   "app.close": "Fechar",
   "app.retry": "Tentar de novo",
   "app.unexpectedError": "Algo deu errado.",

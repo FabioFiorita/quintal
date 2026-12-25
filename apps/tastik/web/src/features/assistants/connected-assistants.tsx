@@ -81,7 +81,7 @@ function AssistantRow({ assistant }: { assistant: ConnectedAssistant }) {
         title={t("assistants.disconnectTitle", { name })}
         description={t("assistants.disconnectDetail")}
         confirm={t("assistants.disconnect")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={disconnect}
       />
     </li>

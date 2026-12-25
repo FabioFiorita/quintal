@@ -11,8 +11,7 @@ import {
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter, type Href } from "expo-router";
-import { Alert } from "react-native";
-import { copyText, useLanguage, type MenuSection } from "../../ui/index.ts";
+import { copyText, useLanguage, type MenuSection, useAskFirst } from "../../ui/index.ts";
 import { useLeaveScreenOf, useOpenList } from "../lists/open-list.ts";
 import { changeProblem } from "../lists/problems.ts";
 import { useOpenOrganize } from "../organize/open.ts";
@@ -30,6 +29,7 @@ export function useListMenu(
   },
 ): readonly MenuSection[] {
   const { t, locale } = useLanguage();
+  const askFirst = useAskFirst();
   const router = useRouter();
   const openList = useOpenList();
   const leaveScreen = useLeaveScreenOf(detail.id);
@@ -45,14 +45,11 @@ export function useListMenu(
     void copyText(listAsMarkdown(detail, t, locale));
   }
   function confirm(action: ListAction) {
-    Alert.alert(t(`bulk.${action}Title`, { name: detail.name }), t(`bulk.${action}Detail`), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t(`bulk.${action}`),
-        style: action === "deleteCompleted" ? "destructive" : "default",
-        onPress: () => bulkItems.mutate({ listId: detail.id, change: listActionChanges[action] }),
-      },
-    ]);
+    askFirst(t(`bulk.${action}Title`, { name: detail.name }), t(`bulk.${action}Detail`), {
+      label: t(`bulk.${action}`),
+      danger: action === "deleteCompleted",
+      onPress: () => bulkItems.mutate({ listId: detail.id, change: listActionChanges[action] }),
+    });
   }
   async function copy() {
     onProblem(undefined);
@@ -66,13 +63,10 @@ export function useListMenu(
       void copy();
       return;
     }
-    Alert.alert(
+    askFirst(
       t("lists.duplicateWithFilesTitle", { name: detail.name }),
       t("lists.duplicateWithFilesDetail"),
-      [
-        { text: t("list.cancel"), style: "cancel" },
-        { text: t("editList.duplicate"), onPress: () => void copy() },
-      ],
+      { label: t("editList.duplicate"), onPress: () => void copy() },
     );
   }
   async function remove() {
@@ -89,10 +83,11 @@ export function useListMenu(
     if (deleted) leaveScreen();
   }
   function askToDelete() {
-    Alert.alert(t("list.deleteTitle", { name: detail.name }), t("list.deleteDetail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      { text: t("list.deleteConfirm"), style: "destructive", onPress: () => void remove() },
-    ]);
+    askFirst(t("list.deleteTitle", { name: detail.name }), t("list.deleteDetail"), {
+      label: t("list.deleteConfirm"),
+      danger: true,
+      onPress: () => void remove(),
+    });
   }
 
   return [

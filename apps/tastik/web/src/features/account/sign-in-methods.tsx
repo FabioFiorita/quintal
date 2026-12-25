@@ -159,7 +159,7 @@ export function CreatePasswordRow({
         title={t("signInMethods.passwordConfirm")}
         description={words.detail}
         confirm={t("signInMethods.passwordSend")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={false}
         onConfirm={() => send.mutateAsync({ email }).catch(() => undefined)}
       />

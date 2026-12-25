@@ -28,6 +28,7 @@ export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { useWhileMounted } from "../ui/hooks/use-while-mounted.ts";
 export { refetchWhenAppReturns } from "./app-focus.ts";
 export { appLinkTo, keepPlaceOnAppLink, type ClaimedWebLinks } from "./app-link.ts";
+export { tellProblem, useAskFirst } from "./ask-first.ts";
 export { AppRoot } from "./app-root.tsx";
 export { AppleLogo, GoogleLogo } from "./brand-logos.tsx";
 export { Button } from "./button.tsx";

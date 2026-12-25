@@ -1,8 +1,8 @@
 import { useBulkItems, useDuplicateItem, useNewId } from "@tastik/client";
 import type { BulkItems, ListDetail } from "@tastik/contracts";
 import { useState } from "react";
-import { Alert, View } from "react-native";
-import { Pill, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
+import { View } from "react-native";
+import { Pill, Sheet, SheetOption, Text, useLanguage, useAskFirst } from "../../ui/index.ts";
 
 export function SelectBar({
   detail,
@@ -14,6 +14,7 @@ export function SelectBar({
   onDone: () => void;
 }) {
   const { t } = useLanguage();
+  const askFirst = useAskFirst();
   const bulkItems = useBulkItems();
   const duplicateItem = useDuplicateItem();
   const newId = useNewId();
@@ -37,21 +38,18 @@ export function SelectBar({
       copy();
       return;
     }
-    Alert.alert(t("bulk.duplicateWithoutFilesTitle"), t("bulk.duplicateWithoutFilesDetail"), [
-      { text: t("list.cancel"), style: "cancel" },
-      { text: t("item.duplicate"), onPress: copy },
-    ]);
+    askFirst(t("bulk.duplicateWithoutFilesTitle"), t("bulk.duplicateWithoutFilesDetail"), {
+      label: t("item.duplicate"),
+      onPress: copy,
+    });
   }
 
   function remove() {
-    Alert.alert(t("bulk.deleteTitle"), t("bulk.deleteDetail", { selected: chosen.length }), [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("list.deleteConfirm"),
-        style: "destructive",
-        onPress: () => apply({ action: "delete", itemIds: chosen }),
-      },
-    ]);
+    askFirst(t("bulk.deleteTitle"), t("bulk.deleteDetail", { selected: chosen.length }), {
+      label: t("list.deleteConfirm"),
+      danger: true,
+      onPress: () => apply({ action: "delete", itemIds: chosen }),
+    });
   }
 
   return (

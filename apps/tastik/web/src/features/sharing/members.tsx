@@ -178,7 +178,7 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
           title={t("sharing.removeTitle", { name: shown, list: list.name })}
           description={t("sharing.removeDetail")}
           confirm={t("sharing.removeConfirm")}
-          cancel={t("list.cancel")}
+          cancel={t("app.cancel")}
           onConfirm={() =>
             removal.mutateAsync({ listId: list.id, accountId: member.id }).catch(() => undefined)
           }
@@ -230,7 +230,7 @@ function StopSharing({ list }: { list: ListDetail }) {
         title={t("sharing.stopTitle", { list: list.name })}
         description={t("sharing.stopDetail")}
         confirm={t("sharing.stop")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={() => stop.mutateAsync(list.id).catch(() => undefined)}
       />
       <FailureNote failure={stop.error} />
@@ -259,7 +259,7 @@ export function LeaveList({
         title={t("sharing.leaveTitle", { list: list.name })}
         description={t("sharing.leaveDetail")}
         confirm={t("sharing.leave")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={async () => {
           const left = await leaving.mutateAsync(list.id).then(
             () => true,

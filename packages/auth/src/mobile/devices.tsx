@@ -1,5 +1,5 @@
-import { Button, FormScreen, Loading, Row, Rows, Text } from "@quintal/ui/mobile";
-import { Alert, View } from "react-native";
+import { Button, FormScreen, Loading, Row, Rows, Text, useAskFirst } from "@quintal/ui/mobile";
+import { View } from "react-native";
 import { useState } from "react";
 import type { SignedInDevice } from "../contracts/schemas.ts";
 import { deviceWords } from "../client/describe-device.ts";
@@ -8,19 +8,17 @@ import { useAccountLanguage } from "./language.ts";
 
 export function DevicesScreen({ app }: { app: SettingsApp }) {
   const { t } = useAccountLanguage();
+  const askFirst = useAskFirst();
   const { list, signOutOthers, signOutOne } = app.devices;
   const devices = list.data;
   const others = devices?.filter(({ thisDevice }) => !thisDevice) ?? [];
 
   function confirmSignOutOthers() {
-    Alert.alert(t("devices.signOutOthersConfirm"), t("devices.signOutOthersDetail"), [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("devices.signOutOthers"),
-        style: "destructive",
-        onPress: () => signOutOthers.mutate(undefined),
-      },
-    ]);
+    askFirst(t("devices.signOutOthersConfirm"), t("devices.signOutOthersDetail"), {
+      label: t("devices.signOutOthers"),
+      danger: true,
+      onPress: () => signOutOthers.mutate(undefined),
+    });
   }
 
   if (!devices) {
@@ -61,19 +59,17 @@ export function DevicesScreen({ app }: { app: SettingsApp }) {
 
 function DeviceRow({ app, device }: { app: SettingsApp; device: SignedInDevice }) {
   const { t, locale } = useAccountLanguage();
+  const askFirst = useAskFirst();
   const [openedAt] = useState(() => new Date());
   const { name, lastUsed } = deviceWords(t, locale, device, openedAt);
   const { signOutOne } = app.devices;
 
   function confirm() {
-    Alert.alert(t("devices.signOutOneConfirm", { device: name }), t("devices.signOutOneDetail"), [
-      { text: t("account.cancel"), style: "cancel" },
-      {
-        text: t("devices.signOut"),
-        style: "destructive",
-        onPress: () => signOutOne.mutate({ id: device.id }),
-      },
-    ]);
+    askFirst(t("devices.signOutOneConfirm", { device: name }), t("devices.signOutOneDetail"), {
+      label: t("devices.signOut"),
+      danger: true,
+      onPress: () => signOutOne.mutate({ id: device.id }),
+    });
   }
 
   return (

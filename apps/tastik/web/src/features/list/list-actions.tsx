@@ -245,7 +245,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
         title={confirmation.title}
         description={confirmation.description}
         confirm={confirmation.confirm}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={confirmation.destructive}
         onConfirm={confirmation.onConfirm}
       />

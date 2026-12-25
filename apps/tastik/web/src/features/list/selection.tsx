@@ -156,7 +156,7 @@ export function SelectionBar({
         title={t("bulk.deleteTitle")}
         description={t("bulk.deleteDetail", { selected: count })}
         confirm={t("item.delete")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         onConfirm={() =>
           bulk
             .mutateAsync({ listId: list.id, change: { action: "delete", itemIds } })
@@ -170,7 +170,7 @@ export function SelectionBar({
         title={t("bulk.duplicateWithoutFilesTitle")}
         description={t("bulk.duplicateWithoutFilesDetail")}
         confirm={t("item.duplicate")}
-        cancel={t("list.cancel")}
+        cancel={t("app.cancel")}
         destructive={false}
         onConfirm={duplicate}
       />

@@ -48,7 +48,7 @@ export function SignedInDevices() {
                   title={t("devices.signOutOneConfirm", { device: name })}
                   description={t("devices.signOutOneDetail")}
                   confirm={t("devices.signOut")}
-                  cancel={t("list.cancel")}
+                  cancel={t("app.cancel")}
                   onConfirm={() => signOutOne.mutateAsync({ id: device.id }).catch(() => undefined)}
                 />
               )
@@ -64,7 +64,7 @@ export function SignedInDevices() {
             title={t("devices.signOutOthersConfirm")}
             description={t("devices.signOutOthersDetail")}
             confirm={t("devices.signOutOthers")}
-            cancel={t("list.cancel")}
+            cancel={t("app.cancel")}
             onConfirm={() => signOutOthers.mutateAsync().catch(() => undefined)}
           />
         </SettingsBlock>
