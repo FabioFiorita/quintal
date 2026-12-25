@@ -2,7 +2,7 @@ import type { Badge, ChapterFact, RhythmMonth } from "@capshug/contracts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 import { longestStreak, type SettledDose } from "../reports/report.pure.ts";
 import { chapterFacts, type NamedMedicine } from "./chapters.pure.ts";
-import { monthComparisonMinimumDoses, shiftMonth, type DateSpan } from "./rhythm.pure.ts";
+import { monthComparisonMinimumDoses, firstDayMonthsAway, type DateSpan } from "./rhythm.pure.ts";
 
 const monthSummaryTime = "09:00";
 const fewestDosesForSummary = 10;
@@ -17,17 +17,19 @@ function firstDayOf(month: string) {
 }
 
 export function monthBefore(month: string) {
-  return shiftMonth(month, -1).slice(0, 7);
+  return firstDayMonthsAway(month, -1).slice(0, 7);
 }
 
 export function monthDays(month: string): DateSpan {
-  return { fromDate: firstDayOf(month), toDate: addDays(shiftMonth(month, 1), -1) };
+  return { fromDate: firstDayOf(month), toDate: addDays(firstDayMonthsAway(month, 1), -1) };
 }
 
 export function nextMonthSummaryAt(timeZone: string, now: string) {
   const month = localDateOf(now, timeZone).slice(0, 7);
   const thisMonth = wallTimeOn(firstDayOf(month), monthSummaryTime, timeZone);
-  return thisMonth > now ? thisMonth : wallTimeOn(shiftMonth(month, 1), monthSummaryTime, timeZone);
+  return thisMonth > now
+    ? thisMonth
+    : wallTimeOn(firstDayMonthsAway(month, 1), monthSummaryTime, timeZone);
 }
 
 export function monthToSummarize(timeZone: string, now: string) {

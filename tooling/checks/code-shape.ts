@@ -112,7 +112,7 @@ export function shapesOf(file: ParsedFile): Shape[] {
       tokens.push("[");
       for (const item of value) writeValue(item);
       tokens.push("]");
-    } else if (typeof value !== "object") tokens.push(withoutProduct(String(value)));
+    } else if (typeof value !== "object") tokens.push(withoutProduct(JSON.stringify(value)));
     else if ("type" in value) write(value as Node);
     else for (const field of Object.values(value)) writeValue(field);
   }
@@ -132,7 +132,7 @@ export function shapesOf(file: ParsedFile): Shape[] {
         break;
       case "Literal":
         tokens.push(
-          withoutProduct("regex" in node ? String(node.raw) : JSON.stringify(node.value)),
+          withoutProduct(typeof node.value === "string" ? JSON.stringify(node.value) : node.raw!),
         );
         break;
       case "JSXText":

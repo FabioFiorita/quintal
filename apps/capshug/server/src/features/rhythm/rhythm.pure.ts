@@ -12,15 +12,14 @@ export interface DateSpan {
 
 type MonthSpans = Omit<Rhythm["months"], "byMedicine">;
 
-/** Returns the first day of the month, for a date or for a month such as "2026-08". */
-export function shiftMonth(date: string, months: number) {
+export function firstDayMonthsAway(date: string, months: number) {
   const [year = 1970, month = 1] = date.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1 + months, 1)).toISOString().slice(0, 10);
 }
 
 export function monthSpans(today: string): MonthSpans {
-  const thisFrom = shiftMonth(today, 0);
-  const lastFrom = shiftMonth(today, -1);
+  const thisFrom = firstDayMonthsAway(today, 0);
+  const lastFrom = firstDayMonthsAway(today, -1);
   const lastDay = addDays(thisFrom, -1);
   const sameDay = addDays(lastFrom, Number(today.slice(8, 10)) - 1);
   return {
