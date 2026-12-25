@@ -6,6 +6,7 @@ import {
   useCreateList,
   useNewId,
   useUpdateList,
+  useCanCustomize,
   useV4ActiveLists,
 } from "@tastik/client";
 import {
@@ -280,8 +281,7 @@ function ListForm({
 }: ListFormProps & { children?: ReactNode }) {
   const { t } = useLanguage();
   const { form, creation } = useListForm({ list, setUnsaved, onDone });
-  const freeLists = useV4ActiveLists().data;
-  const canCustomize = !freeLists || list?.role === "editor";
+  const canCustomize = useCanCustomize(list);
   const titleId = useId();
 
   return (

@@ -117,7 +117,7 @@ function open(running = "5.0.0", { feed = true }: { feed?: boolean } = {}) {
   const fake = genericFeedUpdater(running);
   const updates = appUpdates({
     feed: feed
-      ? { updater: fake.updater, releases: `${origin}/releases`, channel: "latest-mac.yml" }
+      ? { updater: fake.updater, releases: `${origin}/releases`, updateFile: "latest-mac.yml" }
       : undefined,
     running,
     fetch: (url, init) => fetch(url, init),

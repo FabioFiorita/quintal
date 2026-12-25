@@ -29,6 +29,8 @@ export {
 } from "./src/features/imports/domain.ts";
 export {
   accessibleList,
+  accessToBulkChange,
+  accessToUpdate,
   accountPreferences,
   addItems,
   bulkChangeItems,

@@ -11,6 +11,7 @@ import {
   draftFromSaved,
   draftToSave,
   fitsAnswers,
+  isJustAdded,
   itemAdded,
   itemRemoved,
   itemRenamed,
@@ -65,7 +66,8 @@ export function useStarterListEditor(device: StarterListOnDevice, answers: Answe
     color,
     name: draft.name,
     rename: (name: string) => change(renamed(draft, capped(name))),
-    items: draft.items.map(({ key, name }, index) => {
+    items: draft.items.map((item, index) => {
+      const { key, name } = item;
       const position = index + 1;
       return {
         key,
@@ -75,7 +77,7 @@ export function useStarterListEditor(device: StarterListOnDevice, answers: Answe
           name.trim() === ""
             ? t("onboarding.starterList.removeEmpty", { position })
             : t("onboarding.starterList.remove", { name: name.trim() }),
-        justAdded: key === `added-${draft.added}` && name === "",
+        justAdded: isJustAdded(draft, item),
         rename: (next: string) => change(itemRenamed(draft, key, capped(next))),
         remove: () => change(itemRemoved(draft, key)),
       };

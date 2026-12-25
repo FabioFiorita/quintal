@@ -161,6 +161,7 @@ export {
   useReceivedInvitations,
 } from "./features/sharing/received-invitations.ts";
 export {
+  canRemoveMember,
   useRemoveCollaborator,
   type RemoveCollaboratorVariables,
 } from "./features/sharing/remove-collaborator.ts";
@@ -197,12 +198,13 @@ export {
   type TryItem,
 } from "./features/onboarding/try-list.ts";
 export {
+  useCanCustomize,
   useFreeListChoice,
   useV4ActiveLists,
   v4ActiveListsQueryOptions,
   v4ListChoices,
   v4Editing,
-  v4ItemCount,
+  v4TooManyItems,
 } from "./features/imports/active-lists.ts";
 export { importV4DataMutationOptions } from "./features/imports/import-v4-data.ts";
 export { v4ImportReceiptQueryOptions } from "./features/imports/v4-import-receipt.ts";

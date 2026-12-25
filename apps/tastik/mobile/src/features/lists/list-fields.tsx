@@ -1,4 +1,4 @@
-import { listDraft, showsTotal, useV4ActiveLists, type ListDraft } from "@tastik/client";
+import { listDraft, showsTotal, useCanCustomize, type ListDraft } from "@tastik/client";
 import { listKinds, listSettingsFor, type ListDetail } from "@tastik/contracts";
 import { useState } from "react";
 import { Choice, SwitchRow, Text, TextField, useLanguage } from "../../ui/index.ts";
@@ -6,11 +6,11 @@ import { ListMarkFields } from "./mark-fields.tsx";
 import { validName } from "./problems.ts";
 
 export function useListFields(list?: ListDetail) {
-  const free = useV4ActiveLists().data;
+  const canCustomize = useCanCustomize(list);
   const [draft, setDraft] = useState(() => listDraft(list));
   const [invalidName, setInvalidName] = useState(false);
   return {
-    free: Boolean(free && list?.role !== "editor"),
+    canCustomize,
     draft,
     invalidName,
     change: (changes: Partial<ListDraft>) => {
@@ -57,7 +57,7 @@ export function ListFields({
         options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
       />
       <Text variant="quiet">{kindNote}</Text>
-      {fields.free ? null : (
+      {!fields.canCustomize ? null : (
         <ListMarkFields
           icon={draft.icon}
           color={draft.color}

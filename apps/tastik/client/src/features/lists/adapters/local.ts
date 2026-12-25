@@ -7,7 +7,6 @@ import {
   createTagSchema,
   duplicateItemSchema,
   duplicateListSchema,
-  isV4FreeKind,
   itemSchema,
   listDetailSchema,
   listPreferencesSchema,
@@ -26,6 +25,8 @@ import {
   type CreateList,
 } from "@tastik/contracts";
 import {
+  accessToBulkChange,
+  accessToUpdate,
   accountPreferences,
   bulkChangeItems,
   contextToChange,
@@ -187,8 +188,7 @@ function localLists(
     },
     async updateList(listId, input) {
       const changes = parse(updateListSchema, input);
-      const access = changes.kind && !isV4FreeKind(changes.kind) ? "paid" : "edit";
-      return change("updateList", listId, access, async (context) =>
+      return change("updateList", listId, accessToUpdate(changes), async (context) =>
         checked(listSchema, await updateList(context, listId, changes)),
       );
     },
@@ -282,8 +282,7 @@ function localItems({
     },
     async bulkItems(listId, input) {
       const bulk = parse(bulkItemsSchema, input);
-      const reducing = bulk.action === "delete" || bulk.action === "deleteCompleted";
-      return change("bulkItems", listId, reducing ? "reduce" : "edit", async (context) =>
+      return change("bulkItems", listId, accessToBulkChange(bulk), async (context) =>
         checked(listDetailSchema, await bulkChangeItems(context, listId, bulk)),
       );
     },

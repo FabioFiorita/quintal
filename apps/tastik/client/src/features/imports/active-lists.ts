@@ -20,11 +20,15 @@ import { listsKey, listKey } from "../lists/keys.ts";
 
 export const v4ActiveListsKey = ["tastik", "v4-active-lists"] as const;
 
-export function v4ItemCount(lists: Lists, listIds: readonly string[]) {
+function v4ItemCount(lists: Lists, listIds: readonly string[]) {
   return lists.reduce(
     (total, list) => (listIds.includes(list.id) ? total + list.itemCount : total),
     0,
   );
+}
+
+export function v4TooManyItems(lists: Lists, listIds: readonly string[]) {
+  return v4ItemCount(lists, listIds) > v4FreeLimits.items;
 }
 
 export function v4Editing(
@@ -80,6 +84,10 @@ export function useV4ActiveLists() {
   return { ...query, data: enabled ? query.data : undefined };
 }
 
+export function useCanCustomize(list?: ListDetail) {
+  return !useV4ActiveLists().data || list?.role === "editor";
+}
+
 function useSetV4ActiveLists() {
   const client = useTastikClient();
   return useMutation({
@@ -116,7 +124,7 @@ export function useFreeListChoice(lists: Lists, active: readonly string[]) {
       };
     }),
     usage: { lists: selected.length, items },
-    tooManyItems: items > v4FreeLimits.items,
+    tooManyItems: v4TooManyItems(lists, selected),
     save: () => saving.mutate({ listIds: [...selected] }, { onSuccess: close }),
     saving: saving.isPending,
     failed: saving.isError,

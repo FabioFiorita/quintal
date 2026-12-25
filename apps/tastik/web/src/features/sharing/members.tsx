@@ -3,6 +3,7 @@ import {
   useInviting,
   useLeaveList,
   usePendingInvitations,
+  canRemoveMember,
   useRemoveCollaborator,
   useSession,
   useStopSharing,
@@ -132,7 +133,7 @@ function MemberRow({ list, member }: { list: ListDetail; member: Member }) {
   const removal = useRemoveCollaborator();
   const [removing, setRemoving] = useState(false);
   const shown = member.name || member.email;
-  const removable = list.role === "owner" && member.role === "editor";
+  const removable = canRemoveMember(list, member);
 
   return (
     <li className="grid gap-1 border-b py-2 last:border-b-0">

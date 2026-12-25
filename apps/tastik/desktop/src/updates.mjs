@@ -9,7 +9,7 @@ import semver from "semver";
  * @param {NodeJS.Platform} platform
  * @param {string} arch
  */
-export function channelFile(platform, arch) {
+export function updateFileFor(platform, arch) {
   if (platform === "darwin") return macUpdateFile;
   if (platform === "linux") return arch === "x64" ? "latest-linux.yml" : `latest-linux-${arch}.yml`;
   return undefined;
@@ -25,16 +25,20 @@ function nextPage(link) {
 /** @typedef {(url: string, init?: RequestInit) => Promise<Response>} Fetch */
 
 /**
- * @param {{ releases: string, channel: string, fetch: Fetch, includeBetas?: boolean }} options
+ * @param {{ releases: string, updateFile: string, fetch: Fetch, includeBetas?: boolean }} options
  * @returns {Promise<{ version: string, feed: string } | undefined>}
  */
-async function newestRelease({ releases, channel, fetch, includeBetas = false }) {
+async function newestRelease({ releases, updateFile, fetch, includeBetas = false }) {
   /** @type {string | undefined} */
   let page = releases;
   for (let count = 0; page !== undefined && count < mostPages; count++) {
     const response = await fetch(page, { headers: { accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(`The release list answered ${response.status}.`);
-    const newest = newestListed(releasesSchema.parse(await response.json()), channel, includeBetas);
+    const newest = newestListed(
+      releasesSchema.parse(await response.json()),
+      updateFile,
+      includeBetas,
+    );
     if (newest !== undefined) {
       return {
         version: newest.version,
@@ -52,7 +56,7 @@ async function newestRelease({ releases, channel, fetch, includeBetas = false })
 
 export const versionArgument = "--tastik-version=";
 
-/** @typedef {{ updater: Updater, releases: string, channel: string }} Feed */
+/** @typedef {{ updater: Updater, releases: string, updateFile: string }} Feed */
 
 /**
  * @param {{ feed: Feed | undefined, running: string, fetch: Fetch, receive: (state: AppUpdateState) => void }} options
@@ -86,12 +90,12 @@ export function appUpdates({ feed, running, fetch, receive }) {
 
     async check() {
       if (feed === undefined || busy() || status() === "ready") return;
-      const { updater, releases, channel } = feed;
+      const { updater, releases, updateFile } = feed;
       publish({ status: "checking" });
       try {
         const release = await newestRelease({
           releases,
-          channel,
+          updateFile,
           fetch,
           includeBetas: semver.prerelease(running)?.[0] === "beta",
         });

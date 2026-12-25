@@ -10,7 +10,7 @@ import { desktopSignIn, isSignInLink, isSignInProvider } from "./sign-in.mjs";
 import { releases, server } from "./settings.mjs";
 import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
 import { startUpdateChecks } from "./update-scheduler.mjs";
-import { appUpdates, channelFile, versionArgument } from "./updates.mjs";
+import { appUpdates, updateFileFor, versionArgument } from "./updates.mjs";
 
 const signInArgument = "--tastik-sign-in-in-browser";
 
@@ -48,14 +48,14 @@ async function serve(request) {
 }
 
 function releaseFeed() {
-  const channel = channelFile(process.platform, process.arch);
-  if (releases === null || channel === undefined) return undefined;
+  const updateFile = updateFileFor(process.platform, process.arch);
+  if (releases === null || updateFile === undefined) return undefined;
   if (!releases.platforms.includes(process.platform)) return undefined;
   const updater = electronUpdater.autoUpdater;
   if (!updater.isUpdaterActive()) return undefined;
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
-  return { updater, releases: releases.list, channel };
+  return { updater, releases: releases.list, updateFile };
 }
 
 const primary = app.requestSingleInstanceLock();

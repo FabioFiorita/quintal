@@ -61,7 +61,7 @@ export function importStore(binding: D1Database): ImportStore {
       try {
         await db.batch([
           db.insert(v4Imports).values({ accountId, ...imported }),
-          ...importedLists.flatMap((imported) => listInserts(db, accountId, imported)),
+          ...importedLists.flatMap((rows) => listInserts(db, accountId, rows)),
           ...active.map((listId) => db.insert(v4ActiveLists).values({ accountId, listId })),
         ]);
         return "saved";

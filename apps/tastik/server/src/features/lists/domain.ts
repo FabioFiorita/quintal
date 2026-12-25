@@ -22,6 +22,8 @@ import { ListsError, type ListRecord, type ListsContext } from "./model.pure.ts"
 
 export {
   accessibleList,
+  accessToBulkChange,
+  accessToUpdate,
   contextToChange,
   contextToCreate,
   getList,
