@@ -237,7 +237,7 @@ function select(workspace: readonly WorkspacePackage[], baseRef: string, full: b
   if (!packages.length) {
     return {
       packages,
-      reason: `No affected packages since ${base.slice(0, 7)}. Running repository lint and format checks.`,
+      reason: `No affected packages since ${base.slice(0, 7)}. Running repository lint, format and tooling checks.`,
     };
   }
   return {
@@ -250,6 +250,13 @@ function runScripts(packages: readonly string[], scripts: readonly string[]) {
   if (!packages.length) return;
   const filters = packages.flatMap((name) => ["--filter", name]);
   for (const script of scripts) runPnpm("-r", ...filters, "--if-present", "run", script);
+}
+
+/** The tooling's tests read every package, so a change anywhere can break one. */
+function checkRepository() {
+  runPnpm("lint");
+  runPnpm("format:check");
+  runPnpm("--filter", "@quintal/tooling", "run", "test");
 }
 
 export async function holdMachineCheckLock(lock = machineLock("check-changed")) {
@@ -276,8 +283,7 @@ export async function checkChanged(baseRef = "origin/main") {
     runPnpm("check");
     return;
   }
-  runPnpm("lint");
-  runPnpm("format:check");
+  checkRepository();
   runScripts(packages, typecheckAndTest);
 }
 
@@ -293,8 +299,7 @@ export function checkShard(shard: Shard, full: boolean, baseRef = "origin/main")
   const { packages, reason } = select(workspace, baseRef, full);
   console.log(reason);
   if (shard === "repo") {
-    runPnpm("lint");
-    runPnpm("format:check");
+    checkRepository();
     return;
   }
   const work = planShards(packages, workspace).find((planned) => planned.shard === shard);
