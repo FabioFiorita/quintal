@@ -49,7 +49,7 @@ test("names each file the app config loads that ordinary work changes, so an upd
   );
   expect(rest).toEqual([]);
   expect(problem).toMatch(
-    /^apps\/tastik\/mobile\/app\.config\.ts loads files that change with ordinary work:\n {2}- apps\/tastik\/contracts\/src\/index\.ts\n {2}- apps\/tastik\/mobile\/src\/ui\/font\.ts\nExpo's fingerprint hashes every file/,
+    /^apps\/tastik\/mobile\/app\.config\.ts loads files that change with ordinary work:\n {2}- apps\/tastik\/contracts\/src\/index\.ts\n {2}- apps\/tastik\/mobile\/src\/ui\/font\.ts\nExpo's fingerprint hashes the app's own files/,
   );
 });
 
