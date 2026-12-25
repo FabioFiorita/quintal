@@ -1,4 +1,5 @@
 import { doseReminderAt, isRunningLow } from "@capshug/contracts";
+import { localDateOf } from "@capshug/contracts/rules";
 import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
@@ -25,7 +26,6 @@ import {
   type ReminderDevice,
   type Translate,
 } from "./notices.pure.ts";
-import { localDateOf } from "../medicines/occurrences.pure.ts";
 import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 
 export const noticesPerRun = 500;

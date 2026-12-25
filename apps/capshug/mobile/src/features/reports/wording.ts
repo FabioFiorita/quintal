@@ -6,6 +6,7 @@ import type {
   ReportPeriod,
 } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
+import { calendarDay } from "@capshug/i18n/dates";
 import type { ChartPart } from "../../ui/index.ts";
 
 type Outcomes = Pick<ReportOutcomes, "onTime" | "late" | "missed" | "skipped">;
@@ -73,14 +74,6 @@ export function asNeededText(t: Translate, times: number, verb: DoseVerb) {
   return times === 1
     ? t("reports.asNeededOne", { context: verb })
     : t("reports.asNeededMany", { times, context: verb });
-}
-
-export function calendarDay(locale: Locale, date: string) {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
 }
 
 function rangeText(t: Translate, locale: Locale, from: string, to: string) {

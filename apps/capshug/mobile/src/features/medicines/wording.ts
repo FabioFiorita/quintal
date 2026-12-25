@@ -7,8 +7,9 @@ import {
 } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
 import { formatAmount, shownStock } from "./amounts.ts";
-import { localDate, writeTime } from "../../ui/dates.ts";
-import { courseEndOf, formatDay, type CourseEnd } from "./course.ts";
+import { calendarDay, weekdayName, writeTime } from "@capshug/i18n/dates";
+import { localDate, wallTimeIn } from "../../ui/dates.ts";
+import { courseEndOf, type CourseEnd } from "./course.ts";
 
 function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
   if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu")) {
@@ -87,7 +88,7 @@ function courseEndText(t: Translate, locale: Locale, end: CourseEnd) {
   if (end.kind === "finished") return t("medicines.finished");
   if (end.daysLeft <= 0) return t("medicines.endsToday");
   if (end.daysLeft === 1) return t("medicines.endsTomorrow");
-  return t("medicines.endsOn", { date: formatDay(end.lastDay, locale), days: end.daysLeft });
+  return t("medicines.endsOn", { date: calendarDay(locale, end.lastDay), days: end.daysLeft });
 }
 
 export function howMuchLabel(
@@ -124,16 +125,10 @@ export function pausedText(
   endsAt: string | null,
 ) {
   if (endsAt === null) return t("medicines.paused");
-  const resumes = new Date(endsAt);
-  const date = formatDay(localDate(resumes.getTime()), locale);
-  const hours = resumes.getHours();
-  const minutes = resumes.getMinutes();
-  if (hours === 0 && minutes === 0) return t("medicines.pausedUntil", { date });
-  const time = writeTime(
-    `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`,
-    locale,
-    uses24hourClock,
-  );
+  const resumesAt = wallTimeIn(endsAt);
+  const date = calendarDay(locale, localDate(Date.parse(endsAt)));
+  if (resumesAt === "00:00") return t("medicines.pausedUntil", { date });
+  const time = writeTime(locale, resumesAt, uses24hourClock);
   return t("medicines.pausedUntilTime", { date, time });
 }
 
@@ -178,12 +173,6 @@ export function listText(t: Translate, items: readonly string[]) {
   return t("reportPdf.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
 }
 
-export function weekdayText(locale: Locale, day: number) {
-  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
-    Date.UTC(2024, 0, day),
-  );
-}
-
 type TimesSchedule = Extract<ScheduleInput, { kind: "times" }>;
 
 export function repeatText(t: Translate, locale: Locale, schedule: TimesSchedule) {
@@ -194,7 +183,7 @@ export function repeatText(t: Translate, locale: Locale, schedule: TimesSchedule
   if (schedule.weekdays) {
     const days = listText(
       t,
-      schedule.weekdays.map((day) => weekdayText(locale, day)),
+      schedule.weekdays.map((day) => weekdayName(locale, day, "short")),
     );
     text = t("reportPdf.onWeekdays", { schedule: text, days });
   }

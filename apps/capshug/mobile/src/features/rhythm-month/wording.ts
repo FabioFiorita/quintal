@@ -1,28 +1,13 @@
+import { monthBefore } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
-
-function middleOf(month: string) {
-  const [year = 1970, number = 1] = month.split("-").map(Number);
-  return new Date(Date.UTC(year, number - 1, 15));
-}
-
-function monthBefore(month: string) {
-  const middle = middleOf(month);
-  middle.setUTCMonth(middle.getUTCMonth() - 1);
-  return middle.toISOString().slice(0, 7);
-}
-
-function monthName(locale: Locale, month: string) {
-  return new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(
-    middleOf(month),
-  );
-}
+import { monthName } from "@capshug/i18n/dates";
 
 export function monthTitle(locale: Locale, month: string) {
   const title = new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(middleOf(month));
+  }).format(Date.parse(`${month}-15T00:00:00Z`));
   return title.charAt(0).toLocaleUpperCase(locale) + title.slice(1);
 }
 

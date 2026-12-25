@@ -6,12 +6,13 @@ import {
   type CapshugClient,
 } from "@capshug/client";
 import type { DoseVerb, Person } from "@capshug/contracts";
+import { addDays } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { keepCurrent } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
-import { addDays, localDate } from "../../ui/dates.ts";
+import { localDate } from "../../ui/dates.ts";
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import { onScheduleChange } from "../reminders/schedule-changes.ts";

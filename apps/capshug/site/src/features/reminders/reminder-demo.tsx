@@ -2,12 +2,12 @@
 
 import { doseVerb } from "@capshug/contracts/rules";
 import { translator, type Locale } from "@capshug/i18n";
+import { writeTime } from "@capshug/i18n/dates";
 import { useLoop } from "@quintal/landing/web";
-import { timeFormat } from "../../text.ts";
 
 export function ReminderDemo({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const clock = timeFormat(locale);
+  const clock = (time: string) => writeTime(locale, time, null);
   const { ref, step } = useLoop<HTMLDivElement>(5, 1500);
   const pill = `1 ${t("reportPdf.pillOne")}`;
   const verb = doseVerb("pill", "pill");

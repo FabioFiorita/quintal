@@ -1,4 +1,20 @@
 export { badgeTargets } from "./achievements/values.pure.ts";
+export {
+  addDays,
+  dayNumber,
+  firstDayMonthsAway,
+  instantOnClock,
+  lastCourseDayOf,
+  localDateOf,
+  localDueOf,
+  minutesOf,
+  monthBefore,
+  sameTimeNextDay,
+  startOfDay,
+  wallClock,
+  wallTimeOn,
+  weekdayOfDayNumber,
+} from "./calendar.pure.ts";
 export { deleteReopens, doseTiming, doseWindows, takeWindow } from "./doses/timing.pure.ts";
 export {
   basicMedicineLimit,

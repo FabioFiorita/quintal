@@ -70,7 +70,7 @@ export {
   useKeepRoomAboveKeyboard,
   useChanged,
 } from "@quintal/ui/mobile";
-export { addDays, atWallClock } from "./dates.ts";
+export { atWallClock } from "./dates.ts";
 export { CapsuleHeart } from "./capsule-heart.tsx";
 export { DateField, MonthCalendar, OptionalDateField, TimeField } from "./date-time-fields.tsx";
 export { useClock } from "./hooks/use-clock.ts";

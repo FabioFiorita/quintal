@@ -1,5 +1,5 @@
 import type { Report, ReportPdfQuery, ReportQuery } from "@capshug/contracts";
-import { doseTiming } from "@capshug/contracts/rules";
+import { doseTiming, addDays, localDateOf, startOfDay } from "@capshug/contracts/rules";
 import type { DosesContext } from "../doses/domain.ts";
 import type { DoseRecord } from "../doses/plan.pure.ts";
 import { doseState } from "../doses/status.pure.ts";
@@ -11,7 +11,6 @@ import {
   scheduleView,
   type MedicineState,
 } from "../medicines/domain.ts";
-import { addDays, localDateOf, startOfDay } from "../medicines/occurrences.pure.ts";
 import { reportPdf, type ReportPdf, type TranslateReportPdf } from "./report-pdf.pure.ts";
 import {
   buildReport,

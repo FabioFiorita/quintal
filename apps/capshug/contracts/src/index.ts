@@ -7,6 +7,16 @@ export {
   webCredentialHosts,
 } from "./apps.ts";
 export {
+  addDays,
+  daysBetween,
+  isoWeekday,
+  lastCourseDayOf,
+  localDateOf,
+  localDueOf,
+  monthBefore,
+  wallTimeOn,
+} from "./calendar.pure.ts";
+export {
   apiErrorSchema,
   apiErrorWithAiSchema,
   courseEndSchema,

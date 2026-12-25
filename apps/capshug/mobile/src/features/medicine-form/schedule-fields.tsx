@@ -5,6 +5,7 @@ import {
   type DoseUnit,
   type DoseVerb,
 } from "@capshug/contracts";
+import { weekdayName } from "@capshug/i18n/dates";
 import { View } from "react-native";
 import {
   Button,
@@ -25,12 +26,6 @@ import { fieldOf, newDoseTime, type DoseTimeDraft, type ScheduleDraft } from "./
 export type ProblemText = (field: string) => string | undefined;
 
 const weekdays = ["1", "2", "3", "4", "5", "6", "7"] as const;
-
-function weekdayName(day: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(
-    Date.UTC(2024, 0, Number(day)),
-  );
-}
 
 export function DoseRows({
   number,
@@ -124,7 +119,10 @@ export function WeekdayPicker({
         label={t("schedule.weekdays")}
         value={picked.map(String)}
         onChange={(days) => onChange(days.map(Number))}
-        options={weekdays.map((day) => ({ value: day, label: weekdayName(day, locale) }))}
+        options={weekdays.map((day) => ({
+          value: day,
+          label: weekdayName(locale, Number(day), "short"),
+        }))}
       />
       {picked.length === 0 ? <Text variant="quiet">{t("schedule.weekdaysHint")}</Text> : null}
     </View>

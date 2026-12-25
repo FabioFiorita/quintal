@@ -1,5 +1,4 @@
-import type { Medicine } from "@capshug/contracts";
-import { daysBetween, localDate } from "../../ui/dates.ts";
+import { daysBetween, lastCourseDayOf, type Medicine } from "@capshug/contracts";
 
 export type CourseEnd =
   | { readonly kind: "finished" }
@@ -12,14 +11,6 @@ export function courseEndOf(
 ): CourseEnd | null {
   if (finished) return { kind: "finished" };
   if (courseEndsAt === null) return null;
-  const lastDay = localDate(Date.parse(courseEndsAt) - 1, timeZone);
+  const lastDay = lastCourseDayOf(courseEndsAt, timeZone);
   return { kind: "ends", lastDay, daysLeft: daysBetween(today, lastDay) };
-}
-
-export function formatDay(date: string, locale: string) {
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  }).format(Date.parse(`${date}T00:00:00Z`));
 }

@@ -1,8 +1,15 @@
 import type { Badge, ChapterFact, RhythmMonth } from "@capshug/contracts";
-import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
+import {
+  addDays,
+  firstDayMonthsAway,
+  monthBefore,
+  localDateOf,
+  localDueOf,
+  wallTimeOn,
+} from "@capshug/contracts/rules";
 import { longestStreak, type SettledDose } from "../reports/report.pure.ts";
 import { chapterFacts, type NamedMedicine } from "./chapters.pure.ts";
-import { monthComparisonMinimumDoses, firstDayMonthsAway, type DateSpan } from "./rhythm.pure.ts";
+import { monthComparisonMinimumDoses, type DateSpan } from "./rhythm.pure.ts";
 
 const monthSummaryTime = "09:00";
 const fewestDosesForSummary = 10;
@@ -14,10 +21,6 @@ export type MonthSummary = Omit<RhythmMonth, "sentences">;
 
 function firstDayOf(month: string) {
   return `${month}-01`;
-}
-
-export function monthBefore(month: string) {
-  return firstDayMonthsAway(month, -1).slice(0, 7);
 }
 
 export function monthDays(month: string): DateSpan {

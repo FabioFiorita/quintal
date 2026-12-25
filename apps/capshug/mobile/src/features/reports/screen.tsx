@@ -8,6 +8,7 @@ import {
   type ReportPeriod,
   type ReportQuery,
 } from "@capshug/contracts";
+import { calendarDay } from "@capshug/i18n/dates";
 import { useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -42,7 +43,6 @@ import { YourRhythm } from "./rhythm.tsx";
 import {
   asNeededText,
   bucketText,
-  calendarDay,
   dosesText,
   edgeText,
   nameWithStrength,

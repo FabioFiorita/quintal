@@ -9,53 +9,10 @@ import { lineAt, parsed, walk, type Node } from "./syntax.ts";
  */
 export const namesToSettle: readonly { name: string; files: readonly string[] }[] = [
   {
-    name: "addDays",
-    files: [
-      "apps/capshug/mobile/src/ui/dates.ts",
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-    ],
-  },
-  {
-    name: "dayNumber",
-    files: [
-      "apps/capshug/mobile/src/ui/dates.ts",
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-    ],
-  },
-  {
-    name: "instantAt",
-    files: [
-      "apps/capshug/mobile/src/features/today/clock-time.ts",
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-    ],
-  },
-  {
     name: "isMissedBy",
     files: [
       "apps/capshug/mobile/src/features/today/plan.ts",
       "apps/capshug/server/src/features/doses/status.pure.ts",
-    ],
-  },
-  {
-    name: "isoWeekday",
-    files: [
-      "apps/capshug/mobile/src/features/import/clean.ts",
-      "apps/capshug/mobile/src/features/onboarding/first-run.tsx",
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-    ],
-  },
-  {
-    name: "monthBefore",
-    files: [
-      "apps/capshug/mobile/src/features/rhythm-month/wording.ts",
-      "apps/capshug/server/src/features/rhythm/months.pure.ts",
-    ],
-  },
-  {
-    name: "monthName",
-    files: [
-      "apps/capshug/mobile/src/features/rhythm-month/wording.ts",
-      "apps/capshug/server/src/features/rhythm/month-job.ts",
     ],
   },
   {
@@ -70,14 +27,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     files: [
       "apps/capshug/mobile/src/features/medicines/wording.ts",
       "apps/capshug/site/src/features/packs/stock.ts",
-    ],
-  },
-  {
-    name: "weekdayName",
-    files: [
-      "apps/capshug/mobile/src/features/medicine-form/schedule-fields.tsx",
-      "apps/capshug/mobile/src/features/rhythm-chapter/wording.ts",
-      "apps/capshug/server/src/features/reports/report-pdf.pure.ts",
     ],
   },
   {
