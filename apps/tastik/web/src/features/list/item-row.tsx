@@ -1,5 +1,12 @@
-import { addedByName, attachmentBadge, useUpdateItem } from "@tastik/client";
-import { isDone, limits, type Item, type ListDetail } from "@tastik/contracts";
+import { addedByName, attachmentBadge, useChangeItem } from "@tastik/client";
+import {
+  firstNoteLine,
+  isDone,
+  limits,
+  linkHost,
+  type Item,
+  type ListDetail,
+} from "@tastik/contracts";
 import { itemPrices } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
 import { AmountInput } from "../../ui/amount-input.tsx";
@@ -28,13 +35,10 @@ export function ItemRow({
   onEdit: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const update = useUpdateItem();
-  const change = (changes: Parameters<typeof update.mutate>[0]["changes"]) =>
-    update.mutate({ listId: item.listId, itemId: item.id, changes });
+  const change = useChangeItem(item);
   const done = isDone(item);
-  const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
-  const host = item.url === null ? undefined : URL.parse(item.url)?.host;
-  const attachments = attachmentBadge(list.attachments, item.id);
+  const firstNote = firstNoteLine(item.notes);
+  const attachments = attachmentBadge(t, list.attachments, item.id);
   const actions = useItemActions({ item, hasFiles: attachments !== undefined, onEdit });
 
   const content = (
@@ -64,22 +68,22 @@ export function ItemRow({
         >
           <StruckText className="min-w-0 truncate">{item.name}</StruckText>
         </button>
-        {firstLine === "" ? null : (
-          <span className="truncate text-sm text-muted-foreground">{firstLine}</span>
-        )}
+        {firstNote ? (
+          <span className="truncate text-sm text-muted-foreground">{firstNote}</span>
+        ) : null}
         <AddedBy
           name={addedByName(list, item, me)}
           className="truncate text-sm text-muted-foreground"
         />
-        {host === undefined || item.url === null ? null : (
+        {item.url === null ? null : (
           <a
             href={item.url}
             target="_blank"
             rel="noreferrer noopener"
-            aria-label={t("item.openLink", { host })}
+            aria-label={t("item.openLink", { host: linkHost(item.url) })}
             className="w-fit truncate text-sm text-selected underline-offset-4 hover:underline"
           >
-            {host}
+            {linkHost(item.url)}
           </a>
         )}
       </div>

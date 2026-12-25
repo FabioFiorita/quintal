@@ -1,18 +1,15 @@
-import { requiresSubscription } from "@quintal/subscriptions/client";
 import {
-  attachmentFileQueryOptions,
+  attachmentDetails,
+  attachmentProblems,
   attachmentsOf,
   attachmentThumbnailQueryOptions,
-  TastikOfflineError,
   useAttachFiles,
-  useDeleteAttachment,
+  useKeptAttachments,
   useList,
   useSession,
   useTastikClient,
-  type AttachProblem,
 } from "@tastik/client";
 import { hasThumbnail, isImage, type Attachment } from "@tastik/contracts";
-import { fileSizes, type Translate } from "@tastik/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Image, Pressable, View } from "react-native";
@@ -35,62 +32,37 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
   const { files: device } = useIntegrations();
   const list = useList(listId);
   const session = useSession();
-  const client = useTastikClient();
-  const queryClient = useQueryClient();
   const files = useAttachFiles(listId);
-  const removal = useDeleteAttachment();
+  const kept = useKeptAttachments(listId);
   const [viewing, setViewing] = useState<{ attachment: Attachment; uri: string } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const size = fileSizes(locale);
   const attachments = attachmentsOf(list.data?.attachments ?? [], itemId);
   const you = session.data?.account.id;
 
-  async function open(attachment: Attachment) {
-    setProblem(null);
-    try {
-      const file = await queryClient.query(attachmentFileQueryOptions(client, listId, attachment));
+  const open = (attachment: Attachment) =>
+    kept.open(attachment, async (file) => {
       const uri = await device.keep(file, attachment.name);
       if (isImage(attachment)) setViewing({ attachment, uri });
       else await device.share(uri, attachment.type);
-    } catch (error) {
-      setProblem(openFailure(t, error));
-    }
-  }
-
-  function remove(attachment: Attachment) {
-    setProblem(null);
-    removal.mutate(
-      { listId, itemId, attachmentId: attachment.id },
-      {
-        onError: (error) => setProblem(requiresSubscription(error) ? null : openFailure(t, error)),
-      },
-    );
-  }
+    });
 
   function askToRemove(attachment: Attachment) {
     askFirst(
       t("attachments.deleteTitle", { name: attachment.name }),
       t("attachments.deleteDetail"),
-      { label: t("list.deleteConfirm"), danger: true, onPress: () => remove(attachment) },
+      { label: t("list.deleteConfirm"), danger: true, onPress: () => void kept.remove(attachment) },
     );
   }
 
   return (
     <FilesSection
       onPicked={(picked) => {
-        setProblem(null);
+        kept.forgetFailure();
         void files.attach(itemId, picked);
       }}
-      messages={[
-        ...files.problems.map((entry) => attachProblem(t, entry)),
-        ...(problem === null ? [] : [problem]),
-      ]}
+      messages={attachmentProblems(t, files.problems, kept.failure)}
     >
       {attachments.map((attachment) => {
-        const details = [
-          size(attachment.size),
-          attachment.addedBy === you ? t("attachments.addedByYou") : null,
-        ].filter((detail) => detail !== null);
+        const details = attachmentDetails(t, locale, attachment, you);
         return (
           <View
             key={attachment.id}
@@ -144,27 +116,6 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
       </Sheet>
     </FilesSection>
   );
-}
-
-function attachProblem(t: Translate, { name, code }: AttachProblem) {
-  switch (code) {
-    case "offline":
-      return t("offline.needsConnection");
-    case "too_large":
-      return t("attachments.tooLarge", { name });
-    case "storage_full":
-      return t("attachments.storageFull", { name });
-    case "owner_lapsed":
-      return t("sharing.error.owner_subscription_required");
-    case "failed":
-      return t("attachments.failed", { name });
-  }
-}
-
-function openFailure(t: Translate, error: unknown) {
-  return error instanceof TastikOfflineError
-    ? t("offline.needsConnection")
-    : t("attachments.openFailed");
 }
 
 const sources = [

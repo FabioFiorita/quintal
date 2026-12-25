@@ -32,7 +32,7 @@ export function NewListScreen() {
   const message = useListMessage();
   const typed = [fields.name, message.text].some((text) => text.trim() !== "");
   const allowLeaving = useDiscardChanges(
-    (typed || chat.turns.length > 0) && !createList.isPending && !chat.creating,
+    (typed || chat.bubbles.length > 0) && !createList.isPending && !chat.creating,
   );
 
   const onCreated: OnCreated = (list) => {

@@ -1,6 +1,5 @@
-import { useDuplicateItem, useNewId } from "@tastik/client";
-import { costOf, type Item } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemCopies, useDuplicateItem, useNewId } from "@tastik/client";
+import type { Item } from "@tastik/contracts";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -44,12 +43,6 @@ export interface ItemActions {
   readonly dialogs: ReactNode;
 }
 
-function valueOf(item: Item) {
-  if (item.kind === "stepper") return item.count;
-  if (item.kind === "calculator") return costOf(item);
-  return undefined;
-}
-
 export function useItemActions({
   item,
   hasFiles,
@@ -65,45 +58,16 @@ export function useItemActions({
   const newId = useNewId();
   const organize = useOrganize().open;
   const [leavingFiles, setLeavingFiles] = useState(false);
-  const value = valueOf(item);
   const copy = (text: string) => void navigator.clipboard.writeText(text).catch(() => undefined);
   const duplicate = () =>
     duplication.mutateAsync({ listId: item.listId, itemId: item.id, copy: { id: newId() } });
 
-  const copies: ItemAction[] = [
-    {
-      key: "copyName",
-      label: t("item.copyName"),
-      icon: <ClipboardCopyIcon />,
-      onSelect: () => copy(item.name),
-    },
-  ];
-  if (item.notes !== "") {
-    copies.push({
-      key: "copyNotes",
-      label: t("item.copyNotes"),
-      icon: <ClipboardCopyIcon />,
-      onSelect: () => copy(item.notes),
-    });
-  }
-  if (item.url !== null) {
-    const url = item.url;
-    copies.push({
-      key: "copyLink",
-      label: t("item.copyLink"),
-      icon: <ClipboardCopyIcon />,
-      onSelect: () => copy(url),
-    });
-  }
-  if (value !== undefined) {
-    copies.push({
-      key: "copyValue",
-      label: t("item.copyValue"),
-      icon: <ClipboardCopyIcon />,
-      onSelect: () =>
-        copy(numbers(locale, item.kind === "calculator" ? "amount" : undefined)(value)),
-    });
-  }
+  const copies = itemCopies(t, locale, item).map(({ label, text }) => ({
+    key: label,
+    label,
+    icon: <ClipboardCopyIcon />,
+    onSelect: () => copy(text),
+  }));
 
   return {
     item,

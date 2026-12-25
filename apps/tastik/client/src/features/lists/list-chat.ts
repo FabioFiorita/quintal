@@ -1,32 +1,68 @@
 import type { AiPermission } from "@quintal/ai/client";
 import { useMutation } from "@tanstack/react-query";
 import type { ListDetail, ListDraft, ListMessage, ListReply } from "@tastik/contracts";
+import type { Translate } from "@tastik/i18n";
 import { useRef, useState } from "react";
 import { tastik, useTastikClient } from "../../product.ts";
 import { useCreateDraftedList } from "./drafted-list.ts";
 
-export type ListChatTurn =
+type Turn =
   | { readonly from: "person"; readonly text: string }
   | ({ readonly from: "app"; readonly id: string } & ListReply);
+
+export type ListChatBubble =
+  | { readonly kind: "person" | "reply"; readonly text: string }
+  | { readonly kind: "draft"; readonly list: ListDraft }
+  | { readonly kind: "earlierDraft"; readonly name: string };
 
 interface DraftedList {
   readonly id: string;
   readonly list: ListDraft;
 }
 
-function lastReply(turns: readonly ListChatTurn[]) {
+function lastReply(turns: readonly Turn[]) {
   return turns.findLast((turn) => turn.from === "app");
 }
 
-function draftOf(turns: readonly ListChatTurn[]): DraftedList | undefined {
+function draftOf(turns: readonly Turn[]): DraftedList | undefined {
   const turn = turns.findLast((one) => one.from === "app" && one.list !== null);
   return turn?.from === "app" && turn.list !== null ? { id: turn.id, list: turn.list } : undefined;
+}
+
+function bubblesOf(turns: readonly Turn[]): ListChatBubble[] {
+  const draft = draftOf(turns);
+  return turns.flatMap((turn): ListChatBubble[] => {
+    if (turn.from === "person") return [{ kind: "person", text: turn.text }];
+    const reply = { kind: "reply", text: turn.reply } as const;
+    if (turn.list === null) return [reply];
+    return turn.id === draft?.id
+      ? [{ kind: "draft", list: turn.list }, reply]
+      : [{ kind: "earlierDraft", name: turn.list.name }, reply];
+  });
+}
+
+export function listChatWords(t: Translate, { draft }: { draft: unknown }) {
+  return {
+    examples: [
+      t("lists.descriptionPlaceholder"),
+      t("listChat.example.party"),
+      t("listChat.example.costs"),
+    ],
+    placeholder: t(draft ? "listChat.orChange" : "listChat.write"),
+    thinking: draft
+      ? { title: t("listChat.changing"), steps: [t("listChat.reading"), t("listChat.together")] }
+      : {
+          title: t("listChat.making"),
+          steps: [t("listChat.items"), t("listChat.look"), t("listChat.together")],
+        },
+    failed: draft ? "listChat.failed" : "lists.describeFailed",
+  } as const;
 }
 
 export function useListChat() {
   const client = useTastikClient();
   const newId = tastik.useNewId();
-  const [turns, setTurns] = useState<readonly ListChatTurn[]>([]);
+  const [turns, setTurns] = useState<readonly Turn[]>([]);
   const reading = useMutation({ mutationFn: (input: ListMessage) => client.chatList(input) });
   const creating = useCreateDraftedList();
   const waiting = useRef(false);
@@ -58,7 +94,7 @@ export function useListChat() {
   }
 
   return {
-    turns,
+    bubbles: bubblesOf(turns),
     draft,
     suggestions: latest?.from === "app" ? latest.suggestions : [],
     reading: reading.isPending,

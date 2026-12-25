@@ -1,5 +1,5 @@
 import {
-  attachmentBadge,
+  attachmentsOf,
   useAttachFiles,
   useCreateItem,
   useDuplicateItem,
@@ -350,7 +350,7 @@ function CopyOrDelete({
   const remove = useDeleteWithUndo(list.id);
   const newId = useNewId();
   const [leavingFiles, setLeavingFiles] = useState(false);
-  const hasFiles = attachmentBadge(list.attachments, item.id) !== undefined;
+  const hasFiles = attachmentsOf(list.attachments, item.id).length > 0;
   const duplicate = () =>
     duplication
       .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })

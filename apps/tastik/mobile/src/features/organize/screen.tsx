@@ -1,11 +1,11 @@
 import {
   useList,
   useOrganizing,
-  type OrganizedChange,
+  type OrganizedRow,
   alreadyOrganized,
   organizeProblem,
 } from "@tastik/client";
-import { type Item, type ListDetail, type Tag } from "@tastik/contracts";
+import type { Item, ListDetail } from "@tastik/contracts";
 import { organizeCounts } from "@tastik/i18n";
 import { View } from "react-native";
 import {
@@ -22,7 +22,6 @@ import {
   WaitingBar,
 } from "../../ui/index.ts";
 import { useAiConsent } from "../ai/consent.ts";
-import { linkHost } from "../edit-item/draft.ts";
 import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { aiProblemMessage, changeProblem } from "../lists/problems.ts";
 import { TagPill } from "../tags/tag-pill.tsx";
@@ -42,7 +41,7 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   const afterConsent = useAiConsent();
   const organizing = useOrganizing(detail, itemId);
   const counted = organizeCounts(t, locale);
-  const { items, changes, readingError, limitReached, nothingToChange } = organizing;
+  const { items, rows, readingError, limitReached, nothingToChange } = organizing;
   const { requests, accepted, unread } = organizing;
   const start = async () => {
     if (!(await afterConsent(organizing.read))) close();
@@ -73,8 +72,8 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
       />
     );
   }
-  if (!changes) return <Reading items={items} oneItem={itemId !== undefined} />;
-  if (changes.length === 0) {
+  if (!rows) return <Reading items={items} oneItem={itemId !== undefined} />;
+  if (rows.length === 0) {
     return (
       <Outcome
         title={counted("unread", unread)}
@@ -88,11 +87,11 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
     loading: organizing.accepting,
     problem: changeProblem(t, organizing.acceptingError),
   };
-  const [change] = changes;
-  if (itemId !== undefined && change) {
+  const [row] = rows;
+  if (itemId !== undefined && row) {
     return (
       <ActionScreen>
-        <ItemPreview change={change} tags={detail.tags} />
+        <ItemPreview row={row} />
         <MainAction label={t("organize.apply")} {...apply} />
         <SecondaryAction
           label={t("organize.keep")}
@@ -109,15 +108,8 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
         {unread === 0 ? null : <Text variant="quiet">{counted("unread", unread)}</Text>}
       </View>
       <Rows>
-        {changes.map((shown) => (
-          <ChangeRow
-            key={shown.edit.id}
-            change={shown}
-            tags={detail.tags}
-            checked={!organizing.isLeft(shown.edit.id)}
-            disabled={organizing.accepting}
-            onToggle={() => organizing.toggle(shown.edit.id)}
-          />
+        {rows.map((change) => (
+          <ChangeRow key={change.id} row={change} disabled={organizing.accepting} />
         ))}
       </Rows>
       <MainAction label={counted("apply", accepted)} disabled={accepted === 0} {...apply} />
@@ -192,42 +184,39 @@ function Reading({ items, oneItem }: { items: readonly Item[]; oneItem: boolean 
   );
 }
 
-function Details({ change, tags }: { change: OrganizedChange; tags: readonly Tag[] }) {
-  const { notes, url, tagId } = change.edit;
-  const tag = tags.find(({ id }) => id === tagId);
+function Details({ row: { tag, notes, host } }: { row: OrganizedRow }) {
   return (
     <>
-      {tag ? <TagPill name={tag.name} /> : null}
+      {tag ? <TagPill name={tag} /> : null}
       {notes ? (
         <Text variant="quiet" lines={4}>
           {notes}
         </Text>
       ) : null}
-      {url ? (
+      {host ? (
         <Text variant="quiet" lines={1}>
-          {linkHost(url)}
+          {host}
         </Text>
       ) : null}
     </>
   );
 }
 
-function ItemPreview({ change, tags }: { change: OrganizedChange; tags: readonly Tag[] }) {
+function ItemPreview({ row }: { row: OrganizedRow }) {
   const { t } = useLanguage();
-  const { before, edit } = change;
   return (
     <>
       <View className="gap-1.5">
         <Text variant="section">{t("organize.before")}</Text>
-        <Text variant="quiet">{before.name}</Text>
+        <Text variant="quiet">{row.before}</Text>
       </View>
       <View className="gap-1.5">
         <Text variant="section">{t("organize.after")}</Text>
         <Rows>
           <Row>
             <View className="flex-1 gap-0.5 px-1 py-2">
-              <Text>{edit.name ?? before.name}</Text>
-              <Details change={change} tags={tags} />
+              <Text>{row.name}</Text>
+              <Details row={row} />
             </View>
           </Row>
         </Rows>
@@ -236,33 +225,20 @@ function ItemPreview({ change, tags }: { change: OrganizedChange; tags: readonly
   );
 }
 
-function ChangeRow({
-  change,
-  tags,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  change: OrganizedChange;
-  tags: readonly Tag[];
-  checked: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}) {
-  const { before, edit } = change;
+function ChangeRow({ row, disabled }: { row: OrganizedRow; disabled: boolean }) {
   return (
-    <Row checked={checked} onPress={onToggle} disabled={disabled}>
+    <Row checked={row.kept} onPress={row.toggle} disabled={disabled}>
       <View className="self-start pt-0.5">
-        <Tick ticked={checked} />
+        <Tick ticked={row.kept} />
       </View>
-      <View className={`flex-1 gap-0.5 py-2 ${checked ? "" : "opacity-50"}`}>
-        {edit.name === undefined ? null : (
+      <View className={`flex-1 gap-0.5 py-2 ${row.kept ? "" : "opacity-50"}`}>
+        {row.renamed ? (
           <Text variant="quiet" lines={4}>
-            {before.name}
+            {row.before}
           </Text>
-        )}
-        <Text variant="label">{edit.name ?? before.name}</Text>
-        <Details change={change} tags={tags} />
+        ) : null}
+        <Text variant="label">{row.name}</Text>
+        <Details row={row} />
       </View>
     </Row>
   );

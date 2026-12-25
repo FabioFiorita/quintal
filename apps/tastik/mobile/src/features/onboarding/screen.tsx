@@ -3,9 +3,8 @@ import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   onboardingCopy,
   tastikOnboarding,
-  firstListName,
   TryListProvider,
-  useTriedLists,
+  useFirstRunStepDone,
   type TastikOnboarding,
 } from "@tastik/client";
 import { useLocalSearchParams } from "expo-router";
@@ -34,7 +33,7 @@ export function FirstRun({
   leftOut?: readonly TastikOnboarding["steps"][number]["id"][];
 }) {
   const { t } = useLanguage();
-  const tried = useTriedLists();
+  const stepDone = useFirstRunStepDone();
   return (
     <OnboardingFlow
       flow={tastikOnboarding}
@@ -42,7 +41,7 @@ export function FirstRun({
       scenes={onboardingScenes}
       OptionMark={AnswerMark}
       Demo={TryNudge}
-      stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
+      stepDone={stepDone}
       Reveal={StarterListEditor}
       saved={saved}
       settings={settings}

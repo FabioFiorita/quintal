@@ -1,4 +1,5 @@
 import type { Tag } from "@tastik/contracts";
+import { sameName } from "@tastik/contracts/rules";
 import { accessibleList } from "../access/domain.ts";
 import { ListsError, type ListsContext } from "../model.pure.ts";
 
@@ -9,10 +10,6 @@ export async function requireTag(
 ) {
   if (tagId === undefined || tagId === null) return;
   if ((await context.store.tagListId(tagId)) !== listId) throw new ListsError("tag_not_found");
-}
-
-export function sameName(a: string, b: string) {
-  return a.toLocaleLowerCase() === b.toLocaleLowerCase();
 }
 
 export function tagIdNamed(tags: readonly Tag[]) {

@@ -6,6 +6,7 @@ import {
   useList,
   useLists,
   usePreferences,
+  useSelection,
   useSession,
   useUpdatePreferences,
   useV4ActiveLists,
@@ -30,7 +31,6 @@ import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
 import { OrganizedNote } from "../organize/organized-note.tsx";
 import { AddItem } from "./add-item.tsx";
-import { stillSelected } from "./list-actions.ts";
 import { ListHeader } from "./list-header.tsx";
 import { ReorderableItems, SortedItems } from "./list-items.tsx";
 import { useListMenu } from "./list-menu.tsx";
@@ -72,6 +72,16 @@ function useRememberOpenList(listId: string) {
   });
 }
 
+function useSelecting() {
+  const navigation = useNavigation();
+  const selection = useSelection();
+  usePreventRemove(selection.selecting, ({ data }) => {
+    selection.stop();
+    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
+  });
+  return selection;
+}
+
 function OpenList({
   detail,
   started = false,
@@ -80,27 +90,21 @@ function OpenList({
   onDeleting,
 }: OpenedWith & { detail: ListDetail; onDeleting: (deleting: boolean) => void }) {
   const { t } = useLanguage();
-  const navigation = useNavigation();
   const changeFailure = changeProblem(t, useItemChangeFailure(detail.id));
   const router = useRouter();
   const { tag: filterId } = useLocalSearchParams<{ tag?: string }>();
   const [menuProblem, setMenuProblem] = useState<string>();
-  const [selection, setSelection] = useState<ReadonlySet<string>>();
+  const selection = useSelecting();
   const [added, setAdded] = useState<string>();
   const organized = useLastOrganized(detail.id);
   useRememberOpenList(detail.id);
-  usePreventRemove(selection !== undefined, ({ data }) => {
-    setSelection(undefined);
-    if (data.action.type === "REPLACE") navigation.dispatch(data.action);
-  });
 
   const filter = detail.tags.some((tag) => tag.id === filterId) ? filterId : undefined;
   const items = taggedWith(visibleItems(detail.items, detail.preferences), filter);
-  const selected = selection ? stillSelected(selection, items) : undefined;
-  const stopSelecting = () => setSelection(undefined);
+  const selected = selection.among(items);
   const view = useListViewMenu(detail, setMenuProblem);
   const menu = useListMenu(detail, {
-    onSelect: () => setSelection(new Set()),
+    onSelect: () => selection.choose([]),
     onProblem: setMenuProblem,
     onDeleting,
   });
@@ -124,7 +128,7 @@ function OpenList({
         {changeFailure ? <Text variant="error">{changeFailure}</Text> : null}
         {menuProblem ? <Text variant="error">{menuProblem}</Text> : null}
         {selected ? (
-          <SelectBar detail={detail} itemIds={selected} onDone={stopSelecting} />
+          <SelectBar detail={detail} itemIds={selected} onDone={selection.stop} />
         ) : (
           <>
             {organized.last ? (
@@ -158,18 +162,18 @@ function OpenList({
     <>
       <HeaderActions
         actions={
-          selection
-            ? [{ icon: "close", label: t("app.cancel"), onPress: stopSelecting }]
+          selection.selecting
+            ? [{ icon: "close", label: t("app.cancel"), onPress: selection.stop }]
             : [
                 { icon: "sort", label: t("list.view"), menu: view },
                 { icon: "more", label: t("bulk.menu"), menu },
               ]
         }
       />
-      {reorders && !selection ? (
+      {reorders && !selection.selecting ? (
         <ReorderableItems {...shown} />
       ) : (
-        <SortedItems {...shown} selection={selection} onSelect={setSelection} />
+        <SortedItems {...shown} selection={selection} />
       )}
     </>
   );

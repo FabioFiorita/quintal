@@ -18,6 +18,14 @@ export function compareNames(a: { readonly name: string }, b: { readonly name: s
   return collator.compare(a.name, b.name);
 }
 
+export function nameKey(name: string) {
+  return name.toLocaleLowerCase();
+}
+
+export function sameName(a: string, b: string) {
+  return nameKey(a) === nameKey(b);
+}
+
 function ordered<Entry extends Sortable>(
   entries: readonly Entry[],
   by: ItemSort,

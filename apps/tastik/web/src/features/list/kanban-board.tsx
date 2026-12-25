@@ -61,7 +61,7 @@ function KanbanCard({
   onEdit: () => void;
 }) {
   const { t } = useLanguage();
-  const badge = attachmentBadge(attachments, item.id);
+  const badge = attachmentBadge(t, attachments, item.id);
   const actions = useItemActions({ item, hasFiles: badge !== undefined, onEdit });
   return (
     <ItemContextMenu

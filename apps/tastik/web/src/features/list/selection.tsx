@@ -1,4 +1,4 @@
-import { useBulkItems, useDuplicateItem, useNewId } from "@tastik/client";
+import { useBulkItems, useDuplicateItem, useNewId, type Selection } from "@tastik/client";
 import { isDone, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
@@ -20,15 +20,11 @@ const actionsInOneRow = 600;
 export function SelectionBar({
   list,
   pool,
-  selected,
-  onSelectedChange,
-  onFinish,
+  selection,
 }: {
   list: ListDetail;
   pool: readonly Item[];
-  selected: readonly string[];
-  onSelectedChange: (ids: string[]) => void;
-  onFinish: () => void;
+  selection: Selection;
 }) {
   const { t, locale } = useLanguage();
   const bulk = useBulkItems();
@@ -37,16 +33,16 @@ export function SelectionBar({
   const [deleting, setDeleting] = useState(false);
   const [leavingFiles, setLeavingFiles] = useState(false);
   const oneRow = useMinWidth(actionsInOneRow);
-  const count = numbers(locale)(selected.length);
-  const none = selected.length === 0;
-  const itemIds = [...selected];
+  const itemIds = selection.among(pool) ?? [];
+  const count = numbers(locale)(itemIds.length);
+  const none = itemIds.length === 0;
   const act = (change: Parameters<typeof bulk.mutate>[0]["change"]) =>
     bulk.mutate({ listId: list.id, change });
-  const hasFiles = list.attachments.some((attachment) => selected.includes(attachment.itemId));
+  const hasFiles = list.attachments.some((attachment) => itemIds.includes(attachment.itemId));
   const duplicate = () =>
     Promise.all(
       pool
-        .filter((item) => selected.includes(item.id))
+        .filter(selection.has)
         .map((item) =>
           duplication
             .mutateAsync({ listId: list.id, itemId: item.id, copy: { id: newId() } })
@@ -60,7 +56,7 @@ export function SelectionBar({
       variant={oneRow ? "ghost" : "outline"}
       size="sm"
       type="button"
-      onClick={() => onSelectedChange(pool.map((item) => item.id))}
+      onClick={() => selection.choose(pool.map((item) => item.id))}
     >
       {t("bulk.selectAll")}
     </Button>
@@ -143,7 +139,7 @@ export function SelectionBar({
           {t("bulk.count", { selected: count })}
         </p>
         {oneRow ? selectAll : null}
-        <Button size="sm" type="button" onClick={onFinish}>
+        <Button size="sm" type="button" onClick={selection.stop}>
           {t("bulk.finish")}
         </Button>
       </div>
@@ -160,7 +156,7 @@ export function SelectionBar({
         onConfirm={() =>
           bulk
             .mutateAsync({ listId: list.id, change: { action: "delete", itemIds } })
-            .then(() => onSelectedChange([]))
+            .then(() => selection.choose([]))
             .catch(() => undefined)
         }
       />
@@ -178,15 +174,7 @@ export function SelectionBar({
   );
 }
 
-export function SelectableRow({
-  item,
-  selected,
-  onToggle,
-}: {
-  item: Item;
-  selected: boolean;
-  onToggle: () => void;
-}) {
+export function SelectableRow({ item, selection }: { item: Item; selection: Selection }) {
   const { t } = useLanguage();
   const done = isDone(item);
 
@@ -195,8 +183,8 @@ export function SelectableRow({
       <label className="flex min-h-12 cursor-pointer items-center gap-3 px-4 py-1.5 transition-colors hover:bg-muted/50">
         <Checkbox
           className="size-5"
-          checked={selected}
-          onCheckedChange={onToggle}
+          checked={selection.has(item)}
+          onCheckedChange={() => selection.toggle(item)}
           aria-label={t("bulk.selectItem", { name: item.name })}
         />
         <span className={done ? "truncate text-muted-foreground line-through" : "truncate"}>

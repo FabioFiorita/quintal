@@ -4,7 +4,7 @@ import {
   firstListName,
   starterListWords,
   starterLists,
-  useTriedLists,
+  useFirstRunStepDone,
   useTryList,
   type TastikOnboarding,
 } from "@tastik/client";
@@ -23,8 +23,8 @@ export const tryRow = "group flex min-h-12 items-center gap-3 border-b px-4 py-1
 
 export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
-  const tried = useTriedLists();
-  return checked && !tried(firstListName(answers)) ? (
+  const stepDone = useFirstRunStepDone();
+  return checked && !stepDone("demo", answers) ? (
     <FormProblem message={t("onboarding.demo.nudge")} />
   ) : null;
 }

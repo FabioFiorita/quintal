@@ -1,6 +1,6 @@
 import {
   useCancelInvitation,
-  useInvite,
+  useInviting,
   useLeaveList,
   useList,
   usePendingInvitations,
@@ -55,60 +55,50 @@ export function MembersScreen({ listId }: { listId: string }) {
 
 function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
-  const account = useSession().data?.account;
   const { analytics } = useIntegrations();
-  const invitation = useInvite();
+  const inviting = useInviting(listId);
   const [email, setEmail] = useState("");
   const [invalid, setInvalid] = useState(false);
-  const [invited, setInvited] = useState<Invitation>();
-  const pending = usePendingInvitations(listId).data;
 
-  if (account && !account.emailVerified) {
-    return <Text variant="quiet">{t("sharing.verifyFirst")}</Text>;
-  }
-  if (account?.name === "") {
+  if (inviting.unverified) return <Text variant="quiet">{t("sharing.verifyFirst")}</Text>;
+  if (inviting.unnamed) {
     return <NameForm submit={t("sharing.nameContinue")} onSaved={() => undefined} />;
+  }
+
+  function type(value: string) {
+    setEmail(value);
+    setInvalid(false);
+    inviting.startOver();
   }
 
   function invite() {
     const parsed = inviteSchema.safeParse({ email });
+    inviting.startOver();
     setInvalid(!parsed.success);
-    setInvited(undefined);
     if (!parsed.success) return;
-    invitation.mutate(
-      { listId, invite: parsed.data },
-      {
-        onSuccess: (sent) => {
-          setEmail("");
-          setInvited(sent);
-          analytics.record("invitation_sent", {});
-        },
-      },
-    );
+    inviting.send(parsed.data, () => {
+      setEmail("");
+      analytics.record("invitation_sent", {});
+    });
   }
 
-  const waiting =
-    invited && pending?.some(({ id }) => id === invited.id) !== false ? invited : undefined;
-  const problem = invalid ? t("sharing.error.invalid_input") : changeProblem(t, invitation.error);
+  const problem = invalid ? t("sharing.error.invalid_input") : changeProblem(t, inviting.error);
   return (
     <View className="gap-3">
       <TextField
         label={t("sharing.email")}
         keyboard="email"
         value={email}
-        onChange={(value) => {
-          setEmail(value);
-          setInvalid(false);
-          setInvited(undefined);
-          invitation.reset();
-        }}
+        onChange={type}
         onSubmit={invite}
         error={problem}
       />
       <Text variant="quiet">
-        {waiting ? t("sharing.invited", { email: waiting.email }) : t("sharing.inviteDetail")}
+        {inviting.invited
+          ? t("sharing.invited", { email: inviting.invited })
+          : t("sharing.inviteDetail")}
       </Text>
-      <MainAction label={t("sharing.invite")} onPress={invite} loading={invitation.isPending} />
+      <MainAction label={t("sharing.invite")} onPress={invite} loading={inviting.sending} />
     </View>
   );
 }

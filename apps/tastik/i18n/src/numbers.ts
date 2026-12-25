@@ -11,7 +11,7 @@ export function amountInput(value: number, locale: Locale = "en"): string {
 export function numbers(locale: Locale, kind?: "amount"): (value: number) => string {
   const format = new Intl.NumberFormat(locale, {
     minimumFractionDigits: kind === "amount" ? 2 : 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: kind === "amount" ? 2 : 3,
   });
   return (value) => {
     const text = format.format(value).replace("-", "−");
@@ -24,6 +24,18 @@ export function itemPrices(locale: Locale) {
   const money = numbers(locale, "amount");
   return ({ amount, count = 1 }: { amount: number; count?: number | undefined }): string =>
     count === 1 ? money(amount) : `${number(count)} × ${money(amount)}`;
+}
+
+export function itemValue(
+  locale: Locale,
+  {
+    kind,
+    count = 1,
+    amount,
+  }: { [Field in "count" | "amount"]?: number | undefined } & { kind?: string | undefined },
+): string | undefined {
+  if (kind === "stepper") return numbers(locale)(count);
+  return amount === undefined ? undefined : itemPrices(locale)({ amount, count });
 }
 
 const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte"] as const;

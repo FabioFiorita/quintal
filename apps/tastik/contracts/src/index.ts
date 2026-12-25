@@ -112,8 +112,10 @@ export {
 export {
   itemKinds,
   itemSorts,
+  firstNoteLine,
   isLink,
   limits,
+  linkHost,
   listColors,
   listIcons,
   listKinds,
@@ -163,7 +165,7 @@ export {
   type ItemEdit,
 } from "./lists/organize.ts";
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
-export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
+export { compareNames, nameKey, sameName, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export {
   stageAfter,
   stageColumns,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toThousandths } from "@quintal/api/contracts/rules";
+import { nameKey } from "../lists/order.pure.ts";
 import { itemValueSchemas, nameSchema } from "../lists/schemas.ts";
 import type { Stage } from "../lists/stages.pure.ts";
 import {
@@ -173,22 +174,18 @@ export interface V4ImportPlan {
   counts: Omit<V4ImportReceipt, "importedAt">;
 }
 
-function tagKey(name: string) {
-  return name.toLocaleLowerCase();
-}
-
 export function normalizeV4Import(payload: z.output<typeof v4ImportPayloadSchema>): V4ImportPlan {
   let clampedStepperCount = 0;
   const lists = payload.lists.map((list): ImportedList => {
     const tagIndex = new Map<string, number>();
     const tags: string[] = [];
     for (const name of list.tags) {
-      if (tagIndex.has(tagKey(name))) continue;
-      tagIndex.set(tagKey(name), tags.length);
+      if (tagIndex.has(nameKey(name))) continue;
+      tagIndex.set(nameKey(name), tags.length);
       tags.push(name);
     }
     const items = list.items.map((item): ImportedItem => {
-      const tag = item.tag === null ? null : (tagIndex.get(tagKey(item.tag)) ?? null);
+      const tag = item.tag === null ? null : (tagIndex.get(nameKey(item.tag)) ?? null);
       if (item.kind !== "stepper" || item.count >= 0) return { ...item, tag };
       clampedStepperCount += 1;
       return { ...item, tag, count: 0 };

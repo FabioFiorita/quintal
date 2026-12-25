@@ -1,8 +1,7 @@
 import { itemFromDraft, newListDefaults, type ListDraft } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemValue, numbers } from "@tastik/i18n";
 import { View } from "react-native";
 import { Enter, ListMark, Text, useLanguage } from "../../ui/index.ts";
-import { itemValue } from "../lists/item-value.ts";
 
 export function DraftCard({ list }: { list: ListDraft }) {
   const { t, locale } = useLanguage();

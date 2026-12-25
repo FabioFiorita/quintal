@@ -61,13 +61,6 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
 export const copiesToRemove: readonly AllowedPair[] = [
   {
     files: [
-      "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
-      "apps/tastik/web/src/features/list/item-attachments.tsx",
-    ],
-    lines: 21,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
       "apps/capshug/mobile/src/features/refill/screen.tsx",
     ],
@@ -75,58 +68,9 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/mobile/src/features/organize/screen.tsx",
-      "apps/tastik/web/src/features/organize/dialog.tsx",
-    ],
-    lines: 15,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/list/rows.tsx",
-      "apps/tastik/web/src/features/list/selection.tsx",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/new-list/list-chat.tsx",
-      "apps/tastik/web/src/features/lists/list-chat.tsx",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/lists/item-value.ts",
-      "apps/tastik/web/src/features/lists/list-chat.tsx",
-    ],
-    lines: 5,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/rhythm-chapter/screen.tsx",
       "apps/capshug/mobile/src/features/rhythm-month/screen.tsx",
     ],
     lines: 27,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/sharing/invitations.tsx",
-      "apps/tastik/web/src/features/sharing/invitations.tsx",
-    ],
-    lines: 5,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/onboarding/starter-list.tsx",
-      "apps/tastik/web/src/features/onboarding/starter-list.tsx",
-    ],
-    lines: 3,
-  },
-  {
-    files: [
-      "apps/tastik/mobile/src/features/list/rows.tsx",
-      "apps/tastik/web/src/features/list/item-row.tsx",
-    ],
-    lines: 2,
   },
 ];

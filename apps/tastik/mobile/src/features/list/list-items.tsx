@@ -5,6 +5,7 @@ import {
   useMoveItem,
   useRefreshLists,
   useSession,
+  type Selection,
 } from "@tastik/client";
 import { stages, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
@@ -19,7 +20,7 @@ import {
   useLanguage,
   useWideScreen,
 } from "../../ui/index.ts";
-import { reordered, toggled } from "./list-actions.ts";
+import { reordered } from "./list-actions.ts";
 import { ItemRow, SelectableRow } from "./rows.tsx";
 
 interface ShownItems {
@@ -106,14 +107,7 @@ export function ReorderableItems(props: ShownItems) {
   );
 }
 
-export function SortedItems({
-  selection,
-  onSelect,
-  ...props
-}: ShownItems & {
-  selection: ReadonlySet<string> | undefined;
-  onSelect: (selection: ReadonlySet<string>) => void;
-}) {
+export function SortedItems({ selection, ...props }: ShownItems & { selection: Selection }) {
   const { detail, added, onAddedShown, header, footer, empty } = props;
   const me = useSession().data?.account.id;
   const refresh = useRefreshLists();
@@ -127,13 +121,8 @@ export function SortedItems({
           {section.title === undefined ? null : <Text variant="label">{section.title}</Text>}
           <Rows>
             {section.entries.map((item) =>
-              selection ? (
-                <SelectableRow
-                  key={item.id}
-                  item={item}
-                  selected={selection.has(item.id)}
-                  onToggle={() => onSelect(toggled(selection, item.id))}
-                />
+              selection.selecting ? (
+                <SelectableRow key={item.id} item={item} selection={selection} />
               ) : (
                 <AddedRow key={item.id} added={item.id === added} onShown={onAddedShown}>
                   <ItemRow
