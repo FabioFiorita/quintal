@@ -1,11 +1,10 @@
 import { itemFromDraft, newListDefaults, type ListDraft } from "@tastik/contracts";
-import { itemValue, numbers } from "@tastik/i18n";
+import { counts, itemValue } from "@tastik/i18n";
 import { View } from "react-native";
 import { Enter, ListMark, Text, useLanguage } from "../../ui/index.ts";
 
 export function DraftCard({ list }: { list: ListDraft }) {
   const { t, locale } = useLanguage();
-  const count = t("capture.count", { number: numbers(locale)(list.items.length) });
   return (
     <View className="rounded-3xl border border-border bg-card px-4 pt-3 pb-1">
       <View className="flex-row items-center gap-3 pb-2">
@@ -14,7 +13,7 @@ export function DraftCard({ list }: { list: ListDraft }) {
           <Text variant="name">{list.name}</Text>
           <Text variant="quiet">{t(`try.kind.${list.kind}`)}</Text>
         </View>
-        <Text variant="label">{count}</Text>
+        <Text variant="label">{counts(t, locale)("items", list.items.length)}</Text>
       </View>
       {list.items.map((draft, index) => {
         const value = itemValue(locale, itemFromDraft(list.kind, draft));

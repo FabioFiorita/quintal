@@ -10,7 +10,7 @@ import {
   organizeProblem,
 } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
-import { organizeCounts } from "@tastik/i18n";
+import { counts } from "@tastik/i18n";
 import { FailureNote } from "../failure-note.tsx";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -59,7 +59,7 @@ function Organizing({
   organizing,
 }: Opened & { organizing: ReturnType<typeof useOrganizing> }) {
   const { t, locale } = useLanguage();
-  const counted = organizeCounts(t, locale);
+  const counted = counts(t, locale);
   const { items, rows, readingError, limitReached, nothingToChange } = organizing;
   const { requests, unread } = organizing;
   const oneItem = itemId !== undefined;
@@ -130,7 +130,7 @@ function Preview({
   rows: readonly OrganizedRow[];
 }) {
   const { t, locale } = useLanguage();
-  const counted = organizeCounts(t, locale);
+  const counted = counts(t, locale);
   const { accepted, accepting, unread } = organizing;
   return (
     <>
@@ -219,9 +219,7 @@ function Reading({
       <DialogHeader>
         <DialogTitle>{heading}</DialogTitle>
         {oneItem ? null : (
-          <DialogDescription>
-            {organizeCounts(t, locale)("toOrganize", items.length)}
-          </DialogDescription>
+          <DialogDescription>{counts(t, locale)("toOrganize", items.length)}</DialogDescription>
         )}
       </DialogHeader>
       <ul className={scrolling}>

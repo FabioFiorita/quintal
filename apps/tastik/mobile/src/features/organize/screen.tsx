@@ -6,7 +6,7 @@ import {
   organizeProblem,
 } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
-import { organizeCounts } from "@tastik/i18n";
+import { counts } from "@tastik/i18n";
 import { View } from "react-native";
 import {
   ActionScreen,
@@ -40,7 +40,7 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   const close = useGoBack();
   const afterConsent = useAiConsent();
   const organizing = useOrganizing(detail, itemId);
-  const counted = organizeCounts(t, locale);
+  const counted = counts(t, locale);
   const { items, rows, readingError, limitReached, nothingToChange } = organizing;
   const { requests, accepted, unread } = organizing;
   const start = async () => {
@@ -177,7 +177,7 @@ function Reading({ items, oneItem }: { items: readonly Item[]; oneItem: boolean 
   }
   return (
     <ActionScreen>
-      <Text variant="quiet">{organizeCounts(t, locale)("toOrganize", items.length)}</Text>
+      <Text variant="quiet">{counts(t, locale)("toOrganize", items.length)}</Text>
       {progress}
       {waiting}
     </ActionScreen>
