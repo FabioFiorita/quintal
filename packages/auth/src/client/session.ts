@@ -1,6 +1,6 @@
 import { forgetAccountChanges } from "@quintal/api/client";
-import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import type { Session } from "../contracts/schemas.ts";
+import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
+import type { Session, SignInResult } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 
 export function sessionKey<Prefix extends string>(prefix: Prefix) {
@@ -16,9 +16,21 @@ function forgetAccountData(queryClient: QueryClient, prefix: string) {
   });
 }
 
-export function switchAccount(queryClient: QueryClient, prefix: string, session: Session | null) {
+function switchAccount(queryClient: QueryClient, prefix: string, session: Session | null) {
   queryClient.setQueryData(sessionKey(prefix), session);
   forgetAccountData(queryClient, prefix);
+}
+
+export function signInWith<Input, Result extends SignInResult>(
+  prefix: string,
+  mutationFn: (input: Input) => Promise<Result>,
+) {
+  return mutationOptions({
+    mutationFn,
+    onSuccess: async (result, _input, _result, { client: queryClient }) => {
+      if ("account" in result) switchAccount(queryClient, prefix, result);
+    },
+  });
 }
 
 export function endSession(queryClient: QueryClient, prefix: string) {

@@ -1,7 +1,7 @@
 export {
   appLink,
   appleAppIds,
-  capshugRecoveryPaths,
+  openToOldVersions,
   phoneOrigins,
   phoneSchemes,
   webCredentialHosts,

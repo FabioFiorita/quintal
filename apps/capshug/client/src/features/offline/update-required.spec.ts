@@ -1,7 +1,8 @@
 import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { createTestApp } from "@capshug/server/testing";
 import { appVersionGate } from "@quintal/api/client";
-import { capshugRecoveryPaths } from "@capshug/contracts";
+import { openToOldVersions } from "@capshug/contracts";
+import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
@@ -92,7 +93,10 @@ test("PLT-16: an old build asked to update can still stop reminders here, sign o
   try {
     const session = memorySessionStore();
     const build = (version: string) => {
-      const gate = appVersionGate(version, { open: capshugRecoveryPaths, send: server.fetch });
+      const gate = appVersionGate(version, {
+        open: [...accountRecoveryPaths, ...openToOldVersions],
+        send: server.fetch,
+      });
       const client = createCapshugClient("http://capshug.test", {
         fetch: gate.fetch,
         session,

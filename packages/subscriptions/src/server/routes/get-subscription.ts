@@ -1,9 +1,13 @@
 import { createRoute, OpenAPIHono } from "@hono/zod-openapi";
-import { describeErrors } from "@quintal/api/server";
 import { readerOf } from "@quintal/auth/server";
-import { subscriptionCheckErrorSchema, subscriptionSchema } from "../../contracts/schemas.ts";
+import { subscriptionSchema } from "../../contracts/schemas.ts";
 import { freshSubscription } from "../domain.ts";
-import { subscriptionsContext, type SubscriptionsDependencies } from "./shared.ts";
+import {
+  accountWithinLimit,
+  checkErrors,
+  subscriptionsContext,
+  type SubscriptionsDependencies,
+} from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -15,22 +19,14 @@ const route = createRoute({
       description: "Whether the account's subscription is active",
       content: { "application/json": { schema: subscriptionSchema } },
     },
-    ...describeErrors(subscriptionCheckErrorSchema, {
-      401: "Not signed in",
-      429: "Too many requests for this account",
-      503: "The subscription couldn't be checked; try again",
-    }),
+    ...checkErrors,
   },
 });
 
 export const getSubscriptionRoute = new OpenAPIHono<{
   Bindings: SubscriptionsDependencies;
 }>().openapi(route, async (context) => {
-  const accountId = await context.env.accountId(context.req.raw);
-  if (!accountId) return context.json({ error: "not_signed_in" as const }, 401);
-  if (!(await context.env.allowChange(accountId))) {
-    return context.json({ error: "too_many_changes" as const }, 429);
-  }
+  const accountId = await accountWithinLimit(context.env, context.req.raw);
   const subscription = await freshSubscription(subscriptionsContext(context.env), accountId);
   await context.env.subscriptions.rememberReader(accountId, readerOf(context.req.raw));
   return context.json(subscription, 200);

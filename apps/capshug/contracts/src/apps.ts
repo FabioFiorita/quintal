@@ -1,5 +1,3 @@
-import { accountRecoveryPaths } from "@quintal/auth/contracts";
-
 export const phoneSchemes = ["capshug", "capshug-preview"] as const;
 
 export const phoneOrigins = phoneSchemes.map((scheme) => `${scheme}://`);
@@ -16,4 +14,4 @@ export const webCredentialHosts = [
   "dev.capshug.fabiofiorita.com",
 ] as const;
 
-export const capshugRecoveryPaths = [...accountRecoveryPaths, "/api/devices/*"] as const;
+export const openToOldVersions = ["/api/devices/*"] as const;

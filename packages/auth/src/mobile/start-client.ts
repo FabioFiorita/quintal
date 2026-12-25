@@ -3,6 +3,7 @@ import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { Platform } from "react-native";
 import { phoneUserAgent } from "../client/phone-user-agent.ts";
+import { accountRecoveryPaths } from "../contracts/schemas.ts";
 
 export interface PhoneConnection {
   readonly fetch: AppVersionGate["fetch"];
@@ -15,7 +16,7 @@ export interface StartPhoneClientOptions<Client> {
   readonly name: string;
   readonly server: string | undefined;
   readonly version: string;
-  readonly recoveryPaths: readonly string[];
+  readonly openToOldVersions: readonly string[];
   readonly connect: (server: string, phone: PhoneConnection) => Client;
   readonly development?: (() => Client) | undefined;
 }
@@ -31,7 +32,7 @@ export function startPhoneClient<Client>({
   name,
   server,
   version,
-  recoveryPaths,
+  openToOldVersions,
   connect,
   development,
 }: StartPhoneClientOptions<Client>): StartedPhoneClient<Client> {
@@ -42,7 +43,9 @@ export function startPhoneClient<Client>({
       `Set EXPO_PUBLIC_${name.toUpperCase()}_SERVER when building the ${name} app for release.`,
     );
   }
-  const versionGate = appVersionGate(version, { open: recoveryPaths });
+  const versionGate = appVersionGate(version, {
+    open: [...accountRecoveryPaths, ...openToOldVersions],
+  });
   return {
     client: connect(address, {
       fetch: versionGate.fetch,

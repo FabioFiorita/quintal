@@ -29,7 +29,8 @@ const palette = {
   muted: "#57534e",
 };
 
-const font = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+export const systemFont =
+  "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 const monospace = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 const previewFiller = "&#847;&zwnj;&nbsp;".repeat(60);
 
@@ -89,26 +90,26 @@ function actionHtml(brand: EmailBrand, content: ActionEmailContent, url: string)
 <td align="center" style="padding:32px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
 <tr>
-<td style="padding:0 4px 16px;font-family:${font};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.2px;color:${accent};">${safe(brand.name)}</td>
+<td style="padding:0 4px 16px;font-family:${systemFont};font-size:22px;line-height:28px;font-weight:700;letter-spacing:-0.2px;color:${accent};">${safe(brand.name)}</td>
 </tr>
 <tr>
-<td style="background-color:${palette.card};border:1px solid ${palette.border};border-radius:12px;padding:32px 24px;font-family:${font};">
-<h1 style="margin:0 0 12px;font-family:${font};font-size:24px;line-height:32px;font-weight:700;color:${palette.text};">${safe(content.heading)}</h1>
-<p style="margin:0 0 28px;font-family:${font};font-size:16px;line-height:24px;color:${palette.text};">${safe(content.intro)}</p>
+<td style="background-color:${palette.card};border:1px solid ${palette.border};border-radius:12px;padding:32px 24px;font-family:${systemFont};">
+<h1 style="margin:0 0 12px;font-family:${systemFont};font-size:24px;line-height:32px;font-weight:700;color:${palette.text};">${safe(content.heading)}</h1>
+<p style="margin:0 0 28px;font-family:${systemFont};font-size:16px;line-height:24px;color:${palette.text};">${safe(content.intro)}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td align="center" bgcolor="${accent}" style="border-radius:8px;background-color:${accent};mso-padding-alt:14px 24px;">
-<a href="${safe(url)}" target="_blank" style="display:block;padding:14px 24px;border-radius:8px;font-family:${font};font-size:16px;line-height:20px;font-weight:600;color:${onAccent};text-decoration:none;text-align:center;">${safe(content.action.label)}</a>
+<a href="${safe(url)}" target="_blank" style="display:block;padding:14px 24px;border-radius:8px;font-family:${systemFont};font-size:16px;line-height:20px;font-weight:600;color:${onAccent};text-decoration:none;text-align:center;">${safe(content.action.label)}</a>
 </td>
 </tr>
 </table>
-<p style="margin:28px 0 6px;font-family:${font};font-size:14px;line-height:20px;color:${palette.muted};">${safe(content.fallback)}</p>
+<p style="margin:28px 0 6px;font-family:${systemFont};font-size:14px;line-height:20px;color:${palette.muted};">${safe(content.fallback)}</p>
 <p style="margin:0;font-family:${monospace};font-size:13px;line-height:20px;color:${palette.muted};word-break:break-all;">${safe(url)}</p>
-<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid ${palette.border};font-family:${font};font-size:14px;line-height:20px;color:${palette.muted};">${safe(content.ignore)}</p>
+<p style="margin:24px 0 0;padding-top:20px;border-top:1px solid ${palette.border};font-family:${systemFont};font-size:14px;line-height:20px;color:${palette.muted};">${safe(content.ignore)}</p>
 </td>
 </tr>
 <tr>
-<td align="center" style="padding:20px 4px 0;font-family:${font};font-size:13px;line-height:20px;color:${palette.muted};">${safe(brand.name)}</td>
+<td align="center" style="padding:20px 4px 0;font-family:${systemFont};font-size:13px;line-height:20px;color:${palette.muted};">${safe(brand.name)}</td>
 </tr>
 </table>
 </td>
