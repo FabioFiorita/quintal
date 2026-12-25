@@ -73,7 +73,7 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
         actions={[
           {
             icon: "more",
-            label: t("medicines.actions", { name: medicine.name }),
+            label: t("app.optionsFor", { name: medicine.name }),
             about: medicine.name,
             menu: [
               {

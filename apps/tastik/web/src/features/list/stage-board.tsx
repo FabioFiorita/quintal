@@ -6,13 +6,11 @@ import { Board, BoardColumn, type BoardLists, type BoardMessage } from "../../ui
 export function StageBoard<Entry extends StagedItem>({
   t,
   items,
-  className,
   onArrange,
   renderCard,
 }: {
   t: Translate;
   items: readonly Entry[];
-  className?: string;
   onArrange: (next: BoardLists) => void;
   renderCard: (item: Entry, hint: string) => ReactNode;
 }) {
@@ -36,7 +34,6 @@ export function StageBoard<Entry extends StagedItem>({
         {t("try.cardHint")}
       </p>
       <Board
-        className={className}
         lists={stageColumns(items)}
         onListsChange={onArrange}
         order={stages}

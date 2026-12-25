@@ -31,7 +31,7 @@ export function legalServices<Id extends keyof typeof services>(...ids: readonly
 export interface LegalDocument<Key extends string> {
   readonly title: Key;
   readonly description: Key;
-  readonly updated?: { readonly on: string; readonly words: Key };
+  readonly updated?: string;
   readonly intro?: Key;
   readonly sections: readonly {
     readonly title: Key;
@@ -51,17 +51,17 @@ export function legalText<Key extends string>(
   }: {
     locale: Locale;
     email: string;
-    translate: (key: Key, values: { email: string; date: string }) => string;
+    translate: (key: Key | "legal.updated", values: { email: string; date: string }) => string;
   },
 ) {
   const { updated, intro } = document;
   const longDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
-  const date = updated ? longDate.format(new Date(updated.on)) : "";
-  const say = (key: Key) => translate(key, { email, date });
+  const date = updated ? longDate.format(new Date(updated)) : "";
+  const say = (key: Key | "legal.updated") => translate(key, { email, date });
   return {
     title: say(document.title),
     description: say(document.description),
-    updated: updated ? say(updated.words) : undefined,
+    updated: updated ? say("legal.updated") : undefined,
     intro: intro ? say(intro) : undefined,
     sections: document.sections.map(({ title, services: named = [], paragraphs }) => ({
       key: title,

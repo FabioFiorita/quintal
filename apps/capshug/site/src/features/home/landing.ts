@@ -40,7 +40,7 @@ export function landing(locale: Locale, released = onAppStore) {
   ];
   return {
     download,
-    note: t("landing.note"),
+    note: t("landing.trialNote"),
     plans,
     questions,
     finalLead: released ? t("final.lead") : undefined,

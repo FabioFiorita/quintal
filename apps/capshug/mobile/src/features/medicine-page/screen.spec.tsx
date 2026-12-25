@@ -124,7 +124,7 @@ describe("Capshug's medicine page", () => {
     });
     await button("Refill").click();
     for (const action of ["Edit", "Correct stock", "Treatment limit"]) {
-      await button("Actions for Losartana Potássica").click();
+      await button("Options for Losartana Potássica").click();
       await menu().getByRole("button", { name: action, exact: true }).click();
     }
     const at = `/medicines/${losartanaId}`;
@@ -134,7 +134,7 @@ describe("Capshug's medicine page", () => {
       `${at}/stock`,
       `${at}/treatment-limit`,
     ]);
-    await button("Actions for Losartana Potássica").click();
+    await button("Options for Losartana Potássica").click();
     const answer = client.holdNext("archiveMedicine");
     await menu().getByRole("button", { name: "Archive" }).click();
     expect(routerNavigations().at(-1)).toBe("back");
@@ -152,7 +152,7 @@ describe("Capshug's medicine page", () => {
       const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
         before: (client) => losartana(client),
       });
-      await button("Actions for Losartana Potássica").click();
+      await button("Options for Losartana Potássica").click();
       await page.getByRole(opens).getByRole("button", { name: "Delete" }).click();
       await page
         .getByRole("alertdialog", { name: "Delete Losartana Potássica?" })
@@ -179,7 +179,7 @@ describe("Capshug's medicine page", () => {
     await button("Refill").click();
     const actions = ["Edit", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"];
     for (const action of actions) {
-      await button("Actions for Losartana Potássica").click();
+      await button("Options for Losartana Potássica").click();
       await menu().getByRole("button", { name: action, exact: true }).click();
     }
     expect(routerNavigations()).toEqual(Array.from({ length: 7 }, () => "/subscribe"));

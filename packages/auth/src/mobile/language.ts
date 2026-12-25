@@ -11,16 +11,12 @@ interface WordsOfEachApp {
   "devices.signOutOthersDetail": string;
   "error.notSignedIn": string;
   "help.shareMessage": "{{url}}";
-  "help.systemSettings": string;
-  "offline.needsConnection": string;
-  "signInMethods.inUseApple": string;
-  "signInMethods.inUseGoogle": string;
   "signOut.detail": string;
   "update.detail": string;
 }
 
 export type AccountScreenWords = AccountWords &
-  Pick<ScreenWords, "app.unexpectedError"> &
+  Pick<ScreenWords, "app.unexpectedError" | "offline.needsConnection"> &
   WordsOfEachApp;
 
 export function useAccountLanguage() {

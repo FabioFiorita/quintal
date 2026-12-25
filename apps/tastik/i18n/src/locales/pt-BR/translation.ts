@@ -48,7 +48,6 @@ export default {
   "try.more": "{{name}}, mais",
   "try.moveTo": "{{name}}: {{stage}}. Mover para {{next}}",
   "try.cardHint": "Arraste, ou aperte Espaço para pegar e as setas para mover.",
-  "try.unsaved": "Experimente. Nada aqui fica salvo.",
   "try.announce.grab":
     "{{name}} na mão. {{column}}, {{position}} de {{total}}. Use as setas para mover e Espaço para soltar.",
   "try.announce.move": "{{column}}, {{position}} de {{total}}.",
@@ -133,13 +132,8 @@ export default {
   "price.feature.devices": "Suas listas no iPhone, no iPad e na web, inclusive no Mac",
   "price.feature.share": "Compartilhe uma lista com a família ou os amigos",
   "price.feature.assistant": "Seu assistente de IA também pode cuidar delas",
-  "price.freeWeek": "7 dias grátis para novos assinantes",
-  "price.worksOut": "Sai a {{price}} por mês",
-  "price.includes": "Os dois planos têm tudo:",
-  "price.day7.what": "Começa o plano anual. Se cancelar até um dia antes, nada é cobrado.",
   "price.cancel": "Cancele quando quiser",
   "landing.start": "Começar",
-  "landing.trialNote": "7 dias grátis no plano anual para novos assinantes. Cancele quando quiser.",
   "soon.app": "App para iPhone e iPad em breve",
   "soon.devices":
     "Sim, no navegador do computador ou do celular. O app para iPhone e iPad chega em breve. Uma assinatura vale em todos os aparelhos.",
@@ -164,8 +158,6 @@ export default {
     "Cole ou dite uma anotação. A Adição inteligente identifica quantidades no Contador e valores na Calculadora. Ela pode usar as etiquetas da lista.",
   "smart.note": "leite, 2 dúzias de ovos, pão e café… ah, e detergente",
   "smart.eggs": "Ovos",
-  "faq.afterTrial.answer":
-    "No dia 5, mandamos um e-mail avisando quando ela termina. No dia 7, começa o plano anual, de {{price}} por ano. Se cancelar até um dia antes do fim, nada é cobrado.",
   "faq.devices": "Funciona no iPhone e no computador?",
   "faq.devices.answer":
     "Sim. Use o app no iPhone ou iPad ou abra o Tastik no navegador do computador ou do Android. Uma assinatura vale em todos os aparelhos.",
@@ -198,8 +190,6 @@ export default {
   "guide.disconnectHow":
     "Desativar os recursos de IA mantém os assistentes conectados. No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
   "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
-  "legal.updated": "Atualizado em {{date}}",
-  "privacy.title": "Privacidade",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
   "privacy.account.title": "O que o Tastik guarda",
   "privacy.account.1":
@@ -215,7 +205,6 @@ export default {
   "privacy.services.stripe": "pagamentos na web",
   "privacy.rights.1":
     "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias automáticas somem em até 30 dias.",
-  "terms.title": "Termos",
   "terms.description": "Os termos de uso do Tastik e do site dele.",
   "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",
   "terms.site.title": "O que é o Tastik",
@@ -281,8 +270,6 @@ export default {
   "v4Free.inactive": "Esta lista está só para leitura.",
   "v4Free.boughtPro": "Já comprou o Pro? Ele continua valendo.",
   "paywall.readOnly": "Suas próprias listas ficam só para leitura até você assinar.",
-  "paywall.notYet":
-    "O Tastik ainda não vê uma assinatura nesta conta. Se você acabou de assinar, verifique de novo em instantes.",
   "app.backToLists": "Voltar para suas listas",
   "lists.title": "Suas listas",
   "lists.empty": "Nenhuma lista ainda",
@@ -308,7 +295,7 @@ export default {
   "list.itemKind": "Tipo de item",
   "list.amount": "{{name}}, valor",
   "list.amountOf": "{{name}}, valor {{amount}}",
-  "list.itemChanged": "Este item mudou em outro lugar. Confira e salve de novo.",
+  "list.itemChanged": "Este item mudou em outro aparelho. Confira e salve de novo.",
   "list.itemLimitReached":
     "Esta lista já tem todos os itens que cabem. Apague alguns para adicionar mais.",
   "list.amountField": "Valor",
@@ -453,7 +440,6 @@ export default {
     "Ainda sem nome. As pessoas com quem você compartilha listas veem seu e-mail.",
   "displayName.change": "Mudar nome",
   "help.shareMessage": "O Tastik guarda minhas listas. Experimente: {{url}}",
-  "help.systemSettings": "Ajustes do sistema",
   "app.toggleLists": "Mostrar ou esconder suas listas",
   "account.menu": "Sua conta: {{name}}",
   "account.profile": "Perfil",
@@ -480,10 +466,6 @@ export default {
   "smartAdd.cut": "Só os primeiros {{number}} itens foram adicionados.",
   "list.addShortcut": "Adicionar (Enter)",
   "account.everything": "Sua conta e suas listas",
-  "signInMethods.inUseApple":
-    "Esta conta Apple já tem sua própria conta no Tastik. Para usá-la aqui, entre com a Apple, apague aquela conta e depois volte para adicioná-la.",
-  "signInMethods.inUseGoogle":
-    "Esta conta do Google já tem sua própria conta no Tastik. Para usá-la aqui, entre com o Google, apague aquela conta e depois volte para adicioná-la.",
   "twoStep.scan":
     "Escaneie este código com um app autenticador, como o Google Authenticator ou o 1Password, e digite o código de 6 dígitos que ele mostrar.",
   "connect.title": "Conectar o Tastik",
@@ -532,7 +514,6 @@ export default {
   "tags.add": "Adicionar etiqueta",
   "tags.cancelNew": "Cancelar nova etiqueta",
   "tags.none": "Sem etiqueta",
-  "item.menuFor": "Opções de {{name}}",
   "item.edit": "Editar",
   "tags.nameTaken": "Já existe uma etiqueta com esse nome.",
   "tags.limitReached": "Esta lista já tem o máximo de etiquetas. Apague uma para adicionar outra.",
@@ -571,7 +552,6 @@ export default {
   "tags.deleteTag": "Apagar a etiqueta {{name}}",
   "offline.note":
     "Você está offline. Marcações, contagens e itens novos ficam guardados e são enviados quando a conexão voltar.",
-  "offline.needsConnection": "Esta mudança precisa de conexão.",
   "offline.notSaved": "Isto ainda não está guardado neste aparelho. Abre quando a conexão voltar.",
   "list.reorder": "Mover {{name}}",
   "list.announce.grab":
@@ -604,8 +584,7 @@ export default {
   "attachments.fromCamera": "Tirar foto",
   "attachments.fromLibrary": "Escolher fotos",
   "attachments.fromFiles": "Escolher arquivos",
-  "attachments.cameraDenied":
-    "O Tastik não pode usar a câmera. Permita nas configurações do celular.",
+  "attachments.cameraDenied": "O Tastik não pode usar a câmera. Permita nos ajustes do aparelho.",
   "attachments.share": "Compartilhar",
   "attachments.pickFailed": "Não deu para adicionar os arquivos que você escolheu. Tente de novo.",
   "sharing.invitations": "Convites",
@@ -659,16 +638,15 @@ export default {
   "sharing.error.collaborator_limit_reached": "Esta lista já tem o máximo de pessoas.",
   "sharing.error.invitation_not_found": "Este convite não está mais aberto.",
   "sharing.error.collaborator_not_found": "Essa pessoa não está mais nesta lista.",
-  "sharing.error.invalid_input": "Esse e-mail não parece certo.",
+  "sharing.error.invalid_input": "Esse endereço de e-mail não parece certo.",
   "sharing.error.owner_subscription_required":
     "Esta lista fica só para leitura até quem a criou assinar de novo.",
   "dictation.start": "Ditar",
   "dictation.stop": "Parar de ditar",
   "dictation.listening": "Ouvindo…",
-  "dictation.error.not_supported": "O ditado não está disponível aqui.",
-  "dictation.error.permission_denied": "Permita o microfone para ditar.",
-  "dictation.error.no_speech": "O Tastik não ouviu nada. Tente de novo.",
-  "dictation.error.failed": "O ditado parou. Tente de novo.",
+  "dictation.error.not_supported": "O ditado não está disponível aqui. Digite.",
+  "dictation.error.permission_denied":
+    "O Tastik não pode usar o microfone. Permita nos ajustes ou digite.",
   "smartAdd.action": "Adição inteligente",
   "aiConsent.detailOnWeb":
     "Na Adição inteligente, o Tastik envia sua anotação, o nome e o tipo da lista e todos os nomes das etiquetas dela a um serviço de IA de terceiros. Em Organizar, envia os nomes dos itens a organizar, o nome da lista e todos os nomes das etiquetas dela. Em Descrever uma lista, envia o que você escreve na conversa e a lista que está montando. Você pode desativar isso em Conta.",
@@ -753,7 +731,6 @@ export default {
   "onboarding.problem.missing": "Escolha uma opção para continuar.",
   "onboarding.problem.tooFew": "Escolha mais algumas.",
   "onboarding.problem.tooMany": "Escolha até {{max}}.",
-  "onboarding.problem.unknownOption": "Escolha uma opção da lista.",
   "onboarding.promise.title": "Todas as suas listas num só lugar",
   "onboarding.promise.lead":
     "Mercado, tarefas, viagens e contas divididas, sincronizados no celular, no computador e na web.",

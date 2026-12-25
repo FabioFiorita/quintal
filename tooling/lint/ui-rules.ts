@@ -2,6 +2,7 @@ import type { Node, Rule } from "./ast.ts";
 import {
   classProblems,
   hasAiVocabulary,
+  hasCurlyApostrophe,
   hasRawColor,
   hasDash,
   hasMiddleDot,
@@ -209,6 +210,7 @@ export default {
   rules: {
     "no-dashes": textRule(hasDash, "dashes"),
     "no-semicolons": textRule(hasSemicolon, "semicolons"),
+    "no-curly-apostrophes": textRule(hasCurlyApostrophe, "curlyApostrophes"),
     "no-middle-dots": middleDots,
     "no-generic-labels": textRule(isGenericLabel, "genericLabels"),
     "no-ai-vocabulary": textRule(hasAiVocabulary, "aiVocabulary"),

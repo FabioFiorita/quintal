@@ -156,7 +156,7 @@ describe("when the list chat can't go on", () => {
     await expect.element(listCard("Beach weekend")).toBeVisible();
     await say("A week");
     await expect
-      .element(page.getByText("I couldn’t answer right now. The list above is still here."))
+      .element(page.getByText("I couldn't answer right now. The list above is still here."))
       .toBeVisible();
     await expect.element(button("Create list")).toBeVisible();
   });

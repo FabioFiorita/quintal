@@ -14,21 +14,16 @@ export default {
   "picker.clearDate": "Clear date",
   "error.notSignedIn": "You were signed out. Sign in again.",
   "help.shareMessage": "Capshug reminds me to take my medicines. Try it: {{url}}",
-  "help.systemSettings": "Device settings",
   "deleteAccount.finalDetail":
     "Every medicine, dose and refill in {{email}} will be gone. Capshug can't bring them back.",
   "deleteAccount.detail":
     "Capshug deletes {{email}} and every medicine, dose and refill in it. This can't be undone.",
-  "signInMethods.inUseApple":
-    "This Apple account is linked to another Capshug account. Keep using your current sign-in method here.",
-  "signInMethods.inUseGoogle":
-    "This Google account is linked to another Capshug account. Keep using your current sign-in method here.",
   "signUp.agreement":
     "I agree that Capshug can store my medicines and doses to remind me and show my history.",
   "signUp.agreementProblem": "Tick the box to create your account.",
   "signOut.detail": "Your medicines stay in your account.",
   "signOut.unsynced":
-    "Dose changes that haven’t synced will be lost. To keep them, cancel and wait for them to sync.",
+    "Dose changes that haven't synced will be lost. To keep them, cancel and wait for them to sync.",
   "devices.signOutOneDetail": "It stops getting reminders. Your medicines stay in your account.",
   "devices.signOutOthersDetail": "This device stays signed in. The others stop getting reminders.",
   "medicines.title": "Medicines",
@@ -37,7 +32,6 @@ export default {
   "medicines.notSaved":
     "Your medicines aren't on this phone yet. They show up when you're back online.",
   "medicines.offline": "You're offline. Refills and other changes need a connection.",
-  "medicines.actions": "Actions for {{name}}",
   "medicines.refill": "Refill",
   "medicines.correctStock": "Correct stock",
   "medicines.pause": "Pause",
@@ -65,7 +59,6 @@ export default {
   "medicines.runsOutToday": "Stock runs out today",
   "medicines.runsOutTomorrow": "Stock runs out tomorrow",
   "medicines.runsOutInDays": "Stock runs out in {{days}} days",
-  "offline.needsConnection": "This change needs a connection. Try again when you're back online.",
   "medicines.didntLoad": "Your medicines didn't load.",
   "medicines.gone": "This medicine was deleted on another device.",
   "people.title": "People",
@@ -709,9 +702,7 @@ export default {
   "aiAdd.photoUnusable": "That photo can't be read. Try another one.",
   "dictation.error.permission_denied":
     "Capshug can't use the microphone. Allow it in your device's settings, or type instead.",
-  "dictation.error.no_speech": "Nothing was heard. Try again, or type instead.",
   "dictation.error.not_supported": "Listening stopped working. Try again, or type instead.",
-  "dictation.error.failed": "Listening stopped working. Try again, or type instead.",
   "aiAdd.check": "Check before adding",
   "aiAdd.checkPackage":
     "Check the details against the package. If in doubt, ask a doctor or pharmacist.",
@@ -875,8 +866,6 @@ export default {
   "reminders.progressNotifications": "Progress notifications",
   "reminders.progressNotificationsFailed": "Progress notifications didn't change. Try again.",
   "paywall.yourMedicines": "Your medicines",
-  "paywall.notYet":
-    "Capshug doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
   "paywall.subscribeOrRestore": "Subscribe or restore purchases",
   "paywall.required": "Subscribe to make changes.",
   "paywall.ended": "Your subscription ended",
@@ -904,7 +893,6 @@ export default {
   "onboarding.savePlanSignIn": "Sign in to save your medicines",
   "onboarding.savePlanLead": "They show up on all your devices.",
   "onboarding.pickOne": "Pick one to go on.",
-  "onboarding.pickFromList": "Pick from the list.",
   "onboarding.promise": "Your medicines on time, without a doubt.",
   "onboarding.promiseLead": "Add your first medicine in a minute.",
   "onboarding.welcome.progress": "{{done}} of {{total}} taken",
@@ -1001,7 +989,6 @@ export default {
   "hero.lead":
     "Capshug reminds you when each dose is due, keeps track of what you took and tells you when to refill. On iPhone and iPad.",
   "soon.appStore": "Coming soon to the App Store",
-  "landing.note": "7 days free on the yearly plan. Cancel any time.",
   "try.daily": "Every day",
   "try.weekdays": "Days of the week",
   "try.hours": "Every few hours",
@@ -1014,7 +1001,6 @@ export default {
   "try.hours.note": "Every 8 hours from the first dose, or however many hours you set.",
   "try.as_needed.name": "Ibuprofen 400 mg",
   "try.as_needed.note": "No reminders. Tap Take to log a dose and see how much is left.",
-  "try.unsaved": "Try it. Nothing here is saved.",
   "remind.title": "Reminders that check back.",
   "remind.lead":
     "When doses are due, one reminder lists them all. If one is still open 30 minutes later, Capshug asks once more. Mark it taken or snooze it right from the notification.",
@@ -1029,18 +1015,12 @@ export default {
   "packs.syrup": "Cough syrup",
   "price.cancel": "Cancel any time in your Apple Account settings.",
   "price.where": "Prices in US dollars. The App Store shows the price where you live.",
-  "price.freeWeek": "7 days free",
-  "price.worksOut": "Works out to {{price}} a month",
-  "price.includes": "Both plans include everything:",
   "price.feature.reminders": "Reminders on time, with a follow-up",
   "price.feature.schedules": "Any schedule, from set times to when needed",
   "price.feature.packs": "Blister packs that warn you before they run out",
   "price.feature.photo": "Add a medicine from a photo or by voice",
   "price.feature.history": "Your history, and a PDF report for your doctor",
   "price.feature.devices": "Your medicines on iPhone and iPad",
-  "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
-  "faq.afterTrial.answer":
-    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.people": "Can I look after someone else's medicines?",
   "faq.people.answer":
     "Yes. An account has room for five people, you included, and one subscription covers them all. The reminders come to your phone with each person's name, and they don't need the app.",
@@ -1073,9 +1053,7 @@ export default {
   "support.delete.title": "Delete your account",
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
-  "privacy.title": "Privacy Policy",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
-  "privacy.updated": "Updated {{date}}",
   "privacy.server.title": "What Capshug keeps",
   "privacy.server.1":
     "Your email, medicines, schedules, doses, refills and, if you share it, your name, so reminders arrive and your devices stay in sync. Also your time zone and each device's type, IP address and notification address.",
@@ -1086,9 +1064,7 @@ export default {
   "privacy.services.expo": "app updates and notifications, which can include a medicine's name",
   "privacy.rights.1":
     "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",
-  "terms.title": "Terms of Use",
   "terms.description": "The terms for using Capshug and this website.",
-  "terms.updated": "Updated {{date}}",
   "terms.intro": "These terms cover the Capshug app and its website.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":
@@ -1204,13 +1180,13 @@ export default {
   "import.bringing": "Bringing your medicines in",
   "import.doneTitle": "Your medicines are in",
   "import.doneBody":
-    "They’re in your account. Open Today to check your schedule and finish setting up reminders.",
+    "They're in your account. Open Today to check your schedule and finish setting up reminders.",
   "import.failedTitle": "Your medicines didn't come in",
   "import.failedBody":
     "Your medicines are still on this device. Check your connection and try again. Until then, check your schedule yourself.",
   "import.waitingTitle": "Your medicines are safe on this device",
   "import.waitingBody":
-    "This version can’t import these medicines yet. Check your schedule and set up reminders manually.",
+    "This version can't import these medicines yet. Check your schedule and set up reminders manually.",
   "import.receiptTitle": "Your medicines are already in",
   "import.receiptBody":
     "This account brought in its medicines on {{date}}. Each account does this once, so nothing more was added.",
@@ -1227,7 +1203,7 @@ export default {
   "import.leftBehind":
     "{{number}} entries from your old history were incomplete, repeated or past Capshug's limits, so they weren't brought in.",
   "import.olderLater":
-    "Some medicines couldn’t be imported. Check your schedule and add any that are missing.",
+    "Some medicines couldn't be imported. Check your schedule and add any that are missing.",
   "import.medicines": "Medicines",
   "import.doses": "Doses in history",
   "import.refills": "Refills",
@@ -1236,12 +1212,12 @@ export default {
   "import.row": "Bring in your medicines",
   "import.rowDetail": "Medicines you kept on this device before the update.",
   "import.rowWaiting": "Your medicines are safe on this device",
-  "import.rowWaitingDetail": "This version can’t import these medicines yet.",
+  "import.rowWaitingDetail": "This version can't import these medicines yet.",
   "import.rowImported": "Medicines brought in",
   "welcomeBack.lead":
     "Sign in or create an account to bring over your medicines. Check your schedule until reminders are set up.",
   "welcomeBack.leadWaiting":
-    "Your medicines are still on this device. This version can’t import them yet. Check your schedule and set up reminders manually.",
+    "Your medicines are still on this device. This version can't import them yet. Check your schedule and set up reminders manually.",
   "welcomeBack.proNote":
     "Already bought Pro? Sign in first. If Pro is missing, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteOrigin":

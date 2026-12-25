@@ -8,10 +8,7 @@ import type { SubscriptionWords } from "@quintal/subscriptions/wording";
 import type { ScreenWords } from "@quintal/ui/wording";
 import type { PhoneEventSchemas } from "./events.ts";
 
-type SharedWords = AccountWords &
-  AiWords &
-  SubscriptionWords &
-  ScreenWords & { "help.systemSettings": string };
+type SharedWords = AccountWords & AiWords & SubscriptionWords & ScreenWords;
 
 const sharedScreens = (t: TranslateWords<SharedWords>) => ({
   updateRequired: { title: t("update.title"), update: t("update.appStore") },

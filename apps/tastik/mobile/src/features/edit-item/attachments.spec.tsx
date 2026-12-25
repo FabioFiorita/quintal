@@ -166,7 +166,9 @@ describe("files on an item on the phone", () => {
     onlineManager.setOnline(false);
     files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
     await addFrom("Choose photos");
-    await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
+    await expect
+      .element(page.getByText("This change needs a connection. Try again when you're back online."))
+      .toBeVisible();
     expect(await attachments()).toEqual([]);
   });
 

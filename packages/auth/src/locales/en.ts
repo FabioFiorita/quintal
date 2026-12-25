@@ -43,6 +43,7 @@ export function en<const Name extends string>(name: Name) {
     "help.rate": `Rate ${name}`,
     "help.share": `Share ${name}`,
     "help.support": "Contact support",
+    "help.systemSettings": "Device settings",
     "help.terms": "Terms of Use",
     "reset.password": "New password",
     "reset.submit": "Save",
@@ -90,6 +91,8 @@ export function en<const Name extends string>(name: Name) {
     "signInMethods.connectGoogle": "Connect Google",
     "signInMethods.connected": "Connected",
     "signInMethods.google": "Google",
+    "signInMethods.inUseApple": `This Apple account is linked to another ${name} account. Keep using your current sign-in method here.`,
+    "signInMethods.inUseGoogle": `This Google account is linked to another ${name} account. Keep using your current sign-in method here.`,
     "signInMethods.password": "Password",
     "signInMethods.passwordConfirm": "Create a password?",
     "signInMethods.passwordDetail":

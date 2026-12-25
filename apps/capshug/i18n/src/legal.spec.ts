@@ -8,7 +8,7 @@ describe("the privacy policy and the terms", () => {
     ["terms.", termsOfUse],
   ] as const)(
     "put every %s line in the one document the app and the website show",
-    (prefix, { title, description, updated, intro, sections }) => {
+    (prefix, { title, description, intro, sections }) => {
       const shown = sections.flatMap((section) => [
         section.title,
         ...(section.services ?? []).map(({ role }) => role),
@@ -16,7 +16,7 @@ describe("the privacy policy and the terms", () => {
       ]);
       const written = Object.keys(en).filter((key) => key.startsWith(prefix));
       expect(
-        new Set([title, description, updated?.words, ...(intro ? [intro] : []), ...shown]),
+        new Set([title, description, ...(intro ? [intro] : []), ...shown]),
       ).toEqual(new Set(written));
     },
   );

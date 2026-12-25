@@ -125,7 +125,7 @@ export function ItemMenu({ actions }: { actions: ItemActions }) {
       <DropdownMenuTrigger
         render={
           <IconButton
-            label={t("item.menuFor", { name: actions.item.name })}
+            label={t("app.optionsFor", { name: actions.item.name })}
             className="text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
           />
         }

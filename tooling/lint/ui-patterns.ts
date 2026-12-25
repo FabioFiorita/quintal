@@ -5,6 +5,8 @@ export const uiMessages = {
     'Interface copy never chains facts with a middle dot "·" (ui-review, U6): the owner said rows like "08:00 · 1 pill · Losartana" feel machine-written, and a designed app gives each fact a place of its own. The browser tab title is the one exception the owner kept ("Privacy · Tastik"), so text inside <title> or the title a site page hands its Layout passes. Put each fact in its own slot of the row (a second line, a trailing value, a quieter weight or colour), separate links with spacing, or, where the facts read as a sentence, write the sentence with a plain word or a comma. Another glyph in the same role (•, |, –, /) is the same problem.',
   semicolons:
     "Interface copy keeps one idea per sentence (ui-review, unslop 28): a semicolon joins two sentences into one that people have to untangle. End the first sentence with a period and start the second on its own.",
+  curlyApostrophes:
+    "Interface copy writes an apostrophe as ', like the rest of the wording. A page that mixes ' and ’ looks careless, and a search for a sentence misses half of them.",
   genericLabels:
     'A link or button says where it goes or what it does (ui-review, U22): "Learn more", "Submit" and "OK" make people read around them, and a screen reader lists links by their names alone. Name the destination or the result, such as "Read the privacy policy" or "Save password".',
   aiVocabulary:
@@ -61,6 +63,10 @@ export function opensTitle(text: string): boolean {
 
 export function hasSemicolon(text: string): boolean {
   return /;\s/.test(text);
+}
+
+export function hasCurlyApostrophe(text: string): boolean {
+  return text.includes("’");
 }
 
 const genericLabels = new Set([

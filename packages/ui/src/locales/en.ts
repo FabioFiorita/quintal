@@ -1,11 +1,15 @@
 export const en = {
   "app.cancel": "Cancel",
   "app.close": "Close",
+  "app.optionsFor": "Options for {{name}}",
   "app.retry": "Try again",
   "app.unexpectedError": "Something went wrong.",
   "app.whichNumber": "Did you mean {{one}} or {{other}}?",
+  "dictation.error.failed": "Listening stopped working. Try again, or type instead.",
+  "dictation.error.no_speech": "Nothing was heard. Try again, or type instead.",
   "discard.confirm": "Discard",
   "discard.detail": "Your changes haven't been saved.",
   "discard.keep": "Keep editing",
   "discard.title": "Discard changes?",
+  "offline.needsConnection": "This change needs a connection. Try again when you're back online.",
 } as const;

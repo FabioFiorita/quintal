@@ -8,6 +8,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "paywall.checkAgain": "Já assinei",
     "paywall.loadFailure": "Os planos não carregaram.",
     "paywall.monthly": "{{price}} por mês",
+    "paywall.notYet": `O ${name} ainda não encontrou uma assinatura nesta conta. Se você acabou de assinar, verifique de novo daqui a pouco.`,
     "paywall.purchaseFailed": "A compra não foi concluída. Tente de novo.",
     "paywall.restore": "Restaurar compras",
     "paywall.restoreFailed": `O ${name} não conseguiu restaurar suas compras. Tente de novo.`,

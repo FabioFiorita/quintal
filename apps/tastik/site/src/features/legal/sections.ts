@@ -2,13 +2,13 @@ import type { TranslationKey } from "@tastik/i18n";
 import { legalServices, type LegalDocument } from "@quintal/landing/contracts/legal";
 import type { LegalPage } from "@quintal/landing/contracts/site";
 
-type LegalKey = Extract<TranslationKey, `${LegalPage}.${string}` | "legal.updated">;
+type LegalKey = Extract<TranslationKey, `${LegalPage}.${string}`>;
 
 export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
   privacy: {
     title: "privacy.title",
     description: "privacy.description",
-    updated: { on: "2026-12-24", words: "legal.updated" },
+    updated: "2026-12-24",
     sections: [
       { title: "privacy.account.title", paragraphs: ["privacy.account.1", "privacy.account.2"] },
       { title: "privacy.ai.title", paragraphs: ["privacy.ai.1", "privacy.ai.2"] },
@@ -38,7 +38,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
     title: "terms.title",
     description: "terms.description",
     intro: "terms.intro",
-    updated: { on: "2026-12-19", words: "legal.updated" },
+    updated: "2026-12-19",
     sections: [
       { title: "terms.site.title", paragraphs: ["terms.site.1"] },
       { title: "terms.account.title", paragraphs: ["terms.account.1"] },

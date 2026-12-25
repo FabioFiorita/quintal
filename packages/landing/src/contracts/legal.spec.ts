@@ -2,14 +2,14 @@ import { expect, it } from "vitest";
 import { legalServices, legalText } from "./legal.ts";
 
 it.each([
-  ["en", "Updated December 24, 2026"],
-  ["pt-BR", "Updated 24 de dezembro de 2026"],
+  ["en", "Last updated December 24, 2026"],
+  ["pt-BR", "Last updated 24 de dezembro de 2026"],
 ] as const)(
   "writes a legal document's date the way %s does, and its address",
   (locale, updated) => {
     const words = {
       "privacy.title": "Privacy",
-      "privacy.updated": "Updated {{date}}",
+      "legal.updated": "Last updated {{date}}",
       "privacy.1": "Write to {{email}}.",
       "privacy.services.expo": "Sends notifications.",
     };
@@ -17,7 +17,7 @@ it.each([
       {
         title: "privacy.title",
         description: "privacy.title",
-        updated: { on: "2026-12-24", words: "privacy.updated" },
+        updated: "2026-12-24",
         sections: [
           {
             title: "privacy.title",

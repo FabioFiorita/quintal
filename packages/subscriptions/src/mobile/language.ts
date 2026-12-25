@@ -7,13 +7,11 @@ import type { SubscriptionWords } from "../locales/index.ts";
 interface WordsOfEachApp {
   "deleteAccount.cancelsWeb": string;
   "error.notSignedIn": string;
-  "offline.needsConnection": string;
-  "paywall.notYet": string;
 }
 
 type SubscriptionScreenWords = Omit<SubscriptionWords, `trialEmail.${string}`> &
   Pick<AccountWords, Extract<ReturnType<typeof subscriptionProblem>, keyof AccountWords>> &
-  Pick<ScreenWords, "app.unexpectedError"> &
+  Pick<ScreenWords, "app.unexpectedError" | "offline.needsConnection"> &
   WordsOfEachApp;
 
 export function useSubscriptionLanguage() {

@@ -3,12 +3,17 @@ import type { en } from "./en.ts";
 export function ptBR<const Name extends string>(name: Name) {
   return {
     "faq.afterTrial": "O que acontece depois da semana grátis?",
+    "faq.afterTrial.answer":
+      "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
     "faq.cancel": "Posso cancelar?",
     "faq.data.link": "política de privacidade",
     "faq.title": "Perguntas",
     "footer.assistants": "Para assistentes de IA",
     "footer.publisher": "Feito por Fábio Fiorita",
     "landing.appStore": "Baixar na App Store",
+    "landing.trialNote":
+      "7 dias grátis no plano anual para novos assinantes. Cancele quando quiser.",
+    "legal.updated": "Última atualização: {{date}}",
     "md.links": "Links",
     "nav.home": `Início do ${name}`,
     "nav.language": "English",
@@ -19,6 +24,9 @@ export function ptBR<const Name extends string>(name: Name) {
     "price.day5": "Dia 5",
     "price.day5.what": "Avisamos por e-mail, antes de qualquer cobrança.",
     "price.day7": "Dia 7",
+    "price.day7.what": "Começa o plano anual. Cancele até um dia antes e você não paga nada.",
+    "price.freeWeek": "7 dias grátis para novos assinantes",
+    "price.includes": "Os dois planos incluem tudo:",
     "price.monthlyPlan": "Mensal",
     "price.noFreeWeek": "Sem semana grátis",
     "price.perMonth": "{{price}} por mês",
@@ -27,6 +35,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "price.today": "Hoje",
     "price.today.what": "Acesso completo a tudo.",
     "price.trial": "Como funciona sua semana grátis",
+    "price.worksOut": "Sai por {{price}} por mês",
     "price.yearlyPlan": "Anual",
     "privacy.ai.title": "A IA é opcional",
     "privacy.rights.2":
@@ -42,6 +51,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "privacy.services.resend": "e-mails",
     "privacy.services.revenuecat": "assinaturas",
     "privacy.services.title": `Quem ajuda o ${name} a funcionar`,
+    "privacy.title": "Política de Privacidade",
     "support.description": `Como falar com o ${name}: um endereço de e-mail, respondido pelo Fábio.`,
     "support.intro":
       "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
@@ -50,6 +60,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "terms.law.1":
       "Estes termos seguem as leis do Brasil, e as proteções ao consumidor do lugar onde você mora continuam valendo. Se tiver qualquer dúvida, escreva para {{email}}.",
     "terms.law.title": "Lei e contato",
+    "terms.title": "Termos de Uso",
     "terms.warranty.title": "Sem garantia",
+    "try.unsaved": "Experimente. Nada aqui fica salvo.",
   } as const satisfies Record<keyof ReturnType<typeof en>, string>;
 }

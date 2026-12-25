@@ -12,6 +12,7 @@ export function en<const Name extends string>(name: Name) {
     "onboarding.foundUs.title": `How did you find ${name}?`,
     "onboarding.foundUs.youtube": "YouTube",
     "onboarding.position": "Step {{position}} of {{total}}",
+    "onboarding.problem.unknownOption": "Pick one from the list.",
     "onboarding.signIn": "I already have an account",
     "onboarding.start": "Get started",
   } as const;

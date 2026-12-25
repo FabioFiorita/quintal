@@ -566,7 +566,7 @@ describe("Capshug's Today screen", () => {
     await expect
       .element(dialog.getByRole("paragraph"))
       .toHaveTextContent(
-        "Dose changes that haven’t synced will be lost. To keep them, cancel and wait for them to sync.",
+        "Dose changes that haven't synced will be lost. To keep them, cancel and wait for them to sync.",
       );
     await dialog.getByRole("button", { name: "Cancel" }).click();
     onlineManager.setOnline(true);

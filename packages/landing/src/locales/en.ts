@@ -1,12 +1,16 @@
 export function en<const Name extends string>(name: Name) {
   return {
     "faq.afterTrial": "What happens after the free week?",
+    "faq.afterTrial.answer":
+      "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
     "faq.cancel": "Can I cancel?",
     "faq.data.link": "privacy policy",
     "faq.title": "Questions",
     "footer.assistants": "For AI assistants",
     "footer.publisher": "Made by Fábio Fiorita",
     "landing.appStore": "Download on the App Store",
+    "landing.trialNote": "7 days free on the yearly plan for new subscribers. Cancel any time.",
+    "legal.updated": "Last updated {{date}}",
     "md.links": "Links",
     "nav.home": `${name} home`,
     "nav.language": "Português",
@@ -17,6 +21,9 @@ export function en<const Name extends string>(name: Name) {
     "price.day5": "Day 5",
     "price.day5.what": "We email you, before any charge.",
     "price.day7": "Day 7",
+    "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
+    "price.freeWeek": "7 days free for new subscribers",
+    "price.includes": "Both plans include everything:",
     "price.monthlyPlan": "Monthly",
     "price.noFreeWeek": "No free week",
     "price.perMonth": "{{price}} a month",
@@ -25,6 +32,7 @@ export function en<const Name extends string>(name: Name) {
     "price.today": "Today",
     "price.today.what": "Full access to everything.",
     "price.trial": "How your free week works",
+    "price.worksOut": "Works out to {{price}} a month",
     "price.yearlyPlan": "Yearly",
     "privacy.ai.title": "AI is optional",
     "privacy.rights.2":
@@ -40,6 +48,7 @@ export function en<const Name extends string>(name: Name) {
     "privacy.services.resend": "emails",
     "privacy.services.revenuecat": "subscriptions",
     "privacy.services.title": `Who helps run ${name}`,
+    "privacy.title": "Privacy Policy",
     "support.description": `How to reach ${name}: one email address, answered by Fábio.`,
     "support.intro":
       "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
@@ -48,6 +57,8 @@ export function en<const Name extends string>(name: Name) {
     "terms.law.1":
       "These terms follow the laws of Brazil, and the consumer protections where you live still apply. For any question, write to {{email}}.",
     "terms.law.title": "Law and contact",
+    "terms.title": "Terms of Use",
     "terms.warranty.title": "No warranty",
+    "try.unsaved": "Try it. Nothing here is saved.",
   } as const;
 }

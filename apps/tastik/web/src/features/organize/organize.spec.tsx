@@ -89,13 +89,13 @@ describe("Organize", () => {
         answer,
       ),
     );
-    await chooseInMenu(t("item.menuFor", { name: lamp }), t("capture.organize"));
+    await chooseInMenu(t("app.optionsFor", { name: lamp }), t("capture.organize"));
     await expect.element(dialog().getByText(t("organize.after"))).toBeVisible();
     await button(t("organize.keep")).click();
     await expect.element(dialog()).not.toBeInTheDocument();
     expect(await names()).toEqual([maria, "Milk", lamp]);
 
-    await chooseInMenu(t("item.menuFor", { name: maria }), t("capture.organize"));
+    await chooseInMenu(t("app.optionsFor", { name: maria }), t("capture.organize"));
     await button(t("organize.apply")).click();
     await expect.poll(names).toEqual(["Call Maria", "Milk", lamp]);
   });
@@ -175,7 +175,7 @@ describe("Organize", () => {
 
   test("a model failure offers Try again, and nothing to organize uses no request", async () => {
     const { client } = await openList(chores);
-    await chooseInMenu(t("item.menuFor", { name: "Milk" }), t("capture.organize"));
+    await chooseInMenu(t("app.optionsFor", { name: "Milk" }), t("capture.organize"));
     await expect.element(dialog().getByText(t("organize.noRequest"))).toBeVisible();
     await dialog()
       .getByRole("button", { name: t("app.close") })
