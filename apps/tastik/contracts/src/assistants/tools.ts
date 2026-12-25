@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   attachmentNameSchema,
   createItemSchema,
+  mediaType,
   nameSchema,
   searchQuerySchema,
   updateItemSchema,
@@ -66,7 +67,7 @@ export const createUploadLinkToolSchema = z.object({
   contentType: z
     .string()
     .toLowerCase()
-    .regex(/^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/)
+    .regex(mediaType)
     .describe("The file's media type, such as image/png."),
   size: z.int().min(1).describe("The file's size in bytes."),
 });

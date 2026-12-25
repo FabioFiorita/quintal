@@ -1,3 +1,4 @@
+import type { Role } from "@tastik/contracts";
 import { user } from "@quintal/auth/server";
 import { and, asc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
@@ -31,9 +32,7 @@ export function accessibleBy(db: DrizzleD1Database, accountId: string) {
 
 export function accessColumns(db: DrizzleD1Database, accountId: string) {
   return {
-    role: sql<
-      "owner" | "editor"
-    >`case when ${lists.ownerId} = ${accountId} then 'owner' else 'editor' end`,
+    role: sql<Role>`case when ${lists.ownerId} = ${accountId} then 'owner' else 'editor' end`,
     shared: sql<boolean>`(${exists(
       db
         .select({ listId: listMembers.listId })

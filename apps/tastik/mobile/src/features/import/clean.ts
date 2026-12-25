@@ -6,6 +6,7 @@ import {
 } from "@quintal/import/client";
 import type { OldRow } from "@quintal/import/device";
 import {
+  isLink,
   itemKinds,
   limits,
   listKinds,
@@ -71,7 +72,6 @@ const sorts: Record<string, ItemSort> = {
   name: "name",
 };
 const stages: Record<string, Stage> = { todo: "todo", in_progress: "doing", done: "done" };
-const urlPattern = /^https?:\/\/\S+$/i;
 
 const text = (value: OldRow[string] | undefined) => (typeof value === "string" ? value : null);
 const number = (value: OldRow[string] | undefined) => (typeof value === "number" ? value : null);
@@ -109,14 +109,10 @@ function when({ now }: Cleaning, ...candidates: (number | null)[]) {
   return new Date(known ?? now.getTime()).toISOString();
 }
 
-function isLink(link: string) {
-  return link.length <= limits.urlLength && urlPattern.test(link) && URL.canParse(link);
-}
-
 function linkAndNotes({ change }: Cleaning, item: OldRow) {
   const link = text(item.url)?.trim() ?? "";
   const written = text(item.notes) ?? "";
-  const misplaced = link !== "" && !isLink(link);
+  const misplaced = link !== "" && (link.length > limits.urlLength || !isLink(link));
   const notes = misplaced ? change(written === "" ? link : `${written}\n${link}`) : written;
   return {
     url: link === "" || misplaced ? null : link,

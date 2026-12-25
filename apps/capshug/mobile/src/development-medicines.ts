@@ -1,4 +1,9 @@
-import type { ChapterFact, CreateMedicine, ScheduleInput } from "@capshug/contracts";
+import type {
+  ChapterFact,
+  CreateMedicine,
+  ReportLanguage,
+  ScheduleInput,
+} from "@capshug/contracts";
 import type { LocalCapshugClient } from "@capshug/client/local";
 
 const day = 86_400_000;
@@ -235,14 +240,14 @@ const sampleParts = {
   },
 } as const;
 
-function sampleWeekday(language: "en" | "pt-BR", weekday: number) {
+function sampleWeekday(language: ReportLanguage, weekday: number) {
   const name = new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(2026, 10, 29 + weekday)),
   );
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
-function sampleSentence(language: "en" | "pt-BR", fact: ChapterFact) {
+function sampleSentence(language: ReportLanguage, fact: ChapterFact) {
   const english = language === "en";
   switch (fact.kind) {
     case "longestStreak":

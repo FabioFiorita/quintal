@@ -1,4 +1,5 @@
 export type {
+  AccountMode,
   AccountProps,
   ConfirmProps,
   DemoProps,

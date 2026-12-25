@@ -84,6 +84,8 @@ export const itemFields = {
   kanban: ["stage"],
 } as const satisfies Record<ItemKind, readonly string[]>;
 
+export const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text) && URL.canParse(text);
+
 export const newItemDefaults = {
   simple: { done: false },
   stepper: { done: false, count: 1, step: 1 },

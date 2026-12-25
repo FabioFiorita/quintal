@@ -4,8 +4,8 @@ import { translator, type Locale, itemPrices, numbers } from "@tastik/i18n";
 import { onAppStore } from "../../site.ts";
 import { landing } from "../home/landing.ts";
 import { choiceKinds, examples, listChoices } from "../try-a-list/examples.ts";
-import { listTotal } from "@tastik/contracts";
-import { listTypes, openList, type Item, type List } from "../try-a-list/list.ts";
+import { listKinds, listTotal } from "@tastik/contracts";
+import { openList, type Item, type List } from "../try-a-list/list.ts";
 
 function row(entry: Item, locale: Locale): string {
   const t = translator(locale);
@@ -64,7 +64,7 @@ export function homePage(locale: Locale, origin: URL, released = onAppStore): st
         lines: [
           t("kinds.lead"),
           "",
-          ...listTypes.map((type) => `- ${t(`try.kind.${type}`)}: ${t(`kinds.${type}.line`)}`),
+          ...listKinds.map((type) => `- ${t(`try.kind.${type}`)}: ${t(`kinds.${type}.line`)}`),
         ],
       },
       { title: t("share.title"), lines: [`${t("share.strong")} ${t("share.lead")}`] },

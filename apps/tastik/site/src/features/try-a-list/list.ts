@@ -1,7 +1,11 @@
-import { isDone, stageAfter, stages, type ItemKind, type Stage } from "@tastik/contracts";
-
-export const listTypes = ["simple", "stepper", "calculator", "kanban", "multi"] as const;
-export type ListType = (typeof listTypes)[number];
+import {
+  isDone,
+  stageAfter,
+  stages,
+  type ItemKind,
+  type ListKind,
+  type Stage,
+} from "@tastik/contracts";
 
 interface Row {
   readonly id: string;
@@ -50,7 +54,7 @@ export interface ListSeed {
 }
 
 export interface List {
-  readonly type: ListType;
+  readonly type: ListKind;
   readonly name: string;
   readonly note: string;
   readonly total: boolean;
@@ -87,7 +91,7 @@ function item(seed: ItemSeed, id: string): Item {
   }
 }
 
-export function openList(type: ListType, seed: ListSeed): List {
+export function openList(type: ListKind, seed: ListSeed): List {
   return {
     type,
     name: seed.name,

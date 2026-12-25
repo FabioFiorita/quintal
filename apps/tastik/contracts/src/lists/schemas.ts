@@ -8,6 +8,7 @@ import { stages } from "./stages.pure.ts";
 import {
   itemKinds,
   itemSorts,
+  isLink,
   limits,
   listColors,
   listIcons,
@@ -45,9 +46,7 @@ const url = z
   .string()
   .trim()
   .max(limits.urlLength)
-  .refine((value) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value), {
-    error: invalidUrlCode,
-  })
+  .refine(isLink, { error: invalidUrlCode })
   .nullable()
   .describe("An http or https link; null for none.");
 const amount = z.number().min(-limits.amount).max(limits.amount);
@@ -261,7 +260,7 @@ export const attachmentNameSchema = z
   .refine((value) => !/\p{Cc}/u.test(value))
   .describe(`The file's name, 1–${limits.attachmentNameLength} characters.`);
 
-const mediaType = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/;
+export const mediaType = /^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$/;
 
 export const attachmentTypeSchema = z
   .string()

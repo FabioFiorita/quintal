@@ -1,5 +1,5 @@
 import { SignInForm, SignUpForm, TwoStepCodeForm } from "@quintal/auth/web";
-import type { AccountProps } from "@quintal/onboarding/web";
+import type { AccountMode, AccountProps } from "@quintal/onboarding/web";
 import { Button } from "@quintal/ui/web";
 import { useSignIn, useSignUp, useVerifyTwoFactor, type TastikOnboarding } from "@tastik/client";
 import { useRouter } from "@tanstack/react-router";
@@ -8,16 +8,14 @@ import { useLanguage } from "../../language.tsx";
 import { useAccountPages } from "../sign-in/pages.tsx";
 import { useSocialSignIn } from "../sign-in/social.ts";
 
-export type OnboardingAccountMode = "signUp" | "signIn";
-
 export function OnboardingAccount({
   mode,
   onModeChange,
   onStart,
   returnTo,
 }: {
-  mode: OnboardingAccountMode;
-  onModeChange: (mode: OnboardingAccountMode) => void;
+  mode: AccountMode;
+  onModeChange: (mode: AccountMode) => void;
   onStart?: AccountProps<TastikOnboarding>["choose"];
   returnTo: string;
 }) {

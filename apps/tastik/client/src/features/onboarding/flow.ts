@@ -3,7 +3,7 @@ import {
   foundUsQuestion,
   type OnboardingAnswers,
 } from "@quintal/onboarding/contracts";
-import type { ListColor, ListIcon, ListKind } from "@tastik/contracts";
+import type { ListColor, ListIcon, ListKind, Stage } from "@tastik/contracts";
 
 const settingUpMilliseconds = 2400;
 
@@ -103,7 +103,7 @@ export const starterItems = {
   swimsuit: {},
 } as const satisfies Record<
   string,
-  { done?: boolean; count?: number; amount?: number; stage?: "todo" | "doing" | "done" }
+  { done?: boolean; count?: number; amount?: number; stage?: Stage }
 >;
 export type StarterItem = keyof typeof starterItems;
 
