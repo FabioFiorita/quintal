@@ -31,6 +31,7 @@ import {
   type TwoFactorCode,
   type TwoFactorSetup,
 } from "../../contracts/schemas.ts";
+import { fromBase64Url, toBase64Url } from "../../contracts/base64-url.pure.ts";
 import type {
   AccountClient,
   AccountFailureCode,
@@ -122,22 +123,9 @@ export function idTokenClaims(
   };
 }
 
-const base64url = (text: string) =>
-  btoa(String.fromCodePoint(...new TextEncoder().encode(text)))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-
-const fromBase64url = (text: string) =>
-  new TextDecoder().decode(
-    Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (letter) =>
-      letter.codePointAt(0)!,
-    ),
-  );
-
 export function localIdToken(provider: SocialProvider, identity: SocialIdentity) {
-  const header = base64url(JSON.stringify({ alg: "none", typ: "JWT" }));
-  const claims = base64url(JSON.stringify(idTokenClaims(provider, identity, "local")));
+  const header = toBase64Url(JSON.stringify({ alg: "none", typ: "JWT" }));
+  const claims = toBase64Url(JSON.stringify(idTokenClaims(provider, identity, "local")));
   return `${header}.${claims}.`;
 }
 
@@ -151,7 +139,9 @@ const readClaims = z.object({
 
 function localIdTokenClaims(provider: SocialProvider, token: string) {
   try {
-    const claims = readClaims.safeParse(JSON.parse(fromBase64url(token.split(".")[1] ?? "")));
+    const claims = readClaims.safeParse(
+      JSON.parse(new TextDecoder().decode(fromBase64Url(token.split(".")[1] ?? ""))),
+    );
     if (!claims.success || claims.data.iss !== issuers[provider]) return null;
     const { sub, email, email_verified, name } = claims.data;
     return {

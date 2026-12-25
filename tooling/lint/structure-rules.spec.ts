@@ -38,6 +38,17 @@ const result = lint.apps({
     'import { refusedWith } from "./product.ts";\nexport const ended = (error: unknown) => refusedWith(error, "subscription_required");\n',
   "client/src/asked.ts":
     'import { requiresSubscription } from "@quintal/subscriptions/client";\nimport { refusal, refusedWith } from "./product.ts";\nexport const gone = (error: unknown) => refusedWith(error, "list_not_found") || requiresSubscription(error);\nexport const code = (error: unknown) => refusal(error)?.error;\n',
+  "server/src/ticket.ts":
+    'export const text = (binary: string) => btoa(binary).replaceAll("+", "-");\n',
+  "client/src/token.ts": 'export const bytes = (text: string) => atob(text.replace(/_/g, "/"));\n',
+  "client/src/amount.ts": "export const kept = (x: number) => Math.round(x * 1e3) / 1_000;\n",
+  "web/src/amount-text.ts": "export const kept = (x: number) => Number(x.toFixed(3));\n",
+  "contracts/src/long-name.ts":
+    'import { limits } from "./values.pure.ts";\nexport const kept = (name: string) => `${name.slice(0, limits.nameLength - 1)}…`;\n',
+  "contracts/src/percent.ts":
+    'import { limits } from "./values.pure.ts";\nexport const percent = (part: number) => Math.round(part * 100) / 100;\nexport const first = (names: string[]) => names.slice(0, limits.names);\n',
+  "mobile/src/file-name.ts":
+    'export const kept = (name: string) => name.replace(/[/\\\\]/g, "_").replaceAll("-", " ");\n',
 });
 
 const reported = (file: string) =>
@@ -54,6 +65,11 @@ test.each([
   ["by-hand.ts", "refusedWith(error"],
   ["plan-by-hand.ts", "requiresSubscription(error)"],
   ["plan-by-code.ts", "requiresSubscription(error)"],
+  ["ticket.ts", "toBase64Url"],
+  ["token.ts", "fromBase64Url"],
+  ["amount.ts", "toThousandths"],
+  ["amount-text.ts", "toThousandths"],
+  ["long-name.ts", "cutBetweenCharacters"],
 ])("refuses %s", (file, message) => {
   expect(reported(file)).toEqual([expect.stringContaining(message)]);
 });
@@ -67,6 +83,8 @@ test.each([
   "read.ts",
   "one-call.ts",
   "asked.ts",
+  "file-name.ts",
+  "percent.ts",
 ])("accepts %s", (file) => {
   expect(reported(file)).toEqual([]);
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { badges, type Badge } from "../achievements/values.pure.ts";
 import {
   amount,
@@ -15,7 +16,6 @@ import {
   limits,
   medicineStatuses,
   newMedicineDefaults,
-  toThousandths,
   unitForForm,
   type AlertKind,
   type DoseUnit,

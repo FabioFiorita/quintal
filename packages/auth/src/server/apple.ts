@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { fromBase64Url, toBase64Url } from "../contracts/base64-url.pure.ts";
 
 export interface AppleSignInOptions {
   clientId: string;
@@ -16,13 +17,7 @@ const clientSecretLifetime = 5 * 60;
 const appleTokens = z.object({ refresh_token: z.string().min(1), id_token: z.string().min(1) });
 const tokenClaims = z.object({ sub: z.string(), aud: z.union([z.string(), z.array(z.string())]) });
 
-const base64url = (bytes: Uint8Array) =>
-  btoa(String.fromCodePoint(...bytes))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-
-const encodeJson = (value: unknown) => base64url(new TextEncoder().encode(JSON.stringify(value)));
+const encodeJson = (value: unknown) => toBase64Url(JSON.stringify(value));
 
 function pkcs8(privateKey: string) {
   const body = privateKey
@@ -61,13 +56,13 @@ export async function appleClientSecret(
     key,
     new TextEncoder().encode(unsigned),
   );
-  return `${unsigned}.${base64url(new Uint8Array(signature))}`;
+  return `${unsigned}.${toBase64Url(new Uint8Array(signature))}`;
 }
 
 export function tokenClaimsOf(token: string) {
   try {
     const [, payload = ""] = token.split(".");
-    const json = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
+    const json = new TextDecoder().decode(fromBase64Url(payload));
     const claims = tokenClaims.safeParse(JSON.parse(json));
     return claims.success ? claims.data : null;
   } catch {

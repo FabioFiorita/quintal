@@ -10,7 +10,6 @@ export { isRunningLow, runsOut, type RunsOut, type Supply } from "./medicines/su
 export {
   inListOrder,
   newMedicineDefaults,
-  toThousandths,
   unitFits,
   unitForForm,
 } from "./medicines/values.pure.ts";

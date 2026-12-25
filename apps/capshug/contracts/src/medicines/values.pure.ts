@@ -168,7 +168,6 @@ export const medicineErrorCodes = [
 ] as const;
 
 export type MedicineErrorCode = (typeof medicineErrorCodes)[number];
-export const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
 
 type ListedMedicine = Pick<Medicine, "id" | "name" | "status" | "finished" | "nextDoseAt">;
 

@@ -1,3 +1,4 @@
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { doseStatuses } from "@capshug/contracts";
 import type { isMissedBy as missedBy, DoseRecord, DoseStore } from "@capshug/server/domain";
 import {
@@ -46,7 +47,7 @@ export function localDoseStore(
         id,
         medicineId: dose.medicineId,
         kind: "dose",
-        quantity: Math.max(quantity, -Math.max(0, Math.round(available * 1000) / 1000)),
+        quantity: Math.max(quantity, -Math.max(0, toThousandths(available))),
         priceCents: null,
         currency: null,
         doseId,

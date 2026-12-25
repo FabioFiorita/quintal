@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import {
   isLink,
   limits,
@@ -77,7 +78,7 @@ export function draftFields(draft: ItemDraft, locale: Locale): DraftFields | Dra
   if (url === undefined) return "url";
   const base = {
     name,
-    notes: draft.notes.slice(0, limits.notesLength),
+    notes: cutBetweenCharacters(draft.notes, limits.notesLength),
     url,
     kind: draft.kind,
     tagId: draft.tagId,

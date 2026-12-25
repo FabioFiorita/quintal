@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import { useListChat, type ListChatTurn } from "@tastik/client";
 import {
   itemFromDraft,
@@ -57,7 +58,8 @@ export function ListChat({
   useUnsaved(text.trim() !== "" || chat.turns.length > 0, setUnsaved);
   const dictation = useDictationField({
     text,
-    onText: (heard) => form.setFieldValue("message", heard.slice(0, limits.descriptionLength)),
+    onText: (heard) =>
+      form.setFieldValue("message", cutBetweenCharacters(heard, limits.descriptionLength)),
     onStart: () => field.current?.focus(),
     disabled: busy,
   });

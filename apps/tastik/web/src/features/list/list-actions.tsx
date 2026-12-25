@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import {
   listAsMarkdown,
   useBulkItems,
@@ -110,7 +111,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   };
 
   async function duplicate() {
-    const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
+    const name = cutBetweenCharacters(t("lists.copyName", { name: list.name }), limits.nameLength);
     const copy = await duplication
       .mutateAsync({ listId: list.id, copy: { id: newId(), name } })
       .catch(() => undefined);

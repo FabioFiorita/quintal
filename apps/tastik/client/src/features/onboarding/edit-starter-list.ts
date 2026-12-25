@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import { limits, type CreateStarterList } from "@tastik/contracts";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -49,7 +50,7 @@ export function useStartingStarterList(
   return useQuery(startingList(device, answers, words, newId));
 }
 
-const capped = (name: string) => name.slice(0, limits.nameLength);
+const capped = (name: string) => cutBetweenCharacters(name, limits.nameLength);
 
 export function useStarterListEditing(start: CreateStarterList, device: StarterListOnDevice) {
   const [draft, setDraft] = useState(() => draftFromSaved(start));

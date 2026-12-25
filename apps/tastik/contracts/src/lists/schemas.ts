@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cutBetweenCharacters, toThousandths } from "@quintal/api/contracts/rules";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
 import { emailSchema } from "@quintal/auth/contracts";
 import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
@@ -32,7 +33,6 @@ export const nameSchema = spacedTextSchema
   })
   .describe(`Trimmed and whitespace-collapsed before the 1–${limits.nameLength} character check.`);
 
-const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
 const count = z.number().overwrite(toThousandths).min(0).max(limits.count);
 const step = z.number().overwrite(toThousandths).positive().max(limits.step);
 const notes = z.string().max(limits.notesLength);
@@ -47,7 +47,7 @@ const amount = z.number().min(-limits.amount).max(limits.amount);
 const stage = z.enum(stages);
 const timestamp = z.iso.datetime();
 
-export const itemValueSchemas = { toThousandths, step, notes, url, amount, stage, timestamp };
+export const itemValueSchemas = { step, notes, url, amount, stage, timestamp };
 
 const itemBase = {
   id: z.uuid(),
@@ -595,7 +595,7 @@ export function listReplyFrom({
     .filter(({ length }) => length > 0 && length <= limits.suggestionLength);
   return {
     list,
-    reply: reply.trim().slice(0, limits.replyLength),
+    reply: cutBetweenCharacters(reply.trim(), limits.replyLength),
     suggestions: [...new Set(short)].slice(0, limits.suggestions),
   };
 }
@@ -639,7 +639,7 @@ function detailsFromDraft(
   draft: ItemDraft & Partial<Pick<SmartAddDraft, "notes" | "url" | "tag">>,
   tagIdNamed: TagIdNamed,
 ): Pick<NewItem, "notes" | "url" | "tagId"> {
-  const notes = draft.notes?.trim().slice(0, limits.notesLength) ?? "";
+  const notes = cutBetweenCharacters(draft.notes?.trim() ?? "", limits.notesLength);
   const link = url.safeParse(draft.url ?? null);
   const tagName = draft.tag;
   const tagId = tagName ? tagIdNamed(tagName) : undefined;
@@ -684,7 +684,7 @@ export function noteAsItem(listKind: ListKind, note: string): NewItem {
   const kind = listKind === "multi" ? "simple" : listKind;
   const written = note.trim().replace(/\s+/g, " ");
   if (written.length <= limits.nameLength) return { name: written, kind };
-  const name = `${written.slice(0, limits.nameLength - 1).trimEnd()}…`;
+  const name = `${cutBetweenCharacters(written, limits.nameLength - 1).trimEnd()}…`;
   return { name, kind, notes: note.trim() };
 }
 

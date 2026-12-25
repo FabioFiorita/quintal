@@ -1,9 +1,5 @@
-import {
-  cutBetweenCharacters,
-  nearestPaletteColor,
-  packedRgba,
-  type ImportReport,
-} from "@quintal/import/client";
+import { cutBetweenCharacters, toThousandths } from "@quintal/api/contracts/rules";
+import { nearestPaletteColor, packedRgba, type ImportReport } from "@quintal/import/client";
 import type { OldRow } from "@quintal/import/device";
 import {
   isLink,
@@ -76,7 +72,6 @@ const stages: Record<string, Stage> = { todo: "todo", in_progress: "doing", done
 const text = (value: OldRow[string] | undefined) => (typeof value === "string" ? value : null);
 const number = (value: OldRow[string] | undefined) => (typeof value === "number" ? value : null);
 const flag = (value: OldRow[string] | undefined) => value === 1;
-const toThousandths = (value: number) => Math.round(value * 1000) / 1000;
 const smallestStep = 0.001;
 
 function clamp(value: number, min: number, max: number) {

@@ -1,3 +1,4 @@
+import { codeChallenge, randomToken } from "@quintal/auth/testing";
 import type { OAuthAuthorizeRequest } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
@@ -17,19 +18,6 @@ export interface AssistantsSetup {
 const start = "2026-01-01T00:00:00.000Z";
 const callback = "https://assistant.example/callback";
 
-function base64Url(bytes: Uint8Array) {
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll("+", "-")
-    .replaceAll("/", "_")
-    .replace(/=+$/, "");
-}
-
-async function pkcePair() {
-  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-  return { verifier, challenge: base64Url(new Uint8Array(digest)) };
-}
-
 export function testConnectedAssistants(
   name: string,
   signedInWithoutSubscription: (now: () => string) => Promise<AssistantsSetup>,
@@ -45,12 +33,12 @@ export function testConnectedAssistants(
 
     async function requestFor(clientName: string | null = "Claude", scope = "read") {
       const clientId = await setup.register({ clientName, redirectUri: callback });
-      const { verifier, challenge } = await pkcePair();
+      const verifier = randomToken();
       const request = {
         response_type: "code",
         client_id: clientId,
         redirect_uri: callback,
-        code_challenge: challenge,
+        code_challenge: await codeChallenge(verifier),
         code_challenge_method: "S256",
         scope,
         state: "state-1",

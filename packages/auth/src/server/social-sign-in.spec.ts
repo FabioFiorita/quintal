@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import type { SocialIdentity } from "../client/adapters/local.ts";
 import { appOriginHeader, tokenSessionHeader, type SocialProvider } from "../contracts/schemas.ts";
+import { fromBase64Url } from "../contracts/base64-url.pure.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
 import {
   createAuthTestServer,
@@ -170,16 +171,14 @@ test("tidies the provider's name to fit a display name, or leaves it empty", asy
 });
 
 const decodeJson = (part: string) =>
-  JSON.parse(atob(part.replaceAll("-", "+").replaceAll("_", "/"))) as Record<string, unknown>;
+  JSON.parse(new TextDecoder().decode(fromBase64Url(part))) as Record<string, unknown>;
 
 async function verifiedClientSecret(secret: string) {
   const [header = "", claims = "", signature = ""] = secret.split(".");
   const signed = await crypto.subtle.verify(
     { name: "ECDSA", hash: "SHA-256" },
     testAppleSigningKey,
-    Uint8Array.from(atob(signature.replaceAll("-", "+").replaceAll("_", "/")), (character) =>
-      character.charCodeAt(0),
-    ),
+    fromBase64Url(signature),
     new TextEncoder().encode(`${header}.${claims}`),
   );
   expect(signed, "Apple only accepts a client secret our key signed").toBe(true);

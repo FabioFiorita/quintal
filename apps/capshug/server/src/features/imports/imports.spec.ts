@@ -13,6 +13,7 @@ import type {
   RhythmProfile,
   Today,
 } from "@capshug/contracts";
+import { toThousandths } from "@quintal/api/contracts/rules";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { extractText, getDocumentProxy } from "unpdf";
 import { afterAll, beforeEach, describe, expect, test, vi } from "vitest";
@@ -302,7 +303,7 @@ test("IMP-2: a 5.x import brings in medicines, schedules, doses, refills, pauses
   for (const medicine of medicines) {
     const movements = await server.movementRows(medicine.id);
     const total = movements.reduce((sum, { quantity }) => sum + quantity, 0);
-    expect(Math.round(total * 1000) / 1000).toBe(medicine.stock ?? 0);
+    expect(toThousandths(total)).toBe(medicine.stock ?? 0);
   }
   expect(await server.movementRows(losartana.id)).toMatchObject([
     { kind: "adjust", quantity: 13, occurredAt: "2026-11-01T12:00:00.000Z" },

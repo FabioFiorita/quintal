@@ -11,4 +11,3 @@ export {
   type OldDataChecked,
 } from "./offer.ts";
 export { oldStores, type OldMoveFlags, type OldStores } from "./stores.ts";
-export { cutBetweenCharacters } from "./text.ts";

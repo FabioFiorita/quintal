@@ -1,3 +1,4 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import {
   listQueryOptions,
   useDeleteList,
@@ -49,7 +50,7 @@ export function ListRow({ list }: { list: List }) {
       : t("try.progress", { done: number(list.doneCount), total: number(list.itemCount) });
 
   function copy() {
-    const name = t("lists.copyName", { name: list.name }).slice(0, limits.nameLength);
+    const name = cutBetweenCharacters(t("lists.copyName", { name: list.name }), limits.nameLength);
     return duplication.mutateAsync({ listId: list.id, copy: { id: newId(), name } });
   }
 

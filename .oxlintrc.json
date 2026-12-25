@@ -133,6 +133,16 @@
       }
     },
     {
+      "files": ["{apps,packages}/**/*.{ts,tsx,mjs}"],
+      "excludeFiles": [
+        "packages/api/src/contracts/to-thousandths.pure.ts",
+        "packages/auth/src/contracts/base64-url.pure.ts"
+      ],
+      "rules": {
+        "structure-rules/written-by-hand": "error"
+      }
+    },
+    {
       "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "excludeFiles": ["**/*.spec.*"],
       "rules": {

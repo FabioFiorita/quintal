@@ -1,10 +1,10 @@
+import { toThousandths } from "@quintal/api/contracts/rules";
 import type {
   LegacyImportPlan,
   LegacyImportReceipt,
   LegacyMedicine,
   StockMovementKind,
 } from "@capshug/contracts";
-import { toThousandths } from "@capshug/contracts/rules";
 import { doseMovement, type DosesContext } from "../doses/domain.ts";
 import { missedAfter, type DoseRecord } from "../doses/plan.pure.ts";
 import {

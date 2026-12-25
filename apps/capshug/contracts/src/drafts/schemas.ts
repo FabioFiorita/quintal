@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cutBetweenCharacters, toThousandths } from "@quintal/api/contracts/rules";
 import { aiImageSchema } from "@quintal/ai/contracts";
 import { spacedTextSchema } from "@quintal/api/contracts";
 import { catalogRegionSchema, cycleSchema, wallTime } from "../medicines/schemas.ts";
@@ -252,8 +253,8 @@ export type MedicineDrafts = z.infer<typeof medicineDraftsSchema>;
 type MedicineRead = MedicineReading["medicines"][number] & { changes?: number | null };
 
 function cleanText(value: string | null, max: number) {
-  const text = value?.trim().replace(/\s+/g, " ").slice(0, max).trim();
-  return text ? text : null;
+  const text = value?.trim().replace(/\s+/g, " ") ?? "";
+  return cutBetweenCharacters(text, max).trim() || null;
 }
 
 function oneOf<Option extends string>(options: readonly Option[], value: string | null) {
@@ -292,7 +293,7 @@ function repeatsOf(read: MedicineRead["repeats"]): MedicineRepeats | null {
 }
 
 function quantityUpTo(value: number | null, max: number) {
-  return value !== null && value > 0 && value <= max ? Math.round(value * 1000) / 1000 : null;
+  return value !== null && value > 0 && value <= max ? toThousandths(value) : null;
 }
 
 function draftOf(read: MedicineRead): MedicineDraft {

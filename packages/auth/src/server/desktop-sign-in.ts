@@ -13,6 +13,7 @@ import {
   returnButtonStyles,
   type AccountPageBrand,
 } from "./page.ts";
+import { codeChallenge, randomToken } from "./tokens.ts";
 
 export const desktopSignInPaths = {
   start: "/api/auth/desktop-sign-in/start",
@@ -45,24 +46,6 @@ export type StartSocialSignIn = (
 export interface DesktopSignInOptions {
   returnTo: string;
   page: DesktopSignInPage;
-}
-
-function randomToken() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCodePoint(...bytes))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
-}
-
-export async function codeChallenge(verifier: string) {
-  const digest = new Uint8Array(
-    await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)),
-  );
-  return btoa(String.fromCodePoint(...digest))
-    .replace(/=+$/, "")
-    .replaceAll("+", "-")
-    .replaceAll("/", "_");
 }
 
 function returnLink(returnTo: string, values: Record<string, string>) {
