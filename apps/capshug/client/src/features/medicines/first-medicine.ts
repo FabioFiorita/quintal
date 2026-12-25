@@ -7,6 +7,7 @@ import {
   type Medicine,
 } from "@capshug/contracts";
 import { startCachedChange, type KeptOnDevice } from "@quintal/api/client";
+import { sendOnce } from "@quintal/onboarding/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { spaced } from "@quintal/api/contracts/rules";
 import type { CapshugClient } from "../../client.ts";
@@ -52,40 +53,30 @@ async function ownerOf(client: CapshugClient, person: CreatePerson | undefined) 
   return (known ?? (await client.createPerson(person))).id;
 }
 
-export async function makeSavedFirstMedicine(
+export function makeSavedFirstMedicine(
   client: CapshugClient,
   device: FirstMedicineOnDevice,
   today: string,
-): Promise<Medicine | undefined> {
-  const saved = await device.saved();
-  if (saved === null) return undefined;
-  const { person, ...input } = saved;
-  try {
-    const personId = await ownerOf(client, person);
-    const sameName = (await client.listMedicines()).find(
-      (medicine) =>
-        medicine.personId === personId &&
-        medicine.status !== "archived" &&
-        nameKey(medicine.name) === nameKey(input.name),
-    );
-    if (sameName) {
-      await device.forget();
-      return sameName.id === input.id ? sameName : undefined;
-    }
-    const medicine = await client.createMedicine({
-      ...startingFrom(input, today),
-      ...(person ? { personId } : {}),
-    });
-    await device.forget();
-    return medicine;
-  } catch (error) {
-    if (refusedWith(error, "id_taken")) {
-      await device.forget();
-      return undefined;
-    }
-    if (isNeverMade(error)) await device.forget();
-    throw error;
-  }
+) {
+  return sendOnce({
+    device,
+    send: async ({ person, ...input }) => {
+      const personId = await ownerOf(client, person);
+      const sameName = (await client.listMedicines()).find(
+        (medicine) =>
+          medicine.personId === personId &&
+          medicine.status !== "archived" &&
+          nameKey(medicine.name) === nameKey(input.name),
+      );
+      if (sameName) return sameName.id === input.id ? sameName : undefined;
+      return client.createMedicine({
+        ...startingFrom(input, today),
+        ...(person ? { personId } : {}),
+      });
+    },
+    madeElsewhere: (error) => refusedWith(error, "id_taken"),
+    neverMade: isNeverMade,
+  });
 }
 
 export function madeFirstMedicineQueryOptions(

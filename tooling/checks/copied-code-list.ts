@@ -124,13 +124,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/onboarding/screen.tsx",
-      "apps/tastik/mobile/src/features/onboarding/account.tsx",
-    ],
-    lines: 13,
-  },
-  {
-    files: [
       "packages/onboarding/src/mobile/onboarding-flow.tsx",
       "packages/onboarding/src/web/onboarding-flow.tsx",
     ],

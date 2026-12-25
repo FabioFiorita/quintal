@@ -271,6 +271,7 @@ describe("onboarding on the phone", () => {
     await expect
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", words.plansPosition);
+    await expect.element(button("Settings")).toBeVisible();
     expect(routerNavigations()).toEqual([]);
     expect(analytics.read().map((entry) => entry.event)).not.toContain("onboarding_completed");
     expect(await onboarding.saved()).toMatchObject({ step: "paywall" });

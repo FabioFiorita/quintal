@@ -1,13 +1,20 @@
 import type { en } from "./en.ts";
 
-export const ptBR = {
-  "onboarding.back": "Voltar",
-  "onboarding.continue": "Continuar",
-  "onboarding.foundUs.google": "Google",
-  "onboarding.foundUs.instagram": "Instagram",
-  "onboarding.foundUs.tiktok": "TikTok",
-  "onboarding.foundUs.youtube": "YouTube",
-  "onboarding.position": "Etapa {{position}} de {{total}}",
-  "onboarding.signIn": "Já tenho conta",
-  "onboarding.start": "Começar",
-} as const satisfies Record<keyof typeof en, string>;
+export function ptBR<const Name extends string>(name: Name) {
+  return {
+    "onboarding.back": "Voltar",
+    "onboarding.continue": "Continuar",
+    "onboarding.foundUs.appStore": "App Store",
+    "onboarding.foundUs.friendOrFamily": "Amigo ou família",
+    "onboarding.foundUs.google": "Google",
+    "onboarding.foundUs.instagram": "Instagram",
+    "onboarding.foundUs.lead": `O ${name} é feito por uma pessoa só, então isso ajuda muito.`,
+    "onboarding.foundUs.somewhereElse": "Outro lugar",
+    "onboarding.foundUs.tiktok": "TikTok",
+    "onboarding.foundUs.title": `Como você conheceu o ${name}?`,
+    "onboarding.foundUs.youtube": "YouTube",
+    "onboarding.position": "Etapa {{position}} de {{total}}",
+    "onboarding.signIn": "Já tenho conta",
+    "onboarding.start": "Começar",
+  } as const satisfies Record<keyof ReturnType<typeof en>, string>;
+}

@@ -33,6 +33,7 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useCopy } from "../client/copy.ts";
 import { useSignOuts } from "../client/sign-outs.ts";
 import {
   headingFor,
@@ -342,7 +343,8 @@ function useJourney({
 
 function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const loose = looseProps(props);
-  const { flow, copy, slots, onComplete, onSignIn } = loose;
+  const { flow, slots, onComplete, onSignIn } = loose;
+  const copy = useCopy(loose.copy);
   const { journey, step, firstAnswers, leftOut, stepDone, keep, apply } = useJourney(loose);
   const [accountMode, setAccountMode] = useState<AccountMode>("signUp");
   const form = useForm({

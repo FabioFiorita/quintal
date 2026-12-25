@@ -1,18 +1,9 @@
-import { useEntry, useSavedOnboarding } from "@quintal/phone";
-import { AccountButton } from "@quintal/auth/mobile";
-import { firstRunFlow, useSession, type FirstRunFlow } from "@capshug/client";
+import { phoneOnboarding, useEntry, useSavedOnboarding } from "@quintal/phone";
+import { firstRunFlow } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import {
-  OnboardingFlow,
-  type AccountProps,
-  type ConfirmProps,
-  type PaywallProps,
-} from "@quintal/onboarding/mobile";
-import { useRouter } from "expo-router";
-import { useIntegrations } from "../../integrations/provider.ts";
-import { Loading, LoadingWhile, useLanguage } from "../../ui/index.ts";
+import { Loading, useLanguage } from "../../ui/index.ts";
 import { CreateAccountForm, VerifyEmailScreen } from "../account/screens.tsx";
 import { PaywallScreen } from "../paywall/screens.ts";
 import { onboardingCopy } from "./copy.ts";
@@ -37,33 +28,10 @@ export function OnboardingScreen() {
   );
 }
 
-function SavePlan({ choose, mode, onModeChange }: AccountProps<FirstRunFlow>) {
-  const { t } = useLanguage();
-  const session = useSession();
-  const { ready } = useEntry();
-  return (
-    <LoadingWhile
-      waiting={session.data?.account.emailVerified === true && !ready}
-      label={t("app.title")}
-    >
-      <CreateAccountForm onStart={choose} mode={mode} onModeChange={onModeChange} />
-    </LoadingWhile>
-  );
-}
-
-function ConfirmEmail({ progress }: ConfirmProps) {
-  return <VerifyEmailScreen progress={progress} />;
-}
-
-function OnboardingPaywall({ complete }: PaywallProps<FirstRunFlow>) {
-  return <PaywallScreen accountHeader={false} onSubscribed={complete} />;
-}
+const OnboardingFlow = phoneOnboarding({ CreateAccountForm, VerifyEmailScreen, PaywallScreen });
 
 function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
   const { t } = useLanguage();
-  const { analytics, onboarding } = useIntegrations();
-  const router = useRouter();
-  const { ready, signsIn } = useEntry();
   const run = useFirstRun();
   const showing = useShowing();
   const copy = onboardingCopy(t, {
@@ -87,17 +55,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       leftOut={showing.repetition === "when_needed" ? ["times"] : []}
       Demo={TakeNudge}
       Reveal={FirstRunReveal}
-      Account={SavePlan}
-      Confirm={ConfirmEmail}
-      confirming={!signsIn && !ready}
-      Paywall={OnboardingPaywall}
       saved={saved}
-      onSave={(journey) => void onboarding.save(journey)}
-      accountReady={ready}
-      settings={<AccountButton />}
-      onSignIn={() => router.navigate("/sign-in")}
-      onEvent={({ event, properties }) => analytics.record(event, properties)}
-      onComplete={() => void onboarding.forget()}
     />
   );
 }

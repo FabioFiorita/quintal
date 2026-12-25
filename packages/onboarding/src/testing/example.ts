@@ -1,5 +1,4 @@
 import { defineOnboarding } from "../contracts/index.ts";
-import { onboardingWording } from "../locales/index.ts";
 import type { OnboardingCopy } from "../contracts/screen.ts";
 
 export const exampleFlow = defineOnboarding({
@@ -28,12 +27,7 @@ export type ExampleLocale = "en" | "pt-BR";
 
 export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlow>> = {
   en: {
-    start: onboardingWording.en["onboarding.start"],
-    signIn: onboardingWording.en["onboarding.signIn"],
-    continue: onboardingWording.en["onboarding.continue"],
-    back: onboardingWording.en["onboarding.back"],
     skip: "Skip",
-    position: (position, count) => `Step ${position} of ${count}`,
     problem: (problem, { max }) =>
       ({
         missing: "Pick one to go on.",
@@ -67,12 +61,7 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
     },
   },
   "pt-BR": {
-    start: onboardingWording["pt-BR"]["onboarding.start"],
-    signIn: onboardingWording["pt-BR"]["onboarding.signIn"],
-    continue: onboardingWording["pt-BR"]["onboarding.continue"],
-    back: onboardingWording["pt-BR"]["onboarding.back"],
     skip: "Pular",
-    position: (position, count) => `Etapa ${position} de ${count}`,
     problem: (problem, { max }) =>
       ({
         missing: "Escolha uma para continuar.",

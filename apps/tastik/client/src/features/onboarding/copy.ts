@@ -21,11 +21,6 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
     friends_or_team: t("onboarding.settingUp.share.friendsOrTeam"),
   };
   return {
-    start: t("onboarding.start"),
-    signIn: t("onboarding.signIn"),
-    continue: t("onboarding.continue"),
-    back: t("onboarding.back"),
-    position: (position, count) => t("onboarding.position", { position, total: count }),
     problem: (problem, { max }) =>
       ({
         missing: t("onboarding.problem.missing"),
@@ -82,19 +77,6 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
           who_does_what: help.who_does_what,
         },
       }),
-      found_us: {
-        title: t("onboarding.foundUs.title"),
-        lead: t("onboarding.foundUs.lead"),
-        options: {
-          app_store: t("onboarding.foundUs.appStore"),
-          friend_or_family: t("onboarding.foundUs.friendOrFamily"),
-          instagram: t("onboarding.foundUs.instagram"),
-          tiktok: t("onboarding.foundUs.tiktok"),
-          youtube: t("onboarding.foundUs.youtube"),
-          google: t("onboarding.foundUs.google"),
-          somewhere_else: t("onboarding.foundUs.somewhereElse"),
-        },
-      },
       setting_up: (answers) => {
         const name = firstListName(answers);
         const title = t("onboarding.settingUp.title", { name: starter.names[name] });

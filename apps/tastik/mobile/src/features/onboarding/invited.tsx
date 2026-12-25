@@ -1,9 +1,9 @@
 import { useState, type ComponentProps } from "react";
 import { View } from "react-native";
 import { ActionScreen, Text, useLanguage } from "../../ui/index.ts";
-import { OnboardingAccount } from "./account.tsx";
+import { CreateAccountForm } from "../account/screens.tsx";
 
-type Mode = ComponentProps<typeof OnboardingAccount>["mode"];
+type Mode = ComponentProps<typeof CreateAccountForm>["mode"];
 
 export function InvitedScreen() {
   const { t } = useLanguage();
@@ -17,7 +17,7 @@ export function InvitedScreen() {
           </Text>
           <Text variant="quiet">{t("onboarding.invited.lead")}</Text>
         </View>
-        <OnboardingAccount mode={mode} onModeChange={setMode} />
+        <CreateAccountForm mode={mode} onModeChange={setMode} />
       </View>
     </ActionScreen>
   );

@@ -14,7 +14,7 @@ export const sharedWording = joinWording(
   accountWording(name),
   aiWording,
   importWording(name),
-  onboardingWording,
+  onboardingWording(name),
   screenWording,
   siteWording(name),
   subscriptionWording(name),

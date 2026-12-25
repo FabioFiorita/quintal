@@ -36,6 +36,7 @@ export interface AccountScreensOptions extends Pick<HelpLinks, "appStoreUrl" | "
     "sessionKey" | "sessionQueryOptions"
   >;
   useAccountApp: () => AccountApp;
+  useAccountReady: () => boolean;
   useDeleteChoices: () => DeleteChoices;
   useSignOut?: () => AccountMutation<void>;
 }
@@ -48,11 +49,14 @@ export interface AccountApp extends Pick<HelpLinks, "privacy" | "terms" | "syste
   signOutDetail?: () => string;
 }
 
+type CreateAccountProps = Pick<SignInFormProps, "mode" | "onModeChange" | "onStart">;
+
 export function accountScreens({
   account,
   appStoreUrl,
   supportEmail,
   useAccountApp,
+  useAccountReady,
   useDeleteChoices,
   useSignOut = account.useSignOut,
 }: AccountScreensOptions) {
@@ -148,7 +152,7 @@ export function accountScreens({
     );
   }
 
-  function CreateAccountView(props: Pick<SignInFormProps, "mode" | "onModeChange" | "onStart">) {
+  function CreateAccountFields(props: CreateAccountProps) {
     return (
       <SignInForm
         {...useSignInForm()}
@@ -156,6 +160,17 @@ export function accountScreens({
         agreement={useAccountApp().agreement}
         {...props}
       />
+    );
+  }
+
+  function CreateAccountView(props: CreateAccountProps) {
+    const { t } = useAccountLanguage();
+    const confirmed = account.useSession().data?.account.emailVerified === true;
+    const ready = useAccountReady();
+    return (
+      <LoadingWhile waiting={confirmed && !ready} label={t("app.title")}>
+        <CreateAccountFields {...props} />
+      </LoadingWhile>
     );
   }
 

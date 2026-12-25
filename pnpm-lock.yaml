@@ -2241,6 +2241,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui

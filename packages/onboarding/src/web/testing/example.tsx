@@ -1,6 +1,9 @@
+import { createTranslator } from "@quintal/i18n";
+import { createLanguage } from "@quintal/i18n/language";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
 import type { OnboardingEvent, SavedJourney } from "../../contracts/index.ts";
+import { onboardingWording } from "../../locales/index.ts";
 import { exampleCopy, exampleFlow, type ExampleLocale } from "../../testing/example.ts";
 import {
   OnboardingFlow,
@@ -11,6 +14,8 @@ import {
 } from "../index.ts";
 
 type Flow = typeof exampleFlow;
+
+const { LanguageProvider } = createLanguage(createTranslator(onboardingWording("Example")));
 
 function Demo() {
   return <p>Demo list</p>;
@@ -74,26 +79,28 @@ export function useExampleOnboarding() {
     let opening = 0;
     function draw(signedIn: boolean) {
       state.root.render(
-        <OnboardingFlow
-          key={opening}
-          flow={exampleFlow}
-          copy={exampleCopy[locale]}
-          Demo={Demo}
-          Tip={Tip}
-          Reveal={Reveal}
-          Account={Account}
-          Paywall={Paywall}
-          saved={device.saved}
-          onSave={(journey) => {
-            device.saved = journey;
-          }}
-          accountReady={signedIn}
-          onSignIn={() => {
-            device.signIns += 1;
-          }}
-          onEvent={(event) => events.push(event)}
-          onComplete={(answers) => completions.push(answers)}
-        />,
+        <LanguageProvider locale={locale}>
+          <OnboardingFlow
+            key={opening}
+            flow={exampleFlow}
+            copy={exampleCopy[locale]}
+            Demo={Demo}
+            Tip={Tip}
+            Reveal={Reveal}
+            Account={Account}
+            Paywall={Paywall}
+            saved={device.saved}
+            onSave={(journey) => {
+              device.saved = journey;
+            }}
+            accountReady={signedIn}
+            onSignIn={() => {
+              device.signIns += 1;
+            }}
+            onEvent={(event) => events.push(event)}
+            onComplete={(answers) => completions.push(answers)}
+          />
+        </LanguageProvider>,
       );
     }
     draw(false);

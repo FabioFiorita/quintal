@@ -78,6 +78,7 @@ export function useAccountTestScreen() {
         nameDetail,
         systemSettings,
       }),
+      useAccountReady: () => true,
       useDeleteChoices: () => ({ deleteNotice, deleteAlternative }),
     });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
