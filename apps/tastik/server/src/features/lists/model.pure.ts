@@ -17,8 +17,6 @@ export type ListRecord = Omit<List, "role" | "shared" | "itemCount" | "doneCount
 
 export type ListAccess = Omit<List, "itemCount" | "doneCount">;
 
-export type ListSettings = Pick<List, "icon" | "color" | "hideCheckboxes">;
-
 export interface RecentList {
   list: ListRecord;
   ownerId: string;

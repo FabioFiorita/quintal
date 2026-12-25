@@ -29,17 +29,6 @@ export interface CachedListChange {
 
 type SummaryChange = (list: List) => List;
 
-export function summaryOf({
-  members: _members,
-  items: _items,
-  attachments: _attachments,
-  tags: _tags,
-  preferences: _preferences,
-  ...summary
-}: ListDetail): List {
-  return summary;
-}
-
 function withSummary(lists: Lists, listId: string, change: SummaryChange): Lists {
   return lists.map((list) => (list.id === listId ? change(list) : list));
 }

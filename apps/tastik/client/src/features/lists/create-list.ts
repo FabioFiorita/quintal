@@ -1,4 +1,4 @@
-import { listSettingsFor, newListDefaults, type CreateList, type List } from "@tastik/contracts";
+import { newListRecord, type CreateList, type List } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -6,21 +6,13 @@ import { v4ActiveListsKey } from "../imports/active-lists.ts";
 import { newListChange, settleNewList, showNewList, withdrawNewList } from "./keys.ts";
 
 function created(input: CreateList): List {
-  const createdAt = new Date().toISOString();
   return {
-    id: input.id,
+    ...newListRecord(input, new Date().toISOString()),
     name: input.name.trim(),
-    kind: input.kind,
-    icon: input.icon ?? newListDefaults.icon,
-    color: input.color ?? newListDefaults.color,
-    hideCheckboxes: input.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal: input.showTotal ?? listSettingsFor(input.kind).showsTotalWhenNew,
     role: "owner",
     shared: false,
     itemCount: 0,
     doneCount: 0,
-    createdAt,
-    updatedAt: createdAt,
   };
 }
 

@@ -4,14 +4,18 @@ import {
   isV4FreeKind,
   type ItemRecord,
   listKinds,
+  type ListPreferences,
+  type Tag,
   v4FreeLimits,
 } from "@tastik/contracts";
-import { and, eq, getTableColumns, is, SQL, sql } from "drizzle-orm";
+import { and, count, eq, getTableColumns, is, SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteTable, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
 import type { ListRecord } from "../model.pure.ts";
-import { items, tags, lists } from "../tables.ts";
+import { listPreferenceValues } from "../preferences/store.ts";
+import { items, listPreferences, lists, tags } from "../tables.ts";
+import { nameKey } from "../tags/store.ts";
 import { v4ActiveLists } from "../../imports/tables.ts";
 
 export interface FreeEdit {
@@ -47,6 +51,31 @@ function insertWhen(table: SQLiteTable, values: Record<string, unknown>, conditi
     return is(value, SQL) ? value : sql.param(value, column);
   });
   return sql`select ${sql.join(fields, sql`, `)} where ${condition}`;
+}
+
+export async function ownedLists(db: DrizzleD1Database, ownerId: string) {
+  const [row] = await db.select({ total: count() }).from(lists).where(eq(lists.ownerId, ownerId));
+  return row?.total ?? 0;
+}
+
+export function listInserts(
+  db: DrizzleD1Database,
+  ownerId: string,
+  saved: { list: ListRecord; tags: Tag[]; records: ItemRecord[]; preferences?: ListPreferences },
+) {
+  const { list, preferences } = saved;
+  return [
+    db.insert(lists).values({ ...list, ownerId }),
+    ...saved.tags.map((tag) =>
+      db.insert(tags).values({ ...tag, listId: list.id, nameKey: nameKey(tag.name) }),
+    ),
+    ...saved.records.map((record, index) =>
+      db.insert(items).values({ ...record, position: index + 1 }),
+    ),
+    ...(preferences
+      ? [db.insert(listPreferences).values(listPreferenceValues(ownerId, list.id, preferences))]
+      : []),
+  ] as const;
 }
 
 export function listWrites(db: DrizzleD1Database, free?: FreeEdit) {

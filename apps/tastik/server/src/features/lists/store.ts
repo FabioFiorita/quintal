@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
 import { attachments } from "../attachments/tables.ts";
@@ -20,17 +20,12 @@ import {
   toRecord,
 } from "./items/store.ts";
 import type { ListStore } from "./model.pure.ts";
-import {
-  listPreferenceValues,
-  preferencesOf,
-  preferencesQuery,
-  preferenceStore,
-} from "./preferences/store.ts";
+import { preferencesOf, preferencesQuery, preferenceStore } from "./preferences/store.ts";
 import { recentLists } from "./recent/store.ts";
 import { searchLists } from "./search/store.ts";
 import { accountPreferences, items, listPreferences, lists, starterLists, tags } from "./tables.ts";
-import { nameKey, tagListIdQuery, tagsQuery, tagStore } from "./tags/store.ts";
-import { listWrites, type FreeEdit } from "./writes/store.ts";
+import { tagListIdQuery, tagsQuery, tagStore } from "./tags/store.ts";
+import { listInserts, listWrites, ownedLists, type FreeEdit } from "./writes/store.ts";
 
 export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
   const db = drizzle(binding);
@@ -134,11 +129,7 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
       );
     },
     async countLists(ownerId) {
-      const [row] = await db
-        .select({ total: count() })
-        .from(lists)
-        .where(eq(lists.ownerId, ownerId));
-      return row?.total ?? 0;
+      return ownedLists(db, ownerId);
     },
     async listIdTaken(listId) {
       const [row] = await db.select({ id: lists.id }).from(lists).where(eq(lists.id, listId));
@@ -157,10 +148,7 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
           db
             .insert(starterLists)
             .values({ accountId: ownerId, listId: list.id, createdAt: list.createdAt }),
-          db.insert(lists).values({ ...list, ownerId }),
-          ...records.map((record, index) =>
-            db.insert(items).values({ ...record, position: index + 1 }),
-          ),
+          ...listInserts(db, ownerId, { list, tags: [], records }),
         ]);
         return "saved";
       } catch (error) {
@@ -179,16 +167,7 @@ export function listStore(binding: D1Database, free?: FreeEdit): ListStore {
     },
     async insertListCopy(ownerId, list, copiedTags, records, preferences, files) {
       await db.batch([
-        db.insert(lists).values({ ...list, ownerId }),
-        ...copiedTags.map((tag) =>
-          db.insert(tags).values({ ...tag, listId: list.id, nameKey: nameKey(tag.name) }),
-        ),
-        ...records.map((record, index) =>
-          db.insert(items).values({ ...record, position: index + 1 }),
-        ),
-        ...(preferences
-          ? [db.insert(listPreferences).values(listPreferenceValues(ownerId, list.id, preferences))]
-          : []),
+        ...listInserts(db, ownerId, { list, tags: copiedTags, records, preferences }),
         ...files.map((file) => db.insert(attachments).values(file)),
       ]);
     },

@@ -1,4 +1,9 @@
-import type { List, ListDetail, ListKind, UpdateList } from "@tastik/contracts";
+import {
+  withListChanges,
+  type ListDetail,
+  type ListKind,
+  type UpdateList,
+} from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -29,11 +34,6 @@ export function listEdits(editing: ListDetail, next: UpdateList): UpdateList {
   };
 }
 
-function changedList<Entry extends List>(list: Entry, changes: UpdateList): Entry {
-  const defined = Object.entries(changes).filter(([, value]) => value !== undefined);
-  return { ...list, ...Object.fromEntries(defined) };
-}
-
 function convertedItems(detail: ListDetail, kind: ListKind | undefined): ListDetail {
   if (kind === undefined || kind === detail.kind || kind === "multi") return detail;
   return counted({ ...detail, items: detail.items.map((item) => withKind(item, kind)) });
@@ -54,8 +54,8 @@ export function updateListMutationOptions(client: TastikClient) {
       changeCachedList(
         queryClient,
         listId,
-        (detail) => changedList(convertedItems(detail, changes.kind), changes),
-        (list) => changedList(list, changes),
+        (detail) => withListChanges(convertedItems(detail, changes.kind), changes),
+        (list) => withListChanges(list, changes),
       ),
     onSuccess: (updated, { listId }, before, { client: queryClient }) => {
       const last = isLastChangeTo(queryClient, listId);

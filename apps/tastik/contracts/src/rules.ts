@@ -11,11 +11,10 @@ export {
   newItemKind,
   recordOf,
 } from "./lists/items.pure.ts";
+export { newListRecord, summaryOf, withListChanges } from "./lists/list-changes.pure.ts";
 export {
   isV4FreeKind,
   itemFields,
-  listSettingsFor,
   newAccountPreferences,
-  newListDefaults,
   newListPreferences,
 } from "./lists/values.pure.ts";
