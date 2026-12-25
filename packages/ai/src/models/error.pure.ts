@@ -1,18 +1,21 @@
+import { CodedError } from "@quintal/api/contracts/rules";
 import type { AiErrorCode } from "../contracts/codes.pure.ts";
 
-export class AiError extends Error {
-  readonly code: AiErrorCode;
+const statusFor: Record<AiErrorCode, 429 | 503> = {
+  ai_limit_reached: 429,
+  ai_failed: 503,
+};
 
-  constructor(code: AiErrorCode, options?: ErrorOptions) {
-    super(code, options);
-    this.name = "AiError";
-    this.code = code;
-  }
+export class AiError extends CodedError<AiErrorCode> {
+  override name = "AiError";
+  readonly status = statusFor[this.code];
+  override readonly isReported = this.code === "ai_failed";
 }
 
 export class ClaudeOutOfCredit extends AiError {
+  override name = "ClaudeOutOfCredit";
+
   constructor(options?: ErrorOptions) {
     super("ai_failed", options);
-    this.name = "ClaudeOutOfCredit";
   }
 }

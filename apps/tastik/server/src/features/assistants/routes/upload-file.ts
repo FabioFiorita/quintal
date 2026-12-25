@@ -1,8 +1,9 @@
+import { AccountRefused } from "@quintal/api/contracts/rules";
 import { createRoute, z } from "@hono/zod-openapi";
 import { attachmentSchema, attachmentTypeSchema } from "@tastik/contracts";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { addAttachment } from "../../attachments/domain.ts";
-import { ListsError } from "../../lists/domain.ts";
+
 import {
   accountAttachmentsContext,
   accountListsContext,
@@ -46,7 +47,8 @@ export const uploadFileRoute = assistantRoutes().openapi(route, async (context) 
     accountListsContext(context.env, link.accountId),
     link.listId,
   );
-  if (!(await context.env.allowChange(link.accountId))) throw new ListsError("too_many_changes");
+  if (!(await context.env.allowChange(link.accountId)))
+    throw new AccountRefused("too_many_changes");
   const attachment = await addAttachment(
     accountAttachmentsContext(context.env, link.accountId),
     link.listId,

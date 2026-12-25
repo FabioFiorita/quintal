@@ -117,7 +117,7 @@
       }
     },
     {
-      "files": ["apps/*/server/src/**/*.ts", "packages/*/src/server/**/*.ts"],
+      "files": ["{apps/*,packages}/server/src/**/*.ts", "packages/*/src/server/**/*.ts"],
       "rules": {
         "structure-rules/errors-in-one-call": "error"
       }

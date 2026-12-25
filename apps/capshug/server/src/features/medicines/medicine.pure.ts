@@ -9,6 +9,7 @@ import type {
   ScheduleInput,
   StockMovementKind,
 } from "@capshug/contracts";
+import { CodedError } from "@quintal/api/contracts/rules";
 import { toThousandths } from "@capshug/contracts/rules";
 import {
   missedAfter,
@@ -116,21 +117,14 @@ export type MedicinesErrorCode =
   | Extract<ScheduleErrorCode, "schedule_starts_after_course_end">
   | "subscription_required";
 
-export class MedicinesError extends Error {
-  readonly code: MedicinesErrorCode;
-
-  constructor(code: MedicinesErrorCode) {
-    super(code);
-    this.name = "MedicinesError";
-    this.code = code;
-  }
+export class MedicinesError extends CodedError<MedicinesErrorCode> {
+  override name = "MedicinesError";
+  readonly status = statusFor[this.code];
 }
 
-export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 402 | 404 | 409 | 429> = {
-  not_signed_in: 401,
+const statusFor: Record<MedicinesErrorCode, 400 | 402 | 404 | 409 | 429> = {
   subscription_required: 402,
   invalid_input: 400,
-  too_many_changes: 429,
   too_many_searches: 429,
   time_zone_required: 400,
   person_not_found: 404,

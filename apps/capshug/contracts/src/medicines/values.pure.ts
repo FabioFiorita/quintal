@@ -143,9 +143,7 @@ export const scheduleErrorCodes = [
 export type ScheduleErrorCode = (typeof scheduleErrorCodes)[number];
 
 export const medicineErrorCodes = [
-  "not_signed_in",
   "invalid_input",
-  "too_many_changes",
   "too_many_searches",
   "time_zone_required",
   "person_not_found",

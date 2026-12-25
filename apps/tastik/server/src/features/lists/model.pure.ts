@@ -12,6 +12,7 @@ import type {
   Tag,
   UpdateItem,
 } from "@tastik/contracts";
+import { CodedError } from "@quintal/api/contracts/rules";
 import type { AttachmentRecord } from "../attachments/domain.ts";
 
 export type ListRecord = Omit<List, "role" | "shared" | "itemCount" | "doneCount">;
@@ -46,15 +47,13 @@ export interface SearchMatches {
   items: { list: ListReference; record: ItemRecord }[];
 }
 
-export const statusFor: Record<ListsErrorCode, 400 | 401 | 402 | 403 | 404 | 409 | 413 | 429> = {
-  not_signed_in: 401,
+const statusFor: Record<ListsErrorCode, 400 | 402 | 403 | 404 | 409 | 413> = {
   invalid_input: 400,
   item_kind_not_allowed: 400,
   list_not_found: 404,
   item_not_found: 404,
   list_limit_reached: 409,
   item_limit_reached: 409,
-  too_many_changes: 429,
   id_taken: 409,
   item_changed: 409,
   tag_not_found: 404,
@@ -73,14 +72,9 @@ export const statusFor: Record<ListsErrorCode, 400 | 401 | 402 | 403 | 404 | 409
   starter_list_made: 409,
 };
 
-export class ListsError extends Error {
-  readonly code: ListsErrorCode;
-
-  constructor(code: ListsErrorCode) {
-    super(code);
-    this.name = "ListsError";
-    this.code = code;
-  }
+export class ListsError extends CodedError<ListsErrorCode> {
+  override name = "ListsError";
+  readonly status = statusFor[this.code];
 }
 
 export type ListLimits = Record<

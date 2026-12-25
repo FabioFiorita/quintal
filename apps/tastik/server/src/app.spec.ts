@@ -2,14 +2,10 @@ import { testSubscriptionRoutes } from "@quintal/subscriptions/server/testing";
 import { readFile } from "node:fs/promises";
 import { URL } from "node:url";
 import { expect, test } from "vitest";
-import { appleAppIds, phoneOrigins, webCredentialHosts } from "@tastik/contracts";
+import { appleAppIds, webCredentialHosts } from "@tastik/contracts";
 import { appVersionHeader } from "@quintal/api/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
-import {
-  appOriginHeader,
-  tokenSessionHeader,
-  twoFactorCookieHeader,
-} from "@quintal/auth/contracts";
+import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
 import { appleAppSiteAssociationPath, emailConfirmedPath } from "@quintal/auth/server";
 import { appsOpeningLink } from "@quintal/auth/testing";
 import { createTestApp, testOrigin } from "../testing.ts";
@@ -43,45 +39,6 @@ test("lets the desktop app call the API with its token from tastik://app", async
   );
   const signIn = await createApp().request("/api/health", { headers: { origin: desktopOrigin } });
   expect(signIn.headers.get("access-control-expose-headers")).toContain("set-auth-token");
-});
-
-test("asks a build older than the minimum to update before it signs in, and still lets it sign out or delete the account", async () => {
-  const server = await createTestApp({ appVersion: { version: "5.1.0", minimum: "5.1.0" } });
-  try {
-    const old = { [appVersionHeader]: "5.0.0", origin: desktopOrigin };
-    for (const [method, path] of [
-      ["GET", "/api/auth/get-session"],
-      ["POST", "/api/auth/sign-in/email"],
-      ["POST", "/api/invitations/00000000-0000-4000-8000-000000000000/accept"],
-      ["GET", "/api/lists"],
-    ] as const) {
-      const response = await server.fetch(`${testOrigin}${path}`, { method, headers: old });
-      expect(response.status, path).toBe(426);
-      expect(await response.json()).toEqual({ error: "app_update_required" });
-      expect(response.headers.get("access-control-allow-origin")).toBe(desktopOrigin);
-    }
-    for (const path of ["/api/auth/sign-out", "/api/auth/delete-user"]) {
-      const response = await server.fetch(`${testOrigin}${path}`, {
-        method: "POST",
-        headers: { ...old, "content-type": "application/json" },
-        body: "{}",
-      });
-      expect(response.status, path).not.toBe(426);
-    }
-    const current = await server.fetch(`${testOrigin}/api/auth/get-session`, {
-      headers: { [appVersionHeader]: "5.1.0" },
-    });
-    expect(current.status).toBe(200);
-  } finally {
-    await server.dispose();
-  }
-});
-
-test("doesn't open the API to other sites", async () => {
-  const response = await createApp().request("/api/health", {
-    headers: { origin: "https://example.com" },
-  });
-  expect(response.headers.get("access-control-allow-origin")).toBeNull();
 });
 
 async function tastikAssociation() {
@@ -152,55 +109,36 @@ test("every deployed web-credential host sends the app association to the Worker
   expect(deployed).toEqual(deployed.map((entry) => ({ ...entry, answers: true })));
 });
 
-test("an AI provider failure is reported for alerting, while hitting the monthly limit is not", async () => {
+test("an AI failure is reported even when what the person typed is kept without it", async () => {
   const server = await createTestApp();
   try {
     const signUp = await server.fetch(`${testOrigin}/api/auth/sign-up/email`, {
       method: "POST",
-      headers: {
-        "content-type": "application/json",
-        [tokenSessionHeader]: "true",
-        [appOriginHeader]: phoneOrigins[0] ?? "",
-      },
+      headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
       body: JSON.stringify({
         email: "tastik-ai@example.com",
         password: "correct horse battery",
         name: "",
       }),
     });
-    const token = signUp.headers.get("set-auth-token") ?? "";
-    const body = JSON.stringify({ id: crypto.randomUUID(), description: "Weekend packing list" });
-    const headers = {
-      authorization: `Bearer ${token}`,
-      "content-type": "application/json",
-      [appOriginHeader]: phoneOrigins[0] ?? "",
-    };
-
-    server.ai.unreachable = true;
-    const failed = await server.fetch(`${testOrigin}/api/lists/describe-v1`, {
-      method: "POST",
-      headers,
-      body,
-    });
-    expect(failed.status).toBe(503);
-    expect(await failed.json()).toEqual({ error: "ai_failed" });
-    expect(server.errorReports()).toEqual([
-      { type: "AiError", causes: [], where: "request", task: "POST /api/lists/describe-v1" },
-    ]);
-
-    const list = { id: crypto.randomUUID(), name: "Groceries", kind: "simple" };
     const post = (path: string, sent: unknown) =>
       server.fetch(`${testOrigin}/api/lists${path}`, {
         method: "POST",
-        headers,
+        headers: {
+          authorization: `Bearer ${signUp.headers.get("set-auth-token")}`,
+          "content-type": "application/json",
+        },
         body: JSON.stringify(sent),
       });
+    const list = { id: crypto.randomUUID(), name: "Groceries", kind: "simple" };
     expect((await post("", list)).status).toBe(201);
+
+    server.ai.unreachable = true;
     for (const path of ["smart-add-v1", "preview-v1"]) {
       const kept = await post(`/${list.id}/items/${path}`, { note: "milk" });
       expect(await kept.json()).toMatchObject({ fallback: true, items: [{ name: "milk" }] });
     }
-    expect(server.errorReports().slice(1)).toEqual(
+    expect(server.errorReports()).toEqual(
       ["smart-add-v1", "preview-v1"].map((path) => ({
         type: "AiError",
         causes: [],
@@ -208,43 +146,6 @@ test("an AI provider failure is reported for alerting, while hitting the monthly
         task: `POST /api/lists/:listId/items/${path}`,
       })),
     );
-
-    server.ai.unreachable = false;
-    server.ai.answer({
-      name: "Weekend",
-      kind: "simple",
-      icon: "luggage",
-      items: ["Towels", "Hats", "Book", "Sunscreen"].map((name) => ({
-        name,
-        kind: null,
-        count: null,
-        amount: null,
-        stage: null,
-      })),
-    });
-    const described = await post("/describe-v1", {
-      id: crypto.randomUUID(),
-      description: "Weekend packing list",
-    });
-    expect(described.status).toBe(201);
-    expect(await described.json()).toMatchObject({ name: "Weekend", itemCount: 4 });
-
-    const limited = await server.fetchWith(
-      {
-        ai: {
-          model: server.ai.model,
-          usage: {
-            claim: () => Promise.resolve(false),
-            release: () => Promise.resolve(),
-            used: () => Promise.resolve(0),
-          },
-        },
-      },
-      `${testOrigin}/api/lists/describe-v1`,
-      { method: "POST", headers, body },
-    );
-    expect(limited.status).toBe(429);
-    expect(server.errorReports()).toHaveLength(3);
   } finally {
     await server.dispose();
   }

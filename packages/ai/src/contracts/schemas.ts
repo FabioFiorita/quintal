@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { aiImageMimeTypes, aiLimitReachedCode } from "./codes.pure.ts";
 
-export const aiResetsAtSchema = z.iso
+const aiResetsAtSchema = z.iso
   .datetime()
   .describe(
     "When the account's monthly AI allowance starts over: the start of next month, in UTC.",

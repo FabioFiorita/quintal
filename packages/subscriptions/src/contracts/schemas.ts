@@ -1,3 +1,4 @@
+import { accountRefusalCodes } from "@quintal/api/contracts/rules";
 import { z } from "zod";
 import { planPeriods, stores, subscriptionErrorCodes } from "./codes.pure.ts";
 
@@ -39,5 +40,5 @@ export const subscriptionManagementSchema = z.object({
 export type SubscriptionManagement = z.infer<typeof subscriptionManagementSchema>;
 
 export const subscriptionCheckErrorSchema = z.object({
-  error: z.enum(["not_signed_in", "too_many_changes", ...subscriptionErrorCodes]),
+  error: z.enum([...accountRefusalCodes, ...subscriptionErrorCodes]),
 });

@@ -1,26 +1,19 @@
 import { AiError } from "../models/error.pure.ts";
-import { aiFailedCode, aiLimitReachedCode, type AiErrorCode } from "../contracts/codes.pure.ts";
+import { aiLimitReachedCode } from "../contracts/codes.pure.ts";
 import { monthlyResetAt, usageMonth } from "../contracts/month.pure.ts";
 
 class AiLimitReached extends AiError {
+  override name = "AiLimitReached";
   readonly resetsAt: string;
 
   constructor(resetsAt: string) {
     super(aiLimitReachedCode);
-    this.name = "AiLimitReached";
     this.resetsAt = resetsAt;
   }
-}
 
-export const aiErrorStatus: Record<AiErrorCode, 429 | 503> = {
-  ai_limit_reached: 429,
-  ai_failed: 503,
-};
-
-export function aiErrorBody(error: AiError) {
-  return error instanceof AiLimitReached
-    ? { error: aiLimitReachedCode, resetsAt: error.resetsAt }
-    : { error: aiFailedCode };
+  override get body() {
+    return { error: this.code, resetsAt: this.resetsAt };
+  }
 }
 
 export interface AiUsageStore {

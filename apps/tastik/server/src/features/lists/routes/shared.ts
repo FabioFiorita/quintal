@@ -17,7 +17,6 @@ import {
   guardedRoutes,
   requireAccount,
   validatedRoutes,
-  type AccountRefusal,
   type AccountVariables,
 } from "@quintal/api/server";
 import {
@@ -45,8 +44,6 @@ import {
 } from "../../attachments/domain.ts";
 import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
-
-export { statusFor } from "../domain.ts";
 
 export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
@@ -222,8 +219,6 @@ export function sharingContext(context: Context<ListsEnv>): SharingContext {
   };
 }
 
-const refuse = (code: AccountRefusal) => new ListsError(code);
-
 const openLists = defineMiddleware<ListsEnv>(async (context, next) => {
   context.set("lists", accountListsContext(context.env, context.var.accountId));
   await next();
@@ -241,12 +236,10 @@ export function requireListChange(access: ListChangeAccess) {
   });
 }
 
-export const listGuards = [requireAccount<ListsEnv>(refuse), openLists];
+export const listGuards = [requireAccount<ListsEnv>(), openLists];
 
 export function accountRoutes<Bindings extends ListsDependencies = ListsDependencies>() {
-  return guardedRoutes(validatedRoutes<AccountEnv<Bindings>, ApiErrorCode>(), [
-    requireAccount(refuse),
-  ]);
+  return guardedRoutes(validatedRoutes<AccountEnv<Bindings>, ApiErrorCode>(), [requireAccount()]);
 }
 
 export function listRoutes(...guards: MiddlewareHandler<ListsEnv>[]) {

@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
-import { aiErrorCodes, aiResetsAtSchema } from "@quintal/ai/contracts";
-import { accountErrorCodes } from "@quintal/auth/contracts";
-import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
+import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
 import {
   alertKinds,
   createdVia,
@@ -23,25 +21,12 @@ import {
 
 export const timeZoneHeader = "time-zone";
 
-export type ApiErrorCode =
-  | MedicineErrorCode
-  | (typeof accountErrorCodes)[number]
-  | (typeof subscriptionErrorCodes)[number]
-  | (typeof aiErrorCodes)[number];
+export type ApiErrorCode = MedicineErrorCode | SharedErrorCode;
 
-export const apiErrorSchema = z.object({
-  error: z.enum([
-    ...medicineErrorCodes,
-    ...accountErrorCodes,
-    ...subscriptionErrorCodes,
-    ...aiErrorCodes,
-  ]),
-  resetsAt: aiResetsAtSchema
-    .optional()
-    .describe("Sent with ai_limit_reached: when the monthly AI allowance starts over."),
-});
+export const { refusalSchema: apiErrorSchema, refusalWithAiSchema: apiErrorWithAiSchema } =
+  refusalSchemas(medicineErrorCodes);
 
-export type ApiError = z.infer<typeof apiErrorSchema>;
+export type ApiError = z.infer<typeof apiErrorWithAiSchema>;
 
 export const timeZoneSchema = z
   .string()

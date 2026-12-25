@@ -1,3 +1,4 @@
+import { AccountRefused } from "@quintal/api/contracts/rules";
 import { z } from "zod";
 import { SubscriptionsError } from "@quintal/subscriptions/server";
 import { ListsError } from "../lists/domain.ts";
@@ -115,7 +116,11 @@ async function callTool(call: McpCall, id: RequestId, params: unknown): Promise<
     }
     return success(id, toolResult(await entry.run(call.toolContext(), input.data)));
   } catch (error) {
-    if (error instanceof ListsError || error instanceof SubscriptionsError) {
+    if (
+      error instanceof ListsError ||
+      error instanceof SubscriptionsError ||
+      error instanceof AccountRefused
+    ) {
       return success(id, toolResult({ error: error.code }, true));
     }
     throw error;

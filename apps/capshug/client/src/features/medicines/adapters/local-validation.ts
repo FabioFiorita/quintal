@@ -3,7 +3,7 @@ import { checkedOutput } from "@quintal/api/client/local";
 import type { z } from "zod";
 import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
 
-export function fail(status: number, error: ApiErrorCode): never {
+export function fail(status: number, error: Exclude<ApiErrorCode, "ai_limit_reached">): never {
   throw new CapshugApiError(status, { error });
 }
 
