@@ -6,7 +6,7 @@ import { useState } from "react";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
 import { useOnPageRestored } from "../ui/hooks/use-on-page-restored.ts";
-import { FormProblem } from "./problem.tsx";
+import { FormProblem } from "@quintal/ui/web";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
 export type BrowserSignInOutcome = "signed_in" | "failed" | "cancelled";

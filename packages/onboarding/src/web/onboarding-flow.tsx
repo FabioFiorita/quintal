@@ -8,6 +8,7 @@ import {
   StepRow,
   useRenderAgainAt,
   useWhenReady,
+  FormProblem,
 } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { CheckIcon } from "lucide-react";
@@ -261,11 +262,7 @@ function Question({
       ) : (
         <ManyChoices {...choices} value={picked} onChange={onChange} />
       )}
-      {problem ? (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      ) : null}
+      <FormProblem message={problem} />
     </>
   );
 }

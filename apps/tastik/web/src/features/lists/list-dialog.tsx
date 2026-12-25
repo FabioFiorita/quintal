@@ -39,8 +39,8 @@ import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
 import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
+import { FailureNote } from "../failure-note.tsx";
 import { useAiFeatures } from "../ai/consent.tsx";
-import { saveFailure } from "../saving.ts";
 import { ListChat } from "./list-chat.tsx";
 
 const ways = ["describe", "name"] as const;
@@ -386,11 +386,7 @@ function ListForm({
         </FieldSet>
         {canCustomize ? <LookFields form={form} /> : null}
         <SettingFields form={form} />
-        {creation.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t(saveFailure(creation.error))}
-          </p>
-        ) : null}
+        <FailureNote failure={creation.error} />
         <DialogFooter>
           <Button type="submit" loading={creation.isPending}>
             {t(list === undefined ? "listForm.create" : "list.save")}

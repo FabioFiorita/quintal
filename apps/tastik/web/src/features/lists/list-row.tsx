@@ -13,7 +13,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { saveFailure } from "../saving.ts";
 import { LeaveList } from "../sharing/members.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { ChevronRightIcon, EllipsisIcon, UsersIcon } from "../../ui/icons.ts";
@@ -26,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@quintal/ui/shadcn/item";
+import { FailureNote } from "../failure-note.tsx";
 
 export function ListRow({ list }: { list: List }) {
   const { t, locale } = useLanguage();
@@ -135,11 +135,7 @@ export function ListRow({ list }: { list: List }) {
           </DropdownMenu>
         </div>
       </div>
-      {failure ? (
-        <p role="alert" className="px-4 pb-2 text-sm text-destructive">
-          {t(saveFailure(failure))}
-        </p>
-      ) : null}
+      <FailureNote failure={failure} className="px-4 pb-2" />
       <Confirm
         open={copyingFiles}
         onOpenChange={setCopyingFiles}

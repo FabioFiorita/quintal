@@ -6,8 +6,8 @@ import { useLanguage } from "../../language.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { Button, hasError, IconButton } from "@quintal/ui/web";
+import { FailureNote } from "../failure-note.tsx";
 import { CheckIcon, PlusIcon, XIcon } from "../../ui/icons.ts";
-import { saveFailure } from "../saving.ts";
 
 const focus = (element: HTMLElement | null) => element?.focus();
 
@@ -139,11 +139,9 @@ export function NewTagField({
       )}
       {invalid ? (
         <FieldError>{t("lists.invalidName")}</FieldError>
-      ) : creation.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(creation.error))}
-        </p>
-      ) : null}
+      ) : (
+        <FailureNote failure={creation.error} />
+      )}
     </div>
   );
 }

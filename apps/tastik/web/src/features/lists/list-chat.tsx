@@ -12,7 +12,7 @@ import {
 import { itemPrices, numbers, type Locale } from "@tastik/i18n";
 import { useForm, useSelector } from "@tanstack/react-form";
 import type { RefObject } from "react";
-import { Button, IconButton } from "@quintal/ui/web";
+import { Button, IconButton, FormProblem } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useLanguage } from "../../language.tsx";
 import {
@@ -78,11 +78,7 @@ export function ListChat({
   return (
     <div className="grid gap-4">
       <Turns chat={chat} onSay={say} onNameIt={onNameIt} />
-      {problem === undefined ? null : (
-        <p role="alert" className="text-sm text-destructive">
-          {problem}
-        </p>
-      )}
+      <FormProblem message={problem} />
       <form
         className="flex items-center gap-2"
         onSubmit={(event) => {

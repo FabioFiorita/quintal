@@ -13,6 +13,7 @@ import {
 } from "@tastik/client";
 import { isDone, type Item, type ListDetail, type Tag } from "@tastik/contracts";
 import { numbers, organizeCounts, type Locale, type Translate } from "@tastik/i18n";
+import { FailureNote } from "../failure-note.tsx";
 import { useLanguage } from "../../language.tsx";
 import {
   Dialog,
@@ -23,7 +24,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 import { WaitingBar } from "../../ui/waiting-bar.tsx";
-import { aiFailure, saveFailure } from "../saving.ts";
+import { aiFailure } from "../saving.ts";
 
 const expectedAnswer = { item: 3000, list: 8000 };
 const rows = "max-h-[50dvh] divide-y overflow-y-auto overscroll-contain rounded-lg border";
@@ -162,11 +163,7 @@ function Preview({
           ))}
         </ul>
       )}
-      {organizing.acceptingError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(organizing.acceptingError))}
-        </p>
-      ) : null}
+      <FailureNote failure={organizing.acceptingError} />
       <DialogFooter>
         <Button type="button" variant="outline" disabled={accepting} onClick={onClose}>
           {t(oneItem ? "organize.keep" : "list.cancel")}

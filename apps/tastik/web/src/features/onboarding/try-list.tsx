@@ -11,6 +11,7 @@ import {
 } from "@tastik/client";
 import { isDone, limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
+import { FormProblem } from "@quintal/ui/web";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
@@ -25,9 +26,7 @@ export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
   const tried = useTriedLists();
   return checked && !tried(firstListName(answers)) ? (
-    <p role="alert" className="text-sm text-destructive">
-      {t("onboarding.demo.nudge")}
-    </p>
+    <FormProblem message={t("onboarding.demo.nudge")} />
   ) : null;
 }
 

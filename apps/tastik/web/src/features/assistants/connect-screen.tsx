@@ -19,11 +19,12 @@ import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/web";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Button, FormProblem } from "@quintal/ui/web";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Empty, EmptyContent, EmptyDescription } from "@quintal/ui/shadcn/empty";
+import { RetryNote } from "../../retry-note.tsx";
 
 export function ConnectScreen() {
   const { t } = useLanguage();
@@ -71,16 +72,7 @@ function Consent({ request }: { request: OAuthAuthorizeRequest }) {
   }
   if (consent.data === undefined) {
     if (isInvalidRequest(consent.error)) return <InvalidRequest />;
-    return (
-      <Alert variant="destructive">
-        <AlertDescription>{t("connect.loadFailure")}</AlertDescription>
-        <AlertAction>
-          <Button size="sm" type="button" onClick={() => void consent.refetch()}>
-            {t("app.retry")}
-          </Button>
-        </AlertAction>
-      </Alert>
-    );
+    return <RetryNote message={t("connect.loadFailure")} onRetry={() => void consent.refetch()} />;
   }
   return <ConsentForm request={request} consent={consent.data} />;
 }
@@ -155,11 +147,11 @@ function ConsentForm({
           <p className="text-sm text-muted-foreground">{t("connect.readOnlyNow")}</p>
         )}
         {failure ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t(
+          <FormProblem
+            message={t(
               failure instanceof TastikOfflineError ? "offline.needsConnection" : "signIn.failure",
             )}
-          </p>
+          />
         ) : null}
         <div className="flex flex-wrap gap-2">
           <Button type="button" disabled={cancelling} loading={allowing} onClick={allow}>

@@ -14,7 +14,7 @@ import {
 } from "../../ui/dialog.tsx";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
-import { saveFailure } from "../saving.ts";
+import { FailureNote } from "../failure-note.tsx";
 import { NewTagField } from "./new-tag-field.tsx";
 
 export function ManageTags({
@@ -158,11 +158,9 @@ function RenameTag({
       </form>
       {invalid ? (
         <FieldError>{t("lists.invalidName")}</FieldError>
-      ) : rename.isError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {t(saveFailure(rename.error))}
-        </p>
-      ) : null}
+      ) : (
+        <FailureNote failure={rename.error} />
+      )}
     </>
   );
 }

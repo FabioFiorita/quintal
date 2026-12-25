@@ -11,8 +11,9 @@ import { AppPage } from "../../app-page.tsx";
 import { useIntegrations } from "../../integrations/index.tsx";
 import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button, StepRow } from "@quintal/ui/web";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Button, StepRow, FormProblem } from "@quintal/ui/web";
+import { RetryNote } from "../../retry-note.tsx";
 import { useMountedIn } from "../../ui/hooks/mounted-in.ts";
 import { CheckIcon, LoaderCircleIcon } from "../../ui/icons.ts";
 import { checkFailure } from "../saving.ts";
@@ -64,14 +65,6 @@ function CheckAgain({ checking, onCheck }: { checking: boolean; onCheck: () => v
     >
       {t("paywall.checkAgain")}
     </Button>
-  );
-}
-
-function Problem({ children }: { children: string }) {
-  return (
-    <p role="alert" className="text-center text-sm text-destructive">
-      {children}
-    </p>
   );
 }
 
@@ -138,21 +131,13 @@ function PaywallHere({
         <PaywallTitle />
       </h1>
       {failed ? (
-        <Alert variant="destructive">
-          <AlertDescription>{t("paywall.loadFailure")}</AlertDescription>
-          <AlertAction>
-            <Button
-              size="sm"
-              type="button"
-              onClick={() => {
-                setFailed(false);
-                setAttempt((count) => count + 1);
-              }}
-            >
-              {t("app.retry")}
-            </Button>
-          </AlertAction>
-        </Alert>
+        <RetryNote
+          message={t("paywall.loadFailure")}
+          onRetry={() => {
+            setFailed(false);
+            setAttempt((count) => count + 1);
+          }}
+        />
       ) : (
         <div className="grid">
           <div ref={host} className="col-start-1 row-start-1" />
@@ -167,7 +152,7 @@ function PaywallHere({
           )}
         </div>
       )}
-      {problem ? <Problem>{problem}</Problem> : null}
+      <FormProblem message={problem} className="text-center" />
       <CheckAgain checking={subscription.checking} onCheck={subscription.checkAgain} />
     </section>
   );
@@ -220,7 +205,7 @@ function SubscribeInBrowser({
         {t("paywall.subscribe")}
       </Button>
       {subscription.problem ? (
-        <Problem>{subscription.problem}</Problem>
+        <FormProblem message={subscription.problem} className="text-center" />
       ) : opened ? (
         <Alert role="status">
           <AlertDescription>{t("paywall.continueInBrowser")}</AlertDescription>

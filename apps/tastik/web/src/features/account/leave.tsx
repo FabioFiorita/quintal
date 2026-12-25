@@ -1,3 +1,4 @@
+import { FormProblem } from "@quintal/ui/web";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 
@@ -20,9 +21,5 @@ export function useLeave(afterLeaving: () => Promise<unknown> | void) {
 
 export function LeaveFailure({ failed }: { failed: boolean }) {
   const { t } = useLanguage();
-  return failed ? (
-    <p role="alert" className="text-sm text-destructive">
-      {t("signIn.failure")}
-    </p>
-  ) : null;
+  return failed ? <FormProblem message={t("signIn.failure")} /> : null;
 }

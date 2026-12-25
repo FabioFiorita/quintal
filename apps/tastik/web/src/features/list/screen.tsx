@@ -20,11 +20,12 @@ import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { MadeListNote } from "../onboarding/made-note.tsx";
-import { loadFailure, saveFailure } from "../saving.ts";
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/web";
+import { loadFailure } from "../saving.ts";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@quintal/ui/shadcn/empty";
+import { FailureNote } from "../failure-note.tsx";
+import { RetryNote } from "../../retry-note.tsx";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { TallyPicture } from "../../ui/tally.tsx";
 import { ListTotal } from "./list-total.tsx";
@@ -140,7 +141,7 @@ function ListCanvas({ listId }: { listId: string }) {
           aside={docked ? editor : null}
         >
           <section aria-label={detail.name} className="flex flex-1 flex-col pb-10">
-            <FailureNote failure={listFailure} className="pt-3" />
+            <FailureNote failure={listFailure} className="px-4 pt-3" />
             {started ? <MadeListNote /> : null}
             {selected !== null ? (
               <div className="px-4 pt-3 pb-3">
@@ -165,7 +166,7 @@ function ListCanvas({ listId }: { listId: string }) {
                 }
               />
             )}
-            <FailureNote failure={itemFailure} className="pb-2" />
+            <FailureNote failure={itemFailure} className="px-4 pb-2" />
             <ListItems
               list={detail}
               me={me}
@@ -216,14 +217,10 @@ function UnloadedList({ list }: { list: ReturnType<typeof useList> }) {
             <AlertDescription>{t(offline ? "offline.notSaved" : "list.loading")}</AlertDescription>
           </Alert>
         ) : (
-          <Alert variant="destructive">
-            <AlertDescription>{t(loadFailure(list.error, "list.loadFailure"))}</AlertDescription>
-            <AlertAction>
-              <Button size="sm" type="button" onClick={() => void list.refetch()}>
-                {t("app.retry")}
-              </Button>
-            </AlertAction>
-          </Alert>
+          <RetryNote
+            message={t(loadFailure(list.error, "list.loadFailure"))}
+            onRetry={() => void list.refetch()}
+          />
         )}
       </div>
     </WorkspacePage>
@@ -399,13 +396,4 @@ function ListItems({
     );
   }
   return <TaggedItems list={list} me={me} items={items} selectedId={selectedId} onEdit={onEdit} />;
-}
-
-function FailureNote({ failure, className }: { failure: unknown; className: string }) {
-  const { t } = useLanguage();
-  return failure ? (
-    <p role="alert" className={`px-4 text-sm text-destructive ${className}`}>
-      {t(saveFailure(failure))}
-    </p>
-  ) : null;
 }

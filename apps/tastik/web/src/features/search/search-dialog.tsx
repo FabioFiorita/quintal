@@ -6,6 +6,7 @@ import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
+import { FormProblem } from "@quintal/ui/web";
 
 export function SearchDialog({
   open,
@@ -48,9 +49,7 @@ export function SearchDialog({
           {!ready ? (
             <p className="text-sm text-muted-foreground">{t("search.short")}</p>
           ) : search.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t("search.failure")}
-            </p>
+            <FormProblem message={t("search.failure")} />
           ) : found === undefined ? (
             <p className="text-sm text-muted-foreground">{t("search.searching")}</p>
           ) : found.results.length === 0 ? (
