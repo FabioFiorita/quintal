@@ -5,7 +5,7 @@
  * sets both again from what they hold after the move.
  */
 export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
-  "apps/capshug/client": 0.93,
+  "apps/capshug/client": 0.94,
   "apps/capshug/contracts": 0.2,
   "apps/capshug/i18n": 0.43,
   "apps/capshug/mobile": 0.66,

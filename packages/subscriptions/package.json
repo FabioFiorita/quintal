@@ -8,6 +8,7 @@
     "./client/local": "./src/client/local.ts",
     "./client/testing": "./src/client/testing.ts",
     "./contracts": "./src/contracts/index.ts",
+    "./contracts/rules": "./src/contracts/rules.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/dev-tools": "./src/mobile/dev-tools.tsx",
     "./mobile/purchases/local": "./src/mobile/purchases/local.tsx",

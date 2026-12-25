@@ -6,6 +6,7 @@ import {
   ListsError,
   listSummary,
   ownersList,
+  requireOwnerPlan,
   type ListsContext,
 } from "../lists/domain.ts";
 import type { ListRooms } from "../live/domain.ts";
@@ -44,7 +45,6 @@ export interface SharingStore {
 
 export interface SharingContext extends ListsContext {
   sharing: SharingStore;
-  requireOwnerSubscription(ownerId: string): Promise<void>;
   locale: Locale;
   sendInvitation(email: InvitationEmail): Promise<void>;
   rooms: ListRooms;
@@ -138,7 +138,7 @@ export async function acceptInvitation(
 ): Promise<List> {
   const { account, invitation } = await invitationFor(context, invitationId);
   if (!account.emailVerified) throw new ListsError("email_not_verified");
-  await context.requireOwnerSubscription(invitation.invitedBy);
+  await requireOwnerPlan(context, invitation.invitedBy);
   const accepted = await context.sharing.acceptInvitation(
     invitation,
     context.accountId,

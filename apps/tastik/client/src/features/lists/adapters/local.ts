@@ -24,11 +24,12 @@ import {
   updateListSchema,
   type CreateItem,
   type CreateList,
-  type ListKind,
 } from "@tastik/contracts";
 import {
   accountPreferences,
   bulkChangeItems,
+  contextToChange,
+  contextToCreate,
   createItem,
   createList,
   createStarterList,
@@ -41,8 +42,6 @@ import {
   ensureRoom,
   getList,
   listLists,
-  listOwner,
-  ListsError,
   moveItem,
   renameTag,
   search,
@@ -50,6 +49,7 @@ import {
   updateItem,
   updateList,
   updateListPreferences,
+  type ListChangeAccess,
   type ListsContext,
   type StorageContext,
 } from "@tastik/server/domain";
@@ -82,8 +82,6 @@ export interface LocalTastikClientOptions extends LocalSignInOptions {
   readonly lists?: readonly ListSeed[];
 }
 
-type ChangeAccess = "edit" | "reduce" | "paid";
-
 function localSession(options: LocalSignInOptions) {
   const signIn = localSignIn(options);
   const { world, limits, subscription, now, newId, begin } = signIn;
@@ -102,20 +100,8 @@ function localSession(options: LocalSignInOptions) {
       now,
       newId,
       ensureRoom: (ownerId, bytes) => ensureRoom(storage, ownerId, bytes),
+      isSubscribed: async (id) => !planEnded(world, id),
     };
-  }
-
-  function requireOwnerPlan({ accountId }: ListsContext, ownerId: string) {
-    if (!planEnded(world, ownerId)) return;
-    if (ownerId !== accountId) throw new ListsError("owner_subscription_required");
-    subscription.requireSubscription();
-  }
-
-  async function changeable(context: ListsContext, listId: string, access: ChangeAccess) {
-    const ownerId = await listOwner(context, listId);
-    if (access === "paid" || ownerId !== context.accountId) requireOwnerPlan(context, ownerId);
-    if (!planEnded(world, ownerId)) return context;
-    return { ...context, store: await store.forV4Owner(ownerId, listId, access === "reduce") };
   }
 
   function answer<Result>(
@@ -139,11 +125,11 @@ function localSession(options: LocalSignInOptions) {
   function change<Result>(
     operation: Operation,
     listId: string,
-    access: ChangeAccess,
+    access: ListChangeAccess,
     work: (context: ListsContext) => Promise<Result>,
   ) {
     return answer(operation, async (context) => {
-      const result = await work(await changeable(context, listId, access));
+      const result = await work(await contextToChange(context, listId, access));
       world.rooms.changed(listId);
       return result;
     });
@@ -154,7 +140,6 @@ function localSession(options: LocalSignInOptions) {
     store,
     storage,
     listsContext,
-    requireOwnerPlan,
     answer,
     answerSubscribed,
     change,
@@ -179,13 +164,7 @@ function localLists(
   | "createStarterList"
   | "search"
 > {
-  const { world, store, subscription, answer, answerSubscribed, change } = session;
-
-  async function createContext(context: ListsContext, kind: ListKind) {
-    if (subscription.active()) return context;
-    if (!isV4FreeKind(kind)) subscription.requireSubscription();
-    return { ...context, store: await store.forV4Owner(context.accountId, undefined, false) };
-  }
+  const { world, answer, answerSubscribed, change } = session;
 
   return {
     listLists: (signal) =>
@@ -203,7 +182,7 @@ function localLists(
     async createList(input) {
       const list = parse(createListSchema, input);
       return answer("createList", async (context) =>
-        checked(listSchema, await createList(await createContext(context, list.kind), list)),
+        checked(listSchema, await createList(await contextToCreate(context, list.kind), list)),
       );
     },
     async updateList(listId, input) {

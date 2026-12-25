@@ -2,6 +2,7 @@ import { z } from "zod";
 import { itemValueSchemas, nameSchema } from "../lists/schemas.ts";
 import type { Stage } from "../lists/stages.pure.ts";
 import {
+  isV4FreeKind,
   itemSorts,
   limits,
   listColors,
@@ -114,10 +115,6 @@ export type V4ActiveLists = z.infer<typeof v4ActiveListsSchema>;
 
 export function eligibleV4Import(receipt: Pick<V4ImportReceipt, "listsCount"> | null | undefined) {
   return (receipt?.listsCount ?? 0) > 0;
-}
-
-export function isV4FreeKind(kind: ListKind) {
-  return kind === "simple" || kind === "stepper";
 }
 
 export function v4InitialLists(

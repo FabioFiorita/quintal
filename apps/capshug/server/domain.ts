@@ -72,6 +72,11 @@ export {
   type StockMovement,
 } from "./src/features/medicines/domain.ts";
 export {
+  medicineLimitFor,
+  type MedicinesAccess,
+  type PlanContext,
+} from "./src/features/medicines/plans.pure.ts";
+export {
   createPerson,
   deletePerson,
   listPeople,

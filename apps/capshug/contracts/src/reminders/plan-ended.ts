@@ -1,7 +1,11 @@
 const remindersAfterPlanEndsMs = 30 * 24 * 60 * 60 * 1000;
 
-export function remindersStopAt(planEndedAt: string) {
-  return new Date(Date.parse(planEndedAt) + remindersAfterPlanEndsMs).toISOString();
+export function remindersStopAfter(planEndedAt: string | null, accountCreatedAt: string) {
+  const from = Date.parse(planEndedAt ?? accountCreatedAt);
+  return {
+    at: new Date(from + remindersAfterPlanEndsMs).toISOString(),
+    reason: planEndedAt === null ? "never_subscribed" : "plan_ended",
+  } as const;
 }
 
 export type DoseReminderKind = "with_actions" | "without_actions" | "none";

@@ -12,7 +12,8 @@ import type { Context } from "hono";
 import { requestTask } from "@quintal/api/server";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
 import type { DosesContext } from "../../doses/domain.ts";
-import { requireGenerationAccess, type MedicinesEnv } from "../../medicines/routes/shared.ts";
+import { medicineLimitFor } from "../../medicines/plans.pure.ts";
+import { planContext, type MedicinesEnv } from "../../medicines/routes/shared.ts";
 import type { ReminderDevice } from "../../reminders/notices.pure.ts";
 import { sendPushes } from "../../reminders/push.ts";
 import { unlockChapters, type RhythmContext } from "../domain.ts";
@@ -31,7 +32,7 @@ export function sentencesWriter(
   language: ReturnType<typeof chapterLanguage>,
 ) {
   return async (facts: ChapterFact[]) => {
-    await requireGenerationAccess(context.env, accountId);
+    await medicineLimitFor(planContext(context.env, accountId), "generate");
     const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
     const fitting = chapterSentences(facts, written.sentences);
     if (fitting === null) throw new AiError("ai_failed");

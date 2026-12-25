@@ -3,12 +3,11 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { attachmentSchema, attachmentTypeSchema } from "@tastik/contracts";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { addAttachment } from "../../attachments/domain.ts";
-
+import { requireListPlan } from "../../lists/domain.ts";
 import {
   accountAttachmentsContext,
   accountListsContext,
   declaredSize,
-  requireOwnerSubscription,
 } from "../../lists/routes/shared.ts";
 import { takeUploadLink, withoutAttribution } from "../domain.ts";
 import { assistantErrors, assistantRoutes, assistantsContext } from "./shared.ts";
@@ -42,11 +41,7 @@ export const uploadFileRoute = assistantRoutes().openapi(route, async (context) 
     size: declaredSize(context.req.header("content-length")),
   });
   await requireSubscription(subscriptionsContext(context.env), link.accountId);
-  await requireOwnerSubscription(
-    context.env,
-    accountListsContext(context.env, link.accountId),
-    link.listId,
-  );
+  await requireListPlan(accountListsContext(context.env, link.accountId), link.listId);
   if (!(await context.env.allowChange(link.accountId)))
     throw new AccountRefused("too_many_changes");
   const attachment = await addAttachment(

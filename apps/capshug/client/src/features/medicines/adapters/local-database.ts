@@ -1,4 +1,4 @@
-import { hasBasicTracking, hasImportedMedicines } from "@capshug/contracts";
+import { hasBasicTracking } from "@capshug/contracts";
 import type {
   isMissedBy as missedBy,
   AchievementStore,
@@ -91,7 +91,6 @@ export function inMemoryDatabase(newId: () => string, isMissedBy: typeof missedB
     achievementStore: localAchievements(tables),
     importStore: localImports(tables),
     basicTracking: () => hasBasicTracking(tables.receipt, countNonArchived(tables)),
-    returning: () => hasImportedMedicines(tables.receipt),
     rhythmStore,
     forgetAchievements: () => {
       tables.earned = [];

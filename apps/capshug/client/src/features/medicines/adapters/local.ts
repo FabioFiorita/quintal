@@ -1,5 +1,4 @@
 import {
-  basicMedicineLimit,
   catalogMedicinesSchema,
   catalogSearchSchema,
   courseEndSchema,
@@ -11,7 +10,7 @@ import {
   medicineSchema,
   medicinesSchema,
   pauseMedicineSchema,
-  remindersStopAt,
+  remindersStopAfter,
   stockMovementInputSchema,
   timeZoneSchema,
   updateMedicineSchema,
@@ -37,6 +36,7 @@ import {
   editRefill,
   isMissedBy,
   listMedicines,
+  medicineLimitFor,
   pauseMedicine,
   readMedicineActivity,
   readMedicineInfo,
@@ -47,6 +47,8 @@ import {
   suggestCatalogMedicines,
   unlockChapters,
   updateMedicine,
+  type MedicinesAccess,
+  type PlanContext,
 } from "@capshug/server/domain";
 import { stopIfAborted } from "@quintal/api/client/local";
 import { localSession } from "@quintal/subscriptions/client/local";
@@ -109,26 +111,23 @@ function capshugSession(options: LocalCapshugClientOptions) {
 
   const canTrack = () => subscription.active() || db.basicTracking();
 
-  function requirePaidReport() {
-    if (db.returning()) subscription.requireSubscription();
-  }
+  const plan: PlanContext = {
+    accountId: localAccountId,
+    imports: db.importStore,
+    medicines: db.medicineStore,
+    isSubscribed: async () => subscription.active(),
+  };
 
   async function writeFacts(facts: ChapterFact[]) {
-    requirePaidReport();
+    await medicineLimitFor(plan, "generate");
     return writer.write(facts);
   }
 
-  async function begin(
-    operation: Operation,
-    access: "read" | "track" | "paid" | "archive" = "read",
-  ) {
+  async function begin(operation: Operation, access: MedicinesAccess = "read") {
     await runNext(operation);
     account.requireAccount();
-    if (access === "read" || subscription.active()) return context;
-    const allowed =
-      access === "archive" ? db.returning() : access === "track" && db.basicTracking();
-    if (!allowed) subscription.requireSubscription();
-    return { ...context, medicineLimit: basicMedicineLimit };
+    const medicineLimit = await refusing(() => medicineLimitFor(plan, access));
+    return medicineLimit === undefined ? context : { ...context, medicineLimit };
   }
 
   return {
@@ -152,13 +151,7 @@ function capshugSession(options: LocalCapshugClientOptions) {
     newId,
     now,
     preferencesContext,
-    reminderStop: () => {
-      if (canTrack()) return null;
-      const at = remindersStopAt(planEndedAt ?? createdAt);
-      const reason = planEndedAt === null ? "never_subscribed" : "plan_ended";
-      return { at, reason } as const;
-    },
-    requirePaidReport,
+    reminderStop: () => (canTrack() ? null : remindersStopAfter(planEndedAt, createdAt)),
     rhythmContext,
     timeZone,
     writeFacts,
@@ -188,7 +181,7 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
     async createMedicine(input: CreateMedicine) {
       const access = await begin(
         "createMedicine",
-        typeof input.stock === "number" ? "paid" : "track",
+        typeof input.stock === "number" ? "change" : "add",
       );
       const parsed = parse(createMedicineSchema, input);
       const timeZone = deviceTimeZone();
@@ -226,7 +219,7 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
       return checked(medicineSchema, await refusing(() => archiveMedicine(context, medicineId)));
     },
     async restoreMedicine(medicineId: string) {
-      const access = await begin("restoreMedicine", "track");
+      const access = await begin("restoreMedicine", "add");
       return checked(medicineSchema, await refusing(() => restoreMedicine(access, medicineId)));
     },
     async setCourseEnd(medicineId: string, input: CourseEnd) {
@@ -235,7 +228,7 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
       return checked(medicineSchema, await refusing(() => setCourseEnd(context, medicineId, end)));
     },
     async recordStock(medicineId: string, input: StockMovementInput) {
-      await begin("recordStock", "paid");
+      await begin("recordStock", "change");
       const movement = parse(stockMovementInputSchema, input);
       return checked(
         medicineSchema,
@@ -243,12 +236,12 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
       );
     },
     async editRefill(refillId: string, input: EditRefill) {
-      await begin("editRefill", "paid");
+      await begin("editRefill", "change");
       const changes = parse(editRefillSchema, input);
       return checked(medicineSchema, await refusing(() => editRefill(context, refillId, changes)));
     },
     async deleteRefill(refillId: string) {
-      await begin("deleteRefill", "paid");
+      await begin("deleteRefill", "change");
       return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
     },
     async medicineInfo(medicineId: string, signal?: AbortSignal) {

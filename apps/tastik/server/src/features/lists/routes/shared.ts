@@ -3,9 +3,7 @@ import {
   apiErrorSchema,
   apiErrorWithAiSchema,
   hasThumbnail,
-  isV4FreeKind,
   type ApiErrorCode,
-  type ListKind,
 } from "@tastik/contracts";
 import { localeFrom } from "@quintal/i18n/locales";
 import { z } from "@hono/zod-openapi";
@@ -21,14 +19,15 @@ import {
 } from "@quintal/api/server";
 import {
   inFreeTrial,
+  isSubscribed,
   requireSubscription,
-  SubscriptionsError,
   subscriptionsContext,
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
 import {
-  listOwner,
+  contextToChange,
   ListsError,
+  type ListChangeAccess,
   type ListLimits,
   type ListsContext,
   type ListStore,
@@ -120,67 +119,8 @@ export function accountListsContext(env: ListsDependencies, accountId: string): 
     now: env.now,
     newId: () => crypto.randomUUID(),
     ensureRoom: (ownerId, bytes) => ensureRoom(storageContext(env), ownerId, bytes),
+    isSubscribed: (id) => isSubscribed(subscriptionsContext(env), id),
   };
-}
-
-export async function requireOwnerSubscription(
-  env: ListsDependencies,
-  lists: ListsContext,
-  listId: string,
-) {
-  await checkOwnerSubscription(env, lists.accountId, await listOwner(lists, listId));
-}
-
-async function checkOwnerSubscription(env: ListsDependencies, accountId: string, ownerId: string) {
-  try {
-    await requireSubscription(subscriptionsContext(env), ownerId);
-  } catch (error) {
-    const ownerLapsed =
-      error instanceof SubscriptionsError && error.code === "subscription_required";
-    if (ownerLapsed && ownerId !== accountId) {
-      throw new ListsError("owner_subscription_required");
-    }
-    throw error;
-  }
-}
-
-export async function createListContext(context: Context<ListsEnv>, kind: ListKind) {
-  const { lists } = context.var;
-  try {
-    await requireSubscription(subscriptionsContext(context.env), lists.accountId);
-    return lists;
-  } catch (error) {
-    if (
-      !(error instanceof SubscriptionsError && error.code === "subscription_required") ||
-      !isV4FreeKind(kind)
-    )
-      throw error;
-    return { ...lists, store: await lists.store.forV4Owner(lists.accountId, undefined, false) };
-  }
-}
-
-export type ListChangeAccess = "edit" | "reduce" | "paid";
-
-export async function listChangeContext(
-  context: Context<ListsEnv>,
-  listId: string,
-  access: ListChangeAccess,
-): Promise<ListsContext> {
-  const { lists } = context.var;
-  try {
-    await requireOwnerSubscription(context.env, lists, listId);
-    return lists;
-  } catch (error) {
-    if (
-      !(error instanceof SubscriptionsError && error.code === "subscription_required") ||
-      access === "paid"
-    )
-      throw error;
-    return {
-      ...lists,
-      store: await lists.store.forV4Owner(lists.accountId, listId, access === "reduce"),
-    };
-  }
 }
 
 export function accountAttachmentsContext(
@@ -206,8 +146,6 @@ export function sharingContext(context: Context<ListsEnv>): SharingContext {
   return {
     ...variables.lists,
     sharing: env.sharing,
-    requireOwnerSubscription: (ownerId) =>
-      checkOwnerSubscription(env, variables.accountId, ownerId),
     locale: localeFrom(req.header("accept-language")),
     sendInvitation: env.sendInvitation,
     rooms: env.rooms,
@@ -226,7 +164,8 @@ export const requireSubscribed = defineMiddleware<ListsEnv>(async (context, next
 
 export function requireListChange(access: ListChangeAccess) {
   return defineMiddleware<ListsEnv, "/lists/:listId">(async (context, next) => {
-    context.set("lists", await listChangeContext(context, context.req.param("listId"), access));
+    const { lists } = context.var;
+    context.set("lists", await contextToChange(lists, context.req.param("listId"), access));
     await next();
   });
 }

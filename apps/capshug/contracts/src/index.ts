@@ -217,7 +217,16 @@ export {
   type SnoozeMinutes,
   type UpdateReminderPreferences,
 } from "./reminders/schemas.ts";
-export { doseReminderAt, remindersStopAt, type DoseReminderKind } from "./reminders/plan-ended.ts";
+export {
+  basicMedicineLimit,
+  hasBasicTracking,
+  hasImportedMedicines,
+} from "./imports/basic-tracking.pure.ts";
+export {
+  doseReminderAt,
+  remindersStopAfter,
+  type DoseReminderKind,
+} from "./reminders/plan-ended.ts";
 export {
   achievementsSchema,
   type Achievements,
@@ -232,9 +241,6 @@ export {
   type Badge,
 } from "./achievements/values.pure.ts";
 export {
-  basicMedicineLimit,
-  hasBasicTracking,
-  hasImportedMedicines,
   legacyImportPayloadSchema,
   legacyImportResultSchema,
   legacyImportStatusSchema,

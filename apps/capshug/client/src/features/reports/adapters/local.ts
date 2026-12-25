@@ -36,7 +36,6 @@ export function localReports({
   db,
   language,
   now,
-  requirePaidReport,
   rhythmContext,
   writeFacts,
 }: LocalSession) {
@@ -49,8 +48,7 @@ export function localReports({
     },
     async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
       stopIfAborted(signal);
-      await begin("reportPdf");
-      requirePaidReport();
+      await begin("reportPdf", "generate");
       const parsed = parse(reportPdfQuerySchema, query);
       const pdf = await refusing(() =>
         readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),

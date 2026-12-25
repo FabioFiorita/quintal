@@ -1,10 +1,11 @@
+export { SubscriptionsError } from "../contracts/subscriptions-error.pure.ts";
 export {
   confirmedLapsed,
   entitled,
   forgetCustomer,
   inFreeTrial,
+  isSubscribed,
   requireSubscription,
-  SubscriptionsError,
   type Entitlement,
   type RevenueCat,
   type StoreSubscription,

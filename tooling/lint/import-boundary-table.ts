@@ -259,10 +259,10 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: "{apps/*/contracts/src,packages/*/src/contracts}/{rules,**/*.pure}.ts",
     mode: "allow-only",
-    modules: /^\.\.?\/(?:.*\/)?[^/]*\.pure\.ts$/,
+    modules: /^\.\.?\/(?:.*\/)?[^/]*\.pure\.ts$|^@quintal\/api\/contracts\/rules$/,
     types: /^\.\.?\//,
     message:
-      "The contracts' src/rules.ts and .pure.ts files hold the lists, limits and rules a server's domain.ts runs, also inside the phone's local client, so they may import values only from other .pure.ts files. That keeps Zod out. Take types from anywhere in the contracts, and keep schemas in the feature's schemas.ts.",
+      "The contracts' src/rules.ts and .pure.ts files hold the lists, limits and rules a server's domain.ts runs, also inside the phone's local client, so they may import values only from other .pure.ts files and @quintal/api/contracts/rules. That keeps Zod out. Take types from anywhere in the contracts, and keep schemas in the feature's schemas.ts.",
   },
   {
     files: `{${server},packages/*}/**/${source}`,
