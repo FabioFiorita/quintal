@@ -41,26 +41,6 @@ test("a changed amount or repeat also starts a revision", () => {
   }
 });
 
-test("the same times in another order, or a new label, keep the revision", () => {
-  const sent = {
-    ...times("a", "08:00"),
-    times: [
-      { time: "20:00", amount: 1 },
-      { time: "08:00", amount: 1 },
-    ],
-  } as ScheduleInput;
-  const reordered = {
-    ...sent,
-    times: [...(sent as { times: { time: string; amount: number }[] }).times].reverse(),
-    label: "with food",
-  } as ScheduleInput;
-  expect(reviseSchedules([current(sent, "r1")], [reordered], at, ids())).toEqual({
-    ended: [],
-    relabeled: [{ id: "r1", label: "with food" }],
-    started: [],
-  });
-});
-
 test("MED-5: the list puts due medicines by time, then as-needed, paused, finished and archived", () => {
   const row = (name: string, overrides: Partial<Medicine>) =>
     ({

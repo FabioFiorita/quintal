@@ -13,7 +13,7 @@ export interface Day {
 
 const started = { startsOn: "2026-01-05", label: null, effectiveFrom: "2026-01-05T00:00:00.000Z" };
 
-export const examples: Readonly<Record<ScheduleChoice, Medicine>> = {
+const examples: Readonly<Record<ScheduleChoice, Medicine>> = {
   daily: {
     verb: doseVerb("pill"),
     schedule: {
@@ -84,7 +84,7 @@ function wallTime(total: number) {
   return `${hours}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function dayTimes(schedule: Schedule): readonly string[] {
+function dayTimes(schedule: Schedule): readonly string[] {
   switch (schedule.kind) {
     case "times":
       return schedule.times.map(({ time }) => time);

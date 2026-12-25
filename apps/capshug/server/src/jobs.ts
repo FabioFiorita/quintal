@@ -28,7 +28,7 @@ export interface JobDependencies {
   reporting: ServerErrorReporting;
 }
 
-export const rxTermsCron = "0 7 * * *";
+const rxTermsCron = "0 7 * * *";
 export const catalogSyncCron = "0 6 * * *";
 const catalogJobName = "catalog";
 const trialJobName = "trial-reminders";

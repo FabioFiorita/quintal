@@ -118,7 +118,6 @@ export const {
   useSignIn,
   useSignInMethods,
   useSignInWithIdToken,
-  useSignOut,
   useSignOutDevice,
   useSignOutOtherDevices,
   useSignUp,

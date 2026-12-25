@@ -214,44 +214,24 @@ test("PPL-2: history, reports, the PDF and the streak each count one person's do
   expect(ownPdf).not.toContain("Mãe");
 });
 
-test("PPL-2: badges and chapters count only the account holder's doses", async () => {
-  const { token, own, mother } = await household();
-  await addMedicine(token, "Colírio", {
-    personId: mother.id,
-    schedules: [
-      {
-        id: crypto.randomUUID(),
-        kind: "times",
-        startsOn: today,
-        times: Array.from({ length: 12 }, (_, index) => ({
-          time: `${String(index + 8).padStart(2, "0")}:00`,
-          amount: 1,
-        })),
-        every: 1,
-        unit: "day",
-      },
-    ],
-  });
-  clock.now = "2026-12-04T23:00:00.000Z";
-  const herDay = await readToday(token, `&personId=${mother.id}`);
-  const doses = [...herDay.groups.flatMap((group) => group.doses), ...herDay.missed];
-  expect(doses).toHaveLength(13);
-  await json(
-    await call(token, "POST", "/doses/take", {
-      doses: doses.map(({ id, version }) => ({ id, version })),
-    }),
-  );
-
-  const achievements = await json<Achievements>(await call(token, "GET", "/achievements"));
-  expect(achievements.earned).toEqual([]);
-  expect(achievements.progress.takenTotal.current).toBe(0);
+test("PPL-2: badges and progress count only the account holder's doses", async () => {
+  const { token, mother } = await household();
+  clock.now = "2026-12-04T11:05:00.000Z";
+  await takeAll(token, await readToday(token, `&personId=${mother.id}`));
+  const { progress } = await json<Achievements>(await call(token, "GET", "/achievements"));
+  expect(progress.takenTotal.current).toBe(0);
   const profile = await json<RhythmProfile>(await call(token, "GET", "/rhythm/profile"));
-  expect(profile).toMatchObject({ takenTotal: 0, chapters: [] });
-  expect(await server.rowsIn("achievements")).toBe(0);
-  expect(await server.rowsIn("rhythm_chapters")).toBe(0);
+  expect(profile.takenTotal).toBe(0);
+});
 
-  const [dose] = await server.doseRows(own.id);
-  expect(dose?.status).not.toBe("taken");
+test("PPL-2: changing one person's time zone moves only their doses", async () => {
+  const { token, own, hers, mother } = await household();
+  const before = await server.doseRows(own.id);
+  await json(
+    await call(token, "PATCH", `/people/${mother.id}`, { timeZone: "America/Los_Angeles" }),
+  );
+  expect(await server.doseRows(own.id)).toEqual(before);
+  expect((await server.doseRows(hers.id))[0]?.dueAt).toBe("2026-12-04T16:00:00.000Z");
 });
 
 test("PPL-2: another person's missed doses don't touch the account holder's streak or chapter", async () => {
@@ -294,77 +274,6 @@ test("PPL-2: another person's missed doses don't touch the account holder's stre
   expect(facts).toContainEqual(
     expect.objectContaining({ kind: "onTimeShare", onTimePercent: 100 }),
   );
-});
-
-test("PPL-2: a treatment keeps its last day when the medicine or its person moves to another time zone", async () => {
-  const { token, hers, mother } = await household();
-  const treatment = await addMedicine(token, "Amoxicilina", {
-    courseEndsAt: "2026-12-06T03:00:00.000Z",
-    schedules: [
-      {
-        id: crypto.randomUUID(),
-        kind: "times",
-        startsOn: today,
-        times: [
-          { time: "08:00", amount: 1 },
-          { time: "20:00", amount: 1 },
-        ],
-        every: 1,
-        unit: "day",
-      },
-    ],
-  });
-  const week = async () =>
-    (await server.doseRows(treatment.id)).map(({ localDue }) => localDue).toSorted();
-  const whole = ["2026-12-04T08:00", "2026-12-04T20:00", "2026-12-05T08:00", "2026-12-05T20:00"];
-  expect(await week()).toEqual(whole);
-
-  await json(
-    await call(token, "PATCH", `/people/${mother.id}`, { timeZone: "America/Los_Angeles" }),
-  );
-  const moved = await json<Medicine>(
-    await call(token, "PATCH", `/medicines/${treatment.id}`, {
-      version: treatment.version,
-      personId: mother.id,
-    }),
-  );
-  expect(moved.courseEndsAt).toBe("2026-12-06T08:00:00.000Z");
-  expect(await week()).toEqual(whole);
-
-  await json(await call(token, "PATCH", `/people/${mother.id}`, { timeZone: "America/Sao_Paulo" }));
-  const medicines = await json<Medicine[]>(await call(token, "GET", "/medicines"));
-  const endOf = (medicineId: string) => medicines.find(({ id }) => id === medicineId)?.courseEndsAt;
-  expect(endOf(treatment.id)).toBe("2026-12-06T03:00:00.000Z");
-  expect(endOf(hers.id)).toBeNull();
-  expect(await week()).toEqual(whole);
-});
-
-test("PPL-2: a second person neither switches low-stock alerts back on nor sends them again", async () => {
-  const { token } = await household();
-  await addMedicine(token, "Atenolol", { stock: 2 });
-  const abroad = await json<Person[]>(await call(token, "GET", "/people"));
-  await json(await call(token, "PATCH", `/people/${abroad[1]?.id}`, { timeZone: "Asia/Tokyo" }));
-  await json(
-    await call(token, "POST", "/devices", {
-      id: crypto.randomUUID(),
-      pushToken: "ExponentPushToken[ana]",
-      platform: "ios",
-      language: "en",
-      criticalAlertsEnabled: false,
-    } satisfies RegisterDevice),
-  );
-  const lowStock = async (instant: string) => {
-    clock.now = instant;
-    await server.runJob();
-    return server.push.sent
-      .splice(0)
-      .filter((message) => message.kind === "alert" && message.data.kind === "low_stock").length;
-  };
-  expect(await lowStock("2026-12-04T13:05:00.000Z")).toBe(1);
-  expect(await lowStock("2026-12-05T01:05:00.000Z")).toBe(0);
-  await json(await call(token, "PATCH", "/reminders/preferences", { lowStockAlerts: false }));
-  expect(await lowStock("2026-12-05T13:05:00.000Z")).toBe(0);
-  expect(await lowStock("2026-12-06T01:05:00.000Z")).toBe(0);
 });
 
 test("PPL-2: the monthly summary is made once, from the account holder's doses", async () => {

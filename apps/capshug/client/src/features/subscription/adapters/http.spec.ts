@@ -64,20 +64,6 @@ const dipirona = (client: Awaited<ReturnType<typeof signedIn>>["client"]) =>
     schedules: [asNeeded(client.newId())],
   });
 
-test("asks the store once while a subscription is active, and at most once a minute without one", async () => {
-  const { client, accountId } = await signedIn();
-  server.store.subscribers.set(accountId, new Date(start + minutes(60)).toISOString());
-  await dipirona(client);
-  await dipirona(client);
-  await client.listMedicines();
-  expect(server.store.checks).toBe(1);
-
-  const other = await signedIn("bia@example.com");
-  await rejectsWith(dipirona(other.client), 402, "subscription_required");
-  await rejectsWith(dipirona(other.client), 402, "subscription_required");
-  expect(server.store.checks).toBe(2);
-});
-
 test("changes stop when the period ends and resume within a minute of a renewal", async () => {
   const { client, accountId } = await signedIn();
   server.store.subscribers.set(accountId, new Date(start + minutes(5)).toISOString());

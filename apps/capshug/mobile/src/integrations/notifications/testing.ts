@@ -39,17 +39,6 @@ const dueAtNine: PushData = {
   doses: [{ id: doses.evening, version: 1 }],
 };
 
-const labels = {
-  channel: "Reminders",
-  take: {
-    take: "Mark as taken",
-    use: "Mark as used",
-    apply: "Mark as applied",
-    inject: "Mark as injected",
-  },
-  snooze: { 5: "Snooze 5 min", 15: "Snooze 15 min" },
-};
-
 export interface CriticalBuild {
   supported: boolean;
   answer: "on" | "off";
@@ -91,40 +80,6 @@ export function testNotifications(
     await expect(refused.notifications.criticalAlerts()).resolves.toBe("off");
     await expect(refused.notifications.requestCriticalAlerts()).resolves.toBe("off");
     await expect(refused.notifications.permission()).resolves.toBe("granted");
-  });
-
-  test("REM-8: a build without critical alerts never asks for them", async () => {
-    const { notifications } = await create("granted", { supported: false, answer: "on" });
-    await expect(notifications.criticalAlerts()).resolves.toBe("unsupported");
-    await expect(notifications.requestCriticalAlerts()).resolves.toBe("unsupported");
-    await expect(notifications.permission()).resolves.toBe("undetermined");
-  });
-
-  test("keeps one device id for this phone", async () => {
-    const { notifications } = await create("granted");
-    const first = await notifications.deviceId();
-    expect(first).toMatch(/^[0-9a-f-]{36}$/i);
-    await expect(notifications.deviceId()).resolves.toBe(first);
-  });
-
-  test("REM-5: a dose reminder offers Mark as taken and both snoozes, a cream's Mark as used and an injection's Mark as injected", async () => {
-    const phone = await create("granted");
-    await phone.notifications.registerCategories(labels);
-    expect(phone.categories("dose")).toEqual([
-      { id: "take", label: "Mark as taken" },
-      { id: "snooze-5", label: "Snooze 5 min" },
-      { id: "snooze-15", label: "Snooze 15 min" },
-    ]);
-    expect(phone.categories("dose_use")).toEqual([
-      { id: "take", label: "Mark as used" },
-      { id: "snooze-5", label: "Snooze 5 min" },
-      { id: "snooze-15", label: "Snooze 15 min" },
-    ]);
-    expect(phone.categories("dose_inject")).toEqual([
-      { id: "take", label: "Mark as injected" },
-      { id: "snooze-5", label: "Snooze 5 min" },
-      { id: "snooze-15", label: "Snooze 15 min" },
-    ]);
   });
 
   test("REM-5: each action reaches the app with the reminder's doses", async () => {

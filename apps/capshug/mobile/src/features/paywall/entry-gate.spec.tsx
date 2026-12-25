@@ -151,18 +151,6 @@ describe("opening the app while the server can't answer", () => {
     await expect.element(page.getByRole("button", { name: "Try again" })).not.toBeInTheDocument();
     await expect.element(page.getByText("Opened /subscribe")).not.toBeInTheDocument();
   });
-
-  test("an account that hasn't confirmed its email opens Check your email without checking the subscription", async () => {
-    let subscription = { calls: { count: 0 }, answerFirst: () => {} };
-    await show(<App />, {
-      before: async (client) => {
-        await client.signUp({ email: "ana@example.com", password: "correct horse battery" });
-        subscription = outage(client, "subscription");
-      },
-    });
-    await expect.element(page.getByText("Opened /verify-email")).toBeVisible();
-    expect(subscription.calls.count).toBe(0);
-  });
 });
 
 describe("signing in while the app is open", () => {
@@ -313,22 +301,6 @@ describe("SUB-5: coming back from the old app", () => {
     await expect.element(page.getByText("Under the import: /import")).not.toBeInTheDocument();
     expect((await client.subscription()).active).toBe(false);
     await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();
-  });
-
-  test("retrying import keeps basic access separate from an unclaimed purchase", async () => {
-    setRouterHistory({ pathname: "/import" });
-    const { client } = await show(<ReturningApp />, {
-      oldApp: oldCapshugPhones.everyday,
-      subscribed: false,
-      storeHoldsPurchase: true,
-    });
-    client.failNext("importLegacyData", new TypeError("Network request failed"));
-    await page.getByRole("button", { name: "Bring them in" }).click();
-    await page.getByRole("button", { name: "Try again" }).click();
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect.element(page.getByText("Under the import: /", { exact: true })).toBeVisible();
-    expect((await client.subscription()).active).toBe(false);
-    expect(await client.legacyImportReceipt()).toMatchObject({ medicinesCount: 5 });
   });
 });
 

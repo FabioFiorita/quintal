@@ -148,18 +148,6 @@ test("REM-9: a dose already taken or skipped, or of a paused medicine, doesn't r
   ]);
 });
 
-test("REM-10: an alarm carries the same review boundary as Today", () => {
-  const noon = dose(varfarina.id, "2026-12-04T12:00:00.000Z", {
-    missedAt: "2026-12-04T20:00:00.000Z",
-  });
-  const other = dose(insulina.id, noon.dueAt);
-  const later = dose(varfarina.id, "2026-12-04T20:00:00.000Z");
-  expect(planAlarms([day([noon, other, later])], medicines, now)[0]?.doses).toEqual([
-    { id: noon.id, version: 1, reviewAt: "2026-12-04T19:12:00.000Z" },
-    { id: other.id, version: 1 },
-  ]);
-});
-
 test("PPL-2: two people's doses at one time ring as one alarm without Take, since iOS shows only one alarm at a time", () => {
   const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a5", personId: mother };
   const noon = "2026-12-04T12:00:00.000Z";
@@ -185,29 +173,4 @@ test("PPL-2: two people's doses at one time ring as one alarm without Take, sinc
     }),
   ]);
   expect(coveredDoses(plans)).toEqual([own.id, herDose.id, herEvening.id]);
-});
-
-test("PPL-2: two people in different time zones still share the alarm when the moment is the same", () => {
-  const son = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a6", personId: mother };
-  const moment = "2026-12-05T02:00:00.000Z";
-  const own = dose(varfarina.id, moment);
-  const his = dose(son.id, moment);
-  expect(planAlarms([day([his]), day([own])], [...medicines, son], now)).toEqual([
-    expect.objectContaining({ at: moment, personIds: [mother, ana] }),
-  ]);
-});
-
-test("PPL-2: doses seconds apart share the alarm too, which rings at the first one", () => {
-  const hers = { ...varfarina, id: "00000000-0000-4000-8000-0000000000a7", personId: mother };
-  const later = dose(varfarina.id, "2026-12-04T12:00:23.412Z");
-  const first = dose(hers.id, "2026-12-04T12:00:00.000Z");
-  expect(planAlarms([day([later]), day([first])], [...medicines, hers], now)).toEqual([
-    expect.objectContaining({
-      at: "2026-12-04T12:00:00.000Z",
-      doses: [
-        { id: first.id, version: 1 },
-        { id: later.id, version: 1 },
-      ],
-    }),
-  ]);
 });

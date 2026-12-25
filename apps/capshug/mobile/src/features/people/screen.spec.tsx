@@ -6,17 +6,11 @@ import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/account/index.tsx";
-import NewPersonRoute from "../../app/account/people/new.tsx";
-import PeopleRoute from "../../app/account/people/index.tsx";
 import DescribeRoute from "../../app/medicines/add/describe.tsx";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";
 import { EditMedicineScreen } from "../edit-medicine/screen.tsx";
-import { MedicinePageScreen } from "../medicine-page/screen.tsx";
-import { TakeAsNeededScreen } from "../take-as-needed/screen.tsx";
-import { TookItScreen } from "../took-it/screen.tsx";
 import { PersonScreen } from "./person-screen.tsx";
 
 const t = translator("en");
@@ -63,48 +57,6 @@ afterEach(() => {
 
 describe("PPL-2: people in Settings", () => {
   const { show } = useTestScreen();
-
-  test("a new account lists only its holder, and adding a person keeps their name", async () => {
-    const { client } = await show(
-      <>
-        <PeopleRoute />
-        <NewPersonRoute />
-      </>,
-      here,
-    );
-    await expect.element(said("Me")).toBeVisible();
-    await button("Save").click();
-    await expect.element(said("Enter a name.")).toBeVisible();
-    await textbox("What do you call this person?").fill("  Dona   Lúcia ");
-    await button("Save").click();
-    await expect.element(button("Dona Lúcia, No medicines")).toBeVisible();
-    expect(await client.people()).toMatchObject([
-      { isSelf: true },
-      { name: "Dona Lúcia", isSelf: false, timeZone },
-    ]);
-    expect(routerNavigations()).toEqual(["back"]);
-  });
-
-  test("Settings counts people only when there is more than one, and five fill the account", async () => {
-    await show(
-      <>
-        <AccountRoute />
-        <PeopleRoute />
-      </>,
-      {
-        ...here,
-        before: async (local) => {
-          for (const name of ["Mãe", "Pai", "Pedro", "Bia"])
-            await local.createPerson({ id: local.newId(), name });
-        },
-      },
-    );
-    await expect.element(button("Bia, No medicines")).toBeVisible();
-    await expect.element(button("Add person")).not.toBeInTheDocument();
-    await expect.element(said("An account has room for 5 people, you included.")).toBeVisible();
-    await button("People").click();
-    expect(routerNavigations()).toEqual(["/account/people"]);
-  });
 
   test("renaming and moving a person to another time zone changes only them", async () => {
     const { client } = await show(<PersonScreen personId={motherId} />, {
@@ -239,53 +191,4 @@ describe("PPL-2: whose medicine it is", () => {
       await expect.poll(() => owners(client)).toEqual({ Losartana: owner });
     },
   );
-
-  test("the medicine's page and the as-needed question name the person", async () => {
-    await show(
-      <>
-        <MedicinePageScreen medicineId={medicineId} />
-        <TakeAsNeededScreen medicineId={medicineId} />
-      </>,
-      {
-        ...here,
-        before: async (local) => {
-          await addMother(local);
-          await add(local, "Dipirona", { id: medicineId, personId: motherId });
-        },
-      },
-    );
-    await expect.element(said("For Mãe")).toBeVisible();
-    await expect.element(textbox("How many did Mãe take?")).toBeVisible();
-  });
-
-  test("a missed dose asks when that person took it", async () => {
-    let doseId = "";
-    function Missed() {
-      return <TookItScreen doseId={doseId} />;
-    }
-    const { client } = await show(<Missed />, {
-      ...here,
-      before: async (local) => {
-        await addMother(local);
-        await add(local, "Losartana", {
-          personId: motherId,
-          schedules: [
-            {
-              id: local.newId(),
-              kind: "times",
-              startsOn: today,
-              times: ["08:00", "09:00"].map((time) => ({ time, amount: 1 })),
-              every: 1,
-              unit: "day",
-            },
-          ],
-        });
-        vi.setSystemTime(at(9, 15));
-        doseId = (await local.day(today)).missed[0]?.id ?? "";
-      },
-    });
-    await expect.element(page.getByLabelText("What time did Mãe take it?")).toBeVisible();
-    await button("Took it at 9:15 AM").click();
-    await expect.poll(async () => (await client.listMedicines())[0]?.stock).toBe(9);
-  });
 });

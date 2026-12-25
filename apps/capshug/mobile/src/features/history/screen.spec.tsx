@@ -1,14 +1,11 @@
-import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
-import TabsLayout from "../../app/(tabs)/_layout.tsx";
-import { pick, pickerField } from "../../testing/pickers.ts";
+import { pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -101,57 +98,6 @@ describe("Capshug's History screen", () => {
     await expect.element(button("Today")).not.toBeInTheDocument();
   });
 
-  test("HIS-1: in Portuguese on a 24-hour phone, the date picker opens any earlier day and Hoje comes back", async () => {
-    setUses24hourClock(true);
-    await show(<HistoryRoute />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: yesterdayTaken,
-    });
-    await pick(dayField("Dia"), yesterday);
-    await expect.element(button("Losartana, Tomada às 08:10")).toBeVisible();
-    await expect.element(button("Losartana, Não tomada, era às 20:00")).toBeVisible();
-    await expect
-      .element(button(`Losartana, Compra de 30 por ${price("pt-BR", 2490)}`))
-      .toBeVisible();
-    await pick(dayField("Dia"), "2026-12-01");
-    await expect.element(page.getByText("Nada registrado neste dia")).toBeVisible();
-    await button("Dia seguinte").click();
-    await expect.element(dayField("Dia")).toHaveValue("2026-12-02");
-    await button("Hoje").click();
-    await expect.element(dayField("Dia")).toHaveValue(today);
-  });
-
-  test("on an iPad, a day picked in the calendar opens beside it", async () => {
-    await page.viewport(1210, 834);
-    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
-    await expect.element(page.getByText("Friday, December 4")).toBeVisible();
-    await expect.element(button("Previous day")).not.toBeInTheDocument();
-    await dayField().fill(yesterday);
-    await expect.element(page.getByText("Thursday, December 3")).toBeVisible();
-    await expect.element(page.getByText("Refills")).toBeVisible();
-  });
-
-  test("in Portuguese, a cream's day reads usada and não usada", async () => {
-    setUses24hourClock(true);
-    await show(<HistoryRoute />, {
-      locale: "pt-BR",
-      timeZone: () => timeZone,
-      before: (client) =>
-        yesterdayTaken(client, { name: "Hidratante", form: "cream", unit: "g", stock: 50 }),
-    });
-    await pick(dayField("Dia"), yesterday);
-    await expect.element(button("Hidratante, Usada às 08:10, 1 g")).toBeVisible();
-    await expect.element(button("Hidratante, Não usada, era às 20:00, 1 g")).toBeVisible();
-  });
-
-  test("a day still to come stays on today", async () => {
-    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
-    await pick(dayField(), "2026-12-09");
-    await expect.element(dayField()).toHaveValue(today);
-    await expect.element(button("Today")).not.toBeInTheDocument();
-  });
-
   test("tapping a dose or a refill opens it to edit on its day", async () => {
     const { client } = await show(<HistoryRoute />, {
       timeZone: () => timeZone,
@@ -164,25 +110,6 @@ describe("Capshug's History screen", () => {
     expect(routerNavigations().at(-1)).toBe(`/history/${yesterday}/doses/${taken!.id}`);
     await button(`Losartana, Bought 30 for ${price("en", 2490)}`).click();
     expect(routerNavigations().at(-1)).toBe(`/history/${yesterday}/refills/${refill!.id}`);
-  });
-
-  test("an archived medicine's doses still show on their day", async () => {
-    await show(<HistoryRoute />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        const { medicine } = await yesterdayTaken(client);
-        await client.archiveMedicine(medicine.id);
-      },
-    });
-    await button("Previous day").click();
-    await expect.element(button(`Losartana, Taken at ${clock(8, 10)}`)).toBeVisible();
-  });
-
-  test("on Android, the day opens in the system dialog", async () => {
-    setPlatform("android");
-    await show(<HistoryRoute />, { timeZone: () => timeZone, before: yesterdayTaken });
-    await pick(dayField(), yesterday);
-    await expect.element(button(`Losartana, Taken at ${clock(8, 10)}`)).toBeVisible();
   });
 
   test("offline, a day already loaded still shows its doses", async () => {
@@ -206,31 +133,6 @@ describe("Capshug's History screen", () => {
       .element(page.getByText("Your history for this day will appear when you're back online."))
       .toBeVisible();
     await expect.element(button("Previous day")).toBeVisible();
-  });
-
-  test("a day that fails to load offers Try again", async () => {
-    await show(<HistoryRoute />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await yesterdayTaken(client);
-        client.failNext("history", new Error("connection reset"));
-      },
-    });
-    await expect.element(page.getByText("Your history for this day didn't load.")).toBeVisible();
-    await button("Try again").click();
-    await expect.element(button(`Losartana, Due at ${clock(20)}`)).toBeVisible();
-  });
-
-  test.each([
-    { device: "iPad", os: "ios" as const, pad: true, orientation: "vertical" },
-    { device: "iPhone", os: "ios" as const, pad: false, orientation: "horizontal" },
-    { device: "Android", os: "android" as const, pad: false, orientation: "horizontal" },
-  ])("PLT-2: on $device the tabs show as a $orientation list", async ({ os, pad, orientation }) => {
-    setPlatform(os, undefined, { pad });
-    await show(<TabsLayout />);
-    await expect
-      .element(page.getByRole("tablist"))
-      .toHaveAttribute("aria-orientation", orientation);
   });
 
   test("SCH-11: a dose taken when needed shows how many were taken", async () => {

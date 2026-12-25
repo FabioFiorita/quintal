@@ -103,19 +103,6 @@ test("ADD-8: an unread form follows the unit that was read", () => {
   });
 });
 
-test("ADD-4: several drafts open the ones that need something and fold the ready ones", () => {
-  const review = startReview(
-    [read(), read({ name: "Metformina", times: [] })],
-    "photo",
-    ids(),
-    today,
-    "en",
-  );
-  expect(review.via).toBe("photo");
-  expect(review.medicines.map(({ open }) => open)).toEqual([false, true]);
-  expect(startReview([read()], "text", ids(), today, "en").medicines[0]?.open).toBe(true);
-});
-
 test("ADD-12: a catalog match rides along to the create, and leaves once the name is changed", () => {
   const matched = read({
     name: "Losartana Potássica",

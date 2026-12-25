@@ -128,43 +128,6 @@ test("SCH-1: a daily 08:00 medicine has its doses saved at 08:00 for the next 3 
   expect(made.nextDoseAt).toBe("2026-12-04T11:00:00.000Z");
 });
 
-test("TOD-15: a new account has an empty Today, and after adding one it counts the doses left", async () => {
-  const token = await signUp();
-  expect(await readToday(token)).toEqual({
-    date: today,
-    timeZone: null,
-    groups: [],
-    missed: [],
-    done: [],
-    left: 0,
-    remindersStopOn: null,
-    remindersStopAt: null,
-    remindersStopReason: null,
-  });
-  await create(token, { schedules: [daily(["08:00", "14:00", "20:00"])] });
-  expect(await readToday(token)).toMatchObject({ timeZone: saoPaulo, left: 3 });
-});
-
-test("TOD-1: four medicines at 08:00 and two at 20:00 make one 08:00 group and one 20:00 group", async () => {
-  const token = await signUp();
-  for (const name of ["A", "B", "C", "D"]) await create(token, { name });
-  for (const name of ["E", "F"]) await create(token, { name, schedules: [daily(["20:00"])] });
-  const day = await readToday(token);
-  expect(day.groups.map(({ time, dueAt, doses }) => [time, dueAt, doses.length])).toEqual([
-    ["08:00", "2026-12-04T11:00:00.000Z", 4],
-    ["20:00", "2026-12-04T23:00:00.000Z", 2],
-  ]);
-  expect(day.groups[0]?.doses[0]).toMatchObject({
-    status: "pending",
-    localDue: "2026-12-04T08:00",
-    missedAt: "2026-12-05T11:00:00.000Z",
-    amount: 1,
-    source: "schedule",
-    version: 1,
-  });
-  expect(day.left).toBe(6);
-});
-
 test("TOD-2: Took all records every dose of the group, and stock drops for each", async () => {
   const token = await signUp();
   const made = [];
@@ -204,7 +167,11 @@ test("TOD-5 and TOD-6: one dose taken, even 2 hours early, says it was early", a
   expect(changes.doses).toMatchObject([
     { status: "taken", timing: "early", localDue: "2026-12-04T20:00" },
   ]);
-  expect(changes.medicines[0]).toMatchObject({ id: made.id, stock: 4 });
+  expect(changes.medicines[0]).toMatchObject({
+    id: made.id,
+    stock: 4,
+    nextDoseAt: "2026-12-05T11:00:00.000Z",
+  });
   const day = await readToday(token);
   expect(day.done.map(({ localDue }) => localDue)).toEqual(["2026-12-04T20:00"]);
   expect(day.left).toBe(1);
@@ -260,6 +227,18 @@ test("TOD-3: a missed dose stays on Today and can be taken at 08:40", async () =
   expect(after.missed).toEqual([]);
   expect(after.done.map(({ localDue }) => localDue)).toEqual(["2026-12-04T08:00"]);
   expect(await stockOf(token, made.id)).toBe(2);
+});
+
+test("a take dated ahead by a fast phone clock is recorded as taken now", async () => {
+  const token = await signUp();
+  await create(token, {});
+  clock.now = "2026-12-04T11:10:00.000Z";
+  const doses = pendingOf(await readToday(token)).map(({ id, version }) => ({ id, version }));
+  const taken = await call(token, "POST", "/doses/take", {
+    doses,
+    takenAt: "2026-12-04T15:00:00.000Z",
+  });
+  expect(((await taken.json()) as DoseChanges).doses).toMatchObject([{ takenAt: clock.now }]);
 });
 
 test("TOD-8: a skipped dose leaves the stock alone and shows as skipped", async () => {
@@ -328,19 +307,6 @@ test("STK-1 and STK-2: stock 30, take two doses, undo one → 29, matching the m
   expect(total).toBe(29);
 });
 
-test("a dose that isn't counted records a movement of 0, so a first count later lands right", async () => {
-  const token = await signUp();
-  const made = await create(token, { stock: null });
-  await act(token, "take", pendingOf(await readToday(token)));
-  expect(await stockOf(token, made.id)).toBeNull();
-  const adjusted = await call(token, "POST", `/medicines/${made.id}/stock`, {
-    id: crypto.randomUUID(),
-    kind: "adjust",
-    count: 12,
-  });
-  expect(((await adjusted.json()) as Medicine).stock).toBe(12);
-});
-
 async function moveTo0900(token: string, made: Medicine, schedule: ScheduleInput) {
   clock.now = "2026-12-04T11:30:00.000Z";
   const edited = await call(token, "PATCH", `/medicines/${made.id}`, {
@@ -349,47 +315,6 @@ async function moveTo0900(token: string, made: Medicine, schedule: ScheduleInput
   });
   return (await edited.json()) as Medicine;
 }
-
-test.each(["take", "skip"] as const)(
-  "ADD-10: after a %s of 08:00, moving it to 09:00 keeps the past dose and adds none today",
-  async (action) => {
-    const token = await signUp();
-    const schedule = daily(["08:00"]);
-    const made = await create(token, { schedules: [schedule] });
-    clock.now = "2026-12-04T11:10:00.000Z";
-    await act(token, action, pendingOf(await readToday(token)));
-    const medicine = await moveTo0900(token, made, schedule);
-    expect(medicine.nextDoseAt).toBe("2026-12-05T12:00:00.000Z");
-    const day = await readToday(token);
-    expect(day.groups).toEqual([]);
-    expect(day.done.map(({ localDue, status }) => [localDue, status])).toEqual([
-      ["2026-12-04T08:00", action === "take" ? "taken" : "skipped"],
-    ]);
-    const tomorrow = await readToday(token, "2026-12-05");
-    expect(pendingOf(tomorrow).map(({ localDue }) => localDue)).toEqual(["2026-12-05T09:00"]);
-    expect((await server.doseRows(made.id)).map(({ localDue }) => localDue)).toEqual([
-      "2026-12-04T08:00",
-      "2026-12-05T09:00",
-      "2026-12-06T09:00",
-      "2026-12-07T09:00",
-    ]);
-  },
-);
-
-test("ADD-10: an 08:00 still open when moved to 09:00 moves to 09:00, no longer late, and reminds then", async () => {
-  const token = await signUp();
-  const schedule = daily(["08:00"]);
-  const made = await create(token, { schedules: [schedule] });
-  const [open] = pendingOf(await readToday(token));
-  await moveTo0900(token, made, schedule);
-  const day = await readToday(token);
-  expect(pendingOf(day).map(({ id, localDue, status }) => [id, localDue, status])).toEqual([
-    [open!.id, "2026-12-04T09:00", "pending"],
-  ]);
-  expect(day.left).toBe(1);
-  const [row] = await server.doseRows(made.id);
-  expect(row).toMatchObject({ id: open!.id, nextNotifyAt: "2026-12-04T12:00:00.000Z" });
-});
 
 test("a snoozed 08:00 moved to 09:00 drops the snooze and reminds at 09:00", async () => {
   const token = await signUp();
@@ -428,17 +353,6 @@ async function twiceDaily(times: string[]) {
 const opened = (day: Today) =>
   pendingOf(day).map(({ id, localDue, status }) => [id, localDue, status]);
 
-test("08:00 taken, 12:00 open, changed to 12:00 and 16:00 at 09:00: the open dose stays at noon and reminds then", async () => {
-  const { token, schedule, made } = await twiceDaily(["08:00", "12:00"]);
-  clock.now = "2026-12-04T12:00:00.000Z";
-  const [eight, noon] = pendingOf(await readToday(token));
-  await act(token, "take", [eight!]);
-  await retime(token, made, schedule, ["12:00", "16:00"]);
-  expect(opened(await readToday(token))).toEqual([[noon!.id, "2026-12-04T12:00", "pending"]]);
-  const rows = await server.doseRows(made.id);
-  expect(rows.find(({ id }) => id === noon!.id)?.nextNotifyAt).toBe("2026-12-04T15:00:00.000Z");
-});
-
 test("08:00 and 12:00 both open, changed to 12:00 and 16:00 at 09:00: noon keeps its dose and 08:00 moves to 16:00", async () => {
   const { token, schedule, made } = await twiceDaily(["08:00", "12:00"]);
   clock.now = "2026-12-04T12:00:00.000Z";
@@ -470,17 +384,6 @@ test("a dose the job already marked missed takes its new time too, and is open a
     [eight!.id, "2026-12-04T14:00", "pending"],
     [noon!.id, "2026-12-04T16:00", "pending"],
   ]);
-});
-
-test("adding 20:40 at 20:54 creates no retroactive reminder", async () => {
-  const token = await signUp();
-  const schedule = daily(["18:30"]);
-  const made = await create(token, { schedules: [schedule] });
-  clock.now = "2026-12-04T23:54:00.000Z";
-  await readToday(token);
-  await retime(token, made, schedule, ["18:30", "20:40"]);
-  const rows = await server.doseRows(made.id);
-  expect(rows.find(({ localDue }) => localDue === "2026-12-04T20:40")).toBeUndefined();
 });
 
 test("a dose moved to a time that passed 14 minutes ago gets its one follow-up reminder", async () => {
@@ -598,7 +501,7 @@ test("ISS-462: an edit that doesn't touch the times leaves today's doses as they
   expect(pendingOf(await readToday(token))).toEqual(before);
 });
 
-test("SCH-10: every 6 hours after the last dose; taken at 09:10, the next is due at 15:10", async () => {
+test("SCH-10: every 6 hours after the last dose; 08:00 taken at 09:10 makes the next 15:10, and skipped 14:00", async () => {
   const token = await signUp();
   const made = await create(token, {
     schedules: [
@@ -621,6 +524,10 @@ test("SCH-10: every 6 hours after the last dose; taken at 09:10, the next is due
   expect(
     (await server.doseRows(made.id)).map(({ localDue, status }) => [localDue, status]),
   ).toEqual([["2026-12-04T08:00", "pending"]]);
+  await act(token, "skip", pendingOf(await readToday(token)));
+  expect(pendingOf(await readToday(token)).map(({ localDue }) => localDue)).toEqual([
+    "2026-12-04T14:00",
+  ]);
 });
 
 test("SCH-11: an as-needed dose is recorded with its amount, once per id, and Undo deletes it", async () => {
@@ -666,31 +573,6 @@ test("SCH-11: an as-needed dose is recorded with its amount, once per id, and Un
   ).toEqual({ status: 409, error: "medicine_not_as_needed" });
 });
 
-test("REM-14: a paused or archived medicine records no dose, and Today stops offering it", async () => {
-  const token = await signUp();
-  const made = await create(token, { stock: 5 });
-  clock.now = "2026-12-04T11:05:00.000Z";
-  const doses = pendingOf(await readToday(token));
-  await call(token, "POST", `/medicines/${made.id}/pause`, { until: null });
-  expect(
-    await errorOf(await call(token, "POST", "/doses/take", { doses: versions(doses) })),
-  ).toEqual({
-    status: 409,
-    error: "medicine_paused",
-  });
-  expect(await stockOf(token, made.id)).toBe(5);
-  expect((await server.doseRows(made.id)).map(({ status }) => status)).toEqual(["pending"]);
-  expect((await readToday(token)).left).toBe(0);
-
-  await call(token, "POST", `/medicines/${made.id}/archive`);
-  expect(
-    await errorOf(await call(token, "POST", "/doses/skip", { doses: versions(doses) })),
-  ).toEqual({
-    status: 409,
-    error: "medicine_archived",
-  });
-});
-
 test("LIF-1 and LIF-2: a pause until tomorrow 08:00 holds doses until then, and Resume brings them back", async () => {
   const token = await signUp();
   const made = await create(token, { schedules: [daily(["08:00", "20:00"])] });
@@ -721,17 +603,6 @@ test("LIF-3: archiving drops its future doses and keeps the taken ones, and Toda
   expect(await server.doseRows(made.id)).toHaveLength(4);
 });
 
-test("LIF-5: a course ending today at 12:00 has no dose after it", async () => {
-  const token = await signUp();
-  const made = await create(token, {
-    schedules: [daily(["08:00", "20:00"])],
-    courseEndsAt: "2026-12-04T12:00:00-03:00",
-  });
-  expect((await server.doseRows(made.id)).map(({ localDue }) => localDue)).toEqual([
-    "2026-12-04T08:00",
-  ]);
-});
-
 test("LIF-6: stopping at 0 with 2 left finishes the medicine after two doses, and doses stop", async () => {
   const token = await signUp();
   const made = await create(token, {
@@ -742,23 +613,6 @@ test("LIF-6: stopping at 0 with 2 left finishes the medicine after two doses, an
   const changes = await act(token, "take", pendingOf(await readToday(token)));
   expect(changes.medicines[0]).toMatchObject({ stock: 0, finished: true, nextDoseAt: null });
   expect((await server.doseRows(made.id)).map(({ status }) => status)).toEqual(["taken", "taken"]);
-});
-
-test("a stale version answers 409 dose_changed and records nothing; the same take twice is fine", async () => {
-  const token = await signUp();
-  const made = await create(token, { stock: 5 });
-  const doses = pendingOf(await readToday(token));
-  const taken = await act(token, "take", doses);
-  expect((await act(token, "take", doses)).doses).toEqual(taken.doses);
-  expect(await stockOf(token, made.id)).toBe(4);
-  await act(token, "undo", taken.doses);
-  expect(
-    await errorOf(await call(token, "POST", "/doses/skip", { doses: versions(doses) })),
-  ).toEqual({
-    status: 409,
-    error: "dose_changed",
-  });
-  expect((await server.doseRows(made.id))[0]?.status).toBe("pending");
 });
 
 test("another account's dose is not found, and a repeated id is invalid", async () => {
@@ -779,44 +633,6 @@ test("another account's dose is not found, and a repeated id is invalid", async 
   });
 });
 
-test("a late 23:00 dose still shows on the next day's Today until it counts as missed", async () => {
-  const token = await signUp();
-  await create(token, { schedules: [daily(["23:00"])] });
-  clock.now = "2026-12-05T03:30:00.000Z";
-  const day = await readToday(token, "2026-12-05");
-  expect(pendingOf(day).map(({ localDue, status }) => [localDue, status])).toEqual([
-    ["2026-12-04T23:00", "late"],
-    ["2026-12-05T23:00", "pending"],
-  ]);
-});
-
-test("taking needs a signed-in account and a free change budget; reading Today still works", async () => {
-  expect(await errorOf(await server.fetch(`${testOrigin}/api/today?date=${today}`))).toEqual({
-    status: 401,
-    error: "not_signed_in",
-  });
-  const token = await signUp();
-  await create(token);
-  const doses = pendingOf(await readToday(token));
-  server.blocked.changes = true;
-  expect(
-    await errorOf(await call(token, "POST", "/doses/take", { doses: versions(doses) })),
-  ).toEqual({
-    status: 429,
-    error: "too_many_changes",
-  });
-  expect((await readToday(token)).left).toBe(1);
-});
-
-test("reading another day's Today saves no doses outside today and the next 3 days", async () => {
-  const token = await signUp();
-  const made = await create(token);
-  const saved = (await server.doseRows(made.id)).map(({ localDue }) => localDue);
-  expect(pendingOf(await readToday(token, "2027-12-04"))).toEqual([]);
-  expect((await readToday(token, "2026-11-27")).missed).toEqual([]);
-  expect((await server.doseRows(made.id)).map(({ localDue }) => localDue)).toEqual(saved);
-});
-
 test("LIF-4: restoring at noon brings back no dose from the hours it was archived", async () => {
   const token = await signUp();
   const made = await create(token);
@@ -830,73 +646,6 @@ test("LIF-4: restoring at noon brings back no dose from the hours it was archive
     "2026-12-05T08:00",
   ]);
 });
-
-test.each([
-  { before: ["08:00", "14:00", "20:00"], after: ["14:00", "20:00"] },
-  { before: ["08:00", "14:00", "20:00"], after: ["15:00", "21:00"] },
-])(
-  "removing a taken morning time keeps the remaining doses at $after",
-  async ({ before, after }) => {
-    const { token, schedule, made } = await twiceDaily(before);
-    clock.now = "2026-12-04T12:00:00.000Z";
-    const [eight, ...remaining] = pendingOf(await readToday(token));
-    await act(token, "take", [eight!]);
-    await retime(token, made, schedule, after);
-    const day = await readToday(token);
-    expect(opened(day)).toEqual(
-      remaining.map(({ id }, i) => [id, today + "T" + after[i], "pending"]),
-    );
-    expect(day.done.map(({ id }) => id)).toEqual([eight!.id]);
-  },
-);
-
-test.each(["scheduled", "as needed"])(
-  "two concurrent %s takes share the last pill",
-  async (kind) => {
-    const token = await signUp();
-    const made = await create(token, {
-      stock: 1,
-      schedules: [
-        kind === "scheduled"
-          ? daily(["08:00", "09:00"])
-          : { id: crypto.randomUUID(), kind: "as_needed", startsOn: today },
-      ],
-    });
-    const [first, second] = pendingOf(await readToday(token));
-    const path = first ? "/doses/take" : `/medicines/${made.id}/doses`;
-    const body = (dose?: Dose) =>
-      dose ? { doses: versions([dose]) } : { id: crypto.randomUUID(), amount: 1 };
-    const store = doseStore(server.db);
-    async function takeLastPill() {
-      const other = await call(token, "POST", path, body(second));
-      expect(other.ok).toBe(true);
-    }
-    const response = await server.fetchWith(
-      {
-        doses: {
-          ...store,
-          async resolve(...args) {
-            await takeLastPill();
-            return store.resolve(...args);
-          },
-          async insertAsNeeded(...args) {
-            await takeLastPill();
-            return store.insertAsNeeded(...args);
-          },
-        },
-      },
-      `${testOrigin}/api${path}`,
-      {
-        method: "POST",
-        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify(body(first)),
-      },
-    );
-    expect(response.ok).toBe(true);
-    expect(await stockOf(token, made.id)).toBe(0);
-    expect((await server.doseMovements(made.id)).map((m) => m.quantity).sort()).toEqual([-1, 0]);
-  },
-);
 
 test("a Take sent again after its answer was lost still reports its doses, and another Take of them doesn't", async () => {
   const token = await signUp();

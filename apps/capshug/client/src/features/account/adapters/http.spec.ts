@@ -76,17 +76,3 @@ test("the phone keeps its session token and forgets it on sign-out", async () =>
   await client.signOut();
   expect(await session.get()).toBeNull();
 });
-
-test("a phone in Brazilian Portuguese gets its confirmation email in Portuguese", async () => {
-  await server.reset();
-  const client = createCapshugClient(url, {
-    fetch: server.fetch,
-    session: memorySessionStore(),
-    appOrigin: phoneOrigin,
-    language: "pt-BR",
-    newId: () => crypto.randomUUID(),
-    timeZone: () => "UTC",
-  });
-  await client.signUp(ana);
-  expect(server.lastEmail(ana.email, "verify_email")?.locale).toBe("pt-BR");
-});

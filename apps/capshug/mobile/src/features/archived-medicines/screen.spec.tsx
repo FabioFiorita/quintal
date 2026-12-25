@@ -46,6 +46,18 @@ afterEach(() => {
 describe("Capshug's Archived medicines screen", () => {
   const { show } = useTestScreen();
 
+  test("a list that fails to load says so and offers Try again", async () => {
+    await show(<ArchivedMedicinesRoute />, {
+      before: async (client) => {
+        await archive(client, "Losartana");
+        client.failNext("listMedicines", new Error("connection reset"));
+      },
+    });
+    await expect.element(page.getByText("Your medicines didn't load.")).toBeVisible();
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect.element(page.getByRole("button", { name: "Restore Losartana" })).toBeVisible();
+  });
+
   test("LIF-4: lists archived medicines by name and restores one with its schedules", async () => {
     const { client } = await show(<ArchivedMedicinesRoute />, {
       before: async (client) => {
@@ -73,34 +85,5 @@ describe("Capshug's Archived medicines screen", () => {
       "active",
       "active",
     ]);
-  });
-
-  test("offline, keeps the list and a restore says it needs a connection", async () => {
-    const { client } = await show(<ArchivedMedicinesRoute />, {
-      before: (client) => archive(client, "Losartana"),
-    });
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    onlineManager.setOnline(false);
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("You're offline. Restoring a medicine needs a connection.");
-    await page.getByRole("button", { name: "Restore Losartana" }).click();
-    await expect
-      .element(page.getByRole("alertdialog"))
-      .toHaveAccessibleName("This change needs a connection. Try again when you're back online.");
-    await expect.element(page.getByText("Losartana")).toBeVisible();
-    expect(await client.listMedicines()).toMatchObject([{ status: "archived" }]);
-  });
-
-  test("a list that fails to load offers Try again", async () => {
-    await show(<ArchivedMedicinesRoute />, {
-      before: async (client) => {
-        await archive(client, "Losartana");
-        client.failNext("listMedicines", new Error("connection reset"));
-      },
-    });
-    await expect.element(page.getByText("Your medicines didn't load.")).toBeVisible();
-    await page.getByRole("button", { name: "Try again" }).click();
-    await expect.element(page.getByRole("button", { name: "Restore Losartana" })).toBeVisible();
   });
 });

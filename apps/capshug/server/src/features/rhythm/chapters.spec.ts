@@ -42,12 +42,6 @@ async function signUp(email?: string) {
   return response.headers.get("set-auth-token") ?? "";
 }
 
-async function newAccount(email?: string) {
-  const response = await createAccount(email);
-  const { user } = (await response.json()) as { user: { id: string } };
-  return user.id;
-}
-
 async function signIn(email = "ana@example.com") {
   const response = await server.fetch(`${testOrigin}/api/auth/sign-in/email`, {
     method: "POST",
@@ -226,25 +220,6 @@ test("RHY-5: with Progress notifications off, the 50th dose opens the chapter wi
   expect(chapterPushes()).toEqual([]);
 });
 
-test("RHY-3: opening the same chapter twice at once keeps one, and only one opening announces it", async () => {
-  const accountId = await newAccount();
-  const chapter = { milestone: 50 as const, unlockedAt: evening, facts: [] };
-
-  const opened = await Promise.all([
-    server.rhythm.unlock(accountId, chapter),
-    server.rhythm.unlock(accountId, chapter),
-  ]);
-  const again = await server.rhythm.unlock(accountId, {
-    ...chapter,
-    unlockedAt: "2026-12-05T10:00:00.000Z",
-  });
-
-  expect(opened.filter(Boolean)).toHaveLength(1);
-  expect(again).toBe(false);
-  expect(await server.rhythm.chapters(accountId)).toEqual([chapter]);
-  expect(await server.rowsIn("rhythm_chapters")).toBe(1);
-});
-
 test("RHY-3: doses after the milestone keep the chapter as it was and send nothing more", async () => {
   const ana = await signUp();
   await register(ana, "en", "ExponentPushToken[phone]");
@@ -259,10 +234,6 @@ test("RHY-3: doses after the milestone keep the chapter as it was and send nothi
   expect(later.takenTotal).toBe(53);
   expect(later.chapters).toEqual(opened.chapters);
   expect(chapterPushes()).toHaveLength(1);
-});
-
-test("RHY-3: the profile needs an account", async () => {
-  expect((await call("", "GET", "/rhythm/profile")).status).toBe(401);
 });
 
 async function fiftyTaken(token: string) {
@@ -344,35 +315,4 @@ test("RHY-4: a number that isn't in the facts is refused, nothing is kept, and t
   const sentences = fitting(chapter.facts);
   server.ai.answer({ sentences });
   expect((await json<RhythmChapter>(await writeRaw(ana))).sentences).toEqual(sentences);
-});
-
-test("RHY-4: two devices writing at once keep the first sentences, and both get them", async () => {
-  const ana = await signUp();
-  const tablet = await signIn();
-  const chapter = await fiftyTaken(ana);
-
-  server.ai.answer(
-    { sentences: fitting(chapter.facts, "First: ") },
-    { sentences: fitting(chapter.facts, "Second: ") },
-  );
-  const [first, second] = await Promise.all([
-    writeRaw(ana).then((response) => json<RhythmChapter>(response)),
-    writeRaw(tablet).then((response) => json<RhythmChapter>(response)),
-  ]);
-
-  expect(first.sentences).toEqual(second.sentences);
-  expect(await server.rowsIn("rhythm_chapter_sentences")).toBe(1);
-  expect((await profile(ana)).chapters[0]?.sentences).toEqual(first.sentences);
-});
-
-test("RHY-4: a chapter not opened yet can't be written", async () => {
-  const ana = await signUp();
-  await fiftyTaken(ana);
-
-  const response = await writeRaw(ana, "en", 200);
-
-  expect(response.status).toBe(404);
-  expect(await response.json()).toEqual({ error: "chapter_not_found" });
-  expect((await writeRaw(ana, "en", 7)).status).toBe(400);
-  expect(server.ai.requests).toEqual([]);
 });

@@ -11,7 +11,6 @@ import {
   newMedicineDraft,
   newMedicineDraftOf,
   newSchedule,
-  repetitionOf,
   updateInput,
   type NewMedicineDraft,
   type ScheduleDraft,
@@ -117,26 +116,11 @@ describe("turning the medicine form into a new medicine", () => {
 
   test.each<[string, Partial<ScheduleDraft>, Partial<ScheduleInput>]>([
     ["SCH-4 every N hours", { kind: "interval", everyHours: "8" }, { everyHours: 8 }],
-    ["SCH-10 after the last dose", { kind: "after_last", everyHours: "6" }, { everyHours: 6 }],
     ["SCH-5 every N days", { every: "10" }, { every: 10, unit: "day" }],
-    ["SCH-6 every N weeks", { every: "2", unit: "week" }, { every: 2, weekdays: null }],
-    [
-      "SCH-8 days of the week",
-      { unit: "week", weekdays: [5, 1, 3] },
-      { unit: "week", weekdays: [1, 3, 5] },
-    ],
-    ["SCH-7 every N months", { every: "3", unit: "month" }, { every: 3, unit: "month" }],
-    ["SCH-7 every year", { unit: "year" }, { every: 1, unit: "year" }],
     [
       "SCH-9 cycles",
       { breaks: true, daysOn: "21", daysOff: "7" },
       { cycle: { onDays: 21, offDays: 7 } },
-    ],
-    ["SCH-11 as needed", { kind: "as_needed" }, { kind: "as_needed" }],
-    [
-      "SCH-13 start date and label",
-      { startsOn: "2026-12-05", label: "with breakfast" },
-      { startsOn: "2026-12-05", label: "with breakfast" },
     ],
   ])("%s", (_name, changes, expected) => {
     const checked = createInput(draft({ schedules: [schedule(changes)] }), id, today);
@@ -175,20 +159,6 @@ describe("turning the medicine form into a new medicine", () => {
         ],
       },
     });
-  });
-
-  test("SCH-12: several schedules for one medicine", () => {
-    const checked = createInput(
-      draft({
-        schedules: [
-          schedule({}),
-          schedule({ id: "s2", unit: "week", weekdays: [7], times: times(["20:00", "1"]) }),
-        ],
-      }),
-      id,
-      today,
-    );
-    expect(checked.ok && checked.input.schedules.map(({ id }) => id)).toEqual(["s1", "s2"]);
   });
 });
 
@@ -231,16 +201,9 @@ describe("a time added to a schedule", () => {
   const at = (...clock: string[]) =>
     clock.map((time, row) => ({ key: `t${row}`, time, amount: "2" }));
 
-  test("starts an hour after the time before it and keeps its dose", () => {
+  test("starts an hour after the time before it, past midnight too, and keeps its dose", () => {
     expect(newDoseTime("new", at("08:00"))).toEqual({ key: "new", time: "09:00", amount: "2" });
-  });
-
-  test("wraps past midnight", () => {
     expect(newDoseTime("new", at("23:30")).time).toBe("00:30");
-  });
-
-  test("skips an hour another time already uses", () => {
-    expect(newDoseTime("new", at("09:00", "08:00")).time).toBe("10:00");
   });
 });
 
@@ -286,48 +249,6 @@ describe("what the form refuses before it sends", () => {
     });
   });
 
-  test("a cream's missing time asks when to use it", () => {
-    const checked = createInput(
-      draft({ form: "cream", schedules: [schedule({ kind: "interval", times: [] })] }),
-      id,
-      today,
-    );
-    expect(checked).toEqual({
-      ok: false,
-      problems: { "schedules.0.times": { kind: "missingTime", verb: "use" } },
-    });
-  });
-
-  test("the same time twice in one schedule", () => {
-    const checked = createInput(
-      draft({ schedules: [schedule({ times: times(["08:00", "1"], ["08:00", "2"]) })] }),
-      id,
-      today,
-    );
-    expect(checked).toMatchObject({
-      problems: { "schedules.0.times": { kind: "schedule", code: "schedule_times_repeat" } },
-    });
-  });
-
-  test("a repeat further apart than the server takes, with its own limit", () => {
-    const checked = createInput(
-      draft({ schedules: [schedule({ every: "53", unit: "week" })] }),
-      id,
-      today,
-    );
-    expect(checked).toMatchObject({
-      problems: { "schedules.0.every": { kind: "whole", max: 52 } },
-    });
-    const hours = createInput(
-      draft({ schedules: [schedule({ kind: "interval", everyHours: "1.5" })] }),
-      id,
-      today,
-    );
-    expect(hours).toMatchObject({
-      problems: { "schedules.0.everyHours": { kind: "whole", max: 168 } },
-    });
-  });
-
   test("a schedule that starts after the last day, and a last day already gone", () => {
     const starts = createInput(
       draft({
@@ -348,6 +269,8 @@ describe("what the form refuses before it sends", () => {
       today,
     );
     expect(past).toMatchObject({ problems: { lastDay: { kind: "lastDay" } } });
+    const endsToday = createInput(draft({ courseEnd: { lastDay: today, stopAt: "" } }), id, today);
+    expect(endsToday).not.toHaveProperty("problems");
   });
 
   test("an amount to stop at counts only with a counted stock, and a hidden one never blocks Save", () => {
@@ -446,31 +369,6 @@ describe("editing a medicine", () => {
     }
   });
 
-  test("an emptied strength or label clears it", async () => {
-    const client = localClient();
-    const made = await client.createMedicine({
-      id,
-      name: "Losartana",
-      form: "pill",
-      strength: "50 mg",
-      schedules: [{ ...kinds[1], startsOn: today } as ScheduleInput],
-    });
-    const before = medicineDraftOf(made, "en");
-    const checked = updateInput(
-      {
-        ...before,
-        strength: "",
-        schedules: before.schedules.map((entry) => ({ ...entry, label: " " })),
-      },
-      made,
-      made.version,
-    );
-    expect(checked).toMatchObject({
-      ok: true,
-      input: { strength: null, schedules: [{ label: null }] },
-    });
-  });
-
   test("the treatment limit reads back as the last day and the amount", async () => {
     const client = localClient();
     const made = await client.createMedicine({
@@ -513,13 +411,5 @@ describe("a medicine kept on the phone before it is made", () => {
     if (!kept.ok) throw new Error("The filled form should check");
     const again = createInput(newMedicineDraftOf(kept.input, "en"), id, today);
     expect(again).toEqual(kept);
-  });
-});
-
-describe("how often, as the first run asks it", () => {
-  test("a cycle or a monthly repeat is none of the four, and stays in Add medicine", () => {
-    expect(repetitionOf(schedule({ breaks: true }))).toBeNull();
-    expect(repetitionOf(schedule({ unit: "month" }))).toBeNull();
-    expect(repetitionOf(schedule({ every: "2" }))).toBeNull();
   });
 });

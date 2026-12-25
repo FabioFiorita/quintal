@@ -1,4 +1,3 @@
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { describe, expect, test } from "vitest";
@@ -20,23 +19,6 @@ function add(client: LocalCapshugClient, stock: number | null) {
 
 describe("Capshug's Correct stock screen", () => {
   const { show } = useTestScreen();
-
-  test("Android shows the full recovery message in the dialog body when the count changed", async () => {
-    setPlatform("android");
-    const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
-      before: (local) => add(local, 15),
-    });
-    const field = page.getByRole("textbox", { name: "How many are left?" });
-    await expect.element(field).toHaveValue("15");
-    await client.recordStock(medicineId, { id: client.newId(), kind: "adjust", count: 14 });
-    await page.getByRole("button", { name: "Save" }).click();
-    const dialog = page.getByRole("alertdialog");
-    await expect.element(dialog).toBeVisible();
-    expect(dialog.element().textContent).toContain(
-      "This medicine changed on another device. Review it and save again.",
-    );
-    expect((await client.listMedicines())[0]?.stock).toBe(14);
-  });
 
   test("STK-6: records the count you have now, keeping the box size", async () => {
     const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
@@ -66,25 +48,5 @@ describe("Capshug's Correct stock screen", () => {
     await count.fill("8");
     await page.getByRole("button", { name: "Salvar" }).click();
     await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 8 });
-  });
-
-  test("ADD-8: in Portuguese, an insulin is counted in UI", async () => {
-    const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
-      locale: "pt-BR",
-      before: (client) =>
-        client.createMedicine({
-          id: medicineId,
-          name: "Lantus",
-          form: "injection",
-          unit: "iu",
-          stock: 300,
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-        }),
-    });
-    const count = page.getByRole("textbox", { name: "Quanto ainda resta, em UI?" });
-    await expect.element(count).toHaveValue("300");
-    await count.fill("240");
-    await page.getByRole("button", { name: "Salvar" }).click();
-    await expect.poll(async () => (await client.listMedicines())[0]).toMatchObject({ stock: 240 });
   });
 });

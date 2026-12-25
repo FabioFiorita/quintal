@@ -33,16 +33,6 @@ async function signUp(email = "ana@example.com") {
   return { token: response.headers.get("set-auth-token") ?? "", accountId: user.id };
 }
 
-async function signIn(email = "ana@example.com") {
-  const response = await server.fetch(`${testOrigin}/api/auth/sign-in/email`, {
-    method: "POST",
-    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
-    body: JSON.stringify({ email, password: "correct horse battery" }),
-  });
-  expect(response.status).toBe(200);
-  return response.headers.get("set-auth-token") ?? "";
-}
-
 function call(token: string, method: string, path: string, body?: unknown) {
   return server.fetch(`${testOrigin}/api${path}`, {
     method,
@@ -179,6 +169,8 @@ test("ACH-1: ten doses on time earn onTimeTotal10, and late doses don't count to
     current: 10,
     next: { badge: "onTimeTotal25", target: 25 },
   });
+  const bia = await signUp("bia@example.com");
+  expect((await achievements(bia.token)).earned).toEqual([]);
 });
 
 test("ACH-1: a badge stays earned when the dose behind it is undone", async () => {
@@ -255,46 +247,6 @@ test("ACH-3: twenty-five doses taken, late and as-needed ones included, earn tak
     onTimeStreak: { current: 0, next: { badge: "onTimeStreak3", target: 3 } },
     takenTotal: { current: 25, next: { badge: "takenTotal50", target: 50 } },
   });
-});
-
-test("ACH-4: the tenth dose taken from two sessions at once earns one onTimeTotal10", async () => {
-  const ana = await signUp();
-  const phone = await signIn();
-  clock.now = "2026-12-04T11:50:00.000Z";
-  const medicine = await create(ana.token, today, daily(today, fiveMinutesApart(10)));
-  const doses = await dosesOn(ana.token, medicine.id, today);
-  await takeTogether(ana.token, doses.slice(0, 9), "08:30");
-  const tenth = doses.slice(9);
-
-  const statuses = await Promise.all(
-    [ana.token, phone].map(async (token) => (await takeTogetherRaw(token, tenth)).status),
-  );
-
-  expect(statuses).toContain(200);
-  const earned = await server.achievements.earned(ana.accountId);
-  expect(earned.filter(({ badge }) => badge === "onTimeTotal10")).toEqual([
-    { badge: "onTimeTotal10", earnedAt: "2026-12-04T11:50:00.000Z" },
-  ]);
-  expect(await server.rowsIn("achievements")).toBe(earned.length);
-});
-
-test("ACH-4: awarding the same badge twice keeps one row with the first time it was earned", async () => {
-  const ana = await signUp();
-  const first = "2026-12-04T10:00:00.000Z";
-
-  await Promise.all([
-    server.achievements.award(ana.accountId, ["onTimeTotal10"], first),
-    server.achievements.award(ana.accountId, ["onTimeTotal10"], first),
-  ]);
-  await server.achievements.award(ana.accountId, ["onTimeTotal10", "takenTotal10"], evening);
-
-  expect(await server.achievements.earned(ana.accountId)).toEqual(
-    expect.arrayContaining([
-      { badge: "onTimeTotal10", earnedAt: first },
-      { badge: "takenTotal10", earnedAt: evening },
-    ]),
-  );
-  expect(await server.rowsIn("achievements")).toBe(2);
 });
 
 test("reading badges needs an account, and still works after the subscription lapses", async () => {

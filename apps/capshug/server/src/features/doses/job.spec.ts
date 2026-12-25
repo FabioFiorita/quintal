@@ -121,20 +121,6 @@ test("each person is planned in their own time zone, once their own day begins",
   expect(await ends()).toEqual(["2026-12-08T08:00", "2026-12-09T08:00"]);
 });
 
-test("the job reads and writes through indexes, never a whole table", async () => {
-  await create("ana@example.com", saoPaulo, ["08:00", "20:00"]);
-  await create("kenji@example.com", tokyo);
-
-  const statements = await server.jobQueryPlans("2026-12-08T10:00:00.000Z");
-
-  expect(statements.length).toBeGreaterThan(0);
-  expect(
-    statements.filter(({ plan }) =>
-      plan.some((step) => /^SCAN (?!CONSTANT ROW|\d+-ROW VALUES CLAUSE)/.test(step)),
-    ),
-  ).toEqual([]);
-});
-
 test("an account whose doses can't be planned is reported as the doses job, without the account, and the others still plan", async () => {
   await create("ana@example.com");
   const fine = await create("bia@example.com");

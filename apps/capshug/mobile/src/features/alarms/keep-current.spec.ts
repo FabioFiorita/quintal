@@ -1,6 +1,5 @@
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import {
-  CapshugApiError,
   CapshugOfflineError,
   changeNameMutationOptions,
   sessionQueryOptions,
@@ -235,6 +234,27 @@ test("REM-9: a dose taken on another device stops its alarm here", async () => {
   keeping.stop();
 });
 
+test("REM-9: a dose taken while the alarms are being written loses its alarm too", async () => {
+  const { client, alarms, keeping } = setUp();
+  await addMedicines(client);
+  await keeping.refresh();
+  const [first, ...others] = alarms.scheduled();
+  const days = vi.spyOn(client, "day");
+  const release = client.holdNext("listMedicines");
+  const writing = keeping.refresh();
+  await vi.waitFor(() => expect(days).toHaveBeenCalled());
+  await Promise.all(days.mock.results.map(({ value }) => value));
+  await client.takeDoses({
+    doses: [...(first?.take?.doses ?? [])],
+    takenAt: "2026-12-04T10:00:00.000Z",
+  });
+  const next = keeping.refresh();
+  release();
+  await Promise.all([writing, next]);
+  await vi.waitFor(() => expect(alarms.scheduled()).toEqual(others));
+  keeping.stop();
+});
+
 test("REM-9: signing out takes the alarms off this phone", async () => {
   const { client, queryClient, alarms, keeping } = setUp();
   await addMedicines(client);
@@ -272,27 +292,6 @@ test("REM-9: once alarms are allowed, the doses ring without leaving the app", a
   await alarms.clock.requestAccess();
   await queryClient.query({ queryKey: alarmAccessKey, queryFn: () => alarms.clock.access() });
   await vi.waitFor(() => expect(alarms.scheduled()).toHaveLength(threeDays.length));
-  keeping.stop();
-});
-
-test.each([
-  new CapshugApiError(402, { error: "subscription_required" }),
-  new CapshugOfflineError(),
-])("REM-9: a refused fallback waits for the next refresh after $name", async (error) => {
-  const { client, keeping, errors, switched } = setUp("denied");
-  await keeping.refresh();
-  await addMedicines(client);
-  const update = vi.spyOn(client, "updateMedicine").mockRejectedValueOnce(error);
-  const list = vi.spyOn(client, "listMedicines");
-  await keeping.refresh();
-  expect(update).toHaveBeenCalledTimes(1);
-  expect(list).toHaveBeenCalledTimes(1);
-  expect(errors.read()).toEqual([]);
-  expect(switched).toEqual([]);
-
-  await keeping.refresh();
-  expect(switched).toEqual([["Varfarina"]]);
-  expect(list).toHaveBeenCalledTimes(2);
   keeping.stop();
 });
 

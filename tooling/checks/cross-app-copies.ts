@@ -37,6 +37,10 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     reason:
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",
   },
+  {
+    path: "mobile/src/features/sign-in/screen.spec.tsx",
+    reason: "Checks that each product's own sign-in route leads to its two-step code route.",
+  },
 ];
 
 export function normalizedLines(source: string, products: readonly string[]) {

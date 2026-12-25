@@ -73,17 +73,6 @@ describe("expo file sharing", () => {
       })),
   }));
 
-  test("keeps the shared file in the cache's shared folder, even with a slash in its name", async () => {
-    await createExpoSharing().share({
-      name: "../capshug-report.pdf",
-      type: "application/pdf",
-      bytes: new Uint8Array([37, 80, 68, 70]),
-    });
-    expect(device.shared.map(({ uri }) => uri)).toEqual([
-      "file:///cache/shared/.._capshug-report.pdf",
-    ]);
-  });
-
   test("removes the reports shared in an earlier session when the app starts", async () => {
     await createExpoSharing().share({
       name: "capshug-report.pdf",

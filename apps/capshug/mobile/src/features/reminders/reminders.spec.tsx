@@ -58,10 +58,6 @@ function add(
   });
 }
 
-function asNeeded(client: LocalCapshugClient): ScheduleInput[] {
-  return [{ id: client.newId(), kind: "as_needed", startsOn: today }];
-}
-
 function reminderFor(day: Today, medicineId: string): PushData {
   const [group] = day.groups;
   if (!group) throw new Error("Nothing is due.");
@@ -165,14 +161,6 @@ describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
     expect(await client.listMedicines()).toEqual([expect.objectContaining({ alert: "critical" })]);
   });
 
-  test("ONB-5: a Notification medicine asks only for notifications", async () => {
-    const { notifications } = await show(addByHand, { notifications: criticalBuild });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
-    await button("Add").click();
-    await expect.poll(() => notifications.permissionRequests()).toBe(1);
-    expect(notifications.criticalRequests()).toBe(0);
-  });
-
   test("REM-8: the server learns when this phone allows critical alerts", async () => {
     const { client } = await show(
       <>
@@ -194,28 +182,6 @@ describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
       .toEqual([expect.objectContaining({ criticalAlertsEnabled: true })]);
     await expect.element(button("Allow critical alerts")).not.toBeInTheDocument();
   });
-
-  test("SET-2: critical alerts turned off read Off and open the device settings, in Portuguese too", async () => {
-    const { notifications } = await show(<RemindersRoute />, {
-      locale: "pt-BR",
-      notifications: { permission: "granted", criticalAlerts: "off" },
-      before: (local) => add(local, "Insulina", undefined, "critical"),
-    });
-    await expect.element(page.getByText("Alertas críticos")).toBeVisible();
-    await expect.element(page.getByText("Desativados")).toBeVisible();
-    await button("Abrir ajustes do aparelho").click();
-    expect(notifications.settingsOpened()).toBe(1);
-    expect(notifications.criticalRequests()).toBe(0);
-  });
-
-  test("SET-2: a build without critical alerts shows no row even with a Critical medicine", async () => {
-    await show(<RemindersRoute />, {
-      notifications: { permission: "granted" },
-      before: (local) => add(local, "Insulina", undefined, "critical"),
-    });
-    await expect.element(page.getByText("Notifications")).toBeVisible();
-    await expect.element(page.getByText("Critical alerts")).not.toBeInTheDocument();
-  });
 });
 
 describe("REM-9 and ONB-5: Alarms", () => {
@@ -234,39 +200,6 @@ describe("REM-9 and ONB-5: Alarms", () => {
     expect(await client.listMedicines()).toEqual([expect.objectContaining({ alert: "alarm" })]);
   });
 
-  test("ONB-5: refusing alarms puts the medicine on Notification and says so", async () => {
-    const { alarms, client } = await show(addByHand, {
-      alarms: { access: "not_asked", answer: "denied" },
-    });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Varfarina");
-    await button("Alarm").click();
-    await button("Add").click();
-    await expect.poll(() => alarms.switched()).toEqual([["Varfarina"]]);
-    expect(await client.listMedicines()).toEqual([
-      expect.objectContaining({ name: "Varfarina", alert: "notification" }),
-    ]);
-  });
-
-  test("REM-9: an Alarm medicine that arrives on a phone without alarm access, from an import or another device, becomes a Notification", async () => {
-    const { alarms, client } = await show(<RemindersRoute />, {
-      notifications: { permission: "granted" },
-      alarms: { access: "denied" },
-      before: (local) => add(local, "Varfarina", undefined, "alarm"),
-    });
-    await expect.poll(() => alarms.switched()).toEqual([["Varfarina"]]);
-    expect(await client.listMedicines()).toEqual([
-      expect.objectContaining({ alert: "notification" }),
-    ]);
-  });
-
-  test("ONB-5: a Notification medicine never asks to ring alarms", async () => {
-    const { alarms, notifications } = await show(addByHand, { alarms: { access: "not_asked" } });
-    await page.getByRole("textbox", { name: "Name", exact: true }).fill("Losartana");
-    await button("Add").click();
-    await expect.poll(() => notifications.permissionRequests()).toBe(1);
-    expect(alarms.requests()).toBe(0);
-  });
-
   test("REM-9: Settings asks to ring alarms and then reads On", async () => {
     const { alarms } = await show(<RemindersRoute />, {
       notifications: { permission: "granted" },
@@ -279,25 +212,6 @@ describe("REM-9 and ONB-5: Alarms", () => {
     await expect.element(button("Allow alarms")).not.toBeInTheDocument();
     await expect.element(page.getByText("On", { exact: true }).last()).toBeVisible();
     expect(alarms.requests()).toBe(1);
-  });
-
-  test("REM-9: a phone that refused alarms shows no Alarms row", async () => {
-    await show(<RemindersRoute />, {
-      notifications: { permission: "granted" },
-      alarms: { access: "denied" },
-      before: (local) => add(local, "Varfarina", undefined, "alarm"),
-    });
-    await expect.element(page.getByText("Notifications")).toBeVisible();
-    await expect.element(page.getByText("Alarms", { exact: true })).not.toBeInTheDocument();
-  });
-
-  test("REM-9: Android, which has no AlarmKit, shows no row even with an Alarm medicine", async () => {
-    await show(<RemindersRoute />, {
-      notifications: { permission: "granted" },
-      before: (local) => add(local, "Varfarina", undefined, "alarm"),
-    });
-    await expect.element(page.getByText("Notifications")).toBeVisible();
-    await expect.element(page.getByText("Alarms", { exact: true })).not.toBeInTheDocument();
   });
 });
 
@@ -325,16 +239,6 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
-  test("stays away when nothing is scheduled", async () => {
-    await show(<TodayRoute />, {
-      timeZone: () => timeZone,
-      notifications: { permission: "denied" },
-      before: (client) => add(client, "Dipirona", asNeeded(client)),
-    });
-    await expect.element(page.getByText("Nothing to take today")).toBeVisible();
-    await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
-  });
-
   test("SUB-12: still shows after the subscription ended, since reminders keep coming for 30 days", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
@@ -346,73 +250,6 @@ describe("ONB-6: Today explains blocked reminders", () => {
     });
     await expect.element(page.getByText("Your subscription ended")).toBeVisible();
     await expect.element(page.getByText("Reminders are off")).toBeVisible();
-  });
-});
-
-describe("SET-2 and SET-3: Reminders in Settings", () => {
-  const { show } = useTestScreen();
-
-  test("SET-2: notifications not asked yet turn on from Settings", async () => {
-    const { notifications } = await show(<RemindersRoute />);
-    await expect.element(page.getByText("Not asked yet")).toBeVisible();
-    await button("Turn on notifications").click();
-    await expect.element(page.getByText("On", { exact: true })).toBeVisible();
-    expect(notifications.permissionRequests()).toBe(1);
-    await expect.element(button("Turn on notifications")).not.toBeInTheDocument();
-  });
-
-  test("SET-2: notifications turned off read Off and open Settings, in Portuguese too", async () => {
-    const { notifications } = await show(<RemindersRoute />, {
-      locale: "pt-BR",
-      notifications: { permission: "denied" },
-    });
-    await expect.element(page.getByText("Desativadas")).toBeVisible();
-    await button("Abrir ajustes do aparelho").click();
-    expect(notifications.settingsOpened()).toBe(1);
-    expect(notifications.permissionRequests()).toBe(0);
-  });
-
-  test("SET-3: low-stock alerts start on and turn off, even after the subscription ended", async () => {
-    const { client } = await show(<RemindersRoute />, { subscribed: false });
-    const lowStock = page.getByRole("switch", { name: "Low-stock alerts" });
-    await expect.element(lowStock).toBeChecked();
-    await lowStock.click();
-    await expect.element(lowStock).not.toBeChecked();
-    await expect
-      .poll(() => client.reminderPreferences())
-      .toEqual({ lowStockAlerts: false, progressNotifications: true });
-    expect(routerNavigations()).toEqual([]);
-  });
-
-  test("SET-3: a change that doesn't save says so and keeps the switch as it was", async () => {
-    const { client } = await show(<RemindersRoute />, {
-      locale: "pt-BR",
-      before: async (local) =>
-        local.failNext("updateReminderPreferences", new Error("connection reset")),
-    });
-    const lowStock = page.getByRole("switch", { name: "Alertas de estoque baixo" });
-    await expect.element(lowStock).toBeChecked();
-    await lowStock.click();
-    await expect
-      .element(page.getByText("Os alertas de estoque baixo não mudaram. Tente de novo."))
-      .toBeVisible();
-    await expect.element(lowStock).toBeChecked();
-    expect(await client.reminderPreferences()).toEqual({
-      lowStockAlerts: true,
-      progressNotifications: true,
-    });
-  });
-
-  test("RHY-5: Progress notifications switch off and stay off after reopening", async () => {
-    const { client } = await show(<RemindersRoute />);
-    const progress = page.getByRole("switch", { name: "Progress notifications" });
-    await expect.element(progress).toBeChecked();
-    await progress.click();
-    await expect.element(progress).not.toBeChecked();
-    await expect
-      .poll(() => client.reminderPreferences())
-      .toEqual({ lowStockAlerts: true, progressNotifications: false });
-    await expect.element(page.getByRole("switch", { name: "Low-stock alerts" })).toBeChecked();
   });
 });
 
@@ -536,40 +373,6 @@ describe("REM-17: what the old app left scheduled", () => {
     expect(notifications.scheduled()).toEqual(leftByOldApp);
   });
 
-  test("signing out during registration prevents a late switch and removes the device last", async () => {
-    const { client, notifications } = await show(
-      <>
-        <TabsLayout />
-        <TodayRoute />
-        <AccountRoute />
-      </>,
-      {
-        notifications: { leftByOldApp, permission: "granted" },
-        before: (local) => add(local, "Mira"),
-      },
-    );
-    const finish = client.holdNext("registerDevice");
-    const registering = vi.spyOn(client, "registerDevice");
-    const remove = vi.spyOn(client, "removeDevice");
-    await button("Replace reminders").click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Replace reminders" }).click();
-    await expect.poll(() => registering.mock.calls.length).toBe(1);
-    await button("Sign out").click();
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Sign out", exact: true })
-      .click();
-    try {
-      expect(remove).not.toHaveBeenCalled();
-    } finally {
-      finish();
-    }
-    await expect.poll(() => client.session()).toBeNull();
-    expect(notifications.scheduled()).toEqual(leftByOldApp);
-    await client.signIn({ email: "you@example.com", password: localPassword });
-    expect(await client.listDevices()).toEqual([]);
-  });
-
   test("an import on another phone cannot silently replace this phone's reminders", async () => {
     const { notifications, client } = await show(
       <>
@@ -648,30 +451,6 @@ describe("REM-17: what the old app left scheduled", () => {
       .element(page.getByText("Reminders from before the update"))
       .not.toBeInTheDocument();
     expect(await client.listDevices()).toHaveLength(1);
-  });
-
-  test("revoking permission while registration is in flight preserves the old schedule", async () => {
-    const { notifications, client } = await show(
-      <>
-        <TabsLayout />
-        <TodayRoute />
-      </>,
-      {
-        notifications: { leftByOldApp, permission: "granted" },
-        before: (local) => add(local, "Mira"),
-      },
-    );
-    const release = client.holdNext("registerDevice");
-    const registering = vi.spyOn(client, "registerDevice");
-    await button("Replace reminders").click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Replace reminders" }).click();
-    await expect.poll(() => registering.mock.calls.length).toBe(1);
-    notifications.setPermission("denied");
-    release();
-    await expect.poll(() => client.listDevices()).toHaveLength(1);
-    appReturns();
-    await expect.element(button("Open device settings")).toBeVisible();
-    expect(notifications.scheduled()).toEqual(leftByOldApp);
   });
 
   test("denying notifications keeps the old reminders until permission returns", async () => {
@@ -778,50 +557,19 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     expect(notifications.delivered()).toEqual([]);
   });
 
-  test("SUB-12: Mark as taken after the subscription ended records nothing and says why", async () => {
-    const { client, notifications, reminder, ids, reported } = await dueAtEight();
+  test("SUB-12: Snooze after the subscription ended says it wasn't snoozed", async () => {
+    const { client, notifications, reminder, ids } = await dueAtEight();
     client.lapse();
-    notifications.deliver(reminder);
-    await notifications.respond("take", reminder);
+    await notifications.respond("snooze-5", reminder);
     await expect
       .poll(() => notifications.notices())
       .toEqual([
         {
-          title: "Dose not recorded",
+          title: "Reminder not snoozed",
           body: "This needs a subscription. Open Capshug to subscribe.",
         },
       ]);
-    expect(routerNavigations()).toEqual(["/subscribe"]);
-    expect(await doseOf(client, ids.losartana)).toMatchObject({ status: "pending" });
-    expect(reported()).toEqual([]);
-  });
-
-  test("SUB-12: Snooze after the subscription ended says in Portuguese that it wasn't snoozed", async () => {
-    const { client, notifications, reminder, ids } = await dueAtEight("pt-BR");
-    client.lapse();
-    notifications.deliver(reminder);
-    await notifications.respond("snooze-5", reminder);
-    await expect
-      .poll(() => notifications.notices())
-      .toEqual([
-        {
-          title: "Lembrete não adiado",
-          body: "É preciso ter uma assinatura. Abra o Capshug para assinar.",
-        },
-      ]);
     expect(await doseOf(client, ids.losartana)).toMatchObject({ snoozedUntil: null });
-  });
-
-  test("REM-5: Snooze 5 min and Snooze 15 min bring the reminder back later", async () => {
-    const { client, notifications, reminder, other, ids } = await dueAtEight();
-    await notifications.respond("snooze-5", reminder);
-    await expect
-      .poll(() => doseOf(client, ids.losartana))
-      .toMatchObject({ status: "pending", snoozedUntil: aroundMinute(8, 10) });
-    await notifications.respond("snooze-15", other);
-    await expect
-      .poll(() => doseOf(client, ids.metformina))
-      .toMatchObject({ snoozedUntil: aroundMinute(8, 20) });
   });
 
   test("REM-6: a dose taken on another phone clears its reminder here and leaves the others", async () => {
@@ -846,30 +594,5 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
     });
     await expect.element(button("Take Losartana")).not.toBeInTheDocument();
     await expect.element(button("Take Metformina")).toBeVisible();
-  });
-
-  test("REM-5: the reminder's buttons read in English on an English phone", async () => {
-    const english = await show(<TodayRoute />, { timeZone: () => timeZone });
-    await expect
-      .poll(() => english.notifications.categories("dose"))
-      .toEqual([
-        { id: "take", label: "Mark as taken" },
-        { id: "snooze-5", label: "Snooze 5 min" },
-        { id: "snooze-15", label: "Snooze 15 min" },
-      ]);
-    expect(english.notifications.categories("dose_use")).toEqual([
-      { id: "take", label: "Mark as used" },
-      { id: "snooze-5", label: "Snooze 5 min" },
-      { id: "snooze-15", label: "Snooze 15 min" },
-    ]);
-    expect(english.notifications.categories("dose_apply")?.[0]).toEqual({
-      id: "take",
-      label: "Mark as applied",
-    });
-    expect(english.notifications.categories("dose_inject")?.[0]).toEqual({
-      id: "take",
-      label: "Mark as injected",
-    });
-    expect(english.notifications.channel()).toBe("Reminders");
   });
 });

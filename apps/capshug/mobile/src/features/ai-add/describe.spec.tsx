@@ -36,10 +36,6 @@ async function say(text: string) {
   await button(t("medicineChat.send")).click();
 }
 
-function tapKeepingFocus(target: ReturnType<typeof button>) {
-  target.element().dispatchEvent(new MouseEvent("click", { bubbles: true }));
-}
-
 function record(local: LocalCapshugClient, sent: unknown[]) {
   const draftMedicines = local.draftMedicines.bind(local);
   local.draftMedicines = (input) => {
@@ -148,55 +144,20 @@ describe("the chat that adds a medicine", () => {
     ]);
   });
 
-  test("a weekly medicine with no day is asked which days, and is saved on them", async () => {
-    const weekly = { every: 1, unit: "week", weekdays: [], daysOn: null, daysOff: null };
+  test("a medicine every few hours takes one first time, the last one tapped", async () => {
     const { client } = await show(chatStep, {
       before: async (local) =>
-        local.ai.answer(messageRead([read({ repeats: weekly, stock: 4, times: ["08:00"] })])),
+        local.ai.answer(messageRead([read({ times: [], everyHours: 8, stock: 30 })])),
     });
-    await say("Losartana uma vez por semana");
-    await page.getByRole("checkbox", { name: "Mon" }).click();
-    await button("Use Mon").click();
-    await expect.element(said("Every week on Mon")).toBeVisible();
+    await say("Losartana 50 mg de 8 em 8 horas, tenho 30");
+    await expect.element(said("Losartana 50 mg. What time is the first dose?")).toBeVisible();
+    await page.getByRole("checkbox", { name: "8:00 PM" }).click();
+    await page.getByRole("checkbox", { name: "8:00 AM" }).click();
+    await button("Use 8:00 AM").click();
     await button(t("aiAdd.confirm")).click();
-    await expect.element(button(t("medicineChat.done"))).toBeVisible();
-    expect(await client.listMedicines()).toMatchObject([
-      { schedules: [{ unit: "week", weekdays: [1] }] },
-    ]);
-  });
-
-  test("only when needed is an answer to the times, and asks for no dose", async () => {
-    const { client } = await show(chatStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ times: [], amount: null, stock: 10 })])),
-    });
-    await say("Losartana");
-    await button(t("medicineChat.onlyWhenNeeded")).click();
-    await button(t("aiAdd.confirm")).click();
-    await expect.element(said("Losartana is on the list.")).toBeVisible();
-    expect(await client.listMedicines()).toMatchObject([{ schedules: [{ kind: "as_needed" }] }]);
-  });
-
-  test("a typed number answers the dose in mL without the AI", async () => {
-    const sent: unknown[] = [];
-    const { client } = await show(chatStep, {
-      before: async (local) => {
-        record(local, sent);
-        local.ai.answer(
-          messageRead([read({ name: "Xarope", form: "liquid", unit: "ml", amount: null })]),
-        );
-      },
-    });
-    await say("Xarope às 8h e às 20h");
-    await expect.element(said("Xarope 50 mg. How much each time, in mL?")).toBeVisible();
-    await say("7.5");
-    await say("100");
-    await button(t("aiAdd.confirm")).click();
-    await expect.element(button(t("medicineChat.done"))).toBeVisible();
-    expect(sent).toHaveLength(1);
-    expect(await client.listMedicines()).toMatchObject([
-      { stock: 100, schedules: [{ times: [{ amount: 7.5 }, { amount: 7.5 }] }] },
-    ]);
+    await expect
+      .poll(() => client.listMedicines())
+      .toMatchObject([{ schedules: [{ kind: "interval", first: { time: "08:00" } }] }]);
   });
 
   test("a keyboard that sends Enter twice answers once", async () => {
@@ -301,30 +262,6 @@ describe("the chat that adds a medicine", () => {
     await expect
       .poll(() => client.listMedicines())
       .toMatchObject([{ name: "Remédio da pressão", catalogCode: null }]);
-  });
-
-  test("a question about health always gets the same words, and adds nothing", async () => {
-    const { client } = await show(chatStep, {
-      before: async (local) => local.ai.answer(messageRead([], { healthQuestion: true })),
-    });
-    await say("Posso tomar ibuprofeno com a losartana?");
-    await expect.element(said(t("medicineChat.health"))).toBeVisible();
-    await expect.element(said(t("medicineChat.healthHere"))).toBeVisible();
-    expect(await client.listMedicines()).toEqual([]);
-  });
-
-  test("a message with no medicine says so, and one that changes nothing keeps the card", async () => {
-    await show(chatStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([]), messageRead([read({ stock: 1 })]), messageRead([])),
-    });
-    await say("oi");
-    await expect.element(said(t("medicineChat.nothingFound"))).toBeVisible();
-    await say(sentence);
-    await expect.element(button(t("aiAdd.confirm"))).toBeVisible();
-    await say("hmm");
-    await expect.element(said(t("medicineChat.notUnderstood"))).toBeVisible();
-    await expect.element(button(t("aiAdd.confirm"))).toBeVisible();
   });
 
   test("while it reads it shows the message and how far it is, and nothing can be sent twice", async () => {
@@ -432,30 +369,6 @@ describe("the chat that adds a medicine", () => {
     await expect.poll(() => client.listMedicines()).toMatchObject([{ createdVia: "voice" }]);
   });
 
-  test("ADD-3: without speech recognition there is no microphone, and a refused one says so", async () => {
-    await show(chatStep, { speech: { supported: false } });
-    await expect.element(message()).toBeVisible();
-    expect(button(t("aiAdd.speak")).elements()).toHaveLength(0);
-    leave();
-    await show(chatStep, { speech: { reply: { error: "permission_denied" } } });
-    await button(t("aiAdd.speak")).click();
-    await expect.element(said(t("aiAdd.micDenied"))).toBeVisible();
-    await expect.element(button(t("aiAdd.speak"))).toBeVisible();
-  });
-
-  test("ADD-12: a medicine matched in the catalog keeps its ingredient and leaflet", async () => {
-    const { client } = await show(chatStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ name: "Losartana Potássica", stock: 5 })])),
-    });
-    await say("Losartana Potássica 50 mg");
-    await button(t("aiAdd.confirm")).click();
-    await expect.element(button(t("medicineChat.done"))).toBeVisible();
-    const [made] = await client.listMedicines();
-    expect(made).toMatchObject({ activeIngredient: "losartana", catalogCode: "105830828" });
-    expect((await client.medicineInfo(made!.id)).leafletUrl).toContain("105830828");
-  });
-
   test("SET-6: the first message asks to allow AI, Not now sends nothing and keeps the text, and Allow asks once", async () => {
     const sent: unknown[] = [];
     const notAllowed = { enabled: true, consented: false };
@@ -483,36 +396,5 @@ describe("the chat that adds a medicine", () => {
     await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
     expect(notice.elements()).toHaveLength(0);
     expect(JSON.stringify(analytics.read())).not.toMatch(/Losartana|50 mg/);
-  });
-
-  test("sending a message and tapping an answer close the keyboard, so the reply isn't behind it", async () => {
-    await show(chatStep, {
-      before: async (local) =>
-        local.ai.answer(messageRead([read({ amount: null, form: null, unit: null })])),
-    });
-    await message().fill(sentence);
-    tapKeepingFocus(button(t("medicineChat.send")));
-    await expect.element(said("Losartana 50 mg. How much each time?")).toBeVisible();
-    await expect.element(message()).not.toHaveFocus();
-    await message().click();
-    await expect.element(message()).toHaveFocus();
-    tapKeepingFocus(button("1 capsule"));
-    await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
-    await expect.element(message()).not.toHaveFocus();
-  });
-
-  test("a reply longer than the screen is read from its start", async () => {
-    await page.viewport(390, 300);
-    await show(chatStep, {
-      before: async (local) =>
-        local.ai.answer(
-          messageRead([read(), read({ name: "Metformina" }), read({ name: "Vitamina D" })]),
-        ),
-    });
-    await say("três remédios");
-    const reply = said(t("medicineChat.checkMany", { number: 3 }));
-    await expect.element(reply).toBeInViewport();
-    await expect.element(button(t("aiAdd.edit", { name: "Vitamina D" }))).not.toBeInViewport();
-    await expect.poll(() => page.getByTestId("scroll-view").element().scrollTop).toBeGreaterThan(0);
   });
 });

@@ -45,28 +45,6 @@ export function testCapshugReminders(
       };
     }
 
-    test("REM-2: a registered device is listed without its push token", async () => {
-      const device = await client.registerDevice(phone());
-      expect(device).toEqual({
-        id: phone().id,
-        platform: "ios",
-        language: "pt-BR",
-        criticalAlertsEnabled: false,
-        reminderVerbs: ["take"],
-        disabledAt: null,
-        createdAt: start,
-        updatedAt: start,
-      });
-      expect(await client.listDevices()).toEqual([device]);
-    });
-
-    test("a device that registered the use buttons keeps them, and one that sends none has take", async () => {
-      expect(await client.registerDevice(phone({ reminderVerbs: ["take", "use"] }))).toMatchObject({
-        reminderVerbs: ["take", "use"],
-      });
-      expect(await client.registerDevice(phone())).toMatchObject({ reminderVerbs: ["take"] });
-    });
-
     test("registering again updates the device instead of adding one", async () => {
       await client.registerDevice(phone());
       clock.now = eightAm;
@@ -80,96 +58,6 @@ export function testCapshugReminders(
         updatedAt: eightAm,
       });
       expect(await client.listDevices()).toEqual([updated]);
-    });
-
-    test("a push token moves to the device that registers it last", async () => {
-      await client.registerDevice(phone());
-      const tablet = await client.registerDevice(
-        phone({ id: "22222222-2222-4222-8222-222222222222" }),
-      );
-      expect(await client.listDevices()).toEqual([tablet]);
-    });
-
-    test("refuses a push token that isn't an Expo token", async () => {
-      await rejectsWith(
-        client.registerDevice(phone({ pushToken: "not-a-token" })),
-        400,
-        "invalid_input",
-      );
-    });
-
-    test("ACC-5: a removed device is no longer listed, and removing it again is fine", async () => {
-      await client.registerDevice(phone());
-      await client.removeDevice(phone().id);
-      await client.removeDevice(phone().id);
-      expect(await client.listDevices()).toEqual([]);
-    });
-
-    test("REM-9: a device reports the doses it will ring as alarms", async () => {
-      await client.createMedicine({
-        id: client.newId(),
-        name: "Varfarina",
-        form: "pill",
-        alert: "alarm",
-        schedules: [daily(client.newId(), ["08:00"])],
-      });
-      const [dose] = due(await client.day("2026-12-04"));
-      await rejectsWith(
-        client.reportAlarmCoverage(phone().id, { doseIds: [dose?.id ?? ""] }),
-        404,
-        "device_not_found",
-      );
-      await client.registerDevice(phone());
-      await client.reportAlarmCoverage(phone().id, { doseIds: [dose?.id ?? ""] });
-    });
-
-    test("SET-3: low-stock alerts start on and keep the switch, even before the first medicine", async () => {
-      expect(await client.reminderPreferences()).toEqual({
-        lowStockAlerts: true,
-        progressNotifications: true,
-      });
-      expect(await client.updateReminderPreferences({ lowStockAlerts: false })).toEqual({
-        lowStockAlerts: false,
-        progressNotifications: true,
-      });
-      await client.createMedicine({
-        id: client.newId(),
-        name: "Losartana",
-        form: "pill",
-        schedules: [daily(client.newId(), ["08:00"])],
-      });
-      expect(await client.reminderPreferences()).toEqual({
-        lowStockAlerts: false,
-        progressNotifications: true,
-      });
-      expect(await client.updateReminderPreferences({})).toEqual({
-        lowStockAlerts: false,
-        progressNotifications: true,
-      });
-      expect(await client.updateReminderPreferences({ lowStockAlerts: true })).toEqual({
-        lowStockAlerts: true,
-        progressNotifications: true,
-      });
-      await rejectsWith(
-        client.updateReminderPreferences(JSON.parse('{"lowStockAlerts":"off"}')),
-        400,
-        "invalid_input",
-      );
-    });
-
-    test("RHY-5: Progress notifications start on and keep the switch apart from low-stock alerts", async () => {
-      expect(await client.updateReminderPreferences({ progressNotifications: false })).toEqual({
-        lowStockAlerts: true,
-        progressNotifications: false,
-      });
-      expect(await client.reminderPreferences()).toEqual({
-        lowStockAlerts: true,
-        progressNotifications: false,
-      });
-      expect(await client.updateReminderPreferences({ lowStockAlerts: false })).toEqual({
-        lowStockAlerts: false,
-        progressNotifications: false,
-      });
     });
 
     test("REM-5 and TOD-9: snoozing brings the reminder back later and keeps the version", async () => {

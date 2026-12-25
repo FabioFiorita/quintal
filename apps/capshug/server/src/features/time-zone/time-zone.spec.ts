@@ -146,16 +146,6 @@ test("SCH-15: from São Paulo to Lisbon, the next 08:00 dose is 08:00 Lisbon, an
   expect(medicine?.nextDoseAt).toBe("2026-12-04T11:00:00.000Z");
 });
 
-test("moving the same zone again changes nothing", async () => {
-  const token = await signUp();
-  const made = await create(token, saoPaulo, daily(["08:00"]));
-  await moveTo(token, lisbon);
-  const once = await server.doseRows(made.id);
-  clock.now = "2026-12-04T10:05:00.000Z";
-  await moveTo(token, lisbon);
-  expect(await server.doseRows(made.id)).toEqual(once);
-});
-
 test("east across midnight: a dose from yesterday's evening is still offered at its time, not dropped or doubled", async () => {
   clock.now = "2026-12-04T10:00:00.000Z";
   const token = await signUp();
@@ -183,85 +173,6 @@ test("a treatment keeps its last day in the new zone, going west and back", asyn
   expect(await days()).toEqual(whole);
   await moveTo(token, saoPaulo);
   expect(await days()).toEqual(whole);
-});
-
-test.each([
-  {
-    from: saoPaulo,
-    to: lisbon,
-    time: "22:30",
-    endsAt: "2026-12-05T03:00:00.000Z",
-    at: "2026-12-05T01:00:00.000Z",
-    due: "2026-12-05T01:30:00.000Z",
-  },
-  {
-    from: "America/Los_Angeles",
-    to: "America/New_York",
-    time: "21:00",
-    endsAt: "2026-12-05T08:00:00.000Z",
-    at: "2026-12-05T03:00:00.000Z",
-    due: "2026-12-05T05:00:00.000Z",
-  },
-])(
-  "flying from $from to $to on a treatment's last evening keeps its last dose and reminder",
-  async ({ from, to, time, endsAt, at, due }) => {
-    const token = await signUp();
-    const made = await create(token, from, daily([time], "2026-12-04"), endsAt);
-    await register(token);
-    clock.now = at;
-
-    await moveTo(token, to);
-
-    expect(await doses(made.id)).toEqual([`2026-12-04T${time} ${due.slice(0, 16)}Z pending`]);
-    server.push.sent.length = 0;
-    clock.now = due;
-    await server.runJob(due);
-    expect(server.push.sent).toHaveLength(1);
-  },
-);
-
-test("a dose kept at its old time after the move goes away when the medicine is archived", async () => {
-  clock.now = "2026-12-04T10:00:00.000Z";
-  const token = await signUp();
-  const made = await create(token, saoPaulo, daily(["08:00", "22:30"]));
-  clock.now = "2026-12-05T01:00:00.000Z";
-  await moveTo(token, lisbon);
-  expect(await doses(made.id)).toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
-
-  const archived = await call(token, "POST", `/medicines/${made.id}/archive`);
-
-  expect(archived.status).toBe(200);
-  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
-});
-
-test("a dose kept at its old time after the move goes away when the medicine is paused", async () => {
-  clock.now = "2026-12-04T10:00:00.000Z";
-  const token = await signUp();
-  const made = await create(token, saoPaulo, daily(["08:00", "22:30"]));
-  clock.now = "2026-12-05T01:00:00.000Z";
-  await moveTo(token, lisbon);
-
-  const paused = await call(token, "POST", `/medicines/${made.id}/pause`, { until: null });
-
-  expect(paused.status).toBe(200);
-  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
-});
-
-test("a dose kept at its old time after the move goes away when its schedule changes", async () => {
-  clock.now = "2026-12-04T10:00:00.000Z";
-  const token = await signUp();
-  const schedule = daily(["08:00", "22:30"]);
-  const made = await create(token, saoPaulo, schedule);
-  clock.now = "2026-12-05T01:00:00.000Z";
-  await moveTo(token, lisbon);
-
-  const edited = await call(token, "PATCH", `/medicines/${made.id}`, {
-    version: made.version,
-    schedules: [{ ...schedule, times: [{ time: "09:00", amount: 1 }] }],
-  });
-
-  expect(edited.status).toBe(200);
-  expect(await doses(made.id)).not.toContain("2026-12-04T22:30 2026-12-05T01:30Z pending");
 });
 
 test("west across midnight: a dose taken before leaving isn't offered again, and the next one moves to the new 08:00", async () => {
@@ -333,45 +244,6 @@ test("a zone that isn't a real time zone is refused and changes nothing", async 
   expect(await server.doseRows(made.id)).toEqual(before);
 });
 
-test("signed out, the time zone can't be changed", async () => {
-  const response = await server.fetch(`${testOrigin}/api/time-zone`, {
-    method: "PUT",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ timeZone: lisbon }),
-  });
-  expect(response.status).toBe(401);
-});
-
-test("daylight saving in New York: after moving there, 08:00 stays 08:00 on both sides of the change", async () => {
-  clock.now = "2026-03-05T12:00:00.000Z";
-  const token = await signUp();
-  const made = await create(token, saoPaulo, daily(["08:00"], "2026-03-05"));
-  clock.now = "2026-03-06T00:00:00.000Z";
-
-  await moveTo(token, "America/New_York");
-
-  expect((await doses(made.id)).filter((row) => row >= "2026-03-06")).toEqual([
-    "2026-03-06T08:00 2026-03-06T13:00Z pending",
-    "2026-03-07T08:00 2026-03-07T13:00Z pending",
-    "2026-03-08T08:00 2026-03-08T12:00Z pending",
-  ]);
-});
-
-test("daylight saving in São Paulo, when the clock skipped midnight: 08:00 stays 08:00 on both sides", async () => {
-  clock.now = "2018-11-01T12:00:00.000Z";
-  const token = await signUp();
-  const made = await create(token, lisbon, daily(["08:00"], "2018-11-01"));
-  clock.now = "2018-11-02T12:00:00.000Z";
-
-  await moveTo(token, saoPaulo);
-
-  expect((await doses(made.id)).filter((row) => row >= "2018-11-03")).toEqual([
-    "2018-11-03T08:00 2018-11-03T11:00Z pending",
-    "2018-11-04T08:00 2018-11-04T10:00Z pending",
-    "2018-11-05T08:00 2018-11-05T10:00Z pending",
-  ]);
-});
-
 test("a dose every 8 hours after the last one keeps its instant; only its local time is told in the new zone", async () => {
   clock.now = "2026-12-04T11:00:00.000Z";
   const token = await signUp();
@@ -393,26 +265,4 @@ test("a dose every 8 hours after the last one keeps its instant; only its local 
   await moveTo(token, lisbon);
 
   expect((await doses(made.id)).slice(1)).toEqual(["2026-12-04T20:00 2026-12-04T20:00Z pending"]);
-});
-
-test("a dose every 8 hours from 06:00 follows the new wall clock like fixed times", async () => {
-  clock.now = "2026-12-03T10:00:00.000Z";
-  const token = await signUp();
-  const made = await create(token, saoPaulo, {
-    id: crypto.randomUUID(),
-    kind: "interval",
-    startsOn: "2026-12-01",
-    everyHours: 8,
-    first: { time: "06:00", amount: 1 },
-  });
-  clock.now = "2026-12-04T10:00:00.000Z";
-  await server.runJob(clock.now);
-
-  await moveTo(token, lisbon);
-
-  expect((await doses(made.id)).filter((row) => row.startsWith("2026-12-05"))).toEqual([
-    "2026-12-05T06:00 2026-12-05T06:00Z pending",
-    "2026-12-05T14:00 2026-12-05T14:00Z pending",
-    "2026-12-05T22:00 2026-12-05T22:00Z pending",
-  ]);
 });

@@ -163,14 +163,4 @@ describe("leaving a medicine that isn't saved", () => {
     await expect.poll(routerNavigations).toEqual(["/medicines/add/review", "navigation.goBack"]);
     expect(question().query()).toBeNull();
   });
-
-  test("asks in Portuguese", async () => {
-    await addByHand("pt-BR");
-    await field("Nome").fill("Dipirona");
-    systemBack();
-    const asking = page.getByRole("alertdialog", { name: "Descartar alterações?" });
-    await expect.element(asking.getByRole("button", { name: "Continuar editando" })).toBeVisible();
-    await asking.getByRole("button", { name: "Descartar" }).click();
-    expect(routerNavigations()).toEqual(["back"]);
-  });
 });

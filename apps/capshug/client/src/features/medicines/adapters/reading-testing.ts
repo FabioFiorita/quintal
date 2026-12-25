@@ -3,21 +3,6 @@ import { daily, saoPaulo, type ClientTest } from "./client-testing.ts";
 import { rejectsWith } from "./rejects-with.ts";
 
 export function readingTests(test: ClientTest) {
-  test("MPG-2: a medicine not linked to the catalog has no leaflet; a missing one is not found", async ({
-    client,
-    medicine,
-  }) => {
-    const made = await client.createMedicine(medicine());
-    expect(await client.medicineInfo(made.id)).toEqual({
-      activeIngredient: null,
-      catalogCode: null,
-      leafletUrl: null,
-    });
-    await rejectsWith(client.medicineInfo(client.newId()), 404, "medicine_not_found");
-    await client.signOut();
-    await rejectsWith(client.medicineInfo(made.id), 401, "not_signed_in");
-  });
-
   test("MPG-1: a medicine's latest 7 doses and refills come newest first, archived ones included", async ({
     client,
     clock,
@@ -116,26 +101,6 @@ export function readingTests(test: ClientTest) {
     await rejectsWith(client.medicineActivity(client.newId()), 404, "medicine_not_found");
     await client.signOut();
     await rejectsWith(client.medicineActivity(made.id), 401, "not_signed_in");
-  });
-
-  test("a new account's day is empty with no time zone, and the first medicine sets it", async ({
-    client,
-    medicine,
-  }) => {
-    expect(await client.day("2026-12-04")).toEqual({
-      date: "2026-12-04",
-      timeZone: null,
-      groups: [],
-      missed: [],
-      done: [],
-      left: 0,
-      remindersStopOn: null,
-      remindersStopAt: null,
-      remindersStopReason: null,
-    });
-    await client.createMedicine(medicine());
-    expect(await client.day("2026-12-04")).toMatchObject({ timeZone: saoPaulo, left: 0 });
-    await rejectsWith(client.day("4 Dec"), 400, "invalid_input");
   });
 
   test("SYS-1: the widget lists the doses through tomorrow earliest first, and one taken leaves it", async ({

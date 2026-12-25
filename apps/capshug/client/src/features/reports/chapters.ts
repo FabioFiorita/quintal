@@ -16,7 +16,7 @@ export function useRhythmProfile() {
   return useQuery(rhythmProfileQueryOptions(useCapshugClient()));
 }
 
-export async function writeChapterSentences(
+async function writeChapterSentences(
   client: CapshugClient,
   chapter: RhythmChapter,
 ): Promise<RhythmChapter> {

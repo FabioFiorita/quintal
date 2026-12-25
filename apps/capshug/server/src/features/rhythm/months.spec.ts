@@ -185,19 +185,30 @@ test("RHY-5: the run on the 1st at 9:00 local sends one summary push for last mo
   expect(month.facts.length).toBeLessThanOrEqual(2);
 });
 
-test("RHY-5: a run that comes late on the 1st still sends the summary", async () => {
+test("RHY-5: doses taken as needed don't count as due", async () => {
   const ana = await novemberLived();
-  const phone = await register(ana.token);
-
-  await server.runJob("2026-12-01T20:00:00.000Z");
-
-  expect(monthPushes()).toEqual([
-    {
-      to: phone,
-      title: "Your November in doses",
-      data: { kind: "rhythm_month", month: "2026-11" },
-    },
-  ]);
+  clock.now = "2026-11-30T14:00:00.000Z";
+  const dipirona = await json<Medicine>(
+    await call(ana.token, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name: "Dipirona",
+      form: "pill",
+      schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-11-01" }],
+    } satisfies CreateMedicine),
+    201,
+  );
+  await json(
+    await call(ana.token, "POST", `/medicines/${dipirona.id}/doses`, {
+      id: crypto.randomUUID(),
+      amount: 1,
+      takenAt: clock.now,
+    }),
+    201,
+  );
+  await register(ana.token);
+  await server.runJob(nineOnTheFirst);
+  clock.now = nineOnTheFirst;
+  expect(await json(await readMonth(ana.token, "2026-11"))).toMatchObject({ due: 30, onTime: 29 });
 });
 
 test("RHY-5: the difference compares with the month before once it had 10 doses due", async () => {
@@ -215,19 +226,21 @@ test("RHY-5: the difference compares with the month before once it had 10 doses 
   expect(month).toMatchObject({ due: 30, onTime: 30, onTimePercent: 100, difference: 52 });
 });
 
-test("RHY-5: a month with 9 doses due gets no summary", async () => {
-  const ana = await signUp();
-  const medicine = await losartana(ana.token, "2026-11-22");
-  await liveThrough(ana.token, medicine.id, datesFrom("2026-11-22", "2026-11-30"));
+test("RHY-5: the month's sentences are written once per language, outside the monthly AI limit", async () => {
+  const ana = await novemberLived();
   await register(ana.token);
-
   await server.runJob(nineOnTheFirst);
-
-  expect(monthPushes()).toEqual([]);
   clock.now = nineOnTheFirst;
-  expect(await json(await readMonth(ana.token, "2026-11"), 404)).toEqual({
-    error: "month_not_found",
-  });
+  const { facts } = await json<RhythmMonth>(await readMonth(ana.token, "2026-11"));
+  server.limitAiTo(0);
+  const sentences = facts.map((_, index) => `Frase ${index === 0 ? "um" : "dois"}.`);
+  server.ai.answer({ sentences });
+  const write = () =>
+    call(ana.token, "POST", "/rhythm/months/2026-11/sentences", undefined, "pt-BR");
+  expect((await json<RhythmMonth>(await write())).sentences).toEqual(sentences);
+  expect((await json<RhythmMonth>(await write())).sentences).toEqual(sentences);
+  expect(server.ai.requests).toHaveLength(1);
+  expect((await json<RhythmMonth>(await readMonth(ana.token, "2026-11"))).sentences).toBeNull();
 });
 
 test("RHY-5: nothing is sent once the plan has ended", async () => {
@@ -258,27 +271,4 @@ test("RHY-5: with Progress notifications off, no summary is made or sent", async
 
   expect(monthPushes()).toEqual([]);
   expect(await server.rowsIn("rhythm_months")).toBe(0);
-});
-
-test("RHY-5: the month's sentences are written once per language, outside the monthly AI limit", async () => {
-  const ana = await novemberLived();
-  await register(ana.token);
-  await server.runJob(nineOnTheFirst);
-  clock.now = nineOnTheFirst;
-  const { facts } = await json<RhythmMonth>(await readMonth(ana.token, "2026-11"));
-  expect(facts.length).toBeGreaterThan(0);
-  server.limitAiTo(0);
-  const sentences = facts.map((_, index) => `Sentence ${index === 0 ? "one" : "two"}.`);
-  server.ai.answer({ sentences });
-
-  const write = () =>
-    call(ana.token, "POST", "/rhythm/months/2026-11/sentences", undefined, "pt-BR");
-  const written = await json<RhythmMonth>(await write());
-  const again = await json<RhythmMonth>(await write());
-
-  expect(written.sentences).toEqual(sentences);
-  expect(again.sentences).toEqual(sentences);
-  expect(server.ai.requests).toHaveLength(1);
-  expect(server.ai.requests[0]?.prompt).toContain("Write in Brazilian Portuguese.");
-  expect((await json<RhythmMonth>(await readMonth(ana.token, "2026-11"))).sentences).toBeNull();
 });

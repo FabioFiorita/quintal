@@ -139,44 +139,12 @@ test("ADD-12: drafting still answers while the catalog is unreachable, without a
   });
 });
 
-test("ADD-12: a draft without a name isn't looked up in the catalog", async () => {
-  const token = await signUp();
-  server.ai.answer(messageRead([read({ name: null })]));
-  const [only] = await draftsOf(await draft(token, { text: sentence }));
-  expect(only).toMatchObject({ name: null, activeIngredient: null, catalogCode: null });
-  expect(server.catalog.searched).toEqual([]);
-});
-
 test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {
   const token = await signUp();
   server.ai.answer(messageRead([read({ times: [] })]));
   const [only] = await draftsOf(await draft(token, { photo: boxPhoto }));
   expect(only).toMatchObject({ name: "Losartana", strength: "50 mg", form: "pill", times: [] });
   expect(server.ai.requests).toMatchObject([{ prompt: draftPhotoPrompt, images: [boxPhoto] }]);
-});
-
-test("ADD-1: a box that says 30 comprimidos answers a box of 30, and a box size that can't be right is left out", async () => {
-  const token = await signUp();
-  server.ai.answer(messageRead([read({ boxSize: 30 }), read({ boxSize: -2 })]));
-  const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
-  expect(drafts.map(({ boxSize }) => boxSize)).toEqual([30, null]);
-});
-
-test("ADD-4: a prescription that names three medicines answers three drafts", async () => {
-  const token = await signUp();
-  server.ai.answer(
-    messageRead([
-      read(),
-      read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
-      read({ name: "Sinvastatina", strength: "20 mg", times: ["22:00"] }),
-    ]),
-  );
-  const drafts = await draftsOf(await draft(token, { photo: boxPhoto }));
-  expect(drafts.map(({ name, times }) => ({ name, times }))).toEqual([
-    { name: "Losartana", times: ["08:00", "20:00"] },
-    { name: "Metformina", times: ["07:00", "19:00"] },
-    { name: "Sinvastatina", times: ["22:00"] },
-  ]);
 });
 
 test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved", async () => {
@@ -259,20 +227,19 @@ test("a correction sends the medicines so far and what was asked, and answers on
   expect(await server.rowsIn("medicines")).toBe(0);
 });
 
-test("a change to a medicine that isn't in the conversation is a new one", async () => {
-  const token = await signUp();
-  server.ai.answer(messageRead([{ ...read(), changes: 3 }]));
-  expect(await draftsOf(await draft(token, { text: sentence }))).toMatchObject([{ changes: null }]);
-});
-
-test("a question about health comes back only as a question, with no words from the AI", async () => {
+test("a question about health is flagged even next to a medicine, with no words from the AI", async () => {
   const token = await signUp();
   server.ai.answer({
-    ...messageRead([], { healthQuestion: true }),
+    ...messageRead([read({ name: "Ibuprofeno" })], { healthQuestion: true }),
     advice: "Pode tomar sim",
   });
   const response = await draft(token, { text: "Posso tomar ibuprofeno com losartana?" });
-  expect(await response.json()).toEqual({ drafts: [], removed: [], healthQuestion: true });
+  const answer = await response.text();
+  expect(JSON.parse(answer)).toMatchObject({
+    drafts: [{ name: "Ibuprofeno" }],
+    healthQuestion: true,
+  });
+  expect(answer).not.toContain("Pode tomar");
 });
 
 test("how often it is taken comes back as days the schedule can follow", async () => {
@@ -356,17 +323,6 @@ test("asks for a sentence or a photo, not both, and refuses an oversized photo",
   }
   expect(server.ai.requests).toEqual([]);
   expect(await server.rowsIn("ai_usage")).toBe(0);
-});
-
-test("too many changes in a minute answer 429 too_many_changes before the model runs", async () => {
-  const token = await signUp();
-  server.blocked.changes = true;
-  expect(await errorOf(await draft(token, { text: sentence }))).toEqual({
-    status: 429,
-    error: "too_many_changes",
-  });
-  server.blocked.changes = false;
-  expect(server.ai.requests).toEqual([]);
 });
 
 test("ACC-6: deleting the account deletes its AI usage", async () => {

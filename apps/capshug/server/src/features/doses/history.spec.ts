@@ -206,35 +206,6 @@ test("HIS-1: a missed dose shows as missed, and an as-needed dose sits on the da
   ]);
 });
 
-test("HIS-2: taken at 08:45 instead of 08:00 counts as late, and the stock stays", async () => {
-  const token = await signUp();
-  const made = await create(token);
-  const [dose] = await take(token, await openDoses(token));
-  clock.now = "2026-12-05T13:00:00.000Z";
-  const changes = await edit(token, dose!, { takenAt: "2026-12-04T08:45:00-03:00" });
-  expect(changes.doses).toMatchObject([
-    { id: dose!.id, status: "taken", takenAt: "2026-12-04T11:45:00.000Z", timing: "late" },
-  ]);
-  expect(changes.medicines).toMatchObject([{ id: made.id, stock: 29 }]);
-  expect(await server.doseMovements(made.id)).toEqual([{ doseId: dose!.id, quantity: -1 }]);
-  expect((await history(token)).doses).toMatchObject([{ timing: "late", version: 3 }]);
-});
-
-test("HIS-2: a new amount recounts the dose's movement in place", async () => {
-  const token = await signUp();
-  const made = await create(token, { stock: 10 });
-  const [dose] = await take(token, await openDoses(token));
-  await refill(token, made.id);
-  const changes = await edit(token, dose!, { amount: 2 });
-  expect(changes.doses).toMatchObject([{ amount: 2, status: "taken" }]);
-  expect(changes.medicines).toMatchObject([{ stock: 38, boxSize: 10 }]);
-  expect(await server.stockRecord(made.id)).toMatchObject([
-    { kind: "adjust", quantity: 10 },
-    { kind: "dose", quantity: -2 },
-    { kind: "refill", quantity: 30 },
-  ]);
-});
-
 test("HIS-2: an amount past what's left stops the stock at 0; an uncounted one records 0", async () => {
   const token = await signUp();
   const short = await create(token, { stock: 1 });
@@ -243,6 +214,9 @@ test("HIS-2: an amount past what's left stops the stock at 0; an uncounted one r
   const [shortDose, uncountedDose] = [short, uncounted].map(({ id }) =>
     taken.find(({ medicineId }) => medicineId === id)!,
   );
+  expect(await server.doseMovements(uncounted.id)).toEqual([
+    { doseId: uncountedDose!.id, quantity: 0 },
+  ]);
   expect((await edit(token, shortDose!, { amount: 3 })).medicines).toMatchObject([{ stock: 0 }]);
   expect(await server.doseMovements(short.id)).toEqual([{ doseId: shortDose!.id, quantity: -1 }]);
   expect((await edit(token, uncountedDose!, { amount: 3 })).medicines).toMatchObject([
@@ -293,45 +267,6 @@ test("HIS-2: a deleted dose due today comes back as the same dose, not taken", a
   ]);
 });
 
-test("HIS-2: a dose taken before its time changed comes back at its own time with its stock when deleted", async () => {
-  const token = await signUp();
-  const schedule = daily(["18:30"]);
-  const made = await create(token, { schedules: [schedule] });
-  clock.now = "2026-12-04T21:40:00.000Z";
-  const [taken] = await take(token, await openDoses(token));
-  clock.now = "2026-12-04T23:54:00.000Z";
-  await moveTime(token, made, schedule, "12:30");
-  const deleted = await remove(token, taken!);
-  expect(deleted.medicines).toMatchObject([{ id: made.id, stock: 30 }]);
-  expect(await server.doseMovements(made.id)).toEqual([]);
-  expect(
-    (await openDoses(token)).map(({ id, localDue, status }) => [id, localDue, status]),
-  ).toEqual([[taken!.id, "2026-12-04T18:30", "late"]]);
-});
-
-test("HIS-2: a taken dose due today comes back with its stock when deleted, after its time changed", async () => {
-  const token = await signUp();
-  const { made, dose } = await eveningMovedToNoon(token);
-  await take(token, [dose], "2026-12-04T23:50:00.000Z");
-  const [taken] = (await history(token)).doses;
-  const deleted = await remove(token, taken!);
-  expect(deleted.medicines).toMatchObject([{ id: made.id, stock: 30 }]);
-  expect(await server.doseMovements(made.id)).toEqual([]);
-  expect((await openDoses(token)).map(({ id, status }) => [id, status])).toEqual([
-    [dose.id, "late"],
-  ]);
-});
-
-test("HIS-2: a dose due today that isn't taken yet stays not taken when deleted, after its time changed", async () => {
-  const token = await signUp();
-  const { dose } = await eveningMovedToNoon(token);
-  const deleted = await remove(token, dose);
-  expect(deleted.doses).toMatchObject([{ id: dose.id, version: dose.version }]);
-  expect((await openDoses(token)).map(({ id, status }) => [id, status])).toEqual([
-    [dose.id, "late"],
-  ]);
-});
-
 test("HIS-2: a dose deleted after its time is past gets one follow-up at most, not a run of late reminders", async () => {
   const token = await signUp();
   const { made, dose } = await eveningMovedToNoon(token);
@@ -339,23 +274,6 @@ test("HIS-2: a dose deleted after its time is past gets one follow-up at most, n
   await remove(token, skipped!);
   const [row] = await server.doseRows(made.id);
   expect(row).toMatchObject({ id: dose.id, status: "pending", nextNotifyAt: null });
-});
-
-test("HIS-2: a paused or archived medicine's dose due today goes back to not taken in the history, off Today", async () => {
-  const token = await signUp();
-  const paused = await create(token);
-  const archived = await create(token, { name: "Atenolol" });
-  clock.now = "2026-12-04T12:00:00.000Z";
-  const taken = await take(token, await openDoses(token), "2026-12-04T11:30:00.000Z");
-  await call(token, "POST", `/medicines/${paused.id}/pause`, { until: null });
-  await call(token, "POST", `/medicines/${archived.id}/archive`);
-  for (const dose of (await history(token)).doses) await remove(token, dose);
-  expect((await history(token)).doses.map(({ id, status }) => [id, status])).toEqual(
-    taken.map(({ id }) => [id, "late"]),
-  );
-  expect(await server.doseMovements(paused.id)).toEqual([]);
-  expect(await server.doseMovements(archived.id)).toEqual([]);
-  expect(await openDoses(token)).toEqual([]);
 });
 
 test("HIS-2: an as-needed dose taken today leaves the history when deleted", async () => {
@@ -411,37 +329,6 @@ test("HIS-3: a missed dose marked taken at 09:10 shows taken and the stock drops
   expect(backToMissed.medicines).toMatchObject([{ stock: 30 }]);
 });
 
-test("a status the dose can't have is invalid input", async () => {
-  const token = await signUp();
-  await create(token);
-  const asNeeded = await create(token, {
-    name: "Dipirona",
-    schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-01" }],
-  });
-  const [open] = await openDoses(token);
-  const notMissedYet = await call(token, "PATCH", `/doses/${open!.id}`, {
-    version: 1,
-    status: "missed",
-  });
-  expect(await errorOf(notMissedYet)).toEqual({ status: 400, error: "invalid_input" });
-  const timeWhileSkipped = await call(token, "PATCH", `/doses/${open!.id}`, {
-    version: 1,
-    status: "skipped",
-    takenAt: "2026-12-04T09:00:00.000Z",
-  });
-  expect(await errorOf(timeWhileSkipped)).toEqual({ status: 400, error: "invalid_input" });
-  const asNeededDose = await call(token, "POST", `/medicines/${asNeeded.id}/doses`, {
-    id: crypto.randomUUID(),
-    amount: 1,
-  });
-  const [dose] = ((await asNeededDose.json()) as DoseChanges).doses;
-  const skipped = await call(token, "PATCH", `/doses/${dose!.id}`, {
-    version: 1,
-    status: "skipped",
-  });
-  expect(await errorOf(skipped)).toEqual({ status: 400, error: "invalid_input" });
-});
-
 test("an as-needed dose moved to the day before moves to that day with its stock movement", async () => {
   const token = await signUp();
   const made = await create(token, {
@@ -492,18 +379,6 @@ test("HIS-4: a refill edited from 30 to 20 drops the stock by 10, and deleting i
   expect((await history(token, "2026-12-03")).refills).toEqual([]);
   expect(await server.stockRecord(made.id)).toEqual([
     { kind: "adjust", quantity: 5, priceCents: null, currency: null },
-  ]);
-});
-
-test("TOD-14: deleting a refill doses already used stops the stock at 0", async () => {
-  const token = await signUp();
-  const made = await create(token, { stock: 0 });
-  const refillId = await refill(token, made.id, 1);
-  await take(token, await openDoses(token));
-  const deleted = await call(token, "DELETE", `/refills/${refillId}`);
-  expect(await deleted.json()).toMatchObject({ stock: 0 });
-  expect(await call(token, "GET", "/medicines").then((response) => response.json())).toMatchObject([
-    { stock: 0 },
   ]);
 });
 

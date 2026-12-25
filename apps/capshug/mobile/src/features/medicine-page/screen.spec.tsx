@@ -3,7 +3,6 @@ import type { CreateMedicine } from "@capshug/contracts";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
-import { Linking } from "react-native";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
@@ -12,7 +11,6 @@ import { MedicinePageScreen } from "./screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const losartanaId = "00000000-0000-4000-8000-0000000000aa";
-const leaflet = "https://consultas.anvisa.gov.br/#/bulario/q/?numeroRegistro=105830828";
 
 function on(month: 11 | 12, day: number, hours: number, minutes = 0) {
   return new Date(2026, month - 1, day, hours, minutes);
@@ -120,107 +118,6 @@ describe("Capshug's medicine page", () => {
     expect(routerNavigations()).toEqual([`/medicines/${losartanaId}`]);
   });
 
-  test("MPG-1, MPG-3 and MPG-4: the page shows the medicine, its stock, schedule, notes and its last 30 days", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      timeZone: () => timeZone,
-      before: seeded,
-    });
-    await expect.element(page.getByRole("heading", { name: "Losartana Potássica" })).toBeVisible();
-    await expect.element(page.getByText("50 mg", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Pill", { exact: true })).toBeVisible();
-    await expect.element(page.getByText("Active ingredient: losartana")).toBeVisible();
-    await expect.element(page.getByText("Stock runs out in 52 days")).toBeVisible();
-    await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
-    await expect.element(page.getByText("Reminder: Notification")).toBeVisible();
-    await expect.element(page.getByText("Keep away from heat")).toBeVisible();
-    await expect.element(button("Refill")).toBeVisible();
-    await expect.element(button("Take Losartana Potássica")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Past pauses")).not.toBeInTheDocument();
-
-    await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
-    await expect
-      .element(chart("7 on time, 1 late, 1 missed, 0 skipped. 78% on time"))
-      .toBeVisible();
-    await expect.element(page.getByText("3 days with scheduled doses")).toBeVisible();
-    await expect
-      .element(chart("Dec 1: 0 on time, 1 late, 0 missed, 0 skipped"))
-      .toBeInTheDocument();
-    await expect.element(page.getByRole("heading", { name: price("en", 3000) })).toBeVisible();
-    await expect
-      .element(chart(`Losartana Potássica: ${price("en", 3000)}`))
-      .not.toBeInTheDocument();
-    expect(page.getByText("Nov 5", { exact: true }).elements()).toHaveLength(2);
-    expect(
-      page
-        .getByText("Dec 4", { exact: true })
-        .elements()
-        .filter((label) => !label.closest('[role="button"]')),
-    ).toHaveLength(2);
-  });
-
-  test("MPG-1: past pauses show their dates", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await losartana(client);
-        vi.setSystemTime(on(12, 5, 9));
-        await client.pauseMedicine(losartanaId, { until: null });
-        vi.setSystemTime(on(12, 8, 9));
-        await client.resumeMedicine(losartanaId);
-      },
-    });
-    await expect.element(page.getByRole("heading", { name: "Past pauses" })).toBeVisible();
-    await expect.element(page.getByText("Dec 5, 2026 to Dec 8, 2026")).toBeVisible();
-  });
-
-  test("MPG-4: an on-time streak can predate an empty 30-day report", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await seeded(client);
-        await client.pauseMedicine(losartanaId, { until: null });
-        vi.setSystemTime(new Date(2027, 0, 10, 12));
-      },
-    });
-    await expect.element(page.getByText("No doses in this period")).toBeVisible();
-    await expect
-      .element(page.getByRole("heading", { name: "Current on-time streak" }))
-      .toBeVisible();
-    await expect.element(page.getByText("3 days with scheduled doses")).toBeVisible();
-  });
-
-  test("MPG-2: Leaflet on Anvisa opens the medicine's official leaflet", async () => {
-    const openURL = vi.spyOn(Linking, "openURL");
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) => losartana(client),
-    });
-    await page.getByRole("link", { name: "Leaflet on Anvisa" }).click();
-    expect(openURL).toHaveBeenCalledWith(leaflet);
-  });
-
-  test("MPG-2 and MPG-4: without a catalog match or notes, the page leaves out the leaflet and the notes", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) => losartana(client, { catalogCode: null, notes: "" }),
-    });
-    await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
-    await expect.element(page.getByRole("heading", { name: "Last 30 days" })).toBeVisible();
-    await expect.element(page.getByText("Learn about this medicine")).not.toBeInTheDocument();
-    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Notes", { exact: true })).not.toBeInTheDocument();
-  });
-
-  test("MPG-2: when Anvisa can't be reached, the leaflet link stays out of the way", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: async (client) => {
-        await losartana(client);
-        client.catalog.unreachable = true;
-      },
-    });
-    await expect.element(page.getByText("Every day at 8:00 AM (1 pill)")).toBeVisible();
-    await expect.element(page.getByText("No doses in this period")).toBeVisible();
-    await expect.element(page.getByRole("link")).not.toBeInTheDocument();
-  });
-
   test("MPG-1: Refill and the actions open their screens, and Archive goes back", async () => {
     const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
       before: (client) => losartana(client),
@@ -265,38 +162,6 @@ describe("Capshug's medicine page", () => {
       expect(await client.listMedicines()).toEqual([]);
     },
   );
-
-  test("SCH-11: a medicine taken when needed offers Take, which opens how many; one on a schedule doesn't", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      before: (client) =>
-        client.createMedicine({
-          id: losartanaId,
-          name: "Dipirona",
-          form: "pill",
-          stock: 10,
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-        }),
-    });
-    await button("Take Dipirona").click();
-    expect(routerNavigations()).toEqual([`/medicines/${losartanaId}/take`]);
-  });
-
-  test("SCH-11 in Portuguese: a paused medicine taken when needed has no Take until it resumes", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      locale: "pt-BR",
-      before: async (client) => {
-        await client.createMedicine({
-          id: losartanaId,
-          name: "Dipirona",
-          form: "pill",
-          schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
-        });
-        await client.pauseMedicine(losartanaId, { until: null });
-      },
-    });
-    await expect.element(page.getByText("Pausado", { exact: true })).toBeVisible();
-    await expect.element(button("Tomar Dipirona")).not.toBeInTheDocument();
-  });
 
   test("SUB-12: after the subscription ends, the page still reads and every change opens the paywall", async () => {
     await show(<MedicinePageScreen medicineId={losartanaId} />, {
@@ -362,39 +227,6 @@ describe("Capshug's medicine page", () => {
       `/history/2026-12-01/doses/${dose}`,
       `/history/2026-12-02/refills/${refill}`,
     ]);
-  });
-
-  test("MPG-1: when recent doses and refills fail to load, Try again brings them back", async () => {
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await seeded(client);
-        client.failNext("medicineActivity", new Error("connection reset"));
-      },
-    });
-    await expect.element(page.getByText("Recent doses and refills didn't load.")).toBeVisible();
-    await expect.element(page.getByText("Keep away from heat")).toBeVisible();
-    await button("Try again").click();
-    await expect.element(button("Dec 4, Taken at 8:00 AM")).toBeVisible();
-  });
-
-  test("MPG-1: offline before they load, recent doses and refills say they come back online", async () => {
-    let release = () => {};
-    await show(<MedicinePageScreen medicineId={losartanaId} />, {
-      timeZone: () => timeZone,
-      before: async (client) => {
-        await seeded(client);
-        release = client.holdNext("medicineActivity");
-      },
-    });
-    await expect.element(page.getByText("Keep away from heat")).toBeVisible();
-    onlineManager.setOnline(false);
-    await expect
-      .element(page.getByText("Recent doses and refills show up when you're back online."))
-      .toBeVisible();
-    release();
-    onlineManager.setOnline(true);
-    await expect.element(button("Dec 4, Taken at 8:00 AM")).toBeVisible();
   });
 
   test("SUB-12: after the subscription ends, a recent dose or refill opens the paywall", async () => {

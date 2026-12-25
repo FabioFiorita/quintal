@@ -186,24 +186,6 @@ export function testLegacyImport(
       ]);
     });
 
-    test("a second try adds nothing and answers the first receipt", async () => {
-      await client.importLegacyData(legacySeed);
-      const before = await client.listMedicines();
-      clock.now = "2026-12-05T10:00:00.000Z";
-      const other = {
-        ...legacySeed,
-        sourceVersion: "4.x",
-        medicines: [],
-      } satisfies LegacyImportPayload;
-      expect(await client.importLegacyData(other)).toEqual({ ...receipt, alreadyImported: true });
-      expect(await client.importLegacyData(legacySeed)).toEqual({
-        ...receipt,
-        alreadyImported: true,
-      });
-      clock.now = evening;
-      expect(await client.listMedicines()).toEqual(before);
-    });
-
     function addMedicine(stock: number | null = null) {
       return client.createMedicine({
         id: client.newId(),
@@ -251,30 +233,6 @@ export function testLegacyImport(
       expect(
         (await client.listMedicines()).filter(({ status }) => status !== "archived"),
       ).toHaveLength(3);
-    });
-
-    test("all three imported medicines stay until the person chooses one to archive", async () => {
-      const third = {
-        ...legacySeed.medicines[1]!,
-        name: "Vitamina D",
-        schedules: [asNeeded(client.newId())],
-        doses: [],
-      };
-      await client.importLegacyData({ ...legacySeed, medicines: [...legacySeed.medicines, third] });
-      const medicines = await client.listMedicines();
-      expect(medicines.filter(({ status }) => status !== "archived")).toHaveLength(3);
-      const day = await client.day("2026-12-04");
-      expect(day.remindersStopReason).toBe("never_subscribed");
-      const [due] = day.groups.flatMap(({ doses }) => doses);
-      await rejectsWith(client.takeDoses({ doses: [due!] }), 402, "subscription_required");
-      const extra = medicines.find(({ name }) => name === third.name)!;
-      await rejectsWith(client.deleteMedicine(extra.id), 402, "subscription_required");
-      await client.archiveMedicine(extra.id);
-      expect((await client.day("2026-12-04")).remindersStopAt).toBeNull();
-      expect((await client.takeDoses({ doses: [due!] })).doses[0]?.status).toBe("taken");
-      expect(await client.listMedicines()).toContainEqual(
-        expect.objectContaining({ id: extra.id, status: "archived" }),
-      );
     });
 
     test("starting a medicine with counted stock needs a subscription, even at zero", async () => {

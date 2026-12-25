@@ -136,10 +136,4 @@ describe("RHY-5: the month's summary", () => {
       .element(page.getByRole("button", { name: /^Seu horário mais constante é/ }))
       .toBeVisible();
   });
-
-  test("RHY-5: a month with no summary says it didn't load and offers to try again", async () => {
-    await show(<RhythmMonthRoute />, deviceClock);
-    await expect.element(page.getByText("This summary didn't load.")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  });
 });

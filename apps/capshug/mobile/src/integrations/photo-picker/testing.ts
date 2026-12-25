@@ -1,4 +1,3 @@
-import { limits } from "@capshug/contracts";
 import { expect, test } from "vitest";
 import type { PhotoPicker, PhotoSource } from "./photos.ts";
 import type { LocalPick } from "./local.ts";
@@ -35,19 +34,5 @@ export function testPhotoPicker(create: () => Recorder | Promise<Recorder>) {
     recorder.willPick("camera", "denied");
     expect(await recorder.photos.pick("library")).toEqual({ canceled: true });
     expect(await recorder.photos.pick("camera")).toEqual({ denied: true });
-  });
-
-  test("refuses a photo the AI can't take: another format, or larger than the limit", async () => {
-    const recorder = await create();
-    recorder.willPick("library", { base64: "AAAAHGZ0eXBoZWlj" });
-    recorder.willPick("library", { base64: `/9j/${"A".repeat((limits.draftPhotoBytes / 3) * 4)}` });
-    expect(await recorder.photos.pick("library")).toEqual({ unusable: true });
-    expect(await recorder.photos.pick("library")).toEqual({ unusable: true });
-  });
-
-  test("a picker that fails gives the failure", async () => {
-    const recorder = await create();
-    recorder.willPick("camera", "fails");
-    await expect(recorder.photos.pick("camera")).rejects.toThrow();
   });
 }

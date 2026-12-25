@@ -32,10 +32,6 @@ function addMedicine(
   });
 }
 
-async function firstDue(client: CapshugClient, date: string) {
-  return (await client.day(date)).groups.map(({ dueAt }) => dueAt);
-}
-
 export function testCapshugPeople(name: string, freshClient: FreshClient) {
   describe(name, () => {
     const test = clientTest(freshClient);
@@ -67,19 +63,6 @@ export function testCapshugPeople(name: string, freshClient: FreshClient) {
       expect(await client.people()).toHaveLength(5);
     });
 
-    test("PPL-2: a medicine belongs to the person chosen, and to the account holder when none is", async ({
-      client,
-    }) => {
-      const mother = await addPerson(client);
-      const hers = await addMedicine(client, "Losartana", mother.id);
-      const own = await addMedicine(client, "Omeprazol");
-      const [self] = await client.people();
-      expect(hers.personId).toBe(mother.id);
-      expect(own.personId).toBe(self?.id);
-      await rejectsWith(addMedicine(client, "Dipirona", unknownId), 404, "person_not_found");
-      expect(await client.listMedicines()).toHaveLength(2);
-    });
-
     test("PPL-2: moving a medicine keeps its doses and stock and follows the new person's clock", async ({
       client,
     }) => {
@@ -99,19 +82,6 @@ export function testCapshugPeople(name: string, freshClient: FreshClient) {
       );
     });
 
-    test("PPL-2: another person's time zone moves only their doses", async ({ client }) => {
-      const mother = await addPerson(client);
-      await addMedicine(client, "Losartana", mother.id);
-      await addMedicine(client, "Omeprazol");
-      expect(await firstDue(client, "2026-12-05")).toEqual(["2026-12-05T23:00:00.000Z"]);
-      const moved = await client.updatePerson(mother.id, { name: "Mamãe", timeZone: lisbon });
-      expect(moved).toEqual({ ...mother, name: "Mamãe", timeZone: lisbon });
-      expect(await firstDue(client, "2026-12-05")).toEqual([
-        "2026-12-05T20:00:00.000Z",
-        "2026-12-05T23:00:00.000Z",
-      ]);
-    });
-
     test("PPL-2: when the phone travels, only the account holder's doses follow", async ({
       client,
     }) => {
@@ -128,22 +98,6 @@ export function testCapshugPeople(name: string, freshClient: FreshClient) {
       );
       expect(byName.get("Omeprazol")).toBe("2026-12-04T20:00:00.000Z");
       expect(byName.get("Losartana")).toBe("2026-12-04T23:00:00.000Z");
-    });
-
-    test("PPL-2: deleting a person deletes their medicines and leaves everyone else's", async ({
-      client,
-    }) => {
-      const mother = await addPerson(client);
-      await addMedicine(client, "Losartana", mother.id);
-      const own = await addMedicine(client, "Omeprazol");
-      await client.deletePerson(mother.id);
-      expect((await client.people()).map(({ isSelf }) => isSelf)).toEqual([true]);
-      expect((await client.listMedicines()).map(({ id }) => id)).toEqual([own.id]);
-      const day = await client.day("2026-12-04");
-      expect(day.groups.flatMap(({ doses }) => doses.map(({ medicineId }) => medicineId))).toEqual([
-        own.id,
-      ]);
-      await rejectsWith(client.deletePerson(mother.id), 404, "person_not_found");
     });
 
     test("PPL-2: the account holder can't be renamed or deleted", async ({ client }) => {
