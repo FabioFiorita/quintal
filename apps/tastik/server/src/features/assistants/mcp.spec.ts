@@ -403,6 +403,20 @@ describe("AI-1 connecting with OAuth 2.1 and PKCE", () => {
     expect(replayed.status).toBe(400);
     expect(await replayed.json()).toMatchObject({ error: "invalid_grant" });
   });
+
+  test("a leaked token can't do the other token's job or renew for another assistant", async () => {
+    const { clientId, tokens } = await connect(await person(), "read write");
+    expect((await mcp(tokens.refresh_token, "tools/list")).status).toBe(401);
+
+    const { body: other } = await register();
+    for (const [client_id, refresh_token] of [
+      [clientId, tokens.access_token],
+      [String(other["client_id"]), tokens.refresh_token],
+    ] as const) {
+      const renewed = await tokenRequest({ grant_type: "refresh_token", client_id, refresh_token });
+      expect(await renewed.json()).toMatchObject({ error: "invalid_grant" });
+    }
+  });
 });
 
 describe("tools", () => {
@@ -845,6 +859,8 @@ describe("the MCP endpoint", () => {
   test("refuses another site's origin, batches, unknown versions and GET", async () => {
     const ana = await person();
     const { tokens } = await connect(ana, "read");
+    const lookalike = { origin: `${testOrigin}.evil.example` };
+    expect((await mcp(tokens.access_token, "tools/list", undefined, lookalike)).status).toBe(403);
     expect(
       (await mcp(tokens.access_token, "tools/list", undefined, { origin: "https://evil.example" }))
         .status,

@@ -19,7 +19,7 @@ import { listKey, listsKey } from "./keys.ts";
 import { updateListPreferencesMutationOptions } from "./list-preferences.ts";
 import { listQueryOptions } from "./list.ts";
 import { listsQueryOptions } from "./lists.ts";
-import { renameTagMutationOptions } from "./tags.ts";
+import { deleteTagMutationOptions, renameTagMutationOptions } from "./tags.ts";
 import { updateItemMutationOptions } from "./update-item.ts";
 import { updateListMutationOptions } from "./update-list.ts";
 
@@ -321,6 +321,18 @@ test("a renamed tag shows at once and keeps the server's answer without loading 
 
   expect(loads.list).not.toHaveBeenCalled();
   expect(detail().tags).toEqual((await client.getList(listId)).tags);
+});
+
+test("a deleted tag leaves its items in the list, without a tag", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  const tagId = client.newId();
+  await client.createTag(listId, { id: tagId, name: "Dairy" });
+  const [, milk] = detail().items;
+  await client.updateItem(listId, milk!.id, { tagId, version: milk!.version });
+  await queryClient.refetchQueries({ queryKey: listKey(listId), exact: true });
+
+  await send(queryClient, deleteTagMutationOptions(client), { listId, tagId });
+  expect(detail()).toMatchObject({ tags: [], items: [{ name: "Eggs" }, { tagId: null }] });
 });
 
 test("a new, copied or deleted list changes the lists without loading them again", async () => {

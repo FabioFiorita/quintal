@@ -99,17 +99,23 @@ export function testWidgetSnapshot(
       await add(board.id, { name: "Shipped", stage: "done" });
       await add(board.id, { name: "Write", stage: "todo" });
       await add(board.id, { name: "Review", stage: "doing" });
+      await add(board.id, { name: "Plan", stage: "todo" });
 
       const before = await ana.widgetSnapshot();
       expect(namesOf(before, packing.id)).toEqual(["Socks", "Charger", "Book"]);
-      expect(namesOf(before, board.id)).toEqual(["Write", "Review", "Shipped"]);
+      expect(namesOf(before, board.id)).toEqual(["Write", "Plan", "Review", "Shipped"]);
 
       await ana.updateListPreferences(packing.id, {
         showCompleted: false,
         itemSort: { by: "name", ascending: true },
       });
+      await ana.updateListPreferences(board.id, {
+        showCompleted: false,
+        itemSort: { by: "name", ascending: false },
+      });
       const after = await ana.widgetSnapshot();
       expect(namesOf(after, packing.id)).toEqual(["Book", "Socks"]);
+      expect(namesOf(after, board.id)).toEqual(["Write", "Plan", "Review"]);
       expect(after.lists.find((entry) => entry.id === packing.id)).toMatchObject({
         itemCount: 3,
         doneCount: 1,

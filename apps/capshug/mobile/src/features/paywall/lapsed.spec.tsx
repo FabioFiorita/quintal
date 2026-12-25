@@ -10,8 +10,11 @@ import { page } from "vitest/browser";
 import AccountRoute from "../../app/account/index.tsx";
 import SubscribeRoute from "../../app/subscribe.tsx";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
+import HistoryRoute from "../../app/(tabs)/(history)/history.tsx";
 import MedicinesRoute from "../../app/(tabs)/(medicines)/medicines.tsx";
+import ChooseRoute from "../../app/medicines/add/index.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
+import { AddMedicineFlow } from "../ai-add/flow.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
@@ -53,7 +56,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function returning(client: LocalCapshugClient, names: string[]) {
+async function returning(client: LocalCapshugClient, names: string[], stock = 10) {
   await client.importLegacyData({
     sourceVersion: "5.x",
     timeZone,
@@ -63,9 +66,9 @@ async function returning(client: LocalCapshugClient, names: string[]) {
       form: "pill",
       status: "active",
       createdAt: "2026-11-01T12:00:00.000Z",
-      stock: 10,
+      stock,
       doses: [],
-      refills: [],
+      refills: [{ quantity: 30, occurredAt: "2026-12-04T03:30:00.000Z" }],
       schedules: [
         {
           id: client.newId(),
@@ -120,6 +123,30 @@ describe("returning without a plan", () => {
     await expect.poll(() => stock(client)).toBe(10);
     expect(routerNavigations()).toEqual([]);
   });
+
+  test("IMP-2: a medicine is added by hand, never with AI, and a refill opens the paywall", async () => {
+    await show(
+      <AddMedicineFlow>
+        <ChooseRoute />
+        <MedicinesRoute />
+      </AddMedicineFlow>,
+      { before: (client) => returning(client, ["Losartana"], 2) },
+    );
+    await expect.element(page.getByRole("textbox", { name: "Name", exact: true })).toBeVisible();
+    await expect.element(page.getByText("Photo of box or prescription")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Refill" }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+  });
+
+  test("IMP-2: a past refill opens the paywall instead of its page", async () => {
+    await show(<HistoryRoute />, {
+      timeZone: () => timeZone,
+      before: (client) => returning(client, ["Losartana"]),
+    });
+    await page.getByRole("button", { name: /Losartana, Bought 30/ }).click();
+    expect(routerNavigations()).toEqual(["/subscribe"]);
+  });
+
   test("IMP-2: archiving down to two unlocks editing but keeps a third medicine paid", async () => {
     const { client } = await show(<MedicinesRoute />, {
       locale: "pt-BR",

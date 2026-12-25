@@ -1,4 +1,5 @@
 import { TastikApiError } from "@tastik/client";
+import type { LocalTastikClient } from "@tastik/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
@@ -110,6 +111,56 @@ describe("a list on the phone", () => {
     await expect.element(control).toBeInTheDocument();
     (control.element() as unknown as { pull: () => void }).pull();
     await expect.element(page.getByText("Lawn")).toBeVisible();
+  });
+
+  async function changedElsewhere(change: (client: LocalTastikClient, listId: string) => unknown) {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Lawn" }] }],
+      },
+    );
+    await expect.element(page.getByText("Dishes")).toBeVisible();
+    const [list] = await client.listLists();
+    return {
+      client,
+      listId: list!.id,
+      pull: async () => {
+        await change(client, list!.id);
+        const control = page.getByTestId("refresh-control").element();
+        (control as unknown as { pull: () => void }).pull();
+      },
+    };
+  }
+
+  test("a list the person was removed from stops showing its saved copy", async () => {
+    const { pull } = await changedElsewhere((client) => {
+      client.getList = async () => {
+        throw new TastikApiError(404, { error: "list_not_found" });
+      };
+    });
+    await pull();
+    await expect.element(page.getByRole("button", { name: "Back to your lists" })).toBeVisible();
+    await expect.element(page.getByText("Dishes")).not.toBeInTheDocument();
+  });
+
+  test("a selected item that gets hidden isn't deleted with the others", async () => {
+    const { client, listId, pull } = await changedElsewhere(async (elsewhere, id) => {
+      const lawn = (await elsewhere.getList(id)).items.find(({ name }) => name === "Lawn");
+      await elsewhere.updateItem(id, lawn!.id, { done: true });
+      await elsewhere.updateListPreferences(id, { showCompleted: false });
+    });
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("button", { name: "Select items" }).click();
+    await page.getByRole("checkbox", { name: "Select Dishes" }).click();
+    await page.getByRole("checkbox", { name: "Select Lawn" }).click();
+    await pull();
+    await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
+    await page.getByRole("button", { name: "Delete" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+    await expect
+      .poll(async () => (await client.getList(listId)).items.map(({ name }) => name))
+      .toEqual(["Lawn"]);
   });
 
   test("keeps typing after each add and closes the keyboard on empty Done", async () => {

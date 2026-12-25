@@ -212,6 +212,17 @@ describe("syncing the catalog from Anvisa's open data", () => {
     });
   });
 
+  test("a corrected active ingredient replaces the stored one", async () => {
+    await sync(anvisa(anvisaSample), firstRun);
+    const corrected = anvisaSample.map((row) =>
+      row === anvisaRows.tylenol ? row.replace("paracetamol", "dipirona") : row,
+    );
+    await sync(anvisa(corrected, '"second"'), nextRun);
+    expect(await storedMedicines()).toContainEqual(
+      expect.objectContaining({ name: "TYLENOL", activeIngredient: "dipirona" }),
+    );
+  });
+
   test("a download cut short, a changed layout or an error answer changes nothing", async () => {
     await sync(anvisa(anvisaSample), firstRun);
     const before = { medicines: await storedMedicines(), state: await syncState() };

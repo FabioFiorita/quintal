@@ -289,6 +289,38 @@ describe("quick add on the phone", () => {
     });
   });
 
+  test("Undo leaves the next item being typed alone", async () => {
+    const { client } = await show(list, { lists: [groceries] });
+    const entry = field("Add an item");
+    await entry.fill("milk");
+    await button("Add").click();
+    await expect.element(button("Undo")).toBeVisible();
+    await entry.fill("tea");
+    await button("Undo").click();
+    await expect.poll(() => itemNames(client)).toEqual(["Bread"]);
+    await expect.element(entry).toHaveValue("tea");
+  });
+
+  test("an item added while the list shows one tag gets that tag", async () => {
+    const { client } = await show(list, {
+      lists: [groceries],
+      before: async (local) => {
+        const listId = (await local.listLists())[0]!.id;
+        const [bread] = (await local.getList(listId)).items;
+        const tag = { id: crypto.randomUUID(), name: "Pantry" };
+        await local.createTag(listId, tag);
+        await local.bulkItems(listId, { action: "tag", itemIds: [bread!.id], tagId: tag.id });
+      },
+    });
+    await button("Pantry").click();
+    await field("Add an item").fill("rice");
+    await button("Add").click();
+    await expect.element(page.getByText("rice", { exact: true })).toBeVisible();
+    const [summary] = await client.listLists();
+    const { items: all, tags } = await client.getList(summary!.id);
+    expect(all.map(({ tagId }) => tagId)).toEqual([tags[0]!.id, tags[0]!.id]);
+  });
+
   test("a long pasted list goes in fifty at a time and the rest stays in the field", async () => {
     const { client } = await show(list, { lists: [listOf("simple")] });
     await field("Add an item").fill(
@@ -517,6 +549,7 @@ describe("quick add on the phone", () => {
       await button("Dictate").click();
       await expect.element(field("Add an item")).toHaveValue(value);
       await expect.element(button(consented ? "Back to what I wrote" : "Organize")).toBeVisible();
+      expect(page.getByRole("alertdialog").elements()).toHaveLength(0);
     });
 
     test("shows it is listening, and a second tap stops it", async () => {

@@ -5,7 +5,7 @@ import type { PaywallInPage } from "./paywall.ts";
 export const accountOne = purchasesUserId({
   account: { id: "account-one" },
 });
-const accountTwo = purchasesUserId({
+export const accountTwo = purchasesUserId({
   account: { id: "account-two" },
 });
 

@@ -6,7 +6,7 @@ import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { findOldCapshug } from "./find.ts";
-import { asNeededPhone, oldCapshugPhones, skippedMoveNothingYet } from "./fixtures.ts";
+import { asNeededPhone, oldCapshugPhones, phoneWith, skippedMoveNothingYet } from "./fixtures.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const imports = (entries: readonly { event: string }[]) =>
@@ -162,6 +162,14 @@ describe("bringing the old app's medicines into the account", () => {
     expect(routerNavigations()).toEqual(["/import"]);
   });
 
+  test("leaving medicines that can't come in yet keeps them offered for later", async () => {
+    const { client, importDevice } = await show(<ImportRoute />, { oldApp: skippedMoveNothingYet });
+    await button("Continue").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    const session = await client.session();
+    expect(await importDevice.answer(session!.account.id)).toBe("not-now");
+  });
+
   test("an account that already brought its medicines in shows that import, and adds nothing", async () => {
     const { client } = await show(<ImportRoute />, {
       oldApp: oldCapshugPhones.everyday,
@@ -194,6 +202,22 @@ describe("bringing the old app's medicines into the account", () => {
     expect(await client.legacyImportReceipt()).not.toBeNull();
     expect((await client.listMedicines()).length).toBeGreaterThan(0);
   });
+
+  test.each([
+    { medicines: 500, handedOver: true },
+    { medicines: 501, handedOver: false },
+  ])(
+    "with $medicines old medicines, the old reminders are handed over: $handedOver",
+    async ({ medicines, handedOver }) => {
+      const { client, importDevice } = await show(<ImportRoute />, {
+        oldApp: phoneWith(medicines),
+      });
+      await button("Bring them in").click();
+      await expect.element(page.getByText("Your medicines are in")).toBeVisible();
+      const session = await client.session();
+      expect(await importDevice.afterImportRan(session!.account.id)).toBe(handedOver);
+    },
+  );
 
   test.each([
     { phone: "a skipped move with nothing current yet", oldApp: skippedMoveNothingYet },

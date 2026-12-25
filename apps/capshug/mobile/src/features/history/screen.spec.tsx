@@ -185,6 +185,20 @@ describe("Capshug's History screen", () => {
     await expect.element(button(`Losartana, Taken at ${clock(8, 10)}`)).toBeVisible();
   });
 
+  test("offline, a day already loaded still shows its doses", async () => {
+    await show(<HistoryRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        await yesterdayTaken(client);
+      },
+    });
+    const dose = button(`Losartana, Due at ${clock(20)}`);
+    await expect.element(dose).toBeVisible();
+    onlineManager.setOnline(false);
+    await expect.element(page.getByText(/offline/i)).toBeVisible();
+    await expect.element(dose).toBeVisible();
+  });
+
   test("offline before the day was ever loaded, it says so and the day bar stays", async () => {
     onlineManager.setOnline(false);
     await show(<HistoryRoute />);

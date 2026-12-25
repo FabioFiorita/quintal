@@ -49,3 +49,7 @@ test("a day and time on the wall clock become one moment", () => {
   expect(new Date(atWallClock("2026-12-10")).getHours()).toBe(0);
   expect(new Date(atWallClock("2026-12-10", "09:30")).getMinutes()).toBe(30);
 });
+
+test("just after the clocks go forward, a time is still the one on the wall", () => {
+  expect(atWallClock("2026-03-08", "03:30", "America/New_York")).toBe("2026-03-08T07:30:00.000Z");
+});

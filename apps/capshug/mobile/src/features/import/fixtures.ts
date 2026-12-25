@@ -328,3 +328,14 @@ export const weeklyPhone: OldAppFixture = {
   },
   settings: oldCapshugPhones.everyday.settings,
 };
+
+export const phoneWith = (medicines: number): OldAppFixture => ({
+  files: {
+    [oldCapshugDatabase]: {
+      medications: Array.from({ length: medicines }, (_, index) =>
+        medication(index, { name: `Medicine ${index}`, schedule_type: "asNeeded" }),
+      ),
+    },
+  },
+  settings: settled,
+});

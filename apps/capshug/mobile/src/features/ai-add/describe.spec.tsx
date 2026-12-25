@@ -264,6 +264,25 @@ describe("the chat that adds a medicine", () => {
     ]);
   });
 
+  test("when saving stops halfway, confirming again saves only what was left", async () => {
+    const { client } = await show(chatStep, {
+      before: async (local) => {
+        local.ai.answer(messageRead([read(), read({ name: "Metformina" })]));
+        const create = local.createMedicine.bind(local);
+        vi.spyOn(local, "createMedicine")
+          .mockImplementationOnce(create)
+          .mockRejectedValueOnce(new TypeError("Network request failed"));
+      },
+    });
+    await say("dois remédios");
+    await button(t("medicineChat.confirmMany", { number: 2 })).click();
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await button(t("aiAdd.confirm")).click();
+    await expect
+      .poll(async () => (await client.listMedicines()).map(({ name }) => name).sort())
+      .toEqual(["Losartana", "Metformina"]);
+  });
+
   test("ADD-5: Edit opens every field, and what was edited is what is saved", async () => {
     const { client } = await show(chatAndEdit, {
       before: async (local) =>

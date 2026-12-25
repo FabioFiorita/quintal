@@ -230,6 +230,22 @@ describe("adding a medicine by hand on the phone", () => {
     ]);
   });
 
+  test("SCH-2 and SCH-13: removing a time or a schedule removes that one, not the last", async () => {
+    const { client } = await show(addByHand);
+    await textbox("Name").fill("Metformina");
+    await button("Add another schedule").click();
+    await button("As needed").first().click();
+    await button("Remove schedule 1").click();
+    await button("Add a time").click();
+    await pick(pickerField("Time 2"), "20:00");
+    await button("Remove time 1").click();
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    expect((await client.listMedicines())[0]?.schedules).toMatchObject([
+      { kind: "times", times: [{ time: "20:00" }] },
+    ]);
+  });
+
   test("SCH-4 and SCH-3: every 8 hours from 06:00, two at a time", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Ibuprofeno");
@@ -277,6 +293,21 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(page.getByText("Enter the medicine's name.")).not.toBeInTheDocument();
     await expect.element(page.getByText("Check the fields marked above.")).not.toBeInTheDocument();
     expect(created).not.toHaveBeenCalled();
+  });
+
+  test("saving again after the reply was lost keeps one medicine", async () => {
+    const { client } = await show(addByHand);
+    const create = client.createMedicine.bind(client);
+    vi.spyOn(client, "createMedicine").mockImplementationOnce(async (medicine) => {
+      await create(medicine);
+      throw new TypeError("offline");
+    });
+    await textbox("Name").fill("Losartana");
+    await button("Add").click();
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    expect(await client.listMedicines()).toHaveLength(1);
   });
 
   test("a schedule the server refuses is worded plainly and saves nothing", async () => {
