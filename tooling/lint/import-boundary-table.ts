@@ -91,7 +91,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "packages/integrations/src/review/mobile{,.spec}.ts" },
+    unless: { files: "packages/integrations/src/review/mobile.ts" },
     mode: "deny",
     modules: /^expo-store-review(?:\/|$)/,
     message:
@@ -156,7 +156,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "packages/integrations/src/haptics/mobile{,.spec}.ts" },
+    unless: { files: "packages/integrations/src/haptics/mobile.ts" },
     mode: "deny",
     modules: /^expo-haptics(?:\/|$)/,
     message:
@@ -497,7 +497,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: app,
-    unless: { files: "apps/*/desktop/{src/main.mjs,src/preload.cjs,testing/dialog.mjs}" },
+    unless: { files: "apps/*/desktop/src/{main.mjs,preload.cjs}" },
     mode: "deny",
     modules: /^electron(?:\/|$)/,
     message: "Use the platform interface and preload bridge. Electron belongs to main and preload.",
@@ -512,11 +512,6 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `apps/*/desktop/**/${source}`,
-    // The desktop spec exercises the same export contract as the in-memory web implementation.
-    unless: {
-      files: "apps/*/desktop/testing/platform.spec.ts",
-      modules: /^@[^/]+\/web\/platform\/testing$/,
-    },
     mode: "deny",
     modules: /^@[^/]+\/web(?:\/|$)/,
     workspace: /^apps\/[^/]+\/web$/,

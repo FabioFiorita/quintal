@@ -100,7 +100,7 @@ export const errorsInOneCall = {
         context.report({
           node,
           message:
-            "Write ...errors(400, 401) once, with every status the route answers, instead of one line per status. The product's routes/shared.ts makes errors with errorAnswers from @quintal/api/server.",
+            "Write ...errors(400, 401) once, with every status the route answers, instead of one line per status. Each feature's routes/shared.ts makes errors with errorAnswers from @quintal/api/server.",
         });
       },
     };

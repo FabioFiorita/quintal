@@ -2,11 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { appleAppIds } from "../release/apple-app-ids.ts";
 import type { PhoneApp } from "../release/eas-profile.ts";
-import {
-  introspectExpoConfig,
-  permissionReasons,
-  untranslatedPermissionReasons,
-} from "./ios-permission-reasons.ts";
+import { introspectExpoConfig } from "./expo-config.ts";
+import { permissionReasons, untranslatedPermissionReasons } from "./ios-permission-reasons.ts";
 
 interface PhoneConfig {
   readonly plugins?: readonly unknown[];

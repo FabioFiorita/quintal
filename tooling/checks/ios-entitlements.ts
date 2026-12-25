@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { appleAppIdFor, declaredEntitlements, type AppleAppId } from "../release/apple-app-ids.ts";
 import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
-import { introspectExpoConfig } from "./ios-permission-reasons.ts";
+import { introspectExpoConfig } from "./expo-config.ts";
 
 const list = "tooling/release/apple-app-ids.ts";
 

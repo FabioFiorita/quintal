@@ -15,7 +15,7 @@
     "typescript/no-deprecated": [
       "error",
       {
-        "allow": ["panActivateAfterLongPress", "noWaitAfter"]
+        "allow": ["noWaitAfter"]
       }
     ],
     "eslint/no-empty": "error",
