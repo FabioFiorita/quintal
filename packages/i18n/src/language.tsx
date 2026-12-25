@@ -1,15 +1,5 @@
 import { createContext, use, type ReactNode } from "react";
-
-type Locale = "en" | "pt-BR";
-
-export function pickLocale(languageTags: readonly string[]): Locale {
-  for (const tag of languageTags) {
-    const language = tag.toLowerCase();
-    if (language.startsWith("pt")) return "pt-BR";
-    if (language.startsWith("en")) return "en";
-  }
-  return "en";
-}
+import type { Locale } from "./locales.ts";
 
 export function createLanguage<Translate>(translator: (locale: Locale) => Translate) {
   const LanguageContext = createContext<{ locale: Locale; t: Translate } | undefined>(undefined);

@@ -1,4 +1,5 @@
 import { AccountRefused } from "@quintal/api/contracts/rules";
+import type { Locale } from "@quintal/i18n/locales";
 import type { Invitation, List, ReceivedInvitation } from "@tastik/contracts";
 import {
   accessibleList,
@@ -20,11 +21,9 @@ export interface SharingAccount {
   name: string;
 }
 
-export type InvitationLocale = "en" | "pt-BR";
-
 export interface InvitationEmail {
   to: string;
-  locale: InvitationLocale;
+  locale: Locale;
   listName: string;
   from: string;
 }
@@ -46,7 +45,7 @@ export interface SharingStore {
 export interface SharingContext extends ListsContext {
   sharing: SharingStore;
   requireOwnerSubscription(ownerId: string): Promise<void>;
-  locale: InvitationLocale;
+  locale: Locale;
   sendInvitation(email: InvitationEmail): Promise<void>;
   rooms: ListRooms;
 }

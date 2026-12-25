@@ -1,11 +1,5 @@
-import {
-  otherLocale,
-  siteLocales,
-  type LandingOffer,
-  type PlansCopy,
-  type Question,
-  type SiteLocale,
-} from "../contracts/index.ts";
+import { locales, otherLocale, type Locale } from "@quintal/i18n/locales";
+import type { LandingOffer, PlansCopy, Question } from "../contracts/index.ts";
 
 type HomeKey =
   | "meta.title"
@@ -22,12 +16,12 @@ interface MarkdownSection {
   lines: readonly string[];
 }
 
-export function markdownPath(locale: SiteLocale): string {
+export function markdownPath(locale: Locale): string {
   return locale === "en" ? "/index.md" : `/${locale}.md`;
 }
 
 export function markdownPages() {
-  return siteLocales.map((locale) => ({
+  return locales.map((locale) => ({
     params: { page: locale === "en" ? "index" : locale },
     props: { locale },
   }));
@@ -49,7 +43,7 @@ export function homeMarkdown({
   links,
 }: {
   origin: URL;
-  locale: SiteLocale;
+  locale: Locale;
   translate: (key: HomeKey) => string;
   actions: readonly LandingOffer[];
   note: string;

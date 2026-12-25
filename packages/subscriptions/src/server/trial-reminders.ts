@@ -1,5 +1,5 @@
-import { localeFrom, type AccountEmailLocale } from "@quintal/auth/server";
 import { actionEmail, type EmailBrand, type RenderedEmail, type SendEmail } from "@quintal/email";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import type { RevenueCat } from "./domain.ts";
 
 const hour = 60 * 60 * 1000;
@@ -13,7 +13,7 @@ const claimLapsesAfterMs = 15 * 60 * 1000;
 export type TrialStore = "app_store" | "web";
 
 export interface TrialEnding {
-  locale: AccountEmailLocale;
+  locale: Locale;
   timeZone: string | null;
   store: TrialStore;
   endsAt: string;
@@ -153,7 +153,7 @@ export interface TrialEndingWords {
 
 export interface ManageSubscription {
   url: string;
-  words: (locale: AccountEmailLocale) => { how: string; action: string };
+  words: (locale: Locale) => { how: string; action: string };
 }
 
 function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
@@ -170,7 +170,7 @@ export function trialEndingEmail({
   manage,
 }: {
   brand: EmailBrand;
-  words: (locale: AccountEmailLocale, dates: TrialDates) => TrialEndingWords;
+  words: (locale: Locale, dates: TrialDates) => TrialEndingWords;
   manage: Partial<Record<TrialStore, ManageSubscription>>;
 }): TrialEndingEmail {
   const stores = (["app_store", "web"] as const).filter((store) => manage[store]);

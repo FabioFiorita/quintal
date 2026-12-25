@@ -1,3 +1,4 @@
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { chapterMilestoneSchema, summaryMonthSchema } from "../rhythm/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
@@ -5,14 +6,11 @@ import { doseVersionsSchema } from "../doses/schemas.ts";
 import { instant, timestamp } from "../medicines/schemas.ts";
 import { limits } from "../medicines/values.pure.ts";
 import { doseVerbs, type DoseVerb } from "../medicines/verbs.pure.ts";
-import { reportLanguages } from "../reports/schemas.ts";
 
 export const devicePlatforms = ["ios", "android"] as const;
-export const deviceLanguages = reportLanguages;
 export const snoozeMinutes = [5, 15] as const;
 
 export type DevicePlatform = (typeof devicePlatforms)[number];
-export type DeviceLanguage = (typeof deviceLanguages)[number];
 export type SnoozeMinutes = (typeof snoozeMinutes)[number];
 
 const pushTokenSchema = z
@@ -28,7 +26,7 @@ export const registerDeviceSchema = z.object({
     "A token another device or account registered moves to this one, so a phone never gets the previous person's reminders.",
   ),
   platform: z.enum(devicePlatforms),
-  language: z.enum(deviceLanguages).describe("The language of this device's reminders."),
+  language: z.enum(locales).describe("The language of this device's reminders."),
   criticalAlertsEnabled: z
     .boolean()
     .describe(
@@ -45,7 +43,7 @@ export const registerDeviceSchema = z.object({
 export const deviceSchema = z.object({
   id: z.uuid(),
   platform: z.enum(devicePlatforms),
-  language: z.enum(deviceLanguages),
+  language: z.enum(locales),
   criticalAlertsEnabled: z.boolean(),
   reminderVerbs: z
     .array(z.enum(doseVerbs))

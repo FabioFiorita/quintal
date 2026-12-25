@@ -1,0 +1,9 @@
+{
+  "extends": "../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": [],
+    "skipLibCheck": true
+  },
+  "include": ["*.ts", "src"]
+}

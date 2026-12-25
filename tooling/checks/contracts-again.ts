@@ -41,7 +41,7 @@ const directoryOf = (path: string) =>
   /^(apps\/[^/]+\/[^/]+|packages\/[^/]+)\//.exec(path)?.[1] ?? "";
 const productOf = (path: string) => /^apps\/([^/]+)\//.exec(path)?.[1];
 const isContract = (path: string) =>
-  /^(?:apps\/[^/]+\/contracts|packages\/[^/]+\/src\/contracts)\//.test(path);
+  /^(?:apps\/[^/]+\/contracts|packages\/[^/]+\/src\/contracts|packages\/i18n\/src)\//.test(path);
 
 function textsOf(node: Node): string[] | null {
   const list = withoutTypeWrappers(node);

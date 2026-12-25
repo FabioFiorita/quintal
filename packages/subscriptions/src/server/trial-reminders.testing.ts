@@ -1,3 +1,4 @@
+import type { Locale } from "@quintal/i18n/locales";
 import type { Email } from "@quintal/email";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { Store } from "../contracts/codes.pure.ts";
@@ -68,7 +69,7 @@ export function testTrialReminders(name: string, setup: () => TrialRemindersSetu
       options: {
         store?: Store;
         trialing?: boolean;
-        locale?: "en" | "pt-BR";
+        locale?: Locale;
         timeZone?: string | null;
         storedEndsAt?: number;
       } = {},

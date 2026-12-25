@@ -1,5 +1,5 @@
 import { escapeHtml } from "@quintal/email";
-import { localeFrom, type AccountEmailLocale } from "./email.ts";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import {
   accountPage,
   accountPageIcon,
@@ -17,14 +17,11 @@ export type EmailConfirmedWording =
   | "emailExpired.lead"
   | "accountPage.open";
 
-export type TranslateEmailConfirmed = (
-  locale: AccountEmailLocale,
-  key: EmailConfirmedWording,
-) => string;
+export type TranslateEmailConfirmed = (locale: Locale, key: EmailConfirmedWording) => string;
 
 export type EmailConfirmedPage = (request: Request) => Response;
 
-export function emailConfirmedLanding(locale: AccountEmailLocale) {
+export function emailConfirmedLanding(locale: Locale) {
   return `${emailConfirmedPath}?lang=${locale}`;
 }
 

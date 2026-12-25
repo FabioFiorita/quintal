@@ -1,4 +1,5 @@
-import { locales, translator } from "@tastik/i18n";
+import { translator } from "@tastik/i18n";
+import { locales } from "@quintal/i18n/locales";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 import { hapticEvents } from "@quintal/integrations/haptics";

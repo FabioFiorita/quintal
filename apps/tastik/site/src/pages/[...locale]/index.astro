@@ -1,7 +1,7 @@
 ---
 import type { InferGetStaticPropsType } from "astro";
 import Home from "../../components/home.astro";
-import { locales } from "@tastik/i18n";
+import { locales } from "@quintal/i18n/locales";
 
 export function getStaticPaths() {
   return locales.map((locale) => ({

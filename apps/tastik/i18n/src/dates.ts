@@ -1,4 +1,4 @@
-import type { Locale } from "./locales.ts";
+import type { Locale } from "@quintal/i18n/locales";
 
 export function resetDays(locale: Locale): (timestamp: string) => string {
   const format = new Intl.DateTimeFormat(locale, {

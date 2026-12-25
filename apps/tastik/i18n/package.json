@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./locales": "./src/locales.ts",
     "./site": "./src/site.ts"
   },
   "scripts": {
@@ -13,6 +12,7 @@
     "test": "i18next-cli status && vitest run"
   },
   "dependencies": {
+    "@quintal/i18n": "workspace:*",
     "i18next": "catalog:"
   },
   "devDependencies": {

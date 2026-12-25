@@ -8,7 +8,8 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { deviceLanguages, devicePlatforms, pushKinds, type DoseVerb } from "@capshug/contracts";
+import { devicePlatforms, pushKinds, type DoseVerb } from "@capshug/contracts";
+import { locales } from "@quintal/i18n/locales";
 import { user } from "@quintal/auth/server";
 import { doses } from "../doses/tables.ts";
 
@@ -22,7 +23,7 @@ export const devices = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     pushToken: text("push_token").notNull().unique(),
     platform: text({ enum: devicePlatforms }).notNull(),
-    language: text({ enum: deviceLanguages }).notNull(),
+    language: text({ enum: locales }).notNull(),
     criticalAlertsEnabled: integer("critical_alerts_enabled", { mode: "boolean" }).notNull(),
     disabledAt: text("disabled_at"),
     createdAt: text("created_at").notNull(),

@@ -19,11 +19,6 @@ type PlanKey =
 
 type PricedKey = "price.perYear" | "price.worksOut" | "price.perMonth";
 
-export function yearlyPerMonth(locale: string, plan: { currency: string; yearly: number }) {
-  const money = new Intl.NumberFormat(locale, { style: "currency", currency: plan.currency });
-  return money.format(Math.round((plan.yearly / 12) * 100) / 100);
-}
-
 export function plansCopy({
   translate,
   price,

@@ -1,4 +1,4 @@
-import type { Locale } from "./locales.ts";
+import type { Locale } from "@quintal/i18n/locales";
 
 export const siteOrigin = "https://capshug.fabiofiorita.com";
 export const appStoreUrl = "https://apps.apple.com/app/id1580757092";

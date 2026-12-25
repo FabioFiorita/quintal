@@ -1,6 +1,7 @@
 import "../ui/theme.css";
 import { followNetwork, restoreOffline } from "@quintal/api/mobile";
 import { MenuTapGuard } from "@quintal/apple/mobile/menu-tap-guard";
+import { pickLocale } from "@quintal/i18n/locales";
 import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import {
   createTastikQueryClient,
@@ -36,7 +37,6 @@ import {
   LanguageProvider,
   Loading,
   paywallRoute,
-  pickLocale,
   refetchWhenAppReturns,
   useLanguage,
   useSheets,

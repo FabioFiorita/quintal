@@ -1,5 +1,6 @@
 import { doseVerb } from "@capshug/contracts";
-import { locales, pricing, translator } from "@capshug/i18n";
+import { pricing, translator } from "@capshug/i18n";
+import { locales } from "@quintal/i18n/locales";
 import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
 import { hapticEvents } from "@quintal/integrations/haptics";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";

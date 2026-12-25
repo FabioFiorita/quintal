@@ -1,13 +1,12 @@
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { personQuerySchema } from "../people/schemas.ts";
 import { localDate, scheduleSchema } from "../medicines/schemas.ts";
 import { doseUnits, medicineColors, medicineForms } from "../medicines/values.pure.ts";
 
 export const reportPeriods = ["week", "month", "six_months", "year"] as const;
-export const reportLanguages = ["en", "pt-BR"] as const;
 
 export type ReportPeriod = (typeof reportPeriods)[number];
-export type ReportLanguage = (typeof reportLanguages)[number];
 
 export const reportQuerySchema = personQuerySchema.extend({
   period: z
@@ -22,7 +21,7 @@ export const reportQuerySchema = personQuerySchema.extend({
 });
 
 export const reportPdfQuerySchema = reportQuerySchema.extend({
-  language: z.enum(reportLanguages).describe("The language the PDF is written in."),
+  language: z.enum(locales).describe("The language the PDF is written in."),
 });
 
 const count = z.int().min(0);

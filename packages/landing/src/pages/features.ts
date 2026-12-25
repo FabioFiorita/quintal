@@ -1,9 +1,8 @@
+import { locales, type Locale } from "@quintal/i18n/locales";
 import {
   siteErrorContext,
-  siteLocales,
   type LandingOffer,
   type SiteEvents,
-  type SiteLocale,
   type SitePath,
 } from "../contracts/index.ts";
 import { markdownPath } from "./home-markdown.ts";
@@ -17,9 +16,9 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
 }: {
   events: SiteEvents<Page, Action, Choice>;
   path: SitePath<Page>;
-  translator: (locale: SiteLocale) => (key: "hero.title") => string;
-  pricing: (locale: SiteLocale) => { yearly: string; monthly: string };
-  language: (locale: SiteLocale) => {
+  translator: (locale: Locale) => (key: "hero.title") => string;
+  pricing: (locale: Locale) => { yearly: string; monthly: string };
+  language: (locale: Locale) => {
     chips: Readonly<Record<string, unknown>>;
     actions: readonly LandingOffer[];
     sections?: readonly string[];
@@ -27,7 +26,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
 }) {
   return {
     languages: Object.fromEntries(
-      siteLocales.map((locale) => {
+      locales.map((locale) => {
         const { chips, actions, sections } = language(locale);
         return [
           locale,
@@ -45,7 +44,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
         ];
       }),
     ),
-    forAssistants: ["/llms.txt", ...siteLocales.map(markdownPath)],
+    forAssistants: ["/llms.txt", ...locales.map(markdownPath)],
     analytics: Object.fromEntries(
       Object.entries(events.eventSchemas).map(([event, schema]) => [
         event,

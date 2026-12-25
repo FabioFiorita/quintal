@@ -599,6 +599,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
@@ -645,6 +648,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -658,6 +664,9 @@ importers:
 
   apps/capshug/i18n:
     dependencies:
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       i18next:
         specifier: 'catalog:'
         version: 27.2.16(typescript@7.1.2)
@@ -704,6 +713,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/import':
         specifier: workspace:*
         version: link:../../../packages/import
@@ -903,6 +915,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -961,6 +976,9 @@ importers:
       '@fontsource-variable/outfit':
         specifier: 'catalog:'
         version: 5.3.1
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -1156,6 +1174,9 @@ importers:
 
   apps/tastik/i18n:
     dependencies:
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       i18next:
         specifier: 'catalog:'
         version: 27.2.16(typescript@7.1.2)
@@ -1190,6 +1211,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/import':
         specifier: workspace:*
         version: link:../../../packages/import
@@ -1398,6 +1422,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../../../packages/email
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -1450,6 +1477,9 @@ importers:
       '@octokit/request':
         specifier: 'catalog:'
         version: 10.0.19
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -1532,6 +1562,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -1797,6 +1830,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../email
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui
@@ -1888,6 +1924,25 @@ importers:
 
   packages/email:
     devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/i18n:
+    dependencies:
+      i18next:
+        specifier: 'catalog:'
+        version: 27.2.16(typescript@7.1.2)
+    devDependencies:
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -2022,6 +2077,9 @@ importers:
 
   packages/landing:
     dependencies:
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../integrations
@@ -2233,6 +2291,9 @@ importers:
       '@quintal/email':
         specifier: workspace:*
         version: link:../email
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui

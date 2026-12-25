@@ -1,4 +1,4 @@
-import type { Locale } from "./locales.ts";
+import type { Locale } from "@quintal/i18n/locales";
 
 export const siteOrigin = "https://tastik.fabiofiorita.com";
 export const appPath = "/app/";

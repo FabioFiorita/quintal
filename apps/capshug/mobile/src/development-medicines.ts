@@ -1,9 +1,5 @@
-import type {
-  ChapterFact,
-  CreateMedicine,
-  ReportLanguage,
-  ScheduleInput,
-} from "@capshug/contracts";
+import type { ChapterFact, CreateMedicine, ScheduleInput } from "@capshug/contracts";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import type { LocalCapshugClient } from "@capshug/client/local";
 
 const day = 86_400_000;
@@ -240,14 +236,14 @@ const sampleParts = {
   },
 } as const;
 
-function sampleWeekday(language: ReportLanguage, weekday: number) {
+function sampleWeekday(language: Locale, weekday: number) {
   const name = new Intl.DateTimeFormat(language, { weekday: "long", timeZone: "UTC" }).format(
     new Date(Date.UTC(2026, 10, 29 + weekday)),
   );
   return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
 }
 
-function sampleSentence(language: ReportLanguage, fact: ChapterFact) {
+function sampleSentence(language: Locale, fact: ChapterFact) {
   const english = language === "en";
   switch (fact.kind) {
     case "longestStreak":
@@ -278,7 +274,7 @@ function sampleSentence(language: ReportLanguage, fact: ChapterFact) {
 }
 
 export async function writeSampleChapters(client: LocalCapshugClient, language: string) {
-  const writing = language.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+  const writing = localeFrom(language);
   const { chapters } = await client.rhythmProfile();
   for (const { facts } of chapters) {
     client.chapterModel.answer({ sentences: facts.map((fact) => sampleSentence(writing, fact)) });
@@ -286,7 +282,7 @@ export async function writeSampleChapters(client: LocalCapshugClient, language: 
 }
 
 export async function writeSampleMonth(client: LocalCapshugClient, language: string) {
-  const writing = language.toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+  const writing = localeFrom(language);
   const lastMonth = localDay(-new Date().getDate()).slice(0, 7);
   const summary = await client.summarizeMonth(lastMonth);
   if (summary === null) return;

@@ -11,9 +11,7 @@ export {
 export { socialSignInFromEnv, type SocialSignInEnv } from "./social-sign-in-env.ts";
 export {
   accountEmails,
-  localeFrom,
   type AccountEmail,
-  type AccountEmailLocale,
   type AccountEmailWording,
   type SendAccountEmail,
   type TranslateAccountEmail,

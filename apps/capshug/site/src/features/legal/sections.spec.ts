@@ -1,4 +1,5 @@
-import { locales, translator } from "@capshug/i18n";
+import { translator } from "@capshug/i18n";
+import { locales } from "@quintal/i18n/locales";
 import { describe, expect, it } from "vitest";
 import { supportEmail } from "../../site.ts";
 import { legalPages, legalText } from "./sections.ts";

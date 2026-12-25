@@ -24,7 +24,6 @@ export {
   Row,
   SecondaryAction,
   Rows,
-  pickLocale,
   refetchWhenAppReturns,
   appLinkTo,
   keepPlaceOnAppLink,

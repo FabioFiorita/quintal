@@ -1,4 +1,4 @@
-import type { Locale } from "./locales.ts";
+import type { Locale } from "@quintal/i18n/locales";
 
 export function amountInput(value: number, locale: Locale = "en"): string {
   return value.toLocaleString(locale, {

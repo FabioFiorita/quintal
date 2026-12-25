@@ -30,6 +30,8 @@
       // i18next-cli loads its configuration by filename.
       "entry": ["i18next.config.ts"],
       "ignoreIssues": { "i18next.config.ts": ["exports"] },
+      // `declare module "i18next"` types the product's keys, and knip doesn't read it as a use.
+      "ignoreDependencies": ["i18next"],
     },
     "apps/*/server": {
       "includeEntryExports": true,

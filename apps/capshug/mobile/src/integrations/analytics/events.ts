@@ -1,5 +1,5 @@
 import { createdVia, reportPeriods } from "@capshug/contracts";
-import { locales } from "@capshug/i18n/locales";
+import { locales } from "@quintal/i18n/locales";
 import { importEventSchemas, type ImportEvent } from "@quintal/import/contracts";
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { planPeriods } from "@quintal/subscriptions/contracts";

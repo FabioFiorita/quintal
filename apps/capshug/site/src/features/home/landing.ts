@@ -1,11 +1,6 @@
-import { prices, pricing, translator, type Locale } from "@capshug/i18n";
+import { pricing, translator, type Locale } from "@capshug/i18n";
 import { appStoreUrl, sitePath } from "@capshug/i18n/site";
-import {
-  plansCopy,
-  yearlyPerMonth,
-  type LandingOffer,
-  type Question,
-} from "@quintal/landing/contracts";
+import { plansCopy, type LandingOffer, type Question } from "@quintal/landing/contracts";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
 import { onAppStore } from "../../site.ts";
 
@@ -17,7 +12,7 @@ export function landing(locale: Locale, released = onAppStore) {
     : { label: t("soon.appStore") };
   const plans = plansCopy({
     translate: t,
-    price: { ...price, yearlyPerMonth: yearlyPerMonth(locale, prices[locale]) },
+    price,
     features: [
       t("price.feature.reminders"),
       t("price.feature.schedules"),

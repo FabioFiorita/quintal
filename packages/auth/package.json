@@ -26,6 +26,7 @@
     "@hono/zod-openapi": "catalog:",
     "@quintal/api": "workspace:*",
     "@quintal/email": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",

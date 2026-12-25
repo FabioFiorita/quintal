@@ -19,9 +19,8 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
   },
   {
     files: ["apps/capshug/i18n/src/index.ts", "apps/tastik/i18n/src/index.ts"],
-    lines: 32,
-    reason:
-      "Types i18next with each product's own keys; only a product's i18n package imports i18next.",
+    lines: 16,
+    reason: "Types i18next with each product's own keys.",
   },
   {
     files: [
@@ -261,7 +260,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     lines: 9,
   },
   { files: ["apps/capshug/server/src/worker.ts", "apps/tastik/server/src/worker.ts"], lines: 7 },
-  { files: ["apps/capshug/i18n/src/prices.ts", "apps/tastik/i18n/src/prices.ts"], lines: 5 },
   {
     files: [
       "apps/capshug/mobile/src/features/medicines/wording.ts",

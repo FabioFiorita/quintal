@@ -1,8 +1,8 @@
+import { locales } from "@quintal/i18n/locales";
 import type { ErrorReporting } from "@quintal/integrations/error-reporting";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import {
   siteErrorContext,
-  siteLocales,
   visitSource,
   type SiteAnalytics,
   type SiteEvents,
@@ -65,7 +65,7 @@ export function connectSite<Page extends string, Action extends string, Choice e
 
   function watchPage() {
     const page = events.pages.find((name) => name === document.body.dataset["page"]);
-    const locale = siteLocales.find((name) => name === document.documentElement.lang);
+    const locale = locales.find((name) => name === document.documentElement.lang);
     if (!page) return;
     reportUncaughtPageErrors((error, from) =>
       withIntegrations(({ reporting }) =>

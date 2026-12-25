@@ -1,10 +1,6 @@
-import { siteLocales, type SiteLocale, type SitePath } from "../contracts/index.ts";
+import { languageNames, locales, type Locale } from "@quintal/i18n/locales";
+import type { SitePath } from "../contracts/index.ts";
 import { markdownPath } from "./home-markdown.ts";
-
-const languageNames = {
-  en: "English",
-  "pt-BR": "Brazilian Portuguese",
-} as const satisfies Record<SiteLocale, string>;
 
 interface PlanPrices {
   yearly: string;
@@ -23,11 +19,9 @@ export function llmsText<Page extends string>({
 }: {
   origin: URL;
   name: string;
-  translator: (
-    locale: SiteLocale,
-  ) => (key: "meta.title" | "meta.description" | "hero.lead") => string;
+  translator: (locale: Locale) => (key: "meta.title" | "meta.description" | "hero.lead") => string;
   about: readonly string[];
-  pricing: (locale: SiteLocale) => PlanPrices;
+  pricing: (locale: Locale) => PlanPrices;
   freeWeek: string;
   path: SitePath<Page | "home">;
   pages: readonly { page: Page; title: string; about: string }[];
@@ -35,8 +29,7 @@ export function llmsText<Page extends string>({
   const t = translator("en");
   const usd = pricing("en");
   const brl = pricing("pt-BR");
-  const address = (locale: SiteLocale, page: Page | "home") =>
-    new URL(path(locale, page), origin).href;
+  const address = (locale: Locale, page: Page | "home") => new URL(path(locale, page), origin).href;
   return [
     `# ${name}`,
     "",
@@ -50,7 +43,7 @@ export function llmsText<Page extends string>({
     "",
     "## Pages",
     "",
-    ...siteLocales.map(
+    ...locales.map(
       (locale) =>
         `- [${translator(locale)("meta.title")}](${new URL(markdownPath(locale), origin).href}): the home page in ${languageNames[locale]}, also at ${address(locale, "home")}`,
     ),

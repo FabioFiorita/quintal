@@ -1,4 +1,5 @@
-import { locales, translator } from "@tastik/i18n";
+import { translator } from "@tastik/i18n";
+import { locales } from "@quintal/i18n/locales";
 import { describe, expect, it } from "vitest";
 import { supportEmail } from "@tastik/i18n/site";
 import { legalPages, legalText } from "./sections.ts";

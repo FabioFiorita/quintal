@@ -2,7 +2,7 @@ import { importEventSchemas, type ImportEvent } from "@quintal/import/contracts"
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { planPeriods } from "@quintal/subscriptions/contracts";
 import { listKinds } from "@tastik/contracts";
-import { locales } from "@tastik/i18n/locales";
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 
 export const screens = [

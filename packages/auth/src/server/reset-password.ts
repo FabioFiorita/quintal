@@ -1,6 +1,6 @@
 import { escapeHtml } from "@quintal/email";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import { passwordLength } from "../contracts/schemas.ts";
-import { localeFrom, type AccountEmailLocale } from "./email.ts";
 import {
   accountPage,
   accountPageIcon,
@@ -23,10 +23,7 @@ export type ResetPasswordWording =
   | "emailExpired.lead"
   | "accountPage.open";
 
-export type TranslateResetPassword = (
-  locale: AccountEmailLocale,
-  key: ResetPasswordWording,
-) => string;
+export type TranslateResetPassword = (locale: Locale, key: ResetPasswordWording) => string;
 
 export type ResetPasswordPage = (request: Request) => Response;
 

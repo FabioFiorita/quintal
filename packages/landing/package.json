@@ -16,6 +16,7 @@
     "test": "vitest run && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
+    "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "cn": "catalog:",
