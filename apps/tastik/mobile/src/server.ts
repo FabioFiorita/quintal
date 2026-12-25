@@ -4,13 +4,13 @@ import appVersion from "@tastik/contracts/app-version.json";
 import { appleAppIds } from "@tastik/contracts";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 import { appleSharedSession } from "@quintal/apple/mobile";
-import appGroup from "../app-group.json";
+import { appGroup } from "../identity.json";
 import { createExpoFileTransport } from "./integrations/files/expo.ts";
 import { sessionKey } from "./session-key.ts";
 
 const sessionStore: SessionStore = appleSharedSession({
   key: sessionKey,
-  appGroup: appGroup.id,
+  appGroup,
   appId: appleAppIds[0],
 });
 

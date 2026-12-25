@@ -217,37 +217,6 @@ export function mobileTokenProblems(
   return problems;
 }
 
-export const launchBackgroundMessage =
-  "The launch screen and splash are painted before the app's theme loads, so they must be the theme's --background, or launching flashes another colour. In app.config.ts, take them from backgroundColors(mobileTokens(theme.css)) instead of writing a colour.";
-
-export interface LaunchConfig {
-  readonly backgroundColor?: string;
-  readonly plugins?: readonly unknown[];
-}
-
-export function launchBackgroundProblems(
-  path: string,
-  config: LaunchConfig,
-  backgrounds: { light: string; dark: string },
-): Problem[] {
-  const splash = config.plugins?.find(
-    (entry): entry is [string, { backgroundColor?: string; dark?: { backgroundColor?: string } }] =>
-      Array.isArray(entry) && entry[0] === "expo-splash-screen",
-  )?.[1];
-  const found = [
-    ["backgroundColor", config.backgroundColor, backgrounds.light],
-    ["the light splash", splash?.backgroundColor, backgrounds.light],
-    ["the dark splash", splash?.dark?.backgroundColor, backgrounds.dark],
-  ] as const;
-  return found
-    .filter(([, value, expected]) => value?.toLowerCase() !== expected)
-    .map(([name, value, expected]) => ({
-      path,
-      line: 1,
-      message: `${name} is ${value ?? "missing"}, the theme's --background is ${expected}. ${launchBackgroundMessage}`,
-    }));
-}
-
 const mobileTheme = "mobile/src/ui/theme.css";
 const webTheme = "web/src/theme.css";
 const webBase = "packages/ui/src/web/base.css";

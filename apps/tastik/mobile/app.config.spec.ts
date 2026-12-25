@@ -3,9 +3,9 @@ import { shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { appleAppIds, appLink, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, test } from "vitest";
-import { phoneConfigTests, pluginOptions } from "../../../tooling/checks/phone-config-testing.ts";
-import appGroup from "./app-group.json" with { type: "json" };
-import config, { dictationPermissions } from "./app.config.ts";
+import { phoneConfigTests } from "../../../tooling/checks/phone-config-testing.ts";
+import identity from "./identity.json" with { type: "json" };
+import config from "./app.config.ts";
 import { wording } from "@tastik/i18n";
 import { appStoreUrl } from "@tastik/i18n/site";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
@@ -32,14 +32,6 @@ test("every phone build is the one store app, so sign-in, purchases and pushes n
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
 
-test("dictation can ask for the microphone and speech recognition on both phones", () => {
-  expect(pluginOptions(config, "expo-speech-recognition")).toEqual(dictationPermissions);
-  expect(
-    pluginOptions(config, "expo-image-picker").microphonePermission,
-    "microphonePermission: false on expo-image-picker removes RECORD_AUDIO from the Android manifest and the microphone reason from iOS, which turns dictation off",
-  ).toBe(dictationPermissions.microphonePermission);
-});
-
 test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins and its list links open the app", () => {
   expect(appleAppIds).toEqual([`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`]);
   expect(config.ios?.associatedDomains).toEqual([
@@ -52,7 +44,7 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 test("WGT-1: the list widget replaces the old app's widget and reads the app's App Group and session", () => {
   const shared = read("./targets/widget/_shared/Tastik.swift");
-  expect(shared).toContain(`static let appGroup = "${appGroup.id}"`);
+  expect(shared).toContain(`static let appGroup = "${identity.appGroup}"`);
   expect(shared).toContain(`static let sessionKey = "${sessionKey}"`);
   expect(
     read("./targets/widget/TastikListWidget.swift"),

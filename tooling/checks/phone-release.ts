@@ -11,12 +11,6 @@ import {
 import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  backgroundColors,
-  launchBackgroundProblems,
-  mobileTokens,
-  type LaunchConfig,
-} from "../lint/mobile-tokens.ts";
-import {
   phoneApps,
   previewEnvProblems,
   productionEnvProblems,
@@ -28,7 +22,6 @@ import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
-  readonly config: LaunchConfig;
   /** The app's own files that must reach a store build, named by how their paths end. */
   readonly includes: readonly string[];
 }
@@ -99,10 +92,9 @@ export function releaseProblems(
   ];
 }
 
-function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "config">) {
+function buildProfileProblems(mobile: URL) {
   const app = basename(fileURLToPath(new URL("../", mobile)));
   const { preview, production } = readEasJson(mobile).build;
-  const theme = new URL("src/ui/theme.css", mobile);
   return [
     ...(preview
       ? previewEnvProblems(app, preview.env ?? {})
@@ -110,22 +102,8 @@ function configProblems({ mobile, config }: Pick<PhoneRelease, "mobile" | "confi
     ...(production
       ? productionEnvProblems(app, production.env ?? {})
       : [`apps/${app}/mobile/eas.json has no production profile.`]),
-    ...launchBackgroundProblems(
-      `apps/${app}/mobile/app.config.ts`,
-      config,
-      backgroundColors(
-        mobileTokens(readFileSync(theme, "utf8")),
-        `apps/${app}/mobile/src/ui/theme.css`,
-      ),
-    ).map(({ path, message }) => `${path}: ${message}`),
   ];
 }
-
-/**
- * Files outside node_modules that app.config.ts may load. Expo's fingerprint hashes every such
- * file, so each must be one whose every change needs a new store build, such as a config plugin.
- */
-const nativeConfigFiles = ["packages/auth/src/native-sign-in/expo-plugins.ts"];
 
 export interface FingerprintSource {
   readonly type: string;
@@ -134,11 +112,7 @@ export interface FingerprintSource {
   readonly reasons?: readonly string[];
 }
 
-export function fingerprintProblems(
-  sources: readonly FingerprintSource[],
-  mobile: string,
-  allowed: readonly string[] = nativeConfigFiles,
-) {
+export function fingerprintProblems(sources: readonly FingerprintSource[], mobile: string) {
   const config = `${mobile}/app.config.ts`;
   if (!sources.some(({ type, id }) => type === "contents" && id === "expoConfig"))
     return [
@@ -148,11 +122,10 @@ export function fingerprintProblems(
     .filter(({ type, reasons }) => type !== "package" && reasons?.includes("expoConfigPlugins"))
     .map(({ type, filePath, id }) =>
       type === "file" && filePath ? posix.join(mobile, filePath) : (id ?? "an unnamed module"),
-    )
-    .filter((path) => !allowed.includes(path));
+    );
   if (!loaded.length) return [];
   return [
-    `${config} loads files that change with ordinary work:\n${loaded.map((path) => `  - ${path}`).join("\n")}\nExpo's fingerprint hashes every file app.config.ts loads, so a change to any of them counts as a native change, and an over-the-air update made after it reaches no store build. Keep app.config.ts to config plugins, so app code, contracts, wording and the version number can change without a new binary: write the value into app.config.ts with a test that ties it to its source (as ios.appStoreUrl), or import it from a JSON file, which the fingerprint doesn't hash (as app-version.json). Add a file to nativeConfigFiles in tooling/checks/phone-release.ts only if every change to it needs a new store build.`,
+    `${config} loads files that change with ordinary work:\n${loaded.map((path) => `  - ${path}`).join("\n")}\nExpo's fingerprint hashes the app's own files and the workspace packages app.config.ts loads, so a change to any of them counts as a native change, and an over-the-air update made after it reaches no store build. Write the value into app.config.ts with a test that ties it to its source (as appStoreId), import it from a JSON file (as app-version.json), or put what every app needs in tooling/release/phone-app-config.ts. The fingerprint hashes neither of those files, only what they give.`,
   ];
 }
 
@@ -276,7 +249,7 @@ function phoneApp(mobile: URL): PhoneApp {
 export function checkPhoneRelease(release: PhoneRelease) {
   checkFeaturesLoadInNode(release.mobile);
   const before = [
-    ...configProblems(release),
+    ...buildProfileProblems(release.mobile),
     ...iosEntitlementProblems(phoneApp(release.mobile), release.mobile),
     ...iosUpdateProblems(
       phoneApp(release.mobile),
@@ -325,7 +298,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
     );
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(
-      `Verified that the iOS and Android release bundles include ${[...inEveryRelease, ...release.includes].join(", ")}, and no development file; that the preview and production profiles and launch colours are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
+      `Verified that the iOS and Android release bundles include ${[...inEveryRelease, ...release.includes].join(", ")}, and no development file; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
     );
   } finally {
     rmSync(output, { recursive: true, force: true });

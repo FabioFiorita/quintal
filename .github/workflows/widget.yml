@@ -9,7 +9,7 @@ on:
     paths:
       - "apps/*/mobile/targets/**"
       - "apps/*/mobile/app.config.ts"
-      - "apps/*/mobile/app-group.json"
+      - "apps/*/mobile/identity.json"
       - "apps/*/mobile/package.json"
       - "packages/apple/**"
       - "pnpm-lock.yaml"
