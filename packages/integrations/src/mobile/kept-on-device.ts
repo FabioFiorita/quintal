@@ -1,7 +1,7 @@
 import { createLocalErrorReporting, errorDetail } from "../error-reporting/local.ts";
 import { createLocalStoreReview } from "../review/local.ts";
 import { errorContextSchema } from "./error-reporting.ts";
-import { createLocalAnalytics } from "./local.ts";
+import { createLocalAnalytics } from "../analytics/local.ts";
 import type { StartReportingOptions, StartedReporting } from "./start-reporting.ts";
 
 export type LogIntegration = (

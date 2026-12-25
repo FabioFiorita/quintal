@@ -2,7 +2,7 @@ import { dayMonthAndYear } from "@quintal/i18n/days";
 import { useConnectedAssistants, useDisconnectAssistant, useIsOffline } from "@tastik/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
 import { Button } from "@quintal/ui/web";

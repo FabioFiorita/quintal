@@ -11,7 +11,7 @@ import { inviteSchema, type Invitation, type ListDetail, type Member } from "@ta
 import { useNavigate } from "@tanstack/react-router";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
