@@ -27,7 +27,7 @@ import { stopIfAborted } from "@quintal/api/client/local";
 import { translator } from "@capshug/i18n";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { localAccountId } from "../../medicines/adapters/local-tables.ts";
-import { checked, parse } from "../../medicines/adapters/local-validation.ts";
+import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
 export function localReports({
   achievementsContext,
@@ -39,7 +39,6 @@ export function localReports({
   requirePaidReport,
   rhythmContext,
   writeFacts,
-  refusing,
 }: LocalSession) {
   return {
     async report(query: ReportQuery, signal?: AbortSignal) {

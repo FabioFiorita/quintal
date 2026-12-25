@@ -61,10 +61,10 @@ import { localV4Import } from "../../imports/adapters/local.ts";
 import { localLive } from "../../live/adapters/local.ts";
 import { localSharing } from "../../sharing/adapters/local.ts";
 import { localWidgets } from "../../widgets/adapters/local.ts";
-import { checked, fail, parse } from "./local-answers.ts";
+import { checked, parse, refusing } from "./local-answers.ts";
 import { localAttachmentStore } from "./local-attachment-store.ts";
 import { localListStore } from "./local-list-store.ts";
-import { localSignIn, type LocalSessionOptions, type Operation } from "./local-session.ts";
+import { localSignIn, type LocalSignInOptions, type Operation } from "./local-session.ts";
 import { forgetAccount, planEnded } from "./local-world.ts";
 
 export type { TastikClientSources } from "./local-session.ts";
@@ -78,22 +78,13 @@ export interface ListSeed extends Omit<CreateList, "id"> {
   readonly items?: readonly Omit<CreateItem, "id">[];
 }
 
-export interface LocalTastikClientOptions extends LocalSessionOptions {
+export interface LocalTastikClientOptions extends LocalSignInOptions {
   readonly lists?: readonly ListSeed[];
 }
 
 type ChangeAccess = "edit" | "reduce" | "paid";
 
-async function refusing<Result>(work: () => Promise<Result>): Promise<Result> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof ListsError) fail(error.status, error.code);
-    throw error;
-  }
-}
-
-function localSession(options: LocalSessionOptions) {
+function localSession(options: LocalSignInOptions) {
   const signIn = localSignIn(options);
   const { world, limits, subscription, now, newId, begin } = signIn;
   const store = localListStore(world);
@@ -117,7 +108,7 @@ function localSession(options: LocalSessionOptions) {
   function requireOwnerPlan({ accountId }: ListsContext, ownerId: string) {
     if (!planEnded(world, ownerId)) return;
     if (ownerId !== accountId) throw new ListsError("owner_subscription_required");
-    fail(402, "subscription_required");
+    subscription.requireSubscription();
   }
 
   async function changeable(context: ListsContext, listId: string, access: ChangeAccess) {
@@ -356,7 +347,7 @@ function seedLists(
 
 export function createLocalTastikClient(options: LocalTastikClientOptions = {}) {
   const session = localSession(options);
-  const { world, store, account, subscription, controls, signedIn, newId } = session;
+  const { world, store, account, signedIn, newId } = session;
 
   const owner = account.accountFor(options.account ?? "you@example.com");
   if (owner) {
@@ -367,8 +358,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
   return {
     newId,
     ai: world.ai,
-    ...account.methods,
-    ...subscription.methods,
+    ...session.methods,
     ...localLists(session),
     ...localItems(session),
     ...localAttachments(session),
@@ -390,13 +380,7 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
       await store.deleteOwnedBy(id);
       forgetAccount(world, id);
     },
-    lastEmail: account.lastEmail,
-    anotherDevice: account.anotherDevice,
-    openLink: account.openLink,
-    subscribe: session.subscribe,
-    lapse: subscription.lapse,
-    holdNext: controls.holdNext,
-    failNext: controls.failNext,
+    ...session.controls,
     forgetStarterList() {
       world.tables.starterLists.delete(signedIn().id);
     },

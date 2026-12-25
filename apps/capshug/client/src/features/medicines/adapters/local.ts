@@ -37,7 +37,6 @@ import {
   editRefill,
   isMissedBy,
   listMedicines,
-  MedicinesError,
   pauseMedicine,
   readMedicineActivity,
   readMedicineInfo,
@@ -48,13 +47,11 @@ import {
   suggestCatalogMedicines,
   unlockChapters,
   updateMedicine,
-  type MonthSummary,
 } from "@capshug/server/domain";
-import { localControls, stopIfAborted } from "@quintal/api/client/local";
-import { localAccount } from "@quintal/auth/client/local";
-import { localSubscription } from "@quintal/subscriptions/client/local";
+import { stopIfAborted } from "@quintal/api/client/local";
+import { localSession } from "@quintal/subscriptions/client/local";
 import type { CapshugClient } from "../../../client.ts";
-import { capshug, CapshugApiError } from "../../../product.ts";
+import { capshug } from "../../../product.ts";
 import { localDoses } from "../../doses/adapters/local.ts";
 import { localDrafts } from "../../drafts/adapters/local.ts";
 import { localImports } from "../../imports/adapters/local.ts";
@@ -63,13 +60,9 @@ import { localReminders } from "../../reminders/adapters/local.ts";
 import { localReports } from "../../reports/adapters/local.ts";
 import { inMemoryDatabase } from "./local-database.ts";
 import { localChapterModel, localDraftModel } from "./local-models.ts";
-import type {
-  ChapterModelControls,
-  DraftModelControls,
-  LocalCapshugClientOptions,
-} from "./local-options.ts";
+import type { LocalCapshugClientOptions } from "./local-options.ts";
 import { localAccountId } from "./local-tables.ts";
-import { checked, fail, parse } from "./local-validation.ts";
+import { checked, parse, refusing } from "./local-answers.ts";
 
 export type {
   CapshugClientSources,
@@ -80,32 +73,14 @@ export type {
 
 type Operation = keyof CapshugClient;
 
-async function refusing<Result>(work: () => Promise<Result>): Promise<Result> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof MedicinesError) fail(error.status, error.code);
-    throw error;
-  }
-}
-
-function localSession(options: LocalCapshugClientOptions) {
+function capshugSession(options: LocalCapshugClientOptions) {
   const now = () => options.now?.() ?? new Date().toISOString();
   const newId = () => options.newId();
   const timeZone = () => options.timeZone?.() ?? "UTC";
-  const controls = localControls<Operation>();
-  const account = localAccount(
-    options,
-    { ...capshug.accountProduct, origin: "http://capshug.local" },
-    controls.runNext,
-  );
+  const session = localSession<Operation>(capshug, options);
+  const { account, subscription, runNext } = session;
   const createdAt = now();
   let planEndedAt: string | null = null;
-  const subscription = localSubscription(options, {
-    refused: (status, error) => new CapshugApiError(status, { error }),
-    runNext: controls.runNext,
-    requireAccount: () => account.requireAccount(),
-  });
   const db = inMemoryDatabase(newId, isMissedBy);
   const devicesContext = { reminders: db.deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
@@ -147,7 +122,7 @@ function localSession(options: LocalCapshugClientOptions) {
     operation: Operation,
     access: "read" | "track" | "paid" | "archive" = "read",
   ) {
-    await controls.runNext(operation);
+    await runNext(operation);
     account.requireAccount();
     if (access === "read" || subscription.active()) return context;
     const allowed =
@@ -157,14 +132,13 @@ function localSession(options: LocalCapshugClientOptions) {
   }
 
   return {
-    account,
+    ...session,
     achievementsContext,
     awarding,
     begin,
     canTrack,
     catalog,
     context,
-    controls,
     db,
     devicesContext,
     deviceTimeZone: () => parse(timeZoneSchema, timeZone()),
@@ -178,7 +152,6 @@ function localSession(options: LocalCapshugClientOptions) {
     newId,
     now,
     preferencesContext,
-    refusing,
     reminderStop: () => {
       if (canTrack()) return null;
       const at = remindersStopAt(planEndedAt ?? createdAt);
@@ -187,16 +160,15 @@ function localSession(options: LocalCapshugClientOptions) {
     },
     requirePaidReport,
     rhythmContext,
-    subscription,
     timeZone,
     writeFacts,
     writer,
   };
 }
 
-export type LocalSession = ReturnType<typeof localSession>;
+export type LocalSession = ReturnType<typeof capshugSession>;
 
-function localMedicines({ begin, catalog, context, controls, deviceTimeZone }: LocalSession) {
+function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: LocalSession) {
   return {
     async listMedicines(signal?: AbortSignal) {
       stopIfAborted(signal);
@@ -290,7 +262,7 @@ function localMedicines({ begin, catalog, context, controls, deviceTimeZone }: L
     },
     async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
       stopIfAborted(signal);
-      await controls.runNext("catalogMedicines");
+      await runNext("catalogMedicines");
       const search = parse(catalogSearchSchema, { name, region });
       stopIfAborted(signal);
       return checked(
@@ -302,14 +274,13 @@ function localMedicines({ begin, catalog, context, controls, deviceTimeZone }: L
 }
 
 export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
-  const session = localSession(options);
-  const { account, controls, db, subscription } = session;
+  const session = capshugSession(options);
+  const { account, db } = session;
 
   return {
     newId: session.newId,
     timeZone: session.timeZone,
-    ...account.methods,
-    ...subscription.methods,
+    ...session.methods,
     ...localPeople(session),
     ...localMedicines(session),
     ...localDrafts(session),
@@ -325,32 +296,13 @@ export function createLocalCapshugClient(options: LocalCapshugClientOptions) {
       db.forgetImport();
     },
     alarmsOf: db.alarmsOf,
-    lastEmail: account.lastEmail,
-    anotherDevice: account.anotherDevice,
-    openLink: account.openLink,
+    ...session.controls,
     requireAccount: () => account.requireAccount(),
-    subscribe: subscription.subscribe,
     lapse: session.lapse,
-    holdNext: controls.holdNext,
-    failNext: controls.failNext,
     ai: session.drafts.controls,
     chapterModel: session.writer.controls,
     catalog: session.catalog,
-  } satisfies CapshugClient & {
-    holdNext(operation: Operation): () => void;
-    failNext(operation: Operation, error: Error): void;
-    ai: DraftModelControls;
-    chapterModel: ChapterModelControls;
-    summarizeMonth(month: string): Promise<MonthSummary | null>;
-    catalog: { unreachable: boolean };
-    requireAccount(): unknown;
-    lastEmail: typeof account.lastEmail;
-    anotherDevice: typeof account.anotherDevice;
-    openLink: (link: string) => Promise<void>;
-    subscribe(): void;
-    lapse(): void;
-    alarmsOf(deviceId: string): string[];
-  };
+  } satisfies CapshugClient & Record<string, unknown>;
 }
 
 export type LocalCapshugClient = ReturnType<typeof createLocalCapshugClient>;

@@ -1,13 +1,8 @@
-import { localControls, stopIfAborted } from "@quintal/api/client/local";
-import { localAccount, type LocalAccountOptions } from "@quintal/auth/client/local";
-import {
-  localSubscription,
-  type LocalPlan,
-  type LocalSubscriptionOptions,
-} from "@quintal/subscriptions/client/local";
+import { stopIfAborted } from "@quintal/api/client/local";
+import { localSession, type LocalSessionOptions } from "@quintal/subscriptions/client/local";
 import { limits as fairUseLimits } from "@tastik/contracts";
 import type { TastikClient } from "../../../client.ts";
-import { tastik, TastikApiError } from "../../../product.ts";
+import { tastik } from "../../../product.ts";
 import { createLocalTastikWorld, type LocalTastikWorld, type Person } from "./local-world.ts";
 
 export interface TastikClientSources {
@@ -26,14 +21,11 @@ export interface TastikClientSources {
   };
 }
 
-export interface LocalSessionOptions
-  extends Partial<TastikClientSources>, LocalAccountOptions, LocalSubscriptionOptions {
+export interface LocalSignInOptions extends Partial<TastikClientSources>, LocalSessionOptions {
   readonly world?: LocalTastikWorld;
 }
 
 export type Operation = keyof TastikClient;
-
-export const localOrigin = "http://tastik.local";
 
 function localId() {
   return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (digit) =>
@@ -41,34 +33,23 @@ function localId() {
   );
 }
 
-export function localSignIn(options: LocalSessionOptions) {
+export function localSignIn(options: LocalSignInOptions) {
   const world = options.world ?? createLocalTastikWorld();
-  const controls = localControls<Operation>();
-  const account = localAccount(
-    { ...options, newAccountId: options.newAccountId ?? world.newAccountId },
-    { ...tastik.accountProduct, origin: localOrigin },
-    controls.runNext,
-  );
-  const subscription = localSubscription(options, {
-    refused: (status, error) => new TastikApiError(status, { error }),
-    runNext: controls.runNext,
-    requireAccount: () => account.requireAccount(),
+  const session = localSession<Operation>(tastik, {
+    ...options,
+    newAccountId: options.newAccountId ?? world.newAccountId,
   });
-  let trial = options.inFreeTrial ?? false;
 
   function signedIn(): Person {
-    const person = account.signedInAccount();
+    const person = session.account.signedInAccount();
     world.people.set(person.id, person);
-    world.plans.set(person.id, {
-      active: subscription.active,
-      inFreeTrial: () => subscription.active() && trial,
-    });
+    world.plans.set(person.id, session.subscription);
     return person;
   }
 
   async function begin(operation: Operation, signal?: AbortSignal) {
     stopIfAborted(signal);
-    await controls.runNext(operation);
+    await session.runNext(operation);
     const { id } = signedIn();
     await world.seeded;
     stopIfAborted(signal);
@@ -76,14 +57,8 @@ export function localSignIn(options: LocalSessionOptions) {
   }
 
   return {
+    ...session,
     world,
-    controls,
-    account,
-    subscription,
-    subscribe: (plan?: LocalPlan) => {
-      if (plan) trial = plan.trial ?? false;
-      subscription.subscribe(plan);
-    },
     limits: { ...fairUseLimits, ...options.limits },
     now: () => options.now?.() ?? new Date().toISOString(),
     newId: () => options.newId?.() ?? localId(),

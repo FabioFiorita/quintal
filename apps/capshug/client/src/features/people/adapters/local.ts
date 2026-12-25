@@ -9,9 +9,9 @@ import {
 import { createPerson, deletePerson, listPeople, updatePerson } from "@capshug/server/domain";
 import { stopIfAborted } from "@quintal/api/client/local";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
-import { checked, parse } from "../../medicines/adapters/local-validation.ts";
+import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
-export function localPeople({ begin, context, deviceTimeZone, refusing }: LocalSession) {
+export function localPeople({ begin, context, deviceTimeZone }: LocalSession) {
   return {
     async people(signal?: AbortSignal) {
       stopIfAborted(signal);

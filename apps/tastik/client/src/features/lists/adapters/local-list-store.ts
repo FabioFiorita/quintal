@@ -7,7 +7,7 @@ import {
 } from "@tastik/contracts";
 import type { AttachmentRecord, ListAccess, ListRecord, ListStore } from "@tastik/server/domain";
 import { itemOf } from "../items.ts";
-import { fail } from "./local-answers.ts";
+import { TastikApiError } from "../../../product.ts";
 import { requireFreeEdit, type FreeEdit } from "./local-free-edit.ts";
 import { localItemStore, newRow, recordOf, recordsOf, saveRecords } from "./local-item-store.ts";
 import { byTagName, localTagStore, tagOf, tagsOf } from "./local-tag-store.ts";
@@ -232,7 +232,8 @@ export function localListStore(world: LocalTastikWorld, free?: FreeEdit): ListSt
     },
     async insertList(ownerId, list) {
       allow();
-      if (free && changesListAppearance(list)) fail(402, "subscription_required");
+      if (free && changesListAppearance(list))
+        throw new TastikApiError(402, { error: "subscription_required" });
       tables.lists = [...tables.lists, { ...list, ownerId }];
       if (free) {
         tables.v4ActiveLists = [...tables.v4ActiveLists, { accountId: ownerId, listId: list.id }];
@@ -241,7 +242,8 @@ export function localListStore(world: LocalTastikWorld, free?: FreeEdit): ListSt
     async updateList(list, converted) {
       allow();
       const stored = tables.lists.find(({ id }) => id === list.id);
-      if (free && stored && changesListAppearance(list, stored)) fail(402, "subscription_required");
+      if (free && stored && changesListAppearance(list, stored))
+        throw new TastikApiError(402, { error: "subscription_required" });
       tables.lists = tables.lists.map((row) => (row.id === list.id ? { ...row, ...list } : row));
       if (!converted) return;
       saveRecords(tables, converted);

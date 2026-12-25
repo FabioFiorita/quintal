@@ -1,5 +1,5 @@
 import { eligibleV4Import, isV4FreeKind, v4FreeLimits } from "@tastik/contracts";
-import { fail } from "./local-answers.ts";
+import { TastikApiError } from "../../../product.ts";
 import type { LocalTables } from "./local-world.ts";
 
 export interface FreeEdit {
@@ -32,5 +32,6 @@ export function freeEditAllowed(
 }
 
 export function requireFreeEdit(tables: LocalTables, edit: FreeEdit, adding?: "item" | "tag") {
-  if (!freeEditAllowed(tables, edit, adding)) fail(402, "subscription_required");
+  if (!freeEditAllowed(tables, edit, adding))
+    throw new TastikApiError(402, { error: "subscription_required" });
 }
