@@ -1,3 +1,4 @@
+import type { AiPermission } from "@quintal/ai/client";
 import { useMutation } from "@tanstack/react-query";
 import type { ListDetail, ListDraft, ListMessage, ListReply } from "@tastik/contracts";
 import { useRef, useState } from "react";
@@ -43,7 +44,7 @@ export function useListChat() {
     });
   }
 
-  function send(text: string) {
+  function send(text: string, _permission: AiPermission) {
     const message = text.trim();
     if (message === "" || waiting.current || creating.isPending) return;
     creating.reset();

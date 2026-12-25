@@ -4,6 +4,7 @@ import {
   itemPreviewSchema,
   smartAddResultSchema,
   smartAddSchema,
+  type SmartAdd,
 } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody, requestTask } from "@quintal/api/server";
@@ -51,30 +52,30 @@ const previewRoute = createRoute({
   },
 });
 
-async function propose(context: Context<ListsEnv>, listId: string, note: string) {
+async function propose(context: Context<ListsEnv>, listId: string, input: SmartAdd) {
   const { lists } = context.var;
-  const { list, tags } = await listWithRoomForItems(lists, listId);
+  const { list, tags } = await listWithRoomForItems(lists, listId, input.tagId);
   const answer = await generateForAccount(
     context.env.ai,
     lists.accountId,
-    smartAddRequest(list, tags, note),
+    smartAddRequest(list, tags, input.note),
   ).catch((error: unknown) => {
     if (!(error instanceof AiError) || error.code !== aiFailedCode) throw error;
     reportRequestError(context.env.reporting, requestTask(context), error);
     return undefined;
   });
-  return { lists, preview: previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags)) };
+  return { lists, preview: previewDrafts(list.kind, input, answer?.items, tagIdNamed(tags)) };
 }
 
 export const smartAddRoute = listRoutes(requireListChange("paid"), requireSubscribed)
   .openapi(previewRoute, async (context) => {
     const { listId } = context.req.valid("param");
-    const { preview } = await propose(context, listId, context.req.valid("json").note);
+    const { preview } = await propose(context, listId, context.req.valid("json"));
     return context.json(preview, 200);
   })
   .openapi(route, async (context) => {
     const { listId } = context.req.valid("param");
-    const { lists, preview } = await propose(context, listId, context.req.valid("json").note);
+    const { lists, preview } = await propose(context, listId, context.req.valid("json"));
     const items = await addItems(lists, listId, preview.items);
     return context.json({ ...preview, items }, 201);
   });
