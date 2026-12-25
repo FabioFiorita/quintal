@@ -15,9 +15,9 @@ describe("the privacy policy and the terms", () => {
         ...section.paragraphs,
       ]);
       const written = Object.keys(en).filter((key) => key.startsWith(prefix));
-      expect(
-        new Set([title, description, ...(intro ? [intro] : []), ...shown]),
-      ).toEqual(new Set(written));
+      expect(new Set([title, description, ...(intro ? [intro] : []), ...shown])).toEqual(
+        new Set(written),
+      );
     },
   );
 });

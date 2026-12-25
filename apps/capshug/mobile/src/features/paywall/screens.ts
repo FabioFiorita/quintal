@@ -2,7 +2,6 @@ import { useEntry } from "@quintal/phone";
 import { capshug, useMedicines } from "@capshug/client";
 import { subscriptionScreens } from "@quintal/subscriptions/mobile";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { localDate, writeDay } from "../../ui/dates.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
 import { useNoteFirstPlanBought } from "./entry-gate.tsx";
@@ -33,12 +32,11 @@ export const { PaywallScreen, SubscribeScreen, SubscriptionSection, useDeleteCho
       };
     },
     usePlanWords: () => {
-      const { t, locale } = useLanguage();
+      const { t } = useLanguage();
       const { imported } = useTrackingAccess();
       return {
         subscribe: t("paywall.subscribeOrRestore"),
         none: t(imported ? "paywall.basic" : "subscription.none"),
-        writeDate: (instant) => writeDay(localDate(Date.parse(instant)), locale),
       };
     },
   });

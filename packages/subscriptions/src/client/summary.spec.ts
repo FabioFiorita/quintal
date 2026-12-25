@@ -25,10 +25,10 @@ function summary(
 ) {
   return subscriptionSummary({
     t,
+    locale: "en",
     subscription,
     management,
     none: "No subscription.",
-    writeDate: (instant) => instant.slice(0, 10),
   });
 }
 
@@ -38,17 +38,17 @@ describe("the subscription summary", () => {
     expect(summary(active, { ...yearly, trial: true })).toEqual({
       active: true,
       plan: "Yearly plan",
-      status: "Your free week ends on 2027-01-04, and your plan starts then.",
+      status: "Your free week ends on January 4, 2027, and your plan starts then.",
     });
     expect(summary(active, yearly)).toEqual({
       active: true,
       plan: "Yearly plan",
-      status: "Your subscription renews on 2027-01-04.",
+      status: "Your subscription renews on January 4, 2027.",
     });
     expect(summary(active, { ...monthly, renews: false })).toEqual({
       active: true,
       plan: "Monthly plan",
-      status: "Your subscription ends on 2027-01-04.",
+      status: "Your subscription ends on January 4, 2027.",
     });
   });
 

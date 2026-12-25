@@ -1,4 +1,3 @@
-import { dayMonthAndYear } from "@quintal/i18n/days";
 import { subscriptionScreens } from "@quintal/subscriptions/mobile";
 import { tastik, usePaywallList } from "@tastik/client";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -14,11 +13,7 @@ export const { PaywallScreen, SubscribeScreen, SubscriptionSection, useDeleteCho
       return { analytics, purchases, variables: list === undefined ? undefined : { list } };
     },
     usePlanWords: () => {
-      const { t, locale } = useLanguage();
-      return {
-        subscribe: t("paywall.subscribe"),
-        none: t("account.notSubscribed"),
-        writeDate: (instant) => dayMonthAndYear(locale, instant),
-      };
+      const { t } = useLanguage();
+      return { subscribe: t("paywall.subscribe"), none: t("account.notSubscribed") };
     },
   });

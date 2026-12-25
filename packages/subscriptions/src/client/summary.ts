@@ -1,4 +1,5 @@
 import type { TranslateWords } from "@quintal/i18n";
+import { dayMonthAndYear } from "@quintal/i18n/days";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
 import type { SubscriptionWords } from "../locales/index.ts";
 
@@ -21,16 +22,16 @@ interface SubscriptionSummary {
 
 export function subscriptionSummary({
   t,
+  locale,
   subscription,
   management,
   none,
-  writeDate,
 }: {
   t: TranslateWords<StatusWords>;
+  locale: string;
   subscription: Subscription | undefined;
   management: SubscriptionManagement | undefined;
   none: string;
-  writeDate: (instant: string) => string;
 }): SubscriptionSummary {
   if (!subscription) return { active: undefined, plan: null, status: null };
   if (!subscription.active) return { active: false, plan: null, status: none };
@@ -38,7 +39,7 @@ export function subscriptionSummary({
     return { active: true, plan: null, status: t("subscription.forGood") };
   }
   if (!management) return { active: true, plan: null, status: null };
-  const date = writeDate(subscription.expiresAt);
+  const date = dayMonthAndYear(locale, subscription.expiresAt);
   const status = !management.renews
     ? t("subscription.ends", { date })
     : management.trial
