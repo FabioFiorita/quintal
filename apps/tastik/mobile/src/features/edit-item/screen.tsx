@@ -1,4 +1,4 @@
-import { TastikApiError, useEditConflict, useList, useUpdateItem } from "@tastik/client";
+import { itemEdits, TastikApiError, useEditConflict, useList, useUpdateItem } from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { TranslationKey } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
@@ -231,31 +231,23 @@ function ItemEditor({
       setFailedSaves(failedSaves + 1);
       return;
     }
-    const { kind, count, stage, ...rest } = fields;
-    const changedKind = kind !== original.kind;
-    updateItem.mutate(
-      {
-        listId: item.listId,
-        itemId: item.id,
-        changes: {
-          ...rest,
-          ...(listKind === "multi" && changedKind ? { kind } : {}),
-          count: "count" in original && count === original.count ? undefined : count,
-          stage: original.kind === "kanban" && stage === original.stage ? undefined : stage,
-          version: original.version,
-        },
+    const changes = itemEdits(original, fields);
+    const edit = { listId: item.listId, itemId: item.id, changes };
+    if (changes.version === undefined) {
+      updateItem.mutate(edit);
+      close();
+      return;
+    }
+    updateItem.mutate(edit, {
+      onSuccess: close,
+      onError: (error) => {
+        if (error instanceof TastikApiError && error.body.error === "item_changed") {
+          onChangedElsewhere();
+          return;
+        }
+        setSaveProblem(changeProblem(t, error));
       },
-      {
-        onSuccess: close,
-        onError: (error) => {
-          if (error instanceof TastikApiError && error.body.error === "item_changed") {
-            onChangedElsewhere();
-            return;
-          }
-          setSaveProblem(changeProblem(t, error));
-        },
-      },
-    );
+    });
   }
 
   return (

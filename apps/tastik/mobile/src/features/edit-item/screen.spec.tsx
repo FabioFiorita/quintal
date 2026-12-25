@@ -1,12 +1,15 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikContractError } from "@tastik/client";
-import { focusManager } from "@tanstack/react-query";
+import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EditItemScreen } from "./screen.tsx";
 
-afterEach(() => focusManager.setFocused(undefined));
+afterEach(() => {
+  focusManager.setFocused(undefined);
+  onlineManager.setOnline(true);
+});
 
 function returnToApp() {
   focusManager.setFocused(false);
@@ -70,6 +73,30 @@ describe("editing an item on the phone", () => {
     await expect.poll(saved).toMatchObject({ amount: 1500 });
   });
 
+  test("a count changed without a connection closes the page and is saved later, over someone else's new name", async () => {
+    const ids = { list: "", item: "" };
+    function Screen() {
+      return <EditItemScreen listId={ids.list} itemId={ids.item} />;
+    }
+    const { client } = await show(<Screen />, {
+      lists: [{ name: "Groceries", kind: "stepper", items: [{ name: "Eggs" }] }],
+      before: async (local) => {
+        ids.list = (await local.listLists())[0]!.id;
+        ids.item = (await local.getList(ids.list)).items[0]!.id;
+      },
+    });
+    const saved = async () => (await client.getList(ids.list)).items[0];
+    const count = page.getByRole("textbox", { name: "Count" });
+    await count.fill("12");
+    await client.updateItem(ids.list, ids.item, { name: "Brown eggs", version: 1 });
+    onlineManager.setOnline(false);
+    const before = routerNavigations().length;
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
+    onlineManager.setOnline(true);
+    await expect.poll(saved).toMatchObject({ name: "Brown eggs", count: 12 });
+  });
+
   for (const kind of ["stepper", "kanban"] as const)
     test("keeps newer progress when renaming a " + kind, async () => {
       const ids = { list: "", item: "" };
@@ -108,6 +135,7 @@ describe("editing an item on the phone", () => {
         ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
       },
     });
+    await page.getByRole("textbox", { name: "Item name" }).fill("Pans");
     client.failNext("updateItem", new TastikContractError(404, "Not found"));
     const pinned = page.getByTestId("keyboard-sticky");
     await pinned.getByRole("button", { name: "Save" }).click();
