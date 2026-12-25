@@ -1,12 +1,12 @@
 import { llmsText } from "@quintal/landing/pages";
 import { pricing, translator } from "@tastik/i18n";
-import { sitePath, supportEmail } from "@tastik/i18n/site";
+import { supportEmail, type SitePage } from "@tastik/i18n/site";
 import { connectorUrl, onAppStore } from "../../site.ts";
 import { listKinds } from "@tastik/contracts";
 
 export function assistantSummary(origin: URL, released = onAppStore): string {
   const t = translator("en");
-  return llmsText({
+  return llmsText<SitePage>({
     origin,
     name: "Tastik",
     translator,
@@ -18,7 +18,6 @@ export function assistantSummary(origin: URL, released = onAppStore): string {
     ],
     pricing,
     freeWeek: "the first week free if eligible",
-    path: sitePath,
     pages: [
       {
         page: "privacy",

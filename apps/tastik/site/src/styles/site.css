@@ -2,14 +2,27 @@
 
 @source "../../../web/src/ui/amount-input.tsx";
 
+@theme inline {
+  --color-link: var(--primary);
+}
+
 @theme {
   --font-weight-title: 700;
   --tracking-title: -0.035em;
   --tracking-heading: -0.03em;
+  --text-article: clamp(40px, 6vw, 60px);
+  --text-article--line-height: 1.04;
+  --text-article--letter-spacing: -0.03em;
 }
 
 @layer base {
   li {
     @apply text-pretty;
+  }
+  header img {
+    @apply ring-1 ring-foreground/10;
+  }
+  wbr {
+    @apply hidden;
   }
 }

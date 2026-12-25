@@ -1107,7 +1107,7 @@ export default {
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.title": "Privacy Policy",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
-  "privacy.updated": "Updated December 24, 2026",
+  "privacy.updated": "Updated {{date}}",
   "privacy.server.title": "What Capshug keeps",
   "privacy.server.1":
     "Your email, medicines, schedules, doses, refills and, if you share it, your name, so reminders arrive and your devices stay in sync. Also your time zone and each device's type, IP address and notification address.",
@@ -1120,7 +1120,7 @@ export default {
     "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",
   "terms.title": "Terms of Use",
   "terms.description": "The terms for using Capshug and this website.",
-  "terms.updated": "Updated December 19, 2026",
+  "terms.updated": "Updated {{date}}",
   "terms.intro": "These terms cover the Capshug app and its website.",
   "terms.what.title": "What Capshug is",
   "terms.what.1":

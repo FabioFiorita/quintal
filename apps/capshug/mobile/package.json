@@ -29,6 +29,7 @@
     "@quintal/i18n": "workspace:*",
     "@quintal/import": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/landing": "workspace:*",
     "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@quintal/ui": "workspace:*",

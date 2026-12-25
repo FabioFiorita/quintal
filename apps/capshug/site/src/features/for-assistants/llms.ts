@@ -1,11 +1,11 @@
 import { llmsText } from "@quintal/landing/pages";
 import { pricing, translator } from "@capshug/i18n";
-import { appStoreUrl, sitePath } from "@capshug/i18n/site";
-import { onAppStore, supportEmail } from "../../site.ts";
+import { appStoreUrl, supportEmail, type SitePage } from "@capshug/i18n/site";
+import { onAppStore } from "../../site.ts";
 import { landing } from "../home/landing.ts";
 
 export function assistantSummary(origin: URL, released = onAppStore): string {
-  return llmsText({
+  return llmsText<SitePage>({
     origin,
     name: "Capshug",
     translator,
@@ -22,7 +22,6 @@ export function assistantSummary(origin: URL, released = onAppStore): string {
     ],
     pricing,
     freeWeek: "the first week free",
-    path: sitePath,
     pages: [
       { page: "privacy", title: "Privacy", about: "what the app and the site keep" },
       { page: "terms", title: "Terms", about: "the terms for the app and this site" },

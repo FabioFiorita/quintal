@@ -1,25 +1,10 @@
-import {
-  legalWriter,
-  privacyPolicy,
-  termsOfUse,
-  type LegalKey,
-  type LegalSection,
-} from "@capshug/i18n/legal";
-import { supportEmail } from "../../site.ts";
+import { privacyPolicy, termsOfUse, type LegalKey } from "@capshug/i18n/legal";
+import type { LegalDocument } from "@quintal/landing/contracts/legal";
+import type { LegalPage } from "@quintal/landing/contracts/site";
 
-export type LegalPage = "privacy" | "terms" | "support";
-
-export interface LegalContent {
-  readonly title: LegalKey;
-  readonly description: LegalKey;
-  readonly intro?: LegalKey;
-  readonly updated?: LegalKey;
-  readonly sections: readonly LegalSection[];
-}
-
-export const legalPages: Record<LegalPage, LegalContent> = {
-  privacy: { ...privacyPolicy, description: "privacy.description" },
-  terms: { ...termsOfUse, description: "terms.description" },
+export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
+  privacy: privacyPolicy,
+  terms: termsOfUse,
   support: {
     title: "support.title",
     description: "support.description",
@@ -33,5 +18,3 @@ export const legalPages: Record<LegalPage, LegalContent> = {
     ],
   },
 };
-
-export const legalText = legalWriter({ email: supportEmail });

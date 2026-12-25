@@ -1,0 +1,28 @@
+---
+import { translator, type Locale } from "@tastik/i18n";
+import { supportEmail } from "@tastik/i18n/site";
+import { legalText } from "@quintal/landing/contracts/legal";
+import type { LegalPage as Page } from "@quintal/landing/contracts/site";
+import { legalRoutes } from "@quintal/landing/pages";
+import LegalPage from "@quintal/landing/web/legal-page.astro";
+import Layout from "../../components/layout.astro";
+import { legalDocuments } from "../../features/legal/sections.ts";
+
+export const getStaticPaths = legalRoutes;
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const text = legalText(legalDocuments[page], {
+  locale,
+  email: supportEmail,
+  translate: translator(locale),
+});
+---
+
+<Layout locale={locale} page={page} title={`${text.title} · Tastik`} description={text.description}>
+  <LegalPage text={text} email={supportEmail} />
+</Layout>

@@ -1,10 +1,9 @@
 import type { Locale } from "@quintal/i18n/locales";
-import type { SitePath } from "../contracts/index.ts";
+import { pagePath } from "../contracts/site.ts";
 
 export function softwareData({
   origin,
   locale,
-  path,
   type,
   name,
   description,
@@ -15,7 +14,6 @@ export function softwareData({
 }: {
   origin: URL;
   locale: Locale;
-  path: SitePath;
   type: "SoftwareApplication" | "MobileApplication";
   name: string;
   description: string;
@@ -29,7 +27,7 @@ export function softwareData({
     "@type": type,
     name,
     description,
-    url: new URL(path(locale, "home"), origin).href,
+    url: new URL(pagePath(locale, "home"), origin).href,
     inLanguage: locale,
     applicationCategory: category,
     operatingSystem: systems,

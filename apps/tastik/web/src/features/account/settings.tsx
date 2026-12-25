@@ -1,6 +1,7 @@
 import { useSession, useSignOut, useSubscription, useSubscriptionManagement } from "@tastik/client";
 import { calendarDays } from "@tastik/i18n";
-import { siteLegalLinks, siteOrigin, supportMail } from "@tastik/i18n/site";
+import { legalLinks } from "@quintal/landing/contracts/site";
+import { siteOrigin, supportMail } from "@tastik/i18n/site";
 import { subscriptionSummary } from "@quintal/subscriptions/client";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, type ReactNode } from "react";
@@ -168,7 +169,7 @@ function LegalLinks({ className }: { className?: string }) {
   const { t, locale } = useLanguage();
   return (
     <nav aria-label={t("account.legal")} className={`flex flex-wrap gap-x-4 ${className ?? ""}`}>
-      {siteLegalLinks(locale).map(({ label, path }) => (
+      {legalLinks(locale).map(({ label, path }) => (
         <a
           key={path}
           className="inline-flex min-h-8 items-center text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"

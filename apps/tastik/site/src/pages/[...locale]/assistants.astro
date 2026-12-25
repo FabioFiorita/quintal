@@ -1,16 +1,13 @@
 ---
-import type { InferGetStaticPropsType } from "astro";
-import { locales } from "@quintal/i18n/locales";
+import type { Locale } from "@tastik/i18n";
+import { localePages } from "@quintal/landing/pages";
 import AssistantsGuide from "../../components/assistants-guide.astro";
 
-export function getStaticPaths() {
-  return locales.map((locale) => ({
-    params: { locale: locale === "en" ? undefined : locale },
-    props: { locale },
-  }));
-}
+export const getStaticPaths = localePages;
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+interface Props {
+  locale: Locale;
+}
 
 const { locale } = Astro.props;
 ---

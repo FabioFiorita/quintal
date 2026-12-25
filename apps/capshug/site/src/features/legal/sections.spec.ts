@@ -1,24 +1,22 @@
 import { translator } from "@capshug/i18n";
+import { supportEmail } from "@capshug/i18n/site";
 import { locales } from "@quintal/i18n/locales";
+import { legalText } from "@quintal/landing/contracts/legal";
+import { legalPages } from "@quintal/landing/contracts/site";
 import { describe, expect, it } from "vitest";
-import { supportEmail } from "../../site.ts";
-import { legalPages, legalText } from "./sections.ts";
-
-function pageText(locale: (typeof locales)[number], page: keyof typeof legalPages) {
-  const t = translator(locale);
-  const content = legalPages[page];
-  return [
-    ...(content.intro ? [content.intro] : []),
-    ...content.sections.flatMap((section) => section.paragraphs),
-  ]
-    .map((key) => legalText(t, key))
-    .join(" ");
-}
+import { legalDocuments } from "./sections.ts";
 
 describe("the privacy, terms and support pages", () => {
   it("gives everyone a way to reach the owner from each page", () => {
     for (const locale of locales)
-      for (const page of ["privacy", "terms", "support"] as const)
-        expect(pageText(locale, page)).toContain(supportEmail);
+      for (const page of legalPages) {
+        const { intro, sections } = legalText(legalDocuments[page], {
+          locale,
+          email: supportEmail,
+          translate: translator(locale),
+        });
+        const lines = [intro, ...sections.flatMap(({ paragraphs }) => paragraphs)];
+        expect(lines.join(" ")).toContain(supportEmail);
+      }
   });
 });

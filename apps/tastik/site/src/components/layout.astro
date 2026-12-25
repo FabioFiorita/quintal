@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "@quintal/landing/web/site-layout.astro";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
-import { appPath, siteFooterLinks, sitePath, type SitePage } from "@tastik/i18n/site";
+import { appPath, sitePath, type SitePage } from "@tastik/i18n/site";
 import "../styles/site.css";
 import { translator, type Locale } from "@tastik/i18n";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
@@ -20,10 +20,10 @@ const t = translator(locale);
 ---
 
 <SiteLayout
+  name="Tastik"
   origin={origin}
   locale={locale}
   page={page}
-  path={(language) => sitePath(language, page)}
   title={title}
   description={description}
   structuredData={structuredData(locale, origin)}
@@ -31,23 +31,8 @@ const t = translator(locale);
   touchIcon="/tastik-icon.png"
   themeColor={{ light: "oklch(1 0 0)", dark: "oklch(0.185 0.004 49.3)" }}
   translate={t}
-  footerLinks={siteFooterLinks(locale).map(({ label, path }) => ({ label: t(label), path }))}
+  forAssistants={sitePath(locale, "assistants")}
 >
-  <a
-    slot="brand"
-    class="inline-flex items-center gap-2.5 font-heading text-xl font-semibold"
-    href={sitePath(locale, "home")}
-    aria-label={t("nav.home")}
-  >
-    <img
-      class="size-8 rounded-lg ring-1 ring-foreground/10"
-      src="/favicon.svg"
-      alt=""
-      width="32"
-      height="32"
-    />
-    Tastik
-  </a>
   <a slot="header-action" class={buttonVariants({ variant: "outline" })} href={appPath}>
     {t("signIn.title")}
   </a>
@@ -55,12 +40,9 @@ const t = translator(locale);
   <Fragment slot="after">
     <slot name="after" />
     <script>
-      import { followStickyBar, playWhenSeen } from "@quintal/landing/web";
       import { watchPage } from "../integrations/startup.ts";
 
       watchPage();
-      playWhenSeen();
-      followStickyBar();
     </script>
   </Fragment>
 </SiteLayout>

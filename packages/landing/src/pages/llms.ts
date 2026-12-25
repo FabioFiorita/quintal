@@ -1,6 +1,6 @@
 import { languageNames, locales, type Locale } from "@quintal/i18n/locales";
-import type { SitePath } from "../contracts/index.ts";
-import { markdownPath } from "./home-markdown.ts";
+import { pagePath } from "../contracts/site.ts";
+import { markdownPath } from "./routes.ts";
 
 interface PlanPrices {
   yearly: string;
@@ -14,7 +14,6 @@ export function llmsText<Page extends string>({
   about,
   pricing,
   freeWeek,
-  path,
   pages,
 }: {
   origin: URL;
@@ -23,13 +22,13 @@ export function llmsText<Page extends string>({
   about: readonly string[];
   pricing: (locale: Locale) => PlanPrices;
   freeWeek: string;
-  path: SitePath<Page | "home">;
   pages: readonly { page: Page; title: string; about: string }[];
 }): string {
   const t = translator("en");
   const usd = pricing("en");
   const brl = pricing("pt-BR");
-  const address = (locale: Locale, page: Page | "home") => new URL(path(locale, page), origin).href;
+  const address = (locale: Locale, page: Page | "home") =>
+    new URL(pagePath(locale, page), origin).href;
   return [
     `# ${name}`,
     "",

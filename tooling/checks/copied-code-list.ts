@@ -45,7 +45,7 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
       "apps/capshug/site/src/features/for-assistants/structured-data.ts",
       "apps/tastik/site/src/features/for-assistants/structured-data.ts",
     ],
-    lines: 14,
+    lines: 13,
     reason: "Passes each product's facts to @quintal/landing's structured data.",
   },
   {
@@ -103,10 +103,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/mobile/src/features/settings/app.ts",
     ],
     lines: 39,
-  },
-  {
-    files: ["apps/capshug/i18n/src/legal.ts", "apps/tastik/site/src/features/legal/sections.ts"],
-    lines: 29,
   },
   {
     files: [
@@ -273,7 +269,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     ],
     lines: 4,
   },
-  { files: ["apps/capshug/i18n/src/site.ts", "apps/tastik/i18n/src/site.ts"], lines: 4 },
   {
     files: [
       "apps/capshug/mobile/src/features/onboarding/welcome-back.tsx",
