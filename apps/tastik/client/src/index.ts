@@ -39,7 +39,11 @@ export {
 } from "./features/lists/create-item.ts";
 export { typedItems, typedText, worthOrganizing } from "./features/lists/typed-items.ts";
 export { useCreateList } from "./features/lists/create-list.ts";
-export { useDeleteItem, type DeleteItemVariables } from "./features/lists/delete-item.ts";
+export {
+  useDeleteItem,
+  useLastDeletedItem,
+  type DeleteItemVariables,
+} from "./features/lists/delete-item.ts";
 export { useBulkItems, type BulkItemsVariables } from "./features/lists/bulk-items.ts";
 export { useDeleteList, useDeleteOpenList } from "./features/lists/delete-list.ts";
 export { useListChat, type ListChatTurn } from "./features/lists/list-chat.ts";

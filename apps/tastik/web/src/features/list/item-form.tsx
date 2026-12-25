@@ -3,7 +3,6 @@ import {
   TastikApiError,
   useAttachFiles,
   useCreateItem,
-  useDeleteItem,
   useDuplicateItem,
   useNewId,
   useUpdateItem,
@@ -15,6 +14,7 @@ import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
 import { changesFrom, draftOf, parseNewItem, type Draft } from "./item-draft.ts";
 import { NewTagField } from "./new-tag-field.tsx";
+import { useDeleteWithUndo } from "./undo.tsx";
 import { attachable, ItemAttachments } from "./item-attachments.tsx";
 import { useIncomingFiles } from "../../ui/incoming-files.ts";
 import { MenuSelect } from "../../ui/menu-select.tsx";
@@ -362,7 +362,7 @@ function CopyOrDelete({
   onClose: () => void;
 }) {
   const { t } = useLanguage();
-  const removal = useDeleteItem();
+  const remove = useDeleteWithUndo(list.id);
   const newId = useNewId();
   const [leavingFiles, setLeavingFiles] = useState(false);
   const hasFiles = attachmentBadge(list.attachments, item.id) !== undefined;
@@ -384,7 +384,7 @@ function CopyOrDelete({
         label={t("item.delete")}
         className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
         onClick={() => {
-          removal.mutate({ listId: list.id, itemId: item.id });
+          remove(item.id);
           onClose();
         }}
       >

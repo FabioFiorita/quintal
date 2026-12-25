@@ -360,6 +360,22 @@ export function itemTests(test: ClientTest) {
     await rejectsWith(client.deleteItem(list.id, drop.id), 404, "item_not_found");
   });
 
+  test("adds an item in front of another, or at the end when that one is gone", async ({
+    client,
+    listOf,
+  }) => {
+    const list = await listOf("simple");
+    const add = (name: string, before?: string) =>
+      client.createItem(list.id, { id: client.newId(), name, before });
+    const bread = await add("Bread");
+    const tea = await add("Tea", bread.id);
+    await client.deleteItem(list.id, bread.id);
+    await add("Milk", bread.id);
+    await add("Eggs", tea.id);
+    const { items } = await client.getList(list.id);
+    expect(items.map(({ name }) => name)).toEqual(["Eggs", "Tea", "Milk"]);
+  });
+
   test("answers not found for a missing list or item", async ({ client, listOf }) => {
     const list = await listOf("simple");
     await rejectsWith(client.getList(missing), 404, "list_not_found");

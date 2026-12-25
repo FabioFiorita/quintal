@@ -223,8 +223,7 @@ const itemChanges = {
 
 export const itemCreatedHeader = "Tastik-Item-Created";
 
-export const createItemSchema = z.object({
-  id: newId.describe("Sending the same add twice to the same list returns the item made first."),
+export const newItemSchema = z.object({
   name: nameSchema,
   kind: z
     .enum(itemKinds)
@@ -234,6 +233,15 @@ export const createItemSchema = z.object({
   url: url.optional(),
   tagId: z.uuid().nullable().optional(),
   ...itemChanges,
+});
+
+export const createItemSchema = newItemSchema.extend({
+  id: newId.describe("Sending the same add twice to the same list returns the item made first."),
+  before: z
+    .uuid()
+    .nullable()
+    .optional()
+    .describe("The item it goes in front of. Left out, or no longer there: the end of the list."),
 });
 
 export const updateItemSchema = z.object({
@@ -374,10 +382,7 @@ export const smartAddSchema = z.object({
 });
 
 export const itemPreviewSchema = z.object({
-  items: z
-    .array(createItemSchema.omit({ id: true }))
-    .min(1)
-    .max(limits.smartAddItems),
+  items: z.array(newItemSchema).min(1).max(limits.smartAddItems),
   fallback: z.boolean(),
   cut: z.boolean(),
 });
@@ -477,7 +482,7 @@ export const createStarterListSchema = createListSchema
       "An account gets one starter list: sending it again, with this id or another, returns the list made first.",
     ),
     items: z
-      .array(createItemSchema.omit({ id: true, tagId: true }))
+      .array(newItemSchema.omit({ tagId: true }))
       .max(limits.itemsPerList)
       .describe("The list's first items, in order."),
   });
@@ -603,7 +608,7 @@ export function listReplyFrom({
 
 export type ItemDraft = z.infer<typeof itemDraftSchema>;
 export type SmartAddDraft = z.infer<typeof smartAddDraftSchema>;
-export type NewItem = Omit<z.output<typeof createItemSchema>, "id">;
+export type NewItem = z.output<typeof newItemSchema>;
 
 function draftKind(listKind: ListKind, draft: ItemDraft): ItemKind {
   if (listKind !== "multi") return listKind;

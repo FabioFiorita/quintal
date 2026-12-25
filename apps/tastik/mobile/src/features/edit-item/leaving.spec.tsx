@@ -92,18 +92,14 @@ describe("leaving a phone screen with changes in it", () => {
     expect(question().query()).toBeNull();
   });
 
-  test("deleting a changed item asks only about deleting", async () => {
+  test("deleting a changed item doesn't ask", async () => {
     const client = await editItem();
     await field("Notes").fill("Free range");
     await button("Item options").click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    await page
-      .getByRole("alertdialog", { name: "Delete Eggs?" })
-      .getByRole("button", { name: "Delete" })
-      .click();
-    await expect.poll(routerNavigations).toEqual(["back"]);
-    expect(question().query()).toBeNull();
     const [list] = await client.listLists();
+    await expect.poll(routerNavigations).toEqual([`/lists/${list!.id}`]);
+    expect(question().query()).toBeNull();
     await expect.poll(async () => (await client.getList(list!.id)).items).toEqual([]);
   });
 

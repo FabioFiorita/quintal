@@ -19,7 +19,7 @@ import { Button, IconButton } from "@quintal/ui/web";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { useDictationField } from "../dictation/field.tsx";
-import { useAdditionUndo } from "./addition-undo.tsx";
+import { useAdditionUndo } from "./undo.tsx";
 import { aiFailure, saveFailure } from "../saving.ts";
 
 export function AddItemForm({
@@ -195,7 +195,6 @@ export function AddItemForm({
         <SmartAddNotice problem={problem} result={smartAdd.data} />
       </form>
       <FailedAddition creation={creation} />
-      {undo.toast}
       {consent.dialog}
     </>
   );

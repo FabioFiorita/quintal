@@ -276,6 +276,19 @@ export function testAttachments(
       });
     });
 
+    test("ITM-6: an item added back with its id has its files again", async () => {
+      const { list, item } = await listWithItem();
+      const attachment = await client.addAttachment(list.id, item.id, {
+        id: client.newId(),
+        name: "plan.png",
+        file: png(5),
+      });
+      await client.deleteItem(list.id, item.id);
+      await client.createItem(list.id, { id: item.id, name: item.name });
+      expect((await client.getList(list.id)).attachments).toEqual([attachment]);
+      expect((await client.attachmentFile(list.id, item.id, attachment.id)).size).toBe(5);
+    });
+
     test("ATT-8: an upload past the storage cap is refused, and deleting a file makes room", async () => {
       const { list, item } = await listWithItem();
       const first = await client.addAttachment(list.id, item.id, {

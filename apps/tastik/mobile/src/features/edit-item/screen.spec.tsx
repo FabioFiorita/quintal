@@ -271,8 +271,8 @@ describe("editing an item on the phone", () => {
     expect(attachments.map(({ itemId }) => itemId)).toEqual([ids.item]);
   });
 
-  test("deletes an item from Item options alone, with no second Delete under Save, and closes its page", async () => {
-    const { client, items } = await showItem({ withFile: false });
+  test("deletes an item from Item options alone, with no second Delete under Save, and opens its list", async () => {
+    const { client, ids, items } = await showItem({ withFile: false });
     const deleteItem = client.deleteItem.bind(client);
     Object.assign(client, {
       deleteItem: async (...request: Parameters<typeof deleteItem>) => {
@@ -283,15 +283,11 @@ describe("editing an item on the phone", () => {
     });
     await expect.element(page.getByRole("button", { name: "Save", exact: true })).toBeVisible();
     expect(page.getByRole("button", { name: "Delete Landing page" }).query()).toBeNull();
+    const before = routerNavigations().length;
     await page.getByRole("button", { name: "Item options" }).click();
     await page.getByRole("button", { name: "Delete", exact: true }).click();
-    const before = routerNavigations().length;
-    await page
-      .getByRole("alertdialog", { name: "Delete Landing page?" })
-      .getByRole("button", { name: "Delete", exact: true })
-      .click();
     await expect.poll(items).toEqual([]);
-    await expect.poll(() => routerNavigations().slice(before)).toEqual(["back"]);
+    expect(routerNavigations().slice(before)).toEqual([`/lists/${ids.list}`]);
   });
 
   test("says an item deleted elsewhere is gone, with the way back to the lists", async () => {

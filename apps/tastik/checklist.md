@@ -338,10 +338,10 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-6 Delete an item
 
-- Does: On the phone, a swipe, the long-press menu or the editor deletes it, with a confirmation. On the web and the computer, the row's menu, a right-click or the editor deletes it.
+- Does: On the phone, a swipe, the long-press menu or the editor deletes it. On the web and the computer, the row's menu, a right-click or the editor does. Nothing is asked. For a few seconds the list offers Undo, which puts the item back in its place with its fields and files. Deleting from the editor opens the item's list.
 - Surfaces: web, ios, desktop, server
-- Check: delete → the row is gone after a reload.
-  - phone: swipe a row left → Delete → "Delete <name>?" → the row is gone, and Cancel keeps it (`list/screen.spec.tsx`); the long-press menu and the editor ask the same question.
+- Check: delete → the row is gone after a reload; delete, then Undo → the row is back in the same place, also after a reload (`list/screen.spec.tsx` on the web and on the phone).
+  - client: an item added back with its id has its files again, and one added in front of another keeps that place: `client/src/features/lists/adapters/attachments-testing.ts` and `items-testing.ts`.
 
 ### ITM-7 Duplicate an item
 

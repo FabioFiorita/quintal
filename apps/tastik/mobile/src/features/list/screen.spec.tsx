@@ -367,27 +367,39 @@ describe("a list on the phone", () => {
     await expect.poll(names).toEqual(["Laundry", "Dishes", "Roof", "Lawn", "Windows"]);
   });
 
-  test("swiping a row offers Delete, which asks first and then removes only that item", async () => {
+  test("ITM-6: swiping a row deletes it at once, and Undo puts it back as it was", async () => {
     const ids = { list: "" };
     const { client } = await show(
       <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
       {
-        lists: [{ name: "Chores", kind: "simple", items: [{ name: "Dishes" }, { name: "Lawn" }] }],
+        lists: [
+          {
+            name: "Chores",
+            kind: "multi",
+            items: [
+              { name: "Dishes" },
+              { name: "Lawn", kind: "stepper", count: 3, done: true, notes: "Front only" },
+              { name: "Roof" },
+            ],
+          },
+        ],
         before: async (local) => {
           const [list] = await local.listLists();
           ids.list = list?.id ?? "";
         },
       },
     );
-    const names = async () => (await client.getList(ids.list)).items.map(({ name }) => name);
-    const asking = page.getByRole("alertdialog", { name: "Delete Lawn?" });
+    const items = async () => (await client.getList(ids.list)).items;
+    const names = async () => (await items()).map(({ name }) => name);
+    const [, lawn] = await items();
     await page.getByRole("button", { name: "Delete", exact: true }).nth(1).click();
-    await asking.getByRole("button", { name: "Cancel" }).click();
-    expect(await names()).toEqual(["Dishes", "Lawn"]);
-    await page.getByRole("button", { name: "Delete", exact: true }).nth(1).click();
-    await asking.getByRole("button", { name: "Delete" }).click();
-    await expect.poll(names).toEqual(["Dishes"]);
-    await expect.element(page.getByText("Lawn")).not.toBeInTheDocument();
+    await expect.poll(names).toEqual(["Dishes", "Roof"]);
+    await expect.element(page.getByText("Item deleted")).toBeVisible();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(names).toEqual(["Dishes", "Lawn", "Roof"]);
+    const { createdAt: _createdAt, updatedAt: _updatedAt, ...kept } = lawn!;
+    expect((await items())[1]).toMatchObject(kept);
+    await expect.element(page.getByText("Item deleted")).not.toBeInTheDocument();
   });
 
   test("keeps saying why a change failed when the person starts selecting", async () => {

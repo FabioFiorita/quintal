@@ -172,7 +172,7 @@ export function newItem(
   createdAt: string,
   addedBy: string | null,
 ): Item {
-  const { id, kind: requested, name, ...fields } = input;
+  const { id, kind: requested, name, before: _before, ...fields } = input;
   const kind = requested ?? (list.kind === "multi" ? "simple" : list.kind);
   const base = {
     id,
@@ -219,14 +219,21 @@ export function withSavedItem(detail: ListDetail, item: Item): ListDetail {
   });
 }
 
+export function placedBefore(items: readonly Item[], item: Item, before: string | null): Item[] {
+  const index = items.findIndex((entry) => entry.id === before);
+  if (index === -1) return [...items, item];
+  return [...items.slice(0, index), item, ...items.slice(index)];
+}
+
 export function moved(items: readonly Item[], itemId: string, move: MoveItem): Item[] {
   const item = items.find((entry) => entry.id === itemId);
   if (!item) return [...items];
   const placed = item.kind === "kanban" && move.stage ? { ...item, stage: move.stage } : item;
-  const rest = items.filter((entry) => entry.id !== itemId);
-  const index = move.before === null ? -1 : rest.findIndex((entry) => entry.id === move.before);
-  if (index === -1) return [...rest, placed];
-  return [...rest.slice(0, index), placed, ...rest.slice(index)];
+  return placedBefore(
+    items.filter((entry) => entry.id !== itemId),
+    placed,
+    move.before,
+  );
 }
 
 export function counted(detail: ListDetail): ListDetail {
