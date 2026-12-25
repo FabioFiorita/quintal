@@ -40,4 +40,15 @@ describe("dictation in quick add", () => {
     await userEvent.keyboard("{Enter}");
     await expect.element(page.getByText("Oat milk", { exact: true })).toBeVisible();
   });
+
+  test("Escape puts back what was typed before dictating", async () => {
+    await openTrip();
+    await field("New item").fill("Oat");
+    await page.getByRole("button", { name: "Dictate" }).click();
+    state.speech.hear("milk", false);
+    await expect.element(field("New item")).toHaveValue("Oat milk");
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field("New item")).toHaveValue("Oat");
+    await expect.element(page.getByRole("button", { name: "Dictate" })).toBeVisible();
+  });
 });
