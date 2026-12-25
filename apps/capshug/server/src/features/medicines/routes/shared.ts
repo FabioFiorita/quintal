@@ -1,9 +1,6 @@
 import type { ServerErrorReporting } from "@quintal/integrations/server";
 import {
   apiErrorSchema,
-  basicMedicineLimit,
-  hasBasicTracking,
-  hasImportedMedicines,
   limits,
   medicineSchema,
   scheduleErrorCodes,
@@ -22,8 +19,7 @@ import {
   requestTask,
 } from "@quintal/api/server";
 import {
-  SubscriptionsError,
-  requireSubscription,
+  isSubscribed,
   subscriptionsContext,
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
@@ -36,6 +32,7 @@ import type { ReminderStore } from "../../reminders/domain.ts";
 import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
 import { type MedicineState, type MedicineStore } from "../domain.ts";
+import { medicineLimitFor, type MedicinesAccess, type PlanContext } from "../plans.pure.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies {
   medicines: MedicineStore;
@@ -76,51 +73,20 @@ export const medicineResponse = (description: string) => ({
   content: { "application/json": { schema: medicineSchema } },
 });
 
-export async function requireGenerationAccess(env: MedicinesDependencies, accountId: string) {
-  if (hasImportedMedicines(await env.imports.receipt(accountId))) {
-    await requireSubscription(subscriptionsContext(env), accountId);
-  }
+export function planContext(env: MedicinesDependencies, accountId: string): PlanContext {
+  return {
+    accountId,
+    imports: env.imports,
+    medicines: env.medicines,
+    isSubscribed: (id) => isSubscribed(subscriptionsContext(env), id),
+  };
 }
-
-async function trackingLimit(
-  env: MedicinesDependencies,
-  accountId: string,
-  access: "track" | "archive" | "add",
-) {
-  const receipt = await env.imports.receipt(accountId);
-  if (hasImportedMedicines(receipt)) {
-    if (access === "archive") return;
-    if (
-      access === "track" &&
-      hasBasicTracking(receipt, await env.medicines.countMedicines(accountId, "nonArchived"))
-    )
-      return;
-    if (access === "add") {
-      try {
-        await requireSubscription(subscriptionsContext(env), accountId);
-        return;
-      } catch (error) {
-        if (error instanceof SubscriptionsError && error.code === "subscription_required")
-          return basicMedicineLimit;
-        throw error;
-      }
-    }
-  }
-  await requireSubscription(subscriptionsContext(env), accountId);
-}
-
-export type MedicinesAccess = "read" | "change" | "track" | "archive" | "add" | "generate";
 
 export async function medicinesContext(
   { env, var: { accountId } }: Context<MedicinesEnv>,
   access: MedicinesAccess,
 ): Promise<DosesContext> {
-  if (access === "change") await requireSubscription(subscriptionsContext(env), accountId);
-  if (access === "generate") await requireGenerationAccess(env, accountId);
-  const medicineLimit =
-    access === "track" || access === "archive" || access === "add"
-      ? await trackingLimit(env, accountId, access)
-      : undefined;
+  const medicineLimit = await medicineLimitFor(planContext(env, accountId), access);
   return createDosesContext({
     store: env.medicines,
     doses: env.doses,

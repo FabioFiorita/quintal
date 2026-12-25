@@ -1,15 +1,5 @@
-import { CodedError } from "@quintal/api/contracts/rules";
-import type { PlanPeriod, Store, SubscriptionErrorCode } from "../contracts/codes.pure.ts";
-
-const statusFor: Record<SubscriptionErrorCode, 402 | 503> = {
-  subscription_required: 402,
-  subscription_check_failed: 503,
-};
-
-export class SubscriptionsError extends CodedError<SubscriptionErrorCode> {
-  override name = "SubscriptionsError";
-  readonly status = statusFor[this.code];
-}
+import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
+import { SubscriptionsError } from "../contracts/subscriptions-error.pure.ts";
 
 export interface Entitlement {
   active: boolean;
@@ -108,22 +98,23 @@ function recentlyInactive(stored: StoredSubscription | null, now: number) {
   );
 }
 
-export async function requireSubscription(context: SubscriptionsContext, accountId: string) {
+export async function isSubscribed(context: SubscriptionsContext, accountId: string) {
   const now = Date.parse(context.now());
   const stored = await context.store.get(accountId);
-  if (stored && stillActive(stored, now)) return;
-  if (recentlyInactive(stored, now) || !stillActive(await checkStore(context, accountId), now)) {
+  if (stored && stillActive(stored, now)) return true;
+  if (recentlyInactive(stored, now)) return false;
+  return stillActive(await checkStore(context, accountId), now);
+}
+
+export async function requireSubscription(context: SubscriptionsContext, accountId: string) {
+  if (!(await isSubscribed(context, accountId))) {
     throw new SubscriptionsError("subscription_required");
   }
 }
 
 export async function confirmedLapsed(context: SubscriptionsContext, accountId: string) {
-  const now = Date.parse(context.now());
-  const stored = await context.store.get(accountId);
-  if (stored && stillActive(stored, now)) return false;
-  if (recentlyInactive(stored, now)) return true;
   try {
-    return !stillActive(await checkStore(context, accountId), now);
+    return !(await isSubscribed(context, accountId));
   } catch (error) {
     if (error instanceof SubscriptionsError) return false;
     throw error;

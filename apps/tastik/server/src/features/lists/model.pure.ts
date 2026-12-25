@@ -182,4 +182,5 @@ export interface ListsContext {
   now(): string;
   newId(): string;
   ensureRoom(ownerId: string, bytes: number): Promise<void>;
+  isSubscribed(accountId: string): Promise<boolean>;
 }

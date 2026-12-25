@@ -163,3 +163,7 @@ export const newAccountPreferences = {
   listSort: { by: "created", ascending: false },
   lastListId: null,
 } as const satisfies AccountPreferences;
+
+export function isV4FreeKind(kind: ListKind) {
+  return kind === "simple" || kind === "stepper";
+}

@@ -1,8 +1,8 @@
 import { isV4FreeKind, listSchema, updateListSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { updateList } from "../domain.ts";
-import { errors, listParams, listRoutes, listChangeContext } from "./shared.ts";
+import { contextToChange, updateList } from "../domain.ts";
+import { errors, listParams, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -22,8 +22,8 @@ export const updateListRoute = listRoutes().openapi(route, async (context) => {
   const changes = context.req.valid("json");
   return context.json(
     await updateList(
-      await listChangeContext(
-        context,
+      await contextToChange(
+        context.var.lists,
         listId,
         changes.kind && !isV4FreeKind(changes.kind) ? "paid" : "edit",
       ),

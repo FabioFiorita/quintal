@@ -363,6 +363,7 @@ const acceptedInPackages = {
   "src/server/domain.ts": 'import "./rules.pure.ts";',
   "src/server/auth.ts": 'import "../contracts/schemas.ts";',
   "src/contracts/schemas.ts": 'import "zod";',
+  "src/contracts/refused.pure.ts": 'import "@quintal/api/contracts/rules";',
   "src/client/adapters/http.ts": 'import "../../contracts/schemas.ts";',
   "src/client/index.ts": 'import "@quintal/auth/contracts";',
   "src/mobile/sign-in.tsx": 'import "../contracts/schemas.ts";',

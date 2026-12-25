@@ -28,7 +28,6 @@ export function localSharing({
   world,
   subscription,
   answer,
-  requireOwnerPlan,
 }: LocalSession): Pick<
   TastikClient,
   | "receivedInvitations"
@@ -47,7 +46,6 @@ export function localSharing({
     return {
       ...context,
       sharing,
-      requireOwnerSubscription: async (ownerId) => requireOwnerPlan(context, ownerId),
       locale: "en",
       sendInvitation: async () => {},
       rooms: world.rooms,

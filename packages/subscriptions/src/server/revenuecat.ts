@@ -1,11 +1,7 @@
+import { SubscriptionsError } from "../contracts/subscriptions-error.pure.ts";
 import type { PlanPeriod, Store } from "../contracts/codes.pure.ts";
 import { z } from "zod";
-import {
-  SubscriptionsError,
-  type Entitlement,
-  type RevenueCat,
-  type StoreSubscription,
-} from "./domain.ts";
+import { type Entitlement, type RevenueCat, type StoreSubscription } from "./domain.ts";
 
 export interface RevenueCatProject {
   apiKey: string;

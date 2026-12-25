@@ -1,7 +1,7 @@
+import { SubscriptionsError } from "../contracts/subscriptions-error.pure.ts";
 import { planPeriods, type PlanPeriod, type Store } from "../contracts/codes.pure.ts";
 import {
   appStoreSubscriptionsUrl,
-  SubscriptionsError,
   type Entitlement,
   type RevenueCat,
   type StoreSubscription,

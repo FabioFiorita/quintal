@@ -10,7 +10,7 @@ import { checked, parse } from "../../medicines/adapters/local-answers.ts";
 export function localDrafts({ begin, catalog, drafts }: LocalSession) {
   return {
     async draftMedicines(input: DraftMedicines) {
-      await begin("draftMedicines", "paid");
+      await begin("draftMedicines", "change");
       const source = parse(draftMedicinesSchema, input);
       const read = drafts.draft(source);
       return checked(medicineDraftsSchema, {

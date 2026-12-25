@@ -133,6 +133,7 @@ export {
   type ListSort,
   type Role,
   type ListsErrorCode,
+  isV4FreeKind,
 } from "./lists/values.pure.ts";
 export { costOf, isDone, listTotal, tickedTotal } from "./lists/items.pure.ts";
 export {
@@ -150,7 +151,6 @@ export { compareNames, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export { stageAfter, stages, type Stage } from "./lists/stages.pure.ts";
 export {
   eligibleV4Import,
-  isV4FreeKind,
   v4FreeLimits,
   v4InitialLists,
   v4ActiveListsSchema,

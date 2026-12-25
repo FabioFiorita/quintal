@@ -1,5 +1,6 @@
-import type { List, ListDetail } from "@tastik/contracts";
-import { isDone, newListPreferences } from "@tastik/contracts/rules";
+import { SubscriptionsError } from "@quintal/subscriptions/contracts/rules";
+import type { List, ListDetail, ListKind } from "@tastik/contracts";
+import { isDone, isV4FreeKind, newListPreferences } from "@tastik/contracts/rules";
 import { attachmentOf } from "../../attachments/domain.ts";
 import { ListsError, type ListsContext } from "../model.pure.ts";
 
@@ -9,10 +10,48 @@ export async function accessibleList({ store, accountId }: ListsContext, listId:
   return list;
 }
 
-export async function listOwner({ store, accountId }: ListsContext, listId: string) {
+async function listOwner({ store, accountId }: ListsContext, listId: string) {
   const ownerId = await store.listOwner(accountId, listId);
   if (ownerId === undefined) throw new ListsError("list_not_found");
   return ownerId;
+}
+
+function planEnded({ accountId }: ListsContext, ownerId: string) {
+  return ownerId === accountId
+    ? new SubscriptionsError("subscription_required")
+    : new ListsError("owner_subscription_required");
+}
+
+export async function requireOwnerPlan(context: ListsContext, ownerId: string) {
+  if (!(await context.isSubscribed(ownerId))) throw planEnded(context, ownerId);
+}
+
+export async function requireListPlan(context: ListsContext, listId: string) {
+  await requireOwnerPlan(context, await listOwner(context, listId));
+}
+
+export async function contextToCreate(
+  context: ListsContext,
+  kind: ListKind,
+): Promise<ListsContext> {
+  const { store, accountId } = context;
+  if (await context.isSubscribed(accountId)) return context;
+  if (!isV4FreeKind(kind)) throw planEnded(context, accountId);
+  return { ...context, store: await store.forV4Owner(accountId, undefined, false) };
+}
+
+export type ListChangeAccess = "edit" | "reduce" | "paid";
+
+export async function contextToChange(
+  context: ListsContext,
+  listId: string,
+  access: ListChangeAccess,
+): Promise<ListsContext> {
+  const { store, accountId } = context;
+  const ownerId = await listOwner(context, listId);
+  if (await context.isSubscribed(ownerId)) return context;
+  if (access === "paid" || ownerId !== accountId) throw planEnded(context, ownerId);
+  return { ...context, store: await store.forV4Owner(accountId, listId, access === "reduce") };
 }
 
 export async function ownersList(context: ListsContext, listId: string) {

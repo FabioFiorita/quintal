@@ -15,7 +15,17 @@ import { convertedRecord, freshItems, recordOf } from "./items/records.pure.ts";
 import { ListsError, type ListRecord, type ListsContext, type ListSettings } from "./model.pure.ts";
 import { sameName } from "./tags/domain.ts";
 
-export { accessibleList, getList, listOwner, listSummary, ownersList } from "./access/domain.ts";
+export {
+  accessibleList,
+  contextToChange,
+  contextToCreate,
+  getList,
+  listSummary,
+  ownersList,
+  requireListPlan,
+  requireOwnerPlan,
+  type ListChangeAccess,
+} from "./access/domain.ts";
 export {
   addItems,
   bulkChangeItems,
