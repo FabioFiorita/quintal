@@ -1,4 +1,4 @@
-import { askBeforeAi, useAiChoice } from "@quintal/ai/client";
+import { askBeforeAi, useAiChoice, type AiPermission } from "@quintal/ai/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useState } from "react";
 import { useWorkspace } from "../workspace/dialogs.ts";
@@ -31,8 +31,9 @@ export function useAiConsent() {
   const ask = () => new Promise<boolean>((resolve) => setAnswer(() => resolve));
 
   return {
-    async afterConsent(proceed: () => void) {
-      if (await askBeforeAi(aiChoice, ask)) proceed();
+    async afterConsent(proceed: (permission: AiPermission) => void) {
+      const permission = await askBeforeAi(aiChoice, ask);
+      if (permission) proceed(permission);
     },
     dialog: <AiConsentDialog open={answer !== null} onAnswer={reply} />,
   };

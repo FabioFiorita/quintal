@@ -95,6 +95,28 @@ export function testSmartLists(
       expect(detail.itemCount).toBe(4);
     });
 
+    test("Smart Add gives every item the tag it's asked for, whatever the note says, and refuses a tag of another list", async () => {
+      const list = await ana.createList({ id: ana.newId(), name: "Market", kind: "simple" });
+      const other = await ana.createList({ id: ana.newId(), name: "House", kind: "simple" });
+      const garden = await ana.createTag(list.id, { id: ana.newId(), name: "Garden" });
+      await ana.createTag(list.id, { id: ana.newId(), name: "Food" });
+      const elsewhere = await ana.createTag(other.id, { id: ana.newId(), name: "Garden" });
+      setup.model.answer({
+        items: [draft({ name: "Basil", tag: "Food" }), draft({ name: "Mint" })],
+      });
+      const note = "basil and mint";
+      await rejectsWith(
+        ana.smartAddItems(list.id, { note, tagId: elsewhere.id }),
+        404,
+        "tag_not_found",
+      );
+      const { items } = await ana.smartAddItems(list.id, { note, tagId: garden.id });
+      expect(items.map(({ name, tagId, version }) => [name, tagId, version])).toEqual([
+        ["Basil", garden.id, 1],
+        ["Mint", garden.id, 1],
+      ]);
+    });
+
     test("Smart Add gives every item the list's kind and keeps only the values that kind holds", async () => {
       const list = await ana.createList({
         id: ana.newId(),

@@ -67,8 +67,9 @@ export async function createItem(
   return { item, created: true };
 }
 
-export async function listWithRoomForItems(context: ListsContext, listId: string) {
+export async function listWithRoomForItems(context: ListsContext, listId: string, tagId?: string) {
   const list = await accessibleList(context, listId);
+  await requireTag(context, listId, tagId);
   await ensureRoomForItems(context, listId);
   return { list, tags: await context.store.tags(listId) };
 }

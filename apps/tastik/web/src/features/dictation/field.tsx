@@ -1,5 +1,6 @@
 import { useDictation } from "@quintal/integrations/speech/dictation";
 import { IconButton } from "@quintal/ui/web";
+import { useRef } from "react";
 import { useIntegrations } from "../../integrations/index.tsx";
 import { useLanguage } from "../../language.tsx";
 import { MicIcon, SquareIcon } from "../../ui/icons.ts";
@@ -12,12 +13,13 @@ export function useDictationField({
 }: {
   text: string;
   onText: (text: string) => void;
-  onStart?: (typed: string) => void;
+  onStart?: () => void;
   disabled: boolean;
 }) {
   const { t, locale } = useLanguage();
   const { speech } = useIntegrations();
   const dictation = useDictation(speech, locale);
+  const typedBefore = useRef("");
 
   function toggle() {
     if (dictation.listening) {
@@ -25,14 +27,18 @@ export function useDictationField({
       return;
     }
     const typed = text.trim();
-    onStart?.(typed);
+    typedBefore.current = typed;
+    onStart?.();
     dictation.start((heard) => onText(typed === "" ? heard : `${typed} ${heard}`));
   }
 
   return {
-    supported: dictation.supported,
     listening: dictation.listening,
     cancel: () => dictation.cancel(),
+    undo: () => {
+      dictation.cancel();
+      onText(typedBefore.current);
+    },
     dismiss: () => dictation.dismiss(),
     placeholder: (otherwise: string) =>
       dictation.listening ? t("dictation.listening") : otherwise,
