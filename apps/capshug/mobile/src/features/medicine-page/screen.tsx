@@ -1,5 +1,6 @@
 import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
 import { doseVerb, isRunningLow, type Medicine } from "@capshug/contracts";
+import { scheduleText } from "@capshug/i18n/medicine-words";
 import { calendarDay } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, View } from "react-native";
@@ -31,7 +32,7 @@ import { WithMedicine } from "../medicines/with-medicine.tsx";
 import { useOtherPerson } from "../people/people.ts";
 import { takesAsNeeded } from "../take-as-needed/eligible.ts";
 import { useOpenTakeAsNeeded } from "../take-as-needed/open.ts";
-import { scheduleText, statusText, stockWords } from "../medicines/wording.ts";
+import { statusText, stockWords } from "../medicines/wording.ts";
 import { Section } from "../today/dose-line.tsx";
 import { doseFacts } from "../today/wording.ts";
 import { HeaderMenu } from "./header-menu.tsx";

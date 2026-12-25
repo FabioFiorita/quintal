@@ -10,7 +10,8 @@ import { analytics } from "../../integrations/startup.ts";
 import { Blister } from "../../ui/blister.tsx";
 import { CalendarDaysIcon, CheckIcon, ClockIcon, PillIcon, RepeatIcon } from "../../ui/icons.ts";
 import { packState } from "../packs/pack.ts";
-import { moreBoxesText, stockText } from "../packs/stock.ts";
+import { moreBoxesText } from "@capshug/i18n/medicine-words";
+import { stockText } from "../packs/stock.ts";
 import {
   dosesLeft,
   openDay,

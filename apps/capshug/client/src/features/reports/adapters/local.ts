@@ -50,9 +50,7 @@ export function localReports({
       stopIfAborted(signal);
       await begin("reportPdf", "generate");
       const parsed = parse(reportPdfQuerySchema, query);
-      const pdf = await refusing(() =>
-        readReportPdf(context, parsed, (key, values) => translator(parsed.language)(key, values)),
-      );
+      const pdf = await refusing(() => readReportPdf(context, parsed, translator(parsed.language)));
       return pdf.bytes;
     },
     async achievements(signal?: AbortSignal) {
