@@ -6,7 +6,7 @@ import {
   type ScheduleInput,
 } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
-import { formatAmount } from "./amounts.ts";
+import { formatAmount, shownStock } from "./amounts.ts";
 import { localDate, writeTime } from "../../ui/dates.ts";
 import { courseEndOf, formatDay, type CourseEnd } from "./course.ts";
 
@@ -48,7 +48,7 @@ function amountWord(t: Translate, locale: Locale, amount: number, { form, unit }
 }
 
 export function leftText(t: Translate, locale: Locale, stock: number, shape: Shape) {
-  const left = Math.max(stock, 0);
+  const left = shownStock(Math.max(stock, 0));
   return t("medicines.amountLeft", {
     amount: formatAmount(left, locale),
     unit: amountWord(t, locale, left, shape),
@@ -64,8 +64,8 @@ function amountLeftText(
   const { box, extraBoxes } = boxesOf(stock, medicine.boxSize);
   if (medicine.boxSize === null || extraBoxes > 0) return leftText(t, locale, stock, medicine);
   return t("medicines.amountOfBoxLeft", {
-    left: formatAmount(Math.max(stock, 0), locale),
-    total: formatAmount(box, locale),
+    left: formatAmount(shownStock(Math.max(stock, 0)), locale),
+    total: formatAmount(shownStock(box), locale),
     unit: amountWord(t, locale, box, medicine),
   });
 }

@@ -1,6 +1,6 @@
 import { doseVerb, type Dose, type Medicine, type Refill } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
-import { formatPrice } from "../medicines/amounts.ts";
+import { formatPrice, shownStock } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { doneText, doseFacts, dueTime, type Clock } from "../today/wording.ts";
 
@@ -31,7 +31,7 @@ export function historyDoseFacts(
 }
 
 export function refillText(t: Translate, locale: Locale, refill: Refill, medicine: Medicine) {
-  const amount = quantityText(t, locale, refill.quantity, medicine.unit);
+  const amount = quantityText(t, locale, shownStock(refill.quantity), medicine.unit);
   return refill.priceCents === null || refill.currency === null
     ? t("history.bought", { amount })
     : t("history.boughtFor", {

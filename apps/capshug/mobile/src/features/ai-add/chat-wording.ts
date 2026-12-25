@@ -3,6 +3,7 @@ import type { Locale, Translate } from "@capshug/i18n";
 import { writeDay } from "../../ui/dates.ts";
 import { readNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft } from "../medicine-form/draft.ts";
+import { shownStock } from "../medicines/amounts.ts";
 import {
   countedIn,
   doseAmountText,
@@ -147,10 +148,20 @@ export function factsOf(
       : [{ label: t("medicineChat.lastDay"), value: writeDay(lastDay, locale) }]),
     ...(stock == null
       ? []
-      : [{ label: t("medicineChat.stock"), value: doseAmountText(t, locale, stock, shape) }]),
+      : [
+          {
+            label: t("medicineChat.stock"),
+            value: doseAmountText(t, locale, shownStock(stock), shape),
+          },
+        ]),
     ...(box === null
       ? []
-      : [{ label: t("medicineChat.box"), value: doseAmountText(t, locale, box, shape) }]),
+      : [
+          {
+            label: t("medicineChat.box"),
+            value: doseAmountText(t, locale, shownStock(box), shape),
+          },
+        ]),
     ...(notes ? [{ label: t("medicineChat.notes"), value: notes }] : []),
   ];
 }

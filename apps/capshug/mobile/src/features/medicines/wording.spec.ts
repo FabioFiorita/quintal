@@ -1,7 +1,7 @@
 import { translator } from "@capshug/i18n";
 import { expect, test } from "vitest";
 import type { Medicine } from "@capshug/contracts";
-import { leftText, pausedText, quantityText, stockWords } from "./wording.ts";
+import { doseAmountText, leftText, pausedText, quantityText, stockWords } from "./wording.ts";
 
 const inhaler = { form: "inhaler", unit: "puff" } as const;
 
@@ -19,6 +19,15 @@ test("other amounts keep the plural, and measured units never change", () => {
   expect(leftText(en, "en", 200, inhaler)).toBe("200 puffs left");
   expect(leftText(en, "en", 0, { form: "drops", unit: "drop" })).toBe("0 drops left");
   expect(quantityText(en, "en", 1, "ml")).toBe("1 mL");
+});
+
+test("a dose reads with every decimal it was saved with, while the stock left stops at two", () => {
+  const en = translator("en");
+  const vial = { form: "injection", unit: "ml" } as const;
+  expect(doseAmountText(en, "en", 0.375, vial)).toBe("0.375 mL");
+  expect(doseAmountText(translator("pt-BR"), "pt-BR", 0.375, vial)).toBe("0,375 mL");
+  expect(doseAmountText(en, "en", 0.004, vial)).toBe("0.004 mL");
+  expect(leftText(en, "en", 29.667, { form: "pill", unit: "count" })).toBe("29.67 pills left");
 });
 
 test("a pack paused until a date says when it resumes, with the time unless it's the start of a day", () => {
