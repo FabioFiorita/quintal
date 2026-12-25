@@ -57,7 +57,7 @@ function useStageTitles({ items }: ShownItems) {
 }
 
 export function ReorderableItems(props: ShownItems) {
-  const { detail, items, filtered, added, onAddedShown, header, footer, empty } = props;
+  const { detail, filtered, added, onAddedShown, header, footer, empty } = props;
   const me = useSession().data?.account.id;
   const moveItem = useMoveItem();
   const refresh = useRefreshLists();

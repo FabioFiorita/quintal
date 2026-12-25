@@ -91,7 +91,7 @@
     },
     {
       "files": ["apps/*/*/src/**/*.tsx", "packages/*/src/**/*.tsx"],
-      "excludeFiles": ["**/*.spec.tsx", "apps/tastik/mobile/src/features/list/add-item.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "structure-rules/component-hooks": "error"
       }

@@ -13,7 +13,7 @@ export function useListFields(list?: ListDetail) {
     free: Boolean(free && list?.role !== "editor"),
     draft,
     invalidName,
-    change(changes: Partial<ListDraft>) {
+    change: (changes: Partial<ListDraft>) => {
       setDraft((current) => ({ ...current, ...changes }));
       if (changes.name !== undefined && validName(changes.name)) setInvalidName(false);
     },
