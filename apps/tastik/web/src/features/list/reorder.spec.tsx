@@ -63,6 +63,24 @@ describe("putting items in your own order", () => {
     await expect.poll(names).toEqual(["Hotel", "Bags", "Tickets"]);
   });
 
+  test("choosing My order after Newest first starts from the top, and Bottom first still turns it over", async () => {
+    await openList([
+      { name: "Trip", kind: "simple", items: [{ name: "Tickets" }, { name: "Hotel" }] },
+    ]);
+    const choose = async (choice: string) => {
+      await page.getByRole("button", { name: /^Sort and show/ }).click();
+      await page.getByRole("menuitemradio", { name: choice }).click();
+      await userEvent.keyboard("{Escape}");
+    };
+    await choose("Date created");
+    await choose("Newest first");
+    await expect.poll(rowNames).toEqual(["Hotel", "Tickets"]);
+    await choose("My order");
+    await expect.poll(rowNames).toEqual(["Tickets", "Hotel"]);
+    await choose("Bottom first");
+    await expect.poll(rowNames).toEqual(["Hotel", "Tickets"]);
+  });
+
   test("offers no handles when the items are sorted by name", async () => {
     await openList(
       [{ name: "Trip", kind: "simple", items: [{ name: "Tickets" }, { name: "Hotel" }] }],

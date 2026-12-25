@@ -281,7 +281,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-14 Sort items in a list
 
-- Does: By date created, date updated, name or Manual (ITM-14), either direction, saved per person.
+- Does: By date created, date updated, name or Manual (ITM-14), either direction, saved per person. Choosing My order starts from the top; the web can then turn it over with Bottom first.
 - Surfaces: web, ios, desktop, server
 - Check: sort by Name descending → the order flips; another member's order is unchanged.
 
