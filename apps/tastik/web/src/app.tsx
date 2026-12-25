@@ -31,7 +31,7 @@ import {
 import { Button } from "@quintal/ui/web";
 import { forgetLastListOnceGone } from "./features/lists/last-list.ts";
 import type { AppUpdateStore } from "./features/app-update/store.ts";
-import { IntegrationsProvider } from "./integrations/index.tsx";
+import { IntegrationsProvider } from "./integrations/provider.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider, useLanguage } from "./language.tsx";
 import {

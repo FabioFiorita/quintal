@@ -1,7 +1,7 @@
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
-import { createLocalAnalytics } from "@quintal/integrations/mobile/local";
+import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { screenAnalytics } from "@quintal/mobile-testing/analytics";
 import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";

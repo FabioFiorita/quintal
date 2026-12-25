@@ -1,7 +1,7 @@
 import { useRefreshLists, useSession, type ListView } from "@tastik/client";
 import { Outlet } from "@tanstack/react-router";
 import { useState } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { AccountDialog } from "../account/dialog.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";

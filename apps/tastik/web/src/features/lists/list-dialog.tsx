@@ -21,7 +21,7 @@ import {
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { ChoiceGrid } from "../../ui/choice-grid.tsx";
 import {
