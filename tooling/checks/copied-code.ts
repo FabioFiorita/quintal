@@ -2,150 +2,204 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { shapesOf } from "./code-shape.ts";
 import { copiesToRemove, copiesWithAReason } from "./copied-code-list.ts";
+import { mostlyTheSame, namedFunctions } from "./same-name.ts";
+import { lineAt, parsed, type Node, type ParsedFile } from "./syntax.ts";
 
 export const minimumRun = 12;
-export const minimumFunction = 4;
 
-export const copiedCodeMessage =
-  "Write it once and import it, so a fix can't miss the other copy. A rule about the product's data goes in apps/<product>/contracts, what the screens share in apps/<product>/client or i18n, web parts the site also shows in apps/<product>/web's exports, and what both products need in packages/<name>. Only code that must stay apart goes in copiesWithAReason in tooling/checks/copied-code-list.ts, with its reason.";
+export const messages = {
+  same: "Write it once and import it, so a fix can't miss the other copy. A rule about the product's data goes in apps/<product>/contracts, what the screens share in apps/<product>/client or i18n, web parts the site also shows in apps/<product>/web's exports, and what both products need in packages/<name>. Only code that must stay apart goes in copiesWithAReason in tooling/checks/copied-code-list.ts, with its reason.",
+  almost:
+    "These two functions share a name and most of their code. Keep one and pass what differs.",
+  grown: (allowed: number) =>
+    `The list allows ${allowed}. Give the new part one home instead of writing it twice.`,
+  grownWithAReason: (lines: number, reason: string) =>
+    `The list allows fewer: "${reason}" If that covers the new part, write \`lines: ${lines}\` in tooling/checks/copied-code-list.ts. If not, give the new part one home.`,
+  shrunk: (lines: number) =>
+    `Write \`lines: ${lines}\` for the pair in tooling/checks/copied-code-list.ts, so nobody can copy the rest back.`,
+  gone: "Remove the pair from tooling/checks/copied-code-list.ts, so nobody can copy it back.",
+};
 
 interface Line {
   text: string;
   number: number;
 }
 
-interface Source {
-  path: string;
+interface Source extends ParsedFile {
   lines: Line[];
 }
 
-export interface CopiedCode {
+interface Place {
+  path: string;
+  start: number;
+  end: number;
+}
+
+interface Copy {
+  one: Place;
+  other: Place;
+  advice: string;
+}
+
+interface SharedCode {
   files: readonly [string, string];
-  starts: readonly [number, number];
+  /** How many lines of the first file are also in the second. */
   lines: number;
+  largest: Copy;
 }
 
-const importStart = /^(?:import\b|export (?:type )?(?:\{|\*))/;
-const importEnd = /(?:from )?"[^"]+"(?: with \{.*\})?;$/;
+const isImport = (statement: Node) =>
+  statement.type === "ImportDeclaration" ||
+  statement.type === "ExportAllDeclaration" ||
+  (statement.type === "ExportNamedDeclaration" && statement.declaration === null);
 
-function codeLines(source: string): Line[] {
-  const lines: Line[] = [];
-  let importing = false;
-  for (const [index, raw] of source.split("\n").entries()) {
-    const text = raw.trim();
-    if (importing || importStart.test(text)) {
-      importing = !importEnd.test(text) && !text.endsWith("};");
-      continue;
-    }
-    if (text !== "") lines.push({ text, number: index + 1 });
-  }
-  return lines;
+function codeLines(file: ParsedFile): Line[] {
+  const imported = new Set(
+    file.program.body.filter(isImport).flatMap(({ start, end }) => {
+      const first = lineAt(file, start);
+      return Array.from({ length: lineAt(file, end) - first + 1 }, (_, index) => first + index);
+    }),
+  );
+  return file.source
+    .split("\n")
+    .map((raw, index) => ({ text: raw.trim(), number: index + 1 }))
+    .filter(({ text, number }) => text !== "" && !imported.has(number));
 }
 
-function pairKey(a: string, b: string) {
-  return a < b ? `${a} ${b}` : `${b} ${a}`;
-}
-
+const pairKey = (files: readonly [string, string]) => files.toSorted().join(" ");
 const carriesMeaning = (line: Line) => /\w{3,}/.test(line.text);
+const apart = (one: Place, other: Place) =>
+  one.path !== other.path || one.end < other.start || other.end < one.start;
 
-function copiedRuns(sources: readonly Source[]): CopiedCode[] {
-  const windows = new Map<string, [source: number, line: number][]>();
-  for (const [index, { lines }] of sources.entries()) {
-    for (let start = 0; start + minimumRun <= lines.length; start += 1) {
-      const window = lines.slice(start, start + minimumRun);
-      if (window.filter(carriesMeaning).length < minimumRun / 2) continue;
-      const key = window.map(({ text }) => text).join("\n");
-      const places = windows.get(key) ?? [];
-      places.push([index, start]);
-      windows.set(key, places);
-    }
-  }
-  const covered = new Set<string>();
-  const runs: CopiedCode[] = [];
-  for (const places of windows.values()) {
-    for (const [first, [a, i]] of places.entries()) {
-      for (const [b, j] of places.slice(first + 1)) {
-        if (a === b && Math.abs(i - j) < minimumRun) continue;
-        if (covered.has(`${a} ${b} ${i} ${j}`)) continue;
-        const one = sources[a]!;
-        const other = sources[b]!;
-        let length = 0;
-        while (
-          one.lines[i + length] !== undefined &&
-          one.lines[i + length]?.text === other.lines[j + length]?.text
-        ) {
-          covered.add(`${a} ${b} ${i + length} ${j + length}`);
-          length += 1;
-        }
-        runs.push({
-          files: [one.path, other.path],
-          starts: [one.lines[i]!.number, other.lines[j]!.number],
-          lines: length,
-        });
-      }
-    }
-  }
-  return runs;
+function copiesIn(places: readonly Place[], advice: string): Copy[] {
+  return places.flatMap((one, index) =>
+    places
+      .slice(index + 1)
+      .filter((other) => apart(one, other))
+      .map((other) => ({ one, other, advice })),
+  );
 }
 
-const topLevelFunction = /^(?:export )?(?:async )?function \w+([\s\S]*?)^\}$/gm;
+function runs({ path, lines }: Source) {
+  return lines.flatMap((line, index) => {
+    const run = lines.slice(index, index + minimumRun);
+    const last = run[minimumRun - 1];
+    if (!last || run.filter(carriesMeaning).length < minimumRun / 2) return [];
+    const text = run.map((each) => each.text).join("\n");
+    return [{ text, place: { path, start: line.number, end: last.number } }];
+  });
+}
 
-function copiedFunctions(files: ReadonlyMap<string, string>): CopiedCode[] {
-  const places = new Map<string, { path: string; start: number; lines: number }[]>();
-  for (const [path, source] of files) {
-    for (const match of source.matchAll(topLevelFunction)) {
-      const lines = match[0].split("\n").length;
-      if (lines < minimumFunction) continue;
-      const start = source.slice(0, match.index).split("\n").length;
-      const body = match[1] ?? "";
-      places.set(body, [...(places.get(body) ?? []), { path, start, lines }]);
-    }
-  }
-  return [...places.values()].flatMap((same) =>
-    same.flatMap((one, index) =>
-      same.slice(index + 1).map((other) => ({
-        files: [one.path, other.path] as const,
-        starts: [one.start, other.start] as const,
-        lines: one.lines,
+function shapes(source: Source) {
+  return shapesOf(source).map(({ text, start, end }) => ({
+    text,
+    place: { path: source.path, start: lineAt(source, start), end: lineAt(source, end) },
+  }));
+}
+
+function sameCode(sources: readonly Source[]): Copy[] {
+  return [runs, shapes].flatMap((piecesOf) => {
+    const places = Map.groupBy(sources.flatMap(piecesOf), ({ text }) => text);
+    return [...places.values()].flatMap((same) =>
+      copiesIn(
+        same.map(({ place }) => place),
+        messages.same,
+      ),
+    );
+  });
+}
+
+const isPhone = (path: string) => /\/mobile\//.test(path);
+const drawsApart = (name: string, one: string, other: string) =>
+  /^[A-Z]/.test(name) && isPhone(one) !== isPhone(other);
+
+function almostCopied(sources: readonly Source[]): Copy[] {
+  const functions = sources
+    .filter(({ path }) => !path.includes("/pages/"))
+    .flatMap((source) =>
+      namedFunctions(source).map((each) => ({
+        ...each,
+        place: {
+          path: source.path,
+          start: lineAt(source, each.start),
+          end: lineAt(source, each.end),
+        },
       })),
+    );
+  return [...Map.groupBy(functions, ({ name }) => name).values()].flatMap((named) =>
+    named.flatMap((one, index) =>
+      named
+        .slice(index + 1)
+        .filter(
+          (other) =>
+            one.place.path !== other.place.path &&
+            !drawsApart(one.name, one.place.path, other.place.path) &&
+            mostlyTheSame(one, other),
+        )
+        .map((other) => ({ one: one.place, other: other.place, advice: messages.almost })),
     ),
   );
 }
 
-export function copiedCode(files: ReadonlyMap<string, string>): CopiedCode[] {
-  const sources = [...files].map(([path, source]) => ({ path, lines: codeLines(source) }));
-  const longest = new Map<string, CopiedCode>();
-  for (const copy of [...copiedRuns(sources), ...copiedFunctions(files)]) {
-    const key = pairKey(...copy.files);
-    if ((longest.get(key)?.lines ?? 0) < copy.lines) longest.set(key, copy);
-  }
-  return [...longest.values()].sort((a, b) => b.lines - a.lines);
+export function sharedCode(files: ReadonlyMap<string, string>): SharedCode[] {
+  const sources = [...files]
+    .map(([path, source]) => parsed(path, source))
+    .map((file) => ({ ...file, lines: codeLines(file) }))
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
+  const linesOf = new Map(sources.map(({ path, lines }) => [path, lines]));
+  const pairs = Map.groupBy([...sameCode(sources), ...almostCopied(sources)], ({ one, other }) =>
+    pairKey([one.path, other.path]),
+  );
+  return [...pairs.values()]
+    .map((copies) => {
+      const size = ({ one }: Copy) => one.end - one.start;
+      const largest = copies.reduce((best, copy) => (size(copy) > size(best) ? copy : best));
+      const { one, other } = largest;
+      const shared = linesOf
+        .get(one.path)!
+        .filter(({ number }) =>
+          copies.some((copy) => copy.one.start <= number && number <= copy.one.end),
+        );
+      return { files: [one.path, other.path] as const, lines: shared.length, largest };
+    })
+    .sort((a, b) => b.lines - a.lines);
 }
 
-interface ListedCopy {
+interface ListedPair {
   files: readonly [string, string];
+  lines: number;
+  reason?: string;
+}
+
+function adviceOn({ lines, largest }: SharedCode, listed: ListedPair | undefined) {
+  if (!listed) return largest.advice;
+  if (lines < listed.lines) return messages.shrunk(lines);
+  return listed.reason
+    ? messages.grownWithAReason(lines, listed.reason)
+    : messages.grown(listed.lines);
 }
 
 export function copiedCodeProblems(
   files: ReadonlyMap<string, string>,
-  listed: readonly ListedCopy[] = [...copiesWithAReason, ...copiesToRemove],
+  listed: readonly ListedPair[] = [...copiesWithAReason, ...copiesToRemove],
 ): string[] {
-  const copies = copiedCode(files);
-  const allowed = new Set(listed.map((copy) => pairKey(...copy.files)));
-  const found = new Set(copies.map((copy) => pairKey(...copy.files)));
+  const found = sharedCode(files);
+  const allowed = new Map(listed.map((pair) => [pairKey(pair.files), pair]));
+  const pairs = new Set(found.map((pair) => pairKey(pair.files)));
   return [
-    ...copies
-      .filter((copy) => !allowed.has(pairKey(...copy.files)))
-      .map(
-        ({ files: [one, other], starts: [i, j], lines }) =>
-          `${one}:${i} and ${other}:${j} have the same ${lines} lines. ${copiedCodeMessage}`,
-      ),
+    ...found
+      .filter((pair) => allowed.get(pairKey(pair.files))?.lines !== pair.lines)
+      .map((pair) => {
+        const { one, other } = pair.largest;
+        const advice = adviceOn(pair, allowed.get(pairKey(pair.files)));
+        return `${one.path}:${one.start} and ${other.path}:${other.start} share ${pair.lines} lines. ${advice}`;
+      }),
     ...listed
-      .filter((copy) => !found.has(pairKey(...copy.files)))
+      .filter((pair) => !pairs.has(pairKey(pair.files)))
       .map(
-        ({ files: [one, other] }) =>
-          `${one} and ${other} no longer share code. Remove the pair from tooling/checks/copied-code-list.ts, so nobody can copy it back.`,
+        ({ files: [one, other] }) => `${one} and ${other} no longer share code. ${messages.gone}`,
       ),
   ];
 }
