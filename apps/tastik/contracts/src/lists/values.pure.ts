@@ -86,6 +86,17 @@ export const itemFields = {
 
 export const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text) && URL.canParse(text);
 
+export function linkHost(url: string): string {
+  return URL.canParse(url) ? new URL(url).host.replace(/^www\./, "") : url;
+}
+
+export function firstNoteLine(notes: string): string | undefined {
+  return notes
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line !== "");
+}
+
 export const newItemDefaults = {
   simple: { done: false },
   stepper: { done: false, count: 1, step: 1 },

@@ -1,6 +1,6 @@
 import { itemPrices, numbers } from "@tastik/i18n";
-import { useDeleteItem, useMoveItem, useUpdateItem } from "@tastik/client";
-import { isDone, limits, type Item } from "@tastik/contracts";
+import { useChangeItem, useDeleteItem, useMoveItem, type Selection } from "@tastik/client";
+import { firstNoteLine, isDone, limits, linkHost, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -17,7 +17,6 @@ import {
   Tick,
   useLanguage,
 } from "../../ui/index.ts";
-import { linkHost } from "../edit-item/draft.ts";
 import { TagPill } from "../tags/tag-pill.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemMenu } from "./item-menu.tsx";
@@ -41,14 +40,12 @@ export function ItemRow({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const { haptics } = useIntegrations();
-  const updateItem = useUpdateItem();
+  const change = useChangeItem(item);
   const moveItem = useMoveItem();
   const [menuOpen, setMenuOpen] = useState(false);
   const deleteItem = useDeleteItem();
   const number = numbers(locale);
-  const firstNote = item.notes.split("\n").find((line) => line.trim() !== "");
-  const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
-    updateItem.mutate({ listId: item.listId, itemId: item.id, changes });
+  const firstNote = firstNoteLine(item.notes);
   const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
   const editLabel = t("list.editItem", { name: item.name });
   const bare = hideCheckbox && item.kind !== "kanban";
@@ -160,18 +157,15 @@ export function ItemRow({
   );
 }
 
-export function SelectableRow({
-  item,
-  selected,
-  onToggle,
-}: {
-  item: Item;
-  selected: boolean;
-  onToggle: () => void;
-}) {
+export function SelectableRow({ item, selection }: { item: Item; selection: Selection }) {
   const { t } = useLanguage();
+  const selected = selection.has(item);
   return (
-    <Row label={t("bulk.selectItem", { name: item.name })} checked={selected} onPress={onToggle}>
+    <Row
+      label={t("bulk.selectItem", { name: item.name })}
+      checked={selected}
+      onPress={() => selection.toggle(item)}
+    >
       <Tick ticked={selected} />
       <View className="flex-1 py-2">
         <Text struck={isDone(item)} lines={2}>

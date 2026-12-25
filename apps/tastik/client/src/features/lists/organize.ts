@@ -6,6 +6,7 @@ import {
   isDone,
   itemsToOrganize,
   limits,
+  linkHost,
   organizeParts,
   savedChanges,
   undoingEdits,
@@ -21,7 +22,7 @@ import { bulkItemsMutationOptions, type BulkItemsVariables } from "./bulk-items.
 import { showsItsOwnFailure } from "./change-failure.ts";
 import { itemChange } from "./keys.ts";
 
-export type OrganizedChange = OrganizedItems["changes"][number];
+type OrganizedChange = OrganizedItems["changes"][number];
 
 interface AcceptedChanges extends BulkItemsVariables {
   readonly accepted: readonly OrganizedChange[];
@@ -97,6 +98,17 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
   const changes = reading.data?.changes ?? [];
   const unread = reading.data?.unread ?? 0;
   const accepted = changes.filter(({ edit }) => !left.has(edit.id));
+  const rows = changes.map(({ before, edit }) => ({
+    id: edit.id,
+    before: before.name,
+    name: edit.name ?? before.name,
+    renamed: edit.name !== undefined,
+    notes: edit.notes,
+    host: edit.url ? linkHost(edit.url) : undefined,
+    tag: detail.tags.find(({ id }) => id === edit.tagId)?.name,
+    kept: !left.has(edit.id),
+    toggle: () => toggle(edit.id),
+  }));
 
   function read(_permission: AiPermission) {
     reading.mutate(
@@ -129,16 +141,16 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
     limitReached: refusedWith(reading.error, "ai_limit_reached"),
     nothingToChange:
       run.items.length === 0 || (reading.isSuccess && changes.length === 0 && unread === 0),
-    changes: reading.data?.changes,
+    rows: reading.data && rows,
     unread,
     accepted: accepted.length,
-    isLeft: (changedId: string) => left.has(changedId),
-    toggle,
     accept,
     accepting: accepting.isPending,
     acceptingError: accepting.error,
   };
 }
+
+export type OrganizedRow = NonNullable<ReturnType<typeof useOrganizing>["rows"]>[number];
 
 export function useLastOrganized(listId: string) {
   const [since, setSince] = useState(() => Date.now());

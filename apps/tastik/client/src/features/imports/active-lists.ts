@@ -100,7 +100,7 @@ export function useFreeListChoice(lists: Lists, active: readonly string[]) {
   const close = () => setDraft(undefined);
   return {
     open: draft !== undefined,
-    start() {
+    start: () => {
       saving.reset();
       setDraft(active);
     },

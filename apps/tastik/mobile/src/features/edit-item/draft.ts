@@ -62,10 +62,6 @@ export function parseLink(value: string): string | null | undefined {
   return valid ? text : undefined;
 }
 
-export function linkHost(url: string): string {
-  return URL.canParse(url) ? new URL(url).host.replace(/^www\./, "") : url;
-}
-
 function numberIn(field: "count" | "step" | "amount", text: string, locale: Locale) {
   const typed = readNumber(text, locale, { signed: field === "amount" });
   return updateItemSchema.shape[field].safeParse(typed).data;

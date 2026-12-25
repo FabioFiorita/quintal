@@ -11,7 +11,7 @@ export function amountInput(value: number, locale: Locale = "en"): string {
 export function numbers(locale: Locale, kind?: "amount"): (value: number) => string {
   const format = new Intl.NumberFormat(locale, {
     minimumFractionDigits: kind === "amount" ? 2 : 0,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: kind === "amount" ? 2 : 3,
   });
   return (value) => {
     const text = format.format(value).replace("-", "−");

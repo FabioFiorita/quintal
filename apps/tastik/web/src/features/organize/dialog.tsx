@@ -5,11 +5,11 @@ import { Button, useWhenReady } from "@quintal/ui/web";
 import {
   useOrganizing,
   type Organized,
-  type OrganizedChange,
+  type OrganizedRow,
   alreadyOrganized,
   organizeProblem,
 } from "@tastik/client";
-import { type Item, type ListDetail, type Tag } from "@tastik/contracts";
+import type { Item, ListDetail } from "@tastik/contracts";
 import { organizeCounts } from "@tastik/i18n";
 import { FailureNote } from "../failure-note.tsx";
 import { useLanguage } from "../../language.tsx";
@@ -25,7 +25,7 @@ import { WaitingBar } from "../../ui/waiting-bar.tsx";
 import { aiFailure } from "../saving.ts";
 
 const expectedAnswer = { item: 3000, list: 8000 };
-const rows = "max-h-[50dvh] divide-y overflow-y-auto overscroll-contain rounded-lg border";
+const scrolling = "max-h-[50dvh] divide-y overflow-y-auto overscroll-contain rounded-lg border";
 
 interface Opened {
   readonly list: ListDetail;
@@ -60,7 +60,7 @@ function Organizing({
 }: Opened & { organizing: ReturnType<typeof useOrganizing> }) {
   const { t, locale } = useLanguage();
   const counted = organizeCounts(t, locale);
-  const { items, changes, readingError, limitReached, nothingToChange } = organizing;
+  const { items, rows, readingError, limitReached, nothingToChange } = organizing;
   const { requests, unread } = organizing;
   const oneItem = itemId !== undefined;
   const read = () => permission && organizing.read(permission);
@@ -99,18 +99,17 @@ function Organizing({
       />
     );
   }
-  if (!changes) return <Reading heading={heading} items={items} oneItem={oneItem} />;
-  if (changes.length === 0) {
+  if (!rows) return <Reading heading={heading} items={items} oneItem={oneItem} />;
+  if (rows.length === 0) {
     return <Outcome heading={heading} title={counted("unread", unread)} action={retry} />;
   }
 
   return (
     <Preview
       heading={heading}
-      list={list}
       oneItem={oneItem}
       organizing={organizing}
-      changes={changes}
+      rows={rows}
       onClose={onClose}
       onOrganized={onOrganized}
     />
@@ -119,17 +118,16 @@ function Organizing({
 
 function Preview({
   heading,
-  list,
   oneItem,
   organizing,
-  changes,
+  rows,
   onClose,
   onOrganized,
-}: Omit<Opened, "itemId" | "permission"> & {
+}: Pick<Opened, "onClose" | "onOrganized"> & {
   heading: string;
   oneItem: boolean;
   organizing: ReturnType<typeof useOrganizing>;
-  changes: readonly OrganizedChange[];
+  rows: readonly OrganizedRow[];
 }) {
   const { t, locale } = useLanguage();
   const counted = organizeCounts(t, locale);
@@ -144,20 +142,11 @@ function Preview({
         )}
       </DialogHeader>
       {oneItem ? (
-        changes.map((change) => (
-          <ItemPreview key={change.edit.id} change={change} tags={list.tags} />
-        ))
+        rows.map((row) => <ItemPreview key={row.id} row={row} />)
       ) : (
-        <ul className={rows}>
-          {changes.map((change) => (
-            <ChangeRow
-              key={change.edit.id}
-              change={change}
-              tags={list.tags}
-              checked={!organizing.isLeft(change.edit.id)}
-              disabled={accepting}
-              onToggle={() => organizing.toggle(change.edit.id)}
-            />
+        <ul className={scrolling}>
+          {rows.map((row) => (
+            <ChangeRow key={row.id} row={row} disabled={accepting} />
           ))}
         </ul>
       )}
@@ -235,7 +224,7 @@ function Reading({
           </DialogDescription>
         )}
       </DialogHeader>
-      <ul className={rows}>
+      <ul className={scrolling}>
         {items.map((item) => (
           <li key={item.id} className="px-4 py-2.5 wrap-anywhere text-muted-foreground">
             {item.name}
@@ -250,78 +239,57 @@ function Reading({
   );
 }
 
-function Details({ change, tags }: { change: OrganizedChange; tags: readonly Tag[] }) {
-  const { notes, url, tagId } = change.edit;
-  const tag = tags.find(({ id }) => id === tagId);
+function Details({ row: { notes, host, tag } }: { row: OrganizedRow }) {
   return (
     <>
       {notes ? (
         <span className="line-clamp-4 whitespace-pre-line text-muted-foreground">{notes}</span>
       ) : null}
-      {url ? (
-        <span className="truncate text-muted-foreground">{URL.parse(url)?.host ?? url}</span>
-      ) : null}
+      {host ? <span className="truncate text-muted-foreground">{host}</span> : null}
       {tag ? (
         <Badge variant="secondary" className="max-w-full">
-          <span className="truncate">{tag.name}</span>
+          <span className="truncate">{tag}</span>
         </Badge>
       ) : null}
     </>
   );
 }
 
-function ItemPreview({ change, tags }: { change: OrganizedChange; tags: readonly Tag[] }) {
+function ItemPreview({ row }: { row: OrganizedRow }) {
   const { t } = useLanguage();
-  const { before, edit } = change;
   return (
     <div className="grid gap-4 wrap-anywhere">
       <section className="grid gap-1.5">
         <h3 className="text-muted-foreground">{t("organize.before")}</h3>
-        <p>{before.name}</p>
+        <p>{row.before}</p>
       </section>
       <section className="grid gap-1.5">
         <h3 className="text-muted-foreground">{t("organize.after")}</h3>
         <div className="grid gap-1 rounded-lg border px-4 py-3">
-          <span className="font-medium">{edit.name ?? before.name}</span>
-          <Details change={change} tags={tags} />
+          <span className="font-medium">{row.name}</span>
+          <Details row={row} />
         </div>
       </section>
     </div>
   );
 }
 
-function ChangeRow({
-  change,
-  tags,
-  checked,
-  disabled,
-  onToggle,
-}: {
-  change: OrganizedChange;
-  tags: readonly Tag[];
-  checked: boolean;
-  disabled: boolean;
-  onToggle: () => void;
-}) {
+function ChangeRow({ row, disabled }: { row: OrganizedRow; disabled: boolean }) {
   const { t } = useLanguage();
-  const { before, edit } = change;
-  const name = edit.name ?? before.name;
   return (
     <li>
       <label className="flex cursor-pointer items-start gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
         <Checkbox
           className="mt-0.5 size-5"
-          checked={checked}
+          checked={row.kept}
           disabled={disabled}
-          onCheckedChange={onToggle}
-          aria-label={t("bulk.selectItem", { name })}
+          onCheckedChange={row.toggle}
+          aria-label={t("bulk.selectItem", { name: row.name })}
         />
-        <span className={`grid min-w-0 flex-1 gap-1 wrap-anywhere ${checked ? "" : "opacity-50"}`}>
-          {edit.name === undefined ? null : (
-            <span className="text-muted-foreground">{before.name}</span>
-          )}
-          <span className="font-medium">{name}</span>
-          <Details change={change} tags={tags} />
+        <span className={`grid min-w-0 flex-1 gap-1 wrap-anywhere ${row.kept ? "" : "opacity-50"}`}>
+          {row.renamed ? <span className="text-muted-foreground">{row.before}</span> : null}
+          <span className="font-medium">{row.name}</span>
+          <Details row={row} />
         </span>
       </label>
     </li>

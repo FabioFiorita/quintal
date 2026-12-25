@@ -5,6 +5,7 @@ import {
   NumberInputIncrement,
 } from "@ui-sdk/react/number-input";
 import { MinusIcon, PlusIcon } from "lucide-react";
+import { numbers, type Locale } from "@tastik/i18n";
 import { RollingNumber } from "./rolling-number.tsx";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 
@@ -19,7 +20,7 @@ export function Stepper({
 }: {
   value: number;
   step: number;
-  locale: string;
+  locale: Locale;
   label: string;
   fewer: string;
   more: string;
@@ -43,7 +44,7 @@ export function Stepper({
           aria-label={label}
           className="w-10 text-center font-semibold tabular-nums"
         >
-          <RollingNumber value={value} text={new Intl.NumberFormat(locale).format(value)} />
+          <RollingNumber value={value} text={numbers(locale)(value)} />
         </span>
         <NumberInputIncrement aria-label={more} className={button}>
           <PlusIcon />

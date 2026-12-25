@@ -9,8 +9,10 @@ import {
   useLists,
   useV4ActiveLists,
   v4Editing,
+  useSelection,
   useSession,
   useListChangeFailure,
+  type Selection,
 } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { getRouteApi, Link } from "@tanstack/react-router";
@@ -76,7 +78,7 @@ function ListCanvas({ listId }: { listId: string }) {
   const listFailure = useListChangeFailure(listId);
   const docked = useMinWidth(workspaceWidths.inspector);
   const number = numbers(locale);
-  const [selection, setSelection] = useState<string[] | null>(null);
+  const selection = useSelection();
   const [filterId, setFilterId] = useState<string>();
   const discard = useDiscardChanges();
   const { editing, setEditing } = useEditing(search.item);
@@ -92,8 +94,6 @@ function ListCanvas({ listId }: { listId: string }) {
     detail.kind === "kanban" ? detail.items : visibleItems(detail.items, detail.preferences),
     filter,
   );
-  const selected =
-    selection === null ? null : selection.filter((id) => pool.some((item) => item.id === id));
   const selectedId = editing?.itemId;
   const edit = (itemId: string) => {
     if (itemId !== selectedId) discard.ask(() => setEditing({ itemId }));
@@ -133,7 +133,7 @@ function ListCanvas({ listId }: { listId: string }) {
               {detail.items.length === 0 ? null : (
                 <ListView list={detail} filter={filter} onFilterChange={setFilterId} />
               )}
-              <ListActions list={detail} onSelect={() => setSelection([])} />
+              <ListActions list={detail} onSelect={() => selection.choose([])} />
             </>
           }
           aside={docked ? editor : null}
@@ -141,15 +141,9 @@ function ListCanvas({ listId }: { listId: string }) {
           <section aria-label={detail.name} className="flex flex-1 flex-col pb-10">
             <FailureNote failure={listFailure} className="px-4 pt-3" />
             {started ? <MadeListNote /> : null}
-            {selected !== null ? (
+            {selection.selecting ? (
               <div className="px-4 pt-3 pb-3">
-                <SelectionBar
-                  list={detail}
-                  pool={pool}
-                  selected={selected}
-                  onSelectedChange={setSelection}
-                  onFinish={() => setSelection(null)}
-                />
+                <SelectionBar list={detail} pool={pool} selection={selection} />
               </div>
             ) : (
               <AddItems
@@ -170,8 +164,7 @@ function ListCanvas({ listId }: { listId: string }) {
               me={me}
               items={pool}
               filtered={filter !== undefined}
-              selected={selected}
-              onSelectedChange={setSelection}
+              selection={selection}
               selectedId={selectedId}
               onEdit={edit}
             />
@@ -315,14 +308,12 @@ function ListItems({
   me,
   items,
   filtered,
-  selected,
-  onSelectedChange,
+  selection,
   selectedId,
   onEdit,
 }: ComponentProps<typeof ManualRows> & {
   filtered: boolean;
-  selected: readonly string[] | null;
-  onSelectedChange: (selected: string[]) => void;
+  selection: Selection;
 }) {
   const { t } = useLanguage();
   if (items.length === 0) {
@@ -342,22 +333,11 @@ function ListItems({
       </Empty>
     );
   }
-  if (selected !== null) {
+  if (selection.selecting) {
     return (
       <ul className="grid content-start border-t">
         {items.map((item) => (
-          <SelectableRow
-            key={item.id}
-            item={item}
-            selected={selected.includes(item.id)}
-            onToggle={() =>
-              onSelectedChange(
-                selected.includes(item.id)
-                  ? selected.filter((id) => id !== item.id)
-                  : [...selected, item.id],
-              )
-            }
-          />
+          <SelectableRow key={item.id} item={item} selection={selection} />
         ))}
       </ul>
     );

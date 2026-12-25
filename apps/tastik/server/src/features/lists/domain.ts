@@ -13,12 +13,12 @@ import {
   newAccountPreferences,
   newListRecord,
   recordOf,
+  sameName,
   withListChanges,
 } from "@tastik/contracts/rules";
 import { accessibleList, getList, listSummary, ownersList } from "./access/domain.ts";
 import { freshItems } from "./items/records.pure.ts";
 import { ListsError, type ListRecord, type ListsContext } from "./model.pure.ts";
-import { sameName } from "./tags/domain.ts";
 
 export {
   accessibleList,
@@ -52,7 +52,7 @@ export {
   type RecentList,
 } from "./model.pure.ts";
 export { search } from "./search/domain.ts";
-export { createTag, deleteTag, renameTag, sameName, tagIdNamed } from "./tags/domain.ts";
+export { createTag, deleteTag, renameTag, tagIdNamed } from "./tags/domain.ts";
 
 export function listLists({ store, accountId }: ListsContext) {
   return store.lists(accountId);

@@ -3,47 +3,9 @@ import { productSources } from "./copied-code.ts";
 import { topLevelFunctions } from "./named-functions.ts";
 import { lineAt, parsed, walk, type Node } from "./syntax.ts";
 
-/**
- * Rules written once per file when the check arrived. Remove a name by giving its rule
- * one home. Never add a name or a file: a clearer name is always possible.
- */
-export const namesToSettle: readonly { name: string; files: readonly string[] }[] = [
-  {
-    name: "attachProblem",
-    files: [
-      "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
-      "apps/tastik/web/src/features/list/item-attachments.tsx",
-    ],
-  },
-  {
-    name: "itemValue",
-    files: [
-      "apps/tastik/mobile/src/features/list/item-menu.tsx",
-      "apps/tastik/mobile/src/features/lists/item-value.ts",
-      "apps/tastik/web/src/features/lists/list-chat.tsx",
-    ],
-  },
-  {
-    name: "openFailure",
-    files: [
-      "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
-      "apps/tastik/web/src/features/list/item-attachments.tsx",
-    ],
-  },
-  {
-    name: "sameName",
-    files: [
-      "apps/tastik/client/src/features/lists/typed-items.ts",
-      "apps/tastik/server/src/features/lists/tags/domain.ts",
-    ],
-  },
-];
-
 export const messages = {
   shared: (name: string, home: string) =>
     `\`${name}\` also exists in ${home}. If it is the same rule, keep one in the product's contracts or client. If not, give one of them a name that says the difference.`,
-  settled: (name: string, file: string) =>
-    `${file} no longer shares \`${name}\`. Take the file out of namesToSettle in tooling/checks/same-name.ts, so nobody can write it again.`,
 };
 
 interface Place {
@@ -75,34 +37,16 @@ function placesIn(path: string, source: string): Place[] {
     .map(({ name, node }) => ({ path, line: lineAt(file, node.start), product, part, name }));
 }
 
-export function sameNameProblems(
-  files: ReadonlyMap<string, string>,
-  listed: typeof namesToSettle = namesToSettle,
-): string[] {
+export function sameNameProblems(files: ReadonlyMap<string, string>): string[] {
   const places = [...files].flatMap(([path, source]) => placesIn(path, source));
-  const shared = [
-    ...Map.groupBy(places, ({ product, name }) => `${product} ${name}`).values(),
-  ].filter((same) => new Set(same.map(({ part }) => part)).size > 1);
-  const isListed = ({ name, path }: Place) =>
-    listed.some((entry) => entry.name === name && entry.files.includes(path));
-  return [
-    ...shared.flatMap((same) => {
-      const home = same.find(isListed) ?? same[0]!;
-      return same
-        .filter((place) => place !== home && !isListed(place))
-        .map(
-          ({ path, line, name }) =>
-            `${path}:${line}: ${messages.shared(name, `${home.path}:${home.line}`)}`,
-        );
-    }),
-    ...listed.flatMap(({ name, files: paths }) =>
-      paths
-        .filter(
-          (path) => !shared.flat().some((place) => place.name === name && place.path === path),
-        )
-        .map((path) => messages.settled(name, path)),
-    ),
-  ];
+  return [...Map.groupBy(places, ({ product, name }) => `${product} ${name}`).values()]
+    .filter((same) => new Set(same.map(({ part }) => part)).size > 1)
+    .flatMap(([home, ...others]) =>
+      others.map(
+        ({ path, line, name }) =>
+          `${path}:${line}: ${messages.shared(name, `${home!.path}:${home!.line}`)}`,
+      ),
+    );
 }
 
 if (import.meta.main) {

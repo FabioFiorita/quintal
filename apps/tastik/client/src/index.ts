@@ -105,7 +105,12 @@ export { isListGone, listQueryOptions, onListGone, useList } from "./features/li
 export { lastOpenList, listsQueryOptions, listToOpen, useLists } from "./features/lists/lists.ts";
 export { useRefreshLists } from "./features/lists/refresh.ts";
 export { useMoveItem, type MoveItemVariables } from "./features/lists/move-item.ts";
-export { useUpdateItem, type UpdateItemVariables } from "./features/lists/update-item.ts";
+export { useSelection, type Selection } from "./features/lists/selection.ts";
+export {
+  useChangeItem,
+  useUpdateItem,
+  type UpdateItemVariables,
+} from "./features/lists/update-item.ts";
 export {
   listEdits,
   useUpdateList,
@@ -130,7 +135,7 @@ export {
   useOrganizing,
   useUndoOrganized,
   type Organized,
-  type OrganizedChange,
+  type OrganizedRow,
 } from "./features/lists/organize.ts";
 export { useAcceptInvitation } from "./features/sharing/accept-invitation.ts";
 export { useAnsweringInvitation } from "./features/sharing/answering-invitation.ts";

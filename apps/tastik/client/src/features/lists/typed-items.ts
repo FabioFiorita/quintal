@@ -1,4 +1,4 @@
-import { limits, noteAsItem, type ListKind, type NewItem } from "@tastik/contracts";
+import { limits, noteAsItem, sameName, type ListKind, type NewItem } from "@tastik/contracts";
 
 const numberWords = new Map(
   [
@@ -116,9 +116,6 @@ function itemFrom(thing: string, listKind: ListKind, alone: boolean): NewItem {
   return noteAsItem(listKind, alone || clean === "" ? thing : capitalized(clean));
 }
 
-const sameName = (one: NewItem, other: NewItem) =>
-  one.name.toLowerCase() === other.name.toLowerCase();
-
 export function typedItems(
   text: string,
   listKind: ListKind,
@@ -128,7 +125,7 @@ export function typedItems(
   const items = things.map((thing) => itemFrom(thing, listKind, things.length === 1));
   return items.map((item, index) => {
     const before =
-      organized.find((entry) => sameName(entry, item)) ??
+      organized.find((entry) => sameName(entry.name, item.name)) ??
       (organized.length === items.length ? organized[index] : undefined);
     if (!before) return item;
     const { count: _count, amount: _amount, ...details } = before;
@@ -150,7 +147,7 @@ export function typedText(
       const times = item.count === undefined || item.count === 1 ? "" : `${item.count} x `;
       return `${item.name} ${`${times}${amount}`.replaceAll(".", decimalMark)}`;
     }
-    if (sameName(itemFrom(item.name, listKind, false), item)) return item.name;
+    if (sameName(itemFrom(item.name, listKind, false).name, item.name)) return item.name;
     return listKind === "calculator" ? `${item.name} 0` : `1 ${item.name}`;
   });
   const line = written.join(", ");
@@ -160,7 +157,7 @@ export function typedText(
     read.every((item, index) => {
       const meant = items[index]!;
       return (
-        sameName(item, meant) &&
+        sameName(item.name, meant.name) &&
         (item.count ?? 1) === (meant.count ?? 1) &&
         (item.amount ?? 0) === (meant.amount ?? 0)
       );

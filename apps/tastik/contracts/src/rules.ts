@@ -12,6 +12,7 @@ export {
   recordOf,
 } from "./lists/items.pure.ts";
 export { newListRecord, summaryOf, withListChanges } from "./lists/list-changes.pure.ts";
+export { nameKey, sameName } from "./lists/order.pure.ts";
 export {
   isV4FreeKind,
   itemFields,

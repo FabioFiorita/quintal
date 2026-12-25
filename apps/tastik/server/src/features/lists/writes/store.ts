@@ -5,6 +5,7 @@ import {
   type ItemRecord,
   listKinds,
   type ListPreferences,
+  nameKey,
   type Tag,
   v4FreeLimits,
 } from "@tastik/contracts";
@@ -15,7 +16,6 @@ import type { SQLiteTable, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
 import type { ListRecord } from "../model.pure.ts";
 import { listPreferenceValues } from "../preferences/store.ts";
 import { items, listPreferences, lists, tags } from "../tables.ts";
-import { nameKey } from "../tags/store.ts";
 import { v4ActiveLists } from "../../imports/tables.ts";
 
 export interface FreeEdit {

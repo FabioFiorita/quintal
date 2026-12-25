@@ -5,10 +5,8 @@ const phone = "apps/capshug/mobile/src/features/today/plan.ts";
 const server = "apps/capshug/server/src/features/doses/status.pure.ts";
 const isMissed = "export const isMissedBy = (dueAt: string, now: string) => dueAt < now;\n";
 
-const problems = (
-  files: Record<string, string>,
-  listed: { name: string; files: string[] }[] = [],
-) => sameNameProblems(new Map(Object.entries(files)), listed);
+const problems = (files: Record<string, string>) =>
+  sameNameProblems(new Map(Object.entries(files)));
 
 test("refuses one name for a function in two parts of a product", () => {
   const files = {
@@ -39,17 +37,4 @@ test("accepts names that each part or product needs, and names used once in a pa
       "apps/capshug/mobile/src/features/history/plan.ts": isMissed,
     }),
   ).toEqual([]);
-});
-
-test("a listed name can't reach another file, and a file leaves the list once it's settled", () => {
-  const listed = [{ name: "isMissedBy", files: [phone, server] }];
-  const site = "apps/capshug/site/src/features/packs/stock.ts";
-  expect(problems({ [phone]: isMissed, [server]: isMissed }, listed)).toEqual([]);
-  expect(problems({ [phone]: isMissed, [server]: isMissed, [site]: isMissed }, listed)).toEqual([
-    `${site}:1: ${messages.shared("isMissedBy", `${phone}:1`)}`,
-  ]);
-  expect(problems({ [server]: isMissed }, listed)).toEqual([
-    messages.settled("isMissedBy", phone),
-    messages.settled("isMissedBy", server),
-  ]);
 });

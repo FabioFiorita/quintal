@@ -1,12 +1,9 @@
+import { nameKey } from "@tastik/contracts";
 import { and, asc, eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { ListStore } from "../model.pure.ts";
 import { items, tags } from "../tables.ts";
 import type { ListWrites } from "../writes/store.ts";
-
-export function nameKey(name: string) {
-  return name.toLocaleLowerCase();
-}
 
 export function tagListIdQuery(db: DrizzleD1Database, tagId: string) {
   return db.select({ listId: tags.listId }).from(tags).where(eq(tags.id, tagId));

@@ -1,4 +1,4 @@
-import type { UpdateItem } from "@tastik/contracts";
+import type { Item, UpdateItem } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -42,3 +42,8 @@ export function updateItemMutationOptions(client: TastikClient) {
 }
 
 export const useUpdateItem = tastik.change(updateItemMutationOptions);
+
+export function useChangeItem({ id, listId }: Pick<Item, "id" | "listId">) {
+  const { mutate } = useUpdateItem();
+  return (changes: UpdateItem) => mutate({ listId, itemId: id, changes });
+}

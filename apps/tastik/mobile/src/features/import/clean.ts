@@ -6,6 +6,7 @@ import {
   itemKinds,
   limits,
   listKinds,
+  sameName,
   v4ImportPayloadSchema,
   type ItemKind,
   type ItemSort,
@@ -126,7 +127,7 @@ function addTag({ change, leaveBehind }: Cleaning, tags: ListTags, id: string, t
   }
   const name = cutBetweenCharacters(spaced, limits.nameLength).trim();
   if (name !== spaced) change(null);
-  const same = tags.names.find((known) => known.toLocaleLowerCase() === name.toLocaleLowerCase());
+  const same = tags.names.find((known) => sameName(known, name));
   if (same) {
     tags.byId.set(id, same);
     return;
