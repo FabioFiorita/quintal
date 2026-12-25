@@ -1,0 +1,36 @@
+/**
+ * Lines of test each package may have per line of code: what the cleanup of
+ * December 2026 left, with room for a feature. A package not listed gets 0.5.
+ * They only go down, except in a PR that moves code to another package, which
+ * sets both again from what they hold after the move.
+ */
+export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
+  "apps/capshug/client": 0.89,
+  "apps/capshug/contracts": 0.2,
+  "apps/capshug/i18n": 0.34,
+  "apps/capshug/mobile": 0.66,
+  "apps/capshug/server": 0.98,
+  "apps/capshug/site": 0.2,
+  "apps/tastik/client": 1.14,
+  "apps/tastik/contracts": 0.2,
+  "apps/tastik/desktop": 1.04,
+  "apps/tastik/i18n": 0.57,
+  "apps/tastik/mobile": 0.65,
+  "apps/tastik/server": 0.31,
+  "apps/tastik/site": 0.2,
+  "apps/tastik/web": 0.51,
+  "packages/ai": 1.16,
+  "packages/api": 0.96,
+  "packages/apple": 0.55,
+  "packages/auth": 0.87,
+  "packages/email": 1.05,
+  "packages/import": 0.6,
+  "packages/integrations": 0.88,
+  "packages/landing": 0.2,
+  "packages/mobile-testing": 0.2,
+  "packages/onboarding": 0.74,
+  "packages/subscriptions": 0.86,
+  "packages/ui": 0.2,
+  tooling: 0.48,
+  "tooling/studio": 0.22,
+};

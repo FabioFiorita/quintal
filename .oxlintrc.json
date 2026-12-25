@@ -426,6 +426,13 @@
       }
     },
     {
+      "files": ["**/*.spec.tsx"],
+      "jsPlugins": ["./tooling/lint/test-rules.ts"],
+      "rules": {
+        "test-rules/one-language-per-screen": "error"
+      }
+    },
+    {
       "files": [
         "apps/*/{web,site,mobile}/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}",
         "packages/*/src/mobile/**/*.{ts,tsx}",
