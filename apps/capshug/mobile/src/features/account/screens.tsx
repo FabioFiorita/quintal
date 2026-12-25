@@ -1,6 +1,7 @@
 import { capshug, doseChange } from "@capshug/client";
 import { appStoreUrl, supportEmail } from "@capshug/i18n/site";
 import { accountScreens } from "@quintal/auth/mobile";
+import { useEntry } from "@quintal/phone";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -28,6 +29,7 @@ export const {
   supportEmail,
   useSignOut: useSignOutHere,
   useDeleteChoices,
+  useAccountReady: () => useEntry().ready,
   useAccountApp: () => {
     const { t } = useLanguage();
     const router = useRouter();

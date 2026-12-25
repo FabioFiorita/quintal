@@ -44,7 +44,7 @@ export function features() {
               take: t("onboarding.take", { context: doseVerb() }),
               takeButton: t("today.take", { context: doseVerb() }),
               trouble: t("onboarding.trouble"),
-              foundUs: t("onboarding.foundUs"),
+              foundUs: t("onboarding.foundUs.title"),
               revealWhenNeeded: t("onboarding.revealWhenNeeded"),
               savePlan: t("onboarding.savePlan"),
               continue: t("onboarding.continue"),

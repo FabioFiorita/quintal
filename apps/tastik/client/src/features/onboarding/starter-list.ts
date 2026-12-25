@@ -1,10 +1,5 @@
-import { keptUntilSignOut } from "@quintal/onboarding/client";
-import {
-  createStarterListSchema,
-  summaryOf,
-  type CreateStarterList,
-  type ListDetail,
-} from "@tastik/contracts";
+import { keptUntilSignOut, sendOnce } from "@quintal/onboarding/client";
+import { createStarterListSchema, summaryOf, type CreateStarterList } from "@tastik/contracts";
 import {
   settleCachedQuery,
   startCachedChange,
@@ -28,26 +23,14 @@ export function firstRunOnDevice(storage: DeviceStorage) {
   }));
 }
 
-export async function makeSavedStarterList(
-  client: TastikClient,
-  device: StarterListOnDevice,
-): Promise<ListDetail | undefined> {
-  const saved = await device.saved();
-  if (saved === null) return undefined;
-  try {
-    const list = await client.createStarterList(saved);
-    await device.forget();
-    return list;
-  } catch (error) {
-    if (refusedWith(error, "starter_list_made", "id_taken")) {
-      await device.forget();
-      return undefined;
-    }
-    if (refusedWith(error, "invalid_input", "item_kind_not_allowed", "item_limit_reached")) {
-      await device.forget();
-    }
-    throw error;
-  }
+export function makeSavedStarterList(client: TastikClient, device: StarterListOnDevice) {
+  return sendOnce({
+    device,
+    send: (saved) => client.createStarterList(saved),
+    madeElsewhere: (error) => refusedWith(error, "starter_list_made", "id_taken"),
+    neverMade: (error) =>
+      refusedWith(error, "invalid_input", "item_kind_not_allowed", "item_limit_reached"),
+  });
 }
 
 export function madeStarterListQueryOptions(

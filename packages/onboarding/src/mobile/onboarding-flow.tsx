@@ -35,6 +35,7 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
+import { useCopy } from "../client/copy.ts";
 import { useSignOuts } from "../client/sign-outs.ts";
 import {
   headingFor,
@@ -93,7 +94,9 @@ function Part({ moves, order, children }: { moves: boolean; order: number; child
 }
 
 function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
-  const { flow, copy, slots, onEvent, onComplete, onSave, account, onSignIn } = looseProps(props);
+  const loose = looseProps(props);
+  const { flow, slots, onEvent, onComplete, onSave, account, onSignIn } = loose;
+  const copy = useCopy(loose.copy);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
   const [start] = useState(() => ({

@@ -1,8 +1,8 @@
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import { View } from "react-native";
 import { Tally, useLanguage } from "../../ui/index.ts";
+import { CreateAccountForm } from "../account/screens.tsx";
 import { WelcomeBack } from "../import/screens.ts";
-import { OnboardingAccount } from "./account.tsx";
 
 export function WelcomeBackScreen() {
   const { t } = useLanguage();
@@ -26,7 +26,7 @@ export function WelcomeBackScreen() {
           detail: t("welcomeBack.highlightAiDetail"),
         },
       ]}
-      Account={OnboardingAccount}
+      Account={CreateAccountForm}
     />
   );
 }

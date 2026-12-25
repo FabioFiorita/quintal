@@ -1,4 +1,5 @@
 import { accountScreens } from "@quintal/auth/mobile";
+import { useEntry } from "@quintal/phone";
 import { tastik } from "@tastik/client";
 import { appStoreUrl, siteOrigin, sitePath, supportEmail, type SitePage } from "@tastik/i18n/site";
 import { Linking } from "react-native";
@@ -26,6 +27,7 @@ export const {
   appStoreUrl,
   supportEmail,
   useDeleteChoices,
+  useAccountReady: () => useEntry().ready,
   useAccountApp: () => {
     const { t, locale } = useLanguage();
     const { analytics, nativeSignIn } = useIntegrations();

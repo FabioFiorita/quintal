@@ -40,11 +40,6 @@ function revealTitle(t: Translate, facts: CopyFacts) {
 
 export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<FirstRunFlow> {
   return {
-    start: t("onboarding.start"),
-    signIn: t("onboarding.signIn"),
-    continue: t("onboarding.continue"),
-    back: t("onboarding.back"),
-    position: (position, count) => t("onboarding.position", { position, total: count }),
     problem: (problem) =>
       problem === "missing" ? t("onboarding.pickOne") : t("onboarding.pickFromList"),
     steps: {
@@ -85,19 +80,6 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
           times: t("onboarding.trouble.times"),
         },
         replies: troubleReplies(t, facts),
-      },
-      found_us: {
-        title: t("onboarding.foundUs"),
-        lead: t("onboarding.foundUsLead"),
-        options: {
-          app_store: t("onboarding.foundUs.app_store"),
-          friend_or_family: t("onboarding.foundUs.friend_or_family"),
-          instagram: t("onboarding.foundUs.instagram"),
-          tiktok: t("onboarding.foundUs.tiktok"),
-          youtube: t("onboarding.foundUs.youtube"),
-          google: t("onboarding.foundUs.google"),
-          somewhere_else: t("onboarding.foundUs.somewhere_else"),
-        },
       },
       reveal: { title: revealTitle(t, facts) },
       save_plan: {

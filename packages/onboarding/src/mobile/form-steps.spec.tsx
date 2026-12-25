@@ -5,6 +5,7 @@ import { Pressable, Text, TextInput } from "react-native";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { defineOnboarding, type OnboardingCopy, type OnboardingEvent } from "../contracts/index.ts";
+import { onboardingWording } from "../locales/index.ts";
 import { OnboardingFlow, type FormProps, type SceneProps } from "./index.ts";
 
 const flow = defineOnboarding({
@@ -23,11 +24,6 @@ const flow = defineOnboarding({
 type Flow = typeof flow;
 
 const copy: OnboardingCopy<Flow> = {
-  start: "Get started",
-  signIn: "I already have an account",
-  continue: "Continue",
-  back: "Back",
-  position: (position, count) => `Step ${position} of ${count}`,
   problem: () => "Pick one to go on.",
   steps: {
     promise: { title: "Never miss a pill" },
@@ -114,7 +110,7 @@ function Harness({ events }: { events: OnboardingEvent[] }) {
 }
 
 describe("form steps on the phone", () => {
-  const { render } = useScreenRoot();
+  const { render } = useScreenRoot(onboardingWording("Example"));
 
   afterEach(() => setReducedMotion(false));
 

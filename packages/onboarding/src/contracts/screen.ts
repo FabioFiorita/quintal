@@ -1,5 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { OnboardingEvent } from "./events.ts";
+import type { foundUsQuestion } from "./found-us.ts";
 import type { AccountState } from "./journey.ts";
 import type {
   AccountMethod,
@@ -34,16 +35,14 @@ type StepWords<Step> = Step extends {
       : Words;
 
 export type OnboardingCopy<Of extends Flow> = {
-  readonly start: string;
-  readonly signIn: string;
-  readonly continue: string;
-  readonly back: string;
-  readonly position: (position: number, count: number) => string;
   readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: {
-    readonly [Step in Exclude<StepIn<Of>, { kind: "paywall" | "confirm" }> as Step["id"]]:
-      | StepWords<Step>
-      | ((answers: Partial<OnboardingAnswers<Of>>) => StepWords<Step>);
+    readonly [
+      Step in Exclude<
+        StepIn<Of>,
+        { kind: "paywall" | "confirm" } | typeof foundUsQuestion
+      > as Step["id"]
+    ]: StepWords<Step> | ((answers: Partial<OnboardingAnswers<Of>>) => StepWords<Step>);
   };
 } & (Of extends { skippable: true } ? { readonly skip: string } : unknown);
 
@@ -151,15 +150,18 @@ export interface StepCopy extends Words {
   readonly lines?: readonly string[];
 }
 
-export interface Copy {
+export interface AppCopy {
+  readonly skip?: string;
+  readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
+  readonly steps: Readonly<Record<string, StepCopy | ((answers: Answers) => StepCopy)>>;
+}
+
+export interface Copy extends AppCopy {
   readonly start: string;
   readonly signIn: string;
   readonly continue: string;
   readonly back: string;
-  readonly skip?: string;
   readonly position: (position: number, count: number) => string;
-  readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
-  readonly steps: Readonly<Record<string, StepCopy | ((answers: Answers) => StepCopy)>>;
 }
 
 export interface AnySlots {
@@ -184,7 +186,7 @@ export interface AnySlots {
 
 interface LooseProps extends AnySlots {
   flow: Flow;
-  copy: Copy;
+  copy: AppCopy;
   onEvent: (event: OnboardingEvent) => void;
   onComplete: (answers: Answers) => void;
   saved: SavedJourney | null | undefined;

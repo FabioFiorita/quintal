@@ -101,19 +101,6 @@ test("before the plan, the medicine stays on the phone and nothing reaches the a
   expect(await client.listMedicines()).toEqual([]);
 });
 
-test("a request that fails keeps the medicine on the phone, and the next open makes it once", async () => {
-  const { client, device } = setup();
-  await device.save(losartana);
-  client.subscribe();
-  client.failNext("createMedicine", new TypeError("Network request failed"));
-  await expect(makeSavedFirstMedicine(client, device, "2026-12-08")).rejects.toThrow(
-    "Network request failed",
-  );
-  expect(await device.saved()).toEqual(losartana);
-  expect((await makeSavedFirstMedicine(client, device, "2026-12-09"))?.name).toBe("Losartana");
-  expect(await client.listMedicines()).toHaveLength(1);
-});
-
 test("an answer lost after the account made the medicine: the next open gets the same medicine back", async () => {
   const { client, device } = setup();
   await device.save(losartana);

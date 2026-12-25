@@ -1,6 +1,7 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { Pressable, Text } from "react-native";
 import type { OnboardingEvent, SavedJourney } from "../../contracts/index.ts";
+import { onboardingWording } from "../../locales/index.ts";
 import { exampleCopy, exampleFlow, type ExampleLocale } from "../../testing/example.ts";
 import {
   OnboardingFlow,
@@ -59,7 +60,7 @@ function Paywall({ answers, complete }: PaywallProps<Flow>) {
 }
 
 export function useExampleOnboarding() {
-  const { render } = useScreenRoot();
+  const { render } = useScreenRoot(onboardingWording("Example"));
 
   return function show({
     locale = "en",
@@ -91,6 +92,7 @@ export function useExampleOnboarding() {
           onEvent={(event) => events.push(event)}
           onComplete={(answers) => completions.push(answers)}
         />,
+        locale,
       );
     }
     draw(false);

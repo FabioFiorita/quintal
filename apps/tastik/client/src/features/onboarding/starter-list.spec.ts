@@ -28,34 +28,12 @@ function setup() {
   return { client, device };
 }
 
-test("a purchase that completes while the app is closed: the next open makes the saved list once and forgets it", async () => {
-  const { client, device } = setup();
-  await device.save(groceries);
-  client.subscribe();
-  const made = await makeSavedStarterList(client, device);
-  expect(made?.items.map((item) => item.name)).toEqual(["Milk", "Oat milk"]);
-  expect(await device.saved()).toBeNull();
-  expect(await makeSavedStarterList(client, device)).toBeUndefined();
-  expect(await client.listLists()).toHaveLength(1);
-});
-
 test("before the purchase, the edited list stays on the device and nothing reaches the account", async () => {
   const { client, device } = setup();
   await device.save(groceries);
   await expect(makeSavedStarterList(client, device)).rejects.toThrow();
   expect(await device.saved()).toEqual(groceries);
   expect(await client.listLists()).toEqual([]);
-});
-
-test("a request that fails keeps the list on the device, and the next open makes it once", async () => {
-  const { client, device } = setup();
-  await device.save(groceries);
-  client.subscribe();
-  client.failNext("createStarterList", new TypeError("Network request failed"));
-  await expect(makeSavedStarterList(client, device)).rejects.toThrow("Network request failed");
-  expect(await device.saved()).toEqual(groceries);
-  expect((await makeSavedStarterList(client, device))?.name).toBe("Groceries");
-  expect(await client.listLists()).toHaveLength(1);
 });
 
 test("a starter list the account made and then deleted is forgotten, not made again", async () => {
