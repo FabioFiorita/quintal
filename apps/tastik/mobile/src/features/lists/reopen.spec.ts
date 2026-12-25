@@ -1,6 +1,6 @@
 import { newAccountPreferences, newListDefaults, type List } from "@tastik/contracts";
 import { expect, test } from "vitest";
-import { launchReopener, listToReopen } from "./reopen.ts";
+import { launchReopener } from "./reopen.ts";
 
 const list = (id: string): List => ({
   id,
@@ -19,10 +19,9 @@ const first = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e01";
 const gone = "4b8f7d3e-0d6a-4c51-9f61-6f0f2a1d9e02";
 
 test("stays on Your lists when the last list is gone or there is none", () => {
-  expect(listToReopen([list(first)], { ...newAccountPreferences, lastListId: gone })).toBe(
-    undefined,
-  );
-  expect(listToReopen([list(first)], newAccountPreferences)).toBe(undefined);
+  const lost = { ...newAccountPreferences, lastListId: gone };
+  expect(launchReopener()([list(first)], lost)).toBe(undefined);
+  expect(launchReopener()([list(first)], newAccountPreferences)).toBe(undefined);
 });
 
 test("reopens once per launch, so going back to Your lists stays there", () => {

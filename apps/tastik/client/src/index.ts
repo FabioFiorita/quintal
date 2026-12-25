@@ -51,7 +51,13 @@ export {
   useLastDeletedItem,
   type DeleteItemVariables,
 } from "./features/lists/delete-item.ts";
-export { useBulkItems, type BulkItemsVariables } from "./features/lists/bulk-items.ts";
+export {
+  listActionChanges,
+  listActions,
+  useBulkItems,
+  type BulkItemsVariables,
+  type ListAction,
+} from "./features/lists/bulk-items.ts";
 export { useDeleteList, useDeleteOpenList } from "./features/lists/delete-list.ts";
 export { useListChat, type ListChatTurn } from "./features/lists/list-chat.ts";
 export {
@@ -65,12 +71,16 @@ export {
   useStartingStarterList,
 } from "./features/onboarding/edit-starter-list.ts";
 export { useDuplicateItem, type DuplicateItemVariables } from "./features/lists/duplicate-item.ts";
-export { useDuplicateList, type DuplicateListVariables } from "./features/lists/duplicate-list.ts";
+export {
+  copyName,
+  useDuplicateList,
+  type DuplicateListVariables,
+} from "./features/lists/duplicate-list.ts";
 export { sortedLists, visibleItems } from "@tastik/contracts";
 export { itemEdits, taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
-export { listAsMarkdown, type MarkdownWording } from "./features/lists/markdown.ts";
+export { listAsMarkdown } from "./features/lists/markdown.ts";
 export {
   useCreateTag,
   useDeleteTag,
@@ -91,7 +101,7 @@ export {
 } from "./features/lists/preferences.ts";
 export { hideCachedList } from "./features/lists/keys.ts";
 export { isListGone, listQueryOptions, onListGone, useList } from "./features/lists/list.ts";
-export { listsQueryOptions, useLists } from "./features/lists/lists.ts";
+export { lastOpenList, listsQueryOptions, listToOpen, useLists } from "./features/lists/lists.ts";
 export { useRefreshLists } from "./features/lists/refresh.ts";
 export { useMoveItem, type MoveItemVariables } from "./features/lists/move-item.ts";
 export { useUpdateItem, type UpdateItemVariables } from "./features/lists/update-item.ts";
@@ -100,7 +110,12 @@ export {
   useUpdateList,
   type UpdateListVariables,
 } from "./features/lists/update-list.ts";
-export { searchable, useSearch } from "./features/lists/search.ts";
+export {
+  searchable,
+  searchResultKey,
+  searchResultWords,
+  useSearch,
+} from "./features/lists/search.ts";
 export {
   usePreviewItems,
   useSmartAddItems,

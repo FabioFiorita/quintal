@@ -1,7 +1,37 @@
+import type { TranslateWords } from "@quintal/i18n";
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { mutationOptions, queryOptions } from "@tanstack/react-query";
-import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
+import {
+  isAppleRelayEmail,
+  type IdTokenSignIn,
+  type SocialProvider,
+  type SocialSignInLink,
+} from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
+import type { AccountWords } from "../locales/index.ts";
+
+export const socialMethodWords = {
+  apple: {
+    name: "signInMethods.apple",
+    connect: "signInMethods.connectApple",
+    inUse: "signInMethods.inUseApple",
+  },
+  google: {
+    name: "signInMethods.google",
+    connect: "signInMethods.connectGoogle",
+    inUse: "signInMethods.inUseGoogle",
+  },
+} as const satisfies Record<SocialProvider, Record<"name" | "connect" | "inUse", string>>;
+
+export function addPasswordWords(t: TranslateWords<AccountWords>, email: string) {
+  const hidden = isAppleRelayEmail(email);
+  return {
+    detail: t(hidden ? "signInMethods.passwordDetailApple" : "signInMethods.passwordDetail", {
+      email,
+    }),
+    sent: t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", { email }),
+  };
+}
 
 function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "sign-in-methods"] as const;

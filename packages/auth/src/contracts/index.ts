@@ -6,7 +6,6 @@ export {
   changePasswordSchema,
   deviceIdHeader,
   emailSchema,
-  isAppleRelayEmail,
   passwordCheckSchema,
   sessionSchema,
   socialProviders,

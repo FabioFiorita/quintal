@@ -1,13 +1,15 @@
-import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import {
+  copyName,
+  listActionChanges,
+  listActions,
   listAsMarkdown,
   useBulkItems,
   useDeleteOpenList,
   useDuplicateList,
   useNewId,
+  type ListAction,
 } from "@tastik/client";
-import { limits, type ListDetail } from "@tastik/contracts";
-import { itemPrices, numbers } from "@tastik/i18n";
+import { type ListDetail } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -41,28 +43,8 @@ import { useOrganize } from "../organize/organize.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";
 import { ManageTags } from "./manage-tags.tsx";
 
-type ListWide = "complete" | "reopen" | "deleteCompleted" | "reverseSigns";
-type Asking = ListWide | "deleteList" | "duplicateWithFiles";
+type Asking = ListAction | "deleteList" | "duplicateWithFiles";
 type Editing = "settings" | "tags" | "members" | "leave";
-
-const wording = {
-  complete: {
-    label: "bulk.completeAll",
-    title: "bulk.completeAllTitle",
-    detail: "bulk.completeAllDetail",
-  },
-  reopen: { label: "bulk.reopenAll", title: "bulk.reopenAllTitle", detail: "bulk.reopenAllDetail" },
-  deleteCompleted: {
-    label: "bulk.deleteCompleted",
-    title: "bulk.deleteCompletedTitle",
-    detail: "bulk.deleteCompletedDetail",
-  },
-  reverseSigns: {
-    label: "bulk.reverseSigns",
-    title: "bulk.reverseSignsTitle",
-    detail: "bulk.reverseSignsDetail",
-  },
-} as const;
 
 const quiet = "text-muted-foreground aria-expanded:bg-muted aria-expanded:text-foreground";
 
@@ -78,13 +60,13 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   const organize = useOrganize().open;
   const [copied, setCopied] = useState(false);
   const [asking, setAsking] = useState<{ action: Asking; open: boolean }>({
-    action: "complete",
+    action: "completeAll",
     open: false,
   });
   const [editing, setEditing] = useState<Editing | null>(null);
   const owner = list.role === "owner";
   const hasItems = list.items.length > 0;
-  const hasAmounts = list.items.some((item) => item.kind === "calculator");
+  const actions = listActions(list.items);
   const ask = (action: Asking) => setAsking({ action, open: true });
   const shown = asking.action;
   const editingOpen = (dialog: Editing) => ({
@@ -93,25 +75,14 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
   });
 
   const copyMarkdown = () => {
-    const markdown = listAsMarkdown(list, {
-      stages: {
-        todo: t("try.stage.todo"),
-        doing: t("try.stage.doing"),
-        done: t("try.stage.done"),
-      },
-      tag: t("copyList.tag"),
-      total: t("try.total"),
-      number: numbers(locale),
-      price: itemPrices(locale),
-    });
     navigator.clipboard
-      .writeText(markdown)
+      .writeText(listAsMarkdown(list, t, locale))
       .then(() => setCopied(true))
       .catch(() => undefined);
   };
 
   async function duplicate() {
-    const name = cutBetweenCharacters(t("lists.copyName", { name: list.name }), limits.nameLength);
+    const name = copyName(t, list.name);
     const copy = await duplication
       .mutateAsync({ listId: list.id, copy: { id: newId(), name } })
       .catch(() => undefined);
@@ -141,13 +112,13 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
             onConfirm: duplicate,
           }
         : {
-            title: t(wording[shown].title, { name: list.name }),
-            description: t(wording[shown].detail),
-            confirm: t(wording[shown].label),
+            title: t(`bulk.${shown}Title`, { name: list.name }),
+            description: t(`bulk.${shown}Detail`),
+            confirm: t(`bulk.${shown}`),
             destructive: shown === "deleteCompleted",
             onConfirm: () =>
               bulk
-                .mutateAsync({ listId: list.id, change: { action: shown } })
+                .mutateAsync({ listId: list.id, change: listActionChanges[shown] })
                 .catch(() => undefined),
           };
 
@@ -223,17 +194,20 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 <DropdownMenuItem
-                  disabled={list.doneCount === list.itemCount}
-                  onSelect={() => ask("complete")}
+                  disabled={!actions.includes("completeAll")}
+                  onSelect={() => ask("completeAll")}
                 >
                   <ListChecksIcon />
                   {t("bulk.completeAll")}
                 </DropdownMenuItem>
-                <DropdownMenuItem disabled={list.doneCount === 0} onSelect={() => ask("reopen")}>
+                <DropdownMenuItem
+                  disabled={!actions.includes("reopenAll")}
+                  onSelect={() => ask("reopenAll")}
+                >
                   <ListRestartIcon />
                   {t("bulk.reopenAll")}
                 </DropdownMenuItem>
-                {hasAmounts ? (
+                {actions.includes("reverseSigns") ? (
                   <DropdownMenuItem onSelect={() => ask("reverseSigns")}>
                     <span aria-hidden="true" className="w-4 text-center font-medium">
                       ±
@@ -242,7 +216,7 @@ export function ListActions({ list, onSelect }: { list: ListDetail; onSelect: ()
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuItem
-                  disabled={list.doneCount === 0}
+                  disabled={!actions.includes("deleteCompleted")}
                   onSelect={() => ask("deleteCompleted")}
                 >
                   <Trash2Icon />

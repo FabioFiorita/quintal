@@ -1,4 +1,5 @@
 import type { SearchResult } from "@tastik/contracts";
+import { searchResultKey, searchResultWords } from "@tastik/client";
 import { Stack, useNavigation, useRouter, type NativeStackNavigationProp } from "expo-router";
 import { useRef, useState } from "react";
 import { Platform, View } from "react-native";
@@ -13,7 +14,7 @@ import {
   useLanguage,
   useWhileMounted,
 } from "../../ui/index.ts";
-import { resultKey, useResultText, useSearchResults } from "./results.ts";
+import { useSearchResults } from "./results.ts";
 
 export function SearchScreen() {
   const { t } = useLanguage();
@@ -39,7 +40,7 @@ export function SearchScreen() {
       />
       <ListScreen
         entries={results}
-        keyOf={resultKey}
+        keyOf={searchResultKey}
         render={(result) => <ResultCard result={result} />}
         header={message ? <Text variant="quiet">{message}</Text> : undefined}
         empty={null}
@@ -53,7 +54,7 @@ function ResultCard({ result }: { result: SearchResult }) {
   const { t } = useLanguage();
   const router = useRouter();
   const { list } = result;
-  const { title, detail } = useResultText(result);
+  const { title, detail } = searchResultWords(t, result);
 
   function open() {
     if (result.match === "item") {
