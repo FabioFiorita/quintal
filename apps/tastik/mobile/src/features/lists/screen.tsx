@@ -51,11 +51,7 @@ export function ListsScreen() {
     ) : lists.isPending || made.making ? (
       <Loading label={t("lists.title")} />
     ) : lists.data === undefined ? (
-      <ErrorState
-        title={problemMessage(t, lists.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => void lists.refetch()}
-      />
+      <ErrorState title={problemMessage(t, lists.error)} onRetry={() => void lists.refetch()} />
     ) : null;
   const note = offline ? (
     <OfflineNote />

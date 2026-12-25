@@ -45,7 +45,7 @@ describe("a screen whose job ends in one main action", () => {
     render(
       <ActionScreen>
         <MainAction label="Save" onPress={() => undefined} />
-        <Sheet open title="Rename" closeLabel="Close" onClose={() => undefined}>
+        <Sheet open title="Rename" onClose={() => undefined}>
           <Button label="Rename" onPress={() => undefined} />
           <MainAction label="Done" onPress={() => undefined} />
         </Sheet>

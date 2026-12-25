@@ -2,7 +2,6 @@ import { Stack } from "expo-router";
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import { IconButton, Sheet, SheetHeading, SheetOption } from "@quintal/ui/mobile";
-import { useLanguage } from "./language.ts";
 
 export interface MenuOption {
   readonly label: string;
@@ -135,9 +134,8 @@ export function MenuSheet({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
   return (
-    <Sheet menu open={open} title={title} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet menu open={open} title={title} onClose={onClose}>
       {shownSections(sections).map(({ key, title: heading, options }, index) => (
         <View key={key} className="gap-1">
           {heading ? (

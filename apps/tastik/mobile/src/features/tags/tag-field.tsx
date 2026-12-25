@@ -34,12 +34,7 @@ export function TagField({
           onPress={() => setOpen(true)}
         />
       </View>
-      <Sheet
-        open={open}
-        title={t("editItem.tag")}
-        closeLabel={t("app.close")}
-        onClose={() => setOpen(false)}
-      >
+      <Sheet open={open} title={t("editItem.tag")} onClose={() => setOpen(false)}>
         <SheetOption label={t("tags.none")} selected={!chosen} onPress={() => choose(null)} />
         {tags.map((tag) => (
           <SheetOption

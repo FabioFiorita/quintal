@@ -29,7 +29,7 @@ export function NameSheet({
 }) {
   const { t } = useLanguage();
   return (
-    <Sheet open={open} title={t("displayName.title")} closeLabel={t("app.close")} onClose={onClose}>
+    <Sheet open={open} title={t("displayName.title")} onClose={onClose}>
       <View className="px-2">
         {open ? <NameForm submit={t("sharing.nameContinue")} onSaved={onSaved} /> : null}
       </View>

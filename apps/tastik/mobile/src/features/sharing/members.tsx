@@ -37,11 +37,7 @@ export function MembersScreen({ listId }: { listId: string }) {
   if (list.isPending) return <Loading label={t("sharing.title")} />;
   if (!list.data) {
     return (
-      <ErrorState
-        title={problemMessage(t, list.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => router.dismissTo("/")}
-      />
+      <ErrorState title={problemMessage(t, list.error)} onRetry={() => router.dismissTo("/")} />
     );
   }
   const detail = list.data;

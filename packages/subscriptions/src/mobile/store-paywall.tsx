@@ -105,11 +105,7 @@ function AccountPaywall({
     return (
       <>
         {header}
-        <ErrorState
-          title={t("paywall.loadFailure")}
-          retryLabel={t("app.retry")}
-          onRetry={() => void loggedIn.refetch()}
-        />
+        <ErrorState title={t("paywall.loadFailure")} onRetry={() => void loggedIn.refetch()} />
       </>
     );
   }

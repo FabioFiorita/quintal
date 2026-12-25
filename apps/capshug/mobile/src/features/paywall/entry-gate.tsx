@@ -60,13 +60,7 @@ export function EntryGate({
   const firstMedicine = useMakeFirstMedicine(verifiedAccount, subscribed);
   const opensAddMedicine = boughtBy !== undefined && boughtBy === account && subscribed;
   if (decided?.newcomer && access.retry) {
-    return (
-      <ErrorState
-        title={t("subscription.checkFailed")}
-        retryLabel={t("app.retry")}
-        onRetry={access.retry}
-      />
-    );
+    return <ErrorState title={t("subscription.checkFailed")} onRetry={access.retry} />;
   }
   return (
     <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>

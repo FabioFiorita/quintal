@@ -36,8 +36,7 @@ export function EditItemScreen({ listId, itemId }: { listId: string; itemId: str
         <Stack.Screen options={{ headerRight: undefined }} />
         <ErrorState
           title={t("error.itemNotFound")}
-          retryLabel={t("app.backToLists")}
-          onRetry={() => router.dismissTo("/")}
+          action={{ label: t("app.backToLists"), onPress: () => router.dismissTo("/") }}
         />
       </>
     );

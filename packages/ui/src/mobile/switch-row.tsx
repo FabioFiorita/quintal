@@ -1,8 +1,6 @@
 import { Platform, Switch, View } from "react-native";
-import { useCSSVariable } from "uniwind";
 import { Text } from "./text.tsx";
-
-const color = (value: unknown) => (typeof value === "string" ? value : undefined);
+import { useThemeColors } from "./theme-colors.ts";
 
 export function SwitchRow({
   label,
@@ -15,12 +13,12 @@ export function SwitchRow({
   disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const [primary, primaryForeground, input, mutedForeground] = useCSSVariable([
+  const [primary, primaryForeground, input, mutedForeground] = useThemeColors([
     "--color-primary",
     "--color-primary-foreground",
     "--color-input",
     "--color-muted-foreground",
-  ]).map(color);
+  ]);
   const androidThumb = value ? primaryForeground : mutedForeground;
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">

@@ -137,13 +137,7 @@ function NoNames({ named }: { named: ReturnType<typeof useNamedMedicines> }) {
   const offline = useIsOffline();
   if (named.naming && offline) return <EmptyState title={t("reports.notSaved")} />;
   if (named.naming) return <Loading label={t("reports.title")} />;
-  return (
-    <ErrorState
-      title={t("reports.didntLoad")}
-      retryLabel={t("app.retry")}
-      onRetry={named.refetch}
-    />
-  );
+  return <ErrorState title={t("reports.didntLoad")} onRetry={named.refetch} />;
 }
 
 function MedicineFilter({
@@ -175,13 +169,7 @@ function MedicineFilter({
         </View>
         <Icon name="next" tone="quiet" />
       </Pressable>
-      <Sheet
-        menu
-        open={open}
-        title={t("reports.medicine")}
-        closeLabel={t("medicines.close")}
-        onClose={() => setOpen(false)}
-      >
+      <Sheet menu open={open} title={t("reports.medicine")} onClose={() => setOpen(false)}>
         <SheetOption
           label={t("reports.allMedicines")}
           selected={chosen === null}
@@ -207,13 +195,7 @@ function ReportBody({ query }: { query: ReportQuery }) {
   if (report.isPending && offline) return <EmptyState title={t("reports.notSaved")} />;
   if (report.isPending) return <Loading label={t("reports.title")} />;
   if (!report.data) {
-    return (
-      <ErrorState
-        title={t("reports.didntLoad")}
-        retryLabel={t("app.retry")}
-        onRetry={() => void report.refetch()}
-      />
-    );
+    return <ErrorState title={t("reports.didntLoad")} onRetry={() => void report.refetch()} />;
   }
   const { outcomes, spending } = report.data;
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;

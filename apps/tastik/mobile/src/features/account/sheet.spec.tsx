@@ -16,7 +16,7 @@ function AfterCommit({ name }: { name: string }) {
 }
 
 function SheetHeader() {
-  const { sheet } = useSheets({ closeLabel: "Close" });
+  const { sheet } = useSheets();
   return sheet("Account").headerLeft?.({ canGoBack: false }) ?? null;
 }
 

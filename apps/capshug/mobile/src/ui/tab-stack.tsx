@@ -1,8 +1,8 @@
-import { useStackOptions } from "@quintal/ui/mobile";
+import { useStackOptions, useThemeColors } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
 import type { ReactNode } from "react";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { useCSSVariable, withUniwind } from "uniwind";
+import { withUniwind } from "uniwind";
 import { headingFont } from "./font.ts";
 import { tabColors } from "./tab-colors.ts";
 
@@ -41,11 +41,11 @@ function BesideSidebar({ children }: { children: ReactNode }) {
 }
 
 export function useTabColors() {
-  const [selected, unselected, bar] = useCSSVariable([
+  const [selected, unselected, bar] = useThemeColors([
     tabColors.selected,
     tabColors.unselected,
     tabColors.bar,
-  ]).map((value) => (typeof value === "string" ? value : undefined));
+  ]);
   return {
     tintColor: selected,
     backgroundColor: bar,

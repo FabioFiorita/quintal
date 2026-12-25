@@ -7,9 +7,7 @@ import { outcomeKinds } from "./wording.ts";
 const tokens = mobileTokens(readFileSync(new URL("../../ui/theme.css", import.meta.url), "utf8"));
 
 function color(theme: "light" | "dark", variable: string) {
-  const name = tokens.mappings.get(variable)?.value ?? variable;
-  const reference = /^var\((--[\w-]+)\)$/.exec(name)?.[1] ?? name;
-  const value = tokens[theme].get(reference)?.value;
+  const value = tokens[theme].get(variable.replace("--color-", "--"))?.value;
   if (!value) throw new Error(`${variable} has no value in the ${theme} theme.`);
   return value;
 }

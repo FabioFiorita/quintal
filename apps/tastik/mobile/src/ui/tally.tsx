@@ -1,14 +1,11 @@
 import { View } from "react-native";
 import Svg from "react-native-svg";
-import { useCSSVariable } from "uniwind";
-import { DrawnStroke, useBeats } from "@quintal/ui/mobile";
+import { DrawnStroke, useBeats, useThemeColors } from "@quintal/ui/mobile";
 
 const strokes = [347, 457, 567, 677];
 
 export function Tally({ count, width = 88 }: { count: number; width?: number }) {
-  const [ink, ochre] = useCSSVariable(["--color-foreground", "--color-selected"]).map((value) =>
-    typeof value === "string" ? value : undefined,
-  );
+  const [ink, ochre] = useThemeColors(["--color-foreground", "--color-selected"]);
 
   return (
     <View aria-hidden>

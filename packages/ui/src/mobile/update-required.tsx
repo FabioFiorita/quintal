@@ -36,8 +36,10 @@ export function UpdateRequired({
           <ErrorState
             title={title}
             detail={detail}
-            retryLabel={actionLabel}
-            onRetry={() => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen))}
+            action={{
+              label: actionLabel,
+              onPress: () => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen)),
+            }}
           >
             {actions}
           </ErrorState>

@@ -19,8 +19,6 @@ describe("a screen that crashes", () => {
         retry={async () => void retries.push("retry")}
         reporting={errors.reporting}
         errorDetail={showsErrorDetail ? errorDetail : undefined}
-        title="Something went wrong."
-        retryLabel="Try again"
       />,
     );
     return { errors, retries };

@@ -25,7 +25,7 @@ export function ArchivedMedicinesScreen() {
   const archived = medicines.data?.filter(({ status }) => status === "archived");
   const failed = (error: unknown) => {
     if (requiresSubscription(error)) return;
-    Alert.alert(problemMessage(t, error), undefined, [{ text: t("medicines.close") }]);
+    Alert.alert(problemMessage(t, error), undefined, [{ text: t("app.close") }]);
   };
 
   if (medicines.isPending && offline) {
@@ -37,13 +37,7 @@ export function ArchivedMedicinesScreen() {
   }
   if (medicines.isPending) return <Loading label={t("archived.title")} />;
   if (archived === undefined) {
-    return (
-      <ErrorState
-        title={loadProblem(t, medicines.error)}
-        retryLabel={t("app.retry")}
-        onRetry={medicines.refetch}
-      />
-    );
+    return <ErrorState title={loadProblem(t, medicines.error)} onRetry={medicines.refetch} />;
   }
   return (
     <FlatList

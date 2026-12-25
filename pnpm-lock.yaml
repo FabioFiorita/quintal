@@ -2165,6 +2165,9 @@ importers:
 
   packages/mobile-testing:
     dependencies:
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui
@@ -2382,6 +2385,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1

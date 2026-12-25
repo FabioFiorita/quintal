@@ -81,16 +81,12 @@ function Navigator() {
   const signedIn = session.data != null;
   const verified = session.data?.account.emailVerified === true;
   const screenOptions = useStackOptions({ headingFont: fontFamily });
-  const { screenLayout, sheet, sheetOnTablet } = useSheets({ closeLabel: t("app.close") });
+  const { screenLayout, sheet, sheetOnTablet } = useSheets();
   const wide = useWideScreen();
   if (session.isPending) return <Loading label={t("app.title")} />;
   if (session.isError && session.data === undefined) {
     return (
-      <ErrorState
-        title={problemMessage(t, session.error)}
-        retryLabel={t("app.retry")}
-        onRetry={() => void session.refetch()}
-      />
+      <ErrorState title={problemMessage(t, session.error)} onRetry={() => void session.refetch()} />
     );
   }
   return (

@@ -58,11 +58,7 @@ export function MedicinesScreen() {
       ) : medicines.isPending ? (
         <Loading label={t("medicines.title")} />
       ) : listed === undefined ? (
-        <ErrorState
-          title={loadProblem(t, medicines.error)}
-          retryLabel={t("app.retry")}
-          onRetry={medicines.refetch}
-        />
+        <ErrorState title={loadProblem(t, medicines.error)} onRetry={medicines.refetch} />
       ) : (
         <FlatList
           key={columns}

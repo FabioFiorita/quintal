@@ -1,4 +1,4 @@
-import { Sheet, SheetOption, useLanguage, type MenuOption } from "../../ui/index.ts";
+import { Sheet, SheetOption, type MenuOption } from "../../ui/index.ts";
 
 export function ActionsSheet({
   title,
@@ -9,16 +9,8 @@ export function ActionsSheet({
   options: readonly MenuOption[];
   onClose: () => void;
 }) {
-  const { t } = useLanguage();
   return (
-    <Sheet
-      menu
-      open
-      title={title}
-      titleVariant="name"
-      closeLabel={t("medicines.close")}
-      onClose={onClose}
-    >
+    <Sheet menu open title={title} titleVariant="name" onClose={onClose}>
       {options.map(({ label, danger, onPress }) => (
         <SheetOption
           key={label}

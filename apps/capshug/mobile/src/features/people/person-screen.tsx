@@ -114,7 +114,6 @@ export function PersonScreen({ personId }: { personId: string }) {
   return (
     <ErrorState
       title={people.error ? loadProblem(t, people.error) : t("people.gone")}
-      retryLabel={t("app.retry")}
       onRetry={() => void people.refetch()}
     />
   );
@@ -207,12 +206,7 @@ function PersonForm({ person }: { person: Person }) {
         loading={remove.isPending}
         onPress={track(confirmDelete)}
       />
-      <Sheet
-        open={choosing}
-        title={t("people.timeZone")}
-        closeLabel={t("medicines.close")}
-        onClose={() => setChoosing(false)}
-      >
+      <Sheet open={choosing} title={t("people.timeZone")} onClose={() => setChoosing(false)}>
         {timeZoneChoices([person.timeZone, phone], locale).map((choice) => (
           <SheetOption
             key={choice.timeZone}

@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { Text } from "@quintal/ui/mobile";
+import { Text, useThemeColors } from "@quintal/ui/mobile";
 import { View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
-import { useCSSVariable } from "uniwind";
 import { type ChartTone, chartTones as tones } from "./chart-tones.ts";
 
 export interface ChartPart {
@@ -13,14 +12,11 @@ export interface ChartPart {
 const toneNames = Object.keys(tones) as ChartTone[];
 
 function useToneColors() {
-  const values = useCSSVariable([
-    ...toneNames.map((tone) => tones[tone].variable),
+  const [track, ...values] = useThemeColors([
     "--color-muted",
-  ]).map((value) => (typeof value === "string" ? value : undefined));
-  return {
-    track: values.at(-1),
-    of: (tone: ChartTone) => values[toneNames.indexOf(tone)],
-  };
+    ...toneNames.map((tone) => tones[tone].variable),
+  ]);
+  return { track, of: (tone: ChartTone) => values[toneNames.indexOf(tone)] };
 }
 
 function totalOf(parts: readonly ChartPart[]) {

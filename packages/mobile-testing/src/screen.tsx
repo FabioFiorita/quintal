@@ -1,3 +1,6 @@
+import { createTranslator } from "@quintal/i18n";
+import { createLanguage } from "@quintal/i18n/language";
+import { screenWording } from "@quintal/ui/wording";
 import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
@@ -12,7 +15,8 @@ import { resetAppearance } from "./native/uniwind.tsx";
 
 const phoneWindow = { width: 414, height: 896 } as const;
 
-export function useScreenRoot() {
+export function useScreenRoot(wording: Parameters<typeof createTranslator>[0] = screenWording) {
+  const { LanguageProvider } = createLanguage(createTranslator(wording));
   const state = {} as { root: Root; container: HTMLDivElement };
 
   beforeEach(async () => {
@@ -41,6 +45,7 @@ export function useScreenRoot() {
   });
 
   return {
-    render: (screen: ReactNode) => state.root.render(screen),
+    render: (screen: ReactNode) =>
+      state.root.render(<LanguageProvider locale="en">{screen}</LanguageProvider>),
   };
 }

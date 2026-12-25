@@ -24,7 +24,6 @@ export function WithMedicine({
     return (
       <ErrorState
         title={medicine.error ? loadProblem(t, medicine.error) : t("medicines.gone")}
-        retryLabel={t("app.retry")}
         onRetry={() => void medicine.refetch()}
       />
     );

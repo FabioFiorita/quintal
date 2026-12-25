@@ -1,4 +1,4 @@
-import { ErrorState, useWhenReady } from "@quintal/ui/mobile";
+import { ErrorState, useScreenLanguage, useWhenReady } from "@quintal/ui/mobile";
 import type { ErrorReporting } from "./error-reporting.ts";
 
 export function UnexpectedErrorScreen({
@@ -6,22 +6,18 @@ export function UnexpectedErrorScreen({
   retry,
   reporting,
   errorDetail,
-  title,
-  retryLabel,
 }: {
   error: Error;
   retry: () => Promise<void>;
   reporting: ErrorReporting;
   errorDetail?: (error: Error) => string;
-  title: string;
-  retryLabel: string;
 }) {
+  const { t } = useScreenLanguage();
   useWhenReady(error, (value) => reporting.report(value, { where: "screen", fatal: false }));
   return (
     <ErrorState
-      title={title}
+      title={t("app.unexpectedError")}
       detail={errorDetail?.(error)}
-      retryLabel={retryLabel}
       onRetry={() => void retry()}
     />
   );
