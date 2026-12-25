@@ -13,6 +13,7 @@ import {
   useMutation,
   useQuery,
 } from "@tanstack/react-query";
+import { useState } from "react";
 import type { TastikClient } from "../../client.ts";
 import { tastik, TastikApiError, useTastikClient } from "../../product.ts";
 import { listsKey, listKey } from "../lists/keys.ts";
@@ -79,7 +80,7 @@ export function useV4ActiveLists() {
   return { ...query, data: enabled ? query.data : undefined };
 }
 
-export function useSetV4ActiveLists() {
+function useSetV4ActiveLists() {
   const client = useTastikClient();
   return useMutation({
     mutationFn: (input: V4ActiveLists) => client.setV4ActiveLists(input),
@@ -88,4 +89,36 @@ export function useSetV4ActiveLists() {
       settleCachedQuery(cache, v4ActiveListsKey, started, result);
     },
   });
+}
+
+export function useFreeListChoice(lists: Lists, active: readonly string[]) {
+  const saving = useSetV4ActiveLists();
+  const [draft, setDraft] = useState<readonly string[]>();
+  const selected = draft ?? active;
+  const full = selected.length >= v4FreeLimits.lists;
+  const items = v4ItemCount(lists, selected);
+  const close = () => setDraft(undefined);
+  return {
+    open: draft !== undefined,
+    start() {
+      saving.reset();
+      setDraft(active);
+    },
+    close,
+    choices: lists.map((list) => {
+      const chosen = selected.includes(list.id);
+      return {
+        list,
+        chosen,
+        disabled: saving.isPending || (!chosen && full),
+        choose: (on: boolean) =>
+          setDraft(on ? [...selected, list.id] : selected.filter((id) => id !== list.id)),
+      };
+    }),
+    usage: { lists: selected.length, items },
+    tooManyItems: items > v4FreeLimits.items,
+    save: () => saving.mutate({ listIds: [...selected] }, { onSuccess: close }),
+    saving: saving.isPending,
+    failed: saving.isError,
+  };
 }

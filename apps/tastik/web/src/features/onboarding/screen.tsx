@@ -11,12 +11,11 @@ import { useWhenReady } from "@quintal/ui/web";
 import {
   onboardingCopy,
   tastikOnboarding,
-  firstListName,
   TryListProvider,
   useResendVerification,
   useSession,
   useSignOut,
-  useTriedLists,
+  useFirstRunStepDone,
   type TastikOnboarding,
 } from "@tastik/client";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
@@ -93,7 +92,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
   const { analytics } = useIntegrations();
   const { onboarding, firstRunAccount } = route.useRouteContext();
   const router = useRouter();
-  const tried = useTriedLists();
+  const stepDone = useFirstRunStepDone();
 
   return (
     <Page
@@ -114,7 +113,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
         scenes={onboardingScenes}
         OptionMark={AnswerMark}
         Demo={TryNudge}
-        stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}
+        stepDone={stepDone}
         Reveal={StarterListEditor}
         Account={SaveList}
         Confirm={ConfirmEmail}

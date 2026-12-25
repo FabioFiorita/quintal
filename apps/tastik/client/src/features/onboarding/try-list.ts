@@ -1,6 +1,12 @@
 import { isDone, listTotal, newItemDefaults, type Stage } from "@tastik/contracts";
 import { createContext, createElement, use, useState, type ReactNode } from "react";
-import { starterItems, starterLists, type StarterItem, type StarterListName } from "./flow.ts";
+import {
+  firstListName,
+  starterItems,
+  starterLists,
+  type StarterItem,
+  type StarterListName,
+} from "./flow.ts";
 
 export type TryItem = { readonly item: StarterItem } & (
   | { readonly kind: "simple"; readonly done: boolean }
@@ -23,9 +29,10 @@ function useTries() {
   return tries;
 }
 
-export function useTriedLists() {
+export function useFirstRunStepDone() {
   const [tries] = useTries();
-  return (name: StarterListName) => tries[name] !== undefined;
+  return (step: string, answers: Parameters<typeof firstListName>[0]) =>
+    step !== "demo" || tries[firstListName(answers)] !== undefined;
 }
 
 export function startingItems(name: StarterListName): readonly TryItem[] {

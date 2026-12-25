@@ -1,4 +1,4 @@
-import type { ListChatTurn, useListChat } from "@tastik/client";
+import { listChatWords, type ListChatBubble, type useListChat } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
 import { useMessage } from "@quintal/integrations/speech/message";
 import type { ReactNode } from "react";
@@ -40,8 +40,8 @@ export function ListChat({
 }) {
   const { t } = useLanguage();
   const afterConsent = useAiConsent();
-  const { turns } = chat;
-  const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
+  const { bubbles } = chat;
+  const words = listChatWords(t, chat);
 
   function send(tapped?: string) {
     void afterConsent((permission) => {
@@ -66,25 +66,20 @@ export function ListChat({
         <ChatFooter chat={chat} message={message} onSend={() => send()} onCreated={onCreated} />
       }
     >
-      {turns.length === 0 ? (
+      {bubbles.length === 0 ? (
         <>
           <ReadFromHere />
           {wayChoice}
           <AppBubble mark={mark}>{t("listChat.hello")}</AppBubble>
-          <TapToSay
-            texts={[
-              t("lists.descriptionPlaceholder"),
-              t("listChat.example.party"),
-              t("listChat.example.costs"),
-            ]}
-            onSay={send}
-          />
+          <TapToSay texts={words.examples} onSay={send} />
         </>
       ) : null}
-      {turns.map((turn, index) => (
-        <Turn key={index} turn={turn} latest={turn === latest} />
+      {bubbles.map((bubble, index) => (
+        <Bubble key={index} bubble={bubble} />
       ))}
-      {chat.reading ? <Thinking changing={chat.draft !== undefined} /> : null}
+      {chat.reading ? (
+        <ThinkingBubble mark={mark} {...words.thinking} expected={expectedReply} />
+      ) : null}
       {chat.readingError ? <Unanswered chat={chat} onNameIt={onNameIt} /> : null}
       {chat.suggestions.length > 0 && !chat.creating ? (
         <TapToSay texts={chat.suggestions} onSay={send} />
@@ -93,23 +88,26 @@ export function ListChat({
   );
 }
 
-function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
+function Bubble({ bubble }: { bubble: ListChatBubble }) {
   const { t } = useLanguage();
-  if (turn.from === "person") return <PersonBubble>{turn.text}</PersonBubble>;
-  return (
-    <>
-      {turn.list === null ? null : (
+  switch (bubble.kind) {
+    case "person":
+      return <PersonBubble>{bubble.text}</PersonBubble>;
+    case "reply":
+      return <AppBubble mark={mark}>{bubble.text}</AppBubble>;
+    case "draft":
+      return (
         <FromApp>
-          {latest ? (
-            <DraftCard list={turn.list} />
-          ) : (
-            <Text variant="quiet">{t("listChat.earlier", { name: turn.list.name })}</Text>
-          )}
+          <DraftCard list={bubble.list} />
         </FromApp>
-      )}
-      <AppBubble mark={mark}>{turn.reply}</AppBubble>
-    </>
-  );
+      );
+    case "earlierDraft":
+      return (
+        <FromApp>
+          <Text variant="quiet">{t("listChat.earlier", { name: bubble.name })}</Text>
+        </FromApp>
+      );
+  }
 }
 
 type Chat = ReturnType<typeof useListChat>;
@@ -124,25 +122,9 @@ function TapToSay({ texts, onSay }: { texts: readonly string[]; onSay: Send }) {
   );
 }
 
-function Thinking({ changing }: { changing: boolean }) {
-  const { t } = useLanguage();
-  return (
-    <ThinkingBubble
-      mark={mark}
-      title={t(changing ? "listChat.changing" : "listChat.making")}
-      steps={
-        changing
-          ? [t("listChat.reading"), t("listChat.together")]
-          : [t("listChat.items"), t("listChat.look"), t("listChat.together")]
-      }
-      expected={expectedReply}
-    />
-  );
-}
-
 function Unanswered({ chat, onNameIt }: { chat: Chat; onNameIt: () => void }) {
   const { t, locale } = useLanguage();
-  const failed = chat.draft ? "listChat.failed" : "lists.describeFailed";
+  const { failed } = listChatWords(t, chat);
   const problem = aiProblemMessage(t, locale, chat.readingError, failed);
   if (problem === undefined) return null;
   const nameIt = { label: t("lists.nameIt"), onPress: onNameIt };
@@ -192,7 +174,7 @@ function ChatFooter({
           speak: t("dictation.start"),
         }}
         text={message.text}
-        placeholder={t(chat.draft ? "listChat.orChange" : "listChat.write")}
+        placeholder={listChatWords(t, chat).placeholder}
         locked={chat.reading || chat.creating}
         onChange={message.type}
         onSend={onSend}

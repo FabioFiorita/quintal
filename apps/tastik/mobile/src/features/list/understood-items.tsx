@@ -1,9 +1,8 @@
 import { costOf, type NewItem } from "@tastik/contracts";
-import { numbers } from "@tastik/i18n";
+import { itemValue, numbers } from "@tastik/i18n";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { Button, Enter, Text, useLanguage } from "../../ui/index.ts";
-import { itemValue } from "../lists/item-value.ts";
 
 export function saysMoreThanItsText(items: readonly NewItem[]) {
   return (

@@ -34,7 +34,7 @@ export function ItemRow({
   const done = isDone(item);
   const firstLine = item.notes.split("\n", 1)[0]?.trim() ?? "";
   const host = item.url === null ? undefined : URL.parse(item.url)?.host;
-  const attachments = attachmentBadge(list.attachments, item.id);
+  const attachments = attachmentBadge(t, list.attachments, item.id);
   const actions = useItemActions({ item, hasFiles: attachments !== undefined, onEdit });
 
   const content = (

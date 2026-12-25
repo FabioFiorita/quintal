@@ -1,5 +1,5 @@
 import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
-import { useListChat, type ListChatTurn } from "@tastik/client";
+import { listChatWords, useListChat, type ListChatBubble } from "@tastik/client";
 import {
   itemFromDraft,
   limits,
@@ -7,9 +7,8 @@ import {
   newListDefaults,
   type ListDetail,
   type ListDraft,
-  type NewItem,
 } from "@tastik/contracts";
-import { itemPrices, numbers, type Locale } from "@tastik/i18n";
+import { itemValue, numbers } from "@tastik/i18n";
 import { useForm, useSelector } from "@tanstack/react-form";
 import type { RefObject } from "react";
 import { Button, IconButton, FormProblem } from "@quintal/ui/web";
@@ -55,7 +54,7 @@ export function ListChat({
     onSubmit: ({ value }) => say(value.message),
   });
   const text = useSelector(form.store, (state) => state.values.message);
-  useUnsaved(text.trim() !== "" || chat.turns.length > 0, setUnsaved);
+  useUnsaved(text.trim() !== "" || chat.bubbles.length > 0, setUnsaved);
   const dictation = useDictationField({
     text,
     onText: (heard) =>
@@ -101,9 +100,7 @@ export function ListChat({
                 }}
                 onBlur={typed.handleBlur}
                 aria-label={t("listChat.message")}
-                placeholder={dictation.placeholder(
-                  t(chat.draft ? "listChat.orChange" : "listChat.write"),
-                )}
+                placeholder={dictation.placeholder(listChatWords(t, chat).placeholder)}
                 autoComplete="off"
                 className={dictation.mic ? "pr-10" : undefined}
               />
@@ -130,12 +127,6 @@ export function ListChat({
       {consent.dialog}
     </div>
   );
-}
-
-function itemValue(locale: Locale, item: NewItem) {
-  if (item.kind === "stepper") return numbers(locale)(item.count ?? 1);
-  if (item.amount === undefined) return undefined;
-  return itemPrices(locale)({ amount: item.amount, count: item.count });
 }
 
 function DraftCard({ list }: { list: ListDraft }) {
@@ -166,25 +157,28 @@ function DraftCard({ list }: { list: ListDraft }) {
   );
 }
 
-function Turn({ turn, latest }: { turn: ListChatTurn; latest: boolean }) {
+function Bubble({ bubble }: { bubble: ListChatBubble }) {
   const { t } = useLanguage();
-  if (turn.from === "person") return <PersonBubble>{turn.text}</PersonBubble>;
-  return (
-    <>
-      {turn.list === null ? null : (
+  switch (bubble.kind) {
+    case "person":
+      return <PersonBubble>{bubble.text}</PersonBubble>;
+    case "reply":
+      return <AppBubble>{bubble.text}</AppBubble>;
+    case "draft":
+      return (
         <FromApp>
-          {latest ? (
-            <DraftCard list={turn.list} />
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {t("listChat.earlier", { name: turn.list.name })}
-            </p>
-          )}
+          <DraftCard list={bubble.list} />
         </FromApp>
-      )}
-      <AppBubble>{turn.reply}</AppBubble>
-    </>
-  );
+      );
+    case "earlierDraft":
+      return (
+        <FromApp>
+          <p className="text-sm text-muted-foreground">
+            {t("listChat.earlier", { name: bubble.name })}
+          </p>
+        </FromApp>
+      );
+  }
 }
 
 type Chat = ReturnType<typeof useListChat>;
@@ -199,44 +193,26 @@ function Turns({
   onNameIt: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const { turns, draft, readingError } = chat;
-  const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
+  const { bubbles, draft, readingError } = chat;
+  const words = listChatWords(t, chat);
   const toSay = (texts: readonly string[]) =>
     texts.map((label) => ({ label, onClick: () => onSay(label) }));
   const nameIt = { label: t("lists.nameIt"), onClick: onNameIt };
   return (
-    <Conversation changes={`${turns.length} ${chat.reading} ${chat.creating}`}>
-      {turns.length === 0 ? (
+    <Conversation changes={`${bubbles.length} ${chat.reading} ${chat.creating}`}>
+      {bubbles.length === 0 ? (
         <>
           <AppBubble>{t("listChat.hello")}</AppBubble>
-          <ChatAnswers
-            answers={toSay([
-              t("lists.descriptionPlaceholder"),
-              t("listChat.example.party"),
-              t("listChat.example.costs"),
-            ])}
-          />
+          <ChatAnswers answers={toSay(words.examples)} />
         </>
       ) : null}
-      {turns.map((turn, index) => (
-        <Turn key={index} turn={turn} latest={turn === latest} />
+      {bubbles.map((bubble, index) => (
+        <Bubble key={index} bubble={bubble} />
       ))}
-      {chat.reading ? (
-        <ThinkingBubble
-          title={t(draft ? "listChat.changing" : "listChat.making")}
-          steps={
-            draft
-              ? [t("listChat.reading"), t("listChat.together")]
-              : [t("listChat.items"), t("listChat.look"), t("listChat.together")]
-          }
-          expected={expectedReply}
-        />
-      ) : null}
+      {chat.reading ? <ThinkingBubble {...words.thinking} expected={expectedReply} /> : null}
       {readingError ? (
         <>
-          <AppBubble>
-            {aiFailure(t, locale, readingError, draft ? "listChat.failed" : "lists.describeFailed")}
-          </AppBubble>
+          <AppBubble>{aiFailure(t, locale, readingError, words.failed)}</AppBubble>
           <ChatAnswers
             answers={[{ label: t("app.retry"), onClick: chat.retry }, ...(draft ? [] : [nameIt])]}
           />

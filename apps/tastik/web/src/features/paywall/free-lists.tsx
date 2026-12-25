@@ -1,6 +1,5 @@
-import { useSetV4ActiveLists, v4ItemCount, v4ListChoices } from "@tastik/client";
-import { v4FreeLimits, type Lists, type V4ActiveLists } from "@tastik/contracts";
-import { useState } from "react";
+import { useFreeListChoice, v4ListChoices } from "@tastik/client";
+import type { Lists, V4ActiveLists } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
 import {
   Dialog,
@@ -15,31 +14,19 @@ import { Button, FormProblem } from "@quintal/ui/web";
 
 export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLists }) {
   const { t } = useLanguage();
-  const save = useSetV4ActiveLists();
-  const [draft, setDraft] = useState<string[]>();
-  const selected = draft ?? active.listIds;
-  const close = () => setDraft(undefined);
-  const choices = v4ListChoices(lists);
-  const items = v4ItemCount(choices, selected);
+  const choice = useFreeListChoice(v4ListChoices(lists), active.listIds);
 
   return (
     <>
       <span className="flex-1 basis-52">{t("v4Free.summary")}</span>
-      {choices.length === 0 ? (
+      {choice.choices.length === 0 ? (
         <span className="text-sm text-muted-foreground">{t("v4Free.empty")}</span>
       ) : (
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => {
-            save.reset();
-            setDraft(active.listIds);
-          }}
-        >
+        <Button size="sm" variant="outline" onClick={choice.start}>
           {t("v4Free.choose")}
         </Button>
       )}
-      <Dialog open={draft !== undefined} onOpenChange={close}>
+      <Dialog open={choice.open} onOpenChange={choice.close}>
         <DialogContent
           closeLabel={t("app.close")}
           className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
@@ -49,21 +36,16 @@ export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLis
             <DialogDescription>{t("v4Free.limits")}</DialogDescription>
           </DialogHeader>
           <div className="grid divide-y">
-            {choices.map((list) => {
-              const checked = selected.includes(list.id);
+            {choice.choices.map(({ list, chosen, disabled, choose }) => {
               const progress = t("try.progress", { done: list.doneCount, total: list.itemCount });
               const kind = t(`try.kind.${list.kind}`);
               return (
                 <label key={list.id} className="flex min-h-11 items-center gap-3 text-sm">
                   <Checkbox
                     aria-label={`${list.name}, ${kind}, ${progress}`}
-                    checked={checked}
-                    disabled={save.isPending || (!checked && selected.length >= v4FreeLimits.lists)}
-                    onCheckedChange={(next) =>
-                      setDraft(
-                        next ? [...selected, list.id] : selected.filter((id) => id !== list.id),
-                      )
-                    }
+                    checked={chosen}
+                    disabled={disabled}
+                    onCheckedChange={(on) => choose(on === true)}
                   />
                   <span className="min-w-0 flex-1 py-2 break-words">
                     {list.name}
@@ -75,15 +57,12 @@ export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLis
             })}
           </div>
           <p role="status" className="text-sm text-muted-foreground">
-            {t("v4Free.usage", { lists: selected.length, items })}
+            {t("v4Free.usage", choice.usage)}
           </p>
-          {items > v4FreeLimits.items ? <p className="text-sm">{t("v4Free.reduce")}</p> : null}
-          {save.isError ? <FormProblem message={t("v4Free.failed")} /> : null}
+          {choice.tooManyItems ? <p className="text-sm">{t("v4Free.reduce")}</p> : null}
+          {choice.failed ? <FormProblem message={t("v4Free.failed")} /> : null}
           <DialogFooter>
-            <Button
-              loading={save.isPending}
-              onClick={() => save.mutate({ listIds: selected }, { onSuccess: close })}
-            >
+            <Button loading={choice.saving} onClick={choice.save}>
               {t("list.save")}
             </Button>
           </DialogFooter>

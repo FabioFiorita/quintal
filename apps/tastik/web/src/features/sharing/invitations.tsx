@@ -1,12 +1,6 @@
-import {
-  useAcceptInvitation,
-  useDeclineInvitation,
-  useReceivedInvitations,
-  useSession,
-} from "@tastik/client";
+import { useAnsweringInvitation, useReceivedInvitations } from "@tastik/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
@@ -56,19 +50,12 @@ function InvitationRow({
 }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const named = (useSession().data?.account.name ?? "") !== "";
-  const acceptance = useAcceptInvitation();
-  const refusal = useDeclineInvitation();
-  const [askingName, setAskingName] = useState(false);
-  const busy = acceptance.isPending || refusal.isPending;
-  const error = acceptance.error ?? refusal.error;
-  const failure = error && saveFailure(error);
+  const answer = useAnsweringInvitation(
+    invitation,
+    (listId) => void navigate({ to: "/lists/$listId", params: { listId } }),
+  );
+  const failure = answer.error && saveFailure(answer.error);
   const list = invitation.list.name;
-  const accept = () =>
-    void acceptance.mutateAsync(invitation.id).then(
-      ({ id }) => navigate({ to: "/lists/$listId", params: { listId: id } }),
-      () => undefined,
-    );
 
   return (
     <li className="animate-arrive">
@@ -94,9 +81,9 @@ function InvitationRow({
             size={compact ? "sm" : "default"}
             type="button"
             aria-label={t("sharing.declineName", { list })}
-            disabled={busy}
-            loading={refusal.isPending}
-            onClick={() => refusal.mutate(invitation.id)}
+            disabled={answer.busy}
+            loading={answer.declining}
+            onClick={answer.decline}
           >
             {t("sharing.decline")}
           </Button>
@@ -104,9 +91,9 @@ function InvitationRow({
             size={compact ? "sm" : "default"}
             type="button"
             aria-label={t("sharing.acceptName", { list })}
-            disabled={busy}
-            loading={acceptance.isPending}
-            onClick={() => (named ? accept() : setAskingName(true))}
+            disabled={answer.busy}
+            loading={answer.accepting}
+            onClick={answer.accept}
           >
             {t("sharing.accept")}
           </Button>
@@ -114,26 +101,16 @@ function InvitationRow({
       </Item>
       {failure ? (
         <FormProblem
-          message={t(
-            failure === "sharing.error.owner_subscription_required"
-              ? "sharing.acceptAfterRenewal"
-              : failure,
-          )}
+          message={t(answer.ownerHasNoPlan ? "sharing.acceptAfterRenewal" : failure)}
           className="px-1 pt-1"
         />
       ) : null}
-      <Dialog open={askingName} onOpenChange={setAskingName}>
+      <Dialog open={answer.askingName} onOpenChange={answer.leaveUnnamed}>
         <DialogContent closeLabel={t("app.close")}>
           <DialogHeader>
             <DialogTitle>{t("displayName.title")}</DialogTitle>
           </DialogHeader>
-          <DisplayNameForm
-            submit={t("sharing.nameContinue")}
-            onSaved={() => {
-              setAskingName(false);
-              accept();
-            }}
-          />
+          <DisplayNameForm submit={t("sharing.nameContinue")} onSaved={answer.onNamed} />
         </DialogContent>
       </Dialog>
     </li>

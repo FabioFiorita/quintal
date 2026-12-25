@@ -1,6 +1,12 @@
-import { numbers } from "@tastik/i18n";
-import { attachmentsOf, useDeleteItem, useDuplicateItem, useList, useNewId } from "@tastik/client";
-import { costOf, type Item } from "@tastik/contracts";
+import {
+  attachmentsOf,
+  itemCopies,
+  useDeleteItem,
+  useDuplicateItem,
+  useList,
+  useNewId,
+} from "@tastik/client";
+import type { Item } from "@tastik/contracts";
 import {
   MenuSheet,
   copyText,
@@ -30,12 +36,6 @@ export function ItemMenu({
   return <MenuSheet title={item.name} sections={sections} open={open} onClose={onClose} />;
 }
 
-function itemValue(item: Item, number: (value: number) => string): string | undefined {
-  if (item.kind === "stepper") return number(item.count);
-  if (item.kind === "calculator") return number(costOf(item));
-  return undefined;
-}
-
 export function useItemMenu(
   item: Item,
   { first = [], onDelete }: { first?: readonly MenuOption[]; onDelete?: () => void } = {},
@@ -47,13 +47,10 @@ export function useItemMenu(
   const newId = useNewId();
   const list = useList(item.listId);
   const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;
-  const value = itemValue(item, numbers(locale, item.kind === "calculator" ? "amount" : undefined));
-  const copies = [
-    { label: t("item.copyName"), text: item.name },
-    { label: t("item.copyNotes"), text: item.notes },
-    { label: t("item.copyLink"), text: item.url },
-    { label: t("item.copyValue"), text: value },
-  ].flatMap(({ label, text }) => (text ? [{ label, onPress: () => void copyText(text) }] : []));
+  const copies = itemCopies(t, locale, item).map(({ label, text }) => ({
+    label,
+    onPress: () => void copyText(text),
+  }));
 
   function copy() {
     duplicateItem.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } });

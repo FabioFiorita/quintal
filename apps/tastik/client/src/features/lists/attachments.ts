@@ -1,27 +1,19 @@
 import { requiresSubscription } from "@quintal/subscriptions/client";
-import { hasThumbnail, isImage, limits, type Attachment } from "@tastik/contracts";
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { hasThumbnail, limits, type Attachment } from "@tastik/contracts";
+import {
+  mutationOptions,
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
 import { refusal, tastik, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
 
-export interface AttachmentBadge {
-  readonly count: number;
-  readonly image: boolean;
-}
-
 export function attachmentsOf(attachments: readonly Attachment[], itemId: string) {
   return attachments.filter((attachment) => attachment.itemId === itemId);
-}
-
-export function attachmentBadge(
-  attachments: readonly Attachment[],
-  itemId: string,
-): AttachmentBadge | undefined {
-  const own = attachmentsOf(attachments, itemId);
-  if (own.length === 0) return undefined;
-  return { count: own.length, image: own.some(isImage) };
 }
 
 const attachmentChange = { mutationKey: ["tastik", "attachment-change"] } as const;
@@ -121,7 +113,7 @@ export function useAttachFiles(listId: string) {
   return { attach, adding, problems };
 }
 
-export interface DeleteAttachmentVariables {
+interface DeleteAttachmentVariables {
   readonly listId: string;
   readonly itemId: string;
   readonly attachmentId: string;
@@ -144,9 +136,9 @@ function deleteAttachmentMutationOptions(client: TastikClient) {
   });
 }
 
-export const useDeleteAttachment = tastik.change(deleteAttachmentMutationOptions);
+const useDeleteAttachment = tastik.change(deleteAttachmentMutationOptions);
 
-export function attachmentFileQueryOptions(
+function attachmentFileQueryOptions(
   client: TastikClient,
   listId: string,
   attachment: Pick<Attachment, "id" | "itemId">,
@@ -194,4 +186,27 @@ export function useAttachmentFile(
     ...attachmentFileQueryOptions(useTastikClient(), listId, attachment),
     enabled: options.enabled ?? true,
   });
+}
+
+export function useKeptAttachments(listId: string) {
+  const client = useTastikClient();
+  const queryClient = useQueryClient();
+  const removal = useDeleteAttachment();
+  const [failure, setFailure] = useState<unknown>(null);
+
+  async function open(attachment: Attachment, show: (file: Blob) => unknown) {
+    setFailure(null);
+    try {
+      await show(await queryClient.query(attachmentFileQueryOptions(client, listId, attachment)));
+    } catch (error) {
+      setFailure(error);
+    }
+  }
+
+  async function remove({ itemId, id }: Attachment) {
+    setFailure(null);
+    await removal.mutateAsync({ listId, itemId, attachmentId: id }).catch(setFailure);
+  }
+
+  return { open, remove, failure, forgetFailure: () => setFailure(null) };
 }

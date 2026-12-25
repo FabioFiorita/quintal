@@ -3,7 +3,7 @@ import {
   firstListName,
   starterListWords,
   starterLists,
-  useTriedLists,
+  useFirstRunStepDone,
   useTryList,
   type TastikOnboarding,
 } from "@tastik/client";
@@ -16,8 +16,8 @@ import { StageCircle } from "../list/stage-circle.tsx";
 
 export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
-  const tried = useTriedLists();
-  return checked && !tried(firstListName(answers)) ? (
+  const stepDone = useFirstRunStepDone();
+  return checked && !stepDone("demo", answers) ? (
     <Text variant="error">{t("onboarding.demo.nudge")}</Text>
   ) : null;
 }

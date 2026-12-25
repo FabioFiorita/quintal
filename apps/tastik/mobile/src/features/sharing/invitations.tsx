@@ -1,12 +1,5 @@
-import {
-  refusedWith,
-  useAcceptInvitation,
-  useDeclineInvitation,
-  useReceivedInvitations,
-  useSession,
-} from "@tastik/client";
+import { useAnsweringInvitation, useReceivedInvitations } from "@tastik/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
-import { useState } from "react";
 import { View } from "react-native";
 import { Button, Card, ListMark, Text, useLanguage } from "../../ui/index.ts";
 import { useOpenList } from "../lists/open-list.ts";
@@ -30,20 +23,11 @@ export function Invitations() {
 function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
   const { t } = useLanguage();
   const openList = useOpenList();
-  const named = (useSession().data?.account.name ?? "") !== "";
-  const acceptance = useAcceptInvitation();
-  const refusal = useDeclineInvitation();
-  const [askingName, setAskingName] = useState(false);
-  const busy = acceptance.isPending || refusal.isPending;
-  const failure = refusedWith(acceptance.error, "owner_subscription_required")
+  const answer = useAnsweringInvitation(invitation, openList);
+  const failure = answer.ownerHasNoPlan
     ? t("sharing.acceptAfterRenewal")
-    : changeProblem(t, acceptance.error ?? refusal.error);
+    : changeProblem(t, answer.error);
   const list = invitation.list.name;
-  const accept = () =>
-    void acceptance.mutateAsync(invitation.id).then(
-      ({ id }) => openList(id),
-      () => undefined,
-    );
 
   return (
     <Card>
@@ -66,30 +50,23 @@ function InvitationCard({ invitation }: { invitation: ReceivedInvitation }) {
               kind="secondary"
               label={t("sharing.decline")}
               accessibilityLabel={t("sharing.declineName", { list })}
-              disabled={busy}
-              loading={refusal.isPending}
-              onPress={() => refusal.mutate(invitation.id)}
+              disabled={answer.busy}
+              loading={answer.declining}
+              onPress={answer.decline}
             />
           </View>
           <View className="flex-1">
             <Button
               label={t("sharing.accept")}
               accessibilityLabel={t("sharing.acceptName", { list })}
-              disabled={busy}
-              loading={acceptance.isPending}
-              onPress={() => (named ? accept() : setAskingName(true))}
+              disabled={answer.busy}
+              loading={answer.accepting}
+              onPress={answer.accept}
             />
           </View>
         </View>
       </View>
-      <NameSheet
-        open={askingName}
-        onClose={() => setAskingName(false)}
-        onSaved={() => {
-          setAskingName(false);
-          accept();
-        }}
-      />
+      <NameSheet open={answer.askingName} onClose={answer.leaveUnnamed} onSaved={answer.onNamed} />
     </Card>
   );
 }

@@ -1,8 +1,10 @@
 import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import { limits, type CreateStarterList } from "@tastik/contracts";
+import type { Translate } from "@tastik/i18n";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { starterListWords } from "./copy.ts";
+import { useTastikClient } from "../../product.ts";
+import { starterListWords } from "./copy.ts";
 import { starterList, type TastikOnboardingAnswers } from "./flow.ts";
 import {
   draftFromAnswers,
@@ -41,29 +43,44 @@ function startingList(
   });
 }
 
-export function useStartingStarterList(
-  device: StarterListOnDevice,
-  answers: Answers,
-  words: ReturnType<typeof starterListWords>,
-  newId: () => string,
-) {
-  return useQuery(startingList(device, answers, words, newId));
-}
-
 const capped = (name: string) => cutBetweenCharacters(name, limits.nameLength);
 
-export function useStarterListEditing(start: CreateStarterList, device: StarterListOnDevice) {
-  const [draft, setDraft] = useState(() => draftFromSaved(start));
+export function useStarterListEditor(device: StarterListOnDevice, answers: Answers, t: Translate) {
+  const client = useTastikClient();
+  const words = starterListWords(t);
+  const { icon, color, sharedWith } = starterList(answers);
+  const start = useQuery(startingList(device, answers, words, () => client.newId())).data;
+  const [edited, setEdited] = useState<StarterListDraft>();
+  if (start === undefined) return undefined;
+  const draft = edited?.id === start.id ? edited : draftFromSaved(start);
+
   function change(next: StarterListDraft) {
-    setDraft(next);
+    setEdited(next);
     const kept = draftToSave(next);
     if (kept !== undefined) device.save(kept).catch(() => undefined);
   }
+
   return {
-    draft,
+    icon,
+    color,
+    name: draft.name,
     rename: (name: string) => change(renamed(draft, capped(name))),
-    renameItem: (key: string, name: string) => change(itemRenamed(draft, key, capped(name))),
-    removeItem: (key: string) => change(itemRemoved(draft, key)),
+    items: draft.items.map(({ key, name }, index) => {
+      const position = index + 1;
+      return {
+        key,
+        name,
+        label: t("onboarding.starterList.itemName", { position }),
+        removeLabel:
+          name.trim() === ""
+            ? t("onboarding.starterList.removeEmpty", { position })
+            : t("onboarding.starterList.remove", { name: name.trim() }),
+        justAdded: key === `added-${draft.added}` && name === "",
+        rename: (next: string) => change(itemRenamed(draft, key, capped(next))),
+        remove: () => change(itemRemoved(draft, key)),
+      };
+    }),
     addItem: () => change(itemAdded(draft)),
+    sharing: words.sharing[sharedWith],
   };
 }

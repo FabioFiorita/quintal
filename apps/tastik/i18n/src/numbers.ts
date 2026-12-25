@@ -26,6 +26,18 @@ export function itemPrices(locale: Locale) {
     count === 1 ? money(amount) : `${number(count)} × ${money(amount)}`;
 }
 
+export function itemValue(
+  locale: Locale,
+  {
+    kind,
+    count = 1,
+    amount,
+  }: { [Field in "count" | "amount"]?: number | undefined } & { kind?: string | undefined },
+): string | undefined {
+  if (kind === "stepper") return numbers(locale)(count);
+  return amount === undefined ? undefined : itemPrices(locale)({ amount, count });
+}
+
 const fileSizeUnits = ["byte", "kilobyte", "megabyte", "gigabyte"] as const;
 
 export function fileSizes(locale: Locale): (bytes: number) => string {

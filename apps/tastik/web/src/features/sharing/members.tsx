@@ -1,6 +1,6 @@
 import {
   useCancelInvitation,
-  useInvite,
+  useInviting,
   useLeaveList,
   usePendingInvitations,
   useRemoveCollaborator,
@@ -64,49 +64,37 @@ export function Members({
 
 function InviteForm({ listId }: { listId: string }) {
   const { t } = useLanguage();
-  const account = useSession().data?.account;
   const { analytics } = useIntegrations();
-  const invitation = useInvite();
-  const [invited, setInvited] = useState<Invitation>();
+  const inviting = useInviting(listId);
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onSubmit: inviteSchema },
-    onSubmit: ({ value, formApi }) => {
-      invitation.mutate(
-        { listId, invite: value },
-        {
-          onSuccess: (sent) => {
-            formApi.reset();
-            setInvited(sent);
-            analytics.record("invitation_sent", {});
-          },
-        },
-      );
-    },
+    onSubmit: ({ value, formApi }) =>
+      inviting.send(value, () => {
+        formApi.reset();
+        analytics.record("invitation_sent", {});
+      }),
   });
-  const pending = usePendingInvitations(listId).data;
   const refused = useSelector(form.store, (state) => hasError(state.fieldMeta.email));
 
-  if (account && !account.emailVerified) {
+  if (inviting.unverified) {
     return <p className="text-sm text-muted-foreground">{t("sharing.verifyFirst")}</p>;
   }
-  if (account?.name === "") {
+  if (inviting.unnamed) {
     return <DisplayNameForm submit={t("sharing.nameContinue")} onSaved={() => undefined} />;
   }
 
-  const waiting =
-    invited && pending?.some(({ id }) => id === invited.id) !== false ? invited : undefined;
   const problem = refused
     ? t("sharing.error.invalid_input")
-    : invitation.isError
-      ? t(saveFailure(invitation.error))
+    : inviting.error
+      ? t(saveFailure(inviting.error))
       : undefined;
   return (
     <form
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        setInvited(undefined);
+        inviting.startOver();
         void form.handleSubmit();
       }}
       aria-label={t("sharing.invite")}
@@ -121,8 +109,7 @@ function InviteForm({ listId }: { listId: string }) {
             value={email.state.value}
             onChange={(value) => {
               email.handleChange(value);
-              setInvited(undefined);
-              invitation.reset();
+              inviting.startOver();
             }}
             description={t("sharing.inviteDetail")}
             error={problem}
@@ -130,9 +117,9 @@ function InviteForm({ listId }: { listId: string }) {
         )}
       </form.Field>
       <p role="status" className="sr-only">
-        {waiting ? t("sharing.invited", { email: waiting.email }) : ""}
+        {inviting.invited ? t("sharing.invited", { email: inviting.invited }) : ""}
       </p>
-      <Button type="submit" className="w-fit" loading={invitation.isPending}>
+      <Button type="submit" className="w-fit" loading={inviting.sending}>
         {t("sharing.invite")}
       </Button>
     </form>

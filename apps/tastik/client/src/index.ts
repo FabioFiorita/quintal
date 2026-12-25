@@ -11,21 +11,24 @@ export {
 } from "./product.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
 export {
-  attachmentBadge,
-  attachmentFileQueryOptions,
   attachmentsOf,
   attachmentThumbnailQueryOptions,
   useAttachFiles,
   useAttachmentFile,
   useAttachmentThumbnail,
-  useDeleteAttachment,
+  useKeptAttachments,
   type AddAttachmentVariables,
   type AttachProblem,
   type AttachProblemCode,
   type FileToAttach,
-  type AttachmentBadge,
-  type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";
+export {
+  attachmentBadge,
+  attachmentDetails,
+  attachmentProblems,
+  openFailure,
+  type AttachmentBadge,
+} from "./features/lists/attachment-words.ts";
 export { endsSession, useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
 export {
   createTastikQueryClient,
@@ -59,17 +62,14 @@ export {
   type ListAction,
 } from "./features/lists/bulk-items.ts";
 export { useDeleteList, useDeleteOpenList } from "./features/lists/delete-list.ts";
-export { useListChat, type ListChatTurn } from "./features/lists/list-chat.ts";
+export { listChatWords, useListChat, type ListChatBubble } from "./features/lists/list-chat.ts";
 export {
   madeStarterListQueryOptions,
   firstRunOnDevice,
   type FirstRunOnDevice,
 } from "./features/onboarding/starter-list.ts";
 export type { DraftItem, StarterListDraft } from "./features/onboarding/starter-list-draft.ts";
-export {
-  useStarterListEditing,
-  useStartingStarterList,
-} from "./features/onboarding/edit-starter-list.ts";
+export { useStarterListEditor } from "./features/onboarding/edit-starter-list.ts";
 export { useDuplicateItem, type DuplicateItemVariables } from "./features/lists/duplicate-item.ts";
 export {
   copyName,
@@ -78,6 +78,7 @@ export {
 } from "./features/lists/duplicate-list.ts";
 export { sortedLists, visibleItems } from "@tastik/contracts";
 export { itemEdits, taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
+export { itemCopies } from "./features/lists/item-copies.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown } from "./features/lists/markdown.ts";
@@ -132,12 +133,12 @@ export {
   type OrganizedChange,
 } from "./features/lists/organize.ts";
 export { useAcceptInvitation } from "./features/sharing/accept-invitation.ts";
+export { useAnsweringInvitation } from "./features/sharing/answering-invitation.ts";
 export {
   useCancelInvitation,
   type CancelInvitationVariables,
 } from "./features/sharing/cancel-invitation.ts";
-export { useDeclineInvitation } from "./features/sharing/decline-invitation.ts";
-export { useInvite, type InviteVariables } from "./features/sharing/invite.ts";
+export { useInviting } from "./features/sharing/invite.ts";
 export { useLeaveList } from "./features/sharing/leave-list.ts";
 export { usePendingInvitations } from "./features/sharing/pending-invitations.ts";
 export {
@@ -177,13 +178,13 @@ export {
 export {
   startingItems,
   TryListProvider,
-  useTriedLists,
+  useFirstRunStepDone,
   useTryList,
   type TryItem,
 } from "./features/onboarding/try-list.ts";
 export {
+  useFreeListChoice,
   useV4ActiveLists,
-  useSetV4ActiveLists,
   v4ActiveListsQueryOptions,
   v4ListChoices,
   v4Editing,

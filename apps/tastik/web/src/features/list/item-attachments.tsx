@@ -1,18 +1,15 @@
 import {
-  attachmentFileQueryOptions,
+  attachmentDetails,
+  attachmentProblems,
   attachmentsOf,
-  TastikOfflineError,
+  openFailure,
   useAttachmentFile,
   useAttachmentThumbnail,
   useAttachFiles,
-  useDeleteAttachment,
+  useKeptAttachments,
   useSession,
-  type AttachProblem,
-  useTastikClient,
 } from "@tastik/client";
 import { isImage, type Attachment, type ListDetail } from "@tastik/contracts";
-import { fileSizes, type Translate } from "@tastik/i18n";
-import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { BlobImage } from "../../ui/blob-image.tsx";
@@ -50,32 +47,14 @@ export function ItemAttachments({
   const heading = useId();
   const picker = useRef<HTMLInputElement>(null);
   const session = useSession();
-  const client = useTastikClient();
-  const queryClient = useQueryClient();
-  const removal = useDeleteAttachment();
+  const kept = useKeptAttachments(list.id);
   const [viewing, setViewing] = useState<Attachment | null>(null);
   const [deleting, setDeleting] = useState<{ attachment: Attachment; open: boolean } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const size = fileSizes(locale);
   const attachments = attachmentsOf(list.attachments, itemId);
   const you = session.data?.account.id;
 
-  async function download(attachment: Attachment) {
-    setProblem(null);
-    try {
-      const file = await queryClient.query(attachmentFileQueryOptions(client, list.id, attachment));
-      saveFile(file, attachment.name);
-    } catch (error) {
-      setProblem(openFailure(t, error));
-    }
-  }
-
-  async function remove(attachment: Attachment) {
-    setProblem(null);
-    await removal
-      .mutateAsync({ listId: list.id, itemId, attachmentId: attachment.id })
-      .catch((error: unknown) => setProblem(openFailure(t, error)));
-  }
+  const download = (attachment: Attachment) =>
+    kept.open(attachment, (file) => saveFile(file, attachment.name));
 
   return (
     <section
@@ -113,10 +92,7 @@ export function ItemAttachments({
         <ul className="grid gap-1">
           {attachments.map((attachment) => {
             const image = isImage(attachment);
-            const details = [
-              size(attachment.size),
-              attachment.addedBy === you ? t("attachments.addedByYou") : null,
-            ].filter((detail) => detail !== null);
+            const details = attachmentDetails(t, locale, attachment, you);
             return (
               <li
                 key={attachment.id}
@@ -174,10 +150,7 @@ export function ItemAttachments({
           ))}
         </ul>
       ) : null}
-      {[
-        ...files.problems.map((entry) => attachProblem(t, entry)),
-        ...(problem === null ? [] : [problem]),
-      ].map((message) => (
+      {attachmentProblems(t, files.problems, kept.failure).map((message) => (
         <FormProblem key={message} message={message} />
       ))}
       {deleting === null ? null : (
@@ -188,7 +161,7 @@ export function ItemAttachments({
           description={t("attachments.deleteDetail")}
           confirm={t("list.deleteConfirm")}
           cancel={t("app.cancel")}
-          onConfirm={() => remove(deleting.attachment)}
+          onConfirm={() => kept.remove(deleting.attachment)}
         />
       )}
       {viewing === null ? null : (
@@ -201,27 +174,6 @@ export function ItemAttachments({
       )}
     </section>
   );
-}
-
-function attachProblem(t: Translate, { name, code }: AttachProblem) {
-  switch (code) {
-    case "offline":
-      return t("offline.needsConnection");
-    case "too_large":
-      return t("attachments.tooLarge", { name });
-    case "storage_full":
-      return t("attachments.storageFull", { name });
-    case "owner_lapsed":
-      return t("sharing.error.owner_subscription_required");
-    case "failed":
-      return t("attachments.failed", { name });
-  }
-}
-
-function openFailure(t: Translate, error: unknown) {
-  return error instanceof TastikOfflineError
-    ? t("offline.needsConnection")
-    : t("attachments.openFailed");
 }
 
 export function attachable(files: readonly File[]) {
