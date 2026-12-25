@@ -68,11 +68,40 @@ function Part({ moves, order, children }: { moves: boolean; order: number; child
   return moves ? <Rise order={order}>{children}</Rise> : children;
 }
 
+function Choices({
+  step,
+  words,
+  picked,
+  OptionMark,
+  onChange,
+}: {
+  step: Extract<ReturnType<typeof useJourney>["step"], { kind: "question" }>;
+  words: ReturnType<typeof wordsFor>;
+  picked: readonly string[];
+  OptionMark: ReturnType<typeof looseProps>["slots"]["OptionMark"];
+  onChange: (picked: readonly string[]) => void;
+}) {
+  return (
+    <ChoiceCards
+      label={words.title}
+      options={optionsFor(words, step)}
+      picked={picked}
+      many={step.choice === "many"}
+      mark={
+        OptionMark
+          ? (option, chosen) => <OptionMark step={step.id} option={option} picked={chosen} />
+          : undefined
+      }
+      onChange={onChange}
+    />
+  );
+}
+
 function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   const loose = looseProps(props);
-  const { slots, account, onSignIn } = loose;
+  const { slots, account } = loose;
   const run = useJourney(loose, () => Keyboard.dismiss());
-  const { copy, journey, step, goBack } = run;
+  const { copy, journey, step, goBack, secondAction } = run;
   const settings = account === "ready" ? props.settings : undefined;
   const stepBar = <StepBar {...run.bar} />;
 
@@ -98,7 +127,6 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
   const welcome = step.kind === "promise";
   const moves = slots.scenes !== undefined;
   const Scene = slots.scenes?.[step.id];
-  const { OptionMark } = slots;
   const continueButton = (
     <MainAction label={welcome ? copy.start : (words.action ?? copy.continue)} onPress={run.goOn} />
   );
@@ -131,18 +159,11 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
         </Part>
         <Part moves={moves} order={2}>
           {step.kind === "question" ? (
-            <ChoiceCards
-              label={words.title}
-              options={optionsFor(words, step)}
+            <Choices
+              step={step}
+              words={words}
               picked={journey.answers[step.id] ?? []}
-              many={step.choice === "many"}
-              mark={
-                OptionMark
-                  ? (option, picked) => (
-                      <OptionMark step={step.id} option={option} picked={picked} />
-                    )
-                  : undefined
-              }
+              OptionMark={slots.OptionMark}
               onChange={run.pick}
             />
           ) : (
@@ -164,10 +185,8 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
       ) : step.kind === "account" ? null : (
         continueButton
       )}
-      {welcome ? (
-        <SecondaryAction label={copy.signIn} onPress={onSignIn} />
-      ) : run.skip ? (
-        <SecondaryAction label={run.skip.label} onPress={run.skip.go} />
+      {secondAction ? (
+        <SecondaryAction label={secondAction.label} onPress={secondAction.go} />
       ) : null}
     </ActionScreen>
   );

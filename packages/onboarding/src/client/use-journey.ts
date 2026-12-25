@@ -25,7 +25,7 @@ import type { AccountMode, looseProps } from "../contracts/screen.ts";
 import { useCopy } from "./copy.ts";
 
 export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: () => void) {
-  const { flow, slots, account, onEvent, onSave, onComplete } = props;
+  const { flow, slots, account, onEvent, onSave, onComplete, onSignIn } = props;
   const copy = useCopy(props.copy);
   const leftOut = slots.leftOut ?? [];
   const stepDone = slots.stepDone ?? (() => true);
@@ -68,6 +68,12 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
     if (move.events.length > 0) onComplete(journey.answers);
   }
 
+  const skipping =
+    copy.skip && canSkip(flow, journey)
+      ? { label: copy.skip, go: () => apply(skip(flow, journey, Date.now())) }
+      : undefined;
+  const secondAction = step.kind === "promise" ? { label: copy.signIn, go: onSignIn } : skipping;
+
   const { position, count } = place(flow, journey.position, leftOut);
   return {
     copy,
@@ -79,10 +85,7 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
     goBack: canGoBack(flow, journey, leftOut)
       ? () => apply(back(flow, journey, Date.now(), leftOut))
       : undefined,
-    skip:
-      copy.skip && canSkip(flow, journey)
-        ? { label: copy.skip, go: () => apply(skip(flow, journey, Date.now())) }
-        : undefined,
+    secondAction,
     pick: (picked: readonly string[]) => keep(pick(journey, step.id, picked)),
     complete,
     account: {

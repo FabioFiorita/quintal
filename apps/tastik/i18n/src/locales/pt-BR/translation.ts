@@ -881,8 +881,7 @@ export default {
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",
   "welcomeBack.whatsNewLead": "Sua conta mantém suas listas sincronizadas entre aparelhos.",
   "welcomeBack.new1Title": "iPhone, iPad e web",
-  "welcomeBack.new1Detail":
-    "Entre com a mesma conta para ver suas listas em cada aparelho.",
+  "welcomeBack.new1Detail": "Entre com a mesma conta para ver suas listas em cada aparelho.",
   "welcomeBack.new2Title": "Compartilhamento de listas",
   "welcomeBack.new2Detail":
     "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",

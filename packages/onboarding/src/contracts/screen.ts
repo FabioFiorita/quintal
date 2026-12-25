@@ -126,7 +126,6 @@ type Slots<Of extends Flow, Plans> = {
         stepDone: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
       }
     : unknown) & {
-    /** The picture above a step's title, for the steps that have one. */
     scenes?: { readonly [Step in StepIn<Of>["id"]]?: ComponentType<SceneProps<Of>> };
     OptionMark?: ComponentType<OptionMarkProps<Of>>;
     leftOut?: readonly StepIn<Of>["id"][];

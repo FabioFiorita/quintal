@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { defineOnboarding, type OnboardingCopy, type OnboardingEvent } from "../contracts/index.ts";
 import { onboardingWording } from "../locales/index.ts";
-import { OnboardingFlow, type FormProps, type SceneProps } from "./index.ts";
+import { OnboardingFlow, type FormProps } from "./index.ts";
 
 const flow = defineOnboarding({
   id: "pill_first_run",

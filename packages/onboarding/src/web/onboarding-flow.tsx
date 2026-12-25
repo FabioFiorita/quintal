@@ -241,19 +241,11 @@ export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
 
 type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
 
-function SecondButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <Button type="button" variant="outline" size="lg" onClick={onClick}>
-      {label}
-    </Button>
-  );
-}
-
 function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const loose = looseProps(props);
-  const { slots, onSignIn } = loose;
+  const { slots } = loose;
   const run = useJourney(loose, () => window.scrollTo(0, 0));
-  const { copy, journey, step, goBack } = run;
+  const { copy, journey, step, goBack, secondAction } = run;
   const form = useForm({ defaultValues: { answers: run.startingAnswers }, onSubmit: run.goOn });
   const stepBar = <StepBar {...run.bar} />;
 
@@ -280,11 +272,6 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
       {welcome ? copy.start : (words.action ?? copy.continue)}
     </Button>
   );
-  const secondButton = welcome ? (
-    <SecondButton label={copy.signIn} onClick={onSignIn} />
-  ) : run.skip ? (
-    <SecondButton label={run.skip.label} onClick={run.skip.go} />
-  ) : null;
 
   const bar = welcome ? null : (
     <StepRow back={goBack ? <BackButton label={copy.back} onClick={goBack} /> : null}>
@@ -377,7 +364,11 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
         ) : (
           continueButton
         )}
-        {secondButton}
+        {secondAction ? (
+          <Button type="button" variant="outline" size="lg" onClick={secondAction.go}>
+            {secondAction.label}
+          </Button>
+        ) : null}
       </div>
     </form>
   );

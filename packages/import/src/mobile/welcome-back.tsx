@@ -21,7 +21,6 @@ export type WelcomeBackAccountMode = "signUp" | "signIn";
 
 export interface WelcomeBackProps {
   scene: ReactNode;
-  /** Beside the three things that are new, in the order of the app's words. */
   newIcons: readonly [IconName, IconName, IconName];
   Account: ComponentType<{
     mode: WelcomeBackAccountMode;
