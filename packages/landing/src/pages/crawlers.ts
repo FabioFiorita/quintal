@@ -1,4 +1,5 @@
-import { siteLocales, type SitePath } from "../contracts/index.ts";
+import { locales } from "@quintal/i18n/locales";
+import type { SitePath } from "../contracts/index.ts";
 
 export function robotsText(origin: URL): string {
   return [
@@ -15,11 +16,11 @@ export function sitemapXml<Page extends string>(
   { pages, path }: { pages: readonly Page[]; path: SitePath<Page> },
 ): string {
   const urls = pages.flatMap((page) => {
-    const alternates = siteLocales.map(
+    const alternates = locales.map(
       (locale) =>
         `    <xhtml:link rel="alternate" hreflang="${locale}" href="${new URL(path(locale, page), origin).href}"/>`,
     );
-    return siteLocales.map((locale) =>
+    return locales.map((locale) =>
       [
         "  <url>",
         `    <loc>${new URL(path(locale, page), origin).href}</loc>`,

@@ -1,6 +1,6 @@
 import { escapeHtml, type EmailBrand } from "@quintal/email";
+import type { Locale } from "@quintal/i18n/locales";
 import { phoneAppReach } from "../client/describe-device.ts";
-import type { AccountEmailLocale } from "./email.ts";
 
 export type AccountPageBrand = EmailBrand & { darkAccent?: string };
 
@@ -69,7 +69,7 @@ export function accountPage({
   styles = "",
   script,
 }: {
-  locale: AccountEmailLocale;
+  locale: Locale;
   brand: AccountPageBrand;
   title: string;
   body: string;

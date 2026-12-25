@@ -1,13 +1,13 @@
 import type {
   DoseVerb,
   Report,
-  ReportLanguage,
   ReportMedicine,
   ReportPeriod,
   RepeatUnit,
   Schedule,
 } from "@capshug/contracts";
 import { doseVerb } from "@capshug/contracts/rules";
+import type { Locale } from "@quintal/i18n/locales";
 import { amountWords, type AmountWording } from "../medicines/amount.pure.ts";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
 
@@ -77,11 +77,11 @@ export type TranslateReportPdf = (key: ReportPdfWording, values: ReportPdfValues
 
 interface Wording {
   t: (key: ReportPdfWording, values?: Partial<ReportPdfValues>) => string;
-  language: ReportLanguage;
+  language: Locale;
   verb: DoseVerb;
 }
 
-const dateFormats: Record<ReportLanguage, Intl.DateTimeFormatOptions> = {
+const dateFormats: Record<Locale, Intl.DateTimeFormatOptions> = {
   en: { day: "numeric", month: "short", year: "numeric" },
   "pt-BR": { day: "2-digit", month: "2-digit", year: "numeric" },
 };
@@ -352,7 +352,7 @@ function onTimeLine({ t, verb }: Wording, { onTimePercent, onTime, total }: Repo
 
 export function reportPdf(
   report: Report,
-  language: ReportLanguage,
+  language: Locale,
   translate: TranslateReportPdf,
   personName: string | null = null,
 ): ReportPdf {

@@ -1,13 +1,12 @@
-import type { DeviceLanguage } from "@capshug/contracts";
+import type { Locale } from "@quintal/i18n/locales";
 import type { MonthSummary, RhythmStore } from "@capshug/server/domain";
 
 export function localRhythm(takenTimes: RhythmStore["takenTimes"]) {
   let chapters: Awaited<ReturnType<RhythmStore["chapters"]>> = [];
-  let chapterSentencesKept: { milestone: number; language: DeviceLanguage; sentences: string[] }[] =
-    [];
+  let chapterSentencesKept: { milestone: number; language: Locale; sentences: string[] }[] = [];
 
   let months: MonthSummary[] = [];
-  let monthSentencesKept: { month: string; language: DeviceLanguage; sentences: string[] }[] = [];
+  let monthSentencesKept: { month: string; language: Locale; sentences: string[] }[] = [];
 
   const rhythmStore: RhythmStore = {
     takenTimes,

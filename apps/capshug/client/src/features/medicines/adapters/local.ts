@@ -18,13 +18,13 @@ import {
   type ChapterFact,
   type CourseEnd,
   type CreateMedicine,
-  type DeviceLanguage,
   type DoseChanges,
   type EditRefill,
   type PauseMedicine,
   type StockMovementInput,
   type UpdateMedicine,
 } from "@capshug/contracts";
+import { localeFrom } from "@quintal/i18n/locales";
 import {
   archiveMedicine,
   awardAchievements,
@@ -112,8 +112,7 @@ function localSession(options: LocalCapshugClientOptions) {
   const devicesContext = { reminders: db.deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
   const writer = localChapterModel();
-  const language = (): DeviceLanguage =>
-    options.language?.().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
+  const language = () => localeFrom(options.language?.());
   const catalog = createLocalCatalog(options.catalog ?? catalogSample);
   const context = createDosesContext({
     store: db.medicineStore,

@@ -1,21 +1,16 @@
 import { actionEmail, type EmailBrand, type SendEmail } from "@quintal/email";
+import type { Locale } from "@quintal/i18n/locales";
 
 export type AccountEmailKind = "verify_email" | "reset_password";
-
-export type AccountEmailLocale = "en" | "pt-BR";
 
 export interface AccountEmail {
   kind: AccountEmailKind;
   email: string;
   link: string;
-  locale: AccountEmailLocale;
+  locale: Locale;
 }
 
 export type SendAccountEmail = (message: AccountEmail) => Promise<void>;
-
-export function localeFrom(acceptLanguage: string | null | undefined): AccountEmailLocale {
-  return acceptLanguage?.trim().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
-}
 
 const wording = {
   verify_email: {
@@ -40,10 +35,7 @@ export type AccountEmailWording =
   | (typeof wording)[AccountEmailKind][keyof typeof wording.verify_email]
   | "email.fallback";
 
-export type TranslateAccountEmail = (
-  locale: AccountEmailLocale,
-  key: AccountEmailWording,
-) => string;
+export type TranslateAccountEmail = (locale: Locale, key: AccountEmailWording) => string;
 
 export function accountEmails({
   send,

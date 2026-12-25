@@ -1,4 +1,5 @@
-import type { DeviceLanguage, DoseUnit, MedicineForm, StockUnit } from "@capshug/contracts";
+import type { DoseUnit, MedicineForm, StockUnit } from "@capshug/contracts";
+import type { Locale } from "@quintal/i18n/locales";
 import type { MedicineRecord } from "./domain.ts";
 
 export type CountedForm = "capsule" | "pill" | "injection" | "patch" | "suppository";
@@ -10,7 +11,7 @@ export type AmountWording =
   | `unit.${Exclude<DoseUnit, "count">}`
   | `unit.${NamedUnit}One`;
 
-const singularBelow: Record<DeviceLanguage, (amount: number) => boolean> = {
+const singularBelow: Record<Locale, (amount: number) => boolean> = {
   en: (amount) => amount === 1,
   "pt-BR": (amount) => amount < 2,
 };
@@ -57,7 +58,7 @@ function countedWord(t: Word, noun: CountedForm | "unit", one: boolean) {
 
 export function amountWords(
   t: Word,
-  language: DeviceLanguage,
+  language: Locale,
   amount: number,
   medicine: Pick<MedicineRecord, "form" | "unit">,
 ) {

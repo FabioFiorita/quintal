@@ -1,4 +1,4 @@
-import type { Locale } from "./locales.ts";
+import type { Locale } from "@quintal/i18n/locales";
 import { numbers } from "./numbers.ts";
 import type { Translate, TranslationKey } from "./index.ts";
 

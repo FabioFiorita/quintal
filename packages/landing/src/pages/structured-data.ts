@@ -1,4 +1,5 @@
-import type { SiteLocale, SitePath } from "../contracts/index.ts";
+import type { Locale } from "@quintal/i18n/locales";
+import type { SitePath } from "../contracts/index.ts";
 
 export function softwareData({
   origin,
@@ -13,7 +14,7 @@ export function softwareData({
   installUrl,
 }: {
   origin: URL;
-  locale: SiteLocale;
+  locale: Locale;
   path: SitePath;
   type: "SoftwareApplication" | "MobileApplication";
   name: string;

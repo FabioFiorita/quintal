@@ -33,7 +33,6 @@ export {
   SecondaryAction,
   Row,
   Rows,
-  pickLocale,
   readableWidth,
   refetchWhenAppReturns,
   appLinkTo,

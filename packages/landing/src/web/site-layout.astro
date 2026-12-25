@@ -1,12 +1,12 @@
 ---
-import { otherLocale, siteLocales, type SiteLocale } from "../contracts/index.ts";
+import { locales, otherLocale, type Locale } from "@quintal/i18n/locales";
 import { markdownPath } from "../pages/index.ts";
 
 interface Props {
   origin: URL;
-  locale: SiteLocale;
+  locale: Locale;
   page: string;
-  path: (locale: SiteLocale) => string;
+  path: (locale: Locale) => string;
   title: string;
   description: string;
   structuredData: string;
@@ -33,7 +33,7 @@ const {
   translate,
   footerLinks,
 } = Astro.props;
-const address = (language: SiteLocale) => new URL(path(language), origin).href;
+const address = (language: Locale) => new URL(path(language), origin).href;
 const other = otherLocale(locale);
 ---
 
@@ -45,7 +45,7 @@ const other = otherLocale(locale);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={address(locale)} />
-    {siteLocales.map((language) => (
+    {locales.map((language) => (
       <link rel="alternate" hreflang={language} href={address(language)} />
     ))}
     <link rel="alternate" hreflang="x-default" href={address("en")} />

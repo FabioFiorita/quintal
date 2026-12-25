@@ -1,5 +1,5 @@
+import { locales, type Locale } from "@quintal/i18n/locales";
 import { z } from "zod";
-import { siteLocales, type SiteLocale } from "./locales.ts";
 import { visitSources, type VisitSource } from "./source.ts";
 
 export const callToActionPlaces = ["hero", "price", "final", "sticky"] as const;
@@ -11,7 +11,7 @@ export interface CallToActionClick<Action extends string = string> {
 }
 
 export interface SiteAnalytics<Page extends string, Action extends string, Choice extends string> {
-  pageViewed(view: { page: Page; locale: SiteLocale; source: VisitSource }): void;
+  pageViewed(view: { page: Page; locale: Locale; source: VisitSource }): void;
   callToActionClicked(click: CallToActionClick<Action>): void;
   heroChoiceChosen(choice: Choice): void;
 }
@@ -36,7 +36,7 @@ export function defineSiteEvents<
   const eventSchemas = {
     page_viewed: z.object({
       page: z.enum(pages),
-      locale: z.enum(siteLocales),
+      locale: z.enum(locales),
       source: z.enum(visitSources),
     }),
     call_to_action_clicked: z.object({

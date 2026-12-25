@@ -241,18 +241,19 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/i18n/**" },
+    unless: { files: "packages/i18n/src/translator.ts" },
     mode: "deny",
     modules: /^(?:i18next|react-i18next)(?:\/|$)/,
-    message: "Only the product's i18n package imports i18next or react-i18next.",
+    message:
+      "Only packages/i18n/src/translator.ts imports i18next, so every product reads its wording the same way. A product's i18n package passes its wording to createTranslator from @quintal/i18n and types i18next with its own keys through `declare module`.",
   },
   {
     files: `${servers}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
     modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@[^/]+\/contracts\/rules$/,
-    types: /^@[^/]+\/contracts$/,
+    types: /^@[^/]+\/contracts$|^@quintal\/i18n\/locales$/,
     message:
-      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, and values from @<product>/contracts/rules, the entry without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
+      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, Locale from @quintal/i18n/locales, and values from @<product>/contracts/rules, the entry without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
   },
   {
     files: "{apps/*/contracts/src/{rules,**/*.pure},packages/*/src/contracts/**/*.pure}.ts",

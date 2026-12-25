@@ -66,7 +66,6 @@ export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-acti
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { createDiscardChanges, useChanged } from "./discard-changes.ts";
-export { createLanguage, pickLocale } from "./language.tsx";
 export { ProviderButton, type SignInProvider } from "./provider-button.tsx";
 export { Loading } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";

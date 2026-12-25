@@ -1,4 +1,5 @@
 import { socialProviders } from "@quintal/auth/contracts";
+import { pickLocale } from "@quintal/i18n/locales";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
@@ -15,7 +16,6 @@ import { startClient } from "./client.ts";
 import { appUpdateStore } from "./features/app-update/store.ts";
 import { followColorScheme } from "./color-scheme.ts";
 import { startIntegrations } from "./integrations/startup.ts";
-import { preferredLocale } from "./language.tsx";
 
 followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: dark)"));
 document.documentElement.classList.toggle(
@@ -24,7 +24,7 @@ document.documentElement.classList.toggle(
 );
 onlineManager.setOnline(navigator.onLine);
 
-const locale = preferredLocale(navigator.languages);
+const locale = pickLocale(navigator.languages);
 const { client, subscribe, keepsData, checkout, versionGate } = await startClient();
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);

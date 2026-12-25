@@ -27,6 +27,7 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/email": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "drizzle-orm": "catalog:",

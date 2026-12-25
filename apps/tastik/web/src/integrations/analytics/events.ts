@@ -1,6 +1,6 @@
 import { onboardingEventSchemas, type OnboardingEvent } from "@quintal/onboarding/contracts";
 import { assistantScopes, listKinds } from "@tastik/contracts";
-import { locales } from "@tastik/i18n/locales";
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { screens } from "../../screens.ts";
 import { planPeriods } from "@quintal/subscriptions/contracts";

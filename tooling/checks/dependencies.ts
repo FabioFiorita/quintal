@@ -224,7 +224,7 @@ const settledChoices: readonly Choice[] = [
     ],
   },
   {
-    settled: "Translations use i18next, only inside the product's i18n package",
+    settled: "Translations use i18next, only inside packages/i18n",
     why: "translation keys are typed in one place for every surface.",
     instead: ["react-intl", "next-intl", "typesafe-i18n", /^@formatjs\//, /^@lingui\//],
   },

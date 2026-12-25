@@ -13,6 +13,7 @@
   "dependencies": {
     "@astrojs/react": "catalog:",
     "@octokit/request": "catalog:",
+    "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/landing": "workspace:*",
     "@quintal/ui": "workspace:*",

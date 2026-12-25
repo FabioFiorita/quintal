@@ -15,6 +15,7 @@
     "@capshug/contracts": "workspace:*",
     "@capshug/i18n": "workspace:*",
     "@fontsource-variable/outfit": "catalog:",
+    "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/landing": "workspace:*",
     "@quintal/ui": "workspace:*",

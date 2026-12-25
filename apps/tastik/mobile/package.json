@@ -22,6 +22,7 @@
     "@quintal/api": "workspace:*",
     "@quintal/apple": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@quintal/import": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",

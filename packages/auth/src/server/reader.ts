@@ -1,4 +1,4 @@
-import { localeFrom } from "./email.ts";
+import { localeFrom } from "@quintal/i18n/locales";
 
 export interface Reader {
   locale: string;

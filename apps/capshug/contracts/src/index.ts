@@ -150,7 +150,6 @@ export {
   reportSchema,
   type Report,
   type ReportBucket,
-  type ReportLanguage,
   type ReportMedicine,
   type ReportOutcomes,
   type ReportPdfQuery,
@@ -193,7 +192,6 @@ export { doseVerb, doseVerbs, type DoseVerb } from "./medicines/verbs.pure.ts";
 export { blisterRows, boxesOf, mostBubbles, type Boxes } from "./medicines/pack.pure.ts";
 export {
   alarmCoverageSchema,
-  deviceLanguages,
   deviceParamsSchema,
   devicePlatforms,
   deviceSchema,
@@ -208,7 +206,6 @@ export {
   updateReminderPreferencesSchema,
   type AlarmCoverage,
   type Device,
-  type DeviceLanguage,
   type DevicePlatform,
   type Devices,
   type PushData,

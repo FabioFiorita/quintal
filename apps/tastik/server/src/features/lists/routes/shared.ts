@@ -7,7 +7,7 @@ import {
   type ApiErrorCode,
   type ListKind,
 } from "@tastik/contracts";
-import { localeFrom } from "@quintal/auth/server";
+import { localeFrom } from "@quintal/i18n/locales";
 import { z } from "@hono/zod-openapi";
 import type { AiContext } from "@quintal/ai/server";
 import type { Context, MiddlewareHandler } from "hono";

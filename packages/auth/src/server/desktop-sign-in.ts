@@ -2,9 +2,9 @@ import type { BetterAuthPlugin } from "better-auth";
 import { APIError, createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { deleteSessionCookie, setSessionCookie } from "better-auth/cookies";
 import { escapeHtml } from "@quintal/email";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import * as z from "zod";
 import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
-import { localeFrom, type AccountEmailLocale } from "./email.ts";
 import {
   accountPage,
   accountPageIcon,
@@ -213,10 +213,7 @@ export type DesktopSignInWording =
   | "desktopSignIn.expired.title"
   | "desktopSignIn.expired.lead";
 
-export type TranslateDesktopSignIn = (
-  locale: AccountEmailLocale,
-  key: DesktopSignInWording,
-) => string;
+export type TranslateDesktopSignIn = (locale: Locale, key: DesktopSignInWording) => string;
 
 const pageWording = {
   signed_in: {

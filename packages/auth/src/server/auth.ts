@@ -1,4 +1,5 @@
 import { expo } from "@better-auth/expo";
+import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { APIError } from "better-auth/api";
 import { bearer, twoFactor } from "better-auth/plugins";
@@ -17,7 +18,7 @@ import {
   tokenClaimsOf,
   type AppleSignInOptions,
 } from "./apple.ts";
-import { localeFrom, type AccountEmailLocale, type SendAccountEmail } from "./email.ts";
+import type { SendAccountEmail } from "./email.ts";
 import {
   desktopSignIn,
   type DesktopSignInOptions,
@@ -70,14 +71,14 @@ function displayName(name: unknown) {
   return parsed.success ? parsed.data : "";
 }
 
-function verificationLink(link: string, request: Request | undefined, locale: AccountEmailLocale) {
+function verificationLink(link: string, request: Request | undefined, locale: Locale) {
   if (request?.headers.get(tokenSessionHeader) !== "true") return link;
   const url = new URL(link);
   url.searchParams.set("callbackURL", emailConfirmedLanding(locale));
   return url.href;
 }
 
-function resetLink(link: string, request: Request | undefined, locale: AccountEmailLocale) {
+function resetLink(link: string, request: Request | undefined, locale: Locale) {
   const url = new URL(link);
   const callback = url.searchParams.get("callbackURL");
   if (request?.headers.get(tokenSessionHeader) !== "true" || !callback?.startsWith("/")) {

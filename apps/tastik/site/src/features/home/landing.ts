@@ -1,11 +1,10 @@
 import {
   plansCopy,
-  yearlyPerMonth,
   type LandingAction,
   type LandingOffer,
   type Question,
 } from "@quintal/landing/contracts";
-import { prices, pricing, translator, type Locale } from "@tastik/i18n";
+import { pricing, translator, type Locale } from "@tastik/i18n";
 import { appPath, appStoreUrl, sitePath } from "@tastik/i18n/site";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
 import { onAppStore } from "../../site.ts";
@@ -25,7 +24,7 @@ export function landing(locale: Locale, released = onAppStore) {
   ];
   const plans = plansCopy({
     translate: t,
-    price: { ...price, yearlyPerMonth: yearlyPerMonth(locale, prices[locale]) },
+    price,
     features: [
       t("price.feature.kinds"),
       t("price.feature.devices"),

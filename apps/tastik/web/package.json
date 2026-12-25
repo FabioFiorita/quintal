@@ -30,6 +30,7 @@
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",

@@ -1,4 +1,5 @@
-import { locales, translator, type TranslationKey } from "@tastik/i18n";
+import { translator, type TranslationKey } from "@tastik/i18n";
+import { locales } from "@quintal/i18n/locales";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
 import { screens } from "./src/screens.ts";
