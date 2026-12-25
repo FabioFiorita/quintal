@@ -3,7 +3,7 @@ import { Button, IconButton, Sheet, Text } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { Platform, Pressable, Text as NativeText, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { localDate, localTime, phoneDate, writeDay } from "./dates.ts";
+import { localDate, phoneDate, wallTimeIn, writeDay } from "./dates.ts";
 import { useClock } from "./hooks/use-clock.ts";
 import { useToday } from "./hooks/use-today.ts";
 import { useLanguage } from "./language.ts";
@@ -35,7 +35,7 @@ function usePickerValue(mode: Mode, value: string | null) {
     locale,
     uses24hourClock: clock.uses24hourClock,
     shown: date ? phoneDate(value ?? today) : phoneDate(today, value ?? "08:00"),
-    read: (picked: Date) => (date ? localDate(picked.getTime()) : localTime(picked)),
+    read: (picked: Date) => (date ? localDate(picked.getTime()) : wallTimeIn(picked.toISOString())),
     text:
       value === null
         ? t(date ? "picker.chooseDate" : "picker.addTime")

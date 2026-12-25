@@ -1,5 +1,5 @@
 import type { CreateMedicine } from "@capshug/contracts";
-import { localTime } from "../../ui/dates.ts";
+import { wallTimeIn } from "../../ui/dates.ts";
 import { useClock, useLanguage, useNow } from "../../ui/index.ts";
 import { readNumber } from "../../ui/numbers.ts";
 import { packOf, type Pack } from "../medicines/pack.ts";
@@ -45,7 +45,7 @@ function firstAmount(medicine: CreateMedicine | null) {
 export function useShowing(): Showing {
   const { t, locale } = useLanguage();
   const clock = useClock();
-  const now = localTime(new Date(useNow()));
+  const now = wallTimeIn(useNow());
   const { draft, repetition, medicine } = useFirstRun();
   const times = doseTimes(medicine);
   const amount = firstAmount(medicine);

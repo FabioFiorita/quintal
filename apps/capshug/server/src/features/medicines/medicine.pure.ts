@@ -9,6 +9,7 @@ import type {
   ScheduleInput,
   StockMovementKind,
 } from "@capshug/contracts";
+import { addDays, localDateOf, localDueOf, startOfDay, wallTimeOn } from "@capshug/contracts/rules";
 import { toThousandths, CodedError } from "@quintal/api/contracts/rules";
 import {
   missedAfter,
@@ -17,15 +18,7 @@ import {
   type DoseRecord,
   type PlanInput,
 } from "../doses/plan.pure.ts";
-import {
-  addDays,
-  localDateOf,
-  localDueOf,
-  nextOccurrence,
-  startOfDay,
-  wallTimeOn,
-  type ScheduleRule,
-} from "./occurrences.pure.ts";
+import { nextOccurrence, type ScheduleRule } from "./occurrences.pure.ts";
 
 export interface OwnedPerson extends Pick<Person, "id" | "timeZone"> {
   accountId: string;

@@ -1,5 +1,4 @@
-import { localDate, wallTimeIn } from "../../ui/dates.ts";
-import type { Dose } from "@capshug/contracts";
+import { localDueOf, wallTimeOn, type Dose } from "@capshug/contracts";
 
 type DueClock = Pick<Dose, "localDue" | "dueAt">;
 
@@ -8,9 +7,8 @@ function wallOffset(dose: DueClock) {
 }
 
 export function wallMomentOf(instant: string, dose: DueClock, timeZone?: string | null) {
-  const at = Date.parse(instant);
-  if (timeZone) return `${localDate(at, timeZone)}T${wallTimeIn(instant, timeZone)}`;
-  return new Date(at + wallOffset(dose)).toISOString().slice(0, 16);
+  if (timeZone) return localDueOf(instant, timeZone);
+  return new Date(Date.parse(instant) + wallOffset(dose)).toISOString().slice(0, 16);
 }
 
 export function wallTimeOf(instant: string, dose: DueClock, timeZone?: string | null) {
@@ -18,12 +16,8 @@ export function wallTimeOf(instant: string, dose: DueClock, timeZone?: string | 
 }
 
 export function instantAt(date: string, time: string, dose: DueClock, timeZone?: string | null) {
-  const wall = Date.parse(`${date}T${time}:00.000Z`);
-  const candidate = new Date(wall - wallOffset(dose)).toISOString();
-  if (!timeZone) return candidate;
-  const actual = wallMomentOf(candidate, dose, timeZone);
-  const correction = wall - Date.parse(`${actual}:00.000Z`);
-  return new Date(Date.parse(candidate) + correction).toISOString();
+  if (timeZone) return wallTimeOn(date, time, timeZone);
+  return new Date(Date.parse(`${date}T${time}:00.000Z`) - wallOffset(dose)).toISOString();
 }
 
 export function takenAtFor(

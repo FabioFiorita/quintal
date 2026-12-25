@@ -1,11 +1,12 @@
 import { useRenderAgainAt } from "@quintal/ui/mobile";
 import { useSyncExternalStore } from "react";
+import { localDate } from "../dates.ts";
 import { subscribeToAppReturns } from "./app-returns.ts";
 
 const second = 1000;
 
 function today() {
-  return new Intl.DateTimeFormat("en-CA").format(Date.now());
+  return localDate(Date.now());
 }
 
 function midnightAfter(date: string) {

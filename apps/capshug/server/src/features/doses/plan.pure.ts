@@ -3,10 +3,12 @@ import {
   addDays,
   localDateOf,
   localDueOf,
-  nextOccurrence,
-  occurrencesBetween,
   sameTimeNextDay,
   startOfDay,
+} from "@capshug/contracts/rules";
+import {
+  nextOccurrence,
+  occurrencesBetween,
   type Occurrence,
   type ScheduleRule,
 } from "../medicines/occurrences.pure.ts";

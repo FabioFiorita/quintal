@@ -1,4 +1,11 @@
 import type { RepeatUnit } from "@capshug/contracts";
+import {
+  dayNumber,
+  instantOnClock,
+  minutesOf,
+  wallClock,
+  weekdayOfDayNumber,
+} from "@capshug/contracts/rules";
 
 export interface DoseTime {
   time: string;
@@ -29,95 +36,6 @@ const minute = 60_000;
 const hour = 60 * minute;
 const day = 24 * hour;
 
-const formatters = new Map<string, Intl.DateTimeFormat>();
-
-function formatter(timeZone: string) {
-  const known = formatters.get(timeZone);
-  if (known) return known;
-  const made = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "numeric",
-    day: "numeric",
-    hour: "numeric",
-    minute: "numeric",
-  });
-  formatters.set(timeZone, made);
-  return made;
-}
-
-function wallClock(instant: number, timeZone: string) {
-  const parts = Object.fromEntries(
-    formatter(timeZone)
-      .formatToParts(instant)
-      .map(({ type, value }) => [type, Number(value)]),
-  );
-  return Date.UTC(
-    parts.year ?? 1970,
-    (parts.month ?? 1) - 1,
-    parts.day ?? 1,
-    parts.hour ?? 0,
-    parts.minute ?? 0,
-  );
-}
-
-function instantAt(wall: number, timeZone: string) {
-  const offsetBefore = wallClock(wall - day, timeZone) - Math.floor((wall - day) / minute) * minute;
-  const offsetAfter = wallClock(wall + day, timeZone) - Math.floor((wall + day) / minute) * minute;
-  const matches = [offsetBefore, offsetAfter]
-    .map((offset) => wall - offset)
-    .filter((instant) => wallClock(instant, timeZone) === wall);
-  if (matches.length > 0) return Math.min(...matches);
-  return wall - offsetBefore;
-}
-
-export function dayNumber(date: string) {
-  const [year = 1970, month = 1, dayOfMonth = 1] = date.split("-").map(Number);
-  return Date.UTC(year, month - 1, dayOfMonth) / day;
-}
-
-export function localDay(instant: string, timeZone: string) {
-  return Math.floor(wallClock(Date.parse(instant), timeZone) / day);
-}
-
-function dateOf(dayValue: number) {
-  return new Date(dayValue * day).toISOString().slice(0, 10);
-}
-
-export function localDateOf(instant: string, timeZone: string) {
-  return dateOf(localDay(instant, timeZone));
-}
-
-export function localDueOf(instant: string, timeZone: string) {
-  return new Date(wallClock(Date.parse(instant), timeZone)).toISOString().slice(0, 16);
-}
-
-export function addDays(date: string, days: number) {
-  return dateOf(dayNumber(date) + days);
-}
-
-export function startOfDay(date: string, timeZone: string) {
-  return new Date(instantAt(dayNumber(date) * day, timeZone)).toISOString();
-}
-
-export function wallTimeOn(date: string, time: string, timeZone: string) {
-  return new Date(
-    instantAt(dayNumber(date) * day + minutesOf(time) * minute, timeZone),
-  ).toISOString();
-}
-
-export function sameTimeNextDay(instant: string, timeZone: string) {
-  return new Date(
-    instantAt(wallClock(Date.parse(instant), timeZone) + day, timeZone),
-  ).toISOString();
-}
-
-function minutesOf(time: string) {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  return hours * 60 + minutes;
-}
-
 function calendarOf(dayValue: number) {
   const date = new Date(dayValue * day);
   return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
@@ -125,10 +43,6 @@ function calendarOf(dayValue: number) {
 
 function daysInMonth(year: number, month: number) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
-}
-
-function isoWeekday(dayValue: number) {
-  return ((((dayValue + 3) % 7) + 7) % 7) + 1;
 }
 
 function fallsOn(rule: Extract<ScheduleRule, { kind: "times" }>, start: number, dayValue: number) {
@@ -140,9 +54,9 @@ function fallsOn(rule: Extract<ScheduleRule, { kind: "times" }>, start: number, 
       return elapsed % rule.every === 0;
     case "week": {
       if (!rule.weekdays) return elapsed % (7 * rule.every) === 0;
-      const firstMonday = start - (isoWeekday(start) - 1);
+      const firstMonday = start - (weekdayOfDayNumber(start) - 1);
       const weeks = Math.floor((dayValue - firstMonday) / 7);
-      return weeks % rule.every === 0 && rule.weekdays.includes(isoWeekday(dayValue));
+      return weeks % rule.every === 0 && rule.weekdays.includes(weekdayOfDayNumber(dayValue));
     }
     case "month":
     case "year": {
@@ -181,7 +95,7 @@ export function occurrencesBetween(
     case "after_last": {
       const instant =
         lastTakenAt === null
-          ? instantAt(start * day + minutesOf(rule.first.time) * minute, timeZone)
+          ? instantOnClock(start * day + minutesOf(rule.first.time) * minute, timeZone)
           : Date.parse(lastTakenAt) + rule.everyHours * hour;
       const wall = wallClock(instant, timeZone);
       const time = new Date(wall).toISOString().slice(11, 16);
@@ -201,7 +115,7 @@ export function occurrencesBetween(
         wall += step
       ) {
         found.push({
-          instant: instantAt(wall, timeZone),
+          instant: instantOnClock(wall, timeZone),
           time: new Date(wall).toISOString().slice(11, 16),
           amount: rule.first.amount,
         });
@@ -216,7 +130,7 @@ export function occurrencesBetween(
         if (!fallsOn(rule, start, dayValue)) continue;
         for (const { time, amount } of rule.times) {
           found.push({
-            instant: instantAt(dayValue * day + minutesOf(time) * minute, timeZone),
+            instant: instantOnClock(dayValue * day + minutesOf(time) * minute, timeZone),
             time,
             amount,
           });

@@ -4,8 +4,10 @@ import type { OldRow, OldValue } from "@quintal/import/device";
 import {
   alertKinds,
   badges as knownBadges,
+  isoWeekday,
   legacyImportPayloadSchema,
   limits,
+  localDueOf,
   medicineForms,
   medicineStatuses,
   normalizeLegacyImport,
@@ -17,7 +19,6 @@ import {
   type RepeatUnit,
   type ScheduleInput,
 } from "@capshug/contracts";
-import { localDate } from "../../ui/dates.ts";
 
 export interface OldCapshugRows {
   medications: readonly OldRow[];
@@ -118,21 +119,9 @@ function oneOf<Value extends string>(options: readonly Value[], value: OldValue 
   return options.find((option) => option === value);
 }
 
-function isoWeekday(date: string) {
-  return ((new Date(`${date}T00:00:00.000Z`).getUTCDay() + 6) % 7) + 1;
-}
-
 function clockAt(instant: string, timeZone: string) {
-  const at = Date.parse(instant);
-  return {
-    date: localDate(at, timeZone),
-    time: new Intl.DateTimeFormat("en-GB", {
-      timeZone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).format(at),
-  };
+  const localDue = localDueOf(instant, timeZone);
+  return { date: localDue.slice(0, 10), time: localDue.slice(11) };
 }
 
 const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

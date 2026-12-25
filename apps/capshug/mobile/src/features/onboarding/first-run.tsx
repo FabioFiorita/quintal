@@ -5,6 +5,7 @@ import {
   type CatalogMedicine,
   type CreateMedicine,
   type CreatePerson,
+  isoWeekday,
 } from "@capshug/contracts";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -35,11 +36,6 @@ const ownedBy: Record<FormStep, (field: string) => boolean> = {
 
 export function problemsOf(problems: Problems, step: FormStep): Problems {
   return Object.fromEntries(Object.entries(problems).filter(([field]) => ownedBy[step](field)));
-}
-
-export function isoWeekday(date: string) {
-  const day = new Date(`${date}T12:00:00Z`).getUTCDay();
-  return day === 0 ? 7 : day;
 }
 
 function catalogMatchOf(kept: CreateMedicine | null): CatalogMedicine | null {

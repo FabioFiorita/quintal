@@ -8,9 +8,9 @@ import {
   type Rhythm,
   type ScheduleInput,
 } from "@capshug/contracts";
+import { addDays } from "@capshug/contracts/rules";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { addDays } from "../medicines/occurrences.pure.ts";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
 const clock = { now: "" };

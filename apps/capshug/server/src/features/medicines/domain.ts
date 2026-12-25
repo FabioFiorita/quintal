@@ -11,9 +11,14 @@ import type {
   StockMovementInput,
   UpdateMedicine,
 } from "@capshug/contracts";
-import { inListOrder, newMedicineDefaults, unitFits, unitForForm } from "@capshug/contracts/rules";
+import {
+  inListOrder,
+  newMedicineDefaults,
+  unitFits,
+  unitForForm,
+  lastCourseDayOf,
+} from "@capshug/contracts/rules";
 import type { MedicineCatalog } from "../../integrations/catalog/catalog.pure.ts";
-import { dayNumber, localDay } from "./occurrences.pure.ts";
 
 import {
   type MedicineRecord,
@@ -40,8 +45,8 @@ function refuseSchedulesAfterEnd(
   courseEndsAt: string | null,
 ) {
   if (courseEndsAt === null) return;
-  const lastDay = localDay(new Date(Date.parse(courseEndsAt) - 1).toISOString(), timeZone);
-  if (schedules.some(({ startsOn }) => dayNumber(startsOn) > lastDay)) {
+  const lastDay = lastCourseDayOf(courseEndsAt, timeZone);
+  if (schedules.some(({ startsOn }) => startsOn > lastDay)) {
     throw new MedicinesError("schedule_starts_after_course_end");
   }
 }

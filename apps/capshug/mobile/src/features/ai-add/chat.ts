@@ -7,8 +7,8 @@ import {
   type MedicineDrafts,
   type MedicineForm,
   type MedicineSoFar,
+  daysBetween,
 } from "@capshug/contracts";
-import { daysBetween } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import {

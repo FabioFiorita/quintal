@@ -1,12 +1,12 @@
 import { useIsOffline, usePauseMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
+import { addDays } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   MainAction,
-  addDays,
   atWallClock,
   DateField,
   ActionScreen,

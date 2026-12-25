@@ -7,6 +7,7 @@ import type {
   Schedule,
 } from "@capshug/contracts";
 import { doseVerb } from "@capshug/contracts/rules";
+import { weekdayName } from "@capshug/i18n/dates";
 import type { Locale } from "@quintal/i18n/locales";
 import { amountWords, type AmountWording } from "../medicines/amount.pure.ts";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
@@ -97,12 +98,6 @@ function formatDate({ language }: Wording, date: string) {
   );
 }
 
-function weekdayName({ language }: Wording, day: number) {
-  return new Intl.DateTimeFormat(language, { weekday: "short", timeZone: "UTC" }).format(
-    Date.UTC(2024, 0, day),
-  );
-}
-
 function amountOf(
   { t, language }: Wording,
   amount: number,
@@ -128,7 +123,7 @@ function scheduleWords(
       if (schedule.weekdays) {
         const days = listed(
           wording,
-          schedule.weekdays.map((day) => weekdayName(wording, day)),
+          schedule.weekdays.map((day) => weekdayName(wording.language, day, "short")),
         );
         text = t("reportPdf.onWeekdays", { schedule: text, days });
       }

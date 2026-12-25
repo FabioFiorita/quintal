@@ -379,13 +379,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-      "apps/capshug/site/src/features/try-a-schedule/schedule.ts",
-    ],
-    lines: 4,
-  },
-  {
-    files: [
       "apps/capshug/server/src/features/reminders/messages.ts",
       "apps/capshug/server/src/features/reports/report-pdf.pure.ts",
     ],

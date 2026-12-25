@@ -1,6 +1,6 @@
+import { writeTime } from "@capshug/i18n/dates";
 import { getCalendars } from "expo-localization";
 import { useSyncExternalStore } from "react";
-import { writeTime } from "../dates.ts";
 import { useLanguage } from "../language.ts";
 import { subscribeToAppReturns } from "./app-returns.ts";
 
@@ -17,6 +17,6 @@ export function useClock() {
   );
   return {
     uses24hourClock,
-    writeTime: (time: string) => writeTime(time, locale, uses24hourClock),
+    writeTime: (time: string) => writeTime(locale, time, uses24hourClock),
   };
 }

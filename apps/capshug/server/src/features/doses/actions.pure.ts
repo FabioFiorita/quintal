@@ -1,5 +1,5 @@
 import type { DoseChanges, DoseVersions, EditDose, TakeAsNeeded } from "@capshug/contracts";
-import { deleteReopens } from "@capshug/contracts/rules";
+import { deleteReopens, localDateOf, localDueOf } from "@capshug/contracts/rules";
 import {
   dosesSince,
   medicineOf,
@@ -7,7 +7,6 @@ import {
   stockOf,
   type MedicineState,
 } from "../medicines/domain.ts";
-import { localDateOf, localDueOf } from "../medicines/occurrences.pure.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
 import type { DosesContext, DoseWrite } from "./domain.ts";
 import type { DoseRecord } from "./plan.pure.ts";

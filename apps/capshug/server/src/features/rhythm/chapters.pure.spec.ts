@@ -1,6 +1,6 @@
 import { chapterFactSchema } from "@capshug/contracts";
+import { addDays } from "@capshug/contracts/rules";
 import { expect, test } from "vitest";
-import { addDays } from "../medicines/occurrences.pure.ts";
 import type { Outcome, SettledDose } from "../reports/report.pure.ts";
 import { chapterFacts, milestonesReached, nextMilestone } from "./chapters.pure.ts";
 
