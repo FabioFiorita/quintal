@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { normalizePath, type Plugin } from "vite";
 
-interface RenderedChunk {
+export interface RenderedChunk {
   type: "chunk" | "asset";
   modules?: Record<string, { renderedLength: number }>;
 }

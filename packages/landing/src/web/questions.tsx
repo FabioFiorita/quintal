@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import type { Question } from "../contracts/index.ts";
+import { around, type Question } from "../contracts/index.ts";
 import { landing } from "./styles.ts";
 
 export function Questions({ title, questions }: { title: string; questions: readonly Question[] }) {
@@ -39,15 +39,15 @@ export function Questions({ title, questions }: { title: string; questions: read
 }
 
 function answerWithLink({ answer, link }: Question): ReactNode {
-  const at = link ? answer.indexOf(link.text) : -1;
-  if (!link || at === -1) return answer;
+  const parts = link && around(answer, link.text);
+  if (!parts) return answer;
   return (
     <>
-      {answer.slice(0, at)}
+      {parts[0]}
       <a className="font-medium text-foreground underline underline-offset-4" href={link.href}>
         {link.text}
       </a>
-      {answer.slice(at + link.text.length)}
+      {parts[1]}
     </>
   );
 }

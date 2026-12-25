@@ -16,7 +16,7 @@ import {
 import { Link, useLocation, useRouteContext } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppPage } from "../../app-page.tsx";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";

@@ -1,33 +1,22 @@
 import { fileURLToPath } from "node:url";
+import {
+  localModulesIn,
+  type RenderedChunk,
+} from "@quintal/integrations/build/check-site-production";
 import { normalizePath, type Plugin } from "vite";
 
-const resolveAll = (relatives: string[]) =>
-  relatives.map((relative) => normalizePath(fileURLToPath(new URL(relative, import.meta.url))));
 const resolveEntries = (entries: string[]) =>
   entries.map((entry) => normalizePath(fileURLToPath(import.meta.resolve(entry))));
-const analyticsAndErrorsInThePage = [
-  ...resolveEntries([
-    "@quintal/integrations/analytics/local",
-    "@quintal/integrations/error-reporting/local",
-  ]),
+const analyticsAndErrorsInThePage = resolveEntries([
+  "@quintal/integrations/analytics/local",
+  "@quintal/integrations/error-reporting/local",
+]);
+const localPurchases = [
+  normalizePath(fileURLToPath(new URL("./src/integrations/purchases/local.ts", import.meta.url))),
 ];
-const localPurchases = resolveAll(["./src/integrations/purchases/local.ts"]);
 const localSpeech = resolveEntries(["@quintal/integrations/speech/local"]);
 const postHog = resolveEntries(["@quintal/integrations/web/posthog"]);
 const localClients = resolveEntries(["@tastik/client/local", "@quintal/auth/client/local"]);
-
-interface RenderedChunk {
-  type: "chunk" | "asset";
-  modules?: Record<string, { renderedLength: number }>;
-}
-
-function bundled(bundle: Record<string, RenderedChunk>, modules: string[]): string[] {
-  return modules.filter((path) =>
-    Object.values(bundle).some(
-      (output) => output.type === "chunk" && (output.modules?.[path]?.renderedLength ?? 0) > 0,
-    ),
-  );
-}
 
 const integrationsIn = (env: Record<string, string | undefined>) =>
   env["VITE_TASTIK_INTEGRATIONS"]?.trim() || undefined;
@@ -48,8 +37,8 @@ export function misplacedModulesIn(
   env: Record<string, string | undefined>,
 ): string[] {
   return [
-    ...bundled(bundle, refusedIntegrations(env)),
-    ...(env["VITE_TASTIK_API"] === "local" ? [] : bundled(bundle, localClients)),
+    ...localModulesIn(bundle, refusedIntegrations(env)),
+    ...(env["VITE_TASTIK_API"] === "local" ? [] : localModulesIn(bundle, localClients)),
   ];
 }
 

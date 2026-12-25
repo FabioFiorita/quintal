@@ -1,11 +1,20 @@
+import { cn } from "cn";
 import { motion } from "motion/react";
 
-export function WaitingBar({ label, expected }: { label: string; expected: number }) {
+export function WaitingBar({
+  label,
+  expected,
+  onMuted,
+}: {
+  label: string;
+  expected: number;
+  onMuted?: boolean;
+}) {
   return (
     <div
       role="progressbar"
       aria-label={label}
-      className="h-2 overflow-hidden rounded-full bg-muted"
+      className={cn("h-2 overflow-hidden rounded-full", onMuted ? "bg-background" : "bg-muted")}
     >
       <motion.div
         className="h-full rounded-full bg-selected"

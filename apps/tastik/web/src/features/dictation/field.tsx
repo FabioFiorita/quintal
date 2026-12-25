@@ -1,7 +1,7 @@
 import { useDictation } from "@quintal/integrations/speech/dictation";
 import { IconButton } from "@quintal/ui/web";
 import { useRef } from "react";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { MicIcon, SquareIcon } from "../../ui/icons.ts";
 
@@ -26,10 +26,9 @@ export function useDictationField({
       dictation.stop();
       return;
     }
-    const typed = text.trim();
-    typedBefore.current = typed;
+    typedBefore.current = text.trim();
     onStart?.();
-    dictation.start((heard) => onText(typed === "" ? heard : `${typed} ${heard}`));
+    dictation.start(text, onText);
   }
 
   return {

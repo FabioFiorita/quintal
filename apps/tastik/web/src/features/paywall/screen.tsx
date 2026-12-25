@@ -8,7 +8,7 @@ import {
 import { getRouteApi, useRouteContext, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { AppPage } from "../../app-page.tsx";
-import { useIntegrations } from "../../integrations/index.tsx";
+import { useIntegrations } from "../../integrations/provider.ts";
 import type { CheckoutInBrowser, PaywallInPage } from "../../integrations/purchases/paywall.ts";
 import { useLanguage } from "../../language.tsx";
 import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
