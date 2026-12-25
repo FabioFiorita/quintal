@@ -9,13 +9,6 @@ import { lineAt, parsed, walk, type Node } from "./syntax.ts";
  */
 export const namesToSettle: readonly { name: string; files: readonly string[] }[] = [
   {
-    name: "isMissedBy",
-    files: [
-      "apps/capshug/mobile/src/features/today/plan.ts",
-      "apps/capshug/server/src/features/doses/status.pure.ts",
-    ],
-  },
-  {
     name: "attachProblem",
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",

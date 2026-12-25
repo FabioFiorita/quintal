@@ -1,23 +1,14 @@
-import {
-  createPersonSchema,
-  personSchema,
-  timeZoneHeader,
-  timeZoneSchema,
-} from "@capshug/contracts";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createPersonSchema, personSchema, timeZoneHeader } from "@capshug/contracts";
+import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes, phoneTimeZone } from "../../medicines/routes/shared.ts";
 import { createPerson } from "../domain.ts";
 
 const route = createRoute({
   method: "post",
   path: "/people",
   request: {
-    headers: z.object({
-      [timeZoneHeader]: timeZoneSchema
-        .optional()
-        .describe("The phone's time zone. Required before the account's first medicine."),
-    }),
+    headers: phoneTimeZone,
     body: jsonBody(createPersonSchema),
   },
   responses: {
