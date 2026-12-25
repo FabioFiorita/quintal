@@ -61,7 +61,7 @@ describe("warming a screen before it opens", () => {
   test("pointing at your lists doesn't make the starter list, and opening them does", async () => {
     const client = open("/account", { lists });
     await expect.element(heading()).toBeVisible();
-    await state.starterList.save({
+    await state.firstRun.starterList.save({
       id: crypto.randomUUID(),
       name: "Beach trip",
       kind: "simple",
@@ -70,7 +70,7 @@ describe("warming a screen before it opens", () => {
     await home().hover();
     await state.router.router.preloadRoute({ to: "/" });
     expect((await client.listLists()).map(({ name }) => name)).not.toContain("Beach trip");
-    expect(await state.starterList.saved()).not.toBeNull();
+    expect(await state.firstRun.starterList.saved()).not.toBeNull();
     await home().click();
     await expect.element(heading()).toHaveTextContent("Beach trip");
   });

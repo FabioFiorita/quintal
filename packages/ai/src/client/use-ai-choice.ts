@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from "react";
-import type { AiChoice, AiChoiceOnDevice } from "./choice.ts";
+import { useKeptOnDevice } from "@quintal/api/client";
+import type { AiChoiceOnDevice } from "./choice.ts";
 import type { AiChoices } from "./choices.ts";
 
-export function useAiChoice(choice: AiChoiceOnDevice): AiChoice | undefined {
-  return useSyncExternalStore(choice.subscribe, choice.current, choice.current);
+export function useAiChoice(choice: AiChoiceOnDevice) {
+  return useKeptOnDevice(choice);
 }
 
 export function accountAiChoiceHook(

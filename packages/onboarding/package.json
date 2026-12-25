@@ -15,6 +15,7 @@
     "test": "vitest run && vitest run -c vitest.browser.config.ts && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-form": "catalog:",

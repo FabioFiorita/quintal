@@ -1982,6 +1982,9 @@ importers:
 
   packages/import:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui
@@ -2205,6 +2208,9 @@ importers:
 
   packages/onboarding:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth

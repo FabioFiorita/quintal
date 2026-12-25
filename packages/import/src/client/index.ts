@@ -1,5 +1,5 @@
 export { nearestPaletteColor, packedRgba, type PaletteColor, type PaletteHues } from "./colors.ts";
-export { importOnDevice, type ImportOnDevice, type ImportStorage } from "./device.ts";
+export { importOnDevice, type ImportOnDevice } from "./device.ts";
 export {
   foundOldData,
   noOldDatabase,

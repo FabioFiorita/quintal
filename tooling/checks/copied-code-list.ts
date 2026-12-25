@@ -95,7 +95,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/integrations/startup.ts",
       "apps/tastik/mobile/src/integrations/startup.ts",
     ],
-    lines: 75,
+    lines: 73,
   },
   {
     files: [

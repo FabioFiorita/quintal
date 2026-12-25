@@ -1,4 +1,4 @@
-import { useKeptOnDevice } from "@quintal/onboarding/client";
+import { useKeptOnDevice } from "@quintal/api/client";
 import { firstAnswerPending } from "@quintal/ui/queries";
 import { useLists } from "../lists/lists.ts";
 import type { StarterListOnDevice } from "../onboarding/starter-list.ts";

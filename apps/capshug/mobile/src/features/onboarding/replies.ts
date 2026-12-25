@@ -1,6 +1,6 @@
 import type { Translate } from "@capshug/i18n";
 import type { Repetition } from "../medicine-form/draft.ts";
-import type { FirstRunFlow } from "./flow.ts";
+import type { FirstRunFlow } from "@capshug/client";
 
 export type Trouble = Extract<FirstRunFlow["steps"][number], { id: "trouble" }>["options"][number];
 

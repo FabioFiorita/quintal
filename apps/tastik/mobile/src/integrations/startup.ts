@@ -9,8 +9,7 @@ import { randomUUID } from "expo-crypto";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
-import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import { starterListOnDevice, tastikOnboarding, type StarterListOnDevice } from "@tastik/client";
+import { firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { Locale } from "@tastik/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import type { ReviewPrompt } from "@quintal/integrations/review";
@@ -27,7 +26,7 @@ import type { Purchases } from "@quintal/subscriptions/mobile";
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { startReviewPrompt } from "./review/prompt.ts";
 
-export interface Integrations {
+export interface Integrations extends FirstRunOnDevice {
   analytics: Analytics;
   reporting: ErrorReporting;
   haptics: Haptics;
@@ -35,8 +34,6 @@ export interface Integrations {
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
   speech: SpeechRecognition;
-  onboarding: OnboardingOnDevice;
-  starterList: StarterListOnDevice;
   aiChoice: AiChoices;
   reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
@@ -58,7 +55,7 @@ function keepReportingOnDevice(key: string | undefined) {
 
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
-  const onboarding = onboardingOnDevice(AsyncStorage, tastikOnboarding);
+  const firstRun = firstRunOnDevice(AsyncStorage);
   const onPhone = {
     files: createExpoFiles(),
     purchases: startPurchases({
@@ -80,8 +77,7 @@ export function startIntegrations(locale: Locale): Integrations {
         iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
       },
     }),
-    onboarding,
-    starterList: starterListOnDevice(AsyncStorage),
+    ...firstRun,
     aiChoice: aiChoices(AsyncStorage),
     oldAppData: createPhoneOldAppData({ newId: () => randomUUID() }),
     importDevice: importOnDevice(AsyncStorage, "tastik"),
@@ -101,7 +97,7 @@ export function startIntegrations(locale: Locale): Integrations {
         process.env.EXPO_PUBLIC_TASTIK_SERVER?.trim(),
       ),
       reviewPrompt: startReviewPrompt(review, AsyncStorage),
-      devTools: development().developmentDevTools(onboarding),
+      devTools: development().developmentDevTools(firstRun.onboarding),
     };
   }
   const { review, ...reporting } =

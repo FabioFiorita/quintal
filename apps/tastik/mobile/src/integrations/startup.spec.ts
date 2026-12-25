@@ -115,10 +115,10 @@ test("never reuses device consent or another account's consent for sending tag n
   device.set("ai-choice:first", JSON.stringify({ enabled: true }));
   device.set("ai-choice:off", JSON.stringify({ enabled: false, aiConsent: false }));
   const choice = startIntegrations("en").aiChoice;
-  expect(await choice("off").load()).toEqual({ enabled: false, consented: false });
+  expect(await choice("off").saved()).toEqual({ enabled: false, consented: false });
   const first = choice("first");
-  expect((await first.load()).consented).toBe(false);
+  expect((await first.saved()).consented).toBe(false);
   await first.allow();
-  expect((await choice("second").load()).consented).toBe(false);
-  expect((await startIntegrations("pt-BR").aiChoice("first").load()).consented).toBe(true);
+  expect((await choice("second").saved()).consented).toBe(false);
+  expect((await startIntegrations("pt-BR").aiChoice("first").saved()).consented).toBe(true);
 });

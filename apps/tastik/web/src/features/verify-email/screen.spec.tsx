@@ -125,6 +125,6 @@ describe("confirming a new account's email", () => {
     await state.router.router.navigate({ to: "/" });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     expect(state.router.router.state.location.pathname).toBe("/welcome");
-    expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
+    expect(await state.firstRun.onboarding.saved()).toMatchObject({ step: "paywall" });
   });
 });

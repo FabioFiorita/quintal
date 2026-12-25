@@ -5,7 +5,8 @@ import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
 import { useSession, type CapshugClient, type FirstMedicineOnDevice } from "@capshug/client";
-import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
+import type { DeviceStorage } from "@quintal/api/client";
+import type { ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createDevelopmentOldAppData } from "@quintal/import/device/local";
 import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
@@ -78,7 +79,7 @@ const oldCapshugPhoneLabels = {
 export function developmentOldAppData(
   phone: OldAppData,
   importDevice: ImportOnDevice,
-  storage: ImportStorage,
+  storage: DeviceStorage,
 ) {
   const development = createDevelopmentOldAppData({
     phone,

@@ -1,4 +1,4 @@
-import { memoryStorage } from "@quintal/onboarding/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import { QueryClient } from "@tanstack/react-query";
 import type { CreateStarterList } from "@tastik/contracts";
 import { expect, test } from "vitest";
@@ -7,7 +7,7 @@ import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import {
   madeStarterListQueryOptions,
   makeSavedStarterList,
-  starterListOnDevice,
+  firstRunOnDevice,
 } from "./starter-list.ts";
 
 const groceries: CreateStarterList = {
@@ -24,7 +24,7 @@ const groceries: CreateStarterList = {
 
 function setup() {
   const client = createLocalTastikClient({ subscribed: false });
-  const device = starterListOnDevice(memoryStorage());
+  const device = firstRunOnDevice(memoryStorage()).starterList;
   return { client, device };
 }
 
@@ -71,8 +71,8 @@ test("a starter list the account made and then deleted is forgotten, not made ag
 
 test("a saved list that no longer reads is dropped", async () => {
   const storage = memoryStorage();
-  await storage.setItem("onboarding.tastik_first_run.starter_list", "{ not json");
-  expect(await starterListOnDevice(storage).saved()).toBeNull();
+  storage.setItem("onboarding.tastik_first_run.starter_list", "{ not json");
+  expect(await firstRunOnDevice(storage).starterList.saved()).toBeNull();
 });
 
 test("a list the account can never make is forgotten instead of tried on every open", async () => {

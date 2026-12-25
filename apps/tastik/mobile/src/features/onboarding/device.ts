@@ -1,4 +1,4 @@
-import { useKeptOnDevice } from "@quintal/onboarding/client";
+import { useKeptOnDevice } from "@quintal/api/client";
 import { useIntegrations } from "../../integrations/provider.ts";
 
 export function useSavedOnboarding() {

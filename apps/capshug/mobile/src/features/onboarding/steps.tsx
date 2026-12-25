@@ -30,7 +30,7 @@ import { NameSuggestions } from "../medicine-form/name-suggestions.tsx";
 import { problemText } from "../medicine-form/problems.ts";
 import { problemsOf, useFirstRun } from "./first-run.tsx";
 import { howOftenTitle } from "./copy.ts";
-import type { FirstRunFlow } from "./flow.ts";
+import type { FirstRunFlow } from "@capshug/client";
 import {
   ForWhomScene,
   MedicineScene,

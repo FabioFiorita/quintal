@@ -1,11 +1,6 @@
+import type { DeviceStorage } from "@quintal/api/client";
 import { importEvent, type ImportEvent } from "../contracts/events.ts";
 import type { ImportAnswer, OldDataChecked } from "./offer.ts";
-
-export interface ImportStorage {
-  getItem(key: string): Promise<string | null> | string | null;
-  setItem(key: string, value: string): Promise<void> | void;
-  removeItem(key: string): Promise<void> | void;
-}
 
 interface Remembered {
   answer?: ImportAnswer;
@@ -13,7 +8,7 @@ interface Remembered {
   checked?: true;
 }
 
-export function importOnDevice(storage: ImportStorage, app: string) {
+export function importOnDevice(storage: DeviceStorage, app: string) {
   const key = (accountId: string) => `${app}.import.${accountId}`;
   async function read(accountId: string): Promise<Remembered> {
     const saved = await storage.getItem(key(accountId));

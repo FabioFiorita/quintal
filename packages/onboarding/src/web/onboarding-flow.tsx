@@ -32,7 +32,7 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
-import { useSignOuts } from "../client/saved-journey.ts";
+import { useSignOuts } from "../client/sign-outs.ts";
 import {
   headingFor,
   looseProps,

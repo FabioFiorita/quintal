@@ -185,7 +185,7 @@ describe("onboarding", () => {
     expect(document.documentElement.scrollWidth).toBe(320);
     await expect.element(button(words.continue)).not.toBeInTheDocument();
     await button(words.saveList).click();
-    expect(await state.starterList.saved()).toMatchObject({
+    expect(await state.firstRun.starterList.saved()).toMatchObject({
       name: words.listValue,
       kind: "stepper",
       items: [
@@ -209,7 +209,7 @@ describe("onboarding", () => {
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", words.confirmPosition);
     expect(state.router.router.state.location.pathname).toBe("/welcome");
-    expect(await state.onboarding.saved()).toMatchObject({
+    expect(await state.firstRun.onboarding.saved()).toMatchObject({
       step: "confirm_email",
       method: "email",
     });
@@ -220,7 +220,7 @@ describe("onboarding", () => {
     await expect
       .element(page.getByRole("progressbar"))
       .toHaveAttribute("aria-valuetext", words.plansPosition);
-    expect(await state.onboarding.saved()).toMatchObject({ step: "paywall" });
+    expect(await state.firstRun.onboarding.saved()).toMatchObject({ step: "paywall" });
 
     const toPaywall = [
       { event: "onboarding_started", properties: { flow, step_count: 11 } },
@@ -258,7 +258,7 @@ describe("onboarding", () => {
     expect(state.purchases.read()).toEqual([
       { user: expect.stringContaining(account!.account.id), planId: "$rc_annual" },
     ]);
-    expect(await state.onboarding.saved()).toBeNull();
+    expect(await state.firstRun.onboarding.saved()).toBeNull();
     expect(onboardingEvents()).toEqual([
       ...toPaywall,
       { event: "onboarding_completed", properties: { flow } },
@@ -301,7 +301,7 @@ describe("onboarding", () => {
       client.subscribe();
       await button("I already subscribed").click();
       await expect.element(heading()).toHaveTextContent("Your lists");
-      expect(await state.onboarding.saved()).toBeNull();
+      expect(await state.firstRun.onboarding.saved()).toBeNull();
       const events = state.analytics.read().map((entry) => entry.event);
       expect(events.filter((event) => event === "onboarding_completed")).toHaveLength(1);
       expect(events.indexOf("subscription_checked")).toBeGreaterThan(-1);
@@ -354,7 +354,7 @@ describe("onboarding", () => {
     await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect.element(heading()).toHaveTextContent("Every list in one place");
     expect(await client.session()).toBeNull();
-    expect(await state.onboarding.saved()).toBeNull();
+    expect(await state.firstRun.onboarding.saved()).toBeNull();
     await button("Get started").click();
     await button("Continue").click();
     await expect.element(radio("Counts and habits")).not.toBeChecked();

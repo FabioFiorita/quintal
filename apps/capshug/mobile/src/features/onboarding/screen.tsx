@@ -1,4 +1,4 @@
-import { useSession } from "@capshug/client";
+import { firstRunFlow, useSession, type FirstRunFlow } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { useSignOuts } from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
@@ -20,7 +20,6 @@ import { onboardingCopy } from "./copy.ts";
 import { useSavedOnboarding } from "./device.ts";
 import { useFirstMedicineKept } from "./first-medicine.ts";
 import { FirstRunProvider, useFirstRun } from "./first-run.tsx";
-import { firstRunFlow, type FirstRunFlow } from "./flow.ts";
 import { useShowing } from "./showing.ts";
 import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";

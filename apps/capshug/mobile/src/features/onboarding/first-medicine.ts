@@ -1,5 +1,5 @@
 import { madeFirstMedicineQueryOptions, useCapshugClient } from "@capshug/client";
-import { useKeptOnDevice } from "@quintal/onboarding/client";
+import { useKeptOnDevice } from "@quintal/api/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage, useToday } from "../../ui/index.ts";

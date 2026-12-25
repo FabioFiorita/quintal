@@ -8,7 +8,6 @@ import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { Platform } from "react-native";
-import { firstMedicineOnDevice, type FirstMedicineOnDevice } from "@capshug/client";
 import type { Locale } from "@capshug/i18n";
 import type { Haptics } from "@quintal/integrations/haptics";
 import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
@@ -21,8 +20,7 @@ import { randomUUID } from "expo-crypto";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import { phoneAlarms } from "./alarms/apple.ts";
 import { createAnalytics, eventSchemas, type Analytics } from "./analytics/events.ts";
-import { onboardingOnDevice, type OnboardingOnDevice } from "@quintal/onboarding/client";
-import { firstRunFlow } from "../features/onboarding/flow.ts";
+import { firstRunOnDevice, type FirstRunOnDevice } from "@capshug/client";
 import { createExpoNotifications } from "./notifications/expo.ts";
 import type { Notifications } from "./notifications/notifications.ts";
 import { createExpoPhotos } from "./photo-picker/expo.ts";
@@ -34,7 +32,7 @@ import { startReviewPrompt } from "./review/prompt.ts";
 import { createExpoSharing } from "./share/expo.ts";
 import type { FileSharing } from "./share/share.ts";
 
-export interface Integrations {
+export interface Integrations extends FirstRunOnDevice {
   analytics: Analytics;
   reporting: ErrorReporting;
   haptics: Haptics;
@@ -43,8 +41,6 @@ export interface Integrations {
   sharing: FileSharing;
   purchases: Purchases;
   nativeSignIn: NativeSignIn;
-  onboarding: OnboardingOnDevice;
-  firstMedicine: FirstMedicineOnDevice;
   aiChoice: AiChoices;
   notifications: Notifications;
   alarms: AlarmClock;
@@ -76,8 +72,7 @@ function keepReportingOnDevice(key: string | undefined) {
 
 export function startIntegrations(locale: Locale): Integrations {
   const key = process.env.EXPO_PUBLIC_POSTHOG_KEY;
-  const onboarding = onboardingOnDevice(AsyncStorage, firstRunFlow);
-  const firstMedicine = firstMedicineOnDevice(AsyncStorage);
+  const firstRun = firstRunOnDevice(AsyncStorage);
   const onPhone = {
     sharing: createExpoSharing(),
     purchases: startPurchases({
@@ -99,8 +94,7 @@ export function startIntegrations(locale: Locale): Integrations {
         iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
       },
     }),
-    onboarding,
-    firstMedicine,
+    ...firstRun,
     aiChoice: aiChoices(AsyncStorage),
     oldAppData: createPhoneOldAppData({ newId: () => randomUUID() }),
     importDevice: importOnDevice(AsyncStorage, "capshug"),
@@ -120,7 +114,7 @@ export function startIntegrations(locale: Locale): Integrations {
         process.env.EXPO_PUBLIC_CAPSHUG_SERVER?.trim(),
       ),
       reviewPrompt: startReviewPrompt(review, AsyncStorage),
-      devTools: development().developmentDevTools(onboarding, firstMedicine),
+      devTools: development().developmentDevTools(firstRun.onboarding, firstRun.firstMedicine),
     };
   }
   const { review, ...reporting } =

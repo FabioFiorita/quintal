@@ -1,3 +1,6 @@
+import type { DeviceStorage } from "@quintal/api/client";
+import { keptUntilSignOut } from "@quintal/onboarding/client";
+import { firstMedicineSchema } from "../medicines/first-medicine.ts";
 import { defineOnboarding, foundUsQuestion } from "@quintal/onboarding/contracts";
 
 export const firstRunFlow = defineOnboarding({
@@ -27,3 +30,12 @@ export const firstRunFlow = defineOnboarding({
 export type FirstRunFlow = typeof firstRunFlow;
 
 export type FirstRunStep = FirstRunFlow["steps"][number]["id"];
+
+export type FirstRunOnDevice = ReturnType<typeof firstRunOnDevice>;
+
+export function firstRunOnDevice(storage: DeviceStorage) {
+  return keptUntilSignOut(storage, ({ journey, value }) => ({
+    onboarding: journey(firstRunFlow),
+    firstMedicine: value("onboarding.capshug_first_run.medicine", firstMedicineSchema),
+  }));
+}

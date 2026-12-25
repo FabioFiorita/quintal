@@ -12,6 +12,7 @@ import {
 import type { z } from "zod";
 import { endCachedChanges } from "./changes.ts";
 import { endsSession, isTransient } from "./errors.ts";
+import type { DeviceStorage } from "./kept-on-device.ts";
 import {
   checkSession,
   forgetStoredCopy,
@@ -21,12 +22,6 @@ import {
 
 const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
 const quietRetries = 2;
-
-export interface OfflineStorage {
-  getItem(key: string): string | null | Promise<string | null>;
-  setItem(key: string, value: string): void | Promise<void>;
-  removeItem(key: string): void | Promise<void>;
-}
 
 export interface KeptQueries {
   readonly all?: z.ZodType;
@@ -204,7 +199,7 @@ function restoredCache<Client>(product: OfflineProduct<Client>, text: string): P
 
 export type KeepOffline = (
   queryClient: QueryClient,
-  storage: OfflineStorage,
+  storage: DeviceStorage,
   options?: { throttleTime?: number },
 ) => Promise<() => void>;
 
@@ -220,7 +215,7 @@ export function offlineClient<Client>(product: OfflineProduct<Client>) {
 
 async function keepProductOffline<Client>(
   queryClient: QueryClient,
-  storage: OfflineStorage,
+  storage: DeviceStorage,
   product: OfflineProduct<Client>,
   throttleTime: number,
 ) {

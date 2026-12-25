@@ -1,3 +1,4 @@
+import type { DeviceStorage } from "@quintal/api/client";
 import type { OldAppData, OldFileContents, OldRow, OldSettings } from "./old-app-data.ts";
 
 export interface OldAppFixture {
@@ -53,11 +54,6 @@ export function createLocalOldAppData(start: OldAppFixture = noOldApp) {
 
 export type LocalOldAppData = ReturnType<typeof createLocalOldAppData>;
 
-export interface ChoiceStorage {
-  getItem(key: string): Promise<string | null> | string | null;
-  setItem(key: string, value: string): Promise<void> | void;
-}
-
 export const fromThisPhone = "this-phone";
 
 export function createDevelopmentOldAppData<Phone extends string>({
@@ -68,7 +64,7 @@ export function createDevelopmentOldAppData<Phone extends string>({
 }: {
   phone: OldAppData;
   fixtures: Readonly<Record<Phone, OldAppFixture>>;
-  storage: ChoiceStorage;
+  storage: DeviceStorage;
   key: string;
 }) {
   const local = createLocalOldAppData();

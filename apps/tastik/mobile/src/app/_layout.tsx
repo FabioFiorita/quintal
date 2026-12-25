@@ -11,7 +11,6 @@ import {
   TastikClientProvider,
   useSession,
 } from "@tastik/client";
-import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
@@ -56,8 +55,7 @@ followNetwork();
 const { client, server, keepsData, versionGate } = startClient(locale);
 
 const queryClient = createTastikQueryClient(client);
-forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
-forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.starterList);
+integrations.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 onUnseenRemovalFailure(queryClient, (error) => {
   const t = translator(locale);
