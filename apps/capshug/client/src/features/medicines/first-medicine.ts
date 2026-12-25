@@ -6,25 +6,20 @@ import {
   type CreatePerson,
   type Medicine,
 } from "@capshug/contracts";
-import { startCachedChange } from "@quintal/api/client";
-import { keptOnDevice, type DeviceStorage, type KeptOnDevice } from "@quintal/onboarding/client";
+import { startCachedChange, type KeptOnDevice } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { CapshugApiError } from "../../product.ts";
 import { peopleKey } from "../people/keys.ts";
 import { placeMedicines, refreshMedicinesAndDays } from "./keys.ts";
 
-const firstMedicineSchema = createMedicineSchema.safeExtend({
+export const firstMedicineSchema = createMedicineSchema.safeExtend({
   person: createPersonSchema.optional(),
 });
 
 export type FirstMedicine = CreateMedicine & { person?: CreatePerson | undefined };
 
 export type FirstMedicineOnDevice = KeptOnDevice<FirstMedicine>;
-
-export function firstMedicineOnDevice(storage: DeviceStorage): FirstMedicineOnDevice {
-  return keptOnDevice(storage, "onboarding.capshug_first_run.medicine", firstMedicineSchema);
-}
 
 function startingFrom(input: CreateMedicine, today: string): CreateMedicine {
   return {

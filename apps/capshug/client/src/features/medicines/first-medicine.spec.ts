@@ -1,8 +1,9 @@
 import type { CreateMedicine } from "@capshug/contracts";
-import { memoryStorage } from "@quintal/onboarding/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import { expect, test } from "vitest";
 import { createLocalCapshugClient } from "./adapters/local.ts";
-import { firstMedicineOnDevice, makeSavedFirstMedicine } from "./first-medicine.ts";
+import { firstRunOnDevice } from "../onboarding/flow.ts";
+import { makeSavedFirstMedicine } from "./first-medicine.ts";
 
 const losartana: CreateMedicine = {
   id: "00000000-0000-4000-8000-0000000000b1",
@@ -27,8 +28,8 @@ function setup() {
     subscribed: false,
     now: () => "2026-12-08T12:00:00.000Z",
   });
-  const device = firstMedicineOnDevice(memoryStorage());
-  return { client, device };
+  const { firstMedicine } = firstRunOnDevice(memoryStorage());
+  return { client, device: firstMedicine };
 }
 
 test("after the first plan, the medicine set up in the first run is made once, from today, and forgotten on the phone", async () => {

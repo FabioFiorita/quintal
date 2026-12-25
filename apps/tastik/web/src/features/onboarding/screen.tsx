@@ -1,5 +1,5 @@
 import { VerifyEmailScreen } from "@quintal/auth/web";
-import { useKeptOnDevice } from "@quintal/onboarding/client";
+import { useKeptOnDevice } from "@quintal/api/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   OnboardingFlow,

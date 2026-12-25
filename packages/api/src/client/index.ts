@@ -19,12 +19,17 @@ export {
   type KeepOffline,
   type OfflineQueries,
   type OfflineQueryClientOptions,
-  type OfflineStorage,
   type QueuedChange,
   waitsOnThePhone,
 } from "./offline.ts";
 export { followChanges } from "./follow-changes.ts";
 export { keepCurrent } from "./keep-current.ts";
+export {
+  keptOnDevice,
+  useKeptOnDevice,
+  type DeviceStorage,
+  type KeptOnDevice,
+} from "./kept-on-device.ts";
 export { useIsOffline } from "./online.ts";
 export { removesRows, savesPreferences } from "./shown-at-once.ts";
 export { useChangesWaiting } from "./waiting.ts";

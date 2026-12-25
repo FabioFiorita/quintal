@@ -3,7 +3,7 @@ import { reachedAccount } from "@quintal/onboarding/contracts";
 import { usePathname } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { entryDecision, ErrorState, useLanguage } from "../../ui/index.ts";
-import { firstRunFlow } from "../onboarding/flow.ts";
+import { firstRunFlow } from "@capshug/client";
 import { useSavedOnboarding } from "../onboarding/device.ts";
 import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
 import { useCapshugImport } from "../import/offer.ts";

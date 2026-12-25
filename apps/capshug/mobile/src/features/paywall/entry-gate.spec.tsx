@@ -7,7 +7,8 @@ import {
 } from "@capshug/client";
 import { localPassword } from "@quintal/auth/client/local";
 import { importOnDevice } from "@quintal/import/client";
-import { memoryStorage, type DeviceStorage } from "@quintal/onboarding/client";
+import type { DeviceStorage } from "@quintal/api/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import { forgetRouterNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import type { LocalCapshugClient } from "@capshug/client/local";
 import { useState } from "react";

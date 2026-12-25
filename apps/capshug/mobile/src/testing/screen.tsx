@@ -1,4 +1,6 @@
 import { importOnDevice } from "@quintal/import/client";
+import type { DeviceStorage } from "@quintal/api/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
@@ -10,10 +12,10 @@ import { createLocalStoreReview } from "@quintal/integrations/review/local";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import {
   CapshugClientProvider,
-  firstMedicineOnDevice,
   sessionQueryOptions,
   useSession,
   type FirstMedicine,
+  firstRunOnDevice,
 } from "@capshug/client";
 import {
   createLocalCapshugClient,
@@ -27,12 +29,6 @@ import {
 } from "@quintal/auth/native-sign-in/local";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoices, type AiChoice } from "@quintal/ai/client";
-import {
-  forgetJourneyOnSignOut,
-  memoryStorage,
-  onboardingOnDevice,
-  type DeviceStorage,
-} from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -45,7 +41,6 @@ import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx
 import { ChosenPersonProvider } from "../features/people/chosen.tsx";
 import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { createAnalytics } from "../integrations/analytics/events.ts";
-import { firstRunFlow } from "../features/onboarding/flow.ts";
 import {
   createLocalNotifications,
   type LocalNotificationsOptions,
@@ -125,9 +120,9 @@ export function useTestScreen() {
       labels: localPaywallLabels(locale),
       onBought: client.subscribe,
     });
-    const onboarding = onboardingOnDevice(memoryStorage(), firstRunFlow);
+    const firstRun = firstRunOnDevice(memoryStorage());
+    const { onboarding, firstMedicine } = firstRun;
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
-    const firstMedicine = firstMedicineOnDevice(memoryStorage());
     if (firstMedicineKept) await firstMedicine.save(firstMedicineKept);
     const choices = aiChoices(phone);
     const accountAiChoice = choices((await client.session())?.account.id);
@@ -143,8 +138,7 @@ export function useTestScreen() {
     const queryClient = createAppQueryClient(client);
     const { queries } = queryClient.getDefaultOptions();
     queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
-    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
-    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, firstMedicine);
+    firstRun.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
     const storeReview = createLocalStoreReview();
     const clock = { today: new Date() };
     const prompt = startReviewPrompt(storeReview.review, memoryStorage(), () => clock.today);
@@ -159,8 +153,7 @@ export function useTestScreen() {
       photos: photos.photos,
       sharing: sharing.sharing,
       purchases: purchases.purchases,
-      onboarding,
-      firstMedicine,
+      ...firstRun,
       aiChoice: choices,
       notifications: notifications.notifications,
       alarms: alarms.clock,

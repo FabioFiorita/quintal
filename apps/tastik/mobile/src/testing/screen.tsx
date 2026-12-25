@@ -12,18 +12,13 @@ import {
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { aiChoices, type AiChoice } from "@quintal/ai/client";
 import { importOnDevice } from "@quintal/import/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import { createLocalOldAppData, noOldApp, type OldAppFixture } from "@quintal/import/device/local";
-import {
-  forgetJourneyOnSignOut,
-  memoryStorage,
-  onboardingOnDevice,
-} from "@quintal/onboarding/client";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   createTastikQueryClient,
   sessionQueryOptions,
-  starterListOnDevice,
-  tastikOnboarding,
+  firstRunOnDevice,
   TastikClientProvider,
   useLists,
   useSession,
@@ -104,9 +99,9 @@ export function useTestScreen() {
     });
     const files = createLocalFiles();
     const speech = createLocalSpeech(speechOptions);
-    const onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
+    const firstRun = firstRunOnDevice(memoryStorage());
+    const { onboarding, starterList } = firstRun;
     if (onboardingLeftAt) await onboarding.save(onboardingLeftAt);
-    const starterList = starterListOnDevice(memoryStorage());
     if (starterListLeft) await starterList.save(starterListLeft);
     const choices = aiChoices(memoryStorage());
     const deviceAiChoice = choices((await client.session())?.account.id);
@@ -124,8 +119,7 @@ export function useTestScreen() {
       oldAppData: oldAppData.data,
       importDevice,
       nativeSignIn: nativeSignIn.nativeSignIn,
-      onboarding,
-      starterList,
+      ...firstRun,
       aiChoice: choices,
       speech: speech.speech,
       analytics: analytics.analytics,
@@ -145,8 +139,7 @@ export function useTestScreen() {
     const queryClient = createTastikQueryClient(client);
     const { queries } = queryClient.getDefaultOptions();
     queryClient.setDefaultOptions({ queries: { ...queries, retry: false } });
-    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, onboarding);
-    forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, starterList);
+    firstRun.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
     render(
       <LanguageProvider locale={locale}>
         <IntegrationsProvider integrations={integrations}>

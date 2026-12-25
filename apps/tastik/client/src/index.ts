@@ -23,12 +23,7 @@ export {
   type AttachmentBadge,
   type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";
-export {
-  endsSession,
-  useEditConflict,
-  useIsOffline,
-  type OfflineStorage,
-} from "@quintal/api/client";
+export { endsSession, useEditConflict, useIsOffline } from "@quintal/api/client";
 export {
   createTastikQueryClient,
   keepOffline,
@@ -58,8 +53,8 @@ export { useDeleteList, useDeleteOpenList } from "./features/lists/delete-list.t
 export { useListChat, type ListChatTurn } from "./features/lists/list-chat.ts";
 export {
   madeStarterListQueryOptions,
-  starterListOnDevice,
-  type StarterListOnDevice,
+  firstRunOnDevice,
+  type FirstRunOnDevice,
 } from "./features/onboarding/starter-list.ts";
 export type { DraftItem, StarterListDraft } from "./features/onboarding/starter-list-draft.ts";
 export {

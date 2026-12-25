@@ -2,14 +2,9 @@ import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoices, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { socialProviders } from "@quintal/auth/contracts";
-import { memoryStorage, onboardingOnDevice } from "@quintal/onboarding/client";
+import { memoryStorage } from "@quintal/api/client/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
-import {
-  createTastikQueryClient,
-  starterListOnDevice,
-  tastikOnboarding,
-  type StarterListOnDevice,
-} from "@tastik/client";
+import { createTastikQueryClient, firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { CreateStarterList } from "@tastik/contracts";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
 import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
@@ -40,8 +35,7 @@ export function useTestApp(width: number) {
     router: ReturnType<typeof createTastikRouter>;
     opened: string[];
     left: string[];
-    onboarding: ReturnType<typeof onboardingOnDevice>;
-    starterList: StarterListOnDevice;
+    firstRun: FirstRunOnDevice;
     aiChoice: AiChoiceOnDevice;
   };
 
@@ -49,8 +43,7 @@ export function useTestApp(width: number) {
     await page.viewport(width, 800);
     state.analytics = createLocalAnalytics();
     state.errors = createLocalErrorReporting(errorContextSchema);
-    state.onboarding = onboardingOnDevice(memoryStorage(), tastikOnboarding);
-    state.starterList = starterListOnDevice(memoryStorage());
+    state.firstRun = firstRunOnDevice(memoryStorage());
     state.container = document.createElement("div");
     document.body.append(state.container);
     state.root = createRoot(state.container);
@@ -109,8 +102,8 @@ export function useTestApp(width: number) {
       aiChoice?: AiChoice;
     } = {},
   ) {
-    if (onboardingLeftAt) void state.onboarding.save(onboardingLeftAt);
-    if (starterListLeft) void state.starterList.save(starterListLeft);
+    if (onboardingLeftAt) void state.firstRun.onboarding.save(onboardingLeftAt);
+    if (starterListLeft) void state.firstRun.starterList.save(starterListLeft);
     state.root.unmount();
     state.root = createRoot(state.container);
     state.client = createLocalTastikClient({
@@ -165,8 +158,7 @@ export function useTestApp(width: number) {
       {
         client: state.client,
         queryClient,
-        onboarding: state.onboarding,
-        starterList: state.starterList,
+        ...state.firstRun,
         leave: (address) => state.left.push(address),
         signInProviders: desktop && !signInInBrowser ? [] : socialProviders,
         signInInBrowser,

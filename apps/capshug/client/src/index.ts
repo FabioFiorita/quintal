@@ -7,12 +7,7 @@ export {
   createCapshugClient,
   type CapshugClientOptions,
 } from "./features/medicines/adapters/http.ts";
-export {
-  endsSession,
-  useEditConflict,
-  useIsOffline,
-  type OfflineStorage,
-} from "@quintal/api/client";
+export { endsSession, useEditConflict, useIsOffline } from "@quintal/api/client";
 export { createCapshugQueryClient, keepOffline } from "./features/offline/query-client.ts";
 export { useArchiveMedicine, useRestoreMedicine } from "./features/medicines/archive-medicine.ts";
 export { useSetCourseEnd, type SetCourseEndVariables } from "./features/medicines/course-end.ts";
@@ -57,11 +52,16 @@ export { doseChange } from "./features/doses/keys.ts";
 export { isDoseTaken, onKeptDoseLost, takenDoseTimings } from "./features/doses/dose-taken.ts";
 export { addedMedicineVia } from "./features/medicines/medicine-added.ts";
 export {
-  firstMedicineOnDevice,
   madeFirstMedicineQueryOptions,
   type FirstMedicine,
   type FirstMedicineOnDevice,
 } from "./features/medicines/first-medicine.ts";
+export {
+  firstRunFlow,
+  firstRunOnDevice,
+  type FirstRunFlow,
+  type FirstRunOnDevice,
+} from "./features/onboarding/flow.ts";
 export { useSkipDoses } from "./features/doses/skip-doses.ts";
 export { useTakeAsNeeded, type TakeAsNeededVariables } from "./features/doses/take-as-needed.ts";
 export { useDosesWaiting, useRecordingDose } from "./features/doses/waiting.ts";

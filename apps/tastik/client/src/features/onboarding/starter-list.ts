@@ -1,19 +1,30 @@
-import { keptOnDevice, type DeviceStorage, type KeptOnDevice } from "@quintal/onboarding/client";
+import { keptUntilSignOut } from "@quintal/onboarding/client";
 import {
   createStarterListSchema,
   type CreateStarterList,
   type ListDetail,
 } from "@tastik/contracts";
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
+import {
+  settleCachedQuery,
+  startCachedChange,
+  type DeviceStorage,
+  type KeptOnDevice,
+} from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { TastikApiError } from "../../product.ts";
+import { tastikOnboarding } from "./flow.ts";
 import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
 
 export type StarterListOnDevice = KeptOnDevice<CreateStarterList>;
 
-export function starterListOnDevice(storage: DeviceStorage): StarterListOnDevice {
-  return keptOnDevice(storage, "onboarding.tastik_first_run.starter_list", createStarterListSchema);
+export type FirstRunOnDevice = ReturnType<typeof firstRunOnDevice>;
+
+export function firstRunOnDevice(storage: DeviceStorage) {
+  return keptUntilSignOut(storage, ({ journey, value }) => ({
+    onboarding: journey(tastikOnboarding),
+    starterList: value("onboarding.tastik_first_run.starter_list", createStarterListSchema),
+  }));
 }
 
 const madeElsewhere = new Set(["starter_list_made", "id_taken"]);

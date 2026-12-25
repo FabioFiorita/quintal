@@ -1,15 +1,9 @@
 import { socialProviders } from "@quintal/auth/contracts";
 import { pickLocale } from "@quintal/i18n/locales";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
-import { onboardingOnDevice } from "@quintal/onboarding/client";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
-import {
-  createTastikQueryClient,
-  keepOffline,
-  starterListOnDevice,
-  tastikOnboarding,
-} from "@tastik/client";
+import { createTastikQueryClient, keepOffline, firstRunOnDevice } from "@tastik/client";
 import { onlineManager } from "@tanstack/react-query";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
@@ -30,12 +24,10 @@ const integrations = await startIntegrations({ locale, onLocalPurchase: subscrib
 const queryClient = createTastikQueryClient(client);
 const askedToUpdate = versionGate ? [versionGate.whenRequired] : [];
 if (keepsData) await Promise.race([keepOffline(queryClient, localStorage), ...askedToUpdate]);
-const onboarding = onboardingOnDevice(localStorage, tastikOnboarding);
 const router = createTastikRouter(integrations, locale, {
   client,
   queryClient,
-  onboarding,
-  starterList: starterListOnDevice(localStorage),
+  ...firstRunOnDevice(localStorage),
   leave: (address) => window.location.assign(address),
   signInProviders: window.tastikDesktop && !window.tastikDesktop.signIn ? [] : socialProviders,
   signInInBrowser: window.tastikDesktop?.signIn,

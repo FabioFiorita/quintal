@@ -2,7 +2,7 @@ import type { DoseUnit, DoseVerb } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import type { OnboardingCopy } from "@quintal/onboarding/mobile";
 import type { Repetition } from "../medicine-form/draft.ts";
-import type { FirstRunFlow } from "./flow.ts";
+import type { FirstRunFlow } from "@capshug/client";
 import { troubleReplies } from "./replies.ts";
 
 export interface CopyFacts {

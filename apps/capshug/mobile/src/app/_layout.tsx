@@ -10,7 +10,6 @@ import {
   useSession,
 } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
-import { forgetJourneyOnSignOut } from "@quintal/onboarding/client";
 import { translator } from "@capshug/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
@@ -61,12 +60,7 @@ const { client, server, keepsData, versionGate } = startClient(
   locale,
 );
 const queryClient = createAppQueryClient(client);
-forgetJourneyOnSignOut(queryClient, sessionQueryOptions(client).queryKey, integrations.onboarding);
-forgetJourneyOnSignOut(
-  queryClient,
-  sessionQueryOptions(client).queryKey,
-  integrations.firstMedicine,
-);
+integrations.forgetOnSignOut(queryClient, sessionQueryOptions(client).queryKey);
 const restored = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
 listenForReminders({
   notifications: integrations.notifications,

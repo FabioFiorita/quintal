@@ -19,6 +19,7 @@
     "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
+    "@quintal/api": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "zod": "catalog:"

@@ -5,12 +5,11 @@ import {
   sessionQueryOptions,
   TastikApiError,
   TastikClientProvider,
-  type StarterListOnDevice,
+  type FirstRunOnDevice,
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
 import type { BrowserSignIn } from "@quintal/auth/web";
-import { forgetJourneyOnSignOut, type OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -56,11 +55,9 @@ declare module "@tanstack/react-router" {
 
 export type TastikRouter = ReturnType<typeof createTastikRouter>;
 
-export interface TastikServices {
+export interface TastikServices extends FirstRunOnDevice {
   client: TastikClient;
   queryClient: QueryClient;
-  onboarding: OnboardingOnDevice;
-  starterList: StarterListOnDevice;
   leave: (address: string) => void;
   signInProviders: readonly SocialProvider[];
   signInInBrowser?: BrowserSignIn;
@@ -185,8 +182,7 @@ export function createTastikRouter(
   }
   forgetLastListOnceGone(context);
   const session = sessionQueryOptions(context.client).queryKey;
-  forgetJourneyOnSignOut(context.queryClient, session, context.onboarding);
-  forgetJourneyOnSignOut(context.queryClient, session, context.starterList);
+  context.forgetOnSignOut(context.queryClient, session);
   let signedIn = context.queryClient.getQueryData(session) != null;
   context.queryClient.getQueryCache().subscribe((event) => {
     if (event.type !== "updated") return;

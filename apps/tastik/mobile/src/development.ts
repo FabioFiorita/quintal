@@ -10,7 +10,8 @@ import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
 import { developmentNativeSignIn as pretendWhereMissing } from "@quintal/auth/native-sign-in/local";
 import { randomUUID } from "expo-crypto";
-import type { ImportOnDevice, ImportStorage } from "@quintal/import/client";
+import type { DeviceStorage } from "@quintal/api/client";
+import type { ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createDevelopmentOldAppData } from "@quintal/import/device/local";
 import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
@@ -59,7 +60,7 @@ const oldTastikPhoneLabels = {
 export function developmentOldAppData(
   phone: OldAppData,
   importDevice: ImportOnDevice,
-  storage: ImportStorage,
+  storage: DeviceStorage,
 ) {
   const development = createDevelopmentOldAppData({
     phone,
