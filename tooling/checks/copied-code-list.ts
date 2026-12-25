@@ -72,12 +72,6 @@ export const copiesToRemove: readonly { files: readonly [string, string] }[] = [
       "apps/tastik/mobile/src/features/settings/app.ts",
     ],
   },
-  {
-    files: [
-      "apps/capshug/contracts/src/imports/schemas.ts",
-      "apps/capshug/server/src/features/imports/domain.ts",
-    ],
-  },
   { files: ["apps/capshug/server/src/app.ts", "apps/tastik/server/src/app.ts"] },
   { files: ["apps/capshug/i18n/src/legal.ts", "apps/tastik/site/src/features/legal/sections.ts"] },
   {

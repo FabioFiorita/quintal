@@ -1,7 +1,7 @@
+import type { Refill } from "@capshug/contracts";
 import { and, asc, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { MedicinesError, type MedicineStore, type StockMovement } from "../domain.ts";
-import type { Refill } from "../medicine.pure.ts";
 import { insertWhen, ofPerson, ownedBy } from "../statements/store.ts";
 import { medicines, refillColumns, stockMovements } from "../tables.ts";
 

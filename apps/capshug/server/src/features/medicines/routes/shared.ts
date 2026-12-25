@@ -5,7 +5,6 @@ import {
   hasBasicTracking,
   hasImportedMedicines,
   limits,
-  type Badge,
   medicineSchema,
   scheduleErrorCodes,
   type ApiErrorCode,
@@ -38,15 +37,14 @@ import type { ReminderStore } from "../../reminders/domain.ts";
 import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
 import { MedicinesError, type MedicineState, type MedicineStore } from "../domain.ts";
-import { medicineRules } from "../rules.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies {
   medicines: MedicineStore;
   doses: DoseStore;
   reminders: ReminderStore;
-  achievements: AchievementStore<Badge>;
-  rhythm: RhythmStore<Badge>;
-  imports: ImportStore<Badge>;
+  achievements: AchievementStore;
+  rhythm: RhythmStore;
+  imports: ImportStore;
   push: PushSender;
   waitUntil: (work: Promise<unknown>) => void;
   catalog: MedicineCatalog;
@@ -127,7 +125,7 @@ export async function medicinesContext(
   return createDosesContext({
     store: env.medicines,
     doses: env.doses,
-    rules: medicineRules,
+    limits,
     accountId,
     ...(medicineLimit === undefined ? {} : { medicineLimit }),
     now: env.now,

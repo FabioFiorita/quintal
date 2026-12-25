@@ -5,12 +5,12 @@ import {
   dosesSince,
   nextPlanAt,
   selfPerson,
-  type Person,
+  type OwnedPerson,
 } from "../medicines/domain.ts";
 import { nextDailyNoticeAt } from "../reminders/notices.pure.ts";
 import { nextMonthSummaryAt } from "../rhythm/months.pure.ts";
 
-export async function moveToTimeZone(context: DosesContext, person: Person, timeZone: string) {
+export async function moveToTimeZone(context: DosesContext, person: OwnedPerson, timeZone: string) {
   if (person.timeZone === timeZone) return;
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now), person.id);

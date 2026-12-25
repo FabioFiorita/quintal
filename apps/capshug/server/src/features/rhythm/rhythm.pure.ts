@@ -1,46 +1,16 @@
+import type { DayCompleteness, Rhythm, RhythmDay, RhythmMedicine } from "@capshug/contracts";
 import { addDays } from "../medicines/occurrences.pure.ts";
 import type { ReportMedicineFacts, SettledDose } from "../reports/report.pure.ts";
 
 export const rhythmCalendarDays = 84;
 export const monthComparisonMinimumDoses = 10;
 
-export type DayCompleteness = "all" | "some" | "none" | "nothingDue";
-
-export interface RhythmDay {
-  date: string;
-  due: number;
-  taken: number;
-  completeness: DayCompleteness;
-}
-
-export interface RhythmMedicine {
-  medicineId: string;
-  name: string;
-  color: ReportMedicineFacts["color"];
-  onTimePercent: number;
-  difference: number | null;
-}
-
-export interface Rhythm {
-  today: string;
-  timeZone: string | null;
-  countsFrom: string | null;
-  streak: { current: number; longest: number };
-  onTimePercent: number | null;
-  takenTotal: number;
-  calendar: RhythmDay[];
-  months: MonthSpans & { byMedicine: RhythmMedicine[] };
-}
-
 export interface DateSpan {
   fromDate: string;
   toDate: string;
 }
 
-export interface MonthSpans {
-  thisMonth: DateSpan;
-  lastMonth: DateSpan;
-}
+type MonthSpans = Omit<Rhythm["months"], "byMedicine">;
 
 function shiftMonth(date: string, months: number) {
   const [year = 1970, month = 1] = date.split("-").map(Number);

@@ -1,4 +1,3 @@
-import type { Badge } from "@capshug/contracts";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { doses } from "../doses/tables.ts";
@@ -7,7 +6,7 @@ import type { TakenDose } from "../reports/domain.ts";
 import type { AchievementStore } from "./domain.ts";
 import { achievements } from "./tables.ts";
 
-export function achievementStore(binding: D1Database): AchievementStore<Badge> {
+export function achievementStore(binding: D1Database): AchievementStore {
   const db = drizzle(binding);
 
   return {

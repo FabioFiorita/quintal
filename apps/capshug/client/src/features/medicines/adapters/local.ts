@@ -1,35 +1,25 @@
 import {
-  badgeTargets,
   basicMedicineLimit,
   catalogMedicinesSchema,
   catalogSearchSchema,
   courseEndSchema,
   createMedicineSchema,
-  deleteReopens,
-  doseTiming,
-  doseVerb,
-  doseWindows,
   editRefillSchema,
-  inListOrder,
-  isRunningLow,
   limits,
   medicineActivitySchema,
   medicineInfoSchema,
   medicineSchema,
   medicinesSchema,
-  newMedicineDefaults,
   pauseMedicineSchema,
   remindersStopAt,
-  runsOut,
   stockMovementInputSchema,
-  takeWindow,
   timeZoneSchema,
-  unitFits,
-  unitForForm,
   updateMedicineSchema,
   type ChapterFact,
   type CourseEnd,
   type CreateMedicine,
+  type DeviceLanguage,
+  type DoseChanges,
   type EditRefill,
   type PauseMedicine,
   type StockMovementInput,
@@ -59,9 +49,7 @@ import {
   suggestCatalogMedicines,
   unlockChapters,
   updateMedicine,
-  type DoseChanges,
   type MonthSummary,
-  type RhythmLanguage,
 } from "@capshug/server/domain";
 import { localControls, stopIfAborted } from "@quintal/api/client/local";
 import { localAccount } from "@quintal/auth/client/local";
@@ -124,31 +112,18 @@ function localSession(options: LocalCapshugClientOptions) {
   const devicesContext = { reminders: db.deviceStore, accountId: localAccountId, now };
   const drafts = localDraftModel(now);
   const writer = localChapterModel();
-  const language = (): RhythmLanguage =>
+  const language = (): DeviceLanguage =>
     options.language?.().toLowerCase().startsWith("pt") ? "pt-BR" : "en";
   const catalog = createLocalCatalog(options.catalog ?? catalogSample);
   const context = createDosesContext({
     store: db.medicineStore,
     doses: db.doseStore,
-    rules: {
-      limits,
-      unitFits,
-      unitForForm,
-      newMedicineDefaults,
-      doseWindows,
-      doseTiming,
-      takeWindow,
-      deleteReopens,
-      inListOrder,
-      isRunningLow,
-      runsOut,
-      doseVerb,
-    },
+    limits,
     accountId: localAccountId,
     now,
     newId,
   });
-  const achievementsContext = { ...context, achievements: db.achievementStore, badgeTargets };
+  const achievementsContext = { ...context, achievements: db.achievementStore };
   const preferencesContext = { ...context, reminders: db.preferenceStore };
   const importsContext = { ...context, imports: db.importStore };
 

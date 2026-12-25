@@ -11,7 +11,7 @@ import {
   suggestedStart,
   suggestionsGiven,
   type CatalogMatch,
-  type CatalogMedicine,
+  type SuggestedMedicine,
   type Leaflet,
   type MedicineCatalog,
 } from "./catalog.pure.ts";
@@ -143,7 +143,7 @@ export function createLocalCatalog(entries: readonly CatalogEntry[] = [losartana
             }
           : null;
       },
-      async suggest(typed, region = "BR"): Promise<CatalogMedicine[]> {
+      async suggest(typed, region = "BR"): Promise<SuggestedMedicine[]> {
         const start = suggestedStart(typed);
         if (local.unreachable || start === null) return [];
         return suggestions(inRegion(region), start).map((entry) => ({

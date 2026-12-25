@@ -1,3 +1,10 @@
+import type {
+  LegacyImportPlan,
+  LegacyImportReceipt,
+  LegacyMedicine,
+  StockMovementKind,
+} from "@capshug/contracts";
+import { toThousandths } from "@capshug/contracts/rules";
 import { doseMovement, type DosesContext } from "../doses/domain.ts";
 import { missedAfter, type DoseRecord } from "../doses/plan.pure.ts";
 import {
@@ -5,80 +12,18 @@ import {
   MedicinesError,
   reviseSchedules,
   selfPerson,
-  type AlertKind,
-  type DoseUnit,
-  type MedicineColor,
-  type MedicineForm,
   type MedicineRecord,
-  type MedicineStatus,
+  type OwnedPerson,
   type Pause,
-  type Person,
-  type ScheduleInput,
   type ScheduleRevision,
 } from "../medicines/domain.ts";
 import { localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
-
-export type LegacySourceVersion = "4.x" | "5.x";
-
-export interface LegacyImportReceipt {
-  importedAt: string;
-  sourceVersion: LegacySourceVersion;
-  medicinesCount: number;
-  schedulesCount: number;
-  dosesCount: number;
-  refillsCount: number;
-  badgesCount: number;
-}
-
-export interface PlannedDose {
-  scheduleId: string | null;
-  dueAt: string;
-  amount: number;
-  status: "taken" | "skipped" | "missed";
-  takenAt: string | null;
-}
-
-export interface PlannedRefill {
-  quantity: number;
-  priceCents: number | null;
-  currency: string | null;
-  occurredAt: string;
-}
-
-export interface PlannedMedicine {
-  name: string;
-  activeIngredient: string | null;
-  strength: string | null;
-  form: MedicineForm;
-  unit: DoseUnit;
-  color: MedicineColor;
-  notes: string;
-  alert: AlertKind;
-  lowStockDays: number;
-  catalogCode: string | null;
-  status: MedicineStatus;
-  pausedUntil: string | null;
-  courseEndsAt: string | null;
-  courseEndsAtStock: number | null;
-  stock: number | null;
-  schedules: ScheduleInput[];
-  doses: PlannedDose[];
-  refills: PlannedRefill[];
-  createdAt: string;
-}
-
-export interface LegacyImportPlan<Badge extends string> {
-  sourceVersion: LegacySourceVersion;
-  timeZone: string | undefined;
-  medicines: PlannedMedicine[];
-  badges: { badge: Badge; earnedAt: string }[];
-}
 
 export type ImportedDose = Omit<DoseRecord, "label">;
 
 export interface ImportedMovement {
   id: string;
-  kind: "refill" | "adjust" | "dose";
+  kind: StockMovementKind;
   quantity: number;
   doseId: string | null;
   priceCents: number | null;
@@ -94,23 +39,21 @@ export interface ImportedMedicine {
   movements: ImportedMovement[];
 }
 
-export interface ImportStore<Badge extends string> {
+export interface ImportStore {
   receipt(accountId: string): Promise<LegacyImportReceipt | undefined>;
   saveImport(
     accountId: string,
     receipt: LegacyImportReceipt,
     medicines: ImportedMedicine[],
-    badges: { badge: Badge; earnedAt: string }[],
+    badges: LegacyImportPlan["badges"],
   ): Promise<"saved" | "already_imported">;
 }
 
-export interface ImportsContext<Badge extends string> extends DosesContext {
-  imports: ImportStore<Badge>;
+export interface ImportsContext extends DosesContext {
+  imports: ImportStore;
 }
 
-const thousandths = (value: number) => Math.round(value * 1000) / 1000;
-
-function pauseOf(context: DosesContext, planned: PlannedMedicine, since: string, now: string) {
+function pauseOf(context: DosesContext, planned: LegacyMedicine, since: string, now: string) {
   if (planned.status === "archived") {
     const pause = { id: context.newId(), startsAt: since, endsAt: null };
     return { status: "archived" as const, pause };
@@ -125,7 +68,7 @@ function pauseOf(context: DosesContext, planned: PlannedMedicine, since: string,
 function importedDoses(
   context: DosesContext,
   medicineId: string,
-  planned: PlannedMedicine,
+  planned: LegacyMedicine,
   revisions: Map<string, ScheduleRevision>,
   timeZone: string,
 ): ImportedDose[] {
@@ -174,7 +117,7 @@ function importedDoses(
 
 function stockMovements(
   context: DosesContext,
-  planned: PlannedMedicine,
+  planned: LegacyMedicine,
   doses: ImportedDose[],
   now: string,
 ): ImportedMovement[] {
@@ -190,7 +133,7 @@ function stockMovements(
     0,
   );
   const opening =
-    planned.stock === null ? 0 : thousandths(Math.max(planned.stock - added + taken, 0));
+    planned.stock === null ? 0 : toThousandths(Math.max(planned.stock - added + taken, 0));
   const movements: ImportedMovement[] = [];
   const adjust = (quantity: number, occurredAt: string) =>
     movements.push({
@@ -207,12 +150,12 @@ function stockMovements(
   let running = opening;
   for (const { at, refill, dose } of events) {
     if (refill) {
-      running = thousandths(running + refill.quantity);
+      running = toThousandths(running + refill.quantity);
       movements.push({ id: context.newId(), kind: "refill", doseId: null, ...refill });
       continue;
     }
     const quantity = doseMovement(planned.stock === null ? null : running, dose.amount);
-    running = thousandths(running + quantity);
+    running = toThousandths(running + quantity);
     movements.push({
       id: context.newId(),
       kind: "dose",
@@ -223,15 +166,15 @@ function stockMovements(
       occurredAt: at,
     });
   }
-  const closing = thousandths((planned.stock ?? 0) - running);
+  const closing = toThousandths((planned.stock ?? 0) - running);
   if (closing !== 0) adjust(closing, now);
   return movements;
 }
 
 function importedMedicine(
   context: DosesContext,
-  person: Person,
-  planned: PlannedMedicine,
+  person: OwnedPerson,
+  planned: LegacyMedicine,
   now: string,
 ): ImportedMedicine {
   const medicineId = context.newId();
@@ -283,24 +226,21 @@ function importedMedicine(
   };
 }
 
-export async function legacyImportReceipt<Badge extends string>(context: ImportsContext<Badge>) {
+export async function legacyImportReceipt(context: ImportsContext) {
   return (await context.imports.receipt(context.accountId)) ?? null;
 }
 
-async function firstReceipt<Badge extends string>(context: ImportsContext<Badge>) {
+async function firstReceipt(context: ImportsContext) {
   const receipt = await context.imports.receipt(context.accountId);
   if (!receipt) throw new Error("The account's legacy import receipt is missing.");
   return { ...receipt, alreadyImported: true };
 }
 
-export async function importLegacy<Badge extends string>(
-  context: ImportsContext<Badge>,
-  plan: LegacyImportPlan<Badge>,
-) {
-  const { store, imports, accountId, rules } = context;
+export async function importLegacy(context: ImportsContext, plan: LegacyImportPlan) {
+  const { store, imports, accountId, limits } = context;
   if (await imports.receipt(accountId)) return firstReceipt(context);
   const owned = await store.countMedicines(accountId);
-  if (owned + plan.medicines.length > rules.limits.medicinesPerAccount) {
+  if (owned + plan.medicines.length > limits.medicinesPerAccount) {
     throw new MedicinesError("medicine_limit_reached");
   }
   const person = await selfPerson(context, plan.timeZone);

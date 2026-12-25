@@ -1,9 +1,9 @@
+import type { RepeatUnit } from "@capshug/contracts";
+
 export interface DoseTime {
   time: string;
   amount: number;
 }
-
-export type RepeatUnit = "day" | "week" | "month" | "year";
 
 export type ScheduleRule =
   | {

@@ -2,7 +2,8 @@ import { z } from "zod";
 import { chapterMilestoneSchema, summaryMonthSchema } from "../rhythm/schemas.ts";
 import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
-import { instant, limits, timestamp } from "../medicines/schemas.ts";
+import { instant, timestamp } from "../medicines/schemas.ts";
+import { limits } from "../medicines/values.pure.ts";
 import { doseVerbs, type DoseVerb } from "../medicines/verbs.pure.ts";
 import { reportLanguages } from "../reports/schemas.ts";
 

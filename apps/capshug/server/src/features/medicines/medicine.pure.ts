@@ -1,3 +1,15 @@
+import type {
+  CourseEnd,
+  Medicine,
+  MedicineErrorCode,
+  Person,
+  Refill,
+  Schedule,
+  ScheduleErrorCode,
+  ScheduleInput,
+  StockMovementKind,
+} from "@capshug/contracts";
+import { toThousandths } from "@capshug/contracts/rules";
 import {
   missedAfter,
   planAheadDays,
@@ -5,7 +17,6 @@ import {
   type DoseRecord,
   type PlanInput,
 } from "../doses/plan.pure.ts";
-import type { DoseTiming, DoseWindows } from "../doses/status.pure.ts";
 import {
   addDays,
   localDateOf,
@@ -13,50 +24,14 @@ import {
   nextOccurrence,
   startOfDay,
   wallTimeOn,
-  type DoseTime,
-  type RepeatUnit,
   type ScheduleRule,
 } from "./occurrences.pure.ts";
 
-export type MedicineForm =
-  | "capsule"
-  | "pill"
-  | "liquid"
-  | "injection"
-  | "inhaler"
-  | "patch"
-  | "suppository"
-  | "drops"
-  | "spray"
-  | "cream"
-  | "powder";
-export type DoseVerb = "take" | "use" | "apply" | "inject";
-export type DoseUnit = "count" | "ml" | "puff" | "drop" | "spray" | "g" | "iu";
-export type MedicineColor =
-  | "red"
-  | "orange"
-  | "amber"
-  | "green"
-  | "teal"
-  | "sky"
-  | "blue"
-  | "violet"
-  | "pink"
-  | "stone";
-export type MedicineStatus = "active" | "paused" | "archived";
-export type AlertKind = "notification" | "critical" | "alarm";
-export type CreatedVia = "manual" | "photo" | "text" | "voice";
-
-export interface Person {
-  id: string;
+export interface OwnedPerson extends Pick<Person, "id" | "timeZone"> {
   accountId: string;
-  timeZone: string;
 }
 
-export interface NamedPerson extends Person {
-  name: string;
-  isSelf: boolean;
-}
+export type NamedPerson = OwnedPerson & Person;
 
 export interface DoseMove {
   id: string;
@@ -82,55 +57,16 @@ export interface TimeZoneMove {
   courseEnds: CourseEndMove[];
 }
 
-export interface PersonToPlan extends Person {
+export interface PersonToPlan extends OwnedPerson {
   hasMedicines: boolean;
 }
 
-export interface MedicineRecord {
-  id: string;
-  personId: string;
-  name: string;
-  activeIngredient: string | null;
-  strength: string | null;
-  form: MedicineForm;
-  unit: DoseUnit;
-  color: MedicineColor;
-  notes: string;
-  status: MedicineStatus;
-  alert: AlertKind;
-  lowStockDays: number;
+export interface MedicineRecord extends Omit<
+  Medicine,
+  "pause" | "stock" | "lastPrice" | "finished" | "nextDoseAt" | "schedules"
+> {
   countsStock: boolean;
-  boxSize: number | null;
-  courseEndsAt: string | null;
-  courseEndsAtStock: number | null;
-  catalogCode: string | null;
-  createdVia: CreatedVia;
-  version: number;
-  createdAt: string;
-  updatedAt: string;
 }
-
-export type ScheduleInput =
-  | {
-      id: string;
-      kind: "times";
-      startsOn: string;
-      label?: string | null;
-      times: DoseTime[];
-      every: number;
-      unit: RepeatUnit;
-      weekdays?: number[] | null;
-      cycle?: { onDays: number; offDays: number } | null;
-    }
-  | {
-      id: string;
-      kind: "interval" | "after_last";
-      startsOn: string;
-      label?: string | null;
-      everyHours: number;
-      first: DoseTime;
-    }
-  | { id: string; kind: "as_needed"; startsOn: string; label?: string | null };
 
 export interface ScheduleRevision {
   id: string;
@@ -166,95 +102,19 @@ export interface MedicineState {
 
 export interface StockMovement {
   id: string;
-  kind: "refill" | "adjust";
+  kind: Exclude<StockMovementKind, "dose">;
   quantity: number;
   priceCents: number | null;
   currency: string | null;
   occurredAt: string;
 }
 
-export interface Refill {
-  id: string;
-  medicineId: string;
-  quantity: number;
-  priceCents: number | null;
-  currency: string | null;
-  occurredAt: string;
-}
-
-export interface RefillChanges {
-  expectedQuantity?: number;
-  quantity?: number;
-  priceCents?: number | null;
-  currency?: string | null;
-  occurredAt?: string;
-}
-
-export type StockInput =
-  | {
-      id: string;
-      kind: "refill";
-      quantity: number;
-      priceCents?: number | null;
-      currency?: string | null;
-      occurredAt?: string;
-    }
-  | {
-      id: string;
-      kind: "adjust";
-      count: number;
-      expectedStock?: number | null;
-      occurredAt?: string;
-    };
-
-export interface CourseEnd {
-  courseEndsAt: string | null;
-  courseEndsAtStock: number | null;
-}
-
-export type ScheduleView = (
-  | (Extract<ScheduleRule, { kind: "times" }> & {
-      weekdays: number[] | null;
-      cycle: { onDays: number; offDays: number } | null;
-    })
-  | Exclude<ScheduleRule, { kind: "times" }>
-) & { id: string; label: string | null; effectiveFrom: string };
-
-export interface Medicine extends Omit<MedicineRecord, "countsStock"> {
-  pause: { startsAt: string; endsAt: string | null } | null;
-  stock: number | null;
-  lastPrice: { priceCents: number; currency: string } | null;
-  finished: boolean;
-  nextDoseAt: string | null;
-  schedules: ScheduleView[];
-}
+export type CourseEndValues = Omit<CourseEnd, "expected">;
 
 export type MedicinesErrorCode =
-  | "not_signed_in"
-  | "invalid_input"
-  | "too_many_changes"
-  | "too_many_searches"
-  | "time_zone_required"
-  | "person_not_found"
-  | "person_limit_reached"
-  | "medicine_not_found"
-  | "subscription_required"
-  | "medicine_limit_reached"
-  | "medicine_changed"
-  | "medicine_archived"
-  | "id_taken"
-  | "course_end_needs_stock"
-  | "pause_end_passed"
-  | "medicine_paused"
-  | "medicine_finished"
-  | "medicine_not_as_needed"
-  | "dose_not_found"
-  | "dose_changed"
-  | "refill_not_found"
-  | "device_not_found"
-  | "chapter_not_found"
-  | "month_not_found"
-  | "schedule_starts_after_course_end";
+  | Exclude<MedicineErrorCode, ScheduleErrorCode>
+  | Extract<ScheduleErrorCode, "schedule_starts_after_course_end">
+  | "subscription_required";
 
 export class MedicinesError extends Error {
   readonly code: MedicinesErrorCode;
@@ -294,38 +154,10 @@ export const statusFor: Record<MedicinesErrorCode, 400 | 401 | 402 | 404 | 409 |
   schedule_starts_after_course_end: 400,
 };
 
-export type RunsOut =
-  | { readonly kind: "ranOut" }
-  | { readonly kind: "today" }
-  | { readonly kind: "tomorrow" }
-  | { readonly kind: "inDays"; readonly days: number };
-
-export interface MedicineRules {
-  limits: { medicinesPerAccount: number; peoplePerAccount: number; recentActivity: number };
-  unitFits: (form: MedicineForm, unit: DoseUnit) => boolean;
-  unitForForm: (form: MedicineForm, kept?: DoseUnit) => DoseUnit;
-  newMedicineDefaults: {
-    color: MedicineColor;
-    alert: AlertKind;
-    lowStockDays: number;
-    createdVia: CreatedVia;
-  };
-  doseWindows: DoseWindows;
-  takeWindow: (
-    dose: { dueAt: string; missedAt: string | null },
-    nextDoseAt: string | null,
-    scheduleKind?: ScheduleRule["kind"],
-  ) => { from: number; until: number | null };
-  inListOrder: (medicines: Medicine[]) => Medicine[];
-  isRunningLow: (medicine: Medicine) => boolean;
-  runsOut: (medicine: Medicine) => RunsOut | null;
-  doseVerb: (...forms: readonly MedicineForm[]) => DoseVerb;
-  doseTiming: (
-    dose: Pick<DoseRecord, "source" | "dueAt">,
-    takenAt: string | null,
-  ) => DoseTiming | null;
-  deleteReopens: (dose: Pick<DoseRecord, "source" | "localDue">, today: string) => boolean;
-}
+export type MedicineLimits = Record<
+  "medicinesPerAccount" | "peoplePerAccount" | "recentActivity",
+  number
+>;
 
 export interface RevisionChanges {
   ended: string[];
@@ -342,7 +174,7 @@ export interface MedicineStore {
   deletePerson(personId: string): Promise<void>;
   peopleToPlan(now: string, limit: number): Promise<PersonToPlan[]>;
   setNextPlans(plans: { personId: string; nextPlanAt: string }[]): Promise<void>;
-  insertSelfPerson(person: Person, createdAt: string): Promise<void>;
+  insertSelfPerson(person: OwnedPerson, createdAt: string): Promise<void>;
   moveTimeZone(move: TimeZoneMove): Promise<void>;
   medicines(accountId: string, dosesSince: string, personId?: string): Promise<MedicineState[]>;
   medicine(
@@ -376,9 +208,9 @@ export interface MedicineStore {
   archive(medicineId: string, span: Pause, updatedAt: string): Promise<void>;
   setCourseEnd(
     medicineId: string,
-    end: CourseEnd,
+    end: CourseEndValues,
     updatedAt: string,
-    expected?: CourseEnd,
+    expected?: CourseEndValues,
   ): Promise<void>;
   insertMovement(
     medicineId: string,
@@ -399,7 +231,7 @@ export interface MedicineStore {
 export interface MedicinesContext {
   medicineLimit?: number;
   store: MedicineStore;
-  rules: MedicineRules;
+  limits: MedicineLimits;
   accountId: string;
   now(): string;
   newId(): string;
@@ -480,11 +312,11 @@ export function pauseInForce(pause: Pause | null, now: string) {
 }
 
 export function stockOf(state: Pick<MedicineState, "medicine" | "stockTotal">) {
-  return state.medicine.countsStock ? Math.round(state.stockTotal * 1000) / 1000 : null;
+  return state.medicine.countsStock ? toThousandths(state.stockTotal) : null;
 }
 
 export function boxSizeStartingAt(stock: number | null) {
-  return stock !== null && stock > 0 ? Math.round(stock * 1000) / 1000 : null;
+  return stock !== null && stock > 0 ? toThousandths(stock) : null;
 }
 
 function lastPriceOf(marks: StockMark[]) {
@@ -605,12 +437,7 @@ function nextDoseAt(state: MedicineState, now: string) {
   return next;
 }
 
-export function scheduleView({
-  seriesId,
-  rule,
-  label,
-  effectiveFrom,
-}: ScheduleRevision): ScheduleView {
+export function scheduleView({ seriesId, rule, label, effectiveFrom }: ScheduleRevision): Schedule {
   return { ...rule, id: seriesId, label, effectiveFrom };
 }
 

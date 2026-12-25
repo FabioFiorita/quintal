@@ -1,18 +1,16 @@
 import { z } from "zod";
 import { aiImageSchema } from "@quintal/ai/contracts";
 import { spacedTextSchema } from "@quintal/api/contracts";
+import { catalogRegionSchema, cycleSchema, wallTime } from "../medicines/schemas.ts";
 import {
-  catalogRegionSchema,
-  cycleSchema,
   doseUnits,
   limits,
   medicineForms,
   repeatUnits,
   unitForForm,
-  wallTime,
   type DoseUnit,
   type MedicineForm,
-} from "../medicines/schemas.ts";
+} from "../medicines/values.pure.ts";
 
 const base64Length = (bytes: number) => Math.ceil(bytes / 3) * 4;
 

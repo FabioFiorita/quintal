@@ -1,6 +1,6 @@
-import type { Medicine, MedicinesContext, Refill } from "../medicines/domain.ts";
+import type { MedicineActivity } from "@capshug/contracts";
+import type { MedicinesContext } from "../medicines/domain.ts";
 import type { DoseRecord, PlannedDose, TodaysMove } from "./plan.pure.ts";
-import type { DoseState, DoseTiming } from "./status.pure.ts";
 
 export {
   deleteDoses,
@@ -50,7 +50,7 @@ export interface DoseStore {
     personId?: string,
   ): Promise<DoseRecord[]>;
   recentDoses(medicineId: string, now: string, limit: number): Promise<DoseRecord[]>;
-  endedPauses(medicineId: string, now: string, limit: number): Promise<EndedPause[]>;
+  endedPauses(medicineId: string, now: string, limit: number): Promise<MedicineActivity["pauses"]>;
   movementOf(doseId: string): Promise<number | undefined>;
   doseAccount(doseId: string): Promise<string | undefined>;
   resolve(writes: DoseWrite[], now: string): Promise<string[]>;
@@ -66,54 +66,4 @@ export interface DoseStore {
 
 export interface DosesContext extends MedicinesContext {
   doses: DoseStore;
-}
-
-export interface Dose {
-  id: string;
-  medicineId: string;
-  scheduleId: string | null;
-  label: string | null;
-  localDue: string;
-  dueAt: string;
-  amount: number;
-  status: DoseState;
-  missedAt: string | null;
-  takenAt: string | null;
-  timing: DoseTiming | null;
-  snoozedUntil: string | null;
-  source: DoseRecord["source"];
-  version: number;
-}
-
-export interface Today {
-  date: string;
-  timeZone: string | null;
-  groups: { dueAt: string; time: string; doses: Dose[] }[];
-  missed: Dose[];
-  done: Dose[];
-  left: number;
-}
-
-export interface History {
-  date: string;
-  timeZone: string | null;
-  doses: Dose[];
-  refills: Refill[];
-}
-
-interface EndedPause {
-  startsAt: string;
-  endsAt: string;
-}
-
-export interface MedicineActivity {
-  doses: Dose[];
-  refills: Refill[];
-  pauses: EndedPause[];
-}
-
-export interface DoseChanges {
-  applied?: string[];
-  doses: Dose[];
-  medicines: Medicine[];
 }

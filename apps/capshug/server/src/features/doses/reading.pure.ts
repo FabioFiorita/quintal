@@ -1,6 +1,8 @@
+import type { Dose, History, MedicineActivity, Today } from "@capshug/contracts";
+import { takeWindow } from "@capshug/contracts/rules";
 import { dosesSince, MedicinesError, otherNames, personAsked } from "../medicines/domain.ts";
 import { addDays, localDateOf, localDueOf, startOfDay } from "../medicines/occurrences.pure.ts";
-import type { Dose, DosesContext, History, MedicineActivity, Today } from "./domain.ts";
+import type { DosesContext } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
 import { doseOf, takingRefused } from "./view.pure.ts";
 
@@ -35,7 +37,7 @@ export async function readToday(
           ? record.localDue.slice(0, 10)
           : localDateOf(record.dueAt, timeZone);
       const onDay = day === date;
-      const dose = doseOf(record, context, now);
+      const dose = doseOf(record, now);
       const entry = { dose, name: state.medicine.name };
       if (dose.status === "taken" || dose.status === "skipped") {
         if (onDay) done.push(entry);
@@ -106,13 +108,13 @@ export async function readUpcoming(
       .map(({ dueAt }) => dueAt)
       .sort();
     for (const record of state.doses) {
-      const dose = doseOf(record, context, now);
+      const dose = doseOf(record, now);
       if (dose.status !== "pending" && dose.status !== "late") continue;
       if (dose.dueAt >= until) continue;
       const { id, version, medicineId, localDue, dueAt, missedAt } = dose;
       const next = pending.find((at) => at > dueAt) ?? null;
       const schedule = state.schedules.find(({ seriesId }) => seriesId === record.seriesId);
-      const { from, until: reviewAt } = context.rules.takeWindow(dose, next, schedule?.rule.kind);
+      const { from, until: reviewAt } = takeWindow(dose, next, schedule?.rule.kind);
       doses.push({
         id,
         version,
@@ -165,7 +167,7 @@ export async function readHistory(
     timeZone,
     doses: records
       .filter(({ localDue }) => localDue.startsWith(date))
-      .map((record) => doseOf(record, context, now)),
+      .map((record) => doseOf(record, now)),
     refills,
   };
 }
@@ -177,11 +179,11 @@ export async function readMedicineActivity(
   const owner = await context.store.medicineAccount(medicineId);
   if (owner !== context.accountId) throw new MedicinesError("medicine_not_found");
   const now = context.now();
-  const limit = context.rules.limits.recentActivity;
+  const limit = context.limits.recentActivity;
   const [records, refills, pauses] = await Promise.all([
     context.doses.recentDoses(medicineId, now, limit),
     context.store.recentRefills(medicineId, limit),
     context.doses.endedPauses(medicineId, now, limit),
   ]);
-  return { doses: records.map((record) => doseOf(record, context, now)), refills, pauses };
+  return { doses: records.map((record) => doseOf(record, now)), refills, pauses };
 }

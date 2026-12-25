@@ -3,8 +3,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { doses } from "../doses/tables.ts";
 import { medicines, people } from "../medicines/tables.ts";
 import type { RhythmStore } from "./domain.ts";
-import type { Badge } from "@capshug/contracts";
-import { chapterMilestones } from "./chapters.pure.ts";
+import { chapterMilestones } from "@capshug/contracts/rules";
 import { factsFrom, monthFrom, sentencesFrom } from "./stored.ts";
 import {
   rhythmChapterSentences,
@@ -13,7 +12,7 @@ import {
   rhythmMonths,
 } from "./tables.ts";
 
-export function rhythmStore(binding: D1Database): RhythmStore<Badge> {
+export function rhythmStore(binding: D1Database): RhythmStore {
   const db = drizzle(binding);
 
   return {

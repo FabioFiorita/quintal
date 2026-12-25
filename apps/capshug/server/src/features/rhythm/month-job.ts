@@ -1,3 +1,4 @@
+import { limits } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
@@ -5,7 +6,6 @@ import type { PushMessage } from "../../integrations/push/messages.ts";
 import type { AchievementStore } from "../achievements/domain.ts";
 import { createDosesContext, type DoseStore } from "../doses/domain.ts";
 import type { MedicineStore } from "../medicines/domain.ts";
-import { medicineRules } from "../medicines/rules.ts";
 import type { PersonForMonthSummary, ReminderStore } from "../reminders/domain.ts";
 import { claimAndSend, type DeliveryContext, type Outgoing } from "../reminders/job.ts";
 import type { ReminderDevice } from "../reminders/notices.pure.ts";
@@ -21,7 +21,7 @@ export interface MonthJobContext extends DeliveryContext {
   medicines: MedicineStore;
   doses: DoseStore;
   rhythm: Pick<RhythmStore, "keepMonth">;
-  achievements: Pick<AchievementStore<string>, "earned">;
+  achievements: Pick<AchievementStore, "earned">;
   subscriptions: SubscriptionsContext;
 }
 
@@ -55,7 +55,7 @@ async function personSummary(
   const doses = createDosesContext({
     store: context.medicines,
     doses: context.doses,
-    rules: medicineRules,
+    limits,
     accountId: person.accountId,
     now: () => now,
     newId: () => crypto.randomUUID(),

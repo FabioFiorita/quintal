@@ -1,13 +1,7 @@
+import type { CreatePerson, Person, UpdatePerson } from "@capshug/contracts";
 import type { DosesContext } from "../doses/domain.ts";
 import { MedicinesError, personOf, selfPerson, type NamedPerson } from "../medicines/domain.ts";
 import { moveToTimeZone } from "../time-zone/domain.ts";
-
-export interface Person {
-  id: string;
-  name: string;
-  isSelf: boolean;
-  timeZone: string;
-}
 
 function shown({ id, name, isSelf, timeZone }: NamedPerson): Person {
   return { id, name, isSelf, timeZone };
@@ -23,10 +17,10 @@ async function readPerson(context: DosesContext, personId: string) {
 
 export async function createPerson(
   context: DosesContext,
-  input: { id: string; name: string; timeZone?: string },
+  input: CreatePerson,
   phoneTimeZone: string | undefined,
 ): Promise<Person> {
-  const { store, accountId, rules } = context;
+  const { store, accountId, limits } = context;
   const owner = await store.personAccount(input.id);
   if (owner === accountId) return readPerson(context, input.id);
   if (owner !== undefined) throw new MedicinesError("id_taken");
@@ -40,7 +34,7 @@ export async function createPerson(
       timeZone: input.timeZone ?? self.timeZone,
     },
     context.now(),
-    rules.limits.peoplePerAccount,
+    limits.peoplePerAccount,
   );
   return readPerson(context, input.id);
 }
@@ -54,7 +48,7 @@ async function someoneElse(context: DosesContext, personId: string) {
 export async function updatePerson(
   context: DosesContext,
   personId: string,
-  changes: { name?: string; timeZone?: string },
+  changes: UpdatePerson,
 ): Promise<Person> {
   const person = await someoneElse(context, personId);
   if (changes.name !== undefined) {

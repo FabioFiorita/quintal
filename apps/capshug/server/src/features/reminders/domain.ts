@@ -1,3 +1,9 @@
+import type {
+  Device,
+  RegisterDevice,
+  ReminderPreferences,
+  UpdateReminderPreferences,
+} from "@capshug/contracts";
 import { MedicinesError, selfPerson, type SelfPersonContext } from "../medicines/domain.ts";
 import type { Delivery, DueNotice, NoticeMove, ReminderDevice } from "./notices.pure.ts";
 
@@ -59,7 +65,7 @@ export interface ReminderStore {
   peopleForMonthSummaries(now: string, limit: number): Promise<PersonForMonthSummary[]>;
   setNextMonthSummaries(next: { personId: string; at: string }[]): Promise<void>;
   preferences(accountId: string): Promise<ReminderPreferences | undefined>;
-  setPreferences(accountId: string, changes: Partial<ReminderPreferences>): Promise<void>;
+  setPreferences(accountId: string, changes: UpdateReminderPreferences): Promise<void>;
   planReminderAccount(accountId: string): Promise<PlanReminderAccount | undefined>;
 }
 
@@ -67,13 +73,6 @@ export type DeviceStore = Pick<
   ReminderStore,
   "devices" | "saveDevice" | "removeDevice" | "coverAlarms"
 >;
-
-export type Device = Omit<ReminderDevice, "accountId" | "pushToken">;
-
-export type RegisterDevice = Pick<
-  ReminderDevice,
-  "id" | "pushToken" | "platform" | "language" | "criticalAlertsEnabled"
-> & { reminderVerbs?: ReminderDevice["reminderVerbs"] };
 
 export interface DevicesContext {
   reminders: DeviceStore;
@@ -133,11 +132,6 @@ export async function reportAlarms(context: DevicesContext, deviceId: string, do
   if (!covered) throw new MedicinesError("device_not_found");
 }
 
-export interface ReminderPreferences {
-  lowStockAlerts: boolean;
-  progressNotifications: boolean;
-}
-
 const defaultReminderPreferences: ReminderPreferences = {
   lowStockAlerts: true,
   progressNotifications: true,
@@ -157,12 +151,12 @@ export async function reminderPreferences(
 
 export async function updateReminderPreferences(
   context: PreferencesContext,
-  input: Partial<ReminderPreferences>,
+  input: UpdateReminderPreferences,
   timeZone: string | undefined,
 ): Promise<ReminderPreferences> {
   const changes = Object.fromEntries(
     Object.entries(input).filter(([, value]) => value !== undefined),
-  ) as Partial<ReminderPreferences>;
+  ) as UpdateReminderPreferences;
   if (Object.keys(changes).length > 0) {
     await selfPerson(context, timeZone);
     await context.reminders.setPreferences(context.accountId, changes);

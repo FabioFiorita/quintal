@@ -1,4 +1,4 @@
-import type { MedicineForm } from "./schemas.ts";
+import type { MedicineForm } from "./values.pure.ts";
 
 export const doseVerbs = ["take", "use", "apply", "inject"] as const;
 export type DoseVerb = (typeof doseVerbs)[number];

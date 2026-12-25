@@ -2,7 +2,7 @@ import { and, eq, exists, gt, inArray, isNull, lte, ne, or, sql, type SQL } from
 import { drizzle } from "drizzle-orm/d1";
 import { doses } from "../doses/tables.ts";
 import { MedicinesError, type MedicineStore, type ScheduleRevision } from "./domain.ts";
-import type { CourseEnd } from "./medicine.pure.ts";
+import type { CourseEndValues } from "./medicine.pure.ts";
 import { peopleStore } from "./people/store.ts";
 import { insertWhen, moveDose, ofPerson, ownedBy } from "./statements/store.ts";
 import { loadStates } from "./states/store.ts";
@@ -43,7 +43,7 @@ export function scheduleValues(medicineId: string, revision: ScheduleRevision): 
   }
 }
 
-function currentCourse(medicineId: string, expected?: CourseEnd) {
+function currentCourse(medicineId: string, expected?: CourseEndValues) {
   return and(
     eq(medicines.id, medicineId),
     expected &&

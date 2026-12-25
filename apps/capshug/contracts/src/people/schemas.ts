@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { deviceIdSchema } from "@quintal/api/contracts";
-import { limits, text, timeZoneSchema } from "../medicines/schemas.ts";
+import { text, timeZoneSchema } from "../medicines/schemas.ts";
+import { limits } from "../medicines/values.pure.ts";
 
 const personName = text(limits.personNameLength).describe("What the account holder calls them.");
 

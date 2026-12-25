@@ -8,7 +8,7 @@ export interface Leaflet {
   readonly activeIngredient: string | null;
 }
 
-export interface CatalogMedicine extends CatalogMatch {
+export interface SuggestedMedicine extends CatalogMatch {
   readonly name: string;
 }
 
@@ -20,7 +20,7 @@ export interface MedicineCatalog {
     form?: string | null,
   ): Promise<CatalogMatch | null>;
   leaflet(catalogCode: string): Promise<Leaflet | null>;
-  suggest(typed: string, region?: string): Promise<CatalogMedicine[]>;
+  suggest(typed: string, region?: string): Promise<SuggestedMedicine[]>;
 }
 
 const anvisaRegistration = /^\d{9}(?:\d{4})?$/;

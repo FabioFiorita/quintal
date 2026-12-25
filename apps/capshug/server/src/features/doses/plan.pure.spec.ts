@@ -14,7 +14,6 @@ import { doseState } from "./status.pure.ts";
 
 const saoPaulo = "America/Sao_Paulo";
 const newYork = "America/New_York";
-const windows = { lateAfterMinutes: 30, earlyBeforeMinutes: 30 };
 
 function daily(times: string[], startsOn = "2026-12-01"): Extract<ScheduleRule, { kind: "times" }> {
   return {
@@ -368,7 +367,7 @@ test("18:30 open, changed to 08:00 and 12:30 at 20:54: the dose moves to the ope
   expect(change.move.map(({ dose, to }) => [dose.id, to.localDue])).toEqual([
     [open.id, "2026-12-04T12:30"],
   ]);
-  expect(doseState({ ...open, ...change.move[0]!.to }, atEditTime, windows)).toBe("late");
+  expect(doseState({ ...open, ...change.move[0]!.to }, atEditTime)).toBe("late");
   expect(change.insert).toEqual([]);
   expect(change.remove).toEqual([]);
 });
@@ -432,11 +431,7 @@ test("08:00 and 20:00 open at 13:00, changed to 07:00 and 12:00: only noon remai
     now,
   });
   expect(
-    change.move.map(({ dose, to }) => [
-      dose.id,
-      to.localDue,
-      doseState({ ...dose, ...to }, now, windows),
-    ]),
+    change.move.map(({ dose, to }) => [dose.id, to.localDue, doseState({ ...dose, ...to }, now)]),
   ).toEqual([[twenty.id, "2026-12-04T12:00", "late"]]);
   expect([change.insert, change.remove]).toEqual([[], [eight.id]]);
 });
@@ -449,11 +444,7 @@ test("14:00 and 20:00 open at 13:00, changed to 07:00 and 12:00: only noon remai
     now,
   });
   expect(
-    change.move.map(({ dose, to }) => [
-      dose.id,
-      to.localDue,
-      doseState({ ...dose, ...to }, now, windows),
-    ]),
+    change.move.map(({ dose, to }) => [dose.id, to.localDue, doseState({ ...dose, ...to }, now)]),
   ).toEqual([[twenty.id, "2026-12-04T12:00", "late"]]);
   expect([change.insert, change.remove]).toEqual([[], [two.id]]);
 });

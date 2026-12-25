@@ -1,10 +1,6 @@
+import type { ChapterFact, ChapterMilestone, PartOfDay } from "@capshug/contracts";
+import { chapterMilestones, partsOfDay } from "@capshug/contracts/rules";
 import { longestStreakRun, type SettledDose } from "../reports/report.pure.ts";
-
-export const chapterMilestones = [50, 200, 500, 1000] as const;
-export type Milestone = (typeof chapterMilestones)[number];
-
-export const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
-export type PartOfDay = (typeof partsOfDay)[number];
 
 const factsPerChapter = { fewest: 3, most: 5 } as const;
 const daysPerFact = 60;
@@ -13,32 +9,21 @@ const fewestDosesInPart = 5;
 const fewestDosesOnWeekday = 3;
 const fewestDosesForSteadiest = 10;
 
-export type ChapterFact =
-  | { kind: "longestStreak"; streakDays: number; days: string[] }
-  | { kind: "bestTimeOfDay"; partOfDay: PartOfDay; onTimePercent: number; days: string[] }
-  | { kind: "hardestWeekday"; weekday: number; onTimePercent: number; days: string[] }
-  | { kind: "mostMissed"; medicineId: string; name: string; missed: number; days: string[] }
-  | {
-      kind: "steadiestMedicine";
-      medicineId: string;
-      name: string;
-      onTimePercent: number;
-      days: string[];
-    }
-  | { kind: "onTimeShare"; onTimePercent: number; doses: number; days: string[] };
-
 export interface NamedMedicine {
   medicineId: string;
   name: string;
 }
 
-export function milestonesReached(takenTotal: number, unlocked: ReadonlySet<number>): Milestone[] {
+export function milestonesReached(
+  takenTotal: number,
+  unlocked: ReadonlySet<number>,
+): ChapterMilestone[] {
   return chapterMilestones.filter(
     (milestone) => milestone <= takenTotal && !unlocked.has(milestone),
   );
 }
 
-export function nextMilestone(takenTotal: number): Milestone | null {
+export function nextMilestone(takenTotal: number): ChapterMilestone | null {
   return chapterMilestones.find((milestone) => milestone > takenTotal) ?? null;
 }
 

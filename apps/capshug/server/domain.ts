@@ -11,7 +11,6 @@ export {
   takeAsNeeded,
   takeDoses,
   undoDoses,
-  type DoseChanges,
   type DoseStore,
   type DosesContext,
 } from "./src/features/doses/domain.ts";
@@ -40,8 +39,6 @@ export {
   unlockReachedChapters,
   writeChapter,
   writeMonth,
-  type RhythmLanguage,
-  type RhythmMonth,
   type RhythmStore,
   type StoredChapter,
 } from "./src/features/rhythm/domain.ts";
@@ -72,7 +69,6 @@ export {
   type MedicineStore,
   type Pause,
   type NamedPerson,
-  type Refill,
   type ScheduleRevision,
   type StockMark,
   type StockMovement,
@@ -83,13 +79,7 @@ export {
   listPeople,
   updatePerson,
 } from "./src/features/people/domain.ts";
-export {
-  readReport,
-  readReportPdf,
-  type ReportPdfQuery,
-  type ReportQuery,
-} from "./src/features/reports/domain.ts";
-export type { Report } from "./src/features/reports/report.pure.ts";
+export { readReport, readReportPdf } from "./src/features/reports/domain.ts";
 export type { ReportPdf } from "./src/features/reports/report-pdf.pure.ts";
 export {
   awardAchievements,
@@ -97,7 +87,6 @@ export {
   readAchievements,
   type AchievementStore,
 } from "./src/features/achievements/domain.ts";
-export type { EarnedBadge } from "./src/features/achievements/achievements.pure.ts";
 export {
   catalogSample,
   createLocalCatalog,
@@ -107,6 +96,5 @@ export {
   importLegacy,
   legacyImportReceipt,
   type ImportStore,
-  type LegacyImportReceipt,
 } from "./src/features/imports/domain.ts";
 export { readWidgetMedicines } from "./src/features/widgets/domain.ts";
