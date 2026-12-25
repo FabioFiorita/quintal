@@ -433,7 +433,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### KND-3 Calculator (site promises this)
 
-- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
+- Does: An amount per row, negatives allowed ("A refund is just a minus"), with a total (LST-13). In the phone's item editor, a number that can mean two things, such as "1.500", asks which one before it saves. A row can hold how many at that amount (1 when new): set the count in the editor, or type "coffee 3 x 5.90" on the phone, and it shows 3 × 5.90. The Home Screen widget shows the product.
 - Surfaces: web, ios, desktop, server
 - Check: 420, 35 and −12 → Total 443; an amount of 5.9 with a count of 3 → the row says 3 × 5.90 and the total grows by 17.70.
 
