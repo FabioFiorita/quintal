@@ -59,7 +59,9 @@ function iPhoneWith(fixture: OldAppFixture): OldAppData {
     }
     const database = { name, schema: schemas[name]!, tables };
     const folder =
-      name === oldTastik3Store ? container.appGroup(identity.appGroup) : container.applicationSupport;
+      name === oldTastik3Store
+        ? container.appGroup(identity.appGroup)
+        : container.applicationSupport;
     writeOldDatabase(folder, database, {
       functions: oldTastikFunctions,
     }).abandon();
