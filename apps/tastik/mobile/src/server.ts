@@ -1,5 +1,5 @@
 import type { SessionStore } from "@quintal/auth/client";
-import { startPhoneClient } from "@quintal/auth/mobile/start-client";
+import type { PhoneServer } from "@quintal/auth/mobile/start-client";
 import appVersion from "@tastik/contracts/app-version.json";
 import { appleAppIds } from "@tastik/contracts";
 import { createTastikClient, type TastikClient } from "@tastik/client";
@@ -14,21 +14,17 @@ const sessionStore: SessionStore = appleSharedSession({
   appId: appleAppIds[0],
 });
 
-export function startClient(language: string) {
-  return startPhoneClient<TastikClient>({
-    name: "Tastik",
-    server: process.env.EXPO_PUBLIC_TASTIK_SERVER,
-    version: appVersion.version,
-    openToOldVersions: [],
-    connect: (server, phone) =>
-      createTastikClient(server, {
-        ...phone,
-        files: createExpoFileTransport(),
-        session: sessionStore,
-        language,
-      }),
-    development: __DEV__
-      ? () => (require("./development.ts") as typeof import("./development.ts")).developmentClient()
-      : undefined,
-  });
-}
+export const server: PhoneServer<TastikClient> = {
+  address: process.env.EXPO_PUBLIC_TASTIK_SERVER,
+  version: appVersion.version,
+  openToOldVersions: [],
+  connect: (address, phone) =>
+    createTastikClient(address, {
+      ...phone,
+      files: createExpoFileTransport(),
+      session: sessionStore,
+    }),
+  development: __DEV__
+    ? () => (require("./development.ts") as typeof import("./development.ts")).developmentClient()
+    : undefined,
+};

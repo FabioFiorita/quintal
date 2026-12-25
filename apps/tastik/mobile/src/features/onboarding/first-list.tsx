@@ -1,3 +1,4 @@
+import { useSavedOnboarding } from "@quintal/phone";
 import { TryListProvider, useSubscription } from "@tastik/client";
 import {
   IconButton,
@@ -6,7 +7,6 @@ import {
   useGoBack,
   useLanguage,
 } from "../../ui/index.ts";
-import { useSavedOnboarding } from "./device.ts";
 import { FirstRun } from "./screen.tsx";
 
 const fromFirstQuestion = { step: "promise", answers: {} };

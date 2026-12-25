@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { startPhoneClient, type PhoneConnection } from "./start-client.ts";
+import { startPhoneClient, type PhoneServer } from "./start-client.ts";
 
 vi.mock("react-native", () => ({
   Platform: { OS: "android", constants: { Model: "Pixel 8", Release: "15" } },
@@ -7,22 +7,26 @@ vi.mock("react-native", () => ({
 vi.mock("expo-crypto", () => ({ randomUUID: () => "00000000-0000-4000-8000-000000000001" }));
 vi.mock("expo-linking", () => ({ createURL: (path: string) => `example://${path}` }));
 
-const example = {
-  name: "Example",
+const example: PhoneServer<object, string> = {
+  address: " https://example.test ",
   version: "1.0.0",
   openToOldVersions: ["/api/devices/*"],
-  connect: (server: string, phone: PhoneConnection) => ({ server, phone }),
+  connect: (address, phone, integrations) => ({ address, phone, integrations }),
+  development: undefined,
 };
+const start = () => startPhoneClient("Example", "en", example, "integrations");
 
 test("connects to the product's server as this phone, and keeps data for later", () => {
-  const started = startPhoneClient({ ...example, server: " https://example.test " });
+  const started = start();
   expect(started.client).toEqual({
-    server: "https://example.test",
+    address: "https://example.test",
+    integrations: "integrations",
     phone: {
       fetch: started.versionGate?.fetch,
       appOrigin: "example://",
       userAgent: expect.stringContaining("Example"),
       newId: expect.any(Function),
+      language: "en",
     },
   });
   expect(started).toMatchObject({ server: "https://example.test", keepsData: true });
@@ -34,7 +38,7 @@ test("an app too old for the server can still sign out, delete the account and u
     sent.push(new URL(address).pathname);
     return Response.json({ error: "app_update_required" }, { status: 426 });
   });
-  const { versionGate } = startPhoneClient({ ...example, server: "https://example.test" });
+  const { versionGate } = start();
   const ask = (path: string) => versionGate!.fetch(`https://example.test${path}`);
   void ask("/api/notes");
   await versionGate!.whenRequired;

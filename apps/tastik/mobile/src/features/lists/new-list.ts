@@ -1,7 +1,7 @@
 import { useLists, useSubscription, useV4ActiveLists } from "@tastik/client";
 import { useRouter } from "expo-router";
 import { Keyboard } from "react-native";
-import { newListScreen } from "../paywall/entry.ts";
+import { newListScreen } from "./new-list-screen.ts";
 
 export function useNewList() {
   const router = useRouter();

@@ -1,7 +1,7 @@
 import { AiFeaturesRow } from "@quintal/ai/mobile";
+import { DeveloperSections } from "@quintal/phone";
 import { useConnectedAssistants } from "@tastik/client";
 import { useRouter } from "expo-router";
-import { useIntegrations } from "../../integrations/provider.ts";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useAccountAiChoice } from "../ai/consent.ts";
 import { ImportSection } from "../import/screen.tsx";
@@ -9,25 +9,17 @@ import { SubscriptionSection } from "../paywall/screens.ts";
 import { SettingsScreen } from "../account/screens.tsx";
 
 export function SettingsHome() {
-  const { t } = useLanguage();
-  const { devTools, importDevTools } = useIntegrations();
-  const aiChoice = useAccountAiChoice();
   return (
     <SettingsScreen
       subscription={<SubscriptionSection />}
       sections={<TastikSections />}
       preferences={
         <>
-          <AiFeaturesRow choice={aiChoice} label={t("account.aiFeatures")} />
+          <AiFeaturesRow choice={useAccountAiChoice()} />
           <ImportSection />
         </>
       }
-      developer={
-        <>
-          {devTools ? <devTools.Section /> : null}
-          {importDevTools ? <importDevTools.Section /> : null}
-        </>
-      }
+      developer={<DeveloperSections />}
     />
   );
 }

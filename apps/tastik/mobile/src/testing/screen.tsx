@@ -1,3 +1,5 @@
+import { AskForReview } from "@quintal/phone";
+import { IntegrationsProvider } from "@quintal/phone/integrations";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
@@ -21,6 +23,7 @@ import {
   firstRunOnDevice,
   TastikClientProvider,
   useLists,
+  isListWork,
   useSession,
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -30,11 +33,9 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
 import { createAppQueryClient } from "../features/paywall/query-client.ts";
-import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { eventSchemas } from "../integrations/analytics/events.ts";
 import { createLocalFiles } from "../integrations/files/local.ts";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
-import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { reviewRule } from "../integrations/review.ts";
 import { LanguageProvider } from "../ui/index.ts";
@@ -44,14 +45,7 @@ type LocalClient = ReturnType<typeof createLocalTastikClient>;
 function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.isPending) return session.fetchStatus === "paused" ? children : null;
-  return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
-      {() => children}
-    </EntryGate>
-  );
+  return <EntryGate account={session.data?.account}>{() => children}</EntryGate>;
 }
 
 export function useTestScreen() {
@@ -142,7 +136,7 @@ export function useTestScreen() {
         <IntegrationsProvider integrations={integrations}>
           <TastikClientProvider client={client}>
             <QueryClientProvider client={queryClient}>
-              <AskForReview />
+              <AskForReview counts={isListWork} />
               <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </TastikClientProvider>

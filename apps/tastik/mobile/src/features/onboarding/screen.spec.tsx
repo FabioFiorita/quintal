@@ -1,3 +1,4 @@
+import { useSavedOnboarding } from "@quintal/phone";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
@@ -13,7 +14,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
-import { useSavedOnboarding } from "./device.ts";
 import { OnboardingScreen } from "./screen.tsx";
 
 type Shown = Awaited<ReturnType<ReturnType<typeof useTestScreen>["show"]>>;
@@ -93,10 +93,7 @@ function WelcomeOrElsewhere() {
   const session = useSession();
   const signIn = useSignIn();
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
         welcomes ? (
           <>

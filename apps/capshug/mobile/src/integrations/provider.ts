@@ -1,8 +1,4 @@
-import { createIntegrationsContext } from "@quintal/integrations/provider";
-import type { ScreenName } from "./analytics/events.ts";
+import { integrationHooks } from "@quintal/phone/integrations";
 import type { Integrations } from "./startup.ts";
 
-export const { IntegrationsProvider, useIntegrations, useScreenViewed } = createIntegrationsContext<
-  Integrations,
-  ScreenName
->();
+export const { useIntegrations, useScreenViewed } = integrationHooks<Integrations>();

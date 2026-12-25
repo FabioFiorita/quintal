@@ -11,7 +11,7 @@ import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { focusManager, MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
-import { doseWidgetSource } from "./source.ts";
+import { onScheduleChange } from "../reminders/schedule-changes.ts";
 
 const server = "https://capshug.example";
 
@@ -26,13 +26,11 @@ function setUp() {
   const widgets = createLocalWidgetShelf();
   const errors = createLocalErrorReporting(errorContextSchema);
   const keeping = keepWidgetsCurrent({
-    ...doseWidgetSource({
-      client,
-      queryClient,
-      server,
-      ready: Promise.resolve(),
-      reporting: errors.reporting,
-    }),
+    server,
+    snapshot: () => client.widgetSnapshot(),
+    onChange: (refresh) => onScheduleChange(client, queryClient, refresh),
+    ready: Promise.resolve(),
+    reporting: errors.reporting,
     shelf: widgets.shelf,
   });
   return { client, queryClient, widgets, errors, keeping };

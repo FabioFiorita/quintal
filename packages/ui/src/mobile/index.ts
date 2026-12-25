@@ -50,7 +50,6 @@ export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
-export { entryDecision, LoadingWhile } from "./entry-decision.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export {
@@ -68,7 +67,7 @@ export { IconButton } from "./icon-button.tsx";
 export { useChanged, useDiscardChanges } from "./discard-changes.ts";
 export { ProviderButton, type SignInProvider } from "./provider-button.tsx";
 export { useScreenLanguage } from "./language.ts";
-export { Loading } from "./loading.tsx";
+export { Loading, LoadingWhile } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";

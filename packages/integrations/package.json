@@ -40,7 +40,6 @@
   },
   "dependencies": {
     "@quintal/api": "workspace:*",
-    "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "zod": "catalog:"
   },

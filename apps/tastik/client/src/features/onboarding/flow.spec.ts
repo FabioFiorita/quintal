@@ -10,6 +10,7 @@ describe("Tastik's first run", () => {
     expect(opensOnOnboarding(empty, true)).toBe(true);
     expect(opensOnOnboarding(empty, false)).toBe(false);
     expect(opensOnPaywall(empty)).toBe(true);
+    expect(opensOnPaywall({ ...empty, v4ActiveLists: { listIds: [] } })).toBe(false);
     expect(opensOnOnboarding({ ...empty, subscription: active }, true)).toBe(false);
     expect(
       opensOnOnboarding({ ...empty, lists: [{ id: "a" }] as AccountAtEntry["lists"] }, true),

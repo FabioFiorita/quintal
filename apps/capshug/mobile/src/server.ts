@@ -1,11 +1,12 @@
 import type { SessionStore } from "@quintal/auth/client";
-import { startPhoneClient } from "@quintal/auth/mobile/start-client";
+import type { PhoneServer } from "@quintal/auth/mobile/start-client";
 import appVersion from "@capshug/contracts/app-version.json";
 import { openToOldVersions } from "@capshug/contracts";
 import { createCapshugClient, type CapshugClient } from "@capshug/client";
 import { appleSharedSession } from "@quintal/apple/mobile";
 import { getCalendars } from "expo-localization";
 import { appleTeamId, appGroup, bundleId } from "../identity.ts";
+import type { Integrations } from "./integrations/startup.ts";
 import { sessionKey } from "./session-key.ts";
 
 const sessionStore: SessionStore = appleSharedSession({
@@ -24,25 +25,21 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(deviceId: () => Promise<string>, language: string) {
-  return startPhoneClient<CapshugClient>({
-    name: "Capshug",
-    server: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
-    version: appVersion.version,
-    openToOldVersions,
-    connect: (server, phone) =>
-      createCapshugClient(server, {
-        ...phone,
-        session: sessionStore,
-        deviceId,
-        language,
-        timeZone: deviceTimeZone,
-      }),
-    development: __DEV__
-      ? () =>
-          (require("./development.ts") as typeof import("./development.ts")).developmentClient(
-            language,
-          )
-      : undefined,
-  });
-}
+export const server: PhoneServer<CapshugClient, Pick<Integrations, "notifications">> = {
+  address: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
+  version: appVersion.version,
+  openToOldVersions,
+  connect: (address, phone, { notifications }) =>
+    createCapshugClient(address, {
+      ...phone,
+      session: sessionStore,
+      deviceId: () => notifications.deviceId(),
+      timeZone: deviceTimeZone,
+    }),
+  development: __DEV__
+    ? (language) =>
+        (require("./development.ts") as typeof import("./development.ts")).developmentClient(
+          language,
+        )
+    : undefined,
+};

@@ -3,7 +3,7 @@ import { localPassword } from "@quintal/auth/client/local";
 import { Text } from "react-native";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import OnboardingRoute from "../../app/onboarding.tsx";
+import OnboardingRoute from "../../app/welcome.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { oldCapshugPhones } from "../import/fixtures.ts";
 import { EntryGate } from "../paywall/entry-gate.tsx";
@@ -15,10 +15,7 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 function CapshugEntry() {
   const session = useSession();
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
         welcomes ? <OnboardingRoute /> : <Text>{`Opened ${firstScreen}`}</Text>
       }

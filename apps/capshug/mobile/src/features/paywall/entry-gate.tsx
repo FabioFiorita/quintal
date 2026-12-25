@@ -1,19 +1,17 @@
-import { useAccessQueries } from "./gate.ts";
-import { reachedAccount } from "@quintal/onboarding/contracts";
-import { usePathname } from "expo-router";
-import { createContext, use, useState, type ReactNode } from "react";
-import { entryDecision, ErrorState, useLanguage } from "../../ui/index.ts";
 import { firstRunFlow } from "@capshug/client";
-import { useSavedOnboarding } from "../onboarding/device.ts";
-import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
+import {
+  EntryGate as PhoneEntryGate,
+  useSavedOnboarding,
+  type Entry,
+  type EntryGateProps,
+} from "@quintal/phone";
+import { createContext, use, useState } from "react";
+import { ErrorState, useLanguage } from "../../ui/index.ts";
 import { useCapshugImport } from "../import/offer.ts";
-import { entry } from "./entry.ts";
-
-type Entry = ReturnType<typeof entry>;
+import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
+import { useAccessQueries } from "./gate.ts";
 
 const FirstPlanBought = createContext<() => void>(() => {});
-const { KeepEntry, useEntry } = entryDecision<Entry>();
-export { useEntry };
 
 export function useNoteFirstPlanBought() {
   return use(FirstPlanBought);
@@ -21,53 +19,36 @@ export function useNoteFirstPlanBought() {
 
 export function EntryGate({
   account,
-  verified,
   children,
-}: {
-  account: string | undefined;
-  verified: boolean;
-  children: (
-    opens: Entry & {
-      opensAddMedicine: boolean;
-      openedAddMedicine: () => void;
-    },
-  ) => ReactNode;
-}) {
-  const signedIn = account !== undefined;
+}: EntryGateProps<Entry & { opensAddMedicine: boolean; openedAddMedicine: () => void }>) {
   const [boughtBy, setBoughtBy] = useState<string>();
-  if (!signedIn && boughtBy !== undefined) setBoughtBy(undefined);
+  if (!account && boughtBy !== undefined) setBoughtBy(undefined);
   const { t } = useLanguage();
-  const ready = signedIn && verified;
-  const verifiedAccount = ready ? account : undefined;
+  const ready = account?.emailVerified === true;
   const access = useAccessQueries(ready);
   const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
-  const onImport = usePathname() === "/import";
-  const checking = saved === undefined || oldMedicines.checking || access.checking;
-  const decided = checking
-    ? undefined
-    : entry({
-        signedIn,
-        verified,
-        subscription: access.subscription,
-        imported: access.imported,
-        medicineCount: access.medicines?.length,
-        reachedAccount: reachedAccount(firstRunFlow, saved ?? null),
-        importing: oldMedicines.offer.opens !== null,
-        returning: oldMedicines.oldDataOnPhone === true || oldMedicines.seen,
-      });
+  const settled = !oldMedicines.checking && oldMedicines.offer.opens === null;
+  const newcomer = access.lapsed && !access.imported && access.medicines?.length === 0;
   const subscribed = access.subscription?.active === true;
-  const firstMedicine = useMakeFirstMedicine(verifiedAccount, subscribed);
-  const opensAddMedicine = boughtBy !== undefined && boughtBy === account && subscribed;
-  if (decided?.newcomer && access.retry) {
+  const firstMedicine = useMakeFirstMedicine(ready ? account.id : undefined, subscribed);
+  const opensAddMedicine = boughtBy !== undefined && boughtBy === account?.id && subscribed;
+  if (settled && newcomer && access.retry) {
     return <ErrorState title={t("subscription.checkFailed")} onRetry={access.retry} />;
   }
   return (
-    <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
+    <PhoneEntryGate
+      account={account}
+      flow={firstRunFlow}
+      saved={saved}
+      oldData={oldMedicines}
+      newcomer={access.checking ? undefined : newcomer}
+      returningSkipsWelcome
+    >
       {(opens) => (
         <FirstPlanBought
           value={() => {
-            if (opens.newcomer && firstMedicine == null) setBoughtBy(account);
+            if (opens.newcomer && firstMedicine == null) setBoughtBy(account?.id);
           }}
         >
           {children({
@@ -77,6 +58,6 @@ export function EntryGate({
           })}
         </FirstPlanBought>
       )}
-    </KeepEntry>
+    </PhoneEntryGate>
   );
 }

@@ -6,7 +6,9 @@ export interface WidgetSource {
   readonly snapshot: () => Promise<unknown>;
   readonly onChange: (refresh: () => void) => () => void;
   readonly ready: Promise<unknown>;
-  readonly report: (error: unknown) => void;
+  readonly reporting: {
+    readonly report: (error: unknown, context: { where: "app"; fatal: boolean }) => void;
+  };
 }
 
 export function keepWidgetsCurrent({
@@ -14,7 +16,8 @@ export function keepWidgetsCurrent({
   snapshot,
   onChange,
   shelf,
-  ...options
+  ready,
+  reporting,
 }: WidgetSource & { shelf: WidgetShelf }) {
   return keepCurrent(
     async () => {
@@ -26,6 +29,10 @@ export function keepWidgetsCurrent({
       }
       await shelf.reloadWidgets();
     },
-    { ...options, follow: [onChange] },
+    {
+      ready,
+      follow: [onChange],
+      report: (error) => reporting.report(error, { where: "app", fatal: false }),
+    },
   );
 }

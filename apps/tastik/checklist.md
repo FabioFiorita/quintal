@@ -61,7 +61,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: server: an unverified account inviting someone → `email_not_verified`; after the link → the invite succeeds. `accounts/email-confirmed.spec.ts`: a phone or desktop link → Email confirmed in its language; a web link → `/app/`.
   - web: `verify-email/screen.spec.tsx`: an account made at the first run's account step → Check your email as step 10 of 11 of the first run, at `/welcome`; `/welcome`, `/subscribe`, `/verify-email`, `/` and `/account` stay on it; one whose browser never reached the account step → Check your email on its own page with no bar, then the list it asked for; after the link → the app; resend; use a different email.
   - desktop: `window.spec.ts`: a new account stops on Check your email, a step of the first run, in the window.
-  - phone: `paywall/entry.spec.ts`: an unconfirmed account opens the first run when this device reached its account step, else `/verify-email`, before anything else; `paywall/entry-gate.spec.tsx` decides without asking for the subscription; `verify-email/screen.spec.tsx`.
+  - phone: `packages/phone` `entry.spec.ts`: an unconfirmed account opens the first run when this device reached its account step, else `/verify-email`, before anything else; `paywall/entry-gate.spec.tsx` decides without asking for the subscription; `verify-email/screen.spec.tsx`.
 
 ### ACC-14 Two-factor sign-in
 
@@ -572,7 +572,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: server: B without a subscription accepts A's invitation and adds, edits and deletes items, tags and attachments; B's new list and B's copy of A's list answer 402 `subscription_required`; A lapses → B's change answers 402 `owner_subscription_required` and A's answers 402 `subscription_required`.
   - web and phone: B with no subscription, no lists and A's invitation opens the lists, not onboarding or the paywall, accepts, sees the list open and adds an item.
   - web: `web/src/features/onboarding/invited.spec.tsx` opens the email's address signed out at 320 pixels: a new account and an existing one both reach the invitation without the first run.
-  - phone: `mobile/src/features/onboarding/invited.spec.tsx` walks the email link, the account, New list, the plans and Close. `mobile/src/features/paywall/entry.spec.ts` says who gets the first run from New list, and `mobile/src/features/web-links/claimed.spec.ts` where the link lands.
+  - phone: `mobile/src/features/onboarding/invited.spec.tsx` walks the email link, the account, New list, the plans and Close. `mobile/src/features/lists/new-list-screen.spec.ts` says who gets the first run from New list, and `mobile/src/features/web-links/claimed.spec.ts` where the link lands.
   - web and phone: A lapses → B's change says the list is read-only until its owner subscribes again, without the paywall; A's change opens the paywall.
 
 ## Attachments

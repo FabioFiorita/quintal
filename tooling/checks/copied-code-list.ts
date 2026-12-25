@@ -18,17 +18,17 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
     reason: "Expo fills in an EXPO_PUBLIC_ value only where an app writes its whole name.",
   },
   {
+    files: [
+      "apps/capshug/mobile/src/features/settings/screen.tsx",
+      "apps/tastik/mobile/src/features/settings/screen.tsx",
+    ],
+    lines: 15,
+    reason: "Passes each product's rows and sections to the shared Settings page.",
+  },
+  {
     files: ["apps/capshug/i18n/src/index.ts", "apps/tastik/i18n/src/index.ts"],
     lines: 16,
     reason: "Types i18next with each product's own keys.",
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/unexpected-error/screen.tsx",
-      "apps/tastik/mobile/src/features/unexpected-error/screen.tsx",
-    ],
-    lines: 4,
-    reason: "Passes each product's error reporting to @quintal/integrations/mobile's crash screen.",
   },
   {
     files: [
@@ -60,10 +60,6 @@ export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = 
  */
 export const copiesToRemove: readonly AllowedPair[] = [
   {
-    files: ["apps/capshug/mobile/src/app/_layout.tsx", "apps/tastik/mobile/src/app/_layout.tsx"],
-    lines: 207,
-  },
-  {
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
       "apps/tastik/web/src/features/list/item-attachments.tsx",
@@ -76,13 +72,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/refill/screen.tsx",
     ],
     lines: 22,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/settings/screen.tsx",
-      "apps/tastik/mobile/src/features/settings/screen.tsx",
-    ],
-    lines: 23,
   },
   {
     files: [
@@ -140,7 +129,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     ],
     lines: 27,
   },
-  { files: ["apps/capshug/mobile/src/server.ts", "apps/tastik/mobile/src/server.ts"], lines: 22 },
   {
     files: [
       "apps/capshug/mobile/src/features/onboarding/screen.tsx",

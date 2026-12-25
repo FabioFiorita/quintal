@@ -1,70 +1,50 @@
 import {
   v4ActiveListsQueryOptions,
   listsQueryOptions,
+  opensOnPaywall,
   receivedInvitationsQueryOptions,
   subscriptionQueryOptions,
   tastikOnboarding,
   useTastikClient,
 } from "@tastik/client";
+import {
+  EntryGate as PhoneEntryGate,
+  useSavedOnboarding,
+  type EntryGateProps,
+} from "@quintal/phone";
 import { useQuery } from "@tanstack/react-query";
-import { usePathname } from "expo-router";
-import type { ReactNode } from "react";
-import { entryDecision, firstAnswerPending, useLanguage } from "../../ui/index.ts";
-import { reachedAccount } from "@quintal/onboarding/contracts";
-import { useSavedOnboarding } from "../onboarding/device.ts";
+import { firstAnswerPending } from "../../ui/index.ts";
 import { useTastikImport } from "../import/offer.ts";
-import { entry } from "./entry.ts";
 
-type Entry = ReturnType<typeof entry>;
-
-const { KeepEntry, useEntry } = entryDecision<Entry>();
-export { useEntry };
-
-export function EntryGate({
-  signedIn,
-  verified,
-  children,
-}: {
-  signedIn: boolean;
-  verified: boolean;
-  children: (opens: Entry) => ReactNode;
-}) {
-  const { t } = useLanguage();
-  const client = useTastikClient();
-  const ready = signedIn && verified;
-  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
-  const unsubscribed = ready && subscription.data?.active === false;
-  const active = useQuery({ ...v4ActiveListsQueryOptions(client), enabled: unsubscribed });
-  const lists = useQuery({ ...listsQueryOptions(client), enabled: unsubscribed });
-  const invitations = useQuery({
-    ...receivedInvitationsQueryOptions(client),
-    enabled: unsubscribed,
-  });
-  const saved = useSavedOnboarding();
-  const oldLists = useTastikImport({ enabled: ready });
-  const onImport = usePathname() === "/import";
-  const checking =
-    saved === undefined ||
-    oldLists.checking ||
-    (unsubscribed
-      ? firstAnswerPending(active) || firstAnswerPending(lists) || firstAnswerPending(invitations)
-      : firstAnswerPending(subscription));
-  const decided = checking
-    ? undefined
-    : entry({
-        signedIn,
-        verified,
-        subscription: subscription.data,
-        lists: lists.data,
-        v4ActiveLists: active.data,
-        invitations: invitations.data,
-        reachedAccount: reachedAccount(tastikOnboarding, saved ?? null),
-        importing: oldLists.offer.opens !== null,
-        returning: oldLists.oldDataOnPhone === true,
-      });
+export function EntryGate({ account, children }: EntryGateProps) {
+  const ready = account?.emailVerified === true;
   return (
-    <KeepEntry decided={decided} hold={(last) => onImport && !last.imports} label={t("app.title")}>
+    <PhoneEntryGate
+      account={account}
+      flow={tastikOnboarding}
+      saved={useSavedOnboarding()}
+      oldData={useTastikImport({ enabled: ready })}
+      newcomer={useNewcomer(ready)}
+    >
       {children}
-    </KeepEntry>
+    </PhoneEntryGate>
   );
+}
+
+function useNewcomer(ready: boolean) {
+  const client = useTastikClient();
+  const subscription = useQuery({ ...subscriptionQueryOptions(client), enabled: ready });
+  const lapsed = ready && subscription.data?.active === false ? subscription.data : undefined;
+  const enabled = lapsed !== undefined;
+  const active = useQuery({ ...v4ActiveListsQueryOptions(client), enabled });
+  const lists = useQuery({ ...listsQueryOptions(client), enabled });
+  const invitations = useQuery({ ...receivedInvitationsQueryOptions(client), enabled });
+  if ([subscription, active, lists, invitations].some(firstAnswerPending)) return undefined;
+  if (!lapsed || !lists.data || !invitations.data) return false;
+  return opensOnPaywall({
+    subscription: lapsed,
+    lists: lists.data,
+    invitations: invitations.data,
+    v4ActiveLists: active.data,
+  });
 }
