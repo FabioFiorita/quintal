@@ -11,7 +11,7 @@ import { checkOfflineV4Change } from "../imports/active-lists.ts";
 import { useTastikClient } from "../../provider.ts";
 import { sessionKey } from "../account/session.ts";
 import { showsQuickAddRetry } from "./change-failure.ts";
-import { counted, newItem, withAddedItem } from "./items.ts";
+import { counted, newItem, placedBefore, withAddedItem } from "./items.ts";
 import {
   addItemChange,
   changeCachedList,
@@ -47,7 +47,11 @@ export function createItemMutationOptions(client: TastikClient, onReceipt?: Addi
           ? detail
           : counted({
               ...detail,
-              items: [...detail.items, newItem(detail, item, new Date().toISOString(), addedBy)],
+              items: placedBefore(
+                detail.items,
+                newItem(detail, item, new Date().toISOString(), addedBy),
+                item.before ?? null,
+              ),
             }),
       );
     },

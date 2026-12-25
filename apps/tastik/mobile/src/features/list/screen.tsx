@@ -37,6 +37,7 @@ import { ListHeader } from "./list-header.tsx";
 import { ReorderableItems, SortedItems } from "./list-items.tsx";
 import { useListMenu } from "./list-menu.tsx";
 import { SelectBar } from "./select-bar.tsx";
+import { DeletedNote } from "./undo-note.tsx";
 import { useListViewMenu } from "./view-menu.ts";
 
 interface OpenedWith {
@@ -138,6 +139,7 @@ function OpenList({
                 onDone={organized.dismiss}
               />
             ) : null}
+            <DeletedNote listId={detail.id} />
             <AddToList
               detail={detail}
               tagId={filter}

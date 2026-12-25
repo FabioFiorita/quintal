@@ -36,30 +36,13 @@ function itemValue(item: Item, number: (value: number) => string): string | unde
   return undefined;
 }
 
-export function useAskToDeleteItem(item: Item, onDelete?: () => void) {
-  const { t } = useLanguage();
-  const deleteItem = useDeleteItem();
-  return () =>
-    Alert.alert(t("list.deleteItemTitle", { name: item.name }), undefined, [
-      { text: t("list.cancel"), style: "cancel" },
-      {
-        text: t("list.deleteConfirm"),
-        style: "destructive",
-        onPress: () => {
-          onDelete?.();
-          deleteItem.mutate({ listId: item.listId, itemId: item.id });
-        },
-      },
-    ]);
-}
-
 export function useItemMenu(
   item: Item,
   { first = [], onDelete }: { first?: readonly MenuOption[]; onDelete?: () => void } = {},
 ): readonly MenuSection[] {
   const { t, locale } = useLanguage();
   const duplicateItem = useDuplicateItem();
-  const remove = useAskToDeleteItem(item, onDelete);
+  const deleteItem = useDeleteItem();
   const newId = useNewId();
   const list = useList(item.listId);
   const hasFiles = attachmentsOf(list.data?.attachments ?? [], item.id).length > 0;
@@ -73,6 +56,11 @@ export function useItemMenu(
 
   function copy() {
     duplicateItem.mutate({ listId: item.listId, itemId: item.id, copy: { id: newId() } });
+  }
+
+  function remove() {
+    deleteItem.mutate({ listId: item.listId, itemId: item.id });
+    onDelete?.();
   }
 
   function duplicate() {

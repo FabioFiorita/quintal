@@ -1,4 +1,4 @@
-import { useDeleteItem, useDuplicateItem, useNewId } from "@tastik/client";
+import { useDuplicateItem, useNewId } from "@tastik/client";
 import { costOf, type Item } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
@@ -28,6 +28,7 @@ import {
 } from "../../ui/menu.tsx";
 
 import { useOrganize } from "../organize/organize.tsx";
+import { useDeleteWithUndo } from "./undo.tsx";
 
 interface ItemAction {
   readonly key: string;
@@ -60,7 +61,7 @@ export function useItemActions({
 }): ItemActions {
   const { t, locale } = useLanguage();
   const duplication = useDuplicateItem();
-  const removal = useDeleteItem();
+  const remove = useDeleteWithUndo(item.listId);
   const newId = useNewId();
   const organize = useOrganize().open;
   const [leavingFiles, setLeavingFiles] = useState(false);
@@ -134,7 +135,7 @@ export function useItemActions({
           label: t("item.delete"),
           icon: <Trash2Icon />,
           destructive: true,
-          onSelect: () => removal.mutate({ listId: item.listId, itemId: item.id }),
+          onSelect: () => remove(item.id),
         },
       ],
     ],

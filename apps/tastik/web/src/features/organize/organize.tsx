@@ -107,7 +107,7 @@ function useOrganizedUndo(listId: string) {
         saved.length === 0
           ? undefined
           : {
-              label: t("list.undoAdd"),
+              label: t("list.undo"),
               onAction: () =>
                 undo(saved).then(
                   (kept) => {

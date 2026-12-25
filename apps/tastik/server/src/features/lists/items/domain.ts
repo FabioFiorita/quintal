@@ -42,10 +42,10 @@ async function ensureRoomForItems({ store, limits }: ListsContext, listId: strin
 export async function createItem(
   context: ListsContext,
   listId: string,
-  input: ItemChanges & { id: string; name: string; kind?: ItemKind },
+  input: ItemChanges & { id: string; name: string; kind?: ItemKind; before?: string | null },
 ) {
   const { store, limits } = context;
-  const { id, kind: requested, name, ...fields } = input;
+  const { id, kind: requested, name, before = null, ...fields } = input;
   const tagId = fields.tagId ?? null;
   const found = await store.itemAddition(context.accountId, listId, id, tagId);
   if (!found) throw new ListsError("list_not_found");
@@ -56,7 +56,7 @@ export async function createItem(
   if (replayed) return { item: replayed, created: false };
   if (itemCount >= limits.itemsPerList) throw new ListsError("item_limit_reached");
   const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
-  await store.insertItem(item, null);
+  await store.insertItem(item, before);
   return { item, created: true };
 }
 

@@ -1,5 +1,5 @@
 import { itemPrices, numbers } from "@tastik/i18n";
-import { useMoveItem, useUpdateItem } from "@tastik/client";
+import { useDeleteItem, useMoveItem, useUpdateItem } from "@tastik/client";
 import { isDone, limits, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -20,7 +20,7 @@ import {
 import { linkHost } from "../edit-item/draft.ts";
 import { TagPill } from "../tags/tag-pill.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
-import { ItemMenu, useAskToDeleteItem } from "./item-menu.tsx";
+import { ItemMenu } from "./item-menu.tsx";
 import { StageCircle } from "./stage-circle.tsx";
 
 export function ItemRow({
@@ -44,7 +44,7 @@ export function ItemRow({
   const updateItem = useUpdateItem();
   const moveItem = useMoveItem();
   const [menuOpen, setMenuOpen] = useState(false);
-  const askToDelete = useAskToDeleteItem(item);
+  const deleteItem = useDeleteItem();
   const number = numbers(locale);
   const firstNote = item.notes.split("\n").find((line) => line.trim() !== "");
   const change = (changes: Parameters<typeof updateItem.mutate>[0]["changes"]) =>
@@ -54,7 +54,15 @@ export function ItemRow({
   const bare = hideCheckbox && item.kind !== "kanban";
 
   return (
-    <SwipeRow actions={[{ label: t("item.delete"), danger: true, onPress: askToDelete }]}>
+    <SwipeRow
+      actions={[
+        {
+          label: t("item.delete"),
+          danger: true,
+          onPress: () => deleteItem.mutate({ listId: item.listId, itemId: item.id }),
+        },
+      ]}
+    >
       <View className="bg-card">
         <Row>
           {item.kind === "kanban" ? (

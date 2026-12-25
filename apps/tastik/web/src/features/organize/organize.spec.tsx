@@ -69,7 +69,7 @@ describe.each([
     await expect.element(page.getByText(t("organize.doneOne"))).toBeVisible();
     await expect.element(dialog()).not.toBeInTheDocument();
 
-    await button(t("list.undoAdd")).click();
+    await button(t("list.undo")).click();
     await expect.poll(names).toEqual([maria, "Milk", lamp]);
     await expect.element(page.getByText(t("organize.doneOne"))).not.toBeInTheDocument();
   });
@@ -81,7 +81,7 @@ describe.each([
     await expect.element(page.getByText(t("list.itemAdded"))).toBeVisible();
     await chooseInMenu(t("bulk.menu"), t("organize.items"));
     await button(t("organize.applyMany", { number: "2" })).click();
-    await button(t("list.undoAdd")).click();
+    await button(t("list.undo")).click();
     await expect.poll(names).toEqual([maria, "Milk", lamp, "Bread"]);
     await expect.element(page.getByText(t("list.itemAdded"))).not.toBeInTheDocument();
   });
@@ -114,7 +114,7 @@ describe.each([
     await userEvent.keyboard("{Escape}");
     await expect.element(dialog()).toBeVisible();
     release();
-    await button(t("list.undoAdd")).click();
+    await button(t("list.undo")).click();
     await expect.poll(names).toEqual([maria, "Milk", lamp]);
   });
 

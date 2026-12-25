@@ -218,7 +218,12 @@ function ItemEditor({
   const [failedSaves, setFailedSaves] = useState(0);
   const fields = draftFields(draft, locale);
   const allowLeaving = useDiscardChanges(changed && !updateItem.isPending);
-  const menu = useItemMenu(item, { onDelete: close });
+  const menu = useItemMenu(item, {
+    onDelete: () => {
+      allowLeaving();
+      router.dismissTo(`/lists/${item.listId}`);
+    },
+  });
 
   function close() {
     allowLeaving();

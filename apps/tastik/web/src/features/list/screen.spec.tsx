@@ -522,6 +522,31 @@ describe("a list", () => {
     await expect.element(entry).toHaveValue("Pears");
   });
 
+  test("ITM-6: Undo puts a deleted item back in its place, with its fields", async () => {
+    const { client, listId } = await openList([
+      {
+        name: "Market",
+        kind: "calculator",
+        items: [
+          { name: "Tea" },
+          { name: "Milk", amount: 4.5, count: 2, done: true },
+          { name: "Salt" },
+        ],
+      },
+    ]);
+    const items = async () => (await client.getList(listId)).items;
+    const names = async () => (await items()).map(({ name }) => name);
+    const [, milk] = await items();
+    await page.getByRole("button", { name: "Options for Milk" }).click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
+    await expect.poll(names).toEqual(["Tea", "Salt"]);
+    await expect.element(page.getByText("Item deleted")).toBeVisible();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect.poll(names).toEqual(["Tea", "Milk", "Salt"]);
+    const { createdAt: _createdAt, updatedAt: _updatedAt, ...kept } = milk!;
+    expect((await items())[1]).toMatchObject(kept);
+  });
+
   test("undo addition refuses a changed item and keeps the next draft", async () => {
     const { client, listId } = await openList([{ name: "Market", kind: "simple" }]);
     await add("Milk");

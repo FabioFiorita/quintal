@@ -54,7 +54,7 @@ export function OrganizedNote({
           <Button
             size="compact"
             kind="secondary"
-            label={t("list.undoAdd")}
+            label={t("list.undo")}
             loading={undoing}
             onPress={undoAll}
           />

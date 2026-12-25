@@ -1,9 +1,9 @@
 import { z } from "zod";
 import {
   attachmentNameSchema,
-  createItemSchema,
   mediaType,
   nameSchema,
+  newItemSchema,
   searchQuerySchema,
   updateItemSchema,
 } from "../lists/schemas.ts";
@@ -15,9 +15,7 @@ const tagName = nameSchema.describe(
   "The tag's name. A tag the list doesn't have yet is made, ignoring case.",
 );
 
-const assistantItemSchema = createItemSchema
-  .omit({ id: true, tagId: true })
-  .extend({ tag: tagName.optional() });
+const assistantItemSchema = newItemSchema.omit({ tagId: true }).extend({ tag: tagName.optional() });
 
 export const listListsToolSchema = z.object({});
 

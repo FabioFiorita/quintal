@@ -5,8 +5,7 @@ import { useRef, useState } from "react";
 import { View } from "react-native";
 import { Button, Text, useAt, useLanguage } from "../../ui/index.ts";
 import { changeProblem } from "../lists/problems.ts";
-
-const noteFor = 10_000;
+import { noteFor, UndoNote } from "./undo-note.tsx";
 
 interface Batch<Draft> {
   readonly draft: Draft;
@@ -84,33 +83,24 @@ export function AddedNote({
         </View>
       ) : null}
       {first ? (
-        <View
-          accessibilityLiveRegion="polite"
-          className="flex-row flex-wrap self-center items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-border bg-card pl-4 pr-1 py-1"
-        >
-          <Text variant="quiet">
-            {others.length === 0
+        <UndoNote
+          text={
+            others.length === 0
               ? t("list.added")
-              : t("list.itemsAdded", { number: numbers(locale)(added.length) })}
-          </Text>
-          <View className="flex-row gap-1">
-            {others.length === 0 ? (
-              <Button
-                size="compact"
-                kind="secondary"
-                label={t("list.addedDetails")}
-                onPress={() => onDetails(first.id)}
-              />
-            ) : null}
+              : t("list.itemsAdded", { number: numbers(locale)(added.length) })
+          }
+          undoing={undoing}
+          onUndo={undo}
+        >
+          {others.length === 0 ? (
             <Button
               size="compact"
               kind="secondary"
-              label={t("list.undoAdd")}
-              disabled={undoing}
-              onPress={undo}
+              label={t("list.addedDetails")}
+              onPress={() => onDetails(first.id)}
             />
-          </View>
-        </View>
+          ) : null}
+        </UndoNote>
       ) : null}
     </>
   );

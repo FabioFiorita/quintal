@@ -7687,11 +7687,6 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "id": {
-                    "type": "string",
-                    "format": "uuid",
-                    "description": "Sending the same add twice to the same list returns the item made first."
-                  },
                   "name": {
                     "type": "string",
                     "description": "Trimmed and whitespace-collapsed before the 1–120 character check."
@@ -7735,9 +7730,19 @@
                   "stage": {
                     "type": "string",
                     "enum": ["todo", "doing", "done"]
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Sending the same add twice to the same list returns the item made first."
+                  },
+                  "before": {
+                    "type": ["string", "null"],
+                    "format": "uuid",
+                    "description": "The item it goes in front of. Left out, or no longer there: the end of the list."
                   }
                 },
-                "required": ["id", "name"]
+                "required": ["name", "id"]
               }
             }
           }
