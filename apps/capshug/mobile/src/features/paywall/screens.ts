@@ -1,10 +1,11 @@
+import { useEntry } from "@quintal/phone";
 import { capshug, useMedicines } from "@capshug/client";
 import { subscriptionScreens } from "@quintal/subscriptions/mobile";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { localDate, writeDay } from "../../ui/dates.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
-import { useEntry, useNoteFirstPlanBought } from "./entry-gate.tsx";
+import { useNoteFirstPlanBought } from "./entry-gate.tsx";
 import { useTrackingAccess } from "./gate.ts";
 
 function usePaywallMedicine() {

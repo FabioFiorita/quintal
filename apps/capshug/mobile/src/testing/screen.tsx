@@ -1,3 +1,4 @@
+import { AskForReview, IntegrationsProvider } from "@quintal/phone";
 import { importOnDevice } from "@quintal/import/client";
 import type { DeviceStorage } from "@quintal/api/client";
 import { memoryStorage } from "@quintal/api/client/local";
@@ -14,6 +15,7 @@ import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integration
 import {
   CapshugClientProvider,
   sessionQueryOptions,
+  isDoseTaken,
   useSession,
   type FirstMedicine,
   firstRunOnDevice,
@@ -39,7 +41,6 @@ import { listenForReminders } from "../features/reminders/listen.ts";
 import { RecordMedicineAdded } from "../features/add-medicine/record-medicine-added.tsx";
 import { RecordDosesTaken } from "../features/doses-taken/record-doses-taken.tsx";
 import { ChosenPersonProvider } from "../features/people/chosen.tsx";
-import { AskForReview } from "../features/review-prompt/ask-for-review.tsx";
 import { eventSchemas } from "../integrations/analytics/events.ts";
 import {
   createLocalNotifications,
@@ -48,7 +49,6 @@ import {
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { keepAlarmsCurrent } from "../features/alarms/keep-current.ts";
 import { createLocalPhotos } from "../integrations/photo-picker/local.ts";
-import { IntegrationsProvider } from "../integrations/provider.ts";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
 import { reviewRule } from "../integrations/review.ts";
 import { createLocalSharing } from "../integrations/share/local.ts";
@@ -58,10 +58,7 @@ function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.isPending) return session.fetchStatus === "paused" ? children : null;
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {() => children}
     </EntryGate>
   );
@@ -191,7 +188,7 @@ export function useTestScreen() {
         <IntegrationsProvider integrations={integrations}>
           <CapshugClientProvider client={client}>
             <QueryClientProvider client={queryClient}>
-              <AskForReview />
+              <AskForReview counts={isDoseTaken} />
               <RecordDosesTaken />
               <RecordMedicineAdded />
               <ChosenPersonProvider>

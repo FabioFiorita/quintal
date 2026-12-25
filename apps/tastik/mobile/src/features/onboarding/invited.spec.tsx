@@ -19,10 +19,7 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 function WelcomeOrLists() {
   const session = useSession();
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes }) => (welcomes ? <OnboardingScreen /> : <ListsScreen />)}
     </EntryGate>
   );

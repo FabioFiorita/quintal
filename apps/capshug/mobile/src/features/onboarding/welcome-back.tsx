@@ -1,3 +1,4 @@
+import { useEntry } from "@quintal/phone";
 import { useSession } from "@capshug/client";
 import {
   WelcomeBackFlow,
@@ -8,7 +9,6 @@ import { useRouter } from "expo-router";
 import { LoadingWhile, useLanguage } from "../../ui/index.ts";
 import { useCapshugImport } from "../import/offer.ts";
 import { importCounts } from "../import/screen.tsx";
-import { useEntry } from "../paywall/entry-gate.tsx";
 import { CreateAccountForm } from "../account/screens.tsx";
 import { HeartScene } from "./scenes.tsx";
 

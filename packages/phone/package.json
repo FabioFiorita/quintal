@@ -5,27 +5,40 @@
   "type": "module",
   "exports": {
     ".": "./src/mobile/index.ts",
-    "./development": "./src/mobile/development.ts"
+    "./development": "./src/mobile/development.ts",
+    "./events": "./src/mobile/events.ts"
   },
   "scripts": {
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
+    "@quintal/apple": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/import": "workspace:*",
     "@quintal/integrations": "workspace:*",
-    "@quintal/subscriptions": "workspace:*"
+    "@quintal/onboarding": "workspace:*",
+    "@quintal/subscriptions": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",
+    "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-localization": "catalog:",
+    "expo-router": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
     "react-native": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
@@ -33,6 +46,9 @@
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-localization": "catalog:",
+    "expo-router": "catalog:",
+    "react": "catalog:",
     "react-native": "catalog:"
   }
 }

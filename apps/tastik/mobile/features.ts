@@ -1,12 +1,12 @@
 import { translator } from "@tastik/i18n";
 import { locales } from "@quintal/i18n/locales";
-import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
+import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 import { hapticEvents } from "@quintal/integrations/haptics";
 
 export function features() {
   return {
-    screens,
+    screens: eventSchemas.screen_viewed.shape.screen.options,
     languages: Object.fromEntries(
       locales.map((locale) => {
         const t = translator(locale);

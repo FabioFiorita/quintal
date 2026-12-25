@@ -6,6 +6,7 @@ import { createCapshugClient, type CapshugClient } from "@capshug/client";
 import { appleSharedSession } from "@quintal/apple/mobile";
 import { getCalendars } from "expo-localization";
 import { appleTeamId, appGroup, bundleId } from "../identity.ts";
+import type { Notifications } from "./integrations/notifications/notifications.ts";
 import { sessionKey } from "./session-key.ts";
 
 const sessionStore: SessionStore = appleSharedSession({
@@ -24,7 +25,10 @@ export function deviceTimeZone() {
   return timeZone;
 }
 
-export function startClient(deviceId: () => Promise<string>, language: string) {
+export function startClient(
+  language: string,
+  { notifications }: { notifications: Pick<Notifications, "deviceId"> },
+) {
   return startPhoneClient<CapshugClient>({
     name: "Capshug",
     server: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
@@ -34,7 +38,7 @@ export function startClient(deviceId: () => Promise<string>, language: string) {
       createCapshugClient(server, {
         ...phone,
         session: sessionStore,
-        deviceId,
+        deviceId: () => notifications.deviceId(),
         language,
         timeZone: deviceTimeZone,
       }),

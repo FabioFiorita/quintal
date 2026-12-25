@@ -15,10 +15,7 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 function TastikEntry() {
   const session = useSession();
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
         welcomes ? <WelcomeRoute /> : <Text>{`Opened ${firstScreen}`}</Text>
       }

@@ -22,9 +22,11 @@ import {
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import type { Locale } from "@quintal/i18n/locales";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
+import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import type { DevelopmentPhone } from "./development.ts";
@@ -43,6 +45,11 @@ export interface PhoneIntegrations<Schemas extends EventSchemas> {
   devTools?: DevTools;
   importDevTools?: ImportDevTools;
   errorDetail?: (error: Error) => string;
+}
+
+export interface FirstRunOnPhone {
+  onboarding: OnboardingOnDevice;
+  forgetOnSignOut: (queryClient: QueryClient, sessionKey: QueryKey) => unknown;
 }
 
 interface BuildSettings {

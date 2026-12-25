@@ -14,10 +14,7 @@ function App({ paywallOverToday = false }: { paywallOverToday?: boolean }) {
   const active = useSubscription().data?.active;
   if (session.isPending) return null;
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen, opensAddMedicine, openedAddMedicine }) => (
         <>
           <Text>{`Opens ${firstScreen}`}</Text>
@@ -40,10 +37,7 @@ function FirstRunApp() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen, opensAddMedicine }) => {
         opened.push(firstScreen);
         return firstScreen === "/onboarding" ? (

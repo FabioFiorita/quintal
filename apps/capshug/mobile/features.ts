@@ -1,13 +1,13 @@
 import { doseVerb } from "@capshug/contracts";
 import { pricing, translator } from "@capshug/i18n";
 import { locales } from "@quintal/i18n/locales";
-import { eventSchemas, screens } from "./src/integrations/analytics/events.ts";
+import { eventSchemas } from "./src/integrations/analytics/events.ts";
 import { hapticEvents } from "@quintal/integrations/haptics";
 import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 
 export function features() {
   return {
-    screens,
+    screens: eventSchemas.screen_viewed.shape.screen.options,
     languages: Object.fromEntries(
       locales.map((locale) => {
         const t = translator(locale);

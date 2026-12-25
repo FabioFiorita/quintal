@@ -15,10 +15,7 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 function CapshugEntry() {
   const session = useSession();
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
         welcomes ? <OnboardingRoute /> : <Text>{`Opened ${firstScreen}`}</Text>
       }

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 import { useThemeColors } from "./theme-colors.ts";
 
@@ -11,4 +12,16 @@ export function Loading({ label }: { label: string }) {
       <ActivityIndicator color={color} />
     </View>
   );
+}
+
+export function LoadingWhile({
+  waiting,
+  label,
+  children,
+}: {
+  waiting: boolean;
+  label: string;
+  children: ReactNode;
+}) {
+  return waiting ? <Loading label={label} /> : children;
 }

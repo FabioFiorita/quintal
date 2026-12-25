@@ -38,10 +38,7 @@ function App() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) =>
         firstScreen === "/" ? <Today /> : <Text>{`Opened ${firstScreen}`}</Text>
       }
@@ -61,10 +58,7 @@ function KeptApp() {
   const signIn = useSignIn();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) => (
         <>
           <Shown firstScreen={firstScreen} />
@@ -208,10 +202,7 @@ function ImportOverTheApp() {
   if (session.isPending) return null;
   return (
     <>
-      <EntryGate
-        account={session.data?.account.id}
-        verified={session.data?.account.emailVerified === true}
-      >
+      <EntryGate account={session.data?.account}>
         {({ firstScreen }) => <Text>{`Under the import: ${firstScreen}`}</Text>}
       </EntryGate>
       <ImportRoute key={opened} />
@@ -262,10 +253,7 @@ function ReturningApp() {
   if (session.isPending) return null;
   return (
     <>
-      <EntryGate
-        account={session.data?.account.id}
-        verified={session.data?.account.emailVerified === true}
-      >
+      <EntryGate account={session.data?.account}>
         {({ firstScreen }) => <Text>{`Under the import: ${firstScreen}`}</Text>}
       </EntryGate>
       <ImportRoute />

@@ -32,10 +32,7 @@ function App() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) =>
         firstScreen === "/" ? <Lists /> : <Text>{`Opened ${firstScreen}`}</Text>
       }
@@ -70,10 +67,7 @@ function InvitedApp() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) => {
         if (firstScreen === "/") return <InvitedLists />;
         openedElsewhere.push(firstScreen);
@@ -100,10 +94,7 @@ function SigningInApp() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) => {
         opened.push(firstScreen);
         return (
@@ -128,10 +119,7 @@ function KeptApp() {
   const session = useSession();
   if (session.isPending) return null;
   return (
-    <EntryGate
-      signedIn={session.data != null}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ firstScreen }) => (
         <>
           <Shown firstScreen={firstScreen} />

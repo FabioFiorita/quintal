@@ -1,3 +1,4 @@
+import { useEntry, useSavedOnboarding } from "@quintal/phone";
 import { AccountButton } from "@quintal/auth/mobile";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
@@ -18,12 +19,10 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Loading, useLanguage } from "../../ui/index.ts";
-import { useEntry } from "../paywall/entry-gate.tsx";
 import { VerifyEmailScreen } from "../account/screens.tsx";
 import { PaywallScreen } from "../paywall/screens.ts";
 import { OnboardingAccount } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
-import { useSavedOnboarding } from "./device.ts";
 import { InvitedScreen } from "./invited.tsx";
 import { onboardingScene } from "./scenes.tsx";
 import { StarterListEditor } from "./starter-list.tsx";

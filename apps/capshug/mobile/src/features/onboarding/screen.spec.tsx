@@ -62,10 +62,7 @@ function OnboardingOrElsewhere() {
   const session = useSession();
   const signIn = useSignIn();
   return (
-    <EntryGate
-      account={session.data?.account.id}
-      verified={session.data?.account.emailVerified === true}
-    >
+    <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
         welcomes ? (
           <>
