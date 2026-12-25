@@ -14,7 +14,7 @@ export {
   type AccountEmail,
   type AccountEmailWording,
   type SendAccountEmail,
-  type TranslateAccountEmail,
+  type ServerWording,
 } from "./email.ts";
 export {
   appleAppSiteAssociationPath,
@@ -25,20 +25,17 @@ export {
   type DesktopSignInOptions,
   type DesktopSignInPage,
   type DesktopSignInWording,
-  type TranslateDesktopSignIn,
 } from "./desktop-sign-in.ts";
 export {
   emailConfirmedPage,
   emailConfirmedPath,
   type EmailConfirmedPage,
   type EmailConfirmedWording,
-  type TranslateEmailConfirmed,
 } from "./email-confirmed.ts";
 export {
   resetPasswordPage,
   type ResetPasswordPage,
   type ResetPasswordWording,
-  type TranslateResetPassword,
 } from "./reset-password.ts";
 export type { AccountPageBrand } from "./page.ts";
 export { authRoute, type AuthDependencies } from "./routes/auth.ts";

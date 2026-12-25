@@ -62,8 +62,7 @@ import { receivedInvitationsRoute } from "./features/sharing/routes/received-inv
 import { removeCollaboratorRoute } from "./features/sharing/routes/remove-collaborator.ts";
 import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
 import { readWidgetListsRoute } from "./features/widgets/routes/read-lists.ts";
-
-export const desktopOrigin = "tastik://app";
+import { desktopOrigin } from "./product.ts";
 
 const listIdSchema = z.uuid();
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);

@@ -30,7 +30,7 @@ export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "packages/landing": 0.2,
   "packages/mobile-testing": 0.2,
   "packages/onboarding": 0.74,
-  "packages/server": 1.7,
+  "packages/server": 1.01,
   "packages/subscriptions": 0.85,
   "packages/ui": 0.2,
   tooling: 0.45,

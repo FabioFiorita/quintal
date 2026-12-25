@@ -1,5 +1,6 @@
 import { escapeHtml } from "@quintal/email";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
+import type { ServerWording } from "./email.ts";
 import {
   accountPage,
   accountPageIcon,
@@ -17,27 +18,25 @@ export type EmailConfirmedWording =
   | "emailExpired.lead"
   | "accountPage.open";
 
-export type TranslateEmailConfirmed = (locale: Locale, key: EmailConfirmedWording) => string;
-
 export type EmailConfirmedPage = (request: Request) => Response;
 
 export function emailConfirmedLanding(locale: Locale) {
   return `${emailConfirmedPath}?lang=${locale}`;
 }
 
-const wording = {
+const wordKeys = {
   confirmed: { title: "emailConfirmed.title", lead: "emailConfirmed.lead", icon: "done" },
   expired: { title: "emailExpired.title", lead: "emailExpired.lead", icon: "expired" },
 } as const;
 
-type Outcome = keyof typeof wording;
+type Outcome = keyof typeof wordKeys;
 
 export function emailConfirmedPage({
-  translate,
+  wording,
   brand,
   appLink,
 }: {
-  translate: TranslateEmailConfirmed;
+  wording: ServerWording<EmailConfirmedWording>;
   brand: AccountPageBrand;
   appLink: string;
 }): EmailConfirmedPage {
@@ -47,8 +46,8 @@ export function emailConfirmedPage({
       url.searchParams.get("lang") ?? request.headers.get("accept-language"),
     );
     const outcome: Outcome = url.searchParams.has("error") ? "expired" : "confirmed";
-    const t = (key: EmailConfirmedWording) => escapeHtml(translate(locale, key));
-    const title = t(wording[outcome].title);
+    const t = (key: EmailConfirmedWording) => escapeHtml(wording[locale][key]);
+    const title = t(wordKeys[outcome].title);
     const open = openAppButton({
       userAgent: request.headers.get("user-agent") ?? "",
       appLink,
@@ -61,9 +60,9 @@ export function emailConfirmedPage({
         title,
         styles: open.styles,
         body: `<div class="card ${outcome}">
-${accountPageIcon(wording[outcome].icon)}
+${accountPageIcon(wordKeys[outcome].icon)}
 <h1>${title}</h1>
-<p>${t(wording[outcome].lead)}</p>${open.html}
+<p>${t(wordKeys[outcome].lead)}</p>${open.html}
 </div>`,
       }),
     );

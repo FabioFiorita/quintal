@@ -10,7 +10,7 @@ const browsers = exampleUserAgents;
 
 describe("the email confirmed page", () => {
   const page = emailConfirmedPage({
-    translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
+    wording: exampleEmailConfirmedWording,
     brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
     appLink: "example://",
   });

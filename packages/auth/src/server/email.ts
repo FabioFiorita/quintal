@@ -12,7 +12,7 @@ export interface AccountEmail {
 
 export type SendAccountEmail = (message: AccountEmail) => Promise<void>;
 
-const wording = {
+const wordKeys = {
   verify_email: {
     subject: "verifyEmail.subject",
     preheader: "verifyEmail.preheader",
@@ -32,23 +32,25 @@ const wording = {
 } as const;
 
 export type AccountEmailWording =
-  | (typeof wording)[AccountEmailKind][keyof typeof wording.verify_email]
+  | (typeof wordKeys)[AccountEmailKind][keyof typeof wordKeys.verify_email]
   | "email.fallback";
 
-export type TranslateAccountEmail = (locale: Locale, key: AccountEmailWording) => string;
+export type ServerWording<Key extends string> = Readonly<
+  Record<Locale, Readonly<Record<Key, string>>>
+>;
 
 export function accountEmails({
   send,
-  translate,
+  wording,
   brand,
 }: {
   send: SendEmail;
-  translate: TranslateAccountEmail;
+  wording: ServerWording<AccountEmailWording>;
   brand: EmailBrand;
 }): SendAccountEmail {
   return async ({ kind, email, link, locale }) => {
-    const words = wording[kind];
-    const t = (key: AccountEmailWording) => translate(locale, key);
+    const words = wordKeys[kind];
+    const t = (key: AccountEmailWording) => wording[locale][key];
     await send({
       to: email,
       ...actionEmail(brand, {

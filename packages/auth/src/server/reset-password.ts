@@ -1,6 +1,7 @@
 import { escapeHtml } from "@quintal/email";
-import { localeFrom, type Locale } from "@quintal/i18n/locales";
+import { localeFrom } from "@quintal/i18n/locales";
 import { passwordLength } from "../contracts/schemas.ts";
+import type { ServerWording } from "./email.ts";
 import {
   accountPage,
   accountPageIcon,
@@ -22,8 +23,6 @@ export type ResetPasswordWording =
   | "emailExpired.title"
   | "emailExpired.lead"
   | "accountPage.open";
-
-export type TranslateResetPassword = (locale: Locale, key: ResetPasswordWording) => string;
 
 export type ResetPasswordPage = (request: Request) => Response;
 
@@ -101,11 +100,11 @@ const script = `(() => {
 })();`;
 
 export function resetPasswordPage({
-  translate,
+  wording,
   brand,
   appLink,
 }: {
-  translate: TranslateResetPassword;
+  wording: ServerWording<ResetPasswordWording>;
   brand: AccountPageBrand;
   appLink: string;
 }): ResetPasswordPage {
@@ -114,7 +113,7 @@ export function resetPasswordPage({
     const locale = localeFrom(
       url.searchParams.get("lang") ?? request.headers.get("accept-language"),
     );
-    const t = (key: ResetPasswordWording) => escapeHtml(translate(locale, key));
+    const t = (key: ResetPasswordWording) => escapeHtml(wording[locale][key]);
     const expired = (
       hidden: boolean,
     ) => `<div class="card expired" data-state="expired"${hidden ? " hidden" : ""}>

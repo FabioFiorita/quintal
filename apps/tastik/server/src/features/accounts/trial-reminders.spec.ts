@@ -1,7 +1,8 @@
 import { testDatabase } from "@quintal/api/testing";
 import { testTrialReminders } from "@quintal/subscriptions/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { tastikTrialEnding } from "./email.ts";
+import { productTrialEmail } from "@quintal/server";
+import { tastik } from "../../product.ts";
 
 let database: Awaited<ReturnType<typeof testDatabase<D1Database>>>;
 
@@ -15,14 +16,14 @@ afterAll(async () => {
 
 testTrialReminders("PAY-15: Tastik's reminder before the free week ends, run hourly", () => ({
   db: database.db,
-  email: tastikTrialEnding("https://tastik.test"),
+  email: productTrialEmail(tastik, "https://tastik.test"),
   step: 60 * 60 * 1000,
   clear: () => database.clear(),
 }));
 
 test("the reminder links to where that subscription is managed", () => {
   const written = (store: "app_store" | "web") =>
-    tastikTrialEnding("https://tastik.test").write({
+    productTrialEmail(tastik, "https://tastik.test").write({
       locale: "en",
       timeZone: "America/Sao_Paulo",
       store,

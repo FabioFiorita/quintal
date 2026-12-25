@@ -138,7 +138,7 @@ export async function createAuthTestServer({
     trustedOrigins: [testOrigin, testPhoneOrigin],
     sendAccountEmail: emails.send,
     emailConfirmedPage: emailConfirmedPage({
-      translate: (locale, key) => exampleEmailConfirmedWording[locale][key],
+      wording: exampleEmailConfirmedWording,
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
       appLink: testPhoneOrigin,
     }),
@@ -149,7 +149,7 @@ export async function createAuthTestServer({
     desktopSignIn: {
       returnTo: testDesktopReturn,
       page: desktopSignInPage({
-        translate: (locale, key) => exampleDesktopSignInWording[locale][key],
+        wording: exampleDesktopSignInWording,
         brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
       }),
     },

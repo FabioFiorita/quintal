@@ -1,6 +1,7 @@
+import type { ServerWording } from "@quintal/auth/server";
 import { actionEmail, type EmailBrand, type RenderedEmail, type SendEmail } from "@quintal/email";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
-import type { RevenueCat } from "./domain.ts";
+import { appStoreSubscriptionsUrl, type RevenueCat } from "./domain.ts";
 
 const hour = 60 * 60 * 1000;
 
@@ -138,22 +139,19 @@ export async function remindTrialsEnding({
   return outcome;
 }
 
-export interface TrialDates {
-  endsOn: string;
-}
+export type TrialEmailWording =
+  | "trialEmail.subject"
+  | "trialEmail.preheader"
+  | "trialEmail.heading"
+  | "trialEmail.intro"
+  | "trialEmail.keep"
+  | "trialEmail.manageOnPhone"
+  | "trialEmail.openSubscriptions"
+  | "email.fallback";
 
-export interface TrialEndingWords {
-  subject: string;
-  preheader: string;
-  heading: string;
-  intro: string;
-  keep: string;
-  fallback: string;
-}
-
-export interface ManageSubscription {
-  url: string;
-  words: (locale: Locale) => { how: string; action: string };
+export interface SoldOnWeb {
+  accountUrl: string;
+  wording: ServerWording<"trialEmail.manageOnWeb" | "trialEmail.openAccount">;
 }
 
 function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
@@ -166,30 +164,40 @@ function formatDate({ locale, timeZone, endsAt }: TrialEnding) {
 
 export function trialEndingEmail({
   brand,
-  words,
-  manage,
+  wording,
+  soldOnWeb,
 }: {
   brand: EmailBrand;
-  words: (locale: Locale, dates: TrialDates) => TrialEndingWords;
-  manage: Partial<Record<TrialStore, ManageSubscription>>;
+  wording: ServerWording<TrialEmailWording>;
+  soldOnWeb: SoldOnWeb | null;
 }): TrialEndingEmail {
-  const stores = (["app_store", "web"] as const).filter((store) => manage[store]);
   return {
-    stores,
+    stores: soldOnWeb ? ["app_store", "web"] : ["app_store"],
     write(trial) {
-      const where = manage[trial.store];
-      if (!where) throw new Error(`This product doesn't sell subscriptions on ${trial.store}.`);
-      const said = words(trial.locale, { endsOn: formatDate(trial) });
-      const managing = where.words(trial.locale);
+      const { locale, store } = trial;
+      const t = (key: TrialEmailWording) =>
+        wording[locale][key].replaceAll("{{date}}", formatDate(trial));
+      const where =
+        store === "web" && soldOnWeb
+          ? {
+              url: soldOnWeb.accountUrl,
+              how: soldOnWeb.wording[locale]["trialEmail.manageOnWeb"],
+              action: soldOnWeb.wording[locale]["trialEmail.openAccount"],
+            }
+          : {
+              url: appStoreSubscriptionsUrl,
+              how: t("trialEmail.manageOnPhone"),
+              action: t("trialEmail.openSubscriptions"),
+            };
       return actionEmail(brand, {
-        locale: trial.locale,
-        subject: said.subject,
-        preheader: said.preheader,
-        heading: said.heading,
-        intro: `${said.intro} ${managing.how}`,
-        action: { label: managing.action, url: where.url },
-        fallback: said.fallback,
-        ignore: said.keep,
+        locale,
+        subject: t("trialEmail.subject"),
+        preheader: t("trialEmail.preheader"),
+        heading: t("trialEmail.heading"),
+        intro: `${t("trialEmail.intro")} ${where.how}`,
+        action: { label: where.action, url: where.url },
+        fallback: t("email.fallback"),
+        ignore: t("trialEmail.keep"),
       });
     },
   };

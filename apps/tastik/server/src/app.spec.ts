@@ -9,7 +9,8 @@ import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contrac
 import { appleAppSiteAssociationPath, emailConfirmedPath } from "@quintal/auth/server";
 import { appsOpeningLink } from "@quintal/auth/testing";
 import { createTestApp, testOrigin } from "../testing.ts";
-import { createApp, desktopOrigin, openApiDocument } from "./app.ts";
+import { createApp, openApiDocument } from "./app.ts";
+import { desktopOrigin } from "./product.ts";
 
 test("the committed OpenAPI document matches the routes", async () => {
   const committed = await readFile(new URL("../openapi.json", import.meta.url), "utf8");

@@ -4,7 +4,7 @@ import { generateForAccount } from "@quintal/ai/server";
 import { jsonBody } from "@quintal/api/server";
 import { listChatRequest } from "../ai.ts";
 import { ensureRoomForList } from "../domain.ts";
-import { aiContext, aiErrors, errors, listRoutes, requireSubscribed } from "./shared.ts";
+import { aiErrors, errors, listRoutes, requireSubscribed } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -26,7 +26,7 @@ export const chatListRoute = listRoutes(requireSubscribed).openapi(route, async 
   const { lists } = context.var;
   await ensureRoomForList(lists);
   const answer = await generateForAccount(
-    aiContext(context),
+    context.env.ai,
     lists.accountId,
     listChatRequest(context.req.valid("json")),
   );

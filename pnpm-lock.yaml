@@ -912,9 +912,6 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
-      '@quintal/email':
-        specifier: workspace:*
-        version: link:../../../packages/email
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -2248,12 +2245,18 @@ importers:
       '@hono/zod-openapi':
         specifier: 'catalog:'
         version: 1.6.4(hono@5.0.3)(zod@4.6.7)
+      '@quintal/ai':
+        specifier: workspace:*
+        version: link:../ai
       '@quintal/api':
         specifier: workspace:*
         version: link:../api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth
+      '@quintal/email':
+        specifier: workspace:*
+        version: link:../email
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../integrations
