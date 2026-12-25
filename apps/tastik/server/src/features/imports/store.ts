@@ -2,9 +2,8 @@ import { isV4FreeKind, listKinds, v4InitialLists } from "@tastik/contracts";
 import { and, count, eq, inArray, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import type { ImportStore } from "./domain.ts";
-import { listPreferenceValues } from "../lists/preferences/store.ts";
-import { items, listPreferences, lists, tags } from "../lists/tables.ts";
-import { nameKey } from "../lists/tags/store.ts";
+import { lists } from "../lists/tables.ts";
+import { listInserts, ownedLists } from "../lists/writes/store.ts";
 import { v4ActiveLists, v4Imports } from "./tables.ts";
 
 export function importStore(binding: D1Database): ImportStore {
@@ -49,11 +48,7 @@ export function importStore(binding: D1Database): ImportStore {
       return result?.total === listIds.length;
     },
     async countLists(ownerId) {
-      const [row] = await db
-        .select({ total: count() })
-        .from(lists)
-        .where(eq(lists.ownerId, ownerId));
-      return row?.total ?? 0;
+      return ownedLists(db, ownerId);
     },
     async saveImport(accountId, imported, importedLists) {
       const active = v4InitialLists(
@@ -66,18 +61,7 @@ export function importStore(binding: D1Database): ImportStore {
       try {
         await db.batch([
           db.insert(v4Imports).values({ accountId, ...imported }),
-          ...importedLists.flatMap(({ list, preferences, tags: listTags, records }) => [
-            db.insert(lists).values({ ...list, ownerId: accountId }),
-            db
-              .insert(listPreferences)
-              .values(listPreferenceValues(accountId, list.id, preferences)),
-            ...listTags.map((tag) =>
-              db.insert(tags).values({ ...tag, listId: list.id, nameKey: nameKey(tag.name) }),
-            ),
-            ...records.map((record, index) =>
-              db.insert(items).values({ ...record, position: index + 1 }),
-            ),
-          ]),
+          ...importedLists.flatMap((imported) => listInserts(db, accountId, imported)),
           ...active.map((listId) => db.insert(v4ActiveLists).values({ accountId, listId })),
         ]);
         return "saved";

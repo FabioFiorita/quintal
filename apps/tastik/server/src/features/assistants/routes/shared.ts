@@ -3,9 +3,11 @@ import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { errorAnswers, validatedRoutes } from "@quintal/api/server";
 import type { AuthDependencies } from "@quintal/auth/server";
+import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
 
-import type { ListsDependencies } from "../../lists/routes/shared.ts";
+import { requireListPlan } from "../../lists/domain.ts";
+import { accountListsContext, type ListsDependencies } from "../../lists/routes/shared.ts";
 import type { AssistantsContext, AssistantStore, OAuthErrorCode } from "../domain.ts";
 import { webCryptoSecrets } from "../secrets.ts";
 
@@ -25,6 +27,16 @@ export function assistantsContext(env: AssistantsDependencies): AssistantsContex
     now: env.now,
     newId: () => crypto.randomUUID(),
   };
+}
+
+export async function requireAssistantChange(
+  env: AssistantsDependencies,
+  accountId: string,
+  listId: string | undefined,
+) {
+  await requireSubscription(subscriptionsContext(env), accountId);
+  if (listId !== undefined) await requireListPlan(accountListsContext(env, accountId), listId);
+  if (!(await env.allowChange(accountId))) throw new AccountRefused("too_many_changes");
 }
 
 export async function allowOAuthAttempt(context: Context<AssistantsEnv>) {
