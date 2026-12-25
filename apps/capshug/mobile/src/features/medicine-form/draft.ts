@@ -464,6 +464,18 @@ export function inputFor(
   return { ...owned, courseEndsAt: atWallClock(endsOn, "00:00", person.timeZone) };
 }
 
+export function catalogMatchOf({
+  name,
+  activeIngredient = null,
+  catalogCode,
+}: {
+  readonly name: string | null;
+  readonly activeIngredient?: string | null | undefined;
+  readonly catalogCode?: string | null | undefined;
+}): CatalogMedicine | null {
+  return name && catalogCode ? { name, activeIngredient, catalogCode } : null;
+}
+
 export function withCatalogMatch(
   input: CreateMedicine,
   match: CatalogMedicine | null,

@@ -1,4 +1,4 @@
-import { useHistory, useIsOffline } from "@capshug/client";
+import { useHistory } from "@capshug/client";
 import type { History, Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -87,7 +87,6 @@ function HistoryDay({ date, person }: { date: string; person: ShownPerson | unde
   const { t } = useLanguage();
   const history = useHistory(date);
   const medicines = useNamedMedicines();
-  const offline = useIsOffline();
   if (!history.data || !medicines.data) {
     return (
       <NotLoaded
@@ -98,24 +97,10 @@ function HistoryDay({ date, person }: { date: string; person: ShownPerson | unde
       />
     );
   }
-  return (
-    <DayRecords
-      history={history.data}
-      medicines={belongsTo(medicines.data, person)}
-      offline={offline}
-    />
-  );
+  return <DayRecords history={history.data} medicines={belongsTo(medicines.data, person)} />;
 }
 
-function DayRecords({
-  history,
-  medicines,
-  offline,
-}: {
-  history: History;
-  medicines: readonly Medicine[];
-  offline: boolean;
-}) {
+function DayRecords({ history, medicines }: { history: History; medicines: readonly Medicine[] }) {
   const { t, locale } = useLanguage();
   const clock = useClock();
   const router = useRouter();
@@ -131,7 +116,7 @@ function DayRecords({
   });
   return (
     <>
-      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("history.offline")}</OfflineNote>
       {doses.length === 0 && refills.length === 0 ? (
         <EmptyState title={t("history.empty")} />
       ) : null}

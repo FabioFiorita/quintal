@@ -1,4 +1,4 @@
-import { useIsOffline, useNewId } from "@capshug/client";
+import { useNewId } from "@capshug/client";
 import type { CatalogMedicine } from "@capshug/contracts";
 import { useState } from "react";
 import {
@@ -24,7 +24,6 @@ export function AddMedicineScreen() {
   const { close } = useAddMedicineFlow();
   const newId = useNewId();
   const today = useToday();
-  const offline = useIsOffline();
   const { saving, problem: saveProblem, save: saveMedicines, clearProblem } = useSaveMedicines();
   const [medicineId] = useState(newId);
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today, locale));
@@ -56,7 +55,7 @@ export function AddMedicineScreen() {
 
   return (
     <ActionScreen failedSaves={failedSaves}>
-      {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("medicineForm.offline")}</OfflineNote>
       <ForWhom />
       <NewMedicineFields
         draft={draft}

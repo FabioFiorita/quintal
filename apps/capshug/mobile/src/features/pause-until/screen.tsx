@@ -1,4 +1,4 @@
-import { useIsOffline, usePauseMedicine } from "@capshug/client";
+import { usePauseMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { addDays } from "@capshug/contracts";
 import { useRouter } from "expo-router";
@@ -36,7 +36,6 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
   const router = useRouter();
   const today = useToday();
   const now = useNow();
-  const offline = useIsOffline();
   const pause = usePauseMedicine();
   const [date, setDate] = useState(() => addDays(today, 1));
   const [time, setTime] = useState("08:00");
@@ -59,7 +58,7 @@ function PauseUntilForm({ medicine }: { medicine: Medicine }) {
 
   return (
     <ActionScreen>
-      {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("medicineForm.offline")}</OfflineNote>
       <Text variant="name">{medicine.name}</Text>
       <View className="flex-row items-start gap-3">
         <View className="flex-1">

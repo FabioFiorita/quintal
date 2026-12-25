@@ -10,14 +10,12 @@ import {
 } from "@capshug/contracts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
 import { readDose, readStock } from "../medicines/amounts.ts";
-import type { NewMedicineDraft, ScheduleDraft } from "../medicine-form/draft.ts";
 import {
   catalogMatchOf,
-  lastDayOf,
-  reviewedDraftOf,
-  scheduleOf,
-  type UnsavedMedicine,
-} from "./drafts.ts";
+  type NewMedicineDraft,
+  type ScheduleDraft,
+} from "../medicine-form/draft.ts";
+import { lastDayOf, reviewedDraftOf, scheduleOf, type UnsavedMedicine } from "./drafts.ts";
 
 export interface ChatMedicine extends UnsavedMedicine {
   readonly via: CreatedVia;

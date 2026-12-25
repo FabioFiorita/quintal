@@ -4,22 +4,15 @@ import {
   type EditConflict,
   useDeleteRefill,
   useEditRefill,
-  useHistory,
-  useIsOffline,
-  useMedicines,
 } from "@capshug/client";
 import type { EditRefill, Medicine, Refill } from "@capshug/contracts";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   MainAction,
   Button,
-  ErrorState,
   ActionScreen,
-  NotLoaded,
   OfflineNote,
   Text,
-  useFreshAnswer,
   useLanguage,
   useNow,
   useSaveForm,
@@ -27,7 +20,8 @@ import {
 } from "../../ui/index.ts";
 import { localDate } from "../../ui/dates.ts";
 import { writeNumber } from "../../ui/numbers.ts";
-import { loadProblem, problemMessage } from "../history/problems.ts";
+import { problemMessage } from "../history/problems.ts";
+import { WithRecord } from "../history/with-record.tsx";
 import { priceField, shownStock } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { deviceCurrency } from "../refill/currency.ts";
@@ -36,43 +30,24 @@ import { RefillFields, useRefillDraft } from "../refill/fields.tsx";
 export function EditRefillScreen({ date, refillId }: { date: string; refillId: string }) {
   const { t } = useLanguage();
   const conflict = useEditConflict((error) => refusedWith(error, "medicine_changed"));
-  const router = useRouter();
-  const history = useFreshAnswer(useHistory(date));
-  const medicines = useMedicines();
-  const [closing, setClosing] = useState(false);
-  if (closing || !history.data || !medicines.data) {
-    return (
-      <NotLoaded
-        loads={[history, medicines]}
-        waiting={closing}
-        label={t("editRefill.title")}
-        notSaved={t("history.notSaved")}
-        problem={(error) => loadProblem(t, error)}
-      />
-    );
-  }
-  const refill = history.data.refills.find(({ id }) => id === refillId);
-  const medicine = medicines.data.find(({ id }) => id === refill?.medicineId);
-  if (!refill || !medicine) {
-    return (
-      <ErrorState
-        title={t("history.refillGone")}
-        action={{ label: t("app.close"), onPress: () => router.back() }}
-      />
-    );
-  }
   return (
-    <EditRefillForm
-      key={conflict.formKey(refill.quantity)}
-      conflict={conflict}
-      refill={refill}
-      medicine={medicine}
-      timeZone={history.data.timeZone}
-      onDone={() => {
-        setClosing(true);
-        router.back();
-      }}
-    />
+    <WithRecord
+      date={date}
+      find={({ refills }) => refills.find(({ id }) => id === refillId)}
+      title={t("editRefill.title")}
+      gone={t("history.refillGone")}
+    >
+      {({ record, medicine, timeZone, close }) => (
+        <EditRefillForm
+          key={conflict.formKey(record.quantity)}
+          conflict={conflict}
+          refill={record}
+          medicine={medicine}
+          timeZone={timeZone}
+          onDone={close}
+        />
+      )}
+    </WithRecord>
   );
 }
 
@@ -102,7 +77,6 @@ function EditRefillForm({
   const { t, locale } = useLanguage();
   const askFirst = useAskFirst();
   const now = useNow();
-  const offline = useIsOffline();
   const edit = useEditRefill();
   const remove = useDeleteRefill();
   const [refill] = useState(initialRefill);
@@ -158,7 +132,7 @@ function EditRefillForm({
   return (
     <ActionScreen failedSaves={form.failedSaves}>
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
-      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("history.offline")}</OfflineNote>
       <RefillFields
         medicine={medicine}
         currency={currency}

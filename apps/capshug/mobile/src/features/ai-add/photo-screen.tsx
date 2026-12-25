@@ -1,4 +1,3 @@
-import { useIsOffline } from "@capshug/client";
 import type { AiPermission } from "@quintal/ai/client";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
@@ -18,7 +17,6 @@ import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
 
 export function PhotoScreen() {
   const { t } = useLanguage();
-  const offline = useIsOffline();
   const { photos } = useIntegrations();
   const afterConsent = useAiConsent();
   const drafts = useDraftReading();
@@ -56,7 +54,7 @@ export function PhotoScreen() {
 
   return (
     <ActionScreen>
-      {offline ? <OfflineNote>{t("aiAdd.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("aiAdd.offline")}</OfflineNote>
       {shown !== undefined && photo !== undefined ? <PhotoTaken photo={photo} /> : <PhotoGuide />}
       {isBlocked(drafts.problem) ? (
         <View className="gap-3">

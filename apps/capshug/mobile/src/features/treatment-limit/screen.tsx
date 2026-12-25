@@ -1,10 +1,4 @@
-import {
-  refusedWith,
-  useEditConflict,
-  useIsOffline,
-  useSetCourseEnd,
-  type EditConflict,
-} from "@capshug/client";
+import { refusedWith, useEditConflict, useSetCourseEnd, type EditConflict } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -59,7 +53,6 @@ function TreatmentLimitForm({
   const { t, locale } = useLanguage();
   const router = useRouter();
   const today = useToday();
-  const offline = useIsOffline();
   const setCourseEnd = useSetCourseEnd();
   const [expected] = useState({
     courseEndsAt: medicine.courseEndsAt,
@@ -81,7 +74,7 @@ function TreatmentLimitForm({
   return (
     <ActionScreen>
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
-      {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("medicineForm.offline")}</OfflineNote>
       <Text variant="name">{medicine.name}</Text>
       <CourseEndFields
         draft={draft}

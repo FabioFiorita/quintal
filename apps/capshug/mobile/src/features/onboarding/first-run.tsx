@@ -11,6 +11,7 @@ import { createContext, use, useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage, useToday } from "../../ui/index.ts";
 import {
+  catalogMatchOf,
   createInput,
   newMedicineDraft,
   newMedicineDraftOf,
@@ -36,15 +37,6 @@ const ownedBy: Record<FormStep, (field: string) => boolean> = {
 
 export function problemsOf(problems: Problems, step: FormStep): Problems {
   return Object.fromEntries(Object.entries(problems).filter(([field]) => ownedBy[step](field)));
-}
-
-function catalogMatchOf(kept: CreateMedicine | null): CatalogMedicine | null {
-  if (!kept?.catalogCode) return null;
-  return {
-    name: kept.name,
-    activeIngredient: kept.activeIngredient ?? null,
-    catalogCode: kept.catalogCode,
-  };
 }
 
 type Owner = CreatePerson | null | undefined;
@@ -101,7 +93,7 @@ export function FirstRunProvider({
   const [draft, setDraft] = useState(() =>
     kept ? newMedicineDraftOf(kept, locale) : newMedicineDraft(newId(), newId(), today, locale),
   );
-  const [picked, setPicked] = useState(() => catalogMatchOf(kept));
+  const [picked, setPicked] = useState(() => kept && catalogMatchOf(kept));
   const [taken, setTaken] = useState(false);
   const chosen = picked?.name === draft.name ? picked : null;
   const checked = createInput(draft, medicineId, today);

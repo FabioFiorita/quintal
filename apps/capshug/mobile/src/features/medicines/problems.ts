@@ -35,7 +35,14 @@ export function problemMessage(t: Translate, error: unknown): string {
   }
 }
 
-export function loadProblem(t: Translate, error: unknown): string {
-  const message = problemMessage(t, error);
-  return message === t("app.unexpectedError") ? t("medicines.didntLoad") : message;
+export function loadProblemOf(
+  problem: typeof problemMessage,
+  unexpected: "medicines.didntLoad" | "today.didntLoad" | "history.didntLoad",
+): typeof problemMessage {
+  return (t, error) => {
+    const message = problem(t, error);
+    return message === t("app.unexpectedError") ? t(unexpected) : message;
+  };
 }
+
+export const loadProblem = loadProblemOf(problemMessage, "medicines.didntLoad");

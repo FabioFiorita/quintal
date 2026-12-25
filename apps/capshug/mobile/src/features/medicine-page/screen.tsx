@@ -1,4 +1,4 @@
-import { useIsOffline, useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
+import { useMedicineActivity, useMedicineInfo, useReport } from "@capshug/client";
 import { doseVerb, isRunningLow, type Medicine } from "@capshug/contracts";
 import { scheduleText } from "@capshug/i18n/medicine-words";
 import { calendarDay } from "@capshug/i18n/dates";
@@ -49,7 +49,6 @@ export function MedicinePageScreen({ medicineId }: { medicineId: string }) {
 function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: MedicineActions }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const offline = useIsOffline();
   const wide = useWideScreen();
   const width = usePageWidth();
   const notes = medicine.notes.trim();
@@ -89,7 +88,7 @@ function MedicinePage({ medicine, actions }: { medicine: Medicine; actions: Medi
         contentContainerClassName={`${width} gap-3 pt-3 pb-10`}
         contentInsetAdjustmentBehavior="automatic"
       >
-        {offline ? <OfflineNote>{t("medicines.offline")}</OfflineNote> : null}
+        <OfflineNote>{t("medicines.offline")}</OfflineNote>
         {wide ? (
           <TwoColumns left={about} right={charts} />
         ) : (

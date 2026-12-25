@@ -3,13 +3,11 @@ import {
   useDeleteDoses,
   useEditConflict,
   useEditDose,
-  useHistory,
   useIsOffline,
   useRecordingDose,
   type EditConflict,
 } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
@@ -17,29 +15,28 @@ import {
   Choice,
   DateField,
   EmptyState,
-  ErrorState,
   ActionScreen,
   Loading,
-  NotLoaded,
   MainAction,
   OfflineNote,
   Text,
   NumberField,
   TimeField,
-  useFreshAnswer,
   useLanguage,
   useNow,
   useSaveForm,
 } from "../../ui/index.ts";
+import { writeDay } from "../../ui/dates.ts";
 import { writeNumber } from "../../ui/numbers.ts";
-import { loadProblem, problemMessage } from "../history/problems.ts";
+import { problemMessage } from "../history/problems.ts";
+import { WithRecord } from "../history/with-record.tsx";
 import { invalidDose } from "../medicine-form/problems.ts";
 import { readDose } from "../medicines/amounts.ts";
 import { doseLabel } from "../medicines/wording.ts";
-import { useNamedMedicines, useOtherPerson } from "../people/people.ts";
+import { useOtherPerson } from "../people/people.ts";
+import { DoseHeading } from "../today/dose-heading.tsx";
 import { useAskToDelete } from "./ask-to-delete.ts";
 import { doseEdit, draftOf, statusChoices, takenAtOf } from "./dose-edit.ts";
-import { DoseHeading } from "./dose-heading.tsx";
 
 export function EditDoseScreen({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();
@@ -57,44 +54,24 @@ export function EditDoseScreen({ date, doseId }: { date: string; doseId: string 
 
 function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();
-  const router = useRouter();
-  const history = useFreshAnswer(useHistory(date));
-  const medicines = useNamedMedicines();
   const conflict = useEditConflict((error) => refusedWith(error, "dose_changed"));
-  const [closing, setClosing] = useState(false);
-  const close = () => {
-    setClosing(true);
-    router.back();
-  };
-  if (closing || !history.data || !medicines.data) {
-    return (
-      <NotLoaded
-        loads={[history, medicines]}
-        waiting={closing}
-        label={t("editDose.title")}
-        notSaved={t("history.notSaved")}
-        problem={(error) => loadProblem(t, error)}
-      />
-    );
-  }
-  const dose = history.data.doses.find(({ id }) => id === doseId);
-  const medicine = medicines.data.find(({ id }) => id === dose?.medicineId);
-  if (!dose || !medicine) {
-    return (
-      <ErrorState
-        title={t("history.doseGone")}
-        action={{ label: t("app.close"), onPress: () => router.back() }}
-      />
-    );
-  }
   return (
-    <EditDoseForm
-      key={conflict.formKey(dose.version)}
-      dose={dose}
-      medicine={medicine}
-      conflict={conflict}
-      onDone={close}
-    />
+    <WithRecord
+      date={date}
+      find={({ doses }) => doses.find(({ id }) => id === doseId)}
+      title={t("editDose.title")}
+      gone={t("history.doseGone")}
+    >
+      {({ record, medicine, close }) => (
+        <EditDoseForm
+          key={conflict.formKey(record.version)}
+          dose={record}
+          medicine={medicine}
+          conflict={conflict}
+          onDone={close}
+        />
+      )}
+    </WithRecord>
   );
 }
 
@@ -112,7 +89,6 @@ function EditDoseForm({
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
   const now = useNow();
-  const offline = useIsOffline();
   const edit = useEditDose();
   const removal = useDeleteDoses();
   const [dose] = useState(opened);
@@ -156,8 +132,17 @@ function EditDoseForm({
   return (
     <ActionScreen failedSaves={form.failedSaves}>
       {conflict.changedElsewhere ? <Text variant="error">{t("today.doseChanged")}</Text> : null}
-      {offline ? <OfflineNote>{t("history.offline")}</OfflineNote> : null}
-      <DoseHeading dose={dose} medicine={medicine} />
+      <OfflineNote>{t("history.offline")}</OfflineNote>
+      <DoseHeading
+        dose={dose}
+        medicine={medicine}
+        person={other && t("people.for", { name: other.label })}
+        due={(time) =>
+          dose.source === "schedule"
+            ? t("editDose.dueOn", { day: writeDay(dose.localDue.slice(0, 10), locale), time })
+            : null
+        }
+      />
       {choices.length > 0 ? (
         <Choice
           label={t("editDose.status")}

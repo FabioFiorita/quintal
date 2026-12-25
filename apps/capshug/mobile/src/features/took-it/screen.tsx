@@ -2,27 +2,23 @@ import { useDay, useTakeDoses } from "@capshug/client";
 import { doseVerb, type Dose, type Medicine } from "@capshug/contracts";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ErrorState,
-  Facts,
   ActionScreen,
   NotLoaded,
   MainAction,
-  Text,
   TimeField,
   useClock,
   useLanguage,
   useNow,
   useToday,
-  detailList,
 } from "../../ui/index.ts";
 import { useNamedMedicines } from "../people/people.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { takenAtFor, wallTimeOf } from "../today/clock-time.ts";
+import { DoseHeading } from "../today/dose-heading.tsx";
 import { loadProblem, problemMessage } from "../today/problems.ts";
-import { doseFacts, dueTime } from "../today/wording.ts";
 
 export function TookItScreen({ doseId }: { doseId: string }) {
   const { t } = useLanguage();
@@ -75,7 +71,7 @@ function TookItForm({
   medicine: Medicine;
   take: ReturnType<typeof useTakeDoses>;
 }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const { haptics } = useIntegrations();
   const clock = useClock();
   const router = useRouter();
@@ -105,23 +101,7 @@ function TookItForm({
   return (
     <ActionScreen>
       <Stack.Screen options={{ title }} />
-      <View className="gap-0.5">
-        <Text variant="name">{medicine.name}</Text>
-        <Facts
-          facts={[
-            medicine.strength,
-            ...detailList(
-              doseFacts(
-                t,
-                locale,
-                dose,
-                medicine,
-                t("today.missedAt", { time: dueTime(clock, dose) }),
-              ),
-            ),
-          ].filter((fact): fact is string => Boolean(fact))}
-        />
-      </View>
+      <DoseHeading dose={dose} medicine={medicine} due={(time) => t("today.missedAt", { time })} />
       <TimeField
         label={
           person === undefined

@@ -1,7 +1,6 @@
 import {
   refusedWith,
   useEditConflict,
-  useIsOffline,
   useUpdateMedicine,
   type EditConflict,
 } from "@capshug/client";
@@ -63,7 +62,6 @@ function EditMedicineForm({
 }) {
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
-  const offline = useIsOffline();
   const [startedOn] = useState(medicine.version);
   const askForReminders = useAskForReminders();
   const people = useShownPeople();
@@ -102,7 +100,7 @@ function EditMedicineForm({
   return (
     <ActionScreen failedSaves={form.failedSaves}>
       {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
-      {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
+      <OfflineNote>{t("medicineForm.offline")}</OfflineNote>
       <PersonChoice people={people} value={personId} onChange={setPersonId} />
       <MedicineFields draft={draft} problem={problem} onChange={setDraft} />
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
