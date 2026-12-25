@@ -5,7 +5,7 @@ import { useLanguage } from "../../language.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { XIcon } from "../../ui/icons.ts";
-import { IconButton } from "@quintal/ui/web";
+import { IconButton, FormProblem } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
 import type { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
@@ -42,9 +42,7 @@ export function ItemEditor({
     <AddedBy name={addedByName(list, item, me)} className="text-sm text-muted-foreground" />
   ) : null;
   const body = missing ? (
-    <p role="alert" className="text-sm text-destructive">
-      {t("error.itemNotFound")}
-    </p>
+    <FormProblem message={t("error.itemNotFound")} />
   ) : editing === null ? null : (
     <EditedItem
       key={`${editing.itemId ?? `new-${editing.name ?? ""}`}-${discard.discards}`}

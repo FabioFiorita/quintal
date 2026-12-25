@@ -24,7 +24,7 @@ import {
   PlusIcon,
   XIcon,
 } from "../../ui/icons.ts";
-import { Button, IconButton } from "@quintal/ui/web";
+import { Button, IconButton, FormProblem } from "@quintal/ui/web";
 import { Confirm } from "../../ui/confirm.tsx";
 import { saveFile } from "../../ui/save-file.ts";
 import {
@@ -178,9 +178,7 @@ export function ItemAttachments({
         ...files.problems.map((entry) => attachProblem(t, entry)),
         ...(problem === null ? [] : [problem]),
       ].map((message) => (
-        <p key={message} role="alert" className="text-sm text-destructive">
-          {message}
-        </p>
+        <FormProblem key={message} message={message} />
       ))}
       {deleting === null ? null : (
         <Confirm
@@ -301,9 +299,7 @@ function ImageViewer({
           <DialogTitle className="truncate pr-8">{attachment.name}</DialogTitle>
         </DialogHeader>
         {file.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {openFailure(t, file.error)}
-          </p>
+          <FormProblem message={openFailure(t, file.error)} />
         ) : broken ? (
           <p className="text-sm text-muted-foreground">{t("attachments.cantShow")}</p>
         ) : file.data === undefined ? (

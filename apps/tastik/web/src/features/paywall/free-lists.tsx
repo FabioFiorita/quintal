@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from "../../ui/dialog.tsx";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
-import { Button } from "@quintal/ui/web";
+import { Button, FormProblem } from "@quintal/ui/web";
 
 export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLists }) {
   const { t } = useLanguage();
@@ -78,11 +78,7 @@ export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLis
             {t("v4Free.usage", { lists: selected.length, items })}
           </p>
           {items > v4FreeLimits.items ? <p className="text-sm">{t("v4Free.reduce")}</p> : null}
-          {save.isError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {t("v4Free.failed")}
-            </p>
-          ) : null}
+          {save.isError ? <FormProblem message={t("v4Free.failed")} /> : null}
           <DialogFooter>
             <Button
               loading={save.isPending}

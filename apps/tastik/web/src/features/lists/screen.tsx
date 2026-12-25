@@ -10,7 +10,7 @@ import { newAccountPreferences } from "@tastik/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { loadFailure } from "../saving.ts";
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
 import { Button, IconButton } from "@quintal/ui/web";
 import {
   Empty,
@@ -19,6 +19,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@quintal/ui/shadcn/empty";
+import { RetryNote } from "../../retry-note.tsx";
 import { useMinWidth, workspaceWidths } from "../../ui/hooks/media-query.ts";
 import { PlusIcon } from "../../ui/icons.ts";
 import { useShortcut } from "../../ui/shortcuts.ts";
@@ -100,14 +101,11 @@ function YourLists({ bordered }: { bordered: boolean }) {
   }
   if (lists.data === undefined) {
     return (
-      <Alert variant="destructive" className="mx-4 mt-4 w-auto">
-        <AlertDescription>{t(loadFailure(lists.error, "lists.loadFailure"))}</AlertDescription>
-        <AlertAction>
-          <Button size="sm" type="button" onClick={() => void lists.refetch()}>
-            {t("app.retry")}
-          </Button>
-        </AlertAction>
-      </Alert>
+      <RetryNote
+        message={t(loadFailure(lists.error, "lists.loadFailure"))}
+        onRetry={() => void lists.refetch()}
+        className="mx-4 mt-4 w-auto"
+      />
     );
   }
   if (lists.data.length === 0) {

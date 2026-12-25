@@ -1,8 +1,7 @@
-import { Alert, AlertAction, AlertDescription } from "@quintal/ui/shadcn/alert";
-import { Button } from "@quintal/ui/web";
 import { madeStarterListQueryOptions, useSession, useTastikClient } from "@tastik/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi } from "@tanstack/react-router";
+import { RetryNote } from "../../retry-note.tsx";
 import { useLanguage } from "../../language.tsx";
 
 const route = getRouteApi("/_signedIn/_workspace/");
@@ -19,13 +18,11 @@ export function StarterListNotMade() {
   });
   if (!made.isError) return null;
   return (
-    <Alert className="mx-4 mt-4 w-auto">
-      <AlertDescription>{t("onboarding.made.failed")}</AlertDescription>
-      <AlertAction>
-        <Button size="sm" type="button" onClick={() => void made.refetch()}>
-          {t("app.retry")}
-        </Button>
-      </AlertAction>
-    </Alert>
+    <RetryNote
+      message={t("onboarding.made.failed")}
+      onRetry={() => void made.refetch()}
+      variant="default"
+      className="mx-4 mt-4 w-auto"
+    />
   );
 }

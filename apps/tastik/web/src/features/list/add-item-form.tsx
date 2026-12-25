@@ -1,7 +1,7 @@
 import { useNewId, useQuickAdd } from "@tastik/client";
 import { createItemSchema, itemKinds, type ItemKind, type ListKind } from "@tastik/contracts";
 import { Input } from "@quintal/ui/shadcn/input";
-import { Button, IconButton } from "@quintal/ui/web";
+import { Button, IconButton, FormProblem } from "@quintal/ui/web";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, type KeyboardEvent } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -157,11 +157,7 @@ export function AddItemForm({
             </div>
           </div>
         </div>
-        {problem ? (
-          <p role="alert" className="text-sm text-destructive">
-            {problem}
-          </p>
-        ) : null}
+        <FormProblem message={problem} />
         {smartAdd.notice && !problem ? (
           <p role="status" className="text-sm text-muted-foreground">
             {smartAdd.notice}

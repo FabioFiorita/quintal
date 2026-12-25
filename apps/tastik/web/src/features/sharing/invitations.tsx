@@ -12,7 +12,7 @@ import { DisplayNameForm } from "../account/display-name.tsx";
 import { saveFailure } from "../saving.ts";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button } from "@quintal/ui/web";
+import { Button, FormProblem } from "@quintal/ui/web";
 import {
   Item,
   ItemActions,
@@ -113,13 +113,14 @@ function InvitationRow({
         </ItemActions>
       </Item>
       {failure ? (
-        <p role="alert" className="px-1 pt-1 text-sm text-destructive">
-          {t(
+        <FormProblem
+          message={t(
             failure === "sharing.error.owner_subscription_required"
               ? "sharing.acceptAfterRenewal"
               : failure,
           )}
-        </p>
+          className="px-1 pt-1"
+        />
       ) : null}
       <Dialog open={askingName} onOpenChange={setAskingName}>
         <DialogContent closeLabel={t("app.close")}>
