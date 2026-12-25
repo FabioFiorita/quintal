@@ -82,11 +82,7 @@ function Harness({ events }: { events: OnboardingEvent[] }) {
     return <Text>{`Times for ${pill.name}`}</Text>;
   }
 
-  function scene({ step }: SceneProps<Flow>) {
-    return step === "worries" ? null : (
-      <Text>{`Picture of ${step} for ${pill.name || "nothing yet"}`}</Text>
-    );
-  }
+  const Picture = () => <Text>{`Picture of ${pill.name || "nothing yet"}`}</Text>;
 
   return (
     <OnboardingFlow
@@ -96,7 +92,7 @@ function Harness({ events }: { events: OnboardingEvent[] }) {
       Form={Form}
       stepDone={(step) => step !== "name" || pill.name !== ""}
       leftOut={pill.whenNeeded ? ["times"] : []}
-      scene={scene}
+      scenes={{ name: Picture }}
       Account={() => null}
       Paywall={() => null}
       saved={null}
@@ -120,13 +116,13 @@ describe("form steps on the phone", () => {
     await button("Get started").click();
 
     await expect.element(heading()).toHaveTextContent("Which pill?");
-    await expect.element(page.getByText("Picture of name for nothing yet")).toBeVisible();
+    await expect.element(page.getByText("Picture of nothing yet")).toBeVisible();
     await button("Continue").click();
     await expect.element(heading()).toHaveTextContent("Which pill?");
     await expect.element(page.getByText("Type the name")).toBeVisible();
     await page.getByRole("textbox", { name: "Name" }).fill("Losartan");
     await expect.element(page.getByText("Type the name")).not.toBeInTheDocument();
-    await expect.element(page.getByText("Picture of name for Losartan")).toBeVisible();
+    await expect.element(page.getByText("Picture of Losartan")).toBeVisible();
     await button("Only when needed").click();
     await expect
       .element(page.getByRole("progressbar"))

@@ -880,14 +880,14 @@ export default {
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Tastik na faculdade para organizar minhas próprias listas. Ver o app ajudar tantas pessoas ao longo desse tempo significa muito para mim.",
   "welcomeBack.whatsNewLead": "Sua conta mantém suas listas sincronizadas entre aparelhos.",
-  "welcomeBack.highlightDevicesTitle": "iPhone, iPad e web",
-  "welcomeBack.highlightDevicesDetail":
+  "welcomeBack.new1Title": "iPhone, iPad e web",
+  "welcomeBack.new1Detail":
     "Entre com a mesma conta para ver suas listas em cada aparelho.",
-  "welcomeBack.highlightSyncTitle": "Compartilhamento de listas",
-  "welcomeBack.highlightSyncDetail":
+  "welcomeBack.new2Title": "Compartilhamento de listas",
+  "welcomeBack.new2Detail":
     "Quem criou a lista precisa enviar novos convites para voltar a compartilhá-la.",
-  "welcomeBack.highlightAiTitle": "Jeitos mais práticos de adicionar itens",
-  "welcomeBack.highlightAiDetail":
+  "welcomeBack.new3Title": "Jeitos mais práticos de adicionar itens",
+  "welcomeBack.new3Detail":
     "Digite ou dite várias coisas de uma vez, e cada uma vira um item. O Organizar usa IA para arrumar anotações mais longas.",
   "welcomeBack.accountLead":
     "Ao entrar, você pode trazer estas listas para a sua conta ou pular essa etapa.",

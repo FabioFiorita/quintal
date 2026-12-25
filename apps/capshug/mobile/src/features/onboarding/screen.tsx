@@ -9,8 +9,9 @@ import { PaywallScreen } from "../paywall/screens.ts";
 import { onboardingCopy } from "./copy.ts";
 import { useFirstMedicineKept } from "./first-medicine.ts";
 import { FirstRunProvider, useFirstRun } from "./first-run.tsx";
+import { firstRunScenes } from "./scenes.tsx";
 import { useShowing } from "./showing.ts";
-import { AnswerOption, FirstRunForm, FirstRunReveal, firstRunScene, TakeNudge } from "./steps.tsx";
+import { AnswerOption, FirstRunForm, FirstRunReveal, TakeNudge } from "./steps.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";
 
 export function OnboardingScreen() {
@@ -48,7 +49,7 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
     <OnboardingFlow
       flow={firstRunFlow}
       copy={copy}
-      scene={firstRunScene}
+      scenes={firstRunScenes}
       OptionMark={AnswerOption}
       Form={FirstRunForm}
       stepDone={run.done}

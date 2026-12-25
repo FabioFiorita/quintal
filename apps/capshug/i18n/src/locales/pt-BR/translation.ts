@@ -1265,14 +1265,14 @@ export default {
     "Criei a primeira versão do Capshug na faculdade para ajudar meu pai a controlar os remédios depois de uma cirurgia cardíaca. Ver o app ajudar tantas outras pessoas ao longo desse tempo significa muito para mim.",
   "welcomeBack.whatsNewLead":
     "Passar a usar uma conta permite sincronizar tudo com segurança entre aparelhos e entregar mais qualidade e novidades.",
-  "welcomeBack.highlightSyncTitle": "Sincronização e lembretes confiáveis",
-  "welcomeBack.highlightSyncDetail":
+  "welcomeBack.new1Title": "Sincronização e lembretes confiáveis",
+  "welcomeBack.new1Detail":
     "Com internet, o Capshug sincroniza seus horários e o histórico de doses entre seus aparelhos.",
-  "welcomeBack.highlightAiTitle": "Adicione por foto ou voz",
-  "welcomeBack.highlightAiDetail":
+  "welcomeBack.new2Title": "Adicione por foto ou voz",
+  "welcomeBack.new2Detail":
     "Fotografe a embalagem ou diga o que você toma. Confira os horários sugeridos antes de salvar.",
-  "welcomeBack.highlightProgressTitle": "Progresso claro e relatório médico",
-  "welcomeBack.highlightProgressDetail":
+  "welcomeBack.new3Title": "Progresso claro e relatório médico",
+  "welcomeBack.new3Detail":
     "Acompanhe sua constância, controle o estoque e gere um PDF organizado para levar à consulta.",
   "welcomeBack.accountLead":
     "Logo em seguida, vamos trazer seus remédios deste aparelho para a sua conta.",

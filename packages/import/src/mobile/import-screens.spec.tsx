@@ -38,6 +38,12 @@ const ofEachApp = {
   "onboarding.signIn": "I already have an account",
   "welcomeBack.accountLead": "Then bring your notes in.",
   "welcomeBack.lead": "Your notes are on this phone.",
+  "welcomeBack.new1Detail": "On every phone.",
+  "welcomeBack.new1Title": "Sync",
+  "welcomeBack.new2Detail": "Say it and it's written.",
+  "welcomeBack.new2Title": "Dictation",
+  "welcomeBack.new3Detail": "Everything in one file.",
+  "welcomeBack.new3Title": "Export",
   "welcomeBack.noteOrigin": "I wrote the first version for myself.",
   "welcomeBack.proNote": "Pro still counts.",
   "welcomeBack.whatsNewLead": "An account keeps your notes in sync.",
@@ -114,7 +120,7 @@ function open(
       {screen === "WelcomeBack" ? (
         <WelcomeBack
           scene={<Icon name="file" size={20} />}
-          highlights={[{ icon: "sync", title: "Sync", detail: "On every phone." }]}
+          newIcons={["sync", "mic", "file"]}
           Account={({ mode }) => <Icon name={mode === "signUp" ? "account" : "check"} size={20} />}
         />
       ) : null}

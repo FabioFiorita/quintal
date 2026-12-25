@@ -5,6 +5,6 @@
     "types": [],
     "skipLibCheck": true
   },
-  "include": ["*.ts", "src/**/*.ts"],
+  "include": ["*.ts", "src/**/*.ts", "src/client/**/*.tsx"],
   "exclude": ["src/mobile", "src/web"]
 }

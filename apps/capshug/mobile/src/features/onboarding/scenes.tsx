@@ -110,7 +110,7 @@ function TodayRound() {
   );
 }
 
-export function TodayLoop() {
+function TodayLoop() {
   const round = useLoop(beat * welcomeRows.length + 2600);
   return <TodayRound key={round} />;
 }
@@ -164,7 +164,7 @@ function Card({ children }: { children: ReactNode }) {
   return <View className="gap-3 rounded-2xl border border-border bg-card p-4">{children}</View>;
 }
 
-export function MedicineScene() {
+function MedicineScene() {
   const showing = useShowing();
   return (
     <ScenePanel>
@@ -180,7 +180,7 @@ export function MedicineScene() {
 
 const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
 
-export function ScheduleScene() {
+function ScheduleScene() {
   const { locale } = useLanguage();
   const { schedule } = useFirstRun();
   const showing = useShowing();
@@ -236,7 +236,7 @@ function Notice({ when, delay = 0 }: { when: string; delay?: number }) {
   );
 }
 
-export function ForWhomScene() {
+function ForWhomScene() {
   const { t } = useLanguage();
   return (
     <View className="overflow-hidden rounded-3xl bg-primary px-4 py-6">
@@ -245,7 +245,7 @@ export function ForWhomScene() {
   );
 }
 
-export function NoticeScene() {
+function NoticeScene() {
   const { t } = useLanguage();
   const showing = useShowing();
   const time = showing.next ? showing.writeTime(showing.next) : "";
@@ -261,7 +261,7 @@ export function NoticeScene() {
   );
 }
 
-export function StockScene() {
+function StockScene() {
   const showing = useShowing();
   const pack = showing.pack(false);
   return (
@@ -278,7 +278,7 @@ export function StockScene() {
   );
 }
 
-export function TakeScene() {
+function TakeScene() {
   const { t } = useLanguage();
   const { haptics } = useIntegrations();
   const { draft, taken, take } = useFirstRun();
@@ -347,7 +347,7 @@ export function HeartScene() {
   );
 }
 
-export function RevealScene() {
+function RevealScene() {
   const showing = useShowing();
   if (showing.repetition === "when_needed") return <HeartScene />;
   return (
@@ -376,3 +376,14 @@ export function TodayCard() {
     </Card>
   );
 }
+
+export const firstRunScenes = {
+  promise: TodayLoop,
+  for_whom: ForWhomScene,
+  medicine: MedicineScene,
+  how_often: ScheduleScene,
+  times: NoticeScene,
+  stock: StockScene,
+  take: TakeScene,
+  reveal: RevealScene,
+};

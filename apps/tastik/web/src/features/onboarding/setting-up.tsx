@@ -1,11 +1,12 @@
-import { ScenePanel } from "@quintal/onboarding/web";
+import { ScenePanel, type SceneProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
+  firstListName,
   settingUpBeat,
   startingItems,
   starterListWords,
   starterLists,
-  type StarterListName,
+  type TastikOnboarding,
 } from "@tastik/client";
 import { isDone } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
@@ -17,10 +18,11 @@ import { StruckText } from "../../ui/struck-text.tsx";
 import { StageCircle } from "../list/stage-circle.tsx";
 import { tryRow, tryRows } from "./try-list.tsx";
 
-export function SettingUpScene({ name }: { name: StarterListName }) {
+export function SettingUpScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t, locale } = useLanguage();
   const words = starterListWords(t);
   const number = numbers(locale);
+  const name = firstListName(answers);
   const { icon, color } = starterLists[name];
   const items = startingItems(name);
   const shown = useBeats(items.length, settingUpBeat(items.length));

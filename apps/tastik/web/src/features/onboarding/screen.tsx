@@ -31,11 +31,13 @@ import { SiteFooter } from "../../site-footer.tsx";
 import { OnboardingAccount } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { InvitedScreen } from "./invited.tsx";
-import { onboardingScene } from "./scenes.tsx";
+import { PromiseLoop } from "./promise-loop.tsx";
+import { SettingUpScene } from "./setting-up.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
-import { TryNudge } from "./try-list.tsx";
+import { TryListScene, TryNudge } from "./try-list.tsx";
 
 const route = getRouteApi("/welcome");
+const onboardingScenes = { promise: PromiseLoop, demo: TryListScene, setting_up: SettingUpScene };
 
 export function OnboardingScreen() {
   const { onboarding, firstRunAccount } = route.useRouteContext();
@@ -109,7 +111,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       <OnboardingFlow
         flow={tastikOnboarding}
         copy={onboardingCopy(t)}
-        scene={onboardingScene}
+        scenes={onboardingScenes}
         OptionMark={AnswerMark}
         Demo={TryNudge}
         stepDone={(step, answers) => step !== "demo" || tried(firstListName(answers))}

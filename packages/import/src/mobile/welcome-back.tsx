@@ -19,15 +19,10 @@ import type { ImportCount, LaterWords } from "./old-app.ts";
 
 export type WelcomeBackAccountMode = "signUp" | "signIn";
 
-export interface WelcomeBackHighlight {
-  readonly icon: IconName;
-  readonly title: string;
-  readonly detail: string;
-}
-
 export interface WelcomeBackProps {
   scene: ReactNode;
-  highlights: readonly WelcomeBackHighlight[];
+  /** Beside the three things that are new, in the order of the app's words. */
+  newIcons: readonly [IconName, IconName, IconName];
   Account: ComponentType<{
     mode: WelcomeBackAccountMode;
     onModeChange: (mode: WelcomeBackAccountMode) => void;
@@ -41,7 +36,7 @@ export function WelcomeBackFlow({
   counts,
   later,
   scene,
-  highlights,
+  newIcons,
   Account,
 }: WelcomeBackProps & {
   counts: readonly ImportCount[];
@@ -115,7 +110,7 @@ export function WelcomeBackFlow({
             </View>
           </Rise>
           <Rise order={1}>
-            <Highlights highlights={highlights} />
+            <WhatIsNew icons={newIcons} />
           </Rise>
         </View>
         <MainAction label={t("welcomeBack.createAccount")} onPress={() => goTo(2)} />
@@ -167,10 +162,16 @@ function FounderNote() {
   );
 }
 
-function Highlights({ highlights }: { highlights: readonly WelcomeBackHighlight[] }) {
+function WhatIsNew({ icons: [first, second, third] }: { icons: WelcomeBackProps["newIcons"] }) {
+  const { t } = useImportLanguage();
+  const items = [
+    { icon: first, title: t("welcomeBack.new1Title"), detail: t("welcomeBack.new1Detail") },
+    { icon: second, title: t("welcomeBack.new2Title"), detail: t("welcomeBack.new2Detail") },
+    { icon: third, title: t("welcomeBack.new3Title"), detail: t("welcomeBack.new3Detail") },
+  ];
   return (
     <View className="gap-3">
-      {highlights.map((item) => (
+      {items.map((item) => (
         <View
           key={item.title}
           className="flex-row items-start gap-3 rounded-2xl border border-border bg-card p-4"
