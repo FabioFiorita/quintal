@@ -11,7 +11,7 @@ import {
 import type { AiPermission } from "@quintal/ai/client";
 import { organizeRun, useUndoOrganized, type Organized } from "@tastik/client";
 import { limits, type ListDetail } from "@tastik/contracts";
-import { numbers, organizeCounts } from "@tastik/i18n";
+import { counts, numbers } from "@tastik/i18n";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { Confirm } from "../../ui/confirm.tsx";
@@ -99,7 +99,7 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
 
 function useOrganizedUndo(listId: string) {
   const { t, locale } = useLanguage();
-  const counted = organizeCounts(t, locale);
+  const counted = counts(t, locale);
   const { undo } = useUndoOrganized(listId);
   const [toaster] = useState(() => createToaster({ duration: Infinity }));
 

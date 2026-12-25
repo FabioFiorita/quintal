@@ -2,7 +2,8 @@ import type { Locale } from "@quintal/i18n/locales";
 import { numbers } from "./numbers.ts";
 import type { Translate, TranslationKey } from "./index.ts";
 
-const counts = {
+const sentences = {
+  items: ["capture.one", "capture.many"],
   toOrganize: ["organize.one", "organize.many"],
   apply: ["organize.applyOne", "organize.applyMany"],
   organized: ["organize.doneOne", "organize.doneMany"],
@@ -11,9 +12,9 @@ const counts = {
   unread: ["organize.unreadOne", "organize.unreadMany"],
 } as const satisfies Record<string, readonly [TranslationKey, TranslationKey]>;
 
-export function organizeCounts(t: Translate, locale: Locale) {
-  return (said: keyof typeof counts, count: number) => {
-    const [one, many] = counts[said];
+export function counts(t: Translate, locale: Locale) {
+  return (said: keyof typeof sentences, count: number) => {
+    const [one, many] = sentences[said];
     return count === 1 ? t(one) : t(many, { number: numbers(locale)(count) });
   };
 }

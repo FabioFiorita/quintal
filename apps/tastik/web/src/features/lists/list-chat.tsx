@@ -8,7 +8,7 @@ import {
   type ListDetail,
   type ListDraft,
 } from "@tastik/contracts";
-import { itemValue, numbers } from "@tastik/i18n";
+import { counts, itemValue } from "@tastik/i18n";
 import { useForm, useSelector } from "@tanstack/react-form";
 import type { RefObject } from "react";
 import { Button, IconButton, FormProblem } from "@quintal/ui/web";
@@ -140,7 +140,7 @@ function DraftCard({ list }: { list: ListDraft }) {
           <p className="text-sm text-muted-foreground">{t(`try.kind.${list.kind}`)}</p>
         </div>
         <p className="text-sm text-muted-foreground">
-          {t("capture.count", { number: numbers(locale)(list.items.length) })}
+          {counts(t, locale)("items", list.items.length)}
         </p>
       </div>
       <ul>

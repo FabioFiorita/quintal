@@ -1,5 +1,5 @@
 import { costOf, type NewItem } from "@tastik/contracts";
-import { itemValue, numbers } from "@tastik/i18n";
+import { counts, itemValue, numbers } from "@tastik/i18n";
 import { useRef } from "react";
 import { ScrollView, View, type ScrollViewInstance } from "react-native";
 import { Button, Enter, Text, useLanguage } from "../../ui/index.ts";
@@ -22,7 +22,6 @@ export function UnderstoodItems({
 }) {
   const { t, locale } = useLanguage();
   const rows = useRef<ScrollViewInstance>(null);
-  const number = numbers(locale);
   const money = numbers(locale, "amount");
   const total = items.reduce((sum, item) => sum + costOf({ amount: 0, ...item }), 0);
 
@@ -31,7 +30,7 @@ export function UnderstoodItems({
       {items.length > 1 ? (
         <View className="min-h-12 flex-row items-center justify-between gap-3 pt-1 pr-2 pl-4">
           <View accessibilityLiveRegion="polite" className="shrink flex-row items-center gap-3">
-            <Text variant="quiet">{t("capture.count", { number: number(items.length) })}</Text>
+            <Text variant="quiet">{counts(t, locale)("items", items.length)}</Text>
             {total === 0 ? null : <Text variant="label">{money(total)}</Text>}
           </View>
           <Button size="compact" kind="secondary" label={t("capture.asOne")} onPress={onAsOne} />

@@ -1,5 +1,5 @@
 import { useUndoOrganized, type Organized } from "@tastik/client";
-import { organizeCounts } from "@tastik/i18n";
+import { counts } from "@tastik/i18n";
 import { useState } from "react";
 import { View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
@@ -17,7 +17,7 @@ export function OrganizedNote({
   const { t, locale } = useLanguage();
   const { undo, undoing, error } = useUndoOrganized(listId);
   const [notUndone, setNotUndone] = useState(0);
-  const counted = organizeCounts(t, locale);
+  const counted = counts(t, locale);
   const problem = changeProblem(t, error);
   const lines =
     notUndone > 0
