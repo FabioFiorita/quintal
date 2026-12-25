@@ -1,6 +1,7 @@
 import {
   isDone,
   newItemDefaults,
+  newItemKind,
   stageAfter,
   stages,
   type ItemKind,
@@ -63,7 +64,7 @@ export function progress(list: List) {
 export function addItem(list: List, name: string): List {
   const trimmed = name.trim();
   if (trimmed === "") return list;
-  const kind: ItemKind = list.type === "multi" ? "simple" : list.type;
+  const kind: ItemKind = newItemKind(list.type);
   const id = `${list.type}-new-${list.added}`;
   return {
     ...list,

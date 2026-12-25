@@ -9,9 +9,15 @@ import type {
   NewItem,
   Tag,
 } from "@tastik/contracts";
-import { listSettingsFor, newAccountPreferences, newListDefaults } from "@tastik/contracts/rules";
+import {
+  convertedRecord,
+  listSettingsFor,
+  newAccountPreferences,
+  newListDefaults,
+  recordOf,
+} from "@tastik/contracts/rules";
 import { accessibleList, getList, listSummary, ownersList } from "./access/domain.ts";
-import { convertedRecord, freshItems, recordOf } from "./items/records.pure.ts";
+import { freshItems } from "./items/records.pure.ts";
 import { ListsError, type ListRecord, type ListsContext, type ListSettings } from "./model.pure.ts";
 import { sameName } from "./tags/domain.ts";
 
@@ -38,7 +44,6 @@ export {
 } from "./items/domain.ts";
 export {
   ListsError,
-  type ItemRecord,
   type ListAccess,
   type ListLimits,
   type ListRecord,
@@ -235,9 +240,7 @@ function newListWithItems(
     createdAt,
     updatedAt: createdAt,
   };
-  const records = freshItems(context, list, newItems, createdAt).map((item) =>
-    recordOf(item, { ...item, done: null, count: null, step: null, amount: null, stage: null }),
-  );
+  const records = freshItems(context, list, newItems, createdAt).map(recordOf);
   return { list, records };
 }
 

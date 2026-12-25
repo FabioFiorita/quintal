@@ -88,13 +88,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "convertedRecord",
-    files: [
-      "apps/tastik/client/src/features/lists/items.ts",
-      "apps/tastik/server/src/features/lists/items/records.pure.ts",
-    ],
-  },
-  {
     name: "createAnalytics",
     files: [
       "apps/tastik/mobile/src/integrations/analytics/events.ts",
@@ -142,13 +135,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     files: [
       "apps/tastik/client/src/features/lists/typed-items.ts",
       "apps/tastik/server/src/features/lists/tags/domain.ts",
-    ],
-  },
-  {
-    name: "withChanges",
-    files: [
-      "apps/tastik/client/src/features/lists/items.ts",
-      "apps/tastik/server/src/features/lists/items/records.pure.ts",
     ],
   },
 ];

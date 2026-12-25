@@ -66,13 +66,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/client/src/features/lists/items.ts",
-      "apps/tastik/server/src/features/lists/items/records.pure.ts",
-    ],
-    lines: 77,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
       "apps/tastik/web/src/features/list/item-attachments.tsx",
     ],
@@ -158,20 +151,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   {
     files: ["apps/capshug/mobile/src/development.ts", "apps/tastik/mobile/src/development.ts"],
     lines: 35,
-  },
-  {
-    files: [
-      "apps/tastik/client/src/features/lists/items.ts",
-      "apps/tastik/server/src/features/lists/items/store.ts",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
-      "apps/tastik/server/src/features/lists/items/records.pure.ts",
-      "apps/tastik/server/src/features/lists/items/store.ts",
-    ],
-    lines: 12,
   },
   {
     files: [
@@ -381,13 +360,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     files: [
       "apps/capshug/mobile/src/integrations/review/prompt.ts",
       "apps/tastik/mobile/src/integrations/review/prompt.ts",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
-      "apps/tastik/client/src/features/lists/items.ts",
-      "apps/tastik/server/src/features/lists/items/domain.ts",
     ],
     lines: 7,
   },

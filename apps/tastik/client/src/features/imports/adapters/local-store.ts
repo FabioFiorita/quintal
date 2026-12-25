@@ -1,6 +1,5 @@
 import { isV4FreeKind, v4InitialLists } from "@tastik/contracts";
 import type { ImportStore } from "@tastik/server/domain";
-import { newRow } from "../../lists/adapters/local-item-store.ts";
 import type { LocalTables } from "../../lists/adapters/local-world.ts";
 
 export function localImportStore(tables: LocalTables): ImportStore {
@@ -35,7 +34,7 @@ export function localImportStore(tables: LocalTables): ImportStore {
         tables.tags = [...tables.tags, ...tags.map((tag) => ({ ...tag, listId }))];
         tables.items = [
           ...tables.items,
-          ...records.map((record, index) => newRow(record, index + 1)),
+          ...records.map((record, index) => ({ ...record, position: index + 1 })),
         ];
       }
       const lists = imported.map(({ list: { id, kind }, archived = false }) => ({

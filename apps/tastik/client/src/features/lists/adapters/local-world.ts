@@ -1,6 +1,7 @@
 import type {
   AccountPreferences,
   ConnectedAssistant,
+  ItemRecord,
   ListPreferences,
   Tag,
   V4ImportReceipt,
@@ -8,7 +9,6 @@ import type {
 import type {
   AttachmentRecord,
   InvitationRecord,
-  ItemRecord,
   ListRecord,
   ListRooms,
   OAuthClient,

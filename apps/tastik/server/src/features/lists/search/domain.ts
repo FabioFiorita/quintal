@@ -1,5 +1,5 @@
 import type { SearchResult, SearchResults } from "@tastik/contracts";
-import { itemOf } from "../items/records.pure.ts";
+import { itemOf } from "@tastik/contracts/rules";
 import type { ListsContext } from "../model.pure.ts";
 
 export async function search(context: ListsContext, text: string): Promise<SearchResults> {

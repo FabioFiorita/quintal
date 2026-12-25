@@ -1,11 +1,10 @@
 import type { OfflineQueryClientOptions } from "@quintal/api/client";
-import { createItemSchema, updateItemSchema } from "@tastik/contracts";
+import { createItemSchema, isEdit, updateItemSchema } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
-import { isEdit } from "../lists/items.ts";
 import { addItemChange, listsKey, reloadsUnlessChanging, updateItemChange } from "../lists/keys.ts";
 import { updateItemMutationOptions, type UpdateItemVariables } from "../lists/update-item.ts";
 import { watchOpenLists } from "../live/open-lists.ts";
