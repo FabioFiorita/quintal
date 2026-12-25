@@ -1,6 +1,6 @@
 import { SubscriptionsError } from "@quintal/subscriptions/contracts/rules";
-import type { List, ListDetail, ListKind } from "@tastik/contracts";
-import { isDone, isV4FreeKind, newListPreferences } from "@tastik/contracts/rules";
+import type { ListDetail, ListKind } from "@tastik/contracts";
+import { isDone, isV4FreeKind, newListPreferences, summaryOf } from "@tastik/contracts/rules";
 import { attachmentOf } from "../../attachments/domain.ts";
 import { ListsError, type ListsContext } from "../model.pure.ts";
 
@@ -80,17 +80,6 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
     preferences: preferences ?? newListPreferences,
     members,
   };
-}
-
-function summaryOf({
-  items: _items,
-  tags: _tags,
-  attachments: _attachments,
-  preferences: _preferences,
-  members: _members,
-  ...summary
-}: ListDetail): List {
-  return summary;
 }
 
 export async function listSummary(context: ListsContext, listId: string) {

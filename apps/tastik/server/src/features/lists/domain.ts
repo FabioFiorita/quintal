@@ -1,24 +1,23 @@
 import type {
   AccountPreferences,
+  CreateList,
   List,
-  ListColor,
   ListDetail,
-  ListIcon,
-  ListKind,
   ListPreferences,
   NewItem,
   Tag,
+  UpdateList,
 } from "@tastik/contracts";
 import {
   convertedRecord,
-  listSettingsFor,
   newAccountPreferences,
-  newListDefaults,
+  newListRecord,
   recordOf,
+  withListChanges,
 } from "@tastik/contracts/rules";
 import { accessibleList, getList, listSummary, ownersList } from "./access/domain.ts";
 import { freshItems } from "./items/records.pure.ts";
-import { ListsError, type ListRecord, type ListsContext, type ListSettings } from "./model.pure.ts";
+import { ListsError, type ListRecord, type ListsContext } from "./model.pure.ts";
 import { sameName } from "./tags/domain.ts";
 
 export {
@@ -59,25 +58,11 @@ export function listLists({ store, accountId }: ListsContext) {
   return store.lists(accountId);
 }
 
-export async function createList(
-  context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; showTotal?: boolean } & Partial<ListSettings>,
-): Promise<List> {
+export async function createList(context: ListsContext, input: CreateList): Promise<List> {
   const { store, accountId } = context;
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   await ensureRoomForList(context);
-  const createdAt = context.now();
-  const list: ListRecord = {
-    id: input.id,
-    name: input.name,
-    kind: input.kind,
-    icon: input.icon ?? newListDefaults.icon,
-    color: input.color ?? newListDefaults.color,
-    hideCheckboxes: input.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-    showTotal: input.showTotal ?? listSettingsFor(input.kind).showsTotalWhenNew,
-    createdAt,
-    updatedAt: createdAt,
-  };
+  const list = newListRecord(input, context.now());
   await store.insertList(accountId, list);
   return { ...list, role: "owner", shared: false, itemCount: 0, doneCount: 0 };
 }
@@ -85,20 +70,11 @@ export async function createList(
 export async function updateList(
   context: ListsContext,
   listId: string,
-  changes: { name?: string; kind?: ListKind; showTotal?: boolean } & Partial<ListSettings>,
+  changes: UpdateList,
 ): Promise<List> {
   const { role: _role, shared: _shared, ...list } = await ownersList(context, listId);
   const updatedAt = context.now();
-  const next: ListRecord = {
-    ...list,
-    name: changes.name ?? list.name,
-    kind: changes.kind ?? list.kind,
-    icon: changes.icon ?? list.icon,
-    color: changes.color ?? list.color,
-    hideCheckboxes: changes.hideCheckboxes ?? list.hideCheckboxes,
-    showTotal: changes.showTotal ?? list.showTotal,
-    updatedAt,
-  };
+  const next = { ...withListChanges(list, changes), updatedAt };
   if (next.kind === list.kind) {
     await context.store.updateList(next);
   } else {
@@ -218,7 +194,7 @@ export async function ensureRoomForList({ store, limits, accountId }: ListsConte
 
 function newListWithItems(
   context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; icon: ListIcon; color?: ListColor },
+  input: CreateList,
   newItems: NewItem[],
   tags: Tag[],
 ) {
@@ -232,21 +208,14 @@ function newListWithItems(
     throw new ListsError("tag_not_found");
   }
   const createdAt = context.now();
-  const list: ListRecord = {
-    ...input,
-    color: input.color ?? newListDefaults.color,
-    hideCheckboxes: newListDefaults.hideCheckboxes,
-    showTotal: listSettingsFor(input.kind).showsTotalWhenNew,
-    createdAt,
-    updatedAt: createdAt,
-  };
+  const list = newListRecord(input, createdAt);
   const records = freshItems(context, list, newItems, createdAt).map(recordOf);
   return { list, records };
 }
 
 export async function createListWithItems(
   context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; icon: ListIcon; color?: ListColor },
+  input: CreateList,
   newItems: NewItem[],
   tags: Tag[] = [],
 ): Promise<ListDetail> {
@@ -265,18 +234,13 @@ async function madeStarterList(context: ListsContext, listId: string) {
 
 export async function createStarterList(
   context: ListsContext,
-  input: { id: string; name: string; kind: ListKind; icon?: ListIcon; color?: ListColor },
+  input: CreateList,
   newItems: NewItem[],
 ): Promise<ListDetail> {
   const { store, accountId } = context;
   const made = await store.starterListId(accountId);
   if (made !== undefined) return madeStarterList(context, made);
-  const { list, records } = newListWithItems(
-    context,
-    { ...input, icon: input.icon ?? newListDefaults.icon },
-    newItems,
-    [],
-  );
+  const { list, records } = newListWithItems(context, input, newItems, []);
   if (await store.listIdTaken(input.id)) throw new ListsError("id_taken");
   await ensureRoomForList(context);
   const saved = await store.insertStarterList(accountId, list, records);
