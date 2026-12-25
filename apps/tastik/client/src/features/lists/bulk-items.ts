@@ -9,7 +9,6 @@ import {
   itemChange,
   refreshListLater,
   settleListChange,
-  undoListChange,
 } from "./keys.ts";
 
 export interface BulkItemsVariables {
@@ -27,8 +26,6 @@ export function bulkItemsMutationOptions(client: TastikClient) {
           ? detail
           : counted({ ...detail, items: bulkChanged(detail.items, change) }),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (detail, { listId, change }, before, { client: queryClient }) => {
       if (isLastChangeTo(queryClient, listId)) {
         settleListChange(queryClient, listId, before, () => detail);

@@ -9,7 +9,7 @@ import { keepWidgetsCurrent } from "@quintal/apple";
 import { createLocalWidgetShelf } from "@quintal/apple/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
-import { MutationObserver, QueryClient } from "@tanstack/react-query";
+import { focusManager, MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { doseWidgetSource } from "./source.ts";
 
@@ -25,7 +25,6 @@ function setUp() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   const widgets = createLocalWidgetShelf();
   const errors = createLocalErrorReporting(errorContextSchema);
-  let returnToApp = () => {};
   const keeping = keepWidgetsCurrent({
     ...doseWidgetSource({
       client,
@@ -35,12 +34,8 @@ function setUp() {
       reporting: errors.reporting,
     }),
     shelf: widgets.shelf,
-    appReturns(onReturn) {
-      returnToApp = onReturn;
-      return () => {};
-    },
   });
-  return { client, queryClient, widgets, errors, keeping, returnToApp: () => returnToApp() };
+  return { client, queryClient, widgets, errors, keeping };
 }
 
 function addMedicine(client: CapshugClient) {
@@ -67,7 +62,7 @@ function savedDoses(widgets: ReturnType<typeof createLocalWidgetShelf>) {
 }
 
 test("SYS-1: the widget gets the server and the doses at launch, again when the app returns, and after each change", async () => {
-  const { client, queryClient, widgets, errors, keeping, returnToApp } = setUp();
+  const { client, queryClient, widgets, errors, keeping } = setUp();
   await vi.waitFor(() => expect(widgets.reloads()).toBe(1));
   expect(widgets.saved()).toEqual({
     server,
@@ -75,7 +70,8 @@ test("SYS-1: the widget gets the server and the doses at launch, again when the 
   });
 
   await addMedicine(client);
-  returnToApp();
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
   await vi.waitFor(() =>
     expect(savedDoses(widgets)).toEqual(["2026-12-04T08:00", "2026-12-05T08:00"]),
   );

@@ -12,8 +12,6 @@ import type { Query, QueryClient, QueryKey } from "@tanstack/react-query";
 
 export const listsKey = ["tastik", "lists"] as const;
 
-export const preferencesKey = ["tastik", "preferences"] as const;
-
 export function listKey(listId: string) {
   return [...listsKey, listId] as const;
 }
@@ -126,15 +124,6 @@ export function settleListChange(
   else refreshListLater(queryClient, listId);
 }
 
-export function undoListChange(
-  queryClient: QueryClient,
-  listId: string,
-  before: CachedListChange | undefined,
-) {
-  restoreCachedList(queryClient, listId, before);
-  refreshListLater(queryClient, listId);
-}
-
 export function settleCachedLists(
   queryClient: QueryClient,
   before: CachedChange<Lists> | undefined,
@@ -194,20 +183,29 @@ export function refreshLists(queryClient: QueryClient) {
   return queryClient.invalidateQueries({ queryKey: listsKey });
 }
 
-function refreshListsLeftStale(
-  _data: unknown,
-  _error: unknown,
-  _variables: unknown,
-  _before: unknown,
-  { client }: { client: QueryClient },
-) {
-  refreshStaleLists(client);
-}
+const undoneWhenItFails = {
+  onError: (
+    _error: unknown,
+    { listId }: { readonly listId: string },
+    before: CachedListChange | undefined,
+    { client }: { client: QueryClient },
+  ) => {
+    restoreCachedList(client, listId, before);
+    refreshListLater(client, listId);
+  },
+  onSettled: (
+    _data: unknown,
+    _error: unknown,
+    _variables: unknown,
+    _before: unknown,
+    { client }: { client: QueryClient },
+  ) => refreshStaleLists(client),
+};
 
 export const itemChange = {
   mutationKey: ["tastik", "item-change"],
   scope: { id: "tastik-item-change" },
-  onSettled: refreshListsLeftStale,
+  ...undoneWhenItFails,
 } as const;
 
 export const addItemChange = {
@@ -233,7 +231,7 @@ export const smartAddChange = {
 
 export const listChange = {
   mutationKey: ["tastik", "list-change"],
-  onSettled: refreshListsLeftStale,
+  ...undoneWhenItFails,
 } as const;
 
 export const newListChange = {

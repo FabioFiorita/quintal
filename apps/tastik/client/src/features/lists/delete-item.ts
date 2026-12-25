@@ -5,7 +5,7 @@ import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../product.ts";
 import { useCreateItem } from "./create-item.ts";
 import { counted } from "./items.ts";
-import { changeCachedList, itemChange, undoListChange, type CachedListChange } from "./keys.ts";
+import { changeCachedList, itemChange, type CachedListChange } from "./keys.ts";
 
 export interface DeleteItemVariables {
   readonly listId: string;
@@ -47,8 +47,6 @@ export function deleteItemMutationOptions(
       changeCachedList(queryClient, listId, (detail) =>
         counted({ ...detail, items: detail.items.filter((item) => item.id !== itemId) }),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (_deleted, variables, before) => {
       const item = itemToRestore(variables, before);
       if (item) onDeleted?.(item);

@@ -1,24 +1,17 @@
-import { changeCachedQuery, restoreCachedQuery } from "@quintal/api/client";
+import { removesRows } from "@quintal/api/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import { removesItsRow } from "../lists/change-failure.ts";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { receivedInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
+import { receivedInvitationsKey, reloadSharing, sharingChange } from "./keys.ts";
 
 export function declineInvitationMutationOptions(client: TastikClient) {
-  return mutationOptions({
-    ...sharingChange,
-    ...removesItsRow,
-    mutationFn: (invitationId: string) => client.declineInvitation(invitationId),
-    onMutate: (invitationId, { client: queryClient }) =>
-      changeCachedQuery<ReceivedInvitation[]>(queryClient, receivedInvitationsKey, (received) =>
-        received.filter(({ id }) => id !== invitationId),
-      ),
-    onError: (_error, _invitationId, before, { client: queryClient }) =>
-      restoreCachedQuery(queryClient, receivedInvitationsKey, before),
-    onSettled: (_nothing, _error, _invitationId, _before, { client: queryClient }) =>
-      refreshSharing(queryClient),
+  return removesRows({
+    key: receivedInvitationsKey,
+    change: { mutationKey: sharingChange.mutationKey, ...removesItsRow },
+    send: (invitationId: string) => client.declineInvitation(invitationId),
+    stays: ({ id }: ReceivedInvitation, invitationId) => id !== invitationId,
+    reload: reloadSharing,
   });
 }
 

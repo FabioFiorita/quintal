@@ -4,7 +4,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { settleCachedLists, withListAdded } from "../lists/keys.ts";
-import { receivedInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
+import { receivedInvitationsKey, sharingChange } from "./keys.ts";
 
 function acceptInvitationMutationOptions(client: TastikClient) {
   return mutationOptions({
@@ -23,8 +23,6 @@ function acceptInvitationMutationOptions(client: TastikClient) {
         );
       }
     },
-    onSettled: (_list, _error, _invitationId, _started, { client: queryClient }) =>
-      refreshSharing(queryClient),
   });
 }
 

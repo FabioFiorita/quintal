@@ -72,11 +72,11 @@ export {
 } from "./features/doses/take-doses.ts";
 export { snoozeDosesMutationOptions, useSnoozeDoses } from "./features/doses/snooze-doses.ts";
 export { useUndoDoses } from "./features/doses/undo-doses.ts";
-export { useReminderPreferences } from "./features/reminders/reminder-preferences.ts";
 export {
   updateReminderPreferencesMutationOptions,
+  useReminderPreferences,
   useUpdateReminderPreferences,
-} from "./features/reminders/update-reminder-preferences.ts";
+} from "./features/reminders/reminder-preferences.ts";
 export {
   registerDeviceMutationOptions,
   useRegisterDevice,

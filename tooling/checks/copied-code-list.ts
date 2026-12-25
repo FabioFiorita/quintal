@@ -145,13 +145,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/alarms/keep-current.ts",
-      "packages/apple/src/mobile/keep-current.ts",
-    ],
-    lines: 13,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/import/screen.tsx",
       "apps/tastik/mobile/src/features/import/screen.tsx",
     ],

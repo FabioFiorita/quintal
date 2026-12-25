@@ -15,8 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@quintal/api": "workspace:*",
-    "@tanstack/react-query": "catalog:"
+    "@quintal/api": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",

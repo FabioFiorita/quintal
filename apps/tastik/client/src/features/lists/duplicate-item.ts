@@ -4,13 +4,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { duplicatedItem, withAddedItem } from "./items.ts";
-import {
-  changeCachedList,
-  isLastChangeToItem,
-  itemChange,
-  settleListChange,
-  undoListChange,
-} from "./keys.ts";
+import { changeCachedList, isLastChangeToItem, itemChange, settleListChange } from "./keys.ts";
 
 export interface DuplicateItemVariables {
   readonly listId: string;
@@ -33,8 +27,6 @@ function duplicateItemMutationOptions(client: TastikClient) {
         return { ...withAddedItem(detail, added, itemId), updatedAt: detail.updatedAt };
       });
     },
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (added, { listId, itemId }, before, { client: queryClient }) => {
       if (isLastChangeToItem(queryClient, listId, added.id)) {
         settleListChange(queryClient, listId, before, (detail) =>

@@ -121,7 +121,14 @@ export function refreshAfterChangesElsewhere(queryClient: QueryClient) {
   return refreshMedicinesAndDays(queryClient);
 }
 
-export function refreshAfterChanges(queryClient: QueryClient) {
-  if (changesInFlight(queryClient) > 1) return;
-  return refreshMedicinesAndDays(queryClient);
-}
+export const reloadsWhenSettled = {
+  onSettled: async (
+    _changes: unknown,
+    _error: unknown,
+    _variables: unknown,
+    _before: unknown,
+    { client }: { client: QueryClient },
+  ) => {
+    if (changesInFlight(client) <= 1) await refreshMedicinesAndDays(client);
+  },
+};

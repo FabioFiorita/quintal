@@ -20,16 +20,27 @@ export function pendingInvitationsKey(listId: string) {
   return [...listKey(listId), "invitations"] as const;
 }
 
-export const sharingChange = { mutationKey: ["tastik", "sharing-change"] } as const;
-
-export function refreshSharing(queryClient: QueryClient) {
-  void refreshAfterLastChange(queryClient, sharingChange.mutationKey, () =>
-    Promise.all([
-      refreshLists(queryClient),
-      queryClient.invalidateQueries({ queryKey: receivedInvitationsKey }),
-    ]),
-  );
+export function reloadSharing(queryClient: QueryClient) {
+  return Promise.all([
+    refreshLists(queryClient),
+    queryClient.invalidateQueries({ queryKey: receivedInvitationsKey }),
+  ]);
 }
+
+const mutationKey = ["tastik", "sharing-change"] as const;
+
+export const sharingChange = {
+  mutationKey,
+  onSettled: (
+    _data: unknown,
+    _error: unknown,
+    _variables: unknown,
+    _before: unknown,
+    { client }: { client: QueryClient },
+  ) => {
+    void refreshAfterLastChange(client, mutationKey, () => reloadSharing(client));
+  },
+} as const;
 
 export interface PeopleWhoStay {
   readonly member?: (member: Member) => boolean;

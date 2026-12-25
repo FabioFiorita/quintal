@@ -9,7 +9,6 @@ import {
   isLastChangeTo,
   itemChange,
   settleListChange,
-  undoListChange,
 } from "./keys.ts";
 
 export interface CreateTagVariables {
@@ -60,8 +59,6 @@ function createTagMutationOptions(client: TastikClient) {
       changeCachedList(queryClient, listId, (detail) =>
         withTags(detail, [...detail.tags, { id: tag.id, name: tag.name.trim() }]),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (saved, { listId }, before, { client: queryClient }) =>
       settleTag(queryClient, listId, before, saved),
   });
@@ -80,8 +77,6 @@ function renameTagMutationOptions(client: TastikClient) {
           detail.tags.map((tag) => (tag.id === tagId ? { ...tag, name: name.trim() } : tag)),
         ),
       ),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
     onSuccess: (saved, { listId }, before, { client: queryClient }) =>
       settleTag(queryClient, listId, before, saved),
   });
@@ -99,8 +94,6 @@ export function deleteTagMutationOptions(client: TastikClient) {
         ),
         items: detail.items.map((item) => (item.tagId === tagId ? { ...item, tagId: null } : item)),
       })),
-    onError: (_error, { listId }, before, { client: queryClient }) =>
-      undoListChange(queryClient, listId, before),
   });
 }
 

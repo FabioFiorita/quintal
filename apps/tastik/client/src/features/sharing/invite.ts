@@ -3,7 +3,7 @@ import type { Invitation, Invite } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { pendingInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
+import { pendingInvitationsKey, sharingChange } from "./keys.ts";
 
 export interface InviteVariables {
   readonly listId: string;
@@ -25,8 +25,6 @@ function inviteMutationOptions(client: TastikClient) {
         ]);
       }
     },
-    onSettled: (_invitation, _error, _variables, _started, { client: queryClient }) =>
-      refreshSharing(queryClient),
   });
 }
 

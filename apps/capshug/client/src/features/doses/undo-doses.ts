@@ -3,9 +3,8 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug, CapshugApiError } from "../../product.ts";
 import { undoDosesChange } from "./keys.ts";
-import { refreshAfterChanges } from "../medicines/keys.ts";
 import { lastRecording } from "./recordings.ts";
-import { type UndoRestore, restoreCachedDoses, undoCachedDoses } from "./resolved.ts";
+import { type UndoRestore, undoneWhenItFails, undoCachedDoses } from "./resolved.ts";
 
 export interface UndoDosesVariables extends DoseVersions {
   readonly restore?: UndoRestore;
@@ -14,6 +13,7 @@ export interface UndoDosesVariables extends DoseVersions {
 export function undoDosesMutationOptions(client: CapshugClient) {
   return mutationOptions({
     ...undoDosesChange,
+    ...undoneWhenItFails,
     mutationFn: async ({ doses }: UndoDosesVariables, { client: queryClient }) => {
       const recording = lastRecording(queryClient, doses);
       if (recording?.status === "error") return { doses: [], medicines: [] };
@@ -29,10 +29,6 @@ export function undoDosesMutationOptions(client: CapshugClient) {
         restore,
         lastRecording(queryClient, doses)?.context?.medicines?.previous,
       ),
-    onError: (_error, _variables, before, { client: queryClient }) =>
-      restoreCachedDoses(queryClient, before),
-    onSettled: async (_changes, _error, _variables, _before, { client: queryClient }) =>
-      refreshAfterChanges(queryClient),
   });
 }
 

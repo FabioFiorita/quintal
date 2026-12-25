@@ -10,7 +10,7 @@ export {
   type CachedChange,
 } from "./changes.ts";
 export { useEditConflict } from "./edit-conflict.ts";
-export { endsSession, isTransient, productErrors } from "./errors.ts";
+export { endsSession, productErrors } from "./errors.ts";
 export { responseReader, type ApiResponse, type ResponseFailures } from "./http.ts";
 export { clientHooks } from "./hooks.ts";
 export {
@@ -24,5 +24,7 @@ export {
   waitsOnThePhone,
 } from "./offline.ts";
 export { followChanges } from "./follow-changes.ts";
+export { keepCurrent } from "./keep-current.ts";
 export { useIsOffline } from "./online.ts";
+export { removesRows, savesPreferences } from "./shown-at-once.ts";
 export { useChangesWaiting } from "./waiting.ts";

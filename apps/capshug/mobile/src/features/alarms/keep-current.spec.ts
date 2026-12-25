@@ -15,7 +15,7 @@ import { createLocalAlarmClock } from "@quintal/apple/local";
 import { translator } from "@capshug/i18n";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
-import { MutationObserver, QueryClient } from "@tanstack/react-query";
+import { focusManager, MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { alarmAccessKey, keepAlarmsCurrent } from "./keep-current.ts";
 
@@ -38,7 +38,6 @@ function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false)
   const alarms = createLocalAlarmClock({ access });
   const errors = createLocalErrorReporting(errorContextSchema);
   const switched: string[][] = [];
-  let returnToApp = () => {};
   const keeping = keepAlarmsCurrent({
     clock: alarms.clock,
     preserveOld,
@@ -48,10 +47,6 @@ function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false)
     deviceId: async () => phoneId,
     ready: Promise.resolve(),
     reporting: errors.reporting,
-    appReturns(onReturn) {
-      returnToApp = onReturn;
-      return () => {};
-    },
     now: () => Date.parse("2026-12-04T10:00:00.000Z"),
     onSwitchedToNotifications: (names) => switched.push([...names]),
   });
@@ -63,8 +58,12 @@ function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false)
     errors,
     keeping,
     reports,
-    returnToApp: () => returnToApp(),
   };
+}
+
+function returnToApp() {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
 }
 
 function register(client: CapshugClient) {
@@ -119,10 +118,7 @@ const times = (alarms: ReturnType<typeof createLocalAlarmClock>) =>
 
 test("REM-17: alarm replacement waits for the handoff, including on a return to the app", async () => {
   let preserving = true;
-  const { client, alarms, keeping, returnToApp, queryClient } = setUp(
-    "allowed",
-    async () => preserving,
-  );
+  const { client, alarms, keeping, queryClient } = setUp("allowed", async () => preserving);
   const replace = vi.spyOn(alarms.clock, "replace");
   await addMedicines(client);
   await register(client);
@@ -136,7 +132,7 @@ test("REM-17: alarm replacement waits for the handoff, including on a return to 
 });
 
 test("REM-9: the next three days of Alarm doses ring on this phone, which tells the server they're covered", async () => {
-  const { client, queryClient, alarms, errors, keeping, reports, returnToApp } = setUp();
+  const { client, queryClient, alarms, errors, keeping, reports } = setUp();
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
 
@@ -198,7 +194,7 @@ test("REM-9: when alarm access is refused, Alarm medicines remind with a notific
 });
 
 test("REM-9: alarms turned off in the device settings switch to notifications on the next open", async () => {
-  const { client, alarms, keeping, reports, returnToApp, switched } = setUp();
+  const { client, alarms, keeping, reports, switched } = setUp();
   await addMedicines(client);
   await register(client);
   await keeping.refresh();

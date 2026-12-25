@@ -3,7 +3,7 @@ import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
 import { hideCachedList, listKey, restoreHiddenList } from "../lists/keys.ts";
-import { refreshSharing, sharingChange } from "./keys.ts";
+import { sharingChange } from "./keys.ts";
 
 export function leaveListMutationOptions(client: TastikClient) {
   return mutationOptions({
@@ -15,8 +15,6 @@ export function leaveListMutationOptions(client: TastikClient) {
       restoreHiddenList(queryClient, before),
     onSuccess: (_nothing, listId, _before, { client: queryClient }) =>
       queryClient.removeQueries({ queryKey: listKey(listId) }),
-    onSettled: (_nothing, _error, _listId, _before, { client: queryClient }) =>
-      refreshSharing(queryClient),
   });
 }
 

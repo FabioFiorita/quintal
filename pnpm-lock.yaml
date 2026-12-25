@@ -1838,9 +1838,6 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../api
-      '@tanstack/react-query':
-        specifier: 'catalog:'
-        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
