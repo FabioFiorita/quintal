@@ -8,14 +8,7 @@ import {
   useNewId,
   useUpdateItem,
 } from "@tastik/client";
-import {
-  itemKinds,
-  limits,
-  stages,
-  updateItemSchema,
-  type Item,
-  type ListDetail,
-} from "@tastik/contracts";
+import { itemKinds, limits, stages, type Item, type ListDetail } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -194,8 +187,7 @@ function useItemForm({
   const newId = useNewId();
   const [original] = useState(item);
   const [before] = useState(() => draftOf(item, list, tagId, name));
-  const changes = (editing: Item, draft: Draft) =>
-    updateItemSchema.safeParse(changesFrom(original ?? editing, before, draft));
+  const changes = (editing: Item, draft: Draft) => changesFrom(original ?? editing, draft);
 
   const form = useForm({
     defaultValues: before,
@@ -214,17 +206,20 @@ function useItemForm({
       }
       const parsed = changes(item, value);
       if (!parsed.success) return;
-      update.mutate(
-        { listId: list.id, itemId: item.id, changes: parsed.data },
-        {
-          onSuccess: onClose,
-          onError: (error) => {
-            if (error instanceof TastikApiError && error.body.error === "item_changed") {
-              onChangedElsewhere();
-            }
-          },
+      const edit = { listId: list.id, itemId: item.id, changes: parsed.data };
+      if (parsed.data.version === undefined) {
+        update.mutate(edit);
+        onClose();
+        return;
+      }
+      update.mutate(edit, {
+        onSuccess: onClose,
+        onError: (error) => {
+          if (error instanceof TastikApiError && error.body.error === "item_changed") {
+            onChangedElsewhere();
+          }
         },
-      );
+      });
     },
   });
   return { form, failure: update.error ?? creation.error };

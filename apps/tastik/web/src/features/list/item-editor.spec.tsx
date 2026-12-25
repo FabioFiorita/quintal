@@ -1,7 +1,10 @@
 import type { ListSeed } from "@tastik/client/local";
-import { describe, expect, test, vi } from "vitest";
+import { onlineManager } from "@tanstack/react-query";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
+
+afterEach(() => onlineManager.setOnline(true));
 
 const nextPaint = () => new Promise(requestAnimationFrame);
 
@@ -174,6 +177,34 @@ describe("the item editor", () => {
     await save();
     await expect.element(dialog()).not.toBeInTheDocument();
     await expect.poll(items).toMatchObject([{ name: "Wash dishes" }]);
+  });
+
+  test("asks for a number when the count is cleared, instead of keeping the old one", async () => {
+    const { items } = await openList([
+      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs" }] },
+    ]);
+    const count = dialog().getByRole("textbox", { name: "Count" });
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await count.fill("");
+    await save();
+    await expect.element(dialog().getByRole("alert")).toHaveTextContent("Enter a number.");
+    await count.fill("12");
+    await save();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    await expect.poll(items).toMatchObject([{ count: 12 }]);
+  });
+
+  test("a count changed without a connection closes the editor and is saved later", async () => {
+    const { items } = await openList([
+      { name: "Groceries", kind: "stepper", items: [{ name: "Eggs" }] },
+    ]);
+    await page.getByRole("button", { name: "Edit Eggs" }).click();
+    await dialog().getByRole("textbox", { name: "Count" }).fill("12");
+    onlineManager.setOnline(false);
+    await save();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    onlineManager.setOnline(true);
+    await expect.poll(items).toMatchObject([{ count: 12 }]);
   });
 
   test("forgets a refused step once the item becomes simple, and saves", async () => {
