@@ -4,6 +4,7 @@ import { createReadStream } from "node:fs";
 import { constants, copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { products } from "../release/products.ts";
 import { nativeFingerprint } from "./android.ts";
 
 const repository = "FabioFiorita/quintal";
@@ -75,20 +76,21 @@ async function download(name: string, destination: string) {
 }
 
 if (import.meta.main) {
-  const [command, app, destination] = process.argv.slice(2);
-  if ((app !== "tastik" && app !== "capshug") || (command !== "plan" && command !== "download")) {
+  const [command, name, destination] = process.argv.slice(2);
+  const app = products.find((product) => product === name);
+  if (!app || (command !== "plan" && command !== "download")) {
     throw new Error(
-      "Usage: node tooling/verify/development-apk.ts plan|download tastik|capshug [output.apk]",
+      `Usage: node tooling/verify/development-apk.ts plan|download ${products.join("|")} [output.apk]`,
     );
   }
   const mobile = join(import.meta.dirname, "../../apps", app, "mobile");
   const fingerprint = nativeFingerprint(mobile);
   if (!/^[a-f0-9]{40}$/.test(fingerprint)) throw new Error("Invalid Expo native fingerprint.");
-  const name = `${app}-x86_64-${fingerprint}`;
+  const build = `${app}-x86_64-${fingerprint}`;
   if (command === "plan") {
-    console.log(`name=${name}\nbuild=${!hasBuild(name, releaseAssets())}`);
+    console.log(`name=${build}\nbuild=${!hasBuild(build, releaseAssets())}`);
   } else {
     if (!destination) throw new Error("Choose a new file for the development APK.");
-    console.log(await download(name, destination));
+    console.log(await download(build, destination));
   }
 }

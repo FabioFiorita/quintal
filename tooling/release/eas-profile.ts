@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 export { products as phoneApps, type Product as PhoneApp } from "./products.ts";
 
 export interface EasProfile {
+  readonly node?: string;
   readonly channel?: string;
   readonly env?: Readonly<Record<string, string>>;
 }

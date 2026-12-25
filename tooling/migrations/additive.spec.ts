@@ -1,6 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
-import { additiveProblems, allowedChanges, products, schemaChanges } from "./additive.ts";
+import { products } from "../release/products.ts";
+import { additiveProblems, allowedChanges, schemaChanges } from "./additive.ts";
 import { readMigrations } from "./read.ts";
 
 const released = [

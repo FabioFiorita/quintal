@@ -9,9 +9,11 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/semver": "catalog:",
     "agent-browser": "catalog:",
     "jsonc-parser": "catalog:",
     "oxc-parser": "catalog:",
+    "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

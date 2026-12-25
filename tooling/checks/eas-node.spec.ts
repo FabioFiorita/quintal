@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { satisfies } from "semver";
 import { expect, test } from "vitest";
+import { phoneApps, readEasJson } from "../release/eas-profile.ts";
 
 interface Engine {
   readonly name: string;
@@ -45,19 +47,21 @@ function refusedEngines(node: string, engines: readonly Engine[]): string[] {
     .map(({ name, range }) => `${name} needs Node ${range}`);
 }
 
-const root = join(import.meta.dirname, "../../..");
-const eas = JSON.parse(readFileSync(join(import.meta.dirname, "eas.json"), "utf8")) as {
-  build: Record<string, { node?: string; env?: Record<string, string> }>;
-};
+const root = join(import.meta.dirname, "../..");
 const engines = enginesFromLockfile(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"));
+const profiles = phoneApps.flatMap((app) =>
+  Object.entries(readEasJson(pathToFileURL(join(root, "apps", app, "mobile/"))).build).map(
+    ([profile, { node }]) => ({ app, profile, node }),
+  ),
+);
 
-test.each(Object.entries(eas.build))(
-  "EAS builds the %s profile on a Node version every installed dependency accepts",
-  (_, profile) => {
-    expect(profile.node, "Pin the Node version EAS builds with in eas.json.").toBeDefined();
+test.each(profiles)(
+  "EAS builds $app's $profile profile on a Node version every installed dependency accepts",
+  ({ app, node }) => {
+    expect(node, "Pin the Node version EAS builds with in eas.json.").toBeDefined();
     expect(
-      refusedEngines(profile.node!, engines),
-      `pnpm refuses to install on EAS when a dependency's engines exclude eas.json's Node (engineStrict is on). Raise "node" in apps/tastik/mobile/eas.json to a release every listed package accepts.`,
+      refusedEngines(node!, engines),
+      `pnpm refuses to install on EAS when a dependency's engines exclude eas.json's Node (engineStrict is on). Raise "node" in apps/${app}/mobile/eas.json to a release every listed package accepts.`,
     ).toEqual([]);
   },
 );

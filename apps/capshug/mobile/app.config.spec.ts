@@ -2,7 +2,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { wording } from "@capshug/i18n";
 import { shortcutPhrases, widgetStrings } from "@quintal/apple";
 import { expect, test } from "vitest";
-import { phoneConfigTests, pluginOptions } from "../../../tooling/checks/phone-config-testing.ts";
+import {
+  phoneConfigTests,
+  phoneWidgetTests,
+  pluginOptions,
+} from "../../../tooling/checks/phone-config-testing.ts";
 import { mobileTokens } from "../../../tooling/lint/mobile-tokens.ts";
 import { appGroup } from "./identity.ts";
 import { alarmTint } from "./src/integrations/alarms/tint.ts";
@@ -10,9 +14,12 @@ import config from "./app.config.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
 
-phoneConfigTests({
+const mobile = new URL("./", import.meta.url);
+
+phoneConfigTests({ mobile, config });
+phoneWidgetTests({
   app: "capshug",
-  mobile: new URL("./", import.meta.url),
+  mobile,
   config,
   strings: {
     "Localizable.xcstrings": widgetStrings(wording),

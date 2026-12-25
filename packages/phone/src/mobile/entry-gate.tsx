@@ -1,6 +1,5 @@
 import { useKeptOnDevice } from "@quintal/api/client";
 import { useAccountLanguage } from "@quintal/auth/mobile";
-import type { OldDataOffer } from "@quintal/import/mobile";
 import { reachedAccount, type OnboardingFlow } from "@quintal/onboarding/contracts";
 import { Loading } from "@quintal/ui/mobile";
 import { usePathname } from "expo-router";
@@ -16,6 +15,13 @@ export interface PhoneAccount {
 export interface EntryGateProps<Opens = Entry> {
   account: PhoneAccount | undefined;
   children: (opens: Opens) => ReactNode;
+}
+
+interface OldData {
+  readonly checking: boolean;
+  readonly offer: { readonly opens: string | null };
+  readonly oldDataOnPhone: boolean | undefined;
+  readonly seen: boolean;
 }
 
 const EntryContext = createContext<Entry | undefined>(undefined);
@@ -46,7 +52,7 @@ export function EntryGate({
 }: EntryGateProps & {
   flow: OnboardingFlow;
   saved: ReturnType<typeof useSavedOnboarding>;
-  oldData: OldDataOffer;
+  oldData: OldData;
   newcomer: boolean | undefined;
   returningSkipsWelcome?: boolean;
 }) {

@@ -51,6 +51,7 @@
     "expo-crypto": "catalog:",
     "expo-localization": "catalog:",
     "expo-router": "catalog:",
+    "expo-sqlite": "catalog:",
     "react": "catalog:",
     "react-native": "catalog:"
   }

@@ -54,10 +54,6 @@ export const exampleWording: Record<
     "desktopSignIn.failed.lead": "Go back to Example and try again.",
     "desktopSignIn.expired.title": "This sign-in has expired",
     "desktopSignIn.expired.lead": "Go back to Example and try again.",
-    "resetPage.hint": "At least 8 characters.",
-    "resetPage.failed": "Something went wrong. Try again.",
-    "resetPage.doneTitle": "Password updated",
-    "resetPage.doneLead": "You can now sign in to Example.",
   },
   "pt-BR": {
     ...shared["pt-BR"],
@@ -67,10 +63,6 @@ export const exampleWording: Record<
     "desktopSignIn.failed.lead": "Volte para o Example e tente de novo.",
     "desktopSignIn.expired.title": "Este acesso expirou",
     "desktopSignIn.expired.lead": "Volte para o Example e tente de novo.",
-    "resetPage.hint": "Pelo menos 8 caracteres.",
-    "resetPage.failed": "Algo deu errado. Tente de novo.",
-    "resetPage.doneTitle": "Senha atualizada",
-    "resetPage.doneLead": "Agora você já pode entrar no Example.",
   },
 };
 
