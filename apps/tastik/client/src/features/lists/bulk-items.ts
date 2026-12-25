@@ -1,4 +1,4 @@
-import type { BulkItems } from "@tastik/contracts";
+import { isDone, type BulkItems, type Item } from "@tastik/contracts";
 import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -10,6 +10,23 @@ import {
   refreshListLater,
   settleListChange,
 } from "./keys.ts";
+
+export const listActionChanges = {
+  completeAll: { action: "complete" },
+  reopenAll: { action: "reopen" },
+  deleteCompleted: { action: "deleteCompleted" },
+  reverseSigns: { action: "reverseSigns" },
+} as const satisfies Record<string, BulkItems>;
+
+export type ListAction = keyof typeof listActionChanges;
+
+export function listActions(items: readonly Item[]): ListAction[] {
+  const actions: ListAction[] = [];
+  if (items.some((item) => !isDone(item))) actions.push("completeAll");
+  if (items.some(isDone)) actions.push("reopenAll", "deleteCompleted");
+  if (items.some((item) => item.kind === "calculator")) actions.push("reverseSigns");
+  return actions;
+}
 
 export interface BulkItemsVariables {
   readonly listId: string;

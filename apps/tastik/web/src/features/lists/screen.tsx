@@ -5,6 +5,7 @@ import {
   useLists,
   usePreferences,
   useReceivedInvitations,
+  listToOpen,
 } from "@tastik/client";
 import { newAccountPreferences } from "@tastik/contracts";
 import { Navigate } from "@tanstack/react-router";
@@ -40,13 +41,10 @@ export function ListsScreen() {
   const invited = !wide && (invitations.data?.length ?? 0) > 0;
   const { openNewList } = useWorkspace();
   useShortcut("n", openNewList);
-  const sort = (preferences.data ?? newAccountPreferences).listSort;
-  const first =
-    lists.data?.find((list) => list.id === preferences.data?.lastListId) ??
-    sortedLists(lists.data ?? [], sort)[0];
+  const first = listToOpen(lists.data ?? [], preferences.data ?? newAccountPreferences);
 
   if (wide && !preferences.isPending && first !== undefined) {
-    return <Navigate to="/lists/$listId" params={{ listId: first.id }} replace />;
+    return <Navigate to="/lists/$listId" params={{ listId: first }} replace />;
   }
 
   const newList = (

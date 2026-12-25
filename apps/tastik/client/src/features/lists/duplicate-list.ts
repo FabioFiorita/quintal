@@ -1,8 +1,16 @@
+import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
 import { mutationOptions } from "@tanstack/react-query";
-import type { DuplicateList, List } from "@tastik/contracts";
+import { limits, type DuplicateList, type List } from "@tastik/contracts";
+import type { Translate } from "@tastik/i18n";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { listChange, settleNewList, showNewList, withdrawNewList } from "./keys.ts";
+
+export function copyName(t: Translate, name: string): string {
+  const suffix = t("lists.copyName", { name: "" });
+  const room = limits.nameLength - suffix.length;
+  return t("lists.copyName", { name: cutBetweenCharacters(name, room).trimEnd() });
+}
 
 export interface DuplicateListVariables {
   readonly listId: string;

@@ -38,13 +38,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "listToReopen",
-    files: [
-      "apps/tastik/mobile/src/features/lists/reopen.ts",
-      "apps/tastik/web/src/features/lists/last-list.ts",
-    ],
-  },
-  {
     name: "openFailure",
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",
