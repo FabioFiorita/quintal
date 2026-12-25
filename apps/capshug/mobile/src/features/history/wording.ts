@@ -31,7 +31,7 @@ export function historyDoseFacts(
 }
 
 export function refillText(t: Translate, locale: Locale, refill: Refill, medicine: Medicine) {
-  const amount = quantityText(t, locale, shownStock(refill.quantity), medicine.unit);
+  const amount = quantityText(t, locale, shownStock(refill.quantity), medicine);
   return refill.priceCents === null || refill.currency === null
     ? t("history.bought", { amount })
     : t("history.boughtFor", {

@@ -55,6 +55,11 @@ export const stockUnits = [
   "iu",
 ] as const;
 
+export function stockUnitOf({ form, unit }: Pick<Medicine, "form" | "unit">): StockUnit {
+  if (unit !== "count") return unit;
+  return stockUnits.find((counted) => counted === form) ?? "unit";
+}
+
 export const medicineColors = [
   "red",
   "orange",

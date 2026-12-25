@@ -1,5 +1,6 @@
 import type { Report, ReportPdfQuery, ReportQuery } from "@capshug/contracts";
 import { doseTiming, addDays, localDateOf, startOfDay } from "@capshug/contracts/rules";
+import type { Translate } from "@capshug/i18n";
 import type { DosesContext } from "../doses/domain.ts";
 import type { DoseRecord } from "../doses/plan.pure.ts";
 import { doseState } from "../doses/status.pure.ts";
@@ -11,7 +12,7 @@ import {
   scheduleView,
   type MedicineState,
 } from "../medicines/domain.ts";
-import { reportPdf, type ReportPdf, type TranslateReportPdf } from "./report-pdf.pure.ts";
+import { reportPdf, type ReportPdf } from "./report-pdf.pure.ts";
 import {
   buildReport,
   reportBuckets,
@@ -206,8 +207,8 @@ export async function readReport(context: DosesContext, query: ReportQuery): Pro
 export async function readReportPdf(
   context: DosesContext,
   query: ReportPdfQuery,
-  translate: TranslateReportPdf,
+  t: Translate,
 ): Promise<ReportPdf> {
   const { report, name } = await personalReport(context, query);
-  return reportPdf(report, query.language, translate, name);
+  return reportPdf(report, query.language, t, name);
 }

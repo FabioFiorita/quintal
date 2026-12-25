@@ -1,4 +1,5 @@
 import type { MedicineForm } from "@capshug/contracts";
+import { formatAmount, amountWords } from "@capshug/i18n/medicine-words";
 import { weekdayName } from "@capshug/i18n/dates";
 import { View } from "react-native";
 import {
@@ -10,8 +11,7 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 import { readNumber } from "../../ui/numbers.ts";
-import { formatAmount, shownStock } from "../medicines/amounts.ts";
-import { doseAmountText } from "../medicines/wording.ts";
+import { shownStock } from "../medicines/amounts.ts";
 import { onlyWhenNeeded, withAmount, withStock, type ChatMedicine, type Question } from "./chat.ts";
 
 const usualTimes = ["06:00", "07:00", "08:00", "12:00", "18:00", "20:00", "22:00"];
@@ -110,7 +110,7 @@ function AmountAnswers({ medicine, onAnswer }: { medicine: ChatMedicine; onAnswe
   const { form, unit } = medicine.draft;
   if (unit !== "count") return null;
   const take = (amount: number, one: MedicineForm, label?: string) => {
-    const text = label ?? doseAmountText(t, locale, amount, { form: one, unit });
+    const text = label ?? amountWords(t, locale, amount, { form: one, unit });
     return {
       label: text,
       onPress: () => onAnswer(text, (asked) => withAmount(asked, amount, locale, one)),

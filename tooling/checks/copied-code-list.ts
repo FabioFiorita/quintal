@@ -108,13 +108,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/medicines/wording.ts",
-      "apps/capshug/server/src/features/reports/report-pdf.pure.ts",
-    ],
-    lines: 18,
-  },
-  {
-    files: [
       "apps/capshug/server/src/features/achievements/store.ts",
       "apps/capshug/server/src/features/rhythm/store.ts",
     ],
@@ -186,13 +179,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/mobile/src/integrations/purchases/local.ts",
     ],
     lines: 9,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/medicines/wording.ts",
-      "apps/capshug/site/src/features/packs/stock.ts",
-    ],
-    lines: 12,
   },
   {
     files: [
@@ -369,13 +355,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/sharing/invitations.tsx",
     ],
     lines: 5,
-  },
-  {
-    files: [
-      "apps/capshug/server/src/features/reminders/messages.ts",
-      "apps/capshug/server/src/features/reports/report-pdf.pure.ts",
-    ],
-    lines: 4,
   },
   {
     files: [

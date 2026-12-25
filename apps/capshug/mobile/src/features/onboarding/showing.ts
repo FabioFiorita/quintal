@@ -1,9 +1,10 @@
 import type { CreateMedicine } from "@capshug/contracts";
+import { scheduleText, amountWords } from "@capshug/i18n/medicine-words";
 import { wallTimeIn } from "../../ui/dates.ts";
 import { useClock, useLanguage, useNow } from "../../ui/index.ts";
 import { readNumber } from "../../ui/numbers.ts";
 import { packOf, type Pack } from "../medicines/pack.ts";
-import { doseAmountText, leftText, scheduleText } from "../medicines/wording.ts";
+import { leftText } from "../medicines/wording.ts";
 import type { Repetition } from "../medicine-form/draft.ts";
 import { useFirstRun } from "./first-run.tsx";
 
@@ -60,7 +61,7 @@ export function useShowing(): Showing {
     detail:
       repetition === "when_needed"
         ? t("onboarding.whenNeeded")
-        : doseAmountText(t, locale, amount, shape),
+        : amountWords(t, locale, amount, shape),
     summary: schedule ? scheduleText(t, locale, clock.writeTime, schedule, shape) : null,
     stock,
     left: stock === null ? null : leftText(t, locale, stock, shape),

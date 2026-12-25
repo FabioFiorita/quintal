@@ -1,16 +1,11 @@
 import { type CreateMedicine, type DoseUnit, type MedicineForm } from "@capshug/contracts";
+import { listText, repeatText, scheduleText, amountWords } from "@capshug/i18n/medicine-words";
 import type { Locale, Translate } from "@capshug/i18n";
 import { writeDay } from "../../ui/dates.ts";
 import { readNumber } from "../../ui/numbers.ts";
 import type { NewMedicineDraft } from "../medicine-form/draft.ts";
 import { shownStock } from "../medicines/amounts.ts";
-import {
-  countedIn,
-  doseAmountText,
-  listText,
-  repeatText,
-  scheduleText,
-} from "../medicines/wording.ts";
+import { countedIn } from "../medicines/wording.ts";
 import type { ChatMedicine, Question } from "./chat.ts";
 
 export interface Fact {
@@ -105,7 +100,7 @@ function scheduleFacts(
   return [
     {
       label: t("schedule.dose"),
-      value: doseAmountText(t, locale, schedule.times[0]?.amount ?? 1, medicine),
+      value: amountWords(t, locale, schedule.times[0]?.amount ?? 1, medicine),
     },
     {
       label: when,
@@ -151,7 +146,7 @@ export function factsOf(
       : [
           {
             label: t("medicineChat.stock"),
-            value: doseAmountText(t, locale, shownStock(stock), shape),
+            value: amountWords(t, locale, shownStock(stock), shape),
           },
         ]),
     ...(box === null
@@ -159,7 +154,7 @@ export function factsOf(
       : [
           {
             label: t("medicineChat.box"),
-            value: doseAmountText(t, locale, shownStock(box), shape),
+            value: amountWords(t, locale, shownStock(box), shape),
           },
         ]),
     ...(notes ? [{ label: t("medicineChat.notes"), value: notes }] : []),

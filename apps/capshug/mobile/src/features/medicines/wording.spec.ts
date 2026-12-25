@@ -1,13 +1,14 @@
+import { amountWords } from "@capshug/i18n/medicine-words";
 import { translator } from "@capshug/i18n";
 import { expect, test } from "vitest";
-import { doseAmountText, leftText, pausedText } from "./wording.ts";
+import { leftText, pausedText } from "./wording.ts";
 
 test("a dose reads with every decimal it was saved with, while the stock left stops at two", () => {
   const en = translator("en");
   const vial = { form: "injection", unit: "ml" } as const;
-  expect(doseAmountText(en, "en", 0.375, vial)).toBe("0.375 mL");
-  expect(doseAmountText(translator("pt-BR"), "pt-BR", 0.375, vial)).toBe("0,375 mL");
-  expect(doseAmountText(en, "en", 0.004, vial)).toBe("0.004 mL");
+  expect(amountWords(en, "en", 0.375, vial)).toBe("0.375 mL");
+  expect(amountWords(translator("pt-BR"), "pt-BR", 0.375, vial)).toBe("0,375 mL");
+  expect(amountWords(en, "en", 0.004, vial)).toBe("0.004 mL");
   expect(leftText(en, "en", 29.667, { form: "pill", unit: "count" })).toBe("29.67 pills left");
 });
 

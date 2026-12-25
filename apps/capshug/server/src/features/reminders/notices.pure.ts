@@ -2,7 +2,6 @@ import type {
   AlertKind,
   Device,
   DoseUnit,
-  DoseVerb,
   MedicineForm,
   PushKind,
   ScheduleKind,
@@ -14,7 +13,6 @@ import {
   localDueOf,
   wallTimeOn,
 } from "@capshug/contracts/rules";
-import type { AmountWording } from "../medicines/amount.pure.ts";
 
 const followUpAfterMinutes = 30;
 const staleAfterMinutes = 10;
@@ -66,52 +64,6 @@ export interface ReminderDevice extends Device {
   accountId: string;
   pushToken: string;
 }
-
-export interface ReminderValues {
-  person: string;
-  name: string;
-  rest: string;
-  last: string;
-  date: string;
-  amount: string;
-  time: string;
-}
-
-export const blankReminderValues: ReminderValues = {
-  person: "",
-  name: "",
-  rest: "",
-  last: "",
-  date: "",
-  amount: "",
-  time: "",
-};
-
-export type Translate = (
-  key:
-    | "reminders.list"
-    | "reminders.stopsOn"
-    | "reminders.dueOne"
-    | "reminders.dueMany"
-    | "reminders.followUpOne"
-    | "reminders.followUpMany"
-    | "reminders.dueForOne"
-    | "reminders.dueForMany"
-    | "reminders.followUpForOne"
-    | "reminders.followUpForMany"
-    | "reminders.doseOne"
-    | "reminders.wasDue"
-    | "reminders.amountOf"
-    | "reminders.lowStockOne"
-    | "reminders.lowStockMany"
-    | "reminders.lowStockForOne"
-    | "reminders.lowStockForMany"
-    | "reminders.courseEnd"
-    | "reminders.courseEndFor"
-    | "reminders.courseEndBody"
-    | AmountWording,
-  values?: Partial<ReminderValues> & { context?: DoseVerb },
-) => string;
 
 function later(instant: string, minutes: number) {
   return new Date(Date.parse(instant) + minutes * minute).toISOString();
