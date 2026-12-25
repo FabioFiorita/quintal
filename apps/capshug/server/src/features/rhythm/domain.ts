@@ -196,8 +196,7 @@ export async function writeChapter(
     sentences,
     writtenAt: context.now(),
   });
-  const first = (await context.rhythm.sentences(context.accountId, language)).get(milestone);
-  return { ...chapter, sentences: first ?? sentences };
+  return { ...chapter, sentences };
 }
 
 export async function summarizeMonth(
@@ -257,6 +256,5 @@ export async function writeMonth(
     sentences,
     writtenAt: context.now(),
   });
-  const first = await context.rhythm.monthSentences(context.accountId, month, language);
-  return { ...read, sentences: first ?? sentences };
+  return { ...read, sentences };
 }

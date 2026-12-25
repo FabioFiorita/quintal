@@ -89,7 +89,7 @@ function Badges({ achievements }: { achievements: Earned }) {
                   <Text variant="quiet">{progress}</Text>
                 </View>
                 <StackedBar
-                  parts={[{ value: current, tone: "primary" }]}
+                  parts={[{ value: current, tone: "selected" }]}
                   of={target}
                   label={`${name}: ${progress}`}
                 />

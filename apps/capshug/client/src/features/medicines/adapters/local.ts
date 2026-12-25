@@ -47,6 +47,7 @@ import {
   suggestCatalogMedicines,
   unlockChapters,
   updateMedicine,
+  accessToCreate,
   type MedicinesAccess,
   type PlanContext,
 } from "@capshug/server/domain";
@@ -179,10 +180,7 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
       );
     },
     async createMedicine(input: CreateMedicine) {
-      const access = await begin(
-        "createMedicine",
-        typeof input.stock === "number" ? "change" : "add",
-      );
+      const access = await begin("createMedicine", accessToCreate(input));
       const parsed = parse(createMedicineSchema, input);
       const timeZone = deviceTimeZone();
       return checked(

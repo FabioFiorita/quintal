@@ -14,22 +14,15 @@ export function RemindersBlocked({
   const { t } = useLanguage();
   const { status, openSettings } = useNotificationPermission();
   const old = useOldReminders();
+  const reminded = medicines.flatMap(({ status, nextDoseAt }) =>
+    status === "active" && nextDoseAt !== null ? [nextDoseAt] : [],
+  );
   if (old.isError) return <Button label={t("app.retry")} onPress={() => void old.refetch()} />;
   if (old.data)
     return (
-      <ReminderHandoff
-        scheduled={medicines.some(
-          ({ status, nextDoseAt }) =>
-            status === "active" &&
-            nextDoseAt !== null &&
-            doseReminderAt(nextDoseAt, stopsAt) !== "none",
-        )}
-      />
+      <ReminderHandoff scheduled={reminded.some((at) => doseReminderAt(at, stopsAt) !== "none")} />
     );
-  const reminded = medicines.some(
-    ({ status: state, nextDoseAt }) => state === "active" && nextDoseAt !== null,
-  );
-  if (status !== "denied" || !reminded) return null;
+  if (status !== "denied" || reminded.length === 0) return null;
   return (
     <Notice
       title={t("reminders.off")}

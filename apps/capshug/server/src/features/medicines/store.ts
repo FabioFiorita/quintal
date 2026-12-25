@@ -76,18 +76,21 @@ export function medicineStore(binding: D1Database): MedicineStore {
       );
   }
 
+  function medicinesDeleted(which: SQL) {
+    const gone = db.select({ id: medicines.id }).from(medicines).where(which);
+    return [
+      db.delete(doses).where(inArray(doses.medicineId, gone)),
+      db.delete(stockMovements).where(inArray(stockMovements.medicineId, gone)),
+      db.delete(pauses).where(inArray(pauses.medicineId, gone)),
+      db.delete(schedules).where(inArray(schedules.medicineId, gone)),
+      db.delete(medicines).where(which),
+    ] as const;
+  }
+
   async function deletePeople(which: SQL) {
     const gone = db.select({ id: people.id }).from(people).where(which);
-    const owned = db
-      .select({ id: medicines.id })
-      .from(medicines)
-      .where(inArray(medicines.personId, gone));
     await db.batch([
-      db.delete(doses).where(inArray(doses.medicineId, owned)),
-      db.delete(stockMovements).where(inArray(stockMovements.medicineId, owned)),
-      db.delete(pauses).where(inArray(pauses.medicineId, owned)),
-      db.delete(schedules).where(inArray(schedules.medicineId, owned)),
-      db.delete(medicines).where(inArray(medicines.personId, gone)),
+      ...medicinesDeleted(inArray(medicines.personId, gone)),
       db.delete(people).where(which),
     ]);
   }
@@ -220,13 +223,7 @@ export function medicineStore(binding: D1Database): MedicineStore {
       if (!result.meta.changes) throw new MedicinesError("medicine_changed");
     },
     async deleteMedicine(medicineId) {
-      await db.batch([
-        db.delete(doses).where(eq(doses.medicineId, medicineId)),
-        db.delete(stockMovements).where(eq(stockMovements.medicineId, medicineId)),
-        db.delete(pauses).where(eq(pauses.medicineId, medicineId)),
-        db.delete(schedules).where(eq(schedules.medicineId, medicineId)),
-        db.delete(medicines).where(eq(medicines.id, medicineId)),
-      ]);
+      await db.batch(medicinesDeleted(eq(medicines.id, medicineId)));
     },
     deletePerson: (personId) => deletePeople(eq(people.id, personId)),
     deleteOwnedBy: (accountId) => deletePeople(eq(people.accountId, accountId)),

@@ -1,20 +1,18 @@
 import type { ChapterFact, CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import type { LocalCapshugClient } from "@capshug/client/local";
+import { localDate } from "./ui/dates.ts";
 
 const day = 86_400_000;
 const minute = 60_000;
 
-function localDay(offset: number) {
-  const date = new Date(Date.now() + offset * day);
-  return new Intl.DateTimeFormat("en-CA").format(date);
-}
+const localDay = (offset: number) => localDate(Date.now() + offset * day);
 
 function minutesFromNow(minutes: number) {
   const date = new Date(Date.now() + minutes * minute);
   const pad = (value: number) => String(value).padStart(2, "0");
   return {
-    date: new Intl.DateTimeFormat("en-CA").format(date),
+    date: localDate(date.getTime()),
     time: `${pad(date.getHours())}:${pad(Math.floor(date.getMinutes() / 5) * 5)}`,
   };
 }

@@ -71,6 +71,7 @@ export {
   type StockMovement,
 } from "./src/features/medicines/domain.ts";
 export {
+  accessToCreate,
   medicineLimitFor,
   type MedicinesAccess,
   type PlanContext,

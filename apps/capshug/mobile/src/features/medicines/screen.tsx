@@ -17,7 +17,7 @@ import { TabHeader } from "../account/tab-header.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { useChosenPerson } from "../people/chosen.tsx";
-import { belongsTo, useNamedMedicines, usePersonShown } from "../people/people.ts";
+import { listedFor, useNamedMedicines, usePersonShown } from "../people/people.ts";
 import { PersonTabs } from "../people/person-choice.tsx";
 import { NoMedicines } from "../today/nothing-today.tsx";
 import { MedicinePack } from "./medicine-pack.tsx";
@@ -36,9 +36,7 @@ export function MedicinesScreen() {
   const columns = perRow(useWideScreen(), useRoomyScreen());
   const width = usePageWidth();
   const [actingOn, setActingOn] = useState<string>();
-  const listed =
-    medicines.data &&
-    belongsTo(medicines.data, person).filter(({ status }) => status !== "archived");
+  const listed = medicines.data && listedFor(medicines.data, person);
   const acting = listed?.find(({ id }) => id === actingOn);
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
   const optionsOf = (medicine: Medicine) =>

@@ -2,6 +2,7 @@ import { createMedicineSchema, timeZoneHeader } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createMedicine } from "../domain.ts";
+import { accessToCreate } from "../plans.pure.ts";
 import {
   errors,
   medicineResponse,
@@ -27,11 +28,7 @@ export const createMedicineRoute = medicineRoutes("read").openapi(route, async (
   const input = context.req.valid("json");
   const timeZone = context.req.valid("header")[timeZoneHeader];
   return context.json(
-    await createMedicine(
-      await medicinesContext(context, input.stock == null ? "add" : "change"),
-      input,
-      timeZone,
-    ),
+    await createMedicine(await medicinesContext(context, accessToCreate(input)), input, timeZone),
     201,
   );
 });

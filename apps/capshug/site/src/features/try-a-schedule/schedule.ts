@@ -108,10 +108,8 @@ export function openDay(choice: ScheduleChoice): Day {
 
 export function take(day: Day, index: number | null, now: string): Day {
   const { medicine } = day;
-  if (medicine.stock <= 0) return day;
   const used = { ...medicine, stock: medicine.stock - 1 };
   if (index === null) return { ...day, medicine: used, taken: [...day.taken, now] };
-  if (day.taken[index] !== null || index >= day.times.length) return day;
   return {
     ...day,
     medicine: used,

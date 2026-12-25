@@ -97,7 +97,7 @@ export interface AsNeededTaken {
 
 export function withAsNeededTaken(day: Today, taken: AsNeededTaken): Today {
   if (day.timeZone === null || day.done.some(({ id }) => id === taken.id)) return day;
-  const localDue = localDueOf(taken.takenAt, undefined);
+  const localDue = localDueOf(taken.takenAt, day.timeZone);
   if (!localDue.startsWith(day.date)) return day;
   const dose: Dose = {
     ...taken,
