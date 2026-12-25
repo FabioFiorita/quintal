@@ -1,5 +1,10 @@
 import { responseReader } from "@quintal/api/client";
-import { accountFetch, accountRequest, httpAccount, type SessionStore } from "@quintal/auth/client";
+import {
+  accountFetch,
+  accountAuthorizer,
+  httpAccount,
+  type SessionStore,
+} from "@quintal/auth/client";
 import { httpSubscription } from "@quintal/subscriptions/client";
 import {
   accountPreferencesSchema,
@@ -88,7 +93,7 @@ export function createTastikClient(
     language: options.language,
   };
   const request = accountFetch({ fetch: options.fetch, ...account });
-  const authorize = accountRequest(account);
+  const authorize = accountAuthorizer(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
   const { lists, preferences, invitations, imports, oauth, widgets } = api;

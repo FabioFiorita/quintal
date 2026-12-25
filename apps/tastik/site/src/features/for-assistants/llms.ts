@@ -4,7 +4,7 @@ import { supportEmail, type SitePage } from "@tastik/i18n/site";
 import { connectorUrl, onAppStore } from "../../site.ts";
 import { listKinds } from "@tastik/contracts";
 
-export function assistantSummary(origin: URL, released = onAppStore): string {
+export function assistantSummary(origin: URL): string {
   const t = translator("en");
   return llmsText<SitePage>({
     origin,
@@ -12,7 +12,7 @@ export function assistantSummary(origin: URL, released = onAppStore): string {
     translator,
     about: [
       `Kinds of list: ${listKinds.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
-      ...(released
+      ...(onAppStore
         ? []
         : ["", "Tastik works in the browser today. The iPhone and iPad app is coming soon."]),
     ],

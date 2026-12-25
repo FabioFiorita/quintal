@@ -12,31 +12,29 @@ import type { ComponentProps, ReactNode } from "react";
 import { GripVerticalIcon } from "./icons.ts";
 
 type ReorderListOptions = {
-  order?: readonly string[];
-  defaultOrder?: readonly string[];
-  onOrderChange?: (
+  order: readonly string[];
+  onOrderChange: (
     order: string[],
     details: ChangeDetails<"drag" | "move-key" | "imperative">,
   ) => void;
-  label?: (key: string) => string | undefined;
-  message?: (message: ReorderMessage) => string;
+  label: (key: string) => string;
+  message: (message: ReorderMessage) => string;
 };
 
 const reorderList = definePrimitive({
   name: "reorder-list",
   options: {
     order: "list",
-    defaultOrder: "list",
     onOrderChange: "callback",
     label: "callback",
     message: "callback",
   },
   controlled: ["order"],
   state: (options: ReorderListOptions): { order: string[]; moving: ReorderDraft | null } => ({
-    order: [...(options.order ?? options.defaultOrder ?? [])],
+    order: [...options.order],
     moving: null,
   }),
-  sync: (options) => (options.order === undefined ? {} : { order: [...options.order] }),
+  sync: (options) => ({ order: [...options.order] }),
   api: (context) => {
     const change = createChange(context);
     const reorder = createReorder(context, {
@@ -45,10 +43,8 @@ const reorderList = definePrimitive({
       draft: "moving",
       set: (value, details) => change("order", value, details),
       preview: true,
-      label: (key) => context.options().label?.(key),
-      ...(context.options().message === undefined
-        ? {}
-        : { message: (moved: ReorderMessage) => context.options().message?.(moved) ?? "" }),
+      label: (key) => context.options().label(key),
+      message: (moved) => context.options().message(moved),
     });
     return { reorder };
   },

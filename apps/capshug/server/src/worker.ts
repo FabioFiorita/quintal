@@ -1,4 +1,4 @@
-import { perConnection } from "@quintal/api/server";
+import { perAddress } from "@quintal/api/server";
 import { productWorker } from "@quintal/server/worker";
 import { createApp } from "./app.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
@@ -23,7 +23,7 @@ export default productWorker(capshug, {
       onDevicesSignedOut: (devices) => stores.reminders.removeSignedOutDevices(devices),
       push: push(env),
       catalog: medicineCatalog(anvisaCatalogStore(env.DB), rxTermsStore(env.DB)),
-      allowSearch: perConnection(env.CATALOG_SEARCHES),
+      allowSearch: perAddress(env.CATALOG_SEARCHES),
     };
   },
   jobs: (env, services) => capshugJobs({ ...services, db: env.DB, push: push(env) }),

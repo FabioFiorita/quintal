@@ -30,10 +30,6 @@ export function localControls<Operation extends string>() {
   };
 }
 
-export function stopIfAborted(signal: AbortSignal | undefined) {
-  if (signal?.aborted) throw signal.reason ?? new Error("The request was aborted.");
-}
-
 export function answersOf(
   { refused, malformed }: Omit<ResponseFailures<{ readonly error: string }>, "errorSchema">,
   inputCodes: readonly string[] = [],

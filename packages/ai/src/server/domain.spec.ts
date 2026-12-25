@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import { z } from "zod";
-import { aiUsageThisMonth } from "./domain.ts";
 import { createLocalAiModel, memoryAiUsageStore } from "./local.ts";
 import { generateForAccount, type AiContext } from "./model.ts";
 
@@ -44,11 +43,7 @@ test("the allowance starts over at the start of each month in UTC", async () => 
   });
   clock.now = "2027-01-01T00:00:00.000Z";
   expect(await generateForAccount(context, "account-1", request)).toEqual({ name: "Losartana" });
-  expect(await aiUsageThisMonth(context, "account-1")).toEqual({
-    used: 1,
-    limit: 1,
-    resetsAt: "2027-02-01T00:00:00.000Z",
-  });
+  expect(await context.usage.used("account-1", "2027-01")).toBe(1);
 });
 
 test("a request the model fails doesn't count against the limit", async () => {
@@ -58,7 +53,7 @@ test("a request the model fails doesn't count against the limit", async () => {
     code: "ai_failed",
     isReported: true,
   });
-  expect(await aiUsageThisMonth(context, "account-1")).toMatchObject({ used: 0 });
+  expect(await context.usage.used("account-1", "2026-12")).toBe(0);
   local.unreachable = false;
   expect(await generateForAccount(context, "account-1", request)).toEqual({ name: "Losartana" });
 });

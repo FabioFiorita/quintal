@@ -14,7 +14,6 @@ export interface LocalSubscriptionOptions {
   readonly subscribed?: boolean;
   readonly subscribedThrough?: Store;
   readonly subscribedUntil?: string | null;
-  readonly subscribedPlan?: PlanPeriod | null;
   readonly inFreeTrial?: boolean;
 }
 
@@ -32,7 +31,7 @@ const appStoreUrl = "https://apps.apple.com/account/subscriptions";
 function localSubscription(options: LocalSubscriptionOptions, product: LocalSubscriptionProduct) {
   let active = options.subscribed ?? true;
   let current: Required<LocalPlan> = {
-    plan: options.subscribedPlan ?? (options.subscribedUntil ? "yearly" : null),
+    plan: options.subscribedUntil ? "yearly" : null,
     trial: options.inFreeTrial ?? false,
     until: options.subscribedUntil ?? null,
   };

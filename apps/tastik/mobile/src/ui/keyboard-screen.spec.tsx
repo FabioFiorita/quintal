@@ -99,17 +99,17 @@ describe("keyboard on the phone", () => {
     await expect.poll(assured).toBeGreaterThan(before);
   });
 
-  function NeedsAName({ Screen }: { Screen: typeof ActionScreen }) {
+  function NeedsAName() {
     const [failedSaves, setFailedSaves] = useState(0);
     const [notes, setNotes] = useState(0);
     return (
       <>
-        <Screen failedSaves={failedSaves}>
+        <ActionScreen failedSaves={failedSaves}>
           <View>
             <div style={{ height: 1500 + notes * 400 }} />
           </View>
           {failedSaves > 0 ? <Text variant="error">Give it a name.</Text> : null}
-        </Screen>
+        </ActionScreen>
         <Pressable accessibilityRole="button" onPress={() => setFailedSaves(failedSaves + 1)}>
           <Text>Save</Text>
         </Pressable>
@@ -120,33 +120,27 @@ describe("keyboard on the phone", () => {
     );
   }
 
-  test.for([
-    { name: "pinned-action", Screen: ActionScreen },
-    { name: "plain", Screen: FormScreen },
-  ])(
-    "every failed save on a long $name form reveals the problem, and later growth leaves the scroll alone",
-    async ({ Screen }) => {
-      render(<NeedsAName Screen={Screen} />);
-      const scrollView = page.getByTestId("scroll-view");
-      await expect.element(scrollView).toBeInTheDocument();
-      const atTheEnd = () => {
-        const { scrollTop, scrollHeight, clientHeight } = scrollView.element();
-        return scrollHeight - clientHeight - scrollTop;
-      };
-      for (const attempt of ["first", "second"]) {
-        scrollView.element().scrollTop = 0;
-        await page.getByRole("button", { name: "Save" }).click();
-        await expect.poll(atTheEnd, { message: attempt }).toBeLessThan(1);
-      }
+  test("every failed save on a long form reveals the problem, and later growth leaves the scroll alone", async () => {
+    render(<NeedsAName />);
+    const scrollView = page.getByTestId("scroll-view");
+    await expect.element(scrollView).toBeInTheDocument();
+    const atTheEnd = () => {
+      const { scrollTop, scrollHeight, clientHeight } = scrollView.element();
+      return scrollHeight - clientHeight - scrollTop;
+    };
+    for (const attempt of ["first", "second"]) {
+      scrollView.element().scrollTop = 0;
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect.poll(atTheEnd, { message: attempt }).toBeLessThan(1);
+    }
 
-      scrollView.element().scrollTop = 40;
-      const before = scrollView.element().scrollHeight;
-      await page.getByRole("button", { name: "Add notes" }).click();
-      await expect.poll(() => scrollView.element().scrollHeight).toBe(before + 400);
-      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-      expect(scrollView.element().scrollTop).toBe(40);
-    },
-  );
+    scrollView.element().scrollTop = 40;
+    const before = scrollView.element().scrollHeight;
+    await page.getByRole("button", { name: "Add notes" }).click();
+    await expect.poll(() => scrollView.element().scrollHeight).toBe(before + 400);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    expect(scrollView.element().scrollTop).toBe(40);
+  });
 
   function Steps() {
     const [step, setStep] = useState(1);

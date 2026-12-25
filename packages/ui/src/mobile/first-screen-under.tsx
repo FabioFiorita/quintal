@@ -41,7 +41,9 @@ export function useGoBack() {
   return () => (router.canGoBack() ? router.back() : router.replace("/"));
 }
 
-export function useCloseWhenSubscribed(subscribed: boolean, alsoClose: string) {
+const settings = "account";
+
+export function useCloseWhenSubscribed(subscribed: boolean) {
   const router = useRouter();
   const navigation = useNavigation();
   const inFront = useIsFocused();
@@ -49,7 +51,7 @@ export function useCloseWhenSubscribed(subscribed: boolean, alsoClose: string) {
     if (!router.canGoBack()) return router.replace("/");
     const stack = navigation.getState();
     const under = stack?.routes[stack.index - 1]?.name;
-    router.dismiss(under === alsoClose ? 2 : 1);
+    router.dismiss(under === settings ? 2 : 1);
   });
 }
 

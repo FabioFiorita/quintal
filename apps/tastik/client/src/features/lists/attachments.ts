@@ -87,27 +87,21 @@ export function useAttachFiles(listId: string) {
     const name = picked.name.trim() === "" ? "file" : picked.name;
     if (attachmentTooLarge(picked.file)) {
       setProblems((current) => [...current, { name, code: "too_large" }]);
-      return true;
+      return;
     }
     const id = newId();
     setAdding((current) => [...current, { id, name }]);
-    const outcome = await addition
+    const problem = await addition
       .mutateAsync({ listId, itemId, attachment: { id, name, file: picked.file } })
-      .then(
-        () => "added" as const,
-        (error: unknown) => attachProblemCode(error),
-      );
+      .then(() => null, attachProblemCode);
     setAdding((current) => current.filter((entry) => entry.id !== id));
-    if (outcome === "added") return true;
-    if (outcome !== null) setProblems((current) => [...current, { name, code: outcome }]);
-    return false;
+    if (problem !== null) setProblems((current) => [...current, { name, code: problem }]);
   }
 
   async function attach(itemId: string, files: readonly FileToAttach[]) {
-    if (files.length === 0) return [];
+    if (files.length === 0) return;
     setProblems([]);
-    const added = await Promise.all(files.map((file) => attachOne(itemId, file)));
-    return files.filter((_, index) => !added[index]);
+    await Promise.all(files.map((file) => attachOne(itemId, file)));
   }
 
   return { attach, adding, problems };
@@ -177,15 +171,8 @@ export function useAttachmentThumbnail(
   });
 }
 
-export function useAttachmentFile(
-  listId: string,
-  attachment: Pick<Attachment, "id" | "itemId">,
-  options: { enabled?: boolean } = {},
-) {
-  return useQuery({
-    ...attachmentFileQueryOptions(useTastikClient(), listId, attachment),
-    enabled: options.enabled ?? true,
-  });
+export function useAttachmentFile(listId: string, attachment: Pick<Attachment, "id" | "itemId">) {
+  return useQuery(attachmentFileQueryOptions(useTastikClient(), listId, attachment));
 }
 
 export function useKeptAttachments(listId: string) {

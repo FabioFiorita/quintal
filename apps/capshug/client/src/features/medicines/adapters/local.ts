@@ -50,7 +50,6 @@ import {
   type MedicinesAccess,
   type PlanContext,
 } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import { localSession } from "@quintal/subscriptions/client/local";
 import type { CapshugClient } from "../../../client.ts";
 import { capshug } from "../../../product.ts";
@@ -69,7 +68,6 @@ import { checked, parse, refusing } from "./local-answers.ts";
 export type {
   CapshugClientSources,
   ChapterModelControls,
-  DraftModelControls,
   LocalCapshugClientOptions,
 } from "./local-options.ts";
 
@@ -164,15 +162,15 @@ export type LocalSession = ReturnType<typeof capshugSession>;
 function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: LocalSession) {
   return {
     async listMedicines(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("listMedicines");
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       return checked(medicinesSchema, await refusing(() => listMedicines(context)));
     },
     async medicineActivity(medicineId: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("medicineActivity");
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       return checked(
         medicineActivitySchema,
         await refusing(() => readMedicineActivity(context, medicineId)),
@@ -245,22 +243,22 @@ function localMedicines({ begin, catalog, context, deviceTimeZone, runNext }: Lo
       return checked(medicineSchema, await refusing(() => deleteRefill(context, refillId)));
     },
     async medicineInfo(medicineId: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("medicineInfo");
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       return checked(
         medicineInfoSchema,
         await refusing(() => readMedicineInfo(context, catalog.catalog, medicineId)),
       );
     },
     async catalogMedicines(name: string, signal?: AbortSignal, region?: string) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await runNext("catalogMedicines");
       const search = parse(catalogSearchSchema, { name, region });
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       return checked(
         catalogMedicinesSchema,
-        await suggestCatalogMedicines(catalog.catalog, search.name, limits, search.region),
+        await suggestCatalogMedicines(catalog.catalog, search.name, search.region),
       );
     },
   };

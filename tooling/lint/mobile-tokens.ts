@@ -36,11 +36,8 @@ function themeMappings(nodes: readonly Node[]): Tokens {
   return tokens;
 }
 
-export function themeFont(
-  source: string,
-  token: "--font-sans" | "--font-heading",
-): Token | undefined {
-  const font = declarations(children(parseStylesheet(source), /^@theme\b/)).get(token);
+function themeFont(source: string): Token | undefined {
+  const font = declarations(children(parseStylesheet(source), /^@theme\b/)).get("--font-sans");
   const family = font?.value
     .split(",")[0]
     ?.trim()
@@ -206,8 +203,8 @@ export function mobileTokenProblems(
   };
   for (const theme of themes) compare(theme, mobile[theme], web[theme]);
   compare("@theme", mobile.mappings, web.mappings);
-  const phoneFont = themeFont(mobileSource, "--font-sans");
-  const presetFont = themeFont(webSource, "--font-sans");
+  const phoneFont = themeFont(mobileSource);
+  const presetFont = themeFont(webSource);
   if (presetFont && phoneFont?.value !== presetFont.value)
     problems.push({
       path: mobilePath,

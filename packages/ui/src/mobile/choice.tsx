@@ -136,16 +136,14 @@ export function MultiChoice<Value extends string>({
   options,
   value,
   onChange,
-  fill = false,
 }: {
   label: string;
   options: readonly Option<Value>[];
   value: readonly Value[];
   onChange: (value: Value[]) => void;
-  fill?: boolean;
 }) {
   return (
-    <View accessibilityLabel={label} className={`flex-row gap-2 ${fill ? "" : "flex-wrap"}`}>
+    <View accessibilityLabel={label} className="flex-row flex-wrap gap-2">
       {options.map((option) => {
         const selected = value.includes(option.value);
         return (
@@ -154,7 +152,7 @@ export function MultiChoice<Value extends string>({
             label={option.label}
             role="checkbox"
             selected={selected}
-            fill={fill}
+            fill={false}
             onPress={() =>
               onChange(
                 selected

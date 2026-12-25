@@ -45,10 +45,7 @@ export function createLocalKeychain({ ownGroup }: { ownGroup: string }) {
   return { keychain, items: () => items };
 }
 
-export function createLocalAlarmClock({
-  access = "not_asked",
-  answer = "allowed",
-}: { access?: AlarmAccess; answer?: "allowed" | "denied" } = {}) {
+export function createLocalAlarmClock({ access = "not_asked" }: { access?: AlarmAccess } = {}) {
   let current = access;
   let scheduled: PhoneAlarm[] = [];
   let requests = 0;
@@ -58,7 +55,7 @@ export function createLocalAlarmClock({
     },
     async requestAccess() {
       requests += 1;
-      if (current === "not_asked") current = answer;
+      if (current === "not_asked") current = "allowed";
       return current;
     },
     async replace(alarms) {

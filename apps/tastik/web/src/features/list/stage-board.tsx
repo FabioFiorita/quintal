@@ -42,12 +42,7 @@ export function StageBoard<Entry extends StagedItem>({
       >
         {({ lists }) =>
           stages.map((stage) => (
-            <BoardColumn
-              key={stage}
-              value={stage}
-              title={label(stage)}
-              titleId={`${hint}-${stage}`}
-            >
+            <BoardColumn key={stage} value={stage} title={label(stage)}>
               {(lists[stage] ?? []).map((id) => {
                 const item = cards.get(id);
                 return item && <Fragment key={id}>{renderCard(item, hint)}</Fragment>;

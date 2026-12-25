@@ -68,5 +68,3 @@ export function createLocalPush() {
   };
   return local;
 }
-
-export type LocalPush = ReturnType<typeof createLocalPush>;

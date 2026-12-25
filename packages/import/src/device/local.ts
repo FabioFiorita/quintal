@@ -15,10 +15,8 @@ function pick(row: OldRow, columns: readonly string[]): OldRow {
 
 export function createLocalOldAppData(start: OldAppFixture = noOldApp) {
   let fixture = start;
-  let reads = 0;
   const data: OldAppData = {
     async read(files) {
-      reads += 1;
       const found: Record<string, OldFileContents | null> = {};
       for (const { name, tables } of files) {
         if (fixture.unreadable?.includes(name)) {
@@ -47,8 +45,6 @@ export function createLocalOldAppData(start: OldAppFixture = noOldApp) {
     use(next: OldAppFixture) {
       fixture = next;
     },
-    current: () => fixture,
-    reads: () => reads,
   };
 }
 

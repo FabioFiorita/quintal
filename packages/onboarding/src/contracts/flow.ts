@@ -189,8 +189,7 @@ export function answerProblem(
   step: QuestionStep,
   picked: readonly string[],
 ): AnswerProblem | undefined {
-  const known = picked.every((value) => step.options.includes(value));
-  if (!known || new Set(picked).size !== picked.length) return "unknown_option";
+  if (!picked.every((value) => step.options.includes(value))) return "unknown_option";
   const { min, max } = answerLimits(step);
   if (picked.length === 0 && min > 0) return "missing";
   if (picked.length < min) return "too_few";

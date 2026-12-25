@@ -8,11 +8,11 @@ export interface ReviewRow {
   mark?: ReactNode;
 }
 
-export function ReviewList({ rows, delay = 300 }: { rows: readonly ReviewRow[]; delay?: number }) {
+export function ReviewList({ rows }: { rows: readonly ReviewRow[] }) {
   return (
     <View className="overflow-hidden rounded-2xl border border-border bg-card">
       {rows.map((row, order) => (
-        <Enter key={row.key} delay={delay + order * 140} from="start">
+        <Enter key={row.key} delay={300 + order * 140} from="start">
           <View
             className={`min-h-13 flex-row items-center gap-3 px-4 py-3 ${order > 0 ? "border-t border-border" : ""}`}
           >

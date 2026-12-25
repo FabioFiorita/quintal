@@ -11,7 +11,6 @@ import {
   legacyImportReceipt,
   unlockReachedChapters,
 } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { checked, parse, refusing } from "../../medicines/adapters/local-answers.ts";
 
@@ -23,7 +22,7 @@ export function localImports({
 }: LocalSession) {
   return {
     async legacyImportReceipt(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("legacyImportReceipt");
       const { receipt } = checked(legacyImportStatusSchema, {
         receipt: await legacyImportReceipt(importsContext),

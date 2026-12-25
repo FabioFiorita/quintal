@@ -108,7 +108,7 @@ export interface AccountFetchOptions {
   readonly language?: string;
 }
 
-export function accountRequest({
+export function accountAuthorizer({
   session,
   appOrigin,
   deviceId,
@@ -132,7 +132,7 @@ export function accountFetch({
   fetch: send = fetch,
   ...account
 }: AccountFetchOptions): typeof fetch {
-  const authorize = accountRequest(account);
+  const authorize = accountAuthorizer(account);
   return async (input, init) => send(input, await authorize(init ?? {}));
 }
 

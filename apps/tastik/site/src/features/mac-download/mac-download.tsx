@@ -5,7 +5,6 @@ import { appPath } from "@tastik/i18n/site";
 import { Button, buttonVariants } from "@quintal/ui/shadcn/button";
 import { macReleases } from "../../integrations/startup.ts";
 import { useLoaded } from "../../ui/hooks/use-loaded.ts";
-import type { MacReleases } from "../../integrations/releases/releases.ts";
 import type { MacDownload as Found } from "./release.ts";
 
 export type MacDownloadState =
@@ -65,14 +64,8 @@ export function MacDownloadView({
   );
 }
 
-export function MacDownload({
-  locale,
-  releases = macReleases,
-}: {
-  locale: Locale;
-  releases?: MacReleases;
-}) {
-  const { loaded, retry } = useLoaded(releases.newest);
+export function MacDownload({ locale }: { locale: Locale }) {
+  const { loaded, retry } = useLoaded(macReleases.newest);
   const state: MacDownloadState =
     loaded.status === "loading"
       ? { status: "checking" }

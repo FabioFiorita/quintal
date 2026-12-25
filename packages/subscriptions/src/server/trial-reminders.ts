@@ -12,6 +12,8 @@ const cancelBeforeTrialEndsMs = 24 * hour;
 
 const claimLapsesAfterMs = 15 * 60 * 1000;
 
+const remindersPerRun = 10;
+
 export type TrialStore = "app_store" | "web";
 
 export interface TrialEnding {
@@ -56,7 +58,6 @@ export interface TrialReminderDependencies {
   send: SendEmail;
   email: TrialEndingEmail;
   now: string;
-  perRun?: number;
 }
 
 const iso = (time: number) => new Date(time).toISOString();
@@ -94,7 +95,6 @@ export async function remindTrialsEnding({
   send,
   email,
   now,
-  perRun = 10,
 }: TrialReminderDependencies) {
   const at = Date.parse(now);
   const window = {
@@ -104,7 +104,7 @@ export async function remindTrialsEnding({
   };
   const outcome = { sent: 0, notATrial: 0, later: 0, failed: 0 };
   let firstFailure: unknown;
-  for (const candidate of await store.candidates(window, perRun)) {
+  for (const candidate of await store.candidates(window, remindersPerRun)) {
     if (!(await store.claim(candidate, now, window.claimsBefore))) continue;
     try {
       const trial = await endingTrial(revenueCat, candidate.accountId, email.stores, window);

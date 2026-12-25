@@ -15,8 +15,8 @@ const icons = [
   { src: "icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
 ] as const;
 
-export function presetBackgrounds(source = readFileSync(styles, "utf8")) {
-  return backgroundColors(webTokens(source), "src/theme.css");
+export function presetBackgrounds() {
+  return backgroundColors(webTokens(readFileSync(styles, "utf8")), "src/theme.css");
 }
 
 export function webManifest(base: string, backgrounds: { light: string }) {

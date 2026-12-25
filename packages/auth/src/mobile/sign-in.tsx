@@ -86,7 +86,7 @@ function useAgreement(agreement: SignUpAgreement | undefined) {
   const [problem, setProblem] = useState<string>();
   const showProblems = useShowProblems();
 
-  function isMissing() {
+  function showIfMissing() {
     if (!agreement || agreed) return false;
     setProblem(agreement.problem);
     AccessibilityInfo.announceForAccessibility(agreement.problem);
@@ -99,7 +99,7 @@ function useAgreement(agreement: SignUpAgreement | undefined) {
     setProblem(undefined);
   }
 
-  return { agreed, problem, isMissing, change, clearProblem: () => setProblem(undefined) };
+  return { agreed, problem, showIfMissing, change, clearProblem: () => setProblem(undefined) };
 }
 
 function Agreement({
@@ -285,7 +285,7 @@ function EmailSignIn({
   }
 
   function continueWith(provider: SocialProvider) {
-    if (busy || agreeing.isMissing()) return;
+    if (busy || agreeing.showIfMissing()) return;
     clearProblems();
     onStart?.(provider);
     void withProvider.start(provider);
@@ -297,7 +297,7 @@ function EmailSignIn({
   }
 
   function submit() {
-    if (busy || agreeing.isMissing()) return;
+    if (busy || agreeing.showIfMissing()) return;
     clearProblems();
     const address = validEmail();
     if (address === undefined) {

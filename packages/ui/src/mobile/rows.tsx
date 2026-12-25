@@ -67,23 +67,11 @@ export function Row({
   );
 }
 
-function RowText({
-  label,
-  detail,
-  selectable = false,
-}: {
-  label: string;
-  detail?: string | null;
-  selectable?: boolean;
-}) {
+function RowText({ label, detail }: { label: string; detail?: string | null }) {
   return (
     <View className="flex-1 gap-0.5 py-2">
       <Text>{label}</Text>
-      {detail ? (
-        <Text variant="quiet" selectable={selectable}>
-          {detail}
-        </Text>
-      ) : null}
+      {detail ? <Text variant="quiet">{detail}</Text> : null}
     </View>
   );
 }
@@ -103,16 +91,14 @@ export function InfoRow({
   label,
   value,
   detail,
-  selectable = false,
 }: {
   label: string;
   value?: string;
   detail?: string | null;
-  selectable?: boolean;
 }) {
   return (
     <Row>
-      <RowText label={label} detail={detail} selectable={selectable} />
+      <RowText label={label} detail={detail} />
       {value ? <RowValue value={value} /> : null}
     </Row>
   );
@@ -142,13 +128,11 @@ export function LinkRow({
 
 export function ActionRow({
   label,
-  destructive = false,
   disabled = false,
   loading = false,
   onPress,
 }: {
   label: string;
-  destructive?: boolean;
   disabled?: boolean;
   loading?: boolean;
   onPress: () => void;
@@ -159,13 +143,9 @@ export function ActionRow({
       onPress={onPress}
       disabled={disabled}
       loading={loading}
-      spinner={destructive ? "accent-destructive" : "accent-selected"}
+      spinner="accent-selected"
     >
-      <NativeText
-        className={`flex-1 py-2 font-sans text-[17px] ${destructive ? "text-destructive" : "text-selected"}`}
-      >
-        {label}
-      </NativeText>
+      <NativeText className="flex-1 py-2 font-sans text-[17px] text-selected">{label}</NativeText>
     </Row>
   );
 }

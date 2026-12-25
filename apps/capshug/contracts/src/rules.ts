@@ -27,6 +27,7 @@ export { isRunningLow, runsOut, type RunsOut, type Supply } from "./medicines/su
 export {
   compareNames,
   inListOrder,
+  limits,
   newMedicineDefaults,
   stockUnitOf,
   unitFits,

@@ -23,7 +23,6 @@ import {
   writeChapter,
   writeMonth,
 } from "@capshug/server/domain";
-import { stopIfAborted } from "@quintal/api/client/local";
 import { translator } from "@capshug/i18n";
 import type { LocalSession } from "../../medicines/adapters/local.ts";
 import { localAccountId } from "../../medicines/adapters/local-tables.ts";
@@ -41,31 +40,31 @@ export function localReports({
 }: LocalSession) {
   return {
     async report(query: ReportQuery, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("report");
       const parsed = parse(reportQuerySchema, query);
       return checked(reportSchema, await refusing(() => readReport(context, parsed)));
     },
     async reportPdf(query: ReportPdfQuery, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("reportPdf", "generate");
       const parsed = parse(reportPdfQuerySchema, query);
       const pdf = await refusing(() => readReportPdf(context, parsed, translator(parsed.language)));
       return pdf.bytes;
     },
     async achievements(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("achievements");
       return checked(achievementsSchema, await readAchievements(achievementsContext));
     },
     async rhythm(signal?: AbortSignal, personId?: string) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("rhythm");
       const query = parse(personQuerySchema, { personId });
       return checked(rhythmSchema, await refusing(() => readRhythm(context, query.personId)));
     },
     async rhythmProfile(signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("rhythmProfile");
       return checked(rhythmProfileSchema, await readProfile(rhythmContext, language()));
     },
@@ -77,7 +76,7 @@ export function localReports({
       );
     },
     async rhythmMonth(month: string, signal?: AbortSignal) {
-      stopIfAborted(signal);
+      signal?.throwIfAborted();
       await begin("rhythmMonth");
       return checked(
         rhythmMonthSchema,

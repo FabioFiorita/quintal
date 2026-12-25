@@ -195,7 +195,7 @@ export async function registerClient(
   metadata: { redirect_uris: string[]; client_name?: string | undefined },
 ) {
   const redirectUris = [...new Set(metadata.redirect_uris)];
-  if (redirectUris.length === 0 || !redirectUris.every(acceptableRedirect)) {
+  if (!redirectUris.every(acceptableRedirect)) {
     throw new OAuthError(
       "invalid_redirect_uri",
       "Redirect URIs must be https, loopback http, or an app scheme, without a fragment.",

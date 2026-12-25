@@ -27,7 +27,6 @@ export function packState(medicine: Medicine) {
     left,
     open,
     total: box,
-    popped: box - open,
     rows: blisterRows(Math.ceil(box)),
     extraBoxes,
     low: isRunningLow(supply),

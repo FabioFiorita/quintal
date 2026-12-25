@@ -14,11 +14,6 @@ const kinds = {
     label: "text-foreground",
     spinner: "accent-foreground",
   },
-  quiet: {
-    box: "active:bg-muted",
-    label: "text-foreground",
-    spinner: "accent-foreground",
-  },
   danger: {
     box: "border border-transparent bg-destructive/10 active:bg-destructive/20 dark:bg-destructive/20 dark:active:bg-destructive/30",
     label: "text-destructive",
@@ -74,7 +69,7 @@ export function Button({
   if (kind === "primary" && insideActionScreen && (typeof __DEV__ === "undefined" || __DEV__)) {
     throw new Error(inlineMainActionMessage);
   }
-  const padding = size === "compact" ? "" : kind === "quiet" ? "px-2 shrink" : "px-5";
+  const padding = size === "compact" ? "" : "px-5";
   const press = pressState({ loading, disabled });
   return (
     <Pressable

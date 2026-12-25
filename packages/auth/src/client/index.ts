@@ -7,7 +7,7 @@ export type {
 } from "./account.ts";
 export {
   accountFetch,
-  accountRequest,
+  accountAuthorizer,
   addSignInMethodProblem,
   httpAccount,
   type AccountFetchOptions,

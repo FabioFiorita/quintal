@@ -212,7 +212,9 @@ interface Selection {
   reason: string;
 }
 
-function select(workspace: readonly WorkspacePackage[], baseRef: string, full: boolean): Selection {
+const baseRef = "origin/main";
+
+function select(workspace: readonly WorkspacePackage[], full: boolean): Selection {
   if (full) return { packages: "full", reason: "Running the full check." };
   const base = mergeBase(baseRef);
   if (!base) {
@@ -259,7 +261,8 @@ function checkRepository() {
   runPnpm("--filter", "@quintal/tooling", "run", "test");
 }
 
-export async function holdMachineCheckLock(lock = machineLock("check-changed")) {
+async function holdMachineCheckLock() {
+  const lock = machineLock("check-changed");
   const owner = `${root} ${process.pid}`;
   await waitForLock(
     lock,
@@ -274,9 +277,9 @@ export async function holdMachineCheckLock(lock = machineLock("check-changed")) 
   process.once("exit", () => releaseLock(lock, owner));
 }
 
-export async function checkChanged(baseRef = "origin/main") {
+export async function checkChanged() {
   const workspace = readWorkspace();
-  const { packages, reason } = select(workspace, baseRef, false);
+  const { packages, reason } = select(workspace, false);
   console.log(reason);
   if (packages === "full" || packages.length > 0) await holdMachineCheckLock();
   if (packages === "full") {
@@ -287,16 +290,16 @@ export async function checkChanged(baseRef = "origin/main") {
   runScripts(packages, typecheckAndTest);
 }
 
-export function planCi(full: boolean, baseRef = "origin/main") {
+export function planCi(full: boolean) {
   const workspace = readWorkspace();
-  const { packages, reason } = select(workspace, baseRef, full);
+  const { packages, reason } = select(workspace, full);
   console.error(reason);
   return planShards(packages, workspace).map(({ shard }) => shard);
 }
 
-export function checkShard(shard: Shard, full: boolean, baseRef = "origin/main") {
+export function checkShard(shard: Shard, full: boolean) {
   const workspace = readWorkspace();
-  const { packages, reason } = select(workspace, baseRef, full);
+  const { packages, reason } = select(workspace, full);
   console.log(reason);
   if (shard === "repo") {
     checkRepository();

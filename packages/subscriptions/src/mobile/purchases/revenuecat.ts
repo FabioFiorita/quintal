@@ -7,7 +7,12 @@ import Purchases, {
 } from "react-native-purchases";
 import RevenueCatUI, { CustomVariableValue, type CustomVariables } from "react-native-purchases-ui";
 import type { PlanPeriod } from "../../contracts/codes.pure.ts";
-import type { PaywallProps, PaywallVariables, PlanChoice, Purchases as Sell } from "./purchases.ts";
+import type {
+  PaywallProps,
+  PaywallVariables,
+  PlanChoice,
+  Purchases as PhonePurchases,
+} from "./purchases.ts";
 
 const periods: Partial<Record<PurchasesPackage["packageType"], PlanPeriod>> = {
   [Purchases.PACKAGE_TYPE.ANNUAL]: "yearly",
@@ -49,7 +54,7 @@ export function createRevenueCatPurchases(
     previewOffering?: string | undefined;
     onBought?: (() => void) | undefined;
   },
-): Sell {
+): PhonePurchases {
   const preview = __DEV__ ? previewOffering : undefined;
   let current: PurchasesUserId | undefined;
   let started: PlanChoice | undefined;
@@ -129,8 +134,8 @@ export function startPurchases({
   key: string | undefined;
   allowTestStore: string | undefined;
   previewOffering: string | undefined;
-  development?: { purchases: () => Sell; onBought: () => void } | undefined;
-}): Sell {
+  development?: { purchases: () => PhonePurchases; onBought: () => void } | undefined;
+}): PhonePurchases {
   const apiKey = key?.trim();
   if (apiKey) {
     return createRevenueCatPurchases(apiKey, {

@@ -14,7 +14,7 @@ const minimumIos: Partial<Record<PhoneApp, string>> = {
 };
 
 export interface IosBuild {
-  readonly profile?: string;
+  readonly profile: string;
   readonly bundleIdentifier: string | undefined;
   readonly deploymentTargets: readonly {
     readonly where: string;
@@ -33,7 +33,7 @@ function lower(version: string, than: string) {
 }
 
 export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
-  const profile = build.profile ?? "production";
+  const { profile } = build;
   const expected = appleAppIdFor(app, profile).bundleIdentifier;
   const minimum = minimumIos[app];
   const problems = [
