@@ -1,12 +1,6 @@
-import { inListOrder } from "@capshug/contracts";
+import { inListOrder, type Medicine, type ScheduleInput } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import {
-  reviseSchedules,
-  ruleOf,
-  type Medicine,
-  type ScheduleInput,
-  type ScheduleRevision,
-} from "./domain.ts";
+import { reviseSchedules, ruleOf, type ScheduleRevision } from "./domain.ts";
 
 const at = "2026-12-04T13:00:00.000Z";
 

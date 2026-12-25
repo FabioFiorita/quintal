@@ -1,8 +1,8 @@
-import type { DoseUnit, MedicineForm, MedicineRecord } from "./domain.ts";
+import type { DeviceLanguage, DoseUnit, MedicineForm, StockUnit } from "@capshug/contracts";
+import type { MedicineRecord } from "./domain.ts";
 
 export type CountedForm = "capsule" | "pill" | "injection" | "patch" | "suppository";
 export type NamedUnit = "puff" | "drop" | "spray" | "iu";
-export type AmountLanguage = "en" | "pt-BR";
 
 export type AmountWording =
   | `reportPdf.${CountedForm | "unit"}`
@@ -10,7 +10,7 @@ export type AmountWording =
   | `unit.${Exclude<DoseUnit, "count">}`
   | `unit.${NamedUnit}One`;
 
-const singularBelow: Record<AmountLanguage, (amount: number) => boolean> = {
+const singularBelow: Record<DeviceLanguage, (amount: number) => boolean> = {
   en: (amount) => amount === 1,
   "pt-BR": (amount) => amount < 2,
 };
@@ -26,8 +26,6 @@ const countedForms: readonly MedicineForm[] = [
 function isCounted(form: MedicineForm): form is CountedForm {
   return countedForms.includes(form);
 }
-
-export type StockUnit = Exclude<DoseUnit, "count"> | CountedForm | "unit";
 
 export function stockUnitOf({ form, unit }: Pick<MedicineRecord, "form" | "unit">): StockUnit {
   if (unit !== "count") return unit;
@@ -59,7 +57,7 @@ function countedWord(t: Word, noun: CountedForm | "unit", one: boolean) {
 
 export function amountWords(
   t: Word,
-  language: AmountLanguage,
+  language: DeviceLanguage,
   amount: number,
   medicine: Pick<MedicineRecord, "form" | "unit">,
 ) {

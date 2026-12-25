@@ -1,22 +1,29 @@
+import type {
+  CourseEnd,
+  CreateMedicine,
+  DoseUnit,
+  EditRefill,
+  Medicine,
+  MedicineForm,
+  MedicineInfo,
+  Refill,
+  StockMovementInput,
+  UpdateMedicine,
+} from "@capshug/contracts";
+import {
+  inListOrder,
+  newMedicineDefaults,
+  toThousandths,
+  unitFits,
+  unitForForm,
+} from "@capshug/contracts/rules";
 import type { MedicineCatalog } from "../../integrations/catalog/catalog.pure.ts";
 import { dayNumber, localDay } from "./occurrences.pure.ts";
 
 import {
-  type MedicineForm,
-  type DoseUnit,
-  type MedicineColor,
-  type AlertKind,
-  type CreatedVia,
   type MedicineRecord,
-  type ScheduleInput,
   type StockMovement,
-  type Refill,
-  type RefillChanges,
-  type StockInput,
-  type CourseEnd,
-  type Medicine,
   MedicinesError,
-  type MedicineRules,
   type MedicineStore,
   type MedicinesContext,
   dosesSince,
@@ -119,34 +126,13 @@ export async function personAsked(
 export async function listMedicines(context: MedicinesContext) {
   const now = context.now();
   const states = await context.store.medicines(context.accountId, dosesSince(now));
-  return context.rules.inListOrder(states.map((state) => medicineOf(state, now)));
+  return inListOrder(states.map((state) => medicineOf(state, now)));
 }
 
-function unitFor(rules: MedicineRules, form: MedicineForm, sent?: DoseUnit, kept?: DoseUnit) {
-  if (sent === undefined) return rules.unitForForm(form, kept);
-  if (!rules.unitFits(form, sent)) throw new MedicinesError("invalid_input");
+function unitFor(form: MedicineForm, sent?: DoseUnit, kept?: DoseUnit) {
+  if (sent === undefined) return unitForForm(form, kept);
+  if (!unitFits(form, sent)) throw new MedicinesError("invalid_input");
   return sent;
-}
-
-export interface CreateMedicineInput {
-  id: string;
-  personId?: string;
-  name: string;
-  activeIngredient?: string | null;
-  strength?: string | null;
-  form: MedicineForm;
-  unit?: DoseUnit;
-  color?: MedicineColor;
-  notes?: string;
-  alert?: AlertKind;
-  lowStockDays?: number;
-  stock?: number | null;
-  boxSize?: number | null;
-  courseEndsAt?: string | null;
-  courseEndsAtStock?: number | null;
-  catalogCode?: string | null;
-  createdVia?: CreatedVia;
-  schedules: ScheduleInput[];
 }
 
 async function personTaking(
@@ -159,10 +145,10 @@ async function personTaking(
 
 export async function createMedicine(
   context: MedicinesContext,
-  input: CreateMedicineInput,
+  input: CreateMedicine,
   timeZone: string | undefined,
 ): Promise<Medicine> {
-  const { store, rules, accountId } = context;
+  const { store, limits, accountId } = context;
   const owner = await store.medicineAccount(input.id);
   if (owner === accountId) return answer(context, input.id);
   if (owner !== undefined) throw new MedicinesError("id_taken");
@@ -172,7 +158,7 @@ export async function createMedicine(
     input.schedules.map(({ id }) => id),
   );
   const person = await personTaking(context, input.personId, timeZone);
-  if ((await store.countMedicines(accountId)) >= rules.limits.medicinesPerAccount) {
+  if ((await store.countMedicines(accountId)) >= limits.medicinesPerAccount) {
     throw new MedicinesError("medicine_limit_reached");
   }
   const stock = input.stock ?? null;
@@ -183,7 +169,6 @@ export async function createMedicine(
   }
   refuseSchedulesAfterEnd(person.timeZone, input.schedules, courseEndsAt);
   const now = context.now();
-  const defaults = rules.newMedicineDefaults;
   const medicine: MedicineRecord = {
     id: input.id,
     personId: person.id,
@@ -191,18 +176,18 @@ export async function createMedicine(
     activeIngredient: input.activeIngredient ?? null,
     strength: input.strength ?? null,
     form: input.form,
-    unit: unitFor(rules, input.form, input.unit),
-    color: input.color ?? defaults.color,
+    unit: unitFor(input.form, input.unit),
+    color: input.color ?? newMedicineDefaults.color,
     notes: input.notes ?? "",
     status: "active",
-    alert: input.alert ?? defaults.alert,
-    lowStockDays: input.lowStockDays ?? defaults.lowStockDays,
+    alert: input.alert ?? newMedicineDefaults.alert,
+    lowStockDays: input.lowStockDays ?? newMedicineDefaults.lowStockDays,
     countsStock: stock !== null,
     boxSize: input.boxSize ?? boxSizeStartingAt(stock),
     courseEndsAt,
     courseEndsAtStock,
     catalogCode: input.catalogCode ?? null,
-    createdVia: input.createdVia ?? defaults.createdVia,
+    createdVia: input.createdVia ?? newMedicineDefaults.createdVia,
     version: 1,
     createdAt: now,
     updatedAt: now,
@@ -223,27 +208,10 @@ export async function createMedicine(
   return synced(context, medicine.id);
 }
 
-export interface MedicineChanges {
-  version: number;
-  personId?: string;
-  name?: string;
-  activeIngredient?: string | null;
-  strength?: string | null;
-  form?: MedicineForm;
-  unit?: DoseUnit;
-  color?: MedicineColor;
-  notes?: string;
-  alert?: AlertKind;
-  lowStockDays?: number;
-  catalogCode?: string | null;
-  boxSize?: number | null;
-  schedules?: ScheduleInput[];
-}
-
 export async function updateMedicine(
   context: MedicinesContext,
   medicineId: string,
-  changes: MedicineChanges,
+  changes: UpdateMedicine,
 ): Promise<Medicine> {
   const state = await ownedMedicine(context, medicineId);
   const { medicine } = state;
@@ -275,7 +243,7 @@ export async function updateMedicine(
       changes.activeIngredient === undefined ? medicine.activeIngredient : changes.activeIngredient,
     strength: changes.strength === undefined ? medicine.strength : changes.strength,
     form,
-    unit: unitFor(context.rules, form, changes.unit, medicine.unit),
+    unit: unitFor(form, changes.unit, medicine.unit),
     color: changes.color ?? medicine.color,
     notes: changes.notes ?? medicine.notes,
     alert: changes.alert ?? medicine.alert,
@@ -342,7 +310,7 @@ export async function restoreMedicine(context: MedicinesContext, medicineId: str
 export async function setCourseEnd(
   context: MedicinesContext,
   medicineId: string,
-  { expected, ...end }: CourseEnd & { expected?: CourseEnd },
+  { expected, ...end }: CourseEnd,
 ): Promise<Medicine> {
   const state = await ownedMedicine(context, medicineId);
   if (
@@ -366,7 +334,7 @@ export async function setCourseEnd(
 export async function recordStock(
   context: MedicinesContext,
   medicineId: string,
-  input: StockInput,
+  input: StockMovementInput,
 ): Promise<Medicine> {
   const state = await ownedMedicine(context, medicineId);
   const recordedOn = await context.store.movementMedicine(input.id);
@@ -419,7 +387,7 @@ async function correctionToZero(
   return {
     id: context.newId(),
     kind: "adjust",
-    quantity: Math.round(shortfall * 1000) / 1000,
+    quantity: toThousandths(shortfall),
     priceCents: null,
     currency: null,
     occurredAt: context.now(),
@@ -429,7 +397,7 @@ async function correctionToZero(
 export async function editRefill(
   context: MedicinesContext,
   refillId: string,
-  changes: RefillChanges,
+  changes: EditRefill,
 ): Promise<Medicine> {
   const refill = await ownedRefill(context, refillId);
   if (changes.expectedQuantity !== undefined && changes.expectedQuantity !== refill.quantity)
@@ -460,16 +428,7 @@ export async function deleteMedicine(context: MedicinesContext, medicineId: stri
   await context.store.deleteMedicine(medicineId);
 }
 
-export interface CatalogLink {
-  activeIngredient: string | null;
-  catalogCode: string | null;
-}
-
-export interface MedicineInfo extends CatalogLink {
-  leafletUrl: string | null;
-}
-
-interface DraftToMatch extends CatalogLink {
+interface DraftToMatch extends Omit<MedicineInfo, "leafletUrl"> {
   name: string | null;
   strength: string | null;
   form?: string | null;

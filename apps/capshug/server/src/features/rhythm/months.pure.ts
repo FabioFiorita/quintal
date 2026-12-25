@@ -1,6 +1,7 @@
+import type { Badge, ChapterFact, RhythmMonth } from "@capshug/contracts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 import { longestStreak, type SettledDose } from "../reports/report.pure.ts";
-import { chapterFacts, type ChapterFact, type NamedMedicine } from "./chapters.pure.ts";
+import { chapterFacts, type NamedMedicine } from "./chapters.pure.ts";
 import { monthComparisonMinimumDoses, type DateSpan } from "./rhythm.pure.ts";
 
 const monthSummaryTime = "09:00";
@@ -9,16 +10,7 @@ const factsPerMonth = 2;
 
 const shownInSummary = new Set<ChapterFact["kind"]>(["longestStreak", "onTimeShare"]);
 
-export interface MonthSummary<Badge extends string = string> {
-  month: string;
-  due: number;
-  onTime: number;
-  onTimePercent: number;
-  bestStreak: number;
-  difference: number | null;
-  badges: Badge[];
-  facts: ChapterFact[];
-}
+export type MonthSummary = Omit<RhythmMonth, "sentences">;
 
 function firstDayOf(month: string) {
   return `${month}-01`;
@@ -66,12 +58,12 @@ function percentOf(part: number, whole: number) {
   return Math.round((part / whole) * 100);
 }
 
-export function monthSummary<Badge extends string>(
+export function monthSummary(
   month: string,
   doses: readonly SettledDose[],
   medicines: readonly NamedMedicine[],
   badges: Badge[],
-): MonthSummary<Badge> | null {
+): MonthSummary | null {
   const days = monthDays(month);
   const scheduled = scheduledIn(doses, days);
   if (scheduled.length < fewestDosesForSummary) return null;

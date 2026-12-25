@@ -1,9 +1,8 @@
-import { doseChangesSchema } from "@capshug/contracts";
+import { doseChangesSchema, type DoseChanges } from "@capshug/contracts";
 import type { Context } from "hono";
 import { requestTask } from "@quintal/api/server";
 import { clearReminders } from "../../reminders/push.ts";
 import type { MedicinesEnv } from "../../medicines/routes/shared.ts";
-import type { DoseChanges } from "../domain.ts";
 
 export const doseChangesResponse = (description: string) => ({
   description,

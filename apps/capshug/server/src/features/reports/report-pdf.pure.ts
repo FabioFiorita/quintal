@@ -1,11 +1,15 @@
+import type {
+  DoseVerb,
+  Report,
+  ReportLanguage,
+  ReportMedicine,
+  ReportPeriod,
+  RepeatUnit,
+  Schedule,
+} from "@capshug/contracts";
+import { doseVerb } from "@capshug/contracts/rules";
 import { amountWords, type AmountWording } from "../medicines/amount.pure.ts";
-import type { DoseVerb, MedicineForm, ScheduleView } from "../medicines/domain.ts";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
-import type { Report, ReportMedicine, ReportPeriod } from "./report.pure.ts";
-
-export type ReportLanguage = "en" | "pt-BR";
-
-type RepeatUnit = Extract<ScheduleView, { kind: "times" }>["unit"];
 
 export type ReportPdfWording =
   | "reportPdf.fileName"
@@ -69,14 +73,11 @@ type ReportPdfValues = Record<keyof typeof blankValues, string | number> & {
   context?: DoseVerb;
 };
 
-export type VerbOf = (...forms: readonly MedicineForm[]) => DoseVerb;
-
 export type TranslateReportPdf = (key: ReportPdfWording, values: ReportPdfValues) => string;
 
 interface Wording {
   t: (key: ReportPdfWording, values?: Partial<ReportPdfValues>) => string;
   language: ReportLanguage;
-  verbOf: VerbOf;
   verb: DoseVerb;
 }
 
@@ -112,7 +113,7 @@ function amountOf(
 
 function scheduleWords(
   wording: Wording,
-  schedule: ScheduleView,
+  schedule: Schedule,
   medicine: Pick<ReportMedicine, "form" | "unit">,
 ) {
   const { t } = wording;
@@ -292,19 +293,19 @@ function tableHeader(layout: Layout, { t, verb }: Wording) {
 }
 
 function medicineRow(layout: Layout, wording: Wording, medicine: ReportMedicine) {
-  const { t, verbOf } = wording;
+  const { t } = wording;
   const title = medicine.strength ? `${medicine.name} ${medicine.strength}` : medicine.name;
   const names = wrapText(title, nameWidth, nameSize, "bold");
   const details = [
     ...medicine.schedules.map((schedule) => scheduleWords(wording, schedule, medicine)),
     ...(medicine.asNeeded === 1
-      ? [t("reportPdf.takenAsNeededOne", { context: verbOf(medicine.form) })]
+      ? [t("reportPdf.takenAsNeededOne", { context: doseVerb(medicine.form) })]
       : []),
     ...(medicine.asNeeded > 1
       ? [
           t("reportPdf.takenAsNeededMany", {
             times: medicine.asNeeded,
-            context: verbOf(medicine.form),
+            context: doseVerb(medicine.form),
           }),
         ]
       : []),
@@ -353,14 +354,12 @@ export function reportPdf(
   report: Report,
   language: ReportLanguage,
   translate: TranslateReportPdf,
-  verbOf: VerbOf,
   personName: string | null = null,
 ): ReportPdf {
   const wording: Wording = {
     t: (key, values = {}) => translate(key, { ...blankValues, ...values }),
     language,
-    verbOf,
-    verb: verbOf(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form)),
+    verb: doseVerb(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form)),
   };
   const { t, verb } = wording;
   const title = t("reportPdf.title");
@@ -400,7 +399,7 @@ export function reportPdf(
   ].concat(
     outcomes.asNeeded > 0
       ? [
-          `${t("reportPdf.asNeeded", { context: verbOf(...report.byMedicine.filter(({ asNeeded }) => asNeeded > 0).map(({ form }) => form)) })} ${outcomes.asNeeded}`,
+          `${t("reportPdf.asNeeded", { context: doseVerb(...report.byMedicine.filter(({ asNeeded }) => asNeeded > 0).map(({ form }) => form)) })} ${outcomes.asNeeded}`,
         ]
       : [],
   );

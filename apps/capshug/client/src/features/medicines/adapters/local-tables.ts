@@ -1,8 +1,11 @@
-import type { Badge } from "@capshug/contracts";
 import type {
-  DoseRecord,
   EarnedBadge,
   LegacyImportReceipt,
+  ReminderPreferences,
+  StockMovementKind,
+} from "@capshug/contracts";
+import type {
+  DoseRecord,
   MedicineRecord,
   Pause,
   NamedPerson,
@@ -22,7 +25,7 @@ export interface StoredPause extends Pause {
 export interface StoredMovement {
   readonly id: string;
   readonly medicineId: string;
-  readonly kind: "refill" | "adjust" | "dose";
+  readonly kind: StockMovementKind;
   readonly quantity: number;
   readonly priceCents: number | null;
   readonly currency: string | null;
@@ -34,13 +37,13 @@ export type StoredDose = Omit<DoseRecord, "label">;
 
 export interface LocalTables {
   people: NamedPerson[];
-  preferences: { lowStockAlerts: boolean; progressNotifications: boolean };
+  preferences: ReminderPreferences;
   medicines: MedicineRecord[];
   schedules: StoredRevision[];
   pauses: StoredPause[];
   movements: StoredMovement[];
   doses: StoredDose[];
-  earned: EarnedBadge<Badge>[];
+  earned: EarnedBadge[];
   receipt: LegacyImportReceipt | undefined;
 }
 

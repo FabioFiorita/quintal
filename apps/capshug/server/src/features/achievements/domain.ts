@@ -1,4 +1,5 @@
-import type { DoseChanges, DosesContext } from "../doses/domain.ts";
+import type { Achievements, Badge, DoseChanges, EarnedBadge } from "@capshug/contracts";
+import type { DosesContext } from "../doses/domain.ts";
 import { localDateOf } from "../medicines/occurrences.pure.ts";
 import {
   doseScope,
@@ -7,28 +8,20 @@ import {
   withImportedDays,
   type TakenDose,
 } from "../reports/domain.ts";
-import {
-  achievementsOf,
-  badgesReached,
-  type AchievementCounts,
-  type Achievements,
-  type BadgeTarget,
-  type EarnedBadge,
-} from "./achievements.pure.ts";
+import { achievementsOf, badgesReached, type AchievementCounts } from "./achievements.pure.ts";
 
-export interface AchievementStore<Badge extends string> {
+export interface AchievementStore {
   takenDoses(accountId: string): Promise<TakenDose[]>;
-  earned(accountId: string): Promise<EarnedBadge<Badge>[]>;
+  earned(accountId: string): Promise<EarnedBadge[]>;
   award(accountId: string, badges: Badge[], earnedAt: string): Promise<void>;
 }
 
-export interface AchievementsContext<Badge extends string> extends DosesContext {
-  achievements: AchievementStore<Badge>;
-  badgeTargets: readonly BadgeTarget<Badge>[];
+export interface AchievementsContext extends DosesContext {
+  achievements: AchievementStore;
 }
 
-async function countsOf<Badge extends string>(
-  context: AchievementsContext<Badge>,
+async function countsOf(
+  context: AchievementsContext,
   importedDays: boolean,
 ): Promise<AchievementCounts> {
   const person = await context.store.selfPerson(context.accountId);
@@ -39,33 +32,25 @@ async function countsOf<Badge extends string>(
     context.achievements.takenDoses(context.accountId),
     streakDays(context, scope, localDateOf(scope.now, scope.timeZone)),
   ]);
-  const onTime = taken.filter((dose) => takenOutcome(context, dose) === "onTime");
+  const onTime = taken.filter((dose) => takenOutcome(dose) === "onTime");
   return { onTimeTotal: onTime.length, onTimeStreak, takenTotal: taken.length };
 }
 
-export async function readAchievements<Badge extends string>(
-  context: AchievementsContext<Badge>,
-): Promise<Achievements<Badge>> {
+export async function readAchievements(context: AchievementsContext): Promise<Achievements> {
   const [counts, earned] = await Promise.all([
     countsOf(context, false),
     context.achievements.earned(context.accountId),
   ]);
-  return achievementsOf(context.badgeTargets, counts, earned);
+  return achievementsOf(counts, earned);
 }
 
-export async function awardAchievements<Badge extends string>(
-  context: AchievementsContext<Badge>,
-  changes: DoseChanges,
-) {
+export async function awardAchievements(context: AchievementsContext, changes: DoseChanges) {
   if (!changes.doses.some(({ status }) => status === "taken")) return;
   await awardReachedBadges(context);
 }
 
-export async function awardReachedBadges<Badge extends string>(
-  context: AchievementsContext<Badge>,
-  importedDays = false,
-) {
-  const reached = badgesReached(context.badgeTargets, await countsOf(context, importedDays));
+export async function awardReachedBadges(context: AchievementsContext, importedDays = false) {
+  const reached = badgesReached(await countsOf(context, importedDays));
   if (reached.length > 0) {
     await context.achievements.award(context.accountId, reached, context.now());
   }

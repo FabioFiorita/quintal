@@ -1,22 +1,7 @@
-import { stockUnitOf, type StockUnit } from "../medicines/amount.pure.ts";
-import {
-  listMedicines,
-  otherNames,
-  type MedicinesContext,
-  type RunsOut,
-} from "../medicines/domain.ts";
-
-export interface WidgetMedicine {
-  id: string;
-  name: string;
-  person: string | null;
-  paused: boolean;
-  asNeeded: boolean;
-  stock: number | null;
-  stockUnit: StockUnit;
-  runningLow: boolean;
-  runsOut: RunsOut | null;
-}
+import type { WidgetMedicine } from "@capshug/contracts";
+import { isRunningLow, runsOut } from "@capshug/contracts/rules";
+import { stockUnitOf } from "../medicines/amount.pure.ts";
+import { listMedicines, otherNames, type MedicinesContext } from "../medicines/domain.ts";
 
 export async function readWidgetMedicines(context: MedicinesContext): Promise<WidgetMedicine[]> {
   const names = otherNames(await context.store.people(context.accountId));
@@ -30,7 +15,7 @@ export async function readWidgetMedicines(context: MedicinesContext): Promise<Wi
       asNeeded: medicine.schedules.some(({ kind }) => kind === "as_needed"),
       stock: medicine.stock,
       stockUnit: stockUnitOf(medicine),
-      runningLow: context.rules.isRunningLow(medicine),
-      runsOut: context.rules.runsOut(medicine),
+      runningLow: isRunningLow(medicine),
+      runsOut: runsOut(medicine),
     }));
 }

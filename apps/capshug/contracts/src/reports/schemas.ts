@@ -1,12 +1,7 @@
 import { z } from "zod";
 import { personQuerySchema } from "../people/schemas.ts";
-import {
-  doseUnits,
-  localDate,
-  medicineColors,
-  medicineForms,
-  scheduleSchema,
-} from "../medicines/schemas.ts";
+import { localDate, scheduleSchema } from "../medicines/schemas.ts";
+import { doseUnits, medicineColors, medicineForms } from "../medicines/values.pure.ts";
 
 export const reportPeriods = ["week", "month", "six_months", "year"] as const;
 export const reportLanguages = ["en", "pt-BR"] as const;

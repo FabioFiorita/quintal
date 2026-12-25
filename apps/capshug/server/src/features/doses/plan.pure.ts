@@ -1,3 +1,4 @@
+import type { DoseSource, DoseStatus } from "@capshug/contracts";
 import {
   addDays,
   localDateOf,
@@ -10,9 +11,6 @@ import {
   type ScheduleRule,
 } from "../medicines/occurrences.pure.ts";
 
-export type StoredDoseStatus = "pending" | "taken" | "skipped" | "missed";
-export type DoseSource = "schedule" | "as_needed";
-
 export interface DoseRecord {
   id: string;
   medicineId: string;
@@ -22,7 +20,7 @@ export interface DoseRecord {
   localDue: string;
   dueAt: string;
   amount: number;
-  status: StoredDoseStatus;
+  status: DoseStatus;
   takenAt: string | null;
   source: DoseSource;
   missedAfter: string | null;

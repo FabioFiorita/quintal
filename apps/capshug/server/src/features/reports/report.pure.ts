@@ -1,26 +1,18 @@
-import type { DoseUnit, MedicineColor, MedicineForm, ScheduleView } from "../medicines/domain.ts";
+import type {
+  Report,
+  ReportBucket,
+  ReportMedicine,
+  ReportOutcomes,
+  ReportPeriod,
+  ReportSpending,
+} from "@capshug/contracts";
 import { addDays } from "../medicines/occurrences.pure.ts";
 
-export type ReportPeriod = "week" | "month" | "six_months" | "year";
-export type Outcome = "onTime" | "late" | "missed" | "skipped" | "asNeeded";
+type OutcomeCounts = Omit<ReportOutcomes, "total" | "onTimePercent">;
+type BucketDates = Pick<ReportBucket, "startDate" | "endDate">;
 
-export interface OutcomeCounts {
-  onTime: number;
-  late: number;
-  missed: number;
-  skipped: number;
-  asNeeded: number;
-}
-
-export interface Outcomes extends OutcomeCounts {
-  total: number;
-  onTimePercent: number | null;
-}
-
-export interface DateSpan {
-  startDate: string;
-  endDate: string;
-}
+export type Outcome = keyof OutcomeCounts;
+export type ReportMedicineFacts = Omit<ReportMedicine, keyof ReportOutcomes>;
 
 export interface SettledDose {
   medicineId: string;
@@ -34,40 +26,6 @@ export interface PricedRefill {
   date: string;
   priceCents: number;
   currency: string;
-}
-
-export interface ReportMedicineFacts {
-  medicineId: string;
-  name: string;
-  strength: string | null;
-  color: MedicineColor;
-  form: MedicineForm;
-  unit: DoseUnit;
-  archived: boolean;
-  schedules: ScheduleView[];
-}
-
-export interface ReportMedicine extends ReportMedicineFacts, Outcomes {}
-
-export interface ReportSpending {
-  currency: string;
-  totalCents: number;
-  byMedicine: { medicineId: string; totalCents: number }[];
-  timeline: (DateSpan & { totalCents: number })[];
-}
-
-export interface Report {
-  period: ReportPeriod;
-  medicineId: string | null;
-  fromDate: string;
-  toDate: string;
-  countsFrom: string | null;
-  timeZone: string | null;
-  outcomes: Outcomes;
-  streakDays: number;
-  byMedicine: ReportMedicine[];
-  timeline: (DateSpan & OutcomeCounts)[];
-  spending: ReportSpending[];
 }
 
 export const streakLookbackDays = 366;
@@ -85,7 +43,7 @@ function earlier(a: string, b: string) {
   return a < b ? a : b;
 }
 
-export function reportBuckets(period: ReportPeriod, today: string): DateSpan[] {
+export function reportBuckets(period: ReportPeriod, today: string): BucketDates[] {
   const days = dailyDays[period];
   if (days !== undefined) {
     return Array.from({ length: days }, (_, index) => {
@@ -110,7 +68,7 @@ function noOutcomes(): OutcomeCounts {
   return { onTime: 0, late: 0, missed: 0, skipped: 0, asNeeded: 0 };
 }
 
-function outcomesOf(counts: OutcomeCounts): Outcomes {
+function outcomesOf(counts: OutcomeCounts): ReportOutcomes {
   const total = counts.onTime + counts.late + counts.missed + counts.skipped;
   return {
     ...counts,
@@ -119,7 +77,7 @@ function outcomesOf(counts: OutcomeCounts): Outcomes {
   };
 }
 
-function bucketIndex(buckets: readonly DateSpan[], date: string) {
+function bucketIndex(buckets: readonly BucketDates[], date: string) {
   return buckets.findIndex(({ startDate, endDate }) => startDate <= date && date <= endDate);
 }
 
@@ -174,7 +132,7 @@ function byName(a: ReportMedicineFacts, b: ReportMedicineFacts) {
 function spendingIn(
   currency: string,
   refills: readonly PricedRefill[],
-  buckets: readonly DateSpan[],
+  buckets: readonly BucketDates[],
 ): ReportSpending {
   const own = refills.filter((refill) => refill.currency === currency);
   const perMedicine = new Map<string, number>();

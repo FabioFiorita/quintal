@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
-import { instant, stockUnits } from "../medicines/schemas.ts";
+import { instant } from "../medicines/schemas.ts";
+import { stockUnits } from "../medicines/values.pure.ts";
 
 const runsOutSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ranOut") }),

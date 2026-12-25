@@ -1,3 +1,5 @@
+import type { Report, ReportPdfQuery, ReportQuery } from "@capshug/contracts";
+import { doseTiming } from "@capshug/contracts/rules";
 import type { DosesContext } from "../doses/domain.ts";
 import type { DoseRecord } from "../doses/plan.pure.ts";
 import { doseState } from "../doses/status.pure.ts";
@@ -10,12 +12,7 @@ import {
   type MedicineState,
 } from "../medicines/domain.ts";
 import { addDays, localDateOf, startOfDay } from "../medicines/occurrences.pure.ts";
-import {
-  reportPdf,
-  type ReportLanguage,
-  type ReportPdf,
-  type TranslateReportPdf,
-} from "./report-pdf.pure.ts";
+import { reportPdf, type ReportPdf, type TranslateReportPdf } from "./report-pdf.pure.ts";
 import {
   buildReport,
   reportBuckets,
@@ -23,37 +20,25 @@ import {
   streakLookbackDays,
   type Outcome,
   type PricedRefill,
-  type Report,
   type ReportMedicineFacts,
-  type ReportPeriod,
   type SettledDose,
 } from "./report.pure.ts";
-
-export interface ReportQuery {
-  period: ReportPeriod;
-  personId?: string;
-  medicineId?: string;
-}
-
-export interface ReportPdfQuery extends ReportQuery {
-  language: ReportLanguage;
-}
 
 const utc = "UTC";
 
 export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
 
-export function takenOutcome(context: DosesContext, dose: TakenDose) {
+export function takenOutcome(dose: TakenDose) {
   if (dose.source === "as_needed") return "asNeeded";
-  return context.rules.doseTiming(dose, dose.takenAt) === "late" ? "late" : "onTime";
+  return doseTiming(dose, dose.takenAt) === "late" ? "late" : "onTime";
 }
 
-function outcomeOf(context: DosesContext, record: DoseRecord, now: string): Outcome | null {
+function outcomeOf(record: DoseRecord, now: string): Outcome | null {
   if (record.status === "taken" && record.takenAt !== null) {
-    return takenOutcome(context, { ...record, takenAt: record.takenAt });
+    return takenOutcome({ ...record, takenAt: record.takenAt });
   }
   if (record.source === "as_needed") return null;
-  const state = doseState(record, now, context.rules.doseWindows);
+  const state = doseState(record, now);
   return state === "missed" || state === "skipped" ? state : null;
 }
 
@@ -138,7 +123,7 @@ export async function settledDoses(
     const date = record.localDue.slice(0, 10);
     if (date < from || date > to) return [];
     if (scope.medicineId !== undefined && record.medicineId !== scope.medicineId) return [];
-    const outcome = outcomeOf(context, record, scope.now);
+    const outcome = outcomeOf(record, scope.now);
     return outcome === null
       ? []
       : [{ medicineId: record.medicineId, date, time: record.localDue.slice(11, 16), outcome }];
@@ -225,5 +210,5 @@ export async function readReportPdf(
   translate: TranslateReportPdf,
 ): Promise<ReportPdf> {
   const { report, name } = await personalReport(context, query);
-  return reportPdf(report, query.language, translate, context.rules.doseVerb, name);
+  return reportPdf(report, query.language, translate, name);
 }

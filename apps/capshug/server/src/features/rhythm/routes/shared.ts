@@ -1,8 +1,9 @@
 import {
   chapterSentences,
   chapterWritingRequest,
-  type Badge,
   type ChapterFact,
+  type ChapterMilestone,
+  type DoseChanges,
 } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { AiError } from "@quintal/ai/server";
@@ -14,14 +15,9 @@ import type { DosesContext } from "../../doses/domain.ts";
 import { requireGenerationAccess, type MedicinesEnv } from "../../medicines/routes/shared.ts";
 import type { ReminderDevice } from "../../reminders/notices.pure.ts";
 import { sendPushes } from "../../reminders/push.ts";
-import type { Milestone } from "../chapters.pure.ts";
 import { unlockChapters, type RhythmContext } from "../domain.ts";
-import type { DoseChanges } from "../../doses/domain.ts";
 
-export function rhythmContext(
-  context: Context<MedicinesEnv>,
-  doses: DosesContext,
-): RhythmContext<Badge> {
+export function rhythmContext(context: Context<MedicinesEnv>, doses: DosesContext): RhythmContext {
   return { ...doses, rhythm: context.env.rhythm };
 }
 
@@ -43,7 +39,7 @@ export function sentencesWriter(
   };
 }
 
-function chapterNotice(milestone: Milestone, device: ReminderDevice): PushMessage {
+function chapterNotice(milestone: ChapterMilestone, device: ReminderDevice): PushMessage {
   const t = translator(device.language);
   const doses = new Intl.NumberFormat(device.language).format(milestone);
   return {

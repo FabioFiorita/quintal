@@ -2,14 +2,8 @@ import { z } from "zod";
 import { personQuerySchema } from "../people/schemas.ts";
 import { versionSchema } from "@quintal/api/contracts";
 import { doseSchema } from "../doses/schemas.ts";
-import {
-  amount,
-  instant,
-  limits,
-  localDate,
-  refillSchema,
-  timestamp,
-} from "../medicines/schemas.ts";
+import { amount, instant, localDate, refillSchema, timestamp } from "../medicines/schemas.ts";
+import { limits } from "../medicines/values.pure.ts";
 
 export const historyQuerySchema = personQuerySchema.extend({
   date: localDate.describe("The day to show, on the person's wall calendar."),

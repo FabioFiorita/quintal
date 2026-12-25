@@ -1,10 +1,10 @@
+import type { Dose } from "@capshug/contracts";
+import { doseTiming } from "@capshug/contracts/rules";
 import { isFinished, pauseInForce, type MedicineState } from "../medicines/domain.ts";
-import type { Dose, DosesContext } from "./domain.ts";
 import type { DoseRecord } from "./plan.pure.ts";
 import { doseState } from "./status.pure.ts";
 
-export function doseOf(record: DoseRecord, context: DosesContext, now: string): Dose {
-  const { doseWindows, doseTiming } = context.rules;
+export function doseOf(record: DoseRecord, now: string): Dose {
   return {
     id: record.id,
     medicineId: record.medicineId,
@@ -13,7 +13,7 @@ export function doseOf(record: DoseRecord, context: DosesContext, now: string): 
     localDue: record.localDue,
     dueAt: record.dueAt,
     amount: record.amount,
-    status: doseState(record, now, doseWindows),
+    status: doseState(record, now),
     missedAt: record.missedAfter,
     takenAt: record.takenAt,
     timing: doseTiming(record, record.status === "taken" ? record.takenAt : null),

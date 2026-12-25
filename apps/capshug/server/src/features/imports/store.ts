@@ -1,4 +1,3 @@
-import type { Badge } from "@capshug/contracts";
 import { eq, getTableColumns } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
@@ -11,7 +10,7 @@ import { medicines, pauses, schedules, stockMovements } from "../medicines/table
 import type { ImportStore } from "./domain.ts";
 import { legacyImports } from "./tables.ts";
 
-export function importStore(binding: D1Database): ImportStore<Badge> {
+export function importStore(binding: D1Database): ImportStore {
   const db = drizzle(binding);
 
   async function receipt(accountId: string) {

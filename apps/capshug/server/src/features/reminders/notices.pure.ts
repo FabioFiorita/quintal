@@ -1,11 +1,13 @@
-import type { AmountWording } from "../medicines/amount.pure.ts";
 import type {
   AlertKind,
+  Device,
   DoseUnit,
   DoseVerb,
   MedicineForm,
-  ScheduleInput,
-} from "../medicines/domain.ts";
+  PushKind,
+  ScheduleKind,
+} from "@capshug/contracts";
+import type { AmountWording } from "../medicines/amount.pure.ts";
 import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 
 const followUpAfterMinutes = 30;
@@ -29,7 +31,7 @@ export interface DueNotice {
   alert: AlertKind;
   dueAt: string;
   missedAt: string | null;
-  scheduleKind: ScheduleInput["kind"] | null;
+  scheduleKind: ScheduleKind | null;
   nextDoseAt: string | null;
   nextNotifyAt: string;
   snoozedUntil: string | null;
@@ -54,17 +56,9 @@ export interface NoticeMove {
   to: string | null;
 }
 
-export interface ReminderDevice {
-  id: string;
+export interface ReminderDevice extends Device {
   accountId: string;
   pushToken: string;
-  platform: "ios" | "android";
-  language: "en" | "pt-BR";
-  criticalAlertsEnabled: boolean;
-  reminderVerbs: DoseVerb[];
-  disabledAt: string | null;
-  createdAt: string;
-  updatedAt: string;
 }
 
 export interface ReminderValues {
@@ -207,12 +201,7 @@ export function endsTomorrow(courseEndsAt: string, timeZone: string, now: string
   return lastDay === addDays(localDateOf(now, timeZone), 1);
 }
 
-export type DeliveryKind =
-  | "doses_due"
-  | "doses_follow_up"
-  | "low_stock"
-  | "course_end"
-  | "rhythm_month";
+export type DeliveryKind = Exclude<PushKind, "doses_resolved" | "rhythm_chapter">;
 
 export interface Delivery {
   deviceId: string;

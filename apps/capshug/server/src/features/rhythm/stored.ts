@@ -1,6 +1,6 @@
-import { badges, type Badge } from "@capshug/contracts";
+import { badges, type ChapterFact } from "@capshug/contracts";
+import { partsOfDay } from "@capshug/contracts/rules";
 import { z } from "zod";
-import { partsOfDay, type ChapterFact } from "./chapters.pure.ts";
 import type { MonthSummary } from "./months.pure.ts";
 
 const days = z.array(z.string());
@@ -56,4 +56,4 @@ const storedMonth = z.object({
 
 export const factsFrom = (text: string): ChapterFact[] => storedFacts.parse(JSON.parse(text));
 export const sentencesFrom = (text: string): string[] => storedSentences.parse(JSON.parse(text));
-export const monthFrom = (text: string): MonthSummary<Badge> => storedMonth.parse(JSON.parse(text));
+export const monthFrom = (text: string): MonthSummary => storedMonth.parse(JSON.parse(text));

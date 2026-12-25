@@ -1,5 +1,16 @@
-import type { DoseChanges, DosesContext } from "../doses/domain.ts";
-import { dosesSince, MedicinesError, personAsked, type Person } from "../medicines/domain.ts";
+import type {
+  ChapterFact,
+  ChapterMilestone,
+  DeviceLanguage,
+  DoseChanges,
+  EarnedBadge,
+  Rhythm,
+  RhythmChapter,
+  RhythmMonth,
+  RhythmProfile,
+} from "@capshug/contracts";
+import type { DosesContext } from "../doses/domain.ts";
+import { dosesSince, MedicinesError, personAsked, type OwnedPerson } from "../medicines/domain.ts";
 import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
 import {
   countedDoses,
@@ -10,13 +21,7 @@ import {
   withImportedDays,
 } from "../reports/domain.ts";
 import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
-import {
-  chapterFacts,
-  milestonesReached,
-  nextMilestone,
-  type ChapterFact,
-  type Milestone,
-} from "./chapters.pure.ts";
+import { chapterFacts, milestonesReached, nextMilestone } from "./chapters.pure.ts";
 import { monthBefore, monthDays, monthSummary, type MonthSummary } from "./months.pure.ts";
 import {
   monthAgainstMonth,
@@ -25,7 +30,6 @@ import {
   rhythmCalendar,
   rhythmCalendarDays,
   takenCount,
-  type Rhythm,
 } from "./rhythm.pure.ts";
 
 const utc = "UTC";
@@ -76,67 +80,51 @@ export async function readRhythm(context: DosesContext, personId?: string): Prom
   };
 }
 
-export interface StoredChapter {
-  milestone: Milestone;
-  unlockedAt: string;
-  facts: ChapterFact[];
-}
-
-export type RhythmLanguage = "en" | "pt-BR";
+export type StoredChapter = Omit<RhythmChapter, "sentences">;
 
 export interface WrittenSentences {
-  milestone: Milestone;
-  language: RhythmLanguage;
+  milestone: ChapterMilestone;
+  language: DeviceLanguage;
   sentences: string[];
   writtenAt: string;
 }
 
 export interface WrittenMonth {
   month: string;
-  language: RhythmLanguage;
+  language: DeviceLanguage;
   sentences: string[];
   writtenAt: string;
 }
 
-export interface RhythmStore<Badge extends string = string> {
+export interface RhythmStore {
   takenTimes(accountId: string): Promise<string[]>;
   chapters(accountId: string): Promise<StoredChapter[]>;
   unlock(accountId: string, chapter: StoredChapter): Promise<boolean>;
-  sentences(accountId: string, language: RhythmLanguage): Promise<Map<number, string[]>>;
+  sentences(accountId: string, language: DeviceLanguage): Promise<Map<number, string[]>>;
   keepSentences(accountId: string, written: WrittenSentences): Promise<void>;
-  month(accountId: string, month: string): Promise<MonthSummary<Badge> | undefined>;
-  keepMonth(accountId: string, summary: MonthSummary<Badge>, madeAt: string): Promise<boolean>;
+  month(accountId: string, month: string): Promise<MonthSummary | undefined>;
+  keepMonth(accountId: string, summary: MonthSummary, madeAt: string): Promise<boolean>;
   monthSentences(
     accountId: string,
     month: string,
-    language: RhythmLanguage,
+    language: DeviceLanguage,
   ): Promise<string[] | undefined>;
   keepMonthSentences(accountId: string, written: WrittenMonth): Promise<void>;
 }
 
-export interface RhythmChapter extends StoredChapter {
-  sentences: string[] | null;
-}
-
-export interface RhythmContext<Badge extends string = string> extends DosesContext {
-  rhythm: RhythmStore<Badge>;
-}
-
-export interface RhythmProfile {
-  takenTotal: number;
-  next: { milestone: Milestone; remaining: number } | null;
-  chapters: RhythmChapter[];
+export interface RhythmContext extends DosesContext {
+  rhythm: RhythmStore;
 }
 
 export async function unlockChapters(
   context: RhythmContext,
   changes: DoseChanges,
-): Promise<Milestone[]> {
+): Promise<ChapterMilestone[]> {
   if (!changes.doses.some(({ status }) => status === "taken")) return [];
   return unlockReachedChapters(context);
 }
 
-export async function unlockReachedChapters(context: RhythmContext): Promise<Milestone[]> {
+export async function unlockReachedChapters(context: RhythmContext): Promise<ChapterMilestone[]> {
   const [takenTimes, chapters] = await Promise.all([
     context.rhythm.takenTimes(context.accountId),
     context.rhythm.chapters(context.accountId),
@@ -155,7 +143,7 @@ export async function unlockReachedChapters(context: RhythmContext): Promise<Mil
   const scope = await doseScope(context, timeZone, person.id);
   const settled = await settledDoses(context, withImportedDays(scope), firstDay, today);
   const named = states.map(({ medicine }) => ({ medicineId: medicine.id, name: medicine.name }));
-  const unlocked: Milestone[] = [];
+  const unlocked: ChapterMilestone[] = [];
   for (const milestone of reached) {
     const reachedAt = takenTimes[milestone - 1] ?? now;
     const reachedOn = localDateOf(reachedAt, timeZone);
@@ -174,7 +162,7 @@ export async function unlockReachedChapters(context: RhythmContext): Promise<Mil
 
 export async function readProfile(
   context: RhythmContext,
-  language: RhythmLanguage,
+  language: DeviceLanguage,
 ): Promise<RhythmProfile> {
   const [takenTimes, stored, sentences] = await Promise.all([
     context.rhythm.takenTimes(context.accountId),
@@ -196,8 +184,8 @@ export async function readProfile(
 
 export async function writeChapter(
   context: RhythmContext,
-  milestone: Milestone,
-  language: RhythmLanguage,
+  milestone: ChapterMilestone,
+  language: DeviceLanguage,
   write: (facts: ChapterFact[]) => Promise<string[]>,
 ): Promise<RhythmChapter> {
   const chapter = (await context.rhythm.chapters(context.accountId)).find(
@@ -217,17 +205,12 @@ export async function writeChapter(
   return { ...chapter, sentences: first ?? sentences };
 }
 
-export interface EarnedInMonth<Badge extends string> {
-  badge: Badge;
-  earnedAt: string;
-}
-
-export async function summarizeMonth<Badge extends string>(
+export async function summarizeMonth(
   context: DosesContext,
   month: string,
-  { id: personId, timeZone }: Pick<Person, "id" | "timeZone">,
-  earned: readonly EarnedInMonth<Badge>[],
-): Promise<MonthSummary<Badge> | null> {
+  { id: personId, timeZone }: Pick<OwnedPerson, "id" | "timeZone">,
+  earned: readonly EarnedBadge[],
+): Promise<MonthSummary | null> {
   const { fromDate, toDate } = monthDays(month);
   const now = context.now();
   const [states, settled] = await Promise.all([
@@ -251,15 +234,11 @@ export async function summarizeMonth<Badge extends string>(
   );
 }
 
-export interface RhythmMonth<Badge extends string = string> extends MonthSummary<Badge> {
-  sentences: string[] | null;
-}
-
-export async function readMonth<Badge extends string>(
-  context: RhythmContext<Badge>,
+export async function readMonth(
+  context: RhythmContext,
   month: string,
-  language: RhythmLanguage,
-): Promise<RhythmMonth<Badge>> {
+  language: DeviceLanguage,
+): Promise<RhythmMonth> {
   const [summary, sentences] = await Promise.all([
     context.rhythm.month(context.accountId, month),
     context.rhythm.monthSentences(context.accountId, month, language),
@@ -268,12 +247,12 @@ export async function readMonth<Badge extends string>(
   return { ...summary, sentences: sentences ?? null };
 }
 
-export async function writeMonth<Badge extends string>(
-  context: RhythmContext<Badge>,
+export async function writeMonth(
+  context: RhythmContext,
   month: string,
-  language: RhythmLanguage,
+  language: DeviceLanguage,
   write: (facts: ChapterFact[]) => Promise<string[]>,
-): Promise<RhythmMonth<Badge>> {
+): Promise<RhythmMonth> {
   const read = await readMonth(context, month, language);
   if (read.sentences !== null) return read;
   const sentences = read.facts.length === 0 ? [] : await write(read.facts);

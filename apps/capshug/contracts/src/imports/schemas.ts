@@ -1,17 +1,20 @@
 import { z } from "zod";
-import { badges, type Badge } from "../achievements/schemas.ts";
+import { badges, type Badge } from "../achievements/values.pure.ts";
 import {
   amount,
   instant,
-  limits,
   medicineFields,
-  medicineStatuses,
-  newMedicineDefaults,
   refillPrice,
   scheduleListSchema,
   stockCount,
   timestamp,
   timeZoneSchema,
+  type ScheduleInput,
+} from "../medicines/schemas.ts";
+import {
+  limits,
+  medicineStatuses,
+  newMedicineDefaults,
   toThousandths,
   unitForForm,
   type AlertKind,
@@ -19,8 +22,7 @@ import {
   type MedicineColor,
   type MedicineForm,
   type MedicineStatus,
-  type ScheduleInput,
-} from "../medicines/schemas.ts";
+} from "../medicines/values.pure.ts";
 
 export const legacySourceVersions = ["4.x", "5.x"] as const;
 const legacyDoseStatuses = ["taken", "skipped", "missed"] as const;

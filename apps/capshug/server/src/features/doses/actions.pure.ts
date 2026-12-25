@@ -1,3 +1,5 @@
+import type { DoseChanges } from "@capshug/contracts";
+import { deleteReopens } from "@capshug/contracts/rules";
 import {
   dosesSince,
   medicineOf,
@@ -7,7 +9,7 @@ import {
 } from "../medicines/domain.ts";
 import { localDateOf, localDueOf } from "../medicines/occurrences.pure.ts";
 import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
-import type { DoseChanges, DosesContext, DoseWrite } from "./domain.ts";
+import type { DosesContext, DoseWrite } from "./domain.ts";
 import type { DoseRecord } from "./plan.pure.ts";
 import { statesOf, syncDoses } from "./planning.pure.ts";
 import { doseOf, takingRefused } from "./view.pure.ts";
@@ -25,7 +27,7 @@ async function changesFor(
   const now = context.now();
   const records = await context.doses.dosesById(context.accountId, doseIds);
   return {
-    doses: records.map((record) => doseOf(record, context, now)),
+    doses: records.map((record) => doseOf(record, now)),
     medicines: states.map((state) => medicineOf(state, now)),
   };
 }
@@ -239,7 +241,7 @@ export async function deleteDoses(context: DosesContext, asked: DoseVersion[]) {
   const writes = doses.flatMap(({ dose, state, version }): DoseWrite[] => {
     if (dose.version !== version) throw new MedicinesError("dose_changed");
     const today = localDateOf(now, state.timeZone);
-    if (!context.rules.deleteReopens(dose, today)) return [{ kind: "remove", dose }];
+    if (!deleteReopens(dose, today)) return [{ kind: "remove", dose }];
     return dose.status === "taken" || dose.status === "skipped" ? [reopened(dose, now)] : [];
   });
   return finish(

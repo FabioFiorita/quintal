@@ -1,6 +1,8 @@
 import { z } from "zod";
-import { badges } from "../achievements/schemas.ts";
-import { localDate, medicineColors } from "../medicines/schemas.ts";
+import { badges } from "../achievements/values.pure.ts";
+import { localDate } from "../medicines/schemas.ts";
+import { medicineColors } from "../medicines/values.pure.ts";
+import { chapterMilestones, partsOfDay } from "./values.pure.ts";
 
 const dayCompleteness = ["all", "some", "none", "nothingDue"] as const;
 
@@ -79,12 +81,6 @@ export const rhythmSchema = z.object({
 export type RhythmDay = z.infer<typeof rhythmDaySchema>;
 export type RhythmMedicine = z.infer<typeof rhythmMedicineSchema>;
 export type Rhythm = z.infer<typeof rhythmSchema>;
-
-const chapterMilestones = [50, 200, 500, 1000] as const;
-const partsOfDay = ["morning", "afternoon", "evening", "night"] as const;
-
-export type ChapterMilestone = (typeof chapterMilestones)[number];
-export type PartOfDay = (typeof partsOfDay)[number];
 
 export const chapterMilestoneSchema = z
   .union(chapterMilestones.map((value) => z.literal(value)))

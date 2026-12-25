@@ -1,4 +1,4 @@
-import { hasBasicTracking, hasImportedMedicines, type Badge } from "@capshug/contracts";
+import { hasBasicTracking, hasImportedMedicines } from "@capshug/contracts";
 import type {
   isMissedBy as missedBy,
   AchievementStore,
@@ -17,7 +17,7 @@ import {
   type LocalTables,
 } from "./local-tables.ts";
 
-function localAchievements(tables: LocalTables): AchievementStore<Badge> {
+function localAchievements(tables: LocalTables): AchievementStore {
   return {
     takenDoses: async () =>
       tables.doses
@@ -36,7 +36,7 @@ function localAchievements(tables: LocalTables): AchievementStore<Badge> {
   };
 }
 
-function localImports(tables: LocalTables): ImportStore<Badge> {
+function localImports(tables: LocalTables): ImportStore {
   return {
     receipt: async () => tables.receipt,
     async saveImport(_accountId, imported, importedMedicines, badges) {

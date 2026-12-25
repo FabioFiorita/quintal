@@ -1,10 +1,10 @@
-import { doseVerb } from "@capshug/contracts";
+import type { Report } from "@capshug/contracts";
 import { translator, type Locale } from "@capshug/i18n";
 import { extractText, getDocumentProxy } from "unpdf";
 import { expect, test } from "vitest";
 import { winAnsi } from "./pdf.pure.ts";
 import { reportPdf } from "./report-pdf.pure.ts";
-import { buildReport, type Report, type ReportMedicineFacts } from "./report.pure.ts";
+import { buildReport, type ReportMedicineFacts } from "./report.pure.ts";
 
 function medicine(index: number, name = `Remédio ${index}`): ReportMedicineFacts {
   return {
@@ -35,8 +35,7 @@ async function pagesOf(bytes: Uint8Array) {
 }
 
 function pdfIn(language: Locale, report: Report) {
-  return reportPdf(report, language, (key, values) => translator(language)(key, values), doseVerb)
-    .bytes;
+  return reportPdf(report, language, (key, values) => translator(language)(key, values)).bytes;
 }
 
 function reportWith(medicines: ReportMedicineFacts[]) {
