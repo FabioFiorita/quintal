@@ -1,6 +1,6 @@
 import { peopleSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { listPeople } from "../domain.ts";
 
 const route = createRoute({
@@ -11,7 +11,7 @@ const route = createRoute({
       description: "Who the account keeps medicines for",
       content: { "application/json": { schema: peopleSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

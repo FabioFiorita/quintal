@@ -14,8 +14,8 @@ import { organizeRequest } from "../ai.ts";
 import { getList, tagIdNamed } from "../domain.ts";
 import {
   aiContext,
-  aiErrorResponses,
-  errorResponses,
+  aiErrors,
+  errors,
   listParams,
   listRoutes,
   requireListChange,
@@ -32,12 +32,8 @@ const route = createRoute({
         "Short names, notes, links and tags to review, without writing any list items. Starts only when this month's AI requests cover every part",
       content: { "application/json": { schema: organizedItemsSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    429: aiErrorResponses[429],
-    503: aiErrorResponses[503],
+    ...errors(400, 401, 402, 404),
+    ...aiErrors(429, 503),
   },
 });
 

@@ -15,8 +15,8 @@ import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
   type ListsEnv,
   aiContext,
-  aiErrorResponses,
-  errorResponses,
+  aiErrors,
+  errors,
   listParams,
   listRoutes,
   requireListChange,
@@ -33,13 +33,8 @@ const route = createRoute({
         "The note's items added at the end of the list, or one item holding the note when the model couldn't read it",
       content: { "application/json": { schema: smartAddResultSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: aiErrorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 503),
+    ...aiErrors(429),
   },
 });
 
@@ -52,13 +47,8 @@ const previewRoute = createRoute({
       description: "Editable suggestions without writing any list items",
       content: { "application/json": { schema: itemPreviewSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: aiErrorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 503),
+    ...aiErrors(429),
   },
 });
 

@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { deleteItem } from "../domain.ts";
-import { errorResponses, itemParams, listRoutes, requireListChange } from "./shared.ts";
+import { errors, itemParams, listRoutes, requireListChange } from "./shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -8,11 +8,7 @@ const route = createRoute({
   request: { params: itemParams },
   responses: {
     204: { description: "Item deleted" },
-    401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(401, 402, 404, 429, 503),
   },
 });
 

@@ -3,7 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { subscriptionsContext } from "@quintal/subscriptions/server";
 import { readToday } from "../domain.ts";
 import { remindersStopFor } from "../../reminders/plan-ended.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -15,9 +15,7 @@ const route = createRoute({
         "The day's doses: pending and late ones grouped by time, then missed ones, then taken and skipped ones. Doses that passed their window are saved as missed first.",
       content: { "application/json": { schema: todaySchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    404: errorResponses[404],
+    ...errors(400, 401, 404),
   },
 });
 

@@ -1,7 +1,7 @@
 import { deviceParamsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { removeDevice } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { devicesContext } from "./shared.ts";
 
 const route = createRoute({
@@ -13,8 +13,7 @@ const route = createRoute({
       description:
         "The device gets no more reminders, as on sign out. Removing a device that isn't there also answers 204.",
     },
-    401: errorResponses[401],
-    429: errorResponses[429],
+    ...errors(401, 429),
   },
 });
 

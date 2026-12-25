@@ -1,6 +1,6 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { describeErrors, validatedRoutes } from "@quintal/api/server";
+import { errorAnswers, validatedRoutes } from "@quintal/api/server";
 import type { AuthDependencies } from "@quintal/auth/server";
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
@@ -62,12 +62,12 @@ export function oauthRoutes(
   });
 }
 
-export const oauthErrorResponses = describeErrors(oauthErrorSchema, {
+export const oauthErrors = errorAnswers(oauthErrorSchema, {
   400: "The request breaks the OAuth rules; error names which one",
   429: "Too many attempts from this address in the last minute",
 });
 
-export const assistantErrorResponses = describeErrors(apiErrorSchema, {
+export const assistantErrors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
   401: "Not signed in",
   402: "The account has no active subscription",

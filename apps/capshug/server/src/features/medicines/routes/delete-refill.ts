@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { deleteRefill } from "../domain.ts";
-import { errorResponses, medicineResponse, medicineRoutes, refillParams } from "./shared.ts";
+import { errors, medicineResponse, medicineRoutes, refillParams } from "./shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -10,11 +10,7 @@ const route = createRoute({
     200: medicineResponse(
       "Refill deleted; its quantity leaves the stock, which goes below 0 if doses already used it",
     ),
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(401, 402, 404, 429, 503),
   },
 });
 

@@ -8,6 +8,8 @@ const component = (name: string, hooks: number) =>
   `export function ${name}() {\n${"  useThing();\n".repeat(hooks)}  return null;\n}\n`;
 const thing = 'import { useThing } from "./thing.ts";\n';
 
+const table = 'const table = { 404: { description: "Not found" } };\n';
+
 const result = lint.apps({
   "web/src/helper-first.tsx":
     "function Row() {\n  return null;\n}\nexport function Table() {\n  return <Row />;\n}\n",
@@ -26,6 +28,8 @@ const result = lint.apps({
     "export const bumped = (item: { version: number }) => ({ ...item, version: item.version + 1 });\n",
   "web/src/read.ts":
     "export const same = (item: { version: number }, other: { version: number }) => item.version === other.version;\n",
+  "server/src/one-line-each.ts": `${table}export const responses = { 404: table[404] };\n`,
+  "server/src/one-call.ts": `${table}const errors = (status: 404) => ({ [status]: table[status] });\nexport const responses = { ...errors(404) };\n`,
 });
 
 const reported = (file: string) =>
@@ -38,6 +42,7 @@ test.each([
   ["hook-first.tsx", "Put Rows"],
   ["crowded.tsx", `Crowded calls ${maximumHooks + 1} hooks`],
   ["web/src/bumped.ts", "server's rule"],
+  ["one-line-each.ts", "...errors(400, 401)"],
 ])("refuses %s", (file, message) => {
   expect(reported(file)).toEqual([expect.stringContaining(message)]);
 });
@@ -49,6 +54,7 @@ test.each([
   "wiring.tsx",
   "client/src/bumped.ts",
   "read.ts",
+  "one-call.ts",
 ])("accepts %s", (file) => {
   expect(reported(file)).toEqual([]);
 });

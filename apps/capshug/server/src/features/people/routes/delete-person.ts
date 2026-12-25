@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { changeAlarmsOf, errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { changeAlarmsOf, errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { deletePerson } from "../domain.ts";
 
 const route = createRoute({
@@ -10,12 +10,7 @@ const route = createRoute({
     204: {
       description: "Person deleted for good, with their medicines, doses, stock and refills",
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 429, 503),
   },
 });
 

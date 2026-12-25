@@ -10,7 +10,7 @@ import {
   requireOwnerSubscription,
 } from "../../lists/routes/shared.ts";
 import { takeUploadLink, withoutAttribution } from "../domain.ts";
-import { assistantErrorResponses, assistantRoutes, assistantsContext } from "./shared.ts";
+import { assistantErrors, assistantRoutes, assistantsContext } from "./shared.ts";
 
 const route = createRoute({
   method: "put",
@@ -30,14 +30,7 @@ const route = createRoute({
       description: "The file is stored on the item",
       content: { "application/json": { schema: attachmentSchema.omit({ addedBy: true }) } },
     },
-    400: assistantErrorResponses[400],
-    402: assistantErrorResponses[402],
-    404: assistantErrorResponses[404],
-    409: assistantErrorResponses[409],
-    410: assistantErrorResponses[410],
-    413: assistantErrorResponses[413],
-    429: assistantErrorResponses[429],
-    503: assistantErrorResponses[503],
+    ...assistantErrors(400, 402, 404, 409, 410, 413, 429, 503),
   },
 });
 

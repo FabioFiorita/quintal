@@ -2,7 +2,7 @@ import { createMedicineSchema, timeZoneHeader, timeZoneSchema } from "@capshug/c
 import { createRoute, z } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createMedicine } from "../domain.ts";
-import { errorResponses, medicineResponse, medicineRoutes, medicinesContext } from "./shared.ts";
+import { errors, medicineResponse, medicineRoutes, medicinesContext } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -19,12 +19,7 @@ const route = createRoute({
   },
   responses: {
     201: medicineResponse("Medicine created with its schedules"),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 409, 429, 503),
   },
 });
 

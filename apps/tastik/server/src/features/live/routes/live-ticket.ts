@@ -2,7 +2,7 @@ import { liveTicketSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { liveTicket } from "../domain.ts";
 import { liveTickets } from "../ticket.ts";
-import { errorResponses, listParams, listRoutes } from "../../lists/routes/shared.ts";
+import { errors, listParams, listRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -13,8 +13,7 @@ const route = createRoute({
       description: "A ticket that opens the list's live connection for a minute",
       content: { "application/json": { schema: liveTicketSchema } },
     },
-    401: errorResponses[401],
-    404: errorResponses[404],
+    ...errors(401, 404),
   },
 });
 

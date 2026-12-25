@@ -1,7 +1,7 @@
 import { accountPreferencesSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { accountPreferences } from "../domain.ts";
-import { errorResponses, listRoutes } from "./shared.ts";
+import { errors, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -11,7 +11,7 @@ const route = createRoute({
       description: "How the account sorts its lists, and the list it had open last",
       content: { "application/json": { schema: accountPreferencesSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

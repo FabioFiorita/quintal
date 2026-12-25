@@ -3,7 +3,7 @@ import { jsonBody } from "@quintal/api/server";
 import { SubscriptionsError } from "@quintal/subscriptions/server";
 import { eligibleV4Import, v4ActiveListsSchema } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
-import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { accountRoutes, errors } from "../../lists/routes/shared.ts";
 import { importsContext, type ImportsBindings } from "./shared.ts";
 
 const route = createRoute({
@@ -15,10 +15,7 @@ const route = createRoute({
       description: "The owner's Simple and Stepper lists selected for free editing.",
       content: { "application/json": { schema: v4ActiveListsSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    429: errorResponses[429],
+    ...errors(400, 401, 402, 429),
   },
 });
 

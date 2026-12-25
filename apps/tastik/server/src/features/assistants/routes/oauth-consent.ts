@@ -6,11 +6,7 @@ import {
   requestedScope,
 } from "@tastik/contracts";
 import { clientAsking } from "../domain.ts";
-import {
-  assistantErrorResponses,
-  type AssistantsDependencies,
-  assistantsContext,
-} from "./shared.ts";
+import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
 import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
@@ -24,8 +20,7 @@ const route = createRoute({
       description: "The request is valid and waits for the person's choice",
       content: { "application/json": { schema: oauthConsentSchema } },
     },
-    400: assistantErrorResponses[400],
-    401: assistantErrorResponses[401],
+    ...assistantErrors(400, 401),
   },
 });
 

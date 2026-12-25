@@ -2,11 +2,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { approveOAuthConsentSchema, oauthDecisionSchema } from "@tastik/contracts";
 import { approveConsent } from "../domain.ts";
-import {
-  assistantErrorResponses,
-  type AssistantsDependencies,
-  assistantsContext,
-} from "./shared.ts";
+import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
 import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
@@ -20,9 +16,7 @@ const route = createRoute({
       description: "Where to send the browser, with a single-use code that expires in 5 minutes",
       content: { "application/json": { schema: oauthDecisionSchema } },
     },
-    400: assistantErrorResponses[400],
-    401: assistantErrorResponses[401],
-    429: assistantErrorResponses[429],
+    ...assistantErrors(400, 401, 429),
   },
 });
 

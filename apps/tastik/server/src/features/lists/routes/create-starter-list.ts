@@ -2,7 +2,7 @@ import { createStarterListSchema, listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createStarterList } from "../domain.ts";
-import { errorResponses, listRoutes, requireSubscribed } from "./shared.ts";
+import { errors, listRoutes, requireSubscribed } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -14,12 +14,7 @@ const route = createRoute({
         "The account's starter list from the first run, made once: a repeat returns the list made first",
       content: { "application/json": { schema: listDetailSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 409, 429, 503),
   },
 });
 

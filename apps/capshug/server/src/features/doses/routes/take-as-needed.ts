@@ -5,7 +5,7 @@ import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeAsNeeded } from "../domain.ts";
-import { errorResponses, medicineParams, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineParams, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -16,13 +16,7 @@ const route = createRoute({
     201: doseChangesResponse(
       "An as-needed dose taken with its amount, and its stock movement. Badges the account reached are earned. Sending the same id again returns the dose recorded first.",
     ),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 
