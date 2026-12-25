@@ -20,6 +20,8 @@
   },
   "dependencies": {
     "@quintal/api": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "zod": "catalog:"

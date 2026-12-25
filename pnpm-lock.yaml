@@ -2000,6 +2000,12 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../api
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../integrations
       '@quintal/ui':
         specifier: workspace:*
         version: link:../ui

@@ -1,6 +1,6 @@
 import { useKeptOnDevice } from "@quintal/api/client";
 import { useAccountLanguage } from "@quintal/auth/mobile";
-import type { useImportOffer } from "@quintal/import/mobile";
+import type { OldDataOffer } from "@quintal/import/mobile";
 import { reachedAccount, type OnboardingFlow } from "@quintal/onboarding/contracts";
 import { Loading } from "@quintal/ui/mobile";
 import { usePathname } from "expo-router";
@@ -46,10 +46,7 @@ export function EntryGate({
 }: EntryGateProps & {
   flow: OnboardingFlow;
   saved: ReturnType<typeof useSavedOnboarding>;
-  oldData: Pick<
-    ReturnType<typeof useImportOffer>,
-    "checking" | "offer" | "oldDataOnPhone" | "seen"
-  >;
+  oldData: OldDataOffer;
   newcomer: boolean | undefined;
   returningSkipsWelcome?: boolean;
 }) {

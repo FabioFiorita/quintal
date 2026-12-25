@@ -4,7 +4,7 @@ import { useMedicines, usePeople } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useAccountAiChoice } from "../ai-add/notice.ts";
-import { ImportSection } from "../import/screen.tsx";
+import { ImportSection } from "../import/screens.ts";
 import { SubscriptionSection } from "../paywall/screens.ts";
 import { useNotificationPermission } from "../reminders/permission.ts";
 import { remindersStatusText } from "../reminders/settings.tsx";

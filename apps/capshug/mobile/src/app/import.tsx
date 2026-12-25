@@ -1,1 +1,1 @@
-export { ImportScreen as default } from "../features/import/screen.tsx";
+export { ImportScreen as default } from "../features/import/screens.ts";

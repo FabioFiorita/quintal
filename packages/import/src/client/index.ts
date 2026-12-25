@@ -9,5 +9,6 @@ export {
   type ImportReport,
   type ImportScreenState,
   type OldDataChecked,
+  type ReadyOldData,
 } from "./offer.ts";
 export { oldStores, type OldMoveFlags, type OldStores } from "./stores.ts";

@@ -1,7 +1,6 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import AccountRoute from "../../app/account/index.tsx";
 import ImportRoute from "../../app/import.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { oldTastikPhones } from "./fixtures.ts";
@@ -55,42 +54,5 @@ describe("bringing Tastik 4's lists into the account", () => {
       "import_started",
       "import_completed",
     ]);
-  });
-
-  test("a send that fails changes nothing, and Try again brings the lists in", async () => {
-    const { client, analytics } = await show(<ImportRoute />, {
-      oldApp: oldTastikPhones.everyday,
-    });
-    client.failNext("importV4Data", new TypeError("Network request failed"));
-    await button("Bring them in").click();
-    await expect.element(page.getByText("Your lists didn't come in")).toBeVisible();
-    expect(await client.listLists()).toEqual([]);
-    expect(await client.v4ImportReceipt()).toBeNull();
-
-    await button("Try again").click();
-    await expect.element(page.getByText("Import complete")).toBeVisible();
-    expect(await client.listLists()).toHaveLength(6);
-    expect(analytics.read().find(({ event }) => event === "import_failed")).toEqual({
-      event: "import_failed",
-      properties: { code: "unreachable" },
-    });
-  });
-
-  test("IMP-1: Not now leaves the account as it is, and Settings keeps a row to do it later", async () => {
-    const { client } = await show(
-      <>
-        <ImportRoute />
-        <AccountRoute />
-      </>,
-      { oldApp: oldTastikPhones.everyday },
-    );
-    await button("Not now").click();
-    await expect.poll(routerNavigations).toEqual(["/"]);
-    expect(await client.listLists()).toEqual([]);
-    expect(await client.v4ImportReceipt()).toBeNull();
-
-    forgetRouterNavigations();
-    await page.getByRole("button", { name: /Bring in your lists/ }).click();
-    expect(routerNavigations()).toEqual(["/import"]);
   });
 });

@@ -1,62 +1,32 @@
-import { WelcomeBackFlow, type WelcomeBackWords } from "@quintal/import/mobile";
 import { ScenePanel } from "@quintal/onboarding/mobile";
-import { numbers } from "@tastik/i18n";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 import { Tally, useLanguage } from "../../ui/index.ts";
-import { useTastikImport } from "../import/offer.ts";
-import { importCounts } from "../import/screen.tsx";
+import { WelcomeBack } from "../import/screens.ts";
 import { OnboardingAccount } from "./account.tsx";
 
 export function WelcomeBackScreen() {
-  const { t, locale } = useLanguage();
-  const router = useRouter();
-  const { found } = useTastikImport({ enabled: false });
-  const held = found?.kind === "ready" ? found.summary : null;
-  const summary = held ? importCounts(t, numbers(locale), held) : [];
-  const words: WelcomeBackWords = {
-    title: t("welcomeBack.title"),
-    lead: t("welcomeBack.lead"),
-    proNote: t("welcomeBack.proNote"),
-    noteHeading: t("welcomeBack.noteHeading"),
-    noteParagraphs: [t("welcomeBack.noteOrigin"), t("welcomeBack.noteRebuild")],
-    signature: t("welcomeBack.signature"),
-    continue: t("welcomeBack.continue"),
-    signIn: t("onboarding.signIn"),
-    whatsNewTitle: t("welcomeBack.whatsNewTitle"),
-    whatsNewLead: t("welcomeBack.whatsNewLead"),
-    highlights: [
-      {
-        icon: "devices",
-        title: t("welcomeBack.highlightDevicesTitle"),
-        detail: t("welcomeBack.highlightDevicesDetail"),
-      },
-      {
-        icon: "shared",
-        title: t("welcomeBack.highlightSyncTitle"),
-        detail: t("welcomeBack.highlightSyncDetail"),
-      },
-      {
-        icon: "smartAdd",
-        title: t("welcomeBack.highlightAiTitle"),
-        detail: t("welcomeBack.highlightAiDetail"),
-      },
-    ],
-    createAccount: t("welcomeBack.createAccount"),
-    accountTitle: t("welcomeBack.accountTitle"),
-    accountSignInTitle: t("welcomeBack.accountSignInTitle"),
-    accountLead: t("welcomeBack.accountLead"),
-    back: t("onboarding.back"),
-    position: (position, total) => t("onboarding.position", { position, total }),
-  };
-
+  const { t } = useLanguage();
   return (
-    <WelcomeBackFlow
-      words={words}
-      summary={summary}
+    <WelcomeBack
       scene={<TallyScene />}
+      highlights={[
+        {
+          icon: "devices",
+          title: t("welcomeBack.highlightDevicesTitle"),
+          detail: t("welcomeBack.highlightDevicesDetail"),
+        },
+        {
+          icon: "shared",
+          title: t("welcomeBack.highlightSyncTitle"),
+          detail: t("welcomeBack.highlightSyncDetail"),
+        },
+        {
+          icon: "smartAdd",
+          title: t("welcomeBack.highlightAiTitle"),
+          detail: t("welcomeBack.highlightAiDetail"),
+        },
+      ]}
       Account={OnboardingAccount}
-      onSignIn={() => router.navigate("/sign-in")}
     />
   );
 }

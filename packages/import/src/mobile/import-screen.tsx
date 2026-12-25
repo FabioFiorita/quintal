@@ -11,11 +11,8 @@ import {
 import { useState } from "react";
 import { View } from "react-native";
 import type { ImportReport, ImportScreenState } from "../client/offer.ts";
-
-export interface ImportCount {
-  readonly label: string;
-  readonly value: string;
-}
+import { useImportLanguage } from "./language.ts";
+import type { ChangesInWords, ImportCount, LaterWords } from "./old-app.ts";
 
 export interface ImportReceiptView {
   readonly counts: readonly ImportCount[];
@@ -26,37 +23,10 @@ export interface ImportSent extends ImportReceiptView {
   readonly alreadyImported: boolean;
 }
 
-export interface ImportWords {
-  readonly offerTitle: string;
-  readonly offerBody: string;
-  readonly bringIn: string;
-  readonly notNow: string;
-  readonly bringing: string;
-  readonly bringingBody: string;
-  readonly doneTitle: string;
-  readonly doneBody: string;
-  readonly failedTitle: string;
-  readonly failedBody: string;
-  readonly tryAgain: string;
-  readonly continue: string;
-  readonly waitingTitle?: string;
-  readonly waitingBody?: string;
-  readonly receiptTitle: string;
-  readonly receiptBody: (importedOn: string) => string;
-  readonly adjusted: (count: number) => string;
-  readonly leftBehind: (count: number) => string;
-  readonly olderLater?: string;
-}
-
-export interface ImportScreenEvents {
-  onStarted?: () => void;
-  onCompleted?: (sent: ImportSent) => void;
-  onFailed?: (error: unknown) => void;
-}
-
 export function ImportScreen({
   state,
-  words,
+  beforeSending,
+  later,
   summary,
   report,
   note,
@@ -65,10 +35,10 @@ export function ImportScreen({
   send,
   onNotNow,
   onDone,
-  events = {},
 }: {
   state: ImportScreenState;
-  words: ImportWords;
+  beforeSending?: ChangesInWords;
+  later?: LaterWords;
   summary: readonly ImportCount[];
   report?: ImportReport;
   note?: string;
@@ -77,30 +47,35 @@ export function ImportScreen({
   send: () => Promise<ImportSent>;
   onNotNow: () => void;
   onDone: () => void;
-  events?: ImportScreenEvents;
 }) {
+  const { t, locale } = useImportLanguage();
+  const number = new Intl.NumberFormat(locale);
+  const older = olderLater ? later?.olderLater : undefined;
   const [step, setStep] = useState<Step>({ kind: "asking" });
+  const changed: ChangesInWords = {
+    adjusted: (count) =>
+      count === 1
+        ? t("import.adjustedOne")
+        : t("import.adjusted", { number: number.format(count) }),
+    leftBehind: (count) =>
+      count === 1
+        ? t("import.leftBehindOne")
+        : t("import.leftBehind", { number: number.format(count) }),
+  };
 
   function bringIn() {
     setStep({ kind: "sending" });
-    events.onStarted?.();
     send().then(
-      (sent) => {
-        setStep({ kind: "sent", sent });
-        events.onCompleted?.(sent);
-      },
-      (error: unknown) => {
-        setStep({ kind: "failed" });
-        events.onFailed?.(error);
-      },
+      (sent) => setStep({ kind: "sent", sent }),
+      () => setStep({ kind: "failed" }),
     );
   }
 
   if (step.kind === "sending") {
     return (
       <ActionScreen>
-        <Message title={words.bringing} body={words.bringingBody} />
-        <WaitingBar label={words.bringing} expected={expectedSend} />
+        <Message title={t("import.bringing")} body={t("import.bringingBody")} />
+        <WaitingBar label={t("import.bringing")} expected={expectedSend} />
         <Counts counts={summary} />
       </ActionScreen>
     );
@@ -111,15 +86,18 @@ export function ImportScreen({
     return (
       <ActionScreen>
         {sent.alreadyImported ? (
-          <Message title={words.receiptTitle} body={words.receiptBody(sent.importedOn)} />
+          <Message
+            title={t("import.receiptTitle")}
+            body={t("import.receiptBody", { date: sent.importedOn })}
+          />
         ) : (
-          <Message title={words.doneTitle} body={words.doneBody} />
+          <Message title={t("import.doneTitle")} body={t("import.doneBody")} />
         )}
         <Counts counts={sent.counts} />
         {sent.alreadyImported ? null : (
-          <Notes words={words} report={report} note={note} olderLater={olderLater} />
+          <Notes words={changed} report={report} note={note} older={older} />
         )}
-        <MainAction label={words.continue} onPress={onDone} />
+        <MainAction label={t("import.continue")} onPress={onDone} />
       </ActionScreen>
     );
   }
@@ -127,53 +105,58 @@ export function ImportScreen({
   if (step.kind === "failed") {
     return (
       <ActionScreen>
-        <Message title={words.failedTitle} body={words.failedBody} />
-        <MainAction label={words.tryAgain} onPress={bringIn} />
-        <SecondaryAction label={words.notNow} onPress={onNotNow} />
+        <Message title={t("import.failedTitle")} body={t("import.failedBody")} />
+        <MainAction label={t("import.tryAgain")} onPress={bringIn} />
+        <SecondaryAction label={t("import.notNow")} onPress={onNotNow} />
       </ActionScreen>
     );
   }
 
   if (state === "receipt") {
-    if (!receipt) return <Loading label={words.receiptTitle} />;
+    if (!receipt) return <Loading label={t("import.receiptTitle")} />;
     return (
       <ActionScreen>
-        <Message title={words.receiptTitle} body={words.receiptBody(receipt.importedOn)} />
+        <Message
+          title={t("import.receiptTitle")}
+          body={t("import.receiptBody", { date: receipt.importedOn })}
+        />
         <Counts counts={receipt.counts} />
-        <Notes words={words} report={undefined} note={undefined} olderLater={olderLater} />
-        <MainAction label={words.continue} onPress={onDone} />
+        {older ? <Text variant="quiet">{older}</Text> : null}
+        <MainAction label={t("import.continue")} onPress={onDone} />
       </ActionScreen>
     );
   }
 
   if (state === "waiting") {
-    if (!words.waitingTitle || !words.waitingBody) return null;
+    if (!later) throw new Error("Old data that waits needs the app's words for later.");
     return (
       <ActionScreen>
-        <Message title={words.waitingTitle} body={words.waitingBody} />
+        <Message title={later.title} body={later.body} />
         <Counts counts={summary} />
-        <MainAction label={words.continue} onPress={onDone} />
+        <MainAction label={t("import.continue")} onPress={onDone} />
       </ActionScreen>
     );
   }
 
   return (
     <ActionScreen>
-      <Message title={words.offerTitle} body={words.offerBody} />
+      <Message title={t("import.offerTitle")} body={t("import.offerBody")} />
       <Counts counts={summary} />
-      <Notes words={words} report={report} note={note} olderLater={olderLater} />
-      <MainAction label={words.bringIn} onPress={bringIn} />
-      <SecondaryAction label={words.notNow} onPress={onNotNow} />
+      <Notes words={beforeSending ?? changed} report={report} note={note} older={older} />
+      <MainAction label={t("import.bringIn")} onPress={bringIn} />
+      <SecondaryAction label={t("import.notNow")} onPress={onNotNow} />
     </ActionScreen>
   );
 }
 
-function Counts({ counts }: { counts: readonly ImportCount[] }) {
+export function Counts({ counts }: { counts: readonly ImportCount[] }) {
+  const { locale } = useImportLanguage();
+  const number = new Intl.NumberFormat(locale);
   if (counts.length === 0) return null;
   return (
     <Rows>
       {counts.map(({ label, value }) => (
-        <InfoRow key={label} label={label} value={value} />
+        <InfoRow key={label} label={label} value={number.format(value)} />
       ))}
     </Rows>
   );
@@ -183,22 +166,22 @@ function Notes({
   words,
   report,
   note,
-  olderLater,
+  older,
 }: {
-  words: ImportWords;
+  words: ChangesInWords;
   report: ImportReport | undefined;
   note: string | undefined;
-  olderLater: boolean;
+  older: string | undefined;
 }) {
   const adjusted = report?.adjusted ?? 0;
   const leftBehind = report?.leftBehind ?? 0;
-  if (adjusted === 0 && leftBehind === 0 && !note && !olderLater) return null;
+  if (adjusted === 0 && leftBehind === 0 && !note && !older) return null;
   return (
     <View className="gap-2">
       {adjusted > 0 ? <Text variant="quiet">{words.adjusted(adjusted)}</Text> : null}
       {leftBehind > 0 ? <Text variant="quiet">{words.leftBehind(leftBehind)}</Text> : null}
       {note ? <Text variant="quiet">{note}</Text> : null}
-      {olderLater ? <Text variant="quiet">{words.olderLater}</Text> : null}
+      {older ? <Text variant="quiet">{older}</Text> : null}
     </View>
   );
 }

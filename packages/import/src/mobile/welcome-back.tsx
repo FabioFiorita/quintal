@@ -2,19 +2,20 @@ import {
   ActionScreen,
   Icon,
   IconButton,
-  InfoRow,
   MainAction,
   Rise,
-  Rows,
   SecondaryAction,
   StepBar,
   StepRow,
   Text,
   type IconName,
 } from "@quintal/ui/mobile";
+import { useRouter } from "expo-router";
 import { useState, type ComponentType, type ReactNode } from "react";
 import { Keyboard, View } from "react-native";
-import type { ImportCount } from "./import-screen.tsx";
+import { Counts } from "./import-screen.tsx";
+import { useImportLanguage } from "./language.ts";
+import type { ImportCount, LaterWords } from "./old-app.ts";
 
 export type WelcomeBackAccountMode = "signUp" | "signIn";
 
@@ -24,45 +25,30 @@ export interface WelcomeBackHighlight {
   readonly detail: string;
 }
 
-export interface WelcomeBackWords {
-  readonly title: string;
-  readonly lead: string;
-  readonly proNote?: string;
-  readonly noteHeading: string;
-  readonly noteParagraphs: readonly string[];
-  readonly signature: string;
-  readonly continue: string;
-  readonly signIn: string;
-  readonly whatsNewTitle: string;
-  readonly whatsNewLead: string;
-  readonly highlights: readonly WelcomeBackHighlight[];
-  readonly createAccount: string;
-  readonly accountTitle: string;
-  readonly accountSignInTitle: string;
-  readonly accountLead: string;
-  readonly back: string;
-  readonly position: (position: number, total: number) => string;
+export interface WelcomeBackProps {
+  scene: ReactNode;
+  highlights: readonly WelcomeBackHighlight[];
+  Account: ComponentType<{
+    mode: WelcomeBackAccountMode;
+    onModeChange: (mode: WelcomeBackAccountMode) => void;
+  }>;
 }
 
 type Step = 0 | 1 | 2;
 const stepCount = 3;
 
 export function WelcomeBackFlow({
-  words,
-  summary = [],
+  counts,
+  later,
   scene,
+  highlights,
   Account,
-  onSignIn,
-}: {
-  words: WelcomeBackWords;
-  summary?: readonly ImportCount[];
-  scene?: ReactNode;
-  Account: ComponentType<{
-    mode: WelcomeBackAccountMode;
-    onModeChange: (mode: WelcomeBackAccountMode) => void;
-  }>;
-  onSignIn: () => void;
+}: WelcomeBackProps & {
+  counts: readonly ImportCount[];
+  later: LaterWords | undefined;
 }) {
+  const { t } = useImportLanguage();
+  const router = useRouter();
   const [step, setStep] = useState<Step>(0);
   const [accountMode, setAccountMode] = useState<WelcomeBackAccountMode>("signUp");
 
@@ -75,10 +61,18 @@ export function WelcomeBackFlow({
     step === 0 ? undefined : (
       <StepRow
         left={
-          <IconButton icon="back" label={words.back} onPress={() => goTo(step === 2 ? 1 : 0)} />
+          <IconButton
+            icon="back"
+            label={t("onboarding.back")}
+            onPress={() => goTo(step === 2 ? 1 : 0)}
+          />
         }
       >
-        <StepBar position={step} count={stepCount} label={words.position(step + 1, stepCount)} />
+        <StepBar
+          position={step}
+          count={stepCount}
+          label={t("onboarding.position", { position: `${step + 1}`, total: `${stepCount}` })}
+        />
       </StepRow>
     );
 
@@ -86,27 +80,26 @@ export function WelcomeBackFlow({
     return (
       <ActionScreen scrollKey={step}>
         <View key={step} className="gap-5">
-          {scene ? <Rise order={0}>{scene}</Rise> : null}
+          <Rise order={0}>{scene}</Rise>
           <Rise order={1}>
             <View className="gap-2">
-              <Text variant="title">{words.title}</Text>
-              <Text variant="quiet">{words.lead}</Text>
+              <Text variant="title">{t("welcomeBack.title")}</Text>
+              <Text variant="quiet">{later?.welcomeLead ?? t("welcomeBack.lead")}</Text>
             </View>
           </Rise>
           <Rise order={2}>
             <View className="gap-3">
-              <SummaryCard summary={summary} />
-              {words.proNote ? <ProNotice note={words.proNote} /> : null}
-              <FounderNote
-                heading={words.noteHeading}
-                paragraphs={words.noteParagraphs}
-                signature={words.signature}
-              />
+              <Counts counts={counts} />
+              <ProNotice note={t("welcomeBack.proNote")} />
+              <FounderNote />
             </View>
           </Rise>
         </View>
-        <MainAction label={words.continue} onPress={() => goTo(1)} />
-        <SecondaryAction label={words.signIn} onPress={onSignIn} />
+        <MainAction label={t("welcomeBack.continue")} onPress={() => goTo(1)} />
+        <SecondaryAction
+          label={t("onboarding.signIn")}
+          onPress={() => router.navigate("/sign-in")}
+        />
       </ActionScreen>
     );
   }
@@ -117,27 +110,28 @@ export function WelcomeBackFlow({
         <View key={step} className="gap-5">
           <Rise order={0}>
             <View className="gap-2">
-              <Text variant="title">{words.whatsNewTitle}</Text>
-              <Text variant="quiet">{words.whatsNewLead}</Text>
+              <Text variant="title">{t("welcomeBack.whatsNewTitle")}</Text>
+              <Text variant="quiet">{t("welcomeBack.whatsNewLead")}</Text>
             </View>
           </Rise>
           <Rise order={1}>
-            <Highlights highlights={words.highlights} />
+            <Highlights highlights={highlights} />
           </Rise>
         </View>
-        <MainAction label={words.createAccount} onPress={() => goTo(2)} />
+        <MainAction label={t("welcomeBack.createAccount")} onPress={() => goTo(2)} />
       </ActionScreen>
     );
   }
 
-  const heading = accountMode === "signIn" ? words.accountSignInTitle : words.accountTitle;
+  const heading =
+    accountMode === "signIn" ? t("welcomeBack.accountSignInTitle") : t("welcomeBack.accountTitle");
   return (
     <ActionScreen scrollKey={step} header={header}>
       <View key={step} className="gap-5">
         <Rise order={0}>
           <View className="gap-2">
             <Text variant="title">{heading}</Text>
-            <Text variant="quiet">{words.accountLead}</Text>
+            <Text variant="quiet">{later?.accountLead ?? t("welcomeBack.accountLead")}</Text>
           </View>
         </Rise>
         <Rise order={1}>
@@ -145,17 +139,6 @@ export function WelcomeBackFlow({
         </Rise>
       </View>
     </ActionScreen>
-  );
-}
-
-function SummaryCard({ summary }: { summary: readonly ImportCount[] }) {
-  if (summary.length === 0) return null;
-  return (
-    <Rows>
-      {summary.map(({ label, value }) => (
-        <InfoRow key={label} label={label} value={value} />
-      ))}
-    </Rows>
   );
 }
 
@@ -172,22 +155,14 @@ function ProNotice({ note }: { note: string }) {
   );
 }
 
-function FounderNote({
-  heading,
-  paragraphs,
-  signature,
-}: {
-  heading: string;
-  paragraphs: readonly string[];
-  signature: string;
-}) {
+function FounderNote() {
+  const { t } = useImportLanguage();
   return (
     <View className="gap-3 rounded-2xl border border-border bg-card p-4">
-      <Text variant="section">{heading}</Text>
-      {paragraphs.map((paragraph) => (
-        <Text key={paragraph}>{paragraph}</Text>
-      ))}
-      <Text variant="label">{signature}</Text>
+      <Text variant="section">{t("welcomeBack.noteHeading")}</Text>
+      <Text>{t("welcomeBack.noteOrigin")}</Text>
+      <Text>{t("welcomeBack.noteRebuild")}</Text>
+      <Text variant="label">{t("welcomeBack.signature")}</Text>
     </View>
   );
 }

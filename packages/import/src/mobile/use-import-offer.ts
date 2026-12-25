@@ -1,10 +1,4 @@
-import {
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type UseQueryOptions,
-  type UseQueryResult,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 import { firstAnswerPending } from "@quintal/ui/queries";
 import { recordCheckOnce, type ImportOnDevice } from "../client/device.ts";
@@ -15,6 +9,7 @@ import {
   type ImportAnswer,
   type OldDataChecked,
 } from "../client/offer.ts";
+import type { ImportReceipt, OldApp } from "./old-app.ts";
 
 export const importQueryKey = ["quintal", "import"] as const;
 const foundKey = [...importQueryKey, "found"] as const;
@@ -76,19 +71,22 @@ function useRecordedCheck(
   });
 }
 
-export function useImportOffer<Payload, Summary, Receipt, Key extends readonly unknown[]>({
+export function useImportOffer<
+  Payload,
+  Summary,
+  Receipt extends ImportReceipt,
+  Key extends readonly unknown[],
+>({
   accountId,
   find,
   device,
   receipt,
-  importedAt,
   record,
 }: {
   accountId: string | undefined;
   find: () => Promise<FoundOldData<Payload, Summary>>;
   device: ImportOnDevice;
-  receipt: UseQueryOptions<Receipt, Error, Receipt, Key>;
-  importedAt: (receipt: Receipt) => string | null;
+  receipt: OldApp<Payload, Summary, Receipt, Key>["receipt"];
   record: (event: ImportEvent) => void;
 }) {
   const queryClient = useQueryClient();
@@ -114,7 +112,7 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
   });
   const offer = importOffer({
     found: kind,
-    importedAt: server.data === undefined ? undefined : importedAt(server.data),
+    importedAt: server.data === undefined ? undefined : (server.data?.importedAt ?? null),
     answer,
     firstOpenedAt: firstOpened.data,
     now: openedAt,
@@ -135,3 +133,8 @@ export function useImportOffer<Payload, Summary, Receipt, Key extends readonly u
     remember: (next: ImportAnswer) => remember.mutateAsync(next),
   };
 }
+
+export type OldDataOffer = Pick<
+  ReturnType<typeof useImportOffer>,
+  "checking" | "offer" | "oldDataOnPhone" | "seen"
+>;

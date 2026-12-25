@@ -14,7 +14,7 @@ import {
 } from "@quintal/phone";
 import { useQuery } from "@tanstack/react-query";
 import { firstAnswerPending } from "../../ui/index.ts";
-import { useTastikImport } from "../import/offer.ts";
+import { useTastikImport } from "../import/screens.ts";
 
 export function EntryGate({ account, children }: EntryGateProps) {
   const ready = account?.emailVerified === true;

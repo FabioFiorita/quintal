@@ -1,31 +1,26 @@
 import { InfoRow, LinkRow } from "@quintal/ui/mobile";
 import type { ImportOffer } from "../client/offer.ts";
-
-export interface ImportRowWords {
-  readonly offer: string;
-  readonly offerDetail: string;
-  readonly waiting?: string;
-  readonly waitingDetail?: string;
-  readonly imported: string;
-}
+import { useImportLanguage } from "./language.ts";
+import type { LaterWords } from "./old-app.ts";
 
 export function ImportRow({
   row,
-  words,
+  later,
   importedOn,
   onOpen,
 }: {
   row: ImportOffer["row"];
-  words: ImportRowWords;
+  later: LaterWords | undefined;
   importedOn: string | undefined;
   onOpen: () => void;
 }) {
+  const { t } = useImportLanguage();
   if (row === null) return null;
   if (row === "offer") {
-    return <LinkRow label={words.offer} detail={words.offerDetail} onPress={onOpen} />;
+    return <LinkRow label={t("import.row")} detail={t("import.rowDetail")} onPress={onOpen} />;
   }
   if (row === "waiting") {
-    return words.waiting ? <InfoRow label={words.waiting} detail={words.waitingDetail} /> : null;
+    return later ? <InfoRow label={later.row} detail={later.rowDetail} /> : null;
   }
-  return <InfoRow label={words.imported} value={importedOn} />;
+  return <InfoRow label={t("import.rowImported")} value={importedOn} />;
 }

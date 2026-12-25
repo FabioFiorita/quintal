@@ -7,7 +7,7 @@ import {
 } from "@quintal/phone";
 import { createContext, use, useState } from "react";
 import { ErrorState, useLanguage } from "../../ui/index.ts";
-import { useCapshugImport } from "../import/offer.ts";
+import { useCapshugImport } from "../import/screens.ts";
 import { useMakeFirstMedicine } from "../onboarding/first-medicine.ts";
 import { useAccessQueries } from "./gate.ts";
 
