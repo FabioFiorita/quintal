@@ -45,6 +45,15 @@ function phrasesInSwift(swift: string) {
     .sort();
 }
 
+const onlyInTheApp = /^#if canImport\(ExpoModulesCore\) \|\| CHECK_APP_SWIFT$.*?^#endif$/gms;
+
+/** The actions a Swift file gives the widget that open the app or that Siri offers. */
+export function actionsInWidget(swift: string, siri: readonly string[]) {
+  return [...swift.replace(onlyInTheApp, "").matchAll(/struct (\w+): ([\w, ]+)/g)]
+    .filter(([, name = "", kinds = ""]) => /\bOpenIntent\b/.test(kinds) || siri.includes(name))
+    .map(([, name]) => name);
+}
+
 /** The tests every phone app's own app.config.spec.ts runs. What only one app sets up stays there. */
 export function phoneConfigTests({ app, mobile, config, strings, shortcuts }: TestedPhone) {
   const widget = new URL("targets/widget/", mobile);
@@ -105,12 +114,21 @@ export function phoneConfigTests({ app, mobile, config, strings, shortcuts }: Te
     expect(siri).toContain(`@objc(${shortcuts})`);
   });
 
-  test("the widget opens the app's pages through its router", () => {
+  test("the widget opens the app's pages through its router, and Siri's actions run only in the app", () => {
+    const actions = [...read("_shared/Siri.swift").matchAll(/intent: (\w+)\(/g)].map(
+      ([, action]) => action ?? "",
+    );
     const files = readdirSync(widget, { recursive: true }).map(String);
-    for (const file of files.filter((name) => name.endsWith(".swift")))
+    for (const file of files.filter((name) => name.endsWith(".swift"))) {
+      const swift = read(file);
       expect(
-        read(file),
+        swift,
         `${file}: iOS refuses OpenURLIntent with the app's own scheme ("launch is prohibited"); open a page with RequestedPages.open from @quintal/apple instead`,
       ).not.toContain("OpenURLIntent");
+      expect(
+        actionsInWidget(swift, actions),
+        `${file}: iOS runs an action the widget also has inside the widget while the app is closed, so the page never opens. Move these to _shared/Siri.swift, inside its #if`,
+      ).toEqual([]);
+    }
   });
 }

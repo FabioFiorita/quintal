@@ -37,28 +37,17 @@ test("SYS-1: the Next medicine widget reads the app's App Group and session, and
   expect(swift).toContain(`: "${appGroup}"`);
   expect(swift).toContain(`static let sessionKey = "${sessionKey}"`);
   const theme = mobileTokens(readFileSync(new URL("./src/ui/theme.css", import.meta.url), "utf8"));
-  for (const variant of [theme.light, theme.dark]) {
-    const [red, green, blue] = (variant.get("--primary")?.value.match(/[0-9a-f]{2}/gi) ?? []).map(
-      (pair) => Number.parseInt(pair, 16),
+  const color = (name: string) => {
+    const [light, dark] = [theme.light.get(name), theme.dark.get(name)].map((token) =>
+      token?.value.replace("#", "0x"),
     );
-    expect(
-      swift,
-      "The widget's Take button uses the app's violet, --primary in src/ui/theme.css, in light and dark",
-    ).toContain(
-      `static let violet = Color(red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255)`,
-    );
-  }
-  const rgb = (hex: string | undefined) => {
-    const [red, green, blue] = (hex?.match(/[0-9a-f]{2}/gi) ?? []).map((pair) =>
-      Number.parseInt(pair, 16),
-    );
-    return `red: ${red} / 255, green: ${green} / 255, blue: ${blue} / 255`;
+    return `Color(light: ${light}, dark: ${dark})`;
   };
-  expect(
-    swift,
-    "The widgets word a running-low stock in --running-low from src/ui/theme.css, light and dark",
-  ).toContain(
-    `traits.userInterfaceStyle == .dark\n        ? UIColor(${rgb(theme.dark.get("--running-low")?.value)}, alpha: 1)\n        : UIColor(${rgb(theme.light.get("--running-low")?.value)}, alpha: 1)`,
+  expect(swift, "The widget's Take button uses the app's violet in light and dark").toContain(
+    `static let violet = ${color("--primary")}`,
+  );
+  expect(swift, "The widgets word a running-low stock in the app's colour for it").toContain(
+    `static let runningLow = ${color("--running-low")}`,
   );
   const islandViolet = theme.dark.get("--selected")?.value;
   expect(
@@ -81,7 +70,7 @@ test("SYS-1: the Next medicine widget reads the app's App Group and session, and
 test("SYS-8: a medicine tapped in Spotlight opens Capshug on its page through the app's router", () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
   expect(
-    read("./targets/widget/_shared/MedicineEntity.swift"),
+    read("./targets/widget/_shared/Siri.swift"),
     "OpenMedicineIntent hands /medicines/<id> to the app's router with RequestedPages from @quintal/apple",
   ).toContain('RequestedPages.open("/medicines/\\(target.id)")');
   expect(

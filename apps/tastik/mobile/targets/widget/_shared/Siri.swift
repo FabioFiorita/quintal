@@ -256,7 +256,7 @@ struct MoveCardIntent: AppIntent {
     try await Siri.change(chosen, on: list, to: ItemEdit(stage: stage))
     return .result(
       dialog: Siri.dialog(
-        "siri.itemNow", chosen.name, Siri.text("widget.stage.\(stage.rawValue)")))
+        "siri.itemNow", chosen.name, words("widget.stage.\(stage.rawValue)")))
   }
 }
 

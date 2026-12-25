@@ -92,13 +92,12 @@ private struct StockLines: View {
   private func leftText(_ stock: Double) -> String {
     let amount = max(stock, 0)
     guard let unit = medicine.stockUnit, stockUnits.contains(unit) else {
-      return String(format: String(localized: "widget.left"), amount.formatted())
+      return words("widget.left", [amount.formatted()])
     }
     let portuguese = Bundle.main.preferredLocalizations.first?.hasPrefix("pt") == true
     let one = portuguese ? amount < 2 : amount == 1
-    let word = Bundle.main.localizedString(
-      forKey: "widget.unit.\(unit)\(one ? "One" : "")", value: nil, table: nil)
-    return String(format: String(localized: "widget.amountLeft"), amount.formatted(), word)
+    return words(
+      "widget.amountLeft", [amount.formatted(), words("widget.unit.\(unit)\(one ? "One" : "")")])
   }
 
   private func runsOutText(_ runsOut: RunsOut) -> String {
@@ -106,8 +105,7 @@ private struct StockLines: View {
     case .ranOut: String(localized: "widget.ranOut")
     case .today: String(localized: "widget.runsOutToday")
     case .tomorrow: String(localized: "widget.runsOutTomorrow")
-    case let .inDays(days):
-      String(format: String(localized: "widget.runsOutInDays"), String(days))
+    case let .inDays(days): words("widget.runsOutInDays", [String(days)])
     }
   }
 }
