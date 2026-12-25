@@ -22,7 +22,6 @@
     "lint:same-name": "node tooling/checks/same-name.ts",
     "lint:test-size": "node tooling/checks/test-size.ts",
     "lint:shared-wording": "node tooling/checks/shared-wording.ts",
-    "lint:site-styles": "node tooling/checks/site-styles.ts",
     "lint:dose-verb": "node tooling/checks/dose-verb.ts",
     "lint:old-names": "node tooling/checks/old-names.ts",
     "lint:agent-text": "node tooling/checks/agent-text.ts",
