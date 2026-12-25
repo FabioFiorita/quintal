@@ -7,7 +7,7 @@ import {
 import { createRoute, z } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateReminderPreferences } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { preferencesContext } from "./shared.ts";
 
 const route = createRoute({
@@ -29,9 +29,7 @@ const route = createRoute({
         "The preferences after the change; fields left out keep their value. Works without a subscription, so anyone can turn a reminder off.",
       content: { "application/json": { schema: reminderPreferencesSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    429: errorResponses[429],
+    ...errors(400, 401, 429),
   },
 });
 

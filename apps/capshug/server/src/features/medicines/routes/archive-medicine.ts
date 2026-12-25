@@ -2,7 +2,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { archiveMedicine } from "../domain.ts";
 import {
   changeAlarms,
-  errorResponses,
+  errors,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -14,12 +14,7 @@ const route = createRoute({
   request: { params: medicineParams },
   responses: {
     200: medicineResponse("Medicine archived with its history; any pause ends now"),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 429, 503),
   },
 });
 

@@ -2,7 +2,7 @@ import { reportPdfQuerySchema } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { createRoute, z } from "@hono/zod-openapi";
 import { readReportPdf } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -14,11 +14,7 @@ const route = createRoute({
         "The report for a doctor as a PDF in the asked language: the period, the share of doses taken on time with each count, and every medicine with its schedules and counts.",
       content: { "application/pdf": { schema: z.string().openapi({ format: "binary" }) } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 503),
   },
 });
 

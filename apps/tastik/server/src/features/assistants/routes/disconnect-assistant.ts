@@ -1,10 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { disconnectAssistant } from "../domain.ts";
-import {
-  assistantErrorResponses,
-  type AssistantsDependencies,
-  assistantsContext,
-} from "./shared.ts";
+import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
 import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
@@ -15,9 +11,7 @@ const route = createRoute({
   request: { params: z.object({ assistantId: z.string() }) },
   responses: {
     204: { description: "Disconnected" },
-    401: assistantErrorResponses[401],
-    404: assistantErrorResponses[404],
-    429: assistantErrorResponses[429],
+    ...assistantErrors(401, 404, 429),
   },
 });
 

@@ -5,7 +5,7 @@ import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeDoses } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { clearResolvedReminders, doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -16,13 +16,7 @@ const route = createRoute({
     200: doseChangesResponse(
       "One dose or every dose of a time group taken, each with a stock movement. Stock stops at 0; a dose taken early is accepted. Badges the account reached are earned. A silent push clears their reminders on the account's devices.",
     ),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 

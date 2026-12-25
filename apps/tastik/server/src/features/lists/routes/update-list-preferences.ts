@@ -2,7 +2,7 @@ import { listPreferencesSchema, updateListPreferencesSchema } from "@tastik/cont
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateListPreferences } from "../domain.ts";
-import { errorResponses, listParams, listRoutes } from "./shared.ts";
+import { errors, listParams, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -13,10 +13,7 @@ const route = createRoute({
       description: "How this account now sorts and filters the list",
       content: { "application/json": { schema: listPreferencesSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(400, 401, 404, 429),
   },
 });
 

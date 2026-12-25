@@ -1,7 +1,7 @@
 import { receivedInvitationsSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { receivedInvitations } from "../domain.ts";
-import { errorResponses, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
+import { errors, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -12,7 +12,7 @@ const route = createRoute({
         "Invitations to this account's email address, oldest first; empty until the address is verified",
       content: { "application/json": { schema: receivedInvitationsSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

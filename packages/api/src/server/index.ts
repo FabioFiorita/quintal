@@ -9,5 +9,5 @@ export { requireAppVersion } from "./routes/app-version.ts";
 export { perConnection, rateLimits, type RateLimiter } from "./rate-limits.ts";
 export { guardedRoutes } from "./routes/guards.ts";
 export { healthRoute } from "./routes/health.ts";
-export { describeErrors, jsonBody, validatedRoutes } from "./routes/shared.ts";
+export { describeErrors, errorAnswers, jsonBody, validatedRoutes } from "./routes/shared.ts";
 export { requestTask } from "./routes/task.ts";

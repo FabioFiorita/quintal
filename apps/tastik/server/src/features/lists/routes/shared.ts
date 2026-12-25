@@ -13,7 +13,7 @@ import type { AiContext } from "@quintal/ai/server";
 import type { Context, MiddlewareHandler } from "hono";
 import { defineMiddleware } from "hono/handler";
 import {
-  describeErrors,
+  errorAnswers,
   guardedRoutes,
   requireAccount,
   validatedRoutes,
@@ -82,7 +82,7 @@ export const attachmentParams = z.object({
   attachmentId: z.string(),
 });
 
-export const errorResponses = describeErrors(apiErrorSchema, {
+export const errors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, or the item's kind doesn't belong in the list",
   401: "Not signed in",
   402: "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
@@ -94,7 +94,7 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   503: "The subscription couldn't be checked; try again",
 });
 
-export const aiErrorResponses = describeErrors(apiErrorWithAiSchema, {
+export const aiErrors = errorAnswers(apiErrorWithAiSchema, {
   429: "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
   503: "The subscription couldn't be checked, or the model failed (ai_failed); try again",
 });

@@ -36,6 +36,18 @@ export function describeErrors<Schema extends z.ZodType, Status extends number>(
   return responses;
 }
 
+export function errorAnswers<Schema extends z.ZodType, Status extends number>(
+  schema: Schema,
+  descriptions: Record<Status, string>,
+) {
+  const responses = describeErrors(schema, descriptions);
+  return <Answered extends Status>(...statuses: Answered[]) =>
+    Object.fromEntries(statuses.map((status) => [status, responses[status]])) as Pick<
+      typeof responses,
+      Answered
+    >;
+}
+
 export const jsonBody = <Schema extends z.ZodType>(schema: Schema) => ({
   required: true,
   content: { "application/json": { schema } },

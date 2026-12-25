@@ -3,7 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { invite } from "../domain.ts";
 import {
-  errorResponses,
+  errors,
   listParams,
   listRoutes,
   requireSubscribed,
@@ -20,14 +20,7 @@ const route = createRoute({
         "Invitation made and emailed in the inviter's language; inviting the same address again returns the first invitation without a second email",
       content: { "application/json": { schema: invitationSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    403: errorResponses[403],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 403, 404, 409, 429, 503),
   },
 });
 

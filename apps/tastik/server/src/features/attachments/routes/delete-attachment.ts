@@ -2,7 +2,7 @@ import { createRoute } from "@hono/zod-openapi";
 import {
   attachmentParams,
   attachmentsContext,
-  errorResponses,
+  errors,
   listRoutes,
   requireListChange,
 } from "../../lists/routes/shared.ts";
@@ -14,11 +14,7 @@ const route = createRoute({
   request: { params: attachmentParams },
   responses: {
     204: { description: "The attachment is gone for everyone; the stored file is removed later" },
-    401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(401, 402, 404, 429, 503),
   },
 });
 

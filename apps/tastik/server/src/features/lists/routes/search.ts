@@ -1,7 +1,7 @@
 import { searchQuerySchema, searchResultsSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { search } from "../domain.ts";
-import { errorResponses, listRoutes } from "./shared.ts";
+import { errors, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -12,8 +12,7 @@ const route = createRoute({
       description: "Lists, tags and items that match, up to the result limit",
       content: { "application/json": { schema: searchResultsSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
+    ...errors(400, 401),
   },
 });
 

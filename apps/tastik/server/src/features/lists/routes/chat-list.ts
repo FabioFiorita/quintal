@@ -4,13 +4,7 @@ import { generateForAccount } from "@quintal/ai/server";
 import { jsonBody } from "@quintal/api/server";
 import { listChatRequest } from "../ai.ts";
 import { ensureRoomForList } from "../domain.ts";
-import {
-  aiContext,
-  aiErrorResponses,
-  errorResponses,
-  listRoutes,
-  requireSubscribed,
-} from "./shared.ts";
+import { aiContext, aiErrors, errors, listRoutes, requireSubscribed } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,12 +17,8 @@ const route = createRoute({
       description: "The list so far, what to say back, and answers to tap",
       content: { "application/json": { schema: listReplySchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    409: errorResponses[409],
-    429: aiErrorResponses[429],
-    503: aiErrorResponses[503],
+    ...errors(400, 401, 402, 409),
+    ...aiErrors(429, 503),
   },
 });
 

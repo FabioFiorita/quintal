@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { removeCollaborator } from "../domain.ts";
-import { errorResponses, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
+import { errors, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -8,10 +8,7 @@ const route = createRoute({
   request: { params: z.object({ listId: z.string(), accountId: z.string() }) },
   responses: {
     204: { description: "The editor no longer has the list" },
-    401: errorResponses[401],
-    403: errorResponses[403],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(401, 403, 404, 429),
   },
 });
 

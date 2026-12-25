@@ -14,7 +14,7 @@ import type { Context } from "hono";
 import { defineMiddleware } from "hono/handler";
 import type { AiContext } from "@quintal/ai/server";
 import {
-  describeErrors,
+  errorAnswers,
   guardedRoutes,
   requireAccount,
   validatedRoutes,
@@ -62,7 +62,7 @@ export type MedicinesEnv = {
 export const medicineParams = z.object({ medicineId: z.uuid() });
 export const refillParams = z.object({ refillId: z.uuid() });
 
-export const errorResponses = describeErrors(apiErrorSchema, {
+export const errors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
   401: "Not signed in",
   402: "The account has no active subscription",

@@ -1,7 +1,7 @@
 import { legacyImportStatusSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { legacyImportReceipt } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { importsContext } from "./shared.ts";
 
 const route = createRoute({
@@ -13,7 +13,7 @@ const route = createRoute({
         "Whether the account already brought in the old app's data. Open without a subscription.",
       content: { "application/json": { schema: legacyImportStatusSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

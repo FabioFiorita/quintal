@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { eligibleV4Import, v4ActiveListsSchema } from "@tastik/contracts";
-import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { accountRoutes, errors } from "../../lists/routes/shared.ts";
 import { importsContext, type ImportsBindings } from "./shared.ts";
 
 const route = createRoute({
@@ -11,7 +11,7 @@ const route = createRoute({
       description: "Lists selected for free editing, or null without a nonempty v4 import.",
       content: { "application/json": { schema: v4ActiveListsSchema.nullable() } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 
