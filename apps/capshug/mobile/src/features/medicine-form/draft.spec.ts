@@ -201,8 +201,9 @@ describe("a time added to a schedule", () => {
   const at = (...clock: string[]) =>
     clock.map((time, row) => ({ key: `t${row}`, time, amount: "2" }));
 
-  test("starts an hour after the time before it and keeps its dose", () => {
+  test("starts an hour after the time before it, past midnight too, and keeps its dose", () => {
     expect(newDoseTime("new", at("08:00"))).toEqual({ key: "new", time: "09:00", amount: "2" });
+    expect(newDoseTime("new", at("23:30")).time).toBe("00:30");
   });
 });
 
