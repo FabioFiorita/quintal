@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/contracts";
-import { accountErrorCodes, emailSchema } from "@quintal/auth/contracts";
-import { subscriptionErrorCodes } from "@quintal/subscriptions/contracts";
-import { aiFailedCode, aiLimitReachedErrorSchema, type AiErrorCode } from "@quintal/ai/contracts";
+import { emailSchema } from "@quintal/auth/contracts";
+import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
 import { assistantErrorCodes, type AssistantErrorCode } from "../assistants/values.pure.ts";
 import { stages } from "./stages.pure.ts";
 import {
@@ -22,12 +21,7 @@ import {
   type ListsErrorCode,
 } from "./values.pure.ts";
 
-export type ApiErrorCode =
-  | ListsErrorCode
-  | (typeof accountErrorCodes)[number]
-  | (typeof subscriptionErrorCodes)[number]
-  | AssistantErrorCode
-  | AiErrorCode;
+export type ApiErrorCode = ListsErrorCode | AssistantErrorCode | SharedErrorCode;
 
 const invalidNameCode = "invalid_name";
 const invalidUrlCode = "invalid_url";
@@ -694,20 +688,8 @@ export function noteAsItem(listKind: ListKind, note: string): NewItem {
   return { name, kind, notes: note.trim() };
 }
 
-const refusalCodes = [
-  ...listsErrorCodes,
-  ...accountErrorCodes,
-  ...subscriptionErrorCodes,
-  ...assistantErrorCodes,
-] as const;
-
-export const apiErrorSchema = z.object({ error: z.enum(refusalCodes) });
-
-export const apiErrorWithAiSchema = z
-  .union([z.object({ error: z.enum([...refusalCodes, aiFailedCode]) }), aiLimitReachedErrorSchema])
-  .describe(
-    "Smart Add, Describe a list and Organize may also refuse with ai_limit_reached or ai_failed.",
-  );
+export const { refusalSchema: apiErrorSchema, refusalWithAiSchema: apiErrorWithAiSchema } =
+  refusalSchemas([...listsErrorCodes, ...assistantErrorCodes]);
 
 export const inviteSchema = z.object({
   email: emailSchema.describe("The person can accept after signing in with this address."),

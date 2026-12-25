@@ -2,7 +2,7 @@ import { stockMovementInputSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { recordStock } from "../domain.ts";
-import { errorResponses, medicineParams, medicineResponse, medicineRoutes } from "./shared.ts";
+import { errors, medicineParams, medicineResponse, medicineRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -12,13 +12,7 @@ const route = createRoute({
     200: medicineResponse(
       "Refill or correction added to the stock record; an uncounted medicine starts counting",
     ),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 

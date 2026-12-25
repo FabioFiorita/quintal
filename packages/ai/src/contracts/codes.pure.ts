@@ -1,9 +1,7 @@
 export const aiLimitReachedCode = "ai_limit_reached" as const;
 export const aiFailedCode = "ai_failed" as const;
 
-export const aiErrorCodes = [aiLimitReachedCode, aiFailedCode] as const;
-
-export type AiErrorCode = (typeof aiErrorCodes)[number];
+export type AiErrorCode = typeof aiLimitReachedCode | typeof aiFailedCode;
 
 export const aiImageMimeTypes = ["image/jpeg", "image/png", "image/webp"] as const;
 

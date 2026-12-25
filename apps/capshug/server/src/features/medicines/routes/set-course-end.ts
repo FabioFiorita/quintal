@@ -4,7 +4,7 @@ import { jsonBody } from "@quintal/api/server";
 import { setCourseEnd } from "../domain.ts";
 import {
   changeAlarms,
-  errorResponses,
+  errors,
   medicineParams,
   medicineResponse,
   medicineRoutes,
@@ -16,13 +16,7 @@ const route = createRoute({
   request: { params: medicineParams, body: jsonBody(courseEndSchema) },
   responses: {
     200: medicineResponse("Treatment end set; null clears either end"),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 

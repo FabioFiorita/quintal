@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { declineInvitation } from "../domain.ts";
-import { errorResponses, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
+import { errors, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -8,9 +8,7 @@ const route = createRoute({
   request: { params: z.object({ invitationId: z.string() }) },
   responses: {
     204: { description: "Invitation declined" },
-    401: errorResponses[401],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(401, 404, 429),
   },
 });
 

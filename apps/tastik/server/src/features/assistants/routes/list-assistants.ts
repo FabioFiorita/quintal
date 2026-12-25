@@ -1,11 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 import { connectedAssistantsSchema } from "@tastik/contracts";
 import { connectedAssistants } from "../domain.ts";
-import {
-  assistantErrorResponses,
-  type AssistantsDependencies,
-  assistantsContext,
-} from "./shared.ts";
+import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
 import { accountRoutes } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
@@ -18,7 +14,7 @@ const route = createRoute({
       description: "Connected assistants",
       content: { "application/json": { schema: connectedAssistantsSchema } },
     },
-    401: assistantErrorResponses[401],
+    ...assistantErrors(401),
   },
 });
 

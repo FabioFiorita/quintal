@@ -9,6 +9,7 @@
     "./client/network-stories": "./src/client/network-stories.ts",
     "./client/testing": "./src/client/testing.ts",
     "./contracts": "./src/contracts/index.ts",
+    "./contracts/rules": "./src/contracts/rules.ts",
     "./mobile": "./src/mobile/index.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts"

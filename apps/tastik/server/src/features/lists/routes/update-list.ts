@@ -2,7 +2,7 @@ import { isV4FreeKind, listSchema, updateListSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateList } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, listChangeContext } from "./shared.ts";
+import { errors, listParams, listRoutes, listChangeContext } from "./shared.ts";
 
 const route = createRoute({
   method: "patch",
@@ -13,13 +13,7 @@ const route = createRoute({
       description: "List renamed or changed",
       content: { "application/json": { schema: listSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    403: errorResponses[403],
-    503: errorResponses[503],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(400, 401, 402, 403, 404, 429, 503),
   },
 });
 

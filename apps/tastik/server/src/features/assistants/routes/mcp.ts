@@ -1,6 +1,7 @@
+import { AccountRefused } from "@quintal/api/contracts/rules";
 import { Hono } from "hono";
 import { requireSubscription, subscriptionsContext } from "@quintal/subscriptions/server";
-import { ListsError } from "../../lists/domain.ts";
+
 import {
   accountAttachmentsContext,
   accountListsContext,
@@ -68,7 +69,7 @@ export const mcpRoute = new Hono<AssistantsEnv>()
             );
           }
           if (!(await env.allowChange(assistant.accountId))) {
-            throw new ListsError("too_many_changes");
+            throw new AccountRefused("too_many_changes");
           }
         },
       },

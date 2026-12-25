@@ -8,6 +8,7 @@ export {
 } from "./apps.ts";
 export {
   apiErrorSchema,
+  apiErrorWithAiSchema,
   courseEndSchema,
   createMedicineSchema,
   editRefillSchema,

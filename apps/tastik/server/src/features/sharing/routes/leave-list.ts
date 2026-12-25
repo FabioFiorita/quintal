@@ -1,11 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { leaveList } from "../domain.ts";
-import {
-  errorResponses,
-  listParams,
-  listRoutes,
-  sharingContext,
-} from "../../lists/routes/shared.ts";
+import { errors, listParams, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -13,10 +8,7 @@ const route = createRoute({
   request: { params: listParams },
   responses: {
     204: { description: "The editor left; the owner can't leave their own list" },
-    401: errorResponses[401],
-    403: errorResponses[403],
-    404: errorResponses[404],
-    429: errorResponses[429],
+    ...errors(401, 403, 404, 429),
   },
 });
 

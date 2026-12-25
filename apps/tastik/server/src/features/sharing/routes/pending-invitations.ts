@@ -1,12 +1,7 @@
 import { invitationsSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { pendingInvitations } from "../domain.ts";
-import {
-  errorResponses,
-  listParams,
-  listRoutes,
-  sharingContext,
-} from "../../lists/routes/shared.ts";
+import { errors, listParams, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -17,9 +12,7 @@ const route = createRoute({
       description: "The list's invitations nobody has accepted yet, oldest first",
       content: { "application/json": { schema: invitationsSchema } },
     },
-    401: errorResponses[401],
-    403: errorResponses[403],
-    404: errorResponses[404],
+    ...errors(401, 403, 404),
   },
 });
 

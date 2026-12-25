@@ -10,7 +10,7 @@ import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { unlockReachedChapters } from "../../rhythm/domain.ts";
 import { rhythmContext } from "../../rhythm/routes/shared.ts";
 import { importLegacy } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { importsContext } from "./shared.ts";
 
 const route = createRoute({
@@ -27,10 +27,7 @@ const route = createRoute({
       description: "The account had already imported, so nothing was added; the first receipt",
       content: { "application/json": { schema: legacyImportResultSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    409: errorResponses[409],
-    429: errorResponses[429],
+    ...errors(400, 401, 409, 429),
   },
 });
 

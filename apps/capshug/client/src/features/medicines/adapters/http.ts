@@ -1,6 +1,6 @@
 import {
   achievementsSchema,
-  apiErrorSchema,
+  apiErrorWithAiSchema,
   catalogMedicinesSchema,
   deviceSchema,
   devicesSchema,
@@ -58,7 +58,7 @@ import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
 import { capshugAccount } from "../../account/setup.ts";
 
 const { read, empty } = responseReader({
-  errorSchema: apiErrorSchema,
+  errorSchema: apiErrorWithAiSchema,
   refused: (status, body) => new CapshugApiError(status, body),
   malformed: (status, cause) => new CapshugContractError(status, cause),
 });

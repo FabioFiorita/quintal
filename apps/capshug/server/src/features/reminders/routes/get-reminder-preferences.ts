@@ -1,7 +1,7 @@
 import { reminderPreferencesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { reminderPreferences } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { preferencesContext } from "./shared.ts";
 
 const route = createRoute({
@@ -13,7 +13,7 @@ const route = createRoute({
         "Which optional reminders the account gets. Low-stock alerts are on until the person turns them off. Open without a subscription.",
       content: { "application/json": { schema: reminderPreferencesSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

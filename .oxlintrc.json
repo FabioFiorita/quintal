@@ -117,6 +117,12 @@
       }
     },
     {
+      "files": ["{apps/*,packages}/server/src/**/*.ts", "packages/*/src/server/**/*.ts"],
+      "rules": {
+        "structure-rules/errors-in-one-call": "error"
+      }
+    },
+    {
       "files": ["apps/*/{mobile,web}/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
       "excludeFiles": ["**/*.spec.*"],
       "rules": {

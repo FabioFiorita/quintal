@@ -12,7 +12,7 @@ import {
 } from "@tastik/contracts";
 import { importsContext, type ImportsBindings } from "../../imports/routes/shared.ts";
 import type { ListStore } from "../../lists/domain.ts";
-import { accountRoutes, errorResponses } from "../../lists/routes/shared.ts";
+import { accountRoutes, errors } from "../../lists/routes/shared.ts";
 import { readWidgetLists } from "../domain.ts";
 
 const route = createRoute({
@@ -24,7 +24,7 @@ const route = createRoute({
         "What the phone's widgets show: the account's lists, the one changed last first, with the first items of each. The app saves it for the widget after each change; the widget asks again after its own changes. Works without a subscription.",
       content: { "application/json": { schema: widgetSnapshotSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

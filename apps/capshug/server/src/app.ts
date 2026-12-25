@@ -1,26 +1,9 @@
-import { reportRequestError } from "@quintal/integrations/server";
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { cors } from "hono/cors";
-import { appleAppIds, capshugRecoveryPaths, type ApiError } from "@capshug/contracts";
+import { appleAppIds, capshugRecoveryPaths } from "@capshug/contracts";
 import capshugAppVersion from "@capshug/contracts/app-version.json" with { type: "json" };
-import { AiError, aiErrorBody, aiErrorStatus } from "@quintal/ai/server";
 import type { AppVersionFile } from "@quintal/api/contracts";
-import { healthRoute, requestTask, requireAppVersion } from "@quintal/api/server";
-import { tokenSessionHeader, twoFactorCookieHeader } from "@quintal/auth/contracts";
-import {
-  appleAppSiteAssociationRoute,
-  authRoute,
-  resetPasswordRoute,
-  type AuthDependencies,
-} from "@quintal/auth/server";
-import {
-  getSubscriptionManagementRoute,
-  getSubscriptionRoute,
-  revenueCatWebhookRoute,
-  revenueCatWebhookPath,
-  SubscriptionsError,
-  subscriptionStatus,
-} from "@quintal/subscriptions/server";
+import { apiDocument, serverApp } from "@quintal/server";
+import { resetPasswordRoute, type AuthDependencies } from "@quintal/auth/server";
 import { capshugResetPassword } from "./features/accounts/email.ts";
 import { listAchievementsRoute } from "./features/achievements/routes/list-achievements.ts";
 import { deleteDosesRoute } from "./features/doses/routes/delete-doses.ts";
@@ -35,7 +18,6 @@ import { takeDosesRoute } from "./features/doses/routes/take-doses.ts";
 import { undoDosesRoute } from "./features/doses/routes/undo-doses.ts";
 import { getLegacyImportRoute } from "./features/imports/routes/get-legacy-import.ts";
 import { importLegacyRoute } from "./features/imports/routes/import-legacy.ts";
-import { MedicinesError, statusFor } from "./features/medicines/domain.ts";
 import { archiveMedicineRoute } from "./features/medicines/routes/archive-medicine.ts";
 import { createMedicineRoute } from "./features/medicines/routes/create-medicine.ts";
 import { deleteMedicineRoute } from "./features/medicines/routes/delete-medicine.ts";
@@ -75,47 +57,15 @@ import { writeMonthRoute } from "./features/rhythm/routes/write-month.ts";
 export function createApp({
   appVersion = capshugAppVersion,
 }: { appVersion?: AppVersionFile } = {}) {
-  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>()
-    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds }))
-    .route("/", resetPasswordRoute(capshugResetPassword));
-  const app = site.basePath("/api");
-  app.use(
-    cors({
-      origin: [],
-      allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-      allowHeaders: ["authorization", "content-type", tokenSessionHeader, twoFactorCookieHeader],
-      exposeHeaders: ["set-auth-token", twoFactorCookieHeader],
-      maxAge: 600,
-    }),
+  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
+    "/",
+    resetPasswordRoute(capshugResetPassword),
   );
-  app.use(
-    requireAppVersion(appVersion, { open: [...capshugRecoveryPaths, revenueCatWebhookPath] }),
-  );
-  return app
-    .onError((error, context) => {
-      if (error instanceof MedicinesError) {
-        return context.json({ error: error.code } satisfies ApiError, statusFor[error.code]);
-      }
-      if (error instanceof SubscriptionsError) {
-        return context.json(
-          { error: error.code } satisfies ApiError,
-          subscriptionStatus[error.code],
-        );
-      }
-      if (error instanceof AiError) {
-        if (error.code === "ai_failed") {
-          reportRequestError(context.env.reporting, requestTask(context), error);
-        }
-        return context.json(aiErrorBody(error) satisfies ApiError, aiErrorStatus[error.code]);
-      }
-      reportRequestError(context.env.reporting, requestTask(context), error);
-      throw error;
-    })
-    .route("/", healthRoute(appVersion.version))
-    .route("/", authRoute)
-    .route("/", revenueCatWebhookRoute)
-    .route("/", getSubscriptionRoute)
-    .route("/", getSubscriptionManagementRoute)
+  return serverApp(site, {
+    appVersion,
+    phoneApp: { appIds: appleAppIds },
+    openToOldVersions: capshugRecoveryPaths,
+  })
     .route("/", listPeopleRoute)
     .route("/", createPersonRoute)
     .route("/", updatePersonRoute)
@@ -165,9 +115,4 @@ export function createApp({
     .route("/", importLegacyRoute);
 }
 
-export function openApiDocument() {
-  return createApp().getOpenAPI31Document({
-    openapi: "3.1.0",
-    info: { title: "Capshug API", version: "1.0.0" },
-  });
-}
+export const openApiDocument = () => apiDocument(createApp(), "Capshug API");

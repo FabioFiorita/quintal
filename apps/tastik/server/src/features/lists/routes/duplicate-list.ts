@@ -2,7 +2,7 @@ import { duplicateListSchema, listSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { duplicateList } from "../domain.ts";
-import { errorResponses, listParams, listRoutes, requireSubscribed } from "./shared.ts";
+import { errors, listParams, listRoutes, requireSubscribed } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -13,13 +13,7 @@ const route = createRoute({
       description: "A copy of the list with its settings and items, keeping their state",
       content: { "application/json": { schema: listSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    503: errorResponses[503],
-    404: errorResponses[404],
-    429: errorResponses[429],
-    409: errorResponses[409],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 

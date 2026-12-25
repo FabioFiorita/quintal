@@ -4,6 +4,7 @@ import type {
   ConnectedAssistant,
   OAuthAuthorizeRequest,
 } from "@tastik/contracts";
+import { CodedError } from "@quintal/api/contracts/rules";
 import { pkceText } from "@tastik/contracts/rules";
 import { ListsError } from "../lists/domain.ts";
 
@@ -13,20 +14,15 @@ export interface Secrets {
   pkceChallenge(verifier: string): Promise<string>;
 }
 
-export const assistantsStatus: Record<AssistantErrorCode, 400 | 404 | 410> = {
+const assistantsStatus: Record<AssistantErrorCode, 400 | 404 | 410> = {
   assistant_not_found: 404,
   oauth_request_invalid: 400,
   upload_link_expired: 410,
 };
 
-export class AssistantsError extends Error {
-  readonly code: AssistantErrorCode;
-
-  constructor(code: AssistantErrorCode) {
-    super(code);
-    this.name = "AssistantsError";
-    this.code = code;
-  }
+export class AssistantsError extends CodedError<AssistantErrorCode> {
+  override name = "AssistantsError";
+  readonly status = assistantsStatus[this.code];
 }
 
 export type OAuthErrorCode =
@@ -36,13 +32,19 @@ export type OAuthErrorCode =
   | "invalid_redirect_uri"
   | "invalid_client_metadata";
 
-export class OAuthError extends Error {
-  readonly code: OAuthErrorCode;
+class OAuthError extends CodedError<OAuthErrorCode> {
+  override name = "OAuthError";
+  readonly status = 400;
+  override readonly headers = { "cache-control": "no-store" };
+  readonly description: string;
 
-  constructor(code: OAuthErrorCode, description?: string) {
-    super(description ?? code);
-    this.name = "OAuthError";
-    this.code = code;
+  constructor(code: OAuthErrorCode, description: string = code) {
+    super(code);
+    this.description = description;
+  }
+
+  override get body() {
+    return { error: this.code, error_description: this.description };
   }
 }
 

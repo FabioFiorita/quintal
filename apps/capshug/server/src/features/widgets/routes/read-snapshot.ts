@@ -3,7 +3,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { confirmedLapsed, subscriptionsContext } from "@quintal/subscriptions/server";
 import { readUpcoming } from "../../doses/domain.ts";
 import { readWidgetMedicines } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -14,7 +14,7 @@ const route = createRoute({
         "What the home screen widgets show: the doses still to take through the end of tomorrow, with their medicine names, each medicine's stock, and whether Take needs a subscription first. The app saves it for the widget after each change; the widget asks again after its Take. Works without a subscription.",
       content: { "application/json": { schema: widgetSnapshotSchema } },
     },
-    401: errorResponses[401],
+    ...errors(401),
   },
 });
 

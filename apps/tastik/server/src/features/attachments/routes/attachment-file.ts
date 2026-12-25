@@ -2,7 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import {
   attachmentParams,
   attachmentsContext,
-  errorResponses,
+  errors,
   listRoutes,
 } from "../../lists/routes/shared.ts";
 import { attachmentFile } from "../domain.ts";
@@ -17,8 +17,7 @@ const route = createRoute({
         "The file's bytes, always as a download: it never runs or renders on the app's own origin.",
       content: { "application/octet-stream": { schema: z.string().openapi({ format: "binary" }) } },
     },
-    401: errorResponses[401],
-    404: errorResponses[404],
+    ...errors(401, 404),
   },
 });
 

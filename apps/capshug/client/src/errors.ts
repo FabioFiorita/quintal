@@ -1,13 +1,13 @@
 import { MalformedResponseError, OfflineChangeError, RefusedError } from "@quintal/api/client";
 import type { ApiError, ApiErrorCode } from "@capshug/contracts";
 
-export class CapshugApiError extends RefusedError<ApiErrorCode> {
+export class CapshugApiError extends RefusedError<ApiErrorCode, ApiError> {
   readonly resetsAt: string | null;
 
   constructor(status: number, body: ApiError) {
     super("Capshug", status, body);
     this.name = "CapshugApiError";
-    this.resetsAt = body.resetsAt ?? null;
+    this.resetsAt = body.error === "ai_limit_reached" ? body.resetsAt : null;
   }
 }
 

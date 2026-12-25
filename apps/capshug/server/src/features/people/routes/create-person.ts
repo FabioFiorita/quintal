@@ -6,7 +6,7 @@ import {
 } from "@capshug/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { createPerson } from "../domain.ts";
 
 const route = createRoute({
@@ -25,12 +25,7 @@ const route = createRoute({
       description: "Person added, with no medicines yet",
       content: { "application/json": { schema: personSchema } },
     },
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 409, 429, 503),
   },
 });
 

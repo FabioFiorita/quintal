@@ -1,11 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { exchangeCode, refreshTokens } from "../domain.ts";
-import {
-  allowOAuthAttempt,
-  assistantsContext,
-  oauthErrorResponses,
-  oauthRoutes,
-} from "./shared.ts";
+import { allowOAuthAttempt, assistantsContext, oauthErrors, oauthRoutes } from "./shared.ts";
 
 const tokenRequestSchema = z.discriminatedUnion("grant_type", [
   z.object({
@@ -49,8 +44,7 @@ const route = createRoute({
       description: "New tokens",
       content: { "application/json": { schema: tokensSchema } },
     },
-    400: oauthErrorResponses[400],
-    429: oauthErrorResponses[429],
+    ...oauthErrors(400, 429),
   },
 });
 

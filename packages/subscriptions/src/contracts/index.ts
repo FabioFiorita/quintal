@@ -1,10 +1,10 @@
 export {
   planPeriods,
-  subscriptionErrorCodes,
   type PlanPeriod,
   type Store,
   type SubscriptionErrorCode,
 } from "./codes.pure.ts";
+export { refusalSchemas, type SharedErrorCode } from "./refusals.ts";
 export {
   subscriptionManagementSchema,
   subscriptionSchema,

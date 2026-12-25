@@ -14,11 +14,10 @@ import type { Context } from "hono";
 import { defineMiddleware } from "hono/handler";
 import type { AiContext } from "@quintal/ai/server";
 import {
-  describeErrors,
+  errorAnswers,
   guardedRoutes,
   requireAccount,
   validatedRoutes,
-  type AccountRefusal,
   type AccountVariables,
   requestTask,
 } from "@quintal/api/server";
@@ -36,7 +35,7 @@ import { createDosesContext, type DoseStore, type DosesContext } from "../../dos
 import type { ReminderStore } from "../../reminders/domain.ts";
 import { clearReminders } from "../../reminders/push.ts";
 import type { RhythmStore } from "../../rhythm/domain.ts";
-import { MedicinesError, type MedicineState, type MedicineStore } from "../domain.ts";
+import { type MedicineState, type MedicineStore } from "../domain.ts";
 
 export interface MedicinesDependencies extends SubscriptionsDependencies {
   medicines: MedicineStore;
@@ -62,7 +61,7 @@ export type MedicinesEnv = {
 export const medicineParams = z.object({ medicineId: z.uuid() });
 export const refillParams = z.object({ refillId: z.uuid() });
 
-export const errorResponses = describeErrors(apiErrorSchema, {
+export const errors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, a schedule can't be followed (its stable code says why), a dose can't take the asked status, or the first medicine needs the time zone",
   401: "Not signed in",
   402: "The account has no active subscription",
@@ -133,8 +132,6 @@ export async function medicinesContext(
   });
 }
 
-const refuse = (code: AccountRefusal) => new MedicinesError(code);
-
 function openMedicines(access: MedicinesAccess) {
   return defineMiddleware<MedicinesEnv>(async (context, next) => {
     context.set("medicines", await medicinesContext(context, access));
@@ -144,7 +141,7 @@ function openMedicines(access: MedicinesAccess) {
 
 export function medicineRoutes(access: MedicinesAccess) {
   return guardedRoutes(validatedRoutes<MedicinesEnv, ApiErrorCode>(scheduleErrorCodes), [
-    requireAccount(refuse),
+    requireAccount(),
     openMedicines(access),
   ]);
 }

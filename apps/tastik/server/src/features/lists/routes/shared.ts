@@ -13,11 +13,10 @@ import type { AiContext } from "@quintal/ai/server";
 import type { Context, MiddlewareHandler } from "hono";
 import { defineMiddleware } from "hono/handler";
 import {
-  describeErrors,
+  errorAnswers,
   guardedRoutes,
   requireAccount,
   validatedRoutes,
-  type AccountRefusal,
   type AccountVariables,
 } from "@quintal/api/server";
 import {
@@ -45,8 +44,6 @@ import {
 } from "../../attachments/domain.ts";
 import type { ListRooms } from "../../live/domain.ts";
 import type { InvitationEmail, SharingContext, SharingStore } from "../../sharing/domain.ts";
-
-export { statusFor } from "../domain.ts";
 
 export interface ListsDependencies extends SubscriptionsDependencies {
   lists: ListStore;
@@ -82,7 +79,7 @@ export const attachmentParams = z.object({
   attachmentId: z.string(),
 });
 
-export const errorResponses = describeErrors(apiErrorSchema, {
+export const errors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, or the item's kind doesn't belong in the list",
   401: "Not signed in",
   402: "The account has no active subscription (subscription_required), or, for someone else's change inside a list, the list's owner has none (owner_subscription_required)",
@@ -94,7 +91,7 @@ export const errorResponses = describeErrors(apiErrorSchema, {
   503: "The subscription couldn't be checked; try again",
 });
 
-export const aiErrorResponses = describeErrors(apiErrorWithAiSchema, {
+export const aiErrors = errorAnswers(apiErrorWithAiSchema, {
   429: "Too many changes in the last minute, or the account used this month's AI requests (ai_limit_reached, with resetsAt)",
   503: "The subscription couldn't be checked, or the model failed (ai_failed); try again",
 });
@@ -222,8 +219,6 @@ export function sharingContext(context: Context<ListsEnv>): SharingContext {
   };
 }
 
-const refuse = (code: AccountRefusal) => new ListsError(code);
-
 const openLists = defineMiddleware<ListsEnv>(async (context, next) => {
   context.set("lists", accountListsContext(context.env, context.var.accountId));
   await next();
@@ -241,12 +236,10 @@ export function requireListChange(access: ListChangeAccess) {
   });
 }
 
-export const listGuards = [requireAccount<ListsEnv>(refuse), openLists];
+export const listGuards = [requireAccount<ListsEnv>(), openLists];
 
 export function accountRoutes<Bindings extends ListsDependencies = ListsDependencies>() {
-  return guardedRoutes(validatedRoutes<AccountEnv<Bindings>, ApiErrorCode>(), [
-    requireAccount(refuse),
-  ]);
+  return guardedRoutes(validatedRoutes<AccountEnv<Bindings>, ApiErrorCode>(), [requireAccount()]);
 }
 
 export function listRoutes(...guards: MiddlewareHandler<ListsEnv>[]) {

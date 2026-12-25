@@ -253,11 +253,15 @@ const rejected = {
   ],
   "web/src/features/sign-in/screen.tsx": [
     'import { createAuth } from "@quintal/auth/server";',
-    "server entry runs only in apps/*/server",
+    "server entry run only in apps/*/server",
   ],
   "mobile/src/features/sign-in/screen.tsx": [
     'import type { Auth } from "@quintal/auth/server";',
-    "server entry runs only in apps/*/server",
+    "server entry run only in apps/*/server",
+  ],
+  "client/src/start.ts": [
+    'import { serverApp } from "@quintal/server";',
+    "server entry run only in apps/*/server",
   ],
   "web/src/features/sign-in/phone-screen.tsx": [
     'import { SignInScreen } from "@quintal/auth/mobile";',

@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/ai": "catalog:",
@@ -24,7 +25,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@quintal/api": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "drizzle-kit": "catalog:",

@@ -1,7 +1,7 @@
 import { listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { getList } from "../domain.ts";
-import { errorResponses, listParams, listRoutes } from "./shared.ts";
+import { errors, listParams, listRoutes } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -12,8 +12,7 @@ const route = createRoute({
       description: "The list with its items in order",
       content: { "application/json": { schema: listDetailSchema } },
     },
-    401: errorResponses[401],
-    404: errorResponses[404],
+    ...errors(401, 404),
   },
 });
 

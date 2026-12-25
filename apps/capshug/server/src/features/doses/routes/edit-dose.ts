@@ -5,7 +5,7 @@ import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../achievements/routes/shared.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { editDose } from "../domain.ts";
-import { errorResponses, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -16,13 +16,7 @@ const route = createRoute({
     200: doseChangesResponse(
       "A dose corrected: its status, when it was taken, or its amount. Its stock movement follows: added when it turns taken, recounted when the amount changes, removed when it no longer counts as taken. Stock stops at 0. When the dose ends up taken, badges the account reached are earned.",
     ),
-    400: errorResponses[400],
-    401: errorResponses[401],
-    402: errorResponses[402],
-    404: errorResponses[404],
-    409: errorResponses[409],
-    429: errorResponses[429],
-    503: errorResponses[503],
+    ...errors(400, 401, 402, 404, 409, 429, 503),
   },
 });
 

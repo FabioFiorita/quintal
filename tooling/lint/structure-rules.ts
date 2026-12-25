@@ -89,11 +89,30 @@ export const noVersionMath = {
   },
 } satisfies Rule;
 
+export const errorsInOneCall = {
+  create(context) {
+    return {
+      Property(node) {
+        const { key, value } = node;
+        if (key.type !== "Literal" || typeof key.value !== "number") return;
+        if (value.type !== "MemberExpression" || !value.computed) return;
+        if (value.property.type !== "Literal" || value.property.value !== key.value) return;
+        context.report({
+          node,
+          message:
+            "Write ...errors(400, 401) once, with every status the route answers, instead of one line per status. The product's routes/shared.ts makes errors with errorAnswers from @quintal/api/server.",
+        });
+      },
+    };
+  },
+} satisfies Rule;
+
 export default {
   meta: { name: "structure-rules" },
   rules: {
     "main-component-first": mainComponentFirst,
     "component-hooks": componentHooks,
     "no-version-math": noVersionMath,
+    "errors-in-one-call": errorsInOneCall,
   },
 };

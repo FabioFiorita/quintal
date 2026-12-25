@@ -1,14 +1,13 @@
+import { AccountRefused } from "@quintal/api/contracts/rules";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
-import { describeErrors, validatedRoutes } from "@quintal/api/server";
+import { errorAnswers, validatedRoutes } from "@quintal/api/server";
 import type { AuthDependencies } from "@quintal/auth/server";
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
-import { ListsError } from "../../lists/domain.ts";
+
 import type { ListsDependencies } from "../../lists/routes/shared.ts";
 import type { AssistantsContext, AssistantStore, OAuthErrorCode } from "../domain.ts";
 import { webCryptoSecrets } from "../secrets.ts";
-
-export { assistantsStatus } from "../domain.ts";
 
 export interface AssistantsDependencies
   extends ListsDependencies, Pick<AuthDependencies, "allowAuthAttempt"> {
@@ -30,21 +29,13 @@ export function assistantsContext(env: AssistantsDependencies): AssistantsContex
 
 export async function allowOAuthAttempt(context: Context<AssistantsEnv>) {
   if (!(await context.env.allowAuthAttempt(context.req.raw))) {
-    throw new ListsError("too_many_changes");
+    throw new AccountRefused("too_many_changes");
   }
 }
 
 export function assistantRoutes() {
   return validatedRoutes<AssistantsEnv, ApiErrorCode>();
 }
-
-export const oauthStatus: Record<OAuthErrorCode, 400> = {
-  invalid_request: 400,
-  invalid_grant: 400,
-  invalid_target: 400,
-  invalid_redirect_uri: 400,
-  invalid_client_metadata: 400,
-};
 
 const oauthErrorSchema = z.object({
   error: z.string(),
@@ -62,12 +53,12 @@ export function oauthRoutes(
   });
 }
 
-export const oauthErrorResponses = describeErrors(oauthErrorSchema, {
+export const oauthErrors = errorAnswers(oauthErrorSchema, {
   400: "The request breaks the OAuth rules; error names which one",
   429: "Too many attempts from this address in the last minute",
 });
 
-export const assistantErrorResponses = describeErrors(apiErrorSchema, {
+export const assistantErrors = errorAnswers(apiErrorSchema, {
   400: "The input is invalid, or the authorization request doesn't match a registered assistant (oauth_request_invalid)",
   401: "Not signed in",
   402: "The account has no active subscription",

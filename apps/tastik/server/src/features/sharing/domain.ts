@@ -1,3 +1,4 @@
+import { AccountRefused } from "@quintal/api/contracts/rules";
 import type { Locale } from "@quintal/i18n/locales";
 import type { Invitation, List, ReceivedInvitation } from "@tastik/contracts";
 import {
@@ -55,7 +56,7 @@ function emailKey(email: string) {
 
 async function signedInAccount(context: SharingContext) {
   const account = await context.sharing.account(context.accountId);
-  if (!account) throw new ListsError("not_signed_in");
+  if (!account) throw new AccountRefused("not_signed_in");
   return account;
 }
 

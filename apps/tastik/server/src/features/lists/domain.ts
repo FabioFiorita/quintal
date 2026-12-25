@@ -28,7 +28,6 @@ export {
 } from "./items/domain.ts";
 export {
   ListsError,
-  statusFor,
   type ItemRecord,
   type ListAccess,
   type ListLimits,

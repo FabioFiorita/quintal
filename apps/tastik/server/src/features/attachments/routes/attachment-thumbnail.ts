@@ -3,7 +3,7 @@ import { limits } from "@tastik/contracts";
 import {
   attachmentParams,
   attachmentsContext,
-  errorResponses,
+  errors,
   listRoutes,
 } from "../../lists/routes/shared.ts";
 import { attachmentThumbnail, thumbnailSide, thumbnailType } from "../domain.ts";
@@ -19,9 +19,9 @@ const route = createRoute({
       description: `A ${thumbnailSide}×${thumbnailSide} WebP preview of an image of up to ${thumbnailMiB} MiB, made the first time it's asked for.`,
       content: { [thumbnailType]: { schema: z.string().openapi({ format: "binary" }) } },
     },
-    401: errorResponses[401],
+    ...errors(401),
     404: {
-      ...errorResponses[404],
+      ...errors(404)[404],
       description: `The attachment doesn't exist for this account, or it has no preview: it isn't an image, it's larger than ${thumbnailMiB} MiB, or it couldn't be read as one`,
     },
   },
