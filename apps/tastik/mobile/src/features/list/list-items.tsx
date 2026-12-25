@@ -92,7 +92,7 @@ export function ReorderableItems(props: ShownItems) {
             item={item}
             hideCheckbox={detail.hideCheckboxes}
             draggable={manual && group.entries.length > 1}
-            stageHeading={board}
+            onBoard={board}
             tag={board && !filtered ? tagNames.get(item.tagId) : undefined}
             addedBy={addedByName(detail, item, me)}
           />

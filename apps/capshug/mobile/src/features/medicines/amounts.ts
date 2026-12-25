@@ -6,7 +6,11 @@ export function readPriceCents(text: string, locale: string) {
 }
 
 export function formatAmount(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value);
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value);
+}
+
+export function shownStock(stock: number) {
+  return Math.round(stock * 100) / 100;
 }
 
 export function formatPrice(cents: number, currency: string, locale: string) {

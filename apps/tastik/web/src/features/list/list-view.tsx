@@ -44,7 +44,11 @@ export function ListView({
             sort={itemSort}
             options={itemSorts.map((value) => ({ value, label: t(`sort.${value}`) }))}
             orders={wording.orders}
-            onSortChange={(next) => update.mutate({ listId: list.id, changes: { itemSort: next } })}
+            onSortChange={({ by, ascending }) => {
+              const toMyOrder = by === "manual" && itemSort.by !== "manual";
+              const next = { by, ascending: toMyOrder || ascending };
+              update.mutate({ listId: list.id, changes: { itemSort: next } });
+            }}
           />
           <DropdownMenuSeparator />
           <DropdownMenuCheckboxItem
