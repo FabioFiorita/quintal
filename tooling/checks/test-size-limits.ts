@@ -7,7 +7,7 @@
 export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "apps/capshug/client": 0.94,
   "apps/capshug/contracts": 0.2,
-  "apps/capshug/i18n": 0.34,
+  "apps/capshug/i18n": 0.22,
   "apps/capshug/mobile": 0.68,
   "apps/capshug/server": 0.97,
   "apps/capshug/site": 0.2,
