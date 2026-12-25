@@ -1,5 +1,6 @@
 import { toThousandths } from "@quintal/api/contracts/rules";
 import {
+  dayOrder,
   doseTiming,
   openDoseState,
   localDateOf,
@@ -15,7 +16,7 @@ import { daysKey, doseChange } from "./keys.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
 
-function resolved(dose: Dose, resolution: Resolution): Dose {
+export function resolvedDose(dose: Dose, resolution: Resolution): Dose {
   const takenAt = resolution.status === "taken" ? resolution.takenAt : null;
   return {
     ...dose,
@@ -27,32 +28,49 @@ function resolved(dose: Dose, resolution: Resolution): Dose {
   };
 }
 
+function reopenedDose(dose: Dose, now: string): Dose {
+  return {
+    ...dose,
+    status: openDoseState(dose, now),
+    snoozedUntil: null,
+    takenAt: null,
+    timing: null,
+    version: dose.version + 1,
+  };
+}
+
+function inOrder(day: Today, medicines: Medicines): Today {
+  const names = new Map(medicines.map(({ id, name }) => [id, name]));
+  const order = dayOrder<Dose>(({ medicineId }) => names.get(medicineId) ?? "");
+  const groups = day.groups
+    .filter(({ doses }) => doses.length > 0)
+    .map((group) => ({ ...group, doses: [...group.doses].sort(order) }))
+    .sort((a, b) => a.dueAt.localeCompare(b.dueAt));
+  return {
+    ...day,
+    groups,
+    missed: [...day.missed].sort(order),
+    done: [...day.done].sort(order),
+    left: groups.reduce((count, { doses }) => count + doses.length, 0),
+  };
+}
+
 export function isOnDay({ localDue, dueAt }: Dose, { date, timeZone }: Today) {
   if (localDue.startsWith(date)) return true;
   if (timeZone === null) return false;
   return localDateOf(dueAt, timeZone) === date;
 }
 
-export function withDosesResolved(
-  day: Today,
-  doseIds: readonly string[],
-  resolution: Resolution,
-): Today {
+function withDosesResolved(day: Today, doseIds: readonly string[], resolution: Resolution): Today {
   const ids = new Set(doseIds);
   const open = [...day.groups.flatMap(({ doses }) => doses), ...day.missed];
-  const changed = open.filter(({ id }) => ids.has(id)).map((dose) => resolved(dose, resolution));
+  const changed = open
+    .filter(({ id }) => ids.has(id))
+    .map((dose) => resolvedDose(dose, resolution));
   if (changed.length === 0) return day;
-  const groups = day.groups
-    .map((group) => ({ ...group, doses: group.doses.filter(({ id }) => !ids.has(id)) }))
-    .filter(({ doses }) => doses.length > 0);
   return {
-    ...day,
-    groups,
-    missed: day.missed.filter(({ id }) => !ids.has(id)),
-    done: [...day.done, ...changed.filter((dose) => isOnDay(dose, day))].sort((a, b) =>
-      a.dueAt.localeCompare(b.dueAt),
-    ),
-    left: groups.reduce((count, { doses }) => count + doses.length, 0),
+    ...withDosesKept(day, ({ id }) => !ids.has(id)),
+    done: [...day.done, ...changed.filter((dose) => isOnDay(dose, day))],
   };
 }
 
@@ -94,20 +112,15 @@ export function withAsNeededTaken(day: Today, taken: AsNeededTaken): Today {
     source: "as_needed",
     version: 1,
   };
-  return { ...day, done: [...day.done, dose].sort((a, b) => a.dueAt.localeCompare(b.dueAt)) };
+  return { ...day, done: [...day.done, dose] };
 }
 
-export function withoutMedicine(day: Today, medicineId: string): Today {
-  const kept = (dose: Dose) => dose.medicineId !== medicineId;
-  const groups = day.groups
-    .map((group) => ({ ...group, doses: group.doses.filter(kept) }))
-    .filter(({ doses }) => doses.length > 0);
+export function withDosesKept(day: Today, kept: (dose: Dose) => boolean): Today {
   return {
     ...day,
-    groups,
+    groups: day.groups.map((group) => ({ ...group, doses: group.doses.filter(kept) })),
     missed: day.missed.filter(kept),
     done: day.done.filter(kept),
-    left: groups.reduce((count, { doses }) => count + doses.length, 0),
   };
 }
 
@@ -168,11 +181,15 @@ export async function changeCachedDays(
   changeMedicines?: (medicines: Medicines) => Medicines,
 ): Promise<ResolvedDoses> {
   const days = queryClient.getQueryCache().findAll({ queryKey: daysKey });
+  const named = queryClient.getQueryData<Medicines>(medicinesKey) ?? [];
   const [medicines, ...changes] = await Promise.all([
     changeMedicines && changeCachedQuery(queryClient, medicinesKey, changeMedicines),
     ...days.map(async ({ queryKey }) => ({
       queryKey,
-      change: await changeCachedQuery<Today>(queryClient, queryKey, change),
+      change: await changeCachedQuery<Today>(queryClient, queryKey, (day) => {
+        const changed = change(day);
+        return changed === day ? day : inOrder(changed, named);
+      }),
     })),
   ]);
   return { medicines, days: changes };
@@ -216,6 +233,40 @@ export function resolveCachedDoses(
   );
 }
 
+function withOpenDose(groups: Today["groups"], dose: Dose): Today["groups"] {
+  const known = groups.some(({ dueAt }) => dueAt === dose.dueAt);
+  if (!known)
+    return [...groups, { dueAt: dose.dueAt, time: dose.localDue.slice(11), doses: [dose] }];
+  return groups.map((group) =>
+    group.dueAt === dose.dueAt ? { ...group, doses: [...group.doses, dose] } : group,
+  );
+}
+
+function withDosesUndone(
+  day: Today,
+  doseIds: readonly string[],
+  restore: UndoRestore | undefined,
+  now: string,
+): Today {
+  const shown = new Set(
+    [...day.done, ...day.missed, ...day.groups.flatMap(({ doses }) => doses)].map(({ id }) => id),
+  );
+  const undone = [
+    ...day.done.filter(({ id }) => doseIds.includes(id)),
+    ...(restore?.date === day.date ? restore.doses.filter(({ id }) => !shown.has(id)) : []),
+  ];
+  if (undone.length === 0) return day;
+  const reopened = undone
+    .filter(({ source }) => source !== "as_needed")
+    .map((dose) => reopenedDose(dose, now));
+  return {
+    ...day,
+    done: day.done.filter(({ id }) => !doseIds.includes(id)),
+    missed: [...day.missed, ...reopened.filter(({ status }) => status === "missed")],
+    groups: reopened.filter(({ status }) => status !== "missed").reduce(withOpenDose, day.groups),
+  };
+}
+
 export function undoCachedDoses(
   queryClient: QueryClient,
   doseIds: readonly string[],
@@ -227,46 +278,7 @@ export function undoCachedDoses(
   const now = new Date().toISOString();
   return changeCachedDays(
     queryClient,
-    (day) => {
-      const undone = day.done.filter(({ id }) => doseIds.includes(id));
-      if (restore?.date === day.date) {
-        const visible = new Set(
-          [...day.done, ...day.missed, ...day.groups.flatMap((group) => group.doses)].map(
-            (dose) => dose.id,
-          ),
-        );
-        undone.push(...restore.doses.filter((dose) => !visible.has(dose.id)));
-      }
-      if (!undone.length) return day;
-      const groups = day.groups.map((group) => ({ ...group, doses: [...group.doses] }));
-      const missed = [...day.missed];
-      for (const dose of undone) {
-        if (dose.source === "as_needed") continue;
-        const status = openDoseState(dose, now);
-        const reopened: Dose = {
-          ...dose,
-          status,
-          takenAt: null,
-          timing: null,
-          snoozedUntil: null,
-          version: dose.version + 1,
-        };
-        if (status === "missed") {
-          missed.push(reopened);
-          continue;
-        }
-        const group = groups.find(({ dueAt }) => dueAt === dose.dueAt);
-        if (group) group.doses.push(reopened);
-        else groups.push({ dueAt: dose.dueAt, time: dose.localDue.slice(11), doses: [reopened] });
-      }
-      return {
-        ...day,
-        done: day.done.filter(({ id }) => !doseIds.includes(id)),
-        groups: groups.sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
-        missed: missed.sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
-        left: groups.reduce((count, { doses }) => count + doses.length, 0),
-      };
-    },
+    (day) => withDosesUndone(day, doseIds, restore, now),
     taken.length === 0
       ? undefined
       : (medicines) => withStockReturned(medicines, taken, beforeTaking),

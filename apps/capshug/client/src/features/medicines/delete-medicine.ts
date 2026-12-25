@@ -4,7 +4,7 @@ import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { doseChange } from "../doses/keys.ts";
-import { changeCachedDays, restoreCachedDays, withoutMedicine } from "../doses/resolved.ts";
+import { changeCachedDays, restoreCachedDays, withDosesKept } from "../doses/resolved.ts";
 import {
   deleteMedicineChange,
   forgetMedicine,
@@ -24,7 +24,9 @@ export function deleteMedicineMutationOptions(client: CapshugClient) {
         changeCachedQuery<Medicines>(queryClient, medicinesKey, (listed) =>
           listed.filter(({ id }) => id !== medicineId),
         ),
-        changeCachedDays(queryClient, (day) => withoutMedicine(day, medicineId)),
+        changeCachedDays(queryClient, (day) =>
+          withDosesKept(day, (dose) => dose.medicineId !== medicineId),
+        ),
       ]);
       return { medicines, days };
     },

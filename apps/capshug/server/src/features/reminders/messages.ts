@@ -1,5 +1,6 @@
 import { dayAndMonth } from "@quintal/i18n/days";
 import {
+  compareNames,
   doseCategories,
   doseVerb,
   localDueOf,
@@ -19,9 +20,7 @@ import {
 } from "./notices.pure.ts";
 
 function names(notices: readonly { name: string }[]) {
-  return [...new Set(notices.map(({ name }) => name))].sort((a, b) =>
-    a.localeCompare(b, undefined, { sensitivity: "base" }),
-  );
+  return [...new Set(notices.map(({ name }) => name))].sort(compareNames);
 }
 
 function doseTime(dueAt: string, timeZone: string, { language }: ReminderDevice) {
@@ -71,7 +70,7 @@ export function doseNotice(
               : t("reminders.amountOf", { amount: amountOf(only), name: only.name }),
         ]
       : notices
-          .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
+          .toSorted((a, b) => compareNames(a.name, b.name))
           .map((notice) =>
             t("reminders.amountOf", { amount: amountOf(notice), name: notice.name }),
           );

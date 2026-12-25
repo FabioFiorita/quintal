@@ -176,6 +176,10 @@ export type MedicineErrorCode = (typeof medicineErrorCodes)[number];
 
 type ListedMedicine = Pick<Medicine, "id" | "name" | "status" | "finished" | "nextDoseAt">;
 
+export function compareNames(one: string, other: string) {
+  return one.localeCompare(other, undefined, { sensitivity: "base" });
+}
+
 function listGroup(medicine: ListedMedicine) {
   if (medicine.status === "archived") return 4;
   if (medicine.nextDoseAt !== null) return 0;
@@ -189,7 +193,7 @@ export function inListOrder<Listed extends ListedMedicine>(medicines: readonly L
     (a, b) =>
       listGroup(a) - listGroup(b) ||
       (a.nextDoseAt ?? "").localeCompare(b.nextDoseAt ?? "") ||
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
+      compareNames(a.name, b.name) ||
       a.id.localeCompare(b.id),
   );
 }

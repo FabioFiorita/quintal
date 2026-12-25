@@ -1,5 +1,12 @@
 import type { Dose, History, MedicineActivity, Today } from "@capshug/contracts";
-import { takeWindow, addDays, localDateOf, localDueOf, startOfDay } from "@capshug/contracts/rules";
+import {
+  addDays,
+  dayOrder,
+  localDateOf,
+  localDueOf,
+  startOfDay,
+  takeWindow,
+} from "@capshug/contracts/rules";
 import { dosesSince, MedicinesError, otherNames, personAsked } from "../medicines/domain.ts";
 import type { DosesContext } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
@@ -24,9 +31,10 @@ export async function readToday(
     earlier(startOfDay(date, timeZone), dosesSince(now)),
     personId,
   );
-  const pending = new Map<string, { dose: Dose; name: string }[]>();
-  const missed: { dose: Dose; name: string }[] = [];
-  const done: { dose: Dose; name: string }[] = [];
+  const names = new Map(states.map(({ medicine }) => [medicine.id, medicine.name]));
+  const pending = new Map<string, Dose[]>();
+  const missed: Dose[] = [];
+  const done: Dose[] = [];
   for (const state of states) {
     if (state.medicine.status === "archived") continue;
     const takeable = takingRefused(state, now) === null;
@@ -37,40 +45,31 @@ export async function readToday(
           : localDateOf(record.dueAt, timeZone);
       const onDay = day === date;
       const dose = doseOf(record, now);
-      const entry = { dose, name: state.medicine.name };
       if (dose.status === "taken" || dose.status === "skipped") {
-        if (onDay) done.push(entry);
+        if (onDay) done.push(dose);
       } else if (!takeable) {
         continue;
       } else if (dose.status === "missed") {
-        if (onDay) missed.push(entry);
+        if (onDay) missed.push(dose);
       } else if (onDay || (date === today && day < date)) {
-        pending.set(dose.dueAt, [...(pending.get(dose.dueAt) ?? []), entry]);
+        pending.set(dose.dueAt, [...(pending.get(dose.dueAt) ?? []), dose]);
       }
     }
   }
-  const ordered = (entries: { dose: Dose; name: string }[]) =>
-    entries
-      .sort(
-        (a, b) =>
-          a.dose.dueAt.localeCompare(b.dose.dueAt) ||
-          a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-          a.dose.id.localeCompare(b.dose.id),
-      )
-      .map(({ dose }) => dose);
+  const inOrder = dayOrder<Dose>(({ medicineId }) => names.get(medicineId) ?? "");
   const groups = [...pending.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([dueAt, entries]) => ({
+    .map(([dueAt, doses]) => ({
       dueAt,
       time: localDueOf(dueAt, timeZone).slice(11),
-      doses: ordered(entries),
+      doses: doses.sort(inOrder),
     }));
   return {
     date,
     timeZone,
     groups,
-    missed: ordered(missed),
-    done: ordered(done),
+    missed: missed.sort(inOrder),
+    done: done.sort(inOrder),
     left: groups.reduce((total, group) => total + group.doses.length, 0),
   };
 }
@@ -129,13 +128,7 @@ export async function readUpcoming(
       });
     }
   }
-  doses.sort(
-    (a, b) =>
-      a.dueAt.localeCompare(b.dueAt) ||
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-      a.id.localeCompare(b.id),
-  );
-  return { timeZone, doses };
+  return { timeZone, doses: doses.sort(dayOrder(({ name }) => name)) };
 }
 
 export async function readHistory(

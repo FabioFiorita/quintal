@@ -15,6 +15,7 @@ export {
   wallTimeOn,
   weekdayOfDayNumber,
 } from "./calendar.pure.ts";
+export { dayOrder } from "./doses/order.pure.ts";
 export { deleteReopens, doseTiming, openDoseState, takeWindow } from "./doses/timing.pure.ts";
 export {
   basicMedicineLimit,
@@ -24,6 +25,7 @@ export {
 export { blisterRows, boxesOf, type Boxes } from "./medicines/pack.pure.ts";
 export { isRunningLow, runsOut, type RunsOut, type Supply } from "./medicines/supply.pure.ts";
 export {
+  compareNames,
   inListOrder,
   newMedicineDefaults,
   stockUnitOf,

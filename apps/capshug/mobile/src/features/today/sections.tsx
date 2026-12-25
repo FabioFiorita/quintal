@@ -1,5 +1,5 @@
 import { useDosesWaiting } from "@capshug/client";
-import { doseVerb, type Medicine } from "@capshug/contracts";
+import { compareNames, doseVerb, type Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
@@ -204,12 +204,10 @@ export function WhenNeeded({
   medicines: readonly Medicine[];
   tagOf: (medicine: Medicine) => string | undefined;
 }) {
-  const { t, locale } = useLanguage();
+  const { t } = useLanguage();
   const take = useOpenTakeAsNeeded();
   const openMedicine = useOpenMedicine();
-  const whenNeeded = medicines
-    .filter(takesAsNeeded)
-    .sort((a, b) => a.name.localeCompare(b.name, locale, { sensitivity: "base" }));
+  const whenNeeded = medicines.filter(takesAsNeeded).sort((a, b) => compareNames(a.name, b.name));
   if (whenNeeded.length === 0) return null;
   return (
     <Section title={t("today.whenNeeded")}>
