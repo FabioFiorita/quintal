@@ -329,7 +329,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ITM-5 Edit an item
 
-- Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete.
+- Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete. Saving sends only what changed, so a new count or stage is kept without a connection, and after someone else edited the item. An empty number is refused with "Enter a number.".
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
   - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
