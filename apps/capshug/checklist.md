@@ -197,6 +197,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Does: Name, form, strength, notes, color, stock, schedules, alert type and treatment end in one form. One block holds all of a day's times, and the end date sits in the form.
 - Surfaces: ios, server
 - Check: phone: fill the form with three daily times and a 7-day course → Save → Today shows three times, and the pack shows the end date.
+  - phone: type a name, then swipe down, press Close or go back → Discard changes?; Keep editing keeps it, Discard leaves. An empty form and Add don't ask. The chat asks with a message or a medicine in it that isn't added, and the screen after a photo asks until its medicines are: `mobile/src/features/medicine-form/leaving.spec.tsx`.
 
 ### ADD-8 Forms and units
 
@@ -219,6 +220,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: ios, server
 - Check: server: create a medicine, take a dose, move 08:00 to 09:00 → the past dose still says 08:00 and tomorrow's says 09:00.
 - Check: phone: after 18:30, move an untaken 18:30 dose to 12:30 → Today shows it late at 12:30; move it to 22:00 → it waits for 22:00.
+- Check: phone: change a field, then swipe down, press Close or go back → Discard changes?; Save and an unchanged medicine don't ask: `mobile/src/features/medicine-form/leaving.spec.tsx`.
 
 ### ADD-11 Delete a medicine
 

@@ -2,8 +2,14 @@ import { listEdits, useList, useUpdateList } from "@tastik/client";
 import type { ListDetail } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActionScreen, Loading, MainAction, useLanguage } from "../../ui/index.ts";
-import { useChanged, useDiscardChanges } from "../../ui/discard-changes.ts";
+import {
+  ActionScreen,
+  Loading,
+  MainAction,
+  useChanged,
+  useDiscardChanges,
+  useLanguage,
+} from "../../ui/index.ts";
 import { ListFields, useListFields } from "../lists/list-fields.tsx";
 import { changeProblem } from "../lists/problems.ts";
 

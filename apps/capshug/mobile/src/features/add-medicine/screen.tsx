@@ -6,6 +6,8 @@ import {
   MainAction,
   OfflineNote,
   Text,
+  useChanged,
+  useDiscardChanges,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
@@ -28,6 +30,7 @@ export function AddMedicineScreen() {
   const [draft, setDraft] = useState(() => newMedicineDraft(newId(), newId(), today, locale));
   const [failedSaves, setFailedSaves] = useState(0);
   const [picked, setPicked] = useState<CatalogMedicine | null>(null);
+  const allowLeaving = useDiscardChanges(useChanged(draft) && saving === undefined);
   const checked = createInput(draft, medicineId, today);
   const invalid = failedSaves > 0 && !checked.ok;
   const problem = problemText(t, locale, invalid ? checked.problems : {});
@@ -46,7 +49,9 @@ export function AddMedicineScreen() {
     }
     const input = withCatalogMatch(checked.input, chosen);
     const saved = await saveMedicines([{ key: medicineId, input }]);
-    if (saved.length > 0) close();
+    if (saved.length === 0) return;
+    allowLeaving();
+    close();
   }
 
   return (

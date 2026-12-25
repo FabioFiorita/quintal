@@ -14,6 +14,8 @@ import {
   MainAction,
   OfflineNote,
   Text,
+  useChanged,
+  useDiscardChanges,
   useLanguage,
   useToday,
 } from "../../ui/index.ts";
@@ -74,6 +76,8 @@ function EditMedicineForm({
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
   const [saveProblem, setSaveProblem] = useState<string>();
   const [failedSaves, setFailedSaves] = useState(0);
+  const changed = useChanged({ ...draft, personId });
+  const allowLeaving = useDiscardChanges(changed && !update.isPending);
   const owner = useOtherPerson(medicine.personId);
   const checked = updateInput(draft, medicine, startedOn, owner?.timeZone);
   const invalid = failedSaves > 0 && !checked.ok;
@@ -93,6 +97,7 @@ function EditMedicineForm({
       {
         onSuccess: () => {
           haptics.tap("success");
+          allowLeaving();
           onSaved();
           void askForReminders([
             {

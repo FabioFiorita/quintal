@@ -19,6 +19,7 @@ import {
   Text,
   ThinkingBubble,
   useClock,
+  useDiscardChanges,
   useLanguage,
   type ChatAction,
 } from "../../ui/index.ts";
@@ -43,17 +44,12 @@ export function DescribeScreen() {
   const { close } = useAddMedicineFlow();
   const afterNotice = useAiNotice();
   const chat = useChat();
-  const { speech } = useIntegrations();
-  const message = useMessage({
-    speech,
-    language: locale,
-    limit: limits.draftTextLength,
-    problemText: (code) => speechProblem(t, code),
-  });
+  const message = useMedicineMessage();
   const [picked, setPicked] = useState<string[]>([]);
   const input = useRef<TextInputInstance>(null);
   const { question, asked, medicines, entries } = chat;
   const written = message.text.trim();
+  useAskBeforeLeaving(chat, written);
   const latestReply = entries.findLastIndex(({ from }) => from !== "app") + 1;
   const added = entries.some(({ from }) => from === "added");
   const byHand = {
@@ -232,6 +228,22 @@ export function DescribeScreen() {
       )}
     </ChatScreen>
   );
+}
+
+function useAskBeforeLeaving(chat: ReturnType<typeof useChat>, written: string) {
+  const unsaved = written !== "" || chat.reading || chat.medicines.length > 0;
+  useDiscardChanges(unsaved && !chat.saving);
+}
+
+function useMedicineMessage() {
+  const { t, locale } = useLanguage();
+  const { speech } = useIntegrations();
+  return useMessage({
+    speech,
+    language: locale,
+    limit: limits.draftTextLength,
+    problemText: (code) => speechProblem(t, code),
+  });
 }
 
 function Welcome() {
