@@ -1,7 +1,8 @@
 import { cn } from "cn";
 import { CheckIcon, MinusIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { RollingNumber } from "./rolling-number.tsx";
+import { RollingNumber } from "@tastik/web/rolling-number";
+import { StruckText } from "@tastik/web/struck-text";
 
 export function Tick({ done }: { done: boolean }) {
   return (
@@ -18,15 +19,8 @@ export function Tick({ done }: { done: boolean }) {
 
 export function Name({ done = false, children }: { done?: boolean; children: ReactNode }) {
   return (
-    <span className="flex-1 truncate" data-done={done ? "" : undefined}>
-      <span
-        className={cn(
-          "bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle)",
-          done && "bg-size-[100%_1.5px] text-muted-foreground",
-        )}
-      >
-        {children}
-      </span>
+    <span className="group flex-1 truncate" data-done={done ? "" : undefined}>
+      <StruckText>{children}</StruckText>
     </span>
   );
 }

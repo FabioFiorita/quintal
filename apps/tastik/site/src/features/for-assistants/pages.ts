@@ -14,7 +14,7 @@ function row(entry: Item, locale: Locale): string {
     case "simple":
       return `- [${entry.done ? "x" : " "}] ${entry.name}`;
     case "stepper":
-      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.value)}`;
+      return `- [${entry.done ? "x" : " "}] ${entry.name}: ${number(entry.count)}`;
     case "calculator":
       return `- [${entry.done ? "x" : " "}] ${entry.name}: ${itemPrices(locale)(entry)}`;
     case "kanban":

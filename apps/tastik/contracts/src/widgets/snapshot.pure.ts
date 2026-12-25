@@ -1,26 +1,10 @@
-import { costOf, isDone, listTotal } from "../lists/items.pure.ts";
+import { costOf, isDone, listTotal, type ItemValues } from "../lists/items.pure.ts";
 import { visibleItems } from "../lists/order.pure.ts";
-import { stages, type Stage } from "../lists/stages.pure.ts";
+import { stages } from "../lists/stages.pure.ts";
 
 export const widgetLimits = { lists: 100, itemsPerList: 16 } as const;
 
-type WidgetItemValues =
-  | { readonly kind: "simple"; readonly done: boolean }
-  | {
-      readonly kind: "stepper";
-      readonly done: boolean;
-      readonly count: number;
-      readonly step: number;
-    }
-  | {
-      readonly kind: "calculator";
-      readonly done: boolean;
-      readonly count: number;
-      readonly amount: number;
-    }
-  | { readonly kind: "kanban"; readonly stage: Stage };
-
-type ItemSource = WidgetItemValues & {
+type ItemSource = ItemValues & {
   readonly id: string;
   readonly name: string;
   readonly createdAt: string;

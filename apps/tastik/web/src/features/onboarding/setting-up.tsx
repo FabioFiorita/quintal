@@ -13,8 +13,9 @@ import { useLanguage } from "../../language.tsx";
 import { useBeats } from "../../ui/beats.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { Tally } from "../../ui/tally.tsx";
+import { StruckText } from "../../ui/struck-text.tsx";
 import { StageCircle } from "../list/stage-circle.tsx";
-import { struck, tryRow, tryRows } from "./try-list.tsx";
+import { tryRow, tryRows } from "./try-list.tsx";
 
 export function SettingUpScene({ name }: { name: StarterListName }) {
   const { t, locale } = useLanguage();
@@ -41,13 +42,13 @@ export function SettingUpScene({ name }: { name: StarterListName }) {
                 className={`${tryRow} transition-[opacity,translate,visibility] duration-300 ease-out ${index < shown ? "visible opacity-100" : "invisible -translate-x-2 opacity-0"}`}
               >
                 {item.kind === "kanban" ? (
-                  <StageCircle name={label} stage={item.stage} />
+                  <StageCircle t={t} name={label} stage={item.stage} />
                 ) : (
                   <Checkbox className="size-5" checked={item.done} />
                 )}
                 <span className="grid min-w-0 flex-1">
                   <span className="truncate">
-                    <span className={struck}>{label}</span>
+                    <StruckText>{label}</StruckText>
                   </span>
                   {item.kind === "kanban" ? (
                     <span className="text-sm text-muted-foreground">

@@ -15,12 +15,11 @@ import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { StruckText } from "../../ui/struck-text.tsx";
 import { StageCircle } from "../list/stage-circle.tsx";
 
 export const tryRows = "rounded-xl bg-background ring-1 ring-foreground/10";
 export const tryRow = "group flex min-h-12 items-center gap-3 border-b px-4 py-1.5 last:border-b-0";
-export const struck =
-  "bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground";
 
 export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
   const { t } = useLanguage();
@@ -58,6 +57,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
             <li key={item.item} className={tryRow} data-done={isDone(item) ? "" : undefined}>
               {item.kind === "kanban" ? (
                 <StageCircle
+                  t={t}
                   name={label}
                   stage={item.stage}
                   onAdvance={(next) => list.move(index, next)}
@@ -74,7 +74,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
                 {item.kind === "kanban" ? (
                   <>
                     <span className="truncate">
-                      <span className={struck}>{label}</span>
+                      <StruckText>{label}</StruckText>
                     </span>
                     <span className="text-sm text-muted-foreground">
                       {t(`try.stage.${item.stage}`)}
@@ -82,7 +82,7 @@ export function TryListScene({ name }: { name: StarterListName }) {
                   </>
                 ) : (
                   <label htmlFor={box} className="truncate">
-                    <span className={struck}>{label}</span>
+                    <StruckText>{label}</StruckText>
                   </label>
                 )}
               </span>

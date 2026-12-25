@@ -1,18 +1,12 @@
 import { attachmentBadge, useMoveItem } from "@tastik/client";
 import { Badge } from "@quintal/ui/shadcn/badge";
-import { stages, type Attachment, type Item, type Tag } from "@tastik/contracts";
-import { useId } from "react";
+import { stageColumns, type Attachment, type Item, type Tag } from "@tastik/contracts";
 import { useLanguage } from "../../language.tsx";
-import {
-  Board,
-  BoardCard,
-  BoardColumn,
-  type BoardLists,
-  type BoardMessage,
-} from "../../ui/board.tsx";
+import { BoardCard, type BoardLists } from "../../ui/board.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemContextMenu, ItemMenu, useItemActions } from "./item-menu.tsx";
-import { boardColumns, movedCard } from "./kanban.ts";
+import { movedCard } from "./kanban.ts";
+import { StageBoard } from "./stage-board.tsx";
 
 export function KanbanBoard({
   listId,
@@ -28,65 +22,28 @@ export function KanbanBoard({
   onEdit: (itemId: string) => void;
 }) {
   const { t } = useLanguage();
-  const hint = useId();
   const move = useMoveItem();
-  const cards = new Map(items.map((item) => [item.id, item]));
-  const columns = boardColumns(items);
-  const label = (column: string) => {
-    const stage = stages.find((known) => known === column);
-    return stage ? t(`try.stage.${stage}`) : column;
-  };
-  const message = (moved: BoardMessage) =>
-    t(`try.announce.${moved.type}`, {
-      name: moved.label,
-      column: moved.list,
-      position: moved.position,
-      total: moved.total,
-    });
 
   function arrange(next: BoardLists) {
-    const card = movedCard(columns, next);
+    const card = movedCard(stageColumns(items), next);
     if (card) move.mutate({ listId, itemId: card.itemId, move: card.move });
   }
 
   return (
-    <>
-      <p id={hint} hidden>
-        {t("try.cardHint")}
-      </p>
-      <Board
-        lists={columns}
-        onListsChange={arrange}
-        order={stages}
-        listLabel={label}
-        message={message}
-      >
-        {({ lists }) =>
-          stages.map((stage) => (
-            <BoardColumn
-              key={stage}
-              value={stage}
-              title={label(stage)}
-              titleId={`${hint}-${stage}`}
-            >
-              {(lists[stage] ?? []).map((id) => {
-                const item = cards.get(id);
-                return item === undefined ? null : (
-                  <KanbanCard
-                    key={id}
-                    item={item}
-                    tag={tags.find((tag) => tag.id === item.tagId)?.name}
-                    attachments={attachments}
-                    hint={hint}
-                    onEdit={() => onEdit(id)}
-                  />
-                );
-              })}
-            </BoardColumn>
-          ))
-        }
-      </Board>
-    </>
+    <StageBoard
+      t={t}
+      items={items}
+      onArrange={arrange}
+      renderCard={(item, hint) => (
+        <KanbanCard
+          item={item}
+          tag={tags.find((tag) => tag.id === item.tagId)?.name}
+          attachments={attachments}
+          hint={hint}
+          onEdit={() => onEdit(item.id)}
+        />
+      )}
+    />
   );
 }
 

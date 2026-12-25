@@ -31,7 +31,7 @@ export function examples(t: Translate): Record<ListChoice, ListSeed> {
       note: t("try.trip.note"),
       items: [
         { kind: "simple", name: t("try.trip.sunscreen"), done: true },
-        { kind: "stepper", name: t("try.trip.towels"), value: 3 },
+        { kind: "stepper", name: t("try.trip.towels"), count: 3 },
         { kind: "calculator", name: t("try.trip.tolls"), amount: 46 },
         { kind: "kanban", name: t("try.trip.cabin"), stage: "doing" },
       ],
@@ -61,10 +61,10 @@ export function examples(t: Translate): Record<ListChoice, ListSeed> {
       name: t("try.household.name"),
       note: t("try.household.note"),
       items: [
-        { kind: "stepper", name: t("try.household.paper"), value: 8, step: 4 },
-        { kind: "stepper", name: t("try.household.soap"), value: 2 },
-        { kind: "stepper", name: t("try.household.bulbs"), value: 3 },
-        { kind: "stepper", name: t("try.household.filters"), value: 1, done: true },
+        { kind: "stepper", name: t("try.household.paper"), count: 8, step: 4 },
+        { kind: "stepper", name: t("try.household.soap"), count: 2 },
+        { kind: "stepper", name: t("try.household.bulbs"), count: 3 },
+        { kind: "stepper", name: t("try.household.filters"), count: 1, done: true },
       ],
     },
   };

@@ -5,7 +5,13 @@
   "type": "module",
   "exports": {
     "./amount-input": "./src/ui/amount-input.tsx",
+    "./board": "./src/ui/board.tsx",
     "./list-total": "./src/features/list/list-total.tsx",
+    "./rolling-number": "./src/ui/rolling-number.tsx",
+    "./stage-board": "./src/features/list/stage-board.tsx",
+    "./stage-circle": "./src/features/list/stage-circle.tsx",
+    "./stepper": "./src/ui/stepper.tsx",
+    "./struck-text": "./src/ui/struck-text.tsx",
     "./theme.css": "./src/theme.css"
   },
   "scripts": {

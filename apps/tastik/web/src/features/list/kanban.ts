@@ -1,12 +1,6 @@
-import { stages, type Item, type MoveItem, type Stage } from "@tastik/contracts";
+import { stages, type MoveItem, type stageColumns } from "@tastik/contracts";
 
-export type Columns = Record<Stage, string[]>;
-
-export function boardColumns(items: readonly Item[]): Columns {
-  const columns: Columns = { todo: [], doing: [], done: [] };
-  for (const item of items) if (item.kind === "kanban") columns[item.stage].push(item.id);
-  return columns;
-}
+export type Columns = ReturnType<typeof stageColumns>;
 
 function places(columns: Readonly<Record<string, readonly string[]>>) {
   const found = new Map<string, { stage: string; previous?: string; next?: string }>();

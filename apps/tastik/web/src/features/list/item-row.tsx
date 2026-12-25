@@ -6,6 +6,7 @@ import { AmountInput } from "../../ui/amount-input.tsx";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { ReorderHandle, ReorderItem } from "../../ui/reorder-list.tsx";
 import { Stepper } from "../../ui/stepper.tsx";
+import { StruckText } from "../../ui/struck-text.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
 import { ItemContextMenu, ItemMenu, useItemActions } from "./item-menu.tsx";
 import { StageCircle } from "./stage-circle.tsx";
@@ -40,7 +41,12 @@ export function ItemRow({
   const content = (
     <>
       {item.kind === "kanban" ? (
-        <StageCircle name={item.name} stage={item.stage} onAdvance={(stage) => change({ stage })} />
+        <StageCircle
+          t={t}
+          name={item.name}
+          stage={item.stage}
+          onAdvance={(stage) => change({ stage })}
+        />
       ) : hideCheckbox ? null : (
         <Checkbox
           className="size-5"
@@ -57,9 +63,7 @@ export function ItemRow({
           aria-current={selected || undefined}
           className="flex min-h-9 w-full items-center rounded-sm text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
         >
-          <span className="min-w-0 truncate bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_58%] bg-no-repeat transition-[background-size,color] duration-300 ease-(--ease-settle) group-data-done:bg-size-[100%_1.5px] group-data-done:text-muted-foreground">
-            {item.name}
-          </span>
+          <StruckText className="min-w-0 truncate">{item.name}</StruckText>
         </button>
         {firstLine === "" ? null : (
           <span className="truncate text-sm text-muted-foreground">{firstLine}</span>

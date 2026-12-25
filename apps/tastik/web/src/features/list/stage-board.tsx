@@ -1,31 +1,23 @@
-"use client";
+import { stageColumns, stages, type StagedItem } from "@tastik/contracts";
+import type { Translate } from "@tastik/i18n";
+import { Fragment, useId, type ReactNode } from "react";
+import { Board, BoardColumn, type BoardLists, type BoardMessage } from "../../ui/board.tsx";
 
-import { stages } from "@tastik/contracts";
-import { translator, type Locale } from "@tastik/i18n";
-import { useId } from "react";
-import {
-  Board,
-  BoardCard,
-  BoardColumn,
-  type BoardLists,
-  type BoardMessage,
-} from "../../ui/board.tsx";
-import { columns, type List } from "./list.ts";
-
-export function Kanban({
-  list,
-  locale,
-  fresh,
+export function StageBoard<Entry extends StagedItem>({
+  t,
+  items,
+  className,
   onArrange,
+  renderCard,
 }: {
-  list: List;
-  locale: Locale;
-  fresh: string | undefined;
-  onArrange: (board: BoardLists) => void;
+  t: Translate;
+  items: readonly Entry[];
+  className?: string;
+  onArrange: (next: BoardLists) => void;
+  renderCard: (item: Entry, hint: string) => ReactNode;
 }) {
-  const t = translator(locale);
   const hint = useId();
-  const names = new Map(list.items.map((entry) => [entry.id, entry.name]));
+  const cards = new Map(items.map((item) => [item.id, item]));
   const label = (column: string) => {
     const stage = stages.find((known) => known === column);
     return stage ? t(`try.stage.${stage}`) : column;
@@ -44,7 +36,8 @@ export function Kanban({
         {t("try.cardHint")}
       </p>
       <Board
-        lists={columns(list)}
+        className={className}
+        lists={stageColumns(items)}
         onListsChange={onArrange}
         order={stages}
         listLabel={label}
@@ -58,15 +51,10 @@ export function Kanban({
               title={label(stage)}
               titleId={`${hint}-${stage}`}
             >
-              {(lists[stage] ?? []).map((id) => (
-                <BoardCard
-                  key={id}
-                  value={id}
-                  label={names.get(id) ?? ""}
-                  hint={hint}
-                  arriving={id === fresh}
-                />
-              ))}
+              {(lists[stage] ?? []).map((id) => {
+                const item = cards.get(id);
+                return item && <Fragment key={id}>{renderCard(item, hint)}</Fragment>;
+              })}
             </BoardColumn>
           ))
         }
