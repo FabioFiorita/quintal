@@ -182,6 +182,7 @@ describe("PPL-2: the tabs with several people in one account", () => {
           timeZone: "America/New_York",
         });
         await add(local, "Ritalina", ["05:00", "15:00"], { personId: son.id });
+        vi.setSystemTime(new Date("2026-12-04T10:00:00.000Z"));
       },
     });
     await expect.element(button("3:00 PM, Pedro, 1 medicine")).toBeVisible();
