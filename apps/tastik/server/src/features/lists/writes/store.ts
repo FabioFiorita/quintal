@@ -1,10 +1,16 @@
 import { SubscriptionsError } from "@quintal/subscriptions/server";
-import { changesListAppearance, isV4FreeKind, listKinds, v4FreeLimits } from "@tastik/contracts";
+import {
+  changesListAppearance,
+  isV4FreeKind,
+  type ItemRecord,
+  listKinds,
+  v4FreeLimits,
+} from "@tastik/contracts";
 import { and, eq, getTableColumns, is, SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteTable, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
-import type { ItemRecord, ListRecord } from "../model.pure.ts";
+import type { ListRecord } from "../model.pure.ts";
 import { items, tags, lists } from "../tables.ts";
 import { v4ActiveLists } from "../../imports/tables.ts";
 

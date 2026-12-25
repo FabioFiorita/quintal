@@ -124,7 +124,6 @@ export {
   newItemDefaults,
   newListDefaults,
   newListPreferences,
-  versionedItemFields,
   type ItemKind,
   type ItemSort,
   type ListColor,
@@ -135,7 +134,24 @@ export {
   type ListsErrorCode,
   isV4FreeKind,
 } from "./lists/values.pure.ts";
-export { costOf, isDone, listTotal, tickedTotal, type ItemValues } from "./lists/items.pure.ts";
+export {
+  bulkChanged,
+  changedRecord,
+  convertedRecord,
+  costOf,
+  duplicatedItem,
+  isDone,
+  isEdit,
+  itemOf,
+  listTotal,
+  newItem,
+  newItemKind,
+  recordOf,
+  tickedTotal,
+  type ItemChanges,
+  type ItemRecord,
+  type ItemValues,
+} from "./lists/items.pure.ts";
 export {
   itemsToOrganize,
   organizedItems,

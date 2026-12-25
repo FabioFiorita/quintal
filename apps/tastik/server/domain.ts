@@ -57,7 +57,6 @@ export {
   updateItem,
   updateList,
   updateListPreferences,
-  type ItemRecord,
   type ListAccess,
   type ListChangeAccess,
   type ListRecord,

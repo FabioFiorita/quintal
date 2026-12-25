@@ -1,5 +1,5 @@
-import type { Item } from "@tastik/contracts";
-import type { ItemRecord, ListStore } from "@tastik/server/domain";
+import { recordOf, type Item, type ItemRecord } from "@tastik/contracts";
+import type { ListStore } from "@tastik/server/domain";
 import { TastikApiError } from "../../../product.ts";
 import { touchList, type LocalTables, type StoredItem } from "./local-world.ts";
 
@@ -7,10 +7,10 @@ export function recordsOf(tables: LocalTables, listId: string): ItemRecord[] {
   return tables.items
     .filter((item) => item.listId === listId)
     .sort((a, b) => a.position - b.position)
-    .map(recordOf);
+    .map(recordIn);
 }
 
-export function recordOf({ position: _position, ...record }: StoredItem): ItemRecord {
+export function recordIn({ position: _position, ...record }: StoredItem): ItemRecord {
   return record;
 }
 
@@ -25,18 +25,6 @@ function positionFor(tables: LocalTables, listId: string, before: string | null)
   return ((positions[index - 1]?.position ?? next - 1) + next) / 2;
 }
 
-export function newRow(item: Item | ItemRecord, position: number): StoredItem {
-  return {
-    done: null,
-    count: null,
-    step: null,
-    amount: null,
-    stage: null,
-    ...item,
-    position,
-  };
-}
-
 export function saveRecords(tables: LocalTables, records: readonly ItemRecord[]) {
   const saved = new Map(records.map((record) => [record.id, record]));
   tables.items = tables.items.map((item) => ({ ...item, ...saved.get(item.id) }));
@@ -45,7 +33,8 @@ export function saveRecords(tables: LocalTables, records: readonly ItemRecord[])
 export function localItemStore(tables: LocalTables, allow: (adding?: "item" | "tag") => void) {
   function insert(items: readonly Item[], listId: string, before: string | null) {
     for (const item of items) {
-      tables.items = [...tables.items, newRow(item, positionFor(tables, listId, before))];
+      const position = positionFor(tables, listId, before);
+      tables.items = [...tables.items, { ...recordOf(item), position }];
     }
   }
 

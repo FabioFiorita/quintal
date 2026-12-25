@@ -1,12 +1,13 @@
 import type {
-  ImportedItem,
   ImportedList,
+  ItemRecord,
   ListPreferences,
   Tag,
   V4ImportPlan,
   V4ImportReceipt,
 } from "@tastik/contracts";
-import { ListsError, type ItemRecord, type ListRecord } from "../lists/domain.ts";
+import { recordOf } from "@tastik/contracts/rules";
+import { ListsError, type ListRecord } from "../lists/domain.ts";
 
 export interface ImportedRows {
   archived?: boolean;
@@ -36,25 +37,18 @@ export interface ImportsContext {
   newId(): string;
 }
 
-function recordOf(
-  item: ImportedItem,
-  identity: { id: string; listId: string; tagId: string | null; addedBy: string },
-): ItemRecord {
-  const { tag: _tag, ...fields } = item;
-  const empty = { done: null, count: null, step: null, amount: null, stage: null };
-  return { ...empty, ...fields, ...identity, version: 1 };
-}
-
 function importedRows(context: ImportsContext, planned: ImportedList): ImportedRows {
   const { archived = false, preferences, tags: tagNames, items, ...settings } = planned;
   const list: ListRecord = { ...settings, id: context.newId() };
   const tags = tagNames.map((name) => ({ id: context.newId(), name }));
-  const records = items.map((item) =>
-    recordOf(item, {
+  const records = items.map(({ tag, ...item }) =>
+    recordOf({
+      ...item,
       id: context.newId(),
       listId: list.id,
-      tagId: item.tag === null ? null : (tags[item.tag]?.id ?? null),
+      tagId: tag === null ? null : (tags[tag]?.id ?? null),
       addedBy: context.accountId,
+      version: 1,
     }),
   );
   return { archived, list, preferences, tags, records };

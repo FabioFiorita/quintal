@@ -1,18 +1,24 @@
-import type { BulkItems, Item, ItemKind, ListDetail, NewItem, Stage } from "@tastik/contracts";
-import { versionedItemFields } from "@tastik/contracts/rules";
-import { accessibleList, accessibleRecords, getList } from "../access/domain.ts";
-import { ListsError, type ItemChanges, type ItemRecord, type ListsContext } from "../model.pure.ts";
-import { requireTag } from "../tags/domain.ts";
+import type {
+  BulkItems,
+  Item,
+  ItemChanges,
+  ItemKind,
+  ListDetail,
+  NewItem,
+  Stage,
+} from "@tastik/contracts";
 import {
-  convertedRecord,
-  freshItem,
-  freshItems,
+  bulkChanged,
+  changedRecord,
+  duplicatedItem,
+  isEdit,
   itemOf,
-  kindIn,
-  recordOf,
-  refuseFieldsOutside,
-  withChanges,
-} from "./records.pure.ts";
+  newItem,
+} from "@tastik/contracts/rules";
+import { accessibleList, accessibleRecords, getList } from "../access/domain.ts";
+import { ListsError, type ListsContext } from "../model.pure.ts";
+import { requireTag } from "../tags/domain.ts";
+import { freshItems, kindIn, refuseFieldsOutside } from "./records.pure.ts";
 
 async function accessibleItem(context: ListsContext, listId: string, itemId: string) {
   const { list, records } = await accessibleRecords(context, listId);
@@ -44,10 +50,10 @@ export async function createItem(
   listId: string,
   input: ItemChanges & { id: string; name: string; kind?: ItemKind; before?: string | null },
 ) {
-  const { store, limits } = context;
+  const { store, limits, accountId } = context;
   const { id, kind: requested, name, before = null, ...fields } = input;
   const tagId = fields.tagId ?? null;
-  const found = await store.itemAddition(context.accountId, listId, id, tagId);
+  const found = await store.itemAddition(accountId, listId, id, tagId);
   if (!found) throw new ListsError("list_not_found");
   const { list, itemListId, itemCount, tagListId } = found;
   const kind = kindIn(list.kind, requested, fields);
@@ -55,7 +61,8 @@ export async function createItem(
   const replayed = await replayedAdd(context, listId, id, itemListId);
   if (replayed) return { item: replayed, created: false };
   if (itemCount >= limits.itemsPerList) throw new ListsError("item_limit_reached");
-  const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
+  const createdAt = context.now();
+  const item = newItem({ id, listId, kind, name, addedBy: accountId, createdAt }, fields);
   await store.insertItem(item, before);
   return { item, created: true };
 }
@@ -94,16 +101,11 @@ export async function duplicateItem(
   );
   if (replayed) return replayed;
   await ensureRoomForItems(context, listId);
-  const createdAt = context.now();
-  const source = itemOf(record);
-  const copy = {
-    ...(source.kind === "kanban" ? source : { ...source, done: false }),
+  const copy = duplicatedItem(itemOf(record), {
     id: input.id,
     addedBy: context.accountId,
-    version: 1,
-    createdAt,
-    updatedAt: createdAt,
-  };
+    createdAt: context.now(),
+  });
   await context.store.insertItem(copy, next?.id ?? null);
   return copy;
 }
@@ -115,23 +117,17 @@ export async function updateItem(
   changes: ItemChanges & { kind?: ItemKind; version?: number },
 ): Promise<Item> {
   const { list, record } = await accessibleItem(context, listId, itemId);
-  const { kind, version, ...fieldChanges } = changes;
-  const edits = versionedItemFields.some((field) => changes[field] !== undefined);
-  if (edits && version === undefined) throw new ListsError("invalid_input");
-  if (edits && version !== record.version) throw new ListsError("item_changed");
-  await requireTag(context, listId, fieldChanges.tagId);
-  const changingKind = kind !== undefined && kind !== record.kind;
-  if (changingKind && list.kind !== "multi") throw new ListsError("item_kind_not_allowed");
-  const base = changingKind ? convertedRecord(record, kind) : record;
-  const item = itemOf(base);
-  refuseFieldsOutside(item.kind, fieldChanges);
-  const next = {
-    ...withChanges(item, fieldChanges),
-    version: edits ? record.version + 1 : record.version,
-    updatedAt: context.now(),
-  };
-  await context.store.updateItem(recordOf(next, base));
-  return next;
+  const { kind = record.kind, version, ...fields } = changes;
+  if (isEdit(changes)) {
+    if (version === undefined) throw new ListsError("invalid_input");
+    if (version !== record.version) throw new ListsError("item_changed");
+  }
+  await requireTag(context, listId, fields.tagId);
+  if (kind !== record.kind && list.kind !== "multi") throw new ListsError("item_kind_not_allowed");
+  refuseFieldsOutside(kind, fields);
+  const next = { ...changedRecord(record, changes), updatedAt: context.now() };
+  await context.store.updateItem(next);
+  return itemOf(next);
 }
 
 export async function moveItem(
@@ -141,17 +137,12 @@ export async function moveItem(
   move: { before: string | null; stage?: Stage },
 ): Promise<ListDetail> {
   const { records, record } = await accessibleItem(context, listId, itemId);
-  const item = itemOf(record);
-  if (move.stage !== undefined && item.kind !== "kanban") throw new ListsError("invalid_input");
+  if (move.stage !== undefined && record.kind !== "kanban") throw new ListsError("invalid_input");
   if (move.before === itemId) throw new ListsError("invalid_input");
   if (move.before !== null && !records.some((entry) => entry.id === move.before)) {
     throw new ListsError("item_not_found");
   }
-  const updatedAt = context.now();
-  const next =
-    item.kind === "kanban" && move.stage
-      ? { ...item, stage: move.stage, updatedAt }
-      : { ...item, updatedAt };
+  const next = { ...record, stage: move.stage ?? record.stage, updatedAt: context.now() };
   await context.store.moveItem(next, move.before);
   return getList(context, listId);
 }
@@ -159,53 +150,6 @@ export async function moveItem(
 export async function deleteItem(context: ListsContext, listId: string, itemId: string) {
   await accessibleItem(context, listId, itemId);
   await context.store.deleteItem(listId, itemId, context.now());
-}
-
-function recordIsDone(record: ItemRecord) {
-  return record.kind === "kanban" ? record.stage === "done" : record.done === true;
-}
-
-function ticked(record: ItemRecord, done: boolean): ItemRecord {
-  if (record.kind !== "kanban") return record.done === done ? record : { ...record, done };
-  if (done) return record.stage === "done" ? record : { ...record, stage: "done" };
-  return record.stage === "done" ? { ...record, stage: "todo" } : record;
-}
-
-function bulkChanges(
-  records: ItemRecord[],
-  change: Exclude<BulkItems, { action: "undoAdd" | "edit" }>,
-): { updated: ItemRecord[]; deleted: string[] } {
-  const chosen = (record: ItemRecord) =>
-    !("itemIds" in change) || change.itemIds === undefined || change.itemIds.includes(record.id);
-  const idsOf = (gone: ItemRecord[]) => gone.map((record) => record.id);
-  switch (change.action) {
-    case "complete":
-    case "reopen": {
-      const updated = records.filter(chosen).flatMap((record) => {
-        const next = ticked(record, change.action === "complete");
-        return next === record ? [] : [next];
-      });
-      return { updated, deleted: [] };
-    }
-    case "tag": {
-      const updated = records
-        .filter((record) => chosen(record) && record.tagId !== change.tagId)
-        .map((record) => ({ ...record, tagId: change.tagId, version: record.version + 1 }));
-      return { updated, deleted: [] };
-    }
-    case "reverseSigns": {
-      const updated = records.flatMap((record) =>
-        record.kind === "calculator" && record.amount
-          ? [{ ...record, amount: -record.amount, version: record.version + 1 }]
-          : [],
-      );
-      return { updated, deleted: [] };
-    }
-    case "delete":
-      return { updated: [], deleted: idsOf(records.filter(chosen)) };
-    case "deleteCompleted":
-      return { updated: [], deleted: idsOf(records.filter(recordIsDone)) };
-  }
 }
 
 export async function bulkChangeItems(
@@ -221,10 +165,12 @@ export async function bulkChangeItems(
   } else if (change.action === "edit") {
     await context.store.editItems(listId, change.edits, updatedAt);
   } else {
-    const { updated, deleted } = bulkChanges(records, change);
+    const after = records.map((record) => ({ record, next: bulkChanged(record, change) }));
     await context.store.applyItemChanges(listId, {
-      updated: updated.map((record) => ({ ...record, updatedAt })),
-      deleted,
+      updated: after.flatMap(({ record, next }) =>
+        next === undefined || next === record ? [] : [{ ...next, updatedAt }],
+      ),
+      deleted: after.flatMap(({ record, next }) => (next === undefined ? [record.id] : [])),
       updatedAt,
     });
   }

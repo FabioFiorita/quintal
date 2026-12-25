@@ -4,6 +4,7 @@ import { deviceIdSchema, spacedTextSchema, versionSchema } from "@quintal/api/co
 import { emailSchema } from "@quintal/auth/contracts";
 import { refusalSchemas, type SharedErrorCode } from "@quintal/subscriptions/contracts";
 import { assistantErrorCodes, type AssistantErrorCode } from "../assistants/values.pure.ts";
+import { newItemKind } from "./items.pure.ts";
 import { stages } from "./stages.pure.ts";
 import {
   itemKinds,
@@ -681,7 +682,7 @@ export function previewDrafts(
 }
 
 export function noteAsItem(listKind: ListKind, note: string): NewItem {
-  const kind = listKind === "multi" ? "simple" : listKind;
+  const kind = newItemKind(listKind);
   const written = note.trim().replace(/\s+/g, " ");
   if (written.length <= limits.nameLength) return { name: written, kind };
   const name = `${cutBetweenCharacters(written, limits.nameLength - 1).trimEnd()}…`;
