@@ -48,7 +48,7 @@ before `stop`, which removes the run's state. `status` and `logs` diagnose a fai
   take up to 48 KiB, into the focused field or the middle of the open dialog. `download <label> <path>`
   saves what the control downloads, to compare with `sha256sum`.
 
-The browser here is Chromium. The browser tests also run in WebKit, Safari's engine.
+The browser here is Chromium. In CI the browser tests also run in WebKit, Safari's engine.
 
 [Tastik's page](tastik.md) covers the first run, boards, AI and dictation, and `start --server` with main's
 server and the Test Store.
