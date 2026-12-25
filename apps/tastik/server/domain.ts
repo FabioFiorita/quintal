@@ -7,7 +7,6 @@ export {
   denyConsent,
   disconnectAssistant,
   mcpResource,
-  type ConnectedAssistant,
   type ConsentContext,
   type OAuthClient,
 } from "./src/features/assistants/domain.ts";
@@ -29,7 +28,6 @@ export {
   v4ImportReceipt,
   type ImportsContext,
   type ImportStore,
-  type V4ImportReceipt,
 } from "./src/features/imports/domain.ts";
 export {
   accessibleList,
@@ -62,17 +60,13 @@ export {
   updateItem,
   updateList,
   updateListPreferences,
-  type Item,
   type ItemRecord,
-  type List,
   type ListAccess,
-  type ListPreferences,
+  type ListRecord,
   type ListReference,
   type ListsContext,
   type ListStore,
-  type Tag,
 } from "./src/features/lists/domain.ts";
-export type { AccountPreferences } from "./src/features/lists/model.pure.ts";
 export type { ListRooms } from "./src/features/live/domain.ts";
 export {
   acceptInvitation,

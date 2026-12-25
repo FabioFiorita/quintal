@@ -9,7 +9,15 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { listColors, listIcons } from "@tastik/contracts";
+import {
+  itemKinds,
+  itemSorts,
+  listColors,
+  listIcons,
+  listKinds,
+  listSorts,
+  stages,
+} from "@tastik/contracts";
 import { user } from "@quintal/auth/server";
 
 export const lists = sqliteTable(
@@ -19,7 +27,7 @@ export const lists = sqliteTable(
     id: text().notNull().unique(),
     ownerId: text("owner_id").notNull(),
     name: text().notNull(),
-    kind: text({ enum: ["simple", "stepper", "calculator", "kanban", "multi"] }).notNull(),
+    kind: text({ enum: listKinds }).notNull(),
     showTotal: integer("show_total", { mode: "boolean" }).notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
@@ -44,13 +52,13 @@ export const items = sqliteTable(
     listId: text("list_id")
       .notNull()
       .references(() => lists.id, { onDelete: "cascade" }),
-    kind: text({ enum: ["simple", "stepper", "calculator", "kanban"] }).notNull(),
+    kind: text({ enum: itemKinds }).notNull(),
     name: text().notNull(),
     done: integer({ mode: "boolean" }),
     count: real(),
     step: real(),
     amount: real(),
-    stage: text({ enum: ["todo", "doing", "done"] }),
+    stage: text({ enum: stages }),
     position: real().notNull(),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
@@ -80,7 +88,7 @@ export const listPreferences = sqliteTable(
       .notNull()
       .references(() => lists.id, { onDelete: "cascade" }),
     showCompleted: integer("show_completed", { mode: "boolean" }).notNull(),
-    itemSort: text("item_sort", { enum: ["manual", "created", "updated", "name"] }).notNull(),
+    itemSort: text("item_sort", { enum: itemSorts }).notNull(),
     itemSortAscending: integer("item_sort_ascending", { mode: "boolean" }).notNull(),
   },
   (table) => [
@@ -93,7 +101,7 @@ export const accountPreferences = sqliteTable("account_preferences", {
   accountId: text("account_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
-  listSort: text("list_sort", { enum: ["created", "updated", "name"] }).notNull(),
+  listSort: text("list_sort", { enum: listSorts }).notNull(),
   listSortAscending: integer("list_sort_ascending", { mode: "boolean" }).notNull(),
   lastListId: text("last_list_id"),
 });

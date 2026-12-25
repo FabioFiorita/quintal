@@ -1,22 +1,11 @@
+import type {
+  AssistantErrorCode,
+  AssistantScope,
+  ConnectedAssistant,
+  OAuthAuthorizeRequest,
+} from "@tastik/contracts";
+import { pkceText } from "@tastik/contracts/rules";
 import { ListsError } from "../lists/domain.ts";
-
-export type AssistantScope = "read" | "read write";
-
-export interface ConnectedAssistant {
-  id: string;
-  clientName: string | null;
-  scope: AssistantScope;
-  connectedAt: string;
-  lastUsedAt: string | null;
-}
-
-export interface AuthorizeRequest {
-  client_id: string;
-  redirect_uri: string;
-  code_challenge: string;
-  state?: string | undefined;
-  resource?: string | undefined;
-}
 
 export interface Secrets {
   newSecret(): string;
@@ -24,21 +13,16 @@ export interface Secrets {
   pkceChallenge(verifier: string): Promise<string>;
 }
 
-export type AssistantsErrorCode =
-  | "assistant_not_found"
-  | "oauth_request_invalid"
-  | "upload_link_expired";
-
-export const assistantsStatus: Record<AssistantsErrorCode, 400 | 404 | 410> = {
+export const assistantsStatus: Record<AssistantErrorCode, 400 | 404 | 410> = {
   assistant_not_found: 404,
   oauth_request_invalid: 400,
   upload_link_expired: 410,
 };
 
 export class AssistantsError extends Error {
-  readonly code: AssistantsErrorCode;
+  readonly code: AssistantErrorCode;
 
-  constructor(code: AssistantsErrorCode) {
+  constructor(code: AssistantErrorCode) {
     super(code);
     this.name = "AssistantsError";
     this.code = code;
@@ -166,10 +150,8 @@ function later(now: string, milliseconds: number) {
   return new Date(Date.parse(now) + milliseconds).toISOString();
 }
 
-const pkceVerifier = /^[A-Za-z0-9._~-]{43,128}$/;
-
 async function pkceMatches(secrets: Secrets, verifier: string, challenge: string) {
-  return pkceVerifier.test(verifier) && (await secrets.pkceChallenge(verifier)) === challenge;
+  return pkceText.test(verifier) && (await secrets.pkceChallenge(verifier)) === challenge;
 }
 
 const loopbackHosts = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -235,7 +217,7 @@ export async function registerClient(
   };
 }
 
-async function checkedRequest(context: ConsentContext, request: AuthorizeRequest) {
+async function checkedRequest(context: ConsentContext, request: OAuthAuthorizeRequest) {
   const client = await context.store.client(request.client_id);
   if (!client) throw new AssistantsError("oauth_request_invalid");
   if (!client.redirectUris.some((uri) => redirectMatches(uri, request.redirect_uri))) {
@@ -249,7 +231,7 @@ async function checkedRequest(context: ConsentContext, request: AuthorizeRequest
 
 function answer(
   context: ConsentContext,
-  request: AuthorizeRequest,
+  request: OAuthAuthorizeRequest,
   values: Record<string, string>,
 ) {
   const url = new URL(request.redirect_uri);
@@ -259,14 +241,14 @@ function answer(
   return { redirectTo: url.toString() };
 }
 
-export function clientAsking(context: ConsentContext, request: AuthorizeRequest) {
+export function clientAsking(context: ConsentContext, request: OAuthAuthorizeRequest) {
   return checkedRequest(context, request);
 }
 
 export async function approveConsent(
   context: ConsentContext,
   accountId: string,
-  request: AuthorizeRequest,
+  request: OAuthAuthorizeRequest,
   scope: AssistantScope,
 ) {
   await checkedRequest(context, request);
@@ -282,7 +264,7 @@ export async function approveConsent(
   return answer(context, request, { code });
 }
 
-export async function denyConsent(context: ConsentContext, request: AuthorizeRequest) {
+export async function denyConsent(context: ConsentContext, request: OAuthAuthorizeRequest) {
   await checkedRequest(context, request);
   return answer(context, request, { error: "access_denied" });
 }

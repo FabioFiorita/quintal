@@ -1,14 +1,11 @@
+import type { Item, ItemKind, ListKind, NewItem } from "@tastik/contracts";
+import { itemFields, newItemDefaults } from "@tastik/contracts/rules";
 import {
   ListsError,
-  type Item,
   type ItemChanges,
-  type ItemKind,
   type ItemRecord,
-  type List,
-  type ListKind,
-  type ListRules,
+  type ListRecord,
   type ListsContext,
-  type NewItem,
 } from "../model.pure.ts";
 
 export function itemOf(record: ItemRecord): Item {
@@ -92,13 +89,13 @@ export function withChanges(source: Item, changes: ItemChanges): Item {
   }
 }
 
-export function convertedRecord(rules: ListRules, record: ItemRecord, kind: ItemKind): ItemRecord {
+export function convertedRecord(record: ItemRecord, kind: ItemKind): ItemRecord {
   if (record.kind === kind) return record;
   const filled = {
     ...record,
-    count: record.count ?? rules.newItemDefaults.stepper.count,
-    step: record.step ?? rules.newItemDefaults.stepper.step,
-    amount: record.amount ?? rules.newItemDefaults.calculator.amount,
+    count: record.count ?? newItemDefaults.stepper.count,
+    step: record.step ?? newItemDefaults.stepper.step,
+    amount: record.amount ?? newItemDefaults.calculator.amount,
   };
   if (kind === "kanban") {
     const kept = record.stage !== null && record.stage !== "done" ? record.stage : "todo";
@@ -108,8 +105,8 @@ export function convertedRecord(rules: ListRules, record: ItemRecord, kind: Item
   return { ...filled, kind, done };
 }
 
-export function refuseFieldsOutside(rules: ListRules, kind: ItemKind, changes: ItemChanges) {
-  const allowed = rules.itemFields[kind];
+export function refuseFieldsOutside(kind: ItemKind, changes: ItemChanges) {
+  const allowed: readonly string[] = itemFields[kind];
   const outside = (["done", "count", "step", "amount", "stage"] as const).some(
     (field) => changes[field] !== undefined && !allowed.includes(field),
   );
@@ -117,14 +114,13 @@ export function refuseFieldsOutside(rules: ListRules, kind: ItemKind, changes: I
 }
 
 export function kindIn(
-  rules: ListRules,
   listKind: ListKind,
   requested: ItemKind | undefined,
   fields: ItemChanges,
 ): ItemKind {
   const kind = requested ?? (listKind === "multi" ? "simple" : listKind);
   if (listKind !== "multi" && kind !== listKind) throw new ListsError("item_kind_not_allowed");
-  refuseFieldsOutside(rules, kind, fields);
+  refuseFieldsOutside(kind, fields);
   return kind;
 }
 
@@ -144,17 +140,22 @@ export function freshItem(
     createdAt,
     updatedAt: createdAt,
   };
-  return withChanges({ ...base, ...context.rules.newItemDefaults[identity.kind] } as Item, fields);
+  return withChanges({ ...base, ...newItemDefaults[identity.kind] } as Item, fields);
 }
 
-export function freshItems(context: ListsContext, list: List, items: NewItem[], createdAt: string) {
+export function freshItems(
+  context: ListsContext,
+  list: ListRecord,
+  items: NewItem[],
+  createdAt: string,
+) {
   return items.map(({ kind: requested, name, ...fields }) =>
     freshItem(
       context,
       {
         id: context.newId(),
         listId: list.id,
-        kind: kindIn(context.rules, list.kind, requested, fields),
+        kind: kindIn(list.kind, requested, fields),
         name,
       },
       fields,

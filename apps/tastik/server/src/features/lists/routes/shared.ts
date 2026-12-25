@@ -3,16 +3,9 @@ import {
   apiErrorSchema,
   apiErrorWithAiSchema,
   hasThumbnail,
-  isDone,
   isV4FreeKind,
-  itemFields,
-  listSettingsFor,
-  newAccountPreferences,
-  newItemDefaults,
-  newListDefaults,
-  newListPreferences,
-  versionedItemFields,
   type ApiErrorCode,
+  type ListKind,
 } from "@tastik/contracts";
 import { localeFrom } from "@quintal/auth/server";
 import { z } from "@hono/zod-openapi";
@@ -37,8 +30,7 @@ import {
 import {
   listOwner,
   ListsError,
-  type ListKind,
-  type ListRules,
+  type ListLimits,
   type ListsContext,
   type ListStore,
 } from "../domain.ts";
@@ -64,8 +56,7 @@ export interface ListsDependencies extends SubscriptionsDependencies {
   files: FileStore;
   thumbnails: Thumbnailer;
   now: () => string;
-  limits: ListRules["limits"] &
-    StorageRules & { thumbnailBytes: number; aiRequestsPerMonth: number };
+  limits: ListLimits & StorageRules & { thumbnailBytes: number; aiRequestsPerMonth: number };
   rooms: ListRooms;
   liveSecret: string;
   ai: Pick<AiContext, "model" | "usage">;
@@ -132,17 +123,7 @@ export function aiContext(context: Context<ListsEnv>): AiContext {
 export function accountListsContext(env: ListsDependencies, accountId: string): ListsContext {
   return {
     store: env.lists,
-    rules: {
-      limits: env.limits,
-      itemFields,
-      versionedItemFields,
-      newItemDefaults,
-      newListDefaults,
-      listSettingsFor,
-      isDone,
-      newListPreferences,
-      newAccountPreferences,
-    },
+    limits: env.limits,
     accountId,
     now: env.now,
     newId: () => crypto.randomUUID(),

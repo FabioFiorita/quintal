@@ -1,5 +1,5 @@
 import { changesListAppearance, isDone, isV4FreeKind, searchText } from "@tastik/contracts";
-import type { AttachmentRecord, List, ListAccess, ListStore } from "@tastik/server/domain";
+import type { AttachmentRecord, ListAccess, ListRecord, ListStore } from "@tastik/server/domain";
 import { itemOf } from "../items.ts";
 import { fail } from "./local-answers.ts";
 import { requireFreeEdit, type FreeEdit } from "./local-free-edit.ts";
@@ -14,7 +14,7 @@ import {
   type StoredList,
 } from "./local-world.ts";
 
-function settingsOf({ ownerId: _ownerId, ...list }: StoredList): List {
+function settingsOf({ ownerId: _ownerId, ...list }: StoredList): ListRecord {
   return list;
 }
 

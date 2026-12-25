@@ -14,8 +14,9 @@ import {
   type ListIcon,
   type ListKind,
   type ListMessage,
+  type Tag,
 } from "@tastik/contracts";
-import type { ListAccess, Tag } from "./domain.ts";
+import type { ListAccess } from "./domain.ts";
 
 const maxAnswerTokens = {
   smartAdd: 10_000,

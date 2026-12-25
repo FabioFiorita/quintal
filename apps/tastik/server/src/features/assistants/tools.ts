@@ -5,9 +5,13 @@ import {
   createUploadLinkToolSchema,
   getListToolSchema,
   listListsToolSchema,
+  newListDefaults,
   searchToolSchema,
   toggleItemToolSchema,
   updateItemToolSchema,
+  type ListDetail,
+  type NewItem,
+  type Tag,
 } from "@tastik/contracts";
 import { ensureUploadFits, type AttachmentsContext } from "../attachments/domain.ts";
 import {
@@ -22,10 +26,7 @@ import {
   search,
   tagIdNamed,
   updateItem,
-  type ListDetail,
   type ListsContext,
-  type NewItem,
-  type Tag,
 } from "../lists/domain.ts";
 import type { ListRooms } from "../live/domain.ts";
 import {
@@ -159,7 +160,7 @@ export const tools: Tool[] = [
           id: lists.newId(),
           name: input.name,
           kind: input.kind,
-          icon: input.icon ?? lists.rules.newListDefaults.icon,
+          icon: input.icon ?? newListDefaults.icon,
           color: input.color,
         },
         input.items.map((item): NewItem => withoutTagName(item, tagId)),

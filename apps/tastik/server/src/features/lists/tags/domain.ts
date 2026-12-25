@@ -1,5 +1,6 @@
+import type { Tag } from "@tastik/contracts";
 import { accessibleList } from "../access/domain.ts";
-import { ListsError, type ListsContext, type Tag } from "../model.pure.ts";
+import { ListsError, type ListsContext } from "../model.pure.ts";
 
 export async function requireTag(
   context: ListsContext,
@@ -29,7 +30,7 @@ export async function createTag(
   if (replayed) return replayed;
   if ((await context.store.tagListId(input.id)) !== undefined) throw new ListsError("id_taken");
   if (tags.some((tag) => sameName(tag.name, input.name))) throw new ListsError("tag_name_taken");
-  if (tags.length >= context.rules.limits.tagsPerList) throw new ListsError("tag_limit_reached");
+  if (tags.length >= context.limits.tagsPerList) throw new ListsError("tag_limit_reached");
   const tag = { id: input.id, name: input.name };
   await context.store.insertTag(listId, tag, context.now());
   return tag;

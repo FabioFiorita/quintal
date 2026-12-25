@@ -153,6 +153,7 @@ const imports = {
           boundary.modules.test(module) ||
           (target?.directory && boundary.workspace?.test(target.directory));
         if (mode === "allow-only" ? matches : !matches) continue;
+        if (mode === "allow-only" && typeOnly && boundary.types?.test(module)) continue;
         if (mode === "types-only" && typeOnly) continue;
         if (boundary.wholeModule && (typeOnly || !wholeModule)) continue;
 
