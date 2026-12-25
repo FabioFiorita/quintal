@@ -1,4 +1,5 @@
-import { AskForReview, IntegrationsProvider } from "@quintal/phone";
+import { AskForReview } from "@quintal/phone";
+import { IntegrationsProvider } from "@quintal/phone/integrations";
 import { importOnDevice } from "@quintal/import/client";
 import type { DeviceStorage } from "@quintal/api/client";
 import { memoryStorage } from "@quintal/api/client/local";

@@ -38,12 +38,14 @@ function changed(decided: Entry, last: Entry | undefined) {
 export function EntryGate({
   account,
   flow,
+  saved,
   oldData,
   newcomer,
   returningSkipsWelcome = false,
   children,
 }: EntryGateProps & {
   flow: OnboardingFlow;
+  saved: ReturnType<typeof useSavedOnboarding>;
   oldData: Pick<
     ReturnType<typeof useImportOffer>,
     "checking" | "offer" | "oldDataOnPhone" | "seen"
@@ -52,7 +54,6 @@ export function EntryGate({
   returningSkipsWelcome?: boolean;
 }) {
   const { t } = useAccountLanguage();
-  const saved = useSavedOnboarding();
   const onImport = usePathname() === "/import";
   const verified = account?.emailVerified === true;
   const checking = saved === undefined || oldData.checking || (verified && newcomer === undefined);

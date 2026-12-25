@@ -7,7 +7,11 @@ import {
   tastikOnboarding,
   useTastikClient,
 } from "@tastik/client";
-import { EntryGate as PhoneEntryGate, type EntryGateProps } from "@quintal/phone";
+import {
+  EntryGate as PhoneEntryGate,
+  useSavedOnboarding,
+  type EntryGateProps,
+} from "@quintal/phone";
 import { useQuery } from "@tanstack/react-query";
 import { firstAnswerPending } from "../../ui/index.ts";
 import { useTastikImport } from "../import/offer.ts";
@@ -18,6 +22,7 @@ export function EntryGate({ account, children }: EntryGateProps) {
     <PhoneEntryGate
       account={account}
       flow={tastikOnboarding}
+      saved={useSavedOnboarding()}
       oldData={useTastikImport({ enabled: ready })}
       newcomer={useNewcomer(ready)}
     >

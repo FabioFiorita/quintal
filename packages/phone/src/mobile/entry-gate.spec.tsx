@@ -1,14 +1,11 @@
-import { memoryStorage } from "@quintal/api/client/local";
 import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { keptUntilSignOut } from "@quintal/onboarding/client";
 import { defineOnboarding } from "@quintal/onboarding/contracts";
 import { useState } from "react";
 import { Text } from "react-native";
 import { beforeEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { EntryGate } from "./entry-gate.tsx";
-import { IntegrationsProvider } from "./integrations.tsx";
 
 const flow = defineOnboarding({
   id: "example",
@@ -39,17 +36,19 @@ function Shown({ firstScreen }: { firstScreen: string }) {
 }
 
 const { render } = useScreenRoot();
-const integrations = keptUntilSignOut(memoryStorage(), ({ journey }) => ({
-  onboarding: journey(flow),
-}));
 
 function show(facts: Partial<Parameters<typeof EntryGate>[0]>) {
   render(
-    <IntegrationsProvider integrations={integrations}>
-      <EntryGate account={account} flow={flow} oldData={nothingOld} newcomer={false} {...facts}>
-        {({ firstScreen }) => <Shown firstScreen={firstScreen} />}
-      </EntryGate>
-    </IntegrationsProvider>,
+    <EntryGate
+      account={account}
+      flow={flow}
+      saved={null}
+      oldData={nothingOld}
+      newcomer={false}
+      {...facts}
+    >
+      {({ firstScreen }) => <Shown firstScreen={firstScreen} />}
+    </EntryGate>,
   );
 }
 

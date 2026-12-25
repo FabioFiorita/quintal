@@ -15,6 +15,7 @@ vi.mock("@quintal/apple/mobile", () => ({
 }));
 
 test("refuses to guess a time zone the phone didn't report", async () => {
+  vi.stubGlobal("__DEV__", false);
   const { deviceTimeZone } = await import("./server.ts");
   calendars.zones = [null];
   expect(() => deviceTimeZone()).toThrow("didn't report its time zone");

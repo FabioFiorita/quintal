@@ -1,6 +1,6 @@
 import { createLocalTastikClient } from "@tastik/client/local";
 import { describe, expect, test } from "vitest";
-import { newListScreen } from "./new-list.ts";
+import { newListScreen } from "./new-list-screen.ts";
 
 const lapsed = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };

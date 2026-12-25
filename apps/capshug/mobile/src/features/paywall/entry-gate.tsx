@@ -1,5 +1,10 @@
 import { firstRunFlow } from "@capshug/client";
-import { EntryGate as PhoneEntryGate, type Entry, type EntryGateProps } from "@quintal/phone";
+import {
+  EntryGate as PhoneEntryGate,
+  useSavedOnboarding,
+  type Entry,
+  type EntryGateProps,
+} from "@quintal/phone";
 import { createContext, use, useState } from "react";
 import { ErrorState, useLanguage } from "../../ui/index.ts";
 import { useCapshugImport } from "../import/offer.ts";
@@ -21,6 +26,7 @@ export function EntryGate({
   const { t } = useLanguage();
   const ready = account?.emailVerified === true;
   const access = useAccessQueries(ready);
+  const saved = useSavedOnboarding();
   const oldMedicines = useCapshugImport({ enabled: ready });
   const settled = !oldMedicines.checking && oldMedicines.offer.opens === null;
   const newcomer = access.lapsed && !access.imported && access.medicines?.length === 0;
@@ -34,6 +40,7 @@ export function EntryGate({
     <PhoneEntryGate
       account={account}
       flow={firstRunFlow}
+      saved={saved}
       oldData={oldMedicines}
       newcomer={access.checking ? undefined : newcomer}
       returningSkipsWelcome

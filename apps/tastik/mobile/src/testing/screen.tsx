@@ -1,4 +1,5 @@
-import { AskForReview, IntegrationsProvider } from "@quintal/phone";
+import { AskForReview } from "@quintal/phone";
+import { IntegrationsProvider } from "@quintal/phone/integrations";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { errorContextSchema } from "@quintal/integrations/mobile";
 import { unpromptedImportEvents } from "@quintal/import/contracts";
