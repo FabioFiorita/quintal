@@ -1,6 +1,6 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { keepCachedPeople, refreshSharing, restoreCachedPeople, sharingChange } from "./keys.ts";
 
 export function stopSharingMutationOptions(client: TastikClient) {
@@ -19,6 +19,4 @@ export function stopSharingMutationOptions(client: TastikClient) {
   });
 }
 
-export function useStopSharing() {
-  return useMutation(stopSharingMutationOptions(useTastikClient()));
-}
+export const useStopSharing = tastik.change(stopSharingMutationOptions);

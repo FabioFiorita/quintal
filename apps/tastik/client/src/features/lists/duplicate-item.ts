@@ -1,9 +1,8 @@
 import type { Session } from "@quintal/auth/contracts";
 import type { DuplicateItem } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
-import { sessionKey } from "../account/session.ts";
+import { tastik } from "../../product.ts";
 import { duplicatedItem, withAddedItem } from "./items.ts";
 import {
   changeCachedList,
@@ -25,7 +24,8 @@ function duplicateItemMutationOptions(client: TastikClient) {
     mutationFn: ({ listId, itemId, copy }: DuplicateItemVariables) =>
       client.duplicateItem(listId, itemId, copy),
     onMutate: ({ listId, itemId, copy }, { client: queryClient }) => {
-      const addedBy = queryClient.getQueryData<Session | null>(sessionKey)?.account.id ?? null;
+      const addedBy =
+        queryClient.getQueryData<Session | null>(tastik.sessionKey)?.account.id ?? null;
       return changeCachedList(queryClient, listId, (detail) => {
         const source = detail.items.find((item) => item.id === itemId);
         if (!source) return detail;
@@ -45,6 +45,4 @@ function duplicateItemMutationOptions(client: TastikClient) {
   });
 }
 
-export function useDuplicateItem() {
-  return useMutation(duplicateItemMutationOptions(useTastikClient()));
-}
+export const useDuplicateItem = tastik.change(duplicateItemMutationOptions);

@@ -1,57 +1,77 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { clientHooks } from "@quintal/api/client";
+import { useQuery } from "@tanstack/react-query";
 import type { AccountClient } from "./account.ts";
 import { changeNameMutationOptions } from "./change-name.ts";
 import { changePasswordMutationOptions } from "./change-password.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
-import { passwordResetHooks } from "./password-reset.ts";
+import {
+  requestPasswordResetMutationOptions,
+  resetPasswordMutationOptions,
+} from "./password-reset.ts";
 import { resendVerificationMutationOptions } from "./resend-verification.ts";
-import { sessionKey, sessionQueryOptions, type AccountScope } from "./session.ts";
-import { signInMethodsHooks } from "./sign-in-methods.ts";
+import { sessionKey, sessionQueryOptions } from "./session.ts";
+import {
+  addSignInMethodLinkMutationOptions,
+  addSignInMethodMutationOptions,
+  signInMethodsQueryOptions,
+} from "./sign-in-methods.ts";
 import { signInMutationOptions } from "./sign-in.ts";
 import { signOutMutationOptions } from "./sign-out.ts";
 import { signUpMutationOptions } from "./sign-up.ts";
-import { signedInDevicesHooks } from "./signed-in-devices.ts";
+import {
+  signedInDevicesQueryOptions,
+  signOutDeviceMutationOptions,
+  signOutOtherDevicesMutationOptions,
+} from "./signed-in-devices.ts";
 import {
   signInWithIdTokenMutationOptions,
   socialSignInLinkMutationOptions,
 } from "./social-sign-in.ts";
-import { twoFactorHooks } from "./two-factor.ts";
+import {
+  confirmTwoFactorMutationOptions,
+  setUpTwoFactorMutationOptions,
+  turnOffTwoFactorMutationOptions,
+  verifyTwoFactorMutationOptions,
+} from "./two-factor.ts";
 
 export function accountHooks<Client extends AccountClient, Prefix extends string>(
   useAccount: () => Client,
-  scope: AccountScope<Prefix>,
+  prefix: Prefix,
 ) {
-  const options = {
-    sessionQueryOptions: (account: Client) => sessionQueryOptions(account, scope),
-    signInMutationOptions: (account: Client) => signInMutationOptions(account, scope),
-    signInWithIdTokenMutationOptions: (account: Client) =>
-      signInWithIdTokenMutationOptions(account, scope),
-    socialSignInLinkMutationOptions: (account: Client) => socialSignInLinkMutationOptions(account),
-    signUpMutationOptions: (account: Client) => signUpMutationOptions(account, scope),
-    signOutMutationOptions: (account: Client) => signOutMutationOptions(account, scope),
-    changeNameMutationOptions: (account: Client) => changeNameMutationOptions(account, scope),
-    changePasswordMutationOptions: (account: Client) => changePasswordMutationOptions(account),
-    deleteAccountMutationOptions: (account: Client) => deleteAccountMutationOptions(account, scope),
-    resendVerificationMutationOptions: (account: Client) =>
-      resendVerificationMutationOptions(account),
-  };
+  const { change } = clientHooks<AccountClient>(useAccount);
+  const ofProduct =
+    <Options>(options: (account: AccountClient, prefix: string) => Options) =>
+    (account: AccountClient) =>
+      options(account, prefix);
+  const readSession = (account: AccountClient) => sessionQueryOptions(account, prefix);
+  const changeName = ofProduct(changeNameMutationOptions);
+  const signOut = ofProduct(signOutMutationOptions);
   return {
-    ...options,
-    sessionKey: sessionKey(scope.prefix),
-    useSession: () => useQuery(options.sessionQueryOptions(useAccount())),
-    useSignIn: () => useMutation(options.signInMutationOptions(useAccount())),
-    useSignInWithIdToken: () => useMutation(options.signInWithIdTokenMutationOptions(useAccount())),
-    useSocialSignInLink: () => useMutation(options.socialSignInLinkMutationOptions(useAccount())),
-    useSignUp: () => useMutation(options.signUpMutationOptions(useAccount())),
-    useSignOut: () => useMutation(options.signOutMutationOptions(useAccount())),
-    useChangeName: () => useMutation(options.changeNameMutationOptions(useAccount())),
-    useChangePassword: () => useMutation(options.changePasswordMutationOptions(useAccount())),
-    useDeleteAccount: () => useMutation(options.deleteAccountMutationOptions(useAccount())),
-    useResendVerification: () =>
-      useMutation(options.resendVerificationMutationOptions(useAccount())),
-    ...passwordResetHooks(useAccount),
-    ...signInMethodsHooks(useAccount, scope),
-    ...signedInDevicesHooks(useAccount, scope),
-    ...twoFactorHooks(useAccount, scope),
+    sessionKey: sessionKey(prefix),
+    sessionQueryOptions: readSession,
+    changeNameMutationOptions: changeName,
+    signOutMutationOptions: signOut,
+    useSession: () => useQuery(readSession(useAccount())),
+    useChangeName: change(changeName),
+    useSignOut: change(signOut),
+    useSignIn: change(ofProduct(signInMutationOptions)),
+    useSignInWithIdToken: change(ofProduct(signInWithIdTokenMutationOptions)),
+    useSocialSignInLink: change(socialSignInLinkMutationOptions),
+    useSignUp: change(ofProduct(signUpMutationOptions)),
+    useChangePassword: change(changePasswordMutationOptions),
+    useDeleteAccount: change(ofProduct(deleteAccountMutationOptions)),
+    useResendVerification: change(resendVerificationMutationOptions),
+    useRequestPasswordReset: change(requestPasswordResetMutationOptions),
+    useResetPassword: change(resetPasswordMutationOptions),
+    useSignInMethods: () => useQuery(signInMethodsQueryOptions(useAccount(), prefix)),
+    useAddSignInMethod: change(ofProduct(addSignInMethodMutationOptions)),
+    useAddSignInMethodLink: change(addSignInMethodLinkMutationOptions),
+    useSignedInDevices: () => useQuery(signedInDevicesQueryOptions(useAccount(), prefix)),
+    useSignOutDevice: change(ofProduct(signOutDeviceMutationOptions)),
+    useSignOutOtherDevices: change(ofProduct(signOutOtherDevicesMutationOptions)),
+    useVerifyTwoFactor: change(ofProduct(verifyTwoFactorMutationOptions)),
+    useSetUpTwoFactor: change(setUpTwoFactorMutationOptions),
+    useConfirmTwoFactor: change(ofProduct(confirmTwoFactorMutationOptions)),
+    useTurnOffTwoFactor: change(ofProduct(turnOffTwoFactorMutationOptions)),
   };
 }

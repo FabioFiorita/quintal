@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import type { ListDetail, Lists } from "@tastik/contracts";
 import { afterEach, expect, test, vi } from "vitest";
-import { TastikApiError } from "../../errors.ts";
+import { TastikApiError } from "../../product.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
 import { createLocalTastikClient, type LocalTastikClient } from "./adapters/local.ts";
 import { bulkItemsMutationOptions } from "./bulk-items.ts";

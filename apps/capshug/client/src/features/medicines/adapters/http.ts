@@ -51,16 +51,14 @@ import {
 import type { CapshugApp } from "@capshug/server";
 import { responseReader } from "@quintal/api/client";
 import { accountFetch, httpAccount, type SessionStore } from "@quintal/auth/client";
-import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
+import { httpSubscription } from "@quintal/subscriptions/client";
 import { hc } from "hono/client";
 import type { CapshugClient } from "../../../client.ts";
-import { CapshugApiError, CapshugContractError } from "../../../errors.ts";
-import { capshugAccount } from "../../account/setup.ts";
+import { capshug, CapshugContractError } from "../../../product.ts";
 
 const { read, empty } = responseReader({
   errorSchema: apiErrorWithAiSchema,
-  refused: (status, body) => new CapshugApiError(status, body),
-  malformed: (status, cause) => new CapshugContractError(status, cause),
+  ...capshug.failures,
 });
 
 export interface CapshugClientOptions {
@@ -84,25 +82,22 @@ export function createCapshugClient(baseUrl: string, options: CapshugClientOptio
     language: options.language,
   });
   const api = hc<CapshugApp>(baseUrl, { fetch: request }).api;
-  const { medicines, doses, subscription, devices } = api;
+  const { medicines, doses, devices } = api;
   const device = devices[":deviceId"];
   const medicine = medicines[":medicineId"];
   const person = api.people[":personId"];
   const refill = api.refills[":refillId"];
   const param = (medicineId: string) => ({ param: { medicineId } });
   return {
-    ...httpAccount({ baseUrl, fetch: request, session: options.session, product: capshugAccount }),
+    ...httpAccount({
+      baseUrl,
+      fetch: request,
+      session: options.session,
+      product: capshug.accountProduct,
+    }),
+    ...httpSubscription({ baseUrl, fetch: request, read }),
     newId: options.newId,
     timeZone: options.timeZone,
-    async subscription(signal?: AbortSignal) {
-      return read(await subscription.$get(undefined, { init: { signal } }), subscriptionSchema);
-    },
-    async subscriptionManagement(signal?: AbortSignal) {
-      return read(
-        await subscription.management.$get(undefined, { init: { signal } }),
-        subscriptionManagementSchema,
-      );
-    },
     async people(signal?: AbortSignal) {
       return read(await api.people.$get(undefined, { init: { signal } }), peopleSchema);
     },

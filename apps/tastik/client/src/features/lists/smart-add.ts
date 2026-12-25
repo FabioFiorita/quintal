@@ -2,7 +2,7 @@ import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { ListDetail } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik, useTastikClient } from "../../product.ts";
 import { counted } from "./items.ts";
 import { listKey, refreshLists, smartAddChange } from "./keys.ts";
 
@@ -32,9 +32,7 @@ export function smartAddMutationOptions(client: TastikClient) {
   });
 }
 
-export function useSmartAddItems() {
-  return useMutation(smartAddMutationOptions(useTastikClient()));
-}
+export const useSmartAddItems = tastik.change(smartAddMutationOptions);
 
 export function usePreviewItems(listId: string) {
   const client = useTastikClient();

@@ -1,5 +1,4 @@
-import type { AccountClient } from "@quintal/auth/client";
-import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
+import type { ProductClient } from "@quintal/subscriptions/client";
 import type {
   Achievements,
   Rhythm,
@@ -48,11 +47,8 @@ import type {
   UpdatePerson,
 } from "@capshug/contracts";
 
-export interface CapshugClient extends AccountClient {
-  readonly newId: () => string;
+export interface CapshugClient extends ProductClient {
   readonly timeZone: () => string;
-  subscription(signal?: AbortSignal): Promise<Subscription>;
-  subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   people(signal?: AbortSignal): Promise<People>;
   createPerson(input: CreatePerson): Promise<Person>;
   updatePerson(personId: string, input: UpdatePerson): Promise<Person>;

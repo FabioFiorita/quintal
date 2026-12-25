@@ -1,7 +1,7 @@
 import type { MedicineSource } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 
 export function draftMedicinesMutationOptions(client: CapshugClient, region?: string) {
   return mutationOptions({
@@ -9,6 +9,4 @@ export function draftMedicinesMutationOptions(client: CapshugClient, region?: st
   });
 }
 
-export function useDraftMedicines(region?: string) {
-  return useMutation(draftMedicinesMutationOptions(useCapshugClient(), region));
-}
+export const useDraftMedicines = capshug.change(draftMedicinesMutationOptions);

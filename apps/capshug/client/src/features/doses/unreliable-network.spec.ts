@@ -1,3 +1,4 @@
+import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { createTestApp } from "@capshug/server/testing";
 import type { Dose, DoseChanges, Medicine, Today } from "@capshug/contracts";
 import {
@@ -13,13 +14,11 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
-import { sessionQueryOptions } from "../account/session.ts";
+import { capshug } from "../../product.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
 import { asNeeded, daily } from "../medicines/adapters/testing.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
-import { keepOffline } from "../offline/persist.ts";
-import { createCapshugQueryClient } from "../offline/query-client.ts";
-import { memoryOfflineStorage } from "../offline/testing.ts";
+import { createCapshugQueryClient, keepOffline } from "../offline/query-client.ts";
 import { dayQueryOptions } from "./day.ts";
 import { skipDosesMutationOptions } from "./skip-doses.ts";
 import { snoozeDosesMutationOptions } from "./snooze-doses.ts";
@@ -112,7 +111,7 @@ async function openPhone(
   const restored = keepOffline(queryClient, storage, { throttleTime: 100 });
   await world.elapse(10);
   const watched = [
-    new QueryObserver(queryClient, sessionQueryOptions(client)).subscribe(() => {}),
+    new QueryObserver(queryClient, capshug.sessionQueryOptions(client)).subscribe(() => {}),
     new QueryObserver(queryClient, dayQueryOptions(client, today)).subscribe(() => {}),
     new QueryObserver(queryClient, medicinesQueryOptions(client)).subscribe(() => {}),
   ];
@@ -159,7 +158,7 @@ async function live(moments: readonly Moment<Step>[]) {
 
   const network = unreliableNetwork(world.reachServer);
   network.connect("online");
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   let phone = await openPhone(network, storage);
   await world.settled(phone.queryClient);
 

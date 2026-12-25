@@ -60,7 +60,7 @@ import {
 } from "../../testing/example-product.ts";
 import type { AccountScreenKey } from "../wording.ts";
 
-const scope = { prefix: "example" };
+const prefix = "example";
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
@@ -91,17 +91,17 @@ function ExampleSignIn({
   agreement?: SignInFormProps["agreement"];
   onStart: (method: SignInStart) => void;
 }) {
-  const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, scope));
+  const socialSignIn = useMutation(signInWithIdTokenMutationOptions(client, prefix));
   const form = {
     product: exampleProduct<AccountScreenKey>(locale),
-    signIn: useMutation(signInMutationOptions(client, scope)),
+    signIn: useMutation(signInMutationOptions(client, prefix)),
     onSignedIn,
     onForgotPassword: (email: string) => onStep({ screen: "forgot-password", email }),
     onCodeNeeded: () => onStep({ screen: "two-step-code" }),
     social: social && { ...social, signIn: socialSignIn },
     onStart,
   };
-  const signUp = useMutation(signUpMutationOptions(client, scope));
+  const signUp = useMutation(signUpMutationOptions(client, prefix));
   const [mode, setMode] = useState<SignInMode>(startIn ?? "signIn");
   if (startIn) {
     return (
@@ -149,7 +149,7 @@ function ExampleTwoStepCode({
   return (
     <TwoStepCodeScreen
       product={exampleProduct<AccountScreenKey>(locale)}
-      verifyTwoFactor={useMutation(verifyTwoFactorMutationOptions(client, scope))}
+      verifyTwoFactor={useMutation(verifyTwoFactorMutationOptions(client, prefix))}
       onSignedIn={onSignedIn}
     />
   );
@@ -167,27 +167,27 @@ function useExampleSettingsApp(
   return {
     product: exampleProduct<AccountScreenKey>(locale),
     locale,
-    session: useQuery(sessionQueryOptions(client, scope)).data,
+    session: useQuery(sessionQueryOptions(client, prefix)).data,
     signInMethods: {
-      methods: useQuery(signInMethodsQueryOptions(client, scope)).data,
+      methods: useQuery(signInMethodsQueryOptions(client, prefix)).data,
       nativeSignIn,
-      add: useMutation(addSignInMethodMutationOptions(client, scope)),
+      add: useMutation(addSignInMethodMutationOptions(client, prefix)),
       addPassword: useMutation(requestPasswordResetMutationOptions(client)),
     },
-    changeName: useMutation(changeNameMutationOptions(client, scope)),
+    changeName: useMutation(changeNameMutationOptions(client, prefix)),
     changePassword: useMutation(changePasswordMutationOptions(client)),
     twoStep: {
       setUpTwoFactor: useMutation(setUpTwoFactorMutationOptions(client)),
-      confirmTwoFactor: useMutation(confirmTwoFactorMutationOptions(client, scope)),
-      turnOffTwoFactor: useMutation(turnOffTwoFactorMutationOptions(client, scope)),
+      confirmTwoFactor: useMutation(confirmTwoFactorMutationOptions(client, prefix)),
+      turnOffTwoFactor: useMutation(turnOffTwoFactorMutationOptions(client, prefix)),
     },
-    signOut: useMutation(signOutMutationOptions(client, scope)),
+    signOut: useMutation(signOutMutationOptions(client, prefix)),
     devices: {
-      list: useQuery(signedInDevicesQueryOptions(client, scope)),
-      signOutOne: useMutation(signOutDeviceMutationOptions(client, scope)),
-      signOutOthers: useMutation(signOutOtherDevicesMutationOptions(client, scope)),
+      list: useQuery(signedInDevicesQueryOptions(client, prefix)),
+      signOutOne: useMutation(signOutDeviceMutationOptions(client, prefix)),
+      signOutOthers: useMutation(signOutOtherDevicesMutationOptions(client, prefix)),
     },
-    deleteAccount: useMutation(deleteAccountMutationOptions(client, scope)),
+    deleteAccount: useMutation(deleteAccountMutationOptions(client, prefix)),
     help,
     ...extras,
   };
@@ -230,9 +230,9 @@ function ExampleSettings({
 }
 
 function ExampleVerifyEmail({ client, locale }: { client: LocalClient; locale: ExampleLocale }) {
-  const session = useQuery(sessionQueryOptions(client, scope));
+  const session = useQuery(sessionQueryOptions(client, prefix));
   const resendVerification = useMutation(resendVerificationMutationOptions(client));
-  const signOut = useMutation(signOutMutationOptions(client, scope));
+  const signOut = useMutation(signOutMutationOptions(client, prefix));
   if (session.data === null) return <Text>Signed out</Text>;
   if (session.data?.account.emailVerified) return <Text>Signed in</Text>;
   return (
@@ -258,9 +258,9 @@ function ExampleUpdateRequired({
     <UpdateRequiredScreen
       gate={gate}
       product={exampleProduct<AccountScreenKey>(locale)}
-      session={useQuery(sessionQueryOptions(client, scope)).data}
-      signOut={useMutation(signOutMutationOptions(client, scope))}
-      deleteAccount={useMutation(deleteAccountMutationOptions(client, scope))}
+      session={useQuery(sessionQueryOptions(client, prefix)).data}
+      signOut={useMutation(signOutMutationOptions(client, prefix))}
+      deleteAccount={useMutation(deleteAccountMutationOptions(client, prefix))}
       appStoreUrl="https://apps.apple.com/app/example"
     />
   );

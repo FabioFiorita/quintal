@@ -1,7 +1,7 @@
 import type { TakeAsNeeded } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { takeAsNeededChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 import {
@@ -40,6 +40,4 @@ export function takeAsNeededMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useTakeAsNeeded() {
-  return useMutation(takeAsNeededMutationOptions(useCapshugClient()));
-}
+export const useTakeAsNeeded = capshug.change(takeAsNeededMutationOptions);

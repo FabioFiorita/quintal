@@ -1,7 +1,7 @@
 import type { SnoozeDoses } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { snoozeDosesChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 import { changeCachedDays, restoreCachedDoses, withDosesSnoozed } from "./resolved.ts";
@@ -31,6 +31,4 @@ export function snoozeDosesMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useSnoozeDoses() {
-  return useMutation(snoozeDosesMutationOptions(useCapshugClient()));
-}
+export const useSnoozeDoses = capshug.change(snoozeDosesMutationOptions);

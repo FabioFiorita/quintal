@@ -1,7 +1,7 @@
 import { removesItsRow } from "../lists/change-failure.ts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { keepCachedPeople, refreshSharing, restoreCachedPeople, sharingChange } from "./keys.ts";
 
 export interface RemoveCollaboratorVariables {
@@ -24,6 +24,4 @@ export function removeCollaboratorMutationOptions(client: TastikClient) {
   });
 }
 
-export function useRemoveCollaborator() {
-  return useMutation(removeCollaboratorMutationOptions(useTastikClient()));
-}
+export const useRemoveCollaborator = tastik.change(removeCollaboratorMutationOptions);

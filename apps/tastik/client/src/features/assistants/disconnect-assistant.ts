@@ -2,7 +2,7 @@ import { changeCachedQuery, refreshAfterLastChange, restoreCachedQuery } from "@
 import type { ConnectedAssistant } from "@tastik/contracts";
 import { mutationOptions, useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { useTastikClient } from "../../product.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
 import { assistantsChange, connectedAssistantsKey } from "./keys.ts";
 

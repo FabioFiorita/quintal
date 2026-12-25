@@ -1,6 +1,7 @@
 import { additionSnapshot } from "@tastik/contracts";
 import { expect } from "vitest";
-import { later, missing, rejectsWith, type ClientTest } from "./client-testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { later, missing, type ClientTest } from "./client-testing.ts";
 
 export function itemChangeTests(test: ClientTest) {
   test("completes and reopens chosen items or the whole list, moving kanban cards", async ({

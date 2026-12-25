@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { daily, start, type ClientTest } from "./client-testing.ts";
-import { rejectsWith } from "./rejects-with.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 
 export function medicineTests(test: ClientTest) {
   test("starts empty, then keeps the medicine as sent, with the form's unit and the defaults", async ({

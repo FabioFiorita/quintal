@@ -1,15 +1,6 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { connectedAssistantsKey } from "./keys.ts";
 
-function connectedAssistantsQueryOptions(client: TastikClient) {
-  return queryOptions({
-    queryKey: connectedAssistantsKey,
-    queryFn: ({ signal }) => client.listAssistants(signal),
-  });
-}
-
-export function useConnectedAssistants() {
-  return useQuery(connectedAssistantsQueryOptions(useTastikClient()));
-}
+export const [, useConnectedAssistants] = tastik.query(connectedAssistantsKey, (client, signal) =>
+  client.listAssistants(signal),
+);

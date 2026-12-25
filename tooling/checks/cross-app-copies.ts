@@ -16,14 +16,6 @@ export const copyMessage =
  */
 export const allowedCopies: readonly { path: string; reason: string }[] = [
   {
-    path: "client/src/provider.ts",
-    reason: "Gives the product's typed client to its own React context.",
-  },
-  {
-    path: "client/src/errors.ts",
-    reason: "Names the product's error classes over @quintal/api's.",
-  },
-  {
     path: "mobile/src/features/sign-in/screen.tsx",
     reason: "Passes the product's hooks and wording to @quintal/auth/mobile's sign-in screens.",
   },

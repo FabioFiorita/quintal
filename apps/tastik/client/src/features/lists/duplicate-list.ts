@@ -1,7 +1,7 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { DuplicateList, List } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { listChange, settleNewList, showNewList, withdrawNewList } from "./keys.ts";
 
 export interface DuplicateListVariables {
@@ -30,6 +30,4 @@ export function duplicateListMutationOptions(client: TastikClient) {
   });
 }
 
-export function useDuplicateList() {
-  return useMutation(duplicateListMutationOptions(useTastikClient()));
-}
+export const useDuplicateList = tastik.change(duplicateListMutationOptions);

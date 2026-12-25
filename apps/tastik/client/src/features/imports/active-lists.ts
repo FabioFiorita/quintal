@@ -14,10 +14,8 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
-import { TastikApiError } from "../../errors.ts";
+import { tastik, TastikApiError, useTastikClient } from "../../product.ts";
 import { listsKey, listKey } from "../lists/keys.ts";
-import { subscriptionQueryOptions, useSubscription } from "../subscription/subscription.ts";
 
 export const v4ActiveListsKey = ["tastik", "v4-active-lists"] as const;
 
@@ -48,7 +46,7 @@ export function checkOfflineV4Change(
 ) {
   if (
     onlineManager.isOnline() ||
-    cache.getQueryData(subscriptionQueryOptions(client).queryKey)?.active !== false
+    cache.getQueryData(tastik.subscriptionQueryOptions(client).queryKey)?.active !== false
   )
     return;
   const detail = cache.getQueryData<ListDetail>(listKey(id));
@@ -75,7 +73,7 @@ export function v4ActiveListsQueryOptions(client: TastikClient) {
 }
 
 export function useV4ActiveLists() {
-  const subscription = useSubscription();
+  const subscription = tastik.useSubscription();
   const enabled = subscription.data?.active === false;
   const query = useQuery({ ...v4ActiveListsQueryOptions(useTastikClient()), enabled });
   return { ...query, data: enabled ? query.data : undefined };

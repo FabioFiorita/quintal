@@ -1,6 +1,6 @@
 import { monthlyResetAt, usageMonth } from "@quintal/ai/contracts";
 import type { z } from "zod";
-import { TastikApiError } from "../../../errors.ts";
+import { TastikApiError } from "../../../product.ts";
 import type { LocalTastikAi } from "./local-world.ts";
 
 export function generateAll<Output>(

@@ -1,3 +1,4 @@
+import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { createTestApp } from "@tastik/server/testing";
 import type { ListDetail, Lists } from "@tastik/contracts";
 import {
@@ -13,10 +14,8 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
-import { sessionQueryOptions } from "../account/session.ts";
-import { keepOffline } from "../offline/persist.ts";
-import { createTastikQueryClient } from "../offline/query-client.ts";
-import { memoryOfflineStorage } from "../offline/testing.ts";
+import { tastik } from "../../product.ts";
+import { createTastikQueryClient, keepOffline } from "../offline/query-client.ts";
 import { createTastikClient } from "./adapters/http.ts";
 import { bulkItemsMutationOptions } from "./bulk-items.ts";
 import { createItemMutationOptions } from "./create-item.ts";
@@ -99,7 +98,7 @@ async function openPhone(
   const restored = keepOffline(queryClient, storage, { throttleTime: 100 });
   await world.elapse(10);
   const watched = [
-    new QueryObserver(queryClient, sessionQueryOptions(client)).subscribe(() => {}),
+    new QueryObserver(queryClient, tastik.sessionQueryOptions(client)).subscribe(() => {}),
     new QueryObserver(queryClient, listsQueryOptions(client)).subscribe(() => {}),
     new QueryObserver(queryClient, listQueryOptions(client, listId)).subscribe(() => {}),
   ];
@@ -165,7 +164,7 @@ async function live(moments: readonly Moment<Step>[]) {
 
   const network = unreliableNetwork(world.reachServer);
   network.connect("online");
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("tastik");
   let phone = await openPhone(listId, network, storage);
   await world.settled(phone.queryClient);
 

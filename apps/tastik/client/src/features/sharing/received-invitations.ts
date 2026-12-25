@@ -1,15 +1,7 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
-import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { receivedInvitationsKey } from "./keys.ts";
 
-export function receivedInvitationsQueryOptions(client: TastikClient) {
-  return queryOptions({
-    queryKey: receivedInvitationsKey,
-    queryFn: () => client.receivedInvitations(),
-  });
-}
-
-export function useReceivedInvitations() {
-  return useQuery(receivedInvitationsQueryOptions(useTastikClient()));
-}
+export const [receivedInvitationsQueryOptions, useReceivedInvitations] = tastik.query(
+  receivedInvitationsKey,
+  (client) => client.receivedInvitations(),
+);

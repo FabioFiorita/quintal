@@ -7,7 +7,7 @@ import {
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { TastikApiError } from "../../errors.ts";
+import { TastikApiError } from "../../product.ts";
 import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
 
 export type StarterListOnDevice = KeptOnDevice<CreateStarterList>;

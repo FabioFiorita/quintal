@@ -1,7 +1,6 @@
 import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { TastikApiError } from "../../../errors.ts";
 import { createTastikClient } from "./http.ts";
 import type { TastikClientSources } from "./local.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
@@ -11,6 +10,7 @@ import { testSmartLists, type SmartListsSetup } from "./ai-testing.ts";
 import { testOrganize } from "./organize-testing.ts";
 import { testStarterList } from "./starter-list-testing.ts";
 import type { TastikClient } from "../../../client.ts";
+import { TastikApiError } from "../../../product.ts";
 
 const url = "http://tastik.test";
 let server: Awaited<ReturnType<typeof createTestApp>>;

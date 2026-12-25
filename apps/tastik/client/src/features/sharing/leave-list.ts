@@ -1,6 +1,6 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
 import { hideCachedList, listKey, restoreHiddenList } from "../lists/keys.ts";
 import { refreshSharing, sharingChange } from "./keys.ts";
@@ -20,6 +20,4 @@ export function leaveListMutationOptions(client: TastikClient) {
   });
 }
 
-export function useLeaveList() {
-  return useMutation(leaveListMutationOptions(useTastikClient()));
-}
+export const useLeaveList = tastik.change(leaveListMutationOptions);

@@ -1,7 +1,6 @@
 import type { StockMovementInput } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "./medicine-change.ts";
 
 export interface RecordStockVariables {
@@ -24,6 +23,4 @@ export function recordStockMutationOptions(client: CapshugClient) {
   );
 }
 
-export function useRecordStock() {
-  return useMutation(recordStockMutationOptions(useCapshugClient()));
-}
+export const useRecordStock = capshug.change(recordStockMutationOptions);

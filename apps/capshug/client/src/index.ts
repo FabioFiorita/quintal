@@ -1,25 +1,19 @@
-import { account } from "./features/account/session.ts";
+import { capshug } from "./product.ts";
 
+export { CapshugApiError, CapshugOfflineError, useCapshugClient } from "./product.ts";
 export type { CapshugClient } from "./client.ts";
-export { CapshugApiError, CapshugOfflineError, endsSession } from "./errors.ts";
-export { CapshugClientProvider, useCapshugClient, useNewId } from "./provider.ts";
 export type { PurchasesUserId } from "@quintal/subscriptions/client";
-export {
-  subscriptionQueryOptions,
-  useRefreshSubscription,
-  useSubscription,
-  useSubscriptionManagement,
-} from "./features/subscription/subscription.ts";
 export {
   createCapshugClient,
   type CapshugClientOptions,
 } from "./features/medicines/adapters/http.ts";
 export {
-  createCapshugQueryClient,
-  type CapshugQueryClientOptions,
-} from "./features/offline/query-client.ts";
-export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
-export { useEditConflict, useIsOffline } from "@quintal/api/client";
+  endsSession,
+  useEditConflict,
+  useIsOffline,
+  type OfflineStorage,
+} from "@quintal/api/client";
+export { createCapshugQueryClient, keepOffline } from "./features/offline/query-client.ts";
 export { useArchiveMedicine, useRestoreMedicine } from "./features/medicines/archive-medicine.ts";
 export { useSetCourseEnd, type SetCourseEndVariables } from "./features/medicines/course-end.ts";
 export { useCreateMedicine } from "./features/medicines/create-medicine.ts";
@@ -104,24 +98,30 @@ export { legacyImportReceiptQueryOptions } from "./features/imports/legacy-impor
 
 export const {
   changeNameMutationOptions,
+  ClientProvider: CapshugClientProvider,
   sessionQueryOptions,
   signOutMutationOptions,
+  subscriptionQueryOptions,
   useAddSignInMethod,
   useChangeName,
   useChangePassword,
   useConfirmTwoFactor,
   useDeleteAccount,
+  useNewId,
+  useRefreshSubscription,
   useRequestPasswordReset,
   useResendVerification,
   useSession,
   useSetUpTwoFactor,
+  useSignedInDevices,
   useSignIn,
   useSignInMethods,
   useSignInWithIdToken,
   useSignOutDevice,
   useSignOutOtherDevices,
   useSignUp,
-  useSignedInDevices,
+  useSubscription,
+  useSubscriptionManagement,
   useTurnOffTwoFactor,
   useVerifyTwoFactor,
-} = account;
+} = capshug;

@@ -1,11 +1,6 @@
-import {
-  MutationObserver,
-  mutationOptions,
-  useMutation,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { MutationObserver, mutationOptions, useQueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik, useTastikClient } from "../../product.ts";
 import { v4ActiveListsKey } from "../imports/active-lists.ts";
 import { removesItsRow } from "./change-failure.ts";
 import {
@@ -40,9 +35,7 @@ export function deleteListMutationOptions(client: TastikClient, onHidden?: () =>
   });
 }
 
-export function useDeleteList() {
-  return useMutation(deleteListMutationOptions(useTastikClient()));
-}
+export const useDeleteList = tastik.change(deleteListMutationOptions);
 
 export function useDeleteOpenList(leave: () => void) {
   const client = useTastikClient();

@@ -2,8 +2,7 @@ import { hasThumbnail, isImage, limits, type Attachment } from "@tastik/contract
 import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
-import { TastikApiError, TastikOfflineError } from "../../errors.ts";
-import { useNewId, useTastikClient } from "../../provider.ts";
+import { tastik, TastikApiError, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
 
 export interface AttachmentBadge {
@@ -87,7 +86,7 @@ function attachmentTooLarge(file: Blob) {
 
 export function useAttachFiles(listId: string) {
   const addition = useAddAttachment();
-  const newId = useNewId();
+  const newId = tastik.useNewId();
   const [adding, setAdding] = useState<readonly { id: string; name: string }[]>([]);
   const [problems, setProblems] = useState<readonly AttachProblem[]>([]);
 
@@ -144,9 +143,7 @@ function deleteAttachmentMutationOptions(client: TastikClient) {
   });
 }
 
-export function useDeleteAttachment() {
-  return useMutation(deleteAttachmentMutationOptions(useTastikClient()));
-}
+export const useDeleteAttachment = tastik.change(deleteAttachmentMutationOptions);
 
 export function attachmentFileQueryOptions(
   client: TastikClient,

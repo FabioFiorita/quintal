@@ -1,5 +1,6 @@
 import { expect } from "vitest";
-import { rejectsWith, type ClientTest } from "./client-testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { type ClientTest } from "./client-testing.ts";
 
 export function tagTests(test: ClientTest) {
   test("keeps a list's tags by name, unique ignoring case", async ({ client, listOf }) => {

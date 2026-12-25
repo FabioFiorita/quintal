@@ -7,7 +7,7 @@ import {
   saoPaulo,
   type FreshClient,
 } from "../../medicines/adapters/client-testing.ts";
-import { rejectsWith } from "../../medicines/adapters/rejects-with.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 
 const lisbon = "Europe/Lisbon";
 const unknownId = "00000000-0000-4000-9000-000000000000";

@@ -1,8 +1,8 @@
 import type { Medicines } from "@capshug/contracts";
 import { changeCachedQuery } from "@quintal/api/client";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { doseChange } from "../doses/keys.ts";
 import { changeCachedDays, restoreCachedDays, withoutMedicine } from "../doses/resolved.ts";
 import {
@@ -38,6 +38,4 @@ export function deleteMedicineMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useDeleteMedicine() {
-  return useMutation(deleteMedicineMutationOptions(useCapshugClient()));
-}
+export const useDeleteMedicine = capshug.change(deleteMedicineMutationOptions);

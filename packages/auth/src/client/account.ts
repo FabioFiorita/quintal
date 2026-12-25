@@ -47,7 +47,7 @@ export interface AccountClient {
 export type AccountOperation = keyof AccountClient;
 
 export interface AccountFailures {
-  refused(status: number, code: AccountFailureCode): Error;
+  refused(status: number, body: { readonly error: AccountFailureCode }): Error;
   malformed(status: number, cause: unknown): Error;
 }
 

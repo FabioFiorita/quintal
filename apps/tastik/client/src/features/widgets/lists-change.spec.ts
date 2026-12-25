@@ -1,10 +1,6 @@
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import {
-  changeNameMutationOptions,
-  sessionQueryOptions,
-  signOutMutationOptions,
-} from "../account/session.ts";
+import { tastik } from "../../product.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import { createListMutationOptions } from "../lists/create-list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
@@ -21,7 +17,7 @@ beforeEach(async () => {
     lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Milk" }] }],
   });
   queryClient = createTastikQueryClient(client);
-  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(tastik.sessionQueryOptions(client));
   await queryClient.query(listsQueryOptions(client));
   refresh.mockClear();
   onListsChange(client, queryClient, refresh);
@@ -47,10 +43,10 @@ test("WGT-1: ticking an item or making a list refreshes the widget once", async 
 });
 
 test("WGT-1: signing out refreshes the widget, so it clears, and a new account name doesn't", async () => {
-  await new MutationObserver(queryClient, changeNameMutationOptions(client)).mutate({
+  await new MutationObserver(queryClient, tastik.changeNameMutationOptions(client)).mutate({
     name: "Ana",
   });
   expect(refresh).not.toHaveBeenCalled();
-  await new MutationObserver(queryClient, signOutMutationOptions(client)).mutate();
+  await new MutationObserver(queryClient, tastik.signOutMutationOptions(client)).mutate();
   expect(refresh).toHaveBeenCalledTimes(1);
 });

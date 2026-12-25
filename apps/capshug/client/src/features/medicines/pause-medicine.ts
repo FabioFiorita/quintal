@@ -1,7 +1,6 @@
 import type { Medicine } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "./medicine-change.ts";
 
 export interface PauseMedicineVariables {
@@ -36,10 +35,6 @@ export function resumeMedicineMutationOptions(client: CapshugClient) {
   );
 }
 
-export function usePauseMedicine() {
-  return useMutation(pauseMedicineMutationOptions(useCapshugClient()));
-}
+export const usePauseMedicine = capshug.change(pauseMedicineMutationOptions);
 
-export function useResumeMedicine() {
-  return useMutation(resumeMedicineMutationOptions(useCapshugClient()));
-}
+export const useResumeMedicine = capshug.change(resumeMedicineMutationOptions);

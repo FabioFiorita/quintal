@@ -1,7 +1,7 @@
 import type { DoseVersions } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { doseChange } from "../doses/keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 
@@ -15,6 +15,4 @@ export function deleteDosesMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useDeleteDoses() {
-  return useMutation(deleteDosesMutationOptions(useCapshugClient()));
-}
+export const useDeleteDoses = capshug.change(deleteDosesMutationOptions);

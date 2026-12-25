@@ -2,7 +2,8 @@ import type { V4ImportPayload } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "../../lists/adapters/local.ts";
-import { rejectsWith, testLimits } from "../../lists/adapters/testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { testLimits } from "../../lists/adapters/testing.ts";
 
 import { at, item, list, v4Seed } from "./fixtures.ts";
 export { v4Seed };

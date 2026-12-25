@@ -1,8 +1,7 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
-import type { AccountScope } from "./session.ts";
 
 function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "sign-in-methods"] as const;
@@ -10,34 +9,26 @@ function signInMethodsKey<Prefix extends string>(prefix: Prefix) {
 
 export function signInMethodsQueryOptions(
   account: Pick<AccountClient, "signInMethods">,
-  scope: AccountScope,
+  prefix: string,
 ) {
   return queryOptions({
-    queryKey: signInMethodsKey(scope.prefix),
+    queryKey: signInMethodsKey(prefix),
     queryFn: () => account.signInMethods(),
   });
 }
 
-export function addSignInMethodMutationOptions(account: AccountClient, scope: AccountScope) {
+export function addSignInMethodMutationOptions(account: AccountClient, prefix: string) {
   return mutationOptions({
     mutationFn: (input: IdTokenSignIn) => account.addSignInMethod(input),
     onMutate: (_input, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: (methods, _input, change, { client: queryClient }) => {
-      settleCachedQuery(queryClient, signInMethodsKey(scope.prefix), change, methods);
+      settleCachedQuery(queryClient, signInMethodsKey(prefix), change, methods);
     },
   });
 }
 
-function addSignInMethodLinkMutationOptions(account: AccountClient) {
+export function addSignInMethodLinkMutationOptions(account: AccountClient) {
   return mutationOptions({
     mutationFn: (input: SocialSignInLink) => account.addSignInMethodLink(input),
   });
-}
-
-export function signInMethodsHooks(useAccount: () => AccountClient, scope: AccountScope) {
-  return {
-    useSignInMethods: () => useQuery(signInMethodsQueryOptions(useAccount(), scope)),
-    useAddSignInMethod: () => useMutation(addSignInMethodMutationOptions(useAccount(), scope)),
-    useAddSignInMethodLink: () => useMutation(addSignInMethodLinkMutationOptions(useAccount())),
-  };
 }

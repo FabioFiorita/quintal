@@ -1,6 +1,7 @@
 import { limits } from "@tastik/contracts";
 import { expect } from "vitest";
-import { later, rejectsWith, start, testLimits, type ClientTest } from "./client-testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { later, start, testLimits, type ClientTest } from "./client-testing.ts";
 
 export function itemTests(test: ClientTest) {
   test("adds items with each kind's defaults, at the end of the list", async ({

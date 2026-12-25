@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import type { ListDetail, ListDraft, ListMessage, ListReply } from "@tastik/contracts";
 import { useRef, useState } from "react";
-import { useNewId, useTastikClient } from "../../provider.ts";
+import { tastik, useTastikClient } from "../../product.ts";
 import { useCreateDraftedList } from "./drafted-list.ts";
 
 export type ListChatTurn =
@@ -24,7 +24,7 @@ function draftOf(turns: readonly ListChatTurn[]): DraftedList | undefined {
 
 export function useListChat() {
   const client = useTastikClient();
-  const newId = useNewId();
+  const newId = tastik.useNewId();
   const [turns, setTurns] = useState<readonly ListChatTurn[]>([]);
   const reading = useMutation({ mutationFn: (input: ListMessage) => client.chatList(input) });
   const creating = useCreateDraftedList();

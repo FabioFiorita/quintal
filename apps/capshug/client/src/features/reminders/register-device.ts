@@ -1,7 +1,7 @@
 import type { RegisterDevice } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { deviceChange } from "./keys.ts";
 
 export function registerDeviceMutationOptions(client: CapshugClient) {
@@ -13,6 +13,4 @@ export function registerDeviceMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useRegisterDevice() {
-  return useMutation(registerDeviceMutationOptions(useCapshugClient()));
-}
+export const useRegisterDevice = capshug.change(registerDeviceMutationOptions);

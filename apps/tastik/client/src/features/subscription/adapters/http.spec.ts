@@ -2,7 +2,7 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTastikClient } from "../../lists/adapters/http.ts";
-import { rejectsWith } from "../../lists/adapters/testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 import { testTastikSubscription } from "./testing.ts";
 
 const url = "http://tastik.test";

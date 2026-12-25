@@ -7,6 +7,7 @@ export class RefusedError<
 
   constructor(product: string, status: number, body: Body) {
     super(`${product} API returned HTTP ${status}: ${body.error}`);
+    this.name = `${product}ApiError`;
     this.status = status;
     this.body = body;
   }
@@ -17,14 +18,36 @@ export class MalformedResponseError extends Error {
 
   constructor(product: string, status: number, cause: unknown) {
     super(`${product} API response does not match the contract (HTTP ${status})`, { cause });
+    this.name = `${product}ContractError`;
     this.status = status;
   }
 }
 
-export class OfflineChangeError extends Error {
+class OfflineChangeError extends Error {
   constructor(product: string) {
     super(`This change needs a connection to ${product}.`);
+    this.name = `${product}OfflineError`;
   }
+}
+
+export function productErrors<Body extends { readonly error: string }>(product: string) {
+  return {
+    ApiError: class extends RefusedError<Body["error"], Body> {
+      constructor(status: number, body: Body) {
+        super(product, status, body);
+      }
+    },
+    ContractError: class extends MalformedResponseError {
+      constructor(status: number, cause: unknown) {
+        super(product, status, cause);
+      }
+    },
+    OfflineError: class extends OfflineChangeError {
+      constructor() {
+        super(product);
+      }
+    },
+  };
 }
 
 export function isTransient(error: unknown) {

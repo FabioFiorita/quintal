@@ -10,7 +10,7 @@ import { startCachedChange } from "@quintal/api/client";
 import { keptOnDevice, type DeviceStorage, type KeptOnDevice } from "@quintal/onboarding/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { CapshugApiError } from "../../errors.ts";
+import { CapshugApiError } from "../../product.ts";
 import { peopleKey } from "../people/keys.ts";
 import { placeMedicines, refreshMedicinesAndDays } from "./keys.ts";
 

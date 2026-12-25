@@ -1,5 +1,11 @@
-import { account } from "./features/account/session.ts";
+import { tastik } from "./product.ts";
 
+export {
+  TastikApiError,
+  TastikContractError,
+  TastikOfflineError,
+  useTastikClient,
+} from "./product.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";
 export {
   attachmentBadge,
@@ -17,14 +23,17 @@ export {
   type AttachmentBadge,
   type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";
-export { endsSession, TastikApiError, TastikContractError, TastikOfflineError } from "./errors.ts";
 export {
-  onMutationFailure,
+  endsSession,
+  useEditConflict,
+  useIsOffline,
+  type OfflineStorage,
+} from "@quintal/api/client";
+export {
   createTastikQueryClient,
-  type TastikQueryClientOptions,
+  keepOffline,
+  onMutationFailure,
 } from "./features/offline/query-client.ts";
-export { keepOffline, type OfflineStorage } from "./features/offline/persist.ts";
-export { useEditConflict, useIsOffline } from "@quintal/api/client";
 export { createTastikClient } from "./features/lists/adapters/http.ts";
 export type { FileTransport } from "./features/lists/adapters/file-transport.ts";
 export {
@@ -127,7 +136,6 @@ export {
 export { useStopSharing } from "./features/sharing/stop-sharing.ts";
 export { addedByName, listsInView, listViews, type ListView } from "./features/sharing/shown.ts";
 export { onListsChange } from "./features/widgets/lists-change.ts";
-export { TastikClientProvider, useNewId, useTastikClient } from "./provider.ts";
 export { purchasesUserId, type PurchasesUserId } from "@quintal/subscriptions/client";
 export { usePaywallList } from "./features/subscription/paywall-list.ts";
 export {
@@ -159,12 +167,6 @@ export {
   type TryItem,
 } from "./features/onboarding/try-list.ts";
 export {
-  subscriptionQueryOptions,
-  useRefreshSubscription,
-  useSubscription,
-  useSubscriptionManagement,
-} from "./features/subscription/subscription.ts";
-export {
   useV4ActiveLists,
   useSetV4ActiveLists,
   v4ActiveListsQueryOptions,
@@ -184,18 +186,23 @@ export { useDisconnectAssistant } from "./features/assistants/disconnect-assista
 export { useOAuthConsent } from "./features/assistants/oauth-consent.ts";
 
 export const {
+  ClientProvider: TastikClientProvider,
   sessionQueryOptions,
+  subscriptionQueryOptions,
   useAddSignInMethod,
   useAddSignInMethodLink,
   useChangeName,
   useChangePassword,
   useConfirmTwoFactor,
   useDeleteAccount,
+  useNewId,
+  useRefreshSubscription,
   useRequestPasswordReset,
   useResendVerification,
   useResetPassword,
   useSession,
   useSetUpTwoFactor,
+  useSignedInDevices,
   useSignIn,
   useSignInMethods,
   useSignInWithIdToken,
@@ -203,8 +210,9 @@ export const {
   useSignOutDevice,
   useSignOutOtherDevices,
   useSignUp,
-  useSignedInDevices,
   useSocialSignInLink,
+  useSubscription,
+  useSubscriptionManagement,
   useTurnOffTwoFactor,
   useVerifyTwoFactor,
-} = account;
+} = tastik;

@@ -1,6 +1,6 @@
 import { responseReader } from "@quintal/api/client";
 import { accountFetch, accountRequest, httpAccount, type SessionStore } from "@quintal/auth/client";
-import { subscriptionManagementSchema, subscriptionSchema } from "@quintal/subscriptions/contracts";
+import { httpSubscription } from "@quintal/subscriptions/client";
 import {
   accountPreferencesSchema,
   apiErrorWithAiSchema,
@@ -54,8 +54,7 @@ import {
 import type { TastikApp } from "@tastik/server";
 import { hc } from "hono/client";
 import type { ListWatch, NewAttachment, TastikClient } from "../../../client.ts";
-import { TastikApiError, TastikContractError } from "../../../errors.ts";
-import { tastikAccount } from "../../account/setup.ts";
+import { tastik } from "../../../product.ts";
 import { fetchFileTransport, RefusedDownload, type FileTransport } from "./file-transport.ts";
 import {
   liveSocketUrl,
@@ -66,8 +65,7 @@ import {
 
 const { read: readResponse, empty: readEmpty } = responseReader({
   errorSchema: apiErrorWithAiSchema,
-  refused: (status, body) => new TastikApiError(status, body),
-  malformed: (status, cause) => new TastikContractError(status, cause),
+  ...tastik.failures,
 });
 
 export function createTastikClient(
@@ -93,7 +91,7 @@ export function createTastikClient(
   const authorize = accountRequest(account);
   const files = options.files ?? fetchFileTransport(options.fetch);
   const api = hc<TastikApp>(baseUrl, { fetch: request }).api;
-  const { lists, subscription, preferences, invitations, imports, oauth, widgets } = api;
+  const { lists, preferences, invitations, imports, oauth, widgets } = api;
   const assistants = api.account.assistants;
   const list = lists[":listId"];
   const item = list.items[":itemId"];
@@ -108,21 +106,15 @@ export function createTastikClient(
   }
 
   return {
-    ...httpAccount({ baseUrl, fetch: request, session: options.session, product: tastikAccount }),
+    ...httpAccount({
+      baseUrl,
+      fetch: request,
+      session: options.session,
+      product: tastik.accountProduct,
+    }),
+    ...httpSubscription({ baseUrl, fetch: request, read: readResponse }),
     newId: options.newId,
     mcpUrl: new URL("/api/mcp", baseUrl).href,
-    async subscription(signal?: AbortSignal) {
-      return readResponse(
-        await subscription.$get(undefined, { init: { signal } }),
-        subscriptionSchema,
-      );
-    },
-    async subscriptionManagement(signal?: AbortSignal) {
-      return readResponse(
-        await subscription.management.$get(undefined, { init: { signal } }),
-        subscriptionManagementSchema,
-      );
-    },
     async v4ActiveLists(signal?: AbortSignal) {
       return readResponse(
         await imports.v4["active-lists"].$get(undefined, { init: { signal } }),

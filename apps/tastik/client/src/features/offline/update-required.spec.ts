@@ -1,15 +1,14 @@
+import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { appVersionGate } from "@quintal/api/client";
 import { memorySessionStore } from "@quintal/auth/client";
 import { accountRecoveryPaths } from "@quintal/auth/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { createTestApp } from "@tastik/server/testing";
 import { afterEach, expect, test, vi } from "vitest";
-import { sessionKey } from "../account/session.ts";
+import { tastik } from "../../product.ts";
 import { createTastikClient } from "../lists/adapters/http.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
-import { keepOffline } from "./persist.ts";
-import { createTastikQueryClient } from "./query-client.ts";
-import { memoryOfflineStorage } from "./testing.ts";
+import { createTastikQueryClient, keepOffline } from "./query-client.ts";
 
 afterEach(() => onlineManager.setOnline(true));
 
@@ -36,10 +35,10 @@ test("PLT-17: a tick made offline stays on the phone while an update is required
     const item = await updated.createItem(list.id, { id: crypto.randomUUID(), name: "Passport" });
 
     const old = build("5.0.0");
-    const storage = memoryOfflineStorage();
+    const storage = memoryOfflineStorage("tastik");
     const queryClient = createTastikQueryClient(old.client);
     queryClient.mount();
-    queryClient.setQueryData(sessionKey, await updated.session());
+    queryClient.setQueryData(tastik.sessionKey, await updated.session());
     onlineManager.setOnline(false);
     const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
     const tick = queryClient

@@ -5,9 +5,9 @@ import {
   restoreCachedQuery,
   settleCachedQuery,
 } from "@quintal/api/client";
-import { mutationOptions, useMutation, type QueryClient } from "@tanstack/react-query";
+import { mutationOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { reminderPreferencesChange, reminderPreferencesKey } from "./keys.ts";
 
 function isLastPreferencesChange(queryClient: QueryClient) {
@@ -38,6 +38,6 @@ export function updateReminderPreferencesMutationOptions(client: CapshugClient) 
   });
 }
 
-export function useUpdateReminderPreferences() {
-  return useMutation(updateReminderPreferencesMutationOptions(useCapshugClient()));
-}
+export const useUpdateReminderPreferences = capshug.change(
+  updateReminderPreferencesMutationOptions,
+);

@@ -4,10 +4,10 @@ import {
   restoreCachedQuery,
   settleCachedQuery,
 } from "@quintal/api/client";
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { AccountPreferences, UpdateAccountPreferences } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { preferencesKey } from "./keys.ts";
 
 const preferencesChange = {
@@ -15,16 +15,10 @@ const preferencesChange = {
   scope: { id: "tastik-preferences-change" },
 } as const;
 
-export function preferencesQueryOptions(client: TastikClient) {
-  return queryOptions({
-    queryKey: preferencesKey,
-    queryFn: ({ signal }) => client.preferences(signal),
-  });
-}
-
-export function usePreferences() {
-  return useQuery(preferencesQueryOptions(useTastikClient()));
-}
+export const [preferencesQueryOptions, usePreferences] = tastik.query(
+  preferencesKey,
+  (client, signal) => client.preferences(signal),
+);
 
 export function updatePreferencesMutationOptions(client: TastikClient) {
   return mutationOptions({
@@ -45,6 +39,4 @@ export function updatePreferencesMutationOptions(client: TastikClient) {
   });
 }
 
-export function useUpdatePreferences() {
-  return useMutation(updatePreferencesMutationOptions(useTastikClient()));
-}
+export const useUpdatePreferences = tastik.change(updatePreferencesMutationOptions);

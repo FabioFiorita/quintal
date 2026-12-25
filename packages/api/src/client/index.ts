@@ -2,7 +2,6 @@ export { appVersionGate, useUpdateRequired, type AppVersionGate } from "./app-ve
 export {
   changeCachedQuery,
   changesSending,
-  endCachedChanges,
   refreshAfterLastChange,
   restoreCachedQuery,
   retryTransient,
@@ -11,25 +10,15 @@ export {
   type CachedChange,
 } from "./changes.ts";
 export { useEditConflict } from "./edit-conflict.ts";
-export {
-  endsSession,
-  isTransient,
-  MalformedResponseError,
-  OfflineChangeError,
-  RefusedError,
-} from "./errors.ts";
+export { endsSession, isTransient, productErrors } from "./errors.ts";
 export { responseReader, type ApiResponse, type ResponseFailures } from "./http.ts";
+export { clientHooks } from "./hooks.ts";
 export {
-  createOfflineQueryClient,
-  keepOffline,
-  offlineScope,
-  type ChangeOptions,
+  forgetAccountChanges,
+  offlineClient,
   type KeepOffline,
-  type OfflineAccount,
-  type OfflineProduct,
+  type OfflineQueries,
   type OfflineQueryClientOptions,
-  type OfflineQueryClientSetup,
-  type OfflineScope,
   type OfflineStorage,
   type QueuedChange,
   waitsOnThePhone,

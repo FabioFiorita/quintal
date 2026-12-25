@@ -1,11 +1,11 @@
+import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { createTestApp } from "@capshug/server/testing";
 import { memorySessionStore } from "@quintal/auth/client";
 import { waitsOnThePhone } from "@quintal/api/client";
 import { onlineManager, type MutationOptions, type QueryClient } from "@tanstack/react-query";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import type { CapshugClient } from "../../client.ts";
-import { CapshugOfflineError } from "../../errors.ts";
-import { sessionQueryOptions, signOutMutationOptions } from "../account/session.ts";
+import { capshug } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
@@ -16,10 +16,7 @@ import { legacyImportReceiptQueryOptions } from "../imports/legacy-import-receip
 import { createCapshugClient } from "../medicines/adapters/http.ts";
 import { daily } from "../medicines/adapters/testing.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
-import { subscriptionQueryOptions } from "../subscription/subscription.ts";
-import { keepOffline } from "./persist.ts";
-import { createCapshugQueryClient } from "./query-client.ts";
-import { memoryOfflineStorage } from "./testing.ts";
+import { createCapshugQueryClient, keepOffline } from "./query-client.ts";
 
 const today = "2026-12-04";
 const clock = { now: "2026-12-04T10:00:00.000Z" };
@@ -73,7 +70,7 @@ async function medicineWithTwoDoses() {
     stock: 10,
     schedules: [daily(client.newId(), ["08:00", "20:00"])],
   });
-  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(capshug.sessionQueryOptions(client));
   const day = await queryClient.query(dayQueryOptions(client, today));
   const [morning, evening] = day.groups.flatMap(({ doses }) => doses);
   return { made, morning: morning!, evening: evening! };
@@ -87,12 +84,12 @@ test.each([
   "offline reopen keeps access until sign-out (active: $active, imported: $imported)",
   async ({ active, imported }) => {
     server.store.subscribeEveryone = active;
-    const storage = memoryOfflineStorage();
+    const storage = memoryOfflineStorage("capshug");
     const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
     if (imported) await client.importLegacyData(legacySeed);
-    await queryClient.query(sessionQueryOptions(client));
+    await queryClient.query(capshug.sessionQueryOptions(client));
     const receipt = legacyImportReceiptQueryOptions(client);
-    const subscription = subscriptionQueryOptions(client);
+    const subscription = capshug.subscriptionQueryOptions(client);
     const lastPlan = await queryClient.query(subscription);
     expect(lastPlan.active).toBe(active);
     const lastReceipt = await queryClient.query(receipt);
@@ -110,7 +107,7 @@ test.each([
     expect(queryClient.getQueryData(receipt.queryKey)).toEqual(lastReceipt);
     expect(queryClient.getQueryData(subscription.queryKey)).toEqual(lastPlan);
     onlineManager.setOnline(true);
-    await run(signOutMutationOptions(client), undefined);
+    await run(capshug.signOutMutationOptions(client), undefined);
     expect(queryClient.getQueryData(receipt.queryKey)).toBeUndefined();
     expect(queryClient.getQueryData(subscription.queryKey)).toBeUndefined();
     stopReopened();
@@ -119,7 +116,7 @@ test.each([
 
 test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is sent at the time it was taken", async () => {
   const { made, morning } = await medicineWithTwoDoses();
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   const takenAt = "2026-12-04T11:03:00.000Z";
@@ -153,7 +150,7 @@ test("PLT-14: a dose taken offline shows as taken, waits on the phone, and is se
 
 test("PLT-14: a dose kept on the phone still waits after the app reopens, until the server has it", async () => {
   const { morning } = await medicineWithTwoDoses();
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   void run(takeDosesMutationOptions(client), {
@@ -182,7 +179,7 @@ test("PLT-14: a dose kept on the phone still waits after the app reopens, until 
 test("PLT-14 and TOD-9: a snooze tapped offline waits on the phone, and the reminder comes back counted from the tap", async () => {
   const { morning } = await medicineWithTwoDoses();
   clock.now = "2026-12-04T11:01:00.000Z";
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   const snoozedAt = "2026-12-04T11:01:00.000Z";
@@ -220,10 +217,10 @@ test("SCH-11 and PLT-14: an as-needed dose taken offline waits on the phone and 
     stock: 10,
     schedules: [{ id: client.newId(), kind: "as_needed", startsOn: today }],
   });
-  await queryClient.query(sessionQueryOptions(client));
+  await queryClient.query(capshug.sessionQueryOptions(client));
   await queryClient.query(medicinesQueryOptions(client));
   await queryClient.query(dayQueryOptions(client, today));
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   onlineManager.setOnline(false);
   const takenAt = "2026-12-04T10:00:00.000Z";
@@ -256,7 +253,7 @@ test("a Take undone offline stays undone after the app reopens and sends both", 
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(clock.now) });
   const { made, morning } = await medicineWithTwoDoses();
   await queryClient.query(medicinesQueryOptions(client));
-  const storage = memoryOfflineStorage();
+  const storage = memoryOfflineStorage("capshug");
   const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
   const stock = () =>
     queryClient
@@ -290,52 +287,4 @@ test("a Take undone offline stays undone after the app reopens and sends both", 
   expect((await client.listMedicines()).find((medicine) => medicine.id === made.id)?.stock).toBe(
     10,
   );
-});
-
-type TestStorage = ReturnType<typeof memoryOfflineStorage>;
-
-async function takeWaitingOnThePhone(storage: TestStorage) {
-  const { morning } = await medicineWithTwoDoses();
-  await queryClient.query(medicinesQueryOptions(client));
-  const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
-  onlineManager.setOnline(false);
-  void run(takeDosesMutationOptions(client), {
-    doses: [{ id: morning.id, version: morning.version }],
-    takenAt: clock.now,
-  }).catch(() => undefined);
-  await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
-  return stop;
-}
-
-function expectNothingOfTheAccountSaved(storage: TestStorage) {
-  const saved = storage.saved()?.clientState;
-  expect(saved?.mutations).toEqual([]);
-  expect(saved?.queries.map(({ queryKey }) => queryKey[1])).not.toContain("day");
-  expect(saved?.queries.map(({ queryKey }) => queryKey[1])).not.toContain("medicines");
-}
-
-test("signing out forgets Today, the medicines and the doses still waiting on the phone", async () => {
-  const storage = memoryOfflineStorage();
-  const stop = await takeWaitingOnThePhone(storage);
-  await expect(run(signOutMutationOptions(client), undefined)).rejects.toBeInstanceOf(
-    CapshugOfflineError,
-  );
-  await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
-  stop();
-});
-
-test("when the server says nobody is signed in, Today and the doses still waiting on the phone go", async () => {
-  const storage = memoryOfflineStorage();
-  const stop = await takeWaitingOnThePhone(storage);
-  await client.signOut();
-  await expect(
-    queryClient.query({
-      ...medicinesQueryOptions(client),
-      staleTime: 0,
-      networkMode: "always",
-    }),
-  ).rejects.toMatchObject({ status: 401, body: { error: "not_signed_in" } });
-  expect(queryClient.getQueryData(sessionQueryOptions(client).queryKey)).toBeNull();
-  await vi.waitFor(() => expectNothingOfTheAccountSaved(storage));
-  stop();
 });

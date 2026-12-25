@@ -1,24 +1,22 @@
 import { onlineManager } from "@tanstack/react-query";
 import { expect, vi } from "vitest";
-import { sessionQueryOptions } from "../../account/session.ts";
-import { keepOffline } from "../../offline/persist.ts";
-import { createTastikQueryClient } from "../../offline/query-client.ts";
-import { memoryOfflineStorage } from "../../offline/testing.ts";
+import { tastik } from "../../../product.ts";
+import { createTastikQueryClient, keepOffline } from "../../offline/query-client.ts";
 import { createItemMutationOptions } from "../create-item.ts";
 import { listQueryOptions } from "../list.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
-import { type ClientTest } from "./client-testing.ts";
+import type { ClientTest } from "./client-testing.ts";
+import type { TestStorage } from "./testing.ts";
 
-export function cacheTests(test: ClientTest) {
+export function cacheTests(test: ClientTest, storage: TestStorage) {
   test("keeps an add and a tick made offline across a restart and sends them in order", async ({
     client,
     listOf,
   }) => {
-    const storage = memoryOfflineStorage();
     const list = await listOf("simple");
     const detail = listQueryOptions(client, list.id);
     const before = createTastikQueryClient(client);
-    await before.query(sessionQueryOptions(client));
+    await before.query(tastik.sessionQueryOptions(client));
     await before.query(detail);
     const stopBefore = await keepOffline(before, storage, { throttleTime: 0 });
     onlineManager.setOnline(false);

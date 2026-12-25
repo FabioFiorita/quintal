@@ -159,7 +159,7 @@ export function httpAccount({
   let pendingTwoFactor: string | null = null;
 
   function fail(status: number, code: AccountFailureCode): never {
-    throw failures.refused(status, code);
+    throw failures.refused(status, { error: code });
   }
 
   function credentials(input: Credentials) {

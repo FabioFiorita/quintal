@@ -1,20 +1,13 @@
 import type { RhythmMonth } from "@capshug/contracts";
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { rhythmMonthKey } from "./keys.ts";
 
-function rhythmMonthQueryOptions(client: CapshugClient, month: string) {
-  return queryOptions({
-    queryKey: rhythmMonthKey(month),
-    queryFn: ({ signal }) => client.rhythmMonth(month, signal),
-  });
-}
-
-export function useRhythmMonth(month: string) {
-  return useQuery(rhythmMonthQueryOptions(useCapshugClient(), month));
-}
+export const [, useRhythmMonth] = capshug.query(rhythmMonthKey, (client, signal, month) =>
+  client.rhythmMonth(month, signal),
+);
 
 async function writeMonthSentences(
   client: CapshugClient,
@@ -33,6 +26,4 @@ function writeMonthMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useWriteMonth() {
-  return useMutation(writeMonthMutationOptions(useCapshugClient()));
-}
+export const useWriteMonth = capshug.change(writeMonthMutationOptions);

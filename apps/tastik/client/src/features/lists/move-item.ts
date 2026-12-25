@@ -1,7 +1,7 @@
 import type { MoveItem } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { counted, moved } from "./items.ts";
 import {
   changeCachedList,
@@ -36,6 +36,4 @@ export function moveItemMutationOptions(client: TastikClient) {
   });
 }
 
-export function useMoveItem() {
-  return useMutation(moveItemMutationOptions(useTastikClient()));
-}
+export const useMoveItem = tastik.change(moveItemMutationOptions);

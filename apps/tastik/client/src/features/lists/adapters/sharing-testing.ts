@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
-import { onePixelPng, rejectsWith, testLimits } from "./testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { onePixelPng, testLimits } from "./testing.ts";
 
 export interface SharingPeople {
   person(email: string, name: string): Promise<TastikClient>;

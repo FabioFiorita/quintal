@@ -10,7 +10,7 @@ import {
   type MedicineSource,
   type MessageReading,
 } from "@capshug/contracts";
-import { CapshugApiError } from "../../../errors.ts";
+import { CapshugApiError } from "../../../product.ts";
 
 import { fail } from "./local-validation.ts";
 

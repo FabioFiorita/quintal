@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { daily, saoPaulo, type ClientTest } from "./client-testing.ts";
-import { rejectsWith } from "./rejects-with.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 
 export function readingTests(test: ClientTest) {
   test("MPG-1: a medicine's latest 7 doses and refills come newest first, archived ones included", async ({

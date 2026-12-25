@@ -1,17 +1,16 @@
+import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { createTestApp } from "@capshug/server/testing";
 import { appVersionGate } from "@quintal/api/client";
 import { capshugRecoveryPaths } from "@capshug/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
-import { sessionQueryOptions } from "../account/session.ts";
+import { capshug } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
 import { daily } from "../medicines/adapters/testing.ts";
-import { keepOffline } from "./persist.ts";
-import { createCapshugQueryClient } from "./query-client.ts";
-import { memoryOfflineStorage } from "./testing.ts";
+import { createCapshugQueryClient, keepOffline } from "./query-client.ts";
 
 const today = "2026-12-04";
 
@@ -48,10 +47,13 @@ test("PLT-16: a dose taken offline stays on the phone while an update is require
     const [morning] = day.groups.flatMap(({ doses }) => doses);
 
     const old = build("6.0.0");
-    const storage = memoryOfflineStorage();
+    const storage = memoryOfflineStorage("capshug");
     const queryClient = createCapshugQueryClient(old.client);
     queryClient.mount();
-    queryClient.setQueryData(sessionQueryOptions(old.client).queryKey, await updated.session());
+    queryClient.setQueryData(
+      capshug.sessionQueryOptions(old.client).queryKey,
+      await updated.session(),
+    );
     queryClient.setQueryData(dayQueryOptions(old.client, today).queryKey, day);
     onlineManager.setOnline(false);
     const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });

@@ -1,8 +1,8 @@
 import type { UpdateItem } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
+import { tastik } from "../../product.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
-import { useTastikClient } from "../../provider.ts";
 import { counted, withChanges, withSavedItem } from "./items.ts";
 import {
   changeCachedList,
@@ -44,6 +44,4 @@ export function updateItemMutationOptions(client: TastikClient) {
   });
 }
 
-export function useUpdateItem() {
-  return useMutation(updateItemMutationOptions(useTastikClient()));
-}
+export const useUpdateItem = tastik.change(updateItemMutationOptions);

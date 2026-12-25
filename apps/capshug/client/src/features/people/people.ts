@@ -1,13 +1,7 @@
 import type { CreatePerson, UpdatePerson } from "@capshug/contracts";
-import {
-  mutationOptions,
-  queryOptions,
-  useMutation,
-  useQuery,
-  type QueryClient,
-} from "@tanstack/react-query";
+import { mutationOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { refreshMedicinesAndDays } from "../medicines/keys.ts";
 import { peopleKey, personChange } from "./keys.ts";
 
@@ -18,16 +12,7 @@ export interface UpdatePersonVariables {
   readonly changes: UpdatePerson;
 }
 
-function peopleQueryOptions(client: CapshugClient) {
-  return queryOptions({
-    queryKey: peopleKey,
-    queryFn: ({ signal }) => client.people(signal),
-  });
-}
-
-export function usePeople() {
-  return useQuery(peopleQueryOptions(useCapshugClient()));
-}
+export const [, usePeople] = capshug.query(peopleKey, (client, signal) => client.people(signal));
 
 async function refreshPeople(queryClient: QueryClient) {
   await Promise.all([
@@ -59,14 +44,8 @@ function deletePersonMutationOptions(client: CapshugClient) {
   return personMutationOptions((personId: string) => client.deletePerson(personId));
 }
 
-export function useCreatePerson() {
-  return useMutation(createPersonMutationOptions(useCapshugClient()));
-}
+export const useCreatePerson = capshug.change(createPersonMutationOptions);
 
-export function useUpdatePerson() {
-  return useMutation(updatePersonMutationOptions(useCapshugClient()));
-}
+export const useUpdatePerson = capshug.change(updatePersonMutationOptions);
 
-export function useDeletePerson() {
-  return useMutation(deletePersonMutationOptions(useCapshugClient()));
-}
+export const useDeletePerson = capshug.change(deletePersonMutationOptions);

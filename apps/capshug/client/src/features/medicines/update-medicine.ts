@@ -1,7 +1,6 @@
 import { unitForForm, type Medicine, type UpdateMedicine } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "./medicine-change.ts";
 
 export interface UpdateMedicineVariables {
@@ -25,6 +24,4 @@ export function updateMedicineMutationOptions(client: CapshugClient) {
   );
 }
 
-export function useUpdateMedicine() {
-  return useMutation(updateMedicineMutationOptions(useCapshugClient()));
-}
+export const useUpdateMedicine = capshug.change(updateMedicineMutationOptions);

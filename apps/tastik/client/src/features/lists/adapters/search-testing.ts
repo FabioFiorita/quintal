@@ -1,5 +1,6 @@
 import { expect } from "vitest";
-import { rejectsWith, type ClientTest } from "./client-testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { type ClientTest } from "./client-testing.ts";
 
 export function searchTests(test: ClientTest) {
   test("searches list names, item names and notes, and tag names", async ({ client }) => {

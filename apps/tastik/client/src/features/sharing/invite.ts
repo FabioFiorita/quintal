@@ -1,8 +1,8 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
 import type { Invitation, Invite } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { pendingInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
 
 export interface InviteVariables {
@@ -30,6 +30,4 @@ function inviteMutationOptions(client: TastikClient) {
   });
 }
 
-export function useInvite() {
-  return useMutation(inviteMutationOptions(useTastikClient()));
-}
+export const useInvite = tastik.change(inviteMutationOptions);
