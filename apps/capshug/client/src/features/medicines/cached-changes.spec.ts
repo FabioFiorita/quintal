@@ -296,6 +296,26 @@ test("undo reopens a group and restores stock before the reply, then rolls both 
   expect({ medicines: medicines(), day: day() }).toEqual(before);
 });
 
+test.each([
+  ["late", "2026-12-04T12:00:00.000Z"],
+  ["missed", "2026-12-04T23:30:00.000Z"],
+])("a dose undone once its time has passed comes back %s before the reply", async (status, now) => {
+  const { client, queryClient, day } = await openToday();
+  const { id, version } = day().groups[0]!.doses[0]!;
+  const takenAt = "2026-12-04T10:00:00.000Z";
+  await send(queryClient, takeDosesMutationOptions(client), { doses: [{ id, version }], takenAt });
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(now) });
+  cleanups.push(() => vi.useRealTimers());
+  const answer = client.holdNext("undoDoses");
+  const doses = [{ id, version: version + 1 }];
+  const undo = send(queryClient, undoDosesMutationOptions(client), { doses });
+  await vi.waitFor(() => expect(day().done).toEqual([]));
+  const open = status === "missed" ? day().missed : day().groups.flatMap((group) => group.doses);
+  expect(open.find((dose) => dose.id === id)).toMatchObject({ status });
+  answer();
+  await undo;
+});
+
 test("undoing a dose taken from the last half pill gives back only that half", async () => {
   const { client, queryClient, day, medicines, losartana } = await openToday(0.5);
   const dose = day().groups[0]!.doses[0]!;

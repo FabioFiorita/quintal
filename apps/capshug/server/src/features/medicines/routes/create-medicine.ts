@@ -1,20 +1,20 @@
-import { createMedicineSchema, timeZoneHeader, timeZoneSchema } from "@capshug/contracts";
-import { createRoute, z } from "@hono/zod-openapi";
+import { createMedicineSchema, timeZoneHeader } from "@capshug/contracts";
+import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createMedicine } from "../domain.ts";
-import { errors, medicineResponse, medicineRoutes, medicinesContext } from "./shared.ts";
+import {
+  errors,
+  medicineResponse,
+  medicineRoutes,
+  medicinesContext,
+  phoneTimeZone,
+} from "./shared.ts";
 
 const route = createRoute({
   method: "post",
   path: "/medicines",
   request: {
-    headers: z.object({
-      [timeZoneHeader]: timeZoneSchema
-        .optional()
-        .describe(
-          "The phone's time zone. Required on the account's first medicine, which sets up the person it belongs to.",
-        ),
-    }),
+    headers: phoneTimeZone,
     body: jsonBody(createMedicineSchema),
   },
   responses: {
