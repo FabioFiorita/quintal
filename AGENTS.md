@@ -8,6 +8,7 @@ Quintal builds Tastik and Capshug. This file holds only what the code, checks an
 - **Other agents are working here.** Use your own worktree, ports and data, and give each simulator or emulator to one run at a time.
 - **A change reaches every surface it affects**: web, mobile, desktop, server and marketing site, in English and Brazilian Portuguese.
 - **Code moves to `packages/`** only when a second product needs it. It takes each product's wording and settings as options, as in `packages/auth/`.
+- **Few bugs are worth code.** The apps are small, and every special case stays forever. Fix what someone meets in ordinary use, when it gives a wrong result or leaves them stuck. If it takes one unusual thing, fix it only when it does silent harm (leaked data, a wrong dose or charge, lost data) and the fix adds no screen, table or setting. If it takes two unusual things at once, write no code or test for it. When a person sees that something failed, the general error with "Try again" is enough. Anything else waits for a support message.
 - **Social posts and videos** are made in `tooling/studio`; its `AGENTS.md` says where the files, captions and rules are.
 - **A well-known library** needs no approval: add it to the catalog in `pnpm-workspace.yaml` and give the reason in the PR. One that does the same job as a library the repo uses is an open question.
 
