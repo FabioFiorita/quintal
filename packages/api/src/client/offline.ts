@@ -10,6 +10,7 @@ import {
   type QueryKey,
 } from "@tanstack/react-query";
 import type { z } from "zod";
+import { endCachedChanges } from "./changes.ts";
 import { endsSession, isTransient } from "./errors.ts";
 import {
   checkSession,
@@ -27,73 +28,68 @@ export interface OfflineStorage {
   removeItem(key: string): void | Promise<void>;
 }
 
-export interface QueuedChange {
-  readonly mutationKey: MutationKey;
+export interface KeptQueries {
+  readonly all?: z.ZodType;
+  readonly each?: z.ZodType;
+}
+
+export type OfflineQueries = Readonly<Record<string, KeptQueries | null>>;
+
+export type ChangeOptions = ReturnType<QueryClient["getMutationDefaults"]>;
+
+export interface QueuedChange<Client> {
+  readonly change: {
+    readonly mutationKey: MutationKey;
+    readonly scope: { readonly id: string };
+  };
   readonly variables: z.ZodType;
   readonly queues?: (variables: unknown) => boolean;
+  readonly options: (client: Client) => ChangeOptions;
 }
 
-export interface OfflineAccount {
+export interface OfflineProduct<Client> {
+  readonly prefix: string;
+  readonly queries: OfflineQueries;
+  readonly queuedChanges: readonly QueuedChange<Client>[];
   readonly sessionKey: QueryKey;
-  readonly sessionSchema: z.ZodType;
   endSession(queryClient: QueryClient): void;
-}
-
-export interface OfflineScope<Prefix extends string> {
-  readonly prefix: Prefix;
-  readonly onAccountChange: (queryClient: QueryClient) => void;
-}
-
-export interface OfflineProduct {
-  readonly account: OfflineAccount;
-  readonly storageKey: string;
-  keptQuery(queryKey: QueryKey): z.ZodType | undefined;
-  readonly queuedChanges: readonly QueuedChange[];
+  checkSession(queryClient: QueryClient, client: Client): Promise<unknown>;
   offlineError(): Error;
 }
 
-export function offlineScope<Prefix extends string>(
-  prefix: Prefix,
-  changeKey: MutationKey,
-): OfflineScope<Prefix> {
-  return {
-    prefix,
-    onAccountChange: (queryClient) => {
-      forgetStoredCopy(queryClient);
-      const mutations = queryClient.getMutationCache();
-      for (const mutation of mutations.findAll({ mutationKey: changeKey })) {
-        mutations.remove(mutation);
-      }
-    },
-  };
+export function offlineStorageKey(prefix: string) {
+  return `${prefix}-offline`;
 }
 
-function queuedChange(product: OfflineProduct, mutationKey: MutationKey | undefined) {
+const queuedScopes = new WeakMap<QueryClient, ReadonlySet<string | undefined>>();
+
+export function forgetAccountChanges(queryClient: QueryClient) {
+  endCachedChanges(queryClient);
+  forgetStoredCopy(queryClient);
+  const mutations = queryClient.getMutationCache();
+  for (const mutation of mutations.getAll()) {
+    if (queuedScopes.get(queryClient)?.has(mutation.options.scope?.id)) mutations.remove(mutation);
+  }
+}
+
+function queuesOffline<Client>(
+  product: OfflineProduct<Client>,
+  mutationKey: MutationKey | undefined,
+  variables: unknown,
+) {
   if (!mutationKey) return undefined;
   const key = hashKey(mutationKey);
-  return product.queuedChanges.find((change) => hashKey(change.mutationKey) === key);
+  const queued = product.queuedChanges.find(({ change }) => hashKey(change.mutationKey) === key);
+  return queued && (queued.queues?.(variables) ?? true) ? queued : undefined;
 }
 
-function queuesOffline(
-  product: OfflineProduct,
+function isQueuedChange<Client>(
+  product: OfflineProduct<Client>,
   mutationKey: MutationKey | undefined,
   variables: unknown,
 ) {
-  const change = queuedChange(product, mutationKey);
-  return !!change && (change.queues?.(variables) ?? true);
-}
-
-function isQueuedChange(
-  product: OfflineProduct,
-  mutationKey: MutationKey | undefined,
-  variables: unknown,
-) {
-  const change = queuedChange(product, mutationKey);
-  return (
-    !!change &&
-    change.variables.safeParse(variables).success &&
-    queuesOffline(product, mutationKey, variables)
-  );
+  const queued = queuesOffline(product, mutationKey, variables);
+  return queued?.variables.safeParse(variables).success === true;
 }
 
 interface ChangeState {
@@ -113,40 +109,13 @@ export interface OfflineQueryClientOptions {
   readonly onError?: (error: unknown) => void;
 }
 
-export type ChangeOptions = ReturnType<QueryClient["getMutationDefaults"]> & {
-  readonly mutationKey?: MutationKey;
-};
-
-export interface OfflineQueryClientSetup extends OfflineQueryClientOptions {
-  readonly checkSession: (queryClient: QueryClient) => Promise<unknown>;
-  readonly changes: readonly ChangeOptions[];
-}
-
-function resumeQueuedChanges(
-  queryClient: QueryClient,
-  product: OfflineProduct,
-  changes: readonly ChangeOptions[],
-) {
-  for (const { mutationKey } of product.queuedChanges) {
-    const key = hashKey(mutationKey);
-    const options = changes.find(
-      (change) => change.mutationKey && hashKey(change.mutationKey) === key,
-    );
-    if (!options) {
-      throw new Error(
-        `Pass the options that send ${key}, or it stays on the phone after a restart.`,
-      );
-    }
-    queryClient.setMutationDefaults(mutationKey, options);
-  }
-}
-
-export function createOfflineQueryClient(
-  product: OfflineProduct,
-  { onError, checkSession, changes }: OfflineQueryClientSetup,
+function createOfflineQueryClient<Client>(
+  product: OfflineProduct<Client>,
+  client: Client,
+  { onError }: OfflineQueryClientOptions,
 ) {
   function failed(error: unknown) {
-    if (endsSession(error)) product.account.endSession(queryClient);
+    if (endsSession(error)) product.endSession(queryClient);
     onError?.(error);
   }
   const queryClient: QueryClient = new QueryClient({
@@ -168,18 +137,27 @@ export function createOfflineQueryClient(
       onError: failed,
     }),
   });
-  resumeQueuedChanges(queryClient, product, changes);
-  rememberSessionCheck(queryClient, () => checkSession(queryClient));
+  for (const { change, options } of product.queuedChanges) {
+    queryClient.setMutationDefaults(change.mutationKey, options(client));
+  }
+  queuedScopes.set(
+    queryClient,
+    new Set(product.queuedChanges.map(({ change }) => change.scope.id)),
+  );
+  rememberSessionCheck(queryClient, () => product.checkSession(queryClient, client));
   return queryClient;
 }
 
-function keptQuerySchema(product: OfflineProduct, queryKey: QueryKey) {
-  if (isSession(product, queryKey)) return product.account.sessionSchema;
-  return product.keptQuery(queryKey);
+function keptQuerySchema<Client>(
+  { prefix, queries }: OfflineProduct<Client>,
+  [product, name, id, ...rest]: QueryKey,
+) {
+  if (product !== prefix || typeof name !== "string" || rest.length > 0) return undefined;
+  return id === undefined ? queries[name]?.all : queries[name]?.each;
 }
 
-function isSession(product: OfflineProduct, queryKey: QueryKey) {
-  return hashKey(queryKey) === hashKey(product.account.sessionKey);
+function isSession<Client>(product: OfflineProduct<Client>, queryKey: QueryKey) {
+  return hashKey(queryKey) === hashKey(product.sessionKey);
 }
 
 function stored(client: PersistedClient) {
@@ -199,7 +177,7 @@ function stored(client: PersistedClient) {
   });
 }
 
-function restoredCache(product: OfflineProduct, text: string): PersistedClient {
+function restoredCache<Client>(product: OfflineProduct<Client>, text: string): PersistedClient {
   const client = JSON.parse(text) as PersistedClient;
   const queries = client.clientState.queries.filter(
     (query) =>
@@ -230,20 +208,26 @@ export type KeepOffline = (
   options?: { throttleTime?: number },
 ) => Promise<() => void>;
 
-export function keepOffline(product: OfflineProduct): KeepOffline {
-  return (queryClient, storage, { throttleTime = 1000 } = {}) =>
+export function offlineClient<Client>(product: OfflineProduct<Client>) {
+  const keepOffline: KeepOffline = (queryClient, storage, { throttleTime = 1000 } = {}) =>
     keepProductOffline(queryClient, storage, product, throttleTime);
+  return {
+    keepOffline,
+    createQueryClient: (client: Client, options: OfflineQueryClientOptions = {}) =>
+      createOfflineQueryClient(product, client, options),
+  };
 }
 
-async function keepProductOffline(
+async function keepProductOffline<Client>(
   queryClient: QueryClient,
   storage: OfflineStorage,
-  product: OfflineProduct,
+  product: OfflineProduct<Client>,
   throttleTime: number,
 ) {
+  const storageKey = offlineStorageKey(product.prefix);
   const persister = createAsyncStoragePersister({
     storage,
-    key: product.storageKey,
+    key: storageKey,
     throttleTime,
     serialize: stored,
     deserialize: (text) => restoredCache(product, text),
@@ -260,15 +244,12 @@ async function keepProductOffline(
         isQueuedChange(product, mutation.options.mutationKey, mutation.state.variables),
     },
   });
-  rememberStoredCopy(queryClient, () => void storage.removeItem(product.storageKey));
+  rememberStoredCopy(queryClient, () => void storage.removeItem(storageKey));
   await restoring;
   for (const mutation of queryClient.getMutationCache().getAll()) {
     if (mutation.state.isPaused) keptOnThePhone.add(mutation);
   }
-  if (
-    onlineManager.isOnline() &&
-    queryClient.getQueryData(product.account.sessionKey) !== undefined
-  ) {
+  if (onlineManager.isOnline() && queryClient.getQueryData(product.sessionKey) !== undefined) {
     await checkSession(queryClient)?.catch(() => undefined);
   }
   void queryClient.resumePausedMutations();

@@ -191,7 +191,7 @@ export function localAccount(
   };
 
   function fail(status: number, code: AccountFailureCode): never {
-    throw product.failures.refused(status, code);
+    throw product.failures.refused(status, { error: code });
   }
 
   function twoFactorCode(input: TwoFactorCode) {

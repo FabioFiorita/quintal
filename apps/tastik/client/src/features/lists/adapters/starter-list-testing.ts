@@ -12,7 +12,8 @@ import {
 } from "../../onboarding/starter-list-draft.ts";
 import type { TastikClient } from "../../../client.ts";
 import type { TastikClientSources } from "./local.ts";
-import { rejectsWith, testLimits } from "./testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { testLimits } from "./testing.ts";
 
 export interface StarterListSetup {
   device(): Promise<TastikClient>;

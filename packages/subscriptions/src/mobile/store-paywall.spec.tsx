@@ -204,7 +204,7 @@ test("returning to a previous account waits for a fresh store login, including a
         {
           session: async () => (id ? sessionFor(id) : null),
         },
-        { prefix: "example" },
+        "example",
       ),
     );
   }

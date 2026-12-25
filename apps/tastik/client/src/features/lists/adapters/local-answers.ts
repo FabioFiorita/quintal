@@ -1,6 +1,6 @@
 import type { ApiErrorCode } from "@tastik/contracts";
 import type { z } from "zod";
-import { TastikApiError, TastikContractError } from "../../../errors.ts";
+import { TastikApiError, TastikContractError } from "../../../product.ts";
 
 export function fail(status: number, error: Exclude<ApiErrorCode, "ai_limit_reached">): never {
   throw new TastikApiError(status, { error });

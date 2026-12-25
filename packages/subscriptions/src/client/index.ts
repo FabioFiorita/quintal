@@ -1,4 +1,6 @@
-export { subscriptionHooks, type SubscriptionClient } from "./hooks.ts";
+export type { SubscriptionClient } from "./hooks.ts";
+export { httpSubscription } from "./http.ts";
+export { productClient, type ProductClient } from "./product.ts";
 export { purchasesUserId, type PurchasesUserId } from "./purchases-user.ts";
 export type { ReadSubscription, ReadSubscriptionManagement } from "./subscription.ts";
 export {

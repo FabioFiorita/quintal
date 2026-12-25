@@ -11,7 +11,7 @@ export {
   start,
   type SuiteClock,
 } from "./client-testing.ts";
-export { rejectsWith } from "./rejects-with.ts";
+export { rejectsWith } from "../../account/adapters/testing.ts";
 
 export function testCapshugMedicines(name: string, freshClient: FreshClient) {
   describe(name, () => {

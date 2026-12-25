@@ -12,7 +12,7 @@ import {
 } from "@tastik/contracts";
 import { useState } from "react";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { useTastikClient } from "../../product.ts";
 import { bulkItemsMutationOptions, type BulkItemsVariables } from "./bulk-items.ts";
 import { showsItsOwnFailure } from "./change-failure.ts";
 import { itemChange } from "./keys.ts";

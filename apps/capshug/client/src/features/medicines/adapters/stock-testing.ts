@@ -1,6 +1,6 @@
 import { expect } from "vitest";
 import { type ClientTest } from "./client-testing.ts";
-import { rejectsWith } from "./rejects-with.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 
 export function stockTests(test: ClientTest) {
   test("a stale correction cannot replace newer stock", async ({ client, medicine }) => {

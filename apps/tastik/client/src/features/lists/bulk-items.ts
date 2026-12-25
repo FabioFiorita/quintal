@@ -1,7 +1,7 @@
 import type { BulkItems } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { bulkChanged, counted } from "./items.ts";
 import {
   changeCachedList,
@@ -37,6 +37,4 @@ export function bulkItemsMutationOptions(client: TastikClient) {
   });
 }
 
-export function useBulkItems() {
-  return useMutation(bulkItemsMutationOptions(useTastikClient()));
-}
+export const useBulkItems = tastik.change(bulkItemsMutationOptions);

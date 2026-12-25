@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { SmartListsSetup } from "./ai-testing.ts";
 import type { TastikClientSources } from "./local.ts";
-import { rejectsWith, testLimits } from "./testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { testLimits } from "./testing.ts";
 
 const longName = "call Maria about the vet, she's at the new clinic on Main Street";
 const longNotes = "about the vet, she's at the new clinic on Main Street";

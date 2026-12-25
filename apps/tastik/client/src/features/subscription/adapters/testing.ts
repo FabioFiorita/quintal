@@ -4,7 +4,8 @@ import {
 } from "@quintal/subscriptions/client/testing";
 import { describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { onePixelPng, rejectsWith } from "../../lists/adapters/testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { onePixelPng } from "../../lists/adapters/testing.ts";
 
 export function testTastikSubscription(
   name: string,

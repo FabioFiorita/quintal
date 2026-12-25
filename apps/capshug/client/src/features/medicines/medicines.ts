@@ -1,20 +1,12 @@
 import type { Medicines } from "@capshug/contracts";
 import type { CachedChange } from "@quintal/api/client";
-import { queryOptions, useMutationState, useQuery } from "@tanstack/react-query";
-import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { useMutationState, useQuery } from "@tanstack/react-query";
+import { capshug, useCapshugClient } from "../../product.ts";
 import { deleteMedicineChange, medicinesKey } from "./keys.ts";
 
-export function medicinesQueryOptions(client: CapshugClient) {
-  return queryOptions({
-    queryKey: medicinesKey,
-    queryFn: ({ signal }) => client.listMedicines(signal),
-  });
-}
-
-export function useMedicines() {
-  return useQuery(medicinesQueryOptions(useCapshugClient()));
-}
+export const [medicinesQueryOptions, useMedicines] = capshug.query(medicinesKey, (client, signal) =>
+  client.listMedicines(signal),
+);
 
 function useMedicineBeingDeleted(medicineId: string) {
   const [medicine] = useMutationState({

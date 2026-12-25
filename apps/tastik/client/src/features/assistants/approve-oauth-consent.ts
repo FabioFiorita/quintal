@@ -1,7 +1,7 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { AssistantScope, OAuthAuthorizeRequest } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { connectedAssistantsKey } from "./keys.ts";
 
 export interface ApproveOAuthConsentVariables {
@@ -18,6 +18,4 @@ function approveOAuthConsentMutationOptions(client: TastikClient) {
   });
 }
 
-export function useApproveOAuthConsent() {
-  return useMutation(approveOAuthConsentMutationOptions(useTastikClient()));
-}
+export const useApproveOAuthConsent = tastik.change(approveOAuthConsentMutationOptions);

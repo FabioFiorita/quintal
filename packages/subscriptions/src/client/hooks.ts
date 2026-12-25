@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { clientHooks } from "@quintal/api/client";
+import { useQuery } from "@tanstack/react-query";
 import { refreshSubscriptionMutationOptions } from "./refresh-subscription.ts";
 import {
   subscriptionManagementQueryOptions,
@@ -13,6 +14,7 @@ export interface SubscriptionClient {
 }
 
 export function subscriptionHooks(useClient: () => SubscriptionClient, prefix: string) {
+  const { change } = clientHooks(useClient);
   const query = (client: SubscriptionClient) =>
     subscriptionQueryOptions((signal) => client.subscription(signal), prefix);
   const refresh = (client: SubscriptionClient) =>
@@ -24,6 +26,6 @@ export function subscriptionHooks(useClient: () => SubscriptionClient, prefix: s
     refreshSubscriptionMutationOptions: refresh,
     useSubscription: () => useQuery(query(useClient())),
     useSubscriptionManagement: () => useQuery(management(useClient())),
-    useRefreshSubscription: () => useMutation(refresh(useClient())),
+    useRefreshSubscription: change(refresh),
   };
 }

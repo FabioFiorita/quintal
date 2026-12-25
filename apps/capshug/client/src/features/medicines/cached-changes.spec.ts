@@ -3,7 +3,7 @@ import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import type { Medicines, ReminderPreferences, Today } from "@capshug/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
-import { CapshugApiError } from "../../errors.ts";
+import { CapshugApiError } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { reminderPreferencesQueryOptions } from "../reminders/reminder-preferences.ts";

@@ -1,25 +1,33 @@
+import type { OfflineQueryClientOptions } from "@quintal/api/client";
+import { createItemSchema, updateItemSchema } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
-import { createOfflineQueryClient, type OfflineQueryClientOptions } from "@quintal/api/client";
-import { sessionCheck } from "@quintal/auth/client";
+import { z } from "zod";
 import type { TastikClient } from "../../client.ts";
+import { tastik } from "../../product.ts";
 import { createItemMutationOptions } from "../lists/create-item.ts";
-import { listsKey, reloadsUnlessChanging } from "../lists/keys.ts";
-import { accountScope } from "../account/scope.ts";
+import { isEdit } from "../lists/items.ts";
+import { addItemChange, listsKey, reloadsUnlessChanging, updateItemChange } from "../lists/keys.ts";
+import { updateItemMutationOptions, type UpdateItemVariables } from "../lists/update-item.ts";
 import { watchOpenLists } from "../live/open-lists.ts";
-import { updateItemMutationOptions } from "../lists/update-item.ts";
-import { tastikOffline } from "./persist.ts";
 
-export type TastikQueryClientOptions = OfflineQueryClientOptions;
+const { createQueryClient, keepOffline } = tastik.offline([
+  {
+    change: addItemChange,
+    variables: z.object({ listId: z.uuid(), item: createItemSchema }),
+    options: createItemMutationOptions,
+  },
+  {
+    change: updateItemChange,
+    variables: z.object({ listId: z.uuid(), itemId: z.uuid(), changes: updateItemSchema }),
+    queues: (variables) => !isEdit((variables as UpdateItemVariables).changes),
+    options: updateItemMutationOptions,
+  },
+]);
 
-export function createTastikQueryClient(
-  client: TastikClient,
-  options: TastikQueryClientOptions = {},
-) {
-  const queryClient = createOfflineQueryClient(tastikOffline, {
-    ...options,
-    checkSession: sessionCheck(client, accountScope),
-    changes: [createItemMutationOptions(client), updateItemMutationOptions(client)],
-  });
+export { keepOffline };
+
+export function createTastikQueryClient(client: TastikClient, options?: OfflineQueryClientOptions) {
+  const queryClient = createQueryClient(client, options);
   const reloads = reloadsUnlessChanging(queryClient);
   queryClient.setQueryDefaults(listsKey, {
     refetchOnMount: reloads,

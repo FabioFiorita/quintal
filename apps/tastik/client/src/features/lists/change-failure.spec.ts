@@ -1,6 +1,6 @@
 import { MutationObserver, QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
-import { TastikApiError } from "../../errors.ts";
+import { TastikApiError } from "../../product.ts";
 import { createLocalTastikClient } from "./adapters/local.ts";
 import { latestChangeFailure, onUnseenRemovalFailure } from "./change-failure.ts";
 import { deleteItemMutationOptions } from "./delete-item.ts";

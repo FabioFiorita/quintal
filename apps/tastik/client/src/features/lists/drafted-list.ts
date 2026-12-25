@@ -1,8 +1,8 @@
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CreateDraftedList } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { listKey, newListChange, settleCachedLists, summaryOf, withListAdded } from "./keys.ts";
 
 function createDraftedListMutationOptions(client: TastikClient) {
@@ -17,6 +17,4 @@ function createDraftedListMutationOptions(client: TastikClient) {
   });
 }
 
-export function useCreateDraftedList() {
-  return useMutation(createDraftedListMutationOptions(useTastikClient()));
-}
+export const useCreateDraftedList = tastik.change(createDraftedListMutationOptions);

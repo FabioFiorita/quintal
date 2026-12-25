@@ -1,7 +1,7 @@
 import type { PersonTimeZone, Today } from "@capshug/contracts";
-import { mutationOptions, useMutation, type QueryClient } from "@tanstack/react-query";
+import { mutationOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { daysKey } from "../doses/keys.ts";
 import { historiesKey } from "../history/keys.ts";
 import { medicinesKey } from "../medicines/keys.ts";
@@ -34,6 +34,4 @@ export function followTimeZoneMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useFollowTimeZone() {
-  return useMutation(followTimeZoneMutationOptions(useCapshugClient()));
-}
+export const useFollowTimeZone = capshug.change(followTimeZoneMutationOptions);

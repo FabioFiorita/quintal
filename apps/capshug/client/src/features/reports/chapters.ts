@@ -1,20 +1,13 @@
 import type { RhythmChapter, RhythmProfile } from "@capshug/contracts";
 import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { rhythmProfileKey } from "./keys.ts";
 
-function rhythmProfileQueryOptions(client: CapshugClient) {
-  return queryOptions({
-    queryKey: rhythmProfileKey,
-    queryFn: ({ signal }) => client.rhythmProfile(signal),
-  });
-}
-
-export function useRhythmProfile() {
-  return useQuery(rhythmProfileQueryOptions(useCapshugClient()));
-}
+export const [, useRhythmProfile] = capshug.query(rhythmProfileKey, (client, signal) =>
+  client.rhythmProfile(signal),
+);
 
 async function writeChapterSentences(
   client: CapshugClient,
@@ -41,6 +34,4 @@ function writeChapterMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useWriteChapter() {
-  return useMutation(writeChapterMutationOptions(useCapshugClient()));
-}
+export const useWriteChapter = capshug.change(writeChapterMutationOptions);

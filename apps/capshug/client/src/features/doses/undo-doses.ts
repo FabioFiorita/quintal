@@ -1,8 +1,7 @@
 import type { DoseVersions } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
-import { CapshugApiError } from "../../errors.ts";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug, CapshugApiError } from "../../product.ts";
 import { undoDosesChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 import { lastRecording } from "./recordings.ts";
@@ -37,6 +36,4 @@ export function undoDosesMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useUndoDoses() {
-  return useMutation(undoDosesMutationOptions(useCapshugClient()));
-}
+export const useUndoDoses = capshug.change(undoDosesMutationOptions);

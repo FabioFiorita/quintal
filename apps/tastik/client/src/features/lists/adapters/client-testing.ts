@@ -1,7 +1,6 @@
-import type { ApiErrorCode, ListKind } from "@tastik/contracts";
-import { expect, test } from "vitest";
+import type { ListKind } from "@tastik/contracts";
+import { test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { TastikApiError } from "../../../errors.ts";
 import type { TastikClientSources } from "./local.ts";
 
 export const start = "2026-01-01T00:00:00.000Z";
@@ -22,11 +21,6 @@ export const testLimits = {
   searchResults: 50,
   collaboratorsPerList: 2,
 };
-
-export async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
-  await expect(promise).rejects.toBeInstanceOf(TastikApiError);
-  await expect(promise).rejects.toMatchObject({ status, body: { error } });
-}
 
 export type FreshClient = (sources: TastikClientSources) => TastikClient | Promise<TastikClient>;
 

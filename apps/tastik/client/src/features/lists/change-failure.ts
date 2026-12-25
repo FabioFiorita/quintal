@@ -1,4 +1,4 @@
-import { useIsOffline } from "@quintal/api/client";
+import { endsSession, useIsOffline } from "@quintal/api/client";
 import {
   useMutationState,
   type Mutation,
@@ -6,7 +6,7 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useState } from "react";
-import { endsSession, TastikApiError, TastikOfflineError } from "../../errors.ts";
+import { TastikApiError, TastikOfflineError } from "../../product.ts";
 import { changedListId, itemChange, listChange } from "./keys.ts";
 
 type ChangeState = Pick<MutationState, "status" | "error" | "submittedAt" | "variables">;

@@ -1,5 +1,4 @@
-import type { AccountClient } from "@quintal/auth/client";
-import type { Subscription, SubscriptionManagement } from "@quintal/subscriptions/contracts";
+import type { ProductClient } from "@quintal/subscriptions/client";
 import type {
   Attachment,
   CreateItem,
@@ -57,8 +56,7 @@ export interface ListWatch {
   ended(): void;
 }
 
-export interface TastikClient extends AccountClient {
-  readonly newId: () => string;
+export interface TastikClient extends ProductClient {
   readonly mcpUrl: string;
   listLists(signal?: AbortSignal): Promise<Lists>;
   getList(listId: string, signal?: AbortSignal): Promise<ListDetail>;
@@ -110,8 +108,6 @@ export interface TastikClient extends AccountClient {
     signal?: AbortSignal,
   ): Promise<Blob>;
   deleteAttachment(listId: string, itemId: string, attachmentId: string): Promise<void>;
-  subscription(signal?: AbortSignal): Promise<Subscription>;
-  subscriptionManagement(signal?: AbortSignal): Promise<SubscriptionManagement>;
   v4ActiveLists(signal?: AbortSignal): Promise<V4ActiveLists | null>;
   setV4ActiveLists(input: V4ActiveLists): Promise<V4ActiveLists>;
   v4ImportReceipt(signal?: AbortSignal): Promise<V4ImportReceipt | null>;

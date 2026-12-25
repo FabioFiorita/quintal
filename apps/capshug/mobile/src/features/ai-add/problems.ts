@@ -19,7 +19,7 @@ export type ReadingProblem =
 export function readingProblem(t: Translate, locale: Locale, error: unknown): ReadingProblem {
   if (error instanceof CapshugOfflineError) return { kind: "offline", message: t("aiAdd.offline") };
   if (error instanceof CapshugApiError && error.body.error === "ai_limit_reached") {
-    const date = error.resetsAt === null ? "" : resetDay(error.resetsAt, locale);
+    const date = resetDay(error.body.resetsAt, locale);
     return { kind: "limit", date, message: t("aiAdd.limitReached", { date }) };
   }
   if (error instanceof CapshugApiError && error.body.error === "ai_failed") {

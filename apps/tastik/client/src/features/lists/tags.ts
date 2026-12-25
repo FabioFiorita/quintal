@@ -1,7 +1,7 @@
 import type { CreateTag, ListDetail, Tag } from "@tastik/contracts";
-import { mutationOptions, type QueryClient, useMutation } from "@tanstack/react-query";
+import { mutationOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { showsItsOwnFailure } from "./change-failure.ts";
 import {
   type CachedListChange,
@@ -104,14 +104,8 @@ export function deleteTagMutationOptions(client: TastikClient) {
   });
 }
 
-export function useCreateTag() {
-  return useMutation(createTagMutationOptions(useTastikClient()));
-}
+export const useCreateTag = tastik.change(createTagMutationOptions);
 
-export function useRenameTag() {
-  return useMutation(renameTagMutationOptions(useTastikClient()));
-}
+export const useRenameTag = tastik.change(renameTagMutationOptions);
 
-export function useDeleteTag() {
-  return useMutation(deleteTagMutationOptions(useTastikClient()));
-}
+export const useDeleteTag = tastik.change(deleteTagMutationOptions);

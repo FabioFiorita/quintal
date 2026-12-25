@@ -23,7 +23,7 @@ export {
   resetPasswordMutationOptions,
 } from "./password-reset.ts";
 export { resendVerificationMutationOptions } from "./resend-verification.ts";
-export { offlineAccount, sessionCheck, sessionQueryOptions, type AccountScope } from "./session.ts";
+export { checkSession, endSession, sessionQueryOptions } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
 export { addSignInMethodMutationOptions, signInMethodsQueryOptions } from "./sign-in-methods.ts";

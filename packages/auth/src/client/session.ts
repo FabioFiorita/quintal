@@ -1,67 +1,56 @@
-import { endCachedChanges, type OfflineAccount } from "@quintal/api/client";
+import { forgetAccountChanges } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
-import { sessionSchema, type Session } from "../contracts/schemas.ts";
+import type { Session } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
-
-export interface AccountScope<Prefix extends string = string> {
-  readonly prefix: Prefix;
-  readonly onAccountChange?: (queryClient: QueryClient) => void;
-}
 
 export function sessionKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "session"] as const;
 }
 
-function forgetAccountData(queryClient: QueryClient, scope: AccountScope) {
-  endCachedChanges(queryClient);
-  scope.onAccountChange?.(queryClient);
-  const [, session] = sessionKey(scope.prefix);
+function forgetAccountData(queryClient: QueryClient, prefix: string) {
+  forgetAccountChanges(queryClient);
+  const [, session] = sessionKey(prefix);
   queryClient.removeQueries({
-    queryKey: [scope.prefix],
+    queryKey: [prefix],
     predicate: ({ queryKey }) => queryKey[1] !== session,
   });
 }
 
-export function switchAccount(
-  queryClient: QueryClient,
-  scope: AccountScope,
-  session: Session | null,
-) {
-  queryClient.setQueryData(sessionKey(scope.prefix), session);
-  forgetAccountData(queryClient, scope);
+export function switchAccount(queryClient: QueryClient, prefix: string, session: Session | null) {
+  queryClient.setQueryData(sessionKey(prefix), session);
+  forgetAccountData(queryClient, prefix);
 }
 
-export function endSession(queryClient: QueryClient, scope: AccountScope) {
-  switchAccount(queryClient, scope, null);
+export function endSession(queryClient: QueryClient, prefix: string) {
+  switchAccount(queryClient, prefix, null);
 }
 
 export function sessionQueryOptions<Prefix extends string>(
   account: Pick<AccountClient, "session">,
-  scope: AccountScope<Prefix>,
+  prefix: Prefix,
 ) {
-  const key = sessionKey(scope.prefix);
+  const key = sessionKey(prefix);
   return queryOptions({
     queryKey: key,
     queryFn: async ({ signal, client: queryClient }) => {
       const session = await account.session(signal);
       const known = queryClient.getQueryData<Session | null>(key);
       if (known !== undefined && known?.account.id !== session?.account.id) {
-        forgetAccountData(queryClient, scope);
+        forgetAccountData(queryClient, prefix);
       }
       return session;
     },
   });
 }
 
-export function offlineAccount(scope: AccountScope): OfflineAccount {
-  return {
-    sessionKey: sessionKey(scope.prefix),
-    sessionSchema: sessionSchema.nullable(),
-    endSession: (queryClient) => endSession(queryClient, scope),
-  };
-}
-
-export function sessionCheck(account: Pick<AccountClient, "session">, scope: AccountScope) {
-  return (queryClient: QueryClient) =>
-    queryClient.query({ ...sessionQueryOptions(account, scope), staleTime: 0, retry: false });
+export function checkSession(
+  queryClient: QueryClient,
+  account: Pick<AccountClient, "session">,
+  prefix: string,
+) {
+  return queryClient.query({
+    ...sessionQueryOptions(account, prefix),
+    staleTime: 0,
+    retry: false,
+  });
 }

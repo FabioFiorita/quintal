@@ -1,7 +1,7 @@
 import type { List, ListDetail, ListKind, UpdateList } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { counted, withKind } from "./items.ts";
 import {
   type CachedListChange,
@@ -78,6 +78,4 @@ export function updateListMutationOptions(client: TastikClient) {
   });
 }
 
-export function useUpdateList() {
-  return useMutation(updateListMutationOptions(useTastikClient()));
-}
+export const useUpdateList = tastik.change(updateListMutationOptions);

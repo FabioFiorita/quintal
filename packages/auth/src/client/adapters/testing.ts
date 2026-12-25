@@ -19,7 +19,7 @@ export const exampleProduct: AccountProduct & { origin: string } = {
   resetPasswordPath: "/reset-password",
   afterVerificationPath: "/",
   failures: {
-    refused: (status, code) => new Refused(status, code),
+    refused: (status, { error }) => new Refused(status, error),
     malformed: (status, cause) => new Error(`Malformed HTTP ${status}`, { cause }),
   },
 };

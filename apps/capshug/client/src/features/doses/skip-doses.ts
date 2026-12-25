@@ -1,7 +1,7 @@
 import type { DoseVersions } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { skipDosesChange } from "./keys.ts";
 import { refreshAfterChanges } from "../medicines/keys.ts";
 import { resolveCachedDoses, restoreCachedDoses } from "./resolved.ts";
@@ -23,6 +23,4 @@ export function skipDosesMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useSkipDoses() {
-  return useMutation(skipDosesMutationOptions(useCapshugClient()));
-}
+export const useSkipDoses = capshug.change(skipDosesMutationOptions);

@@ -2,7 +2,7 @@ import type { CreateItem } from "@tastik/contracts";
 import { mutationOptions, useMutation, useMutationState } from "@tanstack/react-query";
 import { useState } from "react";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { useTastikClient } from "../../product.ts";
 import { useCreateItem } from "./create-item.ts";
 import { counted } from "./items.ts";
 import { changeCachedList, itemChange, undoListChange, type CachedListChange } from "./keys.ts";

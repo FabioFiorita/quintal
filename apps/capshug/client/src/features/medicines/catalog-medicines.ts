@@ -1,7 +1,6 @@
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { CapshugApiError } from "../../errors.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { CapshugApiError, useCapshugClient } from "../../product.ts";
 import { catalogMedicinesKey } from "./keys.ts";
 
 const catalogChangesDaily = 60 * 60 * 1000;

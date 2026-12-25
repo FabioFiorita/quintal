@@ -7,8 +7,7 @@ import {
 } from "@quintal/subscriptions/client/local";
 import { limits as fairUseLimits } from "@tastik/contracts";
 import type { TastikClient } from "../../../client.ts";
-import { TastikApiError } from "../../../errors.ts";
-import { tastikAccount } from "../../account/setup.ts";
+import { tastik, TastikApiError } from "../../../product.ts";
 import { createLocalTastikWorld, type LocalTastikWorld, type Person } from "./local-world.ts";
 
 export interface TastikClientSources {
@@ -47,7 +46,7 @@ export function localSignIn(options: LocalSessionOptions) {
   const controls = localControls<Operation>();
   const account = localAccount(
     { ...options, newAccountId: options.newAccountId ?? world.newAccountId },
-    { ...tastikAccount, origin: localOrigin },
+    { ...tastik.accountProduct, origin: localOrigin },
     controls.runNext,
   );
   const subscription = localSubscription(options, {

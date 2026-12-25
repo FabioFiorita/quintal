@@ -1,7 +1,6 @@
 import type { CourseEnd } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "./medicine-change.ts";
 
 export interface SetCourseEndVariables {
@@ -19,6 +18,4 @@ export function setCourseEndMutationOptions(client: CapshugClient) {
   );
 }
 
-export function useSetCourseEnd() {
-  return useMutation(setCourseEndMutationOptions(useCapshugClient()));
-}
+export const useSetCourseEnd = capshug.change(setCourseEndMutationOptions);

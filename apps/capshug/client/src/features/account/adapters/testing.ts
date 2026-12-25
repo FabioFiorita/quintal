@@ -1,13 +1,9 @@
-import type { ApiErrorCode } from "@capshug/contracts";
+import { rejectionsAs } from "@quintal/api/client/testing";
 import { testAccountClient, type AccountHarness, type AccountMailbox } from "@quintal/auth/testing";
-import { expect } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
-import { CapshugApiError } from "../../../errors.ts";
+import { CapshugApiError } from "../../../product.ts";
 
-async function rejectsWith(promise: Promise<unknown>, status: number, error: ApiErrorCode) {
-  await expect(promise).rejects.toBeInstanceOf(CapshugApiError);
-  await expect(promise).rejects.toMatchObject({ status, body: { error } });
-}
+export const rejectsWith = rejectionsAs(CapshugApiError);
 
 export function testCapshugAccount<Client extends CapshugClient>(
   name: string,

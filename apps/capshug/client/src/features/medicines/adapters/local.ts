@@ -54,8 +54,7 @@ import { localControls, stopIfAborted } from "@quintal/api/client/local";
 import { localAccount } from "@quintal/auth/client/local";
 import { localSubscription } from "@quintal/subscriptions/client/local";
 import type { CapshugClient } from "../../../client.ts";
-import { CapshugApiError } from "../../../errors.ts";
-import { capshugAccount } from "../../account/setup.ts";
+import { capshug, CapshugApiError } from "../../../product.ts";
 import { localDoses } from "../../doses/adapters/local.ts";
 import { localDrafts } from "../../drafts/adapters/local.ts";
 import { localImports } from "../../imports/adapters/local.ts";
@@ -97,7 +96,7 @@ function localSession(options: LocalCapshugClientOptions) {
   const controls = localControls<Operation>();
   const account = localAccount(
     options,
-    { ...capshugAccount, origin: "http://capshug.local" },
+    { ...capshug.accountProduct, origin: "http://capshug.local" },
     controls.runNext,
   );
   const createdAt = now();

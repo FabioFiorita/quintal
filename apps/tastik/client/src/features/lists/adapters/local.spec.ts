@@ -5,7 +5,7 @@ import { taggedWith, tagSections } from "../items.ts";
 import { listQueryOptions } from "../list.ts";
 import { updateItemMutationOptions } from "../update-item.ts";
 import { smartAddMutationOptions } from "../smart-add.ts";
-import { endCachedChanges } from "@quintal/api/client";
+import { forgetAccountChanges } from "@quintal/api/client";
 import { localPassword } from "@quintal/auth/client/local";
 import {
   createLocalTastikClient,
@@ -117,7 +117,7 @@ test("an AI answer that arrives after signing out stays out of the cache", async
     .build(queryClient, smartAddMutationOptions(client));
   const adding = mutation.execute({ listId: list.id, note: "coffee" });
   await expect.poll(() => mutation.state.status).toBe("pending");
-  endCachedChanges(queryClient);
+  forgetAccountChanges(queryClient);
   release();
   await adding;
   expect(queryClient.getQueryData(detail.queryKey)).toEqual(before);

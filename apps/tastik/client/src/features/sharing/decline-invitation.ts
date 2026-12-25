@@ -1,9 +1,9 @@
 import { changeCachedQuery, restoreCachedQuery } from "@quintal/api/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import { removesItsRow } from "../lists/change-failure.ts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { receivedInvitationsKey, refreshSharing, sharingChange } from "./keys.ts";
 
 export function declineInvitationMutationOptions(client: TastikClient) {
@@ -22,6 +22,4 @@ export function declineInvitationMutationOptions(client: TastikClient) {
   });
 }
 
-export function useDeclineInvitation() {
-  return useMutation(declineInvitationMutationOptions(useTastikClient()));
-}
+export const useDeclineInvitation = tastik.change(declineInvitationMutationOptions);

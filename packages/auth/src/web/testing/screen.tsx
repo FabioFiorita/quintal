@@ -39,7 +39,7 @@ export type ExamplePlace =
 
 type LocalClient = ReturnType<typeof localAccount>["methods"];
 
-const scope = { prefix: "example" };
+const prefix = "example";
 
 const paths: Record<AccountPageName, string> = {
   signIn: "/sign-in",
@@ -116,17 +116,17 @@ function ExampleAccountPages({
           open,
         }
       : { providers: options.social, returnTo: "/after-sign-in", link, open });
-  const signIn = useMutation(signInMutationOptions(client, scope));
-  const verifyTwoFactor = useMutation(verifyTwoFactorMutationOptions(client, scope));
-  const signUp = useMutation(signUpMutationOptions(client, scope));
+  const signIn = useMutation(signInMutationOptions(client, prefix));
+  const verifyTwoFactor = useMutation(verifyTwoFactorMutationOptions(client, prefix));
+  const signUp = useMutation(signUpMutationOptions(client, prefix));
   const requestPasswordReset = useMutation(requestPasswordResetMutationOptions(client));
   const resetPassword = useMutation(resetPasswordMutationOptions(client));
   const session = useQuery({
-    ...sessionQueryOptions(client, scope),
+    ...sessionQueryOptions(client, prefix),
     enabled: place === "verifyEmail",
   });
   const resendVerification = useMutation(resendVerificationMutationOptions(client));
-  const signOut = useMutation(signOutMutationOptions(client, scope));
+  const signOut = useMutation(signOutMutationOptions(client, prefix));
 
   if (place === "signedIn") return <p>Signed in</p>;
   if (place === "verifyEmail") {

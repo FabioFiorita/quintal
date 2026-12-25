@@ -2,7 +2,7 @@ import { memoryStorage } from "@quintal/onboarding/client";
 import { QueryClient } from "@tanstack/react-query";
 import type { CreateStarterList } from "@tastik/contracts";
 import { expect, test } from "vitest";
-import { TastikApiError } from "../../errors.ts";
+import { TastikApiError } from "../../product.ts";
 import { createLocalTastikClient } from "../lists/adapters/local.ts";
 import {
   madeStarterListQueryOptions,

@@ -1,7 +1,7 @@
 import { listSettingsFor, newListDefaults, type CreateList, type List } from "@tastik/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 import { v4ActiveListsKey } from "../imports/active-lists.ts";
 import { newListChange, settleNewList, showNewList, withdrawNewList } from "./keys.ts";
 
@@ -38,6 +38,4 @@ export function createListMutationOptions(client: TastikClient) {
   });
 }
 
-export function useCreateList() {
-  return useMutation(createListMutationOptions(useTastikClient()));
-}
+export const useCreateList = tastik.change(createListMutationOptions);

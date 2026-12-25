@@ -1,7 +1,7 @@
 import { limits } from "@tastik/contracts";
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { useTastikClient } from "../../product.ts";
 
 export function searchable(text: string) {
   return text.trim().length >= limits.searchLength.min;

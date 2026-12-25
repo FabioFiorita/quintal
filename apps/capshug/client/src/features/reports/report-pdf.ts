@@ -1,7 +1,7 @@
 import type { ReportPdfQuery } from "@capshug/contracts";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 
 function reportPdfMutationOptions(client: CapshugClient) {
   return mutationOptions({
@@ -9,6 +9,4 @@ function reportPdfMutationOptions(client: CapshugClient) {
   });
 }
 
-export function useReportPdf() {
-  return useMutation(reportPdfMutationOptions(useCapshugClient()));
-}
+export const useReportPdf = capshug.change(reportPdfMutationOptions);

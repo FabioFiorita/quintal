@@ -2,7 +2,8 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTastikClient } from "./http.ts";
-import { onePixelPng, rejectsWith } from "./testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { onePixelPng } from "./testing.ts";
 
 const url = "http://tastik.test";
 const nextYear = "2027-12-03T05:23:42.069Z";

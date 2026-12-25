@@ -1,7 +1,6 @@
 import type { Medicine } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "./medicine-change.ts";
 
 function archived(medicine: Medicine): Medicine {
@@ -26,10 +25,6 @@ function restoreMedicineMutationOptions(client: CapshugClient) {
   );
 }
 
-export function useArchiveMedicine() {
-  return useMutation(archiveMedicineMutationOptions(useCapshugClient()));
-}
+export const useArchiveMedicine = capshug.change(archiveMedicineMutationOptions);
 
-export function useRestoreMedicine() {
-  return useMutation(restoreMedicineMutationOptions(useCapshugClient()));
-}
+export const useRestoreMedicine = capshug.change(restoreMedicineMutationOptions);

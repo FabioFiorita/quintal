@@ -1,7 +1,7 @@
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import { mutationOptions } from "@tanstack/react-query";
 import type { OAuthAuthorizeRequest } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
-import { useTastikClient } from "../../provider.ts";
+import { tastik } from "../../product.ts";
 
 function denyOAuthConsentMutationOptions(client: TastikClient) {
   return mutationOptions({
@@ -9,6 +9,4 @@ function denyOAuthConsentMutationOptions(client: TastikClient) {
   });
 }
 
-export function useDenyOAuthConsent() {
-  return useMutation(denyOAuthConsentMutationOptions(useTastikClient()));
-}
+export const useDenyOAuthConsent = tastik.change(denyOAuthConsentMutationOptions);

@@ -7,9 +7,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
+import { tastik, useTastikClient } from "../../product.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
-import { useTastikClient } from "../../provider.ts";
-import { sessionKey } from "../account/session.ts";
 import { showsQuickAddRetry } from "./change-failure.ts";
 import { counted, newItem, placedBefore, withAddedItem } from "./items.ts";
 import {
@@ -41,7 +40,8 @@ export function createItemMutationOptions(client: TastikClient, onReceipt?: Addi
     },
     onMutate: ({ listId, item }, { client: queryClient }) => {
       checkOfflineV4Change(queryClient, client, listId, "add");
-      const addedBy = queryClient.getQueryData<Session | null>(sessionKey)?.account.id ?? null;
+      const addedBy =
+        queryClient.getQueryData<Session | null>(tastik.sessionKey)?.account.id ?? null;
       return changeCachedList(queryClient, listId, (detail) =>
         detail.items.some((entry) => entry.id === item.id)
           ? detail
@@ -77,9 +77,7 @@ export function createItemMutationOptions(client: TastikClient, onReceipt?: Addi
   });
 }
 
-export function useCreateItem(onReceipt?: AdditionReceipt) {
-  return useMutation(createItemMutationOptions(useTastikClient(), onReceipt));
-}
+export const useCreateItem = tastik.change(createItemMutationOptions);
 
 export function useQuickAdd(listId: string, onAdded?: AdditionReceipt) {
   const cache = useQueryClient().getMutationCache();

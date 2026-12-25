@@ -5,7 +5,7 @@ import { authenticatorCode, type AccountMailbox } from "@quintal/auth/testing";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createTastikClient } from "../../lists/adapters/http.ts";
-import { rejectsWith } from "../../lists/adapters/testing.ts";
+import { rejectsWith } from "./testing.ts";
 import { testTastikAccount } from "./testing.ts";
 
 const url = "http://tastik.test";

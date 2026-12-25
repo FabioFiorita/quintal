@@ -1,8 +1,7 @@
-import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { mutationOptions, queryOptions } from "@tanstack/react-query";
 import { changeCachedQuery, refreshAfterLastChange, restoreCachedQuery } from "@quintal/api/client";
 import type { SignedInDevice, SignOutDevice } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
-import type { AccountScope } from "./session.ts";
 
 function signedInDevicesKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "signed-in-devices"] as const;
@@ -10,21 +9,21 @@ function signedInDevicesKey<Prefix extends string>(prefix: Prefix) {
 
 export function signedInDevicesQueryOptions(
   account: Pick<AccountClient, "signedInDevices">,
-  scope: AccountScope,
+  prefix: string,
 ) {
   return queryOptions({
-    queryKey: signedInDevicesKey(scope.prefix),
+    queryKey: signedInDevicesKey(prefix),
     queryFn: () => account.signedInDevices(),
   });
 }
 
 function devicesChangeOptions<Variables>(
-  scope: AccountScope,
+  prefix: string,
   send: (variables: Variables) => Promise<void>,
   stays: (device: SignedInDevice, variables: Variables) => boolean,
 ) {
-  const key = signedInDevicesKey(scope.prefix);
-  const mutationKey = [scope.prefix, "signed-in-devices-change"] as const;
+  const key = signedInDevicesKey(prefix);
+  const mutationKey = [prefix, "signed-in-devices-change"] as const;
   return mutationOptions({
     mutationKey,
     mutationFn: send,
@@ -42,27 +41,18 @@ function devicesChangeOptions<Variables>(
   });
 }
 
-export function signOutDeviceMutationOptions(account: AccountClient, scope: AccountScope) {
+export function signOutDeviceMutationOptions(account: AccountClient, prefix: string) {
   return devicesChangeOptions(
-    scope,
+    prefix,
     (input: SignOutDevice) => account.signOutDevice(input),
     (device, { id }) => device.id !== id,
   );
 }
 
-export function signOutOtherDevicesMutationOptions(account: AccountClient, scope: AccountScope) {
+export function signOutOtherDevicesMutationOptions(account: AccountClient, prefix: string) {
   return devicesChangeOptions<void>(
-    scope,
+    prefix,
     () => account.signOutOtherDevices(),
     ({ thisDevice }) => thisDevice,
   );
-}
-
-export function signedInDevicesHooks(useAccount: () => AccountClient, scope: AccountScope) {
-  return {
-    useSignedInDevices: () => useQuery(signedInDevicesQueryOptions(useAccount(), scope)),
-    useSignOutDevice: () => useMutation(signOutDeviceMutationOptions(useAccount(), scope)),
-    useSignOutOtherDevices: () =>
-      useMutation(signOutOtherDevicesMutationOptions(useAccount(), scope)),
-  };
 }

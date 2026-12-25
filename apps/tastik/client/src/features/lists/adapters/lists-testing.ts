@@ -1,12 +1,6 @@
 import { expect } from "vitest";
-import {
-  later,
-  missing,
-  rejectsWith,
-  start,
-  testLimits,
-  type ClientTest,
-} from "./client-testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
+import { later, missing, start, testLimits, type ClientTest } from "./client-testing.ts";
 
 export function listTests(test: ClientTest) {
   test("starts empty, then returns the normalized list", async ({ client }) => {

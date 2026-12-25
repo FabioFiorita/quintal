@@ -1,7 +1,7 @@
 import type { OAuthAuthorizeRequest } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { rejectsWith } from "../../lists/adapters/testing.ts";
+import { rejectsWith } from "../../account/adapters/testing.ts";
 
 export interface AssistantsSetup {
   client: TastikClient;

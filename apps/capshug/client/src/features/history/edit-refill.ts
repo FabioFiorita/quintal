@@ -1,7 +1,6 @@
 import type { EditRefill } from "@capshug/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { useCapshugClient } from "../../provider.ts";
+import { capshug } from "../../product.ts";
 import { medicineChangeOptions } from "../medicines/medicine-change.ts";
 
 export interface EditRefillVariables {
@@ -15,6 +14,4 @@ export function editRefillMutationOptions(client: CapshugClient) {
   );
 }
 
-export function useEditRefill() {
-  return useMutation(editRefillMutationOptions(useCapshugClient()));
-}
+export const useEditRefill = capshug.change(editRefillMutationOptions);

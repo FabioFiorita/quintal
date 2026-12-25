@@ -4,7 +4,7 @@ import { authenticatorCode, type AccountMailbox } from "@quintal/auth/testing";
 import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
-import { CapshugApiError } from "../../../errors.ts";
+import { CapshugApiError } from "../../../product.ts";
 import { createCapshugClient } from "../../medicines/adapters/http.ts";
 import { testCapshugAccount } from "./testing.ts";
 
