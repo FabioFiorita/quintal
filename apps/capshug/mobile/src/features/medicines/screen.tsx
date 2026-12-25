@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
   IconButton,
+  MenuSheet,
   NotLoaded,
   OfflineNote,
   useLanguage,
@@ -13,7 +14,6 @@ import {
   useWideScreen,
 } from "../../ui/index.ts";
 import { TabHeader } from "../account/tab-header.tsx";
-import { ActionsSheet } from "./actions-sheet.tsx";
 import { useMedicineActions } from "./actions.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { useChosenPerson } from "../people/chosen.tsx";
@@ -93,9 +93,11 @@ export function MedicinesScreen() {
         />
       )}
       {acting ? (
-        <ActionsSheet
+        <MenuSheet
+          open
           title={acting.name}
-          options={optionsOf(acting)}
+          titleVariant="name"
+          sections={[{ key: "medicine", options: optionsOf(acting) }]}
           onClose={() => setActingOn(undefined)}
         />
       ) : null}

@@ -51,6 +51,13 @@ export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
+export {
+  HeaderActions,
+  MenuSheet,
+  type HeaderAction,
+  type MenuOption,
+  type MenuSection,
+} from "./menu.tsx";
 export { NotLoaded, useFreshAnswer, type Load } from "./not-loaded.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export {
@@ -81,7 +88,7 @@ export {
 } from "./keyboard-screen.tsx";
 export { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 export { useSheets, useStackOptions } from "./stack-options.tsx";
-export { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
+export { Sheet, SheetOption } from "./sheet.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { SwitchRow } from "./switch-row.tsx";

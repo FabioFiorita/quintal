@@ -1,7 +1,8 @@
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Platform, View } from "react-native";
-import { IconButton, Sheet, SheetHeading, SheetOption } from "@quintal/ui/mobile";
+import { IconButton } from "./icon-button.tsx";
+import { Sheet, SheetHeading, SheetOption } from "./sheet.tsx";
 
 export interface MenuOption {
   readonly label: string;
@@ -33,6 +34,7 @@ interface HeaderButton {
 interface HeaderMenu {
   readonly icon: keyof typeof symbols;
   readonly label: string;
+  readonly about?: string;
   readonly menu: readonly MenuSection[];
 }
 
@@ -108,7 +110,8 @@ function DrawnActions({ actions }: { actions: readonly HeaderAction[] }) {
         "menu" in action ? (
           <MenuSheet
             key={action.icon}
-            title={action.label}
+            title={action.about ?? action.label}
+            titleVariant={action.about === undefined ? "heading" : "name"}
             sections={action.menu}
             open={open === action.icon}
             onClose={() => setOpen(undefined)}
@@ -125,17 +128,19 @@ function shownSections(sections: readonly MenuSection[]) {
 
 export function MenuSheet({
   title,
+  titleVariant,
   sections,
   open,
   onClose,
 }: {
   title: string;
+  titleVariant?: "heading" | "name";
   sections: readonly MenuSection[];
   open: boolean;
   onClose: () => void;
 }) {
   return (
-    <Sheet menu open={open} title={title} onClose={onClose}>
+    <Sheet menu open={open} title={title} titleVariant={titleVariant} onClose={onClose}>
       {shownSections(sections).map(({ key, title: heading, options }, index) => (
         <View key={key} className="gap-1">
           {heading ? (
