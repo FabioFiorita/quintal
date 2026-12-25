@@ -145,14 +145,14 @@ describe("returning without a plan", () => {
       locale: "pt-BR",
       before: (client) => returning(client, ["Losartana", "Aspirina", "Dipirona"]),
     });
-    const actions = page.getByRole("button", { name: "Ações de Losartana" });
+    const actions = page.getByRole("button", { name: "Opções de Losartana" });
     await actions.click();
     await page.getByRole("button", { name: "Editar" }).click();
     expect(routerNavigations()).toEqual(["/subscribe"]);
-    await page.getByRole("button", { name: "Ações de Aspirina" }).click();
+    await page.getByRole("button", { name: "Opções de Aspirina" }).click();
     await page.getByRole("menu").getByRole("button", { name: "Arquivar" }).click();
     await expect
-      .element(page.getByRole("button", { name: "Ações de Aspirina" }))
+      .element(page.getByRole("button", { name: "Opções de Aspirina" }))
       .not.toBeInTheDocument();
     await page.getByRole("button", { name: "Adicionar remédio" }).click();
     await actions.click();
@@ -195,11 +195,11 @@ describe("when the subscription ends", () => {
     await show(<MedicinesRoute />, { before: lapsedWithLosartana, locale: "pt-BR" });
     await expect.element(page.getByText("Losartana")).toBeVisible();
     await page.getByRole("button", { name: "Adicionar remédio" }).click();
-    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("button", { name: "Opções de Losartana" }).click();
     await page.getByRole("button", { name: "Editar" }).click();
-    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("button", { name: "Opções de Losartana" }).click();
     await page.getByRole("menu").getByRole("button", { name: "Pausar" }).click();
-    await page.getByRole("button", { name: "Ações de Losartana" }).click();
+    await page.getByRole("button", { name: "Opções de Losartana" }).click();
     await page.getByRole("menu").getByRole("button", { name: "Apagar" }).click();
     expect(routerNavigations()).toEqual(["/subscribe", "/subscribe", "/subscribe", "/subscribe"]);
     await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
@@ -211,7 +211,7 @@ describe("when the subscription ends", () => {
       "archiveMedicine",
       new CapshugApiError(503, { error: "subscription_check_failed" }),
     );
-    await page.getByRole("button", { name: "Actions for Losartana" }).click();
+    await page.getByRole("button", { name: "Options for Losartana" }).click();
     await page.getByRole("menu").getByRole("button", { name: "Archive" }).click();
     await expect
       .element(

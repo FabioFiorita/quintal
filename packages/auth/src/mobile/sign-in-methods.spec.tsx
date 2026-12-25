@@ -53,7 +53,7 @@ describe("ways to sign in on the phone", () => {
     await expect.element(page.getByText("Connected")).toBeVisible();
   });
 
-  test("says how to get out when the Google account already has its own account", async () => {
+  test("says to keep the current sign-in method when the Google account already has its own account", async () => {
     const { client } = await showAccount({
       before: async (local) => {
         await local.signOut();
@@ -69,7 +69,7 @@ describe("ways to sign in on the phone", () => {
     await expect
       .element(
         page.getByText(
-          "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
+          "This Google account is linked to another Example account. Keep using your current sign-in method here.",
         ),
       )
       .toBeVisible();

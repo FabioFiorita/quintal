@@ -33,7 +33,7 @@ describe("a list", () => {
     await expect.element(page.getByRole("button", { name: "Train, amount" })).toBeVisible();
     expect((await client.getList(listId)).items[0]).toMatchObject({ amount: 25 });
     await expect
-      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .element(page.getByText("This item changed on another device. Review it and save again."))
       .toBeVisible();
   });
   const heading = () => page.getByRole("heading", { level: 1 });
@@ -323,7 +323,7 @@ describe("a list", () => {
     await input.fill("Coffee");
     await undo.click();
     await expect
-      .element(saveMessage("This item changed elsewhere. Review it and save again."))
+      .element(saveMessage("This item changed on another device. Review it and save again."))
       .toBeVisible();
     await expect.element(page.getByRole("checkbox", { name: "Milk" })).toBeChecked();
     await expect.element(input).toHaveValue("Coffee");

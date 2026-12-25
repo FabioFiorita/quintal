@@ -83,7 +83,7 @@ describe("files on an item on the phone", () => {
     files.willPick("camera", "denied");
     await addFrom("Take a photo");
     await expect
-      .element(page.getByText("Tastik can't use the camera. Allow it in your phone's settings."))
+      .element(page.getByText("Tastik can't use the camera. Allow it in your device's settings."))
       .toBeVisible();
     expect(await attachments()).toEqual([]);
   });
@@ -166,7 +166,9 @@ describe("files on an item on the phone", () => {
     onlineManager.setOnline(false);
     files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
     await addFrom("Choose photos");
-    await expect.element(page.getByText("This change needs a connection.")).toBeVisible();
+    await expect
+      .element(page.getByText("This change needs a connection. Try again when you're back online."))
+      .toBeVisible();
     expect(await attachments()).toEqual([]);
   });
 

@@ -14,6 +14,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "onboarding.foundUs.title": `Como você conheceu o ${name}?`,
     "onboarding.foundUs.youtube": "YouTube",
     "onboarding.position": "Etapa {{position}} de {{total}}",
+    "onboarding.problem.unknownOption": "Escolha uma opção da lista.",
     "onboarding.signIn": "Já tenho conta",
     "onboarding.start": "Começar",
   } as const satisfies Record<keyof ReturnType<typeof en>, string>;

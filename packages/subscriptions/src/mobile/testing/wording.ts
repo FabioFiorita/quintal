@@ -6,8 +6,6 @@ import { subscriptionWording } from "../../locales/index.ts";
 const ofEachApp = {
   "deleteAccount.cancelsWeb": "Deleting also cancels your subscription.",
   "error.notSignedIn": "Sign in again.",
-  "offline.needsConnection": "This change needs a connection.",
-  "paywall.notYet": "No subscription yet.",
 };
 
 function wordsIn(locale: Locale) {

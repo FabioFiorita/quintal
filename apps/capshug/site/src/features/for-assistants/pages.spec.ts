@@ -7,11 +7,11 @@ const site = new URL("https://capshug.fabiofiorita.com");
 describe("the pages for AI assistants", () => {
   it("prices each language in its own currency, with the free week on the yearly plan", () => {
     expect(homePage("en", site)).toContain(
-      "- Yearly: $19.99 a year. Works out to $1.67 a month. 7 days free.",
+      "- Yearly: $19.99 a year. Works out to $1.67 a month. 7 days free for new subscribers.",
     );
     expect(homePage("en", site)).toContain("- Monthly: $3.99 a month. No free week.");
     expect(homePage("pt-BR", site)).toContain(
-      "- Anual: R$\u00a079,99 por ano. Sai por R$\u00a06,67 por mês. 7 dias grátis.",
+      "- Anual: R$\u00a079,99 por ano. Sai por R$\u00a06,67 por mês. 7 dias grátis para novos assinantes.",
     );
     expect(homePage("pt-BR", site)).toContain(
       "- Mensal: R$\u00a019,90 por mês. Sem semana grátis.",

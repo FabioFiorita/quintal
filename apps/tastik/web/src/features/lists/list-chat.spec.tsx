@@ -156,7 +156,7 @@ describe("when the list chat can't go on", () => {
     await expect.element(listCard("Beach weekend")).toBeVisible();
     await say("A week");
     await expect
-      .element(page.getByText("I couldn’t answer right now. The list above is still here."))
+      .element(page.getByText("I couldn't answer right now. The list above is still here."))
       .toBeVisible();
     await expect.element(button("Create list")).toBeVisible();
   });
@@ -212,7 +212,9 @@ describe("when the list chat can't go on", () => {
     await button("Dictate").click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("Allow the microphone to dictate.");
+      .toHaveTextContent(
+        "Tastik can't use the microphone. Allow it in your settings, or type instead.",
+      );
     await message().fill("Packing");
     expect(page.getByRole("alert").query()).toBeNull();
   });

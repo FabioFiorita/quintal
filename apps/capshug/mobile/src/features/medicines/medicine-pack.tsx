@@ -163,7 +163,7 @@ export function MedicinePack({
         </Pressable>
         <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
           <MenuButton
-            label={t("medicines.actions", { name: medicine.name })}
+            label={t("app.optionsFor", { name: medicine.name })}
             options={options}
             onPress={onActions}
           />

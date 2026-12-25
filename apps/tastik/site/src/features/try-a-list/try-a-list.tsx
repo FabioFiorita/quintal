@@ -167,16 +167,9 @@ export function TryAList({ locale }: { locale: Locale }) {
               <StageBoard
                 t={t}
                 items={list.items}
-                className="max-lg:-mx-5 max-lg:scroll-px-5 max-lg:px-5 [&_ul]:rounded-2xl"
                 onArrange={(next) => change(arrange(list, next))}
                 renderCard={({ id, name }, hint) => (
-                  <BoardCard
-                    className="rounded-xl"
-                    value={id}
-                    label={name}
-                    hint={hint}
-                    arriving={id === fresh}
-                  />
+                  <BoardCard value={id} label={name} hint={hint} arriving={id === fresh} />
                 )}
               />
             </div>

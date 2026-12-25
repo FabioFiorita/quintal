@@ -140,7 +140,7 @@ describe("connected assistants in Account", () => {
     await page.getByRole("alertdialog").getByRole("button", { name: "Disconnect" }).click();
     await expect
       .element(page.getByRole("alert"))
-      .toHaveTextContent("This change needs a connection.");
+      .toHaveTextContent("This change needs a connection. Try again when you're back online.");
     await expect.element(section().getByText("Claude", { exact: true })).toBeVisible();
     expect(await client.listAssistants()).toHaveLength(1);
   });

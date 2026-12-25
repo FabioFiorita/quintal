@@ -47,7 +47,6 @@ export default {
   "try.more": "{{name}}, more",
   "try.moveTo": "{{name}}: {{stage}}. Move to {{next}}",
   "try.cardHint": "Drag it, or press Space to pick it up and the arrow keys to move it.",
-  "try.unsaved": "Try it. Nothing here is saved.",
   "try.announce.grab":
     "Picked up {{name}}. {{column}}, {{position}} of {{total}}. Use the arrow keys to move it, Space to drop it.",
   "try.announce.move": "{{column}}, {{position}} of {{total}}.",
@@ -133,13 +132,8 @@ export default {
   "price.feature.devices": "Your lists on iPhone, iPad and the web, including on Mac",
   "price.feature.share": "Share a list with family or friends",
   "price.feature.assistant": "Your AI assistant can keep them too",
-  "price.freeWeek": "7 days free for new subscribers",
-  "price.worksOut": "Works out to {{price}} a month",
-  "price.includes": "Both plans include everything:",
-  "price.day7.what": "The yearly plan starts. Cancel at least a day before and you pay nothing.",
   "price.cancel": "Cancel any time",
   "landing.start": "Get started",
-  "landing.trialNote": "7 days free on the yearly plan for new subscribers. Cancel any time.",
   "soon.app": "iPhone and iPad app coming soon",
   "soon.devices":
     "Yes, in the browser on your computer or phone. The iPhone and iPad app is coming soon. One subscription covers all your devices.",
@@ -147,7 +141,7 @@ export default {
   "kinds.lead": "Pick one when you make a list.",
   "kinds.simple.line": "For packing, errands and anything you check off.",
   "kinds.stepper.line": "Each row keeps a number you change with + and −.",
-  "kinds.calculator.line": "The total adds up the amounts you haven’t ticked off.",
+  "kinds.calculator.line": "The total adds up the amounts you haven't ticked off.",
   "kinds.kanban.line": "Cards go from To do to Doing to Done.",
   "kinds.multi.line": "Tick, count, add up and move along in one list.",
   "share.title": "Share a list. Everyone sees each change.",
@@ -164,8 +158,6 @@ export default {
     "Paste or dictate a note. Smart Add picks out counts in Stepper lists and amounts in Calculator lists. It can use tags already on the list.",
   "smart.note": "milk, 2 dozen eggs, bread and coffee… oh, and dish soap",
   "smart.eggs": "Eggs",
-  "faq.afterTrial.answer":
-    "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
   "faq.devices": "Does it work on iPhone and on my computer?",
   "faq.devices.answer":
     "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. One subscription covers all your devices.",
@@ -174,7 +166,7 @@ export default {
     "Open lists saved on this device. You can tick items, change counts and add items. Tastik syncs those changes when you reconnect.",
   "faq.shared": "Do I have to pay to edit a shared list?",
   "faq.shared.answer":
-    "In the app, you can edit for free while the owner’s subscription is active. To make changes through an assistant, you also need your own subscription.",
+    "In the app, you can edit for free while the owner's subscription is active. To make changes through an assistant, you also need your own subscription.",
   "faq.data": "What about my data?",
   "faq.data.answer":
     "Your lists stay in your account so they show up on your devices. No profile of you is built for advertising, and you can delete your account and the lists you own whenever you like. The privacy policy says what Tastik keeps.",
@@ -192,13 +184,11 @@ export default {
   "guide.other": "Other assistants",
   "guide.otherHow": "If your assistant accepts a connector address, paste it in its settings.",
   "guide.signIn":
-    "Sign in to Tastik when prompted. Choose what the assistant can do and select Allow. Try asking “What’s on my grocery list?”",
+    "Sign in to Tastik when prompted. Choose what the assistant can do and select Allow. Try asking “What's on my grocery list?”",
   "guide.disconnect": "Disconnect an assistant",
   "guide.disconnectHow":
     "Turning off AI features leaves assistants connected. On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
   "guide.summary": "A plain-text summary of Tastik for AI tools",
-  "legal.updated": "Last updated {{date}}",
-  "privacy.title": "Privacy",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
   "privacy.account.title": "What Tastik keeps",
   "privacy.account.1":
@@ -214,7 +204,6 @@ export default {
   "privacy.services.stripe": "payments on the web",
   "privacy.rights.1":
     "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Automatic backups are gone within 30 days.",
-  "terms.title": "Terms",
   "terms.description": "The terms for using Tastik and its website.",
   "terms.intro": "These terms cover Tastik on every device, and this website.",
   "terms.site.title": "What Tastik is",
@@ -266,20 +255,18 @@ export default {
   "paywall.yourLists": "Your lists",
   "v4Free.upgrade": "Subscribe for all features",
   "paywall.changeRequired": "You need a subscription for this change.",
-  "v4Free.full": "You’ve reached 100 items. Remove an item or subscribe to add more.",
+  "v4Free.full": "You've reached 100 items. Remove an item or subscribe to add more.",
   "v4Free.summary": "You can edit up to 3 Simple or Stepper lists for free.",
   "v4Free.choose": "Choose lists",
   "v4Free.limits":
     "Keep up to 100 items across these lists, including completed items, and 3 tags per list. You can still read and copy your other lists.",
   "v4Free.reduce": "Remove extra items or tags to keep editing, or subscribe.",
   "v4Free.empty": "Create a Simple or Stepper list to get started.",
-  "v4Free.failed": "Your choices didn’t save. Try again.",
+  "v4Free.failed": "Your choices didn't save. Try again.",
   "v4Free.usage": "{{lists}} of 3 lists, {{items}} of 100 items",
   "v4Free.inactive": "This list is read-only.",
   "v4Free.boughtPro": "Bought Pro before? It still counts.",
   "paywall.readOnly": "Your own lists are read-only until you subscribe.",
-  "paywall.notYet":
-    "Tastik doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.",
   "app.backToLists": "Back to your lists",
   "lists.title": "Your lists",
   "lists.empty": "No lists yet",
@@ -304,7 +291,7 @@ export default {
   "list.itemKind": "Kind of item",
   "list.amount": "{{name}}, amount",
   "list.amountOf": "{{name}}, amount {{amount}}",
-  "list.itemChanged": "This item changed elsewhere. Review it and save again.",
+  "list.itemChanged": "This item changed on another device. Review it and save again.",
   "list.itemLimitReached": "This list holds as many items as it can. Delete some to add more.",
   "list.amountField": "Amount",
   "lists.open": "Open {{name}}",
@@ -447,7 +434,6 @@ export default {
   "displayName.none": "No name yet. People you share lists with see your email instead.",
   "displayName.change": "Change name",
   "help.shareMessage": "Tastik keeps my lists. Try it: {{url}}",
-  "help.systemSettings": "System Settings",
   "app.toggleLists": "Show or hide your lists",
   "account.menu": "Your account: {{name}}",
   "account.profile": "Profile",
@@ -474,10 +460,6 @@ export default {
   "smartAdd.cut": "Only the first {{number}} items were added.",
   "list.addShortcut": "Add (Enter)",
   "account.everything": "Your account and lists",
-  "signInMethods.inUseApple":
-    "This Apple account already has its own Tastik account. To use it here, sign in with Apple, delete that account, then come back and add it.",
-  "signInMethods.inUseGoogle":
-    "This Google account already has its own Tastik account. To use it here, sign in with Google, delete that account, then come back and add it.",
   "twoStep.scan":
     "Scan this code with an authenticator app, such as Google Authenticator or 1Password, then enter the 6-digit code it shows.",
   "connect.title": "Connect Tastik",
@@ -526,7 +508,6 @@ export default {
   "tags.add": "Add tag",
   "tags.cancelNew": "Cancel new tag",
   "tags.none": "No tag",
-  "item.menuFor": "Options for {{name}}",
   "item.edit": "Edit",
   "tags.nameTaken": "A tag already uses this name.",
   "tags.limitReached": "This list has as many tags as it can hold. Delete one to add another.",
@@ -563,7 +544,6 @@ export default {
   "tags.renameTag": "Rename {{name}}",
   "tags.deleteTag": "Delete the tag {{name}}",
   "offline.note": "You're offline. Ticks, steps and new items are kept and sent when you're back.",
-  "offline.needsConnection": "This change needs a connection.",
   "offline.notSaved": "This isn't saved on this device yet. It opens when you're back online.",
   "list.reorder": "Move {{name}}",
   "list.announce.grab":
@@ -595,7 +575,7 @@ export default {
   "attachments.fromCamera": "Take a photo",
   "attachments.fromLibrary": "Choose photos",
   "attachments.fromFiles": "Choose files",
-  "attachments.cameraDenied": "Tastik can't use the camera. Allow it in your phone's settings.",
+  "attachments.cameraDenied": "Tastik can't use the camera. Allow it in your device's settings.",
   "attachments.share": "Share",
   "attachments.pickFailed": "The files you chose couldn't be added. Try again.",
   "sharing.invitations": "Invitations",
@@ -654,15 +634,14 @@ export default {
   "dictation.start": "Dictate",
   "dictation.stop": "Stop dictating",
   "dictation.listening": "Listening…",
-  "dictation.error.not_supported": "Dictation isn't available here.",
-  "dictation.error.permission_denied": "Allow the microphone to dictate.",
-  "dictation.error.no_speech": "Tastik didn't hear anything. Try again.",
-  "dictation.error.failed": "Dictation stopped. Try again.",
+  "dictation.error.not_supported": "Dictation isn't available here. Type instead.",
+  "dictation.error.permission_denied":
+    "Tastik can't use the microphone. Allow it in your settings, or type instead.",
   "smartAdd.action": "Smart Add",
   "aiConsent.detailOnWeb":
-    "For Smart Add, Tastik sends your note, the list’s name and type, and all its tag names to a third-party AI service. For Organize, it sends the names of the items to organize, the list’s name, and all its tag names. For Describe a list, it sends what you write in the chat and the list you’re putting together. You can turn this off in Account.",
+    "For Smart Add, Tastik sends your note, the list's name and type, and all its tag names to a third-party AI service. For Organize, it sends the names of the items to organize, the list's name, and all its tag names. For Describe a list, it sends what you write in the chat and the list you're putting together. You can turn this off in Account.",
   "aiConsent.detailOnPhone":
-    "When you tap Organize, Tastik sends your note or the names of the items to organize, the list’s name and type, and all its tag names to a third-party AI service. For Describe a list, it sends what you write in the chat and the list you’re putting together. You can turn this off in Settings.",
+    "When you tap Organize, Tastik sends your note or the names of the items to organize, the list's name and type, and all its tag names to a third-party AI service. For Describe a list, it sends what you write in the chat and the list you're putting together. You can turn this off in Settings.",
   "account.aiFeaturesDetail": "Smart Add, Organize and Describe a list",
   "appUpdate.title": "Tastik {{version}}",
   "appUpdate.checking": "Checking for updates…",
@@ -679,7 +658,7 @@ export default {
     "Tastik couldn't install the update. Move it to your Applications folder, open it again, then try again.",
   "lists.nameIt": "Name a list",
   "lists.describeIt": "Describe a list",
-  "listChat.hello": "What do you want to keep? Say it your way and I’ll put the list together.",
+  "listChat.hello": "What do you want to keep? Say it your way and I'll put the list together.",
   "listChat.example.party": "Barbecue for 8 people",
   "listChat.example.costs": "What a trip cost",
   "listChat.message": "Message",
@@ -694,7 +673,7 @@ export default {
   "listChat.together": "Putting it together",
   "listChat.earlier": "{{name}}, before the change",
   "listChat.create": "Create list",
-  "listChat.failed": "I couldn’t answer right now. The list above is still here.",
+  "listChat.failed": "I couldn't answer right now. The list above is still here.",
   "lists.descriptionPlaceholder": "Packing for a beach weekend",
   "lists.describeFailed":
     "AI features aren't available right now. Create the list by name, or try again later.",
@@ -743,7 +722,6 @@ export default {
   "onboarding.problem.missing": "Pick one to go on.",
   "onboarding.problem.tooFew": "Pick a few more.",
   "onboarding.problem.tooMany": "Pick up to {{max}}.",
-  "onboarding.problem.unknownOption": "Pick one from the list.",
   "onboarding.promise.title": "Every list in one place",
   "onboarding.promise.lead":
     "Groceries, chores, trips and shared costs, synced on your phone, your computer and the web.",

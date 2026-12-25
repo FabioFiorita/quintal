@@ -1,4 +1,3 @@
-import { dayMonthAndYear } from "@quintal/i18n/days";
 import { useSession, useSignOut, useSubscription, useSubscriptionManagement } from "@tastik/client";
 import { legalLinks } from "@quintal/landing/contracts/site";
 import { siteOrigin, supportMail } from "@tastik/i18n/site";
@@ -238,10 +237,10 @@ function SubscriptionPanel() {
   const management = useSubscriptionManagement().data;
   const { active, plan, status } = subscriptionSummary({
     t,
+    locale,
     subscription: useSubscription().data,
     management,
     none: t("account.notSubscribed"),
-    writeDate: (instant) => dayMonthAndYear(locale, instant),
   });
   const manageUrl = management?.url ?? null;
   if (active === undefined) return null;

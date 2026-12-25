@@ -33,7 +33,15 @@ export function ItemMenu({
       ? [{ label: t("capture.organize"), onPress: () => openOrganize(item.id) }]
       : [],
   });
-  return <MenuSheet title={item.name} sections={sections} open={open} onClose={onClose} />;
+  return (
+    <MenuSheet
+      title={item.name}
+      titleVariant="name"
+      sections={sections}
+      open={open}
+      onClose={onClose}
+    />
+  );
 }
 
 export function useItemMenu(

@@ -129,7 +129,7 @@ describe("the item editor", () => {
     await client.updateItem(listId, milk?.id ?? "", { name: "Whole milk", version: milk?.version });
     await save();
     await expect
-      .element(dialog().getByText("This item changed elsewhere. Review it and save again."))
+      .element(dialog().getByText("This item changed on another device. Review it and save again."))
       .toBeVisible();
     await expect.element(field("Item name")).toHaveValue("Whole milk");
     expect((await items())[0]?.name).toBe("Whole milk");
@@ -159,7 +159,7 @@ describe("the item editor", () => {
     await expect.element(page.getByText("Whole milk", { exact: true })).toBeInTheDocument();
     await save();
     await expect
-      .element(dialog().getByText("This item changed elsewhere. Review it and save again."))
+      .element(dialog().getByText("This item changed on another device. Review it and save again."))
       .toBeVisible();
     expect((await items())[0]?.name).toBe("Whole milk");
   });

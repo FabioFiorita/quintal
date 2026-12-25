@@ -91,7 +91,6 @@ export function Board({
   listLabel,
   message,
   onListsChange,
-  className,
   children,
 }: {
   lists: BoardLists;
@@ -99,15 +98,11 @@ export function Board({
   listLabel: (list: string) => string;
   message: (moved: BoardMessage) => string;
   onListsChange: (lists: BoardLists) => void;
-  className?: string;
   children: (draft: { lists: BoardLists }) => ReactNode;
 }) {
   return (
     <Parts.Root
-      className={cn(
-        "grid flex-1 gap-2 max-lg:auto-cols-[78%] max-lg:grid-flow-col max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:pb-1 max-lg:[scrollbar-width:none] lg:grid-cols-3",
-        className,
-      )}
+      className="grid flex-1 gap-2 max-lg:auto-cols-[78%] max-lg:grid-flow-col max-lg:snap-x max-lg:snap-mandatory max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:pb-1 max-lg:[scrollbar-width:none] lg:grid-cols-3"
       lists={lists}
       onListsChange={onListsChange}
       order={order}

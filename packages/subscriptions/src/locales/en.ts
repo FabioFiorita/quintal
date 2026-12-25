@@ -6,6 +6,7 @@ export function en<const Name extends string>(name: Name) {
     "paywall.checkAgain": "I already subscribed",
     "paywall.loadFailure": "The plans didn't load.",
     "paywall.monthly": "{{price}} a month",
+    "paywall.notYet": `${name} doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.`,
     "paywall.purchaseFailed": "The purchase didn't go through. Try again.",
     "paywall.restore": "Restore purchases",
     "paywall.restoreFailed": `${name} couldn't restore your purchases. Try again.`,

@@ -628,6 +628,7 @@
       "rules": {
         "ui-rules/no-dashes": "error",
         "ui-rules/no-semicolons": "error",
+        "ui-rules/no-curly-apostrophes": "error",
         "ui-rules/no-generic-labels": "error",
         "ui-rules/no-ai-vocabulary": "error",
         "ui-rules/no-label-arrows": "error"

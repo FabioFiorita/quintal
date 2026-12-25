@@ -41,7 +41,7 @@ function revealTitle(t: Translate, facts: CopyFacts) {
 export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<FirstRunFlow> {
   return {
     problem: (problem) =>
-      problem === "missing" ? t("onboarding.pickOne") : t("onboarding.pickFromList"),
+      problem === "missing" ? t("onboarding.pickOne") : t("onboarding.problem.unknownOption"),
     steps: {
       promise: { title: t("onboarding.promise"), lead: t("onboarding.promiseLead") },
       for_whom: { title: t("onboarding.forWhom") },

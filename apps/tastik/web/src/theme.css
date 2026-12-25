@@ -126,15 +126,6 @@
 }
 
 @layer base {
-  button:not(:disabled),
-  [role="button"]:not([aria-disabled="true"]),
-  [role="checkbox"]:not([aria-disabled="true"]),
-  [role="switch"]:not([aria-disabled="true"]),
-  [role="menuitem"]:not([aria-disabled="true"]),
-  [role="menuitemcheckbox"]:not([aria-disabled="true"]),
-  [role="menuitemradio"]:not([aria-disabled="true"]) {
-    @apply cursor-pointer;
-  }
   .titlebar-inset
     :is(header, [data-slot="sidebar-header"])
     :is(a, button, input, textarea, select, label, [role="button"]),

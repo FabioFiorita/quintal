@@ -67,12 +67,3 @@
   --cavity: #1b1629;
   --coral: #ff8e80;
 }
-
-@layer base {
-  h3 {
-    @apply text-balance;
-  }
-  li {
-    @apply text-pretty;
-  }
-}

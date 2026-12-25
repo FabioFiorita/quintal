@@ -73,7 +73,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### ACC-15 Add a way to sign in
 
-- Does: Account → Security on the web, and Settings → Sign-in and security on the phone, list the ways the account signs in (Apple, Google, password) and add a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says how to get out of it; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password. An account with a password changes it in Sign-in and security (Account → Security on the web) by typing the current password and a new one; every device stays signed in.
+- Does: Account → Security on the web, and Settings → Sign-in and security on the phone, list the ways the account signs in (Apple, Google, password) and add a missing one from a signed-in session. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Tastik account is refused with a sentence that says to keep using the current sign-in method; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. The desktop app shows the ways the account has and offers only a password. An account with a password changes it in Sign-in and security (Account → Security on the web) by typing the current password and a new one; every device stays signed in.
 - Surfaces: web, ios, desktop, server
 - Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
   - phone and web: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`, `apps/tastik/web/src/features/account/sign-in-methods.spec.tsx`).
@@ -393,9 +393,9 @@ This file is temporary. Each entry is one feature of the first release, with the
   - phone and web: in a list grouped by tags, each row has a handle and moves within its own tag (`list/screen.spec.tsx` in the phone app); a row can't be dragged into another tag.
   - phone: in a list with handles, swipe right from the edge and from the middle (iPhone) → back to Lists; hold a row → its menu; drag a handle → the row moves.
 
-### ITM-15 "Changed elsewhere" protection
+### ITM-15 "Changed on another device" protection
 
-- Does: Saving an edit made on a stale item says "This item changed elsewhere. Review it and save again." instead of overwriting. Ticks, the −/+ taps and moving a card to another stage are exempt: the latest one wins.
+- Does: Saving an edit made on a stale item says "This item changed on another device. Review it and save again." instead of overwriting. Ticks, the −/+ taps and moving a card to another stage are exempt: the latest one wins.
 - Surfaces: web, ios, desktop, server
 - Check: edit the same item's name in two tabs → the second save shows the message and keeps the newer name.
 

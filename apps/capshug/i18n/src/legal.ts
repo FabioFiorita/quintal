@@ -7,7 +7,7 @@ export type LegalKey = Extract<TranslationKey, `${LegalPage}.${string}`>;
 export const privacyPolicy: LegalDocument<LegalKey> = {
   title: "privacy.title",
   description: "privacy.description",
-  updated: { on: "2026-12-24", words: "privacy.updated" },
+  updated: "2026-12-24",
   sections: [
     {
       title: "privacy.server.title",
@@ -35,7 +35,7 @@ export const privacyPolicy: LegalDocument<LegalKey> = {
 export const termsOfUse: LegalDocument<LegalKey> = {
   title: "terms.title",
   description: "terms.description",
-  updated: { on: "2026-12-19", words: "terms.updated" },
+  updated: "2026-12-19",
   intro: "terms.intro",
   sections: [
     { title: "terms.what.title", paragraphs: ["terms.what.1"] },

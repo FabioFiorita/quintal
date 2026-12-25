@@ -9,6 +9,9 @@ import type { PaywallProps, PaywallVariables, PlanChoice } from "./index.ts";
 import { StorePaywall } from "./store-paywall.tsx";
 import { exampleWording } from "./testing/wording.ts";
 
+const notYet =
+  "Example doesn't see a subscription on this account yet. If you just subscribed, check again in a moment.";
+
 const yearly: PlanChoice = { period: "yearly", freeTrial: true };
 const monthly: PlanChoice = { period: "monthly", freeTrial: false };
 
@@ -153,7 +156,7 @@ test("a purchase the server can't see yet says so, and only counts as subscribed
     ],
   });
   await page.getByRole("button", { name: "Buy yearly" }).click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent(notYet);
   expect(screen.recorded).not.toContainEqual(["subscribed"]);
   await page.getByRole("button", { name: "I already subscribed" }).click();
   await expect.poll(() => screen.recorded).toContainEqual(["subscribed"]);
@@ -167,7 +170,7 @@ test("a second tap on Check again while the server answers asks nothing more", a
   await expect.element(checkAgain).toHaveAttribute("aria-disabled", "true");
   await checkAgain.click({ force: true });
   answered.resolve();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent(notYet);
   expect(screen.checks()).toBe(1);
 });
 
@@ -183,7 +186,7 @@ test("says when a purchase or a restore fails, and a restore asks the server aga
     .element(page.getByRole("alert"))
     .toHaveTextContent("Example couldn't restore your purchases. Try again.");
   await page.getByRole("button", { name: "Restore", exact: true }).click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("No subscription yet.");
+  await expect.element(page.getByRole("alert")).toHaveTextContent(notYet);
   expect(screen.recorded).toEqual([
     ["purchase_started", { period: "monthly" }],
     ["purchases_restored", {}],

@@ -2,7 +2,7 @@ import type { en } from "./en.ts";
 
 export function ptBR<const Name extends string>(name: Name) {
   return {
-    "account.noMailApp": "Nenhum app de email encontrado. Escreva para {{email}}.",
+    "account.noMailApp": "Nenhum app de e-mail encontrado. Escreva para {{email}}.",
     "account.signOut": "Sair",
     "accountPage.open": `Abrir o ${name}`,
     "changePassword.current": "Senha atual",
@@ -45,6 +45,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "help.rate": `Avaliar o ${name}`,
     "help.share": `Compartilhar o ${name}`,
     "help.support": "Falar com o suporte",
+    "help.systemSettings": "Ajustes do aparelho",
     "help.terms": "Termos de Uso",
     "reset.password": "Senha nova",
     "reset.submit": "Salvar",
@@ -91,6 +92,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "signInMethods.connectGoogle": "Conectar Google",
     "signInMethods.connected": "Conectado",
     "signInMethods.google": "Google",
+    "signInMethods.inUseApple": `Esta Conta Apple já está vinculada a outra conta do ${name}. Continue entrando nesta conta como antes.`,
+    "signInMethods.inUseGoogle": `Esta conta do Google já está vinculada a outra conta do ${name}. Continue entrando nesta conta como antes.`,
     "signInMethods.password": "Senha",
     "signInMethods.passwordConfirm": "Criar uma senha?",
     "signInMethods.passwordDetail":

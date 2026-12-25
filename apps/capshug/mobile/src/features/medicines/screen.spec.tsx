@@ -35,7 +35,7 @@ function add(
 }
 
 function card(name: string) {
-  return page.getByRole("button", { name: `Actions for ${name}` });
+  return page.getByRole("button", { name: `Options for ${name}` });
 }
 
 afterEach(() => {

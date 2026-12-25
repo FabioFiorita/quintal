@@ -46,7 +46,6 @@ function open(
     usePlanWords: () => ({
       subscribe: "Subscribe",
       none: "You don't have a subscription.",
-      writeDate: (instant) => instant.slice(0, 10),
     }),
   })[screen];
   const queryClient = example.offline([]).createQueryClient(client);

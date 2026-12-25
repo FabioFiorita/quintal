@@ -78,7 +78,7 @@ describe("choosing free lists after importing Tastik 4", () => {
     await button("Options for Item 0").click();
     await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
     await expect
-      .element(page.getByText("You’ve reached 100 items. Remove an item or subscribe to add more."))
+      .element(page.getByText("You've reached 100 items. Remove an item or subscribe to add more."))
       .toBeVisible();
     await button("Options for Item 1").click();
     await page.getByRole("menuitem", { name: "Delete", exact: true }).click();

@@ -22,12 +22,6 @@ export const exampleWording = {
     "devices.signOutOthersDetail": "This device stays signed in.",
     "error.notSignedIn": "Sign in again.",
     "help.shareMessage": "Example keeps your things: {{url}}",
-    "help.systemSettings": "Device settings",
-    "offline.needsConnection": "This change needs a connection.",
-    "signInMethods.inUseApple":
-      "This Apple account already has its own Example account. To use it here, sign in with Apple, delete that account in Settings, then come back and add it.",
-    "signInMethods.inUseGoogle":
-      "This Google account already has its own Example account. To use it here, sign in with Google, delete that account in Settings, then come back and add it.",
     "signOut.detail": "Your things stay in your account.",
     "update.detail": "This version is too old.",
     "forgot.back": "Back to sign in",
@@ -48,12 +42,6 @@ export const exampleWording = {
     "devices.signOutOthersDetail": "Este aparelho continua conectado.",
     "error.notSignedIn": "Entre de novo.",
     "help.shareMessage": "O Example guarda suas coisas: {{url}}",
-    "help.systemSettings": "Ajustes do aparelho",
-    "offline.needsConnection": "Esta mudança precisa de conexão.",
-    "signInMethods.inUseApple":
-      "Esta conta Apple já tem sua própria conta no Example. Para usá-la aqui, entre com a Apple, apague aquela conta em Ajustes e depois volte para adicioná-la.",
-    "signInMethods.inUseGoogle":
-      "Esta conta do Google já tem sua própria conta no Example. Para usá-la aqui, entre com o Google, apague aquela conta em Ajustes e depois volte para adicioná-la.",
     "signOut.detail": "Suas coisas continuam na sua conta.",
     "update.detail": "Esta versão é antiga demais.",
     "forgot.back": "Voltar para entrar",

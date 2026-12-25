@@ -199,7 +199,7 @@ describe("editing an item on the phone", () => {
     await expect.poll(() => refreshed.done).toBe(true);
     await page.getByRole("button", { name: "Save" }).click();
     await expect
-      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .element(page.getByText("This item changed on another device. Review it and save again."))
       .toBeVisible();
     await expect.element(field).toHaveValue("Wash the dishes");
     expect(await name()).toBe("Wash the dishes");

@@ -11,19 +11,14 @@ export default {
   "resetPage.doneLead": "Agora você já pode entrar no Capshug.",
   "update.detail": "Esta versão é antiga demais para sincronizar os seus remédios.",
   "picker.chooseDate": "Escolher data",
-  "picker.done": "Concluído",
+  "picker.done": "Pronto",
   "picker.clearDate": "Limpar data",
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "help.shareMessage": "O Capshug me lembra de tomar meus remédios. Experimente: {{url}}",
-  "help.systemSettings": "Ajustes do aparelho",
   "deleteAccount.finalDetail":
     "Todos os remédios, doses e reposições de {{email}} vão sumir. O Capshug não consegue recuperar.",
   "deleteAccount.detail":
     "O Capshug apaga a conta {{email}} e todos os remédios, doses e reposições dela. Não dá para desfazer.",
-  "signInMethods.inUseApple":
-    "Esta Conta Apple já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
-  "signInMethods.inUseGoogle":
-    "Esta conta do Google já está vinculada a outra conta do Capshug. Continue entrando nesta conta como antes.",
   "signUp.agreement":
     "Concordo que o Capshug guarde meus remédios e doses para me lembrar e mostrar meu histórico.",
   "signUp.agreementProblem": "Marque a caixa para criar sua conta.",
@@ -40,7 +35,6 @@ export default {
   "medicines.notSaved":
     "Seus remédios ainda não estão neste celular. Eles aparecem quando você voltar a ficar online.",
   "medicines.offline": "Você está offline. Reposições e outras mudanças precisam de conexão.",
-  "medicines.actions": "Ações de {{name}}",
   "medicines.refill": "Repor",
   "medicines.correctStock": "Corrigir estoque",
   "medicines.pause": "Pausar",
@@ -69,8 +63,6 @@ export default {
   "medicines.runsOutToday": "O estoque acaba hoje",
   "medicines.runsOutTomorrow": "O estoque acaba amanhã",
   "medicines.runsOutInDays": "O estoque acaba em {{days}} dias",
-  "offline.needsConnection":
-    "Essa mudança precisa de conexão. Tente de novo quando estiver online.",
   "medicines.didntLoad": "Seus remédios não carregaram.",
   "medicines.gone": "Este remédio foi apagado em outro aparelho.",
   "people.title": "Pessoas",
@@ -721,9 +713,7 @@ export default {
   "aiAdd.photoUnusable": "Não dá para ler essa foto. Tente outra.",
   "dictation.error.permission_denied":
     "O Capshug não pode usar o microfone. Permita nos ajustes do aparelho ou digite.",
-  "dictation.error.no_speech": "Nada foi ouvido. Tente de novo ou digite.",
   "dictation.error.not_supported": "Parou de ouvir. Tente de novo ou digite.",
-  "dictation.error.failed": "Parou de ouvir. Tente de novo ou digite.",
   "aiAdd.check": "Confira antes de adicionar",
   "aiAdd.checkPackage":
     "Confira os dados com a embalagem. Em caso de dúvida, pergunte a um médico ou farmacêutico.",
@@ -890,8 +880,6 @@ export default {
   "reminders.progressNotificationsFailed":
     "As notificações de progresso não mudaram. Tente de novo.",
   "paywall.yourMedicines": "Seus remédios",
-  "paywall.notYet":
-    "O Capshug ainda não encontrou uma assinatura nesta conta. Se você acabou de assinar, verifique de novo daqui a pouco.",
   "paywall.subscribeOrRestore": "Assinar ou restaurar compras",
   "paywall.required": "Assine para fazer alterações.",
   "paywall.ended": "Sua assinatura terminou",
@@ -919,7 +907,6 @@ export default {
   "onboarding.savePlanSignIn": "Entre para salvar seus remédios",
   "onboarding.savePlanLead": "Eles aparecem em todos os seus aparelhos.",
   "onboarding.pickOne": "Escolha uma opção para continuar.",
-  "onboarding.pickFromList": "Escolha uma opção da lista.",
   "onboarding.promise": "Seus remédios em dia, sem dúvida.",
   "onboarding.promiseLead": "Cadastre seu primeiro remédio em um minuto.",
   "onboarding.welcome.progress": "{{done}} de {{total}} tomadas",
@@ -1016,7 +1003,6 @@ export default {
   "hero.lead":
     "O Capshug lembra você na hora de cada dose, registra o que você tomou e avisa quando é hora de repor. No iPhone e no iPad.",
   "soon.appStore": "Em breve na App Store",
-  "landing.note": "7 dias grátis no plano anual. Cancele quando quiser.",
   "try.daily": "Todo dia",
   "try.weekdays": "Dias da semana",
   "try.hours": "A cada tantas horas",
@@ -1030,7 +1016,6 @@ export default {
   "try.hours.note": "A cada 8 horas a partir da primeira dose, ou o intervalo que você definir.",
   "try.as_needed.name": "Dipirona 500 mg",
   "try.as_needed.note": "Sem lembretes. Toque em Tomar para registrar a dose e ver quanto resta.",
-  "try.unsaved": "Experimente. Nada aqui é salvo.",
   "remind.title": "Lembretes que voltam a avisar.",
   "remind.lead":
     "Quando há doses na hora, um só lembrete mostra todas. Se alguma continuar pendente 30 minutos depois, o Capshug pergunta mais uma vez. Marque como tomada ou adie direto na notificação.",
@@ -1045,18 +1030,12 @@ export default {
   "packs.syrup": "Xarope para tosse",
   "price.cancel": "Cancele quando quiser nos ajustes da sua Conta Apple.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
-  "price.freeWeek": "7 dias grátis",
-  "price.worksOut": "Sai por {{price}} por mês",
-  "price.includes": "Os dois planos incluem tudo:",
   "price.feature.reminders": "Lembretes na hora, com um segundo aviso",
   "price.feature.schedules": "Qualquer esquema, de horários fixos a quando precisar",
   "price.feature.packs": "Cartelas que avisam antes de acabar",
   "price.feature.photo": "Adicione remédios por foto ou por voz",
   "price.feature.history": "Seu histórico e um relatório em PDF para o médico",
   "price.feature.devices": "Seus remédios no iPhone e no iPad",
-  "price.day7.what": "Começa o plano anual. Cancele até um dia antes e você não paga nada.",
-  "faq.afterTrial.answer":
-    "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
   "faq.people": "Posso acompanhar os remédios de outra pessoa?",
   "faq.people.answer":
     "Pode. Cabem até cinco pessoas em uma conta, contando você, e uma assinatura vale para todas. Os lembretes chegam no seu celular com o nome de cada uma, e a outra pessoa não precisa ter o app.",
@@ -1090,9 +1069,7 @@ export default {
   "support.delete.title": "Apagar sua conta",
   "support.delete.1":
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
-  "privacy.title": "Política de Privacidade",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
-  "privacy.updated": "Atualizada em {{date}}",
   "privacy.server.title": "O que o Capshug guarda",
   "privacy.server.1":
     "Seu e-mail, remédios, horários, doses, reposições e, se você informar, seu nome, para os lembretes chegarem e seus aparelhos ficarem sincronizados. Também seu fuso horário e o tipo, o endereço IP e o endereço de notificações de cada aparelho.",
@@ -1103,9 +1080,7 @@ export default {
   "privacy.services.expo": "atualizações do app e notificações, que podem ter o nome do remédio",
   "privacy.rights.1":
     "Se mudar de ideia, escolha Apagar conta em Ajustes, em Acesso e segurança, e tudo é apagado. As cópias automáticas somem em até 30 dias.",
-  "terms.title": "Termos de Uso",
   "terms.description": "Os termos de uso do Capshug e deste site.",
-  "terms.updated": "Atualizados em {{date}}",
   "terms.intro": "Estes termos valem para o app Capshug e o site dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":

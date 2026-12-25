@@ -22,6 +22,7 @@ const dashedCopy = lint.apps({
     "site.pricing": "See pricing →",
     "site.next": "Next ->",
     "privacy.joined": "Signing out deletes it; otherwise it stops working.",
+    "import.failed": "Your lists didn’t come in.",
   }),
   "i18n/src/locales/pt-BR/translation.ts": translations({
     "form.submit": "Enviar",
@@ -30,10 +31,11 @@ const dashedCopy = lint.apps({
   }),
 });
 
-test("interface copy in translations fails on dashes, semicolons, generic labels, AI words and trailing arrows", () => {
+test("interface copy in translations fails on dashes, semicolons, curly apostrophes, generic labels, AI words and trailing arrows", () => {
   const result = dashedCopy();
   expect(diagnostics(result.stdout, "no-dashes"), result.stdout).toHaveLength(3);
   expect(diagnostics(result.stdout, "no-semicolons"), result.stdout).toHaveLength(1);
+  expect(diagnostics(result.stdout, "no-curly-apostrophes"), result.stdout).toHaveLength(1);
   expect(diagnostics(result.stdout, "no-generic-labels"), result.stdout).toHaveLength(5);
   expect(diagnostics(result.stdout, "no-ai-vocabulary"), result.stdout).toHaveLength(2);
   expect(diagnostics(result.stdout, "no-label-arrows"), result.stdout).toHaveLength(3);

@@ -83,7 +83,7 @@ describe("quick add on the phone", () => {
     await entry.fill("Tea");
     await button("Undo").click();
     await expect
-      .element(page.getByText("This item changed elsewhere. Review it and save again."))
+      .element(page.getByText("This item changed on another device. Review it and save again."))
       .toBeVisible();
     expect(await items(client)).toMatchObject([{ name: "Milk", count: 3 }]);
     await expect.element(entry).toHaveValue("Tea");
@@ -359,7 +359,11 @@ describe("quick add on the phone", () => {
         speech: { reply: { error: "permission_denied" } },
       });
       await button("Ditar").click();
-      await expect.element(page.getByText("Permita o microfone para ditar.")).toBeVisible();
+      await expect
+        .element(
+          page.getByText("O Tastik não pode usar o microfone. Permita nos ajustes ou digite."),
+        )
+        .toBeVisible();
       expect(speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
     });
   });
