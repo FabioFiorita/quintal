@@ -77,6 +77,8 @@ describe("the paywall", () => {
     expect(state.analytics.read()).not.toContainEqual(
       expect.objectContaining({ event: "purchase_completed" }),
     );
+    await page.getByRole("button", { name: "I already subscribed" }).click();
+    await expect.element(page.getByRole("alert")).toMatchTextContent(/doesn't see a subscription/);
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });

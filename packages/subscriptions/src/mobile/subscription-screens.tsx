@@ -7,10 +7,17 @@ import {
   useFirstInStack,
 } from "@quintal/ui/mobile";
 import { useRouter } from "expo-router";
+import { Linking } from "react-native";
 import type { subscriptionHooks } from "../client/hooks.ts";
+import { renewalAfterDeleting, subscriptionSummary } from "../client/summary.ts";
 import { useSubscriptionLanguage } from "./language.ts";
-import { manageSubscription, type PlanWords } from "./manage-subscription.ts";
 import { StorePaywall, type StorePaywallProps } from "./store-paywall.tsx";
+
+interface PlanWords {
+  subscribe: string;
+  none: string;
+  writeDate: (instant: string) => string;
+}
 
 export interface SubscriptionScreensOptions {
   product: Pick<ReturnType<typeof accountHooks>, "useSession"> &
@@ -32,35 +39,29 @@ export function subscriptionScreens({
   usePlanWords,
   useNeedsNoPaywall = () => false,
 }: SubscriptionScreensOptions) {
-  function useManagedSubscription() {
-    const { t } = useSubscriptionLanguage();
-    return manageSubscription({
-      subscription: product.useSubscription().data,
-      management: product.useSubscriptionManagement().data,
-      t,
-      ...usePlanWords(),
-    });
-  }
-
   function useDeleteChoices() {
     const { t } = useSubscriptionLanguage();
-    const { renewal, offerBeforeDeleting, open } = useManagedSubscription();
+    const renewal = renewalAfterDeleting(t, product.useSubscriptionManagement().data);
+    const url = renewal?.manageUrl;
     return {
-      deleteNotice: renewal,
-      deleteAlternative:
-        offerBeforeDeleting && open
-          ? { label: t("subscription.manage"), onPress: open }
-          : undefined,
+      deleteNotice: renewal?.warning,
+      deleteAlternative: url
+        ? { label: t("subscription.manage"), onPress: () => void Linking.openURL(url) }
+        : undefined,
     };
   }
 
   function SectionView() {
     const { t } = useSubscriptionLanguage();
     const router = useRouter();
-    const { subscribe } = usePlanWords();
-    const { active, plan, status, open } = useManagedSubscription();
+    const { subscribe, none, writeDate } = usePlanWords();
+    const subscription = product.useSubscription().data;
+    const management = product.useSubscriptionManagement().data;
+    const summary = subscriptionSummary({ t, subscription, management, none, writeDate });
+    const { active, plan, status } = summary;
+    const url = management?.url;
     if (active === undefined) return null;
-    if (active && !status && !open) return null;
+    if (active && !status && !url) return null;
     return (
       <Rows title={t("account.subscription")}>
         {active ? null : (
@@ -71,7 +72,9 @@ export function subscriptionScreens({
           />
         )}
         {active && status ? <InfoRow label={plan ?? status} detail={plan ? status : null} /> : null}
-        {active && open ? <LinkRow label={t("subscription.manage")} onPress={open} /> : null}
+        {active && url ? (
+          <LinkRow label={t("subscription.manage")} onPress={() => void Linking.openURL(url)} />
+        ) : null}
       </Rows>
     );
   }

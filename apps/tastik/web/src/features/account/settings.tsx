@@ -237,16 +237,10 @@ function SubscriptionPanel() {
   const { t, locale } = useLanguage();
   const management = useSubscriptionManagement().data;
   const { active, plan, status } = subscriptionSummary({
+    t,
     subscription: useSubscription().data,
     management,
-    words: {
-      plans: { yearly: t("subscription.yearly"), monthly: t("subscription.monthly") },
-      renews: (date) => t("subscription.renews", { date }),
-      trialEnds: (date) => t("subscription.trialEnds", { date }),
-      ends: (date) => t("subscription.ends", { date }),
-      forGood: t("subscription.forGood"),
-      none: t("account.notSubscribed"),
-    },
+    none: t("account.notSubscribed"),
     writeDate: (instant) => dayMonthAndYear(locale, instant),
   });
   const manageUrl = management?.url ?? null;

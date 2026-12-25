@@ -1,45 +1,62 @@
-import type { PlanPeriod } from "../contracts/codes.pure.ts";
+import type { TranslateWords } from "@quintal/i18n";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
+import type { SubscriptionWords } from "../locales/index.ts";
 
-export interface SubscriptionWords {
-  plans: Record<PlanPeriod, string>;
-  renews(date: string): string;
-  trialEnds(date: string): string;
-  ends(date: string): string;
-  forGood: string;
-  none: string;
-}
+type StatusWords = Pick<
+  SubscriptionWords,
+  | "deleteAccount.keepsRenewing"
+  | "subscription.ends"
+  | "subscription.forGood"
+  | "subscription.monthly"
+  | "subscription.renews"
+  | "subscription.trialEnds"
+  | "subscription.yearly"
+> & { "deleteAccount.cancelsWeb": string };
 
-export interface SubscriptionSummary {
+interface SubscriptionSummary {
   active: boolean | undefined;
   plan: string | null;
   status: string | null;
 }
 
 export function subscriptionSummary({
+  t,
   subscription,
   management,
-  words,
+  none,
   writeDate,
 }: {
+  t: TranslateWords<StatusWords>;
   subscription: Subscription | undefined;
   management: SubscriptionManagement | undefined;
-  words: SubscriptionWords;
+  none: string;
   writeDate: (instant: string) => string;
 }): SubscriptionSummary {
   if (!subscription) return { active: undefined, plan: null, status: null };
-  if (!subscription.active) return { active: false, plan: null, status: words.none };
-  if (subscription.expiresAt === null) return { active: true, plan: null, status: words.forGood };
+  if (!subscription.active) return { active: false, plan: null, status: none };
+  if (subscription.expiresAt === null) {
+    return { active: true, plan: null, status: t("subscription.forGood") };
+  }
   if (!management) return { active: true, plan: null, status: null };
   const date = writeDate(subscription.expiresAt);
   const status = !management.renews
-    ? words.ends(date)
+    ? t("subscription.ends", { date })
     : management.trial
-      ? words.trialEnds(date)
-      : words.renews(date);
+      ? t("subscription.trialEnds", { date })
+      : t("subscription.renews", { date });
   return {
     active: true,
-    plan: management.plan === null ? null : words.plans[management.plan],
+    plan: management.plan === null ? null : t(`subscription.${management.plan}`),
     status,
   };
+}
+
+export function renewalAfterDeleting(
+  t: TranslateWords<StatusWords>,
+  management: SubscriptionManagement | undefined,
+) {
+  if (!management?.renews) return undefined;
+  return management.store === "web"
+    ? { warning: t("deleteAccount.cancelsWeb"), manageUrl: null }
+    : { warning: t("deleteAccount.keepsRenewing"), manageUrl: management.url };
 }

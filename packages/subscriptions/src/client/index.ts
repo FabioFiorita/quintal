@@ -5,8 +5,5 @@ export { purchasesUserId, type PurchasesUserId } from "./purchases-user.ts";
 export { requiresSubscription } from "./requires-subscription.ts";
 export type { ReadSubscription, ReadSubscriptionManagement } from "./subscription.ts";
 export { subscriptionProblem } from "./subscription-problem.ts";
-export {
-  subscriptionSummary,
-  type SubscriptionSummary,
-  type SubscriptionWords,
-} from "./summary.ts";
+export { useSubscriptionCheck, type SubscriptionCheck } from "./subscription-check.ts";
+export { renewalAfterDeleting, subscriptionSummary } from "./summary.ts";

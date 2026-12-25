@@ -15,20 +15,10 @@ import {
 } from "@quintal/ui/mobile";
 import { purchasesUserId, type PurchasesUserId } from "../client/purchases-user.ts";
 import type { phonePurchaseEventSchemas } from "../contracts/events.ts";
-import type { Subscription } from "../contracts/schemas.ts";
+import { useSubscriptionCheck, type SubscriptionCheck } from "../client/subscription-check.ts";
 import { subscriptionProblem } from "../client/subscription-problem.ts";
 import { useSubscriptionLanguage } from "./language.ts";
 import type { PaywallVariables, Purchases } from "./purchases/purchases.ts";
-
-export interface SubscriptionCheck {
-  mutateAsync: (variables: undefined) => Promise<Subscription>;
-  isPending: boolean;
-  isError: boolean;
-  error: unknown;
-  data?: Subscription;
-}
-
-type Problem = "purchaseFailed" | "restoreFailed" | "notYet";
 
 export interface StorePaywallProps {
   prefix: string;
@@ -73,7 +63,7 @@ function AccountPaywall({
 }) {
   const { t } = useSubscriptionLanguage();
   const header = accountHeader ? <AccountHeader /> : null;
-  const [problem, setProblem] = useState<Problem>();
+  const subscription = useSubscriptionCheck(check, onSubscribed);
   const [storeBusy, setStoreBusy] = useState(false);
   const loggedIn = useQuery({
     queryKey: [prefix, "purchases", "logIn", account],
@@ -82,14 +72,6 @@ function AccountPaywall({
       return account;
     },
   });
-
-  async function checkSubscription(answered?: (active: boolean) => void) {
-    setProblem(undefined);
-    const subscription = await check.mutateAsync(undefined).catch(() => undefined);
-    if (!subscription) return;
-    answered?.(subscription.active);
-    if (subscription.active) onSubscribed?.();
-  }
 
   if (loggedIn.isPending) return <Loading label={t("app.title")} />;
   if (loggedIn.isError) {
@@ -100,13 +82,11 @@ function AccountPaywall({
       </>
     );
   }
-  const message = problem
-    ? t(`paywall.${problem}`)
-    : check.isError
-      ? t(subscriptionProblem(check.error))
-      : check.data?.active === false
-        ? t("paywall.notYet")
-        : undefined;
+  const message = subscription.problem
+    ? t(`paywall.${subscription.problem}`)
+    : subscription.error
+      ? t(subscriptionProblem(subscription.error))
+      : undefined;
   return (
     <View className="flex-1 bg-background">
       {header}
@@ -114,7 +94,7 @@ function AccountPaywall({
         <purchases.Paywall
           variables={variables}
           onPurchaseStarted={(plan) => {
-            setProblem(undefined);
+            subscription.clear();
             setStoreBusy(true);
             analytics.record("purchase_started", { period: plan.period });
           }}
@@ -125,29 +105,29 @@ function AccountPaywall({
               free_trial: plan.freeTrial,
             });
             onPurchased?.();
-            void checkSubscription();
+            void subscription.ask();
           }}
           onPurchaseFailed={() => {
             setStoreBusy(false);
-            setProblem("purchaseFailed");
+            subscription.say("purchaseFailed");
           }}
           onPurchaseCancelled={() => setStoreBusy(false)}
           onRestoreStarted={() => {
-            setProblem(undefined);
+            subscription.clear();
             setStoreBusy(true);
           }}
           onRestoreCompleted={() => {
             setStoreBusy(false);
             analytics.record("purchases_restored", {});
-            void checkSubscription();
+            void subscription.ask();
           }}
           onNothingRestored={() => {
             setStoreBusy(false);
-            setProblem("notYet");
+            subscription.say("notYet");
           }}
           onRestoreFailed={() => {
             setStoreBusy(false);
-            setProblem("restoreFailed");
+            subscription.say("restoreFailed");
           }}
         />
         <View className="gap-2 px-4 pb-6 pt-2">
@@ -160,10 +140,10 @@ function AccountPaywall({
             kind="secondary"
             label={t("paywall.checkAgain")}
             largestScale={1.6}
-            loading={check.isPending}
+            loading={subscription.checking}
             disabled={storeBusy}
             onPress={() =>
-              void checkSubscription((active) =>
+              void subscription.ask((active) =>
                 analytics.record("subscription_checked", { active }),
               )
             }
