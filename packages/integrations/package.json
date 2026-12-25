@@ -15,6 +15,7 @@
     "./mobile/error-context": "./src/mobile/error-reporting.ts",
     "./mobile/kept-on-device": "./src/mobile/kept-on-device.ts",
     "./mobile/start-reporting": "./src/mobile/start-reporting.ts",
+    "./provider": "./src/ui/provider.tsx",
     "./review": "./src/review/review.ts",
     "./review/local": "./src/review/local.ts",
     "./review/mobile": "./src/review/mobile.ts",

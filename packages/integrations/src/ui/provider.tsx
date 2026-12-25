@@ -10,7 +10,7 @@ interface RecordsScreens<ScreenName> {
 
 export function createIntegrationsContext<
   Integrations extends RecordsScreens<ScreenName>,
-  ScreenName,
+  ScreenName = never,
 >() {
   const IntegrationsContext = createContext<Integrations | undefined>(undefined);
 

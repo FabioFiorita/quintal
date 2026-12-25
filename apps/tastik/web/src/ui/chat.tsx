@@ -1,11 +1,11 @@
 import { cn } from "cn";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { Button } from "@quintal/ui/web";
 import { useBeats } from "./beats.ts";
 import { useShowLatest } from "./hooks/use-show-latest.ts";
 import { LoaderCircleIcon } from "./icons.ts";
 import { Tally } from "./tally.tsx";
+import { WaitingBar } from "./waiting-bar.tsx";
 
 export function Conversation({ children, changes }: { children: ReactNode; changes: string }) {
   const latest = useShowLatest(changes);
@@ -66,18 +66,7 @@ export function ThinkingBubble({
     <FromApp marked>
       <div role="status" className="grid gap-2.5 rounded-2xl rounded-tl-sm bg-muted px-3.5 py-3">
         <p className="text-sm font-medium">{title}</p>
-        <div
-          role="progressbar"
-          aria-label={title}
-          className="h-2 overflow-hidden rounded-full bg-background"
-        >
-          <motion.div
-            className="h-full rounded-full bg-selected"
-            initial={{ width: "0%" }}
-            animate={{ width: "94%" }}
-            transition={{ duration: (expected * 2) / 1000, ease: "easeOut" }}
-          />
-        </div>
+        <WaitingBar label={title} expected={expected} onMuted />
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <LoaderCircleIcon className="size-4 animate-spin text-selected" aria-hidden="true" />
           {steps[step] ?? title}
