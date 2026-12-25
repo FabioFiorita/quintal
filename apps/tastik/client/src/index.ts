@@ -77,8 +77,22 @@ export {
   type DuplicateListVariables,
 } from "./features/lists/duplicate-list.ts";
 export { sortedLists, visibleItems } from "@tastik/contracts";
-export { itemEdits, taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
+export { taggedWith, tagSections, type TagSection } from "./features/lists/items.ts";
 export { itemCopies } from "./features/lists/item-copies.ts";
+export {
+  itemChangesFrom,
+  itemDraft,
+  newItemDraft,
+  newItemFrom,
+  type ItemDraft,
+} from "./features/lists/item-draft.ts";
+export {
+  listChangesFrom,
+  listDraft,
+  newListFrom,
+  showsTotal,
+  type ListDraft,
+} from "./features/lists/list-draft.ts";
 export { isListWork } from "./features/lists/list-work.ts";
 export { placement, type Placement } from "./features/lists/manual-order.ts";
 export { listAsMarkdown } from "./features/lists/markdown.ts";
@@ -111,11 +125,7 @@ export {
   useUpdateItem,
   type UpdateItemVariables,
 } from "./features/lists/update-item.ts";
-export {
-  listEdits,
-  useUpdateList,
-  type UpdateListVariables,
-} from "./features/lists/update-list.ts";
+export { useUpdateList, type UpdateListVariables } from "./features/lists/update-list.ts";
 export {
   searchable,
   searchResultKey,

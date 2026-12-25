@@ -1,13 +1,5 @@
-import { useV4ActiveLists } from "@tastik/client";
-import {
-  listKinds,
-  listSettingsFor,
-  newListDefaults,
-  type ListColor,
-  type ListDetail,
-  type ListIcon,
-  type ListKind,
-} from "@tastik/contracts";
+import { listDraft, showsTotal, useV4ActiveLists, type ListDraft } from "@tastik/client";
+import { listKinds, listSettingsFor, type ListDetail } from "@tastik/contracts";
 import { useState } from "react";
 import { Choice, SwitchRow, Text, TextField, useLanguage } from "../../ui/index.ts";
 import { ListMarkFields } from "./mark-fields.tsx";
@@ -15,45 +7,19 @@ import { validName } from "./problems.ts";
 
 export function useListFields(list?: ListDetail) {
   const free = useV4ActiveLists().data;
-  const [name, setName] = useState(list?.name ?? "");
+  const [draft, setDraft] = useState(() => listDraft(list));
   const [invalidName, setInvalidName] = useState(false);
-  const [kind, setKind] = useState<ListKind>(list?.kind ?? "simple");
-  const [icon, setIcon] = useState<ListIcon>(list?.icon ?? newListDefaults.icon);
-  const [color, setColor] = useState<ListColor>(list?.color ?? newListDefaults.color);
-  const [hideCheckboxes, setHideCheckboxes] = useState(
-    list?.hideCheckboxes ?? newListDefaults.hideCheckboxes,
-  );
-  const [chosenShowTotal, setShowTotal] = useState<boolean | null>(
-    list && listSettingsFor(list.kind).showTotal ? list.showTotal : null,
-  );
-  const applies = listSettingsFor(kind);
   return {
     free: Boolean(free && list?.role !== "editor"),
-    name,
+    draft,
     invalidName,
-    setName: (value: string) => {
-      setName(value);
-      if (invalidName && validName(value)) setInvalidName(false);
+    change: (changes: Partial<ListDraft>) => {
+      setDraft((current) => ({ ...current, ...changes }));
+      if (changes.name !== undefined && validName(changes.name)) setInvalidName(false);
     },
-    validateName() {
-      const valid = validName(name);
-      setInvalidName(!valid);
-      return valid;
-    },
-    kind,
-    setKind,
-    icon,
-    setIcon,
-    color,
-    setColor,
-    hideCheckboxes,
-    setHideCheckboxes,
-    showTotal: chosenShowTotal ?? applies.showsTotalWhenNew,
-    setShowTotal,
-    applies,
-    newListSettings: {
-      hideCheckboxes: applies.hideCheckboxes ? hideCheckboxes : undefined,
-      showTotal: applies.showTotal ? (chosenShowTotal ?? undefined) : undefined,
+    checked<Fields>(read: { readonly success: boolean; readonly data?: Fields }) {
+      setInvalidName(!read.success);
+      return read.data;
     },
   };
 }
@@ -72,43 +38,45 @@ export function ListFields({
   kindNote: string;
 }) {
   const { t } = useLanguage();
+  const { draft, change } = fields;
+  const applies = listSettingsFor(draft.kind);
   return (
     <>
       <TextField
         label={t("lists.name")}
-        value={fields.name}
-        onChange={fields.setName}
+        value={draft.name}
+        onChange={(name) => change({ name })}
         placeholder={namePlaceholder}
         error={fields.invalidName ? t("lists.invalidName") : nameProblem}
       />
       <Text variant="label">{t("try.kinds")}</Text>
       <Choice
         label={t("try.kinds")}
-        value={fields.kind}
-        onChange={fields.setKind}
+        value={draft.kind}
+        onChange={(kind) => change({ kind })}
         options={listKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
       />
       <Text variant="quiet">{kindNote}</Text>
       {fields.free ? null : (
         <ListMarkFields
-          icon={fields.icon}
-          color={fields.color}
-          onIconChange={fields.setIcon}
-          onColorChange={fields.setColor}
+          icon={draft.icon}
+          color={draft.color}
+          onIconChange={(icon) => change({ icon })}
+          onColorChange={(color) => change({ color })}
         />
       )}
-      {fields.applies.hideCheckboxes ? (
+      {applies.hideCheckboxes ? (
         <SwitchRow
           label={t("editList.hideCheckboxes")}
-          value={fields.hideCheckboxes}
-          onChange={fields.setHideCheckboxes}
+          value={draft.hideCheckboxes}
+          onChange={(hideCheckboxes) => change({ hideCheckboxes })}
         />
       ) : null}
-      {fields.applies.showTotal ? (
+      {applies.showTotal ? (
         <SwitchRow
           label={t("editList.showTotal")}
-          value={fields.showTotal}
-          onChange={fields.setShowTotal}
+          value={showsTotal(draft)}
+          onChange={(showTotal) => change({ showTotal })}
         />
       ) : null}
     </>

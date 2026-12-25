@@ -1,4 +1,4 @@
-import { useCreateList, useListChat, useNewId } from "@tastik/client";
+import { newListFrom, useCreateList, useListChat, useNewId } from "@tastik/client";
 import type { ListKind } from "@tastik/contracts";
 import { useRouter } from "expo-router";
 import { useState, type ReactNode } from "react";
@@ -30,7 +30,7 @@ export function NewListScreen() {
   const createList = useCreateList();
   const chat = useListChat();
   const message = useListMessage();
-  const typed = [fields.name, message.text].some((text) => text.trim() !== "");
+  const typed = [fields.draft.name, message.text].some((text) => text.trim() !== "");
   const allowLeaving = useDiscardChanges(
     (typed || chat.bubbles.length > 0) && !createList.isPending && !chat.creating,
   );
@@ -86,20 +86,9 @@ function NameList({
 
   function create() {
     if (createList.isPending) return;
-    const valid = fields.validateName();
-    if (!valid) return form.invalid();
-    form.save(
-      createList,
-      {
-        id: newId(),
-        name: valid,
-        kind: fields.kind,
-        icon: fields.icon,
-        color: fields.color,
-        ...fields.newListSettings,
-      },
-      onCreated,
-    );
+    const list = fields.checked(newListFrom(fields.draft));
+    if (!list) return form.invalid();
+    form.save(createList, { id: newId(), ...list }, onCreated);
   }
 
   return (
@@ -109,7 +98,7 @@ function NameList({
         fields={fields}
         nameProblem={form.problem}
         namePlaceholder={t("lists.namePlaceholder")}
-        kindNote={t(`lists.kindHint.${fields.kind}`)}
+        kindNote={t(`lists.kindHint.${fields.draft.kind}`)}
       />
       <MainAction label={t("listForm.create")} onPress={create} loading={createList.isPending} />
     </ActionScreen>

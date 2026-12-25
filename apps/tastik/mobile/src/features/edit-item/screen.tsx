@@ -1,5 +1,4 @@
 import {
-  itemEdits,
   refusedWith,
   useEditConflict,
   useList,
@@ -31,7 +30,7 @@ import { ItemAttachments } from "./attachments.tsx";
 import { TagField } from "../tags/tag-field.tsx";
 import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { changeProblem } from "../lists/problems.ts";
-import { draftFields, draftOf, type DraftProblem, type ItemDraft } from "./draft.ts";
+import { changesTyped, typedDraft, type DraftProblem, type TypedDraft } from "./draft.ts";
 
 export function EditItemScreen({ listId, itemId }: { listId: string; itemId: string }) {
   const { t } = useLanguage();
@@ -84,13 +83,13 @@ function ItemFields({
 }: {
   listId: string;
   tags: readonly Tag[];
-  draft: ItemDraft;
+  draft: TypedDraft;
   listKind: ListKind;
   problem?: DraftProblem;
-  onChange: (draft: ItemDraft) => void;
+  onChange: (draft: TypedDraft) => void;
 }) {
   const { t } = useLanguage();
-  const set = (changes: Partial<ItemDraft>) => onChange({ ...draft, ...changes });
+  const set = (changes: Partial<TypedDraft>) => onChange({ ...draft, ...changes });
   const errorFor = (field: DraftProblem) => (problem === field ? t(problemKeys[field]) : undefined);
   return (
     <>
@@ -218,11 +217,11 @@ function ItemEditor({
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
-  const [draft, setDraft] = useState(() => draftOf(item, locale));
+  const [draft, setDraft] = useState(() => typedDraft(item, locale));
   const changed = useChanged(draft);
   const [original] = useState(item);
   const form = useSaveForm({ conflict, problemText: (error) => changeProblem(t, error) });
-  const fields = draftFields(draft, locale);
+  const changes = changesTyped(original, draft, locale);
   const allowLeaving = useDiscardChanges(changed && !updateItem.isPending);
   const menu = useItemMenu(item, {
     onDelete: () => {
@@ -237,8 +236,7 @@ function ItemEditor({
   }
 
   function save() {
-    if (typeof fields === "string") return form.invalid();
-    const changes = itemEdits(original, fields);
+    if (typeof changes === "string") return form.invalid();
     const edit = { listId: item.listId, itemId: item.id, changes };
     if (changes.version === undefined) {
       updateItem.mutate(edit);
@@ -258,7 +256,7 @@ function ItemEditor({
           tags={tags}
           draft={draft}
           listKind={listKind}
-          problem={form.failedSaves > 0 && typeof fields === "string" ? fields : undefined}
+          problem={form.failedSaves > 0 && typeof changes === "string" ? changes : undefined}
           onChange={setDraft}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />

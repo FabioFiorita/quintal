@@ -1,6 +1,6 @@
 import { costOf, isDone, listTotal, type ItemValues } from "../lists/items.pure.ts";
 import { visibleItems } from "../lists/order.pure.ts";
-import { stages } from "../lists/stages.pure.ts";
+import { byStage } from "../lists/stages.pure.ts";
 
 export const widgetLimits = { lists: 100, itemsPerList: 16 } as const;
 
@@ -35,12 +35,6 @@ function widgetItem(item: ItemSource) {
   }
 }
 
-function byStage(items: readonly ItemSource[]) {
-  return stages.flatMap((stage) =>
-    items.filter((item) => item.kind === "kanban" && item.stage === stage),
-  );
-}
-
 export function widgetList<Kind extends string, Icon extends string, Color extends string>(
   list: ListSource<Kind, Icon, Color>,
   items: readonly ItemSource[],
@@ -48,7 +42,7 @@ export function widgetList<Kind extends string, Icon extends string, Color exten
   readOnly: boolean,
 ) {
   const visible = visibleItems(items, preferences);
-  const shown = list.kind === "kanban" ? byStage(visible) : visible;
+  const shown = list.kind === "kanban" ? byStage(visible).flatMap(({ items }) => items) : visible;
   return {
     id: list.id,
     name: list.name,

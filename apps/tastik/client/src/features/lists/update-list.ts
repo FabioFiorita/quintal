@@ -22,18 +22,6 @@ export interface UpdateListVariables {
   readonly changes: UpdateList;
 }
 
-export function listEdits(editing: ListDetail, next: UpdateList): UpdateList {
-  const changed = <Value>(after: Value, before: Value) => (after === before ? undefined : after);
-  return {
-    name: changed(next.name, editing.name),
-    kind: changed(next.kind, editing.kind),
-    icon: changed(next.icon, editing.icon),
-    color: changed(next.color, editing.color),
-    hideCheckboxes: changed(next.hideCheckboxes, editing.hideCheckboxes),
-    showTotal: changed(next.showTotal, editing.showTotal),
-  };
-}
-
 function convertedItems(detail: ListDetail, kind: ListKind | undefined): ListDetail {
   if (kind === undefined || kind === detail.kind || kind === "multi") return detail;
   return counted({ ...detail, items: detail.items.map((item) => withKind(item, kind)) });

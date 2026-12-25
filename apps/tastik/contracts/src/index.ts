@@ -167,6 +167,7 @@ export {
 export { accentedLetters, searchText } from "./lists/search-text.pure.ts";
 export { compareNames, nameKey, sameName, sortedLists, visibleItems } from "./lists/order.pure.ts";
 export {
+  byStage,
   stageAfter,
   stageColumns,
   stages,

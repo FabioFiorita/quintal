@@ -1,7 +1,7 @@
 import {
+  byStage,
   isDone,
   listTotal,
-  stages,
   type Item,
   type ListDetail,
   type Stage,
@@ -57,8 +57,7 @@ export function listAsMarkdown(list: ListDetail, t: Translate, locale: Locale): 
   const items = visibleItems(list.items, list.preferences);
   const blocks = [[`# ${list.name}`]];
   if (list.kind === "kanban") {
-    for (const stage of stages) {
-      const cards = items.filter((item) => item.kind === "kanban" && item.stage === stage);
+    for (const { stage, items: cards } of byStage(items)) {
       if (cards.length === 0) continue;
       blocks.push([`## ${wording.stages[stage]}`]);
       blocks.push(cards.flatMap((card) => itemLines(card, list, wording, true)));
