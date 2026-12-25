@@ -30,7 +30,7 @@ function TakeAsNeededForm({ medicine }: { medicine: Medicine }) {
   const [invalid, setInvalid] = useState(false);
   const context = doseVerb(medicine.form);
   const person = useOtherPerson(medicine.personId)?.label;
-  const unit = medicine.unit === "count" ? null : t(`unit.${medicine.unit}`);
+  const unit = medicine.unit === "count" ? null : t(`widget.unit.${medicine.unit}`);
 
   function question() {
     if (person === undefined) {

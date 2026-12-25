@@ -20,8 +20,10 @@ const route = createRoute({
 
 export const getReportPdfRoute = medicineRoutes("generate").openapi(route, async (context) => {
   const query = context.req.valid("query");
-  const { fileName, bytes } = await readReportPdf(context.var.medicines, query, (key, values) =>
-    translator(query.language)(key, values),
+  const { fileName, bytes } = await readReportPdf(
+    context.var.medicines,
+    query,
+    translator(query.language),
   );
   return context.body(bytes, 200, {
     "content-type": "application/pdf",

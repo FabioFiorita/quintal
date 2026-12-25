@@ -1,6 +1,5 @@
 import type { WidgetMedicine } from "@capshug/contracts";
-import { isRunningLow, runsOut } from "@capshug/contracts/rules";
-import { stockUnitOf } from "../medicines/amount.pure.ts";
+import { isRunningLow, runsOut, stockUnitOf } from "@capshug/contracts/rules";
 import { listMedicines, otherNames, type MedicinesContext } from "../medicines/domain.ts";
 
 export async function readWidgetMedicines(context: MedicinesContext): Promise<WidgetMedicine[]> {

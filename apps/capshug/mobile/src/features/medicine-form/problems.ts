@@ -1,6 +1,6 @@
 import { limits } from "@capshug/contracts";
+import { formatAmount } from "@capshug/i18n/medicine-words";
 import type { Locale, Translate } from "@capshug/i18n";
-import { formatAmount } from "../medicines/amounts.ts";
 import { scheduleProblem } from "../medicines/problems.ts";
 import type { FieldProblem, Problems } from "./draft.ts";
 

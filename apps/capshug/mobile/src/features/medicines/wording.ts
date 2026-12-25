@@ -1,51 +1,21 @@
-import {
-  boxesOf,
-  runsOut,
-  type Medicine,
-  type RunsOut,
-  type ScheduleInput,
-} from "@capshug/contracts";
+import { boxesOf, runsOut, type Medicine } from "@capshug/contracts";
 import type { Locale, Translate } from "@capshug/i18n";
-import { formatAmount, shownStock } from "./amounts.ts";
-import { calendarDay, weekdayName, writeTime } from "@capshug/i18n/dates";
+import { amountWord, amountWords, formatAmount, runsOutText } from "@capshug/i18n/medicine-words";
+import { shownStock } from "./amounts.ts";
+import { calendarDay, writeTime } from "@capshug/i18n/dates";
 import { localDate, wallTimeIn } from "../../ui/dates.ts";
 import { courseEndOf, type CourseEnd } from "./course.ts";
 
-function unitWord(t: Translate, unit: Exclude<Medicine["unit"], "count">, amount: number) {
-  if (amount === 1 && (unit === "puff" || unit === "drop" || unit === "spray" || unit === "iu")) {
-    return t(`unit.${unit}One`);
-  }
-  return t(`unit.${unit}`);
-}
-
-export function quantityText(t: Translate, locale: Locale, amount: number, unit: Medicine["unit"]) {
-  const number = formatAmount(amount, locale);
-  return unit === "count" ? number : `${number} ${unitWord(t, unit, amount)}`;
-}
-
-export function moreBoxesText(t: Translate, count: number) {
-  return count === 1
-    ? t("medicines.moreBoxesOne")
-    : t("medicines.moreBoxesMany", { number: count });
-}
-
 type Shape = Pick<Medicine, "form" | "unit">;
 
-const countedForms = ["capsule", "pill", "injection", "patch", "suppository"] as const;
-
-function isCountedForm(form: Medicine["form"]): form is (typeof countedForms)[number] {
-  return countedForms.some((counted) => counted === form);
+export function quantityText(t: Translate, locale: Locale, amount: number, shape: Shape) {
+  return shape.unit === "count"
+    ? formatAmount(amount, locale)
+    : amountWords(t, locale, amount, shape);
 }
 
 export function countedIn(t: Translate, locale: Locale, shape: Shape) {
   return amountWord(t, locale, 2, shape);
-}
-
-function amountWord(t: Translate, locale: Locale, amount: number, { form, unit }: Shape) {
-  if (unit !== "count") return unitWord(t, unit, amount);
-  const one = locale === "pt-BR" ? amount < 2 : amount === 1;
-  const noun = isCountedForm(form) ? form : "unit";
-  return one ? t(`reportPdf.${noun}One`) : t(`reportPdf.${noun}`);
 }
 
 export function leftText(t: Translate, locale: Locale, stock: number, shape: Shape) {
@@ -69,19 +39,6 @@ function amountLeftText(
     total: formatAmount(shownStock(box), locale),
     unit: amountWord(t, locale, box, medicine),
   });
-}
-
-function runsOutText(t: Translate, runsOut: RunsOut) {
-  switch (runsOut.kind) {
-    case "ranOut":
-      return t("medicines.ranOut");
-    case "today":
-      return t("medicines.runsOutToday");
-    case "tomorrow":
-      return t("medicines.runsOutTomorrow");
-    case "inDays":
-      return t("medicines.runsOutInDays", { days: runsOut.days });
-  }
 }
 
 function courseEndText(t: Translate, locale: Locale, end: CourseEnd) {
@@ -109,13 +66,13 @@ export function howMuchLabel(
       | "courseEnd.stopAtMuch";
   },
 ) {
-  return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`unit.${unit}`) });
+  return unit === "count" ? t(keys.many) : t(keys.much, { unit: t(`widget.unit.${unit}`) });
 }
 
 export function doseLabel(t: Translate, unit: Medicine["unit"]) {
   return unit === "count"
     ? t("schedule.dose")
-    : t("schedule.doseIn", { unit: unitWord(t, unit, 2) });
+    : t("schedule.doseIn", { unit: t(`widget.unit.${unit}`) });
 }
 
 export function pausedText(
@@ -161,73 +118,4 @@ export function statusText(
   }
   const end = courseEndOf(medicine, today, timeZone);
   return end ? courseEndText(t, locale, end) : null;
-}
-
-export function doseAmountText(t: Translate, locale: Locale, amount: number, shape: Shape) {
-  if (shape.unit !== "count") return quantityText(t, locale, amount, shape.unit);
-  return `${formatAmount(amount, locale)} ${amountWord(t, locale, amount, shape)}`;
-}
-
-export function listText(t: Translate, items: readonly string[]) {
-  if (items.length <= 1) return items.join("");
-  return t("reportPdf.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
-}
-
-type TimesSchedule = Extract<ScheduleInput, { kind: "times" }>;
-
-export function repeatText(t: Translate, locale: Locale, schedule: TimesSchedule) {
-  let text: string =
-    schedule.every === 1
-      ? t(`reportPdf.every.${schedule.unit}`)
-      : t(`reportPdf.every.${schedule.unit}s`, { every: schedule.every });
-  if (schedule.weekdays) {
-    const days = listText(
-      t,
-      schedule.weekdays.map((day) => weekdayName(locale, day, "short")),
-    );
-    text = t("reportPdf.onWeekdays", { schedule: text, days });
-  }
-  if (!schedule.cycle) return text;
-  const { onDays, offDays } = schedule.cycle;
-  return onDays === 1
-    ? t("reportPdf.cycleOne", { schedule: text, offDays })
-    : t("reportPdf.cycleMany", { schedule: text, onDays, offDays });
-}
-
-export function scheduleText(
-  t: Translate,
-  locale: Locale,
-  writeClock: (time: string) => string,
-  schedule: ScheduleInput,
-  medicine: Pick<Medicine, "form" | "unit">,
-) {
-  const at = (time: string, amount: number) =>
-    `${writeClock(time)} (${doseAmountText(t, locale, amount, medicine)})`;
-  const label = schedule.label ? ` — ${schedule.label}` : "";
-  switch (schedule.kind) {
-    case "times": {
-      const times = listText(
-        t,
-        schedule.times.map(({ time, amount }) => at(time, amount)),
-      );
-      return `${t("reportPdf.atTimes", { schedule: repeatText(t, locale, schedule), times })}${label}`;
-    }
-    case "interval": {
-      const first = at(schedule.first.time, schedule.first.amount);
-      const text =
-        schedule.everyHours === 1
-          ? t("reportPdf.intervalOne", { first })
-          : t("reportPdf.intervalMany", { hours: schedule.everyHours, first });
-      return `${text}${label}`;
-    }
-    case "after_last": {
-      const text =
-        schedule.everyHours === 1
-          ? t("reportPdf.afterLastOne")
-          : t("reportPdf.afterLastMany", { hours: schedule.everyHours });
-      return `${text} (${doseAmountText(t, locale, schedule.first.amount, medicine)})${label}`;
-    }
-    case "as_needed":
-      return `${t("schedule.kind.as_needed")}${label}`;
-  }
 }

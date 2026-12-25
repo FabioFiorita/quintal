@@ -5,10 +5,6 @@ export function readPriceCents(text: string, locale: string) {
   return amount === null ? null : Math.round(amount * 100);
 }
 
-export function formatAmount(value: number, locale: string) {
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 3 }).format(value);
-}
-
 export function shownStock(stock: number) {
   return Math.round(stock * 100) / 100;
 }

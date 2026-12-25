@@ -7,26 +7,21 @@ import {
   type DoseVerb,
   type PushData,
 } from "@capshug/contracts";
+import type { Translate } from "@capshug/i18n";
 import { writeTime } from "@capshug/i18n/dates";
+import { amountWords, listText } from "@capshug/i18n/medicine-words";
 import type { PushMessage } from "../../integrations/push/messages.ts";
-import { amountWords } from "../medicines/amount.pure.ts";
 import {
   interruptionLevel,
   type DueNotice,
   type NoticeGroup,
   type ReminderDevice,
-  type Translate,
 } from "./notices.pure.ts";
 
 function names(notices: readonly { name: string }[]) {
   return [...new Set(notices.map(({ name }) => name))].sort((a, b) =>
     a.localeCompare(b, undefined, { sensitivity: "base" }),
   );
-}
-
-function listed(t: Translate, items: readonly string[]) {
-  if (items.length < 2) return items.join("");
-  return t("reminders.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
 }
 
 function doseTime(dueAt: string, timeZone: string, { language }: ReminderDevice) {
@@ -71,11 +66,9 @@ export function doseNotice(
                 time: doseTime(group.dueAt, only.timeZone, device),
                 context: verb,
               })
-            : t(group.person === null ? "reminders.doseOne" : "reminders.amountOf", {
-                amount: amountOf(only),
-                name: only.name,
-                context: verb,
-              }),
+            : group.person === null
+              ? t("reminders.doseOne", { amount: amountOf(only), name: only.name, context: verb })
+              : t("reminders.amountOf", { amount: amountOf(only), name: only.name }),
         ]
       : notices
           .toSorted((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }))
@@ -136,7 +129,7 @@ export function lowStockNotice(
     kind: "alert",
     token: device.pushToken,
     title: lowStockTitle(t, one ? only : null, person),
-    body: one ? null : listed(t, all),
+    body: one ? null : listText(t, all),
     level: "time-sensitive",
     category: null,
     data: { kind: "low_stock", medicineIds: medicines.map(({ id }) => id) },

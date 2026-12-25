@@ -1,4 +1,5 @@
 import { isRunningLow, type Medicine } from "@capshug/contracts";
+import { moreBoxesText } from "@capshug/i18n/medicine-words";
 import { Pressable, View } from "react-native";
 import {
   AmountText,
@@ -17,7 +18,7 @@ import {
 import type { MedicineActions } from "./actions.ts";
 import { useOtherPerson } from "../people/people.ts";
 import { packOf } from "./pack.ts";
-import { moreBoxesText, statusText, stockWords, type StockWords } from "./wording.ts";
+import { statusText, stockWords, type StockWords } from "./wording.ts";
 
 function PackPicture({
   medicine,

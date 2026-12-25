@@ -3,13 +3,14 @@
 import { doseVerb } from "@capshug/contracts/rules";
 import { translator, type Locale } from "@capshug/i18n";
 import { writeTime } from "@capshug/i18n/dates";
+import { amountWords } from "@capshug/i18n/medicine-words";
 import { useLoop } from "@quintal/landing/web";
 
 export function ReminderDemo({ locale }: { locale: Locale }) {
   const t = translator(locale);
   const clock = (time: string) => writeTime(locale, time, null);
   const { ref, step } = useLoop<HTMLDivElement>(5, 1500);
-  const pill = `1 ${t("reportPdf.pillOne")}`;
+  const pill = amountWords(t, locale, 1, { form: "pill", unit: "count" });
   const verb = doseVerb("pill", "pill");
   const losartan = t("try.daily.name");
   const metformin = t("remind.medicine");

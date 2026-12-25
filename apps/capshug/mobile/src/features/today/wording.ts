@@ -6,10 +6,10 @@ import {
   type DoseVerb,
   type Medicine,
 } from "@capshug/contracts";
+import { formatAmount } from "@capshug/i18n/medicine-words";
 import type { Locale, Translate } from "@capshug/i18n";
 import { weekdayName } from "@capshug/i18n/dates";
 import { localDate, wallTimeIn, writeDay } from "../../ui/dates.ts";
-import { formatAmount } from "../medicines/amounts.ts";
 import { quantityText } from "../medicines/wording.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import type { LaterGroup } from "./plan.ts";
@@ -51,7 +51,7 @@ export function nextDoseText(
 }
 
 function amountText(t: Translate, locale: Locale, dose: Dose, medicine: Medicine) {
-  if (medicine.unit !== "count") return quantityText(t, locale, dose.amount, medicine.unit);
+  if (medicine.unit !== "count") return quantityText(t, locale, dose.amount, medicine);
   return dose.amount === 1
     ? null
     : t("today.atOnce", { amount: formatAmount(dose.amount, locale) });

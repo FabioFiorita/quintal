@@ -1,83 +1,11 @@
-import type {
-  DoseVerb,
-  Report,
-  ReportMedicine,
-  ReportPeriod,
-  RepeatUnit,
-  Schedule,
-} from "@capshug/contracts";
+import type { DoseVerb, Report, ReportMedicine } from "@capshug/contracts";
 import { doseVerb } from "@capshug/contracts/rules";
-import { weekdayName } from "@capshug/i18n/dates";
-import type { Locale } from "@quintal/i18n/locales";
-import { amountWords, type AmountWording } from "../medicines/amount.pure.ts";
+import type { Locale, Translate } from "@capshug/i18n";
+import { scheduleText } from "@capshug/i18n/medicine-words";
 import { a4, pdfBytes, textWidth, wrapText, type PdfFont, type PdfMark } from "./pdf.pure.ts";
 
-export type ReportPdfWording =
-  | "reportPdf.fileName"
-  | "reportPdf.title"
-  | `reportPdf.period.${ReportPeriod}`
-  | "reportPdf.range"
-  | "reportPdf.countsFrom"
-  | "reportPdf.summary"
-  | "reportPdf.onTimeOne"
-  | "reportPdf.onTimeMany"
-  | "reportPdf.noDoses"
-  | "reportPdf.onTime"
-  | "reportPdf.late"
-  | "reportPdf.missed"
-  | "reportPdf.skipped"
-  | "reportPdf.asNeeded"
-  | "reportPdf.byMedicine"
-  | "reportPdf.noMedicines"
-  | "reportPdf.medicine"
-  | "reportPdf.share"
-  | "reportPdf.archived"
-  | "reportPdf.takenAsNeededOne"
-  | "reportPdf.takenAsNeededMany"
-  | "reportPdf.page"
-  | "reportPdf.list"
-  | AmountWording
-  | `reportPdf.every.${RepeatUnit}`
-  | `reportPdf.every.${RepeatUnit}s`
-  | "reportPdf.onWeekdays"
-  | "reportPdf.cycleOne"
-  | "reportPdf.cycleMany"
-  | "reportPdf.atTimes"
-  | "reportPdf.intervalOne"
-  | "reportPdf.intervalMany"
-  | "reportPdf.afterLastOne"
-  | "reportPdf.afterLastMany"
-  | "schedule.kind.as_needed";
-
-const blankValues = {
-  period: "",
-  from: "",
-  to: "",
-  percent: "",
-  onTime: "",
-  total: "",
-  times: "",
-  page: "",
-  pages: "",
-  rest: "",
-  last: "",
-  every: "",
-  schedule: "",
-  days: "",
-  onDays: "",
-  offDays: "",
-  hours: "",
-  first: "",
-};
-
-type ReportPdfValues = Record<keyof typeof blankValues, string | number> & {
-  context?: DoseVerb;
-};
-
-export type TranslateReportPdf = (key: ReportPdfWording, values: ReportPdfValues) => string;
-
 interface Wording {
-  t: (key: ReportPdfWording, values?: Partial<ReportPdfValues>) => string;
+  t: Translate;
   language: Locale;
   verb: DoseVerb;
 }
@@ -87,77 +15,10 @@ const dateFormats: Record<Locale, Intl.DateTimeFormatOptions> = {
   "pt-BR": { day: "2-digit", month: "2-digit", year: "numeric" },
 };
 
-function listed({ t }: Wording, items: readonly string[]) {
-  if (items.length <= 1) return items.join("");
-  return t("reportPdf.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
-}
-
 function formatDate({ language }: Wording, date: string) {
   return new Intl.DateTimeFormat(language, { ...dateFormats[language], timeZone: "UTC" }).format(
     Date.parse(`${date}T00:00:00Z`),
   );
-}
-
-function amountOf(
-  { t, language }: Wording,
-  amount: number,
-  medicine: Pick<ReportMedicine, "form" | "unit">,
-) {
-  return amountWords(t, language, amount, medicine);
-}
-
-function scheduleWords(
-  wording: Wording,
-  schedule: Schedule,
-  medicine: Pick<ReportMedicine, "form" | "unit">,
-) {
-  const { t } = wording;
-  const at = (time: string, amount: number) => `${time} (${amountOf(wording, amount, medicine)})`;
-  const label = schedule.label ? ` — ${schedule.label}` : "";
-  switch (schedule.kind) {
-    case "times": {
-      let text =
-        schedule.every === 1
-          ? t(`reportPdf.every.${schedule.unit}`)
-          : t(`reportPdf.every.${schedule.unit}s`, { every: schedule.every });
-      if (schedule.weekdays) {
-        const days = listed(
-          wording,
-          schedule.weekdays.map((day) => weekdayName(wording.language, day, "short")),
-        );
-        text = t("reportPdf.onWeekdays", { schedule: text, days });
-      }
-      if (schedule.cycle) {
-        const { onDays, offDays } = schedule.cycle;
-        text =
-          onDays === 1
-            ? t("reportPdf.cycleOne", { schedule: text, offDays })
-            : t("reportPdf.cycleMany", { schedule: text, onDays, offDays });
-      }
-      const times = listed(
-        wording,
-        schedule.times.map(({ time, amount }) => at(time, amount)),
-      );
-      return `${t("reportPdf.atTimes", { schedule: text, times })}${label}`;
-    }
-    case "interval": {
-      const first = at(schedule.first.time, schedule.first.amount);
-      const text =
-        schedule.everyHours === 1
-          ? t("reportPdf.intervalOne", { first })
-          : t("reportPdf.intervalMany", { hours: schedule.everyHours, first });
-      return `${text}${label}`;
-    }
-    case "after_last": {
-      const text =
-        schedule.everyHours === 1
-          ? t("reportPdf.afterLastOne")
-          : t("reportPdf.afterLastMany", { hours: schedule.everyHours });
-      return `${text} (${amountOf(wording, schedule.first.amount, medicine)})${label}`;
-    }
-    case "as_needed":
-      return `${t("schedule.kind.as_needed")}${label}`;
-  }
 }
 
 const margin = 48;
@@ -288,11 +149,13 @@ function tableHeader(layout: Layout, { t, verb }: Wording) {
 }
 
 function medicineRow(layout: Layout, wording: Wording, medicine: ReportMedicine) {
-  const { t } = wording;
+  const { t, language } = wording;
   const title = medicine.strength ? `${medicine.name} ${medicine.strength}` : medicine.name;
   const names = wrapText(title, nameWidth, nameSize, "bold");
   const details = [
-    ...medicine.schedules.map((schedule) => scheduleWords(wording, schedule, medicine)),
+    ...medicine.schedules.map((schedule) =>
+      scheduleText(t, language, (time) => time, schedule, medicine),
+    ),
     ...(medicine.asNeeded === 1
       ? [t("reportPdf.takenAsNeededOne", { context: doseVerb(medicine.form) })]
       : []),
@@ -348,15 +211,15 @@ function onTimeLine({ t, verb }: Wording, { onTimePercent, onTime, total }: Repo
 export function reportPdf(
   report: Report,
   language: Locale,
-  translate: TranslateReportPdf,
+  t: Translate,
   personName: string | null = null,
 ): ReportPdf {
   const wording: Wording = {
-    t: (key, values = {}) => translate(key, { ...blankValues, ...values }),
+    t,
     language,
     verb: doseVerb(...report.byMedicine.filter(({ total }) => total > 0).map(({ form }) => form)),
   };
-  const { t, verb } = wording;
+  const { verb } = wording;
   const title = t("reportPdf.title");
   const layout = new Layout();
   const { outcomes } = report;

@@ -1,5 +1,6 @@
 import { useIsOffline, useNewId } from "@capshug/client";
 import { limits } from "@capshug/contracts";
+import { formatAmount, listText } from "@capshug/i18n/medicine-words";
 import { useMessage } from "@quintal/integrations/speech/message";
 import { weekdayName } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
@@ -24,8 +25,6 @@ import {
   useLanguage,
   type ChatAction,
 } from "../../ui/index.ts";
-import { formatAmount } from "../medicines/amounts.ts";
-import { listText } from "../medicines/wording.ts";
 import { QuestionAnswers } from "./chat-answers.tsx";
 import { AddedCard, MedicineCards } from "./chat-card.tsx";
 import { typedNumber, withAmount, withStock, withTimes, withWeekdays } from "./chat.ts";

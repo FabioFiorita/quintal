@@ -179,7 +179,7 @@ function EditRefillForm({
         medicine.stock === null
           ? null
           : t("editRefill.deleteStock", {
-              amount: quantityText(t, locale, shownStock(refill.quantity), medicine.unit),
+              amount: quantityText(t, locale, shownStock(refill.quantity), medicine),
             }),
         t("history.cannotUndo"),
       ]

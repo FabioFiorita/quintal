@@ -35,7 +35,7 @@ async function pagesOf(bytes: Uint8Array) {
 }
 
 function pdfIn(language: Locale, report: Report) {
-  return reportPdf(report, language, (key, values) => translator(language)(key, values)).bytes;
+  return reportPdf(report, language, translator(language)).bytes;
 }
 
 function reportWith(medicines: ReportMedicineFacts[]) {

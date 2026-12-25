@@ -16,20 +16,6 @@ export const namesToSettle: readonly { name: string; files: readonly string[] }[
     ],
   },
   {
-    name: "moreBoxesText",
-    files: [
-      "apps/capshug/mobile/src/features/medicines/wording.ts",
-      "apps/capshug/site/src/features/packs/stock.ts",
-    ],
-  },
-  {
-    name: "runsOutText",
-    files: [
-      "apps/capshug/mobile/src/features/medicines/wording.ts",
-      "apps/capshug/site/src/features/packs/stock.ts",
-    ],
-  },
-  {
     name: "attachProblem",
     files: [
       "apps/tastik/mobile/src/features/edit-item/attachments.tsx",

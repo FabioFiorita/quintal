@@ -10,7 +10,6 @@ import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
 import { remindersStop, type RemindersStop } from "./plan-ended.ts";
 import { readReceipts, sendPushes, type PushContext } from "./push.ts";
 import {
-  blankReminderValues,
   deliveryId,
   endsTomorrow,
   followUpAt,
@@ -24,7 +23,6 @@ import {
   type DueNotice,
   type NoticeGroup,
   type ReminderDevice,
-  type Translate,
 } from "./notices.pure.ts";
 import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 
@@ -50,11 +48,6 @@ export interface Outgoing extends Delivery {
 export type DeliveryContext = PushContext & {
   reminders: Pick<ReminderStore, "claim" | "recordTickets">;
 };
-
-function translate(device: ReminderDevice): Translate {
-  return (key, values = {}) =>
-    translator(device.language)(key, { ...blankReminderValues, ...values });
-}
 
 export async function claimAndSend(context: DeliveryContext, outgoing: Outgoing[], now: string) {
   if (outgoing.length === 0) return;
@@ -114,7 +107,7 @@ async function accountNotices(
         kind: group.kind === "follow_up" ? "doses_follow_up" : "doses_due",
         key: group.key,
         message: doseNotice(
-          translate(device),
+          translator(device.language),
           group,
           notices,
           device,
@@ -194,7 +187,7 @@ async function dailyNotices(
   if (await confirmedLapsed(context.subscriptions, person.accountId)) return [];
   const today = localDateOf(now, person.timeZone);
   return devices.flatMap((device): Outgoing[] => {
-    const t = translate(device);
+    const t = translator(device.language);
     const base = { deviceId: device.id, accountId: person.accountId };
     return [
       ...(low.length > 0

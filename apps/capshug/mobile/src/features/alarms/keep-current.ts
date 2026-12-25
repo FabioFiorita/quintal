@@ -15,6 +15,7 @@ import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-
 import { localDate } from "../../ui/dates.ts";
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import { requiresSubscription } from "@quintal/subscriptions/client";
+import { listText } from "@capshug/i18n/medicine-words";
 import { onScheduleChange } from "../reminders/schedule-changes.ts";
 import { alarmHorizonDays, coveredDoses, planAlarms, type PlannedAlarm } from "./plan.ts";
 
@@ -30,12 +31,7 @@ function alarmTitle(
 ) {
   if (people.length > 1) {
     const names = people.map(({ isSelf, name }) => (isSelf ? t("people.me") : name));
-    return t("reminders.dueTogether", {
-      people: t("reminders.list", {
-        rest: names.slice(0, -1).join(", "),
-        last: names.at(-1) ?? "",
-      }),
-    });
+    return t("reminders.dueTogether", { people: listText(t, names) });
   }
   const person = people.find(({ isSelf }) => !isSelf)?.name;
   if (person === undefined) {

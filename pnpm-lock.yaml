@@ -661,6 +661,9 @@ importers:
 
   apps/capshug/i18n:
     dependencies:
+      '@capshug/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@quintal/ai':
         specifier: workspace:*
         version: link:../../../packages/ai
