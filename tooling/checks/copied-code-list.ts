@@ -10,6 +10,14 @@ interface AllowedPair {
  */
 export const copiesWithAReason: readonly (AllowedPair & { reason: string })[] = [
   {
+    files: [
+      "apps/capshug/mobile/src/integrations/startup.ts",
+      "apps/tastik/mobile/src/integrations/startup.ts",
+    ],
+    lines: 27,
+    reason: "Expo fills in an EXPO_PUBLIC_ value only where an app writes its whole name.",
+  },
+  {
     files: ["apps/capshug/i18n/src/index.ts", "apps/tastik/i18n/src/index.ts"],
     lines: 16,
     reason: "Types i18next with each product's own keys.",
@@ -64,13 +72,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/integrations/startup.ts",
-      "apps/tastik/mobile/src/integrations/startup.ts",
-    ],
-    lines: 72,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
       "apps/capshug/mobile/src/features/refill/screen.tsx",
     ],
@@ -110,10 +111,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/list/screen.tsx",
     ],
     lines: 13,
-  },
-  {
-    files: ["apps/capshug/mobile/src/development.ts", "apps/tastik/mobile/src/development.ts"],
-    lines: 35,
   },
   {
     files: [

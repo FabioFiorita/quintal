@@ -117,5 +117,4 @@ export const {
   useSignIn,
 
   useSubscription,
-  useSubscriptionManagement,
 } = capshug;

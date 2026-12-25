@@ -1,0 +1,38 @@
+{
+  "name": "@quintal/phone",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/mobile/index.ts",
+    "./development": "./src/mobile/development.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@quintal/ai": "workspace:*",
+    "@quintal/api": "workspace:*",
+    "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/import": "workspace:*",
+    "@quintal/integrations": "workspace:*",
+    "@quintal/subscriptions": "workspace:*"
+  },
+  "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@react-native-async-storage/async-storage": "catalog:",
+    "@types/react": "catalog:",
+    "expo": "catalog:",
+    "expo-crypto": "catalog:",
+    "react-native": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@react-native-async-storage/async-storage": "catalog:",
+    "expo-crypto": "catalog:",
+    "react-native": "catalog:"
+  }
+}
