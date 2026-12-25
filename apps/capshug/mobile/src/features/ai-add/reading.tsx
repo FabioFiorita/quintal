@@ -1,5 +1,6 @@
 import { catalogRegion } from "../medicine-form/catalog-region.ts";
 import { useDraftMedicines, useNewId } from "@capshug/client";
+import type { AiPermission } from "@quintal/ai/client";
 import { useIsFocused, useRouter } from "expo-router";
 import { useState } from "react";
 import type { Photo } from "../../integrations/photo-picker/photos.ts";
@@ -19,10 +20,10 @@ export function useDraftReading() {
   const problem =
     draftMedicines.error === null ? null : readingProblem(t, locale, draftMedicines.error);
 
-  function read(photo: Photo) {
+  function read(photo: Photo, permission: AiPermission) {
     setNotice(undefined);
     draftMedicines.mutate(
-      { photo },
+      { photo, permission },
       {
         onSuccess: ({ drafts }) => {
           if (drafts.length === 0) {
@@ -42,7 +43,7 @@ export function useDraftReading() {
   }
 
   const sent = draftMedicines.variables;
-  const last = sent && "photo" in sent ? sent.photo : undefined;
+  const last = sent && "photo" in sent ? sent : undefined;
   const inFront = useIsFocused();
   const found = draftMedicines.isSuccess && draftMedicines.data.drafts.length > 0;
   const reading = draftMedicines.isPending;
@@ -53,9 +54,9 @@ export function useDraftReading() {
     setNotice,
     problem,
     done: found,
-    photo: last,
+    photo: last?.photo,
     showsReading: reading || (found && !inFront),
-    retry: last === undefined ? undefined : () => read(last),
+    retry: last === undefined ? undefined : () => read(last.photo, last.permission),
   };
 }
 

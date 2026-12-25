@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import type { LegacyImportPayload } from "@capshug/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
@@ -253,7 +254,7 @@ export function testLegacyImport(
         "subscription_required",
       );
       await rejectsWith(
-        client.draftMedicines({ text: "Dipirona 500 mg" }),
+        client.draftMedicines({ text: "Dipirona 500 mg" }, aiAllowed),
         402,
         "subscription_required",
       );

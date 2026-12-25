@@ -3,7 +3,7 @@ import { DeveloperSections } from "@quintal/phone";
 import { useMedicines, usePeople } from "@capshug/client";
 import { useRouter } from "expo-router";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
-import { useAccountAiChoice } from "../ai-add/notice.ts";
+import { useAccountAiChoice } from "../ai-add/consent.ts";
 import { ImportSection } from "../import/screens.ts";
 import { SubscriptionSection } from "../paywall/screens.ts";
 import { useNotificationPermission } from "../reminders/permission.ts";

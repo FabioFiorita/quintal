@@ -1,4 +1,5 @@
 import { messageRead, read } from "@capshug/contracts/testing";
+import { aiAllowed } from "@quintal/ai/client/testing";
 import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
@@ -16,7 +17,10 @@ test("reading a medicine uses the catalog of the device's region, and none left 
     new QueryClient(),
     draftMedicinesMutationOptions(client, "US"),
   );
-  const { drafts } = await mutation.mutate({ text: "Tylenol 500 mg, none left" });
+  const { drafts } = await mutation.mutate({
+    text: "Tylenol 500 mg, none left",
+    permission: aiAllowed,
+  });
   expect(drafts).toMatchObject([
     { catalogCode: "rxterms:1187315", activeIngredient: "acetaminophen", stock: 0 },
   ]);

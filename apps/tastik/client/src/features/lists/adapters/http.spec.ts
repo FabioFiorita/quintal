@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
@@ -263,7 +264,7 @@ test("Organize sends only the names that need it, without links or notes", async
     itemIds.push((await client.createItem(list.id, item)).id);
   }
   server.ai.answer({ items: [] });
-  await client.organizeItems(list.id, { scope: "list", itemIds });
+  await client.organizeItems(list.id, { scope: "list", itemIds }, aiAllowed);
   expect(server.ai.requests.map((request) => request.prompt)).toEqual([
     'List: "House"\nTags: ["Calls"]\nItems:\n1. "Call Maria about the vet"\n2. [tagged] "Paint the fence blue"',
   ]);
@@ -283,12 +284,15 @@ test("the list chat sends the message, the list so far and the last reply, and t
     { list, reply: "Here it is. How many days?", suggestions: ["Two days"] },
     { list, reply: "Done.", suggestions: [] },
   );
-  const first = await client.chatList({ message: "Packing for a beach weekend" });
-  await client.chatList({
-    message: "Two days",
-    soFar: first.list ?? undefined,
-    replied: first.reply,
-  });
+  const first = await client.chatList({ message: "Packing for a beach weekend" }, aiAllowed);
+  await client.chatList(
+    {
+      message: "Two days",
+      soFar: first.list ?? undefined,
+      replied: first.reply,
+    },
+    aiAllowed,
+  );
   expect(server.ai.requests.map((request) => request.prompt)).toEqual([
     "List so far: none\nYour last reply: none\nMessage:\nPacking for a beach weekend",
     `List so far: ${JSON.stringify(list)}\nYour last reply: "Here it is. How many days?"\nMessage:\nTwo days`,

@@ -34,13 +34,13 @@ const list = <FirstList screen={(listId) => <ListDetailScreen listId={listId} />
 function countAiRequests(local: LocalClient, sent: string[]) {
   const previewItems = local.previewItems.bind(local);
   const chatList = local.chatList.bind(local);
-  local.previewItems = (listId, input) => {
+  local.previewItems = (listId, input, permission) => {
     sent.push(`smart add: ${input.note}`);
-    return previewItems(listId, input);
+    return previewItems(listId, input, permission);
   };
-  local.chatList = (input) => {
+  local.chatList = (input, permission) => {
     sent.push(`chat: ${input.message}`);
-    return chatList(input);
+    return chatList(input, permission);
   };
 }
 

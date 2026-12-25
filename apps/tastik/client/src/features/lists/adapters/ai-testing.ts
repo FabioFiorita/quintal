@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import { limits, type SmartAddDraft } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
@@ -58,7 +59,7 @@ export function testSmartLists(
           draft({ name: "Coffee", amount: 3.5, count: 2 }),
         ],
       });
-      const result = await ana.previewItems(list.id, { note: "milk and coffee" });
+      const result = await ana.previewItems(list.id, { note: "milk and coffee" }, aiAllowed);
       expect(result.items).toMatchObject([
         { name: "Milk", count: 2, tagId: tag.id, kind: "stepper" },
         { name: "Coffee", amount: 3.5, count: 2, kind: "calculator" },
@@ -82,7 +83,11 @@ export function testSmartLists(
           draft({ name: "Coffee", kind: "calculator", amount: 8.9 }),
         ],
       });
-      const added = await ana.smartAddItems(list.id, { note: "milk, a dozen eggs, coffee 8.90" });
+      const added = await ana.smartAddItems(
+        list.id,
+        { note: "milk, a dozen eggs, coffee 8.90" },
+        aiAllowed,
+      );
       expect(added.fallback).toBe(false);
       expect(added.items).toEqual([
         expect.objectContaining({ name: "Milk", kind: "simple", done: false }),
@@ -106,11 +111,11 @@ export function testSmartLists(
       });
       const note = "basil and mint";
       await rejectsWith(
-        ana.smartAddItems(list.id, { note, tagId: elsewhere.id }),
+        ana.smartAddItems(list.id, { note, tagId: elsewhere.id }, aiAllowed),
         404,
         "tag_not_found",
       );
-      const { items } = await ana.smartAddItems(list.id, { note, tagId: garden.id });
+      const { items } = await ana.smartAddItems(list.id, { note, tagId: garden.id }, aiAllowed);
       expect(items.map(({ name, tagId, version }) => [name, tagId, version])).toEqual([
         ["Basil", garden.id, 1],
         ["Mint", garden.id, 1],
@@ -130,9 +135,13 @@ export function testSmartLists(
           draft({ name: "Snacks", stage: "doing" }),
         ],
       });
-      const added = await ana.smartAddItems(list.id, {
-        note: "3 coffees at 8.90 each, refund 24, snacks",
-      });
+      const added = await ana.smartAddItems(
+        list.id,
+        {
+          note: "3 coffees at 8.90 each, refund 24, snacks",
+        },
+        aiAllowed,
+      );
       expect(added.items).toEqual([
         expect.objectContaining({ name: "Coffee", kind: "calculator", count: 3, amount: 8.9 }),
         expect.objectContaining({ name: "Refund", kind: "calculator", count: 1, amount: -24 }),
@@ -158,7 +167,7 @@ export function testSmartLists(
           draft({ name: "Bread", url: "not a link", tag: "Groceries" }),
         ],
       });
-      const added = await ana.smartAddItems(list.id, { note });
+      const added = await ana.smartAddItems(list.id, { note }, aiAllowed);
       expect(added.fallback).toBe(false);
       expect(added.items).toEqual([
         expect.objectContaining({
@@ -188,12 +197,16 @@ export function testSmartLists(
         { items: things(limits.smartAddItems + 1) },
         { items: things(limits.smartAddItems) },
       );
-      const over = await bia.smartAddItems(list.id, { note: "a long brain dump" });
+      const over = await bia.smartAddItems(list.id, { note: "a long brain dump" }, aiAllowed);
       expect(over.cut).toBe(true);
       expect(over.fallback).toBe(false);
       expect(over.items).toHaveLength(limits.smartAddItems);
       expect(over.items.at(-1)?.name).toBe(`Thing ${limits.smartAddItems}`);
-      const exact = await bia.smartAddItems(list.id, { note: "another long brain dump" });
+      const exact = await bia.smartAddItems(
+        list.id,
+        { note: "another long brain dump" },
+        aiAllowed,
+      );
       expect(exact.cut).toBe(false);
       expect(exact.items).toHaveLength(limits.smartAddItems);
       expect((await bia.getList(list.id)).items).toHaveLength(2 * limits.smartAddItems);
@@ -202,7 +215,11 @@ export function testSmartLists(
     test("when the model fails, Smart Add keeps the note as one plain item", async () => {
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "stepper" });
       setup.model.breakDown();
-      const added = await ana.smartAddItems(list.id, { note: "  milk,   a dozen eggs " });
+      const added = await ana.smartAddItems(
+        list.id,
+        { note: "  milk,   a dozen eggs " },
+        aiAllowed,
+      );
       expect(added).toEqual({
         fallback: true,
         cut: false,
@@ -215,7 +232,7 @@ export function testSmartLists(
       const list = await ana.createList({ id: ana.newId(), name: "Ideas", kind: "simple" });
       setup.model.breakDown();
       const note = `${"lemons, ".repeat(20)}and limes`;
-      const { items } = await ana.smartAddItems(list.id, { note });
+      const { items } = await ana.smartAddItems(list.id, { note }, aiAllowed);
       expect(items[0]?.name).toHaveLength(120);
       expect(items[0]?.name.endsWith("…")).toBe(true);
       expect(items[0]?.notes).toBe(note);
@@ -224,20 +241,20 @@ export function testSmartLists(
     test("past the monthly cap, Smart Add and Describe a list answer ai_limit_reached with the reset date", async () => {
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
       setup.model.breakDown();
-      await ana.smartAddItems(list.id, { note: "Lemons" });
+      await ana.smartAddItems(list.id, { note: "Lemons" }, aiAllowed);
       setup.model.repair();
       setup.model.answer(
         { items: [draft({ name: "Milk" })] },
         { items: [draft({ name: "Eggs" })] },
         { items: [draft({ name: "Coffee" })] },
       );
-      await ana.smartAddItems(list.id, { note: "milk" });
-      await ana.smartAddItems(list.id, { note: "eggs" });
-      const refused = ana.smartAddItems(list.id, { note: "coffee" });
+      await ana.smartAddItems(list.id, { note: "milk" }, aiAllowed);
+      await ana.smartAddItems(list.id, { note: "eggs" }, aiAllowed);
+      const refused = ana.smartAddItems(list.id, { note: "coffee" }, aiAllowed);
       await rejectsWith(refused, 429, "ai_limit_reached");
       await expect(refused).rejects.toMatchObject({ body: { resetsAt: nextMonth } });
       await rejectsWith(
-        ana.chatList({ message: "Packing for a beach weekend" }),
+        ana.chatList({ message: "Packing for a beach weekend" }, aiAllowed),
         429,
         "ai_limit_reached",
       );
@@ -249,7 +266,7 @@ export function testSmartLists(
       expect(await ana.listLists()).toHaveLength(1);
       const bea = await setup.person("bea@example.com", "Bea");
       const beas = await bea.createList({ id: bea.newId(), name: "Market", kind: "simple" });
-      expect(await bea.smartAddItems(beas.id, { note: "coffee" })).toMatchObject({
+      expect(await bea.smartAddItems(beas.id, { note: "coffee" }, aiAllowed)).toMatchObject({
         fallback: false,
         items: [expect.objectContaining({ name: "Coffee" })],
       });
@@ -262,9 +279,13 @@ export function testSmartLists(
         await ana.createItem(list.id, { id: ana.newId(), name: `${name}2` });
       }
       setup.model.answer({ items: [draft({ name: "Milk" })] });
-      await rejectsWith(ana.smartAddItems(list.id, { note: "milk" }), 409, "item_limit_reached");
       await rejectsWith(
-        ana.smartAddItems("00000000-0000-4000-8000-999999999999", { note: "milk" }),
+        ana.smartAddItems(list.id, { note: "milk" }, aiAllowed),
+        409,
+        "item_limit_reached",
+      );
+      await rejectsWith(
+        ana.smartAddItems("00000000-0000-4000-8000-999999999999", { note: "milk" }, aiAllowed),
         404,
         "list_not_found",
       );
@@ -274,8 +295,8 @@ export function testSmartLists(
       );
       const other = await ana.createList({ id: ana.newId(), name: "Market", kind: "simple" });
       const added = [
-        await ana.smartAddItems(other.id, { note: "milk" }),
-        await ana.smartAddItems(other.id, { note: "eggs" }),
+        await ana.smartAddItems(other.id, { note: "milk" }, aiAllowed),
+        await ana.smartAddItems(other.id, { note: "eggs" }, aiAllowed),
       ];
       expect(added.map((result) => result.fallback)).toEqual([false, false]);
     });
@@ -284,10 +305,18 @@ export function testSmartLists(
       const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
       await setup.lapse(ana, []);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
-      await rejectsWith(ana.previewItems(list.id, { note: "milk" }), 402, "subscription_required");
-      await rejectsWith(ana.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
       await rejectsWith(
-        ana.chatList({ message: "Packing for a beach weekend" }),
+        ana.previewItems(list.id, { note: "milk" }, aiAllowed),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        ana.smartAddItems(list.id, { note: "milk" }, aiAllowed),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        ana.chatList({ message: "Packing for a beach weekend" }, aiAllowed),
         402,
         "subscription_required",
       );
@@ -302,8 +331,16 @@ export function testSmartLists(
       await bea.acceptInvitation(invitation.id);
       await setup.lapse(bea, [ana]);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
-      await rejectsWith(bea.previewItems(list.id, { note: "milk" }), 402, "subscription_required");
-      await rejectsWith(bea.smartAddItems(list.id, { note: "milk" }), 402, "subscription_required");
+      await rejectsWith(
+        bea.previewItems(list.id, { note: "milk" }, aiAllowed),
+        402,
+        "subscription_required",
+      );
+      await rejectsWith(
+        bea.smartAddItems(list.id, { note: "milk" }, aiAllowed),
+        402,
+        "subscription_required",
+      );
       expect((await ana.getList(list.id)).items).toEqual([]);
     });
 
@@ -315,12 +352,12 @@ export function testSmartLists(
       await setup.lapse(ana, [bea]);
       setup.model.answer({ items: [draft({ name: "Milk" })] });
       await rejectsWith(
-        bea.previewItems(list.id, { note: "milk" }),
+        bea.previewItems(list.id, { note: "milk" }, aiAllowed),
         402,
         "owner_subscription_required",
       );
       await rejectsWith(
-        bea.smartAddItems(list.id, { note: "milk" }),
+        bea.smartAddItems(list.id, { note: "milk" }, aiAllowed),
         402,
         "owner_subscription_required",
       );
@@ -335,7 +372,7 @@ export function testSmartLists(
       const anas = watch(ana, list.id);
       await anas.until(1);
       setup.model.answer({ items: [draft({ name: "Eggs", count: 12 })] });
-      const added = await bea.smartAddItems(list.id, { note: "a dozen eggs" });
+      const added = await bea.smartAddItems(list.id, { note: "a dozen eggs" }, aiAllowed);
       await anas.until(2);
       anas.stop();
       const session = await bea.session();
@@ -363,12 +400,14 @@ export function testSmartLists(
         },
         { list: null, reply: "I only help with lists.", suggestions: [] },
       );
-      expect(await ana.chatList({ message: "Packing for a beach weekend" })).toEqual({
+      expect(await ana.chatList({ message: "Packing for a beach weekend" }, aiAllowed)).toEqual({
         list,
         reply: "Here is a start. How many days?",
         suggestions: ["Two days", "A week", "Just one"],
       });
-      expect(await ana.chatList({ message: "What's the weather?", soFar: list })).toEqual({
+      expect(
+        await ana.chatList({ message: "What's the weather?", soFar: list }, aiAllowed),
+      ).toEqual({
         list: null,
         reply: "I only help with lists.",
         suggestions: [],

@@ -27,9 +27,9 @@ import {
 } from "../../ui/index.ts";
 import { QuestionAnswers } from "./chat-answers.tsx";
 import { AddedCard, MedicineCards } from "./chat-card.tsx";
+import { useAiConsent } from "./consent.ts";
 import { typedNumber, withAmount, withStock, withTimes, withWeekdays } from "./chat.ts";
 import { useAddMedicineFlow } from "./flow.tsx";
-import { useAiNotice } from "./notice.ts";
 import { useChat, type ChatEntry } from "./use-chat.ts";
 
 const mark = <CapsuleHeart width={30} />;
@@ -41,7 +41,7 @@ export function DescribeScreen() {
   const clock = useClock();
   const newId = useNewId();
   const { close } = useAddMedicineFlow();
-  const afterNotice = useAiNotice();
+  const afterConsent = useAiConsent();
   const chat = useChat();
   const message = useMedicineMessage();
   const [picked, setPicked] = useState<string[]>([]);
@@ -69,11 +69,11 @@ export function DescribeScreen() {
       );
       return;
     }
-    void afterNotice(() => {
+    void afterConsent((permission) => {
       const sending = message.take();
       if (sending === "") return;
       setPicked([]);
-      chat.send(sending, message.spoken ? "voice" : "text");
+      chat.send(sending, message.spoken ? "voice" : "text", permission);
     });
   }
 

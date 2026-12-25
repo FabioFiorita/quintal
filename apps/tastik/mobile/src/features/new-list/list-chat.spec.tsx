@@ -35,9 +35,9 @@ type LocalClient = ReturnType<typeof createLocalTastikClient>;
 
 function record(local: LocalClient, sent: ListMessage[]) {
   const chatList = local.chatList.bind(local);
-  local.chatList = (input) => {
+  local.chatList = (input, permission) => {
     sent.push(input);
-    return chatList(input);
+    return chatList(input, permission);
   };
 }
 

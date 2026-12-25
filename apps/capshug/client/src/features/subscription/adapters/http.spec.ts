@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import { createTestApp } from "@capshug/server/testing";
 import { memorySessionStore } from "@quintal/auth/client";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
@@ -105,7 +106,7 @@ test("SUB-8: a store outage answers that the check failed, never the paywall", a
   server.store.unreachable = true;
   await rejectsWith(dipirona(client), 503, "subscription_check_failed");
   await rejectsWith(
-    client.draftMedicines({ text: "Dipirona 500 mg" }),
+    client.draftMedicines({ text: "Dipirona 500 mg" }, aiAllowed),
     503,
     "subscription_check_failed",
   );

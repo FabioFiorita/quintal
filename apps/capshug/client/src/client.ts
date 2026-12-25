@@ -1,3 +1,4 @@
+import type { AiPermission } from "@quintal/ai/client";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import type {
   Achievements,
@@ -58,7 +59,7 @@ export interface CapshugClient extends ProductClient {
   catalogMedicines(name: string, signal?: AbortSignal, region?: string): Promise<CatalogMedicines>;
   medicineActivity(medicineId: string, signal?: AbortSignal): Promise<MedicineActivity>;
   createMedicine(input: CreateMedicine): Promise<Medicine>;
-  draftMedicines(input: DraftMedicines): Promise<MedicineDrafts>;
+  draftMedicines(input: DraftMedicines, permission: AiPermission): Promise<MedicineDrafts>;
   updateMedicine(medicineId: string, input: UpdateMedicine): Promise<Medicine>;
   deleteMedicine(medicineId: string): Promise<void>;
   pauseMedicine(medicineId: string, input: PauseMedicine): Promise<Medicine>;
@@ -84,9 +85,9 @@ export interface CapshugClient extends ProductClient {
   achievements(signal?: AbortSignal): Promise<Achievements>;
   rhythm(signal?: AbortSignal, personId?: string): Promise<Rhythm>;
   rhythmProfile(signal?: AbortSignal): Promise<RhythmProfile>;
-  writeChapter(milestone: ChapterMilestone): Promise<RhythmChapter>;
+  writeChapter(milestone: ChapterMilestone, permission: AiPermission): Promise<RhythmChapter>;
   rhythmMonth(month: string, signal?: AbortSignal): Promise<RhythmMonth>;
-  writeMonth(month: string): Promise<RhythmMonth>;
+  writeMonth(month: string, permission: AiPermission): Promise<RhythmMonth>;
   legacyImportReceipt(signal?: AbortSignal): Promise<LegacyImportReceipt | null>;
   importLegacyData(input: LegacyImportPayload): Promise<LegacyImportResult>;
   listDevices(signal?: AbortSignal): Promise<Devices>;

@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import type { V4ImportPayload } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
@@ -254,7 +255,7 @@ export function testV4Import(
       for (const change of [
         () => client.updateList(groceries.id, { kind: "multi" }),
         () => client.createList({ id: client.newId(), name: "Trip", kind: "calculator" }),
-        () => client.smartAddItems(groceries.id, { note: "milk and eggs" }),
+        () => client.smartAddItems(groceries.id, { note: "milk and eggs" }, aiAllowed),
         () => client.invite(groceries.id, { email: "friend@example.com" }),
         () =>
           client.addAttachment(groceries.id, milk.id, {

@@ -40,17 +40,24 @@ export function aiChoiceOnDevice(storage: DeviceStorage): AiChoiceOnDevice {
   };
 }
 
-const permitted: unique symbol = Symbol("the person allowed AI");
+const allowed: unique symbol = Symbol("the person allowed AI");
 
-export type AiPermission = typeof permitted;
+export interface AiPermission {
+  readonly [allowed]: true;
+}
+
+const permitted: AiPermission = { [allowed]: true };
+
+export function permissionGiven({ enabled, consented }: AiChoice): AiPermission | undefined {
+  return enabled && consented ? permitted : undefined;
+}
 
 export async function askBeforeAi(
   choice: AiChoiceOnDevice,
   ask: () => Promise<boolean>,
 ): Promise<AiPermission | undefined> {
-  const { enabled, consented } = await choice.saved();
-  if (!enabled) return undefined;
-  if (consented) return permitted;
+  const saved = await choice.saved();
+  if (saved.consented || !saved.enabled) return permissionGiven(saved);
   if (!(await ask())) return undefined;
   await choice.allow();
   return permitted;

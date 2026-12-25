@@ -355,11 +355,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: app,
-    unless: { files: "**/{*.spec.{ts,tsx},testing.ts}" },
+    unless: { files: "**/{*.spec.{ts,tsx},testing.ts,*-testing.ts}" },
     mode: "deny",
     modules: /^@quintal\/.+\/testing$/,
     message:
-      "A shared package's testing entry, like @quintal/auth/testing, is for specs and testing.ts files. Product code never generates test values such as two-step codes.",
+      "A shared package's testing entry, like @quintal/auth/testing, is for specs and the testing files they share. Product code never generates test values such as two-step codes.",
   },
   {
     files: `${frontend}/**/${source}`,
@@ -445,7 +445,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,
     unless: {
       files:
-        "{**/*.spec.tsx,packages/ui/**,packages/ai/src/mobile/ask-on-phone.ts,packages/auth/src/mobile/settings.tsx,apps/capshug/mobile/src/features/{alarms/start.ts,today/actions.ts}}",
+        "{**/*.spec.tsx,packages/ui/**,packages/ai/src/mobile/use-ai-consent.ts,packages/auth/src/mobile/settings.tsx,apps/capshug/mobile/src/features/{alarms/start.ts,today/actions.ts}}",
     },
     mode: "deny",
     modules: /^react-native$/,

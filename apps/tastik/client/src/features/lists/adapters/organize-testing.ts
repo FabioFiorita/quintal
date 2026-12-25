@@ -1,3 +1,4 @@
+import { aiAllowed } from "@quintal/ai/client/testing";
 import { limits, savedChanges, undoingEdits, type CreateItem } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
@@ -49,7 +50,11 @@ export function testOrganize(
       );
       const before = await ana.getList(list.id);
       setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: "calls" }] });
-      const result = await ana.organizeItems(list.id, { scope: "item", itemId: list.itemIds[0]! });
+      const result = await ana.organizeItems(
+        list.id,
+        { scope: "item", itemId: list.itemIds[0]! },
+        aiAllowed,
+      );
       expect(result.unread).toBe(0);
       expect(await ana.getList(list.id)).toEqual(before);
 
@@ -79,7 +84,11 @@ export function testOrganize(
       const [item] = list.added;
       await ana.updateItem(list.id, item!.id, { tagId: pets.id, version: item!.version });
       setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: "calls" }] });
-      const { changes } = await ana.organizeItems(list.id, { scope: "item", itemId: item!.id });
+      const { changes } = await ana.organizeItems(
+        list.id,
+        { scope: "item", itemId: item!.id },
+        aiAllowed,
+      );
       const edits = changes.map(({ edit }) => edit);
       const saved = await ana.bulkItems(list.id, { action: "edit", edits });
       expect(saved.items).toMatchObject([{ name: "Call Maria", tagId: pets.id }]);
@@ -94,11 +103,15 @@ export function testOrganize(
       setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: null }] });
       const nothing = { changes: [], unread: 0 };
       for (let run = 0; run < 5; run++) {
-        expect(await ana.organizeItems(list.id, { scope: "list", itemIds: list.itemIds })).toEqual(
-          nothing,
-        );
+        expect(
+          await ana.organizeItems(list.id, { scope: "list", itemIds: list.itemIds }, aiAllowed),
+        ).toEqual(nothing);
       }
-      const chosen = await ana.organizeItems(list.id, { scope: "item", itemId: list.itemIds[1]! });
+      const chosen = await ana.organizeItems(
+        list.id,
+        { scope: "item", itemId: list.itemIds[1]! },
+        aiAllowed,
+      );
       expect(chosen.changes).toMatchObject([
         { edit: { id: list.itemIds[1], name: "Call Maria", notes: `${longNotes} two` } },
       ]);
@@ -113,7 +126,9 @@ export function testOrganize(
           { item: 0, title: "call Maria", tag: "Calls" },
         ],
       });
-      expect(await ana.organizeItems(list.id, { scope: "list", itemIds: list.itemIds })).toEqual({
+      expect(
+        await ana.organizeItems(list.id, { scope: "list", itemIds: list.itemIds }, aiAllowed),
+      ).toEqual({
         changes: [],
         unread: 0,
       });
@@ -132,10 +147,14 @@ export function testOrganize(
       setup.model.answer({
         items: [1, 2, 3].map((item) => ({ item, title: "call Maria", tag: null })),
       });
-      const { changes } = await ana.organizeItems(list.id, {
-        scope: "list",
-        itemIds: list.itemIds,
-      });
+      const { changes } = await ana.organizeItems(
+        list.id,
+        {
+          scope: "list",
+          itemIds: list.itemIds,
+        },
+        aiAllowed,
+      );
       await bea.updateItem(list.id, first, { name: "Call João", version: 1 });
       await bea.updateItem(list.id, second, { done: true });
       await bea.moveItem(list.id, third, { before: first });
@@ -164,10 +183,14 @@ export function testOrganize(
       const list = await listOf("simple", [{ name: longName }], "Calls");
       const other = await listOf("simple", [{ name: "Bread" }]);
       setup.model.answer({ items: [{ item: 1, title: "call Maria", tag: "Calls" }] });
-      const { changes } = await ana.organizeItems(list.id, {
-        scope: "item",
-        itemId: list.itemIds[0]!,
-      });
+      const { changes } = await ana.organizeItems(
+        list.id,
+        {
+          scope: "item",
+          itemId: list.itemIds[0]!,
+        },
+        aiAllowed,
+      );
       await ana.deleteTag(list.id, list.tagId!);
       const stranger = { id: other.itemIds[0]!, version: 1, name: "Stolen" };
       const saved = await ana.bulkItems(list.id, {
@@ -190,18 +213,18 @@ export function testOrganize(
         { items: [{ item: size, title: "call Maria", tag: null }] },
         { items: "nonsense" },
       );
-      const half = await ana.organizeItems(list.id, whole);
+      const half = await ana.organizeItems(list.id, whole, aiAllowed);
       expect(half).toMatchObject({
         unread: 1,
         changes: [{ edit: { id: list.itemIds[size - 1] } }],
       });
 
       setup.model.answer({ items: [] }, { items: [{ item: 1, title: "call Maria", tag: null }] });
-      const both = await ana.organizeItems(list.id, whole);
+      const both = await ana.organizeItems(list.id, whole, aiAllowed);
       expect(both).toMatchObject({ unread: 0, changes: [{ edit: { id: list.itemIds[size] } }] });
 
       setup.model.answer({ items: [] }, { items: [] });
-      const refused = ana.organizeItems(list.id, whole);
+      const refused = ana.organizeItems(list.id, whole, aiAllowed);
       await rejectsWith(refused, 429, "ai_limit_reached");
       await expect(refused).rejects.toMatchObject({
         body: { resetsAt: "2026-02-01T00:00:00.000Z" },
@@ -212,12 +235,16 @@ export function testOrganize(
       const bea = await setup.person("bea@example.com", "Bea");
       const list = await listOf("simple", [{ name: longName }]);
       const whole = { scope: "list" as const, itemIds: list.itemIds };
-      await rejectsWith(bea.organizeItems(list.id, whole), 404, "list_not_found");
+      await rejectsWith(bea.organizeItems(list.id, whole, aiAllowed), 404, "list_not_found");
       const invitation = await ana.invite(list.id, { email: "bea@example.com" });
       await bea.acceptInvitation(invitation.id);
       await setup.lapse(ana, [bea]);
-      await rejectsWith(bea.organizeItems(list.id, whole), 402, "owner_subscription_required");
-      await rejectsWith(ana.organizeItems(list.id, whole), 402, "subscription_required");
+      await rejectsWith(
+        bea.organizeItems(list.id, whole, aiAllowed),
+        402,
+        "owner_subscription_required",
+      );
+      await rejectsWith(ana.organizeItems(list.id, whole, aiAllowed), 402, "subscription_required");
     });
   });
 }

@@ -90,7 +90,8 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
   const [run] = useState(() => organizeRun(detail, itemId));
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const reading = useMutation({
-    mutationFn: (chosen: OrganizeItems) => client.organizeItems(detail.id, chosen),
+    mutationFn: (permission: AiPermission) =>
+      client.organizeItems(detail.id, chosenItems(), permission),
     retry: false,
     networkMode: "always",
   });
@@ -110,12 +111,10 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
     toggle: () => toggle(edit.id),
   }));
 
-  function read(_permission: AiPermission) {
-    reading.mutate(
-      itemId === undefined
-        ? { scope: "list", itemIds: run.items.map((item) => item.id) }
-        : { scope: "item", itemId },
-    );
+  function chosenItems(): OrganizeItems {
+    return itemId === undefined
+      ? { scope: "list", itemIds: run.items.map((item) => item.id) }
+      : { scope: "item", itemId };
   }
 
   function toggle(changedId: string) {
@@ -136,7 +135,7 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
 
   return {
     ...run,
-    read,
+    read: (permission: AiPermission) => reading.mutate(permission),
     readingError: reading.error,
     limitReached: refusedWith(reading.error, "ai_limit_reached"),
     nothingToChange:

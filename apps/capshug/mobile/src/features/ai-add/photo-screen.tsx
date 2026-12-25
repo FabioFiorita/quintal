@@ -1,4 +1,5 @@
 import { useIsOffline } from "@capshug/client";
+import type { AiPermission } from "@quintal/ai/client";
 import { View } from "react-native";
 import type { PhotoSource } from "../../integrations/photo-picker/photos.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -10,7 +11,7 @@ import {
   SecondaryAction,
   useLanguage,
 } from "../../ui/index.ts";
-import { useAiNotice } from "./notice.ts";
+import { useAiConsent } from "./consent.ts";
 import { PhotoGuide } from "./photo-guide.tsx";
 import { PhotoTaken, ReadingPanel } from "./reading-panel.tsx";
 import { isBlocked, ReadingStatus, useDraftReading } from "./reading.tsx";
@@ -19,14 +20,14 @@ export function PhotoScreen() {
   const { t } = useLanguage();
   const offline = useIsOffline();
   const { photos } = useIntegrations();
-  const afterNotice = useAiNotice();
+  const afterConsent = useAiConsent();
   const drafts = useDraftReading();
 
-  async function pickPhoto(source: PhotoSource) {
+  async function pickPhoto(source: PhotoSource, permission: AiPermission) {
     drafts.clear();
     try {
       const picked = await photos.pick(source);
-      if ("photo" in picked) drafts.read(picked.photo);
+      if ("photo" in picked) drafts.read(picked.photo, permission);
       else if ("denied" in picked) drafts.setNotice(t("aiAdd.cameraDenied"));
       else if ("unusable" in picked) drafts.setNotice(t("aiAdd.photoUnusable"));
     } catch {
@@ -36,11 +37,11 @@ export function PhotoScreen() {
 
   const takePhoto = {
     label: t("aiAdd.takePhoto"),
-    onPress: () => void afterNotice(() => void pickPhoto("camera")),
+    onPress: () => void afterConsent((permission) => void pickPhoto("camera", permission)),
   };
   const choosePhoto = {
     label: t("aiAdd.choosePhoto"),
-    onPress: () => void afterNotice(() => void pickPhoto("library")),
+    onPress: () => void afterConsent((permission) => void pickPhoto("library", permission)),
   };
 
   const { photo } = drafts;

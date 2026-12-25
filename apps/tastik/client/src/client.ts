@@ -1,3 +1,4 @@
+import type { AiPermission } from "@quintal/ai/client";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import type {
   Attachment,
@@ -75,10 +76,14 @@ export interface TastikClient extends ProductClient {
   deleteItem(listId: string, itemId: string): Promise<void>;
   duplicateItem(listId: string, itemId: string, input: DuplicateItem): Promise<Item>;
   bulkItems(listId: string, input: BulkItems): Promise<ListDetail>;
-  previewItems(listId: string, input: SmartAdd): Promise<ItemPreview>;
-  smartAddItems(listId: string, input: SmartAdd): Promise<SmartAddResult>;
-  organizeItems(listId: string, input: OrganizeItems): Promise<OrganizedItems>;
-  chatList(input: ListMessage): Promise<ListReply>;
+  previewItems(listId: string, input: SmartAdd, permission: AiPermission): Promise<ItemPreview>;
+  smartAddItems(listId: string, input: SmartAdd, permission: AiPermission): Promise<SmartAddResult>;
+  organizeItems(
+    listId: string,
+    input: OrganizeItems,
+    permission: AiPermission,
+  ): Promise<OrganizedItems>;
+  chatList(input: ListMessage, permission: AiPermission): Promise<ListReply>;
   createDraftedList(input: CreateDraftedList): Promise<ListDetail>;
   createStarterList(input: CreateStarterList): Promise<ListDetail>;
   search(text: string, signal?: AbortSignal): Promise<SearchResults>;
