@@ -1,7 +1,7 @@
 import type { Report, ReportPdfQuery, ReportQuery } from "@capshug/contracts";
 import { doseTiming, addDays, localDateOf, startOfDay } from "@capshug/contracts/rules";
 import type { Translate } from "@capshug/i18n";
-import type { DosesContext } from "../doses/domain.ts";
+import type { DosesContext, TakenDose } from "../doses/domain.ts";
 import type { DoseRecord } from "../doses/plan.pure.ts";
 import { doseState } from "../doses/status.pure.ts";
 import {
@@ -25,8 +25,6 @@ import {
 } from "./report.pure.ts";
 
 const utc = "UTC";
-
-export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
 
 export function takenOutcome(dose: TakenDose) {
   if (dose.source === "as_needed") return "asNeeded";

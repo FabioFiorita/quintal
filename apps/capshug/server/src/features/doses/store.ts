@@ -160,6 +160,17 @@ export function doseStore(binding: D1Database): DoseStore {
         .orderBy(asc(doses.dueAt), asc(doses.sequence));
       return rows.map(doseRecordOf);
     },
+    async takenDoses(accountId) {
+      const own = ownedBy(db, accountId, eq(people.isSelf, true));
+      const rows = await db
+        .select({ source: doses.source, dueAt: doses.dueAt, takenAt: doses.takenAt })
+        .from(doses)
+        .where(and(inArray(doses.medicineId, own), eq(doses.status, "taken")))
+        .orderBy(asc(doses.takenAt));
+      return rows.flatMap(({ takenAt, ...dose }) =>
+        takenAt === null ? [] : [{ ...dose, takenAt }],
+      );
+    },
     async historyImportedAt(accountId) {
       const [row] = await db
         .select({ importedAt: legacyImports.importedAt })

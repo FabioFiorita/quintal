@@ -39,6 +39,8 @@ export interface PlanChanges {
   remove: string[];
 }
 
+export type TakenDose = Pick<DoseRecord, "source" | "dueAt"> & { takenAt: string };
+
 export interface DoseStore {
   applyPlan(changes: PlanChanges[], now: string): Promise<void>;
   moveToday(medicineId: string, changes: TodaysMove, now: string): Promise<void>;
@@ -60,6 +62,7 @@ export interface DoseStore {
     quantity: number,
     now: string,
   ): Promise<void>;
+  takenDoses(accountId: string): Promise<TakenDose[]>;
   historyImportedAt(accountId: string): Promise<string | undefined>;
   recordMissed(now: string, scope: { accountId: string } | { limit: number }): Promise<void>;
 }
