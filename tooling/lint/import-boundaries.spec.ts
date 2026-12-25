@@ -49,7 +49,7 @@ const rejected = {
     'import { KeyboardAvoidingView as Avoiding } from "react-native";',
     "animates after the keyboard",
   ],
-  "mobile/src/features/lists/screen.tsx": [
+  "mobile/src/features/lists/page.tsx": [
     'import { Loading } from "../../ui/index.ts";',
     "Return NotLoaded from src/ui",
   ],
