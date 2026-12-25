@@ -4,6 +4,8 @@ export {
   TastikApiError,
   TastikContractError,
   TastikOfflineError,
+  refusal,
+  refusedWith,
   useTastikClient,
 } from "./product.ts";
 export type { NewAttachment, TastikClient } from "./client.ts";

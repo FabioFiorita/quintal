@@ -9,7 +9,7 @@ import {
 import { startCachedChange, type KeptOnDevice } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { CapshugApiError } from "../../product.ts";
+import { refusedWith } from "../../product.ts";
 import { peopleKey } from "../people/keys.ts";
 import { placeMedicines, refreshMedicinesAndDays } from "./keys.ts";
 
@@ -30,16 +30,15 @@ function startingFrom(input: CreateMedicine, today: string): CreateMedicine {
   };
 }
 
-const neverMade = new Set<string>([
-  "invalid_input",
-  "medicine_limit_reached",
-  "person_limit_reached",
-  "course_end_needs_stock",
-  ...scheduleErrorCodes,
-]);
-
-const isNeverMade = (error: unknown): error is CapshugApiError =>
-  error instanceof CapshugApiError && neverMade.has(error.body.error);
+const isNeverMade = (error: unknown) =>
+  refusedWith(
+    error,
+    "invalid_input",
+    "medicine_limit_reached",
+    "person_limit_reached",
+    "course_end_needs_stock",
+    ...scheduleErrorCodes,
+  );
 
 const nameKey = (name: string) => name.trim().toLocaleLowerCase();
 
@@ -79,7 +78,7 @@ export async function makeSavedFirstMedicine(
     await device.forget();
     return medicine;
   } catch (error) {
-    if (error instanceof CapshugApiError && error.body.error === "id_taken") {
+    if (refusedWith(error, "id_taken")) {
       await device.forget();
       return undefined;
     }
@@ -95,7 +94,7 @@ export function madeFirstMedicineQueryOptions(
   accountId: string,
   today: string,
   onMade?: (medicine: Medicine) => void,
-  onRefused?: (error: CapshugApiError) => void,
+  onRefused?: (error: unknown) => void,
 ) {
   return queryOptions({
     queryKey: ["capshug", "first-medicine", accountId],

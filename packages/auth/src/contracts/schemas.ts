@@ -26,8 +26,6 @@ export const accountErrorCodes = [
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];
 
-export const emailErrorCodes: readonly AccountErrorCode[] = ["invalid_email", "email_taken"];
-
 export const emailSchema = z.email().max(254);
 const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
 

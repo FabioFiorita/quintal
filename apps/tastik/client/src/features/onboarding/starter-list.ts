@@ -12,7 +12,7 @@ import {
 } from "@quintal/api/client";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
-import { TastikApiError } from "../../product.ts";
+import { refusedWith } from "../../product.ts";
 import { tastikOnboarding } from "./flow.ts";
 import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
 
@@ -27,9 +27,6 @@ export function firstRunOnDevice(storage: DeviceStorage) {
   }));
 }
 
-const madeElsewhere = new Set(["starter_list_made", "id_taken"]);
-const neverMade = new Set(["invalid_input", "item_kind_not_allowed", "item_limit_reached"]);
-
 export async function makeSavedStarterList(
   client: TastikClient,
   device: StarterListOnDevice,
@@ -41,11 +38,13 @@ export async function makeSavedStarterList(
     await device.forget();
     return list;
   } catch (error) {
-    if (error instanceof TastikApiError && madeElsewhere.has(error.body.error)) {
+    if (refusedWith(error, "starter_list_made", "id_taken")) {
       await device.forget();
       return undefined;
     }
-    if (error instanceof TastikApiError && neverMade.has(error.body.error)) await device.forget();
+    if (refusedWith(error, "invalid_input", "item_kind_not_allowed", "item_limit_reached")) {
+      await device.forget();
+    }
     throw error;
   }
 }

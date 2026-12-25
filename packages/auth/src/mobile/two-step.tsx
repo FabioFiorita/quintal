@@ -36,7 +36,7 @@ export function TwoStepScreen({
   const [code, setCode] = useState("");
   const [setup, setSetup] = useState<TwoFactorSetup>();
   const [problem, setProblem] = useState<string>();
-  const onError = (error: unknown) => setProblem(product.failure(error).message);
+  const onError = (error: unknown) => setProblem(product.problem(error));
   const showingBackupCodes = step === "backup";
   const allowLeaving = usePreventRemove(step !== "status", () => {
     const back = previousStep[step];

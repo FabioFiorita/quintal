@@ -1,5 +1,5 @@
 import {
-  CapshugApiError,
+  refusedWith,
   useEditConflict,
   useDeleteRefill,
   useEditRefill,
@@ -131,7 +131,7 @@ function EditRefillForm({
   const [failedSaves, setFailedSaves] = useState(0);
   const currency = refill.currency ?? medicine.lastPrice?.currency ?? deviceCurrency();
   const failed = (error: unknown) =>
-    error instanceof CapshugApiError && error.body.error === "medicine_changed"
+    refusedWith(error, "medicine_changed")
       ? conflict.reload()
       : setSaveProblem(problemMessage(t, error));
 

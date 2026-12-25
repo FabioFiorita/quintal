@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { changePasswordSchema } from "../contracts/schemas.ts";
+import { accountFailure } from "../client/account-failure.ts";
 import { wordsFor } from "../client/screen-product.ts";
 import type { SettingsApp } from "./settings-app.ts";
 
@@ -32,11 +33,10 @@ export function ChangePasswordScreen({ app }: { app: SettingsApp }) {
     app.changePassword.mutate(parsed.data, {
       onSuccess: () => router.back(),
       onError: (error) => {
-        const failure = app.product.failure(error);
         setProblem(
-          failure.code === "invalid_password"
+          accountFailure(error) === "invalid_password"
             ? { field: "new", message: t("signUp.passwordHint") }
-            : { field: "current", message: failure.message },
+            : { field: "current", message: app.product.problem(error) },
         );
       },
     });

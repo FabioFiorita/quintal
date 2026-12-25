@@ -5,5 +5,5 @@ import type { AccountScreenProduct } from "./wording.ts";
 export function nativeSignInProblem(product: AccountScreenProduct, error: unknown) {
   return error instanceof AppleSignInUnfinished
     ? wordsFor(product)("signIn.appleUnfinished")
-    : product.failure(error).message;
+    : product.problem(error);
 }

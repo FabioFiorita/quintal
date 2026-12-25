@@ -27,6 +27,8 @@ export const {
   ApiError: TastikApiError,
   ContractError: TastikContractError,
   OfflineError: TastikOfflineError,
+  refusal,
+  refusedWith,
   useClient: useTastikClient,
 } = tastik;
 

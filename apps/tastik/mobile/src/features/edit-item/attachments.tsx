@@ -1,3 +1,4 @@
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import {
   attachmentFileQueryOptions,
   attachmentsOf,
@@ -17,7 +18,6 @@ import { useState, type ReactNode } from "react";
 import { Alert, Image, Pressable, View } from "react-native";
 import type { FileSource, PickedFile } from "../../integrations/files/files.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { refusedForSubscription } from "../lists/problems.ts";
 import { Button, Icon, IconButton, Sheet, SheetOption, Text, useLanguage } from "../../ui/index.ts";
 
 export function ItemAttachments({ listId, itemId }: { listId: string; itemId: string }) {
@@ -52,8 +52,7 @@ export function ItemAttachments({ listId, itemId }: { listId: string; itemId: st
     removal.mutate(
       { listId, itemId, attachmentId: attachment.id },
       {
-        onError: (error) =>
-          setProblem(refusedForSubscription(error) ? null : openFailure(t, error)),
+        onError: (error) => setProblem(requiresSubscription(error) ? null : openFailure(t, error)),
       },
     );
   }

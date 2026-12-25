@@ -6,7 +6,8 @@ import {
   localIdToken,
   type LocalAccountOptions,
 } from "./local.ts";
-import { exampleProduct as product, rejectsWith } from "./testing.ts";
+import { exampleAccount as product } from "../../testing/example-product.ts";
+import { rejectsWith } from "./testing.ts";
 
 function device(options: LocalAccountOptions) {
   const account = localAccount(options, product, async () => {});

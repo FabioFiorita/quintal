@@ -1,6 +1,6 @@
 import {
   attachmentBadge,
-  TastikApiError,
+  refusedWith,
   useAttachFiles,
   useCreateItem,
   useDuplicateItem,
@@ -215,7 +215,7 @@ function useItemForm({
       update.mutate(edit, {
         onSuccess: onClose,
         onError: (error) => {
-          if (error instanceof TastikApiError && error.body.error === "item_changed") {
+          if (refusedWith(error, "item_changed")) {
             onChangedElsewhere();
           }
         },

@@ -147,7 +147,7 @@ export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoSte
           const problem = hasError(field.state.meta)
             ? t("signIn.error.wrong_code")
             : verifyTwoFactor.isError
-              ? product.failure(verifyTwoFactor.error).message
+              ? product.problem(verifyTwoFactor.error)
               : undefined;
           return (
             <TextField

@@ -1,5 +1,5 @@
 import { ImportRoute, ImportRow, type ImportCount, type ImportWords } from "@quintal/import/mobile";
-import { importV4DataMutationOptions, TastikApiError, useTastikClient } from "@tastik/client";
+import { importV4DataMutationOptions, refusal, useTastikClient } from "@tastik/client";
 import type { V4ImportReceipt } from "@tastik/contracts";
 import { calendarDays, numbers, type Translate } from "@tastik/i18n";
 import { useMutation } from "@tanstack/react-query";
@@ -53,8 +53,7 @@ function receiptCounts(t: Translate, number: (value: number) => string, receipt:
 }
 
 function failureCode(error: unknown) {
-  if (error instanceof TastikApiError) return error.body.error;
-  return "unreachable";
+  return refusal(error)?.error ?? "unreachable";
 }
 
 export function ImportScreen() {

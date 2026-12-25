@@ -13,7 +13,6 @@ import { Stack } from "expo-router";
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { AccessibilityInfo, View, type TextInputInstance } from "react-native";
 import {
-  emailErrorCodes,
   emailSchema,
   passwordLength,
   socialProviders,
@@ -25,6 +24,7 @@ import {
   type SocialProvider,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
+import { refusedForEmail } from "../client/account-failure.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { AccountScreenProduct } from "./wording.ts";
@@ -153,7 +153,7 @@ function useProviderSignIn(
         { provider, ...credential },
         {
           onSuccess: () => onSignedIn(),
-          onError: (error) => stop(product.failure(error).message),
+          onError: (error) => stop(product.problem(error)),
         },
       );
     } catch (error) {
@@ -322,11 +322,7 @@ function EmailSignIn({
       return;
     }
     const onError = (error: unknown) => {
-      const failure = product.failure(error);
-      showProblem(
-        failure.message,
-        emailErrorCodes.some((code) => code === failure.code),
-      );
+      showProblem(product.problem(error), refusedForEmail(error));
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
       showProblem(t("signIn.error.invalid_password"));
@@ -436,9 +432,8 @@ export function ForgotPasswordScreen({
       {
         onSuccess: () => setResetSentTo(address),
         onError: (error) => {
-          const failure = product.failure(error);
-          const aboutEmail = emailErrorCodes.some((code) => code === failure.code);
-          (aboutEmail ? setEmailProblem : setProblem)(failure.message);
+          const show = refusedForEmail(error) ? setEmailProblem : setProblem;
+          show(product.problem(error));
         },
       },
     );
@@ -489,7 +484,7 @@ export function TwoStepCodeScreen({
       { code },
       {
         onSuccess: () => onSignedIn(),
-        onError: (error) => setProblem(product.failure(error).message),
+        onError: (error) => setProblem(product.problem(error)),
       },
     );
   }

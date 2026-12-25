@@ -1,5 +1,5 @@
 import { type QueryClient } from "@tanstack/react-query";
-import { tastik, TastikApiError } from "../../product.ts";
+import { refusedWith, tastik } from "../../product.ts";
 import { listKey, openListId } from "./keys.ts";
 
 export const [listQueryOptions, useList] = tastik.query(listKey, (client, signal, listId) =>
@@ -7,7 +7,7 @@ export const [listQueryOptions, useList] = tastik.query(listKey, (client, signal
 );
 
 export function isListGone(error: unknown) {
-  return error instanceof TastikApiError && error.body.error === "list_not_found";
+  return refusedWith(error, "list_not_found");
 }
 
 export function onListGone(queryClient: QueryClient, gone: (listId: string) => void) {

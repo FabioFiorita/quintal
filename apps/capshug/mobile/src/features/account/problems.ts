@@ -1,9 +1,8 @@
-import { CapshugApiError } from "@capshug/client";
+import { refusal } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
 
 export function problemMessage(t: Translate, error: unknown): string {
-  if (!(error instanceof CapshugApiError)) return t("app.unexpectedError");
-  switch (error.body.error) {
+  switch (refusal(error)?.error) {
     case "invalid_email":
       return t("signIn.error.invalid_email");
     case "invalid_password":

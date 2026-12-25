@@ -11,7 +11,8 @@ import {
 } from "./testing.ts";
 import { memorySessionStore } from "../client/session-store.ts";
 import { accountFetch, httpAccount } from "../client/adapters/http.ts";
-import { exampleProduct, Refused, rejectsWith } from "../client/adapters/testing.ts";
+import { rejectsWith } from "../client/adapters/testing.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 
 let server: Awaited<ReturnType<typeof createAuthTestServer>>;
 let mailbox: AccountMailbox | undefined;
@@ -40,13 +41,15 @@ function device() {
     baseUrl: testOrigin,
     fetch: accountFetch({ fetch: server.fetch, session, appOrigin: testPhoneOrigin }),
     session,
-    product: exampleProduct,
+    product: exampleAccount,
   });
   const signedInOnly = async () => {
     const response = await accountFetch({ fetch: server.fetch, session })(
       `${testOrigin}/api/auth/get-session`,
     );
-    if ((await response.json()) === null) throw new Refused(401, "not_signed_in");
+    if ((await response.json()) === null) {
+      throw exampleAccount.failures.refused(401, { error: "not_signed_in" });
+    }
   };
   return Object.assign(client, { signedInOnly });
 }

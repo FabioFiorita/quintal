@@ -1,3 +1,4 @@
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import {
   v4ActiveListsQueryOptions,
   listsQueryOptions,
@@ -10,7 +11,6 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "expo-router";
 import { useCacheFailures } from "../../ui/index.ts";
-import { refusedForSubscription } from "../lists/problems.ts";
 
 export function OpenPaywallOnRefusal() {
   const router = useRouter();
@@ -22,7 +22,7 @@ export function OpenPaywallOnRefusal() {
   const refresh = useRefreshSubscription();
 
   useCacheFailures(onMutationFailure, (error) => {
-    if (!refusedForSubscription(error) || pathname === "/subscribe" || refresh.isPending) return;
+    if (!requiresSubscription(error) || pathname === "/subscribe" || refresh.isPending) return;
     refresh.mutate(undefined, {
       onSuccess: (subscription) => {
         const lists = queryClient.getQueryData(listsKey);

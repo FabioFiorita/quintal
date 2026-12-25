@@ -3,10 +3,8 @@ import {
   subscriptionQueryOptions,
   type CapshugClient,
 } from "@capshug/client";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import { router } from "expo-router";
-import { requiresSubscription } from "./requires-subscription.ts";
-
-export { requiresSubscription };
 
 export function openPaywall() {
   router.navigate("/subscribe");

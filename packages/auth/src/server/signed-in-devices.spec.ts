@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { accountFetch, httpAccount } from "../client/adapters/http.ts";
-import { exampleProduct } from "../client/adapters/testing.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 import { memorySessionStore } from "../client/session-store.ts";
 import { authenticatorCode } from "../testing/index.ts";
 import type { SignedOutDevices } from "./signed-in-devices.ts";
@@ -40,7 +40,7 @@ function device(id?: string, userAgent = "Example (Pixel 8; Android 15)") {
       userAgent,
     }),
     session,
-    product: exampleProduct,
+    product: exampleAccount,
   });
   return Object.assign(client, { token: () => session.get() });
 }
@@ -126,7 +126,7 @@ describe("signed-in devices on the server", () => {
         appOrigin: testPhoneOrigin,
         deviceId: async () => "phone-1",
       }),
-      product: exampleProduct,
+      product: exampleAccount,
     });
     await sameSessionWithId.signOutOtherDevices();
     expect(signedOut).toEqual([

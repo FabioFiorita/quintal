@@ -1,4 +1,4 @@
-import { CapshugApiError, useEditConflict, useIsOffline, useSetCourseEnd } from "@capshug/client";
+import { refusedWith, useEditConflict, useIsOffline, useSetCourseEnd } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -73,7 +73,7 @@ function TreatmentLimitForm({
       {
         onSuccess: () => router.back(),
         onError: (error) =>
-          error instanceof CapshugApiError && error.body.error === "medicine_changed"
+          refusedWith(error, "medicine_changed")
             ? conflict.reload()
             : setSaveProblem(problemMessage(t, error)),
       },

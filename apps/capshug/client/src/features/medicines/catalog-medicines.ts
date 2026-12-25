@@ -1,6 +1,6 @@
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
-import { CapshugApiError, useCapshugClient } from "../../product.ts";
+import { refusedWith, useCapshugClient } from "../../product.ts";
 import { catalogMedicinesKey } from "./keys.ts";
 
 const catalogChangesDaily = 60 * 60 * 1000;
@@ -14,7 +14,7 @@ async function suggestions(
   try {
     return await client.catalogMedicines(name, signal, region);
   } catch (error) {
-    if (error instanceof CapshugApiError && error.body.error === "too_many_searches") {
+    if (refusedWith(error, "too_many_searches")) {
       return { medicines: [] };
     }
     throw error;

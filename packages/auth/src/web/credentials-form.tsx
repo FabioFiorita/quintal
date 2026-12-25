@@ -1,13 +1,9 @@
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import type { ReactNode } from "react";
+import { refusedForEmail } from "../client/account-failure.ts";
 import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
-import {
-  credentialsSchema,
-  emailErrorCodes,
-  type Credentials,
-  type SocialProvider,
-} from "../contracts/schemas.ts";
+import { credentialsSchema, type Credentials, type SocialProvider } from "../contracts/schemas.ts";
 import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
 import type { WebAccountScreenProduct } from "./wording.ts";
 
@@ -45,11 +41,10 @@ export function CredentialsForm<Result>({
       send.mutate(value, { onSuccess: onSent });
     },
   });
-  const failure = send.isError ? product.failure(send.error) : undefined;
-  const emailFailure = emailErrorCodes.some((code) => code === failure?.code)
-    ? failure?.message
-    : undefined;
-  const otherFailure = emailFailure === undefined ? failure?.message : undefined;
+  const failure = send.isError ? product.problem(send.error) : undefined;
+  const aboutEmail = refusedForEmail(send.error);
+  const emailFailure = aboutEmail ? failure : undefined;
+  const otherFailure = aboutEmail ? undefined : failure;
   const forgetFailure = () => {
     if (send.isError) send.reset();
   };

@@ -2,24 +2,13 @@ import { changeCachedQuery, offlineClient, restoreCachedQuery } from "@quintal/a
 import { QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { z } from "zod";
-import type { AccountProduct } from "./account.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 import { localAccount, localPassword } from "./adapters/local.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { endSession, sessionKey, sessionQueryOptions } from "./session.ts";
 import { signInMutationOptions } from "./sign-in.ts";
 import { signOutMutationOptions } from "./sign-out.ts";
 import { signedInDevicesQueryOptions } from "./signed-in-devices.ts";
-
-const product: AccountProduct & { origin: string } = {
-  name: "Example",
-  origin: "http://example.local",
-  resetPasswordPath: "/reset-password",
-  afterVerificationPath: "/",
-  failures: {
-    refused: (status, { error }) => Object.assign(new Error(error), { status, code: error }),
-    malformed: (status) => new Error(`Malformed HTTP ${status}`),
-  },
-};
 
 const listsKey = ["example", "lists"] as const;
 const devicesKey = signedInDevicesQueryOptions(
@@ -40,7 +29,7 @@ const { createQueryClient } = offlineClient({
 
 function signedIn({ offline = false } = {}) {
   const queryClient = createQueryClient(undefined);
-  const client = localAccount({ account: "ana@example.com" }, product, async (operation) => {
+  const client = localAccount({ account: "ana@example.com" }, exampleAccount, async (operation) => {
     if (offline && operation === "signOut") throw new TypeError("Failed to fetch");
   }).methods;
   queryClient.setQueryData(listsKey, ["Packing"]);

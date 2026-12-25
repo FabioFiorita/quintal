@@ -2,7 +2,8 @@ import { Badge } from "@quintal/ui/shadcn/badge";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import { Button, useWhenReady } from "@quintal/ui/web";
 import {
-  TastikApiError,
+  refusal,
+  refusedWith,
   TastikOfflineError,
   useOrganizing,
   type Organized,
@@ -184,11 +185,11 @@ function Preview({
 }
 
 function reachedLimit(error: unknown) {
-  return error instanceof TastikApiError && error.body.error === "ai_limit_reached";
+  return refusedWith(error, "ai_limit_reached");
 }
 
 function readingProblem(t: Translate, locale: Locale, error: unknown, requests: number) {
-  const body = error instanceof TastikApiError ? error.body : undefined;
+  const body = refusal(error);
   if (requests > 1 && body?.error === "ai_limit_reached") {
     return t("organize.notEnough", {
       requests: numbers(locale)(requests),

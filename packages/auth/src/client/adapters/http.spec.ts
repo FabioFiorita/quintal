@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { memorySessionStore } from "../session-store.ts";
 import { httpAccount } from "./http.ts";
-import { exampleProduct as product } from "./testing.ts";
+import { exampleAccount as product } from "../../testing/example-product.ts";
 
 test("signing out offline still removes the session from the device", async () => {
   const session = memorySessionStore("token");

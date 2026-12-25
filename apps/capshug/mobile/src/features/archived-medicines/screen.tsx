@@ -14,7 +14,7 @@ import {
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
 import { useNamedMedicines, type ShownPerson } from "../people/people.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
-import { requiresSubscription } from "../paywall/refusal.ts";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 
 export function ArchivedMedicinesScreen() {
   const { t } = useLanguage();

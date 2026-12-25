@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { localIdToken } from "../client/adapters/local.ts";
-import { Refused } from "../testing/example-product.ts";
+import { exampleAccount } from "../testing/example-product.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
 
 const ana = { email: "ana@example.com", password: "correct horse battery" };
@@ -51,7 +51,10 @@ describe("confirming the email on the web", () => {
     await resend().click();
     await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
     expect(account.lastEmail(ana.email, "verify_email")).not.toEqual(first);
-    failNext("resendVerification", new Refused(429, "too_many_requests"));
+    failNext(
+      "resendVerification",
+      exampleAccount.failures.refused(429, { error: "too_many_requests" }),
+    );
     await resend().click();
     await expect
       .element(page.getByRole("alert"))

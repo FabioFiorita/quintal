@@ -3,13 +3,13 @@ import {
   onMutationFailure,
   onUnseenRemovalFailure,
   sessionQueryOptions,
-  TastikApiError,
   TastikClientProvider,
   type FirstRunOnDevice,
   type TastikClient,
 } from "@tastik/client";
 import type { SocialProvider } from "@quintal/auth/contracts";
 import type { BrowserSignIn } from "@quintal/auth/web";
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import type { Locale } from "@tastik/i18n";
 import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
@@ -104,10 +104,6 @@ function valueAsWritten(value: string) {
   return value;
 }
 
-function errorCode(error: unknown) {
-  return error instanceof TastikApiError ? error.body.error : undefined;
-}
-
 function removalFailureStore(queryClient: QueryClient) {
   let state: { open: boolean; error?: unknown } = { open: false };
   const listeners = new Set<() => void>();
@@ -166,13 +162,8 @@ export function createTastikRouter(
     });
   }
   function redirectFor(error: unknown) {
-    const code = errorCode(error);
     if (endsSession(error)) sessionEnded();
-    if (
-      code === "subscription_required" &&
-      screen() !== "paywall" &&
-      !isSignedOutScreen(screen())
-    ) {
+    if (requiresSubscription(error) && screen() !== "paywall" && !isSignedOutScreen(screen())) {
       void router.navigate({
         to: "/subscribe",
         search: { next: router.state.location.href },

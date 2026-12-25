@@ -1,8 +1,9 @@
+import { requiresSubscription } from "@quintal/subscriptions/client";
 import { hasThumbnail, isImage, limits, type Attachment } from "@tastik/contracts";
 import { mutationOptions, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
-import { tastik, TastikApiError, TastikOfflineError, useTastikClient } from "../../product.ts";
+import { refusal, tastik, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { changeCachedList, refreshLists, restoreCachedList } from "./keys.ts";
 
 export interface AttachmentBadge {
@@ -72,8 +73,8 @@ export interface AttachProblem {
 
 function attachProblemCode(error: unknown): AttachProblemCode | null {
   if (error instanceof TastikOfflineError) return "offline";
-  const code = error instanceof TastikApiError ? error.body.error : undefined;
-  if (code === "subscription_required") return null;
+  const code = refusal(error)?.error;
+  if (requiresSubscription(error)) return null;
   if (code === "file_too_large") return "too_large";
   if (code === "storage_limit_exceeded") return "storage_full";
   if (code === "owner_subscription_required") return "owner_lapsed";

@@ -6,7 +6,7 @@ import { useLanguage } from "../../language.tsx";
 import { UserIcon } from "../../ui/icons.ts";
 import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
 import { Button, hasError, TextField } from "@quintal/ui/web";
-import { accountFailure } from "../sign-in/failure.ts";
+import { accountProblem } from "../sign-in/failure.ts";
 
 export function DisplayNameForm({
   submit,
@@ -29,7 +29,7 @@ export function DisplayNameForm({
   const problem = refused
     ? t("signIn.error.invalid_name")
     : changeName.isError
-      ? t(accountFailure(changeName.error))
+      ? accountProblem(t, changeName.error)
       : undefined;
 
   return (
