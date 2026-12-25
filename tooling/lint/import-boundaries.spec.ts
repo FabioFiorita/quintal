@@ -49,6 +49,10 @@ const rejected = {
     'import { KeyboardAvoidingView as Avoiding } from "react-native";',
     "animates after the keyboard",
   ],
+  "mobile/src/features/lists/screen.tsx": [
+    'import { Loading } from "../../ui/index.ts";',
+    "Return NotLoaded from src/ui",
+  ],
   "mobile/src/ui/button.tsx": [
     'export { Button } from "@quintal/ui/shadcn/button";',
     "Use the phone parts from @quintal/ui/mobile",

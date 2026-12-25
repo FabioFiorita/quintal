@@ -4,8 +4,7 @@ import { Alert, FlatList, View } from "react-native";
 import {
   Button,
   EmptyState,
-  ErrorState,
-  Loading,
+  NotLoaded,
   OfflineNote,
   readableWidth,
   Text,
@@ -28,16 +27,15 @@ export function ArchivedMedicinesScreen() {
     Alert.alert(problemMessage(t, error), undefined, [{ text: t("app.close") }]);
   };
 
-  if (medicines.isPending && offline) {
-    return (
-      <View className="flex-1 bg-background px-4 pt-3">
-        <EmptyState title={t("medicines.notSaved")} />
-      </View>
-    );
-  }
-  if (medicines.isPending) return <Loading label={t("archived.title")} />;
   if (archived === undefined) {
-    return <ErrorState title={loadProblem(t, medicines.error)} onRetry={medicines.refetch} />;
+    return (
+      <NotLoaded
+        loads={[medicines]}
+        label={t("archived.title")}
+        notSaved={t("medicines.notSaved")}
+        problem={(error) => loadProblem(t, error)}
+      />
+    );
   }
   return (
     <FlatList

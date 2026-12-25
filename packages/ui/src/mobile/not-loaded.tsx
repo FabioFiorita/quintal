@@ -5,7 +5,7 @@ import { EmptyState } from "./empty-state.tsx";
 import { ErrorState } from "./error-state.tsx";
 import { Loading } from "./loading.tsx";
 
-interface Load<Data> {
+export interface Load<Data> {
   readonly data: Data | undefined;
   readonly error: unknown;
   readonly isPending: boolean;
@@ -14,20 +14,21 @@ interface Load<Data> {
 }
 
 export function NotLoaded({
-  load,
+  loads,
   waiting = false,
   label,
   notSaved,
   problem,
 }: {
-  load: Load<unknown>;
+  loads: readonly Load<unknown>[];
   waiting?: boolean;
   label: string | null;
   notSaved: string | ReactElement;
   problem: (error: unknown) => string;
 }) {
-  const offline = useIsOffline();
-  if (load.isPending && offline) {
+  const pending = loads.some(({ isPending }) => isPending);
+  const failed = loads.filter(({ isError }) => isError);
+  if (useIsOffline() && pending) {
     if (typeof notSaved !== "string") return notSaved;
     return (
       <View className="flex-1 bg-background px-4 pt-3">
@@ -35,21 +36,15 @@ export function NotLoaded({
       </View>
     );
   }
-  if (load.isPending || waiting) return label === null ? null : <Loading label={label} />;
-  return <ErrorState title={problem(load.error)} onRetry={() => void load.refetch()} />;
-}
-
-export function bothLoads(first: Load<unknown>, second: Load<unknown>): Load<unknown> {
-  return {
-    data: undefined,
-    error: first.error ?? second.error,
-    isPending: first.isPending || second.isPending,
-    isError: first.isError || second.isError,
-    refetch: () => {
-      if (first.isError) void first.refetch();
-      if (second.isError) void second.refetch();
-    },
-  };
+  if (pending || waiting) return label === null ? null : <Loading label={label} />;
+  return (
+    <ErrorState
+      title={problem(failed[0]?.error)}
+      onRetry={() => {
+        for (const { refetch } of failed.length > 0 ? failed : loads) void refetch();
+      }}
+    />
+  );
 }
 
 export function useFreshAnswer<Data>(

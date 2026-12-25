@@ -6,9 +6,8 @@ import { useRouter } from "expo-router";
 import { Linking, Pressable, ScrollView, View } from "react-native";
 import {
   Button,
-  ErrorState,
   Icon,
-  Loading,
+  NotLoaded,
   OfflineNote,
   Text,
   TwoColumns,
@@ -169,16 +168,13 @@ function RecentActivity({ medicine }: { medicine: Medicine }) {
   const router = useRouter();
   const access = useTrackingAccess();
   const activity = useMedicineActivity(medicine.id);
-  const offline = useIsOffline();
-  if (activity.isPending && offline) {
-    return <Text variant="quiet">{t("medicinePage.recentNotSaved")}</Text>;
-  }
-  if (activity.isPending) return null;
   if (!activity.data) {
     return (
-      <ErrorState
-        title={t("medicinePage.recentDidntLoad")}
-        onRetry={() => void activity.refetch()}
+      <NotLoaded
+        loads={[activity]}
+        label={null}
+        notSaved={<Text variant="quiet">{t("medicinePage.recentNotSaved")}</Text>}
+        problem={() => t("medicinePage.recentDidntLoad")}
       />
     );
   }
@@ -279,19 +275,21 @@ function Learn({ medicineId }: { medicineId: string }) {
 function Charts({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   const report = useReport({ period: "month", medicineId });
-  const offline = useIsOffline();
   const heading = <Text variant="heading">{t("medicinePage.lastDays")}</Text>;
-  if (report.isPending && offline) {
-    return (
-      <View className="gap-1 pt-2">
-        {heading}
-        <Text variant="quiet">{t("reports.notSaved")}</Text>
-      </View>
-    );
-  }
-  if (report.isPending) return <Loading label={t("medicinePage.lastDays")} />;
   if (!report.data) {
-    return <ErrorState title={t("reports.didntLoad")} onRetry={() => void report.refetch()} />;
+    return (
+      <NotLoaded
+        loads={[report]}
+        label={t("medicinePage.lastDays")}
+        notSaved={
+          <View className="gap-1 pt-2">
+            {heading}
+            <Text variant="quiet">{t("reports.notSaved")}</Text>
+          </View>
+        }
+        problem={() => t("reports.didntLoad")}
+      />
+    );
   }
   const { outcomes, spending, streakDays } = report.data;
   const empty = outcomes.total === 0 && outcomes.asNeeded === 0 && spending.length === 0;

@@ -2503,6 +2503,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../i18n

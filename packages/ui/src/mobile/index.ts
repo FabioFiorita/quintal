@@ -51,7 +51,7 @@ export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
 export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
-export { NotLoaded, useFreshAnswer } from "./not-loaded.tsx";
+export { NotLoaded, useFreshAnswer, type Load } from "./not-loaded.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export {
   KeepFirstScreenUnder,

@@ -1,7 +1,7 @@
 import { useMedicine } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
-import { useState, type ReactNode } from "react";
-import { ErrorState, Loading, useLanguage } from "../../ui/index.ts";
+import type { ReactNode } from "react";
+import { NotLoaded, useFreshAnswer, useLanguage } from "../../ui/index.ts";
 import { loadProblem } from "./problems.ts";
 
 export function WithMedicine({
@@ -16,15 +16,14 @@ export function WithMedicine({
   children: (medicine: Medicine) => ReactNode;
 }) {
   const { t } = useLanguage();
-  const medicine = useMedicine(medicineId);
-  const [opened, setOpened] = useState(!waitForRefresh);
-  if (!opened && medicine.isSuccess && !medicine.isFetching) setOpened(true);
-  if (medicine.isPending || (!opened && medicine.isFetching)) return <Loading label={title} />;
-  if ((!opened && medicine.isError) || !medicine.data) {
+  const medicine = useFreshAnswer(useMedicine(medicineId), waitForRefresh);
+  if (!medicine.data) {
     return (
-      <ErrorState
-        title={medicine.error ? loadProblem(t, medicine.error) : t("medicines.gone")}
-        onRetry={() => void medicine.refetch()}
+      <NotLoaded
+        loads={[medicine]}
+        label={title}
+        notSaved={t("medicines.notSaved")}
+        problem={(error) => (error ? loadProblem(t, error) : t("medicines.gone"))}
       />
     );
   }

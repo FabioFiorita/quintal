@@ -409,6 +409,15 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Keep native styles in the mobile app's src/ui.",
   },
   {
+    files: `apps/*/mobile/src/features/**/${source}`,
+    unless: { files: "apps/*/mobile/src/features/{onboarding/**,edit-dose/screen.tsx}" },
+    mode: "deny",
+    modules: /(?:^|\/)ui\/index\.ts$/,
+    names: ["Loading"],
+    message:
+      "When this load fails or the phone is offline, the circle turns for ever. Return NotLoaded from src/ui while the data is missing: it asks for the words for both. Loading is for what never comes from the server, like the first run saved on this phone.",
+  },
+  {
     files: "**/*",
     unless: { files: "packages/ui/src/mobile/keyboard-screen.tsx" },
     mode: "deny",

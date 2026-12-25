@@ -21,12 +21,14 @@ import {
   Facts,
   ActionScreen,
   Loading,
+  NotLoaded,
   MainAction,
   OfflineNote,
   Text,
   NumberField,
   TimeField,
   useClock,
+  useFreshAnswer,
   useLanguage,
   useNow,
   useToday,
@@ -66,7 +68,7 @@ export function EditDoseScreen({ date, doseId }: { date: string; doseId: string 
 function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const history = useHistory(date);
+  const history = useFreshAnswer(useHistory(date));
   const medicines = useNamedMedicines();
   const conflict = useEditConflict();
   const [closing, setClosing] = useState(false);
@@ -74,20 +76,14 @@ function RecordedDose({ date, doseId }: { date: string; doseId: string }) {
     setClosing(true);
     router.back();
   };
-  const [opened, setOpened] = useState(false);
-  const opening = !opened && history.isFetching;
-  if (!opened && history.isSuccess && !history.isFetching) setOpened(true);
-  if (closing || opening || history.isPending || medicines.isPending) {
-    return <Loading label={t("editDose.title")} />;
-  }
-  if ((!opened && history.isError) || !history.data || !medicines.data) {
+  if (closing || !history.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, history.error ?? medicines.error)}
-        onRetry={() => {
-          if (history.isError) void history.refetch();
-          if (medicines.isError) medicines.refetch();
-        }}
+      <NotLoaded
+        loads={[history, medicines]}
+        waiting={closing}
+        label={t("editDose.title")}
+        notSaved={t("history.notSaved")}
+        problem={(error) => loadProblem(t, error)}
       />
     );
   }

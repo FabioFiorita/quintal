@@ -6,9 +6,8 @@ import { Pressable, ScrollView, View } from "react-native";
 import {
   DoseName,
   EmptyState,
-  ErrorState,
   Icon,
-  Loading,
+  NotLoaded,
   MonthCalendar,
   OfflineNote,
   useClock,
@@ -89,18 +88,13 @@ function HistoryDay({ date, person }: { date: string; person: ShownPerson | unde
   const history = useHistory(date);
   const medicines = useNamedMedicines();
   const offline = useIsOffline();
-  if ((history.isPending || medicines.isPending) && offline) {
-    return <EmptyState title={t("history.notSaved")} />;
-  }
-  if (history.isPending || medicines.isPending) return <Loading label={t("history.title")} />;
   if (!history.data || !medicines.data) {
     return (
-      <ErrorState
-        title={loadProblem(t, history.error ?? medicines.error)}
-        onRetry={() => {
-          if (history.isError) void history.refetch();
-          if (medicines.isError) medicines.refetch();
-        }}
+      <NotLoaded
+        loads={[history, medicines]}
+        label={t("history.title")}
+        notSaved={<EmptyState title={t("history.notSaved")} />}
+        problem={(error) => loadProblem(t, error)}
       />
     );
   }

@@ -1,7 +1,6 @@
 import {
   isListGone,
   taggedWith,
-  useIsOffline,
   useItemChangeFailure,
   useLastOrganized,
   useList,
@@ -21,15 +20,14 @@ import {
   EmptyState,
   ErrorState,
   HeaderActions,
-  Loading,
   TallyPicture,
   Text,
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
 import { useLeaveScreenOf } from "../lists/open-list.ts";
+import { ListNotLoaded } from "../lists/list-not-loaded.tsx";
 import { changeProblem, problemMessage } from "../lists/problems.ts";
-import { NotSavedYet } from "../offline/note.tsx";
 import { OrganizedNote } from "../organize/organized-note.tsx";
 import { AddItem } from "./add-item.tsx";
 import { stillSelected } from "./list-actions.ts";
@@ -48,24 +46,21 @@ interface OpenedWith {
 
 export function ListDetailScreen({ listId, ...openedWith }: OpenedWith & { listId: string }) {
   const { t } = useLanguage();
-  const offline = useIsOffline();
   const list = useList(listId);
   const leaveScreen = useLeaveScreenOf(listId);
   const [deleting, setDeleting] = useState(false);
 
-  if (list.isPending) return offline ? <NotSavedYet /> : <Loading label={t("lists.title")} />;
   const gone = isListGone(list.error);
   if (gone && deleting) return <View className="flex-1 bg-background" />;
-  if (list.data === undefined || gone) {
+  if (gone) {
     return (
       <ErrorState
         title={problemMessage(t, list.error)}
-        {...(gone
-          ? { action: { label: t("app.backToLists"), onPress: leaveScreen } }
-          : { onRetry: () => void list.refetch() })}
+        action={{ label: t("app.backToLists"), onPress: leaveScreen }}
       />
     );
   }
+  if (!list.data) return <ListNotLoaded load={list} title={t("lists.title")} />;
   return <OpenList {...openedWith} detail={list.data} onDeleting={setDeleting} />;
 }
 

@@ -6,14 +6,7 @@ import type { RhythmMonth } from "@capshug/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { ScrollView, View } from "react-native";
-import {
-  ErrorState,
-  Loading,
-  readableWidth,
-  Text,
-  useLanguage,
-  useWhenReady,
-} from "../../ui/index.ts";
+import { NotLoaded, readableWidth, Text, useLanguage, useWhenReady } from "../../ui/index.ts";
 import { badgeText, Medal } from "../reports/achievements.tsx";
 import { Stat } from "../reports/rhythm.tsx";
 import { FactLine } from "../rhythm-chapter/screen.tsx";
@@ -25,9 +18,15 @@ export function RhythmMonthScreen({ month }: { month: string }) {
   const { t, locale } = useLanguage();
   const summary = useRhythmMonth(month);
   const title = monthTitle(locale, month);
-  if (summary.isPending) return <Loading label={title} />;
   if (!summary.data) {
-    return <ErrorState title={t("rhythm.monthDidntLoad")} onRetry={() => void summary.refetch()} />;
+    return (
+      <NotLoaded
+        loads={[summary]}
+        label={title}
+        notSaved={t("rhythm.notSaved")}
+        problem={() => t("rhythm.monthDidntLoad")}
+      />
+    );
   }
   return <Summary summary={summary.data} title={title} />;
 }

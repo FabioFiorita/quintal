@@ -14,9 +14,8 @@ import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
   Button,
-  ErrorState,
   LinkRow,
-  Loading,
+  NotLoaded,
   MainAction,
   Rows,
   Sheet,
@@ -110,11 +109,12 @@ export function PersonScreen({ personId }: { personId: string }) {
   const person = people.data?.find(({ id, isSelf }) => id === personId && !isSelf);
   if (opened === undefined && person !== undefined) setOpened(person);
   if (opened !== undefined) return <PersonForm person={opened} />;
-  if (people.isPending) return <Loading label={t("people.title")} />;
   return (
-    <ErrorState
-      title={people.error ? loadProblem(t, people.error) : t("people.gone")}
-      onRetry={() => void people.refetch()}
+    <NotLoaded
+      loads={[people]}
+      label={t("people.title")}
+      notSaved={t("medicines.notSaved")}
+      problem={(error) => (error ? loadProblem(t, error) : t("people.gone"))}
     />
   );
 }
