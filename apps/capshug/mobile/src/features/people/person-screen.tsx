@@ -22,6 +22,7 @@ import {
   Text,
   TextField,
   useLanguage,
+  useSaveForm,
   useAskFirst,
 } from "../../ui/index.ts";
 import { loadProblem, problemMessage } from "../medicines/problems.ts";
@@ -69,23 +70,16 @@ export function NewPersonScreen() {
   const { track } = useTrackingAccess();
   const [id] = useState(newId);
   const { read, field } = useNameField("");
-  const [problem, setProblem] = useState<string>();
+  const form = useSaveForm({ problemText: (error) => problemMessage(t, error) });
 
   function save() {
-    setProblem(undefined);
     const name = read();
-    if (name === null) return;
-    create.mutate(
-      { id, name },
-      {
-        onSuccess: () => {
-          haptics.tap("success");
-          choose(id);
-          router.back();
-        },
-        onError: (error) => setProblem(problemMessage(t, error)),
-      },
-    );
+    if (name === null) return form.invalid();
+    form.save(create, { id, name }, () => {
+      haptics.tap("success");
+      choose(id);
+      router.back();
+    });
   }
 
   return (
@@ -95,7 +89,7 @@ export function NewPersonScreen() {
       <MainAction
         label={t("people.save")}
         loading={create.isPending}
-        problem={problem}
+        problem={form.problem}
         onPress={track(save)}
       />
     </ActionScreen>
@@ -130,14 +124,12 @@ function PersonForm({ person }: { person: Person }) {
   const { read, field } = useNameField(person.name);
   const [timeZone, setTimeZone] = useState(person.timeZone);
   const [choosing, setChoosing] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const form = useSaveForm({ problemText: (error) => problemMessage(t, error) });
   const phone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const failed = (error: unknown) => setProblem(problemMessage(t, error));
 
   function save() {
-    setProblem(undefined);
     const name = read();
-    if (name === null) return;
+    if (name === null) return form.invalid();
     const changes = {
       ...(name === person.name ? {} : { name }),
       ...(timeZone === person.timeZone ? {} : { timeZone }),
@@ -146,20 +138,13 @@ function PersonForm({ person }: { person: Person }) {
       router.back();
       return;
     }
-    update.mutate(
-      { personId: person.id, changes },
-      {
-        onSuccess: () => {
-          haptics.tap("success");
-          router.back();
-        },
-        onError: failed,
-      },
-    );
+    form.save(update, { personId: person.id, changes }, () => {
+      haptics.tap("success");
+      router.back();
+    });
   }
 
   function confirmDelete() {
-    setProblem(undefined);
     askFirst(
       t("medicines.deleteConfirm", { name: person.name }),
       t("people.deleteDetail", { name: person.name }),
@@ -167,12 +152,9 @@ function PersonForm({ person }: { person: Person }) {
         label: t("medicines.delete"),
         danger: true,
         onPress: () =>
-          remove.mutate(person.id, {
-            onSuccess: () => {
-              haptics.tap("tick");
-              router.back();
-            },
-            onError: failed,
+          form.save(remove, person.id, () => {
+            haptics.tap("tick");
+            router.back();
           }),
       },
     );
@@ -194,7 +176,7 @@ function PersonForm({ person }: { person: Person }) {
         label={t("people.save")}
         disabled={remove.isPending}
         loading={update.isPending}
-        problem={problem}
+        problem={form.problem}
         onPress={track(save)}
       />
       <Button

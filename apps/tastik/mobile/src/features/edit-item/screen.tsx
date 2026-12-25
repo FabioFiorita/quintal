@@ -1,4 +1,11 @@
-import { itemEdits, refusedWith, useEditConflict, useList, useUpdateItem } from "@tastik/client";
+import {
+  itemEdits,
+  refusedWith,
+  useEditConflict,
+  useList,
+  useUpdateItem,
+  type EditConflict,
+} from "@tastik/client";
 import { itemKinds, stages, type Item, type ListKind, type Tag } from "@tastik/contracts";
 import type { TranslationKey } from "@tastik/i18n";
 import { Stack, useRouter } from "expo-router";
@@ -16,6 +23,7 @@ import {
   useChanged,
   useDiscardChanges,
   useLanguage,
+  useSaveForm,
   useWideScreen,
 } from "../../ui/index.ts";
 import { useItemMenu } from "../list/item-menu.tsx";
@@ -182,7 +190,7 @@ function EditItemForm({
   tags: readonly Tag[];
 }) {
   const updateItem = useUpdateItem();
-  const conflict = useEditConflict();
+  const conflict = useEditConflict((error) => refusedWith(error, "item_changed"));
   return (
     <ItemEditor
       key={conflict.formKey(item.version)}
@@ -190,8 +198,7 @@ function EditItemForm({
       item={item}
       listKind={listKind}
       tags={tags}
-      changedElsewhere={conflict.changedElsewhere}
-      onChangedElsewhere={conflict.reload}
+      conflict={conflict}
     />
   );
 }
@@ -201,23 +208,20 @@ function ItemEditor({
   item,
   listKind,
   tags,
-  changedElsewhere,
-  onChangedElsewhere,
+  conflict,
 }: {
   updateItem: ReturnType<typeof useUpdateItem>;
   item: Item;
   listKind: ListKind;
   tags: readonly Tag[];
-  changedElsewhere: boolean;
-  onChangedElsewhere: () => void;
+  conflict: EditConflict;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
   const [draft, setDraft] = useState(() => draftOf(item, locale));
   const changed = useChanged(draft);
   const [original] = useState(item);
-  const [saveProblem, setSaveProblem] = useState<string>();
-  const [failedSaves, setFailedSaves] = useState(0);
+  const form = useSaveForm({ conflict, problemText: (error) => changeProblem(t, error) });
   const fields = draftFields(draft, locale);
   const allowLeaving = useDiscardChanges(changed && !updateItem.isPending);
   const menu = useItemMenu(item, {
@@ -233,11 +237,7 @@ function ItemEditor({
   }
 
   function save() {
-    setSaveProblem(undefined);
-    if (typeof fields === "string") {
-      setFailedSaves(failedSaves + 1);
-      return;
-    }
+    if (typeof fields === "string") return form.invalid();
     const changes = itemEdits(original, fields);
     const edit = { listId: item.listId, itemId: item.id, changes };
     if (changes.version === undefined) {
@@ -245,29 +245,20 @@ function ItemEditor({
       close();
       return;
     }
-    updateItem.mutate(edit, {
-      onSuccess: close,
-      onError: (error) => {
-        if (refusedWith(error, "item_changed")) {
-          onChangedElsewhere();
-          return;
-        }
-        setSaveProblem(changeProblem(t, error));
-      },
-    });
+    form.save(updateItem, edit, close);
   }
 
   return (
     <>
       <HeaderActions actions={[{ icon: "more", label: t("item.menu"), menu }]} />
-      <ActionScreen failedSaves={failedSaves}>
-        {changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
+      <ActionScreen failedSaves={form.failedSaves}>
+        {conflict.changedElsewhere ? <Text variant="error">{t("list.itemChanged")}</Text> : null}
         <ItemFields
           listId={item.listId}
           tags={tags}
           draft={draft}
           listKind={listKind}
-          problem={failedSaves > 0 && typeof fields === "string" ? fields : undefined}
+          problem={form.failedSaves > 0 && typeof fields === "string" ? fields : undefined}
           onChange={setDraft}
         />
         <ItemAttachments listId={item.listId} itemId={item.id} />
@@ -275,7 +266,7 @@ function ItemEditor({
           label={t("list.save")}
           onPress={save}
           loading={updateItem.isPending}
-          problem={saveProblem}
+          problem={form.problem}
         />
       </ActionScreen>
     </>

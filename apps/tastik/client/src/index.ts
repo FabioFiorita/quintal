@@ -26,7 +26,7 @@ export {
   type AttachmentBadge,
   type DeleteAttachmentVariables,
 } from "./features/lists/attachments.ts";
-export { endsSession, useEditConflict, useIsOffline } from "@quintal/api/client";
+export { endsSession, useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
 export {
   createTastikQueryClient,
   keepOffline,

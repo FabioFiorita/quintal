@@ -71,7 +71,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
       "apps/capshug/mobile/src/features/refill/screen.tsx",
     ],
-    lines: 22,
+    lines: 8,
   },
   {
     files: [

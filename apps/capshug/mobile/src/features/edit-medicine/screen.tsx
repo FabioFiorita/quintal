@@ -2,8 +2,8 @@ import {
   refusedWith,
   useEditConflict,
   useIsOffline,
-  useNewId,
   useUpdateMedicine,
+  type EditConflict,
 } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
@@ -17,7 +17,7 @@ import {
   useChanged,
   useDiscardChanges,
   useLanguage,
-  useToday,
+  useSaveForm,
 } from "../../ui/index.ts";
 import { medicineDraftOf, updateInput } from "../medicine-form/draft.ts";
 import { MedicineFields } from "../medicine-form/fields.tsx";
@@ -34,7 +34,7 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
   const router = useRouter();
   const update = useUpdateMedicine();
-  const conflict = useEditConflict();
+  const conflict = useEditConflict((error) => refusedWith(error, "medicine_changed"));
   return (
     <WithMedicine medicineId={medicineId} title={t("medicineForm.editTitle")}>
       {(medicine) => (
@@ -42,8 +42,7 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
           key={conflict.formKey(medicine.version)}
           medicine={medicine}
           update={update}
-          changedElsewhere={conflict.changedElsewhere}
-          onChangedElsewhere={conflict.reload}
+          conflict={conflict}
           onSaved={() => router.back()}
         />
       )}
@@ -54,86 +53,63 @@ export function EditMedicineScreen({ medicineId }: { medicineId: string }) {
 function EditMedicineForm({
   medicine,
   update,
-  changedElsewhere,
-  onChangedElsewhere,
+  conflict,
   onSaved,
 }: {
   medicine: Medicine;
   update: Update;
-  changedElsewhere: boolean;
-  onChangedElsewhere: () => void;
+  conflict: EditConflict;
   onSaved: () => void;
 }) {
   const { t, locale } = useLanguage();
   const { haptics } = useIntegrations();
-  const newId = useNewId();
-  const today = useToday();
   const offline = useIsOffline();
   const [startedOn] = useState(medicine.version);
   const askForReminders = useAskForReminders();
   const people = useShownPeople();
   const [personId, setPersonId] = useState(medicine.personId);
   const [draft, setDraft] = useState(() => medicineDraftOf(medicine, locale));
-  const [saveProblem, setSaveProblem] = useState<string>();
-  const [failedSaves, setFailedSaves] = useState(0);
+  const form = useSaveForm({ conflict, problemText: (error) => problemMessage(t, error) });
   const changed = useChanged({ ...draft, personId });
   const allowLeaving = useDiscardChanges(changed && !update.isPending);
   const owner = useOtherPerson(medicine.personId);
   const checked = updateInput(draft, medicine, startedOn, owner?.timeZone);
-  const invalid = failedSaves > 0 && !checked.ok;
+  const invalid = form.failedSaves > 0 && !checked.ok;
   const problem = problemText(t, locale, invalid ? checked.problems : {});
 
   function save() {
-    setSaveProblem(undefined);
-    if (!checked.ok) {
-      setFailedSaves(failedSaves + 1);
-      return;
-    }
-    update.mutate(
+    if (!checked.ok) return form.invalid();
+    form.save(
+      update,
       {
         medicineId: medicine.id,
         changes: personId === medicine.personId ? checked.input : { ...checked.input, personId },
       },
-      {
-        onSuccess: () => {
-          haptics.tap("success");
-          allowLeaving();
-          onSaved();
-          void askForReminders([
-            {
-              schedules: checked.input.schedules ?? medicine.schedules,
-              alert: checked.input.alert ?? medicine.alert,
-            },
-          ]);
-        },
-        onError: (error) => {
-          if (refusedWith(error, "medicine_changed")) {
-            onChangedElsewhere();
-            return;
-          }
-          setSaveProblem(problemMessage(t, error));
-        },
+      () => {
+        haptics.tap("success");
+        allowLeaving();
+        onSaved();
+        void askForReminders([
+          {
+            schedules: checked.input.schedules ?? medicine.schedules,
+            alert: checked.input.alert ?? medicine.alert,
+          },
+        ]);
       },
     );
   }
 
   return (
-    <ActionScreen failedSaves={failedSaves}>
-      {changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
+    <ActionScreen failedSaves={form.failedSaves}>
+      {conflict.changedElsewhere ? <Text variant="error">{t("medicines.changed")}</Text> : null}
       {offline ? <OfflineNote>{t("medicineForm.offline")}</OfflineNote> : null}
       <PersonChoice people={people} value={personId} onChange={setPersonId} />
-      <MedicineFields
-        draft={draft}
-        problem={problem}
-        onChange={setDraft}
-        newId={newId}
-        today={today}
-      />
+      <MedicineFields draft={draft} problem={problem} onChange={setDraft} />
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}
       <MainAction
         label={t("medicineForm.save")}
         loading={update.isPending}
-        problem={saveProblem}
+        problem={form.problem}
         onPress={save}
       />
     </ActionScreen>

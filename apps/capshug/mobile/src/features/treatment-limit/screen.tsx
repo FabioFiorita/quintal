@@ -1,4 +1,10 @@
-import { refusedWith, useEditConflict, useIsOffline, useSetCourseEnd } from "@capshug/client";
+import {
+  refusedWith,
+  useEditConflict,
+  useIsOffline,
+  useSetCourseEnd,
+  type EditConflict,
+} from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -8,6 +14,7 @@ import {
   OfflineNote,
   Text,
   useLanguage,
+  useSaveForm,
   useToday,
 } from "../../ui/index.ts";
 import { courseEndDraftOf, courseEndInput } from "../medicine-form/draft.ts";
@@ -19,7 +26,7 @@ import { useShownPeople } from "../people/people.ts";
 
 export function TreatmentLimitScreen({ medicineId }: { medicineId: string }) {
   const { t } = useLanguage();
-  const conflict = useEditConflict();
+  const conflict = useEditConflict((error) => refusedWith(error, "medicine_changed"));
   const people = useShownPeople();
   return (
     <WithMedicine waitForRefresh medicineId={medicineId} title={t("courseEnd.title")}>
@@ -47,7 +54,7 @@ function TreatmentLimitForm({
 }: {
   medicine: Medicine;
   timeZone: string | undefined;
-  conflict: ReturnType<typeof useEditConflict>;
+  conflict: EditConflict;
 }) {
   const { t, locale } = useLanguage();
   const router = useRouter();
@@ -60,24 +67,15 @@ function TreatmentLimitForm({
   });
   const [draft, setDraft] = useState(() => courseEndDraftOf(medicine, locale, timeZone));
   const [submitted, setSubmitted] = useState(false);
-  const [saveProblem, setSaveProblem] = useState<string>();
+  const form = useSaveForm({ conflict, problemText: (error) => problemMessage(t, error) });
 
   const checked = courseEndInput(draft, medicine, today, locale, timeZone);
 
   function save() {
     setSubmitted(true);
-    setSaveProblem(undefined);
-    if (!checked.ok) return;
-    setCourseEnd.mutate(
-      { medicineId: medicine.id, end: { ...checked.input, expected } },
-      {
-        onSuccess: () => router.back(),
-        onError: (error) =>
-          refusedWith(error, "medicine_changed")
-            ? conflict.reload()
-            : setSaveProblem(problemMessage(t, error)),
-      },
-    );
+    if (!checked.ok) return form.invalid();
+    const end = { ...checked.input, expected };
+    form.save(setCourseEnd, { medicineId: medicine.id, end }, () => router.back());
   }
 
   return (
@@ -95,7 +93,7 @@ function TreatmentLimitForm({
       <MainAction
         label={t("courseEnd.save")}
         loading={setCourseEnd.isPending}
-        problem={saveProblem}
+        problem={form.problem}
         onPress={save}
       />
     </ActionScreen>

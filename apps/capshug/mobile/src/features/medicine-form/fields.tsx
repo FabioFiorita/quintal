@@ -1,4 +1,5 @@
 import { useTrackingAccess } from "../paywall/gate.ts";
+import { useNewId } from "@capshug/client";
 import {
   alertKinds,
   doseVerb,
@@ -21,6 +22,7 @@ import {
   NumberField,
   TextField,
   useLanguage,
+  useToday,
 } from "../../ui/index.ts";
 import { howMuchLabel } from "../medicines/wording.ts";
 import {
@@ -172,8 +174,6 @@ export function MedicineFields({
   draft,
   problem,
   onChange,
-  newId,
-  today,
   afterName,
   afterForm,
   afterSchedules,
@@ -181,13 +181,13 @@ export function MedicineFields({
   draft: MedicineDraft;
   problem: ProblemText;
   onChange: (draft: MedicineDraft) => void;
-  newId: () => string;
-  today: string;
   afterName?: ReactNode;
   afterForm?: ReactNode;
   afterSchedules?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const newId = useNewId();
+  const today = useToday();
   const set = (changes: Partial<MedicineDraft>) => onChange({ ...draft, ...changes });
   const { unit, schedules } = draft;
   return (
@@ -276,15 +276,11 @@ export function NewMedicineFields({
   draft,
   problem,
   onChange,
-  newId,
-  today,
   afterName,
 }: {
   draft: NewMedicineDraft;
   problem: ProblemText;
   onChange: (draft: NewMedicineDraft) => void;
-  newId: () => string;
-  today: string;
   afterName?: ReactNode;
 }) {
   const { basic } = useTrackingAccess();
@@ -295,8 +291,6 @@ export function NewMedicineFields({
       onChange={(fields) =>
         onChange(basic ? { ...draft, ...fields, stock: "" } : withFields(draft, fields))
       }
-      newId={newId}
-      today={today}
       afterName={afterName}
       afterForm={
         basic ? null : (

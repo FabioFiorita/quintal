@@ -9,7 +9,7 @@ export {
   startCachedChange,
   type CachedChange,
 } from "./changes.ts";
-export { useEditConflict } from "./edit-conflict.ts";
+export { useEditConflict, type EditConflict } from "./edit-conflict.ts";
 export { endsSession, isOfflineError, productErrors, refusedWith } from "./errors.ts";
 export { responseReader, type ApiResponse, type ResponseFailures } from "./http.ts";
 export { clientHooks } from "./hooks.ts";

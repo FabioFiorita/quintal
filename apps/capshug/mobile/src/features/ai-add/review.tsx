@@ -1,4 +1,3 @@
-import { useNewId } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
 import { useState } from "react";
 import { View } from "react-native";
@@ -118,7 +117,6 @@ function ReviewedFields({
   onConfirm: () => void;
 }) {
   const { t, locale } = useLanguage();
-  const newId = useNewId();
   const today = useToday();
   const facts = useFacts();
   const checked = reviewedInput(medicine, today);
@@ -144,8 +142,6 @@ function ReviewedFields({
             draft={medicine.draft}
             problem={problem}
             onChange={(draft) => onChange({ ...medicine, draft })}
-            newId={newId}
-            today={today}
           />
         </>
       ) : (

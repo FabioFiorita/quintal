@@ -62,8 +62,6 @@ export function AddMedicineScreen() {
         draft={draft}
         problem={problem}
         onChange={setDraft}
-        newId={newId}
-        today={today}
         afterName={<NameSuggestions typed={draft.name} chosen={chosen} onPick={pick} />}
       />
       {invalid ? <Text variant="error">{t("medicineForm.checkFields")}</Text> : null}

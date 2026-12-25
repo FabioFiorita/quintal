@@ -1,11 +1,11 @@
 import {
   attachmentBadge,
-  refusedWith,
   useAttachFiles,
   useCreateItem,
   useDuplicateItem,
   useNewId,
   useUpdateItem,
+  type EditConflict,
 } from "@tastik/client";
 import { itemKinds, limits, stages, type Item, type ListDetail } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
@@ -38,18 +38,17 @@ interface ItemFormProps {
   item: Item | undefined;
   tagId: string | undefined;
   name: string | undefined;
-  changedElsewhere: boolean;
+  conflict: EditConflict;
   another: boolean;
   onAnotherChange: (another: boolean) => void;
   setUnsaved: SetUnsaved;
-  onChangedElsewhere: () => void;
   onSaved: () => void;
   onLeave: () => void;
   onClose: () => void;
 }
 
 export function ItemForm(props: ItemFormProps) {
-  const { update, list, item, name, changedElsewhere, another, onAnotherChange, onClose } = props;
+  const { update, list, item, name, conflict, another, onAnotherChange, onClose } = props;
   const { t } = useLanguage();
   const formElement = useRef<HTMLFormElement>(null);
   useShortcut("mod+s", () => formElement.current?.requestSubmit(), { layer: formElement });
@@ -72,7 +71,7 @@ export function ItemForm(props: ItemFormProps) {
       }}
       className="grid gap-5"
     >
-      {changedElsewhere ? <FormProblem message={t("list.itemChanged")} /> : null}
+      {conflict.changedElsewhere ? <FormProblem message={t("list.itemChanged")} /> : null}
       <form.Field name="name">
         {(field) => (
           <TextField
@@ -139,7 +138,7 @@ export function ItemForm(props: ItemFormProps) {
           onCheckedChange={onAnotherChange}
         />
       ) : null}
-      <FailureNote failure={changedElsewhere ? null : failure} />
+      <FailureNote failure={conflict.changedElsewhere ? null : failure} />
       <DialogFooter className="flex-row items-center">
         {item === undefined ? null : (
           <CopyOrDelete
@@ -171,7 +170,7 @@ function useItemForm({
   tagId,
   name,
   another,
-  onChangedElsewhere,
+  conflict,
   onSaved,
   onClose,
 }: ItemFormProps) {
@@ -207,9 +206,7 @@ function useItemForm({
       update.mutate(edit, {
         onSuccess: onClose,
         onError: (error) => {
-          if (refusedWith(error, "item_changed")) {
-            onChangedElsewhere();
-          }
+          if (conflict.causedBy(error)) conflict.reload();
         },
       });
     },
