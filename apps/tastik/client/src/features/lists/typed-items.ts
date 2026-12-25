@@ -42,7 +42,7 @@ function capitalized(text: string) {
 }
 
 function amountOf(sign: string, digits: string) {
-  const cents = /[.,](\d{1,2})$/.exec(digits);
+  const cents = /[.,](\d{1,2})$/.exec(digits) ?? /(?<=^0)[.,](\d+)$/.exec(digits);
   const whole = (cents ? digits.slice(0, cents.index) : digits).replace(/[.,]/g, "");
   const value = Number(`${whole || "0"}.${cents?.[1] ?? "0"}`);
   return sign === "-" || sign === "−" ? -value : value;
