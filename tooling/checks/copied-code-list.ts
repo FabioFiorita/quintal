@@ -96,13 +96,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/mobile/src/features/onboarding/scenes.tsx",
-      "apps/tastik/web/src/features/onboarding/scenes.tsx",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/lists/item-value.ts",
       "apps/tastik/web/src/features/lists/list-chat.tsx",
     ],
@@ -110,24 +103,10 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/onboarding/welcome-back.tsx",
-      "apps/tastik/mobile/src/features/onboarding/welcome-back.tsx",
-    ],
-    lines: 26,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/rhythm-chapter/screen.tsx",
       "apps/capshug/mobile/src/features/rhythm-month/screen.tsx",
     ],
     lines: 27,
-  },
-  {
-    files: [
-      "packages/onboarding/src/mobile/onboarding-flow.tsx",
-      "packages/onboarding/src/web/onboarding-flow.tsx",
-    ],
-    lines: 13,
   },
   {
     files: [

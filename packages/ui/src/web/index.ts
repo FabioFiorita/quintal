@@ -1,5 +1,4 @@
 export { useBeatsUnless, useLoopUnless } from "../ui/hooks/use-beats.ts";
-export { useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useMediaQuery } from "../ui/hooks/use-media-query.ts";
 export { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 export { Button } from "./button.tsx";
