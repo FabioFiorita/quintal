@@ -30,7 +30,6 @@ checkPhoneRelease({
     "integrations/src/mobile/local.ts",
     "integrations/src/error-reporting/local.ts",
     "subscriptions/src/mobile/purchases/local.tsx",
-    "mobile/src/integrations/purchases/local.ts",
     "integrations/src/haptics/local.ts",
     "integrations/src/speech/local.ts",
     "integrations/src/review/local.ts",

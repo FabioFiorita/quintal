@@ -81,7 +81,7 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/settings/screen.tsx",
       "apps/tastik/mobile/src/features/settings/screen.tsx",
     ],
-    lines: 29,
+    lines: 23,
   },
   {
     files: [
@@ -138,13 +138,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/integrations/purchases/local.ts",
-      "apps/tastik/mobile/src/integrations/purchases/local.ts",
-    ],
-    lines: 9,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/lists/item-value.ts",
       "apps/tastik/web/src/features/lists/list-chat.tsx",
     ],
@@ -170,13 +163,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/capshug/mobile/src/features/rhythm-month/screen.tsx",
     ],
     lines: 27,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/features/paywall/screen.tsx",
-      "apps/tastik/mobile/src/features/paywall/screen.tsx",
-    ],
-    lines: 26,
   },
   { files: ["apps/capshug/mobile/src/server.ts", "apps/tastik/mobile/src/server.ts"], lines: 22 },
   {
@@ -244,13 +230,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/capshug/mobile/src/features/paywall/manage-subscription.ts",
-      "apps/tastik/mobile/src/features/paywall/manage-subscription.ts",
-    ],
-    lines: 12,
-  },
-  {
-    files: [
       "apps/tastik/mobile/src/features/list/list-menu.tsx",
       "apps/tastik/web/src/features/list/list-actions.tsx",
     ],
@@ -281,13 +260,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     files: [
       "apps/capshug/mobile/src/features/today/screen.tsx",
       "apps/capshug/mobile/src/features/took-it/screen.tsx",
-    ],
-    lines: 7,
-  },
-  {
-    files: [
-      "apps/capshug/mobile/src/integrations/review/prompt.ts",
-      "apps/tastik/mobile/src/integrations/review/prompt.ts",
     ],
     lines: 7,
   },
