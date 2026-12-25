@@ -237,6 +237,41 @@ describe("adding a medicine with AI on the phone", () => {
     ]);
   });
 
+  test("ADD-4: a closed card says the days, the breaks, the amount and the last day it read", async () => {
+    const shown = await show(photoStep, {
+      before: async (local) =>
+        local.ai.answer(
+          messageRead([
+            read({
+              name: "Alendronato",
+              strength: "70 mg",
+              times: ["08:00"],
+              repeats: { every: 1, unit: "week", weekdays: [1], daysOn: null, daysOff: null },
+            }),
+            read({
+              name: "Selene",
+              strength: null,
+              times: ["21:00"],
+              repeats: { every: 1, unit: "day", weekdays: [], daysOn: 21, daysOff: 7 },
+            }),
+            read({ name: "Prednisona", times: ["08:00"], amount: 2, courseDays: 5 }),
+            read({ name: "Dipirona", strength: "1 g", times: [], asNeeded: true }),
+          ]),
+        ),
+    });
+    await readPhoto(shown);
+    for (const fact of [
+      "70 mg, 1 pill",
+      "Every week on Mon at 8:00 AM",
+      "Every day, 21 days on and 7 off at 9:00 PM",
+      "50 mg, 2 pills",
+      "Last day: Dec 8, 2026",
+      "As needed",
+    ]) {
+      await expect.element(page.getByText(fact, { exact: true })).toBeVisible();
+    }
+  });
+
   test("ADD-4: one draft can be removed and another confirmed on its own", async () => {
     const shown = await show(photoStep, {
       before: async (local) => local.ai.answer(prescription),

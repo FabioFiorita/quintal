@@ -31,7 +31,12 @@ export const sampleReadings: readonly MedicineReading[] = [
   {
     medicines: [
       read({ name: "Metformina", strength: "850 mg", times: ["07:00", "19:00"] }),
-      read({ name: "Sinvastatina", strength: "20 mg", times: ["22:00"] }),
+      read({
+        name: "Alendronato",
+        strength: "70 mg",
+        times: ["07:00"],
+        repeats: { every: 1, unit: "week", weekdays: [1], daysOn: null, daysOff: null },
+      }),
       read({
         name: "Amoxicilina",
         strength: "500 mg",

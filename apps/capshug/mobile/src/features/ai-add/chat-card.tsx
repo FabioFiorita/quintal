@@ -8,26 +8,14 @@ import {
   IconButton,
   MedicineMark,
   Text,
-  useClock,
   useLanguage,
-  useToday,
 } from "../../ui/index.ts";
 import { ForWhom } from "../people/person-choice.tsx";
-import { factsOf, shortFacts } from "./chat-wording.ts";
+import { shortFacts } from "./chat-wording.ts";
 import type { ChatMedicine } from "./chat.ts";
-import { reviewedInput } from "./drafts.ts";
+import { useFacts } from "./use-facts.ts";
 
 const card = "rounded-3xl border border-border bg-card";
-
-function useFacts() {
-  const { t, locale } = useLanguage();
-  const clock = useClock();
-  const today = useToday();
-  return (medicine: ChatMedicine) => {
-    const checked = reviewedInput(medicine, today);
-    return checked.ok ? factsOf(t, locale, clock.writeTime, medicine.draft, checked.input) : [];
-  };
-}
 
 function OneMedicine({ medicine, onEdit }: { medicine: ChatMedicine; onEdit: () => void }) {
   const { t } = useLanguage();
