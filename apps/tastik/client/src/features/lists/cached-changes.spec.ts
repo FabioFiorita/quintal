@@ -126,7 +126,10 @@ test("a rename, icon and color show at once and keep the server's answer without
   const { client, queryClient, listId, loads, detail, summary } = await openGroceries();
   const answer = client.holdNext("updateList");
   const changes = { name: "Market", icon: "cart", color: "green" } as const;
-  const saving = send(queryClient, updateListMutationOptions(client), { listId, changes });
+  const saving = send(queryClient, updateListMutationOptions(client), {
+    listId,
+    changes: { ...changes, kind: undefined },
+  });
 
   await vi.waitFor(() => {
     expect(detail()).toMatchObject(changes);

@@ -1,6 +1,7 @@
 import { keptUntilSignOut } from "@quintal/onboarding/client";
 import {
   createStarterListSchema,
+  summaryOf,
   type CreateStarterList,
   type ListDetail,
 } from "@tastik/contracts";
@@ -14,7 +15,7 @@ import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { refusedWith } from "../../product.ts";
 import { tastikOnboarding } from "./flow.ts";
-import { listKey, settleCachedLists, summaryOf, withListAdded } from "../lists/keys.ts";
+import { listKey, settleCachedLists, withListAdded } from "../lists/keys.ts";
 
 export type StarterListOnDevice = KeptOnDevice<CreateStarterList>;
 

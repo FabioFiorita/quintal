@@ -6,6 +6,7 @@ import {
   listRoutes,
 } from "../../lists/routes/shared.ts";
 import { attachmentFile } from "../domain.ts";
+import { fileHeaders } from "./shared.ts";
 
 const route = createRoute({
   method: "get",
@@ -28,16 +29,9 @@ function rfc5987(value: string) {
   );
 }
 
-function downloadHeaders(attachment: { name: string; type: string; size: number }) {
-  const fallback = attachment.name.replace(/[^\x20-\x7e]|["\\]/g, "_");
-  return {
-    "content-type": attachment.type,
-    "content-length": String(attachment.size),
-    "content-disposition": `attachment; filename="${fallback}"; filename*=UTF-8''${rfc5987(attachment.name)}`,
-    "x-content-type-options": "nosniff",
-    "content-security-policy": "sandbox; default-src 'none'",
-    "cache-control": "private, max-age=31536000, immutable",
-  };
+function asDownload(name: string) {
+  const fallback = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${rfc5987(name)}`;
 }
 
 export const attachmentFileRoute = listRoutes().openapi(route, async (context) => {
@@ -48,5 +42,8 @@ export const attachmentFileRoute = listRoutes().openapi(route, async (context) =
     itemId,
     attachmentId,
   );
-  return context.body(file.body, 200, downloadHeaders({ ...attachment, size: file.size }));
+  return context.body(file.body, 200, {
+    ...fileHeaders(attachment.type, file.size),
+    "content-disposition": asDownload(attachment.name),
+  });
 });
