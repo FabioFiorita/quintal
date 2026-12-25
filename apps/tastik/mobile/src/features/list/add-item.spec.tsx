@@ -359,7 +359,11 @@ describe("quick add on the phone", () => {
         speech: { reply: { error: "permission_denied" } },
       });
       await button("Ditar").click();
-      await expect.element(page.getByText("Permita o microfone para ditar.")).toBeVisible();
+      await expect
+        .element(
+          page.getByText("O Tastik não pode usar o microfone. Permita nos ajustes ou digite."),
+        )
+        .toBeVisible();
       expect(speech.read()).toEqual([{ call: "listen", language: "pt-BR", locale: "pt-BR" }]);
     });
   });

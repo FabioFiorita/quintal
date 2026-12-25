@@ -83,7 +83,7 @@ describe("files on an item on the phone", () => {
     files.willPick("camera", "denied");
     await addFrom("Take a photo");
     await expect
-      .element(page.getByText("Tastik can't use the camera. Allow it in your phone's settings."))
+      .element(page.getByText("Tastik can't use the camera. Allow it in your device's settings."))
       .toBeVisible();
     expect(await attachments()).toEqual([]);
   });
