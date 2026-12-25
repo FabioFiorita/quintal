@@ -8,7 +8,6 @@ export {
   type SiteAnalytics,
   type SiteEvents,
 } from "./events.ts";
-export type { SitePath } from "./site-path.ts";
 export { plansCopy } from "./plans.ts";
 export { visitSource, type VisitSource } from "./source.ts";
 export { around } from "./text.ts";

@@ -1,5 +1,6 @@
-import { locales, otherLocale, type Locale } from "@quintal/i18n/locales";
+import { otherLocale, type Locale } from "@quintal/i18n/locales";
 import type { LandingOffer, PlansCopy, Question } from "../contracts/index.ts";
+import { markdownPath } from "./routes.ts";
 
 type HomeKey =
   | "meta.title"
@@ -14,17 +15,6 @@ type HomeKey =
 interface MarkdownSection {
   title: string;
   lines: readonly string[];
-}
-
-export function markdownPath(locale: Locale): string {
-  return locale === "en" ? "/index.md" : `/${locale}.md`;
-}
-
-export function markdownPages() {
-  return locales.map((locale) => ({
-    params: { page: locale === "en" ? "index" : locale },
-    props: { locale },
-  }));
 }
 
 const section = ({ title, lines }: MarkdownSection) => [`## ${title}`, "", ...lines, ""];

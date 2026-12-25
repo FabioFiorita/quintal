@@ -1124,7 +1124,7 @@ export default {
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.title": "Política de Privacidade",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
-  "privacy.updated": "Atualizada em 24 de dezembro de 2026",
+  "privacy.updated": "Atualizada em {{date}}",
   "privacy.server.title": "O que o Capshug guarda",
   "privacy.server.1":
     "Seu e-mail, remédios, horários, doses, reposições e, se você informar, seu nome, para os lembretes chegarem e seus aparelhos ficarem sincronizados. Também seu fuso horário e o tipo, o endereço IP e o endereço de notificações de cada aparelho.",
@@ -1137,7 +1137,7 @@ export default {
     "Se mudar de ideia, escolha Apagar conta em Ajustes, em Acesso e segurança, e tudo é apagado. As cópias automáticas somem em até 30 dias.",
   "terms.title": "Termos de Uso",
   "terms.description": "Os termos de uso do Capshug e deste site.",
-  "terms.updated": "Atualizados em 19 de dezembro de 2026",
+  "terms.updated": "Atualizados em {{date}}",
   "terms.intro": "Estes termos valem para o app Capshug e o site dele.",
   "terms.what.title": "O que é o Capshug",
   "terms.what.1":

@@ -1,7 +1,7 @@
 ---
 import SiteLayout from "@quintal/landing/web/site-layout.astro";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
-import { appStoreUrl, siteFooterLinks, sitePath, type SitePage } from "@capshug/i18n/site";
+import { appStoreUrl, type SitePage } from "@capshug/i18n/site";
 import "../styles/site.css";
 import { translator, type Locale } from "@capshug/i18n";
 import { structuredData } from "../features/for-assistants/structured-data.ts";
@@ -20,10 +20,10 @@ const t = translator(locale);
 ---
 
 <SiteLayout
+  name="Capshug"
   origin={origin}
   locale={locale}
   page={page}
-  path={(language) => sitePath(language, page)}
   title={title}
   description={description}
   structuredData={structuredData(locale, origin)}
@@ -32,17 +32,8 @@ const t = translator(locale);
   themeColor={{ light: "#fbf8ff", dark: "#140f21" }}
   appStoreId={onAppStore ? "1580757092" : undefined}
   translate={t}
-  footerLinks={siteFooterLinks(locale).map(({ label, path }) => ({ label: t(label), path }))}
+  forAssistants="/llms.txt"
 >
-  <a
-    slot="brand"
-    class="inline-flex min-h-11 items-center gap-2.5 font-heading text-xl font-semibold"
-    href={sitePath(locale, "home")}
-    aria-label={t("nav.home")}
-  >
-    <img class="size-8 rounded-lg" src="/favicon.png" alt="" width="32" height="32" />
-    Capshug
-  </a>
   {onAppStore ? (
     <a
       slot="header-action"
@@ -56,12 +47,9 @@ const t = translator(locale);
   <Fragment slot="after">
     <slot name="after" />
     <script>
-      import { followStickyBar, playWhenSeen } from "@quintal/landing/web";
       import { watchPage } from "../integrations/startup.ts";
 
       watchPage();
-      playWhenSeen();
-      followStickyBar();
     </script>
   </Fragment>
 </SiteLayout>

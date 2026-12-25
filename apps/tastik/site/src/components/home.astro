@@ -1,12 +1,7 @@
 ---
-import {
-  Actions,
-  FinalCall,
-  Plans,
-  Questions,
-  StickyBar,
-  landing as styles,
-} from "@quintal/landing/web";
+import { FinalCall, Plans, Questions, StickyBar, landing as styles } from "@quintal/landing/web";
+import Feature from "@quintal/landing/web/feature.astro";
+import Hero from "@quintal/landing/web/hero.astro";
 import { translator, type Locale } from "@tastik/i18n";
 import { FiveKinds } from "../features/five-kinds/five-kinds.tsx";
 import { landing } from "../features/home/landing.ts";
@@ -25,21 +20,15 @@ const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <section
-    class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`}
-    aria-labelledby="hero-title"
+  <Hero
+    title={t("hero.title")}
+    lead={t("hero.lead")}
+    primary={page.start}
+    secondary={page.elsewhere}
+    note={page.note}
   >
-    <div class="xl:pt-8">
-      <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
-        {t("hero.title")}
-      </h1>
-      <p class={`${styles.lead} animate-rise [animation-delay:160ms]`}>{t("hero.lead")}</p>
-      <div class="mt-7 animate-rise [animation-delay:220ms]">
-        <Actions place="hero" primary={page.start} secondary={page.elsewhere} note={page.note} />
-      </div>
-    </div>
     <TryAList client:load locale={locale} />
-  </section>
+  </Hero>
 
   <section class={styles.section} aria-labelledby="kinds-title">
     <h2 id="kinds-title" class={styles.heading}>
@@ -51,26 +40,13 @@ const page = landing(locale);
     </div>
   </section>
 
-  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="share-title">
-    <div>
-      <h2 id="share-title" class={styles.heading}>
-        {t("share.title")}
-      </h2>
-      <p class={styles.strong}>{t("share.strong")}</p>
-      <p class={styles.lead}>{t("share.lead")}</p>
-    </div>
+  <Feature id="share" title={t("share.title")} strong={t("share.strong")} lead={t("share.lead")}>
     <ShareDemo client:visible locale={locale} />
-  </section>
+  </Feature>
 
-  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="smart-title">
-    <div>
-      <h2 id="smart-title" class={styles.heading}>
-        {t("smart.title")}
-      </h2>
-      <p class={styles.lead}>{t("smart.lead")}</p>
-    </div>
+  <Feature id="smart" title={t("smart.title")} lead={t("smart.lead")}>
     <SmartAddDemo client:visible locale={locale} />
-  </section>
+  </Feature>
 
   <Plans copy={page.plans} offer={page.start} />
 

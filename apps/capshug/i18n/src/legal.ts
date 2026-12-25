@@ -1,29 +1,13 @@
-import type { Translate, TranslationKey } from "./index.ts";
+import { legalServices, type LegalDocument } from "@quintal/landing/contracts/legal";
+import type { LegalPage } from "@quintal/landing/contracts/site";
+import type { TranslationKey } from "./index.ts";
 
-export type LegalKey = Extract<TranslationKey, `${"privacy" | "terms" | "support"}.${string}`>;
+export type LegalKey = Extract<TranslationKey, `${LegalPage}.${string}`>;
 
-export interface LegalService {
-  readonly name: string;
-  readonly url: string;
-  readonly role: LegalKey;
-}
-
-export interface LegalSection {
-  readonly title: LegalKey;
-  readonly services?: readonly LegalService[];
-  readonly paragraphs: readonly LegalKey[];
-}
-
-export interface LegalDocument {
-  readonly title: LegalKey;
-  readonly updated: LegalKey;
-  readonly intro?: LegalKey;
-  readonly sections: readonly LegalSection[];
-}
-
-export const privacyPolicy: LegalDocument = {
+export const privacyPolicy: LegalDocument<LegalKey> = {
   title: "privacy.title",
-  updated: "privacy.updated",
+  description: "privacy.description",
+  updated: { on: "2026-12-24", words: "privacy.updated" },
   sections: [
     {
       title: "privacy.server.title",
@@ -32,49 +16,26 @@ export const privacyPolicy: LegalDocument = {
     { title: "privacy.ai.title", paragraphs: ["privacy.ai.1"] },
     {
       title: "privacy.services.title",
-      services: [
-        {
-          name: "Cloudflare",
-          url: "https://www.cloudflare.com/privacypolicy/",
-          role: "privacy.services.cloudflare",
-        },
-        {
-          name: "Resend",
-          url: "https://resend.com/legal/privacy-policy",
-          role: "privacy.services.resend",
-        },
-        { name: "Expo", url: "https://expo.dev/privacy", role: "privacy.services.expo" },
-        {
-          name: "RevenueCat",
-          url: "https://www.revenuecat.com/privacy",
-          role: "privacy.services.revenuecat",
-        },
-        {
-          name: "Apple",
-          url: "https://www.apple.com/legal/privacy/",
-          role: "privacy.services.apple",
-        },
-        {
-          name: "Google",
-          url: "https://policies.google.com/privacy",
-          role: "privacy.services.google",
-        },
-        {
-          name: "Anthropic",
-          url: "https://www.anthropic.com/legal/privacy",
-          role: "privacy.services.anthropic",
-        },
-        { name: "PostHog", url: "https://posthog.com/privacy", role: "privacy.services.posthog" },
-      ],
+      services: legalServices(
+        "cloudflare",
+        "resend",
+        "expo",
+        "revenuecat",
+        "apple",
+        "google",
+        "anthropic",
+        "posthog",
+      ),
       paragraphs: ["privacy.services.1", "privacy.services.2"],
     },
     { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },
   ],
 };
 
-export const termsOfUse: LegalDocument = {
+export const termsOfUse: LegalDocument<LegalKey> = {
   title: "terms.title",
-  updated: "terms.updated",
+  description: "terms.description",
+  updated: { on: "2026-12-19", words: "terms.updated" },
   intro: "terms.intro",
   sections: [
     { title: "terms.what.title", paragraphs: ["terms.what.1"] },
@@ -89,11 +50,3 @@ export const termsOfUse: LegalDocument = {
     { title: "terms.law.title", paragraphs: ["terms.law.1"] },
   ],
 };
-
-interface LegalValues {
-  readonly email: string;
-}
-
-export function legalWriter(values: LegalValues) {
-  return (t: Translate, key: LegalKey): string => t(key, { email: values.email });
-}

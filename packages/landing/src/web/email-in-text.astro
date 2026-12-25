@@ -1,0 +1,24 @@
+---
+import { around } from "../contracts/text.ts";
+
+interface Props {
+  text: string;
+  email: string;
+  class: string;
+}
+
+const { text, email, class: linkClass } = Astro.props;
+const [before, after] = around(text, email) ?? [text];
+const [mailbox, domain] = email.split("@");
+---
+
+{before}
+{after === undefined ? null : (
+  <>
+    <a class={linkClass} href={`mailto:${email}`}>
+      {mailbox}@<wbr class="min-[22.5rem]:hidden" />
+      {domain}
+    </a>
+    {after}
+  </>
+)}

@@ -1,0 +1,31 @@
+---
+import type { LandingOffer } from "../contracts/index.ts";
+import { Actions } from "./actions.tsx";
+import { landing as styles } from "./styles.ts";
+
+interface Props {
+  title: string;
+  lead: string;
+  primary: LandingOffer;
+  secondary?: readonly LandingOffer[];
+  note: string;
+}
+
+const { title, lead, primary, secondary, note } = Astro.props;
+---
+
+<section
+  class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`}
+  aria-labelledby="hero-title"
+>
+  <div class="xl:pt-8">
+    <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
+      {title}
+    </h1>
+    <p class={`${styles.lead} animate-rise [animation-delay:160ms]`}>{lead}</p>
+    <div class="mt-7 animate-rise [animation-delay:220ms]">
+      <Actions place="hero" primary={primary} secondary={secondary} note={note} />
+    </div>
+  </div>
+  <slot />
+</section>

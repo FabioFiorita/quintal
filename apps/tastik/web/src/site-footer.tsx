@@ -1,4 +1,5 @@
-import { siteFooterLinks, siteOrigin } from "@tastik/i18n/site";
+import { footerLinks } from "@quintal/landing/contracts/site";
+import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useLanguage } from "./language.tsx";
 
 export function SiteFooter() {
@@ -7,7 +8,7 @@ export function SiteFooter() {
     <footer className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-5 pb-8 text-sm text-muted-foreground">
       <span>{t("footer.publisher")}</span>
       <nav className="flex flex-wrap gap-x-5">
-        {siteFooterLinks(locale).map(({ label, path }) => (
+        {footerLinks(locale, sitePath(locale, "assistants")).map(({ label, path }) => (
           <a
             key={path}
             className="inline-flex min-h-11 items-center hover:text-foreground"

@@ -13,12 +13,6 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@theme {
-  --font-weight-title: 600;
-  --tracking-title: -0.025em;
-  --tracking-heading: -0.02em;
-}
-
 :root {
   --radius: 0.875rem;
   --background: #fbf8ff;

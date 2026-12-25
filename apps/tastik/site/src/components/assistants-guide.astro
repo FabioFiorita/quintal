@@ -1,4 +1,5 @@
 ---
+import Article from "@quintal/landing/web/article.astro";
 import { CopyField } from "@quintal/ui/web";
 import { translator, type Locale } from "@tastik/i18n";
 import { connectorUrl } from "../site.ts";
@@ -28,10 +29,7 @@ const heading = "font-heading text-xl font-semibold";
   title={`${t("assistants.connect")} · Tastik`}
   description={t("guide.description")}
 >
-  <article class="mx-auto max-w-[44rem] px-[max(5vw,16px)] pt-10 pb-20">
-    <h1 class="text-[clamp(40px,6vw,60px)] leading-[1.04] font-bold tracking-[-0.03em]">
-      {t("assistants.connect")}
-    </h1>
+  <Article title={t("assistants.connect")}>
     <p class="mt-6 text-lg">{t("assistant.lead")}</p>
     <section class="mt-10" aria-labelledby="address">
       <h2 id="address" class={heading}>
@@ -88,5 +86,5 @@ const heading = "font-heading text-xl font-semibold";
         {t("guide.summary")}
       </a>
     </p>
-  </article>
+  </Article>
 </Layout>

@@ -1,12 +1,7 @@
 ---
-import {
-  Actions,
-  FinalCall,
-  Plans,
-  Questions,
-  StickyBar,
-  landing as styles,
-} from "@quintal/landing/web";
+import { FinalCall, Plans, Questions, StickyBar } from "@quintal/landing/web";
+import Feature from "@quintal/landing/web/feature.astro";
+import Hero from "@quintal/landing/web/hero.astro";
 import { translator, type Locale } from "@capshug/i18n";
 import { NameDemo } from "../features/catalog/name-demo.tsx";
 import { landing } from "../features/home/landing.ts";
@@ -25,51 +20,21 @@ const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <section
-    class={`${styles.wrap} ${styles.pair} pt-4 pb-16 xl:items-start xl:pt-14 xl:pb-24`}
-    aria-labelledby="hero-title"
-  >
-    <div class="xl:pt-8">
-      <h1 id="hero-title" class={`${styles.title} animate-rise [animation-delay:80ms]`}>
-        {t("hero.title")}
-      </h1>
-      <p class={`${styles.lead} animate-rise [animation-delay:160ms]`}>{t("hero.lead")}</p>
-      <div class="mt-7 animate-rise [animation-delay:220ms]">
-        <Actions place="hero" primary={page.download} note={page.note} />
-      </div>
-    </div>
+  <Hero title={t("hero.title")} lead={t("hero.lead")} primary={page.download} note={page.note}>
     <TryASchedule client:load locale={locale} />
-  </section>
+  </Hero>
 
-  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="remind-title">
-    <div>
-      <h2 id="remind-title" class={styles.heading}>
-        {t("remind.title")}
-      </h2>
-      <p class={styles.lead}>{t("remind.lead")}</p>
-    </div>
+  <Feature id="remind" title={t("remind.title")} lead={t("remind.lead")}>
     <ReminderDemo client:visible locale={locale} />
-  </section>
+  </Feature>
 
-  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="catalog-title">
-    <div>
-      <h2 id="catalog-title" class={styles.heading}>
-        {t("catalog.title")}
-      </h2>
-      <p class={styles.lead}>{t("catalog.lead")}</p>
-    </div>
+  <Feature id="catalog" title={t("catalog.title")} lead={t("catalog.lead")}>
     <NameDemo client:visible locale={locale} />
-  </section>
+  </Feature>
 
-  <section class={`${styles.section} ${styles.pair}`} aria-labelledby="packs-title">
-    <div>
-      <h2 id="packs-title" class={styles.heading}>
-        {t("packs.title")}
-      </h2>
-      <p class={styles.lead}>{t("packs.lead")}</p>
-    </div>
+  <Feature id="packs" title={t("packs.title")} lead={t("packs.lead")}>
     <PacksDemo client:visible locale={locale} />
-  </section>
+  </Feature>
 
   <Plans copy={page.plans} offer={page.download} />
 

@@ -1,6 +1,6 @@
 import { siteFeatures } from "@quintal/landing/pages";
 import { pricing, translator } from "@capshug/i18n";
-import { appStoreUrl, sitePath } from "@capshug/i18n/site";
+import { appStoreUrl } from "@capshug/i18n/site";
 import { landing } from "./src/features/home/landing.ts";
 import { onAppStore } from "./src/site.ts";
 import { scheduleChoices } from "./src/features/try-a-schedule/schedule.ts";
@@ -10,7 +10,6 @@ export function features() {
   return {
     ...siteFeatures({
       events: siteEvents,
-      path: sitePath,
       translator,
       pricing,
       language: (locale) => {

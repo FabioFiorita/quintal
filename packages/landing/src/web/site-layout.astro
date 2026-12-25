@@ -1,12 +1,14 @@
 ---
 import { locales, otherLocale, type Locale } from "@quintal/i18n/locales";
+import { footerLinks, pagePath } from "../contracts/site.ts";
+import type { SiteWordingKey } from "../locales/index.ts";
 import { markdownPath } from "../pages/index.ts";
 
 interface Props {
+  name: string;
   origin: URL;
   locale: Locale;
   page: string;
-  path: (locale: Locale) => string;
   title: string;
   description: string;
   structuredData: string;
@@ -14,15 +16,15 @@ interface Props {
   touchIcon: string;
   themeColor: { light: string; dark: string };
   appStoreId?: string;
-  translate: (key: "nav.skip" | "nav.language" | "footer.publisher") => string;
-  footerLinks: readonly { label: string; path: string }[];
+  translate: (key: SiteWordingKey) => string;
+  forAssistants: string;
 }
 
 const {
+  name,
   origin,
   locale,
   page,
-  path,
   title,
   description,
   structuredData,
@@ -31,9 +33,9 @@ const {
   themeColor,
   appStoreId,
   translate,
-  footerLinks,
+  forAssistants,
 } = Astro.props;
-const address = (language: Locale) => new URL(path(language), origin).href;
+const address = (language: Locale) => new URL(pagePath(language, page), origin).href;
 const other = otherLocale(locale);
 ---
 
@@ -82,11 +84,18 @@ const other = otherLocale(locale);
       {translate("nav.skip")}
     </a>
     <header class="mx-auto flex w-full min-h-18 max-w-page items-center justify-between gap-2 px-[max(5vw,16px)]">
-      <slot name="brand" />
+      <a
+        class="inline-flex min-h-11 items-center gap-2.5 font-heading text-xl font-semibold"
+        href={pagePath(locale, "home")}
+        aria-label={translate("nav.home")}
+      >
+        <img class="size-8 rounded-lg" src={icon.href} alt="" width="32" height="32" />
+        {name}
+      </a>
       <nav class="flex items-center gap-1">
         <a
           class="inline-flex min-h-11 items-center rounded-lg px-3 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
-          href={path(other)}
+          href={pagePath(other, page)}
           hreflang={other}
           lang={other}
         >
@@ -101,13 +110,19 @@ const other = otherLocale(locale);
     <footer class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border px-[max(5vw,16px)] pt-5 pb-8 text-sm text-muted-foreground">
       <span>{translate("footer.publisher")}</span>
       <nav class="flex flex-wrap gap-x-5">
-        {footerLinks.map((link) => (
-          <a class="inline-flex min-h-11 items-center hover:text-foreground" href={link.path}>
-            {link.label}
+        {footerLinks(locale, forAssistants).map(({ label, path }) => (
+          <a class="inline-flex min-h-11 items-center hover:text-foreground" href={path}>
+            {translate(label)}
           </a>
         ))}
       </nav>
     </footer>
     <slot name="after" />
+    <script>
+      import { followStickyBar, playWhenSeen } from "./page.ts";
+
+      playWhenSeen();
+      followStickyBar();
+    </script>
   </body>
 </html>

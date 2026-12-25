@@ -1,0 +1,23 @@
+---
+import { landing as styles } from "./styles.ts";
+
+interface Props {
+  id: string;
+  title: string;
+  strong?: string;
+  lead: string;
+}
+
+const { id, title, strong, lead } = Astro.props;
+---
+
+<section class={`${styles.section} ${styles.pair}`} aria-labelledby={`${id}-title`}>
+  <div>
+    <h2 id={`${id}-title`} class={styles.heading}>
+      {title}
+    </h2>
+    {strong ? <p class={styles.strong}>{strong}</p> : null}
+    <p class={styles.lead}>{lead}</p>
+  </div>
+  <slot />
+</section>

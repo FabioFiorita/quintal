@@ -1,21 +1,15 @@
 import { locales, type Locale } from "@quintal/i18n/locales";
-import {
-  siteErrorContext,
-  type LandingOffer,
-  type SiteEvents,
-  type SitePath,
-} from "../contracts/index.ts";
-import { markdownPath } from "./home-markdown.ts";
+import { siteErrorContext, type LandingOffer, type SiteEvents } from "../contracts/index.ts";
+import { pagePath } from "../contracts/site.ts";
+import { markdownPath } from "./routes.ts";
 
 export function siteFeatures<Page extends string, Action extends string, Choice extends string>({
   events,
-  path,
   translator,
   pricing,
   language,
 }: {
   events: SiteEvents<Page, Action, Choice>;
-  path: SitePath<Page>;
   translator: (locale: Locale) => (key: "hero.title") => string;
   pricing: (locale: Locale) => { yearly: string; monthly: string };
   language: (locale: Locale) => {
@@ -31,7 +25,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
         return [
           locale,
           {
-            pages: events.pages.map((page) => path(locale, page)),
+            pages: events.pages.map((page) => pagePath(locale, page)),
             markdown: markdownPath(locale),
             headline: translator(locale)("hero.title"),
             chips,

@@ -1,0 +1,44 @@
+---
+import type { LegalText } from "../contracts/legal.ts";
+import Article from "./article.astro";
+import EmailInText from "./email-in-text.astro";
+
+interface Props {
+  text: LegalText;
+  email: string;
+}
+
+const { text, email } = Astro.props;
+const link = "break-words underline decoration-link underline-offset-4";
+---
+
+<Article title={text.title}>
+  {text.updated ? <p class="mt-3 text-sm text-muted-foreground">{text.updated}</p> : null}
+  {text.intro ? (
+    <p class="mt-6 text-lg">
+      <EmailInText text={text.intro} email={email} class={`font-semibold ${link}`} />
+    </p>
+  ) : null}
+  {text.sections.map((section) => (
+    <section class="mt-10">
+      <h2 class="text-xl font-semibold">{section.title}</h2>
+      {section.services.length > 0 ? (
+        <ul class="mt-3 space-y-2 text-muted-foreground">
+          {section.services.map(({ name, url, role }) => (
+            <li>
+              <a class={`text-foreground ${link}`} href={url}>
+                {name}
+              </a>
+              {`: ${role}`}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {section.paragraphs.map((line) => (
+        <p class="mt-3 text-muted-foreground">
+          <EmailInText text={line} email={email} class={`text-foreground ${link}`} />
+        </p>
+      ))}
+    </section>
+  ))}
+</Article>

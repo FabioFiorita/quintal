@@ -6,10 +6,12 @@
   "sideEffects": false,
   "exports": {
     "./contracts": "./src/contracts/index.ts",
+    "./contracts/legal": "./src/contracts/legal.ts",
+    "./contracts/site": "./src/contracts/site.ts",
     "./pages": "./src/pages/index.ts",
     "./web": "./src/web/index.ts",
     "./web/local": "./src/web/local.ts",
-    "./web/site-layout.astro": "./src/web/site-layout.astro",
+    "./web/*.astro": "./src/web/*.astro",
     "./wording": "./src/locales/index.ts"
   },
   "scripts": {
