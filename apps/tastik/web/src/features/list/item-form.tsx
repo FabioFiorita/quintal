@@ -13,7 +13,7 @@ import { useForm, useSelector } from "@tanstack/react-form";
 import { useRef, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { saveFailure } from "../saving.ts";
-import { changesFrom, draftOf, newItem, type Draft } from "./item-draft.ts";
+import { changesFrom, draftOf, parseNewItem, type Draft } from "./item-draft.ts";
 import { NewTagField } from "./new-tag-field.tsx";
 import { attachable, ItemAttachments } from "./item-attachments.tsx";
 import { useIncomingFiles } from "../../ui/incoming-files.ts";
@@ -193,11 +193,11 @@ function useItemForm({
     defaultValues: before,
     validators: {
       onSubmit: ({ value }) =>
-        fieldErrors(item === undefined ? newItem(list, value) : changes(item, value)),
+        fieldErrors(item === undefined ? parseNewItem(list, value) : changes(item, value)),
     },
     onSubmit: ({ value }) => {
       if (item === undefined) {
-        const parsed = newItem(list, value);
+        const parsed = parseNewItem(list, value);
         if (!parsed.success) return;
         creation.mutate({ listId: list.id, item: { id: newId(), ...parsed.data } });
         if (another) onSaved();

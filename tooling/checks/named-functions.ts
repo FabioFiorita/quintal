@@ -28,7 +28,7 @@ function declared(statement: Node | null): NamedNode[] {
   );
 }
 
-const topLevelFunctions = ({ program }: ParsedFile) => program.body.flatMap(declared);
+export const topLevelFunctions = ({ program }: ParsedFile) => program.body.flatMap(declared);
 
 const wordsOf = (text: string) =>
   text

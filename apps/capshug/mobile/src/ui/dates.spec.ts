@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { addDays, atWallClock, localDate, localTime, wallClock, writeTime } from "./dates.ts";
+import { addDays, atWallClock, localDate, localTime, phoneDate, writeTime } from "./dates.ts";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -39,10 +39,10 @@ test("follows the phone's clock where Hermes on iPhone drops the hour cycle next
 });
 
 test("a picked day and time come back as the same day and time on the wall", () => {
-  const picked = wallClock("2026-12-31", "23:45");
+  const picked = phoneDate("2026-12-31", "23:45");
   expect(localDate(picked.getTime())).toBe("2026-12-31");
   expect(localTime(picked)).toBe("23:45");
-  expect(localDate(wallClock("2027-01-01").getTime())).toBe("2027-01-01");
+  expect(localDate(phoneDate("2027-01-01").getTime())).toBe("2027-01-01");
 });
 
 test("a day and time on the wall clock become one moment", () => {

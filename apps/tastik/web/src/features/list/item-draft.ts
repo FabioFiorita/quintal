@@ -81,7 +81,7 @@ export function changesFrom(item: Item, draft: Draft) {
 
 const newItemSchema = createItemSchema.omit({ id: true });
 
-export function newItem(list: ListDetail, draft: Draft) {
+export function parseNewItem(list: ListDetail, draft: Draft) {
   return newItemSchema.safeParse({
     name: draft.name,
     notes: draft.notes === "" ? undefined : draft.notes,

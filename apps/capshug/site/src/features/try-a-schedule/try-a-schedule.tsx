@@ -8,7 +8,7 @@ import { useState } from "react";
 import { analytics } from "../../integrations/startup.ts";
 import { Blister } from "../../ui/blister.tsx";
 import { CalendarDaysIcon, CheckIcon, ClockIcon, PillIcon, RepeatIcon } from "../../ui/icons.ts";
-import { wallClock } from "../../text.ts";
+import { timeFormat } from "../../text.ts";
 import { packState } from "../packs/pack.ts";
 import { moreBoxesText, stockText } from "../packs/stock.ts";
 import {
@@ -34,7 +34,7 @@ const isoWeek = [1, 2, 3, 4, 5, 6, 7] as const;
 
 export function TryASchedule({ locale }: { locale: Locale }) {
   const t = translator(locale);
-  const clock = wallClock(locale);
+  const clock = timeFormat(locale);
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow", timeZone: "UTC" });
   const longWeekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
   const choices: Choice<ScheduleChoice>[] = scheduleChoices.map((choice) => ({

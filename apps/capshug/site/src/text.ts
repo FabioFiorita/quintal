@@ -1,4 +1,4 @@
-export function wallClock(locale: string) {
+export function timeFormat(locale: string) {
   const format = new Intl.DateTimeFormat(locale, {
     hour: "numeric",
     minute: "2-digit",
