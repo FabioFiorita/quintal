@@ -21,7 +21,7 @@ export interface OtaOptions {
 const usage =
   "Usage: node tooling/release/ota.ts --app <tastik|capshug> --channel <preview|production> [--skip-fingerprint-check | --local-ipa <path> --build-number <number> --ipa-sha256 <digest>] [--owner-approved-production] [eas update options, such as --message]";
 
-const ownedByScript = ["--channel", "--branch", "--environment", "--platform", "-p"];
+const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 
 export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   let path, build, sha256;

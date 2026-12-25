@@ -1,9 +1,8 @@
 import { execFile, spawnSync } from "node:child_process";
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile } from "node:fs/promises";
 import { setTimeout } from "node:timers/promises";
 import { promisify } from "node:util";
+import { machineLock, releaseLock, waitForLock } from "../checks/machine-lock.ts";
 
 /**
  * What a verify build needs from the machine. On 8 Dec 2026 two agents built at once next to a
@@ -14,7 +13,6 @@ import { promisify } from "node:util";
 export const machineLimits = {
   slotWaitMs: 15 * 60_000,
   slotCheckMs: 2_000,
-  slotReportMs: 30_000,
 };
 
 export interface Room {
@@ -58,38 +56,6 @@ export function roomProblem(operation: string, need: Need, room: Room) {
   return undefined;
 }
 
-interface SlotOwner {
-  pid: number;
-  operation: string;
-  since: string;
-}
-
-function alive(pid: number) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
-async function readOwner(slot: string): Promise<SlotOwner | undefined> {
-  try {
-    return JSON.parse(await readFile(join(slot, "owner.json"), "utf8")) as SlotOwner;
-  } catch {
-    return undefined;
-  }
-}
-
-async function abandoned(slot: string, owner: SlotOwner | undefined) {
-  if (owner) return !alive(owner.pid);
-  const created = await stat(slot).then(
-    (info) => info.mtimeMs,
-    () => Date.now(),
-  );
-  return Date.now() - created > 30_000;
-}
-
 /** Runs `work` while holding the machine's one build slot, so builds from every worktree and agent take turns. */
 export async function withBuildSlot<T>(
   slot: string,
@@ -98,47 +64,35 @@ export async function withBuildSlot<T>(
   limits = machineLimits,
 ): Promise<T> {
   const deadline = Date.now() + limits.slotWaitMs;
-  let reported = 0;
-  for (;;) {
-    try {
-      await mkdir(slot);
-      break;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    }
-    const owner = await readOwner(slot);
-    if (await abandoned(slot, owner)) {
-      await rm(slot, { recursive: true, force: true });
-      continue;
-    }
-    const holder = owner
-      ? `${owner.operation} (process ${owner.pid}, since ${owner.since})`
-      : "another build";
-    if (Date.now() >= deadline) {
-      throw new Error(
-        `Stopped before ${operation}: waited ${limits.slotWaitMs / 60_000} minutes for ${holder} to free the machine's build slot. Builds take turns so two agents can't fill the memory at once. Check that build, then rerun.`,
-      );
-    }
-    if (Date.now() - reported >= limits.slotReportMs) {
-      console.error(`Waiting for ${holder} to finish before ${operation}.`);
-      reported = Date.now();
-    }
-    await setTimeout(limits.slotCheckMs);
-  }
+  const owner = crypto.randomUUID();
+  let holder = "";
+  await waitForLock(
+    slot,
+    { pid: process.pid, owner, command: operation },
+    {
+      onWait: ({ command, pid }) => {
+        holder = `${command} (process ${pid})`;
+        console.error(`Waiting for ${holder} to finish before ${operation}.`);
+      },
+      wait: async () => {
+        if (Date.now() >= deadline)
+          throw new Error(
+            `Stopped before ${operation}: waited ${limits.slotWaitMs / 60_000} minutes for ${holder} to free the machine's build slot. Builds take turns so two agents can't fill the memory at once. Check that build, then rerun.`,
+          );
+        await setTimeout(limits.slotCheckMs);
+      },
+    },
+  );
   try {
-    const owner: SlotOwner = { pid: process.pid, operation, since: new Date().toISOString() };
-    await writeFile(join(slot, "owner.json"), JSON.stringify(owner));
     return await work();
   } finally {
-    await rm(slot, { recursive: true, force: true });
+    releaseLock(slot, owner);
   }
 }
 
-const buildSlot = join(process.env.XDG_RUNTIME_DIR ?? tmpdir(), "quintal-verify-build-slot");
-
 /** Runs a heavy verify build: it waits for the machine's build slot, then starts only when the machine has what it needs. */
 export function heavyStep<T>(operation: string, need: Need, work: () => Promise<T>) {
-  return withBuildSlot(buildSlot, operation, async () => {
+  return withBuildSlot(machineLock("verify-build"), operation, async () => {
     const room = await readRoom();
     if (room) {
       const problem = roomProblem(operation, need, room);

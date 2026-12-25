@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { trackedFiles } from "./privacy-guards.ts";
+import { lineAt, parsed, walk, type Node } from "./syntax.ts";
 
 export const doseVerbMessage =
   'A sentence with a _use variant says what someone does with a medicine, and the owner decided that creams, sprays, drops, inhalers and suppositories are used, patches are applied and injections are injected, not taken. The verb comes from one rule, doseVerb in the product\'s contracts, so each call to such a key passes it: t(key, { context: doseVerb(medicine.form) }), or doseVerb() with no forms, which is "take", where no medicine is known yet. A hard-coded verb is refused, since only doseVerb knows which verb each form takes. A key built from a template needs the verb when every key it can name has a _use variant. Every sentence with a _use variant has one for each verb, in every language, or that form would fall back to take.';
@@ -51,61 +52,30 @@ export function missingVerbs(wording: Wording) {
   );
 }
 
-function callArguments(source: string, from: number) {
-  let depth = 1;
-  let quote: string | null = null;
-  for (let at = from; at < source.length; at += 1) {
-    const char = source[at];
-    if (quote !== null) {
-      if (char === "\\") at += 1;
-      else if (char === quote) quote = null;
-    } else if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "(") depth += 1;
-    else if (char === ")") {
-      depth -= 1;
-      if (depth === 0) return source.slice(from, at);
-    }
-  }
-  return source.slice(from);
-}
-
-function firstArgument(text: string) {
-  let depth = 0;
-  let quote: string | null = null;
-  for (let at = 0; at < text.length; at += 1) {
-    const char = text[at];
-    if (quote !== null) {
-      if (char === "\\") at += 1;
-      else if (char === quote) quote = null;
-    } else if (char === '"' || char === "'" || char === "`") quote = char;
-    else if (char === "(" || char === "{" || char === "[") depth += 1;
-    else if (char === ")" || char === "}" || char === "]") depth -= 1;
-    else if (char === "," && depth === 0)
-      return { key: text.slice(0, at), options: text.slice(at) };
-  }
-  return { key: text, options: "" };
-}
-
-function keysNamed(argument: string, keys: ReadonlySet<string>, allKeys: ReadonlySet<string>) {
-  const literals = [...argument.matchAll(/"([^"]+)"/g)].flatMap(([, key]) =>
-    key !== undefined && keys.has(key) ? [key] : [],
-  );
-  const templates = [...argument.matchAll(/`([^`]+)`/g)].flatMap(([, template]) => {
-    if (template === undefined || !template.includes("${")) return [];
-    const pattern = new RegExp(
-      `^${template
-        .split(/\$\{[^}]*\}/)
-        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-        .join(".+")}$`,
-    );
+function keysNamed(argument: Node, keys: ReadonlySet<string>, allKeys: ReadonlySet<string>) {
+  const named: string[] = [];
+  walk(argument, (node) => {
+    if (node.type === "Literal" && typeof node.value === "string" && keys.has(node.value))
+      named.push(node.value);
+    if (node.type !== "TemplateLiteral" || node.expressions.length === 0) return;
+    const parts = node.quasis.map(({ value }) => value.raw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const pattern = new RegExp(`^${parts.join(".+")}$`);
     const matched = [...allKeys].filter((key) => pattern.test(key));
-    return matched.length > 0 && matched.every((key) => keys.has(key)) ? matched : [];
+    if (matched.every((key) => keys.has(key))) named.push(...matched);
   });
-  return [...literals, ...templates];
+  return named;
 }
 
-const passesVerb = /\bcontext\s*(?::\s*[^\s"'`]|[,}\n])/;
-const literalVerb = /\bcontext\s*:\s*["'`]/;
+function passesVerb(options: Node | undefined) {
+  let passes = false;
+  if (options)
+    walk(options, (node) => {
+      if (node.type !== "Property" || node.key.type !== "Identifier") return;
+      if (node.key.name !== "context") return;
+      passes = node.value.type !== "Literal" && node.value.type !== "TemplateLiteral";
+    });
+  return passes;
+}
 
 export function callsWithoutVerb(
   path: string,
@@ -113,14 +83,17 @@ export function callsWithoutVerb(
   keys: ReadonlySet<string>,
   allKeys: ReadonlySet<string> = keys,
 ) {
-  return [...source.matchAll(/\bt\(/g)].flatMap((found) => {
-    const { key, options } = firstArgument(callArguments(source, found.index + found[0].length));
-    const named = keysNamed(key, keys, allKeys);
-    if (named.length === 0) return [];
-    if (passesVerb.test(options) && !literalVerb.test(options)) return [];
-    const line = source.slice(0, found.index).split("\n").length;
-    return [`${path}:${line} ${named.join(", ")}`];
+  const file = parsed(path, source);
+  const problems: string[] = [];
+  walk(file.program, (node) => {
+    if (node.type !== "CallExpression") return;
+    if (node.callee.type !== "Identifier" || node.callee.name !== "t") return;
+    const [key, options] = node.arguments;
+    const named = key ? keysNamed(key, keys, allKeys) : [];
+    if (named.length > 0 && !passesVerb(options))
+      problems.push(`${path}:${lineAt(file, node.start)} ${named.join(", ")}`);
   });
+  return problems;
 }
 
 export async function doseVerbProblems(root: string) {
@@ -137,7 +110,10 @@ export async function doseVerbProblems(root: string) {
     return [
       ...missing,
       ...files
-        .filter((path) => path.startsWith(`apps/${product}/`) && !path.includes("/i18n/"))
+        .filter(
+          (path) =>
+            path.startsWith(`apps/${product}/`) && /\.tsx?$/.test(path) && !path.includes("/i18n/"),
+        )
         .flatMap((path) =>
           callsWithoutVerb(path, readFileSync(join(root, path), "utf8"), keys, allKeys),
         ),

@@ -1,7 +1,7 @@
-import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { tryLock } from "../checks/machine-lock.ts";
 import { machineLimits, roomProblem, withBuildSlot } from "./machine.ts";
 
 const stateRoot = join(import.meta.dirname, "../../.verify");
@@ -41,7 +41,7 @@ test("a long build refuses to start on a busy machine, and a short one only need
 
 test("builds take turns in the machine's build slot", async () => {
   const slot = join(directory, "slot");
-  const limits = { ...machineLimits, slotCheckMs: 20, slotReportMs: 0 };
+  const limits = { ...machineLimits, slotCheckMs: 20 };
   const order: string[] = [];
   const { promise: gate, resolve: release } = Promise.withResolvers<void>();
   const { promise: firstStarted, resolve: started } = Promise.withResolvers<void>();
@@ -68,25 +68,12 @@ test("builds take turns in the machine's build slot", async () => {
   expect(order).toEqual(["first starts", "first ends", "second starts"]);
 });
 
-test("a build slot whose owner died is taken over, and a live owner's slot is not", async () => {
+test("a build stops waiting for a slot that stays taken, and says who has it", async () => {
   const slot = join(directory, "slot");
-  const dead = spawn(process.execPath, ["-e", ""]);
-  await new Promise((resolve) => dead.on("exit", resolve));
-  await mkdir(slot);
-  await writeFile(
-    join(slot, "owner.json"),
-    JSON.stringify({ pid: dead.pid, operation: "a killed build", since: "" }),
-  );
-  await expect(withBuildSlot(slot, "the site build", async () => "built")).resolves.toBe("built");
-
-  await mkdir(slot);
-  await writeFile(
-    join(slot, "owner.json"),
-    JSON.stringify({ pid: process.pid, operation: "a live build", since: "now" }),
-  );
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  tryLock(slot, { pid: process.pid, owner: "other", command: "a live build" });
   await expect(
     withBuildSlot(slot, "the site build", async () => "built", {
-      ...machineLimits,
       slotWaitMs: 100,
       slotCheckMs: 20,
     }),

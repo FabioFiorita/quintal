@@ -1,10 +1,14 @@
-import { once } from "node:events";
 import { access, readFile, writeFile } from "node:fs/promises";
-import { createServer } from "node:net";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
-import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
+import {
+  featuresCommand,
+  reservePort,
+  VerifyCli,
+  type VerifyCommand,
+  type VerifyRun,
+} from "./verify-cli.ts";
 import { heavyStep } from "./machine.ts";
 import { offlinePostHog } from "./offline-posthog.ts";
 
@@ -39,12 +43,9 @@ function profileOf(directory: string) {
 }
 
 async function freePort() {
-  const listener = createServer().listen(0, "127.0.0.1");
-  await once(listener, "listening");
-  const address = listener.address();
-  listener.close();
-  if (!address || typeof address === "string") throw new Error("Could not allocate a local port.");
-  return address.port;
+  const { port, release } = await reservePort();
+  await release();
+  return port;
 }
 
 type DesktopBuild = "development" | "packaged" | "server";

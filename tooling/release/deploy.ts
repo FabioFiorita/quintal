@@ -279,10 +279,10 @@ function failedDeploy(
 
 export async function deployServer(
   options: Extract<DeployOptions, { surface: "server" }>,
-  product: Release,
+  release: Release,
   tools: Tools,
 ): Promise<number> {
-  const cwd = product.server;
+  const cwd = release.server;
   const config = readWrangler(cwd).env?.[options.env];
   const origin = config?.vars?.ORIGIN;
   const database = config?.d1_databases?.[0]?.database_name;
@@ -326,7 +326,7 @@ export async function deployServer(
   const restore = `pnpm exec wrangler d1 time-travel restore ${database} --bookmark=${(JSON.parse(bookmark.stdout) as { bookmark: string }).bookmark} --env ${options.env}`;
   tools.summary(
     [
-      `### ${options.app} server, ${options.env}: ${product.version} at ${product.commit}`,
+      `### ${options.app} server, ${options.env}: ${release.version} at ${release.commit}`,
       `- Live before: ${live === undefined ? "nothing (first deploy)" : `${live} at ${previousCommit}`}`,
       `- D1 restore point, only for corrupted data, erasing every write after it: \`${restore}\``,
     ].join("\n"),
@@ -343,9 +343,9 @@ export async function deployServer(
     "deploy",
     ...envArgs,
     "--define",
-    `QUINTAL_RELEASE_COMMIT:"${product.commit}"`,
+    `QUINTAL_RELEASE_COMMIT:"${release.commit}"`,
     "--message",
-    `${options.app} ${product.version} at ${product.commit}`,
+    `${options.app} ${release.version} at ${release.commit}`,
   ]);
   if (deploy.status !== 0) {
     const stopped = failedDeploy(
@@ -362,11 +362,11 @@ export async function deployServer(
   }
 
   const expected = {
-    version: product.version,
-    commit: options.rehearseRollback ? `${product.commit} (rehearsed failure)` : product.commit,
+    version: release.version,
+    commit: options.rehearseRollback ? `${release.commit} (rehearsed failure)` : release.commit,
   };
-  const problem = await serverSmokeProblem(tools, origin, expected, product.webIndex);
-  const passed = `- Smoke test passed: ${origin}/api/health answers ${product.commit}.`;
+  const problem = await serverSmokeProblem(tools, origin, expected, release.webIndex);
+  const passed = `- Smoke test passed: ${origin}/api/health answers ${release.commit}.`;
   if (problem === undefined && deploy.status === 0) {
     tools.summary(passed);
     return 0;
@@ -376,7 +376,7 @@ export async function deployServer(
     cwd,
     envArgs,
     target,
-    `${deploy.status === 0 ? "Smoke test" : "Deploy"} failed for ${product.version} at ${product.commit}`,
+    `${deploy.status === 0 ? "Smoke test" : "Deploy"} failed for ${release.version} at ${release.commit}`,
   );
   tools.summary(
     [problem === undefined ? passed : `- Smoke test failed: ${problem}`, `- ${outcome}`].join("\n"),
@@ -472,7 +472,7 @@ if (import.meta.main) {
           appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
       },
     };
-    const product: Release = {
+    const release: Release = {
       server: new URL("server/", app),
       site: new URL("site/", app),
       version: (
@@ -488,8 +488,8 @@ if (import.meta.main) {
     };
     process.exitCode =
       options.surface === "server"
-        ? await deployServer(options, product, tools)
-        : await deploySite(options, product, tools);
+        ? await deployServer(options, release, tools)
+        : await deploySite(options, release, tools);
   } catch (error) {
     console.error(error instanceof Error ? error.message : error);
     process.exitCode = 1;
