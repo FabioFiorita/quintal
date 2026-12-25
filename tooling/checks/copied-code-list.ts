@@ -105,13 +105,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
     lines: 33,
   },
   {
-    files: [
-      "apps/tastik/web/src/features/list/manual-rows.tsx",
-      "apps/tastik/web/src/features/list/screen.tsx",
-    ],
-    lines: 13,
-  },
-  {
     files: ["apps/capshug/mobile/src/development.ts", "apps/tastik/mobile/src/development.ts"],
     lines: 35,
   },

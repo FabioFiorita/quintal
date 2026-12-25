@@ -1,6 +1,4 @@
 import {
-  addedByName,
-  attachmentBadge,
   isListGone,
   taggedWith,
   tagSections,
@@ -14,10 +12,10 @@ import {
   useSession,
   useListChangeFailure,
 } from "@tastik/client";
-import { type Item, type ListDetail } from "@tastik/contracts";
+import type { ListDetail } from "@tastik/contracts";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { numbers } from "@tastik/i18n";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { useLanguage } from "../../language.tsx";
 import { MadeListNote } from "../onboarding/made-note.tsx";
 import { loadFailure } from "../saving.ts";
@@ -265,19 +263,7 @@ function AddItems({
   );
 }
 
-function TaggedItems({
-  list,
-  me,
-  items,
-  selectedId,
-  onEdit,
-}: {
-  list: ListDetail;
-  me: string | undefined;
-  items: readonly Item[];
-  selectedId: string | undefined;
-  onEdit: (itemId: string) => void;
-}) {
+function TaggedItems({ list, me, items, selectedId, onEdit }: ComponentProps<typeof ManualRows>) {
   const { t } = useLanguage();
   const sections = tagSections(items, list.tags);
   const grouped = sections.some((section) => section.tag !== null);
@@ -308,10 +294,9 @@ function TaggedItems({
                 {section.items.map((item) => (
                   <ItemRow
                     key={item.id}
+                    list={list}
+                    me={me}
                     item={item}
-                    attachments={attachmentBadge(list.attachments, item.id)}
-                    addedBy={addedByName(list, item, me)}
-                    hideCheckbox={list.hideCheckboxes}
                     selected={item.id === selectedId}
                     onEdit={() => onEdit(item.id)}
                   />
@@ -334,15 +319,10 @@ function ListItems({
   onSelectedChange,
   selectedId,
   onEdit,
-}: {
-  list: ListDetail;
-  me: string | undefined;
-  items: readonly Item[];
+}: ComponentProps<typeof ManualRows> & {
   filtered: boolean;
   selected: readonly string[] | null;
   onSelectedChange: (selected: string[]) => void;
-  selectedId: string | undefined;
-  onEdit: (itemId: string) => void;
 }) {
   const { t } = useLanguage();
   if (items.length === 0) {
