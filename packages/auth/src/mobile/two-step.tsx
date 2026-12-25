@@ -10,6 +10,7 @@ import type {
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
+import { authenticatorKey } from "../client/two-factor.ts";
 import { useCreatePassword } from "./sign-in-methods.tsx";
 import { useAccountLanguage } from "./language.ts";
 
@@ -172,10 +173,6 @@ export function TwoStepScreen({
       {steps()}
     </ActionScreen>
   );
-}
-
-function authenticatorKey(link: string) {
-  return decodeURIComponent(/[?&]secret=([^&]+)/.exec(link)?.[1] ?? "");
 }
 
 export interface TwoStepScreenProps {

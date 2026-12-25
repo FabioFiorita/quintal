@@ -1,4 +1,4 @@
-import { deviceName } from "@quintal/auth/client";
+import { deviceWords } from "@quintal/auth/client";
 import { Button, FormProblem } from "@quintal/ui/web";
 import { useSignOutDevice, useSignOutOtherDevices, useSignedInDevices } from "@tastik/client";
 import { useLanguage } from "../../language.tsx";
@@ -11,17 +11,6 @@ export function SignedInDevices() {
   const devices = useSignedInDevices();
   const signOutOne = useSignOutDevice();
   const signOutOthers = useSignOutOtherDevices();
-  const nameOf = (userAgent: string) =>
-    deviceName(userAgent, {
-      browserOn: (browser, system) => t("devices.browserOn", { browser, system }),
-      desktop: t("devices.desktop"),
-      unknown: t("devices.unknown"),
-    });
-  const activeOn = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const lastActive = (at: string) =>
-    sameDay(new Date(at), new Date())
-      ? t("devices.activeToday")
-      : t("devices.active", { date: activeOn.format(new Date(at)) });
 
   if (!devices.data) {
     if (!devices.isError) return null;
@@ -43,15 +32,13 @@ export function SignedInDevices() {
   return (
     <SettingsSection title={t("devices.title")}>
       {devices.data.map((device) => {
-        const name = nameOf(device.userAgent);
+        const { name, lastUsed } = deviceWords(t, locale, device, new Date());
         return (
           <SettingsRow
             key={device.id}
             icon={<MonitorSmartphoneIcon />}
             title={name}
-            description={
-              device.thisDevice ? t("devices.thisDevice") : lastActive(device.lastActiveAt)
-            }
+            description={lastUsed}
             action={
               device.thisDevice ? undefined : (
                 <Confirm
@@ -85,8 +72,4 @@ export function SignedInDevices() {
       {failed ? <FormProblem message={t("devices.signOutFailed")} className="px-4 py-3.5" /> : null}
     </SettingsSection>
   );
-}
-
-function sameDay(a: Date, b: Date) {
-  return a.toDateString() === b.toDateString();
 }

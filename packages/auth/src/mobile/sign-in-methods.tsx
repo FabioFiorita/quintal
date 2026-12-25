@@ -12,8 +12,8 @@ import { useState, type ReactNode } from "react";
 import { Alert, View } from "react-native";
 import { accountFailure } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
+import { addPasswordWords, socialMethodWords } from "../client/sign-in-methods.ts";
 import {
-  isAppleRelayEmail,
   socialProviders,
   type IdTokenSignIn,
   type RequestPasswordReset,
@@ -31,21 +31,6 @@ export interface AccountSignInMethods {
   addPassword: AccountMutation<RequestPasswordReset>;
 }
 
-const names = {
-  apple: "signInMethods.apple",
-  google: "signInMethods.google",
-} as const satisfies Record<SocialProvider, string>;
-
-const connectLabels = {
-  apple: "signInMethods.connectApple",
-  google: "signInMethods.connectGoogle",
-} as const satisfies Record<SocialProvider, string>;
-
-const inUse = {
-  apple: "signInMethods.inUseApple",
-  google: "signInMethods.inUseGoogle",
-} as const satisfies Record<SocialProvider, string>;
-
 const logoSize = 28;
 
 const logos = {
@@ -61,32 +46,26 @@ export function useCreatePassword({
   addPassword: AccountMutation<RequestPasswordReset>;
 }) {
   const { t, problemText } = useAccountLanguage();
-  const hidden = isAppleRelayEmail(email);
+  const words = addPasswordWords(t, email);
   const [problem, setProblem] = useState<string>();
 
   function confirm() {
-    Alert.alert(
-      t("signInMethods.passwordConfirm"),
-      t(hidden ? "signInMethods.passwordDetailApple" : "signInMethods.passwordDetail", { email }),
-      [
-        { text: t("account.cancel"), style: "cancel" },
-        {
-          text: t("signInMethods.passwordSend"),
-          onPress: () => {
-            setProblem(undefined);
-            addPassword.mutate({ email }, { onError: (error) => setProblem(problemText(error)) });
-          },
+    Alert.alert(t("signInMethods.passwordConfirm"), words.detail, [
+      { text: t("account.cancel"), style: "cancel" },
+      {
+        text: t("signInMethods.passwordSend"),
+        onPress: () => {
+          setProblem(undefined);
+          addPassword.mutate({ email }, { onError: (error) => setProblem(problemText(error)) });
         },
-      ],
-    );
+      },
+    ]);
   }
 
   return {
     confirm,
     sent: addPassword.isSuccess,
-    sentText: t(hidden ? "signInMethods.passwordSentApple" : "signInMethods.passwordSent", {
-      email,
-    }),
+    sentText: words.sent,
     problem,
   };
 }
@@ -110,7 +89,7 @@ function ProviderCard({
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {logos[provider]()}
       </View>
-      <Text variant="label">{t(names[provider])}</Text>
+      <Text variant="label">{t(socialMethodWords[provider].name)}</Text>
       {connected ? (
         <View className="min-h-9 justify-center rounded-4xl bg-muted px-4">
           <Text variant="quiet">{t("signInMethods.connected")}</Text>
@@ -120,7 +99,7 @@ function ProviderCard({
           kind="secondary"
           size="compact"
           label={t("signInMethods.connect")}
-          accessibilityLabel={t(connectLabels[provider])}
+          accessibilityLabel={t(socialMethodWords[provider].connect)}
           disabled={disabled}
           loading={loading}
           onPress={onConnect}
@@ -170,7 +149,7 @@ export function SignInMethodsSection({
         onError: (error) => {
           setProblem(
             accountFailure(error) === "sign_in_method_taken"
-              ? t(inUse[provider])
+              ? t(socialMethodWords[provider].inUse)
               : problemText(error),
           );
         },
