@@ -1,6 +1,7 @@
 import { TastikApiError } from "@tastik/client";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, onTestFinished, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -143,6 +144,33 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Done", { exact: true })).toBeVisible();
     expect(page.getByRole("button", { name: /^Pack the books: Done/ }).query()).toBeNull();
     await expect.element(page.getByLabelText("Done", { exact: true })).toBeVisible();
+  });
+
+  test("a card's circle in a multi list leaves the card where it is, and waits for the connection", async () => {
+    const { client } = await show(
+      <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
+      {
+        lists: [
+          {
+            name: "Moving",
+            kind: "multi",
+            items: [{ name: "Pack the books", kind: "kanban" }, { name: "Call the movers" }],
+          },
+        ],
+      },
+    );
+    const [list] = await client.listLists();
+    const saved = async () => (await client.getList(list!.id)).items;
+    const circle = page.getByRole("button", { name: "Pack the books: To do. Move to Doing" });
+    await expect.element(circle).toBeVisible();
+    onlineManager.setOnline(false);
+    onTestFinished(() => onlineManager.setOnline(true));
+    await circle.click();
+    await expect.element(page.getByText("Doing", { exact: true })).toBeVisible();
+    onlineManager.setOnline(true);
+    await expect
+      .poll(saved)
+      .toMatchObject([{ name: "Pack the books", stage: "doing" }, { name: "Call the movers" }]);
   });
 
   test("on a kanban board, cards advance one stage and a done card has no advance button", async () => {
