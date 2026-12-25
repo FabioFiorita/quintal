@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./app-version.json": "./src/app-version.json",
     "./desktop": "./src/desktop/schemas.ts",
-    "./releases": "./src/desktop/releases.ts"
+    "./releases": "./src/desktop/releases.ts",
+    "./rules": "./src/rules.ts"
   },
   "scripts": {
     "typecheck": "tsc"

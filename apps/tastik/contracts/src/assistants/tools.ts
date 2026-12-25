@@ -2,14 +2,11 @@ import { z } from "zod";
 import {
   attachmentNameSchema,
   createItemSchema,
-  limits,
-  listColors,
-  listIcons,
-  listKinds,
   nameSchema,
   searchQuerySchema,
   updateItemSchema,
 } from "../lists/schemas.ts";
+import { limits, listColors, listIcons, listKinds } from "../lists/values.pure.ts";
 
 const listId = z.uuid().describe("The list's id, from list_lists, search or create_list.");
 const itemId = z.uuid().describe("The item's id, from get_list, search or add_items.");

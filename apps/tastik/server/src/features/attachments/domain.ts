@@ -1,14 +1,5 @@
+import type { Attachment } from "@tastik/contracts";
 import { ListsError } from "../lists/model.pure.ts";
-
-export interface Attachment {
-  id: string;
-  itemId: string;
-  name: string;
-  type: string;
-  size: number;
-  addedBy: string;
-  createdAt: string;
-}
 
 export interface AttachmentRecord extends Attachment {
   listId: string;

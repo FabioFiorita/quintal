@@ -167,12 +167,18 @@ const rejected = {
   "server/src/features/waitlist/routes/join.ts": ['import "hono/client";', "apps/*/client"],
   "server/impure/domain.ts": [
     'export type { Input } from "zod";',
-    "Use a route file in routes/ for contracts",
+    "Use a route file in routes/ for schemas",
   ],
   "server/impure/parser.pure.ts": [
     'import "./routes.ts";',
     "other domain.ts files and .pure.ts helpers",
   ],
+  "server/schema/domain.ts": [
+    'import { listSchema } from "@example/contracts";',
+    "values from @<product>/contracts/rules",
+  ],
+  "contracts/src/rules.ts": ['export { limits } from "./lists/schemas.ts";', "keeps Zod out"],
+  "contracts/src/lists/values.pure.ts": ['import { z } from "zod";', "keeps Zod out"],
   "client/server-value.ts": ['import "@example/server";', "only types from the server package"],
   "client/server-dynamic.ts": [
     'export const server = () => import("@example/server");',
@@ -296,6 +302,11 @@ const accepted = {
   "server/src/app.ts": 'import "@hono/zod-openapi";',
   "server/pure/domain.ts": 'import "./parser.pure.ts";',
   "server/pure/parser.pure.ts": 'import "../domain.ts";',
+  "server/contract/domain.ts":
+    'import type { List } from "@example/contracts"; import { listKinds } from "@example/contracts/rules"; export const kinds: List["kind"][] = [...listKinds];',
+  "contracts/src/rules.ts": 'export { listKinds } from "./lists/values.pure.ts";',
+  "contracts/src/lists/values.pure.ts":
+    'import type { List } from "./schemas.ts"; export const newList = {} satisfies Partial<List>;',
   "client/server-type.ts": 'import type { App } from "@example/server"; export type Probe = App;',
   "client/server-reexport-inline.ts": 'export { type App } from "@example/server";',
   "client/testing.spec.ts": 'import "@example/server/testing";',

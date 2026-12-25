@@ -5,6 +5,8 @@ interface Boundary {
   unless?: { files: string; modules?: RegExp };
   mode: "deny" | "allow-only" | "types-only";
   modules: RegExp;
+  /** For "allow-only": modules the file may also take types from. */
+  types?: RegExp;
   workspace?: RegExp;
   names?: readonly string[];
   wholeModule?: boolean;
@@ -247,9 +249,18 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${servers}/**/{domain,*.pure}.ts`,
     mode: "allow-only",
-    modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$/,
+    modules: /^\.\.?\/(?:.*\/)?(?:domain|[^/]*\.pure)\.ts$|^@[^/]+\/contracts\/rules$/,
+    types: /^@[^/]+\/contracts$/,
     message:
-      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers. Use a route file in routes/ for contracts, store.ts for storage and worker.ts for Worker bindings.",
+      "domain.ts and .pure.ts helpers may import only other domain.ts files and .pure.ts helpers, any type from @<product>/contracts, and values from @<product>/contracts/rules, the entry without Zod. Don't type a list, a limit or a type again: when rules lacks a value, move it to a .pure.ts file in the contracts and export it from src/rules.ts. Use a route file in routes/ for schemas, store.ts for storage and worker.ts for Worker bindings.",
+  },
+  {
+    files: "{apps/*/contracts/src/{rules,**/*.pure},packages/*/src/contracts/**/*.pure}.ts",
+    mode: "allow-only",
+    modules: /^\.\.?\/(?:.*\/)?[^/]*\.pure\.ts$/,
+    types: /^\.\.?\//,
+    message:
+      "The contracts' src/rules.ts and .pure.ts files hold the lists, limits and rules a server's domain.ts runs, also inside the phone's local client, so they may import values only from other .pure.ts files. That keeps Zod out. Take types from anywhere in the contracts, and keep schemas in the feature's schemas.ts.",
   },
   {
     files: `{${server},packages/*}/**/${source}`,

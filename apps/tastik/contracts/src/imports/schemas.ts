@@ -1,18 +1,17 @@
 import { z } from "zod";
+import { itemValueSchemas, nameSchema } from "../lists/schemas.ts";
+import type { Stage } from "../lists/stages.pure.ts";
 import {
   itemSorts,
-  itemValueSchemas,
   limits,
   listColors,
   listIcons,
   listKinds,
-  nameSchema,
   type ItemSort,
   type ListColor,
   type ListIcon,
   type ListKind,
-} from "../lists/schemas.ts";
-import type { Stage } from "../lists/stages.pure.ts";
+} from "../lists/values.pure.ts";
 
 const { toThousandths, step, notes, url, amount, stage, timestamp } = itemValueSchemas;
 

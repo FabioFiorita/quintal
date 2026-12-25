@@ -1,5 +1,7 @@
+import type { List, ListDetail } from "@tastik/contracts";
+import { isDone, newListPreferences } from "@tastik/contracts/rules";
 import { attachmentOf } from "../../attachments/domain.ts";
-import { ListsError, type ListDetail, type ListsContext, type ListSummary } from "../model.pure.ts";
+import { ListsError, type ListsContext } from "../model.pure.ts";
 
 export async function accessibleList({ store, accountId }: ListsContext, listId: string) {
   const list = await store.list(accountId, listId);
@@ -32,11 +34,11 @@ export async function getList(context: ListsContext, listId: string): Promise<Li
   return {
     ...list,
     itemCount: items.length,
-    doneCount: items.filter(context.rules.isDone).length,
+    doneCount: items.filter(isDone).length,
     items,
     tags,
     attachments: attachments.map(attachmentOf),
-    preferences: preferences ?? context.rules.newListPreferences,
+    preferences: preferences ?? newListPreferences,
     members,
   };
 }
@@ -48,7 +50,7 @@ function summaryOf({
   preferences: _preferences,
   members: _members,
   ...summary
-}: ListDetail): ListSummary {
+}: ListDetail): List {
   return summary;
 }
 

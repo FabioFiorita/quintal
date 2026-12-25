@@ -1,6 +1,7 @@
+import type { Item } from "@tastik/contracts";
 import { and, asc, count, eq, inArray, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { ListsError, type Item, type ItemRecord, type ListStore } from "../model.pure.ts";
+import { ListsError, type ItemRecord, type ListStore } from "../model.pure.ts";
 import { items, lists, tags } from "../tables.ts";
 import type { ListWrites } from "../writes/store.ts";
 import { itemOf } from "./records.pure.ts";

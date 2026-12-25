@@ -1,4 +1,5 @@
-import type { ListStore, Tag } from "@tastik/server/domain";
+import type { Tag } from "@tastik/contracts";
+import type { ListStore } from "@tastik/server/domain";
 import { compareText, touchList, type LocalTables, type StoredTag } from "./local-world.ts";
 
 export function byTagName(a: Tag, b: Tag) {

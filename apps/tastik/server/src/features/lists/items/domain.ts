@@ -1,16 +1,7 @@
+import type { BulkItems, Item, ItemKind, ListDetail, NewItem, Stage } from "@tastik/contracts";
+import { versionedItemFields } from "@tastik/contracts/rules";
 import { accessibleList, accessibleRecords, getList } from "../access/domain.ts";
-import {
-  ListsError,
-  type BulkItems,
-  type Item,
-  type ItemChanges,
-  type ItemKind,
-  type ItemRecord,
-  type ListDetail,
-  type ListsContext,
-  type NewItem,
-  type Stage,
-} from "../model.pure.ts";
+import { ListsError, type ItemChanges, type ItemRecord, type ListsContext } from "../model.pure.ts";
 import { requireTag } from "../tags/domain.ts";
 import {
   convertedRecord,
@@ -42,8 +33,8 @@ async function replayedAdd(
   return itemOf((await accessibleItem(context, listId, itemId)).record);
 }
 
-async function ensureRoomForItems({ store, rules }: ListsContext, listId: string, adding = 1) {
-  if ((await store.countItems(listId)) + adding > rules.limits.itemsPerList) {
+async function ensureRoomForItems({ store, limits }: ListsContext, listId: string, adding = 1) {
+  if ((await store.countItems(listId)) + adding > limits.itemsPerList) {
     throw new ListsError("item_limit_reached");
   }
 }
@@ -53,17 +44,17 @@ export async function createItem(
   listId: string,
   input: ItemChanges & { id: string; name: string; kind?: ItemKind },
 ) {
-  const { store, rules } = context;
+  const { store, limits } = context;
   const { id, kind: requested, name, ...fields } = input;
   const tagId = fields.tagId ?? null;
   const found = await store.itemAddition(context.accountId, listId, id, tagId);
   if (!found) throw new ListsError("list_not_found");
   const { list, itemListId, itemCount, tagListId } = found;
-  const kind = kindIn(rules, list.kind, requested, fields);
+  const kind = kindIn(list.kind, requested, fields);
   if (tagId !== null && tagListId !== listId) throw new ListsError("tag_not_found");
   const replayed = await replayedAdd(context, listId, id, itemListId);
   if (replayed) return { item: replayed, created: false };
-  if (itemCount >= rules.limits.itemsPerList) throw new ListsError("item_limit_reached");
+  if (itemCount >= limits.itemsPerList) throw new ListsError("item_limit_reached");
   const item = freshItem(context, { id, listId, kind, name }, fields, context.now());
   await store.insertItem(item, null);
   return { item, created: true };
@@ -123,20 +114,17 @@ export async function updateItem(
   itemId: string,
   changes: ItemChanges & { kind?: ItemKind; version?: number },
 ): Promise<Item> {
-  const { rules } = context;
   const { list, record } = await accessibleItem(context, listId, itemId);
   const { kind, version, ...fieldChanges } = changes;
-  const edits = rules.versionedItemFields.some(
-    (field) => changes[field as keyof typeof changes] !== undefined,
-  );
+  const edits = versionedItemFields.some((field) => changes[field] !== undefined);
   if (edits && version === undefined) throw new ListsError("invalid_input");
   if (edits && version !== record.version) throw new ListsError("item_changed");
   await requireTag(context, listId, fieldChanges.tagId);
   const changingKind = kind !== undefined && kind !== record.kind;
   if (changingKind && list.kind !== "multi") throw new ListsError("item_kind_not_allowed");
-  const base = changingKind ? convertedRecord(rules, record, kind) : record;
+  const base = changingKind ? convertedRecord(record, kind) : record;
   const item = itemOf(base);
-  refuseFieldsOutside(rules, item.kind, fieldChanges);
+  refuseFieldsOutside(item.kind, fieldChanges);
   const next = {
     ...withChanges(item, fieldChanges),
     version: edits ? record.version + 1 : record.version,

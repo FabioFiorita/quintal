@@ -4,7 +4,7 @@ import { and, eq, getTableColumns, is, SQL, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteTable, SQLiteInsertValue } from "drizzle-orm/sqlite-core";
-import type { List, ItemRecord } from "../model.pure.ts";
+import type { ItemRecord, ListRecord } from "../model.pure.ts";
 import { items, tags, lists } from "../tables.ts";
 import { v4ActiveLists } from "../../imports/tables.ts";
 
@@ -70,7 +70,7 @@ export function listWrites(db: DrizzleD1Database, free?: FreeEdit) {
       throw new SubscriptionsError("subscription_required");
   }
 
-  async function insertList(ownerId: string, list: List) {
+  async function insertList(ownerId: string, list: ListRecord) {
     const row = { ...list, ownerId };
     if (!allowed) {
       await db.insert(lists).values(row);
@@ -83,7 +83,7 @@ export function listWrites(db: DrizzleD1Database, free?: FreeEdit) {
     ]);
   }
 
-  async function updateList(list: List, converted?: ItemRecord[]) {
+  async function updateList(list: ListRecord, converted?: ItemRecord[]) {
     const { id, createdAt: _createdAt, ...values } = list;
     const when =
       allowed &&

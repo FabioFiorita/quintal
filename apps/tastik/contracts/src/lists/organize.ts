@@ -1,14 +1,14 @@
 import type { z } from "zod";
 import { isDone } from "./items.pure.ts";
-import {
-  limits,
-  type Item,
-  type itemEditSchema,
-  type ListDetail,
-  type OrganizeAnswer,
-  type OrganizedItems,
-  type OrganizeItems,
+import type {
+  Item,
+  itemEditSchema,
+  ListDetail,
+  OrganizeAnswer,
+  OrganizedItems,
+  OrganizeItems,
 } from "./schemas.ts";
+import { limits } from "./values.pure.ts";
 
 export type ItemEdit = z.infer<typeof itemEditSchema>;
 

@@ -1,15 +1,17 @@
 import type {
   AccountPreferences,
-  AttachmentRecord,
   ConnectedAssistant,
-  InvitationRecord,
-  ItemRecord,
-  List,
   ListPreferences,
-  ListRooms,
-  OAuthClient,
   Tag,
   V4ImportReceipt,
+} from "@tastik/contracts";
+import type {
+  AttachmentRecord,
+  InvitationRecord,
+  ItemRecord,
+  ListRecord,
+  ListRooms,
+  OAuthClient,
 } from "@tastik/server/domain";
 import type { ListWatch } from "../../../client.ts";
 
@@ -38,7 +40,7 @@ export interface LocalTastikAi {
   readonly used: Map<string, number>;
 }
 
-export type StoredList = List & { readonly ownerId: string };
+export type StoredList = ListRecord & { readonly ownerId: string };
 export type StoredItem = ItemRecord & { readonly position: number };
 export type StoredTag = Tag & { readonly listId: string };
 export type StoredAttachment = AttachmentRecord & { readonly deletedAt: string | null };
