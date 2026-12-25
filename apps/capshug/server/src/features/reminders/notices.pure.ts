@@ -7,8 +7,14 @@ import type {
   PushKind,
   ScheduleKind,
 } from "@capshug/contracts";
+import {
+  addDays,
+  lastCourseDayOf,
+  localDateOf,
+  localDueOf,
+  wallTimeOn,
+} from "@capshug/contracts/rules";
 import type { AmountWording } from "../medicines/amount.pure.ts";
-import { addDays, localDateOf, localDueOf, wallTimeOn } from "../medicines/occurrences.pure.ts";
 
 const followUpAfterMinutes = 30;
 const staleAfterMinutes = 10;
@@ -197,8 +203,7 @@ export function inDailyNoticeHour(timeZone: string, now: string) {
 }
 
 export function endsTomorrow(courseEndsAt: string, timeZone: string, now: string) {
-  const lastDay = localDateOf(new Date(Date.parse(courseEndsAt) - 1).toISOString(), timeZone);
-  return lastDay === addDays(localDateOf(now, timeZone), 1);
+  return lastCourseDayOf(courseEndsAt, timeZone) === addDays(localDateOf(now, timeZone), 1);
 }
 
 export type DeliveryKind = Exclude<PushKind, "doses_resolved" | "rhythm_chapter">;

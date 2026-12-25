@@ -3,6 +3,7 @@ import { useTrackingAccess } from "../paywall/gate.ts";
 import { useAiChoice } from "@quintal/ai/client";
 import { useRhythmProfile, useWriteChapter } from "@capshug/client";
 import type { RhythmChapter } from "@capshug/contracts";
+import { calendarDay } from "@capshug/i18n/dates";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -15,7 +16,6 @@ import {
   useLanguage,
   useWhenReady,
 } from "../../ui/index.ts";
-import { calendarDay } from "../reports/wording.ts";
 import { dosesCount, factLine } from "./wording.ts";
 
 export function RhythmChapterScreen({ milestone }: { milestone: number }) {

@@ -1,5 +1,5 @@
 import type { Schedule } from "@capshug/contracts";
-import { doseVerb } from "@capshug/contracts/rules";
+import { doseVerb, minutesOf } from "@capshug/contracts/rules";
 import type { Medicine } from "../packs/pack.ts";
 
 export const scheduleChoices = ["daily", "weekdays", "hours", "as_needed"] as const;
@@ -74,11 +74,6 @@ const takenFirst: Readonly<Record<ScheduleChoice, number>> = {
   as_needed: 0,
 };
 
-function minutes(time: string) {
-  const [hours = 0, rest = 0] = time.split(":").map(Number);
-  return hours * 60 + rest;
-}
-
 function wallTime(total: number) {
   const hours = String(Math.floor(total / 60)).padStart(2, "0");
   return `${hours}:${String(total % 60).padStart(2, "0")}`;
@@ -91,7 +86,7 @@ function dayTimes(schedule: Schedule): readonly string[] {
     case "interval":
     case "after_last": {
       const times: string[] = [];
-      for (let at = minutes(schedule.first.time); at < 24 * 60; at += schedule.everyHours * 60) {
+      for (let at = minutesOf(schedule.first.time); at < 24 * 60; at += schedule.everyHours * 60) {
         times.push(wallTime(at));
       }
       return times;

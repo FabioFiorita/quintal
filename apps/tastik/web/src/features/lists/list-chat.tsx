@@ -68,9 +68,9 @@ export function ListChat({
 
   function say(message: string) {
     dictation.cancel();
-    void consent.afterConsent(() => {
+    void consent.afterConsent((permission) => {
       form.reset();
-      chat.send(message);
+      chat.send(message, permission);
       field.current?.focus();
     });
   }
@@ -109,7 +109,7 @@ export function ListChat({
                   t(chat.draft ? "listChat.orChange" : "listChat.write"),
                 )}
                 autoComplete="off"
-                className={dictation.supported ? "pr-10" : undefined}
+                className={dictation.mic ? "pr-10" : undefined}
               />
             )}
           </form.Field>

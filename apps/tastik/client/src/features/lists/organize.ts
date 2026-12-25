@@ -1,3 +1,4 @@
+import type { AiPermission } from "@quintal/ai/client";
 import { useMutation, useMutationState } from "@tanstack/react-query";
 import {
   editsNotSaved,
@@ -71,7 +72,7 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
   const changes = reading.data?.changes ?? [];
   const accepted = changes.filter(({ edit }) => !left.has(edit.id));
 
-  function read() {
+  function read(_permission: AiPermission) {
     reading.mutate(
       itemId === undefined
         ? { scope: "list", itemIds: run.items.map((item) => item.id) }

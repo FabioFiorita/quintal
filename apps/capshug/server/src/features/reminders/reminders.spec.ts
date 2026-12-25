@@ -235,7 +235,7 @@ describe("REM-1 and REM-2: devices and reminders from the server", () => {
     await runAt(minutesAfter(eightAm, 30));
     expect(words("doses_follow_up")).toEqual([
       ["Have you taken Amoxicilina?", "1 capsule was due at 8:00 AM."],
-      ["Você já tomou Amoxicilina?", "Era para tomar 1 cápsula às 8:00."],
+      ["Você já tomou Amoxicilina?", "Era para tomar 1 cápsula às 08:00."],
     ]);
     const hours = [
       [
@@ -1467,7 +1467,7 @@ describe("PPL-2: reminders for several people in one account", () => {
     await runAt(minutesAfter(eightAm, 30));
     expect(titles()).toEqual([
       ["Mãe: was Losartana taken?", "1 pill was due at 8:00 AM."],
-      ["Mãe: já tomou Losartana?", "Era para tomar 1 comprimido às 8:00."],
+      ["Mãe: já tomou Losartana?", "Era para tomar 1 comprimido às 08:00."],
     ]);
   });
 

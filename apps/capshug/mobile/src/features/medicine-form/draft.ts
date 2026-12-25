@@ -17,9 +17,11 @@ import {
   type ScheduleInput,
   type ScheduleKind,
   type UpdateMedicine,
+  addDays,
+  lastCourseDayOf,
 } from "@capshug/contracts";
 import type { ShownPerson } from "../people/people.ts";
-import { addDays, atWallClock, laterTime, localDate } from "../../ui/dates.ts";
+import { atWallClock, laterTime, localDate } from "../../ui/dates.ts";
 import { readNumber, writeNumber } from "../../ui/numbers.ts";
 
 export interface DoseTimeDraft {
@@ -177,17 +179,13 @@ export function medicineDraftOf(medicine: Medicine, locale: string): MedicineDra
   };
 }
 
-function lastDayIn(courseEndsAt: string, timeZone?: string) {
-  return localDate(Date.parse(courseEndsAt) - 1, timeZone);
-}
-
 export function courseEndDraftOf(
   end: { readonly courseEndsAt?: string | null; readonly courseEndsAtStock?: number | null },
   locale: string,
   timeZone?: string,
 ): CourseEndDraft {
   return {
-    lastDay: end.courseEndsAt == null ? null : lastDayIn(end.courseEndsAt, timeZone),
+    lastDay: end.courseEndsAt == null ? null : lastCourseDayOf(end.courseEndsAt, timeZone),
     stopAt: end.courseEndsAtStock == null ? "" : writeNumber(end.courseEndsAtStock, locale),
   };
 }
@@ -429,7 +427,7 @@ function refuseStartsAfterEnd(
   timeZone?: string,
 ) {
   if (end.courseEndsAt == null) return;
-  const lastDay = lastDayIn(end.courseEndsAt, timeZone);
+  const lastDay = lastCourseDayOf(end.courseEndsAt, timeZone);
   schedules.forEach((schedule, index) => {
     if (schedule.startsOn > lastDay) {
       check.flag(field(index), { kind: "schedule", code: "schedule_starts_after_course_end" });

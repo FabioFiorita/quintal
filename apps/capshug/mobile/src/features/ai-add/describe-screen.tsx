@@ -1,6 +1,7 @@
 import { useIsOffline, useNewId } from "@capshug/client";
 import { limits } from "@capshug/contracts";
 import { useMessage } from "@quintal/integrations/speech/message";
+import { weekdayName } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
 import { Fragment, useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
@@ -24,7 +25,7 @@ import {
   type ChatAction,
 } from "../../ui/index.ts";
 import { formatAmount } from "../medicines/amounts.ts";
-import { listText, weekdayText } from "../medicines/wording.ts";
+import { listText } from "../medicines/wording.ts";
 import { QuestionAnswers } from "./chat-answers.tsx";
 import { AddedCard, MedicineCards } from "./chat-card.tsx";
 import { typedNumber, withAmount, withStock, withTimes, withWeekdays } from "./chat.ts";
@@ -82,7 +83,9 @@ export function DescribeScreen() {
     const days = question.about === "weekdays";
     const answer = listText(
       t,
-      picked.map((one) => (days ? weekdayText(locale, Number(one)) : clock.writeTime(one))),
+      picked.map((one) =>
+        days ? weekdayName(locale, Number(one), "short") : clock.writeTime(one),
+      ),
     );
     if (picked.length === 0) {
       return {

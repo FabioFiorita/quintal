@@ -44,9 +44,9 @@ export function ListChat({
   const latest = turns.findLast((turn) => turn.from === "app" && turn.list !== null);
 
   function send(tapped?: string) {
-    void afterConsent(() => {
+    void afterConsent((permission) => {
       const written = message.take();
-      chat.send(tapped ?? written);
+      chat.send(tapped ?? written, permission);
     });
   }
 

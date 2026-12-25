@@ -17,6 +17,7 @@ import {
   smartAddAnswerSchema,
   smartAddResultSchema,
   smartAddSchema,
+  type SmartAdd,
 } from "@tastik/contracts";
 import {
   addItems,
@@ -59,24 +60,24 @@ export function localAi({
     return answersFrom(context, schema, 1)[0];
   }
 
-  async function propose(context: ListsContext, listId: string, note: string) {
+  async function propose(context: ListsContext, listId: string, input: SmartAdd) {
     subscription.requireSubscription();
-    const { list, tags } = await listWithRoomForItems(context, listId);
+    const { list, tags } = await listWithRoomForItems(context, listId, input.tagId);
     const answer = answerFrom(context, smartAddAnswerSchema);
-    return previewDrafts(list.kind, note, answer?.items, tagIdNamed(tags));
+    return previewDrafts(list.kind, input, answer?.items, tagIdNamed(tags));
   }
 
   return {
     async previewItems(listId, input) {
-      const { note } = parse(smartAddSchema, input);
+      const asked = parse(smartAddSchema, input);
       return change("previewItems", listId, "paid", async (context) =>
-        checked(itemPreviewSchema, await propose(context, listId, note)),
+        checked(itemPreviewSchema, await propose(context, listId, asked)),
       );
     },
     async smartAddItems(listId, input) {
-      const { note } = parse(smartAddSchema, input);
+      const asked = parse(smartAddSchema, input);
       return change("smartAddItems", listId, "paid", async (context) => {
-        const preview = await propose(context, listId, note);
+        const preview = await propose(context, listId, asked);
         const items = await addItems(context, listId, preview.items);
         return checked(smartAddResultSchema, { ...preview, items });
       });

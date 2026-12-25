@@ -180,13 +180,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
   },
   {
     files: [
-      "apps/tastik/mobile/src/features/dictation/field.tsx",
-      "apps/tastik/web/src/features/dictation/field.tsx",
-    ],
-    lines: 53,
-  },
-  {
-    files: [
       "apps/capshug/mobile/src/features/rhythm-chapter/screen.tsx",
       "apps/capshug/mobile/src/features/rhythm-month/screen.tsx",
     ],
@@ -325,13 +318,6 @@ export const copiesToRemove: readonly AllowedPair[] = [
       "apps/tastik/web/src/features/sharing/invitations.tsx",
     ],
     lines: 5,
-  },
-  {
-    files: [
-      "apps/capshug/server/src/features/medicines/occurrences.pure.ts",
-      "apps/capshug/site/src/features/try-a-schedule/schedule.ts",
-    ],
-    lines: 4,
   },
   {
     files: [

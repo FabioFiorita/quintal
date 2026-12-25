@@ -2,10 +2,12 @@ import { dayAndMonth } from "@quintal/i18n/days";
 import {
   doseCategories,
   doseVerb,
+  localDueOf,
   takeWindow,
   type DoseVerb,
   type PushData,
 } from "@capshug/contracts";
+import { writeTime } from "@capshug/i18n/dates";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import { amountWords } from "../medicines/amount.pure.ts";
 import {
@@ -27,12 +29,8 @@ function listed(t: Translate, items: readonly string[]) {
   return t("reminders.list", { rest: items.slice(0, -1).join(", "), last: items.at(-1) ?? "" });
 }
 
-function doseTime(dueAt: string, timeZone: string, device: ReminderDevice) {
-  return new Intl.DateTimeFormat(device.language, {
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone,
-  }).format(Date.parse(dueAt));
+function doseTime(dueAt: string, timeZone: string, { language }: ReminderDevice) {
+  return writeTime(language, localDueOf(dueAt, timeZone).slice(11), null);
 }
 
 function doseTitle(

@@ -161,18 +161,21 @@ export function AddItem({
     }
     hideKeyboard();
     clearNotes();
-    void afterConsent(() =>
-      organizer.mutate(parsed.data.note, {
-        onSuccess: ({ items: organized, fallback, cut }) => {
-          if (fallback) return setNote(t("capture.notOrganized"));
-          if (cut) setNote(t("capture.cut", { number: numbers(locale)(limits.smartAddItems) }));
-          setDraft((current) =>
-            current.text === text
-              ? { text: textOf(organized), asOne: false, organized, ownWords: text }
-              : current,
-          );
+    void afterConsent((permission) =>
+      organizer.mutate(
+        { ...parsed.data, permission },
+        {
+          onSuccess: ({ items: organized, fallback, cut }) => {
+            if (fallback) return setNote(t("capture.notOrganized"));
+            if (cut) setNote(t("capture.cut", { number: numbers(locale)(limits.smartAddItems) }));
+            setDraft((current) =>
+              current.text === text
+                ? { text: textOf(organized), asOne: false, organized, ownWords: text }
+                : current,
+            );
+          },
         },
-      }),
+      ),
     );
   }
 

@@ -53,8 +53,8 @@ describe("asking before AI features send anything", () => {
       asked.push("asked");
       return true;
     };
-    await expect(askBeforeAi(choice, ask)).resolves.toBe(true);
-    await expect(askBeforeAi(choice, ask)).resolves.toBe(true);
+    await expect(askBeforeAi(choice, ask)).resolves.toBeDefined();
+    await expect(askBeforeAi(choice, ask)).resolves.toBeDefined();
     expect(asked).toEqual(["asked"]);
   });
 
@@ -65,8 +65,8 @@ describe("asking before AI features send anything", () => {
       asked += 1;
       return false;
     };
-    await expect(askBeforeAi(choice, notNow)).resolves.toBe(false);
-    await expect(askBeforeAi(choice, notNow)).resolves.toBe(false);
+    await expect(askBeforeAi(choice, notNow)).resolves.toBeUndefined();
+    await expect(askBeforeAi(choice, notNow)).resolves.toBeUndefined();
     expect(asked).toBe(2);
     expect(choice.current()).toEqual({ enabled: true, consented: false });
   });
@@ -80,7 +80,7 @@ describe("asking before AI features send anything", () => {
         asked += 1;
         return true;
       }),
-    ).resolves.toBe(false);
+    ).resolves.toBeUndefined();
     expect(asked).toBe(0);
   });
 });

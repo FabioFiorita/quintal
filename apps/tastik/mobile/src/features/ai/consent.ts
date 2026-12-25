@@ -1,4 +1,9 @@
-import { accountAiChoiceHook, askBeforeAi, useAiChoice } from "@quintal/ai/client";
+import {
+  accountAiChoiceHook,
+  askBeforeAi,
+  useAiChoice,
+  type AiPermission,
+} from "@quintal/ai/client";
 import { askOnPhone } from "@quintal/ai/mobile";
 import { useSession } from "@tastik/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
@@ -17,7 +22,7 @@ export function useAiConsent() {
   const { t, locale } = useLanguage();
   const aiChoice = useAccountAiChoice();
 
-  return async function afterConsent(proceed: () => void) {
+  return async function afterConsent(proceed: (permission: AiPermission) => void) {
     const ask = () =>
       askOnPhone(
         {
@@ -29,8 +34,8 @@ export function useAiConsent() {
         },
         () => void Linking.openURL(new URL(sitePath(locale, "privacy"), siteOrigin).href),
       );
-    const allowed = await askBeforeAi(aiChoice, ask);
-    if (allowed) proceed();
-    return allowed;
+    const permission = await askBeforeAi(aiChoice, ask);
+    if (permission) proceed(permission);
+    return permission !== undefined;
   };
 }

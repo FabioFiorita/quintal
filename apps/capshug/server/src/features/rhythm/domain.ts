@@ -8,10 +8,10 @@ import type {
   RhythmMonth,
   RhythmProfile,
 } from "@capshug/contracts";
+import { addDays, localDateOf, monthBefore } from "@capshug/contracts/rules";
 import type { Locale } from "@quintal/i18n/locales";
 import type { DosesContext } from "../doses/domain.ts";
 import { dosesSince, MedicinesError, personAsked, type OwnedPerson } from "../medicines/domain.ts";
-import { addDays, localDateOf } from "../medicines/occurrences.pure.ts";
 import {
   countedDoses,
   doseScope,
@@ -22,7 +22,7 @@ import {
 } from "../reports/domain.ts";
 import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
 import { chapterFacts, milestonesReached, nextMilestone } from "./chapters.pure.ts";
-import { monthBefore, monthDays, monthSummary, type MonthSummary } from "./months.pure.ts";
+import { monthDays, monthSummary, type MonthSummary } from "./months.pure.ts";
 import {
   monthAgainstMonth,
   monthSpans,

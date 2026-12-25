@@ -1,10 +1,10 @@
 import { hasBasicTracking, remindersStopAfter, type RemindersStopReason } from "@capshug/contracts";
+import { localDateOf } from "@capshug/contracts/rules";
 import {
   confirmedLapsed,
   entitled,
   type SubscriptionsContext,
 } from "@quintal/subscriptions/server";
-import { localDateOf } from "../medicines/occurrences.pure.ts";
 import type { ReminderStore } from "./domain.ts";
 
 export interface PlanEndedContext {

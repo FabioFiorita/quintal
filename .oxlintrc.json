@@ -97,8 +97,7 @@
         "apps/capshug/mobile/src/features/edit-medicine/screen.tsx",
         "apps/capshug/mobile/src/features/edit-refill/screen.tsx",
         "apps/tastik/mobile/src/features/list/add-item.tsx",
-        "apps/tastik/mobile/src/features/list/screen.tsx",
-        "apps/tastik/web/src/features/list/add-item-form.tsx"
+        "apps/tastik/mobile/src/features/list/screen.tsx"
       ],
       "rules": {
         "structure-rules/component-hooks": "error"
@@ -110,11 +109,7 @@
         "packages/*/src/mobile/**/*.{ts,tsx}",
         "packages/*/src/web/**/*.{ts,tsx}"
       ],
-      "excludeFiles": [
-        "**/*.spec.{ts,tsx}",
-        "apps/capshug/mobile/src/features/today/actions.ts",
-        "apps/tastik/web/src/features/list/add-item-form.tsx"
-      ],
+      "excludeFiles": ["**/*.spec.{ts,tsx}", "apps/capshug/mobile/src/features/today/actions.ts"],
       "rules": {
         "structure-rules/no-version-math": "error"
       }

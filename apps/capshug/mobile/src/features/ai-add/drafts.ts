@@ -8,8 +8,8 @@ import {
   type MedicineDraft as ReadMedicine,
   type MedicineForm,
   type MedicineSoFar,
+  addDays,
 } from "@capshug/contracts";
-import { addDays } from "../../ui/dates.ts";
 import { writeNumber } from "../../ui/numbers.ts";
 import {
   createInput,

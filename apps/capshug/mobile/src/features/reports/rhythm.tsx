@@ -1,5 +1,6 @@
 import { useIsOffline, useRhythm } from "@capshug/client";
 import type { DayCompleteness, Rhythm, RhythmDay } from "@capshug/contracts";
+import { calendarDay } from "@capshug/i18n/dates";
 import type { Translate } from "@capshug/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -15,7 +16,6 @@ import {
 import { Section } from "../today/dose-line.tsx";
 import type { ShownPerson } from "../people/people.ts";
 import { Habits } from "./habits.tsx";
-import { calendarDay } from "./wording.ts";
 
 const daysInWeek = 7;
 

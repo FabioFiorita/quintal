@@ -1,11 +1,11 @@
 import { useRhythmProfile } from "@capshug/client";
 import type { RhythmProfile } from "@capshug/contracts";
+import { calendarDay } from "@capshug/i18n/dates";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { Icon, Text, useLanguage } from "../../ui/index.ts";
 import { dosesCount } from "../rhythm-chapter/wording.ts";
 import { Section } from "../today/dose-line.tsx";
-import { calendarDay } from "./wording.ts";
 
 export function Habits() {
   const { t } = useLanguage();
