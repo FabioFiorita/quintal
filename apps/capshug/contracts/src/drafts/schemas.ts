@@ -23,7 +23,9 @@ const medicineReadSchema = z.object({
   strength: z
     .string()
     .nullable()
-    .describe('The strength as written, such as "50 mg" or "500 mg/5 mL". Null if not given.'),
+    .describe(
+      'The strength as written, such as "50 mg" or "500 mg/5 mL". Null if not given or cut short.',
+    ),
   form: z
     .string()
     .nullable()
@@ -40,7 +42,9 @@ const medicineReadSchema = z.object({
     .describe("How many units one dose takes, such as 1 tablet or 10 mL. Null if not given."),
   times: z
     .array(z.string())
-    .describe("Each time of day a dose is taken, as HH:MM on a 24-hour clock. Empty if none."),
+    .describe(
+      'The hours written for the doses, as HH:MM on a 24-hour clock. Empty when no hour is written, as in "pela manhã" or "after breakfast".',
+    ),
   asNeeded: z
     .boolean()
     .describe('True for "se necessário", "quando tiver dor" or "only when needed".'),
@@ -74,12 +78,14 @@ const medicineReadSchema = z.object({
     .number()
     .nullable()
     .describe(
-      "How many the person says they have now, in the dose unit. Null if they don't say it.",
+      "How many the person says they have now, in the dose unit. Null if they don't say it or count boxes or blister packs.",
     ),
   notes: z
     .string()
     .nullable()
-    .describe('Other directions as written, such as "em jejum". Null if none.'),
+    .describe(
+      'Other directions in the same words and language as the source, such as "em jejum" or "after meals". Null if none.',
+    ),
 });
 
 export const medicineReadingSchema = z.object({
