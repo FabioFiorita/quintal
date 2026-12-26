@@ -1,9 +1,10 @@
 import { locales } from "@quintal/i18n/locales";
 import type { EventAnalytics } from "@quintal/integrations/analytics";
 import type { ErrorReporting } from "@quintal/integrations/error-reporting";
+import { countsThisBrowser } from "@quintal/integrations/web/counted";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import { siteErrorContext, visitSource, type SiteEvents } from "../contracts/index.ts";
-import { followCallsToAction } from "./page.ts";
+import { followCallsToAction, whenAPersonIsHere } from "./page.ts";
 
 export interface SiteRecordings {
   analytics: () => unknown[];
@@ -58,6 +59,7 @@ export function connectSite<Page extends string, Action extends string, Choice e
   };
 
   function watchPage() {
+    countsThisBrowser();
     const page = events.pages.find((name) => name === document.body.dataset["page"]);
     const locale = locales.find((name) => name === document.documentElement.lang);
     if (!page) return;
@@ -68,7 +70,7 @@ export function connectSite<Page extends string, Action extends string, Choice e
     );
     if (locale) {
       const source = visitSource({ address: location.href, referrer: document.referrer });
-      analytics.record("page_viewed", { page, locale, source });
+      whenAPersonIsHere(() => analytics.record("page_viewed", { page, locale, source }));
     }
     followCallsToAction(events.actions, (click) =>
       analytics.record("call_to_action_clicked", click),

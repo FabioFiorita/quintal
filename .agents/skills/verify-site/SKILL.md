@@ -45,7 +45,11 @@ light and dark. `inspect` should show the page width equal to the viewport width
 
 - Islands hydrate when they scroll into view, so `hydrated` grows as you scroll.
 - A viewport taller than the screen, such as `v viewport 1280 3400`, captures the whole page.
-- `call-to-action <place> <label>` presses a call to action (`hero`, `price`, `final` or `sticky`) without
+- `integrations` shows `page_viewed` only once someone moves, taps, scrolls or types, because robots open pages and do
+  nothing.
+- To check a live site, open `/?count=no` first. That browser then sends no statistics, on the site and in Tastik's web
+  app, until it opens `/?count=yes`. Errors are still reported.
+- `call-to-action <place> <label>` presses a call to action (`header`, `hero`, `price`, `final` or `sticky`) without
   leaving the page and prints where it leads, so `integrations` still shows the click.
 - `record <path>` / `record stop` captures a video, and `throw` raises an uncaught error.
 

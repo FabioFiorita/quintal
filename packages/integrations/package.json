@@ -27,6 +27,7 @@
     "./speech/web": "./src/speech/web.ts",
     "./testing": "./src/testing/index.ts",
     "./mobile/unexpected-error": "./src/mobile/unexpected-error.tsx",
+    "./web/counted": "./src/web/counted.ts",
     "./web/posthog": "./src/web/posthog.ts",
     "./build/check-site-production": "./src/build/check-site-production.ts",
     "./web/uncaught-errors": "./src/web/uncaught-errors.ts",
