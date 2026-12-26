@@ -34,7 +34,10 @@ interface Started<Client> {
   readonly locale: Locale;
   readonly client: Client;
   readonly queryClient: QueryClient;
-  readonly integrations: Pick<PhoneIntegrations<PhoneEventSchemas>, "reporting" | "errorDetail">;
+  readonly integrations: Pick<
+    PhoneIntegrations<PhoneEventSchemas>,
+    "reporting" | "errorDetail" | "startingPoints"
+  >;
   readonly ready: Promise<unknown>;
   readonly versionGate: AppVersionGate | undefined;
 }
@@ -92,11 +95,13 @@ export function phoneRoot<Client, Translate>(
   }
 
   function SessionGate({ children }: SessionGateProps) {
-    return (
+    const { startingPoints } = integrations;
+    const session = (
       <Suspense fallback={<Starting />}>
         <AfterRestore>{children}</AfterRestore>
       </Suspense>
     );
+    return startingPoints ? <startingPoints.Gate>{session}</startingPoints.Gate> : session;
   }
 
   function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {

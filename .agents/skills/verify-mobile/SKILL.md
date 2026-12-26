@@ -30,8 +30,8 @@ v() { node .agents/skills/verify-mobile/cli.ts --app "$app" "$@" --run "$run"; }
 v features
 ```
 
-`features` prints the app's screens, their titles in each language, the analytics events and the error
-report fields. Check the affected screens in English and Brazilian Portuguese, light and dark, then the
+`features` prints the app's starting points, its screens and their titles in each language, the analytics
+events and the error report fields. Check the affected screens in English and Brazilian Portuguese, light and dark, then the
 app's page: [Tastik](tastik.md) or [Capshug](capshug.md).
 
 ## Local Android emulator
@@ -59,10 +59,35 @@ v scheme light
 v close
 ```
 
+## Starting points
+
+A starting point restarts the app with the data a flow needs and opens its first screen, such as a
+medicine's page right before archiving it. It does nothing past that: walk the flow by hand from there.
+`features` lists them all with what to look at.
+
+```sh
+v open start/archive-medicine   # by name, with the app already open
+v open start                    # the list, to choose on the phone
+```
+
+A person opens the same list from Settings, Starting points, or from Expo's development menu, which also
+works signed out. Each one takes about eight seconds, and a link sent before the app finishes opening
+is lost. On an emulator with little memory, relaunch the app every few points, or they get slower. A
+starting point resets this phone's sample data, first run and old app choice, and restarting the app
+brings the usual samples back. They need the local client, so a build pointed at a server has none.
+
+Expo's floating tools button covers the top right corner, where pages keep ⋯. Its menu hides it, under
+Tools button.
+
+They are in `apps/capshug/mobile/src/starting-points.ts`, and for Tastik in
+`apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.
+A change that adds a flow, or a state that takes steps to reach, adds its starting point there. Keep steps
+and checks out of them: those belong in tests.
+
 ## Developer section
 
 Development builds use the local client and end Settings (`v open account`) with a Developer section.
-It switches state at once, with no rebuild:
+It switches state in place, for a change in the middle of a flow:
 
 - **Subscription**: Free week, Yearly and Monthly show the plan, its date and Manage subscription in
   Settings. No end date is where the app starts, like an old Pro purchase. Lapsed keeps the data and

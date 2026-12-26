@@ -30,6 +30,7 @@ import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { Platform } from "react-native";
 import type { DevelopmentPhone } from "./development.ts";
+import type { StartingPointTools } from "./starting-points.tsx";
 
 export interface PhoneIntegrations<Schemas extends EventSchemas> {
   analytics: EventAnalytics<Schemas>;
@@ -44,6 +45,7 @@ export interface PhoneIntegrations<Schemas extends EventSchemas> {
   importDevice: ImportOnDevice;
   devTools?: DevTools;
   importDevTools?: ImportDevTools;
+  startingPoints?: StartingPointTools;
   errorDetail?: (error: Error) => string;
 }
 

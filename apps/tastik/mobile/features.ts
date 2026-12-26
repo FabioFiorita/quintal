@@ -1,9 +1,12 @@
+import { startingPointMap } from "@quintal/api/client/local";
 import { phoneFeatures } from "@quintal/phone/features";
 import { translator } from "@tastik/i18n";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
+import { startingPoints } from "./src/starting-points.ts";
 
-export const features = () =>
-  phoneFeatures({
+export const features = () => ({
+  startingPoints: startingPointMap(startingPoints),
+  ...phoneFeatures({
     eventSchemas,
     translator,
     screens: (t) => ({
@@ -20,4 +23,5 @@ export const features = () =>
       },
       paywall: { title: t("paywall.title"), restore: t("paywall.restore") },
     }),
-  });
+  }),
+});

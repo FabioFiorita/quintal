@@ -23,6 +23,7 @@ import { eventSchemas } from "./integrations/analytics/events.ts";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
 import { createLocalPhotos } from "./integrations/photo-picker/local.ts";
 import { deviceTimeZone } from "./server.ts";
+import { startingPoints } from "./starting-points.ts";
 
 export const phone = developmentPhone({
   product: capshug,
@@ -45,6 +46,7 @@ export const phone = developmentPhone({
   },
   forgetFirstRun: ({ onboarding, firstMedicine }: FirstRunOnDevice) =>
     Promise.all([onboarding.forget(), firstMedicine.forget()]),
+  startingPoints,
 });
 
 export function localDevice(alarms: AlarmClock) {
@@ -63,27 +65,25 @@ const samplesStartedHoursAgo = 12;
 
 export function developmentClient(language: string): CapshugClient {
   const clock = { hoursBack: samplesStartedHoursAgo };
-  const client = phone.use(
-    createLocalCapshugClient({
-      newId: randomUUID,
-      timeZone: deviceTimeZone,
-      userAgent: phoneUserAgent("Capshug", Platform),
-      otherDevices: [
-        {
-          userAgent: "Capshug (iPad; iOS 18.2)",
-          lastActiveAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-        },
-      ],
-      now: () => new Date(Date.now() - clock.hoursBack * 3_600_000).toISOString(),
-      deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
-      language: () => language,
-    }),
-  );
+  const client = createLocalCapshugClient({
+    newId: randomUUID,
+    timeZone: deviceTimeZone,
+    userAgent: phoneUserAgent("Capshug", Platform),
+    otherDevices: [
+      {
+        userAgent: "Capshug (iPad; iOS 18.2)",
+        lastActiveAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+      },
+    ],
+    now: () => new Date(Date.now() - clock.hoursBack * 3_600_000).toISOString(),
+    deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
+    language: () => language,
+  });
   client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
   client.ai.answerMessagesWith(sampleReply);
   const listAfterSamples = client.holdNext("listMedicines");
   const dayAfterSamples = client.holdNext("day");
-  void addSampleMedicines(client, clock)
+  const samples = addSampleMedicines(client, clock)
     .then(() => writeSampleMonth(client, language))
     .then(() => writeSampleChapters(client, language))
     .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
@@ -92,5 +92,5 @@ export function developmentClient(language: string): CapshugClient {
       listAfterSamples();
       dayAfterSamples();
     });
-  return client;
+  return phone.use(client, samples);
 }

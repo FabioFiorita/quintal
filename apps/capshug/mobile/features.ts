@@ -1,10 +1,13 @@
 import { doseVerb } from "@capshug/contracts";
 import { pricing, translator } from "@capshug/i18n";
+import { startingPointMap } from "@quintal/api/client/local";
 import { phoneFeatures } from "@quintal/phone/features";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
+import { startingPoints } from "./src/starting-points.ts";
 
-export const features = () =>
-  phoneFeatures({
+export const features = () => ({
+  startingPoints: startingPointMap(startingPoints),
+  ...phoneFeatures({
     eventSchemas,
     translator,
     screens: (t, locale) => {
@@ -194,4 +197,5 @@ export const features = () =>
         },
       };
     },
-  });
+  }),
+});

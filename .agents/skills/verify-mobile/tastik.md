@@ -1,7 +1,7 @@
 # Verify Tastik mobile
 
 Use `--app tastik` with the [verify-mobile skill](SKILL.md). The app opens on Lists, subscribed, with
-the sample lists in `apps/tastik/mobile/src/development.ts`. `integrations` also prints haptic taps.
+the sample lists in `apps/tastik/client/src/starting-points.ts`. `integrations` also prints haptic taps.
 
 - **Lapsed**: Lists says they are read-only, with Subscribe. Adding or checking off an item opens the
   paywall instead of saving, while sorting and Show completed still work.

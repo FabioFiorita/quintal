@@ -2,6 +2,8 @@ import { Stack } from "expo-router";
 import { useScreenViewed } from "../../../integrations/provider.ts";
 import { TabStack, useLanguage } from "../../../ui/index.ts";
 
+export const unstable_settings = { anchor: "reports" };
+
 export default function ReportsLayout() {
   const { t } = useLanguage();
   const viewed = useScreenViewed();
