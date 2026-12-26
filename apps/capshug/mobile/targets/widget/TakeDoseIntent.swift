@@ -20,14 +20,14 @@ struct TakeDoseIntent: AppIntent {
   }
 
   func perform() async throws -> some IntentResult {
-    guard let snapshot = NextMedicine.store.saved()?.snapshot, !snapshot.subscriptionRequired,
+    if let snapshot = NextMedicine.store.saved()?.snapshot, !snapshot.subscriptionRequired,
       let dose = snapshot.doses.first(where: { $0.id == doseId && $0.version == version }),
       dose.canTake(at: .now)
-    else {
-      WidgetCenter.shared.reloadAllTimelines()
-      return .result()
+    {
+      await NextMedicine.take(doses: [AlarmDose(id: doseId, version: version)])
     }
-    await NextMedicine.take(doses: [AlarmDose(id: doseId, version: version)])
+    // iOS reloads only the widget that was tapped, and another one may show the same dose.
+    WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }
 }
