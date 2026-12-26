@@ -3,7 +3,7 @@ import { KeepFirstScreenUnder, paywallRoute, useSheets, useStackOptions } from "
 import { Stack, type NativeStackNavigationOptions } from "expo-router";
 import type { ReactNode } from "react";
 import type { Entry } from "./entry.ts";
-import { useSharedScreenViewed } from "./integrations.tsx";
+import { useSharedIntegrations, useSharedScreenViewed } from "./integrations.tsx";
 
 const sheetsOverFirstScreen = ["/account"] as const;
 const firstRunOptions = { headerShown: false, title: "", headerLargeTitleEnabled: false } as const;
@@ -23,6 +23,7 @@ export function PhoneStack({
 }) {
   const { t } = useAccountLanguage();
   const viewed = useSharedScreenViewed();
+  const { startingPoints } = useSharedIntegrations();
   const screenOptions = useStackOptions();
   const { screenLayout, sheet } = useSheets();
   const { firstScreen, ready } = opens;
@@ -34,6 +35,7 @@ export function PhoneStack({
         firstScreen={firstScreen}
         allowed={ready}
       />
+      {startingPoints ? <startingPoints.OpenScreen /> : null}
       <Stack screenOptions={screenOptions} screenLayout={screenLayout}>
         <Stack.Protected guard={opens.signsIn} redirectTo={redirectTo}>
           <Stack.Screen

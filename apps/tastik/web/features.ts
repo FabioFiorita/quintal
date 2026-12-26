@@ -1,3 +1,5 @@
+import { startingPointMap } from "@quintal/api/client/local";
+import { webStartingPoints } from "@tastik/client/starting-points";
 import { translator, type TranslationKey } from "@tastik/i18n";
 import { locales } from "@quintal/i18n/locales";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
@@ -20,6 +22,7 @@ const pages = {
 
 export function features() {
   return {
+    startingPoints: startingPointMap(webStartingPoints),
     screens: Object.fromEntries(
       screens.map((screen) => [
         screen,

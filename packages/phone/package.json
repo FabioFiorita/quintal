@@ -37,6 +37,7 @@
     "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-dev-client": "catalog:",
     "expo-localization": "catalog:",
     "expo-router": "catalog:",
     "playwright": "catalog:",
@@ -49,6 +50,7 @@
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "catalog:",
     "expo-crypto": "catalog:",
+    "expo-dev-client": "catalog:",
     "expo-localization": "catalog:",
     "expo-router": "catalog:",
     "expo-sqlite": "catalog:",

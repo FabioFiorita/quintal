@@ -1,3 +1,4 @@
+import { usageMonth } from "@quintal/ai/contracts";
 import {
   accountPreferencesSchema,
   bulkItemsSchema,
@@ -362,6 +363,12 @@ export function createLocalTastikClient(options: LocalTastikClientOptions = {}) 
     forgetStarterList() {
       world.tables.starterLists.delete(signedIn().id);
     },
+    useUpAi() {
+      const month = usageMonth(session.now());
+      world.ai.used.set(`${signedIn().id} ${month}`, session.limits.aiRequestsPerMonth);
+    },
+    anotherPerson: (email: string): TastikClient =>
+      createLocalTastikClient({ world, account: email }),
   } satisfies TastikClient & Record<string, unknown>;
 }
 

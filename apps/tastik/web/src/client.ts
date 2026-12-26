@@ -32,7 +32,10 @@ export async function startClient(): Promise<{
   const api = import.meta.env.VITE_TASTIK_API;
   if (api === "local" || (import.meta.env.DEV && api !== "http")) {
     const { createLocalTastikClient } = await import("@tastik/client/local");
+    const start = new URLSearchParams(location.search).get("start");
+    const points = start && (await import("./starting-points.ts"));
     const client = createLocalTastikClient({
+      lists: points ? points.sampleLists : [],
       userAgent: navigator.userAgent,
       otherDevices: [
         {
@@ -45,6 +48,7 @@ export async function startClient(): Promise<{
     window.__tastikConfirmEmail = (email) =>
       client.openLink(client.lastEmail(email, "verify_email")?.link ?? "");
     window.__tastikAi = (...answers) => client.ai.answer(...answers);
+    if (points) await points.openStartingPoint(client, start);
     return { client, subscribe: client.subscribe, keepsData: false };
   }
   const desktop = window.tastikDesktop;
