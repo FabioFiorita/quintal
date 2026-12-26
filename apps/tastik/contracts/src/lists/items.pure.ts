@@ -63,6 +63,13 @@ export function listTotal(items: readonly (Cost | NotCost)[]): number {
   );
 }
 
+export function hasTotal(list: {
+  readonly showTotal: boolean;
+  readonly items: readonly { readonly kind: ItemKind }[];
+}): boolean {
+  return list.showTotal && list.items.some(({ kind }) => kind === "calculator");
+}
+
 export function tickedTotal(items: readonly (Cost | NotCost)[]): number | undefined {
   const ticked = items.filter((item) => item.kind === "calculator").filter((item) => item.done);
   return ticked.length === 0 ? undefined : ticked.reduce((sum, item) => sum + costOf(item), 0);

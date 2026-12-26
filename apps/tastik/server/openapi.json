@@ -6128,7 +6128,7 @@
                           },
                           "total": {
                             "type": ["number", "null"],
-                            "description": "What the unticked amounts add up to; null when the list hides its total."
+                            "description": "What the unticked amounts add up to; null when the list hides its total or no item has an amount."
                           },
                           "readOnly": {
                             "type": "boolean",

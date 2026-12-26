@@ -57,6 +57,7 @@ export function testWidgetSnapshot(
       });
       const passport = await add(trip.id, { name: "Passport", kind: "simple", done: true });
       const socks = await add(trip.id, { name: "Socks", kind: "stepper", count: 3, step: 0.5 });
+      expect((await ana.widgetSnapshot()).lists[0]).toMatchObject({ id: trip.id, total: null });
       const hotel = await add(trip.id, {
         name: "Hotel",
         kind: "calculator",

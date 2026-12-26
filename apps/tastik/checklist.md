@@ -275,7 +275,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 ### LST-13 Show the total
 
-- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"), each times its count. Once an amount is ticked, it shows two: Ticked and Left. Stepper counts never add into either.
+- Does: A per-list switch, on by default for Calculator. The total adds the amounts of unticked rows ("what's left"), each times its count. Once an amount is ticked, it shows two: Ticked and Left. Stepper counts never add into either. A list where no item has an amount shows no total.
 - Surfaces: web, ios, desktop, server
 - Check: 420, 35 and −12 → Total 443; tick 35 → Ticked 35 and Left 408; set the count of 420 to 2 → Left 828; a Multi list with a stepper row at 6 and an amount of 10 → Total 10.
 
