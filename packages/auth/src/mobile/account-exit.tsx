@@ -1,4 +1,4 @@
-import { Button, FormScreen, Text, useAskFirst } from "@quintal/ui/mobile";
+import { Button, Sheet, Text, useAskFirst } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { View } from "react-native";
 import type { AccountMutation } from "../client/screen-product.ts";
@@ -56,32 +56,39 @@ export function useAccountExit({
     );
   }
 
-  const finalStep = deleting ? (
-    <FormScreen>
-      <View className="gap-3">
-        <Text variant="heading">{t("deleteAccount.finalTitle")}</Text>
-        <Text>{t("deleteAccount.finalDetail", { email })}</Text>
-      </View>
-      <View className="gap-3">
-        <Button label={t("deleteAccount.keep")} onPress={() => setDeleting(false)} />
-        <Button
-          kind="danger"
-          label={t("deleteAccount.finalAction")}
-          loading={deleteAccount.isPending}
-          onPress={() => {
-            setProblem(undefined);
-            deleteAccount.mutate(undefined, {
-              onError: (error) => setProblem(problemText(error)),
-              onSuccess: () => setDeleting(false),
-            });
-          }}
-        />
-      </View>
-      {problem ? <Text variant="error">{problem}</Text> : null}
-    </FormScreen>
-  ) : null;
+  function keepAccount() {
+    if (!deleteAccount.isPending) setDeleting(false);
+  }
 
-  return { confirmSignOut, confirmDelete, finalStep, problem };
+  const finalStep = (
+    <Sheet open={deleting} title={t("deleteAccount.finalTitle")} onClose={keepAccount}>
+      <View className="gap-5 px-2">
+        <Text center>{t("deleteAccount.finalDetail", { email })}</Text>
+        <View className="gap-3">
+          <Button
+            label={t("deleteAccount.keep")}
+            disabled={deleteAccount.isPending}
+            onPress={keepAccount}
+          />
+          <Button
+            kind="danger"
+            label={t("deleteAccount.finalAction")}
+            loading={deleteAccount.isPending}
+            onPress={() => {
+              setProblem(undefined);
+              deleteAccount.mutate(undefined, {
+                onError: (error) => setProblem(problemText(error)),
+                onSuccess: () => setDeleting(false),
+              });
+            }}
+          />
+        </View>
+        {problem ? <Text variant="error">{problem}</Text> : null}
+      </View>
+    </Sheet>
+  );
+
+  return { confirmSignOut, confirmDelete, finalStep };
 }
 
 export type AccountExit = ReturnType<typeof useAccountExit>;
@@ -92,7 +99,7 @@ export function AccountExitActions({ exit }: { exit: AccountExit }) {
     <View className="gap-3">
       <Button kind="secondary" label={t("account.signOut")} onPress={exit.confirmSignOut} />
       <Button kind="danger" label={t("deleteAccount.action")} onPress={exit.confirmDelete} />
-      {exit.problem ? <Text variant="error">{exit.problem}</Text> : null}
+      {exit.finalStep}
     </View>
   );
 }
