@@ -735,7 +735,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Surfaces: web, ios, desktop, server
 - Check: server and client: the shared organize suite → a made-up word, tag or item number changes nothing; someone's newer edit wins over accepting and undoing; ticks, counts and order stay; a run the month can't finish is refused with `ai_limit_reached` and uses nothing; a part that fails gives its use back.
   - web and phone: untick one of two items and accept → one item changes, and Undo restores it. An item changed meanwhile keeps the change, and the note says so.
-  - web and phone: 51 items that need work → a question says it uses 2 of the 50 requests. Nothing that needs work → it says so and uses no request.
+  - web and phone: 51 items that need work → a question says it uses 2 of the 100 requests. Nothing that needs work → it says so and uses no request.
 
 ## Widget, Siri and Shortcuts
 

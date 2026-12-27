@@ -63,7 +63,7 @@ export const limits = {
   attachmentNameLength: 255,
   storageBytes: 5_000_000_000,
   trialStorageBytes: 500_000_000,
-  aiRequestsPerMonth: 50,
+  aiRequestsPerMonth: 100,
   smartAddNoteLength: 4_000,
   smartAddItems: 50,
   descriptionLength: 500,
