@@ -47,7 +47,7 @@ function paywall(id: string, title: { en_US: string; pt_BR: string }) {
           background: null,
           background_color: null,
           border: null,
-          components: [text("title"), text("list")],
+          components: [text("title"), text("list"), text("surface")],
           dimension: { alignment: "center", distribution: "start", type: "vertical" },
           id: "root",
           margin: none,
@@ -62,8 +62,8 @@ function paywall(id: string, title: { en_US: string; pt_BR: string }) {
       },
     },
     components_localizations: {
-      en_US: { title: title.en_US, list: "{{ custom.list }}" },
-      pt_BR: { title: title.pt_BR, list: "{{ custom.list }}" },
+      en_US: { title: title.en_US, list: "{{ custom.list }}", surface: "{{ custom.surface }}" },
+      pt_BR: { title: title.pt_BR, list: "{{ custom.list }}", surface: "{{ custom.surface }}" },
     },
     default_locale: "en_US",
     exit_offers: {},
@@ -79,7 +79,10 @@ function paywall(id: string, title: { en_US: string; pt_BR: string }) {
 
 const uiConfig = {
   app: { colors: {}, fonts: {} },
-  custom_variables: { list: { default_value: "Your lists", type: "string" } },
+  custom_variables: {
+    list: { default_value: "Your lists", type: "string" },
+    surface: { default_value: "phone", type: "string" },
+  },
   localizations: {},
   variable_config: { function_compatibility_map: {}, variable_compatibility_map: {} },
 };

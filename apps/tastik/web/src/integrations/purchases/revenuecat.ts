@@ -62,7 +62,10 @@ export function createRevenueCatPurchases(
         offering,
         selectedLocale: locale,
         hideBackButtons: true,
-        customVariables: { list: revenueCat.CustomVariableValue.string(list) },
+        customVariables: {
+          list: revenueCat.CustomVariableValue.string(list),
+          surface: revenueCat.CustomVariableValue.string("web"),
+        },
         listener: {
           onPurchaseStarted: (rcPackage) => {
             const plan = choiceOf(rcPackage);

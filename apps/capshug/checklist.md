@@ -108,15 +108,15 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### SUB-6 Restore purchases
 
-- Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription, the paywall says "Capshug doesn't see a subscription on this account yet." and nothing counts as restored; on the first run's paywall, the first run goes on.
+- Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription or the restore fails, the server is asked before anything is said, so a subscription bought elsewhere opens Today (SUB-7). If the server sees none either, the paywall says "Capshug doesn't see a subscription on this account yet." or that the restore failed, with Try again, and nothing counts as restored; on the first run's paywall, the first run goes on.
 - Surfaces: ios
-- Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`; a restore the store fails → "Capshug couldn't restore your purchases. Try again."
+- Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`; a restore the store fails while the server sees no subscription → "Capshug couldn't restore your purchases. Try again." with Try again under it.
 
-### SUB-7 "I already subscribed"
+### SUB-7 Check the subscription again
 
-- Does: Asks the server again, for someone who paid on their other device.
+- Does: Asks the server again, for someone who paid on their other device or while the server was failing. Restore purchases does it when the store holds nothing or fails. The paywall has no button of its own until something goes wrong: then a message and a compact Try again show under it. While the server is asked, a loading state covers the plans.
 - Surfaces: ios
-- Check: phone: the local client turns subscribed while the paywall is open → "I already subscribed" → Today opens. On the first run's paywall, with the medicines still reloading as Today opens, "I already subscribed" still sends `subscription_checked` and `onboarding_completed` and forgets the first run. "I already subscribed" is locked while it asks the server, so a quick second tap sends neither event again.
+- Check: phone: the local client turns subscribed while the paywall is open → Restore purchases → Today opens, with no `purchases_restored`. A purchase the server can't see yet → the message and Try again → Today opens once it can. On the first run's paywall, with the medicines still reloading as Today opens, Restore purchases still sends `subscription_checked` and `onboarding_completed` and forgets the first run. The normal paywall shows no message and no Try again.
 
 ### SUB-8 The server owns "subscribed"
 

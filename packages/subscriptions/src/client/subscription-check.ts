@@ -17,9 +17,10 @@ export function useSubscriptionCheck(check: SubscriptionCheck, onSubscribed?: ()
   async function ask(onAnswer?: (active: boolean) => void) {
     setProblem(undefined);
     const subscription = await check.mutateAsync(undefined).catch(() => undefined);
-    if (!subscription) return;
+    if (!subscription) return false;
     onAnswer?.(subscription.active);
     if (subscription.active) onSubscribed?.();
+    return subscription.active;
   }
 
   return {

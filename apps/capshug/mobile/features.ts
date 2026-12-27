@@ -39,7 +39,7 @@ export const features = () => ({
           yearly: t("paywall.yearlyTrial", { price: prices.yearly }),
           monthly: t("paywall.monthly", { price: prices.monthly }),
           restore: t("paywall.restore"),
-          checkAgain: t("paywall.checkAgain"),
+          retry: t("app.retry"),
           subscribe: t("paywall.subscribe"),
         },
         today: {
