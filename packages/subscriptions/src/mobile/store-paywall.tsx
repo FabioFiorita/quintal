@@ -41,7 +41,7 @@ export function StorePaywall({ session, variables, ...paywall }: StorePaywallPro
 function AccountHeader() {
   if (!useFirstInStack()) return null;
   return (
-    <FloatingHeader>
+    <FloatingHeader fullWidth>
       <StepRow overArt left={<AccountButton />} />
     </FloatingHeader>
   );
