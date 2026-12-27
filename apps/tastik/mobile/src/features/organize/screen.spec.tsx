@@ -101,7 +101,7 @@ describe("opening Organize on the phone", () => {
     const question = asking(t("organize.confirmTitle", { number: "51" }));
     await expect
       .element(question.getByRole("paragraph"))
-      .toHaveTextContent(t("organize.confirmDetail", { requests: "2", limit: "50" }));
+      .toHaveTextContent(t("organize.confirmDetail", { requests: "2", limit: "100" }));
     await question.getByRole("button", { name: t("app.cancel") }).click();
     expect(routerNavigations()).toEqual([]);
 

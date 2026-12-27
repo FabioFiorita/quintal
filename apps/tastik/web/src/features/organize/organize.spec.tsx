@@ -160,7 +160,7 @@ describe("Organize", () => {
     await chooseInMenu(t("bulk.menu"), t("organize.items"));
     const question = page.getByRole("alertdialog");
     await expect
-      .element(question.getByText(t("organize.confirmDetail", { requests: "2", limit: "50" })))
+      .element(question.getByText(t("organize.confirmDetail", { requests: "2", limit: "100" })))
       .toBeVisible();
     await question.getByRole("button", { name: t("capture.organize") }).click();
     await page
