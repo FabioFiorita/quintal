@@ -681,8 +681,7 @@ export default {
   "organize.items": "Organize items",
   "organize.confirmTitle": "Organize {{number}} items?",
   "organize.confirmFirst": "Organize the first {{number}} items?",
-  "organize.confirmDetail":
-    "This is a long list, so it uses {{requests}} of your {{limit}} AI requests this month.",
+  "organize.confirmDetail": "This is a long list, so it may take a moment.",
   "organize.reading": "Separating the name from the details…",
   "organize.readingAll": "Separating the names from the details…",
   "organize.one": "1 item to organize",
@@ -703,10 +702,7 @@ export default {
   "organize.notUndoneMany": "{{number}} items weren't undone: they changed since then.",
   "organize.itemFine": "This item is already organized",
   "organize.allFine": "Everything is already organized",
-  "organize.noRequest": "No AI request was used.",
   "organize.completedStay": "Completed items stay as they are.",
-  "organize.notEnough":
-    "This list needs {{requests}} AI requests, and you have fewer left this month. The limit resets on {{date}}.",
   "organize.failed": "AI features aren't available right now.",
   "organize.unreadOne": "1 item couldn't be checked this time. Organize again to try it.",
   "organize.unreadMany":

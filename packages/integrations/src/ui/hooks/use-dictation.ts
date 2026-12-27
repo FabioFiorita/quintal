@@ -1,3 +1,4 @@
+import { useAt } from "@quintal/ui/hooks/use-render-again-at";
 import type {
   SpeechErrorCode,
   SpeechLanguage,
@@ -5,6 +6,8 @@ import type {
   SpeechSession,
 } from "../../speech/speech.ts";
 import { useEffect, useRef, useState, type RefObject } from "react";
+
+const problemShownFor = 5000;
 
 export interface Dictation {
   readonly supported: boolean;
@@ -30,9 +33,11 @@ function abandon(current: RefObject<Attempt | undefined>) {
 export function useDictation(speech: SpeechRecognition, language: SpeechLanguage): Dictation {
   const current = useRef<Attempt | undefined>(undefined);
   const [listening, setListening] = useState(false);
-  const [problem, setProblem] = useState<SpeechErrorCode>();
+  const [problem, setProblem] = useState<{ code: SpeechErrorCode; until: number }>();
 
   useEffect(() => () => abandon(current), []);
+
+  useAt(problem?.until ?? null, () => setProblem(undefined));
 
   function start(typed: string, onText: (text: string) => void, onHeard?: (text: string) => void) {
     if (listening) return;
@@ -53,7 +58,7 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
           onText(said);
         },
         onError: (code) => {
-          if (ongoing()) setProblem(code);
+          if (ongoing()) setProblem({ code, until: Date.now() + problemShownFor });
         },
         onEnd: () => {
           ended = true;
@@ -77,7 +82,7 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
   return {
     supported: speech.isSupported(),
     listening,
-    problem,
+    problem: problem?.code,
     start,
     stop: () => {
       const attempt = current.current;
@@ -88,6 +93,7 @@ export function useDictation(speech: SpeechRecognition, language: SpeechLanguage
     cancel: () => {
       abandon(current);
       setListening(false);
+      setProblem(undefined);
     },
     dismiss: () => setProblem(undefined),
   };

@@ -13,6 +13,19 @@ const phoneErrors = new Map<ExpoSpeechRecognitionErrorCode, SpeechErrorCode>([
   ["language-not-supported", "not_supported"],
 ]);
 
+type Microphone = "ready" | "just_allowed" | "permission_denied" | "failed";
+
+async function askForTheMicrophone(): Promise<Microphone> {
+  try {
+    const before = await ExpoSpeechRecognitionModule.getPermissionsAsync();
+    if (before.granted) return "ready";
+    const answer = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    return answer.granted ? "just_allowed" : "permission_denied";
+  } catch {
+    return "failed";
+  }
+}
+
 export function createExpoSpeech(): SpeechRecognition {
   const recognizer = ExpoSpeechRecognitionModule;
   const supported = recognizer.isRecognitionAvailable();
@@ -26,13 +39,14 @@ export function createExpoSpeech(): SpeechRecognition {
         listening.fail("not_supported");
         return listening.session;
       }
-      const granted = await recognizer.requestPermissionsAsync().then(
-        (permission) => permission.granted,
-        () => undefined,
-      );
+      const microphone = await askForTheMicrophone();
       const listening = open(options);
-      if (!granted) {
-        listening.fail(granted === false ? "permission_denied" : "failed");
+      if (microphone === "just_allowed") {
+        listening.end();
+        return listening.session;
+      }
+      if (microphone !== "ready") {
+        listening.fail(microphone);
         return listening.session;
       }
       const subscriptions = [

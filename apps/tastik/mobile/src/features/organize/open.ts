@@ -1,5 +1,5 @@
 import { organizeRun } from "@tastik/client";
-import { limits, type ListDetail } from "@tastik/contracts";
+import type { ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
 import { useLanguage, useAskFirst } from "../../ui/index.ts";
@@ -26,10 +26,7 @@ export function useOpenOrganize(detail: ListDetail | undefined) {
         t(onlyFirst ? "organize.confirmFirst" : "organize.confirmTitle", {
           number: number(items.length),
         }),
-        t("organize.confirmDetail", {
-          requests: number(requests),
-          limit: number(limits.aiRequestsPerMonth),
-        }),
+        t("organize.confirmDetail"),
         { label: t("capture.organize"), onPress: start },
       );
     }

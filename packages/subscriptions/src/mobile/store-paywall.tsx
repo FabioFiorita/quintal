@@ -92,7 +92,7 @@ function AccountPaywall({
   return (
     <View className="flex-1 bg-background">
       {header}
-      <View aria-hidden={subscription.checking} className="w-full max-w-xl flex-1 self-center">
+      <View aria-hidden={subscription.checking} className="w-full flex-1">
         <purchases.Paywall
           variables={variables}
           onPurchaseStarted={(plan) => {
@@ -135,7 +135,7 @@ function AccountPaywall({
           }}
         />
         {message ? (
-          <View className="items-center gap-2 px-4 pb-6 pt-2">
+          <View className="w-full max-w-xl items-center gap-2 self-center px-4 pb-6 pt-2">
             <Text variant="error" center largestScale={1.6}>
               {message}
             </Text>

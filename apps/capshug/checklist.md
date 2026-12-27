@@ -962,7 +962,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### ONB-7 Camera and microphone asked on first use
 
-- Does: The app asks for the camera or microphone the first time Photo or Speak is used.
+- Does: The app asks for the camera or microphone the first time Photo or Speak is used. The tap that allows the microphone only asks, and the next one listens.
 - Surfaces: ios
 - Check: phone: tap Photo the first time → the camera prompt; deny → choose from the gallery still works.
 

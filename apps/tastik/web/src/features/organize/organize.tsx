@@ -10,7 +10,7 @@ import {
 } from "@quintal/ui/shadcn/toast";
 import type { AiPermission } from "@quintal/ai/client";
 import { organizeRun, useUndoOrganized, type Organized } from "@tastik/client";
-import { limits, type ListDetail } from "@tastik/contracts";
+import type { ListDetail } from "@tastik/contracts";
 import { counts, numbers } from "@tastik/i18n";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
@@ -70,10 +70,7 @@ export function OrganizeProvider({ list, children }: { list: ListDetail; childre
         title={t(run?.onlyFirst ? "organize.confirmFirst" : "organize.confirmTitle", {
           number: number(run?.items.length ?? 0),
         })}
-        description={t("organize.confirmDetail", {
-          requests: number(run?.requests ?? 0),
-          limit: number(limits.aiRequestsPerMonth),
-        })}
+        description={t("organize.confirmDetail")}
         confirm={t("capture.organize")}
         cancel={t("app.cancel")}
         destructive={false}

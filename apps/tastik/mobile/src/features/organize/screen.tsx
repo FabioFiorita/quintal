@@ -42,7 +42,7 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   const organizing = useOrganizing(detail, itemId);
   const counted = counts(t, locale);
   const { items, rows, readingError, limitReached, nothingToChange } = organizing;
-  const { requests, accepted, unread } = organizing;
+  const { accepted, unread } = organizing;
   const start = async () => {
     if (!(await afterConsent(organizing.read))) close();
   };
@@ -52,7 +52,7 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
     return (
       <Outcome
         title={
-          organizeProblem(t, locale, readingError, requests) ??
+          organizeProblem(t, readingError) ??
           aiProblemMessage(t, locale, readingError, "organize.failed") ??
           t("paywall.changeRequired")
         }
@@ -67,7 +67,7 @@ function Organizing({ detail, itemId }: { detail: ListDetail; itemId: string | u
   if (nothingToChange) {
     return (
       <Outcome
-        {...alreadyOrganized(t, detail, items.length, itemId)}
+        {...alreadyOrganized(t, detail, itemId)}
         action={{ label: t("app.close"), onPress: close }}
       />
     );

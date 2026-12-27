@@ -16,7 +16,7 @@ import { sessionKey } from "./src/session-key.ts";
 
 const mobile = new URL("./", import.meta.url);
 
-phoneConfigTests({ mobile, config });
+phoneConfigTests({ mobile, config, siriNames: ["Caps Hug", "Cap Hug"] });
 phoneWidgetTests({
   app: "capshug",
   mobile,

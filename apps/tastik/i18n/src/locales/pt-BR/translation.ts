@@ -691,8 +691,7 @@ export default {
   "organize.items": "Organizar itens",
   "organize.confirmTitle": "Organizar {{number}} itens?",
   "organize.confirmFirst": "Organizar os primeiros {{number}} itens?",
-  "organize.confirmDetail":
-    "Esta lista é grande e usa {{requests}} dos seus {{limit}} pedidos de IA deste mês.",
+  "organize.confirmDetail": "Esta lista é grande e pode levar alguns segundos.",
   "organize.reading": "Separando o nome dos detalhes…",
   "organize.readingAll": "Separando os nomes dos detalhes…",
   "organize.one": "1 item para arrumar",
@@ -713,10 +712,7 @@ export default {
   "organize.notUndoneMany": "{{number}} itens não foram desfeitos: eles mudaram depois disso.",
   "organize.itemFine": "Este item já está organizado",
   "organize.allFine": "Tudo já está organizado",
-  "organize.noRequest": "Não gastou nenhum pedido de IA.",
   "organize.completedStay": "Itens concluídos ficam como estão.",
-  "organize.notEnough":
-    "Esta lista precisa de {{requests}} pedidos de IA, e restam menos que isso neste mês. O limite renova em {{date}}.",
   "organize.failed": "Os recursos de IA não estão disponíveis agora.",
   "organize.unreadOne": "1 item não pôde ser lido desta vez. Organize de novo para tentar com ele.",
   "organize.unreadMany":

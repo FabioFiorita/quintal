@@ -94,14 +94,14 @@ describe("opening Organize on the phone", () => {
     await expect.poll(routerNavigations).toHaveLength(1);
   });
 
-  test("a long list says how many AI requests it uses before it starts", async () => {
+  test("a long list says it may take a moment before it starts", async () => {
     const { client } = await show(list, { locale: "en", lists: [longList(51)] });
     await button(t("bulk.menu")).click();
     await button(t("organize.items")).click();
     const question = asking(t("organize.confirmTitle", { number: "51" }));
     await expect
       .element(question.getByRole("paragraph"))
-      .toHaveTextContent(t("organize.confirmDetail", { requests: "2", limit: "100" }));
+      .toHaveTextContent(t("organize.confirmDetail"));
     await question.getByRole("button", { name: t("app.cancel") }).click();
     expect(routerNavigations()).toEqual([]);
 

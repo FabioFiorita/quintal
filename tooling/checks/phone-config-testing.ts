@@ -55,7 +55,11 @@ export function actionsInWidget(swift: string, siri: readonly string[]) {
 }
 
 /** The tests every phone app's own app.config.spec.ts runs. What only one app sets up stays there. */
-export function phoneConfigTests({ mobile, config }: TestedPhone) {
+export function phoneConfigTests({
+  mobile,
+  config,
+  siriNames,
+}: TestedPhone & { readonly siriNames: readonly string[] }) {
   test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
     const introspected = introspectExpoConfig(mobile);
     expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
@@ -66,6 +70,13 @@ export function phoneConfigTests({ mobile, config }: TestedPhone) {
       CFBundleAllowMixedLocalizations: true,
       CFBundleLocalizations: ["en", "pt-BR"],
     });
+  });
+
+  test("Siri knows the app by the names it hears instead of its own", () => {
+    expect(introspectExpoConfig(mobile).ios?.infoPlist).toMatchObject({
+      INAlternativeAppNames: siriNames.map((name) => ({ INAlternativeAppName: name })),
+    });
+    expect(siriNames.length, "Apple reads up to three").toBeLessThanOrEqual(3);
   });
 
   test("the native app can sign in with Apple and return from Google's sign-in", () => {
