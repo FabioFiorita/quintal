@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { versionSchema } from "@quintal/api/contracts";
 import { instant, localDue } from "../medicines/schemas.ts";
-import { stockUnits } from "../medicines/values.pure.ts";
+import { medicineForms, stockUnits } from "../medicines/values.pure.ts";
 
 const runsOutSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("ranOut") }),
@@ -19,6 +19,7 @@ const widgetMedicineSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   person: otherPerson,
+  form: z.enum(medicineForms).describe("Chooses the symbol the widget draws."),
   paused: z.boolean().describe("Paused now; a timed pause whose end has passed reads as active."),
   asNeeded: z
     .boolean()

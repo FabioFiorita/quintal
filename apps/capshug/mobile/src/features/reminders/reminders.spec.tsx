@@ -550,13 +550,19 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
   });
 
   test("REM-5: Mark as taken records the dose and Today shows it taken", async () => {
-    const { client, notifications, reminder, ids } = await dueAtEight();
+    const { client, notifications, reminder, ids, analytics } = await dueAtEight();
     notifications.deliver(reminder);
     await notifications.respond("take", reminder);
     await expect.poll(() => doseOf(client, ids.losartana)).toMatchObject({ status: "taken" });
     await expect.element(button("Take Losartana")).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Take Metformina" })).toBeVisible();
     expect(notifications.delivered()).toEqual([]);
+
+    await button("Take Metformina").click();
+    await expect.poll(analytics.read).toEqual([
+      { event: "dose_taken", properties: { timing: "on_time", via: "notification" } },
+      { event: "dose_taken", properties: { timing: "on_time", via: "app" } },
+    ]);
   });
 
   test("SUB-12: Snooze after the subscription ended says it wasn't snoozed", async () => {

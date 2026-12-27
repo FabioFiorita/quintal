@@ -24,6 +24,7 @@ import {
   TastikClientProvider,
   useLists,
   isListWork,
+  RecordAiUsed,
   useSession,
 } from "@tastik/client";
 import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
@@ -137,6 +138,7 @@ export function useTestScreen() {
           <TastikClientProvider client={client}>
             <QueryClientProvider client={queryClient}>
               <AskForReview counts={isListWork} />
+              <RecordAiUsed analytics={analytics.analytics} />
               <DecidedEntry>{screen}</DecidedEntry>
             </QueryClientProvider>
           </TastikClientProvider>

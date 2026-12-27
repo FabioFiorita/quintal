@@ -10,6 +10,7 @@ export async function readWidgetMedicines(context: MedicinesContext): Promise<Wi
       id: medicine.id,
       name: medicine.name,
       person: names.get(medicine.personId) ?? null,
+      form: medicine.form,
       paused: medicine.status === "paused",
       asNeeded: medicine.schedules.some(({ kind }) => kind === "as_needed"),
       stock: medicine.stock,

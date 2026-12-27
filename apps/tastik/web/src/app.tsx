@@ -2,6 +2,7 @@ import {
   endsSession,
   onMutationFailure,
   onUnseenRemovalFailure,
+  RecordAiUsed,
   sessionQueryOptions,
   TastikClientProvider,
   type FirstRunOnDevice,
@@ -88,6 +89,7 @@ export function TastikWeb({
       <IntegrationsProvider integrations={integrations}>
         <TastikClientProvider client={client}>
           <QueryClientProvider client={queryClient}>
+            <RecordAiUsed analytics={integrations.analytics} />
             <MotionRoot>
               <RouterProvider router={router.router} />
               <RemovalFailure store={router.removalFailure} />

@@ -97,6 +97,7 @@ actor ListChanges {
     var waiting = WaitingChanges.read()
     waiting.add(WaitingChange(listId: listId, itemId: itemId, change: change))
     WaitingChanges.write(waiting)
+    Tastik.countUse(of: .widget)
     client.timeout = Self.patience
     if await sendWaiting(with: client) { await TastikLists.store.refresh(with: client) }
   }

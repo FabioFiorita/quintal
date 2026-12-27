@@ -35,11 +35,13 @@ export function NewListScreen() {
     (typed || chat.bubbles.length > 0) && !createList.isPending && !chat.creating,
   );
 
-  const onCreated: OnCreated = (list) => {
-    allowLeaving();
-    analytics.record("list_created", { kind: list.kind });
-    router.dismissTo(`/lists/${list.id}`);
-  };
+  const onCreated =
+    (created_via: "manual" | "describe"): OnCreated =>
+    (list) => {
+      allowLeaving();
+      analytics.record("list_created", { kind: list.kind, created_via });
+      router.dismissTo(`/lists/${list.id}`);
+    };
 
   const wayChoice = aiFeatures ? (
     <Choice
@@ -60,10 +62,15 @@ export function NewListScreen() {
       message={message}
       wayChoice={wayChoice}
       onNameIt={() => setWay("name")}
-      onCreated={onCreated}
+      onCreated={onCreated("describe")}
     />
   ) : (
-    <NameList createList={createList} fields={fields} wayChoice={wayChoice} onCreated={onCreated} />
+    <NameList
+      createList={createList}
+      fields={fields}
+      wayChoice={wayChoice}
+      onCreated={onCreated("manual")}
+    />
   );
 }
 

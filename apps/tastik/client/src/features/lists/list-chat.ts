@@ -5,6 +5,7 @@ import type { Translate } from "@tastik/i18n";
 import { useRef, useState } from "react";
 import { tastik, useTastikClient } from "../../product.ts";
 import { useCreateDraftedList } from "./drafted-list.ts";
+import { aiReading } from "./keys.ts";
 
 interface AllowedMessage extends ListMessage {
   readonly permission: AiPermission;
@@ -68,6 +69,7 @@ export function useListChat() {
   const newId = tastik.useNewId();
   const [turns, setTurns] = useState<readonly Turn[]>([]);
   const reading = useMutation({
+    ...aiReading.listChat,
     mutationFn: ({ permission, ...message }: AllowedMessage) =>
       client.chatList(message, permission),
   });

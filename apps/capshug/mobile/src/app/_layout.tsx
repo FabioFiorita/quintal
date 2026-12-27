@@ -2,7 +2,7 @@ import "../ui/theme.css";
 import { capshug, isDoseTaken, keepOffline } from "@capshug/client";
 import { doseVerb } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
-import { keepAppleWidgetsCurrent } from "@quintal/apple/mobile";
+import { keepAppleWidgetsCurrent, recordAppleUsage } from "@quintal/apple/mobile";
 import { AskForReview, PhoneStack, type EntryGateProps } from "@quintal/phone";
 import { OpenRequestedPages, startPhone } from "@quintal/phone/start";
 import { router, Stack } from "expo-router";
@@ -45,6 +45,7 @@ keepAppleWidgetsCurrent(
   },
   { appGroup, shortcuts: appShortcuts },
 );
+recordAppleUsage(phone, appGroup);
 startAlarms({ ...phone, notifications, alarms });
 
 export const { ErrorBoundary } = phone;

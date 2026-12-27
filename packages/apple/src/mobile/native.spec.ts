@@ -1,8 +1,10 @@
+import { focusManager } from "@tanstack/react-query";
 import { beforeEach, expect, test, vi } from "vitest";
 
 const native = vi.hoisted(() => ({
   files: new Map<string, string>(),
   reloads: 0,
+  usage: null as string | null,
   shortcutUpdates: [] as string[],
   replaced: [] as unknown[][],
   requestedPage: null as string | null,
@@ -16,6 +18,11 @@ vi.mock("expo", () => {
       const path = `${appGroup}/${name}`;
       if (contents === null) native.files.delete(path);
       else native.files.set(path, contents);
+    },
+    async takeUsageEvents() {
+      const waiting = native.usage;
+      native.usage = null;
+      return waiting;
     },
     reloadAllTimelines() {
       native.reloads += 1;
@@ -47,7 +54,7 @@ vi.mock("react-native", () => ({
   Linking: { openURL: async (url: string) => native.opened.push(url) },
 }));
 
-const { createAppleAlarmClock, createAppleWidgetShelf, openRequestedPages } =
+const { createAppleAlarmClock, createAppleWidgetShelf, openRequestedPages, recordAppleUsage } =
   await import("./native.ts");
 
 const requestPage = (path: string) => {
@@ -116,4 +123,29 @@ test("SYS-8: the app opens the page an App Intent asked for before JavaScript st
   stop();
   requestPage("/medicines/m3");
   expect(native.opened).toEqual(["app://medicines/m1", "app://medicines/m2"]);
+});
+
+test("PLT-8: what widgets, alarms and Siri counted is recorded once, at launch and when the app returns", async () => {
+  const recorded: unknown[] = [];
+  const counted = (via: string) =>
+    JSON.stringify([{ event: "dose_taken", properties: { timing: "on_time", via } }]);
+  native.usage = counted("widget");
+  recordAppleUsage(
+    {
+      integrations: {
+        analytics: { record: (event, properties) => recorded.push([event, properties]) },
+      },
+      ready: Promise.resolve(),
+      reporting: { report: (error) => recorded.push(error) },
+    },
+    appGroup,
+  );
+  const widget = ["dose_taken", { timing: "on_time", via: "widget" }];
+  await vi.waitFor(() => expect(recorded).toEqual([widget]));
+
+  native.usage = counted("siri");
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+  const siri = ["dose_taken", { timing: "on_time", via: "siri" }];
+  await vi.waitFor(() => expect(recorded).toEqual([widget, siri]));
 });

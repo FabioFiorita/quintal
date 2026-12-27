@@ -88,12 +88,12 @@ export function ListDialog({
   );
 }
 
-function useShowCreated(onDone: () => void) {
+function useShowCreated(created_via: "manual" | "describe", onDone: () => void) {
   const { analytics } = useIntegrations();
   const navigate = useNavigate();
   return (created: { id: string; kind: ListKind }) => {
     onDone();
-    analytics.record("list_created", { kind: created.kind });
+    analytics.record("list_created", { kind: created.kind, created_via });
     void navigate({ to: "/lists/$listId", params: { listId: created.id } });
   };
 }
@@ -110,7 +110,7 @@ interface ListFormProps {
 function useListForm({ list, setUnsaved, onDone }: Omit<ListFormProps, "field">) {
   const creation = useCreateList();
   const newId = useNewId();
-  const showCreated = useShowCreated(onDone);
+  const showCreated = useShowCreated("manual", onDone);
   const update = useUpdateList();
   const [original] = useState(list);
   const form = useForm({
@@ -150,7 +150,7 @@ function NewList({
 }: Omit<ListFormProps, "list"> & { aiFeatures: boolean; ask: Ask; discards: number }) {
   const { t } = useLanguage();
   const freeLists = useV4ActiveLists().data;
-  const showCreated = useShowCreated(onDone);
+  const showCreated = useShowCreated("describe", onDone);
   const [chosenWay, setWay] = useState<Way>(freeLists ? "name" : "describe");
   const way = aiFeatures ? chosenWay : "name";
   const wayChoice = aiFeatures ? (

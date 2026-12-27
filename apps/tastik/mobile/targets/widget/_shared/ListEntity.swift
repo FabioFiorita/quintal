@@ -62,6 +62,7 @@ struct OpenQuickAddIntent: AppIntent {
 
   func perform() async throws -> some IntentResult {
     RequestedPages.open("/lists/\(listId)?add=1")
+    Tastik.countUse(of: .widget)
     return .result()
   }
 }

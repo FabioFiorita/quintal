@@ -887,7 +887,9 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: PostHog through two separate integrations, not tied to the account. Release builds refuse the local adapters.
 - Surfaces: web, ios, desktop, site
-- Check: a production build with the local adapter fails; create a list → a `list_created` event is sent; send an invitation → `invitation_sent`, without the email address.
+- Check: a production build with the local adapter fails; create a list → a `list_created` event is sent with its `kind` and `created_via` (`manual`, `describe`, or `siri` on the iPhone); send an invitation → `invitation_sent`, without the email address.
+- Check: phone and web: each answer from Smart Add, Organize or the list chat → one `ai_used` event carrying only `feature` (`smart_add`, `organize`, `list_chat`).
+- Check: iPhone: tick an item in the widget and run an action with Siri or Shortcuts, then open the app → two `shortcut_used` events, `via` `widget` and `siri`, without the list or the item. They wait on the phone until the app opens (`packages/apple`, `native.spec.ts` and `KitTests.swift`).
 - Check: web: reopen the app → its events keep the same anonymous ID from browser storage, with no cookie and no person profile; the site keeps nothing.
 - Check: site: open `/?from=instagram` → `page_viewed` carries `source: instagram`; without `from`, the source is a fixed word for the referring site and never its address.
 

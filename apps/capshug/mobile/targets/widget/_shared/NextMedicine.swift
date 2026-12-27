@@ -61,6 +61,8 @@ struct WidgetMedicine: Codable, Hashable, Sendable {
   let name: String
   /// Who takes it, when it isn't the account holder.
   let person: String?
+  /// What it looks like, such as "pill" or "drops". Missing in a snapshot an older app wrote.
+  let form: String?
   let paused: Bool
   let asNeeded: Bool
   let stock: Double?
@@ -96,6 +98,22 @@ enum TakeProblem: String, Codable, Sendable {
   case failed
 }
 
+/// Where a dose was taken outside the app, as `dose_taken` names it in the app's statistics.
+enum TakenVia: String {
+  case widget
+  case alarm
+  case siri
+}
+
+/// The part of the server's answer to Take that the statistics use.
+private struct TakenDoses: Decodable {
+  struct Dose: Decodable {
+    let timing: String?
+  }
+
+  let doses: [Dose]
+}
+
 enum TakeOutcome: Sendable {
   case taken
   case signedOut
@@ -121,6 +139,7 @@ struct NextMedicineEntry: TimelineEntry {
 /// The doses still open at one moment of the timeline, earliest first, never empty.
 struct OpenDoses {
   let doses: [WidgetDose]
+  let medicines: [WidgetMedicine]
   let calendar: Calendar
   let date: Date
   let problem: TakeProblem?
@@ -136,6 +155,16 @@ struct OpenDoses {
 
   func isTomorrow(_ dose: WidgetDose) -> Bool {
     calendar.startOfDay(for: dose.dueAt) > calendar.startOfDay(for: date)
+  }
+
+  /// "Today" or "Tomorrow"; nothing for a dose left from the day before.
+  func day(of dose: WidgetDose) -> String? {
+    if isTomorrow(dose) { return String(localized: "widget.tomorrow") }
+    return calendar.isDate(dose.dueAt, inSameDayAs: date) ? String(localized: "widget.today") : nil
+  }
+
+  func form(of dose: WidgetDose) -> String? {
+    medicines.first { $0.id == dose.medicineId }?.form
   }
 }
 
@@ -174,6 +203,7 @@ enum NextMedicine {
     return .doses(
       OpenDoses(
         doses: open,
+        medicines: snapshot.medicines ?? [],
         calendar: calendar,
         date: date,
         problem: snapshot.subscriptionRequired ? .subscribe : notedOpen?.problem,
@@ -200,14 +230,15 @@ enum NextMedicine {
   }
 
   @discardableResult
-  static func take(doses: [AlarmDose]) async -> TakeOutcome {
+  static func take(doses: [AlarmDose], via: TakenVia) async -> TakeOutcome {
     guard let first = doses.first else { return .taken }
     guard let saved = store.saved(), let client = store.client(for: saved) else {
       store.signOut()
       return .signedOut
     }
     switch await client.send("POST", "api/doses/take", body: ["doses": doses]) {
-    case .done:
+    case let .done(answer):
+      count(answer, via: via)
       problemFile.remove()
       if await store.refresh(with: client) { return .taken }
       let taken = Set(doses.map(\.id))
@@ -234,6 +265,16 @@ enum NextMedicine {
       return record(.offline, doseId: first.id)
     case .refused, .failed:
       return record(.failed, doseId: first.id)
+    }
+  }
+
+  /// Counts each dose the way the app counts its own: on time or late, and never which medicine.
+  private static func count(_ answer: Data, via: TakenVia) {
+    let taken = try? JSONDecoder().decode(TakenDoses.self, from: answer)
+    for timing in (taken?.doses ?? []).compactMap(\.timing) {
+      UsageEvents.add(
+        "dose_taken", ["timing": timing == "late" ? "late" : "on_time", "via": via.rawValue],
+        appGroup: Capshug.appGroup)
     }
   }
 

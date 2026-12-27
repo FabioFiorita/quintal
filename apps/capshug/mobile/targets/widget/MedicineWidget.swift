@@ -34,7 +34,7 @@ struct MedicineWidget: Widget {
       kind: Self.kind, intent: ChooseMedicineIntent.self, provider: MedicineProvider()
     ) { entry in
       MedicineView(entry: entry)
-        .containerBackground(.background, for: .widget)
+        .containerBackground(for: .widget) { WidgetSurface() }
     }
     .configurationDisplayName("widget.medicineName")
     .description("widget.medicineDescription")

@@ -1,6 +1,6 @@
 import CoreSpotlight
 import Foundation
-import QuintalAppleKit
+@testable import QuintalAppleKit
 import Testing
 
 @Suite struct ServerJSONTests {
@@ -79,5 +79,32 @@ import Testing
     tap.userInfo = [CSSearchableItemActivityIdentifier: "/lists/a"]
     #expect(Spotlight.page(from: tap) == "/lists/a")
     #expect(Spotlight.page(from: NSUserActivity(activityType: "other")) == nil)
+  }
+}
+
+@Suite struct UsageEventsTests {
+  private func events(_ data: Data?) throws -> [UsageEvent] {
+    try JSONDecoder().decode([UsageEvent].self, from: #require(data))
+  }
+
+  @Test func waitInOrder() throws {
+    let first = UsageEvents.adding("shortcut_used", ["via": "widget"], to: nil)
+    let both = UsageEvents.adding("shortcut_used", ["via": "siri"], to: first)
+    #expect(try events(both).map(\.properties) == [["via": "widget"], ["via": "siri"]])
+  }
+
+  @Test func oldestMakeRoom() throws {
+    var saved: Data?
+    for number in 0...UsageEvents.most {
+      saved = UsageEvents.adding("shortcut_used", ["via": "\(number)"], to: saved)
+    }
+    let kept = try events(saved)
+    #expect(kept.count == UsageEvents.most)
+    #expect(kept.first?.properties == ["via": "1"])
+  }
+
+  @Test func unreadableFileStartsOver() throws {
+    let saved = UsageEvents.adding("shortcut_used", ["via": "siri"], to: Data("[".utf8))
+    #expect(try events(saved).count == 1)
   }
 }

@@ -1103,6 +1103,7 @@ export default {
   "widget.name": "Próximo remédio",
   "widget.description": "Veja sua próxima dose e marque como tomada na Tela de Início.",
   "widget.take": "Tomar",
+  "widget.today": "Hoje",
   "widget.tomorrow": "Amanhã",
   "widget.more": "+{{count}} neste horário",
   "widget.nothingToTake": "Nada para tomar",

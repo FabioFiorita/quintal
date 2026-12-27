@@ -18,7 +18,7 @@ import { useState } from "react";
 import { refusal, refusedWith, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { bulkItemsMutationOptions, type BulkItemsVariables } from "./bulk-items.ts";
 import { showsItsOwnFailure } from "./change-failure.ts";
-import { itemChange } from "./keys.ts";
+import { aiReading, itemChange } from "./keys.ts";
 
 type OrganizedChange = OrganizedItems["changes"][number];
 
@@ -73,6 +73,7 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
   const [run] = useState(() => organizeRun(detail, itemId));
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
   const reading = useMutation({
+    ...aiReading.organize,
     mutationFn: (permission: AiPermission) =>
       client.organizeItems(detail.id, chosenItems(), permission),
     retry: false,

@@ -18,6 +18,7 @@
     "@quintal/api": "workspace:*"
   },
   "devDependencies": {
+    "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
     "expo": "catalog:",
     "expo-secure-store": "catalog:",

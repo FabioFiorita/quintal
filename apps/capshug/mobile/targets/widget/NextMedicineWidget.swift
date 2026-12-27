@@ -13,7 +13,7 @@ struct NextMedicineWidget: Widget {
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: NextMedicine.kind, provider: NextMedicineProvider()) { entry in
       NextMedicineView(entry: entry)
-        .containerBackground(.background, for: .widget)
+        .containerBackground(for: .widget) { WidgetSurface() }
     }
     .configurationDisplayName("widget.name")
     .description("widget.description")

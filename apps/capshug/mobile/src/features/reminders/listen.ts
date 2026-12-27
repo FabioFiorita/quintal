@@ -16,6 +16,7 @@ import type {
   ReminderAction,
   ReminderLabels,
 } from "../../integrations/notifications/notifications.ts";
+import { takenFromNotification } from "../doses-taken/record-doses-taken.tsx";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 
@@ -68,10 +69,10 @@ export function listenForReminders({
         });
         return;
       }
-      await new MutationObserver(queryClient, takeDosesMutationOptions(client)).mutate({
-        doses,
-        takenAt: at,
-      });
+      await new MutationObserver(queryClient, {
+        ...takeDosesMutationOptions(client),
+        meta: takenFromNotification,
+      }).mutate({ doses, takenAt: at });
       return;
     }
     await new MutationObserver(queryClient, snoozeDosesMutationOptions(client)).mutate({

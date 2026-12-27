@@ -185,20 +185,21 @@ test("SYS-3: a dose taken leaves the widget, and a paused medicine isn't offered
   ]);
 });
 
-test("SYS-4: an as-needed medicine is marked as one, so Siri asks for the amount instead of taking a scheduled dose", async () => {
+test("SYS-4: an as-needed medicine is marked as one, so Siri asks for the amount instead of taking a scheduled dose, and each brings the form its symbol shows", async () => {
   const token = await signUp();
   await create(token, "Losartana", ["08:00"]);
   const created = await call(token, "POST", "/medicines", {
     id: crypto.randomUUID(),
     name: "Dipirona",
-    form: "pill",
+    form: "drops",
     schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: "2026-12-04" }],
   } satisfies CreateMedicine);
   expect(created.status).toBe(201);
 
-  expect((await snapshot(token)).medicines.map(({ name, asNeeded }) => [name, asNeeded])).toEqual([
-    ["Losartana", false],
-    ["Dipirona", true],
+  const { medicines } = await snapshot(token);
+  expect(medicines.map(({ name, asNeeded, form }) => [name, asNeeded, form])).toEqual([
+    ["Losartana", false, "pill"],
+    ["Dipirona", true, "drops"],
   ]);
 });
 

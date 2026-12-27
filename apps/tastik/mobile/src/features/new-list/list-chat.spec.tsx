@@ -83,9 +83,11 @@ describe("putting a list together in a chat on the phone", () => {
     const [list] = await client.listLists();
     expect(routerNavigations()).toEqual([`/lists/${list?.id}`]);
     expect(list).toMatchObject({ name: "Beach week", kind: "stepper", itemCount: 3 });
-    expect(analytics.read()).toContainEqual(
-      expect.objectContaining({ event: "list_created", properties: { kind: "stepper" } }),
-    );
+    expect(analytics.read()).toEqual([
+      { event: "ai_used", properties: { feature: "list_chat" } },
+      { event: "ai_used", properties: { feature: "list_chat" } },
+      { event: "list_created", properties: { kind: "stepper", created_via: "describe" } },
+    ]);
   });
 
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {
