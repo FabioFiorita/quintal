@@ -3,7 +3,7 @@ import type { EventAnalytics } from "@quintal/integrations/analytics";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { Loading, useWhenReady } from "@quintal/ui/mobile";
 import { useMutation } from "@tanstack/react-query";
-import { Redirect, useRouter } from "expo-router";
+import { Redirect, useNavigation, useRouter } from "expo-router";
 import { useState } from "react";
 import type { ImportOnDevice } from "../client/device.ts";
 import type { ImportAnswer } from "../client/offer.ts";
@@ -86,14 +86,18 @@ export function importScreens<
     const receiptView = useReceiptView();
     const sending = useMutation({ ...send, networkMode: "always" });
     const router = useRouter();
+    const navigation = useNavigation();
     const [leaving, setLeaving] = useState(false);
     const state = offer.screen;
     useWhenReady(state === null ? undefined : "shown", () => {
       if (state) analytics.record("import_offered", { state });
     });
     useWhenReady(leaving && offer.opens === null ? "left" : undefined, () => {
-      if (router.canGoBack()) router.back();
-      else router.replace("/");
+      const stack = navigation.getState();
+      const importUnder = stack?.routes[stack.index - 1]?.name === "import";
+      if (router.canGoBack() && !importUnder) return router.back();
+      if (importUnder) router.dismissAll();
+      router.replace("/");
     });
     if (checking) return <Loading label={t("import.offerTitle")} />;
     if (state === null) return leaving ? null : <Redirect href="/" />;

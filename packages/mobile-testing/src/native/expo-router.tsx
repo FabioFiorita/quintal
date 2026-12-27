@@ -181,7 +181,7 @@ export const Stack = {
 };
 
 interface Prevented {
-  data: { action: { type: "GO_BACK" | "POP" | "POP_TO" } };
+  data: { action: { type: "GO_BACK" | "POP" | "POP_TO" | "POP_TO_TOP" } };
   repeat: () => void;
 }
 
@@ -290,6 +290,7 @@ export const router = {
     return navigations.push(path);
   },
   dismissTo: (path: string) => remove(path, "POP_TO"),
+  dismissAll: () => remove("dismiss all", "POP_TO_TOP"),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
   setParams,
