@@ -15,10 +15,12 @@ export function landing(locale: Locale, released = onAppStore) {
     price,
     features: [
       t("price.feature.reminders"),
+      t("price.feature.alarm"),
       t("price.feature.schedules"),
       t("price.feature.packs"),
       t("price.feature.photo"),
       t("price.feature.history"),
+      t("price.feature.people"),
       t("price.feature.devices"),
     ],
   });

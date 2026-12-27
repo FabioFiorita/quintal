@@ -1014,12 +1014,12 @@ export default {
   "try.as_needed.note": "Sem lembretes. Toque em Tomar para registrar a dose e ver quanto resta.",
   "remind.title": "Lembretes que voltam a avisar.",
   "remind.lead":
-    "Quando há doses na hora, um só lembrete mostra todas. Se alguma continuar pendente 30 minutos depois, o Capshug pergunta mais uma vez. Marque como tomada ou adie direto na notificação.",
+    "Um só lembrete mostra todas as doses da hora, e você marca ali mesmo. Se alguma continuar pendente 30 minutos depois, o Capshug pergunta mais uma vez. Para os remédios mais importantes, escolha um alarme que toca mesmo no silencioso.",
   "remind.now": "agora",
   "remind.medicine": "Metformina 850 mg",
   "catalog.title": "Digite, fale ou fotografe a caixa.",
   "catalog.lead":
-    "Enquanto você digita, o Capshug sugere remédios com o princípio ativo, com nomes da Anvisa no Brasil e do RxTerms nos Estados Unidos. Você também pode falar ou fotografar a caixa e só conferir o que ele preencheu.",
+    "Fotografe a caixa ou conte como você toma, e o Capshug preenche o resto para você conferir. Prefere digitar? Os nomes registrados na Anvisa aparecem enquanto você escreve.",
   "packs.title": "Cada dose estoura uma bolha.",
   "packs.lead":
     "Cada remédio é uma cartela, então você vê de relance o que sobrou. Quando falta menos de uma semana, ela fica âmbar com o botão Repor, e um lembrete avisa que é hora de comprar mais.",
@@ -1027,17 +1027,19 @@ export default {
   "price.cancel": "Cancele quando quiser nos ajustes da sua Conta Apple.",
   "price.where": "Preços em reais. A App Store mostra o preço do lugar onde você mora.",
   "price.feature.reminders": "Lembretes na hora, com um segundo aviso",
-  "price.feature.schedules": "Qualquer esquema, de horários fixos a quando precisar",
+  "price.feature.alarm": "Um alarme que toca mesmo no silencioso",
+  "price.feature.schedules": "Qualquer rotina, com horário fixo ou só quando precisar",
   "price.feature.packs": "Cartelas que avisam antes de acabar",
   "price.feature.photo": "Adicione remédios por foto ou por voz",
   "price.feature.history": "Seu histórico e um relatório em PDF para o médico",
+  "price.feature.people": "Remédios de até cinco pessoas, contando você",
   "price.feature.devices": "Seus remédios no iPhone e no iPad",
   "faq.people": "Posso acompanhar os remédios de outra pessoa?",
   "faq.people.answer":
     "Pode. Cabem até cinco pessoas em uma conta, contando você, e uma assinatura vale para todas. Os lembretes chegam no seu celular com o nome de cada uma, e a outra pessoa não precisa ter o app.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
-    "No iPhone e no iPad, com iOS 27 ou mais recente. O Capshug não tem versão para Android. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
+    "No iPhone e no iPad, com iOS 27 ou mais recente. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
   "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
   "faq.pro.answer":
     "Não. Entre na sua conta e toque em Restaurar compras com a Conta Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",
@@ -1050,10 +1052,12 @@ export default {
   "final.title": "Experimente o Capshug grátis por uma semana.",
   "final.lead":
     "Adicione seu primeiro remédio hoje. Avisamos por e-mail antes de qualquer cobrança.",
+  "support.pro.title": "Comprou o Pro no app antigo?",
+  "support.pro.1":
+    "Ele continua seu. Entre na sua conta e toque em Restaurar compras com a Conta Apple usada na compra. Se não aparecer, escreva para nós.",
   "support.reminders.title": "Os lembretes não chegam",
   "support.reminders.1":
     "No Capshug, abra Ajustes, depois Lembretes, e confira se Notificações está como Ativadas. Se não estiver, permita as notificações do Capshug nos ajustes do aparelho. Os lembretes vêm do servidor do Capshug, então o celular precisa de conexão na hora da dose.",
-  "support.cancel.title": "Cancelar a assinatura",
   "support.cancel.1":
     "No Capshug, abra Ajustes e escolha Gerenciar assinatura, ou abra o app Ajustes do iPhone, toque no seu nome e depois em Assinaturas. Seus registros ficam salvos, e os lembretes de dose continuam por 30 dias após o fim da assinatura.",
   "support.leaflet.title": "Encontrar a bula de um remédio",
@@ -1062,7 +1066,6 @@ export default {
   "support.report.title": "Enviar um relatório ao médico",
   "support.report.1":
     "Abra Progresso, toque em Relatório, escolha o período e o remédio e toque em Compartilhar relatório. O Capshug faz um PDF que você pode enviar ou imprimir.",
-  "support.delete.title": "Apagar sua conta",
   "support.delete.1":
     "Em Ajustes, abra Acesso e segurança e escolha Apagar conta. Sua conta e todos os remédios, doses e reposições dela são apagados. Uma assinatura da App Store continua sendo renovada até você cancelar.",
   "privacy.description": "O que o Capshug guarda sobre você, por quê, e o que você pode fazer.",
@@ -1072,7 +1075,7 @@ export default {
   "privacy.server.2":
     "Remédios dizem muito sobre a sua saúde, e o Capshug só guarda os seus porque você disse sim ao criar a conta. Se adicionar alguém de quem você cuida, combine com a pessoa antes.",
   "privacy.ai.1":
-    "Se você permitir, as fotos e mensagens que você usa para adicionar remédios vão para o Claude, um serviço de IA da Anthropic, assim como nomes de remédios e estatísticas das doses para seus resumos. O Capshug não guarda as fotos. A Anthropic pode guardar o que recebe por um tempo limitado. Você pode desativar a IA em Ajustes.",
+    "Se você permitir, as fotos e mensagens que você usa para adicionar remédios vão para o Claude, um serviço de IA da Anthropic, assim como nomes de remédios e estatísticas das doses para seus resumos. O Capshug não guarda as fotos. A Anthropic pode guardar o que recebe por um tempo limitado. Você pode desativar a IA em Ajustes. Quando você dita, a Apple pode transformar sua fala em texto nos próprios servidores.",
   "privacy.services.expo": "atualizações do app e notificações, que podem ter o nome do remédio",
   "privacy.rights.1":
     "Se mudar de ideia, escolha Apagar conta em Ajustes, em Acesso e segurança, e tudo é apagado. As cópias automáticas somem em até 30 dias.",

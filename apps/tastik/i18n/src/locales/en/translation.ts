@@ -133,13 +133,15 @@ export default {
   "price.feature.devices": "Your lists on iPhone, iPad and the web, including on Mac",
   "price.feature.share": "Share a list with family or friends",
   "price.feature.assistant": "Your AI assistant can keep them too",
+  "price.feature.chat": "Say what you need and AI starts the list",
+  "price.feature.files": "Photos and files on any item",
   "price.cancel": "Cancel any time",
   "landing.start": "Get started",
   "soon.app": "iPhone and iPad app coming soon",
   "soon.devices":
     "Yes, in the browser on your computer or phone. The iPhone and iPad app is coming soon. One subscription covers all your devices.",
   "kinds.title": "Five kinds of list, for everything you keep.",
-  "kinds.lead": "Pick one when you make a list.",
+  "kinds.lead": "From the weekly shop to the kitchen project.",
   "kinds.simple.line": "For packing, errands and anything you check off.",
   "kinds.stepper.line": "Each row keeps a number you change with + and −.",
   "kinds.calculator.line": "The total adds up the amounts you haven't ticked off.",
@@ -155,8 +157,7 @@ export default {
   "share.ticked": "You ticked {{item}}",
   "share.friendAdded": "{{name}} added {{item}}",
   "smart.title": "Write it however it comes. Tastik makes the items.",
-  "smart.lead":
-    "Paste or dictate a note. Smart Add picks out counts in Stepper lists and amounts in Calculator lists. It can use tags already on the list.",
+  "smart.lead": "Paste or dictate a note, and the counts and amounts land in the right place.",
   "smart.note": "milk, 2 dozen eggs, bread and coffee… oh, and dish soap",
   "smart.eggs": "Eggs",
   "faq.devices": "Does it work on iPhone and on my computer?",
@@ -166,8 +167,7 @@ export default {
   "faq.offline.answer":
     "Open lists saved on this device. You can tick items, change counts and add items. Tastik syncs those changes when you reconnect.",
   "faq.shared": "Do I have to pay to edit a shared list?",
-  "faq.shared.answer":
-    "In the app, you can edit for free while the owner's subscription is active. To make changes through an assistant, you also need your own subscription.",
+  "faq.shared.answer": "No. Whoever made the list subscribes, and you edit for free.",
   "faq.data": "What about my data?",
   "faq.data.answer":
     "Your lists stay in your account so they show up on your devices. No profile of you is built for advertising, and you can delete your account and the lists you own whenever you like. The privacy policy says what Tastik keeps.",
@@ -197,7 +197,7 @@ export default {
   "privacy.account.2":
     "People you share a list with can see and edit everything in it, and open it in their own AI assistants.",
   "privacy.ai.1":
-    "If you allow it, what you type in AI features goes to Claude, an AI service by Anthropic, with details of the list such as its name, items and tags. Anthropic may keep it for a limited time. You can turn AI off in Settings or Account.",
+    "If you allow it, what you type in AI features goes to Claude, an AI service by Anthropic, with details of the list such as its name, items and tags. Anthropic may keep it for a limited time. You can turn AI off in Settings or Account. When you dictate, Apple or your browser may turn your speech into text on its own servers.",
   "privacy.ai.2":
     "If you connect your own assistant, it can read your lists, including shared ones, and change them if you allow it. Its own privacy policy applies, and you can disconnect it in Assistants.",
   "privacy.services.expo": "phone app updates",
@@ -218,13 +218,19 @@ export default {
     "You see the price and the renewal date before you subscribe. A subscription renews automatically until you cancel, and a free trial becomes a paid subscription when it ends. People you invite can edit your shared lists for free while your subscription is active.",
   "terms.prices.2":
     "If you subscribed through the App Store, cancel in Apple's subscription settings. If you subscribed on the web, cancel in Account. Do this before you delete your account, because deleting it doesn't cancel an App Store subscription.",
-  "terms.prices.3": "If you bought Tastik Pro before, the subscription is free for you.",
+  "terms.prices.3":
+    "If you bought Tastik Pro before, you keep full access at no extra cost: sign in and choose Restore purchases. If you brought your lists from the old app without Pro, you can keep editing up to three Simple or Stepper lists for free.",
   "terms.fair.1":
     "Tastik is made for people keeping their own lists, and has generous limits so it works well for everyone. Please don't overload it, try to break it or store anything illegal in it. An account that does may be closed.",
   "terms.warranty.1":
     "Tastik is provided as it is, so keep your own copy of anything you can't afford to lose. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
   "support.pro.title": "Bought Tastik Pro before?",
-  "support.pro.1": "The subscription is free for you.",
+  "support.pro.1":
+    "It's still yours, with nothing more to pay. On your iPhone or iPad, sign in and tap Restore purchases, using the Apple Account that bought it. After that, Pro works on the web too. If it doesn't show up, write to us.",
+  "support.cancel.1":
+    "If you subscribed on iPhone or iPad, cancel in the App Store settings. If you subscribed on the web, cancel from Account in Tastik. Your lists stay saved and you can still open them.",
+  "support.delete.1":
+    "On your iPhone or iPad, open Settings, then Sign-in and security, and choose Delete account. On the web, it's in Account. This deletes your account and the lists you own. An App Store subscription keeps renewing until you cancel it, so cancel first.",
   "support.site.title": "Something on this site broken?",
   "support.site.1": "Tell us which page, which browser and what happened.",
   "download.title": "Tastik for Mac",

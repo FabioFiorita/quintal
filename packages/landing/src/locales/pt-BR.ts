@@ -28,7 +28,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "price.freeWeek": "7 dias grátis para novos assinantes",
     "price.includes": "Os dois planos incluem tudo:",
     "price.monthlyPlan": "Mensal",
-    "price.noFreeWeek": "Sem semana grátis",
+    "price.noFreeWeek": "Pague mês a mês",
     "price.perMonth": "{{price}} por mês",
     "price.perYear": "{{price}} por ano",
     "price.title": "Uma assinatura, com tudo dentro.",
@@ -52,6 +52,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "privacy.services.revenuecat": "assinaturas",
     "privacy.services.title": `Quem ajuda o ${name} a funcionar`,
     "privacy.title": "Política de Privacidade",
+    "support.cancel.title": "Cancelar a assinatura",
+    "support.delete.title": "Apagar sua conta",
     "support.description": `Como falar com o ${name}: um endereço de e-mail, respondido pelo Fábio.`,
     "support.intro":
       "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
