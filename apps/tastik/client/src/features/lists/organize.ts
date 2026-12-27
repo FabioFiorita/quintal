@@ -1,5 +1,4 @@
 import type { AiPermission } from "@quintal/ai/client";
-import { dayAndMonth } from "@quintal/i18n/days";
 import { useMutation, useMutationState } from "@tanstack/react-query";
 import {
   editsNotSaved,
@@ -14,7 +13,7 @@ import {
   type OrganizedItems,
   type OrganizeItems,
 } from "@tastik/contracts";
-import { numbers, type Locale, type Translate } from "@tastik/i18n";
+import type { Translate } from "@tastik/i18n";
 import { useState } from "react";
 import { refusal, refusedWith, TastikOfflineError, useTastikClient } from "../../product.ts";
 import { bulkItemsMutationOptions, type BulkItemsVariables } from "./bulk-items.ts";
@@ -52,25 +51,15 @@ export function organizeRun(detail: Pick<ListDetail, "items" | "tags">, itemId?:
   };
 }
 
-export function organizeProblem(t: Translate, locale: Locale, error: unknown, requests: number) {
-  const body = refusal(error);
-  if (requests > 1 && body?.error === "ai_limit_reached") {
-    return t("organize.notEnough", {
-      requests: numbers(locale)(requests),
-      date: dayAndMonth(locale, body.resetsAt),
-    });
-  }
-  return body || error instanceof TastikOfflineError ? undefined : t("organize.failed");
+export function organizeProblem(t: Translate, error: unknown) {
+  return refusal(error) || error instanceof TastikOfflineError ? undefined : t("organize.failed");
 }
 
-export function alreadyOrganized(t: Translate, list: ListDetail, asked: number, itemId?: string) {
+export function alreadyOrganized(t: Translate, list: ListDetail, itemId?: string) {
   const whole = itemId === undefined;
   return {
     title: t(whole ? "organize.allFine" : "organize.itemFine"),
-    details: [
-      ...(asked === 0 ? [t("organize.noRequest")] : []),
-      ...(whole && list.items.some(isDone) ? [t("organize.completedStay")] : []),
-    ],
+    details: whole && list.items.some(isDone) ? [t("organize.completedStay")] : [],
   };
 }
 

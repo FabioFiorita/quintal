@@ -3,6 +3,7 @@ import {
   useIsFocused,
   useNavigation,
   usePathname,
+  useRootNavigationState,
   useRoute,
   useRouter,
   type Href,
@@ -11,24 +12,16 @@ import {
 import { useNavigationState } from "expo-router/react-navigation";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
 
-export interface StackPosition {
-  readonly navigation: {
-    getState(): { readonly routes: readonly { readonly key: string }[] } | undefined;
-  };
-  readonly route: { readonly key?: string };
-}
-
 const firstScreenPaywall = {
   headerShown: false,
   title: "",
 } as const satisfies NativeStackNavigationOptions;
 
-export function paywallRoute(
-  { navigation, route }: StackPosition,
-  opened: NativeStackNavigationOptions,
-) {
-  const first = navigation.getState()?.routes[0];
-  return first !== undefined && first.key === route.key ? firstScreenPaywall : opened;
+export function usePaywallOptions(opened: NativeStackNavigationOptions) {
+  const [root] = useRootNavigationState().routes;
+  const first = root?.state?.routes[0]?.key;
+  return ({ route }: { readonly route: { readonly key?: string } }) =>
+    first !== undefined && first === route.key ? firstScreenPaywall : opened;
 }
 
 export function useFirstInStack() {

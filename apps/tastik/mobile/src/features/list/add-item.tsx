@@ -76,7 +76,6 @@ export function AddItem({
 
   function add({ opens = false } = {}) {
     dictation.cancel();
-    dictation.dismiss();
     const taken = written.take();
     if (!taken) return;
     const { batch, draft, lastId } = taken;

@@ -217,14 +217,20 @@ export function StepBar({
   );
 }
 
-export function FloatingHeader({ children }: { children: ReactNode }) {
+export function FloatingHeader({
+  fullWidth = false,
+  children,
+}: {
+  fullWidth?: boolean;
+  children: ReactNode;
+}) {
   return (
     <BelowTheBars
       edges={["top"]}
       pointerEvents="box-none"
       className="absolute inset-x-0 top-0 z-10 px-5 pt-2"
     >
-      <View pointerEvents="box-none" className={readableWidth}>
+      <View pointerEvents="box-none" className={fullWidth ? "w-full" : readableWidth}>
         {children}
       </View>
     </BelowTheBars>

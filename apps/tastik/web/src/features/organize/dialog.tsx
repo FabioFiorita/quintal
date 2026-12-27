@@ -60,8 +60,7 @@ function Organizing({
 }: Opened & { organizing: ReturnType<typeof useOrganizing> }) {
   const { t, locale } = useLanguage();
   const counted = counts(t, locale);
-  const { items, rows, readingError, limitReached, nothingToChange } = organizing;
-  const { requests, unread } = organizing;
+  const { items, rows, readingError, limitReached, nothingToChange, unread } = organizing;
   const oneItem = itemId !== undefined;
   const read = () => permission && organizing.read(permission);
   useWhenReady(items.length > 0 ? list.id : undefined, read);
@@ -83,21 +82,14 @@ function Organizing({
       <Outcome
         heading={heading}
         title={
-          organizeProblem(t, locale, readingError, requests) ??
-          aiFailure(t, locale, readingError, "organize.failed")
+          organizeProblem(t, readingError) ?? aiFailure(t, locale, readingError, "organize.failed")
         }
         action={limitReached ? close : retry}
       />
     );
   }
   if (nothingToChange) {
-    return (
-      <Outcome
-        heading={heading}
-        {...alreadyOrganized(t, list, items.length, itemId)}
-        action={close}
-      />
-    );
+    return <Outcome heading={heading} {...alreadyOrganized(t, list, itemId)} action={close} />;
   }
   if (!rows) return <Reading heading={heading} items={items} oneItem={oneItem} />;
   if (rows.length === 0) {

@@ -12,7 +12,6 @@ export function UpdateRequired({
   appStoreUrl,
   cannotOpen,
   actions,
-  replacement,
 }: {
   visible: boolean;
   title: string;
@@ -21,7 +20,6 @@ export function UpdateRequired({
   appStoreUrl: string;
   cannotOpen: string;
   actions?: ReactNode;
-  replacement?: ReactNode;
 }) {
   return (
     <Modal
@@ -32,18 +30,16 @@ export function UpdateRequired({
       onRequestClose={stayOpen}
     >
       <View accessibilityViewIsModal className="flex-1 bg-background">
-        {replacement ?? (
-          <ErrorState
-            title={title}
-            detail={detail}
-            action={{
-              label: actionLabel,
-              onPress: () => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen)),
-            }}
-          >
-            {actions}
-          </ErrorState>
-        )}
+        <ErrorState
+          title={title}
+          detail={detail}
+          action={{
+            label: actionLabel,
+            onPress: () => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen)),
+          }}
+        >
+          {actions}
+        </ErrorState>
       </View>
     </Modal>
   );

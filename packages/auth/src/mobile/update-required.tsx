@@ -20,7 +20,6 @@ export function UpdateRequiredScreen({ gate, appStoreUrl, ...account }: UpdateRe
       appStoreUrl={appStoreUrl}
       cannotOpen={t("update.cannotOpen")}
       actions={account.session ? <AccountExitActions exit={exit} /> : null}
-      replacement={exit.finalStep}
     />
   );
 }

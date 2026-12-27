@@ -719,7 +719,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### AI-9 Dictation in the add field
 
-- Does: A mic button fills quick add. The phone uses its own speech recognition, so audio never reaches the server. Web and desktop use the browser's speech recognition and hide the button where there is none.
+- Does: A mic button fills quick add. The phone uses its own speech recognition, so audio never reaches the server. Web and desktop use the browser's speech recognition and hide the button where there is none. The first tap on the phone only asks for the microphone, and the next one listens. A message such as "Nothing was heard" goes away after five seconds.
 - Surfaces: web, ios, desktop
 - Check: phone and web: the local speech adapter returns "milk" → quick add holds "milk"; with no speech support → no mic button.
   - desktop: Electron's browser has no speech service, so the desktop app shows no mic button.
@@ -736,7 +736,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Surfaces: web, ios, desktop, server
 - Check: server and client: the shared organize suite → a made-up word, tag or item number changes nothing; someone's newer edit wins over accepting and undoing; ticks, counts and order stay; a run the month can't finish is refused with `ai_limit_reached` and uses nothing; a part that fails gives its use back.
   - web and phone: untick one of two items and accept → one item changes, and Undo restores it. An item changed meanwhile keeps the change, and the note says so.
-  - web and phone: 51 items that need work → a question says it uses 2 of the 100 requests. Nothing that needs work → it says so and uses no request.
+  - web and phone: 51 items that need work → a question says it may take a moment. Nothing that needs work → it says so. No message counts AI requests, and only someone who reaches the monthly limit sees it, with the day it resets.
 
 ## Widget, Siri and Shortcuts
 

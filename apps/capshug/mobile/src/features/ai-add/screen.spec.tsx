@@ -218,6 +218,21 @@ describe("adding a medicine with AI on the phone", () => {
     ]);
   });
 
+  test("confirmed one by one, a medicine due today keeps Today open after one that isn't", async () => {
+    const shown = await show(photoStep, {
+      timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+      before: async (local) =>
+        local.ai.answer(
+          messageRead([read({ times: ["23:00"] }), read({ name: "Metformina", times: ["00:01"] })]),
+        ),
+    });
+    await readPhoto(shown);
+    await button(t("aiAdd.confirmName", { name: "Losartana" })).click();
+    await expect.poll(() => shown.client.listMedicines()).toHaveLength(1);
+    await confirmAndClose();
+    expect(await shown.client.listMedicines()).toHaveLength(2);
+  });
+
   test("ADD-5: a draft with no times opens without errors, Confirm marks the time and saves nothing, and leaving adds nothing", async () => {
     const shown = await show(photoStep, {
       before: async (local) => local.ai.answer(messageRead([read({ times: [] })])),

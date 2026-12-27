@@ -141,6 +141,7 @@ export function AccountFooter({
   const sidebar = layout === "sidebar";
   return (
     <div className={`grid justify-items-start gap-1 ${className ?? ""}`}>
+      <LegalLinks className={sidebar ? "flex-col px-2.5" : undefined} />
       <Button
         variant="ghost"
         type="button"
@@ -159,7 +160,6 @@ export function AccountFooter({
         <LogOutIcon aria-hidden="true" />
         {t("app.signOut")}
       </Button>
-      <LegalLinks className={sidebar ? "flex-col px-2.5" : undefined} />
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { createLocalSpeech } from "../../speech/local.ts";
 import type { SpeechRecognition } from "../../speech/speech.ts";
@@ -22,6 +22,7 @@ function Dictating({ speech, heard }: { speech: SpeechRecognition; heard: string
   return (
     <>
       <output>{dictation.listening ? "Listening" : "Quiet"}</output>
+      <p>{dictation.problem ?? "No problem"}</p>
       <button
         type="button"
         onClick={() =>
@@ -93,5 +94,38 @@ describe("dictating while the phone still asks for the microphone", () => {
     local.finish();
     await status().toHaveTextContent("Quiet");
     expect(heard).toEqual(["Oat milk", "finished: Oat milk"]);
+  });
+});
+
+describe("a dictation that heard nothing", () => {
+  const { render } = useScreenRoot();
+  const press = (name: string) => page.getByRole("button", { name }).click();
+  const problem = page.getByRole("paragraph");
+
+  afterEach(() => vi.useRealTimers());
+
+  async function hearNothing() {
+    const local = createLocalSpeech();
+    render(<Dictating speech={local.speech} heard={[]} />);
+    await press("Start");
+    await expect.poll(() => local.listening()).toBe(true);
+    local.fail("no_speech");
+    await expect.element(problem).toHaveTextContent("no_speech");
+  }
+
+  test("Cancel clears the message at once", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    await hearNothing();
+    await press("Cancel");
+    await expect.element(problem).toHaveTextContent("No problem");
+  });
+
+  test("the message goes away by itself after five seconds", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    await hearNothing();
+    vi.advanceTimersByTime(4999);
+    await expect.element(problem).toHaveTextContent("no_speech");
+    vi.advanceTimersByTime(1);
+    await expect.element(problem).toHaveTextContent("No problem");
   });
 });

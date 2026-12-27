@@ -11,6 +11,8 @@ interface PhoneAppSettings {
   /** The app's own folder, whose src/ui/theme.css gives the launch screen its background. */
   readonly mobile: URL;
   readonly name: string;
+  /** What Siri may hear instead of the name. Apple reads up to three. */
+  readonly alternativeAppNames?: readonly string[];
   readonly slug: string;
   readonly version: string;
   readonly scheme: string;
@@ -49,6 +51,7 @@ export function googleIosUrlScheme(iosClientId: string | undefined) {
 export function phoneAppConfig({
   mobile,
   name,
+  alternativeAppNames,
   slug,
   version,
   scheme,
@@ -86,6 +89,11 @@ export function phoneAppConfig({
       appleTeamId: "9QH8M89WF9",
       infoPlist: {
         CFBundleAllowMixedLocalizations: true,
+        ...(alternativeAppNames && {
+          INAlternativeAppNames: alternativeAppNames.map((heard) => ({
+            INAlternativeAppName: heard,
+          })),
+        }),
         ...(reasons.alarms && { NSAlarmKitUsageDescription: reasons.alarms.en }),
       },
       appStoreUrl: `https://apps.apple.com/app/id${appStoreId}`,

@@ -147,7 +147,7 @@ describe("Organize", () => {
     await expect.poll(() => sent).toBe(1);
   });
 
-  test("a long list says how many AI requests it uses, then asks to allow AI features", async () => {
+  test("a long list says it may take a moment, then asks to allow AI features, and the limit says when it resets", async () => {
     await openList(
       {
         name: "Long",
@@ -159,24 +159,21 @@ describe("Organize", () => {
     );
     await chooseInMenu(t("bulk.menu"), t("organize.items"));
     const question = page.getByRole("alertdialog");
-    await expect
-      .element(question.getByText(t("organize.confirmDetail", { requests: "2", limit: "100" })))
-      .toBeVisible();
+    await expect.element(question.getByText(t("organize.confirmDetail"))).toBeVisible();
     await question.getByRole("button", { name: t("capture.organize") }).click();
     await page
       .getByRole("alertdialog", { name: t("aiConsent.title") })
       .getByRole("button", { name: t("aiConsent.allow") })
       .click();
-    const date = "January 1";
     await expect
-      .element(dialog().getByText(t("organize.notEnough", { requests: "2", date })))
+      .element(dialog().getByText(t("ai.limitReached", { date: "January 1" })))
       .toBeVisible();
   });
 
-  test("a model failure offers Try again, and nothing to organize uses no request", async () => {
+  test("a model failure offers Try again, and an item with nothing to organize says so", async () => {
     const { client } = await openList(chores);
     await chooseInMenu(t("app.optionsFor", { name: "Milk" }), t("capture.organize"));
-    await expect.element(dialog().getByText(t("organize.noRequest"))).toBeVisible();
+    await expect.element(dialog().getByText(t("organize.itemFine"))).toBeVisible();
     await dialog()
       .getByRole("button", { name: t("app.close") })
       .first()

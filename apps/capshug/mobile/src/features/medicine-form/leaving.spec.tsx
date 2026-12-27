@@ -111,8 +111,11 @@ describe("leaving a medicine that isn't saved", () => {
   test("adding the medicine closes the sheet without asking", async () => {
     const { client } = await addByHand();
     await field("Name").fill("Dipirona");
+    await button("As needed").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect
+      .poll(routerNavigations)
+      .toEqual(["navigation.goBack", "/(tabs)/(medicines)/medicines"]);
     expect(question().query()).toBeNull();
     expect(await client.listMedicines()).toHaveLength(1);
   });

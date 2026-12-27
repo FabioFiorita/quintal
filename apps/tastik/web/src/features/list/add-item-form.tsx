@@ -63,7 +63,6 @@ export function AddItemForm({
     });
     if (!parsed.success) return;
     dictation.cancel();
-    dictation.dismiss();
     setName("");
     creation.mutate({ listId, item: parsed.data });
   }

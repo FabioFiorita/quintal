@@ -6,6 +6,7 @@ import identity from "./identity.json" with { type: "json" };
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
   ...identity,
+  alternativeAppNames: ["Tastic", "Tástik"],
   slug: "tastik",
   version: appVersion.version,
   projectId: "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae",

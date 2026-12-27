@@ -1,15 +1,7 @@
-import {
-  Button,
-  FormScreen,
-  LinkRow,
-  Rows,
-  Text,
-  useSheets,
-  useStackOptions,
-} from "@quintal/ui/mobile";
+import { Button, FormScreen, LinkRow, Rows, useSheets, useStackOptions } from "@quintal/ui/mobile";
 import { Stack, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { Alert, Linking, Share, View } from "react-native";
+import { Alert, Linking, Share } from "react-native";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
@@ -50,15 +42,12 @@ export function SettingsScreen({
       <Rows>
         <LinkRow label={t("settings.help")} onPress={() => router.navigate(settingsRoutes.help)} />
       </Rows>
-      <View className="gap-2">
-        <Button
-          kind="secondary"
-          label={t("account.signOut")}
-          onPress={exit.confirmSignOut}
-          loading={app.signOut.isPending}
-        />
-        {exit.problem ? <Text variant="error">{exit.problem}</Text> : null}
-      </View>
+      <Button
+        kind="secondary"
+        label={t("account.signOut")}
+        onPress={exit.confirmSignOut}
+        loading={app.signOut.isPending}
+      />
       {developer}
     </FormScreen>
   );
@@ -71,7 +60,6 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
   const exit = useAccountExit(app);
 
   const devices = app.devices.list.data;
-  if (exit.finalStep) return exit.finalStep;
   return (
     <FormScreen>
       <Rows>
@@ -103,15 +91,8 @@ export function SignInSecurityScreen({ app }: { app: SettingsApp }) {
           onPress={() => router.navigate(settingsRoutes.devices)}
         />
       </Rows>
-      <View className="gap-2">
-        <Button
-          kind="danger"
-          label={t("deleteAccount.action")}
-          onPress={exit.confirmDelete}
-          loading={app.deleteAccount.isPending}
-        />
-        {exit.problem ? <Text variant="error">{exit.problem}</Text> : null}
-      </View>
+      <Button kind="danger" label={t("deleteAccount.action")} onPress={exit.confirmDelete} />
+      {exit.finalStep}
     </FormScreen>
   );
 }

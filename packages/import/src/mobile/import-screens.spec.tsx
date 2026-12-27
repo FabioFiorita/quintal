@@ -1,6 +1,6 @@
 import { memoryStorage } from "@quintal/api/client/local";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
-import { routerNavigations } from "@quintal/mobile-testing/expo-router";
+import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { Icon } from "@quintal/ui/mobile";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -187,6 +187,16 @@ describe("bringing the old app's data in on the phone", () => {
     await pinnedButton(leave).click();
     await expect.poll(routerNavigations).toEqual(["/"]);
     expect({ sent, answer: await answer() }).toEqual({ sent: [], answer: "not-now" });
+  });
+
+  test.each([
+    { under: "import", leaves: ["dismiss all", "/"] },
+    { under: "account", leaves: ["back"] },
+  ])("one Not now leaves an import opened over $under", async ({ under, leaves }) => {
+    setRouterHistory({ canGoBack: true, below: under });
+    open("ImportScreen", { found: ready });
+    await pinnedButton("Not now").click();
+    await expect.poll(routerNavigations).toEqual(leaves);
   });
 });
 

@@ -12,7 +12,8 @@ const phone = vi.hoisted(() => {
   const state = {
     available: true,
     onDevice: true,
-    permission: "granted" as "granted" | "denied" | "broken",
+    permission: "granted" as "granted" | "undetermined" | "denied" | "broken",
+    asked: 0,
     running: false,
     partial: "",
     started: [] as ExpoSpeechRecognitionOptions[],
@@ -33,8 +34,13 @@ const phone = vi.hoisted(() => {
     module: {
       isRecognitionAvailable: () => state.available,
       supportsOnDeviceRecognition: () => state.onDevice,
-      requestPermissionsAsync: async () => {
+      getPermissionsAsync: async () => {
         if (state.permission === "broken") throw new Error("No permission service");
+        return { granted: state.permission === "granted" };
+      },
+      requestPermissionsAsync: async () => {
+        state.asked += 1;
+        if (state.permission === "undetermined") state.permission = "granted";
         return { granted: state.permission === "granted" };
       },
       addListener(name: string, listener: (event: unknown) => void) {
@@ -64,6 +70,7 @@ const phone = vi.hoisted(() => {
         available,
         onDevice: true,
         permission: "granted",
+        asked: 0,
         running: false,
         partial: "",
         started: [],
@@ -113,6 +120,31 @@ function listener() {
     },
   };
 }
+
+test("listens at once, without asking, when the microphone is already allowed", async () => {
+  phone.reset(true);
+  const { heard, options } = listener();
+  await createExpoSpeech().listen(options);
+  expect(phone.state.asked).toBe(0);
+  expect(phone.state.started).toHaveLength(1);
+  expect(heard).toEqual([]);
+});
+
+test("the tap that allows the microphone ends quietly, and the next one listens", async () => {
+  phone.reset(true);
+  phone.state.permission = "undetermined";
+  const speech = createExpoSpeech();
+  const { heard, options } = listener();
+  await speech.listen(options);
+  expect(phone.state.asked).toBe(1);
+  expect(heard).toEqual(["end"]);
+  expect(phone.state.started).toEqual([]);
+  expect(phone.listening()).toBe(false);
+
+  await speech.listen(options);
+  expect(phone.state.asked).toBe(1);
+  expect(phone.state.started).toHaveLength(1);
+});
 
 test("asks for the microphone and doesn't listen when the person refuses", async () => {
   phone.reset(true);

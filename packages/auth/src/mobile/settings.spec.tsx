@@ -130,15 +130,18 @@ describe("settings on the phone", () => {
         page.getByText("Everything in you@example.com will be gone. Example can't bring it back."),
       )
       .toBeVisible();
+    const finalStep = page.getByRole("dialog");
     expect(
-      page
+      finalStep
         .getByRole("button")
         .elements()
-        .map((button) => button.textContent),
+        .map((button) => button.textContent)
+        .filter(Boolean),
     ).toEqual(["Keep my account", "Delete for good"]);
     expect(await client.session()).not.toBeNull();
 
     await page.getByRole("button", { name: "Keep my account" }).click();
+    await expect.element(finalStep).not.toBeInTheDocument();
     await expect.element(page.getByRole("button", { name: "Two-step sign-in" })).toBeVisible();
     expect(await client.session()).not.toBeNull();
 
@@ -146,6 +149,28 @@ describe("settings on the phone", () => {
     await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
     await page.getByRole("button", { name: "Delete for good" }).click();
     await expect.poll(() => client.session()).toBeNull();
+  });
+
+  test("ACC-6: the last question stays open while the account is being deleted, and says when it failed", async () => {
+    const answered = Promise.withResolvers<void>();
+    await showAccount({
+      before: async (local) => {
+        local.deleteAccount = () => answered.promise;
+      },
+    });
+    await page.getByRole("button", { name: "Delete account" }).click();
+    await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
+    const finalStep = page.getByRole("dialog");
+    const close = finalStep.getByRole("button", { name: "Close" }).last();
+    await finalStep.getByRole("button", { name: "Delete for good" }).click();
+    await expect.element(finalStep.getByRole("button", { name: "Keep my account" })).toBeDisabled();
+    await close.click();
+    await expect.element(finalStep).toBeVisible();
+
+    answered.reject(new Error("The network dropped."));
+    await expect.element(finalStep.getByRole("alert")).toBeVisible();
+    await close.click();
+    await expect.element(finalStep).not.toBeInTheDocument();
   });
 
   test("the name opens its own view, which saves a tidied name and goes back", async () => {

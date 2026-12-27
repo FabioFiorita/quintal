@@ -64,10 +64,10 @@ export { NotLoaded, useFreshAnswer, type Load } from "./not-loaded.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export {
   KeepFirstScreenUnder,
-  paywallRoute,
   useCloseWhenSubscribed,
   useFirstInStack,
   useGoBack,
+  usePaywallOptions,
 } from "./first-screen-under.tsx";
 export { useShowProblems } from "./form-problems.ts";
 export { FormScreen } from "./form-screen.tsx";

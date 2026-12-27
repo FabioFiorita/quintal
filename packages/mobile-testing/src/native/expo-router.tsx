@@ -181,7 +181,7 @@ export const Stack = {
 };
 
 interface Prevented {
-  data: { action: { type: "GO_BACK" | "POP" | "POP_TO" } };
+  data: { action: { type: "GO_BACK" | "POP" | "POP_TO" | "POP_TO_TOP" } };
   repeat: () => void;
 }
 
@@ -290,6 +290,7 @@ export const router = {
     return navigations.push(path);
   },
   dismissTo: (path: string) => remove(path, "POP_TO"),
+  dismissAll: () => remove("dismiss all", "POP_TO_TOP"),
   dismiss: (count = 1) => remove(count === 1 ? "back" : `dismiss ${count}`, "POP"),
   back: () => remove("back"),
   setParams,
@@ -345,6 +346,11 @@ export function useNavigation() {
   return navigation;
 }
 
+export function useRootNavigationState() {
+  const first = useNavigationState(({ routes }) => routes[0]);
+  return { routes: [{ state: { routes: [first] } }] };
+}
+
 export function useNavigationState<T>(
   select: (state: ReturnType<typeof navigation.getState>) => T,
 ) {
@@ -353,8 +359,4 @@ export function useNavigationState<T>(
 
 export function useRoute() {
   return here;
-}
-
-export function routerPosition() {
-  return { navigation, route: here };
 }

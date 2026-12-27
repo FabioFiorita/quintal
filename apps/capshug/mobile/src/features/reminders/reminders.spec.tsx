@@ -117,7 +117,9 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Dipirona");
     await button("As needed").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect
+      .poll(routerNavigations)
+      .toEqual(["navigation.goBack", "/(tabs)/(medicines)/medicines"]);
     expect(notifications.permissionRequests()).toBe(0);
   });
 
