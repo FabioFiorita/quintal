@@ -1,5 +1,10 @@
 import { useAccountLanguage } from "@quintal/auth/mobile";
-import { KeepFirstScreenUnder, paywallRoute, useSheets, useStackOptions } from "@quintal/ui/mobile";
+import {
+  KeepFirstScreenUnder,
+  usePaywallOptions,
+  useSheets,
+  useStackOptions,
+} from "@quintal/ui/mobile";
 import { Stack, type NativeStackNavigationOptions } from "expo-router";
 import type { ReactNode } from "react";
 import type { Entry } from "./entry.ts";
@@ -26,6 +31,7 @@ export function PhoneStack({
   const { startingPoints } = useSharedIntegrations();
   const screenOptions = useStackOptions();
   const { screenLayout, sheet } = useSheets();
+  const paywallOptions = usePaywallOptions(paywall);
   const { firstScreen, ready } = opens;
   const redirectTo = firstScreen === "/" ? home : firstScreen.slice(1);
   return (
@@ -73,7 +79,7 @@ export function PhoneStack({
         <Stack.Protected guard={ready} redirectTo={redirectTo}>
           <Stack.Screen
             name="subscribe"
-            options={(position) => paywallRoute(position, paywall)}
+            options={paywallOptions}
             listeners={{ focus: viewed("paywall") }}
           />
           <Stack.Screen

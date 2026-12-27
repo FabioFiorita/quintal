@@ -346,6 +346,11 @@ export function useNavigation() {
   return navigation;
 }
 
+export function useRootNavigationState() {
+  const first = useNavigationState(({ routes }) => routes[0]);
+  return { routes: [{ state: { routes: [first] } }] };
+}
+
 export function useNavigationState<T>(
   select: (state: ReturnType<typeof navigation.getState>) => T,
 ) {
@@ -354,8 +359,4 @@ export function useNavigationState<T>(
 
 export function useRoute() {
   return here;
-}
-
-export function routerPosition() {
-  return { navigation, route: here };
 }
