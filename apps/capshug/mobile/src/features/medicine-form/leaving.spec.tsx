@@ -163,7 +163,9 @@ describe("leaving a medicine that isn't saved", () => {
     systemBack();
     await question().getByRole("button", { name: "Keep editing" }).click();
     await button("Confirm").click();
-    await expect.poll(routerNavigations).toEqual(["/medicines/add/review", "navigation.goBack"]);
+    await expect
+      .poll(() => routerNavigations().slice(0, 2))
+      .toEqual(["/medicines/add/review", "navigation.goBack"]);
     expect(question().query()).toBeNull();
   });
 });

@@ -30,6 +30,8 @@ export function landing(locale: Locale) {
       t("price.feature.devices"),
       t("price.feature.share"),
       t("price.feature.assistant"),
+      t("price.feature.chat"),
+      t("price.feature.files"),
     ],
   });
   const questions: Question[] = [

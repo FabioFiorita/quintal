@@ -10,6 +10,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
     description: "support.description",
     intro: "support.intro",
     sections: [
+      { title: "support.pro.title", paragraphs: ["support.pro.1"] },
       { title: "support.reminders.title", paragraphs: ["support.reminders.1"] },
       { title: "support.cancel.title", paragraphs: ["support.cancel.1"] },
       { title: "support.report.title", paragraphs: ["support.report.1"] },

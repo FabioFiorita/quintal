@@ -999,12 +999,12 @@ export default {
   "try.as_needed.note": "No reminders. Tap Take to log a dose and see how much is left.",
   "remind.title": "Reminders that check back.",
   "remind.lead":
-    "When doses are due, one reminder lists them all. If one is still open 30 minutes later, Capshug asks once more. Mark it taken or snooze it right from the notification.",
+    "One reminder lists every dose that's due, and you can mark them right there. If one is still open 30 minutes later, Capshug asks once more. For the medicines that matter most, choose an alarm that rings even on silent.",
   "remind.now": "now",
   "remind.medicine": "Metformin 850 mg",
   "catalog.title": "Type it, say it or take a photo of the box.",
   "catalog.lead":
-    "As you type, Capshug suggests medicines with their active ingredients, from RxTerms in the US and Anvisa in Brazil. Or say it, or take a photo of the box, and check what Capshug filled in.",
+    "Take a photo of the box or say how you take it, and Capshug fills in the rest for you to check. Prefer typing? Medicine names show up as you write.",
   "packs.title": "Every dose pops a bubble.",
   "packs.lead":
     "Each medicine is a blister pack, so you see what's left at a glance. With less than a week to go, it turns amber with a Refill button, and a reminder tells you it's time to buy more.",
@@ -1012,17 +1012,19 @@ export default {
   "price.cancel": "Cancel any time in your Apple Account settings.",
   "price.where": "Prices in US dollars. The App Store shows the price where you live.",
   "price.feature.reminders": "Reminders on time, with a follow-up",
+  "price.feature.alarm": "An alarm that rings even on silent",
   "price.feature.schedules": "Any schedule, from set times to when needed",
   "price.feature.packs": "Blister packs that warn you before they run out",
   "price.feature.photo": "Add a medicine from a photo or by voice",
   "price.feature.history": "Your history, and a PDF report for your doctor",
+  "price.feature.people": "Medicines for up to five people, you included",
   "price.feature.devices": "Your medicines on iPhone and iPad",
   "faq.people": "Can I look after someone else's medicines?",
   "faq.people.answer":
     "Yes. An account has room for five people, you included, and one subscription covers them all. The reminders come to your phone with each person's name, and they don't need the app.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
-    "iPhone and iPad, with iOS 27 or later. Capshug isn't on Android. One subscription covers both, and your medicines show up on each.",
+    "iPhone and iPad, with iOS 27 or later. One subscription covers both, and your medicines show up on each.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
     "No. Sign in, then tap Restore purchases with the Apple Account that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",
@@ -1034,10 +1036,12 @@ export default {
     "Yes, any time. In Capshug, open Settings and choose Manage subscription, or cancel in the Settings app on your iPhone. You keep your records, and dose reminders keep coming for 30 days after your subscription ends.",
   "final.title": "Try Capshug free for a week.",
   "final.lead": "Add your first medicine today. We email you before anything is charged.",
+  "support.pro.title": "Bought Pro in the old app?",
+  "support.pro.1":
+    "It's still yours. Sign in, then tap Restore purchases with the Apple Account that bought it. If it doesn't show up, write to us.",
   "support.reminders.title": "Reminders don't arrive",
   "support.reminders.1":
     "In Capshug, open Settings, then Reminders, and check that Notifications says On. If it doesn't, allow notifications for Capshug in your device's settings. Reminders come from Capshug's server, so your phone needs a connection when a dose is due.",
-  "support.cancel.title": "Cancel your subscription",
   "support.cancel.1":
     "In Capshug, open Settings and choose Manage subscription, or open the Settings app on your iPhone, tap your name, then Subscriptions. You keep your records, and dose reminders keep coming for 30 days after your subscription ends.",
   "support.leaflet.title": "Find a medicine's leaflet",
@@ -1046,7 +1050,6 @@ export default {
   "support.report.title": "Send your doctor a report",
   "support.report.1":
     "Open Progress, switch to Report, choose the period and the medicine, then tap Share report. Capshug makes a PDF you can send or print.",
-  "support.delete.title": "Delete your account",
   "support.delete.1":
     "In Settings, open Sign-in and security and choose Delete account. Your account and every medicine, dose and refill in it are deleted. An App Store subscription keeps renewing until you cancel it.",
   "privacy.description": "What Capshug keeps about you, why, and what you can do about it.",
@@ -1056,7 +1059,7 @@ export default {
   "privacy.server.2":
     "Medicines say a lot about your health, and Capshug only keeps yours because you said yes when you created your account. If you add someone you care for, check with them first.",
   "privacy.ai.1":
-    "If you allow it, the photos and messages you use to add medicines go to Claude, an AI service by Anthropic, and so do medicine names and dose statistics for your summaries. Capshug doesn't keep the photos. Anthropic may keep what it gets for a limited time. You can turn AI off in Settings.",
+    "If you allow it, the photos and messages you use to add medicines go to Claude, an AI service by Anthropic, and so do medicine names and dose statistics for your summaries. Capshug doesn't keep the photos. Anthropic may keep what it gets for a limited time. You can turn AI off in Settings. When you dictate, Apple may turn your speech into text on its own servers.",
   "privacy.services.expo": "app updates and notifications, which can include a medicine's name",
   "privacy.rights.1":
     "If you change your mind, choose Delete account in Settings, under Sign-in and security, and everything is deleted. Automatic backups are gone within 30 days.",

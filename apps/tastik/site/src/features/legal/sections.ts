@@ -8,7 +8,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
   privacy: {
     title: "privacy.title",
     description: "privacy.description",
-    updated: "2026-12-24",
+    updated: "2026-12-27",
     sections: [
       { title: "privacy.account.title", paragraphs: ["privacy.account.1", "privacy.account.2"] },
       { title: "privacy.ai.title", paragraphs: ["privacy.ai.1", "privacy.ai.2"] },
@@ -38,7 +38,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
     title: "terms.title",
     description: "terms.description",
     intro: "terms.intro",
-    updated: "2026-12-19",
+    updated: "2026-12-27",
     sections: [
       { title: "terms.site.title", paragraphs: ["terms.site.1"] },
       { title: "terms.account.title", paragraphs: ["terms.account.1"] },
@@ -57,6 +57,8 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
     intro: "support.intro",
     sections: [
       { title: "support.pro.title", paragraphs: ["support.pro.1"] },
+      { title: "support.cancel.title", paragraphs: ["support.cancel.1"] },
+      { title: "support.delete.title", paragraphs: ["support.delete.1"] },
       { title: "support.site.title", paragraphs: ["support.site.1"] },
     ],
   },

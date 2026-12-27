@@ -26,6 +26,8 @@ const included = [
   "price.feature.devices",
   "price.feature.share",
   "price.feature.assistant",
+  "price.feature.chat",
+  "price.feature.files",
 ] as const;
 
 function useCheckSubscription(onSubscribed: () => void) {

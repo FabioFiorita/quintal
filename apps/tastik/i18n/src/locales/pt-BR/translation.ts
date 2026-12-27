@@ -133,13 +133,15 @@ export default {
   "price.feature.devices": "Suas listas no iPhone, no iPad e na web, inclusive no Mac",
   "price.feature.share": "Compartilhe uma lista com a família ou os amigos",
   "price.feature.assistant": "Seu assistente de IA também pode cuidar delas",
+  "price.feature.chat": "Conte o que precisa e a IA começa a lista",
+  "price.feature.files": "Fotos e arquivos em qualquer item",
   "price.cancel": "Cancele quando quiser",
   "landing.start": "Começar",
   "soon.app": "App para iPhone e iPad em breve",
   "soon.devices":
     "Sim, no navegador do computador ou do celular. O app para iPhone e iPad chega em breve. Uma assinatura vale em todos os aparelhos.",
   "kinds.title": "Cinco tipos de lista, para tudo que você guarda.",
-  "kinds.lead": "Escolha um ao criar a lista.",
+  "kinds.lead": "Do mercado da semana à reforma da cozinha.",
   "kinds.simple.line": "Para a mala, as tarefas da rua e tudo que você confere.",
   "kinds.stepper.line": "Cada linha guarda um número que você muda no + e no −.",
   "kinds.calculator.line": "O total soma os valores dos itens desmarcados.",
@@ -156,7 +158,7 @@ export default {
   "share.friendAdded": "{{name}} adicionou {{item}}",
   "smart.title": "Escreva do jeito que vier. O Tastik monta os itens.",
   "smart.lead":
-    "Cole ou dite uma anotação. A Adição inteligente identifica quantidades no Contador e valores na Calculadora. Ela pode usar as etiquetas da lista.",
+    "Cole ou dite uma anotação, e as quantidades e os valores já vão para o lugar certo.",
   "smart.note": "leite, 2 dúzias de ovos, pão e café… ah, e detergente",
   "smart.eggs": "Ovos",
   "faq.devices": "Funciona no iPhone e no computador?",
@@ -166,8 +168,7 @@ export default {
   "faq.offline.answer":
     "Abra as listas salvas neste aparelho. Você pode marcar itens, mudar contagens e adicionar itens. O Tastik sincroniza essas mudanças quando a conexão volta.",
   "faq.shared": "Preciso pagar para editar uma lista compartilhada?",
-  "faq.shared.answer":
-    "No app, você pode editar de graça enquanto a assinatura de quem criou a lista estiver ativa. Para fazer alterações por um assistente, você também precisa de uma assinatura própria.",
+  "faq.shared.answer": "Não. Quem criou a lista assina, e você edita de graça.",
   "faq.data": "E os meus dados?",
   "faq.data.answer":
     "Suas listas ficam na sua conta para aparecer nos seus aparelhos. Nenhum perfil seu é criado para publicidade, e você pode apagar a conta e as listas que você criou quando quiser. A política de privacidade diz o que o Tastik guarda.",
@@ -198,7 +199,7 @@ export default {
   "privacy.account.2":
     "Quem recebe uma lista sua pode ver e editar tudo nela, e abri-la nos próprios assistentes de IA.",
   "privacy.ai.1":
-    "Se você permitir, o que você digita nos recursos de IA vai para o Claude, um serviço de IA da Anthropic, com dados da lista, como nome, itens e etiquetas. A Anthropic pode guardar isso por um tempo limitado. Você pode desativar a IA em Ajustes ou Conta.",
+    "Se você permitir, o que você digita nos recursos de IA vai para o Claude, um serviço de IA da Anthropic, com dados da lista, como nome, itens e etiquetas. A Anthropic pode guardar isso por um tempo limitado. Você pode desativar a IA em Ajustes ou Conta. Quando você dita, a Apple ou o navegador pode transformar sua fala em texto nos próprios servidores.",
   "privacy.ai.2":
     "Se você conectar seu próprio assistente, ele pode ler suas listas, inclusive as compartilhadas, e mudá-las, se você permitir. Vale a política de privacidade dele, e você pode desconectá-lo em Assistentes.",
   "privacy.services.expo": "atualizações do app no celular",
@@ -219,13 +220,19 @@ export default {
     "Você vê o preço e a data de renovação antes de assinar. A assinatura se renova automaticamente até você cancelar, e o período grátis vira uma assinatura paga quando termina. Quem você convida pode editar suas listas compartilhadas de graça enquanto sua assinatura estiver ativa.",
   "terms.prices.2":
     "Se você assinou pela App Store, cancele nos ajustes de assinaturas da Apple. Se assinou pela web, cancele em Conta. Faça isso antes de apagar sua conta, porque apagá-la não cancela a assinatura da App Store.",
-  "terms.prices.3": "Se você comprou o Tastik Pro antes, a assinatura é grátis para você.",
+  "terms.prices.3":
+    "Se você comprou o Tastik Pro antes, continua com acesso completo sem pagar mais: entre na sua conta e escolha Restaurar compras. Se trouxe suas listas do app antigo sem o Pro, pode continuar editando de graça até três listas dos tipos Simples ou Contador.",
   "terms.fair.1":
     "O Tastik é feito para pessoas cuidarem das próprias listas e tem limites generosos para funcionar bem para todo mundo. Não sobrecarregue o Tastik, não tente quebrá-lo nem guarde nada ilegal nele. Uma conta que fizer isso pode ser encerrada.",
   "terms.warranty.1":
     "O Tastik é oferecido como está, então guarde sua própria cópia do que você não pode perder. Fábio Fiorita não responde por perdas causadas pelo uso, exceto quando a lei não permitir esse limite.",
   "support.pro.title": "Comprou o Tastik Pro antes?",
-  "support.pro.1": "A assinatura é grátis para você.",
+  "support.pro.1":
+    "Ele continua seu, sem pagar nada a mais. No iPhone ou iPad, entre na sua conta e toque em Restaurar compras, com a Conta Apple usada na compra. Depois disso, o Pro vale também na web. Se não aparecer, escreva para nós.",
+  "support.cancel.1":
+    "Se assinou no iPhone ou no iPad, cancele nos ajustes da App Store. Se assinou na web, cancele em Conta, no Tastik. Suas listas continuam salvas e você ainda pode abri-las.",
+  "support.delete.1":
+    "No iPhone ou iPad, abra Ajustes, depois Acesso e segurança, e escolha Apagar conta. Na web, fica em Conta. Isso apaga sua conta e as listas que você criou. Uma assinatura da App Store continua sendo renovada até você cancelar, então cancele antes.",
   "support.site.title": "Algo quebrado neste site?",
   "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
   "download.title": "Tastik para Mac",

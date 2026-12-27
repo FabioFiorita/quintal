@@ -25,7 +25,7 @@ export function en<const Name extends string>(name: Name) {
     "price.freeWeek": "7 days free for new subscribers",
     "price.includes": "Both plans include everything:",
     "price.monthlyPlan": "Monthly",
-    "price.noFreeWeek": "No free week",
+    "price.noFreeWeek": "Pay month by month",
     "price.perMonth": "{{price}} a month",
     "price.perYear": "{{price}} a year",
     "price.title": "One subscription, with everything in it.",
@@ -49,6 +49,8 @@ export function en<const Name extends string>(name: Name) {
     "privacy.services.revenuecat": "subscriptions",
     "privacy.services.title": `Who helps run ${name}`,
     "privacy.title": "Privacy Policy",
+    "support.cancel.title": "Cancel your subscription",
+    "support.delete.title": "Delete your account",
     "support.description": `How to reach ${name}: one email address, answered by Fábio.`,
     "support.intro":
       "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
