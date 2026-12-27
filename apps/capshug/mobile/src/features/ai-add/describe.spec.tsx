@@ -225,6 +225,20 @@ describe("the chat that adds a medicine", () => {
     ]);
   });
 
+  test("Done opens Medicines when nothing added in the chat is due today", async () => {
+    await show(chatStep, {
+      timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+      before: async (local) => local.ai.answer(messageRead([read({ times: ["00:01"] })])),
+    });
+    await say("Losartana à meia-noite e um");
+    await button("60").click();
+    await button(t("aiAdd.confirm")).click();
+    await expect.element(said(t("medicineChat.added"))).toBeVisible();
+    expect(routerNavigations()).toEqual([]);
+    await button(t("medicineChat.done")).click();
+    expect(routerNavigations()).toEqual(["navigation.goBack", "/(tabs)/(medicines)/medicines"]);
+  });
+
   test("when saving stops halfway, confirming again saves only what was left", async () => {
     const { client } = await show(chatStep, {
       before: async (local) => {

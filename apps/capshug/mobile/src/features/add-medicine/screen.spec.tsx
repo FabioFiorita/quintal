@@ -18,6 +18,9 @@ const addByHand = (
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 
+const closes = ["navigation.goBack"];
+const closesToMedicines = ["navigation.goBack", "/(tabs)/(medicines)/medicines"];
+
 beforeEach(() => {
   setRegionCode("BR");
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -47,7 +50,7 @@ describe("adding a medicine by hand on the phone", () => {
     await pick(pickerField("Time 3"), "20:00");
     await pick(pickerField("Last day of treatment (optional)"), "2026-12-10");
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closes);
     const [made] = await client.listMedicines();
     expect(made).toMatchObject({
       name: "Amoxicilina",
@@ -71,6 +74,22 @@ describe("adding a medicine by hand on the phone", () => {
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
   });
 
+  test.each([
+    { due: "later today", choose: () => pick(pickerField("Time 1"), "23:00"), goes: closes },
+    {
+      due: "from tomorrow",
+      choose: () => pick(pickerField("Starts on"), "2026-12-05"),
+      goes: closesToMedicines,
+    },
+    { due: "only as needed", choose: () => button("As needed").click(), goes: closesToMedicines },
+  ])("a medicine due $due closes to where it shows", async ({ choose, goes }) => {
+    await show(addByHand, { timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone });
+    await textbox("Name").fill("Losartana");
+    await choose();
+    await button("Add").click();
+    await expect.poll(routerNavigations).toEqual(goes);
+  });
+
   test("STK-7: the full box fills how many you have now, and 14 left from a box of 30 saves both", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Losartana");
@@ -83,7 +102,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(now).toHaveValue("14");
     await box.fill("30");
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([{ stock: 14, boxSize: 30 }]);
   });
 
@@ -94,7 +113,7 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Tylenol (Oral Pill)").click();
     await button("As needed").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     const [made] = await client.listMedicines();
     expect(made).toMatchObject({
       name: "Tylenol (Oral Pill)",
@@ -123,7 +142,7 @@ describe("adding a medicine by hand on the phone", () => {
       .toBeVisible();
     await button("As needed").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
       {
         name: "Dipirona Sódica",
@@ -141,7 +160,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect.element(page.getByText("Active ingredient: omeprazol")).not.toBeInTheDocument();
     await button("As needed").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
       { name: "Omeprazol manipulado", activeIngredient: null, catalogCode: null },
     ]);
@@ -157,7 +176,7 @@ describe("adding a medicine by hand on the phone", () => {
     await pick(pickerField("Time 2"), "20:00");
     await button("Remove time 1").click();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closes);
     expect((await client.listMedicines())[0]?.schedules).toMatchObject([
       { kind: "times", times: [{ time: "20:00" }] },
     ]);
@@ -204,7 +223,7 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add").click();
     await expect.element(page.getByRole("alert")).toBeVisible();
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toHaveLength(1);
   });
 
@@ -238,7 +257,7 @@ describe("adding a medicine by hand on the phone", () => {
     await textbox("How much is left, in units? (optional)").fill("300");
     await textbox("Dose at time 1").fill("10");
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect((await client.listMedicines())[0]).toMatchObject({
       form: "injection",
       unit: "iu",
@@ -254,7 +273,7 @@ describe("adding a medicine by hand on the phone", () => {
     await lastDay.click();
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect((await client.listMedicines())[0]?.courseEndsAt).toBeNull();
   });
 
@@ -274,7 +293,7 @@ describe("adding a medicine by hand on the phone", () => {
     await pick(lastDay, "2026-12-10");
     await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Dec 10, 2026");
     await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(["navigation.goBack"]);
+    await expect.poll(routerNavigations).toEqual(closesToMedicines);
     const [made] = await client.listMedicines();
     expect(made?.schedules[0]).toMatchObject({ times: [{ time: "08:00" }, { time: "14:00" }] });
     expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");

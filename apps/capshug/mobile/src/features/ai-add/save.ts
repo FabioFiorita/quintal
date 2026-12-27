@@ -7,6 +7,7 @@ import { inputFor } from "../medicine-form/draft.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { useForWhom } from "../people/person-choice.tsx";
 import { useAskForReminders } from "../reminders/permission.ts";
+import { useAddMedicineFlow } from "./flow.tsx";
 
 interface Chosen {
   readonly key: string;
@@ -40,6 +41,7 @@ export function useSaveMedicines() {
   const createMedicine = useCreateMedicine();
   const { person, answered } = useForWhom();
   const askForReminders = useAskForReminders();
+  const { noteAdded } = useAddMedicineFlow();
   const [saving, setSaving] = useState<readonly string[]>();
   const [problem, setProblem] = useState<string>();
 
@@ -52,7 +54,9 @@ export function useSaveMedicines() {
     setSaving(undefined);
     if (error !== undefined) setProblem(problemMessage(t, error));
     if (saved.length > 0) haptics.tap("success");
-    void askForReminders(saved.map(({ medicine }) => medicine));
+    const medicines = saved.map(({ medicine }) => medicine);
+    noteAdded(medicines);
+    void askForReminders(medicines);
     return saved;
   }
 
