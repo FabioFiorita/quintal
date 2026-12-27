@@ -9,9 +9,9 @@ struct MedicineView: View {
   var body: some View {
     switch entry.state {
     case .signedOut:
-      WidgetMessage("widget.signIn")
+      CapshugMessage(key: "widget.signIn", symbol: "pill.fill")
     case .choose:
-      WidgetMessage("widget.chooseMedicine")
+      CapshugMessage(key: "widget.chooseMedicine", symbol: "hand.tap.fill")
     case let .medicine(medicine, state):
       let open: OpenDoses? = if case let .doses(open) = state { open } else { nil }
       switch family {
@@ -23,10 +23,13 @@ struct MedicineView: View {
         }
       case .accessoryRectangular:
         MedicineRectangular(medicine: medicine, open: open)
-      case .systemMedium:
-        MedicineMedium(medicine: medicine, open: open)
       default:
-        MedicineSmall(medicine: medicine, open: open)
+        MedicineCard(
+          name: medicine.name, form: medicine.form, open: open, paused: medicine.paused
+        ) {
+          PersonName(medicine: medicine)
+          StockLines(medicine: medicine, lines: medicine.person == nil ? 2 : 1)
+        }
       }
     }
   }
@@ -37,7 +40,7 @@ private func titleText(_ medicine: WidgetMedicine) -> String {
   [medicine.person, medicine.name].compactMap { $0 }.joined(separator: " · ")
 }
 
-/// Who takes it, above the medicine's name; nothing for the account holder.
+/// Who takes it, under the medicine's name; nothing for the account holder.
 private struct PersonName: View {
   let medicine: WidgetMedicine
 
@@ -45,7 +48,7 @@ private struct PersonName: View {
     if let person = medicine.person {
       Text(verbatim: person)
         .font(.caption)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Capshug.muted)
         .lineLimit(1)
     }
   }
@@ -79,7 +82,7 @@ private struct StockLines: View {
   private func line(_ text: String) -> some View {
     Text(verbatim: text)
       .font(.caption.weight(medicine.runningLow ? .semibold : .regular))
-      .foregroundStyle(medicine.runningLow ? Capshug.runningLow : Color.secondary)
+      .foregroundStyle(medicine.runningLow ? Capshug.runningLow : Capshug.muted)
       .lineLimit(1)
       .minimumScaleFactor(0.8)
   }
@@ -102,79 +105,6 @@ private struct StockLines: View {
     case .today: String(localized: "widget.runsOutToday")
     case .tomorrow: String(localized: "widget.runsOutTomorrow")
     case let .inDays(days): words("widget.runsOutInDays", [String(days)])
-    }
-  }
-}
-
-/// The next dose's time, "Tomorrow" above it when it is, or why there is none.
-private struct NextDoseTime: View {
-  let medicine: WidgetMedicine
-  let open: OpenDoses?
-  var font: Font = .title2.bold()
-
-  var body: some View {
-    if let open {
-      VStack(alignment: .leading, spacing: 0) {
-        if open.isTomorrow(open.next) {
-          Text("widget.tomorrow")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        Text(open.next.dueAt, format: shortTime(open.timeZone))
-          .font(font)
-      }
-    } else {
-      Text(medicine.paused ? "widget.paused" : "widget.nothingToTake")
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-    }
-  }
-}
-
-private struct MedicineSmall: View {
-  let medicine: WidgetMedicine
-  let open: OpenDoses?
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
-      VStack(alignment: .leading, spacing: 2) {
-        PersonName(medicine: medicine)
-        Text(medicine.name)
-          .font(.headline)
-          .lineLimit(open?.problem == nil && medicine.person == nil ? 2 : 1)
-        NextDoseTime(medicine: medicine, open: open)
-        StockLines(medicine: medicine)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      // Its own stack keeps a long problem from pushing the stock past the margins.
-      VStack(alignment: .leading, spacing: 4) {
-        TakeNext(open: open)
-      }
-    }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-  }
-}
-
-private struct MedicineMedium: View {
-  let medicine: WidgetMedicine
-  let open: OpenDoses?
-
-  var body: some View {
-    HStack(alignment: .top, spacing: 16) {
-      VStack(alignment: .leading, spacing: 4) {
-        PersonName(medicine: medicine)
-        Text(medicine.name)
-          .font(.headline)
-          .lineLimit(medicine.person == nil ? 3 : 2)
-        StockLines(medicine: medicine)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      VStack(alignment: .leading, spacing: 4) {
-        NextDoseTime(medicine: medicine, open: open, font: .title.bold())
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        TakeNext(open: open)
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
   }
 }

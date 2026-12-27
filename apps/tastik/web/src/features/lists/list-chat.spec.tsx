@@ -90,10 +90,12 @@ describe("putting a list together in a chat", () => {
     expect(await client.listLists()).toMatchObject([
       { name: "Beach week", kind: "stepper", icon: "luggage", itemCount: 3 },
     ]);
-    expect(state.analytics.read()).toContainEqual({
-      event: "list_created",
-      properties: { kind: "stepper" },
-    });
+    const used = state.analytics.read().filter(({ event }) => event !== "screen_viewed");
+    expect(used).toEqual([
+      { event: "ai_used", properties: { feature: "list_chat" } },
+      { event: "ai_used", properties: { feature: "list_chat" } },
+      { event: "list_created", properties: { kind: "stepper", created_via: "describe" } },
+    ]);
   });
 
   test("Close asks before losing the list made so far, then starts over", async () => {

@@ -16,12 +16,12 @@ test("sends what was recorded while PostHog was still loading", async () => {
   } satisfies PostHogModule;
   const { analytics } = postHogInTheBackground(Promise.resolve(postHog), "phc_test", app);
 
-  analytics.record("list_created", { kind: "kanban" });
+  analytics.record("list_created", { kind: "kanban", created_via: "manual" });
   expect(sent).toEqual([]);
 
   await expect
     .poll(() => sent)
-    .toEqual([{ event: "list_created", properties: { kind: "kanban" } }]);
+    .toEqual([{ event: "list_created", properties: { kind: "kanban", created_via: "manual" } }]);
 });
 
 test("a blocked PostHog is logged once and the app carries on", async () => {

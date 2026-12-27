@@ -1087,6 +1087,7 @@ export default {
   "widget.name": "Next medicine",
   "widget.description": "See your next dose and take it from the Home Screen.",
   "widget.take": "Take",
+  "widget.today": "Today",
   "widget.tomorrow": "Tomorrow",
   "widget.more": "+{{count}} at this time",
   "widget.nothingToTake": "Nothing to take",

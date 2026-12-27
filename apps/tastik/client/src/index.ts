@@ -48,6 +48,7 @@ export {
   type CreateItemVariables,
 } from "./features/lists/create-item.ts";
 export { typedItems, typedText, worthOrganizing } from "./features/lists/typed-items.ts";
+export { aiFeatures, RecordAiUsed } from "./features/lists/ai-used.ts";
 export { useCreateList } from "./features/lists/create-list.ts";
 export {
   useDeleteItem,

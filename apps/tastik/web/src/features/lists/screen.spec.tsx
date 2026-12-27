@@ -133,7 +133,7 @@ describe("the lists screen on a phone", () => {
     await expect.element(page.getByRole("heading", { name: "Doing", level: 3 })).toBeVisible();
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "lists", locale: "en" } },
-      { event: "list_created", properties: { kind: "kanban" } },
+      { event: "list_created", properties: { kind: "kanban", created_via: "manual" } },
       { event: "screen_viewed", properties: { screen: "list", locale: "en" } },
     ]);
   });

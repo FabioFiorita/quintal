@@ -36,7 +36,7 @@ struct TakeAlarmDosesIntent: LiveActivityIntent {
       }
       return .result()
     }
-    await NextMedicine.take(doses: group.map { AlarmDose(id: $0.id, version: $0.version) })
+    await NextMedicine.take(doses: group.map { AlarmDose(id: $0.id, version: $0.version) }, via: .alarm)
     WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }

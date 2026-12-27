@@ -5,7 +5,7 @@ import type { ListDetail, SmartAdd } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
 import { counted } from "./items.ts";
-import { listKey, refreshLists, smartAddChange } from "./keys.ts";
+import { aiReading, listKey, refreshLists, smartAddChange } from "./keys.ts";
 
 interface AllowedNote extends SmartAdd {
   readonly permission: AiPermission;
@@ -42,6 +42,7 @@ export const useSmartAddItems = tastik.change(smartAddMutationOptions);
 export function usePreviewItems(listId: string) {
   const client = useTastikClient();
   return useMutation({
+    ...aiReading.previewItems,
     mutationFn: ({ note, tagId, permission }: AllowedNote) =>
       client.previewItems(listId, { note, tagId }, permission),
     retry: false,

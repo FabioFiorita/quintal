@@ -218,6 +218,12 @@ export const smartAddChange = {
   mutationKey: ["tastik", "smart-add"],
 } as const;
 
+export const aiReading = {
+  previewItems: { mutationKey: ["tastik", "preview-items"] },
+  organize: { mutationKey: ["tastik", "organize"] },
+  listChat: { mutationKey: ["tastik", "list-chat"] },
+} as const;
+
 export const listChange = {
   mutationKey: ["tastik", "list-change"],
   ...undoneWhenItFails,

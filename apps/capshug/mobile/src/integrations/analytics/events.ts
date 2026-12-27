@@ -4,6 +4,7 @@ import { phoneEventSchemas } from "@quintal/phone/events";
 import { z } from "zod";
 
 const doseTakenTimings = ["on_time", "late"] as const;
+const doseTakenVia = ["app", "notification", "widget", "alarm", "siri"] as const;
 
 export const eventSchemas = {
   ...phoneEventSchemas([
@@ -31,7 +32,7 @@ export const eventSchemas = {
   ]),
   report_shared: z.object({ period: z.enum(reportPeriods), narrowed: z.boolean() }),
   notifications_answered: z.object({ allowed: z.boolean() }),
-  dose_taken: z.object({ timing: z.enum(doseTakenTimings) }),
+  dose_taken: z.object({ timing: z.enum(doseTakenTimings), via: z.enum(doseTakenVia) }),
   medicine_added: z.object({ created_via: z.enum(createdVia) }),
 };
 

@@ -1,5 +1,5 @@
 import "../ui/theme.css";
-import { keepAppleWidgetsCurrent } from "@quintal/apple/mobile";
+import { keepAppleWidgetsCurrent, recordAppleUsage } from "@quintal/apple/mobile";
 import { AskForReview, PhoneStack, type EntryGateProps } from "@quintal/phone";
 import { OpenRequestedPages, startPhone } from "@quintal/phone/start";
 import {
@@ -7,6 +7,7 @@ import {
   keepOffline,
   onListsChange,
   onUnseenRemovalFailure,
+  RecordAiUsed,
   tastik,
 } from "@tastik/client";
 import { appLink } from "@tastik/contracts";
@@ -46,12 +47,14 @@ keepAppleWidgetsCurrent(
   },
   { appGroup, shortcuts: appShortcuts },
 );
+recordAppleUsage(phone, appGroup);
 
 export const { ErrorBoundary } = phone;
 
 export default function RootLayout() {
   return (
     <phone.Root>
+      <RecordAiUsed analytics={phone.integrations.analytics} />
       <phone.SessionGate>{(account) => <Navigator account={account} />}</phone.SessionGate>
     </phone.Root>
   );

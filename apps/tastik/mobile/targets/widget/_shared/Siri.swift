@@ -45,6 +45,7 @@ extension Siri {
 
   static func change(_ item: WidgetItem, on list: TastikListEntity, to edit: ItemEdit) async throws {
     _ = try await TastikLists.store.change("PATCH", "api/lists/\(list.id)/items/\(item.id)", edit)
+    Tastik.countUse(of: .siri)
   }
 }
 
@@ -113,6 +114,7 @@ struct OpenListIntent: OpenIntent {
 
   func perform() async throws -> some IntentResult {
     RequestedPages.open("/lists/\(target.id)")
+    Tastik.countUse(of: .siri)
     return .result()
   }
 }
@@ -132,6 +134,7 @@ struct AddItemIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     _ = try await TastikLists.store.change(
       "POST", "api/lists/\(list.id)/items", NewItem(name: item))
+    Tastik.countUse(of: .siri)
     return .result(dialog: Siri.dialog("siri.added"))
   }
 }
@@ -161,6 +164,7 @@ struct AddItemsIntent: AppIntent {
       }
     }
     await TastikLists.store.showChanges()
+    Tastik.countUse(of: .siri)
     return .result(dialog: Siri.dialog("siri.added"))
   }
 }
@@ -177,6 +181,7 @@ struct ReadListIntent: AppIntent {
   func perform() async throws -> some IntentResult & ReturnsValue<[String]> & ProvidesDialog {
     let items = try await Siri.items(of: list)
     let open = items.filter { !$0.isDone }.map(\.name)
+    Tastik.countUse(of: .siri)
     return .result(value: open, dialog: Self.spoken(open, on: list, empty: items.isEmpty))
   }
 
@@ -298,6 +303,9 @@ struct CreateListIntent: AppIntent {
     let list = NewList(id: Siri.newId(), name: name, kind: kind)
     _ = try await TastikLists.store.change("POST", "api/lists", list)
     TastikShortcutsRefresh.refresh()
+    Tastik.countUse(of: .siri)
+    UsageEvents.add(
+      "list_created", ["kind": kind.rawValue, "created_via": "siri"], appGroup: Tastik.appGroup)
     return .result(
       value: TastikListEntity(id: list.id, name: name),
       dialog: Siri.dialog("siri.listCreated", name))
@@ -318,6 +326,7 @@ struct RenameListIntent: AppIntent {
   func perform() async throws -> some IntentResult & ProvidesDialog {
     _ = try await TastikLists.store.change("PATCH", "api/lists/\(list.id)", ListName(name: name))
     TastikShortcutsRefresh.refresh()
+    Tastik.countUse(of: .siri)
     return .result(dialog: Siri.dialog("siri.renamed", name))
   }
 }

@@ -1,8 +1,12 @@
-import { useQueryClient, type MutationKey } from "@tanstack/react-query";
+import { useQueryClient, type MutationKey, type MutationMeta } from "@tanstack/react-query";
 import { useEffect, useEffectEvent } from "react";
 
 export function useSavedChanges(
-  onSaved: (mutationKey: MutationKey | undefined, saved: unknown) => void,
+  onSaved: (
+    mutationKey: MutationKey | undefined,
+    saved: unknown,
+    meta: MutationMeta | undefined,
+  ) => void,
 ) {
   const queryClient = useQueryClient();
   const saved = useEffectEvent(onSaved);
@@ -10,7 +14,8 @@ export function useSavedChanges(
     () =>
       queryClient.getMutationCache().subscribe((event) => {
         if (event.type === "updated" && event.action.type === "success") {
-          saved(event.mutation.options.mutationKey, event.action.data);
+          const { mutationKey, meta } = event.mutation.options;
+          saved(mutationKey, event.action.data, meta);
         }
       }),
     [queryClient],

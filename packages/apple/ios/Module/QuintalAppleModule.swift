@@ -55,6 +55,10 @@ public class QuintalAppleModule: Module {
       }
     }
 
+    AsyncFunction("takeUsageEvents") { (appGroup: String) -> String? in
+      UsageEvents.take(appGroup: appGroup)
+    }
+
     Function("reloadAllTimelines") {
       WidgetCenter.shared.reloadAllTimelines()
     }

@@ -830,7 +830,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### SYS-1 Next medicine widget
 
-- Does: Small, medium, large and extra large, plus the Lock Screen inline and rectangular sizes.
+- Does: Small, medium, large and extra large, plus the Lock Screen inline and rectangular sizes. Each dose has a symbol for the medicine's form, coral once it can be taken.
 - Surfaces: ios
 - Check: iOS simulator: add each size on the simulator → it shows the next dose from the seeded account.
 
@@ -1035,7 +1035,8 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Does: PostHog through its own integration, with a local version. Events never carry medicine names.
 - Surfaces: ios, server
 - Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
-- Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`).
+- Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`) and `via` (`app`, `notification`, `app`). An as-needed dose has no timing and records none.
+- Check: iPhone: take one dose each from the widget, an alarm and Siri, then open the app → three `dose_taken` events with `via` `widget`, `alarm` and `siri`. They wait on the phone until the app opens (`packages/apple`, `native.spec.ts` and `KitTests.swift`).
 - Check: phone: save the first medicine with reminders and allow notifications → one `notifications_answered` event with `allowed: true`; Don't allow → `false`.
 
 ### PLT-9 Error reporting

@@ -1,3 +1,4 @@
+import { keepCurrent } from "@quintal/api/client";
 import { requireNativeModule } from "expo";
 import * as SecureStore from "expo-secure-store";
 import { Linking, Platform } from "react-native";
@@ -8,6 +9,7 @@ import { widgetProblemFile, widgetSnapshotFile, type WidgetShelf } from "./widge
 
 interface QuintalAppleModule {
   writeAppGroupFile(appGroup: string, name: string, contents: string | null): Promise<void>;
+  takeUsageEvents(appGroup: string): Promise<string | null>;
   reloadAllTimelines(): void;
   updateAppShortcuts(shortcuts: string): void;
   hasScheduledAlarms(): Promise<boolean>;
@@ -66,6 +68,40 @@ export function keepAppleWidgetsCurrent(
 ) {
   if (Platform.OS !== "ios") return;
   keepWidgetsCurrent({ ...source, shelf: createAppleWidgetShelf(appGroup, { shortcuts }) });
+}
+
+interface UsageEvent {
+  readonly event: string;
+  readonly properties: Readonly<Record<string, string>>;
+}
+
+export function recordAppleUsage(
+  {
+    integrations: { analytics },
+    ready,
+    reporting,
+  }: Pick<WidgetSource, "ready" | "reporting"> & {
+    readonly integrations: {
+      readonly analytics: { record(event: never, properties: never): void };
+    };
+  },
+  appGroup: string,
+) {
+  if (Platform.OS !== "ios") return;
+  keepCurrent(
+    async () => {
+      const waiting = await native().takeUsageEvents(appGroup);
+      if (waiting === null) return;
+      for (const { event, properties } of JSON.parse(waiting) as UsageEvent[]) {
+        analytics.record(event as never, properties as never);
+      }
+    },
+    {
+      ready,
+      follow: [],
+      report: (error) => reporting.report(error, { where: "app", fatal: false }),
+    },
+  );
 }
 
 export function openRequestedPages(linkTo: (path: string) => string): () => void {

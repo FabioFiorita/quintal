@@ -9,21 +9,21 @@ struct NextMedicineView: View {
   var body: some View {
     switch (entry.state, family) {
     case (.signedOut, _):
-      WidgetMessage("widget.signIn")
+      CapshugMessage(key: "widget.signIn", symbol: "pill.fill")
     case (.nothingToTake, _):
-      WidgetMessage("widget.nothingToTake")
+      CapshugMessage(key: "widget.nothingToTake", symbol: "checkmark")
     case let (.doses(open), .accessoryInline):
       Text(verbatim: inlineText(open))
     case let (.doses(open), .accessoryRectangular):
       NextDoseRectangular(open: open)
-    case let (.doses(open), .systemMedium):
-      DoseAgenda(open: open, rows: 3)
+    case let (.doses(open), .systemMedium) where open.doses.count > 1:
+      DoseAgenda(open: open, rows: min(open.doses.count, 3))
     case let (.doses(open), .systemLarge):
       DoseAgenda(open: open, rows: 7)
     case let (.doses(open), .systemExtraLarge):
       DoseAgenda(open: open, rows: 7, columns: 2)
     case let (.doses(open), _):
-      NextDoseSmall(open: open)
+      NextDoseCard(open: open)
     }
   }
 }
@@ -45,36 +45,21 @@ private func moreText(_ more: Int) -> String {
   words("widget.more", [String(more)])
 }
 
-/// The small widget: the next dose, large, with its Take button.
-private struct NextDoseSmall: View {
+/// The small widget, and the medium one with a single dose left: the next dose with its Take button.
+private struct NextDoseCard: View {
   let open: OpenDoses
 
   var body: some View {
-    let dose = open.next
     let more = open.dueNext.count - 1
-    VStack(alignment: .leading, spacing: 4) {
-      VStack(alignment: .leading, spacing: 4) {
-        if let detail = detailText(dose, in: open) {
-          Text(verbatim: detail)
-            .lineLimit(1)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
-        Text(dose.dueAt, format: shortTime(open.timeZone))
-          .font(.title2.bold())
-        Text(dose.name)
-          .font(.headline)
-          .lineLimit(open.problem == nil ? 2 : 1)
-        if more > 0, open.problem == nil {
-          Text(moreText(more))
-            .font(.caption)
-            .foregroundStyle(.secondary)
-        }
+    let details = [open.next.person, more > 0 ? moreText(more) : nil].compactMap { $0 }
+    MedicineCard(name: open.next.name, form: open.form(of: open.next), open: open) {
+      if !details.isEmpty {
+        Text(verbatim: details.joined(separator: " · "))
+          .font(.caption)
+          .foregroundStyle(Capshug.muted)
+          .lineLimit(1)
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-      TakeNext(open: open)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }
 
@@ -97,9 +82,7 @@ private struct DoseAgenda: View {
         }
       }
       if let problem = open.problem {
-        Text(problemKey(problem))
-          .font(.caption)
-          .lineLimit(2)
+        ProblemText(problem: problem)
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -123,7 +106,7 @@ private struct DoseAgenda: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
   }
 
-  private var rowsPerColumn: Int { open.problem == nil ? rows : rows - 1 }
+  private var rowsPerColumn: Int { open.problem == nil ? rows : max(rows - 1, 1) }
 }
 
 private struct DoseRow: View {
@@ -132,34 +115,29 @@ private struct DoseRow: View {
 
   var body: some View {
     let dueNext = dose.dueAt == open.next.dueAt
+    let ready = dueNext && open.canTake(dose)
     HStack(spacing: 10) {
-      Text(dose.dueAt, format: shortTime(open.timeZone))
-        .font(.subheadline.weight(.semibold).monospacedDigit())
-        .foregroundStyle(dueNext ? Capshug.violet : Color.secondary)
-        .lineLimit(1)
-        .minimumScaleFactor(0.8)
-        .frame(width: 64, alignment: .leading)
+      Badge(symbol: formSymbol(open.form(of: dose)), ready: ready, size: 30)
       VStack(alignment: .leading, spacing: 1) {
         Text(dose.name)
           .font(.subheadline.weight(.semibold))
-          .lineLimit(1)
+          .foregroundStyle(Capshug.foreground)
         if let detail = detailText(dose, in: open) {
           Text(verbatim: detail)
-            .lineLimit(1)
             .font(.caption2)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Capshug.muted)
         }
       }
+      .lineLimit(1)
       Spacer(minLength: 0)
-      if dueNext, open.canTake(dose) {
-        Button(intent: TakeDoseIntent(doseId: dose.id, version: dose.version)) {
-          Text("widget.take")
-            .font(.subheadline.weight(.semibold))
-        }
-        .buttonStyle(.borderedProminent)
-        .buttonBorderShape(.capsule)
-        .controlSize(.small)
-        .tint(Capshug.violet)
+      Text(dose.dueAt, format: shortTime(open.timeZone))
+        .font(.subheadline.weight(.semibold).monospacedDigit())
+        .foregroundStyle(dueNext ? Capshug.selected : Capshug.muted)
+        .lineLimit(1)
+        .layoutPriority(1)
+      if ready {
+        TakeButton(dose: dose, wide: false)
+          .fixedSize()
       }
     }
   }

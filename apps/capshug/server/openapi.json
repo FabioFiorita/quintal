@@ -13873,6 +13873,23 @@
                             "type": ["string", "null"],
                             "description": "Who takes it, by the name the account holder gave them; null for the holder."
                           },
+                          "form": {
+                            "type": "string",
+                            "enum": [
+                              "capsule",
+                              "pill",
+                              "liquid",
+                              "injection",
+                              "inhaler",
+                              "patch",
+                              "suppository",
+                              "drops",
+                              "spray",
+                              "cream",
+                              "powder"
+                            ],
+                            "description": "Chooses the symbol the widget draws."
+                          },
                           "paused": {
                             "type": "boolean",
                             "description": "Paused now; a timed pause whose end has passed reads as active."
@@ -13964,6 +13981,7 @@
                           "id",
                           "name",
                           "person",
+                          "form",
                           "paused",
                           "asNeeded",
                           "stock",
