@@ -13,7 +13,7 @@ import {
   useWindowDimensions,
   type KeyboardAwareScrollViewRef,
 } from "react-native-keyboard-controller";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScopedVariables, withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { useRoomUnderSheet } from "../ui/hooks/use-room-under-sheet.ts";
@@ -83,16 +83,20 @@ export function useHeaderOverlap() {
   return headerOverlap({ device: currentDevice(), headerHeight: use(HeaderHeightContext) });
 }
 
-export function KeyboardSheetArea({
-  centered,
-  children,
-}: {
-  centered: boolean;
-  children: ReactNode;
-}) {
+export function KeyboardSheetArea(props: { centered: boolean; children: ReactNode }) {
+  return (
+    <SafeAreaProvider>
+      <AreaAboveKeyboard {...props} />
+    </SafeAreaProvider>
+  );
+}
+
+function AreaAboveKeyboard({ centered, children }: { centered: boolean; children: ReactNode }) {
+  const homeIndicator = useSafeAreaInsets().bottom;
   return (
     <KeyboardArea
       behavior="padding"
+      keyboardVerticalOffset={centered ? 0 : -homeIndicator}
       className={`flex-1 ${centered ? "items-center justify-center" : "justify-end"}`}
     >
       {children}
