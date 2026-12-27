@@ -337,11 +337,11 @@ describe("Capshug's first run on the phone", () => {
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     await expect.element(page.getByRole("alert")).toHaveTextContent(said);
     check.mockRestore();
-    await page.getByRole("button", { name: "I already subscribed" }).click();
+    await button("Try again").click();
     await expect.element(page.getByText("Opened /")).toBeVisible();
   });
 
-  test("on the first run's paywall, Check again that finds a subscription finishes the first run, even when Today closes it before the reload ends", async () => {
+  test("on the first run's paywall, a restore finding a subscription bought elsewhere finishes the first run, even when Today closes it before the reload ends", async () => {
     const { analytics, client, onboarding } = await show(<OnboardingOrElsewhere />, {
       subscribed: false,
       onboardingLeftAt: { ...atAccount, step: "paywall" },
@@ -350,7 +350,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
     client.subscribe();
     const release = client.holdNext("listMedicines");
-    await page.getByRole("button", { name: "I already subscribed" }).click();
+    await button("Restore purchases").click();
     await expect.element(page.getByText("Opened /")).toBeVisible();
     release();
     await expect

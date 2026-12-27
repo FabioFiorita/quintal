@@ -42,7 +42,7 @@ function AccountHeader() {
   if (!useFirstInStack()) return null;
   return (
     <FloatingHeader>
-      <StepRow left={<AccountButton />} />
+      <StepRow overArt left={<AccountButton />} />
     </FloatingHeader>
   );
 }
@@ -87,10 +87,12 @@ function AccountPaywall({
     : subscription.error
       ? t(subscriptionProblem(subscription.error))
       : undefined;
+  const checkAgain = () =>
+    subscription.ask((active) => analytics.record("subscription_checked", { active }));
   return (
     <View className="flex-1 bg-background">
       {header}
-      <View className="w-full max-w-xl flex-1 self-center">
+      <View aria-hidden={subscription.checking} className="w-full max-w-xl flex-1 self-center">
         <purchases.Paywall
           variables={variables}
           onPurchaseStarted={(plan) => {
@@ -123,33 +125,36 @@ function AccountPaywall({
           }}
           onNothingRestored={() => {
             setStoreBusy(false);
-            subscription.say("notYet");
+            void checkAgain();
           }}
           onRestoreFailed={() => {
             setStoreBusy(false);
-            subscription.say("restoreFailed");
+            void checkAgain().then((active) => {
+              if (!active) subscription.say("restoreFailed");
+            });
           }}
         />
-        <View className="gap-2 px-4 pb-6 pt-2">
-          {message ? (
+        {message ? (
+          <View className="items-center gap-2 px-4 pb-6 pt-2">
             <Text variant="error" center largestScale={1.6}>
               {message}
             </Text>
-          ) : null}
-          <Button
-            kind="secondary"
-            label={t("paywall.checkAgain")}
-            largestScale={1.6}
-            loading={subscription.checking}
-            disabled={storeBusy}
-            onPress={() =>
-              void subscription.ask((active) =>
-                analytics.record("subscription_checked", { active }),
-              )
-            }
-          />
-        </View>
+            <Button
+              kind="secondary"
+              size="compact"
+              label={t("app.retry")}
+              largestScale={1.6}
+              disabled={storeBusy}
+              onPress={() => void checkAgain()}
+            />
+          </View>
+        ) : null}
       </View>
+      {subscription.checking ? (
+        <View className="absolute inset-0">
+          <Loading label={t("app.title")} />
+        </View>
+      ) : null}
     </View>
   );
 }

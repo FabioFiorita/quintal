@@ -85,7 +85,7 @@ test("with Settings open over the paywall, becoming subscribed leaves Settings o
   const { client } = open("SubscribeScreen");
   await buy();
   await expect.poll(async () => (await client.subscription()).active).toBe(true);
-  await expect.element(page.getByRole("button", { name: "I already subscribed" })).toBeEnabled();
+  await expect.element(page.getByRole("button", { name: "Restore purchases" })).toBeVisible();
   expect(routerNavigations()).toEqual([]);
 });
 

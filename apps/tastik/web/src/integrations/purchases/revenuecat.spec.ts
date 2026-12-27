@@ -17,6 +17,11 @@ async function testStore(options: Partial<Parameters<typeof createRevenueCatPurc
 describe("RevenueCat's paywall, with answers shaped like the Test Store's", () => {
   testPurchases(() => testStore());
 
+  test("tells the paywall it's on the web, where RevenueCat has no Restore", async () => {
+    const { target } = presentIn(await testStore(), accountOne, "Groceries");
+    await expect.poll(() => target.textContent).toMatch(/Groceries\s*web/);
+  });
+
   test("after signing in to another account, the store asks about that account", async () => {
     const asked = vi.spyOn(globalThis, "fetch");
     onTestFinished(() => asked.mockRestore());

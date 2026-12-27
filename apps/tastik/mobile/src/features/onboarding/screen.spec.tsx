@@ -430,12 +430,12 @@ describe("onboarding on the phone", () => {
       },
     },
     {
-      way: "checking again after subscribing elsewhere, while the lists reload",
+      way: "restoring after subscribing elsewhere, while the lists reload",
       before: "subscription_checked" as const,
       subscribe: async (screen: Shown) => {
         screen.client.subscribe();
         const release = screen.client.holdNext("listLists");
-        await page.getByRole("button", { name: "I already subscribed" }).click();
+        await button("Restore purchases").click();
         await expect.element(page.getByText("Opened /")).toBeVisible();
         release();
       },
@@ -489,7 +489,7 @@ describe("onboarding on the phone", () => {
       await expect.element(page.getByRole("alert")).toHaveTextContent(words);
       expect(page.getByText("Opened /subscribe").query()).toBeNull();
       check.mockRestore();
-      await button("I already subscribed").click();
+      await button("Try again").click();
       await expect.element(page.getByText("Opened /")).toBeVisible();
     },
   );

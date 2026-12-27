@@ -174,10 +174,19 @@ export function BottomBar({
   );
 }
 
-export function StepRow({ left, children }: { left?: ReactNode; children?: ReactNode }) {
+export function StepRow({
+  left,
+  overArt = false,
+  children,
+}: {
+  left?: ReactNode;
+  overArt?: boolean;
+  children?: ReactNode;
+}) {
+  const backdrop = overArt && left ? "rounded-full bg-background/80" : "";
   return (
     <View pointerEvents="box-none" className="-ml-2 h-11 flex-row items-center gap-3">
-      <View className="size-11 items-center justify-center">{left}</View>
+      <View className={`size-11 items-center justify-center ${backdrop}`}>{left}</View>
       {children}
     </View>
   );

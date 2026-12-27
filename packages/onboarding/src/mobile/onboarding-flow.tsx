@@ -115,7 +115,9 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
     return (
       <View className="flex-1">
         <FloatingHeader>
-          <StepRow left={settings}>{stepBar}</StepRow>
+          <StepRow overArt left={settings}>
+            {stepBar}
+          </StepRow>
         </FloatingHeader>
         <Paywall answers={journey.answers} complete={run.complete} />
       </View>
