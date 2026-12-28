@@ -17,7 +17,7 @@
   "mac": {
     "target": [{ "target": "dmg", "arch": ["arm64"] }],
     "category": "public.app-category.developer-tools",
-    "identity": null,
+    "identity": "-",
     "hardenedRuntime": true,
     "gatekeeperAssess": false,
     "entitlements": "build/entitlements.mac.plist",

@@ -37,6 +37,11 @@ from a checkout with a shorter path.
 
 ## Only a Mac can check
 
+`pnpm --filter @porcelain/desktop package --mac` makes the app and its `.dmg`. Their signature is local and
+changes with every build, so the Keychain asks again after an update. Before replacing a test build, delete its
+item with `security delete-generic-password -s 'Porcelain 2 Safe Storage'`, but only when nobody uses the app
+there.
+
 - The Keychain keeps the machine's token, and asks once.
 - **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
