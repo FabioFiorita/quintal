@@ -59,6 +59,10 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1
         ? t("count.lostTests.one")
         : t("count.lostTests.many", { number: format(number) }),
+    supporting: (number: number) =>
+      number === 1
+        ? t("count.supporting.one")
+        : t("count.supporting.many", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
     decisions: (number: number) =>
       number === 1

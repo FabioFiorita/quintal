@@ -62,6 +62,7 @@ export function reviewOf(
   return {
     ...set,
     all,
+    marked: all.filter(({ reviewed }) => reviewed),
     byChange,
     groups,
     files,

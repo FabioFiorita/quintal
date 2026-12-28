@@ -38,6 +38,7 @@ export {
   PlusIcon,
   PowerIcon,
   RefreshCwIcon,
+  RotateCcwIcon,
   SearchIcon,
   SendIcon,
   SettingsIcon,

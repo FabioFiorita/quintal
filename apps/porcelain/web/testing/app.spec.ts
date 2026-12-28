@@ -360,7 +360,14 @@ test("progress counts changes and code files, and names what is hidden", async (
   await guard.waitFor({ state: "detached" });
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await page.getByText("4 of 6 files").waitFor();
-  await guard.waitFor();
+  expect(await guard.count()).toBe(0);
+
+  await page.getByRole("button", { name: "Filter" }).click();
+  await page.getByRole("menuitem", { name: "Reset progress" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Reset progress" }).click();
+  await page.getByText("0 of 4 changes reviewed").waitFor();
+  await page.reload();
+  await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
 test("files are listed by folder until a change is grouped, and repeats stay folded", async () => {
@@ -381,7 +388,12 @@ test("files are listed by folder until a change is grouped, and repeats stay fol
   const checks = page.getByRole("region", { name: "Run the tests on every push" });
   expect(await checks.count()).toBe(0);
   await page.getByRole("button", { name: "Show", exact: true }).click();
-  await checks.getByRole("button", { name: /^check\.yml/ }).waitFor();
+  const workflow = checks.getByRole("button", { name: /^check\.yml/ });
+  const support = checks.getByRole("button", { name: "1 supporting file", expanded: false });
+  await support.waitFor();
+  expect(await workflow.count()).toBe(0);
+  await support.click();
+  await workflow.waitFor();
 });
 
 test("the sidebar lists each topic once, and To review filters the same list", async () => {

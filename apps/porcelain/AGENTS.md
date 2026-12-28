@@ -49,7 +49,9 @@ the recording. The person decides claim by claim, and the decisions go back to t
   groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
   [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost
   lines is never hidden. The daemon answers with one flag on each file, so no app has a rule of its own.
-- **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed.
+  When they are shown, each group still folds its own behind one row.
+- **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed. **Reset
+  progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the decisions on claims.
 - **Files puts what matters first**: pinned folders, then the folders this change touches, with the rest folded under
   All other files. **Organize for me** has an agent suggest pins and hides, and nothing moves until the person accepts.
   The [nearest choice a person made](contracts/src/files/layout.pure.ts) always beats an accepted suggestion. Pins, hides

@@ -4,6 +4,8 @@ import { parseArgs, type ParseArgsConfig } from "node:util";
 import {
   addClaimsSchema,
   addEvidenceSchema,
+  changeScopes,
+  changesSchema,
   claimsSchema,
   createProjectSchema,
   deliveriesSchema,
@@ -193,6 +195,23 @@ async function generateGroups(args: readonly string[]) {
   return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
 }
 
+async function resetReview(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const changes = `/topics/${id}/changes`;
+  let reset = 0;
+  for (const scope of changeScopes) {
+    const { files } = await daemon.call(changesSchema, "GET", `${changes}?scope=${scope}`);
+    if (files.length === 0) continue;
+    const marks = files.map(({ path: file, fingerprint }) => ({ path: file, fingerprint }));
+    const body = { scope, reviewed: false, files: marks };
+    await daemon.call(z.undefined(), "PUT", `${changes}/reviewed`, body);
+    reset += files.filter(({ reviewed }) => reviewed).length;
+  }
+  return { reset };
+}
+
 const removes = (part: "claims" | "evidence") => async (args: readonly string[]) => {
   const { values, positionals } = parsed(args, { topic: text });
   const daemon = connect();
@@ -270,6 +289,7 @@ export const commands: Readonly<Record<string, Command>> = {
     run: setGroups,
   },
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
+  "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   phone: { usage: "", run: showCode },
   token: { usage: "", run: showToken },

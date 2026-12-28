@@ -2,7 +2,17 @@ import { orders, shownFiles, supportingChoices } from "@porcelain/client";
 import { type ChangeScope, changeScopes } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.ts";
-import { ChoiceMarks, IconPress, Meter, Sheet, TextField, View, Words } from "../../ui/index.ts";
+import {
+  Button,
+  ChoiceMarks,
+  IconPress,
+  Meter,
+  Sheet,
+  TextField,
+  useAskFirst,
+  View,
+  Words,
+} from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
 
 const supportingWords = { hidden: "hide", shown: "show" } as const;
@@ -18,6 +28,7 @@ export function ReviewHeader({
 }) {
   const { t } = useLanguage();
   const [filtering, setFiltering] = useState(false);
+  const ask = useAskFirst();
   const { hides, find, search, scope, order, shown, supporting } = review;
   const chosen = useChosen(review);
   const choices = <Value extends string>(
@@ -90,6 +101,22 @@ export function ReviewHeader({
                 review.support,
               )
             : null}
+          {review.marked.length > 0 ? (
+            <Button
+              kind="secondary"
+              label={t("changes.reset")}
+              onPress={() =>
+                ask(t("changes.reset.title"), t("changes.reset.body"), {
+                  label: t("changes.reset"),
+                  danger: true,
+                  onPress: () => {
+                    setFiltering(false);
+                    review.reset();
+                  },
+                })
+              }
+            />
+          ) : null}
         </View>
       </Sheet>
     </>

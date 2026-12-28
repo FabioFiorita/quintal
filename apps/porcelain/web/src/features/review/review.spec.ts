@@ -133,6 +133,24 @@ test("progress counts whole changes, and a deleted test is never hidden", () => 
   expect(review.files.map(({ path }) => path)).toContain("test/old.test.ts");
 });
 
+test("supporting files fold inside a change, unless the whole branch is supporting files", () => {
+  const shown = {
+    order: "folders",
+    supporting: "shown",
+    shown: "all",
+    find: "",
+    open: undefined,
+    unfolded: new Set<string>(),
+  } as const;
+  const drawnIn = (files: typeof changes.files) =>
+    reviewOf(language, { claims: [], evidence: [] }, { ...changes, files }, shown).files.map(
+      ({ path }) => path,
+    );
+  expect(drawnIn(changes.files)).toEqual(["src/hold.ts", "src/retry.ts", "test/old.test.ts"]);
+  const docs = changes.files.filter(({ supporting }) => supporting);
+  expect(drawnIn(docs)).toEqual(["test/hold.test.ts", "docs/hold.md"]);
+});
+
 test("titles drop the start they share, and only that", () => {
   const titles = distinctTitles([
     { id: "1", title: "Seats: keep them" },

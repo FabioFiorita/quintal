@@ -69,7 +69,7 @@ export function describeGroup(
     first: counts.files,
     rest: counts.files,
     reviewed: counts.files,
-    supporting: counts.files,
+    supporting: counts.supporting,
     similar: title ? counts.similar : counts.files,
     tests: counts.lostTests,
   } satisfies Record<FilePart["kind"], (number: number) => string>;

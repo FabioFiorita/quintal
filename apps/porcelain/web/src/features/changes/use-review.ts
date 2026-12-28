@@ -80,6 +80,7 @@ export function useReview() {
     searching: Boolean(place.find),
     problem: review.error,
     mark,
+    reset: () => mark(made.marked, false),
     openFile: ({ path }: ChangedFile) => show({ claim: place.claim, cite: place.cite, path }),
     previous: at > 0 ? () => go(files[at - 1]) : undefined,
     next: at < files.length - 1 ? () => go(files[at + 1]) : undefined,

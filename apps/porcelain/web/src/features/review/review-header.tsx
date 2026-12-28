@@ -1,17 +1,20 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
+import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { SearchField } from "@/ui/fields.tsx";
-import { ListFilterIcon } from "@/ui/icons.ts";
+import { ListFilterIcon, RotateCcwIcon } from "@/ui/icons.ts";
 import {
   Menu,
   MenuContent,
   MenuGroup,
+  MenuItem,
   MenuLabel,
   MenuRadioGroup,
   MenuRadioItem,
+  MenuSeparator,
   MenuTrigger,
 } from "@/ui/menu.tsx";
 import { Meter } from "@/ui/meter.tsx";
@@ -65,6 +68,7 @@ export function ReviewHeader({ review, lead }: { review: Review; lead: ReactNode
 function Filter({ review, hasSupporting }: { review: Review; hasSupporting: boolean }) {
   const { t } = useLanguage();
   const { pick } = usePlace();
+  const [resetting, setResetting] = useState(false);
   const { scope, order, shown, hides } = review;
   const chosen = [
     ...(scope === "working" ? [t("changes.scope.working")] : []),
@@ -72,57 +76,69 @@ function Filter({ review, hasSupporting }: { review: Review; hasSupporting: bool
     ...(shown === "left" ? [t("changes.shown.left")] : []),
   ].join(", ");
   return (
-    <Menu>
-      <MenuTrigger
-        render={<Button aria-label={[t("review.filter"), chosen].filter(Boolean).join(": ")} />}
-      >
-        <ListFilterIcon
-          aria-hidden="true"
-          className={chosen ? "text-celadon-ink" : "text-muted-foreground"}
-        />
-        <span className="max-w-56 truncate max-wide:sr-only">{chosen || t("review.filter")}</span>
-      </MenuTrigger>
-      <MenuContent align="end" className="w-56">
-        <Choice
-          label={t("changes.scope")}
-          value={scope}
-          onChange={(next) => pick({ scope: next, find: undefined })}
-          options={[
-            ["topic", t("changes.scope.topic")],
-            ["working", t("changes.scope.working")],
-          ]}
-        />
-        <Choice
-          label={t("changes.organize")}
-          value={order}
-          onChange={review.setOrder}
-          options={[
-            ["related", t("changes.organize.related")],
-            ["folders", t("changes.organize.folders")],
-          ]}
-        />
-        <Choice
-          label={t("changes.shown")}
-          value={shown}
-          onChange={review.setShown}
-          options={[
-            ["all", t("changes.shown.all")],
-            ["left", t("changes.shown.left")],
-          ]}
-        />
-        {hasSupporting ? (
+    <>
+      <Menu>
+        <MenuTrigger
+          render={<Button aria-label={[t("review.filter"), chosen].filter(Boolean).join(": ")} />}
+        >
+          <ListFilterIcon
+            aria-hidden="true"
+            className={chosen ? "text-celadon-ink" : "text-muted-foreground"}
+          />
+          <span className="max-w-56 truncate max-wide:sr-only">{chosen || t("review.filter")}</span>
+        </MenuTrigger>
+        <MenuContent align="end" className="w-56">
           <Choice
-            label={t("changes.supporting")}
-            value={hides ? "hidden" : "shown"}
-            onChange={review.setSupporting}
+            label={t("changes.scope")}
+            value={scope}
+            onChange={(next) => pick({ scope: next, find: undefined })}
             options={[
-              ["hidden", t("changes.supporting.hide")],
-              ["shown", t("changes.supporting.show")],
+              ["topic", t("changes.scope.topic")],
+              ["working", t("changes.scope.working")],
             ]}
           />
-        ) : null}
-      </MenuContent>
-    </Menu>
+          <Choice
+            label={t("changes.organize")}
+            value={order}
+            onChange={review.setOrder}
+            options={[
+              ["related", t("changes.organize.related")],
+              ["folders", t("changes.organize.folders")],
+            ]}
+          />
+          <Choice
+            label={t("changes.shown")}
+            value={shown}
+            onChange={review.setShown}
+            options={[
+              ["all", t("changes.shown.all")],
+              ["left", t("changes.shown.left")],
+            ]}
+          />
+          {hasSupporting ? (
+            <Choice
+              label={t("changes.supporting")}
+              value={hides ? "hidden" : "shown"}
+              onChange={review.setSupporting}
+              options={[
+                ["hidden", t("changes.supporting.hide")],
+                ["shown", t("changes.supporting.show")],
+              ]}
+            />
+          ) : null}
+          {review.marked.length > 0 ? (
+            <>
+              <MenuSeparator />
+              <MenuItem onClick={() => setResetting(true)}>
+                <RotateCcwIcon aria-hidden="true" />
+                {t("changes.reset")}
+              </MenuItem>
+            </>
+          ) : null}
+        </MenuContent>
+      </Menu>
+      <ResetDialog review={review} open={resetting} onOpen={setResetting} />
+    </>
   );
 }
 

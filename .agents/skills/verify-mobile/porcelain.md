@@ -30,6 +30,7 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Briefing**: opens over the topic and says who wrote it and at which commit. Its buttons open a claim or cited lines,
   and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
+- **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
 - **Files**: `topic_monorepo` shows pinned folders, the ones this change touched and the rest folded. ⋯ on a row pins

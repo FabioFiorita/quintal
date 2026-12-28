@@ -49,6 +49,7 @@ export function useReview(scope: ChangeScope) {
     fold,
     problem: review.error,
     mark,
+    reset: () => mark(made.marked, false),
     finish: ({ inReview }: FileGroup) =>
       mark(
         inReview.filter(({ reviewed }) => !reviewed),

@@ -122,6 +122,7 @@ export function arrange(
   const matches = matcher(find);
   const isWanted = ({ reviewed, supporting }: ChangedFile) =>
     (shown === "all" || !reviewed) && (find !== "" || !hides || !supporting);
+  const hasCode = sorted.some((group) => inReviewOf(group, true).length > 0);
   const stays = (file: ChangedFile) => matches(file.path) && (file.path === open || isWanted(file));
   return sorted.flatMap((group) => {
     const { key, title, summary, core, repeats } = group;
@@ -151,7 +152,7 @@ export function arrange(
           part(
             "supporting",
             files.filter(({ supporting }) => supporting),
-            false,
+            hasCode,
           ),
         ];
     return {
