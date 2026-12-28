@@ -1,12 +1,21 @@
 import type {
   AskHistory,
+  Changes,
+  ChangeScope,
   ClaimCheck,
   CreateProject,
   Decide,
+  ReviewFiles,
   SendToAgent,
   UpdateProject,
   WriteFile,
 } from "@porcelain/contracts";
+import {
+  changeCachedQuery,
+  refreshAfterLastChange,
+  restoreCachedQuery,
+  type CachedChange,
+} from "@quintal/api/client";
 import {
   useIsMutating,
   useMutationState,
@@ -32,7 +41,16 @@ const checking = (topicId: string) => ["check", topicId] as const;
 
 export const useAddProject = change((client) => ({
   mutationFn: (project: CreateProject) => client.addProject(project),
-  onSettled: refresh(keys.projects),
+  onSettled: refresh(keys.projects, keys.repositories),
+}));
+
+export const useFirstLook = change((client, projectId: string) => ({
+  mutationFn: async ({ title, question }: { title: string; question: AskHistory | undefined }) => {
+    const topic = await client.saveTopic({ projectId, slug: "first-look", title });
+    const answer = question && (await client.askHistory(topic.id, question));
+    return { topic, answer };
+  },
+  onSettled: refresh(keys.topics),
 }));
 
 export const useUpdateProject = change((client, projectId: string) => ({
@@ -68,6 +86,43 @@ export function useCheckProblem(topicId: string) {
   });
   return problems.at(-1) ?? undefined;
 }
+
+const reviewing = (topicId: string, scope: ChangeScope) => ["review", topicId, scope] as const;
+
+type Reviewed = Omit<ReviewFiles, "scope">;
+
+function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
+  const marked = new Set(files.map(({ path }) => path));
+  return {
+    ...changes,
+    files: changes.files.map((file) => (marked.has(file.path) ? { ...file, reviewed } : file)),
+  };
+}
+
+export const useReviewFiles = change((client, topicId: string, scope: ChangeScope) => ({
+  mutationKey: reviewing(topicId, scope),
+  mutationFn: (review: Reviewed) => client.reviewFiles(topicId, { ...review, scope }),
+  onMutate: (review: Reviewed, context: Refreshing) =>
+    changeCachedQuery<Changes>(context.client, keys.changes(topicId, scope), (known) =>
+      withReview(known, review),
+    ),
+  onError: (
+    _error: unknown,
+    _review: Reviewed,
+    made: CachedChange<Changes> | undefined,
+    context: Refreshing,
+  ) => restoreCachedQuery(context.client, keys.changes(topicId, scope), made),
+  onSettled: (
+    _data: unknown,
+    _error: unknown,
+    _review: Reviewed,
+    _made: unknown,
+    context: Refreshing,
+  ) =>
+    refreshAfterLastChange(context.client, reviewing(topicId, scope), () =>
+      context.client.invalidateQueries({ queryKey: keys.changes(topicId, scope) }),
+    ),
+}));
 
 export type Verdict = Omit<Decide, "headSha">;
 

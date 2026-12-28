@@ -42,7 +42,7 @@ export function CodeLine({
       data-line={number ?? undefined}
       data-tone={tone}
       className={cn(
-        "flex min-h-5 font-mono text-xs leading-5 wide:min-h-[22px] wide:text-sm wide:leading-[22px]",
+        "flex min-h-5 font-mono text-xs leading-5 wide:min-h-[21px] wide:text-code",
         scrolls && "bg-paper",
         backgrounds[tone],
       )}

@@ -25,6 +25,18 @@ async function bytesOnDisk(root: string, path: string) {
   }
 }
 
+export async function fingerprintOnDisk(root: string, path: string) {
+  try {
+    const { size, mtimeMs } = await lstat(await pathInside(root, path));
+    if (size > textLimit) return `${size}-${mtimeMs}`;
+    const bytes = await bytesOnDisk(root, path);
+    return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+  } catch (error) {
+    if (isAbsent(error) || error instanceof DaemonError) return "gone";
+    throw error;
+  }
+}
+
 export async function bytesAt(root: string, commit: string, path: string) {
   const entry = await git(root, ["ls-tree", "-l", "-z", commit, "--", checkedPath(path)]);
   const [, kind, blob = "", size] = /^\d+ (\w+) (\w+) +(\d+|-)\t/.exec(entry) ?? [];

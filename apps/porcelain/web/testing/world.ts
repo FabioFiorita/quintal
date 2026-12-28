@@ -19,6 +19,8 @@ import {
   mapsMain,
   reminderCommits,
   searchCommits,
+  smallMain,
+  tideMain,
   seatCommits,
   seatReword,
   seatUncommitted,
@@ -111,12 +113,23 @@ function repository(root: string) {
   return { root, write, commit, worktree, switchAway };
 }
 
-export async function startWorld({ folder, port }: { folder: string; port: string }) {
+const nearby = ["Ferry Signs", "Lighthouse Log", "Pier Cafe", "Tide Tables"];
+
+export async function startWorld({
+  folder,
+  port,
+  fresh,
+}: {
+  folder: string;
+  port: string;
+  fresh?: boolean;
+}) {
   const topicIds = new Map<string, string>();
   let answerId = "";
+  let projectId = "";
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    { ...agents, page: startPage },
+    { ...agents, page: startPage, machine: { name: "Studio", home: folder } },
   );
 
   async function startPage(request: Request) {
@@ -127,11 +140,15 @@ export async function startWorld({ folder, port }: { folder: string; port: strin
     const address = await point.open?.({
       answerId,
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
+      page: (path) => `${path}#token=${token}`,
+      projectId,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
     return new Response(null, {
       status: 302,
-      headers: address ? { location: address } : { location: "/", ...forget },
+      headers: address
+        ? { location: address }
+        : { location: `/topics/${topicIds.get("seat")}/claims`, ...forget },
     });
   }
 
@@ -169,6 +186,14 @@ export async function startWorld({ folder, port }: { folder: string; port: strin
       citations,
     })),
   });
+
+  const folderOf = (name: string) => join(folder, "code", name.toLowerCase().replace(" ", "-"));
+  for (const name of nearby) {
+    const { root, commit } = repository(folderOf(name));
+    commit(root, name === "Tide Tables" ? tideMain : smallMain(name));
+  }
+  if (fresh) return { url, token, stop };
+  projectId = await project("Tide Tables", folderOf("Tide Tables"), "local_only");
 
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);

@@ -13,6 +13,7 @@ export {
   useMachine,
   useMedia,
   useProjects,
+  useRepositories,
   useTopic,
   useTopics,
   useTree,

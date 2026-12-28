@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useLanguage } from "@/language.tsx";
 import { reveal } from "@/ui/reveal.ts";
 import { usePlace } from "./place.ts";
@@ -14,11 +15,14 @@ const otherTab =
 
 export function ViewTabs() {
   const { t } = useLanguage();
+  const isSample = usePlace().topicId === sampleTopicId;
   return (
-    <div className="flex h-11 shrink-0 items-stretch gap-3 overflow-x-auto border-b px-3.5 [scrollbar-width:none] wide:justify-between wide:gap-4 wide:px-5">
-      <Group label={t("view.review")} views={review} />
+    <div
+      className={`flex h-11 shrink-0 items-stretch gap-3 overflow-x-auto border-b px-3.5 [scrollbar-width:none] wide:gap-4 wide:px-5 ${isSample ? "" : "wide:justify-between"}`}
+    >
+      <Group label={t("view.review")} views={isSample ? ["claims"] : review} />
       <span aria-hidden="true" className="my-3 w-px shrink-0 bg-edge" />
-      <Group label={t("view.code")} views={code} />
+      <Group label={t("view.code")} views={isSample ? ["changes"] : code} />
     </div>
   );
 }

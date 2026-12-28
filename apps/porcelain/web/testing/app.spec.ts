@@ -10,7 +10,9 @@ import { startWorld } from "./world.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "porcelain-web-"));
 let browser: Browser;
-let world: Awaited<ReturnType<typeof startWorld>>;
+type World = Awaited<ReturnType<typeof startWorld>>;
+let world: World;
+let fresh: World;
 
 beforeAll(async () => {
   const outDir = join(folder, "web");
@@ -20,21 +22,23 @@ beforeAll(async () => {
     build: { outDir, emptyOutDir: true, reportCompressedSize: false },
   });
   process.env.PORCELAIN_WEB_DIR = outDir;
-  [browser, world] = await Promise.all([
+  [browser, world, fresh] = await Promise.all([
     chromium.launch(),
     startWorld({ folder: join(folder, "world"), port: "0" }),
+    startWorld({ folder: join(folder, "fresh"), port: "0", fresh: true }),
   ]);
 });
 
 afterAll(async () => {
   await browser.close();
   world.stop();
+  fresh.stop();
   rmSync(folder, { recursive: true, force: true });
 });
 
-async function openPage(path: string) {
+async function openPage(path: string, { url } = world) {
   const context = await browser.newContext({
-    baseURL: world.url,
+    baseURL: url,
     locale: "en-US",
     viewport: { width: 1440, height: 900 },
   });
@@ -55,7 +59,7 @@ const { pairing: _pairing, ...connected } = startingPoints;
 
 test.for(Object.keys(connected))("%s opens without an error", async (name) => {
   const { page, problems } = await openPage(`/start/${name}`);
-  await page.getByRole("complementary", { name: "Proof" }).waitFor();
+  await page.getByRole("main").waitFor();
   await page.waitForLoadState("load");
   expect(problems).toEqual([]);
 });
@@ -170,7 +174,7 @@ test("split code never wraps, and both sides scroll sideways together", async ()
   const heights = await page
     .locator("[data-half] [data-tone]")
     .evaluateAll((lines) => [...new Set(lines.map((line) => line.getBoundingClientRect().height))]);
-  expect(heights).toEqual([22]);
+  expect(heights).toEqual([21]);
 });
 
 test("a project that couldn't leave the cloud still says Synced, and can try again", async () => {
@@ -187,4 +191,71 @@ test("a project that couldn't leave the cloud still says Synced, and can try aga
   await page.getByRole("button", { name: "Try again" }).click();
   await page.getByRole("radio", { name: /^Local only/, checked: true }).waitFor();
   expect(await page.getByText("This project is still synced.").count()).toBe(0);
+});
+
+test("a first visit goes from the sample's false claim to an answer about real code", async () => {
+  const { page, problems } = await openPage("/", fresh);
+  await page.getByText("One of these claims is wrong").waitFor();
+  await page.getByText("saves the refund after the bank has paid").waitFor();
+  await page.getByRole("button", { name: "Check it" }).click();
+  await page.getByText("so the bank pays twice").waitFor();
+  await page.getByRole("button", { name: "Reject" }).click();
+  await page.getByRole("button", { name: "Reject claim" }).click();
+  await page.getByRole("link", { name: "Choose a repository" }).click();
+
+  await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);
+  await page.getByRole("button", { name: "Connect" }).click();
+  await page.getByRole("button", { name: /tide-tables/ }).click();
+  await page.getByLabel("Name").fill("Tide Tables");
+  await page.getByRole("button", { name: "Add project" }).click();
+
+  await page.getByRole("button", { name: "How does this project start up?" }).click();
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await page.getByText("The tides come from the gauge in that harbor.").waitFor();
+  await page.getByRole("button", { name: "Tide Tables: Local only" }).first().waitFor();
+  expect(new URL(page.url()).pathname).toMatch(/^\/topics\/[\w-]+\/history$/);
+  expect(problems.filter((problem) => !problem.includes("401"))).toEqual([]);
+
+  await page.goto("/");
+  await page.getByRole("heading", { name: "First look at Tide Tables" }).waitFor();
+});
+
+test("theme, language and where a project is kept stay after a reload", async () => {
+  const { page } = await openPage("/start/settings");
+  const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
+  expect(await isDark()).toBe(false);
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await page
+    .getByRole("group", { name: "Where Tide Tables is kept" })
+    .getByRole("button", { name: "Synced" })
+    .click();
+  await page.getByRole("button", { name: "Tide Tables: Synced" }).waitFor();
+  await page.getByRole("button", { name: "Português (Brasil)" }).click();
+  await page.getByRole("heading", { name: "Ajustes" }).waitFor();
+  await page.reload();
+  await page.getByRole("heading", { name: "Ajustes" }).waitFor();
+  expect(await isDark()).toBe(true);
+  expect(await page.locator("html").getAttribute("lang")).toBe("pt-BR");
+  await page
+    .getByRole("group", { name: "Onde Tide Tables fica" })
+    .getByRole("button", { name: "Sincronizado", pressed: true })
+    .waitFor();
+});
+
+test("each reviewed file brings the count down to zero, and it stays there", async () => {
+  const { page } = await openPage("/start/changes");
+  await page.getByText("6 files left to review").waitFor();
+  await page.keyboard.press("r");
+  await page.getByText("5 files left to review").waitFor();
+  await page.getByRole("button", { name: /^hold\.ts/ }).waitFor();
+  await page.getByRole("checkbox", { name: "All reviewed: Nobody is charged twice" }).click();
+  await page.getByText("3 files left to review").waitFor();
+  for (const left of ["2 files left to review", "1 file left to review"]) {
+    await page.getByRole("button", { name: "Mark reviewed" }).click();
+    await page.getByText(left).waitFor();
+  }
+  await page.getByRole("button", { name: "Mark reviewed" }).click();
+  await page.getByText("Every file is reviewed").first().waitFor();
+  await page.reload();
+  await page.getByText("6 of 6 reviewed").waitFor();
 });

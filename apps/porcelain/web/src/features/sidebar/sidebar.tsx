@@ -3,15 +3,14 @@ import type { ListedTopic, Project } from "@porcelain/contracts";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
+import { AddProject } from "@/features/projects/add-project.tsx";
+import { ProjectSync } from "@/features/projects/project-sync.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
-import { IconButton } from "@/ui/button.tsx";
-import { GitPullRequestIcon, PlusIcon } from "@/ui/icons.ts";
+import { Button, IconButton } from "@/ui/button.tsx";
+import { GitPullRequestIcon, PlusIcon, SettingsIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
-import { AddProject } from "./add-project.tsx";
-import { DisconnectButton } from "./disconnect-button.tsx";
-import { ProjectSync } from "./project-sync.tsx";
 
 export function Sidebar({ onOpenTopic, action }: { onOpenTopic?: () => void; action?: ReactNode }) {
   const { t } = useLanguage();
@@ -34,7 +33,10 @@ export function Sidebar({ onOpenTopic, action }: { onOpenTopic?: () => void; act
         <Loaded query={useProjects()}>
           {(projects) =>
             projects.length === 0 ? (
-              <p className="px-2 py-3 text-muted-foreground">{t("sidebar.none")}</p>
+              <div className="flex flex-col items-start gap-3 px-2 py-3">
+                <p className="text-muted-foreground">{t("sidebar.none")}</p>
+                <Button render={<Link to="/welcome" />}>{t("welcome.repository")}</Button>
+              </div>
             ) : (
               projects.map((project) => (
                 <ProjectTopics
@@ -48,7 +50,7 @@ export function Sidebar({ onOpenTopic, action }: { onOpenTopic?: () => void; act
           }
         </Loaded>
       </nav>
-      <Machine />
+      <Machine onOpen={onOpenTopic} />
       <AddProject open={adding} onClose={() => setAdding(false)} />
     </div>
   );
@@ -76,7 +78,13 @@ function ProjectTopics({
         <ProjectSync project={project} quiet />
       </div>
       {topics.length === 0 ? (
-        <p className="px-2 text-xs text-muted-foreground">{t("sidebar.noTopics")}</p>
+        <Link
+          to="/welcome"
+          search={{ step: "question", project: project.id }}
+          className="block rounded-lg px-2 py-1.5 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground"
+        >
+          {t("home.ask")}
+        </Link>
       ) : (
         <ul className="flex flex-col gap-0.5">
           {topics.map((topic) => (
@@ -132,7 +140,7 @@ function TopicLink({
   );
 }
 
-function Machine() {
+function Machine({ onOpen }: { onOpen: (() => void) | undefined }) {
   const { t } = useLanguage();
   const { data: machine } = useMachine();
   return (
@@ -144,7 +152,9 @@ function Machine() {
       <span className="wide:hidden">
         <ThemeMenu />
       </span>
-      <DisconnectButton />
+      <IconButton label={t("view.settings")} render={<Link to="/settings" />} onClick={onOpen}>
+        <SettingsIcon />
+      </IconButton>
     </div>
   );
 }

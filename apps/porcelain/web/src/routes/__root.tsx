@@ -1,16 +1,42 @@
+import { useLiveUpdates } from "@porcelain/client";
 import { useMediaQuery } from "@quintal/ui/web";
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { createRootRouteWithContext, Outlet, useLocation, useParams } from "@tanstack/react-router";
+import { Gate } from "@/features/pairing/gate.tsx";
+import { PairScreen } from "@/features/pairing/pair-screen.tsx";
+import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { SampleRoom } from "@/features/sample/sample-room.tsx";
 import { sidebarFits } from "@/features/sidebar/sidebar-button.tsx";
 import { Sidebar } from "@/features/sidebar/sidebar.tsx";
-import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
 
-export const Route = createRootRoute({
-  component: Shell,
+export const Route = createRootRouteWithContext<{ linkRefused: boolean }>()({
+  component: Root,
   errorComponent: ErrorPage,
   notFoundComponent: NotFoundPage,
 });
 
+function Root() {
+  const { linkRefused } = Route.useRouteContext();
+  const { topicId } = useParams({ strict: false });
+  const { pathname } = useLocation();
+  if (topicId === sampleTopicId) {
+    return (
+      <SampleRoom>
+        <Outlet />
+      </SampleRoom>
+    );
+  }
+  if (pathname === "/welcome") return <Outlet />;
+  return (
+    <Gate stranger={<PairScreen linkRefused={linkRefused} />}>
+      <Shell />
+    </Gate>
+  );
+}
+
 function Shell() {
+  useLiveUpdates(useQueryClient());
   const fits = useMediaQuery(sidebarFits);
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
@@ -19,7 +45,7 @@ function Shell() {
           <Sidebar />
         </div>
       ) : null}
-      <div className="h-full flex-1">
+      <div className="h-full flex-1 wide:pl-2 desk:pl-0">
         <Outlet />
       </div>
     </div>

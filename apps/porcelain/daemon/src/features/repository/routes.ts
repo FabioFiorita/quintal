@@ -12,6 +12,7 @@ import {
   fileSchema,
   gitActionSchema,
   repoFileSchema,
+  reviewFilesSchema,
   treeSchema,
   writeFileSchema,
 } from "@porcelain/contracts";
@@ -28,6 +29,7 @@ import {
   logOf,
   pullTopic,
   pushTopic,
+  reviewFiles,
   treeOf,
 } from "./repository.ts";
 
@@ -39,6 +41,15 @@ const changes = createRoute({
   path: "/topics/{topicId}/changes",
   request: { params: topicParams, query: z.object({ scope: changeScopeSchema }) },
   responses: { ...answer("The changed files, grouped by claim", changesSchema), ...reading },
+});
+
+const review = createRoute({
+  method: "put",
+  path: "/topics/{topicId}/changes/reviewed",
+  description:
+    "Marks files as reviewed, or takes the mark back. A mark covers the change with that fingerprint, so a file that changes again waits for review.",
+  request: { params: topicParams, body: jsonBody(reviewFilesSchema) },
+  responses: { 204: { description: "Marked" }, ...errors(400, 401, 404) },
 });
 
 const diff = createRoute({
@@ -139,6 +150,10 @@ export const repositoryRoutes = daemonRoutes()
     const { topicId } = context.req.valid("param");
     const { scope } = context.req.valid("query");
     return context.json(await changesOf(context.env, topicId, scope), 200);
+  })
+  .openapi(review, (context) => {
+    reviewFiles(context.env, context.req.valid("param").topicId, context.req.valid("json"));
+    return context.body(null, 204);
   })
   .openapi(diff, async (context) => {
     const { topicId } = context.req.valid("param");

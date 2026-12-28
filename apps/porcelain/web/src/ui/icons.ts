@@ -1,4 +1,5 @@
 export {
+  ArrowRightIcon,
   ArrowDownIcon as PullIcon,
   ArrowUpIcon as PushIcon,
   CheckIcon,
@@ -23,6 +24,7 @@ export {
   PlusIcon,
   RefreshCwIcon,
   SendIcon,
+  SettingsIcon,
   SunIcon,
   TimerIcon,
   Trash2Icon as DiscardIcon,

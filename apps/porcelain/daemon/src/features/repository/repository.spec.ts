@@ -45,6 +45,30 @@ describe("reading a change", () => {
     expect(working.files.map(({ path }) => path)).toEqual(["docs/new file.md"]);
   });
 
+  test("a reviewed file waits again once it changes, and not when the same text is committed", async () => {
+    const { read, change, write, commit } = await reviewed();
+    write("docs/new.md", "one\n");
+    const waiting = async () => {
+      const { files } = changesSchema.parse(await read("/changes"));
+      return files.filter((file) => !file.reviewed).map(({ path }) => path);
+    };
+    const mark = async (isReviewed: boolean) => {
+      const { files } = changesSchema.parse(await read("/changes"));
+      const marked = files.map(({ path, fingerprint }) => ({ path, fingerprint }));
+      const body = { scope: "topic", reviewed: isReviewed, files: marked };
+      expect((await change("PUT", "/changes/reviewed", body)).status).toBe(204);
+    };
+    expect(await waiting()).toEqual(["docs/new.md", "src/retry.ts"]);
+    await mark(true);
+    expect(await waiting()).toEqual([]);
+    commit("Write the notes", { "docs/new.md": "one\n" });
+    expect(await waiting()).toEqual([]);
+    write("src/retry.ts", "export const limit = 4;\n");
+    expect(await waiting()).toEqual(["src/retry.ts"]);
+    await mark(false);
+    expect(await waiting()).toEqual(["docs/new.md", "src/retry.ts"]);
+  });
+
   test("gives one file's patch and its whole text on both sides, renamed or not", async () => {
     const { read, git } = await reviewed();
     git("mv", "src/retry.ts", "src/again.ts");
@@ -71,7 +95,7 @@ describe("reading a change", () => {
     ]);
     for (const file of files) {
       const alone = fileDiffSchema.parse(await read(`/changes/file?path=${file.path}`));
-      expect(alone.file).toEqual(file);
+      expect(file).toMatchObject(alone.file);
     }
     expect(await read("/changes/file?path=docs")).toEqual({ error: "not_found" });
   });

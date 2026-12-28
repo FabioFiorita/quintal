@@ -50,3 +50,15 @@ export function treeOf(paths: readonly string[]): TreeNode[] {
 }
 
 export const isInside = (folder: string, path: string) => path.startsWith(`${folder}/`);
+
+export function foldersOf(paths: Iterable<string>): ReadonlySet<string> {
+  const folders = new Set<string>();
+  for (const path of paths) {
+    let cut = path.lastIndexOf("/");
+    while (cut > 0 && !folders.has(path.slice(0, cut))) {
+      folders.add(path.slice(0, cut));
+      cut = path.lastIndexOf("/", cut - 1);
+    }
+  }
+  return folders;
+}

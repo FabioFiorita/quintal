@@ -101,11 +101,11 @@ function readFile(source: string): FilePatch {
   };
 }
 
+export const filesIn = (patch: string) =>
+  patch.split(/^(?=diff --git )/m).filter((source) => source.startsWith("diff --git "));
+
 export function parsePatch(patch: string): FilePatch[] {
-  return patch
-    .split(/^(?=diff --git )/m)
-    .filter((source) => source.startsWith("diff --git "))
-    .map(readFile);
+  return filesIn(patch).map(readFile);
 }
 
 function plainRows(lines: readonly string[], from: number, to: number, shift: number): DiffRow[] {

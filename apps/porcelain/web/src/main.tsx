@@ -1,6 +1,5 @@
 import "./no-eval.ts";
 import { createPorcelainClient, createPorcelainQueries } from "@porcelain/client";
-import { pickLocale } from "@quintal/i18n/locales";
 import { createRoot } from "react-dom/client";
 import { PorcelainWeb } from "./app.tsx";
 import { startAppearance } from "./appearance.ts";
@@ -28,15 +27,8 @@ const linkRefused =
     () => true,
   ));
 
-const locale = pickLocale(navigator.languages);
-document.documentElement.lang = locale;
 const root = document.getElementById("root");
 if (!root) throw new Error("Porcelain needs a root element.");
 createRoot(root).render(
-  <PorcelainWeb
-    client={client}
-    queries={createPorcelainQueries()}
-    locale={locale}
-    linkRefused={linkRefused}
-  />,
+  <PorcelainWeb client={client} queries={createPorcelainQueries()} linkRefused={linkRefused} />,
 );

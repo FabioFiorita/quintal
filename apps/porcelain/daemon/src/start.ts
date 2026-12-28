@@ -1,3 +1,4 @@
+import { homedir, hostname as machineName } from "node:os";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
@@ -19,7 +20,9 @@ import { lastKnownHead } from "./features/topics/head.ts";
 import { webPage } from "./features/web/web-page.ts";
 import { openStore } from "./store.ts";
 
-export interface Replacements extends Partial<Pick<DaemonContext, "askChecker" | "deliver">> {
+export interface Replacements extends Partial<
+  Pick<DaemonContext, "askChecker" | "deliver" | "machine">
+> {
   page?: (request: Request) => Promise<Response | undefined>;
 }
 
@@ -27,7 +30,7 @@ const everyAddress = new Set(["0.0.0.0", "::"]);
 
 export async function startDaemon(
   options: { host?: string; port?: string; dataDir?: string },
-  { page, ...agents }: Replacements = {},
+  { page, ...replaced }: Replacements = {},
 ) {
   const { hostname, port } = listenOptions(options);
   const dataDir = openDataDir(options.dataDir ?? process.env.PORCELAIN_DATA_DIR);
@@ -46,7 +49,8 @@ export async function startDaemon(
     cloud: cloud && createCloud(cloud),
     token,
     now,
-    ...agents,
+    machine: { name: machineName(), home: homedir() },
+    ...replaced,
   };
   const app = createDaemonApp();
   const listening = Promise.withResolvers<number>();

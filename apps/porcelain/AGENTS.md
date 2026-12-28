@@ -32,6 +32,9 @@ and the decisions go back to the agent that built the change.
 
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
   [made-up repositories](web/testing/world.ts). The web tests and the verify-web skill open the same ones.
+- **A first visit starts with a [sample review](web/src/features/sample/sample-client.ts)** that needs no machine: the
+  topic page with a client that answers from memory, and one false claim to catch. A machine that has projects
+  skips it.
 - **Phase 2 is the Mac app.** Its setting for the Mac's own daemon has three modes: **Off**, where the Mac only views
   other machines (the default), **While the app is open**, and **Always on**, a background service that starts with
   the Mac.
@@ -57,6 +60,10 @@ and the decisions go back to the agent that built the change.
   `requireOwnBranch` in [workspace.ts](daemon/src/git/workspace.ts), which refuse.
 - An approval covers the code the person saw. A commit to a cited file marks it `outdated`, and it is never sent
   until it is given again.
+- A reviewed file is marked with the fingerprint Git gives its text, so it waits again when the text changes and
+  stays reviewed when the same text is committed. The marks never leave the machine.
+- The [list of nearby repositories](daemon/src/features/projects/nearby.ts) names every repository in the person's
+  home folder. A test world points `machine.home` at its own folder, so no real name reaches a screenshot.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,

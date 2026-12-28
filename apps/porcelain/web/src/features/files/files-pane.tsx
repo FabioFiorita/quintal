@@ -6,6 +6,7 @@ import { nameOf } from "@/features/claims/status-words.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import { matcher } from "@/ui/matcher.pure.ts";
 import { FileRow, FileTree, type FileChange } from "@/ui/file-tree.tsx";
 
 const mostFound = 200;
@@ -23,7 +24,6 @@ export function FilesPane() {
   const [search, setSearch] = useState("");
   const { data: changed } = useChanges(topicId, "topic");
   const changes = new Map(changed?.files.map((file) => [file.path, changeOf(file)]));
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   const open = (path: string) => show({ path });
   return (
     <div className="flex h-full flex-col">
@@ -40,7 +40,7 @@ export function FilesPane() {
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 wide:p-3">
         <Loaded query={useTree(topicId)}>
           {(paths) => {
-            if (words.length === 0) {
+            if (search.trim() === "") {
               return (
                 <FileTree
                   label={t("view.files")}
@@ -51,9 +51,7 @@ export function FilesPane() {
                 />
               );
             }
-            const found = paths.filter((path) =>
-              words.every((word) => path.toLowerCase().includes(word)),
-            );
+            const found = paths.filter(matcher(search));
             if (found.length === 0) {
               return <p className="px-3 py-2 text-muted-foreground">{t("files.notFound")}</p>;
             }

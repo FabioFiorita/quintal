@@ -6,7 +6,7 @@ import { IconButton } from "@/ui/button.tsx";
 import { MonitorIcon, MoonIcon, SunIcon } from "@/ui/icons.ts";
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
 
-const names: Record<Theme, TranslationKey> = {
+export const themeNames: Record<Theme, TranslationKey> = {
   system: "theme.system",
   light: "theme.light",
   dark: "theme.dark",
@@ -35,7 +35,7 @@ export function ThemeMenu() {
             return (
               <MenuRadioItem key={one} value={one}>
                 <Icon aria-hidden="true" />
-                {t(names[one])}
+                {t(themeNames[one])}
               </MenuRadioItem>
             );
           })}

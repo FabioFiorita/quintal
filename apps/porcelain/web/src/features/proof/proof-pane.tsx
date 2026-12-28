@@ -1,6 +1,8 @@
-import { useChanges, useHistory, useLog } from "@porcelain/client";
+import { useHistory, useLog } from "@porcelain/client";
 import type { Claim, TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
+import { ReviewBar } from "@/features/changes/review-bar.tsx";
+import { useReview } from "@/features/changes/use-review.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { FileProof } from "@/features/files/file-proof.tsx";
 import { usePlace } from "@/features/topic/place.ts";
@@ -106,14 +108,11 @@ function ChosenEvidence({ detail }: { detail: TopicDetail }) {
 
 function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
-  const { topicId, place } = usePlace();
-  const scope = place.scope ?? "topic";
-  const { data: changes } = useChanges(topicId, scope);
-  if (!changes) return null;
-  const path = place.path ?? changes.groups[0]?.paths[0];
-  const file = changes.files.find((changed) => changed.path === path);
+  const review = useReview();
+  const { query, scope, open: file } = review;
+  if (!query.data) return null;
   if (!file) return <Quiet title={t("changes.none")} />;
-  const group = changes.groups.find(({ paths }) => paths.includes(file.path));
+  const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   return (
     <Shell
@@ -130,9 +129,10 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
           <LineCounts {...file} />
           <LayoutChoice />
         </PathLine>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <FileDiff scope={scope} path={file.path} />
         </div>
+        <ReviewBar review={review} />
       </div>
     </Shell>
   );

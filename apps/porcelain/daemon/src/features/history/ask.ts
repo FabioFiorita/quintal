@@ -48,7 +48,9 @@ async function commitsAbout(root: string, topic: Topic, question: string) {
       ? commitLog(root, topic.headSha, { limit: commitsShown, words: searched })
       : { commits: [] },
   ]);
-  const found = [...matching.commits, ...own.commits];
+  const latest =
+    own.commits.length > 0 ? own : await commitLog(root, topic.headSha, { limit: commitsShown });
+  const found = [...matching.commits, ...latest.commits];
   return [...new Map(found.map((commit) => [commit.sha, commit])).values()];
 }
 

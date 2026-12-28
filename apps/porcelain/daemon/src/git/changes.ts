@@ -1,6 +1,12 @@
-import { linesOf, type ChangedFile, type ChangeScope, type FileDiff } from "@porcelain/contracts";
+import {
+  linesOf,
+  type ChangedFile,
+  type ChangeScope,
+  type FileChange,
+  type FileDiff,
+} from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
-import { bytesAt, bytesIn, isBinary } from "./files.ts";
+import { bytesAt, bytesIn, fingerprintOnDisk, isBinary } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
 import { checkedPath } from "./paths.ts";
 import { mergeBase, type Workspace } from "./workspace.ts";
@@ -15,18 +21,24 @@ export const diffOptions = [
 ];
 export const patchLimit = 4 * 1024 * 1024;
 
-const statusOf: Record<string, ChangedFile["status"]> = {
+const statusOf: Record<string, FileChange["status"]> = {
   A: "added",
   C: "added",
   D: "deleted",
   R: "renamed",
 };
 
+interface Blobs {
+  before: string;
+  after: string;
+}
+
 function parseStatuses(output: string) {
   const fields = nulSeparated(output);
-  const files: Pick<ChangedFile, "path" | "oldPath" | "status">[] = [];
+  const files: (Pick<FileChange, "path" | "oldPath" | "status"> & Blobs)[] = [];
   while (fields.length > 0) {
-    const letter = fields.shift()![0]!;
+    const [letters = "", after = "", before = ""] = fields.shift()!.split(" ").toReversed();
+    const letter = letters.charAt(0);
     const first = fields.shift() ?? "";
     const moved = letter === "R" || letter === "C";
     const path = moved ? (fields.shift() ?? "") : first;
@@ -34,13 +46,15 @@ function parseStatuses(output: string) {
       path,
       oldPath: letter === "R" ? first : null,
       status: statusOf[letter] ?? "modified",
+      before,
+      after,
     });
   }
   return files;
 }
 
 function parseCounts(output: string) {
-  const counts = new Map<string, Pick<ChangedFile, "additions" | "deletions" | "binary">>();
+  const counts = new Map<string, Pick<FileChange, "additions" | "deletions" | "binary">>();
   const fields = output.split("\0");
   while (fields.length > 0) {
     const [additions = "", deletions = "", path] = fields.shift()!.split("\t");
@@ -57,15 +71,25 @@ function parseCounts(output: string) {
 
 const noLines = { additions: 0, deletions: 0, binary: false };
 
-export function joinChanges(statuses: string, counts: string): ChangedFile[] {
+export function joinChanges(statuses: string, counts: string): FileChange[] {
   const countsOf = parseCounts(counts);
-  return parseStatuses(statuses).map((file) => ({
-    ...file,
-    ...(countsOf.get(file.path) ?? noLines),
+  return parseStatuses(statuses).map(({ path, oldPath, status }) => ({
+    path,
+    oldPath,
+    status,
+    ...(countsOf.get(path) ?? noLines),
   }));
 }
 
-async function untrackedFiles(workspace: Workspace, only?: string): Promise<ChangedFile[]> {
+const unstored: Blobs = { before: "0".repeat(40), after: "0".repeat(40) };
+const notStored = /^0+$/;
+
+async function fingerprintOf({ root }: Workspace, path: string, { before, after }: Blobs) {
+  const now = notStored.test(after) ? await fingerprintOnDisk(root, path) : after;
+  return `${before.slice(0, 16)}-${now.slice(0, 32)}`;
+}
+
+async function untrackedFiles(workspace: Workspace, only?: string): Promise<FileChange[]> {
   if (workspace.commit !== null) return [];
   const paths = nulSeparated(
     await git(workspace.root, [
@@ -123,7 +147,7 @@ const endsOf = ({ workspace, baseSha }: ChangeRange) =>
 
 const summaryOf = (
   range: ChangeRange,
-  format: "--name-status" | "--numstat",
+  format: "--name-status" | "--numstat" | "--raw",
   paths: readonly string[] = [],
 ) =>
   git(range.workspace.root, [
@@ -131,36 +155,47 @@ const summaryOf = (
     format,
     "-z",
     ...diffOptions,
+    ...(format === "--raw" ? ["--no-abbrev"] : []),
     ...endsOf(range),
     "--",
     ...paths,
   ]);
 
 export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
-  const [statuses, counts, untracked] = await Promise.all([
-    summaryOf(range, "--name-status"),
+  const [raw, counts, untracked] = await Promise.all([
+    summaryOf(range, "--raw"),
     summaryOf(range, "--numstat"),
     untrackedFiles(range.workspace),
   ]);
-  return [...joinChanges(statuses, counts), ...untracked].sort((a, b) =>
-    a.path < b.path ? -1 : 1,
+  const blobs = new Map(parseStatuses(raw).map((file) => [file.path, file]));
+  const files = await Promise.all(
+    [...joinChanges(raw, counts), ...untracked].map(async (file) => ({
+      ...file,
+      reviewed: false,
+      fingerprint: await fingerprintOf(
+        range.workspace,
+        file.path,
+        blobs.get(file.path) ?? unstored,
+      ),
+    })),
   );
+  return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
-async function changedFile(range: ChangeRange, path: string): Promise<ChangedFile | undefined> {
+async function changedFile(range: ChangeRange, path: string): Promise<FileChange | undefined> {
   const statusIn = async (paths: readonly string[]) =>
     parseStatuses(await summaryOf(range, "--name-status", paths)).find(
       (file) => file.path === path,
     );
   const alone = await statusIn([checkedPath(path)]);
   if (!alone) return (await untrackedFiles(range.workspace, path))[0];
-  const file = (alone.status === "added" && (await statusIn([]))) || alone;
-  const paths = file.oldPath === null ? [path] : [file.oldPath, path];
+  const { oldPath, status } = (alone.status === "added" && (await statusIn([]))) || alone;
+  const paths = oldPath === null ? [path] : [oldPath, path];
   const counts = parseCounts(await summaryOf(range, "--numstat", paths)).get(path);
-  return { ...file, ...(counts ?? noLines) };
+  return { path, oldPath, status, ...(counts ?? noLines) };
 }
 
-function patchOf(range: ChangeRange, { path, oldPath, status }: ChangedFile) {
+function patchOf(range: ChangeRange, { path, oldPath, status }: FileChange) {
   const { root } = range.workspace;
   if (status === "untracked") {
     const args = ["diff", "--no-index", ...diffOptions, "--", "/dev/null", path];

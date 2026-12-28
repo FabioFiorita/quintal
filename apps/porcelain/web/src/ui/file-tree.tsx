@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useState } from "react";
-import { isInside, treeOf, type TreeNode } from "./file-tree.pure.ts";
+import { foldersOf, isInside, treeOf, type TreeNode } from "./file-tree.pure.ts";
 import { ChevronRightIcon, FileIcon, FolderIcon, FolderOpenIcon } from "./icons.ts";
 
 export type FileChange = "added" | "modified" | "deleted";
@@ -26,8 +26,8 @@ export function FileTree({
   onSelect: (path: string) => void;
 }) {
   const [toggled, setToggled] = useState<ReadonlyMap<string, boolean>>(new Map());
-  const changed = [...changes.keys()];
-  const hasChange = (folder: string) => changed.some((path) => isInside(folder, path));
+  const changedFolders = foldersOf(changes.keys());
+  const hasChange = (folder: string) => changedFolders.has(folder);
   const isOpen = (folder: string) =>
     toggled.get(folder) ??
     ((selected !== undefined && isInside(folder, selected)) || hasChange(folder));

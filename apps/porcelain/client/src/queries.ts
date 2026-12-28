@@ -6,8 +6,10 @@ import { query, usePorcelainClient } from "./product.ts";
 export const keys = {
   machine: ["machine"],
   projects: ["projects"],
+  repositories: ["repositories"],
   topics: ["topics"],
   topic: (topicId: string) => ["topic", topicId] as const,
+  changes: (topicId: string, scope: ChangeScope) => ["topic", topicId, "changes", scope] as const,
 } as const;
 
 const never = { staleTime: Infinity } as const;
@@ -19,6 +21,15 @@ export const [, useProjects] = query(keys.projects, async (client) => {
   const { projects } = await client.projects();
   return projects;
 });
+
+export const [, useRepositories] = query(
+  keys.repositories,
+  async (client) => {
+    const { repositories } = await client.repositories();
+    return repositories;
+  },
+  always,
+);
 
 export const [, useTopics] = query(keys.topics, async (client) => {
   const { topics } = await client.topics();
@@ -37,7 +48,7 @@ export const [, useMedia] = query(
 );
 
 export const [, useChanges] = query(
-  (topicId: string, scope: ChangeScope) => [...keys.topic(topicId), "changes", scope] as const,
+  keys.changes,
   (client, _signal, topicId, scope) => client.changes(topicId, scope),
   always,
 );
@@ -45,7 +56,7 @@ export const [, useChanges] = query(
 export const [, useFileDiff] = query(
   (topicId: string, scope: ChangeScope, path: string) =>
     [...keys.topic(topicId), "diff", scope, path] as const,
-  (client, _signal, topicId, scope, path) => client.fileDiff(topicId, scope, path),
+  (client, signal, topicId, scope, path) => client.fileDiff(topicId, scope, path, signal),
   always,
 );
 

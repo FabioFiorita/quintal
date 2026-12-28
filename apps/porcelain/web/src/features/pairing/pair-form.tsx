@@ -1,0 +1,73 @@
+import { refusedWith, useConnect } from "@porcelain/client";
+import { TextField } from "@quintal/ui/web";
+import { useForm } from "@tanstack/react-form";
+import { keepToken, tokenFrom, usesCookie } from "@/connection.ts";
+import { Failure } from "@/features/loaded.tsx";
+import { useIntroduced } from "@/features/welcome/introduced.ts";
+import { useLanguage } from "@/language.tsx";
+import { Button } from "@/ui/button.tsx";
+import { Notice } from "@/ui/notice.tsx";
+
+export function PairForm({
+  linkRefused,
+  onConnected,
+}: {
+  linkRefused?: boolean;
+  onConnected?: () => void;
+}) {
+  const { t } = useLanguage();
+  const connect = useConnect();
+  const [, setIntroduced] = useIntroduced();
+  const form = useForm({
+    defaultValues: { token: "" },
+    onSubmit: ({ value }) => {
+      const token = tokenFrom(value.token);
+      connect.mutate(token, {
+        onSuccess: () => {
+          setIntroduced("yes");
+          onConnected?.();
+          if (usesCookie) return;
+          keepToken(token);
+          window.location.reload();
+        },
+      });
+    },
+  });
+  const refused = linkRefused || refusedWith(connect.error, "not_connected");
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        void form.handleSubmit();
+      }}
+      className="flex flex-col gap-4"
+    >
+      <form.Field name="token">
+        {(field) => (
+          <>
+            <TextField
+              label={t("pair.token")}
+              description={t("pair.where")}
+              type="code"
+              autoComplete="off"
+              focusOnMount
+              value={field.state.value}
+              onChange={field.handleChange}
+            />
+            {refused || connect.isError ? (
+              <Notice>{refused ? t("pair.refused") : <Failure error={connect.error} />}</Notice>
+            ) : null}
+            <Button
+              type="submit"
+              variant="default"
+              disabled={field.state.value.trim() === ""}
+              loading={connect.isPending}
+            >
+              {t("pair.connect")}
+            </Button>
+          </>
+        )}
+      </form.Field>
+    </form>
+  );
+}

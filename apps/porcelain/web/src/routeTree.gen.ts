@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as TopicsTopicIdViewRouteImport } from './routes/topics.$topicId.$view'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TopicsTopicIdViewRoute = TopicsTopicIdViewRouteImport.update({
@@ -25,27 +37,35 @@ const TopicsTopicIdViewRoute = TopicsTopicIdViewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/settings': typeof SettingsRoute
+  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/topics/$topicId/$view'
+  fullPaths: '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/topics/$topicId/$view'
-  id: '__root__' | '/' | '/topics/$topicId/$view'
+  to: '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
+  id: '__root__' | '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SettingsRoute: typeof SettingsRoute
+  WelcomeRoute: typeof WelcomeRoute
   TopicsTopicIdViewRoute: typeof TopicsTopicIdViewRoute
 }
 
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics/$topicId/$view': {
@@ -70,6 +104,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SettingsRoute: SettingsRoute,
+  WelcomeRoute: WelcomeRoute,
   TopicsTopicIdViewRoute: TopicsTopicIdViewRoute,
 }
 export const routeTree = rootRouteImport

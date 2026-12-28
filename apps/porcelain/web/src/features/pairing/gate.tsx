@@ -3,12 +3,11 @@ import type { ReactNode } from "react";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Lonely } from "./lonely.tsx";
-import { PairScreen } from "./pair-screen.tsx";
 
-export function Gate({ linkRefused, children }: { linkRefused: boolean; children: ReactNode }) {
+export function Gate({ stranger, children }: { stranger: ReactNode; children: ReactNode }) {
   const { t } = useLanguage();
   const { data, error, errorUpdateCount, isFetching, refetch } = useMachine();
-  if (refusedWith(error, "not_connected")) return <PairScreen linkRefused={linkRefused} />;
+  if (refusedWith(error, "not_connected")) return stranger;
   if (data) return children;
   if (errorUpdateCount === 0) return <div aria-busy="true" className="min-h-dvh bg-background" />;
   return (

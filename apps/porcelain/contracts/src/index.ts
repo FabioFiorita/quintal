@@ -13,10 +13,12 @@ export {
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   createProjectSchema,
+  nearbyRepositoriesSchema,
   projectSchema,
   projectsSchema,
   updateProjectSchema,
   type CreateProject,
+  type NearbyRepository,
   type Project,
   type UpdateProject,
 } from "./projects/schemas.ts";
@@ -92,6 +94,8 @@ export {
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
+  reviewFilesSchema,
+  reviewMarkSchema,
   treeSchema,
   writeFileSchema,
   type ChangedFile,
@@ -101,8 +105,11 @@ export {
   type Commit,
   type CommitDetail,
   type Discarded,
+  type FileChange,
   type FileDiff,
   type RepoFile,
+  type ReviewFiles,
+  type ReviewMark,
   type WriteFile,
 } from "./git/schemas.ts";
 export { linesOf } from "./git/lines.pure.ts";

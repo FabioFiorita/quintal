@@ -315,9 +315,34 @@ export const legendCommits: readonly Commit[] = [
   },
 ];
 
+export const tideMain: readonly Commit[] = [
+  {
+    message: "Show today's tides for one harbor",
+    files: {
+      "README.md": "# Tide Tables\n\nWhen the water comes and goes.\n",
+      "src/main.ts":
+        'import { tidesFor } from "./tides.ts";\n\nconst harbor = process.argv[2] ?? "north-pier";\n\nfor (const { at, meters } of await tidesFor(harbor)) {\n  console.log(`${at}  ${meters.toFixed(1)} m`);\n}\n',
+      "src/tides.ts":
+        "interface Tide {\n  readonly at: string;\n  readonly meters: number;\n}\n\nexport async function tidesFor(harbor: string): Promise<Tide[]> {\n  const response = await fetch(`https://tides.example.com/${harbor}`);\n  return response.json();\n}\n",
+    },
+  },
+  {
+    message:
+      "Read the tide from the harbor's own gauge\n\nThe forecast missed storm tides by up to 40 centimeters.",
+    files: {
+      "src/tides.ts":
+        "interface Tide {\n  readonly at: string;\n  readonly meters: number;\n}\n\nexport async function tidesFor(harbor: string): Promise<Tide[]> {\n  const response = await fetch(`https://gauges.example.com/${harbor}/today`);\n  return response.json();\n}\n",
+    },
+  },
+];
+
+export const smallMain = (name: string): readonly Commit[] => [
+  { message: `Start ${name}`, files: { "README.md": `# ${name}\n` } },
+];
+
 const texts = new Map(
-  [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits].flatMap(({ files }) =>
-    Object.entries(files),
+  [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits, ...tideMain].flatMap(
+    ({ files }) => Object.entries(files),
   ),
 );
 

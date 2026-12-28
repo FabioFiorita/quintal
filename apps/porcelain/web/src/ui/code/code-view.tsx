@@ -24,7 +24,7 @@ export function CodeView({
   return (
     <div className="py-2">
       {blocks.map(({ first, lines: block }) => (
-        <div key={first} className="[contain-intrinsic-size:auto_2200px] [content-visibility:auto]">
+        <div key={first} className="[contain-intrinsic-size:auto_2100px] [content-visibility:auto]">
           {block.map((text, index) => {
             const number = first + index + 1;
             return (

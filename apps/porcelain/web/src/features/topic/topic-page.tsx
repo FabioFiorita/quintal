@@ -10,6 +10,7 @@ import { FilesPane } from "@/features/files/files-pane.tsx";
 import { HistoryPane } from "@/features/history/history-pane.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { ProofPane } from "@/features/proof/proof-pane.tsx";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
 import { BranchNotice } from "./branch-notice.tsx";
@@ -59,7 +60,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
 
   return (
     <div className="flex h-full flex-col">
-      <TopicHeader detail={detail} />
+      {topicId === sampleTopicId ? null : <TopicHeader detail={detail} />}
       <BranchNotice topic={detail.topic} />
       <div className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
         {wide ? (

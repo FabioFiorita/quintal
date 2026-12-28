@@ -1,66 +1,22 @@
-import { refusedWith, useConnect } from "@porcelain/client";
-import { TextField } from "@quintal/ui/web";
-import { useForm } from "@tanstack/react-form";
-import { keepToken, tokenFrom, usesCookie } from "@/connection.ts";
-import { Failure } from "@/features/loaded.tsx";
+import { useLocation } from "@tanstack/react-router";
+import { SampleLink, ToSample } from "@/features/sample/sample-link.tsx";
+import { useIntroduced } from "@/features/welcome/introduced.ts";
 import { useLanguage } from "@/language.tsx";
-import { Button } from "@/ui/button.tsx";
-import { Notice } from "@/ui/notice.tsx";
 import { Lonely } from "./lonely.tsx";
+import { PairForm } from "./pair-form.tsx";
 
 export function PairScreen({ linkRefused }: { linkRefused: boolean }) {
   const { t } = useLanguage();
-  const connect = useConnect();
-  const form = useForm({
-    defaultValues: { token: "" },
-    onSubmit: ({ value }) => {
-      const token = tokenFrom(value.token);
-      connect.mutate(token, {
-        onSuccess: () => {
-          if (usesCookie) return;
-          keepToken(token);
-          window.location.reload();
-        },
-      });
-    },
-  });
-  const refused = linkRefused || refusedWith(connect.error, "not_connected");
+  const [introduced] = useIntroduced();
+  const { pathname } = useLocation();
+  if (pathname === "/" && introduced === "no" && !linkRefused) return <ToSample />;
   return (
     <Lonely title={t("pair.title")} body={t("pair.body")}>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void form.handleSubmit();
-        }}
-        className="flex flex-col gap-4"
-      >
-        <form.Field name="token">
-          {(field) => (
-            <>
-              <TextField
-                label={t("pair.token")}
-                type="code"
-                autoComplete="off"
-                focusOnMount
-                value={field.state.value}
-                onChange={field.handleChange}
-              />
-              {refused || connect.isError ? (
-                <Notice>{refused ? t("pair.refused") : <Failure error={connect.error} />}</Notice>
-              ) : null}
-              <Button
-                type="submit"
-                variant="default"
-                disabled={field.state.value.trim() === ""}
-                loading={connect.isPending}
-              >
-                {t("pair.connect")}
-              </Button>
-            </>
-          )}
-        </form.Field>
-      </form>
-      <p className="mt-8 border-t pt-5 text-muted-foreground">{t("pair.where")}</p>
+      <PairForm linkRefused={linkRefused} />
+      <p className="mt-6 border-t pt-4 text-muted-foreground">
+        {t("pair.new")}{" "}
+        <SampleLink className="font-medium text-foreground underline underline-offset-4" />
+      </p>
     </Lonely>
   );
 }

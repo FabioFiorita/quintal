@@ -151,14 +151,32 @@ export const mapsClaims: readonly Verdict[] = [
 
 const every = [...seatClaims, ...searchClaims, ...mapsClaims];
 
+const shaOf = (prompt: string, subject: string) =>
+  prompt
+    .split("\n")
+    .flatMap((line, index, all) => (all[index + 1] === subject ? [line.split(" ")[0]] : []))[0];
+
+const tideAnswer = (prompt: string) => ({
+  how: [
+    "It takes the harbor's name from the command line and prints one line for each tide. [[f1]]",
+    "The tides come from the gauge in that harbor. [[f2]]",
+  ],
+  why: ["The gauge replaced a forecast that missed storm tides by up to 40 centimeters. [[c1]]"],
+  unknown: [],
+  commits: [
+    { mark: "c1", sha: shaOf(prompt, "Read the tide from the harbor's own gauge"), note: "" },
+  ],
+  files: [
+    { mark: "f1", ...lines("src/main.ts", "const harbor", "}", "Where it starts.") },
+    { mark: "f2", ...lines("src/tides.ts", "const response", "return", "One request a day.") },
+  ],
+});
+
 function answerFor(prompt: string) {
   const claim = every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
   if (claim) return claim;
   if (!prompt.startsWith("Answer a question")) return undefined;
-  const sha = (subject: string) =>
-    prompt
-      .split("\n")
-      .flatMap((line, index, all) => (all[index + 1] === subject ? [line.split(" ")[0]] : []))[0];
+  if (prompt.includes("harbor's own gauge")) return tideAnswer(prompt);
   return {
     how: [
       "Checkout holds the seat for two more minutes, then charges the card up to three times. [[f1]]",
@@ -170,8 +188,8 @@ function answerFor(prompt: string) {
     ],
     unknown: ["Nothing says why the hold is two minutes and not longer."],
     commits: [
-      { mark: "c1", sha: sha("Hold the seat while the payment retries"), note: "" },
-      { mark: "c2", sha: sha("Retry only what a second attempt can fix"), note: "" },
+      { mark: "c1", sha: shaOf(prompt, "Hold the seat while the payment retries"), note: "" },
+      { mark: "c2", sha: shaOf(prompt, "Retry only what a second attempt can fix"), note: "" },
     ],
     files: [
       { mark: "f1", ...seatClaims[0]!.citations[0]! },

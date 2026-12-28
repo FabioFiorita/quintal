@@ -1,4 +1,4 @@
-import type { Changes, ChangeScope, Topic, WriteFile } from "@porcelain/contracts";
+import type { Changes, ChangeScope, ReviewFiles, Topic, WriteFile } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { commit, discard, pull, push } from "../../git/actions.ts";
 import { changedFiles, fileDiff, rangeOf } from "../../git/changes.ts";
@@ -20,9 +20,32 @@ export async function changesOf(
 ): Promise<Changes> {
   const { topic, workspace } = await placeOf(context, topicId);
   const range = await rangeOf(workspace, topic, scope);
-  const files = await changedFiles(range);
+  const marks = new Map(
+    context.store.reviewed
+      .list(topicId)
+      .filter((mark) => mark.scope === scope)
+      .map(({ path, fingerprint }) => [path, fingerprint]),
+  );
+  const files = (await changedFiles(range)).map((file) => ({
+    ...file,
+    reviewed: marks.get(file.path) === file.fingerprint,
+  }));
   const groups = groupChanges(files, context.store.claims.list(topicId));
   return { scope, baseSha: range.baseSha, headSha: topic.headSha, files, groups };
+}
+
+export function reviewFiles(
+  { store }: DaemonContext,
+  topicId: string,
+  { scope, reviewed, files }: ReviewFiles,
+) {
+  store.changeTopic(topicId, () => {
+    for (const { path, fingerprint } of files) {
+      const id = `${scope} ${path}`;
+      if (reviewed) store.reviewed.save(topicId, id, 0, { scope, path, fingerprint });
+      else store.reviewed.remove(topicId, id);
+    }
+  });
 }
 
 export async function fileDiffOf(

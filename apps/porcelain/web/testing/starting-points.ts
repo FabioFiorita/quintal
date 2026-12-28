@@ -4,13 +4,40 @@ type Topic = "seat" | "search" | "reminders" | "maps" | "legend";
 
 export interface Ready {
   readonly answerId: string;
+  readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
+  readonly page: (path: string) => string;
 }
 
 const review = "Review";
 const code = "Code and Git";
+const firstTime = "First time";
 
 export const startingPoints = {
+  onboarding_try: {
+    group: firstTime,
+    label: "Try a review",
+    look: "A made-up change with one false claim to catch. It needs no machine.",
+    open: async ({ page }) => page("/topics/sample/claims?claim=once"),
+  },
+  onboarding_repository: {
+    group: firstTime,
+    label: "Choose a repository",
+    look: "The repositories on the machine that aren't projects yet, added as local only.",
+    open: async ({ page }) => page("/welcome?step=repository"),
+  },
+  onboarding_question: {
+    group: firstTime,
+    label: "Ask a first question",
+    look: "A project with no topic yet, and questions to start with.",
+    open: async ({ page, projectId }) => page(`/welcome?step=question&project=${projectId}`),
+  },
+  settings: {
+    group: "Settings",
+    label: "Settings",
+    look: "Projects, appearance, language, the machine and the account.",
+    open: async ({ page }) => page("/settings"),
+  },
   explainer: {
     group: review,
     label: "Explainer",

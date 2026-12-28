@@ -3,7 +3,7 @@ import type { TopicDetail } from "@porcelain/contracts";
 import { useCounts } from "@/features/counts.ts";
 import { GitMenu } from "@/features/git/git-menu.tsx";
 import { LiveNote } from "@/features/live-note.tsx";
-import { ProjectSync } from "@/features/sidebar/project-sync.tsx";
+import { ProjectSync } from "@/features/projects/project-sync.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { Button } from "@/ui/button.tsx";

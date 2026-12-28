@@ -1,5 +1,6 @@
 import type { ClaimStatus } from "@porcelain/contracts";
 import type { ReactNode } from "react";
+import { useCounts } from "@/features/counts.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -53,10 +54,11 @@ export function PathLine({ path, children }: { path: string; children?: ReactNod
 }
 
 export function LineCounts({ additions, deletions }: { additions: number; deletions: number }) {
+  const { format } = useCounts();
   return (
     <span className="shrink-0 font-mono text-xs tabular-nums">
-      <span className="text-added">+{additions}</span>{" "}
-      <span className="text-removed">−{deletions}</span>
+      <span className="text-added">+{format(additions)}</span>{" "}
+      <span className="text-removed">−{format(deletions)}</span>
     </span>
   );
 }

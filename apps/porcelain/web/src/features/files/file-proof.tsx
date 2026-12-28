@@ -108,7 +108,7 @@ function Editor({ file: { path, content, hash }, onDone }: { file: RepoFile; onD
           event.preventDefault();
           if (dirty) write();
         }}
-        className="min-h-0 flex-1 resize-none rounded-none border-0 bg-paper px-4 py-3 font-mono text-xs leading-5 focus-visible:ring-0 wide:text-sm wide:leading-[22px]"
+        className="min-h-0 flex-1 resize-none rounded-none border-0 bg-paper px-4 py-3 font-mono text-xs leading-5 focus-visible:ring-0 wide:text-code"
       />
     </div>
   );

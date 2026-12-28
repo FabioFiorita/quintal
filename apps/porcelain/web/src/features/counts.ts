@@ -19,6 +19,9 @@ export function useCounts() {
       number === 1 ? t("count.stale.one") : t("count.stale.many", { number: format(number) }),
     files: (number: number) =>
       number === 1 ? t("count.files.one") : t("count.files.many", { number: format(number) }),
+    left: (number: number) =>
+      number === 1 ? t("count.left.one") : t("count.left.many", { number: format(number) }),
+    leftHere: (number: number) => t("changes.left", { number: format(number) }),
     decisions: (number: number) =>
       number === 1
         ? t("count.decisions.one")

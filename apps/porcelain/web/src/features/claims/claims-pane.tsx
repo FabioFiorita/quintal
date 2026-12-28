@@ -80,9 +80,6 @@ export function ClaimsPane({ detail: { topic, claims } }: { detail: TopicDetail 
         />
         <p className="hidden items-center gap-2.5 desk:flex">
           <KeyHint keys={["J", "K"]} label={t("claims.keys.move")} />
-          <KeyHint keys={["V"]} label={t("claims.keys.check")} />
-          <KeyHint keys={["A"]} label={t("claims.keys.approve")} />
-          <KeyHint keys={["X"]} label={t("claims.keys.reject")} />
         </p>
       </div>
       <Problems errors={[recheck.error, decide.error]} />

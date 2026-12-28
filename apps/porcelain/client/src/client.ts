@@ -15,6 +15,7 @@ import {
   historySchema,
   machineStatusSchema,
   mediaTicketSchema,
+  nearbyRepositoriesSchema,
   projectSchema,
   projectsSchema,
   topicDetailSchema,
@@ -26,6 +27,8 @@ import {
   type CreateProject,
   type Decide,
   type LiveEvent,
+  type ReviewFiles,
+  type SaveTopic,
   type SendToAgent,
   type UpdateProject,
   type WriteFile,
@@ -59,11 +62,13 @@ export function createPorcelainClient({ address, token }: { address: string; tok
     closeSession: async () => empty(await api.session.$delete()),
     machine: async () => read(await api.machine.$get(), machineStatusSchema),
     projects: async () => read(await api.projects.$get(), projectsSchema),
+    repositories: async () => read(await api.repositories.$get(), nearbyRepositoriesSchema),
     addProject: async (json: CreateProject) =>
       read(await api.projects.$post({ json }), projectSchema),
     updateProject: async (projectId: string, json: UpdateProject) =>
       read(await api.projects[":projectId"].$patch({ param: { projectId }, json }), projectSchema),
     topics: async () => read(await api.topics.$get(), topicsSchema),
+    saveTopic: async (json: SaveTopic) => read(await api.topics.$post({ json }), topicSchema),
     topic: async (topicId: string) => read(await topic.$get(at(topicId)), topicDetailSchema),
     syncTopic: async (topicId: string) => read(await topic.sync.$post(at(topicId)), topicSchema),
     media: async (topicId: string) => {
@@ -90,9 +95,14 @@ export function createPorcelainClient({ address, token }: { address: string; tok
       read(await topic.history.ask.$post({ ...at(topicId), json }), historyAnswerSchema),
     changes: async (topicId: string, scope: ChangeScope) =>
       read(await topic.changes.$get({ ...at(topicId), query: { scope } }), changesSchema),
-    fileDiff: async (topicId: string, scope: ChangeScope, path: string) =>
+    reviewFiles: async (topicId: string, json: ReviewFiles) =>
+      empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
+    fileDiff: async (topicId: string, scope: ChangeScope, path: string, signal?: AbortSignal) =>
       read(
-        await topic.changes.file.$get({ ...at(topicId), query: { scope, path } }),
+        await topic.changes.file.$get(
+          { ...at(topicId), query: { scope, path } },
+          { init: signal ? { signal } : {} },
+        ),
         fileDiffSchema,
       ),
     tree: async (topicId: string) => read(await topic.tree.$get(at(topicId)), treeSchema),

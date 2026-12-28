@@ -5,6 +5,7 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Chip } from "@/ui/chip.tsx";
 import { RefreshCwIcon } from "@/ui/icons.ts";
+import { Key } from "@/ui/key-hint.tsx";
 import { Notice } from "@/ui/notice.tsx";
 import { reveal } from "@/ui/reveal.ts";
 import { Seam } from "@/ui/seam.tsx";
@@ -213,13 +214,16 @@ function Actions({
           className={lead === "check" ? "" : "order-last ml-auto text-muted-foreground"}
         >
           {t(lead === "check" ? "claim.check" : "claim.checkAgain")}
+          <Key>V</Key>
         </Button>
       )}
       <Button variant={look("approve")} loading={deciding} onClick={onApprove}>
         {t("claim.approve")}
+        <Key>A</Key>
       </Button>
       <Button variant={look("reject")} onClick={() => onReply("reject")}>
         {t("claim.reject")}
+        <Key>X</Key>
       </Button>
       <Button onClick={() => onReply("comment")}>{t("claim.comment")}</Button>
     </div>

@@ -12,6 +12,7 @@ export const placeSchema = z.object({
   evidence: text,
   scope: changeScopeSchema.unwrap().optional().catch(undefined),
   path: text,
+  find: text,
   from: line,
   to: line,
   commit: text,

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { forgetToken, usesCookie } from "@/connection.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
-import { Button, IconButton } from "@/ui/button.tsx";
+import { Button } from "@/ui/button.tsx";
 import {
   Dialog,
   DialogContent,
@@ -26,9 +26,10 @@ export function DisconnectButton() {
   };
   return (
     <>
-      <IconButton label={t("disconnect.open")} onClick={() => setOpen(true)}>
-        <UnplugIcon />
-      </IconButton>
+      <Button onClick={() => setOpen(true)}>
+        <UnplugIcon aria-hidden="true" />
+        {t("disconnect.open")}
+      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t("app.close")}>
           <DialogHeader>

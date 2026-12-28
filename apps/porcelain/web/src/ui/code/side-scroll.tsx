@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode, UIEvent } from "react";
 
 const halves = "[data-half]";
 const width = "min-w-[calc(var(--columns)*1ch+4.5rem)]";
-const font = "font-mono text-xs wide:text-sm";
+const font = "font-mono text-xs wide:text-code";
 
 function moveTogether({ currentTarget, target }: UIEvent<HTMLElement>) {
   if (!(target instanceof HTMLElement) || !target.matches(halves)) return;

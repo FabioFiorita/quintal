@@ -43,6 +43,8 @@
 @theme {
   --text-xs: 12px;
   --text-xs--line-height: 16px;
+  --text-code: 13px;
+  --text-code--line-height: 21px;
   --text-sm: 14px;
   --text-sm--line-height: 20px;
   --text-base: 16px;
@@ -57,7 +59,8 @@
   --breakpoint-desk: 1180px;
 }
 
-:root {
+:root,
+.light {
   color-scheme: light;
   --background: #efedea;
   --foreground: #262422;

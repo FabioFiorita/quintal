@@ -7,6 +7,7 @@ import {
   explainerSchema,
   historyAnswerSchema,
   projectSchema,
+  reviewMarkSchema,
   topicSchema,
   type Claim,
   type Delivery,
@@ -15,6 +16,7 @@ import {
   type HistoryAnswer,
   type LiveEvent,
   type Project,
+  type ReviewMark,
   type Topic,
 } from "@porcelain/contracts";
 import type { z } from "zod";
@@ -190,6 +192,7 @@ export function openStore(
     evidence: part<Evidence>("evidence", evidenceSchema),
     history: part<HistoryAnswer>("history", historyAnswerSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
+    reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),
   };
 }

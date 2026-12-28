@@ -6,18 +6,21 @@ export function Segments<Value extends string>({
   value,
   options,
   onChange,
+  disabled,
   className,
 }: {
   label: string;
   value: Value;
   options: readonly { readonly value: Value; readonly label: string }[];
   onChange: (value: Value) => void;
+  disabled?: boolean;
   className?: string;
 }) {
   return (
     <ToggleGroup
       aria-label={label}
       value={[value]}
+      disabled={disabled}
       onValueChange={([next]) => {
         const chosen = options.find((option) => option.value === next);
         if (chosen) onChange(chosen.value);
