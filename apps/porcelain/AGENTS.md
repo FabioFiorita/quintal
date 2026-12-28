@@ -53,6 +53,10 @@ decides claim by claim, and the decisions and comments go back to the agent that
 - **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
   until the person marks it done. In the web app Send keeps the comment and delivers that one at once, and what
   each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
+- **A new answer shows in its topic's row** in the sidebar, whichever review is open, and opens at that comment. The
+  daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it clears in every browser
+  once the answer is on a screen somebody is looking at. A comment whose delivery failed shows there too, until it
+  arrives or is settled.
 - **A comment follows its lines.** The app finds the quoted lines again after every commit. When they changed, the
   comment stays where they were and shows the old lines. shadcn's Code Block shows those. It can't draw the diff: its
   lines sit inside one `pre`, so nothing can open under a line, and it has one column of numbers, no word marks and no
@@ -136,7 +140,7 @@ decides claim by claim, and the decisions and comments go back to the agent that
 - An explainer is a page an agent wrote, so it runs sandboxed and can't call out. The
   [page around it](daemon/src/features/web/web-page.ts) also limits its own `frame-src` to the daemon: without that,
   an explainer could leave for another site with what it knows in the address. It asks to open a claim, a commit or
-  lines through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
+  lines, and the script the [daemon adds](daemon/src/features/topics/explainer.ts) tells which words are selected, through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
 - On the phone, [our own page](mobile/src/ui/explainer-shell.ts) holds that frame. Android lets a page leave when the
   app answers too late, so the frame has to be what stops it.
 - A machine with the first Porcelain has its own `porcelain` command, so the app shows the

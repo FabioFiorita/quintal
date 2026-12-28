@@ -15,9 +15,9 @@ import {
   AttachmentTitle,
 } from "@quintal/ui/shadcn/attachment";
 import { useState, type CSSProperties, type MouseEvent } from "react";
+import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { EvidenceDiscussion } from "./evidence-discussion.tsx";
 
 type EvidenceTarget = Extract<CommentTarget, { on: "evidence" }>;
 type Spot = Pick<EvidenceTarget, "side" | "point">;
@@ -102,8 +102,9 @@ export function PictureProof({
           ))}
         </div>
       </div>
-      <EvidenceDiscussion
+      <ProofDiscussion
         comments={comments}
+        draft={`evidence ${item.id}`}
         target={{ on: "evidence", evidenceId: item.id, ...writing }}
         writing={writing !== undefined}
         onWriting={(open) => setWriting(open ? {} : undefined)}
@@ -113,12 +114,12 @@ export function PictureProof({
         <Button aria-pressed={zoomed} onClick={() => setZoomed(!zoomed)}>
           {t(zoomed ? "evidence.fit" : "evidence.fullSize")}
         </Button>
-      </EvidenceDiscussion>
+      </ProofDiscussion>
     </div>
   );
 }
 
-const targetOf = ({ target }: Comment) => (target.on === "evidence" ? target : undefined);
+export const targetOf = ({ target }: Comment) => (target.on === "evidence" ? target : undefined);
 
 function spotPressed(side: MediaSide, event: MouseEvent<HTMLElement>): Spot {
   if (event.detail === 0) return { side };

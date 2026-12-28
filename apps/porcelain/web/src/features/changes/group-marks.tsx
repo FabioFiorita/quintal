@@ -7,6 +7,7 @@ import {
   useCommentsBeingSent,
 } from "@porcelain/client";
 import type { ChangedFile, Comment } from "@porcelain/contracts";
+import { placeOfComment } from "@/features/comments/place-of-comment.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Badge } from "@/ui/badge.tsx";
@@ -49,7 +50,7 @@ export function GroupMarks({
           key={kind}
           tone={commentTones[kind]}
           selected={place.comment !== undefined && ids.includes(place.comment)}
-          onClick={() => show(placeOfComment(first, files))}
+          onClick={() => show(placeOfComment(first, files) ?? { comment: first.id })}
         >
           <MessageIcon aria-hidden="true" className="size-3.5" />
           {words}
@@ -57,15 +58,6 @@ export function GroupMarks({
       ))}
     </p>
   );
-}
-
-function placeOfComment({ id, target }: Comment, files: readonly ChangedFile[]) {
-  if (target.on === "lines") {
-    const file = files.find(({ path, oldPath }) => [path, oldPath].includes(target.path));
-    return { comment: id, path: file?.path ?? target.path };
-  }
-  if (target.on === "claim") return { comment: id, claim: target.claimId };
-  return { comment: id, ...(target.on === "evidence" ? { evidence: target.evidenceId } : {}) };
 }
 
 const commentTones = {

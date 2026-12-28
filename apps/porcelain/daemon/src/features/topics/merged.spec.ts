@@ -106,7 +106,10 @@ test.for(["merge", "squash"] as const)(
     expect(before.changes.files.every(({ reviewed }) => reviewed)).toBe(true);
     expect(before.changes.related).toMatchObject({ current: true, groups: [chapter] });
     expect(before.shown.claims).toMatchObject([{ decision: { note: "Good", outdated: false } }]);
-    expect([before.video, before.page]).toEqual(["a video", "<h1>Retries</h1>"]);
+    expect([before.video, before.page]).toEqual([
+      "a video",
+      expect.stringContaining("<h1>Retries</h1>"),
+    ]);
     review[way]();
     review.cleanUp();
     expect(await review.everything()).toEqual(before);

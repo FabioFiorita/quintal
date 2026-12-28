@@ -1,5 +1,7 @@
 import {
   distinctTitles,
+  hasNews,
+  newsMarks,
   reviewFirst,
   waitsForReview,
   useLiveUpdates,
@@ -8,6 +10,7 @@ import {
   useTopics,
 } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
+import { Badge } from "@quintal/ui/shadcn/badge";
 import {
   Collapsible,
   CollapsibleContent,
@@ -27,7 +30,7 @@ import { ChevronRightIcon, PlusIcon, SearchIcon, SettingsIcon } from "@/ui/icons
 import { Logo } from "@/ui/logo.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { useOpen, useSearchKeys } from "./jump.tsx";
-import { TopicRow } from "./topic-row.tsx";
+import { NewsIcon, TopicRow } from "./topic-row.tsx";
 
 export function Sidebar({ onLeave, action }: { onLeave?: () => void; action?: ReactNode }) {
   const { t } = useLanguage();
@@ -86,6 +89,8 @@ function SearchButton({ onLeave }: Leave) {
   );
 }
 
+const needsLook = (topic: ListedTopic) => waitsForReview(topic) || hasNews(topic);
+
 const shownTopics = ["all", "waiting"] as const;
 
 function Projects({
@@ -98,10 +103,10 @@ function Projects({
   const open = useOpen();
   const { topicId } = useParams({ strict: false });
   const [shown, show] = useKept("porcelain.sidebar.topics", shownTopics);
-  const waiting = topics.filter(waitsForReview);
+  const waiting = topics.filter(needsLook);
   const onlyWaiting = shown === "waiting";
   const listed = onlyWaiting
-    ? topics.filter((topic) => topic.id === topicId || waitsForReview(topic))
+    ? topics.filter((topic) => topic.id === topicId || needsLook(topic))
     : topics;
   const inside = projects
     .map((project) => ({
@@ -155,7 +160,7 @@ function Projects({
               {...one}
               openAtFirst={
                 projects.length === 1 ||
-                one.topics.some((topic) => topic.id === topicId || waitsForReview(topic))
+                one.topics.some((topic) => topic.id === topicId || needsLook(topic))
               }
               staysOpen={onlyWaiting}
               onLeave={onLeave}
@@ -179,11 +184,13 @@ function ProjectTopics({
   openAtFirst: boolean;
   staysOpen: boolean;
 }) {
-  const { t } = useLanguage();
+  const language = useLanguage();
+  const { t } = language;
   const { format } = useCounts();
   const [kept, keep] = useKept(`porcelain.project.${id}`, ["unset", "open", "closed"]);
   const isOpen = staysOpen || (kept === "unset" ? openAtFirst : kept === "open");
   const titles = distinctTitles(topics);
+  const folded = isOpen ? [] : newsMarks(language, topics);
   return (
     <Collapsible
       open={isOpen}
@@ -199,6 +206,12 @@ function ProjectTopics({
           className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
         />
         <span className="flex-1 truncate font-medium">{name}</span>
+        {folded.map(({ kind, words }) => (
+          <Badge key={kind} className="rounded-md bg-amber-soft px-1.5 text-amber-ink">
+            <NewsIcon kind={kind} />
+            <span className="sr-only">{words}</span>
+          </Badge>
+        ))}
         {topics.length > 0 ? (
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {format(topics.length)}

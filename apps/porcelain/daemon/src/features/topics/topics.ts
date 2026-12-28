@@ -9,14 +9,16 @@ import {
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
+import { commentNews } from "../comments/comments.ts";
 import { lastKnownHead } from "./head.ts";
 import { knownRange, reopened } from "./range.ts";
 
-export function listedTopics({ store }: DaemonContext): ListedTopic[] {
+export function listedTopics(context: DaemonContext): ListedTopic[] {
+  const { store } = context;
   return store.topics().map((topic) => {
     const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
     for (const { status } of store.claims.list(topic.id)) claims[status] += 1;
-    return { ...topic, claims };
+    return { ...topic, claims, news: commentNews(context, topic.id) };
   });
 }
 

@@ -1,9 +1,11 @@
-import { topicMark, waitsForReview } from "@porcelain/client";
+import { newsMarks, topicMark, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
+import { Badge } from "@quintal/ui/shadcn/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@quintal/ui/shadcn/tooltip";
 import { Link, useParams } from "@tanstack/react-router";
 import { useCounts } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
+import { CircleAlertIcon, MessageIcon } from "@/ui/icons.ts";
 import { StatusMark } from "@/ui/status-mark.tsx";
 
 const mostShared = 12;
@@ -26,41 +28,71 @@ export function TopicRow({
     : waitsForReview(topic)
       ? "font-medium hover:bg-hover"
       : "text-muted-foreground hover:bg-hover hover:text-foreground";
+  const news = newsMarks(useLanguage(), [topic]);
   return (
-    <Tooltip delay={600}>
-      <TooltipTrigger
-        render={
-          <Link
-            to="/topics/$topicId/$view"
-            params={{ topicId: id, view: "review" }}
-            aria-current={open ? "page" : undefined}
-            onClick={onOpen}
-            className={`flex items-start gap-2 rounded-md px-2 py-1.5 leading-5 transition-colors max-wide:py-3 ${look}`}
-          >
-            <TopicMark topic={topic} />
-            <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">
-              {shared ? (
-                <span className="font-normal text-muted-foreground">
-                  {shared.length > mostShared ? `${shared.slice(0, mostShared)}…` : shared}{" "}
+    <div className={`rounded-md transition-colors ${look}`}>
+      <Tooltip delay={600}>
+        <TooltipTrigger
+          render={
+            <Link
+              to="/topics/$topicId/$view"
+              params={{ topicId: id, view: "review" }}
+              aria-current={open ? "page" : undefined}
+              onClick={onOpen}
+              className="flex items-start gap-2 rounded-md px-2 py-1.5 leading-5 max-wide:py-3"
+            >
+              <TopicMark topic={topic} />
+              <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">
+                {shared ? (
+                  <span className="font-normal text-muted-foreground">
+                    {shared.length > mostShared ? `${shared.slice(0, mostShared)}…` : shared}{" "}
+                  </span>
+                ) : null}
+                {own}
+              </span>
+              {state ? <span className="sr-only">{state}</span> : null}
+              {prNumber ? (
+                <span className="shrink-0 font-mono text-xs leading-5 font-normal text-muted-foreground">
+                  #{prNumber}
                 </span>
               ) : null}
-              {own}
-            </span>
-            {state ? <span className="sr-only">{state}</span> : null}
-            {prNumber ? (
-              <span className="shrink-0 font-mono text-xs leading-5 font-normal text-muted-foreground">
-                #{prNumber}
-              </span>
-            ) : null}
-          </Link>
-        }
-      />
-      <TooltipContent side="right" sideOffset={8} className="flex-col items-start gap-0.5 py-2">
-        <span className="font-medium text-pretty">{title}</span>
-        {state ? <span className="opacity-70">{state}</span> : null}
-      </TooltipContent>
-    </Tooltip>
+            </Link>
+          }
+        />
+        <TooltipContent side="right" sideOffset={8} className="flex-col items-start gap-0.5 py-2">
+          <span className="font-medium text-pretty">{title}</span>
+          {state ? <span className="opacity-70">{state}</span> : null}
+        </TooltipContent>
+      </Tooltip>
+      {news.length > 0 ? (
+        <p className="flex flex-wrap gap-1.5 pr-2 pb-2 pl-8">
+          {news.map(({ kind, first, words }) => (
+            <Badge
+              key={kind}
+              render={
+                <Link
+                  to="/topics/$topicId/$view"
+                  params={{ topicId: id, view: "review" }}
+                  search={{ comment: first }}
+                  aria-label={`${words}: ${title}`}
+                  onClick={onOpen}
+                />
+              }
+              className="rounded-md bg-amber-soft text-amber-ink [a]:hover:bg-amber-mark max-wide:h-9 max-wide:px-3"
+            >
+              <NewsIcon kind={kind} />
+              {words}
+            </Badge>
+          ))}
+        </p>
+      ) : null}
+    </div>
   );
+}
+
+export function NewsIcon({ kind }: { kind: "answered" | "failed" }) {
+  const Icon = kind === "answered" ? MessageIcon : CircleAlertIcon;
+  return <Icon aria-hidden="true" />;
 }
 
 export function TopicMark({ topic }: { topic: ListedTopic }) {

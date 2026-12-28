@@ -72,7 +72,7 @@ export const startingPoints = {
   videos: {
     group: review,
     label: "Before and after videos",
-    look: "Two videos that play, pause and seek together.",
+    look: "Two videos that play, pause and seek together. Comment keeps the moment they are at.",
     open: async ({ at }) => at("seat", "review?evidence=slow-bank"),
   },
   pictures: {
@@ -98,6 +98,12 @@ export const startingPoints = {
     label: "Comments on lines",
     look: "An answer under a removed line, a settled comment folded to one row, and one that didn't reach the agent. Try again delivers it. Press a line number to write one.",
     open: async ({ at }) => at("limit", "review?path=src/answer.ts&proof=open"),
+  },
+  news: {
+    group: review,
+    label: "New answers",
+    look: "In the sidebar, the shared rate limit has a new answer and a comment that wasn't delivered. Each opens its comment, and an answer somebody has seen is gone from the row.",
+    open: async ({ at }) => at("seat", "review"),
   },
   by_folder: {
     group: review,

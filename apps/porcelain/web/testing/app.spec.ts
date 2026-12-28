@@ -263,6 +263,66 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
   await thread.getByText("T3 Code got it.").waitFor();
 });
 
+test("an answer in another review shows in the sidebar until somebody sees it", async () => {
+  const { page, context } = await openPage("/start/settled");
+  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.token}` };
+  const target = { on: "lines", path: "src/search/search.ts", startLine: 1, endLine: 1 };
+  const post = async (path: string, data: object) =>
+    (await page.request.post(`${topic}${path}`, { headers, data })).json();
+  const { id } = await post("/comments", { target, body: "Is this built twice?" });
+  await post("/send", { commentIds: [id] });
+  await page.goto("/start/timing");
+  const other = await context.newPage();
+  await other.goto("/start/timing");
+  await post(`/comments/${id}/reply`, { body: "No, once." });
+  const news = { name: /^1 new answer: Find a ferry/ };
+  await other.getByRole("link", news).waitFor();
+  await page.getByRole("link", news).click();
+  await proofOf(page).getByText("No, once.").waitFor();
+  await page.getByRole("link", news).waitFor({ state: "detached" });
+  await other.getByRole("link", news).waitFor({ state: "detached" });
+});
+
+test("a comment on a video keeps its moment and plays from there", async () => {
+  const { page } = await openPage("/start/videos");
+  const proof = proofOf(page);
+  const position = proof.getByRole("slider", { name: "Position" });
+  const now = () =>
+    proof
+      .locator("video")
+      .evaluateAll((all) => all.map((video) => (video as HTMLVideoElement).currentTime));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("video")].every(({ readyState }) => readyState > 2),
+  );
+  await position.focus();
+  for (let step = 0; step < 24; step++) await page.keyboard.press("ArrowRight");
+  const [at = 0] = await now();
+  expect(at).toBeGreaterThan(1);
+  await proof.getByRole("button", { name: "Comment" }).click();
+  await proof.getByRole("textbox").fill("The label jumps here.");
+  await proof.getByRole("button", { name: "Send", exact: true }).click();
+  await position.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(async () => Math.max(...(await now()))).toBeLessThan(0.1);
+  await proof.getByRole("button", { name: "Play from here" }).click();
+  await proof.getByRole("button", { name: "Pause" }).waitFor();
+  expect(Math.max(...(await now()))).toBeGreaterThanOrEqual(at - 0.05);
+});
+
+test("words selected in the briefing become a comment", async () => {
+  const { page } = await openPage("/start/review");
+  const proof = proofOf(page);
+  await page.frameLocator("iframe").getByRole("heading", { level: 1 }).selectText();
+  await proof.getByRole("button", { name: "Comment" }).click();
+  await proof.getByRole("textbox").fill("For how long?");
+  await proof.getByRole("button", { name: "Send", exact: true }).click();
+  const thread = proof.getByRole("region", { name: "Comment: For how long?" });
+  await thread.getByText("“A slow bank no longer costs you your seat”").waitFor();
+  await thread.getByText("T3 Code got it.").waitFor();
+  expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
+});
+
 test("a worktree on another branch is named, and its Git actions are off", async () => {
   const { page } = await openPage("/start/other_branch");
   await page.getByText("The worktree is on print-margins.").waitFor();

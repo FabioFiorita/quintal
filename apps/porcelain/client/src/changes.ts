@@ -191,6 +191,11 @@ export const useSettleComment = change((client, topicId: string) => ({
   onSettled: refreshComments(topicId),
 }));
 
+export const useSeeComment = change((client, topicId: string) => ({
+  mutationFn: (commentId: string) => client.changeComment(topicId, commentId, { seen: true }),
+  onSettled: refreshComments(topicId),
+}));
+
 const sendingComment = (topicId: string) => ["send comment", topicId] as const;
 
 export const useSendComment = change((client, topicId: string) => ({

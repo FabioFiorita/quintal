@@ -1,15 +1,13 @@
-import { evidenceMedia, useMedia } from "@porcelain/client";
+import { useMedia } from "@porcelain/client";
 import type { Comment, Evidence } from "@porcelain/contracts";
-import { useMediaQuery } from "@quintal/ui/web";
 import { useState } from "react";
+import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Comparison } from "@/ui/comparison.tsx";
-import { useKept } from "@/ui/hooks/use-kept.ts";
-import { TwinPlayer, twinLayouts } from "@/ui/twin-player.tsx";
-import { EvidenceDiscussion } from "./evidence-discussion.tsx";
 import { PictureProof } from "./picture-proof.tsx";
+import { VideoProof } from "./video-proof.tsx";
 
 export function EvidenceProof({
   item,
@@ -43,7 +41,12 @@ export function EvidenceProof({
           <Loaded query={ticket}>
             {(path) =>
               item.kind === "video" ? (
-                <VideoProof item={item} ticket={path} onRetry={ticket.refetch} />
+                <VideoProof
+                  item={item}
+                  ticket={path}
+                  comments={comments}
+                  onRetry={ticket.refetch}
+                />
               ) : (
                 <PictureProof item={item} ticket={path} comments={comments} />
               )
@@ -51,55 +54,16 @@ export function EvidenceProof({
           </Loaded>
         )}
       </div>
-      {item.kind === "picture" ? null : (
-        <EvidenceDiscussion
+      {item.metric ? (
+        <ProofDiscussion
           comments={comments}
+          draft={`evidence ${item.id}`}
           target={{ on: "evidence", evidenceId: item.id }}
           writing={writing}
           onWriting={setWriting}
         />
-      )}
+      ) : null}
     </div>
-  );
-}
-
-function VideoProof({
-  item,
-  ticket,
-  onRetry,
-}: {
-  item: Evidence;
-  ticket: string;
-  onRetry: () => Promise<unknown>;
-}) {
-  const { t } = useLanguage();
-  const wide = useMediaQuery("(min-width: 900px)");
-  const [layout, setLayout] = useKept("porcelain.videos", twinLayouts);
-  return (
-    <TwinPlayer
-      recordings={{
-        before: evidenceMedia(ticket, item, "before"),
-        after: evidenceMedia(ticket, item, "after"),
-      }}
-      layout={wide ? layout : "one"}
-      onLayout={wide ? setLayout : undefined}
-      onRetry={onRetry}
-      words={{
-        before: t("evidence.before"),
-        after: t("evidence.after"),
-        side: t("evidence.side"),
-        play: t("evidence.play"),
-        pause: t("evidence.pause"),
-        position: t("evidence.position"),
-        speed: t("evidence.speed"),
-        missing: t("evidence.missing"),
-        failed: t("evidence.failed"),
-        retry: t("app.retry"),
-        layout: t("evidence.layout"),
-        beside: t("evidence.beside"),
-        stacked: t("evidence.stacked"),
-      }}
-    />
   );
 }
 

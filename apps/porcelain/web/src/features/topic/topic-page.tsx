@@ -10,7 +10,7 @@ import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
 import { BranchNotice } from "./branch-notice.tsx";
-import { Embedded, useTwoPanes } from "./panes.ts";
+import { Covered, Embedded, useTwoPanes } from "./panes.ts";
 import { coversPage, usePlace } from "./place.ts";
 import { TopicHeader } from "./topic-header.tsx";
 import { ViewTabs } from "./view-tabs.tsx";
@@ -80,7 +80,11 @@ function Workspace({ detail }: { detail: TopicDetail }) {
 
   return (
     <div className="relative h-full">
-      {seen ? <div className={`h-full ${covered ? "invisible" : ""}`}>{under}</div> : null}
+      {seen ? (
+        <Covered value={covered}>
+          <div className={`h-full ${covered ? "invisible" : ""}`}>{under}</div>
+        </Covered>
+      ) : null}
       {covered ? (
         <Main className="absolute inset-0 bg-paper">
           <ProofPane detail={detail} />

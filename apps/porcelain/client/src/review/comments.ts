@@ -5,6 +5,7 @@ import {
   type CommentTarget,
   type Delivery,
   type Evidence,
+  type Explainer,
   isSettled,
   linesOf,
   type MediaSide,
@@ -115,6 +116,11 @@ export function commentsElsewhere(
   const placed = new Set(commentsIn(comments, files, all));
   return comments.filter((comment) => !placed.has(comment));
 }
+
+export const commentsOnBrief = (
+  comments: readonly Comment[],
+  kind: Explainer["kind"] | undefined,
+) => comments.filter(({ target }) => target.on === "brief" && target.kind === kind);
 
 const newsKinds = ["answered", "unsent", "open"] as const;
 

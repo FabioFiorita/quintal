@@ -51,6 +51,7 @@ export { onAnotherBranch } from "./topics/branch.pure.ts";
 export { isOutdated, stillStands, waitsForCheck, waitsToBeSent } from "./claims/decisions.pure.ts";
 export {
   explainerMessageSchema,
+  explainerSelectionSchema,
   type ExplainerMessage,
   type ExplainerTheme,
 } from "./topics/explainer-messages.ts";

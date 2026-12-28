@@ -58,6 +58,10 @@ export const commentSchema = z.object({
     .enum(commentWriters)
     .optional()
     .describe("Only the person's word settles a comment. The agent's still waits to be read."),
+  unseen: z
+    .boolean()
+    .optional()
+    .describe("The agent answered, and the person hasn't had the answer on a screen yet."),
   createdAt: timestampSchema,
 });
 
@@ -72,6 +76,7 @@ export const changeCommentSchema = z.object({
     .optional()
     .describe("Rewrites what the agent hasn't got yet, or else follows up and opens it again."),
   done: z.boolean().optional(),
+  seen: z.literal(true).optional().describe("The person has the agent's answer on a screen."),
 });
 
 export const replyToCommentSchema = z
