@@ -5,7 +5,7 @@ import { useGroupChanges, useIsGrouping } from "../changes.ts";
 import type { FileGroup, FilePart, groupProgress, reviewSet } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
-const makerNames = { claude: "Claude Code", codex: "Codex" } as const;
+export const makerNames = { claude: "Claude Code", codex: "Codex" } as const;
 
 type Language = { t: Translate; locale: Locale };
 

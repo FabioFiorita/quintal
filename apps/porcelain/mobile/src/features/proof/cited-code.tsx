@@ -55,17 +55,19 @@ export function CitedFile({
   topicId,
   target: { from, to },
   path,
+  note,
 }: {
   topicId: string;
   target: Target;
   path: string;
+  note: string;
 }) {
   if (from) {
     return (
       <CitedCode
         topicId={topicId}
         citation={{ path, startLine: from, endLine: to ?? from }}
-        note=""
+        note={note}
         tone="celadon"
         room
       />

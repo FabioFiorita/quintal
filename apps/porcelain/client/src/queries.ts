@@ -7,6 +7,7 @@ export const keys = {
   machine: ["machine"],
   projects: ["projects"],
   repositories: ["repositories"],
+  fileLayout: (projectId: string) => ["projects", projectId, "files"] as const,
   topics: ["topics"],
   topic: (topicId: string) => ["topic", topicId] as const,
   changes: (topicId: string, scope: ChangeScope) => ["topic", topicId, "changes", scope] as const,
@@ -67,6 +68,10 @@ export const [, useTree] = query(
     return paths;
   },
   always,
+);
+
+export const [, useFileLayout] = query(keys.fileLayout, (client, _signal, projectId) =>
+  client.fileLayout(projectId),
 );
 
 export const [, useFile] = query(

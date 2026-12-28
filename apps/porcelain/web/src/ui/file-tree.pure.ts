@@ -33,10 +33,10 @@ function finish(from: Draft, prefix: string): TreeNode[] {
   return [...folders.sort(byName), ...[...from.files].sort(byName)];
 }
 
-export function treeOf(paths: readonly string[]): TreeNode[] {
+export function treeOf(paths: readonly string[], inside = ""): TreeNode[] {
   const root = draft();
   for (const path of paths) {
-    const folders = path.split("/");
+    const folders = path.slice(inside.length).split("/");
     const name = folders.pop() ?? path;
     let at = root;
     for (const folder of folders) {
@@ -46,8 +46,13 @@ export function treeOf(paths: readonly string[]): TreeNode[] {
     }
     at.files.push({ kind: "file", name, path });
   }
-  return finish(root, "");
+  return finish(root, inside);
 }
+
+export const rootOf = (path: string, files: readonly string[]): TreeNode =>
+  files[0] === path
+    ? { kind: "file", name: path, path }
+    : { kind: "folder", name: path, path, children: treeOf(files, `${path}/`) };
 
 export const isInside = (folder: string, path: string) => path.startsWith(`${folder}/`);
 

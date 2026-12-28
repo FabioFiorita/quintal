@@ -380,6 +380,47 @@ test("search finds a topic and opens it from the keyboard", async () => {
   await page.getByRole("heading", { name: "A legend that explains every symbol" }).waitFor();
 });
 
+test("suggested pins and hides wait for a yes, keep the person's own, and hide nothing from search", async () => {
+  const { page } = await openPage("/start/monorepo");
+  const folders = (name: string) =>
+    page
+      .getByRole("navigation", { name })
+      .getByRole("button", { expanded: false })
+      .filter({ hasText: /./ });
+  const pinned = folders("Pinned");
+  await page.getByRole("button", { name: "Organize for me" }).click();
+  await page.getByRole("checkbox", { name: "archive" }).click();
+  expect(await pinned.allTextContents()).toEqual(["apps/kiosk"]);
+  await page.getByRole("button", { name: "Use selected" }).click();
+  await pinned.getByText("access").waitFor();
+  await page.reload();
+  await pinned.getByText("access").waitFor();
+  expect(await pinned.allTextContents()).toEqual([
+    "apps/kiosk",
+    "apps/crew",
+    "packages/access",
+    "packages/db",
+  ]);
+  await page.getByRole("button", { name: "Hidden 74" }).click();
+  expect(await folders("Hidden").allTextContents()).toEqual(["vendor", "generated"]);
+  await page.getByRole("searchbox").fill("tile-07");
+  await page.getByRole("button", { name: "tile-07.js" }).waitFor();
+});
+
+test("typing a question asks nothing until Enter, and an answer opens its lines", async () => {
+  const { page } = await openPage("/start/monorepo");
+  const sent: string[] = [];
+  page.on("request", (request) => sent.push(request.method()));
+  await page.getByRole("searchbox").pressSequentially("who owns a crossing");
+  await page.getByRole("button", { name: 'Ask Files: "who owns a crossing"' }).waitFor();
+  expect(sent.filter((method) => method !== "GET")).toEqual([]);
+  await page.getByRole("searchbox").press("Enter");
+  await page.getByRole("button", { name: /^owns-crossing\.ts:3–5/ }).click();
+  await page.getByText("Found for").waitFor();
+  expect(new URL(page.url()).searchParams.get("from")).toBe("3");
+  await page.getByText("return crossing.crewIds.includes(person.id);").waitFor();
+});
+
 test("the command that prints the link copies with one press", async () => {
   const { page, context } = await openPage("/start/pairing");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);

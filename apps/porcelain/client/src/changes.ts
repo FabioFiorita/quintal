@@ -2,11 +2,15 @@ import type {
   AskHistory,
   Changes,
   ChangeScope,
+  ChooseFile,
   ClaimCheck,
   CreateProject,
   Decide,
+  FileLayout,
+  FilesFound,
   ReviewFiles,
   SendToAgent,
+  SuggestLayout,
   UpdateProject,
   WriteFile,
 } from "@porcelain/contracts";
@@ -19,6 +23,7 @@ import {
 import {
   useIsMutating,
   useMutationState,
+  type MutationState,
   type QueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
@@ -173,6 +178,71 @@ export const useAskHistory = change((client, topicId: string) => ({
 }));
 
 export const useIsAsking = (topicId: string) => useIsMutating({ mutationKey: asking(topicId) }) > 0;
+
+const askingFiles = (topicId: string) => ["ask files", topicId] as const;
+
+export const useAskFiles = change((client, topicId: string) => ({
+  mutationKey: askingFiles(topicId),
+  mutationFn: (question: string) => client.askFiles(topicId, question),
+  gcTime: 60 * 60 * 1000,
+}));
+
+export const useAskedFiles = (topicId: string) =>
+  useMutationState({
+    filters: { mutationKey: askingFiles(topicId) },
+    select: ({ state }) => state as MutationState<FilesFound, Error, string>,
+  });
+
+const withChoice = (layout: FileLayout, { path, place }: ChooseFile): FileLayout => ({
+  ...layout,
+  choices: [
+    ...layout.choices.filter((choice) => choice.path !== path),
+    { path, place, by: "person" },
+  ],
+});
+
+const choosing = (projectId: string) => ["choose file", projectId] as const;
+
+export const useChooseFile = change((client, projectId: string) => ({
+  mutationKey: choosing(projectId),
+  mutationFn: (choice: ChooseFile) => client.chooseFile(projectId, choice),
+  onMutate: (choice: ChooseFile, context: Refreshing) =>
+    changeCachedQuery<FileLayout>(context.client, keys.fileLayout(projectId), (known) =>
+      withChoice(known, choice),
+    ),
+  onError: (
+    _error: unknown,
+    _choice: ChooseFile,
+    made: CachedChange<FileLayout> | undefined,
+    context: Refreshing,
+  ) => restoreCachedQuery(context.client, keys.fileLayout(projectId), made),
+  onSettled: (
+    _data: unknown,
+    _error: unknown,
+    _choice: ChooseFile,
+    _made: unknown,
+    context: Refreshing,
+  ) =>
+    refreshAfterLastChange(context.client, choosing(projectId), () =>
+      context.client.invalidateQueries({ queryKey: keys.fileLayout(projectId) }),
+    ),
+}));
+
+const organizing = (projectId: string) => ["organize files", projectId] as const;
+
+export const useSuggestLayout = change((client, projectId: string) => ({
+  mutationKey: organizing(projectId),
+  mutationFn: (asked: SuggestLayout) => client.suggestLayout(projectId, asked),
+  onSettled: refresh(keys.fileLayout(projectId)),
+}));
+
+export const useIsOrganizing = (projectId: string) =>
+  useIsMutating({ mutationKey: organizing(projectId) }) > 0;
+
+export const useAcceptLayout = change((client, projectId: string) => ({
+  mutationFn: (accepted: readonly string[]) => client.acceptLayout(projectId, [...accepted]),
+  onSettled: refresh(keys.fileLayout(projectId)),
+}));
 
 export const useSaveFile = change((client, topicId: string) => ({
   mutationFn: (file: WriteFile) => client.saveFile(topicId, file),

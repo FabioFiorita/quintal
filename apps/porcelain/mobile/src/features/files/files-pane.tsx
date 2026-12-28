@@ -1,139 +1,102 @@
-import { useChanges, useTree } from "@porcelain/client";
-import { type ChangedFile, folderOf, nameOf } from "@porcelain/contracts";
+import { isQuestion, useAsker, useFiles, useOrganizer } from "@porcelain/client";
+import type { TopicDetail } from "@porcelain/contracts";
 import { matcher } from "@porcelain/contracts/rules";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
-import { Card, Glyph, Quiet, Scroll, TextField, View, Words } from "../../ui/index.ts";
-import { Loaded } from "../loaded.tsx";
+import { Card, Glyph, IconPress, Note, Scroll, SearchField, View, Words } from "../../ui/index.ts";
+import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
-import { inside } from "./inside.ts";
+import { AskRow, Places } from "./found.tsx";
+import { Listing } from "./listing.tsx";
+import { FileEntry, GroupHeading } from "./rows.tsx";
+import { Suggestion } from "./suggestion.tsx";
 
 const mostFound = 200;
 
-export function FilesPane() {
-  const { t } = useLanguage();
-  const { topicId } = usePlace();
+export function FilesPane({ detail: { topic } }: { detail: TopicDetail }) {
+  const { t, locale } = useLanguage();
+  const { prove } = usePlace();
   const [search, setSearch] = useState("");
-  const [folder, setFolder] = useState("");
-  const tree = useTree(topicId);
-  const { data: changes } = useChanges(topicId, "topic");
-  const changed = new Map(changes?.files.map((file) => [file.path, file]));
+  const files = useFiles(topic);
+  const organizer = useOrganizer(topic.projectId, locale);
+  const asker = useAsker(topic.id, search);
+  const { tree, changed, problem } = files;
+  const searching = asker.question !== "";
+  const named = searching ? (tree.data ?? []).filter(matcher(search)).slice(0, mostFound) : [];
+  const submit = () => {
+    const [first] = named;
+    if (first && !isQuestion(search)) prove({ path: first });
+    else if (asker.canAsk) asker.ask();
+  };
   return (
     <Scroll paper refresh={tree.refetch}>
-      <TextField
-        label={t("files.search")}
-        hideLabel
-        placeholder={t("files.search")}
-        value={search}
-        onChange={setSearch}
-      />
+      <View layout="row" gap="tight">
+        <SearchField
+          label={t("files.searchOrAsk")}
+          clear={t("files.clear")}
+          value={search}
+          onChange={setSearch}
+          onSubmit={submit}
+        />
+        <IconPress
+          glyph="organize"
+          label={t("files.organize")}
+          disabled={organizer.working}
+          onPress={() => {
+            setSearch("");
+            organizer.organize();
+          }}
+        />
+      </View>
+      {problem ? (
+        <Note>
+          <Failure error={problem} />
+        </Note>
+      ) : null}
       <Loaded query={tree}>
-        {(paths) => {
-          if (search.trim()) {
-            const found = paths.filter(matcher(search)).slice(0, mostFound);
-            if (found.length === 0) return <Quiet title={t("files.notFound")} />;
-            return (
-              <View>
-                {found.map((path) => (
-                  <Entry
-                    key={path}
-                    path={path}
-                    within={folderOf(path)}
-                    change={changed.get(path)}
-                  />
-                ))}
-              </View>
-            );
-          }
-          const { folders, files } = inside(paths, folder);
-          return (
-            <View>
-              {folder ? (
-                <FolderRow
-                  glyph="previous"
-                  name={folder}
-                  onPress={() => setFolder(inParent(folder))}
-                />
+        {() =>
+          searching ? (
+            <>
+              {asker.canAsk ? <AskRow asker={asker} /> : <Places asker={asker} />}
+              {named.length > 0 ? (
+                <View>
+                  <GroupHeading>{t("files.named")}</GroupHeading>
+                  {named.map((path) => (
+                    <FileEntry key={path} path={path} where change={changed.get(path)} />
+                  ))}
+                </View>
+              ) : asker.canAsk ? (
+                <Words size="small" tone="quiet" center>
+                  {t("files.notFound")}
+                </Words>
               ) : null}
-              {folders.map((name) => (
-                <FolderRow
-                  key={name}
-                  glyph="folder"
-                  name={name}
-                  onPress={() => setFolder(folder ? `${folder}/${name}` : name)}
-                />
-              ))}
-              {files.map((path) => (
-                <Entry key={path} path={path} change={changed.get(path)} />
-              ))}
-            </View>
-          );
-        }}
+            </>
+          ) : (
+            <>
+              <Suggestion organizer={organizer} />
+              {asker.earlier ? (
+                <Card
+                  label={asker.earlier.question}
+                  onPress={() => setSearch(asker.earlier?.question ?? "")}
+                >
+                  <View layout="row" gap="regular">
+                    <Glyph name="ask" size={18} tone="celadon" />
+                    <View fill>
+                      <Words size="tiny" tone="quiet">
+                        {t("files.ask.earlier")}
+                      </Words>
+                      <Words size="small" face="strong" lines={1}>
+                        {asker.earlier.question}
+                      </Words>
+                    </View>
+                  </View>
+                </Card>
+              ) : null}
+              <Listing files={files} />
+            </>
+          )
+        }
       </Loaded>
     </Scroll>
-  );
-}
-
-const inParent = (folder: string) => folder.slice(0, Math.max(0, folder.lastIndexOf("/")));
-
-function FolderRow({
-  glyph,
-  name,
-  onPress,
-}: {
-  glyph: "previous" | "folder";
-  name: string;
-  onPress: () => void;
-}) {
-  return (
-    <Card look="plain" row label={name} onPress={onPress}>
-      <Glyph name={glyph} size={18} tone="quiet" />
-      <View fill>
-        <Words size="small" face="strong" lines={1} cut="head">
-          {name}
-        </Words>
-      </View>
-      {glyph === "folder" ? <Glyph name="next" tone="quiet" /> : null}
-    </Card>
-  );
-}
-
-function Entry({
-  path,
-  within,
-  change,
-}: {
-  path: string;
-  within?: string;
-  change: ChangedFile | undefined;
-}) {
-  const { t } = useLanguage();
-  const { target, prove, beside } = usePlace();
-  const selected = beside && target.path === path;
-  return (
-    <Card
-      look={selected ? "chosen" : "plain"}
-      row
-      label={path}
-      selected={selected}
-      onPress={() => prove({ path })}
-    >
-      <Glyph name="file" size={18} tone={change ? "celadon" : "quiet"} />
-      <View fill>
-        <Words size="small" face="mono" lines={1} cut="middle">
-          {nameOf(path)}
-        </Words>
-        {within ? (
-          <Words size="tiny" tone="quiet" lines={1} cut="head">
-            {within}
-          </Words>
-        ) : null}
-      </View>
-      {change ? (
-        <Words size="tiny" tone="celadon">
-          {t("files.changed")}
-        </Words>
-      ) : null}
-    </Card>
   );
 }

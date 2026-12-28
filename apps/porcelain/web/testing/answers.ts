@@ -261,7 +261,57 @@ function groupsIn(prompt: string) {
   };
 }
 
+const placeOf = (path: string, first: string, last: string, reason: string) => {
+  const { startLine, endLine, excerpt } = lines(path, first, last, "");
+  return { path, startLine, endLine, firstLine: excerpt.split("\n")[0] ?? "", reason };
+};
+
+const places = {
+  matches: [
+    placeOf(
+      "packages/access/src/owns-crossing.ts",
+      "export function ownsCrossing",
+      "crewIds",
+      "The rule itself: a captain owns every crossing, and anyone else must be in its crew.",
+    ),
+    placeOf(
+      "apps/crew/src/pages/crossing.ts",
+      "if (!ownsCrossing",
+      "if (!ownsCrossing",
+      "The crew app asks the rule before it shows a crossing.",
+    ),
+    placeOf(
+      "archive/paper-forms/owner-check.ts",
+      "export function checkOwner",
+      "return",
+      "The old paper forms compared the signature with the captain.",
+    ),
+    {
+      path: "apps/crew/src/owner.ts",
+      startLine: 1,
+      endLine: 9,
+      firstLine: "owner",
+      reason: "Made up.",
+    },
+  ],
+};
+
+const folders = {
+  pin: [
+    { path: "apps/crew", reason: "The app this team changes most." },
+    { path: "packages/access", reason: "Who can see and change what, for every app." },
+    { path: "packages/db", reason: "The tables every app reads." },
+  ],
+  hide: [
+    { path: "vendor", reason: "Map tiles copied from another project." },
+    { path: "generated", reason: "Written by a tool, never by hand." },
+    { path: "archive", reason: "Code nobody runs any more." },
+  ],
+};
+
 function answerFor(prompt: string) {
+  if (prompt.startsWith("Find the places")) return places;
+  if (prompt.startsWith("Suggest which folders")) return folders;
   if (prompt.startsWith("Group the files")) return groupsIn(prompt);
   const claim = every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
   if (claim) return claim;

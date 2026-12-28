@@ -5,6 +5,7 @@ import {
   deliverySchema,
   evidenceSchema,
   explainerSchema,
+  fileLayoutSchema,
   historyAnswerSchema,
   madeGroupsSchema,
   projectSchema,
@@ -14,6 +15,7 @@ import {
   type Delivery,
   type Evidence,
   type Explainer,
+  type FileLayout,
   type HistoryAnswer,
   type LiveEvent,
   type MadeGroups,
@@ -45,6 +47,10 @@ const migrations = [
      position INTEGER NOT NULL,
      record TEXT NOT NULL,
      PRIMARY KEY (topic_id, part, id)
+   ) STRICT;`,
+  `CREATE TABLE file_layouts (
+     project_id TEXT PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+     record TEXT NOT NULL
    ) STRICT;`,
 ];
 
@@ -100,6 +106,14 @@ export function openStore(
   const writeProject = db.prepare(
     `INSERT INTO projects (id, name, record) VALUES (?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET name = excluded.name, record = excluded.record`,
+  );
+  const layoutById = records(
+    fileLayoutSchema,
+    "SELECT record FROM file_layouts WHERE project_id = ?",
+  );
+  const writeLayout = db.prepare(
+    `INSERT INTO file_layouts (project_id, record) VALUES (?, ?)
+     ON CONFLICT (project_id) DO UPDATE SET record = excluded.record`,
   );
   const allTopics = records(topicSchema, "SELECT record FROM topics ORDER BY rowid DESC");
   const topicById = records(topicSchema, "SELECT record FROM topics WHERE id = ?");
@@ -165,6 +179,14 @@ export function openStore(
       writeProject.run(value.id, value.name, JSON.stringify(projectSchema.parse(value)));
       publish({ type: "project.updated", projectId: value.id });
       return value;
+    },
+    fileLayout(projectId: string): FileLayout {
+      return layoutById(project(projectId).id)[0] ?? { choices: [], suggestion: null };
+    },
+    saveFileLayout(projectId: string, layout: FileLayout) {
+      writeLayout.run(projectId, JSON.stringify(fileLayoutSchema.parse(layout)));
+      publish({ type: "project.updated", projectId });
+      return layout;
     },
     topics: () => allTopics(),
     topic,

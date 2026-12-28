@@ -4,11 +4,13 @@ import { Glyph, type GlyphName } from "./glyph.tsx";
 export function IconPress({
   glyph,
   label,
+  quiet = false,
   disabled = false,
   onPress,
 }: {
   glyph: GlyphName;
   label: string;
+  quiet?: boolean;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -23,7 +25,7 @@ export function IconPress({
       className={disabled ? "opacity-50" : "active:opacity-70"}
     >
       <View className="size-11 items-center justify-center rounded-full">
-        <Glyph name={glyph} size={21} tone="text" />
+        <Glyph name={glyph} size={quiet ? 18 : 21} tone={quiet ? "quiet" : "text"} />
       </View>
     </Pressable>
   );

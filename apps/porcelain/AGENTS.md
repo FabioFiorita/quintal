@@ -16,8 +16,8 @@ lines or the recording. The person decides claim by claim, and the decisions go 
   [daemon](daemon/src/features/sync/sync.ts) refuses before it opens a connection, and the server's contract
   refuses again. Every new way to send data there goes through that same check, with a test. Going back to
   `local_only` first deletes the server's copies: until the server confirms it, the project stays `synced` and says so.
-  Checking a claim, asking history and grouping changes run the person's own Claude Code or Codex in every project, local only
-  included, and the app's words say so.
+  Checking a claim, asking history, grouping changes, **Ask Files** and **Organize for me** run the person's own
+  Claude Code or Codex in every project, local only included, and the app's words say so.
 - There are no subscriptions and no analytics.
 - **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
   start the daemon on the machine's own Tailscale address:
@@ -46,6 +46,14 @@ lines or the recording. The person decides claim by claim, and the decisions go 
   [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost
   lines is never hidden. The daemon answers with one flag on each file, so no app has a rule of its own.
 - **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed.
+- **Files puts what matters first**: pinned folders, then the folders this change touches, with the rest folded under
+  All other files. **Organize for me** has an agent suggest pins and hides, and nothing moves until the person accepts.
+  The [nearest choice a person made](contracts/src/files/layout.pure.ts) always beats an accepted suggestion. Pins, hides
+  and suggestions stay in a [table of their own](daemon/src/store.ts) on the machine, so sync never reads them, for
+  synced projects too.
+- **Hidden means out of the list, never out of search.** Typing filters names in the app and sends nothing. Only
+  [Ask Files](daemon/src/features/files/ask.ts) runs an agent, which can only read. The daemon keeps an answer when Git
+  lists the file and the quoted line is really there, and it stores neither the question nor the answer.
 - **The briefing says who wrote it.** `explainer set --by reader` marks one from a fresh reader. An explainer saved
   before that exists has no author, and the app says so.
 - **The sidebar lists each topic once**, under its project, with what needs review first.

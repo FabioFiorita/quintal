@@ -1,6 +1,6 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "crossing";
 
 export interface Ready {
   readonly answerId: string;
@@ -128,6 +128,19 @@ export const startingPoints = {
     label: "Files",
     look: "The tree with the changed files marked, and a file that can be edited.",
     open: async ({ at }) => at("seat", "files?path=src/seats/hold.ts"),
+  },
+  monorepo: {
+    group: code,
+    label: "Files of a monorepo",
+    look: "The kiosk pinned by hand, the folders this change touches, and 100 other files folded. Organize for me suggests the rest.",
+    open: async ({ at }) => at("crossing", "files"),
+  },
+  ask_files: {
+    group: code,
+    label: "Ask Files",
+    look: "A question in the search. Enter gives three places in the code, one of them in the archive.",
+    open: async ({ at }) =>
+      at("crossing", `files?find=${encodeURIComponent("where do we check who owns a crossing?")}`),
   },
   history: {
     group: code,

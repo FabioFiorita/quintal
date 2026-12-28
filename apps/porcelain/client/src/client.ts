@@ -9,7 +9,9 @@ import {
   deliverySchema,
   discardedSchema,
   fileDiffSchema,
+  fileLayoutSchema,
   fileSchema,
+  filesFoundSchema,
   gitActionSchema,
   groupingSchema,
   historyAnswerSchema,
@@ -19,18 +21,21 @@ import {
   nearbyRepositoriesSchema,
   projectSchema,
   projectsSchema,
+  suggestedLayoutSchema,
   topicDetailSchema,
   topicSchema,
   topicsSchema,
   treeSchema,
   type AskHistory,
   type ChangeScope,
+  type ChooseFile,
   type CreateProject,
   type Decide,
   type LiveEvent,
   type ReviewFiles,
   type SaveTopic,
   type SendToAgent,
+  type SuggestLayout,
   type UpdateProject,
   type WriteFile,
 } from "@porcelain/contracts";
@@ -61,6 +66,7 @@ export function createPorcelainClient({
 }) {
   const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
   const api = hc<PorcelainDaemon>(address, { headers, ...(fetch ? { fetch } : {}) }).api;
+  const projectFiles = api.projects[":projectId"].files;
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
   const at = (topicId: string) => ({ param: { topicId } });
@@ -121,6 +127,22 @@ export function createPorcelainClient({
       read(await topic.file.$get({ ...at(topicId), query: { path } }), fileSchema),
     saveFile: async (topicId: string, json: WriteFile) =>
       read(await topic.file.$put({ ...at(topicId), json }), fileSchema),
+    askFiles: async (topicId: string, question: string) =>
+      read(await topic.files.ask.$post({ ...at(topicId), json: { question } }), filesFoundSchema),
+    fileLayout: async (projectId: string) =>
+      read(await projectFiles.$get({ param: { projectId } }), fileLayoutSchema),
+    chooseFile: async (projectId: string, json: ChooseFile) =>
+      read(await projectFiles.choice.$put({ param: { projectId }, json }), fileLayoutSchema),
+    suggestLayout: async (projectId: string, json: SuggestLayout) =>
+      read(
+        await projectFiles.suggestion.$post({ param: { projectId }, json }),
+        suggestedLayoutSchema,
+      ),
+    acceptLayout: async (projectId: string, accepted: string[]) =>
+      read(
+        await projectFiles.suggestion.$put({ param: { projectId }, json: { accepted } }),
+        fileLayoutSchema,
+      ),
     log: async (topicId: string, skip: number) =>
       read(
         await topic.log.$get({

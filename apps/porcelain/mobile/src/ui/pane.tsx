@@ -15,7 +15,13 @@ const gaps = {
   regular: "gap-3",
   large: "gap-5",
 } as const;
-const pads = { none: "", side: "px-3", head: "px-3 py-1.5", all: "px-4 py-3" } as const;
+const pads = {
+  none: "",
+  side: "px-3",
+  head: "px-3 py-1.5",
+  all: "px-4 py-3",
+  nest: "ml-5 border-l border-border pl-1",
+} as const;
 const grounds = {
   none: "",
   sunk: "rounded-xl bg-sunk",

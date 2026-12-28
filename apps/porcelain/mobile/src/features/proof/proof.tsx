@@ -1,4 +1,4 @@
-import { briefingOf, useHistory } from "@porcelain/client";
+import { briefingOf, useFoundPlace, useHistory } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Quiet, Scroll } from "../../ui/index.ts";
@@ -40,7 +40,7 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
     return (
       <>
         <Banner why={why.words} title={why.title ?? nameOf(target.path)} />
-        <CitedFile topicId={topicId} target={target} path={target.path} />
+        <CitedFile topicId={topicId} target={target} path={target.path} note={why.note ?? ""} />
       </>
     );
   }
@@ -76,12 +76,16 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   return <Quiet title={t("proof.title")} body={t("phone.pick")} />;
 }
 
-function useReason(topicId: string, { answer, briefing }: Target) {
+function useReason(topicId: string, { answer, briefing, path, from }: Target) {
   const { t } = useLanguage();
   const { view } = usePlace();
   const { data: history } = useHistory(topicId);
+  const found = useFoundPlace(topicId, path, from);
   const question = history?.find(({ id }) => id === answer)?.question;
   if (question) return { words: t("proof.answer"), title: question };
+  if (view === "files" && found) {
+    return { words: t("proof.file.asked"), title: found.question, note: found.reason };
+  }
   if (briefing) return { words: t("proof.explainer"), title: undefined };
   return { words: t(view === "files" ? "proof.file" : "proof.history"), title: undefined };
 }

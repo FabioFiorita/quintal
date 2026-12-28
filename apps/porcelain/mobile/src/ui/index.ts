@@ -22,6 +22,7 @@ export { Quiet } from "./quiet.tsx";
 export { ReviewCircle } from "./review-circle.tsx";
 export { Scanner, useCamera } from "./scanner.tsx";
 export { Revealed, Scroll } from "./scroll.tsx";
+export { SearchField } from "./search-field.tsx";
 export { Segments } from "./segments.tsx";
 export { Side } from "./side.tsx";
 export { Skeleton } from "./skeleton.tsx";

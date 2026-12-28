@@ -11,7 +11,15 @@ const id = z.uuid();
 const worldSchema = z.object({
   token: z.string(),
   answerId: id,
-  topics: z.object({ seat: id, search: id, reminders: id, maps: id, legend: id, limit: id }),
+  topics: z.object({
+    seat: id,
+    search: id,
+    reminders: id,
+    maps: id,
+    legend: id,
+    limit: id,
+    crossing: id,
+  }),
 });
 
 const linkTo = (path: string, view: string, target: Target) => {

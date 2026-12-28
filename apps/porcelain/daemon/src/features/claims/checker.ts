@@ -13,6 +13,7 @@ export type AskChecker = <Value>(request: {
   root: string;
   prompt: string;
   schema: z.ZodType<Value>;
+  quick?: boolean;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
@@ -21,9 +22,16 @@ const checkerEnvironment = { ...process.env, CLAUDECODE: undefined };
 
 const claudeAnswerSchema = z.object({ is_error: z.literal(false), structured_output: z.unknown() });
 
-type Ask = (root: string, prompt: string, jsonSchema: string) => Promise<unknown>;
+interface Asked {
+  root: string;
+  prompt: string;
+  jsonSchema: string;
+  quick: boolean;
+}
 
-const askClaude: Ask = async (root, prompt, jsonSchema) => {
+type Ask = (asked: Asked) => Promise<unknown>;
+
+const askClaude: Ask = async ({ root, prompt, jsonSchema, quick }) => {
   const { stdout } = await run(
     "claude",
     [
@@ -36,13 +44,14 @@ const askClaude: Ask = async (root, prompt, jsonSchema) => {
       "--tools=Read,Grep,Glob",
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
+      ...(quick ? ["--effort=low"] : []),
     ],
     { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
-const askCodex: Ask = async (root, prompt, jsonSchema) => {
+const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
     const schemaFile = join(folder, "schema.json");
@@ -74,11 +83,11 @@ const checkers: readonly (readonly [Checker, Ask])[] = [
   ["codex", askCodex],
 ];
 
-export const askInstalledChecker: AskChecker = async ({ root, prompt, schema }) => {
+export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, quick = false }) => {
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
   for (const [checkedBy, ask] of checkers) {
     try {
-      const value = schema.parse(await ask(root, prompt, jsonSchema));
+      const value = schema.parse(await ask({ root, prompt, jsonSchema, quick }));
       return { checkedBy, value, problem: null };
     } catch (error) {
       if (error instanceof RunError && error.timedOut) {

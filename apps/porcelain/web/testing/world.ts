@@ -26,6 +26,8 @@ import {
   seatCommits,
   seatReword,
   seatUncommitted,
+  worksCommits,
+  worksMain,
   type Commit,
 } from "./harbor.ts";
 import { startingPoints, type Ready } from "./starting-points.ts";
@@ -249,6 +251,17 @@ export async function startWorld({
   await call("POST", `${search}/claims`, claims("search", searchClaims));
   await group(search);
   await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
+
+  const works = repository(join(folder, "ferry-works"));
+  works.commit(works.root, worksMain);
+  const worksId = await project("Ferry Works", works.root, "local_only");
+  await topic("crossing", {
+    projectId: worksId,
+    title: "Show a crossing only to its own crew",
+    baseRef: "main",
+    worktreePath: works.worktree("own-crossings", worksCommits),
+  });
+  await call("PUT", `/projects/${worksId}/files/choice`, { path: "apps/kiosk", place: "pinned" });
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);

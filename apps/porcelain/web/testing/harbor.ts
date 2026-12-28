@@ -458,14 +458,97 @@ export const tideMain: readonly Commit[] = [
   },
 ];
 
+const many = (folder: string, names: readonly string[], text: (name: string) => string) =>
+  Object.fromEntries(names.map((name) => [`${folder}/${name}`, text(name)]));
+
+const numbered = (total: number, name: (number: string) => string) =>
+  Array.from({ length: total }, (_, index) => name(String(index + 1).padStart(2, "0")));
+
+const screens = ["home.ts", "crossings.ts", "people.ts", "settings.ts"];
+const screen = (name: string) => `export const title = "${name.replace(".ts", "")}";\n`;
+
+const ownsCrossing = `import type { Crossing, Person } from "@ferry/db";
+
+export function ownsCrossing(person: Person, crossing: Crossing) {
+  if (person.role === "captain") return true;
+  return crossing.crewIds.includes(person.id);
+}
+`;
+
+const crossingPage = `import { ownsCrossing } from "@ferry/access";
+import { crossings } from "@ferry/db";
+
+export async function crossingPage(person: Person, crossingId: string) {
+  const crossing = await crossings.find(crossingId);
+  return Response.json(crossing);
+}
+`;
+
+const crossingPageChecked = `import { ownsCrossing } from "@ferry/access";
+import { crossings } from "@ferry/db";
+
+export async function crossingPage(person: Person, crossingId: string) {
+  const crossing = await crossings.find(crossingId);
+  if (!ownsCrossing(person, crossing)) return new Response("Not yours", { status: 403 });
+  return Response.json(crossing);
+}
+`;
+
+export const worksMain: readonly Commit[] = [
+  {
+    message: "Bring every ferry app into one repository",
+    files: {
+      "README.md": "# Ferry Works\n\nEvery app the ferries run on.\n",
+      "package.json": '{ "name": "ferry-works", "private": true }\n',
+      ...many("apps/crew/src/pages", screens, screen),
+      "apps/crew/src/pages/crossing.ts": crossingPage,
+      "apps/crew/src/server.ts": 'export { crossingPage } from "./pages/crossing.ts";\n',
+      "apps/crew/test/crossing.test.ts":
+        'import { test } from "vitest";\n\ntest.todo("asks who owns it");\n',
+      ...many("apps/kiosk/src/pages", screens, screen),
+      ...many("apps/office/src/pages", screens, screen),
+      "packages/access/src/owns-crossing.ts": ownsCrossing,
+      "packages/access/src/index.ts": 'export { ownsCrossing } from "./owns-crossing.ts";\n',
+      ...many("packages/db/src", ["crossings.ts", "people.ts", "index.ts"], screen),
+      ...many("packages/ui/src", ["button.ts", "table.ts", "map.ts"], screen),
+      ...many(
+        "vendor/sea-maps",
+        numbered(48, (number) => `tile-${number}.js`),
+        () => "export {};\n",
+      ),
+      ...many(
+        "generated/api",
+        numbered(26, (number) => `route-${number}.ts`),
+        () => "export {};\n",
+      ),
+      "archive/paper-forms/owner-check.ts":
+        "export function checkOwner(form: Form) {\n  return form.signedBy === form.captain;\n}\n",
+      "infra/deploy.yml": "steps: []\n",
+    },
+  },
+];
+
+export const worksCommits: readonly Commit[] = [
+  {
+    message: "Show a crossing only to its own crew",
+    files: { "apps/crew/src/pages/crossing.ts": crossingPageChecked },
+  },
+];
+
 export const smallMain = (name: string): readonly Commit[] => [
   { message: `Start ${name}`, files: { "README.md": `# ${name}\n` } },
 ];
 
 const texts = new Map(
-  [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits, ...tideMain].flatMap(
-    ({ files }) => Object.entries(files),
-  ),
+  [
+    ...harborMain,
+    ...seatCommits,
+    ...searchCommits,
+    ...mapsCommits,
+    ...tideMain,
+    ...worksMain,
+    ...worksCommits,
+  ].flatMap(({ files }) => Object.entries(files)),
 );
 
 export function lines(path: string, first: string, last: string, note: string) {

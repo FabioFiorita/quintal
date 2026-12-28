@@ -31,7 +31,9 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
-- **Files**: a folder at a time, with search over the whole branch.
+- **Files**: `topic_monorepo` shows pinned folders, the ones this change touched and the rest folded. ⋯ on a row pins
+  or hides it, and the button beside the search suggests both. Typing filters names, and Ask Files, under the field so
+  the keyboard never covers it, answers with places that open at their lines.
 - **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
 
 ## Tablet

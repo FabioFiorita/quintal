@@ -13,6 +13,10 @@ export { distinctTitles } from "./review/titles.ts";
 export { reviewFirst, topicMark, waitsForReview } from "./review/waiting.ts";
 export { describeGroup, madeWords, useGrouping } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
+export { type FileRoot, isQuestion } from "./files/arrange.ts";
+export { type Asker, useAsker, useFoundPlace } from "./files/asker.ts";
+export { type Organizer, useOrganizer } from "./files/organizer.ts";
+export { type Files, useFiles } from "./files/files.ts";
 export { useTokens } from "./review/use-tokens.ts";
 export { countWords, dateWords, failureWords, statusWords } from "./review/words.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
@@ -29,5 +33,4 @@ export {
   useRepositories,
   useTopic,
   useTopics,
-  useTree,
 } from "./queries.ts";

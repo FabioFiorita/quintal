@@ -2,7 +2,7 @@ import type { StartingPoints } from "@quintal/api/client/local";
 import type { Target } from "./features/topic/place.ts";
 import type { TopicView } from "./features/topic/views.ts";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "crossing";
 
 export interface World {
   readonly topics: Readonly<Record<Topic, string>>;
@@ -25,7 +25,7 @@ export const startingPoints = {
   home: {
     group: home,
     label: "Topics",
-    look: "Three projects, one of them synced, with doubts and claims not checked.",
+    look: "Four projects, one of them synced, with doubts and claims not checked.",
     open: async () => "/",
   },
   topic_review: {
@@ -81,6 +81,12 @@ export const startingPoints = {
     label: "Files",
     look: "The folders of the branch, with search and the changed files marked.",
     open: async ({ topic }) => topic("seat", "files"),
+  },
+  topic_monorepo: {
+    group: review,
+    label: "Files of a monorepo",
+    look: "A pinned app, then the folder this change touched, with the rest behind All other files. Organize suggests more.",
+    open: async ({ topic }) => topic("crossing", "files"),
   },
   topic_history: {
     group: review,

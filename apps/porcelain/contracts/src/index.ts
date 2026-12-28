@@ -7,6 +7,7 @@ export {
   languages,
   localDaemonModes,
   mediaSides,
+  suggestedPlaces,
   supportKinds,
   themes,
   type ClaimStatus,
@@ -127,6 +128,23 @@ export {
   type SetChangeGroups,
   type WriteFile,
 } from "./git/schemas.ts";
+export {
+  acceptLayoutSchema,
+  askFilesSchema,
+  chooseFileSchema,
+  fileLayoutSchema,
+  filesFoundSchema,
+  suggestedLayoutSchema,
+  suggestLayoutSchema,
+  type ChooseFile,
+  type FileChoice,
+  type FileLayout,
+  type FileMatch,
+  type FilesFound,
+  type SuggestedChoice,
+  type SuggestLayout,
+} from "./files/schemas.ts";
+export { layoutOf } from "./files/layout.pure.ts";
 export { losesTests } from "./git/tests.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {

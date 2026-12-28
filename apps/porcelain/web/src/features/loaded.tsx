@@ -31,7 +31,15 @@ export function Loaded<Data>({
     );
   }
   return (
-    <div aria-busy="true" className="flex flex-col gap-3 p-6">
+    <div className="p-6">
+      <Waiting />
+    </div>
+  );
+}
+
+export function Waiting() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-3">
       <Skeleton className="h-5 w-2/3" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-5/6" />

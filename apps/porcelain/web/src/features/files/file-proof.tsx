@@ -1,4 +1,4 @@
-import { useFile, useSaveFile, useTopic } from "@porcelain/client";
+import { useFile, useFoundPlace, useSaveFile, useTopic } from "@porcelain/client";
 import { type Claim, nameOf, onAnotherBranch, type RepoFile } from "@porcelain/contracts";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { useBlocker } from "@tanstack/react-router";
@@ -9,36 +9,56 @@ import { FileCode } from "@/features/proof/file-text.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
+import type { CitedLines } from "@/ui/code/citation.tsx";
 import { Notice, Quiet } from "@/ui/notice.tsx";
 
 const mostToEdit = 200_000;
 
 export function FileProof({ claims }: { claims: readonly Claim[] }) {
   const { t } = useLanguage();
-  const { place } = usePlace();
-  const { path } = place;
+  const { topicId, place } = usePlace();
+  const { path, from, to } = place;
+  const found = useFoundPlace(topicId, path, from);
   const claim = claims.find(({ citations }) => citations.some((cited) => cited.path === path));
-  if (!path) return <Quiet title={t("files.choose")} />;
+  if (!path) {
+    return (
+      <div className="flex h-full">
+        <Quiet title={t("files.choose")} />
+      </div>
+    );
+  }
   return (
     <div className="flex h-full flex-col">
       <Banner
-        why={t(claim ? "proof.file.claim" : "proof.file")}
-        title={claim?.title ?? nameOf(path)}
-        mark={claim?.status}
+        why={t(found ? "proof.file.asked" : claim ? "proof.file.claim" : "proof.file")}
+        title={found?.question ?? claim?.title ?? nameOf(path)}
+        mark={found ? undefined : claim?.status}
       />
       <div className="min-h-0 flex-1">
-        <OpenFile key={path} path={path} />
+        <OpenFile
+          key={path}
+          path={path}
+          cited={
+            from
+              ? { startLine: from, endLine: to ?? from, note: found?.reason ?? "", tone: "celadon" }
+              : undefined
+          }
+        />
       </div>
     </div>
   );
 }
 
-function OpenFile({ path }: { path: string }) {
+function OpenFile({ path, cited }: { path: string; cited: CitedLines | undefined }) {
   const { topicId } = usePlace();
-  return <Loaded query={useFile(topicId, path)}>{(file) => <Editable file={file} />}</Loaded>;
+  return (
+    <Loaded query={useFile(topicId, path)}>
+      {(file) => <Editable file={file} cited={cited} />}
+    </Loaded>
+  );
 }
 
-function Editable({ file }: { file: RepoFile }) {
+function Editable({ file, cited }: { file: RepoFile; cited: CitedLines | undefined }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
   const { data: detail } = useTopic(topicId);
@@ -57,7 +77,7 @@ function Editable({ file }: { file: RepoFile }) {
         ) : null}
       </PathLine>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <FileCode path={file.path} code={file.content} />
+        <FileCode path={file.path} code={file.content} cited={cited} />
       </div>
     </div>
   );

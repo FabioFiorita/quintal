@@ -13,6 +13,7 @@ import { commitLog, commitNamed } from "../../git/log.ts";
 import { requireOwnBranch, resolveRef, workspaceOf, type Workspace } from "../../git/workspace.ts";
 import { checkCitations } from "../claims/citations.ts";
 import { lastKnownHead } from "../topics/head.ts";
+import { wordsToFind } from "./question.pure.ts";
 
 const mark = z.string();
 
@@ -36,11 +37,9 @@ const foundSchema = z.object({
 type Found = z.infer<typeof foundSchema>;
 
 const commitsShown = 25;
-const shortestWord = 4;
 
 async function commitsAbout(root: string, topic: Topic, question: string) {
-  const words = question.match(/[\p{L}\p{N}_-]+/gu) ?? [];
-  const searched = [...new Set(words.filter(({ length }) => length >= shortestWord))];
+  const searched = wordsToFind(question);
   const base = await resolveRef(root, topic.baseRef);
   const [own, matching] = await Promise.all([
     commitLog(root, `${base}..${topic.headSha}`, { limit: commitsShown }),
