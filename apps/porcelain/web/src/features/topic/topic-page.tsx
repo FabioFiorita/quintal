@@ -12,6 +12,7 @@ import { Loaded } from "@/features/loaded.tsx";
 import { ProofPane } from "@/features/proof/proof-pane.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
+import { BranchNotice } from "./branch-notice.tsx";
 import { usePlace } from "./place.ts";
 import { TopicHeader } from "./topic-header.tsx";
 import { ViewTabs } from "./view-tabs.tsx";
@@ -59,6 +60,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   return (
     <div className="flex h-full flex-col">
       <TopicHeader detail={detail} />
+      <BranchNotice topic={detail.topic} />
       <div className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
         {wide ? (
           <Split

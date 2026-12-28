@@ -69,9 +69,13 @@ export function useCheckProblem(topicId: string) {
   return problems.at(-1) ?? undefined;
 }
 
-export const useDecide = change((client, topicId: string) => ({
-  mutationFn: ({ claimId, decision }: { claimId: string; decision: Decide | null }) =>
-    decision ? client.decide(topicId, claimId, decision) : client.undecide(topicId, claimId),
+export type Verdict = Omit<Decide, "headSha">;
+
+export const useDecide = change((client, topicId: string, headSha: string) => ({
+  mutationFn: ({ claimId, decision }: { claimId: string; decision: Verdict | null }) =>
+    decision
+      ? client.decide(topicId, claimId, { ...decision, headSha })
+      : client.undecide(topicId, claimId),
   onSettled: refresh(keys.topic(topicId)),
 }));
 

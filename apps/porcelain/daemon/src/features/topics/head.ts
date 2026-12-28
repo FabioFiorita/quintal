@@ -1,8 +1,8 @@
-import type { Claim, Project, Topic } from "@porcelain/contracts";
+import type { Claim, Topic } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { commitOf, git, nulSeparated } from "../../git/git.ts";
-import { headOf } from "../../git/workspace.ts";
+import { standingOf } from "../../git/workspace.ts";
 
 const canGoStale = ({ status }: Claim) => status === "proven" || status === "doubt";
 
@@ -13,14 +13,17 @@ async function pathsMoved(root: string, from: string, to: string) {
   );
 }
 
-async function claimsOutrun(project: Project, claims: readonly Claim[], headSha: string) {
-  const checkedElsewhere = Map.groupBy(
-    claims.filter((claim) => canGoStale(claim) && claim.checkedHeadSha !== headSha),
-    ({ checkedHeadSha }) => checkedHeadSha ?? headSha,
-  );
+async function claimsOutrun(
+  root: string,
+  claims: readonly Claim[],
+  headSha: string,
+  lookedAt: (claim: Claim) => string | null | undefined,
+) {
+  const seen = Map.groupBy(claims, lookedAt);
   const outrun = await Promise.all(
-    [...checkedElsewhere].map(async ([from, group]) => {
-      const moved = await pathsMoved(project.repoPath, from, headSha);
+    [...seen].map(async ([from, group]) => {
+      if (!from || from === headSha) return [];
+      const moved = await pathsMoved(root, from, headSha);
       return group.filter(
         ({ citations }) => !moved || citations.some(({ path }) => moved.has(path)),
       );
@@ -29,21 +32,44 @@ async function claimsOutrun(project: Project, claims: readonly Claim[], headSha:
   return outrun.flat();
 }
 
+const checkedAt = (claim: Claim) => (canGoStale(claim) ? claim.checkedHeadSha : undefined);
+
+const approvedAt = ({ decision }: Claim) =>
+  decision?.choice === "approve" && !decision.outdated ? decision.headSha : undefined;
+
 export async function refreshHead(context: DaemonContext, topicId: string): Promise<Topic> {
   const { store } = context;
   const topic = store.topic(topicId);
   const project = store.project(topic.projectId);
-  const headSha = await headOf(project, topic);
-  const outrun = await claimsOutrun(project, store.claims.list(topicId), headSha);
-  if (store.topic(topicId).headSha === headSha && outrun.length === 0) return store.topic(topicId);
+  const claims = store.claims.list(topicId);
+  const standing = await standingOf(project, topic, topic.headSha);
+  const outrun = (lookedAt: typeof checkedAt | typeof approvedAt) =>
+    claimsOutrun(project.repoPath, claims, standing.headSha, lookedAt);
+  const [stale, outdated] = await Promise.all([outrun(checkedAt), outrun(approvedAt)]);
+  const known = store.topic(topicId);
+  if (
+    known.headSha === standing.headSha &&
+    known.checkedOutBranch === standing.checkedOutBranch &&
+    stale.length === 0 &&
+    outdated.length === 0
+  ) {
+    return known;
+  }
   return store.changeTopic(topicId, () => {
-    for (const { id, checkedHeadSha } of outrun) {
+    for (const { id, checkedHeadSha } of stale) {
       const claim = store.claims.find(topicId, id);
       if (claim && canGoStale(claim) && claim.checkedHeadSha === checkedHeadSha) {
         store.claims.save(topicId, id, claim.sortOrder, { ...claim, status: "stale" });
       }
     }
-    return { headSha };
+    for (const { id, decision } of outdated) {
+      const claim = store.claims.find(topicId, id);
+      if (decision && claim?.decision?.decidedAt === decision.decidedAt) {
+        const marked = { ...claim, decision: { ...claim.decision, outdated: true } };
+        store.claims.save(topicId, id, claim.sortOrder, marked);
+      }
+    }
+    return standing;
   });
 }
 

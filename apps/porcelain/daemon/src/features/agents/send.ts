@@ -1,14 +1,20 @@
 import { randomUUID } from "node:crypto";
-import type { Claim, Delivery, SendToAgent, Topic } from "@porcelain/contracts";
+import {
+  stillStands,
+  waitsToBeSent,
+  type Claim,
+  type Delivery,
+  type SendToAgent,
+  type Topic,
+} from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { workspaceOf } from "../../git/workspace.ts";
+import { refreshHead } from "../topics/head.ts";
 
 const wordFor = { approve: "Approved", reject: "Rejected", comment: "Comment" } as const;
 
 type Decided = Claim & { decision: NonNullable<Claim["decision"]> };
-
-const isDecided = (claim: Claim): claim is Decided => claim.decision !== undefined;
 
 function linesFor({ id, title, decision, citations }: Decided) {
   const cited = citations.map(({ path, startLine, endLine }) => `${path}:${startLine}-${endLine}`);
@@ -30,9 +36,8 @@ function textFor(topic: Topic, claims: readonly Decided[], message: string) {
 }
 
 function claimsToSend(claims: readonly Claim[], chosen: readonly string[] | undefined) {
-  const decided = claims.filter(isDecided);
-  if (!chosen) return decided.filter(({ decision }) => decision.sentToAgentAt === undefined);
-  return decided.filter(({ id }) => chosen.includes(id));
+  if (!chosen) return claims.filter(waitsToBeSent);
+  return claims.filter(stillStands).filter(({ id }) => chosen.includes(id));
 }
 
 export async function sendToAgent(
@@ -41,7 +46,7 @@ export async function sendToAgent(
   { claimIds, message }: SendToAgent,
 ): Promise<Delivery> {
   const { store, deliver, now } = context;
-  const topic = store.topic(topicId);
+  const topic = await refreshHead(context, topicId);
   const claims = claimsToSend(store.claims.list(topicId), claimIds);
   if (claims.length === 0 && message.trim() === "") throw new DaemonError("nothing_to_send");
   const createdAt = now();

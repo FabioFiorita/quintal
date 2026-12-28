@@ -91,7 +91,16 @@ function SyncChoice({ project, topicId }: { project: Project; topicId: string | 
         ]}
       />
       {update.isError ? (
-        <Notice>
+        <Notice
+          action={
+            <Button compact onClick={() => update.mutate(update.variables)}>
+              {t("app.retry")}
+            </Button>
+          }
+        >
+          {update.variables.syncMode === "local_only" ? (
+            <span className="block font-semibold">{t("sync.stillSynced")}</span>
+          ) : null}
           <Failure error={update.error} />
         </Notice>
       ) : null}

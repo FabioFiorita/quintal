@@ -25,7 +25,8 @@ const create = createRoute({
 const update = createRoute({
   method: "patch",
   path: "/projects/{projectId}",
-  description: "Going back to local_only also deletes the project's topics from the cloud.",
+  description:
+    "Going back to local_only first deletes the project's topics from the cloud. When that fails the project stays synced, so asking again retries it.",
   request: { params: projectParams, body: jsonBody(updateProjectSchema) },
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404, 409, 503) },
 });

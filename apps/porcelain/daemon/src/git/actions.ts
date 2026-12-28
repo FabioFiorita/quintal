@@ -4,7 +4,6 @@ import { DaemonError } from "../errors.ts";
 import { changedFiles } from "./changes.ts";
 import { git, networkTimeout } from "./git.ts";
 import { checkedPath, pathInside } from "./paths.ts";
-import { branchAt } from "./workspace.ts";
 
 export async function pull(root: string) {
   await git(root, ["pull", "--ff-only"], { timeout: networkTimeout });
@@ -16,8 +15,7 @@ export async function commit(root: string, message: string, paths: readonly stri
   await git(root, ["commit", `--message=${message}`, ...chosen], { timeout: networkTimeout });
 }
 
-export async function push(root: string) {
-  const branch = await branchAt(root);
+export async function push(root: string, branch: string | null) {
   if (branch === null) throw new DaemonError("git_failed", "No branch is checked out to push.");
   const ref = `refs/heads/${branch}`;
   await git(root, ["push", "--set-upstream", "origin", `${ref}:${ref}`], {

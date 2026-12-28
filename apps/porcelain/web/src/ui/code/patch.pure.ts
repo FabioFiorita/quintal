@@ -213,3 +213,21 @@ export function knownLines(hunks: readonly Hunk[], side: MediaSide) {
   }
   return Array.from(lines, (line) => line ?? "").join("\n");
 }
+
+export function splitAfter(pairs: readonly SplitRow[], line: number | undefined) {
+  const end = pairs.findIndex(([, right]) => line !== undefined && right?.after === line) + 1;
+  return end === 0 || end === pairs.length ? [pairs] : [pairs.slice(0, end), pairs.slice(end)];
+}
+
+const tab = 8;
+
+export function longestLine(sections: readonly Section[]) {
+  let longest = 0;
+  for (const section of sections) {
+    if (section.kind === "gap") continue;
+    for (const { text } of section.rows) {
+      longest = Math.max(longest, text.length + (text.split("\t").length - 1) * (tab - 1));
+    }
+  }
+  return longest;
+}

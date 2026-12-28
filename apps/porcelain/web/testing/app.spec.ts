@@ -118,3 +118,73 @@ test("both videos load through the ticket and move together", async () => {
   const part = await page.request.get(src, { headers: { range: "bytes=0-99" } });
   expect(part.status()).toBe(206);
 });
+
+test("one video that fails leaves the other playing, and loads again on request", async () => {
+  const { page } = await openPage("/start/changes");
+  const broken = "**/evidence/slow-bank/media/before";
+  await page.route(broken, (route) => route.abort());
+  await page.goto("/start/videos");
+  await page.getByText("This video didn't load.").waitFor();
+  await page.getByRole("button", { name: "Play both" }).click();
+  await page.waitForFunction(() => {
+    const [left, ...rest] = document.querySelectorAll("video");
+    return rest.length === 0 && left !== undefined && left.currentTime > 0.3;
+  });
+  await page.unroute(broken);
+  await page.getByRole("button", { name: "Try again: Before" }).click();
+  await page.waitForFunction(() => {
+    const [before, after] = document.querySelectorAll("video");
+    return before !== undefined && after !== undefined && before.currentTime > 0.3;
+  });
+});
+
+test("an approval of earlier code waits to be given again before it can be sent", async () => {
+  const { page } = await openPage("/start/stale");
+  await page.getByText("1 approval is for earlier code.").waitFor();
+  await page.getByText("1 decision to send").waitFor();
+  await page.getByRole("button", { name: "Approve", exact: true }).click();
+  await page.getByText("2 decisions to send").waitFor();
+  expect(await page.getByText("is for earlier code").count()).toBe(0);
+});
+
+test("a worktree on another branch is named, and its Git actions are off", async () => {
+  const { page } = await openPage("/start/other_branch");
+  await page.getByText("The worktree is on print-margins.").waitFor();
+  await page.getByRole("button", { name: "Git", exact: true }).click();
+  await page.getByText("The worktree is on another branch").waitFor();
+  for (const name of ["Pull", "Commit", "Push", "Discard changes"]) {
+    const item = page.getByRole("menuitem", { name });
+    expect(await item.getAttribute("aria-disabled"), name).toBe("true");
+  }
+});
+
+test("split code never wraps, and both sides scroll sideways together", async () => {
+  const { page } = await openPage("/start/changes");
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.getByRole("button", { name: "Split" }).click();
+  const halves = page.locator("[data-half]");
+  await halves.first().evaluate((half) => (half.scrollLeft = 120));
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("[data-half]")].every(({ scrollLeft }) => scrollLeft === 120),
+  );
+  const heights = await page
+    .locator("[data-half] [data-tone]")
+    .evaluateAll((lines) => [...new Set(lines.map((line) => line.getBoundingClientRect().height))]);
+  expect(heights).toEqual([22]);
+});
+
+test("a project that couldn't leave the cloud still says Synced, and can try again", async () => {
+  const { page } = await openPage("/start/synced");
+  const project = "**/api/projects/*";
+  await page.route(project, (route) =>
+    route.fulfill({ status: 503, json: { error: "cloud_unavailable" } }),
+  );
+  await page.getByRole("banner").getByRole("button", { name: "Paper Maps: Synced" }).click();
+  await page.getByRole("radio", { name: /^Local only/ }).click();
+  await page.getByText("This project is still synced.").waitFor();
+  expect(await page.getByRole("radio", { name: /^Synced/ }).isChecked()).toBe(true);
+  await page.unroute(project);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("radio", { name: /^Local only/, checked: true }).waitFor();
+  expect(await page.getByText("This project is still synced.").count()).toBe(0);
+});

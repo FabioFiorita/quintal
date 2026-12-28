@@ -33,7 +33,7 @@ export function EvidenceProof({ item }: { item: Evidence }) {
           <Loaded query={ticket}>
             {(path) =>
               item.kind === "video" ? (
-                <VideoProof item={item} ticket={path} />
+                <VideoProof item={item} ticket={path} onRetry={ticket.refetch} />
               ) : (
                 <PictureProof item={item} ticket={path} />
               )
@@ -45,7 +45,15 @@ export function EvidenceProof({ item }: { item: Evidence }) {
   );
 }
 
-function VideoProof({ item, ticket }: { item: Evidence; ticket: string }) {
+function VideoProof({
+  item,
+  ticket,
+  onRetry,
+}: {
+  item: Evidence;
+  ticket: string;
+  onRetry: () => Promise<unknown>;
+}) {
   const { t } = useLanguage();
   const wide = useMediaQuery("(min-width: 900px)");
   const [layout, setLayout] = useKept("porcelain.videos", twinLayouts);
@@ -57,6 +65,7 @@ function VideoProof({ item, ticket }: { item: Evidence; ticket: string }) {
       }}
       layout={wide ? layout : "one"}
       onLayout={wide ? setLayout : undefined}
+      onRetry={onRetry}
       words={{
         before: t("evidence.before"),
         after: t("evidence.after"),
@@ -66,6 +75,8 @@ function VideoProof({ item, ticket }: { item: Evidence; ticket: string }) {
         position: t("evidence.position"),
         speed: t("evidence.speed"),
         missing: t("evidence.missing"),
+        failed: t("evidence.failed"),
+        retry: t("app.retry"),
         layout: t("evidence.layout"),
         beside: t("evidence.beside"),
         stacked: t("evidence.stacked"),

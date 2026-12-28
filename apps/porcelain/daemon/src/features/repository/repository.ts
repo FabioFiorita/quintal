@@ -1,4 +1,4 @@
-import type { Changes, ChangeScope, WriteFile } from "@porcelain/contracts";
+import type { Changes, ChangeScope, Topic, WriteFile } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { commit, discard, pull, push } from "../../git/actions.ts";
 import { changedFiles, fileDiff, rangeOf } from "../../git/changes.ts";
@@ -45,7 +45,7 @@ export async function fileOf(context: DaemonContext, topicId: string, path: stri
 }
 
 export async function editFile(context: DaemonContext, topicId: string, file: WriteFile) {
-  const written = await writeText(editableRoot(context.store.topic(topicId)), file);
+  const written = await writeText(await editableRoot(context.store.topic(topicId)), file);
   context.store.changeTopic(topicId, () => {});
   return written;
 }
@@ -66,9 +66,10 @@ export async function commitOfTopic(context: DaemonContext, topicId: string, sha
 async function act(
   context: DaemonContext,
   topicId: string,
-  action: (root: string) => Promise<void>,
+  action: (root: string, branch: Topic["branch"]) => Promise<void>,
 ) {
-  await action(editableRoot(context.store.topic(topicId)));
+  const topic = context.store.topic(topicId);
+  await action(await editableRoot(topic), topic.branch);
   await refreshHead(context, topicId);
   const { headSha } = context.store.changeTopic(topicId, () => {});
   return { headSha };
@@ -86,8 +87,8 @@ export const commitTopic = (
 ) => act(context, topicId, (root) => commit(root, message, paths));
 
 export async function discardIn(context: DaemonContext, topicId: string, paths: readonly string[]) {
+  const root = await editableRoot(context.store.topic(topicId));
   const { headSha } = await refreshHead(context, topicId);
-  const root = editableRoot(context.store.topic(topicId));
   const discarded = await discard(root, headSha, paths);
   context.store.changeTopic(topicId, () => {});
   return { headSha, discarded };

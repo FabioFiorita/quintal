@@ -10,7 +10,12 @@ function requireSynced(project: Project): asserts project is SyncedProject {
 
 function snapshotOf({ store }: DaemonContext, project: SyncedProject, topic: Topic): SyncedTopic {
   const { id, name, defaultBranch, machineId, syncMode } = project;
-  const { worktreePath: _worktreePath, agentTarget: _agentTarget, ...shared } = topic;
+  const {
+    worktreePath: _worktreePath,
+    checkedOutBranch: _checkedOutBranch,
+    agentTarget: _agentTarget,
+    ...shared
+  } = topic;
   return {
     project: { id, name, defaultBranch, machineId, syncMode },
     topic: shared,
@@ -22,16 +27,32 @@ function snapshotOf({ store }: DaemonContext, project: SyncedProject, topic: Top
   };
 }
 
-export async function syncTopic(context: DaemonContext, topicId: string) {
-  const { store, cloud } = context;
-  const topic = store.topic(topicId);
-  const project = store.project(topic.projectId);
-  requireSynced(project);
-  if (!cloud) throw new DaemonError("cloud_unavailable", "This machine has no cloud account.");
-  await cloud.putTopic(snapshotOf(context, project, topic));
-  return topic;
+const turns = new Map<string, Promise<unknown>>();
+
+export function inTurn<Result>(projectId: string, work: () => Promise<Result>) {
+  const turn = (turns.get(projectId) ?? Promise.resolve()).then(work, work);
+  turns.set(projectId, turn);
+  return turn;
 }
 
-export async function withdrawProject({ cloud }: DaemonContext, { id }: Project) {
-  await cloud?.deleteProject(id);
+const noAccount = () => new DaemonError("cloud_unavailable", "This machine has no cloud account.");
+
+export function syncTopic(context: DaemonContext, topicId: string) {
+  const { store, cloud } = context;
+  const { projectId } = store.topic(topicId);
+  return inTurn(projectId, async () => {
+    const topic = store.topic(topicId);
+    const project = store.project(projectId);
+    requireSynced(project);
+    if (!cloud) throw noAccount();
+    if (!project.cloudCopy) store.saveProject({ ...project, cloudCopy: true });
+    await cloud.putTopic(snapshotOf(context, project, topic));
+    return topic;
+  });
+}
+
+export async function withdrawProject({ cloud }: DaemonContext, { id, cloudCopy }: Project) {
+  if (!cloudCopy) return;
+  if (!cloud) throw noAccount();
+  await cloud.deleteProject(id);
 }

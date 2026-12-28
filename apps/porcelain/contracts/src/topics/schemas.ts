@@ -36,6 +36,12 @@ export const topicSchema = z.object({
     .string()
     .nullable()
     .describe("Null when the branch isn't checked out, so its files can be read but not changed."),
+  checkedOutBranch: refSchema
+    .nullable()
+    .default(null)
+    .describe(
+      "What the worktree has checked out now. While it isn't the topic's branch, the topic is read from its own branch's commits and refuses every change.",
+    ),
   prNumber: z.int().positive().nullable(),
   prUrl: pullRequestUrlSchema.nullable(),
   prTitle: z.string().max(500).nullable(),

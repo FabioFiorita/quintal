@@ -23,10 +23,17 @@ export const citationSchema = lineRangeSchema.extend({
 export const decideSchema = z.object({
   choice: z.enum(decisionChoices),
   note: longTextSchema.default(""),
+  headSha: commitShaSchema.describe("The topic's head as the person saw it."),
 });
 
 const decisionSchema = decideSchema.extend({
   decidedAt: timestampSchema,
+  outdated: z
+    .boolean()
+    .default(false)
+    .describe(
+      "True when a cited file changed after an approval. It's never sent, and has to be given again.",
+    ),
   sentToAgentAt: timestampSchema.optional(),
 });
 

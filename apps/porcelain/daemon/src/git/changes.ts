@@ -2,6 +2,7 @@ import { linesOf, type ChangedFile, type ChangeScope, type FileDiff } from "@por
 import { DaemonError } from "../errors.ts";
 import { bytesAt, bytesIn, isBinary } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
+import { checkedPath } from "./paths.ts";
 import { mergeBase, type Workspace } from "./workspace.ts";
 
 export const diffOptions = [
@@ -54,22 +55,30 @@ function parseCounts(output: string) {
   return counts;
 }
 
+const noLines = { additions: 0, deletions: 0, binary: false };
+
 export function joinChanges(statuses: string, counts: string): ChangedFile[] {
   const countsOf = parseCounts(counts);
   return parseStatuses(statuses).map((file) => ({
     ...file,
-    ...(countsOf.get(file.path) ?? { additions: 0, deletions: 0, binary: false }),
+    ...(countsOf.get(file.path) ?? noLines),
   }));
 }
 
-async function untrackedFiles(workspace: Workspace): Promise<ChangedFile[]> {
+async function untrackedFiles(workspace: Workspace, only?: string): Promise<ChangedFile[]> {
   if (workspace.commit !== null) return [];
   const paths = nulSeparated(
-    await git(workspace.root, ["ls-files", "-z", "--others", "--exclude-standard"]),
+    await git(workspace.root, [
+      "ls-files",
+      "-z",
+      "--others",
+      "--exclude-standard",
+      ...(only === undefined ? [] : ["--", only]),
+    ]),
   );
   return Promise.all(
     paths
-      .filter((path) => !path.endsWith("/"))
+      .filter((path) => (only === undefined ? !path.endsWith("/") : path === only))
       .map(async (path) => {
         const bytes = await textOrNull(bytesIn(workspace, path));
         const binary = bytes === null || isBinary(bytes);
@@ -112,18 +121,43 @@ export async function rangeOf(
 const endsOf = ({ workspace, baseSha }: ChangeRange) =>
   workspace.commit === null ? [baseSha] : [baseSha, workspace.commit];
 
+const summaryOf = (
+  range: ChangeRange,
+  format: "--name-status" | "--numstat",
+  paths: readonly string[] = [],
+) =>
+  git(range.workspace.root, [
+    "diff",
+    format,
+    "-z",
+    ...diffOptions,
+    ...endsOf(range),
+    "--",
+    ...paths,
+  ]);
+
 export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
-  const { workspace } = range;
-  const diff = (format: string) =>
-    git(workspace.root, ["diff", format, "-z", ...diffOptions, ...endsOf(range), "--"]);
   const [statuses, counts, untracked] = await Promise.all([
-    diff("--name-status"),
-    diff("--numstat"),
-    untrackedFiles(workspace),
+    summaryOf(range, "--name-status"),
+    summaryOf(range, "--numstat"),
+    untrackedFiles(range.workspace),
   ]);
   return [...joinChanges(statuses, counts), ...untracked].sort((a, b) =>
     a.path < b.path ? -1 : 1,
   );
+}
+
+async function changedFile(range: ChangeRange, path: string): Promise<ChangedFile | undefined> {
+  const statusIn = async (paths: readonly string[]) =>
+    parseStatuses(await summaryOf(range, "--name-status", paths)).find(
+      (file) => file.path === path,
+    );
+  const alone = await statusIn([checkedPath(path)]);
+  if (!alone) return (await untrackedFiles(range.workspace, path))[0];
+  const file = (alone.status === "added" && (await statusIn([]))) || alone;
+  const paths = file.oldPath === null ? [path] : [file.oldPath, path];
+  const counts = parseCounts(await summaryOf(range, "--numstat", paths)).get(path);
+  return { ...file, ...(counts ?? noLines) };
 }
 
 function patchOf(range: ChangeRange, { path, oldPath, status }: ChangedFile) {
@@ -137,7 +171,7 @@ function patchOf(range: ChangeRange, { path, oldPath, status }: ChangedFile) {
 }
 
 export async function fileDiff(range: ChangeRange, path: string): Promise<FileDiff> {
-  const file = (await changedFiles(range)).find((changed) => changed.path === path);
+  const file = await changedFile(range, path);
   if (!file) throw new DaemonError("not_found");
   const { workspace, baseSha } = range;
   const isNew = file.status === "added" || file.status === "untracked";

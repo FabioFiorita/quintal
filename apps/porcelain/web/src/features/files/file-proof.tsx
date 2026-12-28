@@ -1,5 +1,5 @@
 import { useFile, useSaveFile, useTopic } from "@porcelain/client";
-import type { Claim, RepoFile } from "@porcelain/contracts";
+import { onAnotherBranch, type Claim, type RepoFile } from "@porcelain/contracts";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { useBlocker } from "@tanstack/react-router";
 import { useState } from "react";
@@ -44,7 +44,9 @@ function Editable({ file }: { file: RepoFile }) {
   const { topicId } = usePlace();
   const { data: detail } = useTopic(topicId);
   const [editing, setEditing] = useState<RepoFile>();
-  const canEdit = detail?.topic.worktreePath != null && file.content.length <= mostToEdit;
+  const topic = detail?.topic;
+  const writable = topic != null && topic.worktreePath !== null && !onAnotherBranch(topic);
+  const canEdit = writable && file.content.length <= mostToEdit;
   if (editing) return <Editor file={editing} onDone={() => setEditing(undefined)} />;
   return (
     <div className="flex h-full flex-col">

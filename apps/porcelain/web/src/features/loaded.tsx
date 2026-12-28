@@ -56,6 +56,7 @@ const words: Partial<Record<DaemonErrorCode, TranslationKey>> = {
   not_connected: "failure.notConnected",
   not_found: "failure.notFound",
   nothing_to_send: "failure.nothingToSend",
+  wrong_branch: "failure.wrongBranch",
 };
 
 export function Failure({ error }: { error: unknown }) {

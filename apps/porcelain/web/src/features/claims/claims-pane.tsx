@@ -32,7 +32,7 @@ export function ClaimsPane({ detail: { topic, claims } }: { detail: TopicDetail 
   const [reply, setReply] = useState<{ claimId: string; choice: Reply }>();
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
-  const decide = useDecide(topic.id);
+  const decide = useDecide(topic.id, topic.headSha);
 
   const openId = place.claim ?? (wide ? claims[0]?.id : undefined);
   const shown = claims.filter((claim) => kept[filter](claim) || claim.id === openId);

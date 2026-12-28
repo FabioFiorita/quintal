@@ -57,15 +57,10 @@ export function removeClaim({ store }: DaemonContext, topicId: string, claimId: 
   });
 }
 
-export function decide(
-  context: DaemonContext,
-  topicId: string,
-  claimId: string,
-  { choice, note }: Decide,
-) {
+export function decide(context: DaemonContext, topicId: string, claimId: string, decision: Decide) {
   return changeClaim(context, topicId, claimId, (claim) => ({
     ...claim,
-    decision: { choice, note, decidedAt: context.now() },
+    decision: { ...decision, decidedAt: context.now(), outdated: false },
   }));
 }
 

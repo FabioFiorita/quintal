@@ -37,7 +37,7 @@ export const syncedTopicSchema = z.object({
   project: projectSchema
     .pick({ id: true, name: true, defaultBranch: true, machineId: true })
     .extend({ syncMode: z.literal("synced", onlySynced) }),
-  topic: topicSchema.omit({ worktreePath: true, agentTarget: true }),
+  topic: topicSchema.omit({ worktreePath: true, checkedOutBranch: true, agentTarget: true }),
   claims: z.array(claimSchema).max(500),
   metrics: z
     .array(evidenceSchema.omit({ before: true, after: true }))

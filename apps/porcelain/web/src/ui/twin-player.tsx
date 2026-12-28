@@ -2,7 +2,7 @@ import { mediaSides, type MediaSide } from "@porcelain/contracts/rules";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { Button, IconButton } from "./button.tsx";
-import { PauseIcon, PlayIcon } from "./icons.ts";
+import { CircleAlertIcon, PauseIcon, PlayIcon } from "./icons.ts";
 import { Segments } from "./segments.tsx";
 
 export interface Recording {
@@ -20,6 +20,8 @@ export interface TwinWords {
   readonly position: string;
   readonly speed: string;
   readonly missing: string;
+  readonly failed: string;
+  readonly retry: string;
   readonly layout: string;
   readonly beside: string;
   readonly stacked: string;
@@ -34,18 +36,22 @@ const drift = 0.2;
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
+const lengthOf = (video: HTMLVideoElement) => video.duration || 0;
+
 const furthest = (videos: readonly HTMLVideoElement[]) =>
-  videos.reduce((far, video) => ((video.duration || 0) > (far.duration || 0) ? video : far));
+  videos.toSorted((one, other) => lengthOf(other) - lengthOf(one))[0];
 
 export function TwinPlayer({
   recordings,
   layout,
   onLayout,
+  onRetry,
   words,
 }: {
   recordings: Readonly<Partial<Record<MediaSide, Recording>>>;
   layout: TwinLayout | "one";
   onLayout: ((layout: TwinLayout) => void) | undefined;
+  onRetry: () => Promise<unknown>;
   words: TwinWords;
 }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -54,10 +60,31 @@ export function TwinPlayer({
   const [length, setLength] = useState(0);
   const [rate, setRate] = useState(1);
   const [shown, setShown] = useState<MediaSide>("after");
+  const [failed, setFailed] = useState<readonly MediaSide[]>([]);
 
   const narrow = layout === "one";
 
-  const videos = () => [...(stage.current?.querySelectorAll("video") ?? [])];
+  const playable = mediaSides.some((side) => recordings[side] && !failed.includes(side));
+
+  const videos = () =>
+    [...(stage.current?.querySelectorAll("video") ?? [])].filter(({ error }) => error === null);
+
+  const measure = () => {
+    const longest = furthest(videos());
+    if (longest) setLength(lengthOf(longest));
+  };
+
+  const giveUpOn = (side: MediaSide) => {
+    setFailed((sides) => [...sides, side]);
+    measure();
+    if (videos().length === 0) setPlaying(false);
+    else if (playing) startTogether();
+  };
+
+  const retry = async (side: MediaSide) => {
+    await onRetry();
+    setFailed((sides) => sides.filter((one) => one !== side));
+  };
 
   const seek = (to: number) => {
     setTime(to);
@@ -92,6 +119,7 @@ export function TwinPlayer({
   const keepTogether = () => {
     const all = videos();
     const lead = furthest(all);
+    if (!lead) return;
     setTime(lead.currentTime);
     for (const video of all) {
       const target = Math.min(lead.currentTime, video.duration || 0);
@@ -144,7 +172,10 @@ export function TwinPlayer({
                 {narrow ? null : <span className="block font-semibold">{words[side]}</span>}
                 <span className="text-muted-foreground">{recording?.look ?? words.missing}</span>
               </figcaption>
-              {recording ? (
+              {recording && failed.includes(side) ? (
+                <Failed words={words} name={words[side]} onRetry={() => retry(side)} />
+              ) : null}
+              {recording && !failed.includes(side) ? (
                 <div className="flex min-h-0 flex-1 justify-center">
                   <video
                     src={recording.src}
@@ -153,7 +184,12 @@ export function TwinPlayer({
                     preload="auto"
                     playsInline
                     muted
-                    onLoadedMetadata={() => setLength(furthest(videos()).duration || 0)}
+                    onLoadedMetadata={(event) => {
+                      measure();
+                      const video = event.currentTarget;
+                      if (time > 0) video.currentTime = Math.min(time, video.duration || time);
+                    }}
+                    onError={() => giveUpOn(side)}
                     onCanPlay={() => {
                       if (playing) startTogether();
                     }}
@@ -175,6 +211,7 @@ export function TwinPlayer({
           label={playing ? words.pause : words.play}
           variant="default"
           onClick={toggle}
+          disabled={!playable}
           className="text-primary-foreground hover:bg-primary/85 hover:text-primary-foreground"
         >
           {playing ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
@@ -205,6 +242,40 @@ export function TwinPlayer({
           />
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function Failed({
+  words,
+  name,
+  onRetry,
+}: {
+  words: TwinWords;
+  name: string;
+  onRetry: () => Promise<unknown>;
+}) {
+  const [trying, setTrying] = useState(false);
+  return (
+    <div
+      role="status"
+      className="flex aspect-video w-full flex-col items-center justify-center gap-3 self-start rounded-xl border border-edge bg-sunk p-4 text-center"
+    >
+      <p className="flex items-center gap-2 text-sm">
+        <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0 text-amber-ink" />
+        {words.failed}
+      </p>
+      <Button
+        compact
+        aria-label={`${words.retry}: ${name}`}
+        loading={trying}
+        onClick={() => {
+          setTrying(true);
+          void onRetry().finally(() => setTrying(false));
+        }}
+      >
+        {words.retry}
+      </Button>
     </div>
   );
 }

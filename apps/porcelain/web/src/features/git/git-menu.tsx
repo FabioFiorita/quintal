@@ -1,5 +1,5 @@
 import { useChanges, usePull, usePush } from "@porcelain/client";
-import type { Topic } from "@porcelain/contracts";
+import { onAnotherBranch, type Topic } from "@porcelain/contracts";
 import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
@@ -35,7 +35,9 @@ export function GitMenu({ topic }: { topic: Topic }) {
   const [open, setOpen] = useState<"commit" | "discard">();
   const { data: working } = useChanges(topic.id, "working");
   const unsaved = working?.files.length ?? 0;
-  const here = topic.worktreePath !== null;
+  const moved = onAnotherBranch(topic);
+  const here = topic.worktreePath !== null && !moved;
+  const state = moved ? t("git.otherBranch") : t("git.elsewhere");
   const close = () => setOpen(undefined);
   return (
     <>
@@ -51,12 +53,12 @@ export function GitMenu({ topic }: { topic: Topic }) {
         </MenuTrigger>
         <MenuContent align="end" className="w-60">
           <MenuGroup>
-            <MenuLabel>{here ? counts.uncommitted(unsaved) : t("git.elsewhere")}</MenuLabel>
+            <MenuLabel>{here ? counts.uncommitted(unsaved) : state}</MenuLabel>
             <MenuItem disabled={!here} onClick={() => pull.mutate()}>
               <PullIcon aria-hidden="true" />
               {t("git.pull")}
             </MenuItem>
-            <MenuItem disabled={unsaved === 0} onClick={() => setOpen("commit")}>
+            <MenuItem disabled={!here || unsaved === 0} onClick={() => setOpen("commit")}>
               <CommitIcon aria-hidden="true" />
               {t("git.commit")}
             </MenuItem>
@@ -68,7 +70,7 @@ export function GitMenu({ topic }: { topic: Topic }) {
           <MenuSeparator />
           <MenuItem
             variant="destructive"
-            disabled={unsaved === 0}
+            disabled={!here || unsaved === 0}
             onClick={() => setOpen("discard")}
           >
             <DiscardIcon aria-hidden="true" />

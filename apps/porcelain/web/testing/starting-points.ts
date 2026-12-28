@@ -1,6 +1,6 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 
-type Topic = "seat" | "search" | "reminders" | "maps";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend";
 
 export interface Ready {
   readonly answerId: string;
@@ -32,7 +32,7 @@ export const startingPoints = {
   stale: {
     group: review,
     label: "A stale claim",
-    look: "The cited code changed after the check, and the header offers a recheck.",
+    look: "The cited code changed after the check and the approval, so both are asked for again.",
     open: async ({ at }) => at("seat", "claims?claim=seat-4"),
   },
   settled: {
@@ -76,6 +76,12 @@ export const startingPoints = {
     label: "History",
     look: "An answered question with its commits and lines, above the log.",
     open: async ({ at, answerId }) => at("seat", `history?answer=${answerId}`),
+  },
+  other_branch: {
+    group: code,
+    label: "On another branch",
+    look: "Somebody switched the worktree, so the page says so and every Git action waits.",
+    open: async ({ at }) => at("legend", "changes"),
   },
   new_topic: {
     group: "Empty",

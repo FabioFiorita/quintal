@@ -60,9 +60,10 @@ test("without an agent, wrong citations raise a doubt and right ones prove nothi
 });
 
 test("a reworded claim loses its verdict and decision, and the same claim keeps them", async () => {
-  const { verify, call, claim, id } = await claimed(answering(proven));
+  const { verify, call, claim, store, id } = await claimed(answering(proven));
   await verify("/claims/limit/verify");
-  await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve" });
+  const { headSha } = store.topic(id);
+  await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve", headSha });
   await call("POST", `/topics/${id}/claims`, { claims: [limitClaim] });
   expect(await claim()).toMatchObject({
     status: "proven",

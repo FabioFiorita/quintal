@@ -37,6 +37,7 @@ export const daemonErrorCodes = [
   "file_too_large",
   "file_changed",
   "no_worktree",
+  "wrong_branch",
   "nothing_to_send",
   "git_failed",
   "local_only_project",

@@ -53,16 +53,66 @@ test("a synced topic leaves without this machine's paths, agent or media", async
   expect(JSON.stringify(sent?.body)).not.toContain(root);
 });
 
-test("going back to local only stops syncing first, then deletes the cloud's copy", async () => {
-  const { cloud, requests } = recordedCloud(500);
-  const { call, review, store } = testDaemon({ cloud });
+function gate() {
+  const reached = Promise.withResolvers<void>();
+  const opened = Promise.withResolvers<void>();
+  const pass = async () => {
+    reached.resolve();
+    await opened.promise;
+  };
+  return { reached: reached.promise, open: opened.resolve, pass };
+}
+
+test("going local waits for a copy on its way, and refuses one that arrives meanwhile", async () => {
+  const { cloud, requests } = recordedCloud();
+  const [upload, deletion] = [gate(), gate()];
+  const { call, review, store } = testDaemon({
+    cloud: {
+      putTopic: async (topic) => {
+        await upload.pass();
+        await cloud.putTopic(topic);
+      },
+      deleteProject: async (id) => {
+        await deletion.pass();
+        await cloud.deleteProject(id);
+      },
+    },
+  });
   const { id, projectId } = await review(testRepository().root, "synced");
-  const changed = await call("PATCH", `/projects/${projectId}`, { syncMode: "local_only" });
-  expect(changed.status).toBe(503);
+  const copy = call("POST", `/topics/${id}/sync`);
+  await upload.reached;
+  const withdrawal = call("PATCH", `/projects/${projectId}`, { syncMode: "local_only" });
+  upload.open();
+  expect((await copy).status).toBe(200);
+  await deletion.reached;
+  const lateCopy = call("POST", `/topics/${id}/sync`);
+  deletion.open();
+  expect((await withdrawal).status).toBe(200);
+  expect((await lateCopy).status).toBe(403);
+  expect(requests.map(({ method }) => method)).toEqual(["POST", "DELETE"]);
+  expect(store.project(projectId)).toMatchObject({ syncMode: "local_only", cloudCopy: false });
+});
+
+test("a project stays synced until the cloud confirms that its copies are gone", async () => {
+  const { cloud, requests } = recordedCloud();
+  const { call, review, store, context } = testDaemon({ cloud });
+  const { id, projectId } = await review(testRepository().root, "synced");
+  await call("POST", `/topics/${id}/sync`);
+  const goLocal = () => call("PATCH", `/projects/${projectId}`, { syncMode: "local_only" });
+  for (const broken of [recordedCloud(500).cloud, null]) {
+    context.cloud = broken;
+    expect(await (await goLocal()).json()).toMatchObject({ error: "cloud_unavailable" });
+  }
+  expect(store.project(projectId)).toMatchObject({ syncMode: "synced", cloudCopy: true });
+  context.cloud = cloud;
+  expect((await goLocal()).status).toBe(200);
   expect(store.project(projectId).syncMode).toBe("local_only");
-  expect(requests).toMatchObject([
-    { method: "DELETE", path: `https://cloud.test/api/synced-projects/${projectId}` },
-  ]);
-  expect((await call("POST", `/topics/${id}/sync`)).status).toBe(403);
-  expect(requests).toHaveLength(1);
+  expect(requests.map(({ method }) => method)).toEqual(["POST", "DELETE"]);
+});
+
+test("a project that was never copied goes local without asking the cloud", async () => {
+  const { call, review } = testDaemon();
+  const { projectId } = await review(testRepository().root, "synced");
+  const changed = await call("PATCH", `/projects/${projectId}`, { syncMode: "local_only" });
+  expect(await changed.json()).toMatchObject({ syncMode: "local_only" });
 });

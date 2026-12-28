@@ -55,6 +55,27 @@ describe("reading a change", () => {
     expect(diff.patch).toContain("+export const limit = 3;");
   });
 
+  test("opens each kind of change by its own path, and nothing that didn't change", async () => {
+    const { read, write, git, commit } = await reviewed();
+    commit("Add a guide", { "docs/guide.md": "one\ntwo\n" });
+    write("docs/guide/deep.md", "not this one\n");
+    write("docs/new.md", "new\n");
+    git("rm", "--quiet", "docs/notes.md");
+    const { files } = changesSchema.parse(await read("/changes"));
+    expect(files.map(({ status }) => status)).toEqual([
+      "added",
+      "untracked",
+      "untracked",
+      "deleted",
+      "modified",
+    ]);
+    for (const file of files) {
+      const alone = fileDiffSchema.parse(await read(`/changes/file?path=${file.path}`));
+      expect(alone.file).toEqual(file);
+    }
+    expect(await read("/changes/file?path=docs")).toEqual({ error: "not_found" });
+  });
+
   test("reads the tree, the log and one commit", async () => {
     const { read, topic } = await reviewed();
     expect(treeSchema.parse(await read("/tree")).paths).toEqual(["docs/notes.md", "src/retry.ts"]);
@@ -126,6 +147,42 @@ describe("changing the worktree", () => {
     expect(store.topic(topic.id).headSha).toBe(git("rev-parse", "HEAD"));
     expect((await change("POST", "/push")).status).toBe(200);
     expect(git("ls-remote", "origin")).toBe(`${git("rev-parse", "HEAD")}\trefs/heads/feature`);
+  });
+
+  test("refuses every change while the worktree is on another branch, and reads its own", async () => {
+    const { change, read, write, git, store, topic } = await reviewed();
+    const origin = temporaryFolder();
+    git("init", "--quiet", "--bare", origin);
+    git("remote", "add", "origin", origin);
+    git("switch", "--quiet", "main");
+    write("docs/notes.md", "Somebody else's work\n");
+    const notes = { path: "docs/notes.md", content: "x", hash: "x" };
+    for (const [method, path, body] of [
+      ["POST", "/pull", {}],
+      ["POST", "/push", {}],
+      ["POST", "/commit", { message: "Not here" }],
+      ["POST", "/discard", { paths: [notes.path] }],
+      ["PUT", "/file", notes],
+    ] as const) {
+      const refused = await change(method, path, body);
+      expect(refused.status, path).toBe(409);
+      expect(await refused.json(), path).toEqual({
+        error: "wrong_branch",
+        detail: "main != feature",
+      });
+    }
+    expect(git("status", "--porcelain")).toBe("M docs/notes.md");
+    expect(git("ls-remote", "origin")).toBe("");
+    const { files } = changesSchema.parse(await read("/changes"));
+    expect(files.map(({ path }) => path)).toEqual(["src/retry.ts"]);
+    expect(store.topic(topic.id)).toMatchObject({
+      branch: "feature",
+      checkedOutBranch: "main",
+      headSha: topic.headSha,
+    });
+    git("switch", "--quiet", "--merge", "feature");
+    expect((await change("POST", "/commit", { message: "Notes" })).status).toBe(200);
+    expect(store.topic(topic.id).checkedOutBranch).toBe("feature");
   });
 
   test("pulls only when Git can fast-forward", async () => {

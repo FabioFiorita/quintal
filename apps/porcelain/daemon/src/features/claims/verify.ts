@@ -1,7 +1,7 @@
 import type { Claim, ClaimCheck, Topic } from "@porcelain/contracts";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
-import { workspaceOf } from "../../git/workspace.ts";
+import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
 import { refreshHead } from "../topics/head.ts";
 import type { Checked } from "./checker.ts";
 import { checkCitations, type CheckedCitations } from "./citations.ts";
@@ -72,6 +72,7 @@ async function check(
 ): Promise<ClaimCheck> {
   const { store, askChecker, now } = context;
   const topic = await refreshHead(context, topicId);
+  await requireOwnBranch(topic);
   const claim = claimOf(context, topicId, claimId);
   const workspace = workspaceOf(store.project(topic.projectId), topic);
   const cited = await checkCitations(workspace, claim.citations);

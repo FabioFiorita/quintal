@@ -24,6 +24,7 @@ export function CodeLine({
   tokens,
   text,
   mark,
+  scrolls,
   lineRef,
 }: {
   number: number | null;
@@ -32,6 +33,7 @@ export function CodeLine({
   tokens?: readonly Token[] | undefined;
   text: string;
   mark?: Span | undefined;
+  scrolls?: boolean;
   lineRef?: ((element: HTMLElement | null) => void) | undefined;
 }) {
   return (
@@ -40,28 +42,33 @@ export function CodeLine({
       data-line={number ?? undefined}
       data-tone={tone}
       className={cn(
-        "flex font-mono text-xs leading-5 wide:text-sm wide:leading-[22px]",
+        "flex min-h-5 font-mono text-xs leading-5 wide:min-h-[22px] wide:text-sm wide:leading-[22px]",
+        scrolls && "bg-paper",
         backgrounds[tone],
       )}
     >
       <span
         aria-hidden="true"
-        className="w-11 shrink-0 pr-2 text-right text-muted-foreground/80 tabular-nums select-none"
+        className={cn("flex shrink-0 select-none", scrolls && "sticky left-0 bg-inherit")}
       >
-        {number}
+        <span className="w-11 pr-2 text-right text-muted-foreground/80 tabular-nums">{number}</span>
+        {change ? (
+          <span
+            className={cn(
+              "w-4 text-center",
+              change === "added" && "text-added",
+              change === "removed" && "text-removed",
+            )}
+          >
+            {signs[change]}
+          </span>
+        ) : null}
       </span>
-      {change ? (
-        <span
-          className={cn(
-            "w-4 shrink-0 text-center select-none",
-            change === "added" && "text-added",
-            change === "removed" && "text-removed",
-          )}
-        >
-          {signs[change]}
-        </span>
-      ) : null}
-      <code className="flex-1 pr-3 wrap-anywhere whitespace-pre-wrap">
+      <code
+        className={
+          scrolls ? "pr-3 whitespace-pre" : "flex-1 pr-3 wrap-anywhere whitespace-pre-wrap"
+        }
+      >
         <LineText text={text} tokens={tokens} mark={mark} removed={change === "removed"} />
       </code>
     </div>

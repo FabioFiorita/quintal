@@ -305,6 +305,16 @@ export const mapsCommits: readonly Commit[] = [
   },
 ];
 
+export const legendCommits: readonly Commit[] = [
+  {
+    message: "Explain every symbol in the legend",
+    files: {
+      "src/legend.ts":
+        'export const symbols = { ferry: "Pier", path: "Footpath", hut: "Shelter" };\n',
+    },
+  },
+];
+
 const texts = new Map(
   [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits].flatMap(({ files }) =>
     Object.entries(files),

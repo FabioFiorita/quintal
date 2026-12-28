@@ -14,6 +14,7 @@ const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503
   file_too_large: 413,
   file_changed: 409,
   no_worktree: 409,
+  wrong_branch: 409,
   nothing_to_send: 409,
   git_failed: 409,
   local_only_project: 403,

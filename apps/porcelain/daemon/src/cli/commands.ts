@@ -52,12 +52,13 @@ const path = (chosen: string | undefined) => (chosen === undefined ? undefined :
 
 async function start(args: readonly string[]) {
   const { values } = parsed(args, { host: text, port: text, "data-dir": text });
-  const { url, token, dataDir } = await startDaemon({
+  const { url, dataDir } = await startDaemon({
     host: values.host,
     port: values.port,
     dataDir: values["data-dir"],
   });
-  return { url, connectUrl: connectUrl(url, token), dataDir };
+  const { hostname: host, port } = new URL(url);
+  return { status: "running", url, host, port: Number(port), dataDir };
 }
 
 function addProject(args: readonly string[]) {

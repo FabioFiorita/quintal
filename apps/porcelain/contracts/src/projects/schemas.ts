@@ -8,7 +8,13 @@ export const projectSchema = z.object({
   repoPath: z.string().min(1),
   syncMode: z
     .enum(syncModes)
-    .describe("A local_only project never leaves this machine. Only its owner changes that."),
+    .describe(
+      "A local_only project is never copied to Porcelain's cloud. Only its owner changes that.",
+    ),
+  cloudCopy: z
+    .boolean()
+    .default(false)
+    .describe("True from the first copy until the cloud confirms that it deleted them all."),
   defaultBranch: refSchema,
   machineId: z.uuid(),
   createdAt: timestampSchema,

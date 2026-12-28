@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import {
   historyAnswerSchema,
   projectSchema,
+  topicDetailSchema,
   topicSchema,
   type SyncMode,
 } from "@porcelain/contracts";
@@ -13,6 +14,7 @@ import type { StartingPoint } from "@quintal/api/client/local";
 import { agents, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
 import {
   harborMain,
+  legendCommits,
   mapsCommits,
   mapsMain,
   reminderCommits,
@@ -102,9 +104,11 @@ function repository(root: string) {
     commit(folder, commits);
     return folder;
   };
+  const switchAway = (folder: string, name: string) =>
+    git(folder, "switch", "--quiet", "--create", name);
   mkdirSync(root, { recursive: true });
   git(root, "init", "--quiet", "--initial-branch=main");
-  return { root, write, commit, worktree };
+  return { root, write, commit, worktree, switchAway };
 }
 
 export async function startWorld({ folder, port }: { folder: string; port: string }) {
@@ -152,6 +156,11 @@ export async function startWorld({ folder, port }: { folder: string; port: strin
     return `/topics/${id}`;
   }
 
+  async function approve(path: string, claimId: string) {
+    const { headSha } = topicDetailSchema.parse(await call("GET", path)).topic;
+    await call("PUT", `${path}/claims/${claimId}/decision`, { choice: "approve", headSha });
+  }
+
   const claims = (key: string, given: typeof seatClaims) => ({
     claims: given.map(({ title, statement, citations }, index) => ({
       id: `${key}-${index + 1}`,
@@ -188,8 +197,17 @@ export async function startWorld({ folder, port }: { folder: string; port: strin
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);
+  const mapsId = await project("Paper Maps", maps.root, "synced");
+  const legendFolder = maps.worktree("legend", legendCommits);
+  await topic("legend", {
+    projectId: mapsId,
+    title: "A legend that explains every symbol",
+    baseRef: "main",
+    worktreePath: legendFolder,
+  });
+  maps.switchAway(legendFolder, "print-margins");
   const mapsTopic = await topic("maps", {
-    projectId: await project("Paper Maps", maps.root, "synced"),
+    projectId: mapsId,
     title: "A scale bar on every page",
     baseRef: "main",
     worktreePath: maps.worktree("scale-bar", mapsCommits),
@@ -223,7 +241,8 @@ export async function startWorld({ folder, port }: { folder: string; port: strin
   await call("POST", `${seat}/claims/recheck`, {
     claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
   });
-  await call("PUT", `${seat}/claims/seat-1/decision`, { choice: "approve" });
+  await approve(seat, "seat-1");
+  await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);

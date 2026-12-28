@@ -27,7 +27,7 @@ test("a reader starts with every version, then sees each change once and in orde
     topics: [{ topicId: id, version: 1, headSha }],
   });
   await call("POST", `/topics/${id}/claims`, { claims: [limitClaim, { ...limitClaim, id: "b" }] });
-  await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve" });
+  await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve", headSha });
   await call("DELETE", `/topics/${id}/claims/b`);
   for (const version of [2, 3, 4]) {
     expect(await next()).toEqual({ type: "topic.updated", topicId: id, version, headSha });

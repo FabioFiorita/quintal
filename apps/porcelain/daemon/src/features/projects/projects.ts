@@ -4,7 +4,7 @@ import type { createProjectSchema } from "@porcelain/contracts";
 import type { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { defaultBranchOf, repositoryAt } from "../../git/workspace.ts";
-import { withdrawProject } from "../sync/sync.ts";
+import { inTurn, withdrawProject } from "../sync/sync.ts";
 
 export async function createProject(
   { store, now }: DaemonContext,
@@ -17,6 +17,7 @@ export async function createProject(
     name,
     repoPath: root,
     syncMode,
+    cloudCopy: false,
     defaultBranch: defaultBranch ?? (await defaultBranchOf(root)),
     machineId: store.machineId,
     createdAt,
@@ -24,19 +25,22 @@ export async function createProject(
   });
 }
 
-export async function updateProject(
+export function updateProject(
   context: DaemonContext,
   projectId: string,
   { name, syncMode }: UpdateProject,
 ): Promise<Project> {
   const { store, now } = context;
-  const before = store.project(projectId);
-  const project = store.saveProject({
-    ...before,
-    name: name ?? before.name,
-    syncMode: syncMode ?? before.syncMode,
-    updatedAt: now(),
+  return inTurn(projectId, async () => {
+    const withdraws = syncMode === "local_only";
+    if (withdraws) await withdrawProject(context, store.project(projectId));
+    const before = store.project(projectId);
+    return store.saveProject({
+      ...before,
+      name: name ?? before.name,
+      syncMode: syncMode ?? before.syncMode,
+      cloudCopy: before.cloudCopy && !withdraws,
+      updatedAt: now(),
+    });
   });
-  if (syncMode === "local_only") await withdrawProject(context, project);
-  return project;
 }

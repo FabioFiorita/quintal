@@ -8,7 +8,7 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
-import { findWorkspace, headOf, resolveRef } from "../../git/workspace.ts";
+import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
 import { lastKnownHead } from "./head.ts";
 
 export function listedTopics({ store }: DaemonContext): ListedTopic[] {
@@ -32,11 +32,11 @@ export async function saveTopic(
     known && worktreePath === undefined && branch === undefined
       ? { worktreePath: known.worktreePath, branch: known.branch }
       : await findWorkspace(project, { worktreePath, branch });
-  const headSha = await headOf(project, place);
+  const standing = await standingOf(project, place, known?.headSha);
   const baseRef = changes.baseRef ?? known?.baseRef ?? project.defaultBranch;
   await resolveRef(place.worktreePath ?? project.repoPath, baseRef);
 
-  const saved = { ...changes, ...place, baseRef, headSha };
+  const saved = { ...changes, ...place, ...standing, baseRef };
   const current = store.topicWithSlug(projectId, slug);
   const at = now();
   const topic = current

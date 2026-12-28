@@ -36,6 +36,8 @@ export {
   type Topic,
   type TopicDetail,
 } from "./topics/schemas.ts";
+export { onAnotherBranch } from "./topics/branch.pure.ts";
+export { isOutdated, stillStands, waitsToBeSent } from "./claims/decisions.pure.ts";
 export {
   explainerMessageSchema,
   type ExplainerMessage,

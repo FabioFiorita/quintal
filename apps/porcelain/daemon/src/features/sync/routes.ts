@@ -6,7 +6,8 @@ import { syncTopic } from "./sync.ts";
 const sync = createRoute({
   method: "post",
   path: "/topics/{topicId}/sync",
-  description: "Copies the topic to the cloud. A local_only project is always refused here.",
+  description:
+    "Copies the topic to the cloud, one copy or withdrawal per project at a time. A local_only project is always refused here.",
   request: { params: topicParams },
   responses: {
     ...answer("The topic as it was copied", topicSchema),

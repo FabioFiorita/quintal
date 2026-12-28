@@ -11,10 +11,12 @@ and the decisions go back to the agent that built the change.
   person's machine, in the [daemon](daemon/src/start.ts)'s SQLite file. Apps talk to the daemon directly.
 - **The [server](server/src/app.ts) is thin**: accounts, where each machine answers, preferences, and copies of
   topics from `synced` projects. It never gets a daemon's token, a file's path on a machine, a video or a picture.
-- **Local only means local only.** A `local_only` project, the default, never leaves its machine. The
+- **Local only is about Porcelain's cloud.** A `local_only` project, the default, is never copied there. The
   [daemon](daemon/src/features/sync/sync.ts) refuses before it opens a connection, and the server's contract
-  refuses again. Every new way to send data out goes through that same check, with a test. Going back to
-  `local_only` also deletes the server's copies.
+  refuses again. Every new way to send data there goes through that same check, with a test. Going back to
+  `local_only` first deletes the server's copies: until the server confirms it, the project stays `synced` and says so.
+  Checking a claim and asking history run the person's own Claude Code or Codex in every project, local only
+  included, and the app's words say so.
 - There are no subscriptions and no analytics.
 - **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
   start the daemon on the machine's own Tailscale address:
@@ -22,9 +24,10 @@ and the decisions go back to the agent that built the change.
   ```sh
   pnpm --filter @porcelain/web build
   pnpm --filter @porcelain/daemon start --host "$(tailscale ip -4)"
+  node apps/porcelain/daemon/src/cli.ts token
   ```
 
-  It prints a link that connects a browser. A browser trades the token after `#` for a cookie and drops it from the
+  The last command prints the link that connects a browser. A browser trades the token after `#` for a cookie and drops it from the
   address. That address is plain HTTP, so browser features that need HTTPS, such as the clipboard, need a fallback.
 
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
@@ -40,7 +43,8 @@ and the decisions go back to the agent that built the change.
   test run its own.
 - This repository is public, and Porcelain reviews private code. Fixtures, starting points, screenshots and
   recordings use made-up projects, never a real repository's name, path, pull request or text.
-- The token opens every file in every project, so it never goes in a query string or a log. A player or a frame
+- The token opens every file in every project, so it never goes in a query string or a log.
+  `daemon start` never prints it, because a service keeps what it prints. A player or a frame
   can't send it, and gets a media ticket that opens one topic's media for a few hours.
 - An explainer is a page an agent wrote, so it runs sandboxed and can't call out. The
   [page around it](daemon/src/features/web/web-page.ts) also limits its own `frame-src` to the daemon: without that,
@@ -48,6 +52,11 @@ and the decisions go back to the agent that built the change.
   lines through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
 - Git and the agents run through `execFile` in [run.ts](daemon/src/run.ts), never a shell. Paths go through
   [paths.ts](daemon/src/git/paths.ts), which keeps them in the worktree and out of `.git`.
+- A topic belongs to one branch, and somebody can switch its worktree away. Then the topic is read from its own
+  branch's commits, and whatever changes the worktree or reads it with an agent goes through `editableRoot` or
+  `requireOwnBranch` in [workspace.ts](daemon/src/git/workspace.ts), which refuse.
+- An approval covers the code the person saw. A commit to a cited file marks it `outdated`, and it is never sent
+  until it is given again.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,

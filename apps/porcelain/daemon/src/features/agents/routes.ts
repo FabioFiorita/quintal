@@ -8,7 +8,7 @@ const send = createRoute({
   method: "post",
   path: "/topics/{topicId}/send",
   description:
-    "Saves the decisions as a message, then hands it to the topic's agent. The text always comes back, so a person can paste it when no agent took it.",
+    "Saves the decisions as a message, without approvals of an earlier version, then hands it to the topic's agent. The text always comes back, so a person can paste it when no agent took it.",
   request: { params: topicParams, body: jsonBody(sendToAgentSchema) },
   responses: {
     ...answer("The message and whether the agent took it", deliverySchema),

@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import type { Project, Topic } from "@porcelain/contracts";
+import { onAnotherBranch, type Project, type Topic } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
 import { commitOf, git } from "./git.ts";
 import { isAbsent } from "./paths.ts";
@@ -32,7 +32,7 @@ export async function repositoryAt(path: string) {
   }
 }
 
-export async function branchAt(root: string) {
+async function branchAt(root: string) {
   return (await git(root, ["branch", "--show-current"])).trim() || null;
 }
 
@@ -82,20 +82,41 @@ export async function resolveRef(root: string, ref: string) {
 
 type Checkout = Pick<Topic, "worktreePath" | "branch">;
 
-export async function headOf(project: Project, { worktreePath, branch }: Checkout) {
-  if (worktreePath !== null) return resolveRef(worktreePath, "HEAD");
-  return resolveRef(project.repoPath, branch ?? "HEAD");
+export async function standingOf(
+  project: Project,
+  { worktreePath, branch }: Checkout,
+  lastHead?: string,
+): Promise<Pick<Topic, "checkedOutBranch" | "headSha">> {
+  if (worktreePath === null) {
+    const headSha = await resolveRef(project.repoPath, branch ?? "HEAD");
+    return { checkedOutBranch: null, headSha };
+  }
+  const checkedOutBranch = await branchAt(worktreePath);
+  if (checkedOutBranch === branch) {
+    return { checkedOutBranch, headSha: await resolveRef(worktreePath, "HEAD") };
+  }
+  const own = branch === null ? undefined : await commitOf(worktreePath, `refs/heads/${branch}`);
+  const headSha = own ?? lastHead ?? (await resolveRef(worktreePath, "HEAD"));
+  return { checkedOutBranch, headSha };
 }
 
 export function workspaceOf(project: Project, topic: Topic): Workspace {
-  return topic.worktreePath === null
-    ? { root: project.repoPath, commit: topic.headSha }
-    : { root: topic.worktreePath, commit: null };
+  if (topic.worktreePath === null) return { root: project.repoPath, commit: topic.headSha };
+  return { root: topic.worktreePath, commit: onAnotherBranch(topic) ? topic.headSha : null };
 }
 
-export function editableRoot({ worktreePath }: Topic) {
-  if (worktreePath === null) throw new DaemonError("no_worktree");
-  return worktreePath;
+export async function requireOwnBranch({ worktreePath, branch }: Checkout) {
+  if (worktreePath === null) return;
+  const current = await branchAt(worktreePath);
+  if (current === branch) return;
+  const named = (name: string | null) => name ?? "(no branch)";
+  throw new DaemonError("wrong_branch", `${named(current)} != ${named(branch)}`);
+}
+
+export async function editableRoot(topic: Topic) {
+  if (topic.worktreePath === null) throw new DaemonError("no_worktree");
+  await requireOwnBranch(topic);
+  return topic.worktreePath;
 }
 
 export async function mergeBase(root: string, baseRef: string, headSha: string) {

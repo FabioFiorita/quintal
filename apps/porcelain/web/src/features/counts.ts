@@ -23,6 +23,8 @@ export function useCounts() {
       number === 1
         ? t("count.decisions.one")
         : t("count.decisions.many", { number: format(number) }),
+    outdated: (number: number) =>
+      number === 1 ? t("count.outdated.one") : t("count.outdated.many", { number: format(number) }),
     uncommitted: (number: number) =>
       number === 1
         ? t("count.uncommitted.one")

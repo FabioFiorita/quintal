@@ -1,5 +1,11 @@
 import { useDeliveries, useSend } from "@porcelain/client";
-import type { AgentTarget, Delivery, TopicDetail } from "@porcelain/contracts";
+import {
+  isOutdated,
+  waitsToBeSent,
+  type AgentTarget,
+  type Delivery,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
@@ -24,10 +30,11 @@ export function SendBar({
   const counts = useCounts();
   const send = useSend(topic.id);
   const { data: deliveries } = useDeliveries(topic.id);
-  const waiting = claims.filter(({ decision }) => decision && !decision.sentToAgentAt).length;
+  const waiting = claims.filter(waitsToBeSent).length;
+  const outdated = claims.filter(isOutdated).length;
   const agent = agents[topic.agentTarget.kind];
   const [last] = deliveries ?? [];
-  if (waiting === 0 && !last) return null;
+  if (waiting === 0 && outdated === 0 && !last) return null;
   return (
     <div className="flex shrink-0 flex-col gap-2 border-t bg-sunk px-4 py-2.5 wide:px-5">
       {last ? <LastDelivery delivery={last} agent={agent} /> : null}
@@ -36,6 +43,7 @@ export function SendBar({
           <Failure error={send.error} />
         </Notice>
       ) : null}
+      {outdated > 0 ? <p className="text-amber-ink">{counts.outdated(outdated)}</p> : null}
       {waiting > 0 ? (
         <div className="flex items-center gap-3">
           <p className="flex-1 font-medium">{counts.decisions(waiting)}</p>

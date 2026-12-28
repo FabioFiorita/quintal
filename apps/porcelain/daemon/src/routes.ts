@@ -14,7 +14,7 @@ export const errors = errorAnswers(daemonErrorSchema, {
   401: "Not connected: the token, session or media ticket is missing or wrong",
   403: "The path leaves the worktree or enters .git, or the project is local only",
   404: "The project, topic, claim, file or commit doesn't exist",
-  409: "Git refused, the file changed meanwhile, or there is no worktree to change",
+  409: "Git refused, the file changed meanwhile, or the worktree is missing or on another branch",
   413: "The file is too big to read here",
   503: "Porcelain's cloud didn't answer; try again",
 });

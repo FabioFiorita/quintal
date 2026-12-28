@@ -10,7 +10,7 @@ import {
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { commitLog, commitNamed } from "../../git/log.ts";
-import { resolveRef, workspaceOf, type Workspace } from "../../git/workspace.ts";
+import { requireOwnBranch, resolveRef, workspaceOf, type Workspace } from "../../git/workspace.ts";
 import { checkCitations } from "../claims/citations.ts";
 import { lastKnownHead } from "../topics/head.ts";
 
@@ -117,6 +117,7 @@ export async function askHistory(
 ): Promise<HistoryAnswer> {
   const { store, askChecker, now } = context;
   const topic = await lastKnownHead(context, topicId);
+  await requireOwnBranch(topic);
   const workspace = workspaceOf(store.project(topic.projectId), topic);
   const commits = await commitsAbout(workspace.root, topic, asked.question);
   const { checkedBy, value, problem } = await askChecker({

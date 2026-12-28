@@ -1,4 +1,5 @@
-import type { Claim, Decide } from "@porcelain/contracts";
+import type { Verdict as Decision } from "@porcelain/client";
+import { isOutdated, stillStands, type Claim } from "@porcelain/contracts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -11,7 +12,7 @@ import { DecisionRow } from "./decision-row.tsx";
 import { ReplyBox } from "./reply-box.tsx";
 import { lineRange, nameOf, statusColors, statusWords, waitsForCheck } from "./status-words.ts";
 
-export type Reply = Exclude<Decide["choice"], "approve">;
+export type Reply = Exclude<Decision["choice"], "approve">;
 
 export function ClaimCard({
   claim,
@@ -36,9 +37,11 @@ export function ClaimCard({
   onOpen: () => void;
   onCheck: () => void;
   onReply: (choice: Reply | undefined) => void;
-  onDecide: (decision: Decide | null) => void;
+  onDecide: (decision: Decision | null) => void;
 }) {
+  const { t } = useLanguage();
   const { title, status, decision } = claim;
+  const stands = stillStands(claim);
   return (
     <li ref={open ? reveal : undefined} data-claim={claim.id} className="flex scroll-my-2">
       <Seam mark={status} first={first} last={last} />
@@ -65,7 +68,8 @@ export function ClaimCard({
         {open ? (
           <div className="flex flex-col gap-3.5 px-4 pb-4">
             <ClaimBody claim={claim} checking={checking} onCheck={onCheck} />
-            {decision && !reply ? (
+            {isOutdated(claim) ? <Notice>{t("decision.outdated")}</Notice> : null}
+            {decision && stands && !reply ? (
               <DecisionRow decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />
             ) : null}
             {reply ? (
@@ -77,7 +81,7 @@ export function ClaimCard({
                 onClose={() => onReply(undefined)}
               />
             ) : null}
-            {decision || reply ? null : (
+            {stands || reply ? null : (
               <Actions
                 claim={claim}
                 checking={checking}
@@ -94,8 +98,9 @@ export function ClaimCard({
   );
 }
 
-function Verdict({ claim: { status, decision }, checking }: { claim: Claim; checking: boolean }) {
+function Verdict({ claim, checking }: { claim: Claim; checking: boolean }) {
   const { t } = useLanguage();
+  const { status, decision } = claim;
   if (checking) {
     return (
       <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-sm text-muted-foreground">
@@ -108,7 +113,9 @@ function Verdict({ claim: { status, decision }, checking }: { claim: Claim; chec
     <span className="flex shrink-0 flex-col items-end pt-0.5 text-sm">
       <span className={`font-medium ${statusColors[status]}`}>{t(statusWords[status])}</span>
       {decision ? (
-        <span className="text-xs text-muted-foreground">{t(`decision.${decision.choice}`)}</span>
+        <span className="text-xs text-muted-foreground">
+          {t(isOutdated(claim) ? "decision.again" : `decision.${decision.choice}`)}
+        </span>
       ) : null}
     </span>
   );
