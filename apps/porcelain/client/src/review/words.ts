@@ -63,14 +63,6 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1
         ? t("count.decisions.one")
         : t("count.decisions.many", { number: format(number) }),
-    uncommitted: (number: number) =>
-      number === 1
-        ? t("count.uncommitted.one")
-        : t("count.uncommitted.many", { number: format(number) }),
-    commit: (number: number) =>
-      number === 1 ? t("count.commit.one") : t("count.commit.many", { number: format(number) }),
-    discard: (number: number) =>
-      number === 1 ? t("count.discard.one") : t("count.discard.many", { number: format(number) }),
     unmodified: (number: number) =>
       number === 1
         ? t("count.unmodified.one")
@@ -88,7 +80,6 @@ export function dateWords(locale: Locale) {
 }
 
 const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
-  already_exists: "failure.alreadyExists",
   binary_file: "failure.binary",
   cloud_unavailable: "failure.cloud",
   file_changed: "failure.fileChanged",
@@ -98,7 +89,6 @@ const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
   local_only_project: "failure.localOnly",
   missing_ref: "failure.missingRef",
   no_worktree: "failure.noWorktree",
-  not_a_repository: "failure.notRepository",
   not_connected: "failure.notConnected",
   not_found: "failure.notFound",
   nothing_to_send: "failure.nothingToSend",

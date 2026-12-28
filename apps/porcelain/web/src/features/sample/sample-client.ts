@@ -7,7 +7,6 @@ import {
   type Comment,
   type CommitDetail,
   type Delivery,
-  type HistoryAnswer,
   type Project,
   type Topic,
   type TopicDetail,
@@ -22,10 +21,9 @@ export const falseClaimId = "once";
 
 export interface SampleAdditions extends Pick<TopicDetail, "explainers" | "evidence"> {
   readonly earlier: readonly Pick<CommitDetail, "commit" | "patch">[];
-  readonly history: readonly HistoryAnswer[];
 }
 
-const nothingMore: SampleAdditions = { explainers: [], evidence: [], earlier: [], history: [] };
+const nothingMore: SampleAdditions = { explainers: [], evidence: [], earlier: [] };
 
 type Translate = ReturnType<typeof useLanguage>["t"];
 
@@ -194,7 +192,6 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     updatedAt: at,
   };
   let project = teahouse;
-  let history = [...additions.history];
   let claims = claimsIn(t);
   let deliveries: Delivery[] = [];
   let comments: Comment[] = [];
@@ -272,30 +269,8 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
       project = { ...project, syncMode: syncMode ?? project.syncMode };
       return project;
     },
-    log: async () => ({ commits: commits.map(({ commit }) => commit), hasMore: false }),
     commitDetail: async (_topicId, sha) =>
       commits.find(({ commit }) => commit.sha.startsWith(sha))!,
-    history: async () => ({ history }),
-    askHistory: async (_topicId, asked) => {
-      const answer: HistoryAnswer = {
-        ...asked,
-        id: String(history.length),
-        topicId: sampleTopicId,
-        headSha,
-        answer: null,
-        citations: commits.map(({ commit: { body: _body, ...commit } }) => ({
-          ...commit,
-          kind: "commit" as const,
-          mark: commit.sha,
-          note: "",
-        })),
-        answeredBy: null,
-        problem: null,
-        askedAt: new Date().toISOString(),
-      };
-      history = [answer, ...history];
-      return answer;
-    },
     recheck: async (_topicId, claimIds = []) => ({
       results: claimIds.map((id) => ({ claim: check(id), checkedBy: null, problem: null })),
     }),
@@ -389,9 +364,11 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
       const found = files.find(({ file }) => file.path === path)!;
       return { ...found, tooLarge: false };
     },
+    tree: async () => ({ headSha, paths: files.map(({ file }) => file.path) }),
+    canPull: async () => ({ waiting: false }),
     file: async (_topicId, path) => {
       const content = files.find(({ file }) => file.path === path)?.after ?? "";
-      return { path, content, hash: "sample" };
+      return { path, content };
     },
   };
 }

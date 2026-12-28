@@ -13,7 +13,7 @@ type DesktopWindow = typeof globalThis & { porcelainDesktop: DesktopBridge };
 async function studio() {
   const { url, token, stop } = await startDaemon(
     { host: "127.0.0.1", port: "0", dataDir: temporaryFolder() },
-    { machine: { name: "Studio", home: temporaryFolder() } },
+    { machine: { name: "Studio" } },
   );
   onTestFinished(stop);
   const send = async (path: string, method: string, body: unknown) => {
@@ -117,7 +117,7 @@ test("stays inside the app, frames only the machine's pages and hands links to t
     profile,
     link: `porcelain-v2://topics/${remote.topicId}/files`,
   });
-  await expect.poll(() => page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/files`);
+  await expect.poll(() => page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/review`);
 });
 
 test("runs this computer's daemon only while the app is open", async () => {
@@ -130,7 +130,7 @@ test("runs this computer's daemon only while the app is open", async () => {
   await page.getByRole("radio", { name: /^While the app is open/ }).click();
   await status.getByText("Running").waitFor();
   await page.getByRole("button", { name: "Review the code on this computer" }).click();
-  await page.getByRole("link", { name: "Choose a repository" }).first().waitFor();
+  await page.getByText("Nothing to review yet").first().waitFor();
   const { address } = await run(page, "open");
   const answers = () =>
     fetch(`${address}/api/health`).then(

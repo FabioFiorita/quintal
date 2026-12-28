@@ -451,6 +451,15 @@ export const legendCommits: readonly Commit[] = [
   },
 ];
 
+export const mapsAhead: readonly Commit[] = [
+  {
+    message: "Say in the guide where the scale bar is",
+    files: {
+      "README.md": "# Paper Maps\n\nPrintable walking maps, with a scale bar on every page.\n",
+    },
+  },
+];
+
 export const tideMain: readonly Commit[] = [
   {
     message: "Show today's tides for one harbor",
@@ -462,6 +471,9 @@ export const tideMain: readonly Commit[] = [
         "interface Tide {\n  readonly at: string;\n  readonly meters: number;\n}\n\nexport async function tidesFor(harbor: string): Promise<Tide[]> {\n  const response = await fetch(`https://tides.example.com/${harbor}`);\n  return response.json();\n}\n",
     },
   },
+];
+
+export const tideCommits: readonly Commit[] = [
   {
     message:
       "Read the tide from the harbor's own gauge\n\nThe forecast missed storm tides by up to 40 centimeters.",
@@ -474,9 +486,6 @@ export const tideMain: readonly Commit[] = [
 
 const many = (folder: string, names: readonly string[], text: (name: string) => string) =>
   Object.fromEntries(names.map((name) => [`${folder}/${name}`, text(name)]));
-
-const numbered = (total: number, name: (number: string) => string) =>
-  Array.from({ length: total }, (_, index) => name(String(index + 1).padStart(2, "0")));
 
 const screens = ["home.ts", "crossings.ts", "people.ts", "settings.ts"];
 const screen = (name: string) => `export const title = "${name.replace(".ts", "")}";\n`;
@@ -525,18 +534,6 @@ export const worksMain: readonly Commit[] = [
       "packages/access/src/index.ts": 'export { ownsCrossing } from "./owns-crossing.ts";\n',
       ...many("packages/db/src", ["crossings.ts", "people.ts", "index.ts"], screen),
       ...many("packages/ui/src", ["button.ts", "table.ts", "map.ts"], screen),
-      ...many(
-        "vendor/sea-maps",
-        numbered(48, (number) => `tile-${number}.js`),
-        () => "export {};\n",
-      ),
-      ...many(
-        "generated/api",
-        numbered(26, (number) => `route-${number}.ts`),
-        () => "export {};\n",
-      ),
-      "archive/paper-forms/owner-check.ts":
-        "export function checkOwner(form: Form) {\n  return form.signedBy === form.captain;\n}\n",
       "infra/deploy.yml": "steps: []\n",
     },
   },
@@ -549,20 +546,10 @@ export const worksCommits: readonly Commit[] = [
   },
 ];
 
-export const smallMain = (name: string): readonly Commit[] => [
-  { message: `Start ${name}`, files: { "README.md": `# ${name}\n` } },
-];
-
 const texts = new Map(
-  [
-    ...harborMain,
-    ...seatCommits,
-    ...searchCommits,
-    ...mapsCommits,
-    ...tideMain,
-    ...worksMain,
-    ...worksCommits,
-  ].flatMap(({ files }) => Object.entries(files)),
+  [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits].flatMap(({ files }) =>
+    Object.entries(files),
+  ),
 );
 
 export function lines(path: string, first: string, last: string, note: string) {

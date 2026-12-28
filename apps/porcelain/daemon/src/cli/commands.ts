@@ -8,7 +8,6 @@ import {
   changesSchema,
   claimsSchema,
   commentSchema,
-  createProjectSchema,
   deliveriesSchema,
   evidenceListSchema,
   explainerKinds,
@@ -16,6 +15,7 @@ import {
   explainerSummarySchema,
   groupingSchema,
   projectSchema,
+  projectsSchema,
   replyToCommentSchema,
   reviewTextSchema,
   saveExplainerSchema,
@@ -72,17 +72,6 @@ async function start(args: readonly string[]) {
   return { status: "running", url, host, port: Number(port), dataDir };
 }
 
-function addProject(args: readonly string[]) {
-  const { values, positionals } = parsed(args, { "sync-mode": text });
-  const [name, repoPath] = positionals;
-  const body = createProjectSchema.parse({
-    name: needed(name, "The project's name"),
-    repoPath: resolve(needed(repoPath, "The repository's path")),
-    syncMode: values["sync-mode"],
-  });
-  return connect().call(projectSchema, "POST", "/projects", body);
-}
-
 async function upsertTopic(args: readonly string[]) {
   const { values } = parsed(args, {
     project: text,
@@ -100,12 +89,18 @@ async function upsertTopic(args: readonly string[]) {
     summary: text,
   });
   const daemon = connect();
-  const { id: projectId } = await daemon.project(needed(values.project, "--project"));
   const slug = needed(values.slug, "--slug");
+  const { projects } = await daemon.call(projectsSchema, "GET", "/projects");
+  const named = projects.find(({ id, name }) => [id, name].includes(values.project ?? ""));
+  const here = path(values.worktree) ?? process.cwd();
+  const madeHere = { name: values.project, repoPath: here };
+  const { id: projectId } =
+    named ?? (await daemon.call(projectSchema, "POST", "/projects", madeHere));
   const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
   const known = topics.find((topic) => topic.projectId === projectId && topic.slug === slug);
+  const startsHere = !named && !known && values.branch === undefined;
   const alreadyKnown = known !== undefined && known.agentTarget.kind !== "copy";
-  const named = agentNamed({
+  const agent = agentNamed({
     t3: values["t3-thread"],
     orca: values["orca-address"],
     codex: values["codex-thread"],
@@ -116,12 +111,12 @@ async function upsertTopic(args: readonly string[]) {
     slug,
     title: values.title,
     summary: values.summary,
-    worktreePath: path(values.worktree),
+    worktreePath: startsHere ? here : path(values.worktree),
     branch: values.branch,
     baseRef: values.base,
     prNumber: values.pr === undefined ? undefined : Number(values.pr),
     prUrl: values["pr-url"],
-    agentTarget: named ?? (alreadyKnown ? undefined : callingAgent(process.env)),
+    agentTarget: agent ?? (alreadyKnown ? undefined : callingAgent(process.env)),
   });
   const topic = await daemon.call(topicSchema, "POST", "/topics", body);
   const check = `${cliCommand(openDataDir(process.env.PORCELAIN_DATA_DIR))} comments check --topic ${topic.id}`;
@@ -335,13 +330,9 @@ interface Command {
 
 export const commands: Readonly<Record<string, Command>> = {
   "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
-  "project add": {
-    usage: "<name> <repoPath> [--sync-mode local_only|synced]",
-    run: addProject,
-  },
   "topic upsert": {
     usage:
-      "--project <id|name> --slug <slug> [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--summary <text>]",
+      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--summary <text>]",
     run: upsertTopic,
   },
   "explainer set": {

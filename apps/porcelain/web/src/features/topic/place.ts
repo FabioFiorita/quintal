@@ -21,7 +21,6 @@ export const placeSchema = z.object({
   from: line,
   to: line,
   commit: text,
-  answer: text,
   proof: z.literal("open").optional().catch(undefined),
 });
 
@@ -38,17 +37,16 @@ export function shownIn({ briefing, commit, path, evidence, claim }: Place) {
 export const coversPage = (place: Place) =>
   place.proof !== undefined || ["claim", "evidence"].includes(shownIn(place) ?? "");
 
-const route = getRouteApi("/topics/$topicId/$view");
+const route = getRouteApi("/topics/$topicId/review");
 
 export function usePlace() {
-  const { topicId, view } = route.useParams();
+  const { topicId } = route.useParams();
   const place = route.useSearch();
   const navigate = route.useNavigate();
   const { scope, find } = place;
-  const kept = view === "review" ? { scope, find } : {};
+  const kept = { scope, find };
   return {
     topicId,
-    view,
     place,
     kept,
     show: (next: Place) => void navigate({ search: { ...kept, ...next, proof: "open" } }),

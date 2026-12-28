@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import {
   changesSchema,
-  commitLogSchema,
   fileDiffSchema,
   fileSchema,
   topicDetailSchema,
@@ -63,7 +62,6 @@ async function handedOver() {
       diff: fileDiffSchema.parse(await read("/changes/file?path=src/retry.ts")),
       file: fileSchema.parse(await read("/file?path=src/retry.ts")),
       tree: treeSchema.parse(await read("/tree")),
-      log: commitLogSchema.parse(await read("/log")),
       shown: { claims, evidence, explainers },
       video: await text("/evidence/clip/media/after"),
       poster: await text("/evidence/clip/media/after/poster"),

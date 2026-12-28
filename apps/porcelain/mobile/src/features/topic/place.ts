@@ -1,7 +1,6 @@
 import type { ChangeScope } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRoomyScreen } from "../../ui/index.ts";
-import { views, type TopicView } from "./views.ts";
 
 export interface Target {
   readonly briefing?: "open" | "behind" | undefined;
@@ -11,12 +10,11 @@ export interface Target {
   readonly scope?: ChangeScope | undefined;
   readonly path?: string | undefined;
   readonly commit?: string | undefined;
-  readonly answer?: string | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
 }
 
-type Written = Partial<Record<keyof Target | "view", string>>;
+type Written = Partial<Record<keyof Target, string>>;
 
 const nothing: Record<keyof Target, undefined> = {
   briefing: undefined,
@@ -26,7 +24,6 @@ const nothing: Record<keyof Target, undefined> = {
   scope: undefined,
   path: undefined,
   commit: undefined,
-  answer: undefined,
   from: undefined,
   to: undefined,
 };
@@ -36,17 +33,14 @@ const whole = (text: string | undefined) => {
   return Number.isInteger(number) && number > 0 ? number : undefined;
 };
 
-function readPlace({ briefing, cite, from, to, scope, view, ...rest }: Written) {
+function readTarget({ briefing, cite, from, to, scope, ...rest }: Written): Target {
   return {
-    view: views.find((one) => one === view) ?? ("review" satisfies TopicView),
-    target: {
-      ...rest,
-      briefing: briefing === "open" || briefing === "behind" ? briefing : undefined,
-      cite: whole(cite),
-      from: whole(from),
-      to: whole(to),
-      scope: scope === "working" || scope === "topic" ? scope : undefined,
-    } satisfies Target,
+    ...rest,
+    briefing: briefing === "open" || briefing === "behind" ? briefing : undefined,
+    cite: whole(cite),
+    from: whole(from),
+    to: whole(to),
+    scope: scope === "working" || scope === "topic" ? scope : undefined,
   };
 }
 
@@ -61,21 +55,18 @@ export function usePlace() {
   const router = useRouter();
   const beside = useRoomyScreen();
   const { topicId, ...params } = useLocalSearchParams<Written & { topicId: string }>();
-  const { view, target } = readPlace(params);
   const choose = (next: Target) => router.setParams({ ...nothing, ...written(next) });
   return {
     topicId,
-    view,
-    target,
+    target: readTarget(params),
     beside,
     choose,
-    look: (next: TopicView) => router.setParams({ ...nothing, view: next }),
     prove: (next: Target) => {
       if (beside) choose(next);
       else {
         router.navigate({
           pathname: "/topics/[topicId]/proof",
-          params: { topicId, view, ...written(next) },
+          params: { topicId, ...written(next) },
         });
       }
     },

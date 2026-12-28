@@ -2,36 +2,28 @@ import { createRoute, z } from "@hono/zod-openapi";
 import {
   changeScopeSchema,
   changesSchema,
-  commitChangesSchema,
   commitDetailSchema,
-  commitLogSchema,
   commitShaSchema,
-  discardedSchema,
-  discardSchema,
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
   groupChangesSchema,
   groupingSchema,
+  pullSchema,
   repoFileSchema,
   reviewFilesSchema,
   setChangeGroupsSchema,
   treeSchema,
-  writeFileSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import {
   changesOf,
   commitOfTopic,
-  commitTopic,
-  discardIn,
-  editFile,
   fileDiffOf,
   fileOf,
-  logOf,
+  pullOf,
   pullTopic,
-  pushTopic,
   reviewFiles,
   treeOf,
 } from "./repository.ts";
@@ -101,32 +93,19 @@ const file = createRoute({
   responses: { ...answer("The file as it is now", fileSchema), ...readingFile },
 });
 
-const edit = createRoute({
-  method: "put",
-  path: "/topics/{topicId}/file",
-  description: "Saves a small edit to a file that is already in the worktree.",
-  request: { params: topicParams, body: jsonBody(writeFileSchema) },
-  responses: { ...answer("The file as saved", fileSchema), ...readingFile },
-});
-
-const log = createRoute({
-  method: "get",
-  path: "/topics/{topicId}/log",
-  request: {
-    params: topicParams,
-    query: z.object({
-      limit: z.coerce.number().int().min(1).max(200).default(50),
-      skip: z.coerce.number().int().min(0).default(0),
-    }),
-  },
-  responses: { ...answer("Commits up to the topic's head", commitLogSchema), ...reading },
-});
-
 const commit = createRoute({
   method: "get",
   path: "/topics/{topicId}/commits/{sha}",
   request: { params: topicParams.extend({ sha: commitShaSchema }) },
   responses: { ...answer("The commit and its changes", commitDetailSchema), ...reading },
+});
+
+const pullable = createRoute({
+  method: "get",
+  path: "/topics/{topicId}/pull",
+  description: "Asks origin without fetching. False when it can't be reached.",
+  request: { params: topicParams },
+  responses: { ...answer("Whether there is something to pull", pullSchema), ...reading },
 });
 
 const pull = createRoute({
@@ -135,36 +114,6 @@ const pull = createRoute({
   description: "Fast-forwards only.",
   request: { params: topicParams },
   responses: { ...answer("The new head", gitActionSchema), ...reading },
-});
-
-const commitChanges = createRoute({
-  method: "post",
-  path: "/topics/{topicId}/commit",
-  request: { params: topicParams, body: jsonBody(commitChangesSchema) },
-  responses: {
-    ...answer("The new head", gitActionSchema),
-    ...errors(400, 401, 403, 404, 409),
-  },
-});
-
-const push = createRoute({
-  method: "post",
-  path: "/topics/{topicId}/push",
-  description: "Pushes the branch to the same name on origin. Never forces.",
-  request: { params: topicParams },
-  responses: { ...answer("The head that was pushed", gitActionSchema), ...reading },
-});
-
-const discard = createRoute({
-  method: "post",
-  path: "/topics/{topicId}/discard",
-  description:
-    "Throws away what isn't committed in the named files. Git keeps a copy of each until it next cleans up.",
-  request: { params: topicParams, body: jsonBody(discardSchema) },
-  responses: {
-    ...answer("What was thrown away", discardedSchema),
-    ...errors(400, 401, 403, 404, 409),
-  },
 });
 
 export const repositoryRoutes = daemonRoutes()
@@ -200,33 +149,15 @@ export const repositoryRoutes = daemonRoutes()
     const { path } = context.req.valid("query");
     return context.json(await fileOf(context.env, topicId, path), 200);
   })
-  .openapi(edit, async (context) => {
-    const { topicId } = context.req.valid("param");
-    return context.json(await editFile(context.env, topicId, context.req.valid("json")), 200);
-  })
-  .openapi(log, async (context) => {
-    const { topicId } = context.req.valid("param");
-    return context.json(await logOf(context.env, topicId, context.req.valid("query")), 200);
-  })
   .openapi(commit, async (context) => {
     const { topicId, sha } = context.req.valid("param");
     return context.json(await commitOfTopic(context.env, topicId, sha), 200);
   })
+  .openapi(pullable, async (context) => {
+    const { topicId } = context.req.valid("param");
+    return context.json(await pullOf(context.env, topicId), 200);
+  })
   .openapi(pull, async (context) => {
     const { topicId } = context.req.valid("param");
     return context.json(await pullTopic(context.env, topicId), 200);
-  })
-  .openapi(commitChanges, async (context) => {
-    const { topicId } = context.req.valid("param");
-    const { message, paths } = context.req.valid("json");
-    return context.json(await commitTopic(context.env, topicId, message, paths), 200);
-  })
-  .openapi(push, async (context) => {
-    const { topicId } = context.req.valid("param");
-    return context.json(await pushTopic(context.env, topicId), 200);
-  })
-  .openapi(discard, async (context) => {
-    const { topicId } = context.req.valid("param");
-    const { paths } = context.req.valid("json");
-    return context.json(await discardIn(context.env, topicId, paths), 200);
   });

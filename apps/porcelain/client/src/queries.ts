@@ -1,14 +1,11 @@
 import type { ChangeScope } from "@porcelain/contracts";
-import { infiniteQueryOptions, useInfiniteQuery } from "@tanstack/react-query";
-import type { PorcelainClient } from "./client.ts";
-import { query, usePorcelainClient } from "./product.ts";
+import { query } from "./product.ts";
 
 export const keys = {
   machine: ["machine"],
   projects: ["projects"],
-  repositories: ["repositories"],
-  fileLayout: (projectId: string) => ["projects", projectId, "files"] as const,
   topics: ["topics"],
+  canPull: (topicId: string) => ["can pull", topicId] as const,
   topic: (topicId: string) => ["topic", topicId] as const,
   changes: (topicId: string, scope: ChangeScope) => ["topic", topicId, "changes", scope] as const,
 } as const;
@@ -22,15 +19,6 @@ export const [, useProjects] = query(keys.projects, async (client) => {
   const { projects } = await client.projects();
   return projects;
 });
-
-export const [, useRepositories] = query(
-  keys.repositories,
-  async (client) => {
-    const { repositories } = await client.repositories();
-    return repositories;
-  },
-  always,
-);
 
 export const [, useTopics] = query(keys.topics, async (client) => {
   const { topics } = await client.topics();
@@ -70,10 +58,6 @@ export const [, useTree] = query(
   always,
 );
 
-export const [, useFileLayout] = query(keys.fileLayout, (client, _signal, projectId) =>
-  client.fileLayout(projectId),
-);
-
 export const [, useFile] = query(
   (topicId: string, path: string) => [...keys.topic(topicId), "file", path] as const,
   (client, _signal, topicId, path) => client.file(topicId, path),
@@ -86,14 +70,6 @@ export const [, useCommit] = query(
   never,
 );
 
-export const [, useHistory] = query(
-  (topicId: string) => [...keys.topic(topicId), "history"] as const,
-  async (client, _signal, topicId) => {
-    const { history } = await client.history(topicId);
-    return history;
-  },
-);
-
 export const [, useDeliveries] = query(
   (topicId: string) => [...keys.topic(topicId), "deliveries"] as const,
   async (client, _signal, topicId) => {
@@ -102,14 +78,10 @@ export const [, useDeliveries] = query(
   },
 );
 
-const logQuery = (client: PorcelainClient, topicId: string) =>
-  infiniteQueryOptions({
-    queryKey: [...keys.topic(topicId), "log"] as const,
-    queryFn: ({ pageParam }) => client.log(topicId, pageParam),
-    initialPageParam: 0,
-    getNextPageParam: (last, pages) =>
-      last.hasMore ? pages.flatMap(({ commits }) => commits).length : undefined,
-  });
-
-export const useLog = (topicId: string) =>
-  useInfiniteQuery(logQuery(usePorcelainClient(), topicId));
+export const [, useCanPull] = query(
+  (topicId: string, headSha: string) => [...keys.canPull(topicId), headSha] as const,
+  async (client, _signal, topicId, _headSha) => {
+    const { waiting } = await client.canPull(topicId);
+    return waiting;
+  },
+);

@@ -6,8 +6,6 @@ import {
   deliverySchema,
   evidenceSchema,
   explainerSchema,
-  fileLayoutSchema,
-  historyAnswerSchema,
   madeGroupsSchema,
   projectSchema,
   reviewedRangeSchema,
@@ -18,8 +16,6 @@ import {
   type Delivery,
   type Evidence,
   type Explainer,
-  type FileLayout,
-  type HistoryAnswer,
   type LiveEvent,
   type MadeGroups,
   type Project,
@@ -111,14 +107,6 @@ export function openStore(
     `INSERT INTO projects (id, name, record) VALUES (?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET name = excluded.name, record = excluded.record`,
   );
-  const layoutById = records(
-    fileLayoutSchema,
-    "SELECT record FROM file_layouts WHERE project_id = ?",
-  );
-  const writeLayout = db.prepare(
-    `INSERT INTO file_layouts (project_id, record) VALUES (?, ?)
-     ON CONFLICT (project_id) DO UPDATE SET record = excluded.record`,
-  );
   const allTopics = records(topicSchema, "SELECT record FROM topics ORDER BY rowid DESC");
   const topicById = records(topicSchema, "SELECT record FROM topics WHERE id = ?");
   const topicBySlug = records(
@@ -179,18 +167,13 @@ export function openStore(
     projects: () => allProjects(),
     project,
     saveProject(value: Project) {
-      if (nameTaken.get(value.name, value.id)) throw new DaemonError("already_exists");
+      if (nameTaken.get(value.name, value.id)) {
+        const detail = `Another repository is called ${value.name}. Name this one with --project.`;
+        throw new DaemonError("already_exists", detail);
+      }
       writeProject.run(value.id, value.name, JSON.stringify(projectSchema.parse(value)));
       publish({ type: "project.updated", projectId: value.id });
       return value;
-    },
-    fileLayout(projectId: string): FileLayout {
-      return layoutById(project(projectId).id)[0] ?? { choices: [], suggestion: null };
-    },
-    saveFileLayout(projectId: string, layout: FileLayout) {
-      writeLayout.run(projectId, JSON.stringify(fileLayoutSchema.parse(layout)));
-      publish({ type: "project.updated", projectId });
-      return layout;
     },
     topics: () => allTopics(),
     topic,
@@ -219,7 +202,6 @@ export function openStore(
     claims: part<Claim>("claim", claimSchema),
     comments: part<Comment>("comment", commentSchema),
     evidence: part<Evidence>("evidence", evidenceSchema),
-    history: part<HistoryAnswer>("history", historyAnswerSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
     ranges: part<ReviewedRange>("range", reviewedRangeSchema),

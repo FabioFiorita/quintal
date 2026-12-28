@@ -151,27 +151,6 @@ export const mapsClaims: readonly Verdict[] = [
 
 const every = [...seatClaims, ...searchClaims, ...mapsClaims];
 
-const shaOf = (prompt: string, subject: string) =>
-  prompt
-    .split("\n")
-    .flatMap((line, index, all) => (all[index + 1] === subject ? [line.split(" ")[0]] : []))[0];
-
-const tideAnswer = (prompt: string) => ({
-  how: [
-    "It takes the harbor's name from the command line and prints one line for each tide. [[f1]]",
-    "The tides come from the gauge in that harbor. [[f2]]",
-  ],
-  why: ["The gauge replaced a forecast that missed storm tides by up to 40 centimeters. [[c1]]"],
-  unknown: [],
-  commits: [
-    { mark: "c1", sha: shaOf(prompt, "Read the tide from the harbor's own gauge"), note: "" },
-  ],
-  files: [
-    { mark: "f1", ...lines("src/main.ts", "const harbor", "}", "Where it starts.") },
-    { mark: "f2", ...lines("src/tides.ts", "const response", "return", "One request a day.") },
-  ],
-});
-
 interface Part {
   readonly title: string;
   readonly summary: string;
@@ -292,81 +271,9 @@ function groupsIn(prompt: string) {
   };
 }
 
-const placeOf = (path: string, first: string, last: string, reason: string) => {
-  const { startLine, endLine, excerpt } = lines(path, first, last, "");
-  return { path, startLine, endLine, firstLine: excerpt.split("\n")[0] ?? "", reason };
-};
-
-const places = {
-  matches: [
-    placeOf(
-      "packages/access/src/owns-crossing.ts",
-      "export function ownsCrossing",
-      "crewIds",
-      "The rule itself: a captain owns every crossing, and anyone else must be in its crew.",
-    ),
-    placeOf(
-      "apps/crew/src/pages/crossing.ts",
-      "if (!ownsCrossing",
-      "if (!ownsCrossing",
-      "The crew app asks the rule before it shows a crossing.",
-    ),
-    placeOf(
-      "archive/paper-forms/owner-check.ts",
-      "export function checkOwner",
-      "return",
-      "The old paper forms compared the signature with the captain.",
-    ),
-    {
-      path: "apps/crew/src/owner.ts",
-      startLine: 1,
-      endLine: 9,
-      firstLine: "owner",
-      reason: "Made up.",
-    },
-  ],
-};
-
-const folders = {
-  pin: [
-    { path: "apps/crew", reason: "The app this team changes most." },
-    { path: "packages/access", reason: "Who can see and change what, for every app." },
-    { path: "packages/db", reason: "The tables every app reads." },
-  ],
-  hide: [
-    { path: "vendor", reason: "Map tiles copied from another project." },
-    { path: "generated", reason: "Written by a tool, never by hand." },
-    { path: "archive", reason: "Code nobody runs any more." },
-  ],
-};
-
 function answerFor(prompt: string) {
-  if (prompt.startsWith("Find the places")) return places;
-  if (prompt.startsWith("Suggest which folders")) return folders;
   if (prompt.startsWith("Group the files")) return groupsIn(prompt);
-  const claim = every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
-  if (claim) return claim;
-  if (!prompt.startsWith("Answer a question")) return undefined;
-  if (prompt.includes("harbor's own gauge")) return tideAnswer(prompt);
-  return {
-    how: [
-      "Checkout holds the seat for two more minutes, then charges the card up to three times. [[f1]]",
-      "A declined card ends the loop at once. [[f2]]",
-    ],
-    why: [
-      "People lost their seat when the bank was slow, because a failed payment released it. [[c1]]",
-      "Five attempts made some banks block the card, and three cover every timeout in a month of logs. [[c2]]",
-    ],
-    unknown: ["Nothing says why the hold is two minutes and not longer."],
-    commits: [
-      { mark: "c1", sha: shaOf(prompt, "Hold the seat while the payment retries"), note: "" },
-      { mark: "c2", sha: shaOf(prompt, "Retry only what a second attempt can fix"), note: "" },
-    ],
-    files: [
-      { mark: "f1", ...seatClaims[0]!.citations[0]! },
-      { mark: "f2", ...seatClaims[4]!.citations[1]! },
-    ],
-  };
+  return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
 }
 
 export const comments = {

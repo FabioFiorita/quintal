@@ -1,4 +1,4 @@
-import { homedir, hostname as machineName } from "node:os";
+import { hostname as machineName } from "node:os";
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
@@ -53,7 +53,7 @@ export async function startDaemon(
     token,
     mediaDir: join(dataDir, "media"),
     now,
-    machine: { name: machineName(), home: homedir() },
+    machine: { name: machineName() },
     ...replaced,
   };
   for (const { id } of store.topics()) await keepShown(context, id);

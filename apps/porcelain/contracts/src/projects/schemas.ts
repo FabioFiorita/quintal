@@ -23,18 +23,12 @@ export const projectSchema = z.object({
 
 export const projectsSchema = z.object({ projects: z.array(projectSchema) });
 
-const nearbyRepositorySchema = z.object({
-  name: z.string().describe("The folder's name."),
-  path: z.string(),
-  place: z.string().describe("The path as a person reads it, from ~."),
-  usedAt: timestampSchema.describe("When Git last wrote there."),
-});
-
-export const nearbyRepositoriesSchema = z.object({ repositories: z.array(nearbyRepositorySchema) });
-
 export const createProjectSchema = z.object({
-  name: nameSchema,
-  repoPath: z.string().min(1).describe("Absolute path of the repository on the daemon's machine."),
+  name: nameSchema.optional().describe("The repository's folder when absent."),
+  repoPath: z
+    .string()
+    .min(1)
+    .describe("Absolute path of the repository, or of a worktree or folder in it."),
   syncMode: z.enum(syncModes).default("local_only"),
   defaultBranch: refSchema.optional().describe("Read from the repository when absent."),
 });
@@ -45,6 +39,5 @@ export const updateProjectSchema = z.object({
 });
 
 export type Project = z.infer<typeof projectSchema>;
-export type NearbyRepository = z.infer<typeof nearbyRepositorySchema>;
 export type CreateProject = z.input<typeof createProjectSchema>;
 export type UpdateProject = z.infer<typeof updateProjectSchema>;

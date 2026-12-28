@@ -8,7 +8,6 @@ export {
   languages,
   localDaemonModes,
   mediaSides,
-  suggestedPlaces,
   supportKinds,
   themes,
   type ClaimStatus,
@@ -22,12 +21,10 @@ export {
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   createProjectSchema,
-  nearbyRepositoriesSchema,
   projectSchema,
   projectsSchema,
   updateProjectSchema,
   type CreateProject,
-  type NearbyRepository,
   type Project,
   type UpdateProject,
 } from "./projects/schemas.ts";
@@ -97,15 +94,6 @@ export {
   isSettled,
   notReceived,
 } from "./comments/turns.pure.ts";
-export { citationMarks } from "./history/marks.pure.ts";
-export {
-  askHistorySchema,
-  historyAnswerSchema,
-  historySchema,
-  type AskHistory,
-  type HistoryAnswer,
-  type HistoryCitation,
-} from "./history/schemas.ts";
 export {
   deliveriesSchema,
   deliverySchema,
@@ -116,30 +104,25 @@ export {
 export {
   changeScopeSchema,
   changesSchema,
-  commitChangesSchema,
   commitDetailSchema,
-  commitLogSchema,
-  discardedSchema,
-  discardSchema,
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
   groupChangesSchema,
   groupingSchema,
   madeGroupsSchema,
+  pullSchema,
   reviewFilesSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
   setChangeGroupsSchema,
   treeSchema,
-  writeFileSchema,
   type ChangedFile,
   type ChangeGroup,
   type Changes,
   type ChangeScope,
   type Commit,
   type CommitDetail,
-  type Discarded,
   type FileChange,
   type FileDiff,
   type Grouping,
@@ -150,25 +133,7 @@ export {
   type ReviewedRange,
   type ReviewMark,
   type SetChangeGroups,
-  type WriteFile,
 } from "./git/schemas.ts";
-export {
-  acceptLayoutSchema,
-  askFilesSchema,
-  chooseFileSchema,
-  fileLayoutSchema,
-  filesFoundSchema,
-  suggestedLayoutSchema,
-  suggestLayoutSchema,
-  type ChooseFile,
-  type FileChoice,
-  type FileLayout,
-  type FileMatch,
-  type FilesFound,
-  type SuggestedChoice,
-  type SuggestLayout,
-} from "./files/schemas.ts";
-export { layoutOf } from "./files/layout.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,

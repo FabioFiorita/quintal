@@ -10,7 +10,6 @@ const address = "http://localhost:4940";
 const id = z.uuid();
 const worldSchema = z.object({
   token: z.string(),
-  answerId: id,
   topics: z.object({
     seat: id,
     search: id,
@@ -23,23 +22,22 @@ const worldSchema = z.object({
   }),
 });
 
-const linkTo = (path: string, view: string, target: Target) => {
-  const words = Object.entries({ view, ...target }).flatMap(([key, value]) =>
+const linkTo = (path: string, target: Target) => {
+  const words = Object.entries(target).flatMap(([key, value]) =>
     value === undefined ? [] : [`${key}=${encodeURIComponent(String(value))}`],
   );
-  return `${path}?${words.join("&")}`;
+  return words.length > 0 ? `${path}?${words.join("&")}` : path;
 };
 
 export async function openWorld(): Promise<Omit<World, "forget" | "organize">> {
   const answer = await fetch(`${address}/start/world`);
-  const { token, topics, answerId } = worldSchema.parse(await answer.json());
+  const { token, topics } = worldSchema.parse(await answer.json());
   await connectTo({ address, token });
   void queries.invalidateQueries();
   return {
     topics,
-    answerId,
-    topic: (topic, view, target = {}) => linkTo(`/topics/${topics[topic]}`, view, target),
-    proof: (topic, view, target) => linkTo(`/topics/${topics[topic]}/proof`, view, target),
+    topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
+    proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),
   };
 }
 
@@ -52,7 +50,7 @@ export function underneath(link: string): readonly [Href, ...Href[]] {
   const proof = path.endsWith("/proof");
   const topic: Href = {
     pathname: "/topics/[topicId]",
-    params: proof ? { topicId, view: params.view } : { topicId, ...params },
+    params: proof ? { topicId } : { topicId, ...params },
   };
   if (!proof) return ["/", topic];
   return ["/", topic, { pathname: "/topics/[topicId]/proof", params: { topicId, ...params } }];

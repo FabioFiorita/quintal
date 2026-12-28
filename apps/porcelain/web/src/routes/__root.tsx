@@ -33,7 +33,6 @@ function Root() {
       </SampleRoom>
     );
   }
-  if (pathname === "/welcome") return <Outlet />;
   const away = desktop && pathname === "/settings" ? <AwaySettings desktop={desktop} /> : undefined;
   return (
     <Gate stranger={away ?? <PairScreen linkRefused={linkRefused} />} unreachable={away}>

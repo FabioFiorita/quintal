@@ -3,15 +3,12 @@ import type { StartingPoints } from "@quintal/api/client/local";
 type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "screens" | "crossing";
 
 export interface Ready {
-  readonly answerId: string;
-  readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
   readonly organize: (order: "related" | "folders") => void;
 }
 
 const review = "Review";
-const code = "Code and Git";
 const firstTime = "First time";
 
 export const startingPoints = {
@@ -20,18 +17,6 @@ export const startingPoints = {
     label: "Try a review",
     look: "A made-up change with one false claim to catch. It needs no machine.",
     open: async ({ page }) => page("/topics/sample/review?claim=once"),
-  },
-  onboarding_repository: {
-    group: firstTime,
-    label: "Choose a repository",
-    look: "The repositories on the machine that aren't projects yet, added as local only.",
-    open: async ({ page }) => page("/welcome?step=repository"),
-  },
-  onboarding_question: {
-    group: firstTime,
-    label: "Ask a first question",
-    look: "A project with no topic yet, and questions to start with.",
-    open: async ({ page, projectId }) => page(`/welcome?step=question&project=${projectId}`),
   },
   settings: {
     group: "Settings",
@@ -132,35 +117,22 @@ export const startingPoints = {
     look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
     open: async ({ at }) => at("screens", "review"),
   },
-  files: {
-    group: code,
-    label: "Files",
-    look: "The tree with the changed files marked, and a file that can be edited.",
-    open: async ({ at }) => at("seat", "files?path=src/seats/hold.ts"),
+  find_file: {
+    group: review,
+    label: "Find a file",
+    look: "The changed file first, then the files this change doesn't touch. A press opens one in the proof.",
+    open: async ({ at }) => at("crossing", "review?find=crossing"),
   },
-  monorepo: {
-    group: code,
-    label: "Files of a monorepo",
-    look: "The kiosk pinned by hand, the folders this change touches, and 100 other files folded. Organize for me suggests the rest.",
-    open: async ({ at }) => at("crossing", "files"),
-  },
-  ask_files: {
-    group: code,
-    label: "Ask Files",
-    look: "A question in the search. Enter gives three places in the code, one of them in the archive.",
-    open: async ({ at }) =>
-      at("crossing", `files?find=${encodeURIComponent("where do we check who owns a crossing?")}`),
-  },
-  history: {
-    group: code,
-    label: "History",
-    look: "An answered question with its commits and lines, above the log.",
-    open: async ({ at, answerId }) => at("seat", `history?answer=${answerId}`),
+  pull: {
+    group: review,
+    label: "Something to pull",
+    look: "Origin has a newer commit, so the header shows Pull. It goes away once the commit is here.",
+    open: async ({ at }) => at("maps", "review"),
   },
   other_branch: {
-    group: code,
+    group: review,
     label: "On another branch",
-    look: "Somebody switched the worktree, so the page says so and every Git action waits.",
+    look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
     open: async ({ at }) => at("legend", "review"),
   },
   synced: {

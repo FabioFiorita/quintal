@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { changesSchema, topicSchema } from "@porcelain/contracts";
+import { changesSchema, projectsSchema, topicSchema } from "@porcelain/contracts";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "./cli/commands.ts";
 import { tokenIn } from "./config.ts";
@@ -35,11 +35,10 @@ async function savedTopic(root: string) {
     const [group, action, ...args] = line.split(" ");
     return commands[`${group} ${action}`]?.run(args);
   };
-  await run(`project add Harbor ${root}`);
-  const saved = await run(
-    "topic upsert --project Harbor --slug limit --title Limit --branch feature --base main",
+  const saved = topicSchema.parse(
+    await run(`topic upsert --slug limit --title Limit --worktree ${root} --base main`),
   );
-  return { dataDir, url, run, id: topicSchema.parse(saved).id };
+  return { dataDir, url, run, id: saved.id, projectId: saved.projectId };
 }
 
 test("starting prints where it answers, and only the token command writes the token out", async () => {
@@ -124,11 +123,35 @@ test("a handed-over topic knows the agent that made it, and keeps it when anothe
   vi.stubEnv("CLAUDE_CODE_SESSION_ID", "session-1");
   const { run, id } = await savedTopic(root);
   const update = async (more = "") =>
-    topicSchema.parse(await run(`topic upsert --project Harbor --slug limit${more}`)).agentTarget;
+    topicSchema.parse(await run(`topic upsert --project repo --slug limit${more}`)).agentTarget;
   const claude = { kind: "cli", runsIn: "claude", threadId: "session-1" };
   expect(await update()).toEqual(claude);
   vi.stubEnv("CODEX_THREAD_ID", "thread-1");
   expect(await update()).toEqual(claude);
   expect(await update(" --codex-thread thread-1")).toEqual({ kind: "codex", threadId: "thread-1" });
   expect(await run(`comments check --topic ${id}`)).toBe('Nothing in "Limit" waits for you.');
+});
+
+test("a project appears with its repository's first review, whichever worktree it comes from", async () => {
+  const { root, git } = testRepository();
+  const worktree = join(root, "..", "worktree");
+  git("worktree", "add", "--quiet", "-b", "other", worktree, "main");
+  const { dataDir, url, run, projectId } = await savedTopic(worktree);
+  const upsert = async (line: string) => topicSchema.parse(await run(`topic upsert ${line}`));
+  vi.spyOn(process, "cwd").mockReturnValue(join(root, "src"));
+  const here = await upsert("--slug here --title Here");
+  expect(here).toMatchObject({ projectId, worktreePath: root, branch: "feature" });
+  expect(await upsert("--slug limit --title Limits")).toMatchObject({ worktreePath: worktree });
+  expect(await upsert("--project Harbor --slug named --title Named")).toMatchObject({ projectId });
+
+  const headers = { authorization: `Bearer ${tokenIn(dataDir)}` };
+  const { projects } = projectsSchema.parse(
+    await (await fetch(`${url}/api/projects`, { headers })).json(),
+  );
+  expect(projects).toMatchObject([{ name: "repo", repoPath: root, defaultBranch: "main" }]);
+
+  const { root: twin } = testRepository();
+  await expect(upsert(`--slug twin --title Twin --worktree ${twin}`)).rejects.toThrow("--project");
+  const named = await upsert(`--project Twin --slug twin --title Twin --worktree ${twin}`);
+  expect(named.projectId).not.toBe(projectId);
 });

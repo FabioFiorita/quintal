@@ -11,13 +11,14 @@ import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
 import { Notice, Quiet } from "@/ui/notice.tsx";
+import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { WholeChange } from "./whole-change.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const review = useReview();
   const desk = useClaims(detail);
-  const { searching, query } = review;
+  const { find, query } = review;
   useKeys({
     ...(review.next ? { j: review.next } : {}),
     ...(review.previous ? { k: review.previous } : {}),
@@ -28,7 +29,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   return (
     <div className="flex h-full flex-col">
       <ToComment detail={detail} review={review} />
-      <ReviewHeader review={review} claims={detail.claims} />
+      <ReviewHeader review={review} detail={detail} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-3 pt-3 pb-6 wide:px-4">
           {review.problem ? (
@@ -39,19 +40,21 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           <Loaded query={query}>
             {({ files, related }) => (
               <>
-                {files.length === 0 ? (
-                  <NoChanges scope={review.scope} />
-                ) : (
-                  <>
-                    {related ? (
-                      <OlderGroups related={related} />
-                    ) : searching ? null : (
-                      <NotGrouped />
-                    )}
-                    <Groups review={review} />
-                  </>
+                {related ? (
+                  <OlderGroups related={related} />
+                ) : find || files.length === 0 ? null : (
+                  <NotGrouped />
                 )}
-                {searching ? null : <WholeChange detail={detail} review={review} />}
+                {files.length > 0 || find ? (
+                  <Groups review={review} />
+                ) : (
+                  <NoChanges scope={review.scope} />
+                )}
+                {find ? (
+                  <OtherFiles find={find} groups={review.groups} />
+                ) : (
+                  <WholeChange detail={detail} review={review} />
+                )}
                 {related && review.byChange ? <Maker related={related} /> : null}
               </>
             )}
@@ -70,15 +73,15 @@ function ToComment({
   detail: TopicDetail;
   review: Review;
 }) {
-  const { topicId, view, place, kept } = usePlace();
+  const { topicId, place, kept } = usePlace();
   const comment = comments.find(({ id }) => id === place.comment);
   if (!comment || shownIn(place) || !query.data) return null;
   const at = placeOfComment(comment, changed);
   if (!at) return null;
   return (
     <Navigate
-      to="/topics/$topicId/$view"
-      params={{ topicId, view }}
+      to="/topics/$topicId/review"
+      params={{ topicId }}
       search={{ ...kept, ...at, proof: "open" }}
       replace
     />
@@ -98,13 +101,11 @@ function NoChanges({ scope }: Pick<Review, "scope">) {
 
 function Groups({ review }: { review: Review }) {
   const { t } = useLanguage();
-  const { groups, openGroup, searching } = review;
-  if (groups.length === 0) {
+  const { groups, openGroup, find } = review;
+  if (groups.length === 0 && !find) {
     return (
-      <Quiet title={searching ? t("files.notFound") : review.words.left}>
-        {searching ? null : (
-          <p className="text-muted-foreground">{t("changes.allReviewed.body")}</p>
-        )}
+      <Quiet title={review.words.left}>
+        <p className="text-muted-foreground">{t("changes.allReviewed.body")}</p>
       </Quiet>
     );
   }

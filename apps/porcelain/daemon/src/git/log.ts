@@ -16,36 +16,14 @@ function parseCommits(output: string): Commit[] {
     });
 }
 
-export async function commitLog(
-  root: string,
-  range: string,
-  { limit, skip = 0, words = [] }: { limit: number; skip?: number; words?: readonly string[] },
-) {
-  const found = parseCommits(
-    await git(root, [
-      "log",
-      format,
-      `--max-count=${limit + 1}`,
-      `--skip=${skip}`,
-      "--regexp-ignore-case",
-      "--fixed-strings",
-      ...words.map((word) => `--grep=${word}`),
-      "--end-of-options",
-      range,
-      "--",
-    ]),
-  );
-  return { commits: found.slice(0, limit), hasMore: found.length > limit };
-}
-
-export async function commitNamed(root: string, sha: string): Promise<Commit | undefined> {
-  const commit = await commitOf(root, sha);
-  if (commit === undefined) return undefined;
-  return (await commitLog(root, commit, { limit: 1 })).commits[0];
+export async function commitLog(root: string, range: string, limit: number) {
+  const options = [format, `--max-count=${limit}`, "--end-of-options", range, "--"];
+  return parseCommits(await git(root, ["log", ...options]));
 }
 
 export async function commitDetail(root: string, sha: string): Promise<CommitDetail> {
-  const commit = await commitNamed(root, sha);
+  const found = await commitOf(root, sha);
+  const [commit] = found === undefined ? [] : await commitLog(root, found, 1);
   if (!commit) throw new DaemonError("not_found");
   const show = (...options: string[]) =>
     git(root, [

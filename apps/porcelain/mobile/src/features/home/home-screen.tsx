@@ -88,7 +88,7 @@ function NewestTopic() {
       <Loaded query={topics}>
         {(all) =>
           all.length === 0 ? (
-            <Quiet title={t("home.noTopics.title")} body={t("home.noTopics.body")} />
+            <Quiet title={t("home.none")} body={t("home.none.phone")} />
           ) : (
             <Quiet title={t("phone.topic")} />
           )

@@ -21,15 +21,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
+import { HandOver } from "@/features/hand-over.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
-import { Button, IconButton } from "@/ui/button.tsx";
+import { IconButton } from "@/ui/button.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
-import { ChevronRightIcon, PlusIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
-import { useOpen, useSearchKeys } from "./jump.tsx";
+import { useSidebarFits } from "./dock.ts";
+import { useOpenSearch, useSearchKeys } from "./jump.tsx";
 import { NewsIcon, TopicRow } from "./topic-row.tsx";
 
 export function Sidebar({ onLeave, action }: { onLeave?: () => void; action?: ReactNode }) {
@@ -66,7 +68,7 @@ type Leave = { onLeave: (() => void) | undefined };
 
 function SearchButton({ onLeave }: Leave) {
   const { t } = useLanguage();
-  const open = useOpen();
+  const open = useOpenSearch();
   const { text, ariaKeyshortcuts } = useSearchKeys();
   return (
     <div className="shrink-0 px-2.5">
@@ -75,7 +77,7 @@ function SearchButton({ onLeave }: Leave) {
         aria-keyshortcuts={ariaKeyshortcuts}
         onClick={() => {
           onLeave?.();
-          open("search");
+          open();
         }}
         className="flex h-8 w-full items-center gap-2 rounded-md border bg-raised/60 pr-1.5 pl-2 text-muted-foreground transition-colors hover:bg-raised hover:text-foreground max-wide:h-10"
       >
@@ -100,8 +102,8 @@ function Projects({
 }: Leave & { projects: readonly Project[]; topics: readonly ListedTopic[] }) {
   const { t } = useLanguage();
   const { format } = useCounts();
-  const open = useOpen();
   const { topicId } = useParams({ strict: false });
+  const fits = useSidebarFits();
   const [shown, show] = useKept("porcelain.sidebar.topics", shownTopics);
   const waiting = topics.filter(needsLook);
   const onlyWaiting = shown === "waiting";
@@ -132,22 +134,12 @@ function Projects({
               <span className="tabular-nums opacity-75">{format(waiting.length)}</span>
             </button>
           ) : null}
-          <IconButton
-            label={t("project.add")}
-            size="icon-xs"
-            onClick={() => {
-              onLeave?.();
-              open("project");
-            }}
-          >
-            <PlusIcon className="size-4" />
-          </IconButton>
         </div>
       </div>
       {projects.length === 0 ? (
-        <div className="flex flex-col items-start gap-3 px-2 py-1">
-          <p className="text-muted-foreground">{t("sidebar.none")}</p>
-          <Button render={<Link to="/welcome" />}>{t("welcome.repository")}</Button>
+        <div className="flex flex-col gap-2 px-2 py-1">
+          <p className={fits ? "text-muted-foreground" : "font-semibold"}>{t("home.none")}</p>
+          {fits ? null : <HandOver />}
         </div>
       ) : null}
       {onlyWaiting && inside.length === 0 ? (
@@ -220,13 +212,7 @@ function ProjectTopics({
       </CollapsibleTrigger>
       <CollapsibleContent className="pb-2">
         {topics.length === 0 ? (
-          <Link
-            to="/welcome"
-            search={{ step: "question", project: id }}
-            className="flex h-8 items-center rounded-md pr-2 pl-8 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground max-wide:h-11"
-          >
-            {t("home.ask")}
-          </Link>
+          <p className="py-1.5 pr-2 pl-8 text-muted-foreground">{t("home.none")}</p>
         ) : (
           <ul className="flex flex-col gap-px pt-px pl-3.5">
             {topics.map((topic) => (

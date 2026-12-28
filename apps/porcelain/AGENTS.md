@@ -1,10 +1,10 @@
 # Porcelain
 
-Porcelain is a review workspace for changes that coding agents write. A topic is one change. Its page has three views:
-**Review**, where the person reads and decides, and **Files** and **History**, which are about the repository. Review
-is one list: the files split into groups, with the claims and evidence of each group as marks on it. The Proof beside
-them shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or the recording. The person
-decides claim by claim, and the decisions and comments go back to the agent that built the change.
+Porcelain is a review workspace for changes that coding agents write. A topic is one change, and its page is one
+screen: the files split into groups, with the claims and evidence of each group as marks on it. The Proof beside them
+shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or the recording. The person decides
+claim by claim, and the decisions and comments go back to the agent that built the change. Questions about the code or
+its history, and every Git action except Pull, are for the person's own agent.
 
 ## Who holds what
 
@@ -16,8 +16,11 @@ decides claim by claim, and the decisions and comments go back to the agent that
   [daemon](daemon/src/features/sync/sync.ts) refuses before it opens a connection, and the server's contract
   refuses again. Every new way to send data there goes through that same check, with a test. Going back to
   `local_only` first deletes the server's copies: until the server confirms it, the project stays `synced` and says so.
-  Checking a claim, asking history, grouping changes, **Ask Files** and **Organize for me** run the person's own
-  Claude Code or Codex in every project, local only included, and the app's words say so.
+  Checking a claim and grouping changes run the person's own Claude Code or Codex in every project, local only
+  included, and the app's words say so.
+- **A project appears with its repository's first review.** `topic upsert` finds the project by its Git folder, from any
+  worktree, or [makes it](daemon/src/features/projects/projects.ts), named after the repository's folder. Nobody sets one
+  up.
 - There are no subscriptions and no analytics.
 - **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
   start the daemon on the machine's own Tailscale address:
@@ -33,14 +36,14 @@ decides claim by claim, and the decisions and comments go back to the agent that
 
 - **The [phone and tablet app](mobile/src/app/_layout.tsx) reads and decides.** It keeps one machine's address and
   token in the device's keychain, and both leave the device only to reach that machine. The daemon's `phone`
-  command draws the code to scan. It has no editor and no Git commands: those stay on the web.
+  command draws the code to scan. Pull stays on the web.
 - **A fresh agent that can only read groups the files**, says which only support the change, and says which group each
   recording shows. A builder that sends its claims has handed the change over, so grouping starts by itself then. On any
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups, and `groups show` prints them. They are kept for one pair of base and head commits, and later commits mark
   them as older. Until then the files are listed by folder.
-- **Nothing stands between the person and the first change.** A topic opens on its first group. The briefing, beside the
-  views, and the claims, beside the progress, are one press away and never listed over the files.
+- **Nothing stands between the person and the first change.** A topic opens on its first group. The briefing, beside
+  the search, and the claims, beside the progress, are one press away and never listed over the files.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
   [attach.ts](client/src/review/attach.ts) finds the group each claim and recording belongs to, and the group shows a
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
@@ -80,14 +83,10 @@ decides claim by claim, and the decisions and comments go back to the agent that
 - **Progress counts groups**, beside the files with code. **Mark group reviewed** marks every file of the group,
   folded ones too. **Reset progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the
   decisions on claims.
-- **Files puts what matters first**: pinned folders, then the folders this change touches, with the rest folded under
-  All other files. **Organize for me** has an agent suggest pins and hides, and nothing moves until the person accepts.
-  The [nearest choice a person made](contracts/src/files/layout.pure.ts) always beats an accepted suggestion. Pins, hides
-  and suggestions stay in a [table of their own](daemon/src/store.ts) on the machine, so sync never reads them, for
-  synced projects too.
-- **Hidden means out of the list, never out of search.** Typing filters names in the app and sends nothing. Only
-  [Ask Files](daemon/src/features/files/ask.ts) runs an agent, which can only read. The daemon keeps an answer when Git
-  lists the file and the quoted line is really there, and it stores neither the question nor the answer.
+- **Find a file looks in the whole repository.** The changed files come first, then the ones this change doesn't touch,
+  and either opens in the Proof.
+- **Pull shows only when it would work**: origin has a commit this branch can move forward to. The
+  [daemon](daemon/src/git/pull.ts) asks origin without fetching, when the page opens and when the person comes back to it.
 - **The briefing says who wrote it.** `explainer set --by reader` marks one from a fresh reader. An explainer saved
   before that exists has no author, and the app says so.
 - **The sidebar lists each topic once**, under its project, with what needs review first.
@@ -154,8 +153,6 @@ decides claim by claim, and the decisions and comments go back to the agent that
   until it is given again.
 - A reviewed file is marked with the fingerprint Git gives its text, so it waits again when the text changes and
   stays reviewed when the same text is committed. The marks and the groups never leave the machine.
-- The [list of nearby repositories](daemon/src/features/projects/nearby.ts) names every repository in the person's
-  home folder. A test world points `machine.home` at its own folder, so no real name reaches a screenshot.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - Git alone says which files changed. [related.ts](daemon/src/features/repository/related.ts) drops every path that Git
@@ -175,4 +172,6 @@ decides claim by claim, and the decisions and comments go back to the agent that
 - `codex queue` succeeds even when nothing woke the thread, so [deliver.ts](daemon/src/features/agents/deliver.ts)
   starts Codex's own daemon first and reads its warning. On Linux, Orca's command is `orca-ide`: `orca` is a screen reader.
 - The keychain may be waiting for the person's answer. Nothing the window needs to open may wait for it.
+- A database from before the single screen still holds a `file_layouts` table and `history` rows. Nothing reads them, and
+  a topic opens the same with or without them.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.

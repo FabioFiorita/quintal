@@ -72,7 +72,7 @@ export function useReview() {
     fold,
     open,
     openGroup,
-    searching: Boolean(place.find),
+    find: place.find,
     problem: review.error,
     mark,
     reset: () => mark(made.marked, false),

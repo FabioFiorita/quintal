@@ -13,7 +13,7 @@ export function FileText({ path, cited }: { path: string; cited?: CitedLines | u
   );
 }
 
-export function FileCode({
+function FileCode({
   path,
   code,
   cited,

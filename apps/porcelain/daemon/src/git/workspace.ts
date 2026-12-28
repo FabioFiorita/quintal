@@ -21,10 +21,7 @@ async function locate(path: string) {
 
 export async function repositoryAt(path: string) {
   try {
-    const real = await realpath(path);
-    const located = await locate(real);
-    if (located.root !== real) throw new DaemonError("not_a_repository", located.root);
-    return located;
+    return await locate(await realpath(path));
   } catch (error) {
     if (error instanceof DaemonError || isAbsent(error)) {
       throw new DaemonError("not_a_repository", path);

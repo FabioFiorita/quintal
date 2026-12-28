@@ -5,8 +5,8 @@ import { Way } from "@/ui/way.tsx";
 import { falseClaimId, sampleTopicId } from "./sample-client.ts";
 
 const place = {
-  to: "/topics/$topicId/$view",
-  params: { topicId: sampleTopicId, view: "review" },
+  to: "/topics/$topicId/review",
+  params: { topicId: sampleTopicId },
   search: { claim: falseClaimId },
 } as const;
 

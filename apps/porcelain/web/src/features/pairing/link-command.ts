@@ -1,1 +1,4 @@
-export const linkCommand = "node apps/porcelain/daemon/src/cli.ts token";
+const cli = "node apps/porcelain/daemon/src/cli.ts";
+
+export const linkCommand = `${cli} token`;
+export const reviewCommand = `${cli} topic upsert --worktree ~/code/my-app --slug my-change --title "My change"`;

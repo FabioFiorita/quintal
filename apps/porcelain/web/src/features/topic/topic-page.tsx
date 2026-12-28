@@ -1,8 +1,6 @@
 import { useTopic } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
-import { use, useState, type ReactNode } from "react";
-import { FilesPane } from "@/features/files/files-pane.tsx";
-import { HistoryPane } from "@/features/history/history-pane.tsx";
+import { use, useState } from "react";
 import { Loaded } from "@/features/loaded.tsx";
 import { ProofPane } from "@/features/proof/proof-pane.tsx";
 import { ReviewPane } from "@/features/review/review-pane.tsx";
@@ -13,14 +11,6 @@ import { BranchNotice } from "./branch-notice.tsx";
 import { Covered, Embedded, useTwoPanes } from "./panes.ts";
 import { coversPage, usePlace } from "./place.ts";
 import { TopicHeader } from "./topic-header.tsx";
-import { ViewTabs } from "./view-tabs.tsx";
-import type { View } from "./views.ts";
-
-const panes: Record<View, (props: { detail: TopicDetail }) => ReactNode> = {
-  review: ReviewPane,
-  files: FilesPane,
-  history: HistoryPane,
-};
 
 export function TopicPage() {
   const { topicId } = usePlace();
@@ -29,11 +19,10 @@ export function TopicPage() {
 
 function Workspace({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
-  const { topicId, view, place } = usePlace();
+  const { topicId, place } = usePlace();
   const wide = useTwoPanes();
   const embedded = use(Embedded);
   const Main = embedded ? "div" : "main";
-  const Pane = panes[view];
 
   const covered = !wide && coversPage(place);
   const [seen, setSeen] = useState(!covered);
@@ -41,9 +30,8 @@ function Workspace({ detail }: { detail: TopicDetail }) {
 
   const page = (
     <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
-      <ViewTabs detail={detail} />
-      <div key={`${topicId} ${view}`} className="min-h-0 flex-1">
-        <Pane detail={detail} />
+      <div key={topicId} className="min-h-0 flex-1">
+        <ReviewPane detail={detail} />
       </div>
     </Main>
   );
@@ -51,7 +39,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   const under =
     embedded === "pane" ? (
       <div className="h-full bg-paper">
-        <Pane detail={detail} />
+        <ReviewPane detail={detail} />
       </div>
     ) : (
       <div className="flex h-full flex-col">

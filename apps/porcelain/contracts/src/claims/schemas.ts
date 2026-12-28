@@ -15,7 +15,7 @@ export const lineRangeSchema = z.object({
   endLine: z.int().min(1),
 });
 
-export const citationSchema = lineRangeSchema.extend({
+const citationSchema = lineRangeSchema.extend({
   excerpt: longTextSchema.default(""),
   note: longTextSchema.default(""),
 });

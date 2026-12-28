@@ -22,7 +22,7 @@ export function TopicList({
 }) {
   const { t } = useLanguage();
   if (projects.length === 0) {
-    return <Quiet title={t("home.noProjects.title")} body={t("home.noProjects.body")} />;
+    return <Quiet title={t("home.none")} body={t("home.none.phone")} />;
   }
   return projects.map((project) => {
     const inside = reviewFirst(topics.filter(({ projectId }) => projectId === project.id));
@@ -44,7 +44,7 @@ export function TopicList({
         </View>
         {inside.length === 0 ? (
           <Words size="small" tone="quiet">
-            {t("home.noTopics.title")}
+            {t("home.none")}
           </Words>
         ) : null}
         {inside.map((topic) => (

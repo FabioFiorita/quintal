@@ -1,6 +1,6 @@
 import { useLocation } from "@tanstack/react-router";
 import { SampleWay, ToSample } from "@/features/sample/sample-link.tsx";
-import { useIntroduced } from "@/features/welcome/introduced.ts";
+import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Lonely } from "./lonely.tsx";
 import { PairForm } from "./pair-form.tsx";
