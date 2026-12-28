@@ -214,7 +214,7 @@ const groupsOf: readonly Grouped[] = [
     summary: "A blocked request now says when to try again. Each desk keeps its own number.",
     core: /common\/limit\.ts/,
     repeats: /routes\//,
-    supporting: /limit\.test|docs\/limits/,
+    supporting: /limit\.test|desks\.test|docs\/limits|common\/index/,
   },
   {
     title: "Log each answer as one line of JSON",

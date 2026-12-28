@@ -340,6 +340,16 @@ test("a blocked request says when to try again", async () => {
 });
 `;
 
+const counterTest = `import { expect, test } from "vitest";
+import { counter } from "../src/counter.ts";
+import { request } from "./harness.ts";
+
+test("each desk counts its own requests", async () => {
+  expect(await counter.add("list-crew", request)).toBe(1);
+  expect(await counter.add("list-piers", request)).toBe(1);
+});
+`;
+
 const limitGuide = `# Rate limits
 
 Every ticket desk shares \`src/common/limit.ts\`. A blocked request waits 60 seconds.
@@ -379,6 +389,7 @@ export const deskCommits: readonly Commit[] = [
     files: {
       ...routes(routeBefore),
       "src/answer.ts": answerBefore,
+      "test/desks.test.ts": counterTest,
       "src/counter.ts":
         "const counts = new Map<string, number>();\n\nexport const counter = {\n  add: async (route: string, _request: Request) => {\n    const next = (counts.get(route) ?? 0) + 1;\n    counts.set(route, next);\n    return next;\n  },\n};\n",
     },
@@ -394,7 +405,9 @@ export const limitCommits: readonly Commit[] = [
       "src/common/limit.ts": limit,
       "test/limit.test.ts": limitTest,
       "docs/limits.md": limitGuide,
+      "src/common/index.ts": 'export { limit } from "./limit.ts";\n',
     },
+    gone: ["test/desks.test.ts"],
   },
   {
     message: "Log each answer as one line of JSON",

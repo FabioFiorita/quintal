@@ -48,7 +48,7 @@ const changes = changesSchema.parse({
     file("src/hold.ts", { reviewed: true }),
     file("src/retry.ts"),
     file("test/hold.test.ts", { supporting: true, supportKind: "tests" }),
-    file("test/old.test.ts", { status: "deleted", supportKind: "tests" }),
+    file("test/old.test.ts", { supporting: true, status: "deleted", supportKind: "tests" }),
     file("docs/hold.md", { supporting: true, supportKind: "docs" }),
   ],
   groups: [],
@@ -129,7 +129,7 @@ test("claims are read doubts first, and the steps between them reach every one",
 test("progress counts whole changes and only the files with code", () => {
   expect(review.words).toMatchObject({
     progress: "1 of 3 changes reviewed",
-    files: "1 of 3 code files",
+    files: "1 of 2 code files",
   });
 });
 
@@ -143,8 +143,8 @@ function partsOf(files: readonly object[], group: object, unfolded: string[] = [
     open: undefined,
     unfolded: new Set(unfolded.map((key) => `0 Hold ${key}`)),
   }).groups;
-  return describeGroup(language, only!).parts.map(({ words, heading, folds, drawn }) => [
-    heading ?? words,
+  return describeGroup(language, only!).parts.map(({ words, heading, note, folds, drawn }) => [
+    [heading ?? words, note].filter(Boolean).join(", "),
     folds,
     drawn.length,
   ]);
@@ -155,16 +155,17 @@ const named = (start: string, count: number, more = {}) =>
 const pathsIn = (files: readonly { path: string }[]) => files.map(({ path }) => path);
 
 test("supporting files fold inside a change, sorted by kind, and a long kind folds again", () => {
-  const backs = (path: string, supportKind: string) =>
-    file(path, { supporting: true, supportKind });
+  const backs = (path: string, supportKind: string, status = "modified") =>
+    file(path, { supporting: true, supportKind, status });
   const files = [
     file("src/hold.ts"),
     backs("AGENTS.md", "agents"),
-    ...["a", "b", "c", "d"].map((name) => backs(`test/${name}.test.ts`, "tests")),
+    ...["a", "b", "c"].map((name) => backs(`test/${name}.test.ts`, "tests")),
+    backs("test/d.test.ts", "tests", "deleted"),
   ];
   expect(partsOf(files, { core: pathsIn(files) }, ["supporting"])).toEqual([
     ["1 file", false, 1],
-    ["5 supporting files", true, 0],
+    ["5 supporting files, 1 test removed", true, 0],
     ["4 tests", true, 0],
     ["1 agent file", false, 1],
   ]);
@@ -193,7 +194,7 @@ test("proven moves and each repeated edit get their own row, wherever the agent 
     ["Read first", false, 2],
     ["Swap the adapter", true, 0],
     ["Update imports", true, 0],
-    ["6 moved without code changes", true, 0],
+    ["6 moved without code changes, Git found the same code in both places.", true, 0],
   ]);
 });
 

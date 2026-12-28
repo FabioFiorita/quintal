@@ -1,6 +1,5 @@
 import {
   folderOf,
-  losesTests,
   type ChangedFile,
   type Changes,
   type SupportKind,
@@ -28,7 +27,6 @@ export interface FilePart {
     | "section"
     | "similar"
     | "others"
-    | "tests"
     | "moved"
     | "supporting"
     | "reviewed";
@@ -171,7 +169,7 @@ export function arrange(
       ];
     };
     const toRead = (some: Files) =>
-      some.filter((file) => stays(file) && !file.supporting && !file.moved && !losesTests(file));
+      some.filter((file) => stays(file) && !file.supporting && !file.moved);
     const sectionParts = (section: Section, index: number) => {
       const [read, alike] = [toRead(section.core), toRead(section.repeats)];
       const all = [...read, ...alike];
@@ -195,12 +193,10 @@ export function arrange(
       const folds = others.length > few;
       const leads =
         first.length > 0 && (folds || filled(named.flatMap(({ parts }) => parts)).length > 0);
-      const lost = files.filter(losesTests);
       const moved = files.filter((file) => file.moved && !file.supporting);
       const toOpen = filled([
         part(leads ? "first" : "rest", folds ? first : [...first, ...others], false),
         ...partsThat(true),
-        part("tests", lost, lost.length > few),
       ]);
       const rows = filled([
         ...partsThat(false),
@@ -208,7 +204,7 @@ export function arrange(
         part("moved", moved, true),
         ...supportParts(),
       ]);
-      const divides = toOpen.some(({ kind }) => kind === "section" || kind === "tests");
+      const divides = toOpen.some(({ kind }) => kind === "section");
       return [
         ...toOpen,
         ...rows.map((row, index) => ({ ...row, divides: divides && index === 0 })),

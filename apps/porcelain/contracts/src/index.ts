@@ -163,7 +163,6 @@ export {
   type SuggestLayout,
 } from "./files/schemas.ts";
 export { layoutOf } from "./files/layout.pure.ts";
-export { losesTests } from "./git/tests.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,

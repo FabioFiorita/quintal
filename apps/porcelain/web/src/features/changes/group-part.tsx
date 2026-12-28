@@ -11,7 +11,6 @@ import type { Review } from "./use-review.ts";
 
 const colors = {
   celadon: "text-celadon-ink",
-  amber: "text-amber-ink",
   quiet: "text-muted-foreground",
 } satisfies Record<DescribedPart["tone"], string>;
 
@@ -38,7 +37,7 @@ export function GroupPart({ part, review }: { part: DescribedPart; review: Revie
 
 function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
   const { t } = useLanguage();
-  const { words, note, number, stands, tone } = part;
+  const { words, note, number, stands } = part;
   return (
     <div className="relative">
       <CheckMark
@@ -54,9 +53,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
         className="group items-start gap-2.5 py-2 pl-10"
       >
         <span className="min-w-0 flex-1">
-          <span
-            className={`text-pretty ${stands ? "font-medium" : tone === "amber" ? colors.amber : "text-muted-foreground"}`}
-          >
+          <span className={`text-pretty ${stands ? "font-medium" : "text-muted-foreground"}`}>
             {words}
             <ChevronRightIcon
               aria-hidden="true"

@@ -124,8 +124,8 @@ test("a builder that names no supporting files gets its tests moved behind the c
   expect(await supporting()).toContain("src/wait.spec.ts");
 });
 
-test("a test that is deleted or loses lines is never counted as supporting", async () => {
-  const { git, commit, ask, read, supporting } = await grouping();
+test("a test always supports the change, deleted or shorter, wherever the builder put it", async () => {
+  const { git, commit, ask, read, everyPath, supporting } = await grouping();
   git("switch", "--quiet", "main");
   const lines = (count: number) => "expect(limit);\n".repeat(count);
   commit("Test", { "test/gone.ts": lines(3), "test/less.ts": lines(3), "test/more.ts": lines(1) });
@@ -133,17 +133,20 @@ test("a test that is deleted or loses lines is never counted as supporting", asy
   git("merge", "--quiet", "main");
   git("rm", "--quiet", "test/gone.ts");
   commit("Weaken", { "test/less.ts": lines(1), "test/more.ts": lines(3) });
-  expect(await supporting()).toEqual(["test/more.ts"]);
+  const tests = ["test/gone.ts", "test/less.ts", "test/more.ts"];
+  expect(await supporting()).toEqual(tests);
   await ask("PUT", {
     groups: [
       {
         title: "Lower the limit",
-        core: ["src/retry.ts"],
-        supporting: ["test/gone.ts", "test/less.ts", "test/more.ts"],
+        core: ["src/retry.ts", "test/gone.ts"],
+        sections: [{ title: "Expect less", core: ["test/less.ts"] }],
+        supporting: ["test/more.ts"],
       },
     ],
   });
-  expect(await supporting()).toEqual(["test/more.ts"]);
+  expect(await supporting()).toEqual(tests);
+  expect((await everyPath()).groups).toMatchObject([{ core: ["src/retry.ts"], sections: [] }]);
   const kinds = (await read()).files.map(({ supportKind }) => supportKind);
   expect(kinds).toEqual([null, "tests", "tests", "tests"]);
 });

@@ -60,9 +60,11 @@ decides claim by claim, and the decisions and comments go back to the agent that
   bytes, or JavaScript and TypeScript where only import paths changed and each one still leads to the same file. Those
   files get a row of their own, whatever the agent answered. Anything it can't prove counts as a change.
 - **The files that only support a change**, such as tests and docs, fold behind one row in their group, sorted by kind,
-  and are never counted as code. Whoever groups the files decides which ones those are, because a workflow is the change
-  itself when the change is about CI. [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A
-  test that was deleted or lost lines has a heading of its own. The daemon answers with flags on each file, so no app
+  and are never counted as code. So does an edit that only follows from another file, such as one that passes a value
+  along. Whoever groups the files decides which ones those are, by what the edit does and never by its size, because one
+  line can change the product and a workflow is the change itself when the change is about CI.
+  [File names](daemon/src/git/supporting.ts) decide for files nobody grouped, and for tests: those always fold, deleted
+  ones too, and the row says how many were removed. The daemon answers with flags on each file, so no app
   has a rule of its own.
 - **Progress counts groups**, beside the files with code. **Mark group reviewed** marks every file of the group,
   folded ones too. **Reset progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the
