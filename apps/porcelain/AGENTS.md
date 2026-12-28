@@ -37,8 +37,8 @@ decides claim by claim, and the decisions go back to the agent that built the ch
 - **A fresh agent that can only read groups the files**, says which only support the change, and says which group each
   recording shows. A builder that sends its claims has handed the change over, so grouping starts by itself then. On any
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
-  groups. They are kept for one pair of base and head commits, and later commits mark them as older. Until then the
-  files are listed by folder.
+  groups, and `groups show` prints them. They are kept for one pair of base and head commits, and later commits mark
+  them as older. Until then the files are listed by folder.
 - **Nothing stands between the person and the first change.** A topic opens on its first group. The briefing, beside the
   views, and the claims, beside the progress, are one press away and never listed over the files.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.

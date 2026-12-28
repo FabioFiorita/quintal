@@ -195,6 +195,31 @@ async function generateGroups(args: readonly string[]) {
   return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
 }
 
+async function showGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { files, related } = await daemon.call(changesSchema, "GET", `/topics/${id}/changes`);
+  if (related === null) return { groups: [], other: files.map(({ path: file }) => file) };
+  const supports = new Set(files.filter((file) => file.supporting).map((file) => file.path));
+  const groups = related.groups.map(({ core, repeats, sections, evidence, ...group }) => {
+    const named = new Set(sections.flatMap((section) => [...section.core, ...section.repeats]));
+    const supporting = [...core, ...repeats].filter((file) => supports.has(file));
+    const own = (file: string) => !named.has(file) && !supports.has(file);
+    return {
+      ...group,
+      files: new Set([...core, ...repeats]).size,
+      supportingFiles: supporting.length,
+      core: core.filter(own),
+      repeats: repeats.filter(own),
+      sections,
+      supporting,
+      evidence,
+    };
+  });
+  return { ...related, groups };
+}
+
 async function resetReview(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
   const daemon = connect();
@@ -288,6 +313,7 @@ export const commands: Readonly<Record<string, Command>> = {
       "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], sections: [{title, summary, core: [paths], repeats: [paths]}], supporting: [paths], evidence: [ids]}]>",
     run: setGroups,
   },
+  "groups show": { usage: "--topic <id|slug>", run: showGroups },
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },

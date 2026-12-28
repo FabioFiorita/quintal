@@ -1,8 +1,11 @@
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changesSchema, topicSchema } from "@porcelain/contracts";
-import { expect, onTestFinished, test } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { commands } from "./cli/commands.ts";
 import { tokenIn } from "./config.ts";
 import { temporaryFolder, testRepository } from "./testing.ts";
 
@@ -19,6 +22,24 @@ function porcelain(dataDir: string, ...args: string[]) {
     stream.setEncoding("utf8").on("data", (text: string) => void (printed.text += text));
   }
   return { child, printed };
+}
+
+async function savedTopic(root: string) {
+  const dataDir = temporaryFolder();
+  const daemon = porcelain(dataDir, "daemon", "start", "--port", "0");
+  await once(daemon.child.stdout, "data");
+  const { url } = JSON.parse(daemon.printed.text) as { url: string };
+  vi.stubEnv("PORCELAIN_DATA_DIR", dataDir);
+  onTestFinished(() => void vi.unstubAllEnvs());
+  const run = async (line: string) => {
+    const [group, action, ...args] = line.split(" ");
+    return commands[`${group} ${action}`]?.run(args);
+  };
+  await run(`project add Harbor ${root}`);
+  const saved = await run(
+    "topic upsert --project Harbor --slug limit --title Limit --branch feature --base main",
+  );
+  return { dataDir, url, run, id: topicSchema.parse(saved).id };
 }
 
 test("starting prints where it answers, and only the token command writes the token out", async () => {
@@ -49,31 +70,9 @@ test("starting prints where it answers, and only the token command writes the to
 });
 
 test("resetting a review leaves no file marked, committed or not", async () => {
-  const dataDir = temporaryFolder();
   const { root, write } = testRepository();
   write("docs/new.md", "one\n");
-  const daemon = porcelain(dataDir, "daemon", "start", "--port", "0");
-  await once(daemon.child.stdout, "data");
-  const { url } = JSON.parse(daemon.printed.text) as { url: string };
-  const run = async (...args: string[]): Promise<unknown> => {
-    const { child, printed } = porcelain(dataDir, ...args);
-    await once(child, "close");
-    return JSON.parse(printed.text);
-  };
-  await run("project", "add", "Harbor", root);
-  const topic = [
-    "--project",
-    "Harbor",
-    "--slug",
-    "limit",
-    "--title",
-    "Limit",
-    "--branch",
-    "feature",
-    "--base",
-    "main",
-  ];
-  const { id } = topicSchema.parse(await run("topic", "upsert", ...topic));
+  const { dataDir, url, run, id } = await savedTopic(root);
   const headers = {
     authorization: `Bearer ${tokenIn(dataDir)}`,
     "content-type": "application/json",
@@ -91,6 +90,27 @@ test("resetting a review leaves no file marked, committed or not", async () => {
   const marked = async () =>
     [...(await read("topic")), ...(await read("working"))].filter(({ reviewed }) => reviewed);
   expect(await marked()).toHaveLength(3);
-  expect(await run("reviews", "reset", "--topic", "limit")).toEqual({ reset: 3 });
+  expect(await run("reviews reset --topic limit")).toEqual({ reset: 3 });
   expect(await marked()).toEqual([]);
+});
+
+test("showing the groups lists each file once, and says when nobody grouped them", async () => {
+  const { root, commit } = testRepository();
+  commit("Name the wait", { "src/wait.ts": "2\n", "src/wait.spec.ts": "2\n", "src/a.ts": "2\n" });
+  const { run } = await savedTopic(root);
+  const show = () => run("groups show --topic limit");
+  const paths = ["src/a.ts", "src/retry.ts", "src/wait.spec.ts", "src/wait.ts"];
+  expect(await show()).toEqual({ groups: [], other: paths });
+  const wait = { title: "Wait", summary: "Waits less.", core: ["src/wait.ts"], repeats: [] };
+  const limit = { title: "Limit", summary: "Tries less.", core: ["src/retry.ts"], repeats: [] };
+  const group = { ...limit, sections: [wait], supporting: ["src/wait.spec.ts"], evidence: [] };
+  const file = join(temporaryFolder(), "groups.json");
+  writeFileSync(file, JSON.stringify([group]));
+  await run(`groups set --topic limit --from-json ${file}`);
+  expect(await show()).toEqual({
+    groups: [{ ...group, files: 3, supportingFiles: 1 }],
+    other: ["src/a.ts"],
+    madeBy: null,
+    current: true,
+  });
 });
