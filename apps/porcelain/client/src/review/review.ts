@@ -3,6 +3,7 @@ import {
   arrange,
   drawn,
   groupProgress,
+  inReviewOf,
   nextToReview,
   reviewSet,
   sortedBy,
@@ -11,7 +12,7 @@ import {
   type shownFiles,
   type supportingChoices,
 } from "./arrange.ts";
-import { attach } from "./attach.ts";
+import { attach, type Home } from "./attach.ts";
 import { reviewWords } from "./related.ts";
 
 export function reviewOf(
@@ -24,7 +25,6 @@ export function reviewOf(
     shown,
     find,
     open,
-    claim,
     unfolded,
   }: {
     order: Order;
@@ -32,7 +32,6 @@ export function reviewOf(
     shown: (typeof shownFiles)[number];
     find: string;
     open: string | undefined;
-    claim: string | undefined;
     unfolded: ReadonlySet<string>;
   },
 ) {
@@ -40,26 +39,36 @@ export function reviewOf(
   const byChange = order === "related" && Boolean(changes?.related);
   const sorted = changes ? sortedBy(changes, order) : [];
   const set = reviewSet(all, supporting);
-  const attached = attach({ claims, evidence }, sorted, set.hides);
+  const attachedTo = attach({ claims, evidence }, sorted, set.hides);
   const groups = arrange(sorted, {
     hides: set.hides,
     shown,
     find,
     open,
-    openGroup: attached.homeOf(claim),
     unfolded,
   });
   const files = drawn(groups);
   const groupAt = (path: string | undefined): FileGroup | undefined =>
     groups.find((group) => group.files.some((file) => file.path === path));
+  const progress = byChange ? groupProgress(sorted, set.hides) : undefined;
+  const homes: Home[] = [
+    ...sorted.flatMap((group) => {
+      const [file] = inReviewOf(group, set.hides);
+      const { key, title } = group;
+      return file ? [{ key, title, path: file.path, ...attachedTo(key) }] : [];
+    }),
+    { key: "whole", title: "", path: undefined, ...attachedTo(undefined) },
+  ];
   return {
     ...set,
     all,
     byChange,
     groups,
     files,
-    attachedTo: attached.to,
-    words: reviewWords(language, set, byChange ? groupProgress(sorted, set.hides) : undefined),
+    attachedTo,
+    homes,
+    changes: progress?.total ?? set.inReview.length,
+    words: reviewWords(language, set, progress),
     progress: { done: set.inReview.length - set.left, total: set.inReview.length },
     groupAt,
     nextAfter: (path: string, marked?: readonly ChangedFile[]) => nextToReview(files, path, marked),

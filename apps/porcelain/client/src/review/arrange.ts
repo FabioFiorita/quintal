@@ -95,7 +95,7 @@ export function reviewSet(
 
 const waits = ({ reviewed }: ChangedFile) => !reviewed;
 
-const inReviewOf = ({ core, repeats }: Sorted, hides: boolean) =>
+export const inReviewOf = ({ core, repeats }: Sorted, hides: boolean) =>
   [...core, ...repeats].filter(({ supporting }) => !hides || !supporting);
 
 export function groupProgress(sorted: readonly Sorted[], hides: boolean) {
@@ -110,14 +110,12 @@ export function arrange(
     shown,
     find,
     open,
-    openGroup,
     unfolded,
   }: {
     hides: boolean;
     shown: (typeof shownFiles)[number];
     find: string;
     open: string | undefined;
-    openGroup: string | undefined;
     unfolded: ReadonlySet<string>;
   },
 ): FileGroup[] {
@@ -130,7 +128,7 @@ export function arrange(
     const every = [...core, ...repeats];
     const inReview = inReviewOf(group, hides);
     const files = every.filter(stays);
-    if (files.length === 0 && (key !== openGroup || inReview.length === 0)) return [];
+    if (files.length === 0) return [];
     const done = inReview.length > 0 && !inReview.some(waits);
     const part = (kind: FilePart["kind"], inside: readonly ChangedFile[], folds: boolean) => {
       const foldKey = `${key} ${kind}`;

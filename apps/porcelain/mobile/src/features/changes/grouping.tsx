@@ -1,7 +1,7 @@
 import { madeWords, useGrouping } from "@porcelain/client";
 import type { Changes } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Button, Card, Note, View, Words } from "../../ui/index.ts";
+import { Button, Note, View, Words } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 
@@ -19,23 +19,22 @@ export function NotGrouped() {
   const { topicId } = usePlace();
   const { group, working, failed, error } = useGrouping(topicId);
   return (
-    <Card>
-      <View gap="tight">
-        <Words face="heading" heading>
-          {t("changes.group.title")}
-        </Words>
-        <Words size="small" tone="quiet" live>
-          {t(working ? "changes.group.working" : "changes.group.body")}
-        </Words>
+    <View gap="small">
+      <View layout="row" gap="regular" ground="sunk" pad="all">
+        <View fill>
+          <Words size="small" tone="quiet" live>
+            {t(working ? "changes.group.working" : "changes.group.body")}
+          </Words>
+        </View>
+        <Button
+          size="compact"
+          label={t(failed ? "app.retry" : "changes.group")}
+          loading={working}
+          onPress={group}
+        />
       </View>
       {failed ? <Failed error={error} /> : null}
-      <Button
-        size="compact"
-        label={t(failed ? "app.retry" : "changes.group")}
-        loading={working}
-        onPress={group}
-      />
-    </Card>
+    </View>
   );
 }
 

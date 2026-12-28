@@ -1,5 +1,6 @@
 import { citedLookChoice, citedLooks, useCitedFile } from "@porcelain/client";
 import { type Citation, type Claim, lineRange, nameOf } from "@porcelain/contracts";
+import type { ReactNode } from "react";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Chip } from "@/ui/chip.tsx";
@@ -18,21 +19,15 @@ const tones: Record<Claim["status"], CitedLines["tone"]> = {
   unchecked: "ink",
 };
 
-export function ClaimProof({ claim }: { claim: Claim }) {
+export function ClaimProof({ claim, children }: { claim: Claim; children: ReactNode }) {
   const { t } = useLanguage();
   const { place, show } = usePlace();
   const { citations } = claim;
   const at = Math.min(place.cite ?? 1, citations.length);
   const citation = citations[at - 1];
-  if (!citation) {
-    return (
-      <Quiet title={t("proof.noCitations.title")}>
-        <p className="text-muted-foreground">{t("proof.noCitations.body")}</p>
-      </Quiet>
-    );
-  }
   return (
     <div className="flex h-full flex-col">
+      {children}
       {citations.length > 1 ? (
         <ul
           aria-label={t("claim.citations")}
@@ -52,7 +47,13 @@ export function ClaimProof({ claim }: { claim: Claim }) {
           ))}
         </ul>
       ) : null}
-      <CitedCode citation={citation} tone={tones[claim.status]} />
+      {citation ? (
+        <CitedCode citation={citation} tone={tones[claim.status]} />
+      ) : (
+        <Quiet title={t("proof.noCitations.title")}>
+          <p className="text-muted-foreground">{t("proof.noCitations.body")}</p>
+        </Quiet>
+      )}
     </div>
   );
 }

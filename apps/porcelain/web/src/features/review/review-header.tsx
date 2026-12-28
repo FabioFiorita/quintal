@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Review } from "@/features/changes/use-review.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
@@ -15,41 +16,14 @@ import {
 } from "@/ui/menu.tsx";
 import { Meter } from "@/ui/meter.tsx";
 
-export function ReviewHeader({ review }: { review: Review }) {
+export function ReviewHeader({ review, lead }: { review: Review; lead: ReactNode }) {
   const { t } = useLanguage();
   const { place, pick } = usePlace();
   const { words, progress, supporting, hides, toggleSupporting } = review;
   return (
-    <div className="flex shrink-0 flex-col gap-2.5 border-b px-4 py-3 wide:px-5">
-      {progress.total > 0 ? (
-        <div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-            <p
-              role="status"
-              className="font-heading text-lg font-semibold whitespace-nowrap tabular-nums"
-            >
-              {words.progress}
-            </p>
-            <p className="flex items-baseline gap-3 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-              {words.files}
-              {hides ? (
-                <button
-                  type="button"
-                  title={words.supporting}
-                  onClick={toggleSupporting}
-                  className="rounded-sm underline decoration-edge underline-offset-3 hover:text-foreground"
-                >
-                  {words.hidden}
-                </button>
-              ) : null}
-            </p>
-          </div>
-          <div className="mt-1.5">
-            <Meter value={progress.done} most={progress.total} label={words.progress} />
-          </div>
-        </div>
-      ) : null}
-      <div className="flex items-center gap-2">
+    <div className="@container shrink-0">
+      <div className="flex items-center gap-2 px-3 pt-2.5 pb-2 wide:px-4">
+        {lead}
         <SearchField
           key={review.scope}
           label={t("files.search")}
@@ -59,6 +33,31 @@ export function ReviewHeader({ review }: { review: Review }) {
         />
         <Filter review={review} hasSupporting={supporting > 0} />
       </div>
+      {progress.total > 0 ? (
+        <>
+          <div className="flex items-baseline justify-between gap-x-4 px-4 pb-2 tabular-nums wide:px-5">
+            <p role="status" className="font-semibold whitespace-nowrap">
+              {words.progress}
+            </p>
+            <p className="flex min-w-0 items-baseline gap-3 text-xs whitespace-nowrap text-muted-foreground">
+              <span className="truncate">{words.files}</span>
+              {hides ? (
+                <button
+                  type="button"
+                  title={words.supporting}
+                  onClick={toggleSupporting}
+                  className="rounded-sm underline decoration-edge underline-offset-3 hover:text-foreground @max-lg:hidden"
+                >
+                  {words.hidden}
+                </button>
+              ) : null}
+            </p>
+          </div>
+          <Meter value={progress.done} most={progress.total} label={words.progress} />
+        </>
+      ) : (
+        <div className="border-b" />
+      )}
     </div>
   );
 }
@@ -81,13 +80,13 @@ function Filter({ review, hasSupporting }: { review: Review; hasSupporting: bool
           aria-hidden="true"
           className={chosen ? "text-celadon-ink" : "text-muted-foreground"}
         />
-        <span className="max-w-32 truncate wide:max-w-56">{chosen || t("review.filter")}</span>
+        <span className="max-w-56 truncate max-wide:sr-only">{chosen || t("review.filter")}</span>
       </MenuTrigger>
       <MenuContent align="end" className="w-56">
         <Choice
           label={t("changes.scope")}
           value={scope}
-          onChange={(next) => pick({ scope: next })}
+          onChange={(next) => pick({ scope: next, find: undefined })}
           options={[
             ["topic", t("changes.scope.topic")],
             ["working", t("changes.scope.working")],

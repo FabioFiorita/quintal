@@ -11,7 +11,7 @@ import {
 } from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
-import { usePlace } from "@/features/topic/place.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 
@@ -35,21 +35,21 @@ export function useReview() {
     shown,
     find: place.find ?? "",
     open: place.path,
-    claim: place.claim,
     unfolded,
   });
   const isElsewhere =
     about.explainers.length > 0 || place.claim || place.evidence || place.commit || place.path;
+  const at = files.findIndex(({ path }) => path === (place.path ?? files[0]?.path));
+  const shows = shownIn(place);
   const open =
-    all.find(({ path }) => path === place.path) ??
+    (shows === "path" ? all.find(({ path }) => path === place.path) : undefined) ??
     (isElsewhere || !(wide || place.proof) ? undefined : (files[0] ?? made.groups[0]?.files[0]));
-  const at = files.findIndex(({ path }) => path === open?.path);
   const openGroup = made.groupAt(open?.path);
 
   const mark = (some: readonly ChangedFile[], reviewed: boolean) =>
     review.mutate({ files: some, reviewed });
   const go = (file: ChangedFile | undefined) => {
-    if (file) pick({ ...place, briefing: undefined, evidence: undefined, path: file.path });
+    if (file) pick({ ...place, briefing: undefined, path: file.path });
   };
   const markAndGo = (some: readonly ChangedFile[], after: string) => {
     mark(some, true);
@@ -80,8 +80,7 @@ export function useReview() {
     searching: Boolean(place.find),
     problem: review.error,
     mark,
-    openFile: ({ path }: ChangedFile) =>
-      show({ scope: place.scope, find: place.find, claim: place.claim, cite: place.cite, path }),
+    openFile: ({ path }: ChangedFile) => show({ claim: place.claim, cite: place.cite, path }),
     previous: at > 0 ? () => go(files[at - 1]) : undefined,
     next: at < files.length - 1 ? () => go(files[at + 1]) : undefined,
     toggle: () => {

@@ -1,23 +1,14 @@
-import { type Attached, describeGroup, type FileGroup } from "@porcelain/client";
+import { describeGroup, type FileGroup } from "@porcelain/client";
 import { useLanguage } from "../../language.ts";
 import { Button, Card, Glyph, Tray, View, Words } from "../../ui/index.ts";
-import { ClaimList } from "../claims/claim-list.tsx";
-import { EvidenceList } from "../evidence/evidence-list.tsx";
 import { FileRow } from "./file-row.tsx";
+import { GroupMarks } from "./group-marks.tsx";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";
 
 const headingTones = { first: "celadon", tests: "amber" } as const;
 
-export function GroupTray({
-  group,
-  attached: { claims, evidence },
-  review,
-}: {
-  group: FileGroup;
-  attached: Attached;
-  review: Review;
-}) {
+export function GroupTray({ group, review }: { group: FileGroup; review: Review }) {
   const language = useLanguage();
   const { t } = language;
   const { title, summary, state, hidden, parts, done } = describeGroup(language, group);
@@ -38,11 +29,10 @@ export function GroupTray({
               {summary}
             </Words>
           ) : null}
+          <GroupMarks attached={review.attachedTo(group.key)} />
         </View>
         {done ? <Glyph name="check" size={18} tone="celadon" /> : null}
       </View>
-      <ClaimList claims={claims} />
-      <EvidenceList evidence={evidence} />
       {parts.map((part) => {
         const tone = part.kind in headingTones ? headingTones[part.kind as "first"] : "quiet";
         return (

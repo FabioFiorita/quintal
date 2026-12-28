@@ -1,7 +1,8 @@
 import { briefingOf, useFoundPlace, useHistory } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Quiet, Scroll } from "../../ui/index.ts";
+import { Quiet, Scroll, Strip, View, Words } from "../../ui/index.ts";
+import { useDates } from "../counts.ts";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
 import { BriefingPage } from "../explainer/briefing-page.tsx";
 import { usePlace, type Target } from "../topic/place.ts";
@@ -10,6 +11,7 @@ import { ChangeProof } from "./change-proof.tsx";
 import { CitedFile } from "./cited-code.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
+import { StepsAround } from "./steps-around.tsx";
 import { proofBeside } from "./target.ts";
 
 export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
@@ -17,6 +19,16 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   const { topicId, view, target: asked } = usePlace();
   const target = beside ? proofBeside(view, asked, detail) : asked;
   const why = useReason(topicId, target);
+  const briefing = briefingOf(t, detail);
+  if (briefing && target.briefing === "open") {
+    return (
+      <>
+        <Banner why={t("briefing.title")} title={briefing.writer} />
+        <BriefingAge briefing={briefing} />
+        <BriefingPage page={briefing.page} detail={detail} />
+      </>
+    );
+  }
   if (target.commit) {
     return (
       <>
@@ -47,9 +59,12 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   const item = detail.evidence.find(({ id }) => id === target.evidence);
   if (item) {
     return (
-      <Scroll paper>
-        <EvidenceView key={item.id} item={item} />
-      </Scroll>
+      <>
+        <StepsAround shows="evidence" />
+        <Scroll key={item.id} paper>
+          <EvidenceView item={item} />
+        </Scroll>
+      </>
     );
   }
   const claim = detail.claims.find(({ id }) => id === target.claim);
@@ -64,16 +79,37 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
       />
     );
   }
-  const briefing = briefingOf(t, detail);
-  if (briefing && target.briefing) {
-    return (
-      <>
-        <Banner why={t("briefing.title")} title={briefing.writer} />
-        <BriefingPage page={briefing.page} detail={detail} />
-      </>
-    );
-  }
   return <Quiet title={t("proof.title")} body={t("phone.pick")} />;
+}
+
+function BriefingAge({
+  briefing: { page, revision, earlier },
+}: {
+  briefing: NonNullable<ReturnType<typeof briefingOf>>;
+}) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  return (
+    <Strip look="sunk">
+      <View fill>
+        <View layout="wrap" gap="regular">
+          {revision ? (
+            <Words size="tiny" tone="quiet">
+              {revision}
+            </Words>
+          ) : null}
+          <Words size="tiny" tone="quiet">
+            {t("briefing.updated", { when: dates.day(page.updatedAt) })}
+          </Words>
+        </View>
+        {earlier ? (
+          <Words size="tiny" tone="amber">
+            {t("briefing.earlier")}
+          </Words>
+        ) : null}
+      </View>
+    </Strip>
+  );
 }
 
 function useReason(topicId: string, { answer, briefing, path, from }: Target) {

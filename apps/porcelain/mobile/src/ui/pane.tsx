@@ -20,6 +20,7 @@ const pads = {
   side: "px-3",
   head: "px-3 py-1.5",
   all: "px-4 py-3",
+  bar: "min-h-16 px-3 py-2",
   nest: "ml-5 border-l border-border pl-1",
 } as const;
 const grounds = {

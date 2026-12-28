@@ -26,7 +26,7 @@ export function BriefingPage({
   const hear = (data: unknown) => {
     const { data: asked } = explainerMessageSchema.safeParse(data);
     if (!asked) return;
-    const briefing = "open";
+    const briefing = "behind";
     if ("claim" in asked) {
       if (claims.some(({ id }) => id === asked.claim)) show({ briefing, claim: asked.claim });
     } else if ("commit" in asked) show({ briefing, commit: asked.commit, path: asked.path });

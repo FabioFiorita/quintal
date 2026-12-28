@@ -1,28 +1,19 @@
-import type { ClaimStatus } from "@porcelain/contracts";
+import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useLanguage } from "../../language.ts";
 import { IconPress, Strip, StatusMark, View, Words } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
-export function Banner({
-  why,
-  title,
-  mark,
-}: {
-  why: string;
-  title: string;
-  mark?: ClaimStatus | undefined;
-}) {
+export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
   const { t } = useLanguage();
   const { target, choose } = usePlace();
-  const { briefing, claim, path, commit } = target;
   return (
     <Strip label={t("proof.why")} look="raised">
-      {briefing && (claim ?? path ?? commit) ? (
+      {target.briefing === "behind" ? (
         <IconPress
           glyph="previous"
           label={t("briefing.back")}
-          onPress={() => choose({ briefing })}
+          onPress={() => choose({ briefing: "open" })}
         />
       ) : null}
       {mark ? <StatusMark mark={mark} size={20} /> : null}
@@ -34,6 +25,7 @@ export function Banner({
           {title}
         </Words>
       </View>
+      {children}
     </Strip>
   );
 }

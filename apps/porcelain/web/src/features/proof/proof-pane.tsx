@@ -1,13 +1,19 @@
-import { briefingOf, useHistory, useLog } from "@porcelain/client";
-import type { TopicDetail } from "@porcelain/contracts";
+import { briefingOf, stepsAround, useHistory, useLog } from "@porcelain/client";
+import type { Claim, TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
+import { CheckProblem } from "@/features/claims/check-problem.tsx";
+import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
+import { useClaims } from "@/features/claims/use-claims.ts";
+import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
 import { FileProof } from "@/features/files/file-proof.tsx";
-import { usePlace } from "@/features/topic/place.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import { IconButton } from "@/ui/button.tsx";
+import { ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
@@ -30,40 +36,107 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
 function ReviewProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place } = usePlace();
-  const { claims, evidence } = detail;
-  if (place.commit) {
+  const shows = shownIn(place);
+  const briefing = briefingOf(t, detail);
+  const item = shows === "evidence" && detail.evidence.find(({ id }) => id === place.evidence);
+  const claim = shows === "claim" && detail.claims.find(({ id }) => id === place.claim);
+  if (shows === "commit" && place.commit) {
     return (
       <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
         <CommitProof sha={place.commit} />
       </Shell>
     );
   }
-  if (place.path && place.briefing) {
+  if (shows === "path" && place.path && place.briefing) {
     return <CitedFile why={t("proof.explainer")} title={place.path} path={place.path} />;
   }
-  if (place.path) return <ChangeProof detail={detail} />;
-  const item = evidence.find(({ id }) => id === place.evidence);
   if (item) {
     return (
-      <Shell banner={<Banner why={t("proof.evidence")} title={item.title} />}>
+      <Shell
+        banner={
+          <Banner why={t("proof.evidence")} title={item.title}>
+            <StepsAround shows="evidence" />
+          </Banner>
+        }
+      >
         <EvidenceProof key={item.id} item={item} />
       </Shell>
     );
   }
-  const claim = claims.find(({ id }) => id === place.claim);
   if (claim) {
+    const alone = place.list !== "claims";
     return (
-      <Shell banner={<Banner why={t("proof.claim")} title={claim.title} mark={claim.status} />}>
-        <ClaimProof key={claim.id} claim={claim} />
+      <Shell
+        banner={
+          <Banner why={t("proof.claim")} title={claim.title} mark={claim.status}>
+            {alone ? <StepsAround shows="claim" /> : null}
+          </Banner>
+        }
+      >
+        <ClaimProof key={claim.id} claim={claim}>
+          {alone ? <ClaimPanel claim={claim} detail={detail} /> : null}
+        </ClaimProof>
       </Shell>
     );
   }
-  const briefing = briefingOf(t, detail);
-  if (!briefing) return <ChangeProof detail={detail} />;
+  if (shows === "path" || !briefing) return <ChangeProof detail={detail} />;
   return (
     <Shell banner={<Banner why={t("briefing.title")} title={briefing.writer} />}>
-      <BriefingPage page={briefing.page} detail={detail} />
+      <div className="flex h-full flex-col">
+        <BriefingAge briefing={briefing} />
+        <div className="min-h-0 flex-1">
+          <BriefingPage page={briefing.page} detail={detail} />
+        </div>
+      </div>
     </Shell>
+  );
+}
+
+function BriefingAge({
+  briefing: { page, revision, earlier },
+}: {
+  briefing: NonNullable<ReturnType<typeof briefingOf>>;
+}) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  return (
+    <p className="flex shrink-0 flex-wrap gap-x-4 gap-y-0.5 border-b bg-sunk px-4 py-1.5 text-xs text-muted-foreground">
+      {revision ? <span>{revision}</span> : null}
+      <span>{t("briefing.updated", { when: dates.day(page.updatedAt) })}</span>
+      {earlier ? <span className="text-amber-ink">{t("briefing.earlier")}</span> : null}
+    </p>
+  );
+}
+
+function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
+  const { t } = useLanguage();
+  const { format } = useCounts();
+  const { place, pick } = usePlace();
+  const steps = stepsAround(useReview().homes, place, shows);
+  if (!steps || place.briefing) return null;
+  const { at, total, previous, next } = steps;
+  const go = (id: string | undefined) =>
+    id && pick({ claim: place.claim, proof: place.proof, [shows]: id });
+  return (
+    <div className="flex shrink-0 items-center text-xs text-muted-foreground tabular-nums">
+      <span className="pr-1">{t("proof.step", { at: format(at), total: format(total) })}</span>
+      <IconButton label={t("proof.previous")} disabled={!previous} onClick={() => go(previous)}>
+        <ChevronLeftIcon />
+      </IconButton>
+      <IconButton label={t("proof.next")} disabled={!next} onClick={() => go(next)}>
+        <ChevronRightIcon />
+      </IconButton>
+    </div>
+  );
+}
+
+function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
+  const desk = useClaims(detail);
+  return (
+    <div className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-y-auto border-b bg-raised px-4 py-3">
+      <CheckProblem desk={desk} />
+      <ClaimAnswer {...desk.answering(claim)} />
+    </div>
   );
 }
 

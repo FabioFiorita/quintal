@@ -1,12 +1,14 @@
 import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain/client";
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Bar, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
+import { Bar, Capped, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
+import { Statement } from "../claims/claim-card.tsx";
 import { DecisionActions } from "../claims/decision-actions.tsx";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { CitedCode } from "./cited-code.tsx";
+import { StepsAround } from "./steps-around.tsx";
 
 const tones: Record<Claim["status"], CitedLines["tone"]> = {
   proven: "celadon",
@@ -27,13 +29,21 @@ export function ClaimProof({
   beside: boolean;
 }) {
   const { t } = useLanguage();
-  const { choose } = usePlace();
+  const { target, choose } = usePlace();
+  const alone = target.list !== "claims";
   const { citations } = claim;
   const at = Math.min(cite, citations.length);
   const citation = citations[at - 1];
   return (
     <>
-      <Banner why={t("proof.claim")} title={claim.title} mark={claim.status} />
+      <Banner why={t("proof.claim")} title={claim.title} mark={claim.status}>
+        {alone ? <StepsAround shows="claim" /> : null}
+      </Banner>
+      {alone ? (
+        <Capped>
+          <Statement claim={claim} />
+        </Capped>
+      ) : null}
       {citations.length > 1 ? (
         <ChipRow label={t("claim.citations")}>
           {citations.map((cited, index) => (
@@ -43,7 +53,7 @@ export function ClaimProof({
               label={`${nameOf(cited.path)}:${lineRange(cited)}`}
               hint={cited.path}
               selected={index + 1 === at}
-              onPress={() => choose({ claim: claim.id, cite: index + 1 })}
+              onPress={() => choose({ ...target, claim: claim.id, cite: index + 1 })}
             />
           ))}
         </ChipRow>
@@ -61,13 +71,13 @@ export function ClaimProof({
           <Quiet title={t("proof.noCitations.title")} body={t("proof.noCitations.body")} />
         )}
       </View>
-      {beside ? null : <DecideBar claim={claim} detail={detail} />}
+      {beside && !alone ? null : <DecideBar claim={claim} detail={detail} />}
     </>
   );
 }
 
 function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDetail }) {
-  const { back } = usePlace();
+  const { back, beside } = usePlace();
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
@@ -77,7 +87,7 @@ function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDe
       { claimId: claim.id, decision },
       {
         onSuccess: () => {
-          if (decision) back();
+          if (decision && !beside) back();
         },
       },
     );

@@ -1,6 +1,6 @@
 import { orders, shownFiles, supportingChoices } from "@porcelain/client";
 import { type ChangeScope, changeScopes } from "@porcelain/contracts";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.ts";
 import { ChoiceMarks, IconPress, Meter, Sheet, TextField, View, Words } from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
@@ -9,19 +9,17 @@ const supportingWords = { hidden: "hide", shown: "show" } as const;
 
 export function ReviewHeader({
   review,
+  lead,
   onScope,
 }: {
   review: Review;
+  lead: ReactNode;
   onScope: (scope: ChangeScope) => void;
 }) {
   const { t } = useLanguage();
   const [filtering, setFiltering] = useState(false);
-  const { words, progress, hides, find, search, scope, order, shown, supporting } = review;
-  const chosen = [
-    ...(scope === "working" ? [t("changes.scope.working")] : []),
-    ...(order === "folders" ? [t("changes.organize.folders")] : []),
-    ...(shown === "left" ? [t("changes.shown.left")] : []),
-  ].join(", ");
+  const { hides, find, search, scope, order, shown, supporting } = review;
+  const chosen = useChosen(review);
   const choices = <Value extends string>(
     label: string,
     value: Value,
@@ -42,30 +40,9 @@ export function ReviewHeader({
     </View>
   );
   return (
-    <View gap="regular">
-      {progress.total > 0 ? (
-        <View gap="small" pad="side">
-          <View>
-            <Words size="large" face="heading" heading live>
-              {words.progress}
-            </Words>
-            <View layout="row" gap="regular">
-              {words.files ? (
-                <Words size="small" tone="quiet">
-                  {words.files}
-                </Words>
-              ) : null}
-              {hides ? (
-                <Words size="small" tone="quiet">
-                  {words.hidden}
-                </Words>
-              ) : null}
-            </View>
-          </View>
-          <Meter value={progress.done} most={progress.total} label={words.progress} />
-        </View>
-      ) : null}
-      <View layout="row" gap="tight">
+    <>
+      <View layout="row" gap="small" pad="bar">
+        {lead}
         <View fill>
           <TextField
             label={t("files.search")}
@@ -81,13 +58,6 @@ export function ReviewHeader({
           onPress={() => setFiltering(true)}
         />
       </View>
-      {chosen ? (
-        <View pad="side">
-          <Words size="small" tone="celadon">
-            {chosen}
-          </Words>
-        </View>
-      ) : null}
       <Sheet open={filtering} title={t("review.filter")} onClose={() => setFiltering(false)}>
         <View gap="large">
           {choices(
@@ -122,6 +92,40 @@ export function ReviewHeader({
             : null}
         </View>
       </Sheet>
+    </>
+  );
+}
+
+export function Progress({ review: { progress, words, order, shown, scope } }: { review: Review }) {
+  const chosen = useChosen({ order, shown, scope });
+  if (progress.total === 0 && !chosen) return null;
+  return (
+    <View gap="small" pad="side">
+      <View layout="row" gap="regular">
+        <View fill>
+          <Words face="strong" heading live>
+            {words.progress}
+          </Words>
+        </View>
+        <Words size="tiny" tone="quiet">
+          {words.files}
+        </Words>
+      </View>
+      <Meter value={progress.done} most={progress.total} label={words.progress} />
+      {chosen ? (
+        <Words size="small" tone="celadon">
+          {chosen}
+        </Words>
+      ) : null}
     </View>
   );
+}
+
+function useChosen({ order, shown, scope }: Pick<Review, "order" | "shown" | "scope">) {
+  const { t } = useLanguage();
+  return [
+    ...(scope === "working" ? [t("changes.scope.working")] : []),
+    ...(order === "folders" ? [t("changes.organize.folders")] : []),
+    ...(shown === "left" ? [t("changes.shown.left")] : []),
+  ].join(", ");
 }

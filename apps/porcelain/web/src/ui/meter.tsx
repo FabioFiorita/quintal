@@ -9,11 +9,11 @@ export function Meter({ value, most, label }: { value: number; most: number; lab
       aria-valuemin={0}
       aria-valuemax={most}
       aria-valuenow={value}
-      className="h-2 overflow-hidden rounded-xs bg-groove"
+      className="h-1 overflow-hidden bg-groove"
     >
       <div
         style={share}
-        className="h-full w-(--share) rounded-r-xs bg-celadon transition-[width] duration-300 ease-settle"
+        className="h-full w-(--share) rounded-r-full bg-celadon transition-[width] duration-300 ease-settle"
       />
     </div>
   );

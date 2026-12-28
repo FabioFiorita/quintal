@@ -81,11 +81,15 @@ test("a link's token becomes a cookie scripts can't read, and leaves the address
   expect(kept).not.toContain(world.token);
 });
 
-test("the briefing says who wrote it, runs in a sandbox and opens the claim it names", async () => {
-  const { page } = await openPage("/start/review");
-  const briefing = page.getByRole("button", { name: /^Briefing/ });
-  expect(await briefing.innerText()).toContain("Written by the agent that built this");
-  expect(await briefing.innerText()).toContain("Newer commits came after it");
+test("the briefing opens in the proof with its writer, and the list beside it stays", async () => {
+  const { page } = await openPage("/start/doubt");
+  const proof = page.getByRole("complementary", { name: "Proof" });
+  const open = page.getByRole("button", { name: /^The seat is held/, expanded: true });
+  await open.waitFor();
+  await page.getByRole("button", { name: "Briefing" }).click();
+  await proof.getByText("Written by the agent that built this").waitFor();
+  await proof.getByText("Newer commits came after it").waitFor();
+  expect(await open.count()).toBe(1);
   const explainer = page.frameLocator("iframe");
   await explainer.getByRole("slider").fill("5");
   await explainer.getByText("Seat 14A goes back on sale.").waitFor();
@@ -93,10 +97,7 @@ test("the briefing says who wrote it, runs in a sandbox and opens the claim it n
   const policy = (await page.request.get("/")).headers()["content-security-policy"];
   expect(policy).toContain("frame-src 'self'");
   await explainer.getByRole("button", { name: "See the doubt" }).click();
-  await page
-    .getByRole("complementary", { name: "Proof" })
-    .getByText("Three attempts run without extending the hold again.")
-    .waitFor();
+  await proof.getByText("Three attempts run without extending the hold again.").waitFor();
   await page.getByRole("button", { name: "Back to the briefing" }).click();
   await explainer.getByRole("slider").waitFor();
 });
@@ -104,43 +105,83 @@ test("the briefing says who wrote it, runs in a sandbox and opens the claim it n
 test("a link to a page of the old review opens what it named in Review", async () => {
   const { page } = await openPage("/start/review");
   const { pathname } = new URL(page.url());
-  const old = { explainer: "", claims: "?claim=seat-2", evidence: "?evidence=tests" };
-  for (const [name, search] of Object.entries(old)) {
+  const old = { explainer: ["", /^Changes/], claims: ["?claim=seat-2", /^Claims/] } as const;
+  for (const [name, [search, list]] of Object.entries(old)) {
     await page.goto(pathname.replace("review", name) + search);
-    await page.getByRole("region", { name: "About the whole change" }).waitFor();
+    await page.getByRole("button", { name: list, pressed: true }).waitFor();
     await page.locator('[aria-current="page"]', { hasText: /^Review$/ }).waitFor();
   }
 });
 
-test("claims and evidence sit with the change they belong to, and the rest with the whole change", async () => {
+test("a topic opens on its first change, with marks that open the doubts and videos beside it", async () => {
   const { page } = await openPage("/start/review");
-  const inside = async (name: string) =>
-    (await page.getByRole("region", { name }).innerText()).split("\n");
-  expect(await inside("About the whole change")).toEqual(
-    expect.arrayContaining(["The seat is held for the whole payment", "Checkout tests"]),
-  );
-  expect(await inside("Keep the seat while a payment retries")).toEqual(
-    expect.arrayContaining([
-      "A slow bank never costs somebody their seat",
-      "Paying while the bank is slow",
-    ]),
-  );
-  expect(await inside("Retry only what a second attempt can fix")).toEqual(
-    expect.arrayContaining(["Nobody is charged twice", "A declined card isn't tried again"]),
-  );
+  const lists = page.getByRole("navigation", { name: "Parts of the review" });
+  await lists.getByRole("button", { name: /^Changes/, pressed: true }).waitFor();
+  const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
+  expect((await first.boundingBox())?.y).toBeLessThan(280);
+  expect(await page.getByText("The seat is held for the whole payment").count()).toBe(0);
+  await first.getByRole("button", { name: "1 video" }).click();
+  const proof = page.getByRole("complementary", { name: "Proof" });
+  await proof.getByText("Paying while the bank is slow").waitFor();
+  await first.getByRole("button", { name: "1 to look at again" }).waitFor({ state: "detached" });
+});
+
+test("each claim is listed once with doubts first, and evidence under its change", async () => {
+  const { page } = await openPage("/start/review");
+  await page.getByRole("button", { name: /^Claims 5/ }).click();
+  const marks = await page
+    .getByRole("list", { name: "Claims" })
+    .getByRole("button")
+    .allInnerTexts();
+  expect(marks.map((text) => text.split("\n")[0])).toEqual([
+    "The seat is held for the whole payment",
+    "Each failure says what to do next",
+    "A declined card isn't tried again",
+    "A slow bank never costs somebody their seat",
+    "Nobody is charged twice",
+  ]);
+  await page.getByRole("button", { name: "Evidence 3" }).click();
+  const [change] = await page.getByRole("button", { name: "See the change" }).all();
+  await page
+    .getByRole("region", { name: "About the whole change" })
+    .getByRole("button", { name: /^Checkout tests/ })
+    .waitFor();
+  await change?.click();
+  await page.getByRole("button", { name: /^Changes/, pressed: true }).waitFor();
+
   await page.goto("/start/settled");
-  await page.getByText("A search reads one route").waitFor();
-  expect(await page.getByRole("region", { name: "Needs you" }).count()).toBe(0);
+  await page.getByRole("button", { name: "Claims 2" }).waitFor();
+  expect(await page.getByRole("button", { name: /^Evidence|^Briefing/ }).count()).toBe(0);
+  await page.goto("/start/not_grouped");
+  await page.getByRole("button", { name: "Group changes" }).waitFor();
+  expect(await page.getByRole("navigation", { name: "Parts of the review" }).count()).toBe(0);
+});
+
+test("a phone keeps one row, whose menu switches lists and opens the briefing", async () => {
+  const { page } = await openPage("/start/review");
+  await page.setViewportSize({ width: 390, height: 844 });
+  const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
+  const top = (await first.boundingBox())?.y;
+  expect(top).toBeLessThan(260);
+  expect(await page.getByRole("navigation", { name: "Parts of the review" }).count()).toBe(0);
+  await page.getByRole("button", { name: /^Changes 3/ }).click();
+  await page.getByRole("menuitem", { name: "Briefing" }).click();
+  await page.frameLocator("iframe").getByRole("slider").waitFor();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  expect((await first.boundingBox())?.y).toBe(top);
+  await page.getByRole("button", { name: /^Changes 3/ }).click();
+  await page.getByRole("menuitemradio", { name: /^Claims 5/ }).click();
+  await page.getByRole("button", { name: /^The seat is held/ }).click();
+  await page.getByRole("button", { name: /^The seat is held/, expanded: true }).waitFor();
 });
 
 test("a citation opens its lines, and checking leaves nothing to check", async () => {
-  const { page } = await openPage("/start/review");
-  const needs = page.getByRole("region", { name: "Needs you" });
+  const { page } = await openPage("/start/claim");
   await page.getByRole("button", { name: /^A slow bank never costs/ }).click();
   await page.getByRole("button", { name: "hold.ts:12–16" }).first().click();
   await page.getByText("Only the order that holds the seat can keep it.").waitFor();
-  await needs.getByRole("button", { name: "Check 2 claims" }).click();
-  await needs.getByRole("button", { name: /^Check/ }).waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Check 2 claims" }).click();
+  await page.getByRole("button", { name: /^Check \d/ }).waitFor({ state: "detached" });
 });
 
 test("both videos load through the ticket and move together", async () => {
@@ -181,12 +222,11 @@ test("one video that fails leaves the other playing, and loads again on request"
 
 test("an approval of earlier code waits to be given again before it can be sent", async () => {
   const { page } = await openPage("/start/stale");
-  const needs = page.getByRole("region", { name: "Needs you" });
-  await needs.getByText("You approved earlier code.").waitFor();
+  await page.getByText("You approved earlier code.").waitFor();
   await page.getByText("1 decision to send").waitFor();
   await page.getByRole("button", { name: "Approve", exact: true }).click();
   await page.getByText("2 decisions to send").waitFor();
-  await needs.getByText("You approved earlier code.").waitFor({ state: "detached" });
+  expect(await page.getByText("You approved earlier code.").count()).toBe(0);
 });
 
 test("a worktree on another branch is named, and its Git actions are off", async () => {
@@ -245,11 +285,10 @@ test("a first visit goes from the sample's false claim to an answer about real c
   await page.getByText("saves the refund after the bank has paid").waitFor();
   await page.getByRole("button", { name: "Check it" }).click();
   await page.getByText("so the bank pays twice").first().waitFor();
-  const needs = page.getByRole("region", { name: "Needs you" });
-  await needs.waitFor();
+  await page.getByText("1 needs you").first().waitFor();
   await page.getByRole("button", { name: "Reject" }).click();
   await page.getByRole("button", { name: "Reject claim" }).click();
-  await needs.waitFor({ state: "detached" });
+  await page.getByText("Nothing needs you").waitFor();
   await page.getByRole("link", { name: "Choose a repository" }).click();
 
   await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);

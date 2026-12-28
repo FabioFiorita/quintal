@@ -23,11 +23,12 @@ The repositories, claims and code stay in English in both languages, because a p
 ## Phone
 
 - **One stack**: Home, a topic, its proof. Back returns to the same view, scrolled where it was.
-- **Review**: one scroll. A line under Needs you opens that claim inside its change and scrolls to it. Every claim and
-  recording shows once, in its change or under About the whole change. Filter holds the scope, the order and the
-  supporting files, and `topic_not_grouped` starts before anybody pressed Group changes.
-- **Briefing**: opens over the topic and says who wrote it. Its buttons open a claim or cited lines, and the arrow in the
-  banner returns to it. On a phone, the slider starts over.
+- **Review**: opens on Changes. The button beside the search names the open list and its count, and opens a sheet with
+  Claims, Evidence and the briefing. A list keeps its place when you come back. A mark on a change opens that claim or
+  recording in the proof, and the arrow in Evidence goes to its change. Filter holds the scope, the order and the
+  supporting files, and `topic_not_grouped` starts before anybody pressed Group changes, with no other list to open.
+- **Briefing**: opens over the topic and says who wrote it and at which commit. Its buttons open a claim or cited lines,
+  and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.

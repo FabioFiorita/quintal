@@ -1,5 +1,6 @@
 export {
   changeScopes,
+  decisionChoices,
   protocolVersion,
   desktopOrigin,
   explainerKinds,

@@ -22,6 +22,7 @@ export {
   GitBranchIcon,
   GitCommitHorizontalIcon as CommitIcon,
   GitPullRequestIcon,
+  ImageIcon,
   FlaskConicalIcon,
   LaptopIcon,
   ListFilterIcon,

@@ -17,23 +17,17 @@ export function NotGrouped() {
   const { topicId } = usePlace();
   const { group, working, failed, error } = useGrouping(topicId);
   return (
-    <section
-      aria-label={t("changes.group.title")}
-      className="flex flex-col gap-3 rounded-xl border bg-raised p-4 shadow-key"
-    >
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="min-w-56 flex-1">
-          <h2 className="text-base font-semibold">{t("changes.group.title")}</h2>
-          <p role="status" className="mt-0.5 text-pretty text-muted-foreground">
-            {t(working ? "changes.group.working" : "changes.group.body")}
-          </p>
-        </div>
-        <Button variant="default" loading={working} onClick={group}>
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-3 rounded-lg bg-sunk py-1.5 pr-1.5 pl-3">
+        <p role="status" className="flex-1 text-pretty text-muted-foreground">
+          {t(working ? "changes.group.working" : "changes.group.body")}
+        </p>
+        <Button compact variant="default" loading={working} onClick={group}>
           {t(failed ? "app.retry" : "changes.group")}
         </Button>
       </div>
       {failed ? <Failed error={error} /> : null}
-    </section>
+    </div>
   );
 }
 

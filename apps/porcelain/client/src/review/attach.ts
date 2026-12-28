@@ -6,6 +6,12 @@ export interface Attached {
   readonly evidence: readonly Evidence[];
 }
 
+export interface Home extends Attached {
+  readonly key: string;
+  readonly title: string;
+  readonly path: string | undefined;
+}
+
 export function attach(
   { claims, evidence }: Pick<TopicDetail, "claims" | "evidence">,
   sorted: readonly Sorted[],
@@ -32,11 +38,8 @@ export function attach(
     if (group !== undefined && shown.has(group)) return group;
     return onlyHome(claims.find((claim) => claim.id === claimId));
   });
-  return {
-    homeOf: (claimId: string | undefined) => onlyHome(claims.find(({ id }) => id === claimId)),
-    to: (key: string | undefined): Attached => ({
-      claims: claimHomes.get(key) ?? [],
-      evidence: evidenceHomes.get(key) ?? [],
-    }),
-  };
+  return (key: string | undefined): Attached => ({
+    claims: claimHomes.get(key) ?? [],
+    evidence: evidenceHomes.get(key) ?? [],
+  });
 }

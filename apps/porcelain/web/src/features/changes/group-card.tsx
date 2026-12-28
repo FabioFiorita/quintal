@@ -1,8 +1,5 @@
-import { type Attached, describeGroup, type FileGroup } from "@porcelain/client";
+import { describeGroup, type FileGroup } from "@porcelain/client";
 import { type ChangedFile, folderOf } from "@porcelain/contracts";
-import { ClaimList } from "@/features/claims/claim-list.tsx";
-import type { Claims } from "@/features/claims/use-claims.ts";
-import { EvidenceTiles } from "@/features/evidence/evidence-tiles.tsx";
 import { LineCounts } from "@/features/proof/banner.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -10,20 +7,17 @@ import { CheckIcon, ChevronRightIcon } from "@/ui/icons.ts";
 import { reveal } from "@/ui/reveal.ts";
 import { Row } from "@/ui/row.tsx";
 import { FileLine } from "./file-line.tsx";
+import { GroupMarks } from "./group-marks.tsx";
 import type { Review } from "./use-review.ts";
 
 export function GroupCard({
   group,
-  attached: { claims, evidence },
   leads,
   review,
-  desk,
 }: {
   group: FileGroup;
-  attached: Attached;
   leads: boolean;
   review: Review;
-  desk: Claims;
 }) {
   const language = useLanguage();
   const { t } = language;
@@ -48,6 +42,7 @@ export function GroupCard({
             {title}
           </h2>
           {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
+          <GroupMarks attached={review.attachedTo(group.key)} />
         </div>
         {done ? (
           <Button
@@ -60,12 +55,6 @@ export function GroupCard({
           </Button>
         ) : null}
       </div>
-      {claims.length + evidence.length > 0 ? (
-        <div className="mb-1.5 flex flex-col gap-1.5">
-          <ClaimList claims={claims} desk={desk} />
-          <EvidenceTiles evidence={evidence} />
-        </div>
-      ) : null}
       {parts.map((part) => (
         <div key={part.key}>
           {part.heading ? (

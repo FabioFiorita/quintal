@@ -31,25 +31,25 @@ export const startingPoints = {
   topic_review: {
     group: review,
     label: "Review",
-    look: "The briefing with who wrote it, two things that need you, and three changes with their claims and videos inside.",
+    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. Claims, Evidence and the briefing are one press away.",
     open: async ({ topic }) => topic("seat", "review"),
   },
   topic_claim: {
     group: review,
     label: "A claim",
-    look: "The doubt opened under the whole change, with its reason and the three answers.",
+    look: "The claims with the doubt first and open, with its reason and the three answers.",
     open: async ({ topic }) => topic("seat", "review", { claim: "seat-3" }),
   },
   topic_settled: {
     group: review,
     label: "Nothing needs you",
-    look: "A small change with two proven claims, no briefing and no Needs you.",
+    look: "A small change with two proven claims, no evidence and no briefing.",
     open: async ({ topic }) => topic("search", "review"),
   },
   topic_by_folder: {
     group: review,
     label: "By folder",
-    look: "The same files folder by folder, with the claims and evidence above them.",
+    look: "The same files folder by folder, with the marks on each folder.",
     open: async ({ topic, organize }) => {
       await organize("folders");
       return topic("seat", "review");

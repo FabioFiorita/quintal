@@ -2,9 +2,9 @@
 
 Porcelain is a review workspace for changes that coding agents write. A topic is one change. Its page has three views:
 **Review**, where the person reads and decides, and **Files** and **History**, which are about the repository. Review
-is one scroll: the briefing the builder or a fresh reader wrote, what needs the person now, and the change split into
-groups that each hold their files, claims and evidence. The Proof beside it shows the briefing, the diff, the cited
-lines or the recording. The person decides claim by claim, and the decisions go back to the agent that built the change.
+holds three lists, and a list with nothing in it isn't offered: **Changes**, the files split into groups, **Claims**, and
+**Evidence**. The Proof beside them shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or
+the recording. The person decides claim by claim, and the decisions go back to the agent that built the change.
 
 ## Who holds what
 
@@ -39,8 +39,12 @@ lines or the recording. The person decides claim by claim, and the decisions go 
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups. They are kept for one pair of base and head commits, and later commits mark them as older. Until then the
   files are listed by folder.
-- **Every claim and recording has exactly one place in Review.** [attach.ts](client/src/review/attach.ts) puts it in the
-  group it belongs to, and under **About the whole change** when it belongs to several, to none or to a hidden one.
+- **Nothing stands between the person and the first change.** A topic opens on Changes. The briefing, doubts and
+  evidence are reached from the row above or from a mark on a group, and never listed over the files.
+- **A claim is written once in the left pane**, in Claims, with doubts first. [attach.ts](client/src/review/attach.ts)
+  finds the group each claim and recording belongs to, and the group shows only a mark such as "1 doubt". The mark opens
+  it in the Proof, where the person can also decide. Evidence is listed under its group, or under **About the whole
+  change** when it belongs to several, to none or to a hidden one.
 - **Review hides the files that only support a change**, such as tests and docs, and counts them by kind. Whoever
   groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
   [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost

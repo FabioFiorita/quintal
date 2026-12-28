@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { focus } from "@/ui/focus.ts";
-import type { Reply } from "./claim-card.tsx";
+import type { Reply } from "./claim-answer.tsx";
 
 export function ReplyBox({
   choice,

@@ -1,4 +1,4 @@
-import { statusWords, type Verdict } from "@porcelain/client";
+import { reasonFor, statusWords, type Verdict } from "@porcelain/client";
 import { type Claim, isOutdated, lineRange, nameOf } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Card, Chip, Glyph, StatusMark, View, Words } from "../../ui/index.ts";
@@ -26,6 +26,7 @@ export function ClaimCard({
   const { t } = useLanguage();
   const { title, status, decision } = claim;
   const word = t(checking ? "claim.checking" : statusWords[status]);
+  const reason = open ? undefined : reasonFor(t, claim);
   const head = (
     <View layout="top" gap="regular">
       <StatusMark mark={status} size={20} />
@@ -41,13 +42,23 @@ export function ClaimCard({
             </Words>
           ) : null}
         </View>
+        {reason ? (
+          <Words size="small" tone="quiet" lines={2}>
+            {reason}
+          </Words>
+        ) : null}
       </View>
       <Glyph name={open ? "down" : "next"} size={18} tone="quiet" />
     </View>
   );
   if (!open) {
     return (
-      <Card look="plain" label={`${title}, ${word}`} open={false} onPress={onOpen}>
+      <Card
+        look="plain"
+        label={[title, word, reason].filter(Boolean).join(", ")}
+        open={false}
+        onPress={onOpen}
+      >
         {head}
       </Card>
     );
@@ -58,7 +69,8 @@ export function ClaimCard({
         <Card look="bare" label={`${title}, ${word}`} open onPress={onOpen}>
           {head}
         </Card>
-        <ClaimBody claim={claim} />
+        <Statement claim={claim} />
+        <Citations claim={claim} />
         <DecisionActions
           claim={claim}
           checking={checking}
@@ -71,9 +83,9 @@ export function ClaimCard({
   );
 }
 
-function ClaimBody({ claim }: { claim: Claim }) {
+export function Statement({ claim }: { claim: Claim }) {
   const { t } = useLanguage();
-  const { statement, verdictNote, status, citations } = claim;
+  const { statement, verdictNote, status } = claim;
   return (
     <>
       <Words>{statement}</Words>
@@ -87,13 +99,6 @@ function ClaimBody({ claim }: { claim: Claim }) {
           </Words>
         </View>
       ) : null}
-      {citations.length > 0 ? (
-        <Citations claim={claim} />
-      ) : (
-        <Words size="small" tone="quiet">
-          {t("claim.noCitations")}
-        </Words>
-      )}
     </>
   );
 }
@@ -102,6 +107,13 @@ function Citations({ claim: { id, citations } }: { claim: Claim }) {
   const { t } = useLanguage();
   const { target, prove, beside } = usePlace();
   const current = beside ? (target.cite ?? 1) : undefined;
+  if (citations.length === 0) {
+    return (
+      <Words size="small" tone="quiet">
+        {t("claim.noCitations")}
+      </Words>
+    );
+  }
   return (
     <View gap="small">
       <Words size="small" tone="quiet" face="strong">

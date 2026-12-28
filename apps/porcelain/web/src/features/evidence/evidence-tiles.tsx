@@ -1,6 +1,6 @@
 import { evidenceMedia, useMedia } from "@porcelain/client";
 import type { Evidence } from "@porcelain/contracts";
-import { usePlace } from "@/features/topic/place.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { PlayIcon, TimerIcon } from "@/ui/icons.ts";
 import { reveal } from "@/ui/reveal.ts";
@@ -9,23 +9,19 @@ import { Row } from "@/ui/row.tsx";
 export function EvidenceTiles({ evidence }: { evidence: readonly Evidence[] }) {
   const { t } = useLanguage();
   const { place, show } = usePlace();
-  if (evidence.length === 0) return null;
+  const open = shownIn(place) === "evidence" ? place.evidence : undefined;
   return (
     <ul
       aria-label={t("review.evidence")}
       className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-1.5"
     >
       {evidence.map((item) => (
-        <li
-          key={item.id}
-          ref={item.id === place.evidence ? reveal : undefined}
-          className="scroll-my-2"
-        >
+        <li key={item.id} ref={item.id === open ? reveal : undefined} className="scroll-my-2">
           <Row
-            selected={item.id === place.evidence && !place.path}
+            selected={item.id === open}
             title={item.caption || undefined}
-            onClick={() => show({ scope: place.scope, claim: place.claim, evidence: item.id })}
-            className="h-full items-center gap-3 border bg-paper p-1.5 pr-3"
+            onClick={() => show({ claim: place.claim, evidence: item.id })}
+            className={`h-full items-center gap-3 border p-1.5 pr-3 ${item.id === open ? "border-edge" : "bg-paper"}`}
           >
             <Thumbnail item={item} />
             <span className="min-w-0 flex-1">

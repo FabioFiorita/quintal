@@ -1,4 +1,4 @@
-import { readableWidth, usePullToRefresh } from "@quintal/ui/mobile";
+import { readableWidth, usePullToRefresh, useWhenReady } from "@quintal/ui/mobile";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 import {
   Platform,
@@ -68,6 +68,9 @@ export function Revealed({ on, children }: { on: boolean; children: ReactNode })
   const reveal = useContext(Reveal);
   const was = useRef(on);
   const part = useRef<ViewInstance>(null);
+  useWhenReady(on, () => {
+    if (on && part.current) reveal(part.current);
+  });
   return (
     <View
       ref={part}

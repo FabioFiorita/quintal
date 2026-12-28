@@ -1,38 +1,33 @@
 import { useBeingChecked, useDecide, useRecheck } from "@porcelain/client";
 import type { Claim, TopicDetail } from "@porcelain/contracts";
-import { useState } from "react";
-import { usePlace } from "@/features/topic/place.ts";
-import type { Reply } from "./claim-card.tsx";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
+import type { Answering } from "./claim-answer.tsx";
 
 export function useClaims({ topic, claims }: TopicDetail) {
   const { place, pick } = usePlace();
-  const [reply, setReply] = useState<{ claimId: string; choice: Reply }>();
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
   const open = claims.find(({ id }) => id === place.claim);
+  const seen = place.list === "claims" || shownIn(place) === "claim" ? open : undefined;
   return {
     problem: recheck.error ?? decide.error,
     checking,
     check: (claimIds: readonly string[]) => recheck.mutate(claimIds),
-    jump: (claimId: string) => pick({ scope: place.scope, claim: claimId }),
-    keys: open && {
-      ...(checking.has(open.id) ? {} : { v: () => recheck.mutate([open.id]) }),
-      a: () => decide.mutate({ claimId: open.id, decision: { choice: "approve", note: "" } }),
-      x: () => setReply({ claimId: open.id, choice: "reject" }),
+    keys: seen && {
+      ...(checking.has(seen.id) ? {} : { v: () => recheck.mutate([seen.id]) }),
+      a: () => decide.mutate({ claimId: seen.id, decision: { choice: "approve", note: "" } }),
+      x: () => pick({ ...place, reply: "reject" }),
     },
-    cardOf: (claim: Claim) => ({
+    answering: (claim: Claim): Answering => ({
       claim,
-      open: claim.id === open?.id,
       checking: checking.has(claim.id),
       deciding: decide.isPending && decide.variables.claimId === claim.id,
-      reply: reply?.claimId === claim.id ? reply.choice : undefined,
-      onOpen: () =>
-        pick({ scope: place.scope, claim: claim.id === open?.id ? undefined : claim.id }),
+      reply: claim.id === open?.id ? place.reply : undefined,
       onCheck: () => recheck.mutate([claim.id]),
-      onReply: (choice: Reply | undefined) => setReply(choice && { claimId: claim.id, choice }),
-      onDecide: (decision: Parameters<typeof decide.mutate>[0]["decision"]) => {
-        setReply(undefined);
+      onReply: (reply) => pick({ ...place, reply }),
+      onDecide: (decision) => {
+        if (place.reply) pick({ ...place, reply: undefined });
         decide.mutate({ claimId: claim.id, decision });
       },
     }),

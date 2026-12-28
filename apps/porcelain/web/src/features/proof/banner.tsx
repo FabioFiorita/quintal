@@ -1,4 +1,4 @@
-import type { ClaimStatus } from "@porcelain/contracts";
+import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
@@ -8,23 +8,15 @@ import { IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon } from "@/ui/icons.ts";
 import { StatusMark } from "@/ui/status-mark.tsx";
 
-export function Banner({
-  why,
-  title,
-  mark,
-}: {
-  why: string;
-  title: string;
-  mark?: ClaimStatus | undefined;
-}) {
+export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
   const { t } = useLanguage();
   const { place, pick, closeProof } = usePlace();
   const beside = useTwoPanes();
-  const { briefing, proof } = place;
-  const fromBriefing = briefing && Boolean(place.claim ?? place.path ?? place.commit);
-  const back = fromBriefing
-    ? { label: t("briefing.back"), onClick: () => pick({ briefing, proof }) }
-    : proof && !beside && { label: t("app.back"), onClick: closeProof };
+  const { proof } = place;
+  const back =
+    place.briefing === "behind"
+      ? { label: t("briefing.back"), onClick: () => pick({ briefing: "open", proof }) }
+      : proof && !beside && { label: t("app.back"), onClick: closeProof };
   return (
     <div
       role="group"
@@ -43,6 +35,7 @@ export function Banner({
           {title}
         </span>
       </p>
+      {children}
     </div>
   );
 }

@@ -9,6 +9,9 @@ export function proofBeside(
 ): Target {
   const chosen = target.commit ?? target.path ?? target.evidence ?? target.briefing;
   if (chosen || claims.some(({ id }) => id === target.claim) || view !== "review") return target;
-  if (explainers.length > 0) return { briefing: "open" };
-  return { claim: (claims.find((claim) => !stillStands(claim)) ?? claims[0])?.id };
+  if (explainers.length > 0) return { list: target.list, briefing: "open" };
+  return {
+    list: target.list,
+    claim: (claims.find((claim) => !stillStands(claim)) ?? claims[0])?.id,
+  };
 }

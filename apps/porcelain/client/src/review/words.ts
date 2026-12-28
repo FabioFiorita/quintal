@@ -1,4 +1,10 @@
-import type { AgentTarget, Claim, DaemonErrorCode, SupportKind } from "@porcelain/contracts";
+import type {
+  AgentTarget,
+  Claim,
+  DaemonErrorCode,
+  Evidence,
+  SupportKind,
+} from "@porcelain/contracts";
 import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "../product.ts";
@@ -29,6 +35,10 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
     doubts: (number: number) =>
       number === 1 ? t("count.doubts.one") : t("count.doubts.many", { number: format(number) }),
+    marks: (kind: "stale" | Evidence["kind"], number: number) =>
+      t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+    needYou: (number: number) =>
+      number === 1 ? t("count.needYou.one") : t("count.needYou.many", { number: format(number) }),
     files: (number: number) =>
       number === 1 ? t("count.files.one") : t("count.files.many", { number: format(number) }),
     codeFiles: (number: number) =>

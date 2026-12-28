@@ -50,7 +50,7 @@ const run = (page: Page, mode: "off" | "open"): Promise<LocalDaemon> =>
 test("connects to a machine without its token ever reaching the page", async () => {
   const remote = await studio();
   const { page, profile } = await openApp();
-  await go(page, `/topics/${remote.topicId}/review`);
+  await go(page, `/topics/${remote.topicId}/review?briefing=open&proof=open`);
   const token = page.getByRole("textbox", { name: "Link or token" });
   await token.fill("not-the-token");
   await page.getByRole("button", { name: "Connect" }).click();
@@ -60,7 +60,6 @@ test("connects to a machine without its token ever reaching the page", async () 
   expect(await token.inputValue()).toBe("");
   await token.fill(`${remote.url}/#token=${remote.token}`);
   await page.getByRole("button", { name: "Connect" }).click();
-  await page.getByRole("button", { name: /Briefing/ }).click();
   const frame = page.frameLocator("iframe");
   await frame.getByRole("heading", { name: "Seats" }).waitFor();
 

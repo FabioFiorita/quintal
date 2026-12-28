@@ -1,5 +1,5 @@
-import { distinctTitles, reviewOf } from "@porcelain/client";
-import { changesSchema, claimSchema, evidenceSchema } from "@porcelain/contracts";
+import { claimsToRead, distinctTitles, groupMarks, reviewOf, stepsAround } from "@porcelain/client";
+import { changesSchema, type Claim, claimSchema, evidenceSchema } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { expect, test } from "vitest";
 
@@ -14,13 +14,14 @@ const file = (path: string, more = {}) => ({
   binary: false,
   ...more,
 });
-const claim = (id: string, ...paths: string[]) =>
+const claim = (id: string, ...paths: string[]) => claimIn("proven", id, ...paths);
+const claimIn = (status: Claim["status"], id: string, ...paths: string[]) =>
   claimSchema.parse({
     id,
     topicId,
     title: id,
     statement: id,
-    status: "proven",
+    status,
     citations: paths.map((path) => ({ path, startLine: 1, endLine: 1, excerpt: "", note: "" })),
     verdictNote: "",
     checkedAt: null,
@@ -56,8 +57,9 @@ const changes = changesSchema.parse({
   },
 });
 
+const language = { t: translator("en"), locale: "en" } as const;
 const review = reviewOf(
-  { t: translator("en"), locale: "en" },
+  language,
   {
     claims: [
       claim("one-change", "src/hold.ts", "test/hold.test.ts"),
@@ -74,7 +76,6 @@ const review = reviewOf(
     shown: "all",
     find: "",
     open: undefined,
-    claim: undefined,
     unfolded: new Set(),
   },
 );
@@ -95,6 +96,32 @@ test("every claim and recording has one place, and none disappears with a hidden
     "guide",
     "loose",
   ]);
+});
+
+test("claims are read doubts first, and a mark on a change steps through the ones that ask", () => {
+  const claims = [
+    claim("fine", "src/hold.ts"),
+    claimIn("unchecked", "new", "src/hold.ts"),
+    claimIn("stale", "moved", "src/hold.ts"),
+    claimIn("doubt", "wrong", "src/hold.ts"),
+    claimIn("doubt", "worse", "src/hold.ts"),
+  ];
+  const { claims: read, waiting } = claimsToRead(claims);
+  expect(read.map(({ id }) => id)).toEqual(["wrong", "worse", "moved", "new", "fine"]);
+  expect(waiting).toBe(3);
+  const marks = groupMarks(language, { claims, evidence: [clip("slow")] });
+  expect(marks.map(({ words }) => words)).toEqual([
+    "2 doubts",
+    "1 to look at again",
+    "1 measurement",
+  ]);
+  const homes = [{ key: "hold", title: "Hold", path: "src/hold.ts", claims, evidence: [] }];
+  expect(stepsAround(homes, { list: "changes", claim: "wrong" }, "claim")).toMatchObject({
+    at: 1,
+    total: 3,
+    previous: undefined,
+    next: "worse",
+  });
 });
 
 test("progress counts whole changes, and a deleted test is never hidden", () => {

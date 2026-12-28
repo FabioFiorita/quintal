@@ -31,7 +31,6 @@ export function useReview(scope: ChangeScope) {
     shown,
     find,
     open: beside ? target.path : undefined,
-    claim: target.claim,
     unfolded,
   });
   const mark = (files: readonly ChangedFile[], reviewed: boolean) =>

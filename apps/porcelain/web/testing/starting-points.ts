@@ -42,19 +42,19 @@ export const startingPoints = {
   review: {
     group: review,
     label: "Review",
-    look: "The briefing with who wrote it, two things that need you, and three changes with their claims and videos inside.",
+    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. Claims, Evidence and the briefing are one press away.",
     open: async ({ at }) => at("seat", "review"),
   },
   claim: {
     group: review,
     label: "A claim",
-    look: "A proven claim inside its change, next to the cited lines.",
+    look: "A proven claim open in the list of claims, next to the cited lines.",
     open: async ({ at }) => at("seat", "review?claim=seat-2"),
   },
   doubt: {
     group: review,
     label: "A doubt",
-    look: "The doubt spans two changes, so it sits under the whole change with its reason and Reject first.",
+    look: "The doubt is first in the list of claims, with its reason and Reject first.",
     open: async ({ at }) => at("seat", "review?claim=seat-3"),
   },
   stale: {
@@ -66,13 +66,13 @@ export const startingPoints = {
   settled: {
     group: review,
     label: "Nothing needs you",
-    look: "A small change with two proven claims, no briefing and no Needs you.",
+    look: "A small change with two proven claims, no evidence and no briefing.",
     open: async ({ at }) => at("search", "review"),
   },
   videos: {
     group: review,
     label: "Before and after videos",
-    look: "Two videos that play, pause and seek together.",
+    look: "The list of evidence, and two videos that play, pause and seek together.",
     open: async ({ at }) => at("seat", "review?evidence=slow-bank"),
   },
   pictures: {
@@ -96,7 +96,7 @@ export const startingPoints = {
   by_folder: {
     group: review,
     label: "By folder",
-    look: "The same files folder by folder, with the claims and evidence above them.",
+    look: "The same files folder by folder, with the marks on each folder.",
     open: async ({ at, organize }) => {
       organize("folders");
       return at("seat", "review");

@@ -1,6 +1,6 @@
 import { useTopic } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
-import { use, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { FilesPane } from "@/features/files/files-pane.tsx";
 import { HistoryPane } from "@/features/history/history-pane.tsx";
 import { Loaded } from "@/features/loaded.tsx";
@@ -35,20 +35,9 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   const Main = embedded ? "div" : "main";
   const Pane = panes[view];
 
-  if (!wide && place.proof) {
-    return (
-      <Main className="h-full bg-paper">
-        <ProofPane detail={detail} />
-      </Main>
-    );
-  }
-  if (embedded === "pane") {
-    return (
-      <div className="h-full bg-paper">
-        <Pane detail={detail} />
-      </div>
-    );
-  }
+  const covered = !wide && place.proof !== undefined;
+  const [seen, setSeen] = useState(!covered);
+  if (!covered && !seen) setSeen(true);
 
   const page = (
     <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
@@ -59,28 +48,44 @@ function Workspace({ detail }: { detail: TopicDetail }) {
     </Main>
   );
 
-  return (
-    <div className="flex h-full flex-col">
-      {topicId === sampleTopicId ? null : <TopicHeader detail={detail} />}
-      <BranchNotice topic={detail.topic} />
-      <div className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
-        {wide ? (
-          <Split
-            label={t("topic.resize")}
-            left={page}
-            right={
-              <aside
-                aria-label={t("proof.title")}
-                className="h-full overflow-hidden rounded-xl border bg-paper shadow-pane"
-              >
-                <ProofPane detail={detail} />
-              </aside>
-            }
-          />
-        ) : (
-          page
-        )}
+  const under =
+    embedded === "pane" ? (
+      <div className="h-full bg-paper">
+        <Pane detail={detail} />
       </div>
+    ) : (
+      <div className="flex h-full flex-col">
+        {topicId === sampleTopicId ? null : <TopicHeader detail={detail} />}
+        <BranchNotice topic={detail.topic} />
+        <div className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
+          {wide ? (
+            <Split
+              label={t("topic.resize")}
+              left={page}
+              right={
+                <aside
+                  aria-label={t("proof.title")}
+                  className="h-full overflow-hidden rounded-xl border bg-paper shadow-pane"
+                >
+                  <ProofPane detail={detail} />
+                </aside>
+              }
+            />
+          ) : (
+            page
+          )}
+        </div>
+      </div>
+    );
+
+  return (
+    <div className="relative h-full">
+      {seen ? <div className={`h-full ${covered ? "invisible" : ""}`}>{under}</div> : null}
+      {covered ? (
+        <Main className="absolute inset-0 bg-paper">
+          <ProofPane detail={detail} />
+        </Main>
+      ) : null}
     </div>
   );
 }
