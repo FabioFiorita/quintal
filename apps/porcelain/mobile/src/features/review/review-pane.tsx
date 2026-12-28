@@ -1,0 +1,71 @@
+import type { ChangeScope, TopicDetail } from "@porcelain/contracts";
+import { useState } from "react";
+import { useLanguage } from "../../language.ts";
+import { Note, Quiet, Revealed, Scroll } from "../../ui/index.ts";
+import { GroupTray } from "../changes/group-tray.tsx";
+import { Maker, NotGrouped } from "../changes/grouping.tsx";
+import { type Review, useReview } from "../changes/use-review.ts";
+import { WholeChange } from "../changes/whole-change.tsx";
+import { ClaimsBar } from "../claims/claims-bar.tsx";
+import { Failure, Loaded } from "../loaded.tsx";
+import { usePlace } from "../topic/place.ts";
+import { Progress, ReviewHeader } from "./review-header.tsx";
+
+export function ReviewPane({ detail }: { detail: TopicDetail }) {
+  const { t } = useLanguage();
+  const { target } = usePlace();
+  const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
+  const review = useReview(scope);
+  const { find } = review;
+  return (
+    <>
+      <ReviewHeader review={review} onScope={setScope} />
+      <Scroll paper tight refresh={review.query.refetch}>
+        <Progress review={review} claims={detail.claims} />
+        {review.problem ? (
+          <Note>
+            <Failure error={review.problem} />
+          </Note>
+        ) : null}
+        <Loaded query={review.query}>
+          {({ files, related }) => (
+            <>
+              {files.length === 0 ? (
+                <Quiet
+                  title={t("changes.none")}
+                  body={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
+                />
+              ) : (
+                <>
+                  {related || find ? null : <NotGrouped />}
+                  <Groups review={review} />
+                </>
+              )}
+              {find ? null : <WholeChange detail={detail} review={review} />}
+              {related && review.byChange ? <Maker related={related} /> : null}
+            </>
+          )}
+        </Loaded>
+      </Scroll>
+      <ClaimsBar detail={detail} />
+    </>
+  );
+}
+
+function Groups({ review }: { review: Review }) {
+  const { t } = useLanguage();
+  const { target } = usePlace();
+  const { groups, find, words } = review;
+  if (groups.length === 0) {
+    return find ? (
+      <Quiet title={t("files.notFound")} />
+    ) : (
+      <Quiet title={words.left} body={t("changes.allReviewed.body")} />
+    );
+  }
+  return groups.map((group) => (
+    <Revealed key={group.key} on={group.files.some(({ path }) => path === target.path)}>
+      <GroupTray group={group} review={review} />
+    </Revealed>
+  ));
+}

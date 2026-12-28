@@ -1,0 +1,193 @@
+@import "@quintal/ui/web/base.css";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@custom-variant titlebar-inset (&:is(.titlebar-inset *):not(.titlebar-below *));
+@custom-variant undocked (&:is(.undocked *));
+
+@theme inline {
+  --font-heading: "Schibsted Grotesk Variable", sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Roboto", "Noto Sans", sans-serif;
+  --font-mono:
+    "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+  --color-raised: var(--raised);
+  --color-paper: var(--paper);
+  --color-sunk: var(--sunk);
+  --color-pick: var(--pick);
+  --color-hover: var(--hover);
+  --color-edge: var(--edge);
+  --color-groove: var(--groove);
+  --color-celadon: var(--celadon);
+  --color-celadon-ink: var(--celadon-ink);
+  --color-celadon-soft: var(--celadon-soft);
+  --color-celadon-mark: var(--celadon-mark);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-mark: var(--amber-mark);
+  --color-added: var(--added);
+  --color-added-soft: var(--added-soft);
+  --color-added-mark: var(--added-mark);
+  --color-removed: var(--removed);
+  --color-removed-soft: var(--removed-soft);
+  --color-removed-mark: var(--removed-mark);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-constant: var(--syntax-constant);
+  --color-syntax-comment: var(--syntax-comment);
+  --radius-2xl: calc(var(--radius) * 1.2);
+  --radius-3xl: calc(var(--radius) * 1.2);
+  --radius-4xl: calc(var(--radius) * 0.7);
+  --shadow-lift: var(--lift);
+  --shadow-key: var(--key);
+  --shadow-pane: var(--pane);
+}
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-code: 13px;
+  --text-code--line-height: 21px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 25px;
+  --text-xl: 20px;
+  --text-xl--line-height: 26px;
+  --text-xl--letter-spacing: -0.012em;
+  --text-3xl: 28px;
+  --text-3xl--line-height: 34px;
+  --text-3xl--letter-spacing: -0.022em;
+  --breakpoint-wide: 900px;
+  --breakpoint-desk: 1180px;
+}
+
+:root,
+.light {
+  color-scheme: light;
+  --background: #efedea;
+  --foreground: #262422;
+  --card: #fbfaf9;
+  --card-foreground: #262422;
+  --popover: #ffffff;
+  --popover-foreground: #262422;
+  --primary: #262422;
+  --primary-foreground: #fbfaf9;
+  --selected: #262422;
+  --secondary: #e6e3df;
+  --secondary-foreground: #262422;
+  --muted: #f4f2f0;
+  --muted-foreground: #67625c;
+  --accent: #f0eeeb;
+  --accent-foreground: #262422;
+  --destructive: #a4492f;
+  --border: #e4e1dc;
+  --input: #cfcac3;
+  --ring: #4f9d88;
+  --radius: 10px;
+  --paper: #fbfaf9;
+  --raised: #ffffff;
+  --sunk: #f4f2f0;
+  --pick: rgb(60 50 40 / 0.085);
+  --hover: rgb(60 50 40 / 0.05);
+  --edge: #cfcac3;
+  --groove: #dbd7d1;
+  --celadon: #4f9d88;
+  --celadon-ink: #25685a;
+  --celadon-soft: #e2efea;
+  --celadon-mark: #cbe5dc;
+  --amber: #cf9126;
+  --amber-ink: #835007;
+  --amber-soft: #f9edd5;
+  --amber-mark: #f6dfae;
+  --added: #56702c;
+  --added-soft: #edf2df;
+  --added-mark: #d3dfb5;
+  --removed: #a4492f;
+  --removed-soft: #fae9e3;
+  --removed-mark: #f0cbbe;
+  --syntax-keyword: #83497a;
+  --syntax-string: #7a5a1c;
+  --syntax-function: #3b5f86;
+  --syntax-constant: #93502f;
+  --syntax-comment: #736c64;
+  --lift:
+    0 0 0 1px rgb(60 50 40 / 0.3), 0 1px 2px rgb(60 50 40 / 0.08),
+    0 12px 28px -14px rgb(60 50 40 / 0.28);
+  --pane: 0 1px 2px rgb(60 50 40 / 0.04), 0 6px 20px -14px rgb(60 50 40 / 0.2);
+  --key: 0 1px 2px rgb(60 50 40 / 0.14);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #161412;
+  --foreground: #f0ece5;
+  --card: #1e1b19;
+  --card-foreground: #f0ece5;
+  --popover: #282421;
+  --popover-foreground: #f0ece5;
+  --primary: #f0ece5;
+  --primary-foreground: #1e1b19;
+  --selected: #f0ece5;
+  --secondary: #35302c;
+  --secondary-foreground: #f0ece5;
+  --muted: #191715;
+  --muted-foreground: #aaa299;
+  --accent: #332e2a;
+  --accent-foreground: #f0ece5;
+  --destructive: #e79c86;
+  --border: #332e2a;
+  --input: #4b453f;
+  --ring: #7fc2ae;
+  --paper: #1e1b19;
+  --raised: #282421;
+  --sunk: #191715;
+  --pick: rgb(255 240 220 / 0.095);
+  --hover: rgb(255 240 220 / 0.05);
+  --edge: #4b453f;
+  --groove: #3a342f;
+  --celadon: #7fc2ae;
+  --celadon-ink: #9bd3c2;
+  --celadon-soft: #20322c;
+  --celadon-mark: #274a40;
+  --amber: #dba84e;
+  --amber-ink: #ecc27a;
+  --amber-soft: #37291a;
+  --amber-mark: #553d1b;
+  --added: #b4cb8b;
+  --added-soft: #25291c;
+  --added-mark: #465130;
+  --removed: #e79c86;
+  --removed-soft: #33221d;
+  --removed-mark: #633a2f;
+  --syntax-keyword: #d6a5cc;
+  --syntax-string: #dcc08a;
+  --syntax-function: #a5c4e4;
+  --syntax-constant: #e3ab8c;
+  --syntax-comment: #968e84;
+  --lift: 0 0 0 1px rgb(255 240 220 / 0.34), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --pane: 0 6px 20px -14px rgb(0 0 0 / 0.6);
+  --key: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+@layer base {
+  * {
+    @apply outline-ring [scrollbar-color:var(--edge)_transparent];
+  }
+  code,
+  pre,
+  kbd {
+    @apply [font-variant-ligatures:none];
+  }
+  ::selection {
+    @apply bg-celadon/30;
+  }
+  .titlebar-inset :is(header, [data-titlebar]) {
+    @apply [app-region:drag];
+  }
+  .titlebar-inset :is(header, [data-titlebar]) :is(a, button, input, label),
+  .titlebar-inset :is([data-slot$="-overlay"], [role="dialog"], [role="menu"], [role="tooltip"]) {
+    @apply [app-region:no-drag];
+  }
+}

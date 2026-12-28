@@ -272,6 +272,14 @@ const rejected = {
     'import { serverApp } from "@quintal/server";',
     "server entry run only in apps/*/server",
   ],
+  "daemon/src/features/accounts/sign-in.ts": [
+    'import { createAuth } from "@quintal/auth/server";',
+    "A daemon runs on a person's own computer",
+  ],
+  "daemon/src/features/topics/topics.ts": [
+    'import { createRoute } from "@hono/zod-openapi";',
+    "Only a daemon's app.ts",
+  ],
   "web/src/features/sign-in/phone-screen.tsx": [
     'import { SignInScreen } from "@quintal/auth/mobile";',
     "only phone apps (apps/*/mobile)",

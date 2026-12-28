@@ -1,0 +1,53 @@
+# Verify Porcelain mobile
+
+Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to a real daemon, so keep the
+test world running beside Metro. It uses made-up repositories and its own folder:
+
+```sh
+pnpm --filter @porcelain/web start:testing # answers on port 4940, which v start forwards
+```
+
+Restarting it brings its data back. The app has no analytics, so `v integrations` prints nothing.
+
+## Starting points
+
+Each one connects to the test world first, so it also works on a device that was never paired. Add a
+language or a theme to the link:
+
+```sh
+v open "start/topic_review?language=pt-BR&theme=dark"
+```
+
+The repositories, claims and code stay in English in both languages, because a person's own agent writes them.
+
+## Phone
+
+- **One stack**: Home, a topic, its proof. Back returns to the same view, scrolled where it was.
+- **Review**: one list of groups. The pill beside the progress opens the claims in the proof, doubts first, and the
+  arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
+  group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
+  anybody pressed Group changes.
+- **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit, for the files Git proves
+  unchanged and for the supporting files. The circle on a row marks all its files.
+- **Briefing**: the button beside the views opens it over the topic and says who wrote it and at which commit. Its
+  buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
+- **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
+- **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
+- **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
+  row marks one file.
+- **Files**: `topic_monorepo` shows pinned folders, the ones this change touched and the rest folded. ⋯ on a row pins
+  or hides it, and the button beside the search suggests both. Typing filters names, and Ask Files, under the field so
+  the keyboard never covers it, answers with places that open at their lines.
+- **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
+
+## Tablet
+
+- Sideways, topics, the topic and its proof show together, and choosing a claim, file or commit changes the proof.
+- Upright, topics stay beside the topic, and the proof opens over the topic.
+
+## Connecting
+
+- `pairing` forgets the machine. Paste the link that the daemon's `token` command prints. A token alone asks for
+  the address. Leave screenshots for after connecting, because the link opens every file on that machine.
+- The emulator's camera is black, so check scanning on a phone, with the daemon's `phone` command.
+- Stop the test world to see Reconnecting on a topic, and "Your machine isn't answering" after a restart.

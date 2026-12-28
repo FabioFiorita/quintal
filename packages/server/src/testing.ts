@@ -11,10 +11,10 @@ import { testAccountEmails } from "@quintal/auth/testing";
 import type { Email } from "@quintal/email";
 import { createLocalServerErrorReporting } from "@quintal/integrations/server/local";
 import { createLocalRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
-import type { ServerAppDependencies } from "./app.ts";
+import type { AccountAppDependencies, ServerAppDependencies } from "./app.ts";
 import { runJobs, type JobServices, type ServerJob } from "./jobs.ts";
-import { productAuth, type ServerProduct } from "./product.ts";
-import type { ServerServices } from "./worker.ts";
+import { productAuth, type AccountProduct, type ServerProduct } from "./product.ts";
+import type { AccountServices, ServerServices } from "./worker.ts";
 
 export const testSecret = "a-test-secret-that-is-long-enough-for-better-auth";
 
@@ -28,6 +28,102 @@ export interface TestServerOverrides {
 type TestDatabase<Database> = Awaited<ReturnType<typeof testDatabase<Database>>>;
 
 type AccountData = Pick<AuthOptions, "deleteAccountData" | "onDevicesSignedOut">;
+
+function testAccounts<Database extends JobServices["db"]>(
+  product: AccountProduct,
+  database: TestDatabase<Database>,
+  origin: string,
+  overrides: TestServerOverrides,
+) {
+  const { db } = database;
+  const accountEmails = testAccountEmails(overrides.onAccountEmail);
+  const sent: Email[] = [];
+  const rateLimits = testRateLimits();
+  const errors = createLocalServerErrorReporting(() => {});
+  const pending: Promise<unknown>[] = [];
+  const flushBackground = () => Promise.all(pending.splice(0));
+  const services: AccountServices = {
+    db,
+    origin,
+    sendEmail: async (email) => void sent.push(email),
+    reporting: errors.reporting,
+    now: overrides.now ?? (() => new Date().toISOString()),
+    waitUntil: (work) => void pending.push(work),
+  };
+  return {
+    services,
+    rateLimits,
+    signIn: ({ deleteAccountData, onDevicesSignedOut }: AccountData) => {
+      const auth = productAuth(product, {
+        database: accountStore(db),
+        secret: testSecret,
+        origin,
+        sendAccountEmail: accountEmails.send,
+        deleteAccountData,
+        onDevicesSignedOut,
+        socialSignIn: overrides.socialSignIn,
+      });
+      return {
+        auth,
+        accountId: auth.accountId,
+        allowAuthAttempt: rateLimits.allowAuthAttempt,
+        allowChange: rateLimits.allowChange,
+      };
+    },
+    server: {
+      db,
+      origin,
+      blocked: rateLimits.blocked,
+      errorReports: errors.read,
+      lastEmail: accountEmails.last,
+      emailsTo: (address: string) => sent.filter((email) => email.to === address),
+      rowsIn: (table: string) => database.rowsIn(table),
+      flushBackground,
+      async reset() {
+        await flushBackground();
+        accountEmails.clear();
+        sent.length = 0;
+        rateLimits.reset();
+        await database.clear();
+      },
+      async dispose() {
+        await flushBackground();
+        await database.dispose();
+      },
+    },
+  };
+}
+
+type SignedIn = ReturnType<ReturnType<typeof testAccounts>["signIn"]>;
+
+export function testAccountServer<Database extends JobServices["db"], Own extends AccountData>(
+  product: AccountProduct,
+  {
+    database,
+    origin,
+    app,
+    own,
+  }: {
+    database: TestDatabase<Database>;
+    origin: string;
+    app: {
+      request: (
+        input: RequestInfo | URL,
+        init: RequestInit | undefined,
+        env: Own & AccountServices & AccountAppDependencies & SignedIn,
+      ) => Response | Promise<Response>;
+    };
+    own: Own;
+  },
+) {
+  const { services, signIn, server } = testAccounts(product, database, origin, {});
+  const bindings = { ...own, ...services, ...signIn(own) };
+  return {
+    ...server,
+    fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
+      app.request(input, init, bindings),
+  };
+}
 
 export function testServer<Database extends JobServices["db"], Own extends AccountData>(
   product: ServerProduct,
@@ -55,64 +151,33 @@ export function testServer<Database extends JobServices["db"], Own extends Accou
     aiRequestsPerMonth?: () => number;
   },
 ) {
-  const { db } = database;
-  const accountEmails = testAccountEmails(overrides.onAccountEmail);
-  const sent: Email[] = [];
-  const rateLimits = testRateLimits();
+  const accounts = testAccounts(product, database, origin, overrides);
+  const { rateLimits, server } = accounts;
   const store = createLocalRevenueCat();
   store.subscribeEveryone = true;
   const ai = createLocalAiModel();
-  const errors = createLocalServerErrorReporting(() => {});
-  const pending: Promise<unknown>[] = [];
-  const flushBackground = () => Promise.all(pending.splice(0));
-  const services: ServerServices = {
-    db,
-    origin,
-    revenueCat: store.revenueCat,
-    sendEmail: async (email) => void sent.push(email),
-    reporting: errors.reporting,
-    now: overrides.now ?? (() => new Date().toISOString()),
-    waitUntil: (work) => void pending.push(work),
-  };
+  const services: ServerServices = { ...accounts.services, revenueCat: store.revenueCat };
   const own = dependencies({ ...services, rateLimits });
-  const auth = productAuth(product, {
-    database: accountStore(db),
-    secret: testSecret,
-    origin,
-    sendAccountEmail: accountEmails.send,
-    deleteAccountData: own.deleteAccountData,
-    onDevicesSignedOut: own.onDevicesSignedOut,
-    socialSignIn: overrides.socialSignIn,
-  });
+  const signedIn = accounts.signIn(own);
   const bindings = () => ({
     ...own,
     ...services,
-    auth,
-    accountId: auth.accountId,
-    allowAuthAttempt: rateLimits.allowAuthAttempt,
-    allowChange: rateLimits.allowChange,
-    subscriptions: subscriptionStore(db),
+    ...signedIn,
+    subscriptions: subscriptionStore(database.db),
     revenueCatWebhookSecret: "test-webhook-secret",
     ai: {
       model: ai.model,
-      usage: aiUsageStore(db),
+      usage: aiUsageStore(database.db),
       monthlyLimit: aiRequestsPerMonth(),
       now: services.now,
     },
   });
   const app = createApp({ appVersion: overrides.appVersion });
   return {
-    db,
-    origin,
+    ...server,
     services,
     store,
     ai,
-    blocked: rateLimits.blocked,
-    errorReports: errors.read,
-    lastEmail: accountEmails.last,
-    emailsTo: (address: string) => sent.filter((email) => email.to === address),
-    rowsIn: (table: string) => database.rowsIn(table),
-    flushBackground,
     fetch: async (input: RequestInfo | URL, init?: RequestInit) =>
       app.request(input, init, bindings()),
     fetchWith: async (
@@ -123,18 +188,10 @@ export function testServer<Database extends JobServices["db"], Own extends Accou
     runJobs: (jobs: readonly ServerJob[], changes: Partial<ServerServices> = {}) =>
       runJobs(product, jobs, { cron: "* * * * *", ...services, ...changes }),
     async reset() {
-      await flushBackground();
-      accountEmails.clear();
-      sent.length = 0;
-      rateLimits.reset();
+      await server.reset();
       ai.reset();
       store.reset();
       store.subscribeEveryone = true;
-      await database.clear();
-    },
-    async dispose() {
-      await flushBackground();
-      await database.dispose();
     },
   };
 }

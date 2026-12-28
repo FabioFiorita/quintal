@@ -18,6 +18,10 @@ Reminds people to take their medicines, keeps track of what they took and says w
 
 ![Four Capshug screens on an iPhone: the doses due today, adding a medicine from a photo of its box, the stock left in each pack, and the record of doses taken](.github/readme/capshug.webp)
 
+### Porcelain
+
+A workspace for reviewing what coding agents write: each claim about a change is checked against the code, next to the evidence and the diff. It is being built now, and runs on your own computer.
+
 ## Where to start reading
 
 - **A bad connection.** [This test](apps/tastik/client/src/features/lists/unreliable-network.spec.ts) plays random stories against the real server code: requests that never arrive, answers that get lost, an app closed halfway and a friend changing the same list. In the end, the phone must show what the server saved. Capshug has [its own](apps/capshug/client/src/features/doses/unreliable-network.spec.ts) for doses and stock.
@@ -33,10 +37,11 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 | Part        | What it is                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
-| `web`       | Tastik's web app, built with React and TanStack Router.                                         |
-| `desktop`   | Tastik's Mac app: Electron with the web app inside.                                             |
+| `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router.                        |
+| `desktop`   | Tastik's and Porcelain's Mac apps: Electron with the web app inside.                            |
 | `site`      | The marketing site, built with Astro.                                                           |
 | `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
+| `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.                           |
 | `client`    | API calls, response validation and the queries screens share, with an HTTP and a local adapter. |
 | `contracts` | The Zod schemas for data crossing an app boundary.                                              |
 | `i18n`      | The wording in English and Brazilian Portuguese.                                                |
@@ -52,7 +57,7 @@ Code moves to `packages/` once a second product needs it.
 | `@quintal/email`          | Account email, such as password resets. Production sends it through Resend.                |
 | `@quintal/import`         | Bringing people's data over from the old Swift apps.                                       |
 | `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
-| `@quintal/landing`        | The parts both marketing sites are built from.                                             |
+| `@quintal/landing`        | The parts the marketing sites are built from.                                              |
 | `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                                  |
 | `@quintal/onboarding`     | The first-run flow on web and phone.                                                       |
 | `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |
@@ -82,7 +87,7 @@ Coding agents verify changes with the skills in `.agents/skills/`. The verify sk
 
 - [verify-web](.agents/skills/verify-web/SKILL.md): the web app on a local Vite server.
 - [verify-mobile](.agents/skills/verify-mobile/SKILL.md): the phone app on an Android emulator.
-- [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop app on Linux.
+- [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.
 - [verify-site](.agents/skills/verify-site/SKILL.md): the marketing site on a local Worker.
 - [ui-review](.agents/skills/ui-review/SKILL.md): the final pass on each changed screen before a UI pull request.
 

@@ -1,0 +1,6 @@
+.expo/
+.verify/
+android/
+ios/
+expo-env.d.ts
+uniwind-types.d.ts

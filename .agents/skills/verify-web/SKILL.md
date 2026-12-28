@@ -1,6 +1,6 @@
 ---
 name: verify-web
-description: Verify a product's web app (Tastik, chosen with --app) on a disposable local Vite server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
+description: Verify a product's web app (Tastik or Porcelain, chosen with --app) on a disposable local Vite server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
 ---
 
 # Verify web
@@ -51,6 +51,10 @@ before `stop`, which removes the run's state. `status` and `logs` diagnose a fai
   saves what the control downloads, to compare with `sha256sum`.
 
 The browser here is Chromium. In CI the browser tests also run in WebKit, Safari's engine.
+
+For Porcelain, run `pnpm --filter @porcelain/web build` first and start with `v start --server`. That serves the
+built app from a real daemon with made-up repositories, and removes both when it stops. `v open /start/<name>`
+opens a starting point with the session already connected. It has no analytics, so skip `integrations`.
 
 [Tastik's page](tastik.md) covers the first run, boards, AI and dictation, and `start --server` with main's
 server and the Test Store.

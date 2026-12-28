@@ -1,6 +1,6 @@
 ---
 name: verify-mobile
-description: Prepare and verify Tastik or Capshug on mobile with local fixtures, feature maps, English and Brazilian Portuguese, light and dark.
+description: Prepare and verify Tastik, Capshug or Porcelain on mobile with local fixtures, feature maps, English and Brazilian Portuguese, light and dark.
 ---
 
 # Verify mobile
@@ -24,7 +24,7 @@ Give each run its own device and ports. If every Android device is busy, wait or
 journey to check. A free simulator isn't a substitute.
 
 ```sh
-app=capshug # or tastik
+app=capshug # or tastik, porcelain
 run=$app-review
 v() { node .agents/skills/verify-mobile/cli.ts --app "$app" "$@" --run "$run"; }
 v features
@@ -32,12 +32,12 @@ v features
 
 `features` prints the app's starting points, its screens and their titles in each language, the analytics
 events and the error report fields. Check the affected screens in English and Brazilian Portuguese, light and dark, then the
-app's page: [Tastik](tastik.md) or [Capshug](capshug.md).
+app's page: [Tastik](tastik.md), [Capshug](capshug.md) or [Porcelain](porcelain.md).
 
 ## Local Android emulator
 
 For a remote device, follow [remote.md](remote.md) instead. With several emulators visible to ADB, set
-`TASTIK_MOBILE_SERIAL` or `CAPSHUG_MOBILE_SERIAL`. `v doctor`, then `v start`, installs a compatible
+`TASTIK_MOBILE_SERIAL`, `CAPSHUG_MOBILE_SERIAL` or `PORCELAIN_MOBILE_SERIAL`. `v doctor`, then `v start`, installs a compatible
 development client, forwards the port and starts Metro with local fixtures.
 
 Cold-start the client with the package name and launch URL it returns (`v status` repeats them): the
@@ -79,14 +79,14 @@ brings the usual samples back. They need the local client, so a build pointed at
 Expo's floating tools button covers the top right corner, where pages keep ⋯. Its menu hides it, under
 Tools button.
 
-They are in `apps/capshug/mobile/src/starting-points.ts`, and for Tastik in
+They are in `mobile/src/starting-points.ts` for Capshug and Porcelain, and for Tastik in
 `apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.
 A change that adds a flow, or a state that takes steps to reach, adds its starting point there. Keep steps
 and checks out of them: those belong in tests.
 
 ## Developer section
 
-Development builds use the local client and end Settings (`v open account`) with a Developer section.
+Tastik's and Capshug's development builds use the local client and end Settings (`v open account`) with a Developer section.
 It switches state in place, for a change in the middle of a flow:
 
 - **Subscription**: Free week, Yearly and Monthly show the plan, its date and Manage subscription in

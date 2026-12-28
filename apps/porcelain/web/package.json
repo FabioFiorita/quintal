@@ -1,0 +1,54 @@
+{
+  "name": "@porcelain/web",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    "./copy-button": "./src/ui/copy-button.tsx",
+    "./link-command": "./src/features/pairing/link-command.ts",
+    "./sample": "./src/features/sample/sample-embeds.tsx",
+    "./status-mark": "./src/ui/status-mark.tsx",
+    "./theme.css": "./src/theme.css"
+  },
+  "scripts": {
+    "dev": "vite",
+    "start:testing": "node --disable-warning=ExperimentalWarning testing/serve.ts",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "catalog:",
+    "@porcelain/client": "workspace:*",
+    "@porcelain/contracts": "workspace:*",
+    "@porcelain/i18n": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "cn": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@porcelain/daemon": "workspace:*",
+    "@quintal/api": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
+    "@tailwindcss/vite": "catalog:",
+    "@tanstack/router-plugin": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

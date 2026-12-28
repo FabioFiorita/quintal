@@ -1,0 +1,49 @@
+import { PorcelainClientProvider, type PorcelainClient } from "@porcelain/client";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import {
+  createRouter,
+  parseSearchWith,
+  RouterProvider,
+  stringifySearchWith,
+} from "@tanstack/react-router";
+import { LanguageProvider, useLanguageChoice } from "./language.tsx";
+import { useDocumentLanguage } from "./ui/hooks/use-document-language.ts";
+import { routeTree } from "./routeTree.gen.ts";
+import "./theme.css";
+
+const asWritten = (value: string) => value;
+
+const router = createRouter({
+  routeTree,
+  context: { linkRefused: false },
+  parseSearch: parseSearchWith(asWritten),
+  stringifySearch: stringifySearchWith(String),
+});
+
+declare module "@tanstack/react-router" {
+  interface Register {
+    router: typeof router;
+  }
+}
+
+export function PorcelainWeb({
+  client,
+  queries,
+  linkRefused,
+}: {
+  client: PorcelainClient;
+  queries: QueryClient;
+  linkRefused: boolean;
+}) {
+  const { locale } = useLanguageChoice();
+  useDocumentLanguage(locale);
+  return (
+    <LanguageProvider locale={locale}>
+      <PorcelainClientProvider value={client}>
+        <QueryClientProvider client={queries}>
+          <RouterProvider router={router} context={{ linkRefused }} />
+        </QueryClientProvider>
+      </PorcelainClientProvider>
+    </LanguageProvider>
+  );
+}

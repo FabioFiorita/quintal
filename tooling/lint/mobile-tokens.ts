@@ -42,12 +42,15 @@ function themeFont(source: string): Token | undefined {
     .split(",")[0]
     ?.trim()
     .replace(/^["']|["']$/g, "");
-  return font && family ? { value: family.replace(/ Variable$/, ""), line: font.line } : undefined;
+  if (!font || !family) return undefined;
+  // React Native calls the device's own font System.
+  const value = family === "-apple-system" ? "System" : family.replace(/ Variable$/, "");
+  return { value, line: font.line };
 }
 
 export function webTokens(source: string) {
   const nodes = parseStylesheet(source);
-  const light = declarations(children(nodes, /^:root$/));
+  const light = declarations(children(nodes, /^:root(?:,\s*\.light)?$/));
   const dark = new Map([...light, ...declarations(children(nodes, /^\.dark$/))]);
   return { light, dark, mappings: themeMappings(nodes) };
 }
@@ -58,7 +61,14 @@ export function mobileTokens(source: string) {
   const shared = declarations(root);
   const variant = (theme: string) =>
     new Map([...shared, ...declarations(children(root, new RegExp(`^@variant ${theme}$`)))]);
-  return { light: variant("light"), dark: variant("dark"), mappings: themeMappings(nodes) };
+  const light = variant("light");
+  const mappings = themeMappings(nodes);
+  // The shared base also maps the list colours, which a product without lists leaves undefined.
+  for (const [name, { value }] of mappings) {
+    const source = /^var\((--mark-[\w-]+)\)$/.exec(value)?.[1];
+    if (source && !light.has(source)) mappings.delete(name);
+  }
+  return { light, dark: variant("dark"), mappings };
 }
 
 export function hexColor(color: string): string {

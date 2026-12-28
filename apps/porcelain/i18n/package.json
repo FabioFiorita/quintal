@@ -1,0 +1,25 @@
+{
+  "name": "@porcelain/i18n",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./legal": "./src/legal.ts",
+    "./site": "./src/site.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "i18next-cli status"
+  },
+  "dependencies": {
+    "@quintal/i18n": "workspace:*",
+    "@quintal/landing": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "i18next": "catalog:"
+  },
+  "devDependencies": {
+    "i18next-cli": "catalog:",
+    "typescript": "catalog:"
+  }
+}

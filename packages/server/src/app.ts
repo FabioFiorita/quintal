@@ -22,29 +22,28 @@ import {
 import type { Env, Schema } from "hono";
 import { cors } from "hono/cors";
 
-export interface ServerAppDependencies extends AuthDependencies, SubscriptionsDependencies {
+export interface AccountAppDependencies extends AuthDependencies {
   reporting: ServerErrorReporting;
 }
 
-export interface ServerAppOptions {
+export interface ServerAppDependencies extends AccountAppDependencies, SubscriptionsDependencies {}
+
+interface AccountAppOptions {
   appVersion: AppVersionFile;
-  phoneApp: Parameters<typeof appleAppSiteAssociationRoute>[0];
   openToOldVersions?: readonly string[];
   origins?: readonly string[];
   exposedHeaders?: readonly string[];
 }
 
-export function serverApp<Bindings extends ServerAppDependencies, Pages extends Schema>(
+export interface ServerAppOptions extends AccountAppOptions {
+  phoneApp: Parameters<typeof appleAppSiteAssociationRoute>[0];
+}
+
+export function accountApp<Bindings extends AccountAppDependencies, Pages extends Schema>(
   site: OpenAPIHono<{ Bindings: Bindings }, Pages>,
-  {
-    appVersion,
-    phoneApp,
-    openToOldVersions = [],
-    origins = [],
-    exposedHeaders = [],
-  }: ServerAppOptions,
+  { appVersion, openToOldVersions = [], origins = [], exposedHeaders = [] }: AccountAppOptions,
 ) {
-  const app = site.route("/", appleAppSiteAssociationRoute(phoneApp)).basePath("/api");
+  const app = site.basePath("/api");
   app.use(
     cors({
       origin: [...origins],
@@ -62,13 +61,23 @@ export function serverApp<Bindings extends ServerAppDependencies, Pages extends 
   );
   app.use(
     requireAppVersion(appVersion, {
-      open: [...accountRecoveryPaths, ...openToOldVersions, revenueCatWebhookPath],
+      open: [...accountRecoveryPaths, ...openToOldVersions],
     }),
   );
   return app
     .onError(answerErrors((error, task, { env }) => reportRequestError(env.reporting, task, error)))
     .route("/", healthRoute(appVersion.version))
-    .route("/", authRoute)
+    .route("/", authRoute);
+}
+
+export function serverApp<Bindings extends ServerAppDependencies, Pages extends Schema>(
+  site: OpenAPIHono<{ Bindings: Bindings }, Pages>,
+  { phoneApp, openToOldVersions = [], ...options }: ServerAppOptions,
+) {
+  return accountApp(site.route("/", appleAppSiteAssociationRoute(phoneApp)), {
+    ...options,
+    openToOldVersions: [...openToOldVersions, revenueCatWebhookPath],
+  })
     .route("/", revenueCatWebhookRoute)
     .route("/", getSubscriptionRoute)
     .route("/", getSubscriptionManagementRoute);

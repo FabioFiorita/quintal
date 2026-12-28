@@ -15,7 +15,7 @@
     "typescript/no-deprecated": [
       "error",
       {
-        "allow": ["noWaitAfter"]
+        "allow": ["noWaitAfter", "execCommand"]
       }
     ],
     "eslint/no-empty": "error",
@@ -108,7 +108,11 @@
       }
     },
     {
-      "files": ["{apps/*,packages}/server/src/**/*.ts", "packages/*/src/server/**/*.ts"],
+      "files": [
+        "{apps/*,packages}/server/src/**/*.ts",
+        "apps/*/daemon/src/**/*.ts",
+        "packages/*/src/server/**/*.ts"
+      ],
       "rules": {
         "structure-rules/errors-in-one-call": "error"
       }
@@ -636,7 +640,7 @@
     },
     {
       "files": [
-        "apps/*/{mobile,web,desktop,site,i18n,server}/src/**/*.{ts,tsx,astro}",
+        "apps/*/{mobile,web,desktop,site,i18n,server,daemon}/src/**/*.{ts,tsx,astro}",
         "packages/*/src/**/*.{ts,tsx,astro}"
       ],
       "excludeFiles": ["**/*.spec.{ts,tsx}"],
@@ -698,7 +702,9 @@
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "import-boundaries/imports": "off",
+        "jsx-a11y/click-events-have-key-events": "off",
         "jsx-a11y/label-has-associated-control": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
         "product-rules/no-source-comments": "off",
         "typescript/no-duplicate-type-constituents": "off",
         "shadcn/no-arbitrary-values": "off",

@@ -19,6 +19,24 @@ interface MarkdownSection {
 
 const section = ({ title, lines }: MarkdownSection) => [`## ${title}`, "", ...lines, ""];
 
+const plansSection = (plans: PlansCopy, notes: readonly string[]) =>
+  section({
+    title: plans.title,
+    lines: [
+      `- ${plans.yearly.name}: ${plans.yearly.price}. ${plans.yearly.perMonth}. ${plans.yearly.badge}.`,
+      `- ${plans.monthly.name}: ${plans.monthly.price}. ${plans.monthly.note}.`,
+      "",
+      plans.includes.title,
+      "",
+      ...plans.includes.features.map((feature) => `- ${feature}`),
+      "",
+      `### ${plans.trial.title}`,
+      "",
+      ...plans.trial.steps.map((step) => `- ${step.when}: ${step.what}`),
+      ...notes.flatMap((line) => ["", line]),
+    ],
+  });
+
 export function homeMarkdown({
   origin,
   locale,
@@ -27,7 +45,7 @@ export function homeMarkdown({
   note,
   sections,
   plans,
-  planNotes,
+  planNotes = [],
   questions,
   closing = [],
   links,
@@ -38,8 +56,8 @@ export function homeMarkdown({
   actions: readonly LandingOffer[];
   note: string;
   sections: readonly MarkdownSection[];
-  plans: PlansCopy;
-  planNotes: readonly string[];
+  plans?: PlansCopy;
+  planNotes?: readonly string[];
   questions: readonly Question[];
   closing?: readonly MarkdownSection[];
   links: readonly { label: string; path: string }[];
@@ -59,22 +77,7 @@ export function homeMarkdown({
     note,
     "",
     ...sections.flatMap(section),
-    ...section({
-      title: plans.title,
-      lines: [
-        `- ${plans.yearly.name}: ${plans.yearly.price}. ${plans.yearly.perMonth}. ${plans.yearly.badge}.`,
-        `- ${plans.monthly.name}: ${plans.monthly.price}. ${plans.monthly.note}.`,
-        "",
-        plans.includes.title,
-        "",
-        ...plans.includes.features.map((feature) => `- ${feature}`),
-        "",
-        `### ${plans.trial.title}`,
-        "",
-        ...plans.trial.steps.map((step) => `- ${step.when}: ${step.what}`),
-        ...planNotes.flatMap((line) => ["", line]),
-      ],
-    }),
+    ...(plans ? plansSection(plans, planNotes) : []),
     `## ${translate("faq.title")}`,
     "",
     ...questions.flatMap((entry) => [`### ${entry.question}`, "", entry.answer, ""]),

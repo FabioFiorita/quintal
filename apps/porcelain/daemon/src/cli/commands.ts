@@ -1,0 +1,322 @@
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { parseArgs, type ParseArgsConfig } from "node:util";
+import {
+  addClaimsSchema,
+  addEvidenceSchema,
+  changeScopes,
+  changesSchema,
+  claimsSchema,
+  createProjectSchema,
+  deliveriesSchema,
+  evidenceListSchema,
+  explainerKinds,
+  explainerWriters,
+  explainerSummarySchema,
+  groupingSchema,
+  projectSchema,
+  saveExplainerSchema,
+  saveTopicSchema,
+  setChangeGroupsSchema,
+  topicDetailSchema,
+  topicSchema,
+} from "@porcelain/contracts";
+import qrcode from "qrcode";
+import { z } from "zod";
+import { connectUrl, SetupError } from "../config.ts";
+import { startDaemon } from "../start.ts";
+import { connect } from "./client.ts";
+
+const text = { type: "string" } as const;
+
+function parsed<const Options extends NonNullable<ParseArgsConfig["options"]>>(
+  args: readonly string[],
+  options: Options,
+) {
+  return parseArgs({ args: [...args], options, allowPositionals: true });
+}
+
+function needed(value: string | undefined, name: string) {
+  if (value === undefined) throw new SetupError(`${name} is missing.`);
+  return value;
+}
+
+function jsonIn(written: string, from: string): unknown {
+  try {
+    return JSON.parse(written);
+  } catch {
+    throw new SetupError(`${from} isn't JSON.`);
+  }
+}
+
+function listFrom(file: string, key: string) {
+  const content = jsonIn(readFileSync(file, "utf8"), file);
+  return Array.isArray(content) ? { [key]: content } : content;
+}
+
+const path = (chosen: string | undefined) => (chosen === undefined ? undefined : resolve(chosen));
+
+async function start(args: readonly string[]) {
+  const { values } = parsed(args, { host: text, port: text, "data-dir": text });
+  const { url, dataDir } = await startDaemon({
+    host: values.host,
+    port: values.port,
+    dataDir: values["data-dir"],
+  });
+  const { hostname: host, port } = new URL(url);
+  return { status: "running", url, host, port: Number(port), dataDir };
+}
+
+function addProject(args: readonly string[]) {
+  const { values, positionals } = parsed(args, { "sync-mode": text });
+  const [name, repoPath] = positionals;
+  const body = createProjectSchema.parse({
+    name: needed(name, "The project's name"),
+    repoPath: resolve(needed(repoPath, "The repository's path")),
+    syncMode: values["sync-mode"],
+  });
+  return connect().call(projectSchema, "POST", "/projects", body);
+}
+
+async function upsertTopic(args: readonly string[]) {
+  const { values } = parsed(args, {
+    project: text,
+    slug: text,
+    title: text,
+    worktree: text,
+    branch: text,
+    base: text,
+    pr: text,
+    "pr-url": text,
+    "t3-thread": text,
+    "codex-thread": text,
+    summary: text,
+  });
+  const daemon = connect();
+  const { id: projectId } = await daemon.project(needed(values.project, "--project"));
+  const thread = values["t3-thread"] ?? values["codex-thread"];
+  const body = saveTopicSchema.parse({
+    projectId,
+    slug: values.slug,
+    title: values.title,
+    summary: values.summary,
+    worktreePath: path(values.worktree),
+    branch: values.branch,
+    baseRef: values.base,
+    prNumber: values.pr === undefined ? undefined : Number(values.pr),
+    prUrl: values["pr-url"],
+    agentTarget: thread && {
+      kind: values["t3-thread"] === undefined ? "codex" : "t3",
+      threadId: thread,
+    },
+  });
+  return daemon.call(topicSchema, "POST", "/topics", body);
+}
+
+async function setExplainer(args: readonly string[]) {
+  const { values } = parsed(args, {
+    topic: text,
+    file: text,
+    "asset-dir": text,
+    title: text,
+    kind: { type: "string", default: explainerKinds[0] },
+    by: { type: "string", default: explainerWriters[0] },
+  });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const body = saveExplainerSchema.parse({
+    title: values.title,
+    htmlPath: path(needed(values.file, "--file")),
+    assetDir: path(values["asset-dir"]),
+    writtenBy: values.by,
+  });
+  const kind = z.enum(explainerKinds).parse(values.kind);
+  return daemon.call(explainerSummarySchema, "PUT", `/topics/${id}/explainer/${kind}`, body);
+}
+
+async function addClaim(args: readonly string[]) {
+  const { values } = parsed(args, {
+    topic: text,
+    id: text,
+    title: text,
+    statement: text,
+    citations: text,
+    "from-json": text,
+  });
+  const { "from-json": file, id: claimId, title, statement, citations } = values;
+  const one = {
+    id: claimId,
+    title,
+    statement,
+    citations: jsonIn(citations ?? "[]", "--citations"),
+  };
+  const body = addClaimsSchema.parse(file ? listFrom(file, "claims") : { claims: [one] });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  return daemon.call(claimsSchema, "POST", `/topics/${id}/claims`, body);
+}
+
+async function addEvidence(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text, "from-json": text });
+  const file = needed(values["from-json"], "--from-json");
+  const { evidence } = addEvidenceSchema.parse(listFrom(file, "evidence"));
+  const from = (media: (typeof evidence)[number]["before"]) =>
+    media && {
+      ...media,
+      path: resolve(dirname(file), media.path),
+      posterPath: media.posterPath && resolve(dirname(file), media.posterPath),
+    };
+  const body = {
+    evidence: evidence.map((item) => ({
+      ...item,
+      before: from(item.before),
+      after: from(item.after),
+    })),
+  };
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  return daemon.call(evidenceListSchema, "POST", `/topics/${id}/evidence`, body);
+}
+
+async function setGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text, "from-json": text });
+  const file = needed(values["from-json"], "--from-json");
+  const body = setChangeGroupsSchema.parse(listFrom(file, "groups"));
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  return daemon.call(groupingSchema, "PUT", `/topics/${id}/changes/groups`, body);
+}
+
+async function generateGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text, again: { type: "boolean", default: false } });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { again } = values;
+  return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
+}
+
+async function showGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { files, related } = await daemon.call(changesSchema, "GET", `/topics/${id}/changes`);
+  if (related === null) return { groups: [], other: files.map(({ path: file }) => file) };
+  const supports = new Set(files.filter((file) => file.supporting).map((file) => file.path));
+  const groups = related.groups.map(({ core, repeats, sections, evidence, ...group }) => {
+    const named = new Set(sections.flatMap((section) => [...section.core, ...section.repeats]));
+    const supporting = [...core, ...repeats].filter((file) => supports.has(file));
+    const own = (file: string) => !named.has(file) && !supports.has(file);
+    return {
+      ...group,
+      files: new Set([...core, ...repeats]).size,
+      supportingFiles: supporting.length,
+      core: core.filter(own),
+      repeats: repeats.filter(own),
+      sections,
+      supporting,
+      evidence,
+    };
+  });
+  return { ...related, groups };
+}
+
+async function resetReview(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const changes = `/topics/${id}/changes`;
+  let reset = 0;
+  for (const scope of changeScopes) {
+    const { files } = await daemon.call(changesSchema, "GET", `${changes}?scope=${scope}`);
+    if (files.length === 0) continue;
+    const marks = files.map(({ path: file, fingerprint }) => ({ path: file, fingerprint }));
+    const body = { scope, reviewed: false, files: marks };
+    await daemon.call(z.undefined(), "PUT", `${changes}/reviewed`, body);
+    reset += files.filter(({ reviewed }) => reviewed).length;
+  }
+  return { reset };
+}
+
+const removes = (part: "claims" | "evidence") => async (args: readonly string[]) => {
+  const { values, positionals } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const removed = needed(positionals[0], "The id to remove");
+  await daemon.call(z.undefined(), "DELETE", `/topics/${id}/${part}/${removed}`);
+  return { removed };
+};
+
+async function listDecisions(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { claims } = await daemon.call(topicDetailSchema, "GET", `/topics/${id}`);
+  const { deliveries } = await daemon.call(deliveriesSchema, "GET", `/topics/${id}/deliveries`);
+  return {
+    decisions: claims.flatMap(({ id: claimId, title, decision }) =>
+      decision ? [{ claimId, title, ...decision }] : [],
+    ),
+    messages: deliveries.map(({ copyText, status, createdAt }) => ({
+      createdAt,
+      status,
+      text: copyText,
+    })),
+  };
+}
+
+function showToken() {
+  const { url, token } = connect();
+  return { token, url, connectUrl: connectUrl(url, token) };
+}
+
+async function showCode() {
+  const { url, token } = connect();
+  const code = await qrcode.toString(connectUrl(url, token), { type: "terminal", small: true });
+  const { hostname } = new URL(url);
+  const reach = ["127.0.0.1", "localhost"].includes(hostname)
+    ? "Only this machine can open this address. Start the daemon with --host and its Tailscale address first."
+    : "Scan it in Porcelain on a phone or tablet that is on the same Tailscale network.";
+  return `${code}\n${url}\n${reach}`;
+}
+
+interface Command {
+  usage: string;
+  run: (args: readonly string[]) => unknown;
+}
+
+export const commands: Readonly<Record<string, Command>> = {
+  "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
+  "project add": {
+    usage: "<name> <repoPath> [--sync-mode local_only|synced]",
+    run: addProject,
+  },
+  "topic upsert": {
+    usage:
+      "--project <id|name> --slug <slug> [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>] [--summary <text>]",
+    run: upsertTopic,
+  },
+  "explainer set": {
+    usage:
+      "--topic <id|slug> --file <index.html> [--asset-dir <dir>] [--title <title>] [--kind explainer|walkthrough] [--by builder|reader]",
+    run: setExplainer,
+  },
+  "claim add": {
+    usage:
+      "--topic <id|slug> (--title <title> --statement <text> [--id <id>] [--citations <json>] | --from-json <file>)",
+    run: addClaim,
+  },
+  "claim remove": { usage: "<claimId> --topic <id|slug>", run: removes("claims") },
+  "evidence add": { usage: "--topic <id|slug> --from-json <file>", run: addEvidence },
+  "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
+  "groups set": {
+    usage:
+      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], sections: [{title, summary, core: [paths], repeats: [paths]}], supporting: [paths], evidence: [ids]}]>",
+    run: setGroups,
+  },
+  "groups show": { usage: "--topic <id|slug>", run: showGroups },
+  "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
+  "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
+  "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
+  phone: { usage: "", run: showCode },
+  token: { usage: "", run: showToken },
+};

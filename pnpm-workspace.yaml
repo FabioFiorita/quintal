@@ -13,6 +13,8 @@ catalog:
   "@better-auth/expo": 1.7.31
   "@fontsource-variable/figtree": 5.3.1
   "@fontsource-variable/outfit": 5.3.1
+  "@fontsource-variable/schibsted-grotesk": 5.3.1
+  "@hono/node-server": 2.1.13
   "@hono/zod-openapi": 1.6.4
   "@octokit/request": 10.0.19
   "@remotion/cli": 4.0.551
@@ -58,7 +60,11 @@ catalog:
   expo-glass-effect: 58.0.6
   "@expo/ui": 58.2.0
   "@expo-google-fonts/figtree": 0.4.1
+  "@expo-google-fonts/jetbrains-mono": 0.4.1
   "@expo-google-fonts/outfit": 0.4.3
+  "@expo-google-fonts/schibsted-grotesk": 0.4.2
+  expo-build-properties: 58.0.12
+  expo-camera: 58.0.15
   expo-clipboard: 58.0.4
   expo-document-picker: 58.0.5
   expo-file-system: 58.0.18
@@ -95,6 +101,7 @@ catalog:
   react-native-safe-area-context: 5.11.1
   react-native-screens: 4.31.0
   react-native-svg: 15.16.0
+  react-native-webview: 14.0.1
   react-native-worklets: 0.13.3
   hono: 5.0.3
   i18next: 27.2.16
@@ -128,6 +135,7 @@ catalog:
   remotion: 4.0.551
   semver: 7.8.6
   "@types/semver": 7.8.0
+  shiki: 4.8.2
 
 minimumReleaseAge: 1440
 

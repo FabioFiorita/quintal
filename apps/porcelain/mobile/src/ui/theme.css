@@ -1,0 +1,123 @@
+@import "@quintal/ui/mobile/base.css";
+@source "../**/*.{ts,tsx}";
+
+@layer theme {
+  :root {
+    --radius: 10px;
+
+    @variant light {
+      --background: #efedea;
+      --foreground: #262422;
+      --card: #fbfaf9;
+      --primary: #262422;
+      --primary-foreground: #fbfaf9;
+      --selected: #262422;
+      --muted: #f4f2f0;
+      --muted-foreground: #67625c;
+      --destructive: #a4492f;
+      --border: #e4e1dc;
+      --input: #cfcac3;
+      --paper: #fbfaf9;
+      --raised: #ffffff;
+      --sunk: #f4f2f0;
+      --pick: rgb(60 50 40 / 0.085);
+      --edge: #cfcac3;
+      --groove: #dbd7d1;
+      --celadon: #4f9d88;
+      --celadon-ink: #25685a;
+      --celadon-soft: #e2efea;
+      --celadon-mark: #cbe5dc;
+      --amber: #cf9126;
+      --amber-ink: #835007;
+      --amber-soft: #f9edd5;
+      --amber-mark: #f6dfae;
+      --added: #56702c;
+      --added-soft: #edf2df;
+      --added-mark: #d3dfb5;
+      --removed: #a4492f;
+      --removed-soft: #fae9e3;
+      --removed-mark: #f0cbbe;
+      --syntax-keyword: #83497a;
+      --syntax-string: #7a5a1c;
+      --syntax-function: #3b5f86;
+      --syntax-constant: #93502f;
+      --syntax-comment: #736c64;
+    }
+
+    @variant dark {
+      --background: #161412;
+      --foreground: #f0ece5;
+      --card: #1e1b19;
+      --primary: #f0ece5;
+      --primary-foreground: #1e1b19;
+      --selected: #f0ece5;
+      --muted: #191715;
+      --muted-foreground: #aaa299;
+      --destructive: #e79c86;
+      --border: #332e2a;
+      --input: #4b453f;
+      --paper: #1e1b19;
+      --raised: #282421;
+      --sunk: #191715;
+      --pick: rgb(255 240 220 / 0.095);
+      --edge: #4b453f;
+      --groove: #3a342f;
+      --celadon: #7fc2ae;
+      --celadon-ink: #9bd3c2;
+      --celadon-soft: #20322c;
+      --celadon-mark: #274a40;
+      --amber: #dba84e;
+      --amber-ink: #ecc27a;
+      --amber-soft: #37291a;
+      --amber-mark: #553d1b;
+      --added: #b4cb8b;
+      --added-soft: #25291c;
+      --added-mark: #465130;
+      --removed: #e79c86;
+      --removed-soft: #33221d;
+      --removed-mark: #633a2f;
+      --syntax-keyword: #d6a5cc;
+      --syntax-string: #dcc08a;
+      --syntax-function: #a5c4e4;
+      --syntax-constant: #e3ab8c;
+      --syntax-comment: #968e84;
+    }
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-raised: var(--raised);
+  --color-sunk: var(--sunk);
+  --color-pick: var(--pick);
+  --color-edge: var(--edge);
+  --color-groove: var(--groove);
+  --color-celadon: var(--celadon);
+  --color-celadon-ink: var(--celadon-ink);
+  --color-celadon-soft: var(--celadon-soft);
+  --color-celadon-mark: var(--celadon-mark);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-amber-mark: var(--amber-mark);
+  --color-added: var(--added);
+  --color-added-soft: var(--added-soft);
+  --color-added-mark: var(--added-mark);
+  --color-removed: var(--removed);
+  --color-removed-soft: var(--removed-soft);
+  --color-removed-mark: var(--removed-mark);
+  --color-syntax-keyword: var(--syntax-keyword);
+  --color-syntax-string: var(--syntax-string);
+  --color-syntax-function: var(--syntax-function);
+  --color-syntax-constant: var(--syntax-constant);
+  --color-syntax-comment: var(--syntax-comment);
+  --radius-2xl: calc(var(--radius) * 1.2);
+  --radius-3xl: calc(var(--radius) * 1.2);
+  --radius-4xl: calc(var(--radius) * 0.7);
+}
+
+@theme {
+  --font-sans: "System";
+  --font-heading: "Schibsted Grotesk";
+  --font-mono: "JetBrains Mono";
+}

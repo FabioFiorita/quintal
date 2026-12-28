@@ -1,0 +1,93 @@
+import "../ui/theme.css";
+import { PorcelainClientProvider, useLiveUpdates } from "@porcelain/client";
+import { pickLocale } from "@quintal/i18n/locales";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useLocales } from "expo-localization";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { Sidebar } from "../features/home/sidebar.tsx";
+import { useConnection, useLook, type Connection } from "../kept.ts";
+import { LanguageProvider, useLanguage } from "../language.ts";
+import { clientFor, queries } from "../machine.ts";
+import {
+  AppRoot,
+  Beside,
+  refetchWhenAppReturns,
+  useStackOptions,
+  useTheme,
+  useWhenReady,
+  useWideScreen,
+} from "../ui/index.ts";
+
+export const unstable_settings = { anchor: "index" };
+
+void SplashScreen.preventAutoHideAsync();
+refetchWhenAppReturns();
+
+const nowhere: Connection = { address: "http://localhost", token: "" };
+
+export default function RootLayout() {
+  const connection = useConnection();
+  const look = useLook();
+  const device = useLocales().map(({ languageTag }) => languageTag);
+  const ready = connection !== undefined && look !== undefined;
+  useTheme(look?.theme);
+  useWhenReady(ready ? "ready" : undefined, () => SplashScreen.hide());
+  if (!ready) return null;
+  const locale = look.language === "system" ? pickLocale(device) : look.language;
+  return (
+    <LanguageProvider locale={locale}>
+      <QueryClientProvider client={queries}>
+        <AppRoot>
+          <PorcelainClientProvider value={clientFor(connection ?? nowhere)}>
+            <Screens connected={connection !== null} />
+          </PorcelainClientProvider>
+        </AppRoot>
+      </QueryClientProvider>
+    </LanguageProvider>
+  );
+}
+
+function Screens({ connected }: { connected: boolean }) {
+  const { t } = useLanguage();
+  const wide = useWideScreen();
+  const options = useStackOptions();
+  const plain = { headerLargeTitleEnabled: false } as const;
+  return (
+    <>
+      {connected ? <LiveUpdates /> : null}
+      <Beside side={connected && wide ? <Sidebar /> : null}>
+        <Stack screenOptions={{ ...options, animation: wide ? "none" : "default" }}>
+          <Stack.Screen
+            name="index"
+            options={
+              connected
+                ? { title: t("sidebar.title"), headerShown: !wide }
+                : { ...plain, title: "" }
+            }
+          />
+          <Stack.Protected guard={connected}>
+            <Stack.Screen
+              name="topics/[topicId]/index"
+              options={{ ...plain, title: "", headerBackVisible: !wide }}
+            />
+            <Stack.Screen
+              name="topics/[topicId]/proof"
+              options={{ ...plain, title: t("proof.title") }}
+            />
+            <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!connected}>
+            <Stack.Screen name="scan" options={{ ...plain, title: t("phone.scan") }} />
+          </Stack.Protected>
+          <Stack.Screen name="start/[name]" options={{ ...plain, title: "", animation: "none" }} />
+        </Stack>
+      </Beside>
+    </>
+  );
+}
+
+function LiveUpdates() {
+  useLiveUpdates(queries);
+  return null;
+}

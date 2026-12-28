@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 export const appParts = [
   "contracts",
   "server",
+  "daemon",
   "client",
   "i18n",
   "web",

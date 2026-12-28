@@ -1,0 +1,27 @@
+{
+  "appId": "com.fabiofiorita.porcelain.v2",
+  "productName": "Porcelain 2",
+  "copyright": "Copyright © Fábio Fiorita",
+  "directories": { "app": "dist/app", "output": "dist/packages", "buildResources": "build" },
+  "files": ["**/*"],
+  "asar": true,
+  "protocols": [{ "name": "Porcelain 2", "schemes": ["porcelain-v2"] }],
+  "publish": null,
+  "linux": {
+    "target": ["AppImage"],
+    "artifactName": "Porcelain-2-${version}.${ext}",
+    "category": "Development",
+    "executableName": "porcelain-v2",
+    "icon": "build/icon.png"
+  },
+  "mac": {
+    "target": [{ "target": "dmg", "arch": ["arm64"] }],
+    "category": "public.app-category.developer-tools",
+    "identity": "-",
+    "hardenedRuntime": true,
+    "gatekeeperAssess": false,
+    "entitlements": "build/entitlements.mac.plist",
+    "entitlementsInherit": "build/entitlements.mac.plist",
+    "icon": "build/icon.png"
+  }
+}
