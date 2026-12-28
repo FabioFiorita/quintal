@@ -10,8 +10,6 @@ export interface CitedLines {
 export const isCited = (cited: CitedLines | undefined, line: number | null) =>
   cited !== undefined && line !== null && line >= cited.startLine && line <= cited.endLine;
 
-export const center = (element: HTMLElement | null) => element?.scrollIntoView({ block: "center" });
-
 export function CitationNote({ note, tone }: Pick<CitedLines, "note" | "tone">) {
   if (note === "") return null;
   return (

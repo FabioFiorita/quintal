@@ -1,6 +1,7 @@
 import type { ClaimStatus } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
+import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -18,14 +19,15 @@ export function Banner({
 }) {
   const { t } = useLanguage();
   const { place, closeProof } = usePlace();
+  const beside = useTwoPanes();
   return (
     <div
       role="group"
       aria-label={t("proof.why")}
       className="flex min-h-11 shrink-0 items-center gap-2 border-b bg-raised px-3 py-1.5 wide:px-4"
     >
-      {place.proof ? (
-        <IconButton label={t("app.back")} onClick={closeProof} className="-ml-1 wide:hidden">
+      {place.proof && !beside ? (
+        <IconButton label={t("app.back")} onClick={closeProof} className="-ml-1">
           <ChevronLeftIcon />
         </IconButton>
       ) : null}

@@ -1,6 +1,7 @@
 import { linesOf, type MediaSide } from "@porcelain/contracts/rules";
 import { Fragment, useState } from "react";
-import { center, CitationNote, isCited, type CitedLines } from "./citation.tsx";
+import { center } from "../reveal.ts";
+import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
 import type { Token } from "./highlight.ts";
 import { CodeLine, type LineTone } from "./line.tsx";
 import {

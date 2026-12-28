@@ -57,7 +57,7 @@ Code moves to `packages/` once a second product needs it.
 | `@quintal/email`          | Account email, such as password resets. Production sends it through Resend.                |
 | `@quintal/import`         | Bringing people's data over from the old Swift apps.                                       |
 | `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
-| `@quintal/landing`        | The parts both marketing sites are built from.                                             |
+| `@quintal/landing`        | The parts the marketing sites are built from.                                              |
 | `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                                  |
 | `@quintal/onboarding`     | The first-run flow on web and phone.                                                       |
 | `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |

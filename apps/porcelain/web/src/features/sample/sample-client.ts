@@ -1,5 +1,16 @@
 import { createPorcelainClient, type PorcelainClient } from "@porcelain/client";
-import type { Changes, Citation, Claim, Delivery, Project, Topic } from "@porcelain/contracts";
+import {
+  protocolVersion,
+  type Changes,
+  type Citation,
+  type Claim,
+  type CommitDetail,
+  type Delivery,
+  type HistoryAnswer,
+  type Project,
+  type Topic,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { daemonAddress } from "@/connection.ts";
 import type { useLanguage } from "@/language.tsx";
 import { filesIn, knownLines, parsePatch } from "@/ui/code/patch.pure.ts";
@@ -8,13 +19,20 @@ import patch from "./teahouse.patch?raw";
 export const sampleTopicId = "sample";
 export const falseClaimId = "once";
 
+export interface SampleAdditions extends Pick<TopicDetail, "explainers" | "evidence"> {
+  readonly earlier: readonly Pick<CommitDetail, "commit" | "patch">[];
+  readonly history: readonly HistoryAnswer[];
+}
+
+const nothingMore: SampleAdditions = { explainers: [], evidence: [], earlier: [], history: [] };
+
 type Translate = ReturnType<typeof useLanguage>["t"];
 
 const headSha = "4e1c0a7d52b9";
 const baseSha = "b7f20c91e6a3";
 const at = "2026-01-05T12:00:00.000Z";
 
-const project: Project = {
+const teahouse: Project = {
   id: "teahouse",
   name: "Corner Teahouse",
   repoPath: "~/code/teahouse",
@@ -26,25 +44,47 @@ const project: Project = {
   updatedAt: at,
 };
 
-const files = parsePatch(patch).map(({ path, hunks }) => {
-  const rows = hunks.flatMap((hunk) => hunk.rows);
-  const count = (kind: "added" | "removed") => rows.filter((row) => row.kind === kind).length;
-  const isNew = rows.every(({ kind }) => kind === "added");
-  return {
-    file: {
-      path,
-      oldPath: null,
-      status: isNew ? ("added" as const) : ("modified" as const),
-      additions: count("added"),
-      deletions: count("removed"),
-      binary: false,
-      fingerprint: path,
-      reviewed: false,
-    },
-    patch: filesIn(patch).find((part) => part.includes(` b/${path}\n`)) ?? "",
-    before: isNew ? null : knownLines(hunks, "before"),
-    after: knownLines(hunks, "after"),
-  };
+const filesOf = (text: string) =>
+  parsePatch(text).map(({ path, hunks }) => {
+    const rows = hunks.flatMap((hunk) => hunk.rows);
+    const count = (kind: "added" | "removed") => rows.filter((row) => row.kind === kind).length;
+    const isNew = rows.every(({ kind }) => kind === "added");
+    return {
+      file: {
+        path,
+        oldPath: null,
+        status: isNew ? ("added" as const) : ("modified" as const),
+        additions: count("added"),
+        deletions: count("removed"),
+        binary: false,
+      },
+      patch: filesIn(text).find((part) => part.includes(` b/${path}\n`)) ?? "",
+      before: isNew ? null : knownLines(hunks, "before"),
+      after: knownLines(hunks, "after"),
+    };
+  });
+
+const files = filesOf(patch).map(({ file, ...rest }) => ({
+  ...rest,
+  file: { ...file, fingerprint: file.path, reviewed: false },
+}));
+
+const commitOf = ({ commit, patch: text }: SampleAdditions["earlier"][number]): CommitDetail => ({
+  commit,
+  patch: text,
+  files: filesOf(text).map(({ file }) => file),
+  tooLarge: false,
+});
+
+const change = commitOf({
+  commit: {
+    sha: headSha,
+    author: "Coding agent",
+    authoredAt: at,
+    subject: "Refund an order only once",
+    body: "",
+  },
+  patch,
 });
 
 const cite = (path: string, startLine: number, endLine: number, note: string): Citation => ({
@@ -116,10 +156,12 @@ function claimsIn(t: Translate): Claim[] {
   ];
 }
 
-export function createSampleClient(t: Translate): PorcelainClient {
+export function createSampleClient(t: Translate, additions = nothingMore): PorcelainClient {
+  const { explainers, evidence } = additions;
+  const commits = [change, ...additions.earlier.map(commitOf)];
   const topic: Topic = {
     id: sampleTopicId,
-    projectId: project.id,
+    projectId: teahouse.id,
     slug: "refund-once",
     title: t("sample.title"),
     summary: t("sample.summary"),
@@ -137,6 +179,8 @@ export function createSampleClient(t: Translate): PorcelainClient {
     createdAt: at,
     updatedAt: at,
   };
+  let project = teahouse;
+  let history = [...additions.history];
   let claims = claimsIn(t);
   let deliveries: Delivery[] = [];
   const reviewed = new Set<string>();
@@ -169,8 +213,46 @@ export function createSampleClient(t: Translate): PorcelainClient {
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [project] }),
-    topic: async () => ({ topic, project, explainers: [], claims, evidence: [] }),
+    topic: async () => ({ topic, project, explainers, claims, evidence }),
     media: async () => "",
+    machine: async () => ({
+      id: "sample",
+      name: t("sample.machine"),
+      protocolVersion,
+      tools: {
+        claude: { version: "2.1.0", signedIn: true },
+        codex: { version: null, signedIn: false },
+      },
+      cloud: false,
+    }),
+    updateProject: async (_projectId, { syncMode }) => {
+      project = { ...project, syncMode: syncMode ?? project.syncMode };
+      return project;
+    },
+    log: async () => ({ commits: commits.map(({ commit }) => commit), hasMore: false }),
+    commitDetail: async (_topicId, sha) =>
+      commits.find(({ commit }) => commit.sha.startsWith(sha))!,
+    history: async () => ({ history }),
+    askHistory: async (_topicId, asked) => {
+      const answer: HistoryAnswer = {
+        ...asked,
+        id: String(history.length),
+        topicId: sampleTopicId,
+        headSha,
+        answer: null,
+        citations: commits.map(({ commit: { body: _body, ...commit } }) => ({
+          ...commit,
+          kind: "commit" as const,
+          mark: commit.sha,
+          note: "",
+        })),
+        answeredBy: null,
+        problem: null,
+        askedAt: new Date().toISOString(),
+      };
+      history = [answer, ...history];
+      return answer;
+    },
     recheck: async (_topicId, claimIds = []) => ({
       results: claimIds.map((id) => ({ claim: check(id), checkedBy: null, problem: null })),
     }),

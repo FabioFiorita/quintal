@@ -1,12 +1,10 @@
 import { useTopic } from "@porcelain/client";
 import type { Claim } from "@porcelain/contracts";
 import type { TranslationKey } from "@porcelain/i18n";
-import { Link } from "@tanstack/react-router";
+import { use, type ReactNode } from "react";
+import { Embedded } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
-import { Button } from "@/ui/button.tsx";
-import { ArrowRightIcon } from "@/ui/icons.ts";
 import { StatusMark } from "@/ui/status-mark.tsx";
-import { useIntroduced } from "../welcome/introduced.ts";
 import { falseClaimId, sampleTopicId } from "./sample-client.ts";
 
 type Moment = "read" | "doubt" | "approved" | "decided";
@@ -25,13 +23,12 @@ const marks = {
   decided: "proven",
 } as const satisfies Record<Moment, Claim["status"]>;
 
-export function Guide() {
+export function Guide({ action }: { action: (done: boolean) => ReactNode }) {
   const { t } = useLanguage();
-  const [, setIntroduced] = useIntroduced();
+  const Heading = use(Embedded) ? "h2" : "h1";
   const { data: detail } = useTopic(sampleTopicId);
   const moment = momentOf(detail?.claims.find(({ id }) => id === falseClaimId));
   const { title, body } = words[moment];
-  const done = moment === "decided";
   return (
     <section
       aria-label={t("guide.label")}
@@ -40,21 +37,13 @@ export function Guide() {
       <StatusMark
         key={moment}
         mark={marks[moment]}
-        className="size-5 animate-pop self-start mt-0.5"
+        className="mt-0.5 size-5 animate-pop self-start"
       />
       <div role="status" key={title} className="min-w-0 flex-1 animate-arrive">
-        <h1 className="font-heading text-base font-semibold">{t(title)}</h1>
+        <Heading className="font-heading text-base font-semibold">{t(title)}</Heading>
         <p className="text-sm text-pretty text-muted-foreground">{t(body)}</p>
       </div>
-      <Button
-        variant={done ? "default" : "ghost"}
-        render={<Link to="/welcome" />}
-        onClick={() => setIntroduced("yes")}
-        className={done ? "max-wide:w-full" : "text-muted-foreground max-wide:hidden"}
-      >
-        {t(done ? "guide.next" : "guide.skip")}
-        <ArrowRightIcon aria-hidden="true" />
-      </Button>
+      {action(moment === "decided")}
     </section>
   );
 }

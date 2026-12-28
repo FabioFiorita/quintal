@@ -1,9 +1,9 @@
 import { useBeingChecked, useCheckProblem, useDecide, useRecheck } from "@porcelain/client";
 import type { Claim, TopicDetail } from "@porcelain/contracts";
-import { useMediaQuery } from "@quintal/ui/web";
 import { useState } from "react";
 import { countOf, useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
+import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -27,7 +27,7 @@ const kept: Record<Filter, (claim: Claim) => boolean> = {
 export function ClaimsPane({ detail: { topic, claims } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place, pick } = usePlace();
-  const wide = useMediaQuery("(min-width: 900px)");
+  const wide = useTwoPanes();
   const [filter, setFilter] = useState<Filter>("all");
   const [reply, setReply] = useState<{ claimId: string; choice: Reply }>();
   const checking = useBeingChecked(topic.id);
@@ -135,11 +135,11 @@ function Summary({ claims }: { claims: readonly Claim[] }) {
   const doubts = countOf(claims, "doubt");
   return (
     <div className="shrink-0 px-4 pt-4 pb-3 wide:px-5">
-      <div className="flex h-7 items-center gap-3">
+      <div className="flex min-h-7 items-center gap-3">
         <p className="font-heading text-xl font-semibold" data-testid="left">
           {words}
         </p>
-        {doubts > 0 ? <p className="text-amber-ink">{counts.doubts(doubts)}</p> : null}
+        {doubts > 0 ? <p className="shrink-0 text-amber-ink">{counts.doubts(doubts)}</p> : null}
         {waiting.length > 1 ? (
           <Button
             compact

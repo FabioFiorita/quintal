@@ -1,6 +1,6 @@
 import { useMedia } from "@porcelain/client";
 import type { Evidence, TopicDetail } from "@porcelain/contracts";
-import { useMediaQuery } from "@quintal/ui/web";
+import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { TimerIcon } from "@/ui/icons.ts";
@@ -11,7 +11,7 @@ import { evidenceMedia } from "./media.ts";
 export function EvidencePane({ detail: { topic, evidence } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place, show } = usePlace();
-  const wide = useMediaQuery("(min-width: 900px)");
+  const wide = useTwoPanes();
   const { data: ticket } = useMedia(topic.id);
   const selected = place.evidence ?? (wide ? evidence[0]?.id : undefined);
   const groups = Map.groupBy(evidence, ({ groupTitle }) => groupTitle);
@@ -62,7 +62,7 @@ function Thumbnail({ item, ticket }: { item: Evidence; ticket: string | undefine
     );
   }
   const side = item.after ? "after" : "before";
-  const picture = ticket && evidenceMedia(ticket, item, side)?.still;
+  const picture = ticket === undefined ? undefined : evidenceMedia(ticket, item, side)?.still;
   return picture ? (
     <img
       src={picture}

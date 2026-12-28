@@ -3,7 +3,10 @@ import { getRouteApi } from "@tanstack/react-router";
 import { z } from "zod";
 import type { View } from "./views.ts";
 
-const text = z.string().min(1).optional().catch(undefined);
+const text = z
+  .union([z.string().min(1), z.number().transform(String)])
+  .optional()
+  .catch(undefined);
 const line = z.coerce.number().int().min(1).optional().catch(undefined);
 
 export const placeSchema = z.object({

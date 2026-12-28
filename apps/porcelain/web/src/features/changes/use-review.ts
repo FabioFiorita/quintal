@@ -1,13 +1,13 @@
 import { useChanges, useReviewFiles } from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
-import { useMediaQuery } from "@quintal/ui/web";
+import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { arrange, nextToReview, orders, shownFiles } from "./arrange.ts";
 
 export function useReview() {
   const { topicId, place, show, pick, closeProof } = usePlace();
-  const wide = useMediaQuery("(min-width: 900px)");
+  const wide = useTwoPanes();
   const scope = place.scope ?? "topic";
   const [order, setOrder] = useKept("porcelain.changes", orders);
   const [shown, setShown] = useKept("porcelain.changes.shown", shownFiles);

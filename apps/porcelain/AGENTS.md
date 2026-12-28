@@ -35,6 +35,12 @@ and the decisions go back to the agent that built the change.
 - **A first visit starts with a [sample review](web/src/features/sample/sample-client.ts)** that needs no machine: the
   topic page with a client that answers from memory, and one false claim to catch. A machine that has projects
   skips it.
+- **The [site](site/src/components/home.astro) shows the real app.** Its hero and panes are the sample review from
+  [`@porcelain/web/sample`](web/src/features/sample/sample-embeds.tsx), with the site's own explainer, recordings and
+  earlier commits added, so a change to a pane also changes the site. Inside the site, a pane must not scroll the page,
+  answer keys pressed outside it or call a daemon.
+- **The site has no address yet.** `porcelain.fabiofiorita.com` still shows the first Porcelain, so the site's
+  `wrangler.jsonc` has no route and there is no deploy script. Fábio approves the change of address.
 - **Phase 2 is the Mac app.** Its setting for the Mac's own daemon has three modes: **Off**, where the Mac only views
   other machines (the default), **While the app is open**, and **Always on**, a background service that starts with
   the Mac.

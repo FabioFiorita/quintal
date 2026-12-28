@@ -56,11 +56,6 @@ export function ProjectSync({
 }
 
 function SyncChoice({ project, topicId }: { project: Project; topicId: string | undefined }) {
-  const { t } = useLanguage();
-  const update = useUpdateProject(project.id);
-  const { data: machine } = useMachine();
-  const machineName = machine?.name ?? "Porcelain";
-  const synced = project.syncMode === "synced";
   return (
     <>
       <DialogHeader>
@@ -69,6 +64,25 @@ function SyncChoice({ project, topicId }: { project: Project; topicId: string | 
           {project.repoPath}
         </DialogDescription>
       </DialogHeader>
+      <KeepChoice project={project} topicId={topicId} />
+    </>
+  );
+}
+
+export function KeepChoice({
+  project,
+  topicId,
+}: {
+  project: Project;
+  topicId: string | undefined;
+}) {
+  const { t } = useLanguage();
+  const update = useUpdateProject(project.id);
+  const { data: machine } = useMachine();
+  const machineName = machine?.name ?? "Porcelain";
+  const synced = project.syncMode === "synced";
+  return (
+    <>
       <ChoiceCards<SyncMode>
         label={t("sync.choose")}
         value={

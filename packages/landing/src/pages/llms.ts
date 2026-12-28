@@ -7,6 +7,12 @@ interface PlanPrices {
   monthly: string;
 }
 
+function plansLine(pricing: (locale: Locale) => PlanPrices, freeWeek: string) {
+  const usd = pricing("en");
+  const brl = pricing("pt-BR");
+  return `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil), with ${freeWeek}, or ${usd.monthly} a month (${brl.monthly} in Brazil).`;
+}
+
 export function llmsText<Page extends string>({
   origin,
   name,
@@ -20,13 +26,11 @@ export function llmsText<Page extends string>({
   name: string;
   translator: (locale: Locale) => (key: "meta.title" | "meta.description" | "hero.lead") => string;
   about: readonly string[];
-  pricing: (locale: Locale) => PlanPrices;
-  freeWeek: string;
+  pricing?: (locale: Locale) => PlanPrices;
+  freeWeek?: string;
   pages: readonly { page: Page; title: string; about: string }[];
 }): string {
   const t = translator("en");
-  const usd = pricing("en");
-  const brl = pricing("pt-BR");
   const address = (locale: Locale, page: Page | "home") =>
     new URL(pagePath(locale, page), origin).href;
   return [
@@ -38,8 +42,7 @@ export function llmsText<Page extends string>({
     "",
     ...about,
     "",
-    `Plans: ${usd.yearly} a year (${brl.yearly} in Brazil), with ${freeWeek}, or ${usd.monthly} a month (${brl.monthly} in Brazil).`,
-    "",
+    ...(pricing && freeWeek ? [plansLine(pricing, freeWeek), ""] : []),
     "## Pages",
     "",
     ...locales.map(

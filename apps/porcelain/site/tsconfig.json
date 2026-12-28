@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tooling/tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "types": ["node", "vite/client"],
+    "skipLibCheck": true,
+    "paths": { "@/*": ["../web/src/*"] }
+  },
+  "include": ["*.ts", "src/**/*.ts", "src/**/*.tsx", "../web/src/app.tsx"]
+}

@@ -1,7 +1,8 @@
 import { Fragment } from "react";
-import { center, CitationNote, isCited, type CitedLines } from "./citation.tsx";
+import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
 import { CodeLine } from "./line.tsx";
 import { linesOf } from "@porcelain/contracts/rules";
+import { center } from "../reveal.ts";
 import { useTokens } from "./use-tokens.ts";
 
 const linesPerBlock = 100;

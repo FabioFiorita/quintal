@@ -45,8 +45,8 @@ export function SendBar({
       ) : null}
       {outdated > 0 ? <p className="text-amber-ink">{counts.outdated(outdated)}</p> : null}
       {waiting > 0 ? (
-        <div className="flex items-center gap-3">
-          <p className="flex-1 font-medium">{counts.decisions(waiting)}</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="flex-1 font-medium whitespace-nowrap">{counts.decisions(waiting)}</p>
           <Button loading={send.isPending} onClick={() => send.mutate({ message: "" })}>
             <SendIcon aria-hidden="true" />
             {agent ? t("send.to", { agent }) : t("send.prepare")}

@@ -1,0 +1,11 @@
+@import "@porcelain/web/theme.css";
+
+@source "../../../web/src";
+
+:root {
+  --background: #fbfaf9;
+}
+
+.dark {
+  --background: #1a1715;
+}

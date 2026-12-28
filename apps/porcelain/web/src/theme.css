@@ -165,14 +165,6 @@
 }
 
 @layer base {
-  html,
-  body,
-  #root {
-    @apply h-dvh overflow-hidden;
-  }
-  body {
-    @apply text-sm;
-  }
   code,
   pre,
   kbd {
