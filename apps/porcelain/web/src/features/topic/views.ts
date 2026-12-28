@@ -1,13 +1,15 @@
 import type { TranslationKey } from "@porcelain/i18n";
 
-export const views = ["explainer", "claims", "evidence", "changes", "files", "history"] as const;
+export const views = ["review", "files", "history"] as const;
 export type View = (typeof views)[number];
 
 export const viewNames: Record<View, TranslationKey> = {
-  explainer: "view.explainer",
-  claims: "view.claims",
-  evidence: "view.evidence",
-  changes: "view.changes",
+  review: "view.review",
   files: "view.files",
   history: "view.history",
 };
+
+const nowInReview = ["explainer", "claims", "evidence", "changes"];
+
+export const viewNamed = (asked: string): View | undefined =>
+  views.find((view) => view === asked) ?? (nowInReview.includes(asked) ? "review" : undefined);

@@ -1,9 +1,10 @@
-import { useHistory, useLog } from "@porcelain/client";
-import type { Claim, TopicDetail } from "@porcelain/contracts";
+import { briefingOf, useHistory, useLog } from "@porcelain/client";
+import type { TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
+import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
 import { FileProof } from "@/features/files/file-proof.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
@@ -17,19 +18,53 @@ import { FileText } from "./file-text.tsx";
 export function ProofPane({ detail }: { detail: TopicDetail }) {
   const { view } = usePlace();
   switch (view) {
-    case "explainer":
-      return <ExplainerProof detail={detail} />;
-    case "claims":
-      return <ClaimsProof detail={detail} />;
-    case "evidence":
-      return <ChosenEvidence detail={detail} />;
-    case "changes":
-      return <ChangeProof detail={detail} />;
+    case "review":
+      return <ReviewProof detail={detail} />;
     case "files":
       return <FileProof claims={detail.claims} />;
     case "history":
       return <HistoryProof />;
   }
+}
+
+function ReviewProof({ detail }: { detail: TopicDetail }) {
+  const { t } = useLanguage();
+  const { place } = usePlace();
+  const { claims, evidence } = detail;
+  if (place.commit) {
+    return (
+      <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
+        <CommitProof sha={place.commit} />
+      </Shell>
+    );
+  }
+  if (place.path && place.briefing) {
+    return <CitedFile why={t("proof.explainer")} title={place.path} path={place.path} />;
+  }
+  if (place.path) return <ChangeProof detail={detail} />;
+  const item = evidence.find(({ id }) => id === place.evidence);
+  if (item) {
+    return (
+      <Shell banner={<Banner why={t("proof.evidence")} title={item.title} />}>
+        <EvidenceProof key={item.id} item={item} />
+      </Shell>
+    );
+  }
+  const claim = claims.find(({ id }) => id === place.claim);
+  if (claim) {
+    return (
+      <Shell banner={<Banner why={t("proof.claim")} title={claim.title} mark={claim.status} />}>
+        <ClaimProof key={claim.id} claim={claim} />
+      </Shell>
+    );
+  }
+  const briefing = briefingOf(t, detail);
+  if (!briefing) return <ChangeProof detail={detail} />;
+  return (
+    <Shell banner={<Banner why={t("briefing.title")} title={briefing.writer} />}>
+      <BriefingPage page={briefing.page} detail={detail} />
+    </Shell>
+  );
 }
 
 function Shell({ banner, children }: { banner: ReactNode; children: ReactNode }) {
@@ -39,38 +74,6 @@ function Shell({ banner, children }: { banner: ReactNode; children: ReactNode })
       <div className="min-h-0 flex-1">{children}</div>
     </div>
   );
-}
-
-function OneClaim({ claim }: { claim: Claim }) {
-  const { t } = useLanguage();
-  return (
-    <Shell banner={<Banner why={t("proof.claim")} title={claim.title} mark={claim.status} />}>
-      <ClaimProof key={claim.id} claim={claim} />
-    </Shell>
-  );
-}
-
-function ClaimsProof({ detail }: { detail: TopicDetail }) {
-  const { claims } = detail;
-  const { place } = usePlace();
-  const claim = claims.find(({ id }) => id === place.claim) ?? claims[0];
-  return claim ? <OneClaim claim={claim} /> : <ChangeProof detail={detail} />;
-}
-
-function ExplainerProof({ detail }: { detail: TopicDetail }) {
-  const { t } = useLanguage();
-  const { place } = usePlace();
-  if (place.commit) {
-    return (
-      <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
-        <CommitProof sha={place.commit} />
-      </Shell>
-    );
-  }
-  if (place.path) {
-    return <CitedFile why={t("proof.explainer")} title={place.path} path={place.path} />;
-  }
-  return <ClaimsProof detail={detail} />;
 }
 
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
@@ -93,28 +96,19 @@ function CitedFile({ why, title, path }: { why: string; title: string; path: str
   );
 }
 
-function ChosenEvidence({ detail }: { detail: TopicDetail }) {
-  const { evidence } = detail;
-  const { t } = useLanguage();
-  const { place } = usePlace();
-  const item = evidence.find(({ id }) => id === place.evidence) ?? evidence[0];
-  if (!item) return <ChangeProof detail={detail} />;
-  return (
-    <Shell banner={<Banner why={t("proof.evidence")} title={item.title} />}>
-      <EvidenceProof key={item.id} item={item} />
-    </Shell>
-  );
-}
-
 function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const review = useReview();
-  const { query, scope, open: file } = review;
+  const { query, scope, open: file, openGroup, byChange } = review;
+  const { place } = usePlace();
   if (!query.data) return null;
-  if (!file) return <Quiet title={t("changes.none")} />;
+  if (!file) {
+    if (!place.path) return <Quiet title={t("changes.none")} />;
+    return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
+  }
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
-  const related = review.relatedTitle;
+  const related = byChange && openGroup?.title;
   return (
     <Shell
       banner={

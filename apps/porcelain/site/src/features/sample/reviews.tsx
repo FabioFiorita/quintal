@@ -12,9 +12,9 @@ const Pane = lazy(async () => ({ default: (await embeds()).SamplePane }));
 const Keeping = lazy(async () => ({ default: (await embeds()).SampleKeeping }));
 
 const views = {
-  explainer: { start: "explainer", size: "tall" },
-  evidence: { start: `evidence?evidence=${recordingId}&proof=open`, size: "recording" },
-  changes: { start: "changes", size: "short" },
+  explainer: { start: "review?briefing=open&proof=open", size: "tall" },
+  evidence: { start: `review?evidence=${recordingId}&proof=open`, size: "recording" },
+  changes: { start: "review", size: "short" },
   history: { start: `history?answer=${answerId}`, size: "tall" },
 } as const;
 

@@ -10,7 +10,13 @@ import {
   refSchema,
   timestampSchema,
 } from "../shared.ts";
-import { agentKinds, claimStatuses, explainerKinds, topicStatuses } from "../values.pure.ts";
+import {
+  agentKinds,
+  claimStatuses,
+  explainerKinds,
+  explainerWriters,
+  topicStatuses,
+} from "../values.pure.ts";
 
 const agentTargetSchema = z.object({
   kind: z.enum(agentKinds),
@@ -81,6 +87,17 @@ export const explainerSchema = z.object({
   entry: z.string().describe("Path of the page inside its asset directory."),
   assetDir: z.string().nullable(),
   html: z.string().nullable().describe("The page itself when it has no file."),
+  writtenBy: z
+    .enum(explainerWriters)
+    .nullable()
+    .default(null)
+    .describe(
+      "builder is the agent that made the change. reader is one that only read it afterwards. Null when nobody said.",
+    ),
+  headSha: commitShaSchema
+    .nullable()
+    .default(null)
+    .describe("The topic's head when the page was saved, so an older page can say so."),
   updatedAt: timestampSchema,
 });
 
@@ -90,6 +107,7 @@ export const saveExplainerSchema = z
     htmlPath: z.string().min(1).optional(),
     html: z.string().min(1).max(5_000_000).optional(),
     assetDir: z.string().min(1).optional().describe("The page's own folder when absent."),
+    writtenBy: z.enum(explainerWriters).default("builder"),
   })
   .refine(({ html, htmlPath }) => (html === undefined) !== (htmlPath === undefined), {
     error: "Give the page as a file or as HTML, not both.",
@@ -99,6 +117,8 @@ export const explainerSummarySchema = explainerSchema.pick({
   kind: true,
   title: true,
   entry: true,
+  writtenBy: true,
+  headSha: true,
   updatedAt: true,
 });
 

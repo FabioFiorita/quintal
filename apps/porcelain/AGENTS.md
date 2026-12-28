@@ -1,9 +1,10 @@
 # Porcelain
 
-Porcelain is a review workspace for changes that coding agents write. A topic is one change. Its page has two
-layers: the Page says what changed and why, in an explainer or walkthrough the builder made, and the Proof backs
-it, with claims checked against the code, evidence, the diff and the commits. The person decides claim by claim,
-and the decisions go back to the agent that built the change.
+Porcelain is a review workspace for changes that coding agents write. A topic is one change. Its page has three views:
+**Review**, where the person reads and decides, and **Files** and **History**, which are about the repository. Review
+is one scroll: the briefing the builder or a fresh reader wrote, what needs the person now, and the change split into
+groups that each hold their files, claims and evidence. The Proof beside it shows the briefing, the diff, the cited
+lines or the recording. The person decides claim by claim, and the decisions go back to the agent that built the change.
 
 ## Who holds what
 
@@ -33,16 +34,23 @@ and the decisions go back to the agent that built the change.
 - **The [phone and tablet app](mobile/src/app/_layout.tsx) reads and decides.** It keeps one machine's address and
   token in the device's keychain, and both leave the device only to reach that machine. The daemon's `phone`
   command draws the code to scan. It has no editor and no Git commands: those stay on the web.
-- **By change, in Changes, says what the files are for.** The builder sends the groups with the
-  [CLI](daemon/src/cli/commands.ts)'s `groups set`, or the person asks for them with **Group changes**. They are kept
-  for one pair of base and head commits, and later commits mark them as older. Nothing groups files by itself.
-- **Changes hides the files that only support a change**, such as tests and docs, and says how many it hides. Whoever
+- **A fresh agent that can only read groups the files**, says which only support the change, and says which group each
+  recording shows. A builder that sends its claims has handed the change over, so grouping starts by itself then. On any
+  other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
+  groups. They are kept for one pair of base and head commits, and later commits mark them as older. Until then the
+  files are listed by folder.
+- **Every claim and recording has exactly one place in Review.** [attach.ts](client/src/review/attach.ts) puts it in the
+  group it belongs to, and under **About the whole change** when it belongs to several, to none or to a hidden one.
+- **Review hides the files that only support a change**, such as tests and docs, and counts them by kind. Whoever
   groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
-  [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. The daemon answers with one flag
-  on each file, so no app has a rule of its own.
-- **The sidebar answers one question first: what needs the person now.** [To review](client/src/review/waiting.ts) lists
-  open topics with a doubt, an outdated proof or an unchecked claim, in that order. Projects fold, and a row is one line.
-  Where a project is kept shows in the topic's header and in Settings, not in the sidebar.
+  [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost
+  lines is never hidden. The daemon answers with one flag on each file, so no app has a rule of its own.
+- **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed.
+- **The briefing says who wrote it.** `explainer set --by reader` marks one from a fresh reader. An explainer saved
+  before that exists has no author, and the app says so.
+- **The sidebar lists each topic once**, under its project, with what needs review first.
+  [To review](client/src/review/waiting.ts) filters that list to open topics with a doubt, an outdated proof or an
+  unchecked claim. Where a project is kept shows in the topic's header and in Settings, not in the sidebar.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with

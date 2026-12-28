@@ -53,7 +53,7 @@ export const porcelain: DesktopApp = {
         return [
           "eval",
           `${bridge}.connect(${JSON.stringify({ address: server, token })}).then((answer) => {
-            location.assign("/topics/${topics[topic]}/explainer");
+            location.assign("/topics/${topics[topic]}/review");
             return answer;
           })`,
         ];

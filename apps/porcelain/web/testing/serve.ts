@@ -12,4 +12,4 @@ process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.once(signal, () => process.exit());
 
 const { url } = await startWorld({ folder, ...values });
-console.log(values.fresh ? url : `${url}/start/explainer`);
+console.log(values.fresh ? url : `${url}/start/review`);

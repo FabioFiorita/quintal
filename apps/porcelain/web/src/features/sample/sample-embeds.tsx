@@ -14,7 +14,7 @@ import { KeepChoice } from "@/features/projects/project-sync.tsx";
 import { Embedded } from "@/features/topic/panes.ts";
 import { placeSchema } from "@/features/topic/place.ts";
 import { TopicPage } from "@/features/topic/topic-page.tsx";
-import { views, type View } from "@/features/topic/views.ts";
+import { viewNamed, type View } from "@/features/topic/views.ts";
 import { LanguageProvider } from "@/language.tsx";
 import { KeysWithin } from "@/ui/hooks/use-keys.ts";
 import { Guide } from "./guide.tsx";
@@ -38,7 +38,7 @@ export function SampleWorkspace({
         <div className="flex h-full flex-col pt-2">
           <Guide action={action} />
           <div className="min-h-0 flex-1 wide:pl-2">
-            <Review start={`claims?claim=${falseClaimId}`} />
+            <Review start={`review?claim=${falseClaimId}`} />
           </div>
         </div>
       </Embedded>
@@ -94,7 +94,7 @@ function sampleRouter(start: string) {
     params: {
       parse: ({ topicId, view: asked }) => ({
         topicId,
-        view: views.find((view) => view === asked) ?? "claims",
+        view: viewNamed(asked) ?? "review",
       }),
     },
     component: TopicPage,

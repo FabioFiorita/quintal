@@ -1,14 +1,11 @@
 import { useTopic } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { use, type ReactNode } from "react";
-import { ChangesPane } from "@/features/changes/changes-pane.tsx";
-import { ClaimsPane } from "@/features/claims/claims-pane.tsx";
-import { EvidencePane } from "@/features/evidence/evidence-pane.tsx";
-import { ExplainerPane } from "@/features/explainer/explainer-pane.tsx";
 import { FilesPane } from "@/features/files/files-pane.tsx";
 import { HistoryPane } from "@/features/history/history-pane.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { ProofPane } from "@/features/proof/proof-pane.tsx";
+import { ReviewPane } from "@/features/review/review-pane.tsx";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
@@ -20,10 +17,7 @@ import { ViewTabs } from "./view-tabs.tsx";
 import type { View } from "./views.ts";
 
 const panes: Record<View, (props: { detail: TopicDetail }) => ReactNode> = {
-  explainer: ExplainerPane,
-  claims: ClaimsPane,
-  evidence: EvidencePane,
-  changes: ChangesPane,
+  review: ReviewPane,
   files: FilesPane,
   history: HistoryPane,
 };
@@ -58,7 +52,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
 
   const page = (
     <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
-      <ViewTabs detail={detail} />
+      <ViewTabs />
       <div key={`${topicId} ${view}`} className="min-h-0 flex-1">
         <Pane detail={detail} />
       </div>

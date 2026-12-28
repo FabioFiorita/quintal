@@ -26,6 +26,9 @@ const newEvidenceSchema = z.object({
       unit: z.string().max(40).optional(),
     })
     .optional(),
+  claimId: keySchema
+    .optional()
+    .describe("The claim it shows, so the apps put it beside that claim's change."),
   sortOrder: z.int().optional(),
 });
 

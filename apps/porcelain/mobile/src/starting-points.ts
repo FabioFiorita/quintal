@@ -10,7 +10,7 @@ export interface World {
   readonly topic: (topic: Topic, view: TopicView, target?: Target) => string;
   readonly proof: (topic: Topic, view: TopicView, target: Target) => string;
   readonly organize: (
-    order: "claims" | "related",
+    order: "related" | "folders",
     supporting?: "hidden" | "shown",
   ) => Promise<unknown>;
   readonly forget: () => Promise<void>;
@@ -28,77 +28,59 @@ export const startingPoints = {
     look: "Three projects, one of them synced, with doubts and claims not checked.",
     open: async () => "/",
   },
-  topic_explainer: {
+  topic_review: {
     group: review,
-    label: "Explainer",
-    look: "The builder's page with its slider. Its links and the claims under it open the proof.",
-    open: async ({ topic }) => topic("seat", "explainer"),
+    label: "Review",
+    look: "The briefing with who wrote it, two things that need you, and three changes with their claims and videos inside.",
+    open: async ({ topic }) => topic("seat", "review"),
   },
-  topic_walkthrough: {
+  topic_claim: {
     group: review,
-    label: "Walkthrough",
-    look: "A change with no page of its own, told by its claims.",
-    open: async ({ topic }) => topic("search", "explainer"),
+    label: "A claim",
+    look: "The doubt opened under the whole change, with its reason and the three answers.",
+    open: async ({ topic }) => topic("seat", "review", { claim: "seat-3" }),
   },
-  topic_claims: {
+  topic_settled: {
     group: review,
-    label: "Claims",
-    look: "Two proven, a doubt, a stale one and one not checked. A decision opens the next claim.",
-    open: async ({ topic }) => topic("seat", "claims"),
+    label: "Nothing needs you",
+    look: "A small change with two proven claims, no briefing and no Needs you.",
+    open: async ({ topic }) => topic("search", "review"),
   },
-  topic_evidence: {
+  topic_by_folder: {
     group: review,
-    label: "Evidence",
-    look: "One recording at full width, switched between before and after without losing its place.",
-    open: async ({ topic }) => topic("seat", "evidence"),
-  },
-  topic_pictures: {
-    group: review,
-    label: "Pictures",
-    look: "One picture at full width, switched between before and after.",
-    open: async ({ topic }) => topic("seat", "evidence", { evidence: "message" }),
-  },
-  topic_timing: {
-    group: review,
-    label: "Timing",
-    look: "How much faster the tests are.",
-    open: async ({ topic }) => topic("seat", "evidence", { evidence: "tests" }),
-  },
-  topic_changes: {
-    group: review,
-    label: "Changes",
-    look: "Files under their claims, with what is left to review. A test and a README are hidden.",
+    label: "By folder",
+    look: "The same files folder by folder, with the claims and evidence above them.",
     open: async ({ topic, organize }) => {
-      await organize("claims");
-      return topic("seat", "changes");
+      await organize("folders");
+      return topic("seat", "review");
     },
   },
   topic_not_grouped: {
     group: review,
-    label: "Not grouped by change yet",
-    look: "By change before anybody asked. Group changes makes the groups.",
-    open: async ({ topic, organize }) => {
-      await organize("related");
-      return topic("seat", "changes");
-    },
+    label: "Not grouped yet",
+    look: "Files by folder until somebody asks. Group changes makes the groups.",
+    open: async ({ topic }) => topic("reminders", "review"),
   },
-  topic_by_change: {
+  topic_repeats: {
     group: review,
-    label: "By change",
-    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden.",
-    open: async ({ topic, organize }) => {
-      await organize("related");
-      return topic("limit", "changes");
-    },
+    label: "Repeats and supporting files",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden by kind.",
+    open: async ({ topic }) => topic("limit", "review"),
   },
-  topic_by_change_supporting: {
+  topic_supporting: {
     group: review,
-    label: "By change, with supporting files",
+    label: "Supporting files shown",
     look: "The same changes with their test, guide and workflow, then the one file no group explains.",
     open: async ({ topic, organize }) => {
       await organize("related", "shown");
-      return topic("limit", "changes");
+      return topic("limit", "review");
     },
+  },
+  topic_files: {
+    group: review,
+    label: "Files",
+    look: "The folders of the branch, with search and the changed files marked.",
+    open: async ({ topic }) => topic("seat", "files"),
   },
   topic_history: {
     group: review,
@@ -106,30 +88,48 @@ export const startingPoints = {
     look: "An answered question with its commits and lines, above the log.",
     open: async ({ topic, answerId }) => topic("seat", "history", { answer: answerId }),
   },
-  topic_empty: {
-    group: review,
-    label: "A new topic",
-    look: "No explainer, claims or evidence yet.",
-    open: async ({ topic }) => topic("reminders", "claims"),
-  },
   topic_other_branch: {
     group: review,
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so.",
-    open: async ({ topic }) => topic("legend", "changes"),
+    open: async ({ topic }) => topic("legend", "review"),
   },
   proof: {
     group: proof,
     label: "Proof of a claim",
     look: "The doubt's cited lines in the diff, with the reason and the three answers.",
-    open: async ({ proof: open }) => open("seat", "claims", { claim: "seat-3", cite: 1 }),
+    open: async ({ proof: open }) => open("seat", "review", { claim: "seat-3", cite: 1 }),
+  },
+  proof_briefing: {
+    group: proof,
+    label: "The briefing",
+    look: "The builder's page with its slider. Its links open a claim or lines, and Back returns to it.",
+    open: async ({ proof: open }) => open("seat", "review", { briefing: "open" }),
+  },
+  proof_video: {
+    group: proof,
+    label: "Recordings",
+    look: "One recording at full width, switched between before and after without losing its place.",
+    open: async ({ proof: open }) => open("seat", "review", { evidence: "slow-bank" }),
+  },
+  proof_pictures: {
+    group: proof,
+    label: "Pictures",
+    look: "One picture at full width, switched between before and after.",
+    open: async ({ proof: open }) => open("seat", "review", { evidence: "message" }),
+  },
+  proof_timing: {
+    group: proof,
+    label: "Timing",
+    look: "How much faster the tests are.",
+    open: async ({ proof: open }) => open("seat", "review", { evidence: "tests" }),
   },
   proof_change: {
     group: proof,
     label: "A changed file",
-    look: "The diff, why it is shown, and Mark reviewed.",
+    look: "The diff, why it is shown, and Mark group reviewed.",
     open: async ({ proof: open }) =>
-      open("seat", "changes", { scope: "topic", path: "src/checkout/checkout.ts" }),
+      open("seat", "review", { scope: "topic", path: "src/checkout/checkout.ts" }),
   },
   pairing: {
     group: machine,

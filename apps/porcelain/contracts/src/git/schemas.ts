@@ -6,7 +6,13 @@ import {
   nameSchema,
   repoFileSchema,
 } from "../shared.ts";
-import { changeScopes, checkerProblems, checkers, fileStatuses } from "../values.pure.ts";
+import {
+  changeScopes,
+  checkerProblems,
+  checkers,
+  fileStatuses,
+  supportKinds,
+} from "../values.pure.ts";
 
 const fileChangeSchema = z.object({
   path: repoFileSchema,
@@ -27,8 +33,13 @@ const changedFileSchema = fileChangeSchema.extend({
     .boolean()
     .default(false)
     .describe(
-      "Backs the change without being it, as tests and docs usually do. Who grouped the files decides, and names decide the rest.",
+      "Backs the change without being it, as tests and docs usually do. Who grouped the files decides, and names decide the rest. Never true for a test that was deleted or lost lines.",
     ),
+  supportKind: z
+    .enum(supportKinds)
+    .nullable()
+    .default(null)
+    .describe("What the file's name says it is. Null for code."),
 });
 
 const changeGroupSchema = z.object({
@@ -45,6 +56,11 @@ const relatedFilesSchema = z.object({
   summary: z.string().trim().max(500).default(""),
   core: pathsSchema.describe("The files to read first, where the change itself is."),
   repeats: pathsSchema.describe("The files that only repeat a similar edit."),
+  evidence: z
+    .array(keySchema)
+    .max(200)
+    .default([])
+    .describe("The evidence that shows this change, by id."),
 });
 
 const newGroupSchema = relatedFilesSchema.extend({

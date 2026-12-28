@@ -1,25 +1,20 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
 export { PorcelainClientProvider, refusal, refusedWith } from "./product.ts";
 export * from "./changes.ts";
-export {
-  arrange,
-  drawn,
-  nextToReview,
-  orders,
-  reviewSet,
-  shownFiles,
-  supportingChoices,
-  type FileGroup,
-} from "./review/arrange.ts";
+export { orders, shownFiles, supportingChoices, type FileGroup } from "./review/arrange.ts";
+export type { Attached } from "./review/attach.ts";
+export { reviewOf } from "./review/review.ts";
+export { briefingOf, needsYou } from "./review/needs-you.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
-export { toReview, topicMark, waitsForReview } from "./review/waiting.ts";
-export { describeGroup, madeWords, reviewWords, useGrouping } from "./review/related.ts";
+export { distinctTitles } from "./review/titles.ts";
+export { reviewFirst, topicMark, waitsForReview } from "./review/waiting.ts";
+export { describeGroup, madeWords, useGrouping } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";
-export { countOf, countWords, dateWords, failureWords, statusWords } from "./review/words.ts";
+export { countWords, dateWords, failureWords, statusWords } from "./review/words.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
 export {
   useChanges,

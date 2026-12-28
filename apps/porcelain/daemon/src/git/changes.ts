@@ -1,5 +1,6 @@
 import {
   linesOf,
+  losesTests,
   type ChangedFile,
   type ChangeScope,
   type FileChange,
@@ -171,16 +172,20 @@ export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
   ]);
   const blobs = new Map(parseStatuses(raw).map((file) => [file.path, file]));
   const files = await Promise.all(
-    [...joinChanges(raw, counts), ...untracked].map(async (file) => ({
-      ...file,
-      reviewed: false,
-      supporting: supportKind(file.path) !== null,
-      fingerprint: await fingerprintOf(
-        range.workspace,
-        file.path,
-        blobs.get(file.path) ?? unstored,
-      ),
-    })),
+    [...joinChanges(raw, counts), ...untracked].map(async (file) => {
+      const kind = supportKind(file.path);
+      return {
+        ...file,
+        reviewed: false,
+        supportKind: kind,
+        supporting: kind !== null && !losesTests({ ...file, supportKind: kind }),
+        fingerprint: await fingerprintOf(
+          range.workspace,
+          file.path,
+          blobs.get(file.path) ?? unstored,
+        ),
+      };
+    }),
   );
   return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }

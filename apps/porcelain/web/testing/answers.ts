@@ -172,67 +172,91 @@ const tideAnswer = (prompt: string) => ({
   ],
 });
 
-const groupsOf: readonly (readonly [
-  title: string,
-  summary: string,
-  core: RegExp | undefined,
-  repeats?: RegExp,
-  supporting?: RegExp,
-])[] = [
-  [
-    "Extract the rate limit into common/limit.ts and call it from every desk",
-    "A blocked request now says when to try again. Each desk keeps its own number.",
-    /common\/limit\.ts/,
-    /routes\//,
-    /limit\.test|docs\/limits/,
-  ],
-  [
-    "Log each answer as one line of JSON",
-    "The route used to be part of a sentence that nothing could search.",
-    /common\/log\.ts|src\/answer/,
-  ],
-  [
-    "Keep the seat while a payment retries",
-    "Checkout holds the seat again before it charges, and a failed payment no longer releases it.",
-    /hold\.ts|checkout\.ts/,
-    undefined,
-    /checkout\.test/,
-  ],
-  [
-    "Retry only what a second attempt can fix",
-    "Three attempts with one key for the order. A declined card ends the loop.",
-    /retry\.ts/,
-  ],
-  [
-    "Say what to do next when a payment fails",
-    "One sentence for each reason, and each one says the seat is safe.",
-    /messages\.ts/,
-  ],
-  [
-    "Run the tests on every push",
-    "The desks had no check of their own.",
-    undefined,
-    undefined,
-    /check\.yml/,
-  ],
+interface Grouped {
+  readonly title: string;
+  readonly summary: string;
+  readonly core?: RegExp;
+  readonly repeats?: RegExp;
+  readonly supporting?: RegExp;
+  readonly evidence?: RegExp;
+}
+
+const groupsOf: readonly Grouped[] = [
+  {
+    title: "Extract the rate limit into common/limit.ts and call it from every desk",
+    summary: "A blocked request now says when to try again. Each desk keeps its own number.",
+    core: /common\/limit\.ts/,
+    repeats: /routes\//,
+    supporting: /limit\.test|docs\/limits/,
+  },
+  {
+    title: "Log each answer as one line of JSON",
+    summary: "The route used to be part of a sentence that nothing could search.",
+    core: /common\/log\.ts|src\/answer/,
+  },
+  {
+    title: "Keep the seat while a payment retries",
+    summary:
+      "Checkout holds the seat again before it charges, and a failed payment no longer releases it.",
+    core: /hold\.ts|checkout\.ts/,
+    evidence: /Paying while the bank is slow/,
+  },
+  {
+    title: "Retry only what a second attempt can fix",
+    summary: "Three attempts with one key for the order. A declined card ends the loop.",
+    core: /retry\.ts/,
+    supporting: /checkout\.test/,
+  },
+  {
+    title: "Say what to do next when a payment fails",
+    summary: "One sentence for each reason, and each one says the seat is safe.",
+    core: /messages\.ts/,
+    evidence: /What people read/,
+  },
+  {
+    title: "Look a route up instead of reading every departure",
+    summary: "The routes are grouped once, when the file loads.",
+    core: /search\.ts/,
+  },
+  {
+    title: "Remind people the evening before",
+    summary: "The reminder goes out at seven in the evening.",
+    core: /remind\.ts/,
+  },
+  {
+    title: "Print a scale bar with its distance",
+    summary: "The label comes from the number that draws the map.",
+    core: /scale\.ts/,
+  },
+  {
+    title: "Run the tests on every push",
+    summary: "The desks had no check of their own.",
+    supporting: /check\.yml/,
+  },
 ];
 
 function groupsIn(prompt: string) {
-  let folder = "";
-  const listed = prompt.split("\n").flatMap((line) => {
-    if (/^\S+\/$/.test(line)) folder = line;
-    const [, number = "", name = ""] = /^(\d+)\. ([^|]+)/.exec(line) ?? [];
-    return number ? [{ number, path: name.includes("such as") ? name : folder + name }] : [];
-  });
-  const numbers = (wanted: RegExp | undefined) =>
-    listed.flatMap(({ number, path }) => (wanted?.test(path) ? [number] : [])).join(", ");
+  const [files = "", shown = ""] = prompt.split("The videos, pictures and numbers");
+  const numbersIn = (list: string, entry: RegExp) => {
+    let folder = "";
+    return list.split("\n").flatMap((line) => {
+      if (/^\S+\/$/.test(line)) folder = line;
+      const [, number = "", name = ""] = entry.exec(line) ?? [];
+      return number ? [{ number, name: name.includes("such as") ? name : folder + name }] : [];
+    });
+  };
+  const listed = numbersIn(files, /^(\d+)\. ([^|]+)/);
+  const media = numbersIn(shown, /^(\d+)\. (.+)/);
+  const numbers = (list: typeof listed, wanted: RegExp | undefined) =>
+    list.flatMap(({ number, name }) => (wanted?.test(name) ? [number] : [])).join(", ");
   return {
-    groups: groupsOf.map(([title, summary, core, repeats, supporting]) => ({
+    groups: groupsOf.map(({ title, summary, core, repeats, supporting, evidence }) => ({
       title,
       summary,
-      core: numbers(core),
-      repeats: numbers(repeats),
-      supporting: numbers(supporting),
+      core: numbers(listed, core),
+      repeats: numbers(listed, repeats),
+      supporting: numbers(listed, supporting),
+      evidence: numbers(media, evidence),
     })),
   };
 }

@@ -3,7 +3,6 @@ import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/cont
 import { useLanguage } from "../../language.ts";
 import { Bar, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
 import { DecisionActions } from "../claims/decision-actions.tsx";
-import { nextToDecide } from "../claims/next.ts";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
@@ -67,8 +66,8 @@ export function ClaimProof({
   );
 }
 
-function DecideBar({ claim, detail: { topic, claims } }: { claim: Claim; detail: TopicDetail }) {
-  const { backToClaims } = usePlace();
+function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDetail }) {
+  const { back } = usePlace();
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
@@ -78,7 +77,7 @@ function DecideBar({ claim, detail: { topic, claims } }: { claim: Claim; detail:
       { claimId: claim.id, decision },
       {
         onSuccess: () => {
-          if (decision) backToClaims(nextToDecide(claims, claim.id)?.id);
+          if (decision) back();
         },
       },
     );

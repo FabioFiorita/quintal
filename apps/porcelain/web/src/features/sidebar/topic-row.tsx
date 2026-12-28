@@ -6,13 +6,15 @@ import { useCounts } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
 import { StatusMark } from "@/ui/status-mark.tsx";
 
+const mostShared = 12;
+
 export function TopicRow({
   topic,
-  project,
+  title: { shared, own },
   onOpen,
 }: {
   topic: ListedTopic;
-  project: string | undefined;
+  title: { shared: string; own: string };
   onOpen: (() => void) | undefined;
 }) {
   const { topicId } = useParams({ strict: false });
@@ -30,16 +32,23 @@ export function TopicRow({
         render={
           <Link
             to="/topics/$topicId/$view"
-            params={{ topicId: id, view: "explainer" }}
+            params={{ topicId: id, view: "review" }}
             aria-current={open ? "page" : undefined}
             onClick={onOpen}
-            className={`flex h-8 items-center gap-2 rounded-md px-2 transition-colors max-wide:h-11 ${look}`}
+            className={`flex items-start gap-2 rounded-md px-2 py-1.5 leading-5 transition-colors max-wide:py-3 ${look}`}
           >
             <TopicMark topic={topic} />
-            <span className="flex-1 truncate">{title}</span>
+            <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">
+              {shared ? (
+                <span className="font-normal text-muted-foreground">
+                  {shared.length > mostShared ? `${shared.slice(0, mostShared)}…` : shared}{" "}
+                </span>
+              ) : null}
+              {own}
+            </span>
             {state ? <span className="sr-only">{state}</span> : null}
             {prNumber ? (
-              <span className="shrink-0 font-mono text-xs font-normal text-muted-foreground">
+              <span className="shrink-0 font-mono text-xs leading-5 font-normal text-muted-foreground">
                 #{prNumber}
               </span>
             ) : null}
@@ -48,7 +57,6 @@ export function TopicRow({
       />
       <TooltipContent side="right" sideOffset={8} className="flex-col items-start gap-0.5 py-2">
         <span className="font-medium text-pretty">{title}</span>
-        {project ? <span className="opacity-70">{project}</span> : null}
         {state ? <span className="opacity-70">{state}</span> : null}
       </TooltipContent>
     </Tooltip>
@@ -58,7 +66,7 @@ export function TopicRow({
 export function TopicMark({ topic }: { topic: ListedTopic }) {
   const mark = topicMark(topic);
   return (
-    <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+    <span aria-hidden="true" className="mt-0.5 grid size-4 shrink-0 place-items-center">
       {mark ? <StatusMark mark={mark} /> : <span className="size-1.5 rounded-full bg-edge" />}
     </span>
   );

@@ -1,4 +1,4 @@
-import { type Claim, isOutdated, type Topic, waitsToBeSent } from "@porcelain/contracts";
+import { type Claim, type Topic, waitsToBeSent } from "@porcelain/contracts";
 import { useSend } from "../changes.ts";
 import { useDeliveries } from "../queries.ts";
 import { agentNames, countWords } from "./words.ts";
@@ -12,8 +12,7 @@ export function useSending(
   const { data: deliveries } = useDeliveries(id);
   const [last] = deliveries ?? [];
   const waiting = claims.filter(waitsToBeSent).length;
-  const outdated = claims.filter(isOutdated).length;
-  if (waiting === 0 && outdated === 0 && !last) return null;
+  if (waiting === 0 && !last) return null;
   const { t } = language;
   const counts = countWords(language);
   const agent = agentNames[agentTarget.kind];
@@ -28,7 +27,6 @@ export function useSending(
       words: t(`delivery.${last.status}`, { agent: agent ?? t("send.agent") }),
     },
     waiting: waiting > 0 ? counts.decisions(waiting) : null,
-    outdated: outdated > 0 ? counts.outdated(outdated) : null,
   };
 }
 

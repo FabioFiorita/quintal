@@ -1,4 +1,5 @@
 import {
+  BookOpen,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -8,8 +9,11 @@ import {
   Copy,
   Eye,
   EyeOff,
+  File,
+  Folder,
   GitBranch,
   GitPullRequest,
+  ListFilter,
   Lock,
   Pause,
   Play,
@@ -25,6 +29,7 @@ import { withUniwind } from "uniwind";
 
 const glyphs = {
   alert: withUniwind(CircleAlert),
+  book: withUniwind(BookOpen),
   branch: withUniwind(GitBranch),
   check: withUniwind(Check),
   cloud: withUniwind(Cloud),
@@ -32,6 +37,9 @@ const glyphs = {
   eye: withUniwind(Eye),
   eyeOff: withUniwind(EyeOff),
   down: withUniwind(ChevronDown),
+  file: withUniwind(File),
+  filter: withUniwind(ListFilter),
+  folder: withUniwind(Folder),
   lock: withUniwind(Lock),
   next: withUniwind(ChevronRight),
   pause: withUniwind(Pause),

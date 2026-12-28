@@ -1,8 +1,9 @@
-import { useHistory } from "@porcelain/client";
-import type { TopicDetail } from "@porcelain/contracts";
+import { briefingOf, useHistory } from "@porcelain/client";
+import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Quiet, Scroll } from "../../ui/index.ts";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
+import { BriefingPage } from "../explainer/briefing-page.tsx";
 import { usePlace, type Target } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { ChangeProof } from "./change-proof.tsx";
@@ -38,7 +39,7 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   if (target.path) {
     return (
       <>
-        <Banner why={why.words} title={why.title ?? target.path} />
+        <Banner why={why.words} title={why.title ?? nameOf(target.path)} />
         <CitedFile topicId={topicId} target={target} path={target.path} />
       </>
     );
@@ -63,14 +64,24 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
       />
     );
   }
+  const briefing = briefingOf(t, detail);
+  if (briefing && target.briefing) {
+    return (
+      <>
+        <Banner why={t("briefing.title")} title={briefing.writer} />
+        <BriefingPage page={briefing.page} detail={detail} />
+      </>
+    );
+  }
   return <Quiet title={t("proof.title")} body={t("phone.pick")} />;
 }
 
-function useReason(topicId: string, { answer }: Target) {
+function useReason(topicId: string, { answer, briefing }: Target) {
   const { t } = useLanguage();
   const { view } = usePlace();
   const { data: history } = useHistory(topicId);
   const question = history?.find(({ id }) => id === answer)?.question;
   if (question) return { words: t("proof.answer"), title: question };
-  return { words: t(view === "explainer" ? "proof.explainer" : "proof.history"), title: undefined };
+  if (briefing) return { words: t("proof.explainer"), title: undefined };
+  return { words: t(view === "files" ? "proof.file" : "proof.history"), title: undefined };
 }

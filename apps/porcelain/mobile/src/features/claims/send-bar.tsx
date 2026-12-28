@@ -9,7 +9,7 @@ import { Failure } from "../loaded.tsx";
 export function SendBar({ topic, claims }: { topic: Topic; claims: readonly Claim[] }) {
   const state = useSending(topic, claims, useLanguage());
   if (!state) return null;
-  const { delivery, error, outdated, waiting } = state;
+  const { delivery, error, waiting } = state;
   return (
     <Bar>
       {delivery ? <LastDelivery key={delivery.id} delivery={delivery} /> : null}
@@ -17,11 +17,6 @@ export function SendBar({ topic, claims }: { topic: Topic; claims: readonly Clai
         <Note>
           <Failure error={error} />
         </Note>
-      ) : null}
-      {outdated ? (
-        <Words size="small" tone="amber">
-          {outdated}
-        </Words>
       ) : null}
       {waiting ? (
         <View layout="row" gap="regular">

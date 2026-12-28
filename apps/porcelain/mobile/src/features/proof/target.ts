@@ -1,18 +1,14 @@
-import type { TopicDetail } from "@porcelain/contracts";
-import { nextToDecide } from "../claims/next.ts";
+import { stillStands, type TopicDetail } from "@porcelain/contracts";
 import type { Target } from "../topic/place.ts";
 import type { TopicView } from "../topic/views.ts";
 
 export function proofBeside(
   view: TopicView,
   target: Target,
-  { claims, evidence }: Pick<TopicDetail, "claims" | "evidence">,
+  { claims, explainers }: Pick<TopicDetail, "claims" | "explainers">,
 ): Target {
-  const chosen = target.commit ?? target.path ?? target.evidence;
-  if (chosen || claims.some(({ id }) => id === target.claim)) return target;
-  if (view === "evidence") return { evidence: evidence[0]?.id };
-  if (view === "explainer" || view === "claims") {
-    return { claim: (nextToDecide(claims) ?? claims[0])?.id };
-  }
-  return {};
+  const chosen = target.commit ?? target.path ?? target.evidence ?? target.briefing;
+  if (chosen || claims.some(({ id }) => id === target.claim) || view !== "review") return target;
+  if (explainers.length > 0) return { briefing: "open" };
+  return { claim: (claims.find((claim) => !stillStands(claim)) ?? claims[0])?.id };
 }

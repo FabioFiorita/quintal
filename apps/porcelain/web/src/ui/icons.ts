@@ -1,6 +1,7 @@
 export {
   AppWindowIcon,
   ArrowRightIcon,
+  BookOpenIcon,
   ArrowDownIcon as PullIcon,
   ArrowUpIcon as PushIcon,
   CheckIcon,

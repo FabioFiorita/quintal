@@ -1,61 +1,60 @@
 import {
-  arrange,
-  drawn,
-  nextToReview,
-  reviewSet,
-  reviewWords,
+  type FileGroup,
+  reviewOf,
+  type shownFiles,
   useChanges,
   useReviewFiles,
+  useTopic,
   useUnfolded,
-  type shownFiles,
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
+import { useState } from "react";
 import { changesOrder, supportingFiles, useChangesOrder, useSupportingFiles } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
+import { usePlace } from "../topic/place.ts";
 
-export function useReview(topicId: string, scope: ChangeScope, open?: string) {
-  const language = useLanguage();
-  const query = useChanges(topicId, scope);
-  const review = useReviewFiles(topicId, scope);
-  const order = useChangesOrder() ?? "claims";
+const nothing = { claims: [], evidence: [] };
+
+export function useReview(scope: ChangeScope) {
+  const { topicId, target, beside } = usePlace();
+  const [find, search] = useState("");
+  const [shown, show] = useState<(typeof shownFiles)[number]>("all");
+  const order = useChangesOrder() ?? "related";
   const supporting = useSupportingFiles() ?? "hidden";
   const { unfolded, fold } = useUnfolded();
-  const all = query.data?.files ?? [];
-  const set = reviewSet(all, supporting);
-  const waits = order === "related" && query.data?.related === null;
-  const groupsShown = (shown: (typeof shownFiles)[number]) =>
-    query.data
-      ? arrange(query.data, {
-          order: waits ? "folders" : order,
-          hides: set.hides,
-          shown,
-          find: "",
-          open,
-          unfolded,
-        })
-      : [];
-  const groups = groupsShown("all");
+  const { data: detail } = useTopic(topicId);
+  const query = useChanges(topicId, scope);
+  const review = useReviewFiles(topicId, scope);
+  const made = reviewOf(useLanguage(), detail ?? nothing, query.data, {
+    order,
+    supporting,
+    shown,
+    find,
+    open: beside ? target.path : undefined,
+    claim: target.claim,
+    unfolded,
+  });
+  const mark = (files: readonly ChangedFile[], reviewed: boolean) =>
+    review.mutate({ files, reviewed });
   return {
+    ...made,
     query,
-    all,
-    ...set,
-    words: reviewWords(language, set),
-    toggleSupporting: () => void supportingFiles.save(set.hides ? "shown" : "hidden"),
+    scope,
+    find,
+    search,
+    shown,
+    show,
     order,
     organize: (next: typeof order) => void changesOrder.save(next),
-    groupsShown,
+    support: (next: typeof supporting) => void supportingFiles.save(next),
     fold,
-    relatedTitle:
-      order === "related" && !waits
-        ? groups.find(({ files }) => files.some(({ path }) => path === open))?.title
-        : undefined,
     problem: review.error,
-    nextAfter: (path: string) => nextToReview(drawn(groups), path),
-    mark: (files: readonly ChangedFile[], reviewed: boolean) =>
-      review.mutate({
-        files: files.map(({ path, fingerprint }) => ({ path, fingerprint })),
-        reviewed,
-      }),
+    mark,
+    finish: ({ inReview }: FileGroup) =>
+      mark(
+        inReview.filter(({ reviewed }) => !reviewed),
+        true,
+      ),
   };
 }
 

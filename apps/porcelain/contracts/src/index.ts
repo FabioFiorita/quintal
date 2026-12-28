@@ -1,14 +1,18 @@
 export {
+  changeScopes,
   protocolVersion,
   desktopOrigin,
   explainerKinds,
+  explainerWriters,
   languages,
   localDaemonModes,
   mediaSides,
+  supportKinds,
   themes,
   type ClaimStatus,
   type LocalDaemonMode,
   type MediaSide,
+  type SupportKind,
   type SyncMode,
   type Theme,
 } from "./values.pure.ts";
@@ -123,6 +127,7 @@ export {
   type SetChangeGroups,
   type WriteFile,
 } from "./git/schemas.ts";
+export { losesTests } from "./git/tests.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,

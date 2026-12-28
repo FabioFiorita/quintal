@@ -3,22 +3,20 @@ import { LineCounts } from "@/features/proof/banner.tsx";
 import { useLanguage } from "@/language.tsx";
 import { CheckMark } from "@/ui/check-mark.tsx";
 import { Row } from "@/ui/row.tsx";
-import type { useReview } from "./use-review.ts";
+import type { Review } from "./use-review.ts";
 
 export function FileLine({
   file,
   folder,
   selected,
-  supporting,
   onOpen,
   onMark,
 }: {
   file: ChangedFile;
   folder: string;
   selected: boolean;
-  supporting?: boolean;
   onOpen: (file: ChangedFile) => void;
-  onMark: ReturnType<typeof useReview>["mark"];
+  onMark: Review["mark"];
 }) {
   const { t } = useLanguage();
   const { path, status, reviewed } = file;
@@ -39,11 +37,6 @@ export function FileLine({
           {nameOf(path)}
         </span>
         <span className="flex-1 truncate text-xs text-muted-foreground">{folder}</span>
-        {supporting ? (
-          <span className="shrink-0 rounded-sm bg-pick px-1.5 text-xs text-muted-foreground">
-            {t("changes.supporting")}
-          </span>
-        ) : null}
         {status === "modified" ? null : (
           <span className="shrink-0 text-xs text-muted-foreground">{t(`changes.${status}`)}</span>
         )}

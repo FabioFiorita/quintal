@@ -1,6 +1,6 @@
 import { changesSchema, groupingSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { testDaemon, testRepository } from "../../testing.ts";
+import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
 import { listLimit } from "./edits.ts";
 
@@ -60,13 +60,21 @@ test("the agent decides which files only support the change, and names decide th
     new RegExp(`^(\\d+)\\. ${name}`, "m").exec(prompt)?.[1] ?? "";
   const { prompts, commit, ask, everyPath, supporting } = await grouping((prompt) => ({
     groups: [
-      { title: "Tidy", summary: "", core: "", repeats: "", supporting: numberOf(prompt, "old") },
+      {
+        title: "Tidy",
+        summary: "",
+        core: "",
+        repeats: "",
+        supporting: numberOf(prompt, "old"),
+        evidence: "",
+      },
       {
         title: "Check every push",
         summary: "",
         core: numberOf(prompt, "check.yml"),
         repeats: "",
         supporting: ["run.spec.ts", "tryout.ts"].map((name) => numberOf(prompt, name)).join(", "),
+        evidence: "",
       },
     ],
   }));
@@ -106,8 +114,76 @@ test("a builder that names no supporting files gets its tests moved behind the c
   expect(await supporting()).toContain("src/wait.spec.ts");
 });
 
+test("a test that is deleted or loses lines is never counted as supporting", async () => {
+  const { git, commit, ask, read, supporting } = await grouping();
+  git("switch", "--quiet", "main");
+  const lines = (count: number) => "expect(limit);\n".repeat(count);
+  commit("Test", { "test/gone.ts": lines(3), "test/less.ts": lines(3), "test/more.ts": lines(1) });
+  git("switch", "--quiet", "feature");
+  git("merge", "--quiet", "main");
+  git("rm", "--quiet", "test/gone.ts");
+  commit("Weaken", { "test/less.ts": lines(1), "test/more.ts": lines(3) });
+  expect(await supporting()).toEqual(["test/more.ts"]);
+  await ask("PUT", {
+    groups: [
+      {
+        title: "Lower the limit",
+        core: ["src/retry.ts"],
+        supporting: ["test/gone.ts", "test/less.ts", "test/more.ts"],
+      },
+    ],
+  });
+  expect(await supporting()).toEqual(["test/more.ts"]);
+  const kinds = (await read()).files.map(({ supportKind }) => supportKind);
+  expect(kinds).toEqual([null, "tests", "tests", "tests"]);
+});
+
+test("claims hand a change over, so a fresh agent groups it and places its evidence", async () => {
+  const { prompts, call, at, read } = await grouping((prompt) =>
+    prompt.startsWith("Group")
+      ? {
+          groups: [
+            {
+              title: "Lower the limit",
+              summary: "",
+              core: "1",
+              repeats: "",
+              supporting: "",
+              evidence: "2, 9",
+            },
+          ],
+        }
+      : {},
+  );
+  const metric = { before: "5", after: "3", delta: "2 fewer" };
+  const evidence = ["Whole run", "Attempts"].map((title, index) => ({
+    id: `evidence-${index + 1}`,
+    kind: "metric",
+    title,
+    metric,
+  }));
+  const topic = at.replace("/changes", "");
+  await call("POST", `${topic}/evidence`, { evidence });
+  await call("POST", `${topic}/claims`, { claims: [limitClaim] });
+  await expect
+    .poll(async () => (await read()).related)
+    .toMatchObject({
+      groups: [{ title: "Lower the limit", evidence: ["evidence-2"] }],
+      madeBy: "claude",
+    });
+  expect(prompts[0]).toContain("2. Attempts");
+  expect(prompts).toHaveLength(1);
+});
+
 test("an agent is asked once for the same commits, and groups from earlier ones say so", async () => {
-  const one = { title: "Lower the limit", summary: "", core: "1", repeats: "", supporting: "" };
+  const one = {
+    title: "Lower the limit",
+    summary: "",
+    core: "1",
+    repeats: "",
+    supporting: "",
+    evidence: "",
+  };
   const { prompts, commit, ask, read, everyPath } = await grouping(() => ({ groups: [one] }));
   expect((await read()).related).toBeNull();
   await Promise.all([ask("POST"), ask("POST")]);
@@ -128,13 +204,21 @@ test("1,200 changed files fit in one bounded question and all come back", async 
     const same = /^(\d+)\. 700 files with the same edit/m.exec(prompt)?.[1] ?? "";
     return {
       groups: [
-        { title: "Limit every route", summary: "", core: same, repeats: "", supporting: "" },
+        {
+          title: "Limit every route",
+          summary: "",
+          core: same,
+          repeats: "",
+          supporting: "",
+          evidence: "",
+        },
         {
           title: "Name each service",
           summary: "",
           core: "2",
           repeats: "3-400, 9000-9999999",
           supporting: "",
+          evidence: "",
         },
       ],
     };

@@ -152,7 +152,7 @@ export async function startWorld({
     }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
-    let order = "claims";
+    let order = "related";
     let supporting = "hidden";
     const address = await point.open?.({
       answerId,
@@ -166,7 +166,7 @@ export async function startWorld({
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
     if (address) return keepChoices(order, supporting, address);
-    const location = `/topics/${topicIds.get("seat")}/claims`;
+    const location = `/topics/${topicIds.get("seat")}/review`;
     return new Response(null, { status: 302, headers: { location, ...forget } });
   }
 
@@ -195,6 +195,8 @@ export async function startWorld({
     const { headSha } = topicDetailSchema.parse(await call("GET", path)).topic;
     await call("PUT", `${path}/claims/${claimId}/decision`, { choice: "approve", headSha });
   }
+
+  const group = (path: string) => call("POST", `${path}/changes/groups`, {});
 
   const claims = (key: string, given: typeof seatClaims) => ({
     claims: given.map(({ title, statement, citations }, index) => ({
@@ -233,7 +235,7 @@ export async function startWorld({
     baseRef: "ticket-desks",
     worktreePath: harbor.worktree("shared-limit", limitCommits, "ticket-desks"),
   });
-  await call("POST", `${limit}/changes/groups`, {});
+  await group(limit);
 
   const search = await topic("search", {
     projectId: harborId,
@@ -245,6 +247,7 @@ export async function startWorld({
     prUrl: "https://example.com/harbor-tickets/pull/131",
   });
   await call("POST", `${search}/claims`, claims("search", searchClaims));
+  await group(search);
   await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
 
   const maps = repository(join(folder, "paper-maps"));
@@ -267,6 +270,7 @@ export async function startWorld({
     prUrl: "https://example.com/paper-maps/pull/24",
   });
   await call("POST", `${mapsTopic}/claims`, claims("maps", mapsClaims));
+  await group(mapsTopic);
 
   const seat = await topic("seat", {
     projectId: harborId,
@@ -282,9 +286,10 @@ export async function startWorld({
   await call("PUT", `${seat}/explainer/explainer`, {
     title: "Keep the seat while a payment retries",
     htmlPath: file("explainer/index.html"),
+    writtenBy: "builder",
   });
-  await call("POST", `${seat}/claims`, claims("seat", seatClaims));
   await call("POST", `${seat}/evidence`, { evidence });
+  await call("POST", `${seat}/claims`, claims("seat", seatClaims));
   const asked = await call("POST", `${seat}/history/ask`, {
     mode: "why",
     question: "Why does the seat stay held after a payment fails?",
@@ -296,6 +301,7 @@ export async function startWorld({
   await approve(seat, "seat-1");
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
+  await group(seat);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
   return { url, token, stop };

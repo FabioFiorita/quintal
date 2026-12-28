@@ -1,11 +1,13 @@
-import type { ChangedFile, Changes } from "@porcelain/contracts";
+import type { Changes } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { useGroupChanges, useIsGrouping } from "../changes.ts";
-import type { FileGroup, reviewSet } from "./arrange.ts";
+import type { FileGroup, FilePart, groupProgress, reviewSet } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
 const makerNames = { claude: "Claude Code", codex: "Codex" } as const;
+
+type Language = { t: Translate; locale: Locale };
 
 export function useGrouping(topicId: string) {
   const { mutate, error, data } = useGroupChanges(topicId);
@@ -20,22 +22,28 @@ export function useGrouping(topicId: string) {
 }
 
 export function reviewWords(
-  language: { t: Translate; locale: Locale },
-  { inReview, supporting, hides, left }: ReturnType<typeof reviewSet>,
+  language: Language,
+  { inReview, supporting, supportKinds, hides, left }: ReturnType<typeof reviewSet>,
+  changes: ReturnType<typeof groupProgress> | undefined,
 ) {
   const { t } = language;
   const counts = countWords(language);
-  const total = (key: "additions" | "deletions") =>
-    inReview.reduce((sum, file) => sum + file[key], 0);
+  const reviewed = inReview.length - left;
+  const kinds = supportKinds.map(({ kind, number }) => counts.support(kind, number)).join(", ");
+  const files = hides ? counts.codeFiles(inReview.length) : counts.files(inReview.length);
+  const done = counts.format(reviewed);
   return {
     left:
       left > 0 ? counts.left(left) : t(hides ? "changes.allReviewed.shown" : "changes.allReviewed"),
-    progress: t("changes.progress", {
-      done: counts.format(inReview.length - left),
-      total: counts.format(inReview.length),
+    progress: changes
+      ? counts.changesReviewed(changes.done, changes.total)
+      : t("review.progress.files", { done, files }),
+    files: changes ? (reviewed > 0 ? t("review.files.done", { done, files }) : files) : "",
+    hidden: t("review.hidden", { number: counts.format(supporting) }),
+    supporting: t(hides ? "review.hidden.kinds" : "review.shown.kinds", {
+      number: counts.format(supporting),
+      kinds,
     }),
-    lines: { additions: total("additions"), deletions: total("deletions") },
-    supporting: hides ? counts.supportingHidden(supporting) : counts.supportingShown(supporting),
     toggle: t(hides ? "changes.supporting.show" : "changes.supporting.hide"),
   };
 }
@@ -51,28 +59,37 @@ export function madeWords(
 }
 
 export function describeGroup(
-  language: { t: Translate; locale: Locale },
-  { title, summary, files, first, folded, unfolded }: FileGroup,
+  language: Language,
+  { title, summary, inReview, hidden, done, parts }: FileGroup,
 ) {
   const { t } = language;
   const counts = countWords(language);
-  const waiting = files.filter(({ reviewed }) => !reviewed);
-  const done = waiting.length === 0;
-  const total = (key: "additions" | "deletions") =>
-    folded.reduce((sum: number, file: ChangedFile) => sum + file[key], 0);
-  const words = done || !title ? counts.files(folded.length) : counts.similar(folded.length);
+  const waiting = inReview.filter(({ reviewed }) => !reviewed);
+  const folds = {
+    first: counts.files,
+    rest: counts.files,
+    reviewed: counts.files,
+    supporting: counts.files,
+    similar: title ? counts.similar : counts.files,
+    tests: counts.lostTests,
+  } satisfies Record<FilePart["kind"], (number: number) => string>;
+  const headings: Partial<Record<FilePart["kind"], string>> = {
+    first: t("changes.group.first"),
+    tests: t("changes.group.tests"),
+    supporting: t("changes.supporting"),
+  };
   return {
+    done,
     title: title || t("changes.group.other"),
     summary: done ? "" : title ? summary : t("changes.group.other.body"),
-    done,
-    toMark: done ? files : waiting,
     state: done ? t("changes.reviewed") : counts.leftHere(waiting.length),
-    readFirst: first.length > 0 && folded.length > 0,
-    fold: folded.length > 0 && {
-      words,
-      open: unfolded.length === folded.length,
-      additions: total("additions"),
-      deletions: total("deletions"),
-    },
+    hidden: hidden > 0 ? t("review.hidden", { number: counts.format(hidden) }) : "",
+    parts: parts.map((part) => ({
+      ...part,
+      heading: part.folds ? undefined : headings[part.kind],
+      words: folds[part.kind](part.files.length),
+      additions: part.files.reduce((sum, { additions }) => sum + additions, 0),
+      deletions: part.files.reduce((sum, { deletions }) => sum + deletions, 0),
+    })),
   };
 }

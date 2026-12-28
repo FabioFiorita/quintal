@@ -7,7 +7,7 @@ export interface Ready {
   readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
-  readonly organize: (order: "claims" | "related", supporting?: "hidden" | "shown") => void;
+  readonly organize: (order: "related" | "folders", supporting?: "hidden" | "shown") => void;
 }
 
 const review = "Review";
@@ -19,7 +19,7 @@ export const startingPoints = {
     group: firstTime,
     label: "Try a review",
     look: "A made-up change with one false claim to catch. It needs no machine.",
-    open: async ({ page }) => page("/topics/sample/claims?claim=once"),
+    open: async ({ page }) => page("/topics/sample/review?claim=once"),
   },
   onboarding_repository: {
     group: firstTime,
@@ -39,85 +39,88 @@ export const startingPoints = {
     look: "Projects, appearance, language, the machine and the account.",
     open: async ({ page }) => page("/settings"),
   },
-  explainer: {
+  review: {
     group: review,
-    label: "Explainer",
-    look: "The builder's page with its slider, and the first claim's proof.",
-    open: async ({ at }) => at("seat", "explainer"),
+    label: "Review",
+    look: "The briefing with who wrote it, two things that need you, and three changes with their claims and videos inside.",
+    open: async ({ at }) => at("seat", "review"),
   },
-  claims: {
+  claim: {
     group: review,
-    label: "Claims",
-    look: "Two proven, a doubt, a stale one and one not checked, next to the cited lines.",
-    open: async ({ at }) => at("seat", "claims?claim=seat-1"),
+    label: "A claim",
+    look: "A proven claim inside its change, next to the cited lines.",
+    open: async ({ at }) => at("seat", "review?claim=seat-2"),
   },
   doubt: {
     group: review,
     label: "A doubt",
-    look: "The doubt is open, with the reason and Reject first.",
-    open: async ({ at }) => at("seat", "claims?claim=seat-3"),
+    look: "The doubt spans two changes, so it sits under the whole change with its reason and Reject first.",
+    open: async ({ at }) => at("seat", "review?claim=seat-3"),
   },
   stale: {
     group: review,
     label: "A stale claim",
     look: "The cited code changed after the check and the approval, so both are asked for again.",
-    open: async ({ at }) => at("seat", "claims?claim=seat-4"),
+    open: async ({ at }) => at("seat", "review?claim=seat-4"),
   },
   settled: {
     group: review,
-    label: "Everything proven",
-    look: "A small change with a walkthrough, and nothing left to check.",
-    open: async ({ at }) => at("search", "claims"),
+    label: "Nothing needs you",
+    look: "A small change with two proven claims, no briefing and no Needs you.",
+    open: async ({ at }) => at("search", "review"),
   },
   videos: {
     group: review,
     label: "Before and after videos",
     look: "Two videos that play, pause and seek together.",
-    open: async ({ at }) => at("seat", "evidence?evidence=slow-bank"),
+    open: async ({ at }) => at("seat", "review?evidence=slow-bank"),
   },
   pictures: {
     group: review,
     label: "Before and after pictures",
     look: "The message somebody reads when the bank is slow.",
-    open: async ({ at }) => at("seat", "evidence?evidence=message"),
+    open: async ({ at }) => at("seat", "review?evidence=message"),
   },
   timing: {
     group: review,
     label: "Timing",
-    look: "How much faster the tests are.",
-    open: async ({ at }) => at("seat", "evidence?evidence=tests"),
+    look: "How much faster the tests are. It belongs to the whole change.",
+    open: async ({ at }) => at("seat", "review?evidence=tests"),
   },
-  changes: {
-    group: code,
-    label: "Changes",
-    look: "The diff, grouped by claim, with a test and a README hidden.",
-    open: async ({ at }) => at("seat", "changes?path=src/checkout/checkout.ts"),
+  diff: {
+    group: review,
+    label: "A changed file",
+    look: "Its diff, with the claim that cites it marked on the lines.",
+    open: async ({ at }) => at("seat", "review?path=src/checkout/checkout.ts"),
+  },
+  by_folder: {
+    group: review,
+    label: "By folder",
+    look: "The same files folder by folder, with the claims and evidence above them.",
+    open: async ({ at, organize }) => {
+      organize("folders");
+      return at("seat", "review");
+    },
   },
   not_grouped: {
-    group: code,
-    label: "Not grouped by change yet",
-    look: "By change before anybody asked. Group changes makes the groups.",
-    open: async ({ at, organize }) => {
-      organize("related");
-      return at("seat", "changes");
-    },
+    group: review,
+    label: "Not grouped yet",
+    look: "Files by folder until somebody asks. Group changes makes the groups.",
+    open: async ({ at }) => at("reminders", "review"),
   },
-  by_change: {
-    group: code,
-    label: "By change",
-    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden.",
-    open: async ({ at, organize }) => {
-      organize("related");
-      return at("limit", "changes?path=src/common/limit.ts");
-    },
+  repeats: {
+    group: review,
+    label: "Repeats and supporting files",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden by kind.",
+    open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
-  by_change_supporting: {
-    group: code,
-    label: "By change, with supporting files",
+  supporting: {
+    group: review,
+    label: "Supporting files shown",
     look: "The same changes with their test, guide and workflow, then the one file no group explains.",
     open: async ({ at, organize }) => {
       organize("related", "shown");
-      return at("limit", "changes?path=src/common/limit.ts");
+      return at("limit", "review?path=src/common/limit.ts");
     },
   },
   files: {
@@ -136,19 +139,13 @@ export const startingPoints = {
     group: code,
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so and every Git action waits.",
-    open: async ({ at }) => at("legend", "changes"),
-  },
-  new_topic: {
-    group: "Empty",
-    label: "A new topic",
-    look: "No explainer, claims or evidence yet.",
-    open: async ({ at }) => at("reminders", "explainer"),
+    open: async ({ at }) => at("legend", "review"),
   },
   synced: {
     group: "Projects",
     label: "A synced project",
     look: "The header says Synced, and the project says what is copied.",
-    open: async ({ at }) => at("maps", "claims"),
+    open: async ({ at }) => at("maps", "review"),
   },
   pairing: {
     group: "Connection",

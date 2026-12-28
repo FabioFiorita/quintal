@@ -30,9 +30,7 @@ export function ClaimCard({
     <View layout="top" gap="regular">
       <StatusMark mark={status} size={20} />
       <View fill gap="tight">
-        <Words size={open ? "large" : "regular"} face={open ? "heading" : "strong"}>
-          {title}
-        </Words>
+        <Words face="strong">{title}</Words>
         <View layout="row" gap="regular">
           <Words size="small" face="strong" tone={checking ? "quiet" : statusTones[status]}>
             {word}

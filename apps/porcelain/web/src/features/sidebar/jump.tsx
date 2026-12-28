@@ -53,7 +53,7 @@ function Search({
   ];
   const go = (topicId: string) => {
     onClose();
-    void navigate({ to: "/topics/$topicId/$view", params: { topicId, view: "explainer" } });
+    void navigate({ to: "/topics/$topicId/$view", params: { topicId, view: "review" } });
   };
   const group = (heading: string, listed: readonly ListedTopic[]) =>
     listed.length === 0 ? null : (

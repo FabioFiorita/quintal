@@ -1,0 +1,120 @@
+import { distinctTitles, reviewOf } from "@porcelain/client";
+import { changesSchema, claimSchema, evidenceSchema } from "@porcelain/contracts";
+import { translator } from "@porcelain/i18n";
+import { expect, test } from "vitest";
+
+const topicId = "00000000-0000-0000-0000-000000000000";
+const at = "2026-01-05T09:00:00.000Z";
+const file = (path: string, more = {}) => ({
+  path,
+  oldPath: null,
+  status: "modified",
+  additions: 4,
+  deletions: 1,
+  binary: false,
+  ...more,
+});
+const claim = (id: string, ...paths: string[]) =>
+  claimSchema.parse({
+    id,
+    topicId,
+    title: id,
+    statement: id,
+    status: "proven",
+    citations: paths.map((path) => ({ path, startLine: 1, endLine: 1, excerpt: "", note: "" })),
+    verdictNote: "",
+    checkedAt: null,
+    checkedHeadSha: null,
+    sortOrder: 0,
+    createdAt: at,
+    updatedAt: at,
+  });
+const clip = (id: string) =>
+  evidenceSchema.parse({ id, topicId, kind: "metric", title: id, sortOrder: 0 });
+
+const changes = changesSchema.parse({
+  scope: "topic",
+  baseSha: "a".repeat(40),
+  headSha: "b".repeat(40),
+  files: [
+    file("src/hold.ts", { reviewed: true }),
+    file("src/retry.ts"),
+    file("test/hold.test.ts", { supporting: true, supportKind: "tests" }),
+    file("test/old.test.ts", { status: "deleted", supportKind: "tests" }),
+    file("docs/hold.md", { supporting: true, supportKind: "docs" }),
+  ],
+  groups: [],
+  related: {
+    groups: [
+      { title: "Hold", core: ["src/hold.ts"], repeats: ["test/hold.test.ts"], evidence: ["slow"] },
+      { title: "Retry", core: ["src/retry.ts"], repeats: ["test/old.test.ts"], evidence: [] },
+      { title: "Guide", core: [], repeats: ["docs/hold.md"], evidence: ["guide"] },
+    ],
+    other: [],
+    madeBy: null,
+    current: true,
+  },
+});
+
+const review = reviewOf(
+  { t: translator("en"), locale: "en" },
+  {
+    claims: [
+      claim("one-change", "src/hold.ts", "test/hold.test.ts"),
+      claim("two-changes", "src/hold.ts", "src/retry.ts"),
+      claim("hidden-change", "docs/hold.md"),
+      claim("unchanged-code", "src/seats.ts"),
+    ],
+    evidence: [clip("slow"), clip("guide"), clip("loose")],
+  },
+  changes,
+  {
+    order: "related",
+    supporting: "hidden",
+    shown: "all",
+    find: "",
+    open: undefined,
+    claim: undefined,
+    unfolded: new Set(),
+  },
+);
+
+const idsIn = (key: string | undefined) => {
+  const { claims, evidence } = review.attachedTo(key);
+  return [...claims, ...evidence].map(({ id }) => id);
+};
+
+test("every claim and recording has one place, and none disappears with a hidden change", () => {
+  const [hold, retry] = review.groups;
+  expect(idsIn(hold?.key)).toEqual(["one-change", "slow"]);
+  expect(idsIn(retry?.key)).toEqual([]);
+  expect(idsIn(undefined)).toEqual([
+    "two-changes",
+    "hidden-change",
+    "unchanged-code",
+    "guide",
+    "loose",
+  ]);
+});
+
+test("progress counts whole changes, and a deleted test is never hidden", () => {
+  expect(review.words).toMatchObject({
+    progress: "1 of 2 changes reviewed",
+    files: "1 of 3 code files",
+    supporting: "2 hidden: 1 test, 1 doc",
+  });
+  expect(review.files.map(({ path }) => path)).toContain("test/old.test.ts");
+});
+
+test("titles drop the start they share, and only that", () => {
+  const titles = distinctTitles([
+    { id: "1", title: "Seats: keep them" },
+    { id: "2", title: "Seats: free them" },
+    { id: "3", title: "Maps: a scale bar" },
+  ]);
+  expect([...titles.values()]).toEqual([
+    { shared: "Seats", own: "keep them" },
+    { shared: "Seats", own: "free them" },
+    { shared: "", own: "Maps: a scale bar" },
+  ]);
+});

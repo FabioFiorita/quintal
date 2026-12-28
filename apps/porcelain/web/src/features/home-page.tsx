@@ -45,7 +45,7 @@ function Landing({
     return (
       <Navigate
         to="/topics/$topicId/$view"
-        params={{ topicId: topic.id, view: "explainer" }}
+        params={{ topicId: topic.id, view: "review" }}
         replace
       />
     );

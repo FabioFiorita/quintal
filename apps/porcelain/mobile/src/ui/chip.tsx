@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { BottomRoom } from "./room.tsx";
 
 export function Chip({
   label,
@@ -38,33 +37,20 @@ export function Chip({
   );
 }
 
-export function ChipRow({
-  label,
-  bottom = false,
-  children,
-}: {
-  label: string;
-  bottom?: boolean;
-  children: ReactNode;
-}) {
-  const row = (
-    <ScrollView
-      horizontal
-      accessibilityLabel={label}
-      showsHorizontalScrollIndicator={false}
-      contentInsetAdjustmentBehavior="automatic"
-      keyboardShouldPersistTaps="handled"
-      className="grow-0"
-      contentContainerClassName="items-center gap-2 px-4 py-2"
-    >
-      {children}
-    </ScrollView>
-  );
-  if (!bottom) return <View className="border-b border-border">{row}</View>;
+export function ChipRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <View className="border-t border-border bg-sunk">
-      {row}
-      <BottomRoom />
+    <View className="border-b border-border">
+      <ScrollView
+        horizontal
+        accessibilityLabel={label}
+        showsHorizontalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+        className="grow-0"
+        contentContainerClassName="items-center gap-2 px-4 py-2"
+      >
+        {children}
+      </ScrollView>
     </View>
   );
 }

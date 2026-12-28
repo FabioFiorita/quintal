@@ -45,7 +45,16 @@ export function sampleAdditions(locale: Locale): SampleAdditions {
     return { path: video, posterPath: still.src, label: t(`demo.twice.${side}`) };
   };
   return {
-    explainers: [{ kind: "explainer", title: t("page.title"), entry: locale, updatedAt: at }],
+    explainers: [
+      {
+        kind: "explainer",
+        title: t("page.title"),
+        entry: locale,
+        writtenBy: "builder",
+        headSha: null,
+        updatedAt: at,
+      },
+    ],
     evidence: [
       {
         id: recordingId,

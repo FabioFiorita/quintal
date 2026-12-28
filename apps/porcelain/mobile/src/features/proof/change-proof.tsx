@@ -1,6 +1,7 @@
-import type { ChangeScope, Claim } from "@porcelain/contracts";
+import type { FileGroup } from "@porcelain/client";
+import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, Even, Note, Quiet, View, Words } from "../../ui/index.ts";
+import { Bar, Button, Even, IconPress, Note, Quiet, View, Words } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
 import { Failure, Loaded } from "../loaded.tsx";
@@ -20,18 +21,19 @@ export function ChangeProof({
   path: string;
 }) {
   const { t } = useLanguage();
-  const review = useReview(topicId, scope, path);
+  const review = useReview(scope);
   return (
     <Loaded query={review.query}>
       {({ files, groups }) => {
         const file = files.find((one) => one.path === path);
         if (!file) return <Quiet title={t("failure.notFound")} />;
+        const shown = review.byChange ? review.groupAt(path) : undefined;
         const group = groups.find(({ paths }) => paths.includes(path));
         const claim = claims.find(({ id }) => id === group?.claimId);
         return (
           <>
-            {review.relatedTitle ? (
-              <Banner why={t("proof.change.related")} title={review.relatedTitle} />
+            {shown?.title ? (
+              <Banner why={t("proof.change.related")} title={shown.title} />
             ) : (
               <Banner
                 why={t(claim ? "proof.change.claim" : "proof.change")}
@@ -45,7 +47,7 @@ export function ChangeProof({
             <View fill>
               <FileDiff topicId={topicId} scope={scope} path={path} room={false} />
             </View>
-            <ReviewBar review={review} scope={scope} path={path} reviewed={file.reviewed} />
+            <ReviewBar review={review} file={file} group={shown} />
           </>
         );
       }}
@@ -55,29 +57,26 @@ export function ChangeProof({
 
 function ReviewBar({
   review,
-  scope,
-  path,
-  reviewed,
+  file,
+  group,
 }: {
   review: Review;
-  scope: ChangeScope;
-  path: string;
-  reviewed: boolean;
+  file: ChangedFile;
+  group: FileGroup | undefined;
 }) {
   const { t } = useLanguage();
   const { choose, back, beside } = usePlace();
-  const next = review.nextAfter(path);
-  const go = () => {
-    if (next) choose({ scope, path: next.path });
+  const { path, reviewed } = file;
+  const go = (marked: readonly ChangedFile[]) => {
+    const next = review.nextAfter(path, marked);
+    if (next) choose({ scope: review.scope, path: next.path });
     else if (!beside) back();
   };
   const mark = () => {
-    review.mark(
-      review.all.filter((file) => file.path === path),
-      !reviewed,
-    );
-    if (!reviewed) go();
+    review.mark([file], !reviewed);
+    if (!reviewed) go([file]);
   };
+  const marksGroup = group !== undefined && !group.done;
   return (
     <Bar>
       {review.problem ? (
@@ -85,18 +84,32 @@ function ReviewBar({
           <Failure error={review.problem} />
         </Note>
       ) : null}
-      <Words size="small" tone="quiet" center>
-        {review.words.left}
-      </Words>
+      <View layout="row">
+        <View fill>
+          <Words size="small" tone="quiet">
+            {review.words.left}
+          </Words>
+        </View>
+        {review.nextAfter(path) ? (
+          <IconPress glyph="next" label={t("changes.next")} onPress={() => go([])} />
+        ) : null}
+      </View>
       <Even>
         <Button
-          kind={reviewed ? "secondary" : "primary"}
+          kind={reviewed || marksGroup ? "secondary" : "primary"}
           size="compact"
           label={t(reviewed ? "changes.unmark" : "changes.mark")}
           onPress={mark}
         />
-        {next ? (
-          <Button kind="secondary" size="compact" label={t("changes.next")} onPress={go} />
+        {marksGroup ? (
+          <Button
+            size="compact"
+            label={t("changes.group.mark")}
+            onPress={() => {
+              review.finish(group);
+              go(group.inReview);
+            }}
+          />
         ) : null}
       </Even>
     </Bar>

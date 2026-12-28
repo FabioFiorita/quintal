@@ -6,7 +6,7 @@ import { falseClaimId, sampleTopicId } from "./sample-client.ts";
 
 const place = {
   to: "/topics/$topicId/$view",
-  params: { topicId: sampleTopicId, view: "claims" },
+  params: { topicId: sampleTopicId, view: "review" },
   search: { claim: falseClaimId },
 } as const;
 

@@ -15,7 +15,7 @@ Each one connects to the test world first, so it also works on a device that was
 language or a theme to the link:
 
 ```sh
-v open "start/topic_claims?language=pt-BR&theme=dark"
+v open "start/topic_review?language=pt-BR&theme=dark"
 ```
 
 The repositories, claims and code stay in English in both languages, because a person's own agent writes them.
@@ -23,13 +23,15 @@ The repositories, claims and code stay in English in both languages, because a p
 ## Phone
 
 - **One stack**: Home, a topic, its proof. Back returns to the same view, scrolled where it was.
-- **Explainer**: the page keeps its slider's value after another view. Its buttons open a claim or cited lines.
-- **Claims**: one is open at a time. A decision opens the next one without a decision and scrolls to its buttons.
-  From the proof, a decision goes back to Claims.
-- **Evidence**: one recording at full width. Switching between Before and After while it plays keeps the time.
-- **Changes**: Mark reviewed on a file's diff goes to the next one. By change folds files with a similar edit, the
-  circle on a group marks all of them, and `topic_not_grouped` starts before anybody pressed Group changes.
-  Supporting files, such as tests, are hidden with their count, and `topic_by_change_supporting` shows them.
+- **Review**: one scroll. A line under Needs you opens that claim inside its change and scrolls to it. Every claim and
+  recording shows once, in its change or under About the whole change. Filter holds the scope, the order and the
+  supporting files, and `topic_not_grouped` starts before anybody pressed Group changes.
+- **Briefing**: opens over the topic and says who wrote it. Its buttons open a claim or cited lines, and the arrow in the
+  banner returns to it. On a phone, the slider starts over.
+- **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
+- **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
+  row marks one file.
+- **Files**: a folder at a time, with search over the whole branch.
 - **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
 
 ## Tablet

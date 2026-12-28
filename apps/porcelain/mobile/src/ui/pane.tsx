@@ -15,7 +15,7 @@ const gaps = {
   regular: "gap-3",
   large: "gap-5",
 } as const;
-const pads = { none: "", side: "px-3", all: "px-4 py-3" } as const;
+const pads = { none: "", side: "px-3", head: "px-3 py-1.5", all: "px-4 py-3" } as const;
 const grounds = {
   none: "",
   sunk: "rounded-xl bg-sunk",
@@ -29,8 +29,10 @@ export function View({
   ground = "none",
   fill = false,
   shown = true,
+  label,
   children,
 }: {
+  label?: string;
   layout?: keyof typeof layouts;
   gap?: keyof typeof gaps;
   pad?: keyof typeof pads;
@@ -41,6 +43,7 @@ export function View({
 }) {
   return (
     <NativeView
+      accessibilityLabel={label}
       className={`${layouts[layout]} ${gaps[gap]} ${pads[pad]} ${grounds[ground]} ${fill ? "flex-1" : ""} ${shown ? "" : "hidden"}`}
     >
       {children}

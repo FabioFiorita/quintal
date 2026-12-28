@@ -50,7 +50,7 @@ const run = (page: Page, mode: "off" | "open"): Promise<LocalDaemon> =>
 test("connects to a machine without its token ever reaching the page", async () => {
   const remote = await studio();
   const { page, profile } = await openApp();
-  await go(page, `/topics/${remote.topicId}/explainer`);
+  await go(page, `/topics/${remote.topicId}/review`);
   const token = page.getByRole("textbox", { name: "Link or token" });
   await token.fill("not-the-token");
   await page.getByRole("button", { name: "Connect" }).click();
@@ -60,7 +60,7 @@ test("connects to a machine without its token ever reaching the page", async () 
   expect(await token.inputValue()).toBe("");
   await token.fill(`${remote.url}/#token=${remote.token}`);
   await page.getByRole("button", { name: "Connect" }).click();
-  await page.getByRole("heading", { level: 1, name: "Hold a seat" }).waitFor();
+  await page.getByRole("button", { name: /Briefing/ }).click();
   const frame = page.frameLocator("iframe");
   await frame.getByRole("heading", { name: "Seats" }).waitFor();
 
@@ -87,7 +87,7 @@ test("stays inside the app, frames only the machine's pages and hands links to t
     (machine) => (window as unknown as DesktopWindow).porcelainDesktop.connect(machine),
     { address: remote.url, token: remote.token },
   );
-  const response = await go(page, `/topics/${remote.topicId}/explainer`);
+  const response = await go(page, `/topics/${remote.topicId}/review`);
   expect(response?.headers()["content-security-policy"]).toContain(
     "frame-src porcelain-v2://app/api/tickets/;",
   );
@@ -108,7 +108,7 @@ test("stays inside the app, frames only the machine's pages and hands links to t
       }),
   );
   expect(await blocked).toBe("frame-src");
-  expect(page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/explainer`);
+  expect(page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/review`);
   expect(desktop.windows()).toHaveLength(1);
   await expect
     .poll(() => readFileSync(join(profile, "opened-in-browser.txt"), "utf8"))
@@ -116,9 +116,9 @@ test("stays inside the app, frames only the machine's pages and hands links to t
 
   await handOverLink(inject("desktopApp"), {
     profile,
-    link: `porcelain-v2://topics/${remote.topicId}/claims`,
+    link: `porcelain-v2://topics/${remote.topicId}/files`,
   });
-  await expect.poll(() => page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/claims`);
+  await expect.poll(() => page.url()).toBe(`porcelain-v2://app/topics/${remote.topicId}/files`);
 });
 
 test("runs this computer's daemon only while the app is open", async () => {

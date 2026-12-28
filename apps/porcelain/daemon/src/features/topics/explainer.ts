@@ -5,6 +5,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { checkedPath, isAbsent, realFileInside } from "../../git/paths.ts";
 import { mediaTypeOf, serveFile } from "../media/serve.ts";
+import { lastKnownHead } from "./head.ts";
 
 type Kind = Explainer["kind"];
 
@@ -36,12 +37,13 @@ async function pageAt(htmlPath: string, assetDir: string) {
 }
 
 export async function saveExplainer(
-  { store, now }: DaemonContext,
+  context: DaemonContext,
   topicId: string,
   kind: Kind,
-  { title, html, htmlPath, assetDir }: SaveExplainer,
+  { title, html, htmlPath, assetDir, writtenBy }: SaveExplainer,
 ): Promise<Explainer> {
-  const topic = store.topic(topicId);
+  const { store, now } = context;
+  const topic = await lastKnownHead(context, topicId);
   const place =
     htmlPath === undefined
       ? { entry: inlineEntry, assetDir: assetDir === undefined ? null : await folderOf(assetDir) }
@@ -51,6 +53,8 @@ export async function saveExplainer(
     title: title ?? topic.title,
     ...place,
     html: html ?? null,
+    writtenBy,
+    headSha: topic.headSha,
     updatedAt: now(),
   };
   store.changeTopic(topicId, () =>

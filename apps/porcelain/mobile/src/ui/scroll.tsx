@@ -4,12 +4,12 @@ import {
   Platform,
   ScrollView,
   View,
-  type LayoutRectangle,
   type ScrollViewInstance,
+  type ViewInstance,
 } from "react-native";
 import { BottomRoom } from "./room.tsx";
 
-const Reveal = createContext<(box: LayoutRectangle) => void>(() => undefined);
+const Reveal = createContext<(part: ViewInstance) => void>(() => undefined);
 const besideEdge = 8;
 
 export function Scroll({
@@ -24,13 +24,18 @@ export function Scroll({
   children: ReactNode;
 }) {
   const list = useRef<ScrollViewInstance>(null);
+  const content = useRef<ViewInstance>(null);
   const seen = useRef({ top: 0, height: 0 });
-  const reveal = ({ y, height }: LayoutRectangle) => {
+  const show = (y: number, height: number) => {
     const { top, height: room } = seen.current;
     const above = y - besideEdge;
     const below = y + height + besideEdge - room;
     if (y < top) list.current?.scrollTo({ y: Math.max(0, above) });
     else if (below > top) list.current?.scrollTo({ y: Math.min(above, below) });
+  };
+  const reveal = (part: ViewInstance) => {
+    if (content.current)
+      part.measureLayout(content.current, (_x, y, _width, height) => show(y, height));
   };
   return (
     <ScrollView
@@ -47,7 +52,11 @@ export function Scroll({
       refreshControl={usePullToRefresh(refresh)}
       className={`flex-1 ${paper ? "bg-paper" : "bg-background"}`}
     >
-      <View className={`${readableWidth} ${tight ? "gap-2 px-2 py-2" : "gap-6 px-4 pt-3 pb-8"}`}>
+      <View
+        ref={content}
+        collapsable={false}
+        className={`${readableWidth} ${tight ? "gap-3 px-3 pt-3 pb-8" : "gap-6 px-4 pt-3 pb-8"}`}
+      >
         <Reveal value={reveal}>{children}</Reveal>
       </View>
       {Platform.OS === "android" ? <BottomRoom /> : null}
@@ -58,10 +67,12 @@ export function Scroll({
 export function Revealed({ on, children }: { on: boolean; children: ReactNode }) {
   const reveal = useContext(Reveal);
   const was = useRef(on);
+  const part = useRef<ViewInstance>(null);
   return (
     <View
-      onLayout={({ nativeEvent }) => {
-        if (on && !was.current) reveal(nativeEvent.layout);
+      ref={part}
+      onLayout={() => {
+        if (on && !was.current && part.current) reveal(part.current);
         was.current = on;
       }}
     >

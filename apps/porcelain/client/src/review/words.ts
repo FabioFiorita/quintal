@@ -1,4 +1,4 @@
-import type { AgentTarget, Claim, DaemonErrorCode } from "@porcelain/contracts";
+import type { AgentTarget, Claim, DaemonErrorCode, SupportKind } from "@porcelain/contracts";
 import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "../product.ts";
@@ -17,9 +17,6 @@ export const agentNames: Record<AgentTarget["kind"], string | undefined> = {
   copy: undefined,
 };
 
-export const countOf = (claims: readonly Claim[], status: Claim["status"]) =>
-  claims.filter((claim) => claim.status === status).length;
-
 export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
   const format = (number: number) => number.toLocaleString(locale);
   return {
@@ -28,30 +25,35 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1
         ? t("count.notChecked.one")
         : t("count.notChecked.many", { number: format(number) }),
+    check: (number: number) =>
+      number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
     doubts: (number: number) =>
       number === 1 ? t("count.doubts.one") : t("count.doubts.many", { number: format(number) }),
-    stale: (number: number) =>
-      number === 1 ? t("count.stale.one") : t("count.stale.many", { number: format(number) }),
     files: (number: number) =>
       number === 1 ? t("count.files.one") : t("count.files.many", { number: format(number) }),
+    codeFiles: (number: number) =>
+      number === 1
+        ? t("count.codeFiles.one")
+        : t("count.codeFiles.many", { number: format(number) }),
+    changesReviewed: (done: number, total: number) =>
+      total === 1
+        ? t("review.progress.one", { done: format(done) })
+        : t("review.progress.many", { done: format(done), total: format(total) }),
     left: (number: number) =>
       number === 1 ? t("count.left.one") : t("count.left.many", { number: format(number) }),
-    leftHere: (number: number) => t("changes.left", { number: format(number) }),
-    supportingHidden: (number: number) =>
+    leftHere: (number: number) =>
+      number === 1 ? t("changes.left.one") : t("changes.left.many", { number: format(number) }),
+    support: (kind: SupportKind | null, number: number) =>
+      t(`support.${kind ?? "other"}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+    lostTests: (number: number) =>
       number === 1
-        ? t("count.supporting.hidden.one")
-        : t("count.supporting.hidden.many", { number: format(number) }),
-    supportingShown: (number: number) =>
-      number === 1
-        ? t("count.supporting.shown.one")
-        : t("count.supporting.shown.many", { number: format(number) }),
+        ? t("count.lostTests.one")
+        : t("count.lostTests.many", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
     decisions: (number: number) =>
       number === 1
         ? t("count.decisions.one")
         : t("count.decisions.many", { number: format(number) }),
-    outdated: (number: number) =>
-      number === 1 ? t("count.outdated.one") : t("count.outdated.many", { number: format(number) }),
     uncommitted: (number: number) =>
       number === 1
         ? t("count.uncommitted.one")

@@ -11,7 +11,7 @@ v click button "An order remembers its refund Proven"        # its cited lines o
 v click button "Nobody is refunded twice Not checked"
 v click button "Check it"        # the check finds a doubt and the lines turn amber
 v click button "Reject"
-v click link "Evidence"
+v click link "History"
 v open /privacy
 v open /pt-BR/support
 v console

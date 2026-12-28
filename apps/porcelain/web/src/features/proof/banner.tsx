@@ -18,16 +18,21 @@ export function Banner({
   mark?: ClaimStatus | undefined;
 }) {
   const { t } = useLanguage();
-  const { place, closeProof } = usePlace();
+  const { place, pick, closeProof } = usePlace();
   const beside = useTwoPanes();
+  const { briefing, proof } = place;
+  const fromBriefing = briefing && Boolean(place.claim ?? place.path ?? place.commit);
+  const back = fromBriefing
+    ? { label: t("briefing.back"), onClick: () => pick({ briefing, proof }) }
+    : proof && !beside && { label: t("app.back"), onClick: closeProof };
   return (
     <div
       role="group"
       aria-label={t("proof.why")}
       className="flex min-h-11 shrink-0 items-center gap-2 border-b bg-raised px-3 py-1.5 wide:px-4"
     >
-      {place.proof && !beside ? (
-        <IconButton label={t("app.back")} onClick={closeProof} className="-ml-1">
+      {back ? (
+        <IconButton {...back} className="-ml-1">
           <ChevronLeftIcon />
         </IconButton>
       ) : null}

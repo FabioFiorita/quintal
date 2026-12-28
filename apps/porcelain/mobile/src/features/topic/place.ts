@@ -4,6 +4,7 @@ import { useRoomyScreen } from "../../ui/index.ts";
 import { views, type TopicView } from "./views.ts";
 
 export interface Target {
+  readonly briefing?: "open" | undefined;
   readonly claim?: string | undefined;
   readonly cite?: number | undefined;
   readonly evidence?: string | undefined;
@@ -18,6 +19,7 @@ export interface Target {
 type Written = Partial<Record<keyof Target | "view", string>>;
 
 const nothing: Record<keyof Target, undefined> = {
+  briefing: undefined,
   claim: undefined,
   cite: undefined,
   evidence: undefined,
@@ -34,11 +36,12 @@ const whole = (text: string | undefined) => {
   return Number.isInteger(number) && number > 0 ? number : undefined;
 };
 
-function readPlace({ cite, from, to, scope, view, ...rest }: Written) {
+function readPlace({ briefing, cite, from, to, scope, view, ...rest }: Written) {
   return {
-    view: views.find((one) => one === view) ?? ("explainer" satisfies TopicView),
+    view: views.find((one) => one === view) ?? ("review" satisfies TopicView),
     target: {
       ...rest,
+      briefing: briefing === "open" ? briefing : undefined,
       cite: whole(cite),
       from: whole(from),
       to: whole(to),
@@ -72,15 +75,10 @@ export function usePlace() {
       else {
         router.navigate({
           pathname: "/topics/[topicId]/proof",
-          params: { topicId, ...written(next) },
+          params: { topicId, view, ...written(next) },
         });
       }
     },
-    backToClaims: (claim: string | undefined) =>
-      router.dismissTo({
-        pathname: "/topics/[topicId]",
-        params: { topicId, view: "claims", ...(claim ? { claim } : {}) },
-      }),
     back: () => router.back(),
   };
 }

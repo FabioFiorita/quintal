@@ -1,6 +1,4 @@
-import { nameOf } from "@porcelain/contracts";
-
-type SupportKind = "tests" | "docs" | "setup" | "generated";
+import { nameOf, type SupportKind } from "@porcelain/contracts";
 
 const sourceFolder = /^(?:src|lib|app|internal|pkg)$/;
 

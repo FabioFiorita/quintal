@@ -9,7 +9,10 @@ export const topicMark = ({ claims }: ListedTopic): ClaimStatus | undefined =>
 export const waitsForReview = (topic: ListedTopic) =>
   !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
 
-export const toReview = (topics: readonly ListedTopic[]) => {
+export const reviewFirst = (topics: readonly ListedTopic[]) => {
   const waiting = topics.filter(waitsForReview);
-  return waits.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status));
+  return [
+    ...waits.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status)),
+    ...topics.filter((topic) => !waitsForReview(topic)),
+  ];
 };

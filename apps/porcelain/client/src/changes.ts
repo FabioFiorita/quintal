@@ -95,7 +95,10 @@ export function useCheckProblem(topicId: string) {
 
 const reviewing = (topicId: string, scope: ChangeScope) => ["review", topicId, scope] as const;
 
-type Reviewed = Omit<ReviewFiles, "scope">;
+interface Reviewed {
+  files: readonly ReviewFiles["files"][number][];
+  reviewed: boolean;
+}
 
 function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
   const marked = new Set(files.map(({ path }) => path));
@@ -107,7 +110,12 @@ function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
 
 export const useReviewFiles = change((client, topicId: string, scope: ChangeScope) => ({
   mutationKey: reviewing(topicId, scope),
-  mutationFn: (review: Reviewed) => client.reviewFiles(topicId, { ...review, scope }),
+  mutationFn: ({ files, reviewed }: Reviewed) =>
+    client.reviewFiles(topicId, {
+      files: files.map(({ path, fingerprint }) => ({ path, fingerprint })),
+      reviewed,
+      scope,
+    }),
   onMutate: (review: Reviewed, context: Refreshing) =>
     changeCachedQuery<Changes>(context.client, keys.changes(topicId, scope), (known) =>
       withReview(known, review),

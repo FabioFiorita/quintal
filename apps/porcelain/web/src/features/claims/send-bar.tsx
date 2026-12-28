@@ -23,7 +23,6 @@ export function SendBar({
           <Failure error={bar.error} />
         </Notice>
       ) : null}
-      {bar.outdated ? <p className="text-amber-ink">{bar.outdated}</p> : null}
       {bar.waiting ? (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <p className="flex-1 font-medium whitespace-nowrap">{bar.waiting}</p>

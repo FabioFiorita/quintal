@@ -1,18 +1,11 @@
-import { useBeingChecked, useRecheck } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
-import { useCounts } from "@/features/counts.ts";
 import { GitMenu } from "@/features/git/git-menu.tsx";
 import { LiveNote } from "@/features/live-note.tsx";
 import { ProjectSync } from "@/features/projects/project-sync.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
-import { Button } from "@/ui/button.tsx";
-import { ChevronRightIcon, GitBranchIcon, GitPullRequestIcon, RefreshCwIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon, GitBranchIcon, GitPullRequestIcon } from "@/ui/icons.ts";
 
-export function TopicHeader({ detail: { topic, project, claims } }: { detail: TopicDetail }) {
-  const counts = useCounts();
-  const recheck = useRecheck(topic.id);
-  const checking = useBeingChecked(topic.id);
-  const stale = claims.filter(({ status }) => status === "stale").map(({ id }) => id);
+export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetail }) {
   return (
     <header className="flex h-13 shrink-0 items-center gap-1.5 pr-3 pl-1 undocked:pl-3 wide:gap-2 titlebar-inset:undocked:pl-21">
       <SidebarButton />
@@ -48,20 +41,6 @@ export function TopicHeader({ detail: { topic, project, claims } }: { detail: To
       </div>
       <span className="flex-1 wide:hidden" />
       <LiveNote />
-      {stale.length > 0 ? (
-        <Button
-          compact
-          variant="ghost"
-          aria-label={counts.stale(stale.length)}
-          loading={stale.every((id) => checking.has(id))}
-          onClick={() => recheck.mutate(stale)}
-          className="bg-amber-soft text-amber-ink hover:bg-amber-mark hover:text-amber-ink"
-        >
-          <RefreshCwIcon aria-hidden="true" />
-          <span className="hidden wide:inline">{counts.stale(stale.length)}</span>
-          <span className="wide:hidden">{counts.format(stale.length)}</span>
-        </Button>
-      ) : null}
       <ProjectSync project={project} topicId={topic.id} />
       <GitMenu topic={topic} />
     </header>

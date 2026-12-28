@@ -4,14 +4,12 @@ import { Stack } from "expo-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import { BesideProof, Pane, Tabs, View } from "../../ui/index.ts";
-import { ChangesPane } from "../changes/changes-pane.tsx";
-import { ClaimsPane } from "../claims/claims-pane.tsx";
-import { EvidencePane } from "../evidence/evidence-pane.tsx";
-import { ExplainerPane } from "../explainer/explainer-pane.tsx";
+import { FilesPane } from "../files/files-pane.tsx";
 import { HistoryPane } from "../history/history-pane.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded } from "../loaded.tsx";
 import { Proof } from "../proof/proof.tsx";
+import { ReviewPane } from "../review/review-pane.tsx";
 import { BranchNote } from "./branch-note.tsx";
 import { usePlace } from "./place.ts";
 import { TopicTitle } from "./topic-title.tsx";
@@ -56,10 +54,8 @@ export function TopicScreen() {
 }
 
 const panes: Record<TopicView, (props: { detail: TopicDetail }) => React.ReactNode> = {
-  explainer: ExplainerPane,
-  claims: ClaimsPane,
-  evidence: EvidencePane,
-  changes: ChangesPane,
+  review: ReviewPane,
+  files: FilesPane,
   history: HistoryPane,
 };
 

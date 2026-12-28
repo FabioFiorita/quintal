@@ -1,4 +1,12 @@
-import { toReview, useLiveUpdates, useMachine, useProjects, useTopics } from "@porcelain/client";
+import {
+  distinctTitles,
+  reviewFirst,
+  waitsForReview,
+  useLiveUpdates,
+  useMachine,
+  useProjects,
+  useTopics,
+} from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import {
   Collapsible,
@@ -24,8 +32,7 @@ import { TopicRow } from "./topic-row.tsx";
 export function Sidebar({ onLeave, action }: { onLeave?: () => void; action?: ReactNode }) {
   const { t } = useLanguage();
   const projects = useProjects();
-  const topics = useTopics().data ?? [];
-  const waiting = toReview(topics);
+  const topics = reviewFirst(useTopics().data ?? []);
   return (
     <div className="flex h-full flex-col">
       <div
@@ -44,19 +51,7 @@ export function Sidebar({ onLeave, action }: { onLeave?: () => void; action?: Re
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2.5 pt-3 pb-4"
       >
         <Loaded query={projects}>
-          {(all) => (
-            <>
-              {waiting.length > 0 ? (
-                <Topics
-                  label={t("sidebar.toReview")}
-                  topics={waiting}
-                  projects={all}
-                  onLeave={onLeave}
-                />
-              ) : null}
-              <Projects projects={all} topics={topics} waiting={waiting} onLeave={onLeave} />
-            </>
-          )}
+          {(all) => <Projects projects={all} topics={topics} onLeave={onLeave} />}
         </Loaded>
       </nav>
       <Machine onLeave={onLeave} />
@@ -91,71 +86,47 @@ function SearchButton({ onLeave }: Leave) {
   );
 }
 
-function Label({ children, action }: { children: ReactNode; action?: ReactNode }) {
-  return (
-    <div className="flex h-8 items-center justify-between pr-1 pl-2">
-      <h2 className="font-sans text-xs font-medium text-muted-foreground">{children}</h2>
-      {action}
-    </div>
-  );
-}
-
-function Topics({
-  label,
-  topics,
-  projects,
-  onLeave,
-}: Leave & {
-  label: string;
-  topics: readonly ListedTopic[];
-  projects: readonly Project[];
-}) {
-  const { format } = useCounts();
-  return (
-    <section aria-label={label} className="mb-4">
-      <Label
-        action={
-          <span className="pr-1 text-xs text-muted-foreground tabular-nums">
-            {format(topics.length)}
-          </span>
-        }
-      >
-        {label}
-      </Label>
-      <ul className="flex flex-col gap-px">
-        {topics.map((topic) => (
-          <li key={topic.id}>
-            <TopicRow
-              topic={topic}
-              project={projects.find(({ id }) => id === topic.projectId)?.name}
-              onOpen={onLeave}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+const shownTopics = ["all", "waiting"] as const;
 
 function Projects({
   projects,
   topics,
-  waiting,
   onLeave,
-}: Leave & {
-  projects: readonly Project[];
-  topics: readonly ListedTopic[];
-  waiting: readonly ListedTopic[];
-}) {
+}: Leave & { projects: readonly Project[]; topics: readonly ListedTopic[] }) {
   const { t } = useLanguage();
+  const { format } = useCounts();
   const open = useOpen();
   const { topicId } = useParams({ strict: false });
-  const isListed = waiting.some(({ id }) => id === topicId);
-  const current = isListed ? undefined : topics.find(({ id }) => id === topicId)?.projectId;
+  const [shown, show] = useKept("porcelain.sidebar.topics", shownTopics);
+  const waiting = topics.filter(waitsForReview);
+  const onlyWaiting = shown === "waiting";
+  const listed = onlyWaiting
+    ? topics.filter((topic) => topic.id === topicId || waitsForReview(topic))
+    : topics;
+  const inside = projects
+    .map((project) => ({
+      project,
+      topics: listed.filter(({ projectId }) => projectId === project.id),
+    }))
+    .filter((one) => !onlyWaiting || one.topics.length > 0);
   return (
     <section aria-label={t("settings.projects")}>
-      <Label
-        action={
+      <div className="flex h-9 items-center justify-between pr-1 pb-1 pl-2">
+        <h2 className="font-sans text-xs font-medium text-muted-foreground">
+          {t("settings.projects")}
+        </h2>
+        <div className="flex items-center gap-1">
+          {waiting.length > 0 || onlyWaiting ? (
+            <button
+              type="button"
+              aria-pressed={onlyWaiting}
+              onClick={() => show(onlyWaiting ? "all" : "waiting")}
+              className="flex h-6 items-center gap-1.5 rounded-full border border-edge px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-paper max-wide:h-9 max-wide:px-3.5"
+            >
+              {t("sidebar.toReview")}
+              <span className="tabular-nums opacity-75">{format(waiting.length)}</span>
+            </button>
+          ) : null}
           <IconButton
             label={t("project.add")}
             size="icon-xs"
@@ -166,29 +137,32 @@ function Projects({
           >
             <PlusIcon className="size-4" />
           </IconButton>
-        }
-      >
-        {t("settings.projects")}
-      </Label>
+        </div>
+      </div>
       {projects.length === 0 ? (
         <div className="flex flex-col items-start gap-3 px-2 py-1">
           <p className="text-muted-foreground">{t("sidebar.none")}</p>
           <Button render={<Link to="/welcome" />}>{t("welcome.repository")}</Button>
         </div>
-      ) : (
-        <ul className="flex flex-col gap-px">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <ProjectTopics
-                project={project}
-                topics={topics.filter(({ projectId }) => projectId === project.id)}
-                openAtFirst={projects.length === 1 || current === project.id}
-                onLeave={onLeave}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
+      ) : null}
+      {onlyWaiting && inside.length === 0 ? (
+        <p className="px-2 py-1 text-muted-foreground">{t("sidebar.nothingWaits")}</p>
+      ) : null}
+      <ul className="flex flex-col gap-px">
+        {inside.map((one) => (
+          <li key={one.project.id}>
+            <ProjectTopics
+              {...one}
+              openAtFirst={
+                projects.length === 1 ||
+                one.topics.some((topic) => topic.id === topicId || waitsForReview(topic))
+              }
+              staysOpen={onlyWaiting}
+              onLeave={onLeave}
+            />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -197,18 +171,25 @@ function ProjectTopics({
   project: { id, name, repoPath },
   topics,
   openAtFirst,
+  staysOpen,
   onLeave,
 }: Leave & {
   project: Project;
   topics: readonly ListedTopic[];
   openAtFirst: boolean;
+  staysOpen: boolean;
 }) {
   const { t } = useLanguage();
   const { format } = useCounts();
   const [kept, keep] = useKept(`porcelain.project.${id}`, ["unset", "open", "closed"]);
-  const isOpen = kept === "unset" ? openAtFirst : kept === "open";
+  const isOpen = staysOpen || (kept === "unset" ? openAtFirst : kept === "open");
+  const titles = distinctTitles(topics);
   return (
-    <Collapsible open={isOpen} onOpenChange={(next) => keep(next ? "open" : "closed")}>
+    <Collapsible
+      open={isOpen}
+      disabled={staysOpen}
+      onOpenChange={(next) => keep(next ? "open" : "closed")}
+    >
       <CollapsibleTrigger
         title={repoPath}
         className="group flex h-8 w-full items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-hover max-wide:h-11"
@@ -217,7 +198,7 @@ function ProjectTopics({
           aria-hidden="true"
           className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
         />
-        <span className="flex-1 truncate">{name}</span>
+        <span className="flex-1 truncate font-medium">{name}</span>
         {topics.length > 0 ? (
           <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
             {format(topics.length)}
@@ -234,10 +215,14 @@ function ProjectTopics({
             {t("home.ask")}
           </Link>
         ) : (
-          <ul className="ml-4 flex flex-col gap-px border-l pt-px pl-1.5">
+          <ul className="flex flex-col gap-px pt-px pl-3.5">
             {topics.map((topic) => (
               <li key={topic.id}>
-                <TopicRow topic={topic} project={undefined} onOpen={onLeave} />
+                <TopicRow
+                  topic={topic}
+                  title={titles.get(topic.id) ?? { shared: "", own: topic.title }}
+                  onOpen={onLeave}
+                />
               </li>
             ))}
           </ul>

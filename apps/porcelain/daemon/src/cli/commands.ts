@@ -9,6 +9,7 @@ import {
   deliveriesSchema,
   evidenceListSchema,
   explainerKinds,
+  explainerWriters,
   explainerSummarySchema,
   groupingSchema,
   projectSchema,
@@ -117,6 +118,7 @@ async function setExplainer(args: readonly string[]) {
     "asset-dir": text,
     title: text,
     kind: { type: "string", default: explainerKinds[0] },
+    by: { type: "string", default: explainerWriters[0] },
   });
   const daemon = connect();
   const { id } = await daemon.topic(needed(values.topic, "--topic"));
@@ -124,6 +126,7 @@ async function setExplainer(args: readonly string[]) {
     title: values.title,
     htmlPath: path(needed(values.file, "--file")),
     assetDir: path(values["asset-dir"]),
+    writtenBy: values.by,
   });
   const kind = z.enum(explainerKinds).parse(values.kind);
   return daemon.call(explainerSummarySchema, "PUT", `/topics/${id}/explainer/${kind}`, body);
@@ -250,7 +253,7 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "explainer set": {
     usage:
-      "--topic <id|slug> --file <index.html> [--asset-dir <dir>] [--title <title>] [--kind explainer|walkthrough]",
+      "--topic <id|slug> --file <index.html> [--asset-dir <dir>] [--title <title>] [--kind explainer|walkthrough] [--by builder|reader]",
     run: setExplainer,
   },
   "claim add": {
@@ -263,7 +266,7 @@ export const commands: Readonly<Record<string, Command>> = {
   "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
   "groups set": {
     usage:
-      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], supporting: [paths]}]>",
+      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], supporting: [paths], evidence: [ids]}]>",
     run: setGroups,
   },
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },

@@ -9,6 +9,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, claimParams, daemonRoutes, errors, topicParams } from "../../routes.ts";
+import { groupInBackground } from "../repository/related.ts";
 import { addClaims, decide, removeClaim, undecide } from "./claims.ts";
 import { recheckClaims, verifyClaim } from "./verify.ts";
 
@@ -18,7 +19,7 @@ const add = createRoute({
   method: "post",
   path: "/topics/{topicId}/claims",
   description:
-    "Adds claims, or updates those with the same id. A reworded claim is unchecked again.",
+    "Adds claims, or updates those with the same id. A reworded claim is unchecked again. A builder that sends its claims has handed the change over, so a fresh agent starts grouping the files.",
   request: { params: topicParams, body: jsonBody(addClaimsSchema) },
   responses: { ...answer("All of the topic's claims", claimsSchema), ...errors(400, 401, 404) },
 });
@@ -70,7 +71,9 @@ export const claimRoutes = daemonRoutes()
   .openapi(add, (context) => {
     const { topicId } = context.req.valid("param");
     const { claims } = context.req.valid("json");
-    return context.json({ claims: addClaims(context.env, topicId, claims) }, 200);
+    const all = addClaims(context.env, topicId, claims);
+    groupInBackground(context.env, topicId);
+    return context.json({ claims: all }, 200);
   })
   .openapi(remove, (context) => {
     const { topicId, claimId } = context.req.valid("param");
