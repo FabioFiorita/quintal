@@ -10,14 +10,16 @@ import {
   takeTokenFromAddress,
   usesCookie,
 } from "./connection.ts";
+import { desktop } from "./desktop.ts";
 
 startAppearance();
+document.documentElement.classList.toggle("titlebar-inset", desktop?.titleBar === "inset");
 
 const given = takeTokenFromAddress();
-if (given && !usesCookie) keepToken(given);
+if (given && !usesCookie && !desktop) keepToken(given);
 const client = createPorcelainClient({
   address: daemonAddress,
-  token: usesCookie ? undefined : keptToken(),
+  token: desktop ? await desktop.windowKey() : usesCookie ? undefined : keptToken(),
 });
 const linkRefused =
   given !== undefined &&

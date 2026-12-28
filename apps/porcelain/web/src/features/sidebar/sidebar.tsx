@@ -18,7 +18,10 @@ export function Sidebar({ onOpenTopic, action }: { onOpenTopic?: () => void; act
   const { data: topics } = useTopics();
   return (
     <div className="flex h-full flex-col">
-      <div className="flex h-13 shrink-0 items-center gap-2 pr-2 pl-4">
+      <div
+        data-titlebar=""
+        className="flex h-13 shrink-0 items-center gap-2 pr-2 pl-4 titlebar-inset:pl-21"
+      >
         <Logo className="size-6" />
         <span className="flex-1 font-heading text-base font-semibold">Porcelain</span>
         <IconButton label={t("project.add")} onClick={() => setAdding(true)}>

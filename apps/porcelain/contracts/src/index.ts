@@ -3,9 +3,11 @@ export {
   desktopOrigin,
   explainerKinds,
   languages,
+  localDaemonModes,
   mediaSides,
   themes,
   type ClaimStatus,
+  type LocalDaemonMode,
   type MediaSide,
   type SyncMode,
   type Theme,
@@ -139,3 +141,11 @@ export {
   type SaveMachine,
   type SyncedTopic,
 } from "./cloud/schemas.ts";
+export type {
+  ConnectAnswer,
+  DesktopBridge,
+  DesktopConnection,
+  LocalDaemon,
+  LocalDaemonProblem,
+  MachineChoice,
+} from "./desktop.ts";

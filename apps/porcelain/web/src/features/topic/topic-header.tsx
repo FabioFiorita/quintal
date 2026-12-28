@@ -15,14 +15,17 @@ export function TopicHeader({ detail: { topic, project, claims } }: { detail: To
   const checking = useBeingChecked(topic.id);
   const stale = claims.filter(({ status }) => status === "stale").map(({ id }) => id);
   return (
-    <header className="flex h-13 shrink-0 items-center gap-1.5 px-3 wide:gap-2 desk:pl-1">
+    <header className="flex h-13 shrink-0 items-center gap-1.5 px-3 wide:gap-2 desk:pl-1 titlebar-inset:max-desk:pl-21">
       <SidebarButton />
       <h1 className="truncate text-base font-semibold wide:text-xl" title={topic.title}>
         {topic.title}
       </h1>
       <div className="hidden flex-1 items-center gap-3 pl-2 text-muted-foreground wide:flex">
         {topic.branch ? (
-          <span className="flex items-center gap-1.5" title={topic.branch}>
+          <span
+            className="flex items-center gap-1.5 titlebar-inset:max-desk:hidden"
+            title={topic.branch}
+          >
             <GitBranchIcon aria-hidden="true" className="size-3.5 shrink-0" />
             <span className="max-w-64 truncate font-mono text-xs">{topic.branch}</span>
           </span>

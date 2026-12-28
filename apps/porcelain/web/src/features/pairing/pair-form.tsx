@@ -2,19 +2,27 @@ import { readLink, refusedWith, useConnect } from "@porcelain/client";
 import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { keepToken, usesCookie } from "@/connection.ts";
+import { desktop } from "@/desktop.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useIntroduced } from "@/features/welcome/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Notice } from "@/ui/notice.tsx";
+import { DesktopPairForm } from "./desktop-pair-form.tsx";
 
-export function PairForm({
-  linkRefused,
-  onConnected,
-}: {
+interface Pairing {
   linkRefused?: boolean;
   onConnected?: () => void;
-}) {
+}
+
+export const PairForm = (pairing: Pairing) =>
+  desktop ? (
+    <DesktopPairForm desktop={desktop} onConnected={pairing.onConnected} />
+  ) : (
+    <BrowserPairForm {...pairing} />
+  );
+
+function BrowserPairForm({ linkRefused, onConnected }: Pairing) {
   const { t } = useLanguage();
   const connect = useConnect();
   const [, setIntroduced] = useIntroduced();

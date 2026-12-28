@@ -1,6 +1,6 @@
 ---
 name: verify-desktop
-description: Verify a product's desktop app (Tastik, chosen with --app; Electron with the web app inside) on Linux with agent-browser over the window's debugging port, as a development build or as the packaged AppImage with PostHog blocked.
+description: Verify a product's desktop app (Tastik or Porcelain, chosen with --app; Electron with the web app inside) on Linux with agent-browser over the window's debugging port, as a development build or as the packaged AppImage with PostHog blocked.
 ---
 
 # Verify desktop
@@ -32,10 +32,10 @@ v stop
 The commands work as in the [verify-web skill](../verify-web/SKILL.md), except `download`, which the
 debugging port doesn't support; the desktop tests check that a download saves the same bytes.
 
-- `open /<path>` opens a screen at `<app>://app/<path>`.
+- `open /<path>` opens a screen at `<scheme>://app/<path>`; Porcelain's scheme is `porcelain-v2`.
 - `attempt-outside-navigation` tries to leave the app and open a window, and should print the address it
   stayed on.
-- `deep-link <app>://<path>` launches the app a second time with the link, as Linux does. macOS
+- `deep-link <scheme>://<path>` launches the app a second time with the link, as Linux does. macOS
   uses `open-url`, which only a Mac can check.
 
 ## Nothing opens a real browser
@@ -48,6 +48,7 @@ them; open one in agent-browser when the flow continues there.
 
 `start --server` runs the product's test server beside the window, with accounts that exist only on this
 run and a stand-in for Apple's and Google's pages. [Tastik's page](tastik.md) walks a sign-in.
+[Porcelain's page](porcelain.md) connects to a made-up machine and says how to check this computer's daemon.
 
 ## Packaged builds
 

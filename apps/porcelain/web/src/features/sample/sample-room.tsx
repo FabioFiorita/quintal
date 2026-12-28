@@ -14,7 +14,7 @@ export function SampleRoom({ children }: { children: ReactNode }) {
       <div className="flex h-dvh flex-col bg-background">
         <WelcomeBar step="try" />
         <Guide action={(done) => <ToOwnCode done={done} />} />
-        <div className="min-h-0 flex-1 wide:pl-2">{children}</div>
+        <div className="titlebar-below min-h-0 flex-1 wide:pl-2">{children}</div>
       </div>
     </SampleData>
   );

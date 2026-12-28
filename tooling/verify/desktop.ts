@@ -97,6 +97,8 @@ export class VerifyDesktop extends VerifyCli {
   protected async launch(run: VerifyRun) {
     const debugging = [
       "--ozone-platform=headless",
+      // Without a display the GPU process can restart, and a video that was loading fails.
+      "--disable-gpu",
       `--remote-debugging-port=${run.port}`,
       "--remote-debugging-address=127.0.0.1",
       `--user-data-dir=${profileOf(run.directory)}`,

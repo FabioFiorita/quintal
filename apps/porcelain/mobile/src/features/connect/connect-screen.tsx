@@ -1,4 +1,4 @@
-import { readLink } from "@porcelain/client";
+import { machineAddress, readLink } from "@porcelain/client";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
@@ -12,7 +12,6 @@ import {
   View,
   Words,
 } from "../../ui/index.ts";
-import { machineAddress } from "./address.ts";
 import { ConnectProblem, useConnectMachine } from "./use-connect-machine.tsx";
 
 export function ConnectScreen() {
@@ -56,10 +55,10 @@ export function ConnectScreen() {
         {asked && address === undefined ? (
           <>
             <Note>
-              <Words size="small">{t("phone.address.missing")}</Words>
+              <Words size="small">{t("pair.address.missing")}</Words>
             </Note>
             <TextField
-              label={t("phone.address")}
+              label={t("pair.address")}
               keyboard="url"
               value={written}
               onChange={setWritten}

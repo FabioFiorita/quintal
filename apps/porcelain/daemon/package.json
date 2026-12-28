@@ -8,7 +8,11 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
-    "./start": "./src/start.ts"
+    "./config": "./src/config.ts",
+    "./run": "./src/run.ts",
+    "./start": "./src/start.ts",
+    "./testing": "./src/testing.ts",
+    "./web-page": "./src/features/web/web-page.ts"
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/cli.ts daemon start",

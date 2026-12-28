@@ -50,3 +50,12 @@ export const cloudErrorCodes = [
   "not_signed_in",
   "too_many_changes",
 ] as const;
+
+export const localDaemonModes = ["off", "open", "always"] as const;
+export type LocalDaemonMode = (typeof localDaemonModes)[number];
+export const localDaemonProblems = [
+  "already_running",
+  "not_installed",
+  "not_started",
+  "not_stopped",
+] as const;

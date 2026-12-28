@@ -8,9 +8,9 @@ export function ForgetLink() {
   return (
     <Button
       kind="secondary"
-      label={t("phone.disconnect")}
+      label={t("device.disconnect")}
       onPress={() =>
-        ask(t("phone.disconnect.title"), t("phone.disconnect.body"), {
+        ask(t("device.disconnect.title"), t("device.disconnect.body"), {
           label: t("disconnect.confirm"),
           danger: true,
           onPress: () => void forgetMachine(),

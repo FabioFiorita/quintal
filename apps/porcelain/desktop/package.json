@@ -1,0 +1,25 @@
+{
+  "name": "@porcelain/desktop",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "package": "node scripts/package.ts",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@porcelain/contracts": "workspace:*",
+    "@porcelain/daemon": "workspace:*",
+    "@porcelain/web": "workspace:*",
+    "@types/node": "catalog:",
+    "electron": "catalog:",
+    "electron-builder": "catalog:",
+    "playwright": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
+  }
+}

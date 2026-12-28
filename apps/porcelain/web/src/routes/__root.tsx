@@ -2,11 +2,13 @@ import { useLiveUpdates } from "@porcelain/client";
 import { useMediaQuery } from "@quintal/ui/web";
 import { useQueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet, useLocation, useParams } from "@tanstack/react-router";
+import { desktop } from "@/desktop.ts";
 import { Gate } from "@/features/pairing/gate.tsx";
 import { PairScreen } from "@/features/pairing/pair-screen.tsx";
 import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { SampleRoom } from "@/features/sample/sample-room.tsx";
+import { AwaySettings } from "@/features/settings/settings-page.tsx";
 import { sidebarFits } from "@/features/sidebar/sidebar-button.tsx";
 import { Sidebar } from "@/features/sidebar/sidebar.tsx";
 
@@ -28,8 +30,9 @@ function Root() {
     );
   }
   if (pathname === "/welcome") return <Outlet />;
+  const away = desktop && pathname === "/settings" ? <AwaySettings desktop={desktop} /> : undefined;
   return (
-    <Gate stranger={<PairScreen linkRefused={linkRefused} />}>
+    <Gate stranger={away ?? <PairScreen linkRefused={linkRefused} />} unreachable={away}>
       <Shell />
     </Gate>
   );

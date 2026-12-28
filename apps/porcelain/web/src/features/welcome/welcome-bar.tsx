@@ -21,7 +21,7 @@ export function WelcomeBar({ step }: { step: Step }) {
   const [, setIntroduced] = useIntroduced();
   const current = steps.indexOf(step);
   return (
-    <header className="flex h-13 shrink-0 items-center gap-2 px-3 wide:pr-2 wide:pl-4">
+    <header className="flex h-13 shrink-0 items-center gap-2 px-3 wide:pr-2 wide:pl-4 titlebar-inset:pl-21">
       <Logo className="size-6 shrink-0" />
       <span className="font-heading text-base font-semibold max-wide:sr-only">Porcelain</span>
       <ol

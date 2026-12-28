@@ -1,4 +1,5 @@
 export {
+  AppWindowIcon,
   ArrowRightIcon,
   ArrowDownIcon as PullIcon,
   ArrowUpIcon as PushIcon,
@@ -9,6 +10,7 @@ export {
   CircleAlertIcon,
   CloudIcon,
   CopyIcon,
+  EyeIcon,
   FileIcon,
   FolderIcon,
   FolderOpenIcon,
@@ -22,6 +24,7 @@ export {
   PauseIcon,
   PlayIcon,
   PlusIcon,
+  PowerIcon,
   RefreshCwIcon,
   SendIcon,
   SettingsIcon,

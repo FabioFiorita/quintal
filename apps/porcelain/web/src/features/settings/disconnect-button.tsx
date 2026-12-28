@@ -1,6 +1,7 @@
 import { useDisconnect } from "@porcelain/client";
 import { useState } from "react";
 import { forgetToken, usesCookie } from "@/connection.ts";
+import { desktop } from "@/desktop.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -21,6 +22,7 @@ export function DisconnectButton() {
   const disconnect = useDisconnect();
   const leave = () => {
     if (usesCookie) return disconnect.mutate();
+    if (desktop) return void desktop.disconnect().then(() => window.location.assign("/"));
     forgetToken();
     window.location.reload();
   };
@@ -28,13 +30,15 @@ export function DisconnectButton() {
     <>
       <Button onClick={() => setOpen(true)}>
         <UnplugIcon aria-hidden="true" />
-        {t("disconnect.open")}
+        {t(desktop ? "device.disconnect" : "disconnect.open")}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t("app.close")}>
           <DialogHeader>
-            <DialogTitle>{t("disconnect.title")}</DialogTitle>
-            <DialogDescription>{t("disconnect.body")}</DialogDescription>
+            <DialogTitle>{t(desktop ? "device.disconnect.title" : "disconnect.title")}</DialogTitle>
+            <DialogDescription>
+              {t(desktop ? "device.disconnect.body" : "disconnect.body")}
+            </DialogDescription>
           </DialogHeader>
           {disconnect.isError ? (
             <Notice>

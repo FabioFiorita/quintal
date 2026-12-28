@@ -38,7 +38,7 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
 | `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router.                        |
-| `desktop`   | Tastik's Mac app: Electron with the web app inside.                                             |
+| `desktop`   | Tastik's and Porcelain's Mac apps: Electron with the web app inside.                            |
 | `site`      | The marketing site, built with Astro.                                                           |
 | `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
 | `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.                           |
@@ -87,7 +87,7 @@ Coding agents verify changes with the skills in `.agents/skills/`. The verify sk
 
 - [verify-web](.agents/skills/verify-web/SKILL.md): the web app on a local Vite server.
 - [verify-mobile](.agents/skills/verify-mobile/SKILL.md): the phone app on an Android emulator.
-- [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop app on Linux.
+- [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.
 - [verify-site](.agents/skills/verify-site/SKILL.md): the marketing site on a local Worker.
 - [ui-review](.agents/skills/ui-review/SKILL.md): the final pass on each changed screen before a UI pull request.
 

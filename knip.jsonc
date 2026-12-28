@@ -56,10 +56,10 @@
       "ignoreDependencies": ["wrangler"],
     },
     "apps/*/desktop": {
-      // The build bundles main.mjs and copies the preload script by path.
-      "entry": ["src/main.mjs", "src/preload.cjs"],
+      // The build bundles main.mjs and Porcelain's daemon.mjs, and copies the preload script, by path.
+      "entry": ["src/main.mjs", "src/daemon.mjs", "src/preload.cjs"],
       // The build runs both by name, outside the package scripts.
-      "ignoreDependencies": ["@tastik/web", "electron-builder"],
+      "ignoreDependencies": ["@porcelain/web", "@tastik/web", "electron-builder"],
     },
     "packages/*": {
       "includeEntryExports": true,

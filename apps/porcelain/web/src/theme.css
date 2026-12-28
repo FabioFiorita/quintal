@@ -1,6 +1,8 @@
 @import "@quintal/ui/web/base.css";
 @import "@fontsource-variable/schibsted-grotesk";
 
+@custom-variant titlebar-inset (&:is(.titlebar-inset *):not(.titlebar-below *));
+
 @theme inline {
   --font-heading: "Schibsted Grotesk Variable", sans-serif;
   --font-sans:
@@ -165,6 +167,9 @@
 }
 
 @layer base {
+  * {
+    @apply [scrollbar-color:var(--edge)_transparent];
+  }
   code,
   pre,
   kbd {
@@ -172,5 +177,12 @@
   }
   ::selection {
     @apply bg-celadon/30;
+  }
+  .titlebar-inset :is(header, [data-titlebar]) {
+    @apply [app-region:drag];
+  }
+  .titlebar-inset :is(header, [data-titlebar]) :is(a, button, input, label),
+  .titlebar-inset :is([data-slot$="-overlay"], [role="dialog"], [role="menu"], [role="tooltip"]) {
+    @apply [app-region:no-drag];
   }
 }

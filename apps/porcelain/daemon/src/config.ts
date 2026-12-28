@@ -11,11 +11,16 @@ export class SetupError extends Error {
 
 const defaultPort = "4920";
 
-export function openDataDir(chosen: string | undefined) {
+export function dataDirFor(chosen: string | undefined) {
   const dataDir = resolve(chosen || join(homedir(), ".porcelain-v2"));
   if (`${dataDir}${sep}`.startsWith(join(homedir(), ".porcelain", sep))) {
     throw new SetupError("~/.porcelain belongs to the first Porcelain. Choose another folder.");
   }
+  return dataDir;
+}
+
+export function openDataDir(chosen: string | undefined) {
+  const dataDir = dataDirFor(chosen);
   mkdirSync(dataDir, { recursive: true, mode: 0o700 });
   return dataDir;
 }
@@ -40,16 +45,18 @@ export function tokenIn(dataDir: string) {
   return token;
 }
 
-const addressFile = (dataDir: string) => join(dataDir, "daemon.url");
+export const addressFile = (dataDir: string) => join(dataDir, "daemon.url");
 
 export function rememberAddress(dataDir: string, url: string) {
   writeFileSync(addressFile(dataDir), `${url}\n`);
 }
 
+export const addressIn = (dataDir: string) => readIfPresent(addressFile(dataDir));
+
 export function addressOf(dataDir: string) {
   return (
     process.env.PORCELAIN_URL ??
-    readIfPresent(addressFile(dataDir)) ??
+    addressIn(dataDir) ??
     `http://127.0.0.1:${process.env.PORCELAIN_PORT ?? defaultPort}`
   );
 }

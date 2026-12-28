@@ -47,9 +47,15 @@ and the decisions go back to the agent that built the change.
   answer keys pressed outside it or call a daemon.
 - **The site has no address yet.** `porcelain.fabiofiorita.com` still shows the first Porcelain, so the site's
   `wrangler.jsonc` has no route and there is no deploy script. Fábio approves the change of address.
-- **Phase 2 is the Mac app.** Its setting for the Mac's own daemon has three modes: **Off**, where the Mac only views
-  other machines (the default), **While the app is open**, and **Always on**, a background service that starts with
-  the Mac.
+- **The [desktop app](desktop/src/main.mjs) is the web app in a window**, at `porcelain-v2://app/`. Its main process
+  passes the page's `/api` requests to the connected machine and adds the token there, so the page never holds it.
+  The system's keychain seals the token on disk.
+- **The desktop app can run this computer's own daemon**, which only its Settings show. [Three
+  modes](desktop/src/local-daemon.ts): **Off**, where it only views other machines (the default), **While the app is
+  open**, a child process, and **Always on**, a [LaunchAgent or a systemd user service](desktop/src/service.ts) that
+  starts at login.
+- **It's named Porcelain 2**, with its own bundle id and link scheme, so it sits beside the first Porcelain until that
+  one retires. It has no updater yet.
 
 ## Traps
 
@@ -83,4 +89,7 @@ and the decisions go back to the agent that built the change.
 - Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn, and in
   [mobile/src/ui/code](mobile/src/ui/code). Bring no viewer with its own styles or shadow DOM.
 - The phone reaches a machine over plain HTTP inside Tailscale, so its [config](mobile/app.config.ts) allows HTTP.
+- A development build of the desktop app keeps its daemon in its own profile and takes a free port. A packaged one uses
+  `~/.porcelain-v2` and port 4920, so give a packaged test run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
+- The keychain may be waiting for the person's answer. Nothing the window needs to open may wait for it.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.
