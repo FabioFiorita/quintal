@@ -57,7 +57,9 @@ test("a video can be played from any point with nothing but its topic's ticket",
 test("an explainer runs in a sandbox that can't call out, and reads only its own folder", async () => {
   const { get } = await shown();
   const page = await get("/explainer/explainer/index.html");
-  expect(await page.text()).toBe("<h1>Retries</h1>");
+  const html = await page.text();
+  expect(html).toMatch(/^<h1>Retries<\/h1>\n<script>/);
+  expect(html).toContain('porcelain: "selected"');
   const policy = page.headers.get("content-security-policy") ?? "";
   expect(policy).toContain("default-src 'self' 'unsafe-inline' data: blob:;");
   expect(policy).toContain("connect-src 'none';");

@@ -1,4 +1,10 @@
-import { commentsElsewhere, commentsIn, wholeChange } from "@porcelain/client";
+import {
+  briefingOf,
+  commentsElsewhere,
+  commentsIn,
+  commentsOnBrief,
+  wholeChange,
+} from "@porcelain/client";
 import type { Comment, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { GroupMarks } from "@/features/changes/group-marks.tsx";
@@ -14,8 +20,11 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const [writing, setWriting] = useState(false);
   const { summary, attached } = wholeChange(detail, review.attachedTo(undefined)) ?? nothing;
   const { comments } = detail;
+  const onBrief = commentsOnBrief(comments, briefingOf(t, detail)?.page.kind);
+  const marked = [...commentsIn(comments, [], attached), ...onBrief];
   const elsewhere = commentsElsewhere(comments, review.changed, detail).filter(
-    ({ target }) => target.on !== "lines" || review.scope === "topic",
+    (comment) =>
+      !onBrief.includes(comment) && (comment.target.on !== "lines" || review.scope === "topic"),
   );
   return (
     <section
@@ -24,7 +33,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
     >
       <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
       {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
-      <GroupMarks attached={attached} comments={commentsIn(comments, [], attached)} files={[]} />
+      <GroupMarks attached={attached} comments={marked} files={[]} />
       <div className="mt-3">
         <Discussion
           comments={elsewhere}

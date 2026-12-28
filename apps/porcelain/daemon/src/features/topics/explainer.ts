@@ -1,4 +1,4 @@
-import { realpath, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, sep } from "node:path";
 import { explainerKinds, type Explainer, type SaveExplainer } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
@@ -79,6 +79,24 @@ const sandbox = {
   "referrer-policy": "no-referrer",
 };
 
+const tellSelection = `
+<script>
+  document.addEventListener("selectionchange", () =>
+    parent.postMessage({ porcelain: "selected", words: String(getSelection()) }, "*"),
+  );
+</script>
+`;
+
+const pageAnswer = (html: string) =>
+  new Response(html + tellSelection, {
+    headers: {
+      ...sandbox,
+      "cache-control": "private, no-cache",
+      "content-type": "text/html; charset=utf-8",
+      "x-content-type-options": "nosniff",
+    },
+  });
+
 export async function explainerAsset(
   { store }: DaemonContext,
   request: Request,
@@ -93,16 +111,9 @@ export async function explainerAsset(
     const { pathname } = new URL(request.url);
     return new Response(null, { status: 302, headers: { ...sandbox, location: pathname + entry } });
   }
-  if (html !== null && asset === entry) {
-    return new Response(html, {
-      headers: {
-        ...sandbox,
-        "cache-control": "private, no-cache",
-        "content-type": "text/html; charset=utf-8",
-        "x-content-type-options": "nosniff",
-      },
-    });
-  }
+  if (html !== null && asset === entry) return pageAnswer(html);
   if (assetDir === null) throw new DaemonError("not_found");
-  return serveFile(request, await realFileInside(assetDir, checkedPath(asset)), sandbox);
+  const file = await realFileInside(assetDir, checkedPath(asset));
+  if (asset === entry) return pageAnswer(await readFile(file, "utf8"));
+  return serveFile(request, file, sandbox);
 }

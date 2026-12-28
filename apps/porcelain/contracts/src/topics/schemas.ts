@@ -128,12 +128,18 @@ export const explainerSummarySchema = explainerSchema.pick({
   updatedAt: true,
 });
 
+const commentNewsSchema = z.object({
+  answered: z.array(keySchema).describe("Comments with an answer the person hasn't seen."),
+  failed: z.array(keySchema).describe("Comments that didn't reach the agent."),
+});
+
 const claimCountsSchema = z.record(z.enum(claimStatuses), z.int().min(0));
 
 export const topicsSchema = z.object({
   topics: z.array(
     topicSchema.extend({
       claims: claimCountsSchema.describe("How many of its claims have each status."),
+      news: commentNewsSchema.default({ answered: [], failed: [] }),
     }),
   ),
 });

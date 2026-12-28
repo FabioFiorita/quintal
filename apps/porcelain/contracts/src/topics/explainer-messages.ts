@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, repoFileSchema } from "../shared.ts";
+import { commitShaSchema, keySchema, longTextSchema, repoFileSchema } from "../shared.ts";
 
 const open = z.object({ porcelain: z.literal("open") });
 
@@ -12,6 +12,11 @@ export const explainerMessageSchema = z.union([
     endLine: z.int().min(1).optional(),
   }),
 ]);
+
+export const explainerSelectionSchema = z.object({
+  porcelain: z.literal("selected"),
+  words: longTextSchema.trim().describe("Empty when nothing is selected any more."),
+});
 
 export type ExplainerMessage = z.infer<typeof explainerMessageSchema>;
 

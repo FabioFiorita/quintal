@@ -1,10 +1,13 @@
 import type { TopicDetail } from "@porcelain/contracts";
+import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
 import { Maker, NotGrouped, OlderGroups } from "@/features/changes/grouping.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
+import { placeOfComment } from "@/features/comments/place-of-comment.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
 import { Notice, Quiet } from "@/ui/notice.tsx";
@@ -24,6 +27,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   });
   return (
     <div className="flex h-full flex-col">
+      <ToComment detail={detail} review={review} />
       <ReviewHeader review={review} claims={detail.claims} />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-3 pt-3 pb-6 wide:px-4">
@@ -56,6 +60,28 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
       </div>
       <ClaimsBar detail={detail} desk={desk} />
     </div>
+  );
+}
+
+function ToComment({
+  detail: { comments },
+  review: { query, changed },
+}: {
+  detail: TopicDetail;
+  review: Review;
+}) {
+  const { topicId, view, place, kept } = usePlace();
+  const comment = comments.find(({ id }) => id === place.comment);
+  if (!comment || shownIn(place) || !query.data) return null;
+  const at = placeOfComment(comment, changed);
+  if (!at) return null;
+  return (
+    <Navigate
+      to="/topics/$topicId/$view"
+      params={{ topicId, view }}
+      search={{ ...kept, ...at, proof: "open" }}
+      replace
+    />
   );
 }
 

@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
 import {
+  commentWaitsToBeSent,
   notReceived,
   type AddComment,
   type ChangeComment,
   type Comment,
   type CommentMessage,
   type CommentTarget,
+  type ListedTopic,
   type ReplyToComment,
   type Topic,
 } from "@porcelain/contracts";
@@ -112,7 +114,7 @@ export function changeComment(
   commentId: string,
   { body, done }: ChangeComment,
 ) {
-  return changeOne(context, topicId, commentId, (comment) => {
+  return changeOne(context, topicId, commentId, ({ unseen: _unseen, ...comment }) => {
     if (body === undefined)
       return done === undefined ? comment : { ...comment, ...settled(done, "person") };
     const last = comment.messages.at(-1);
@@ -135,9 +137,26 @@ export function replyToComment(
     return {
       ...comment,
       ...settled(done, "agent"),
+      unseen: true,
       messages: body === "" ? messages : [...messages, reply],
     };
   });
+}
+
+export function commentNews({ store }: DaemonContext, topicId: string): ListedTopic["news"] {
+  const comments = store.comments.list(topicId);
+  const waiting = comments.filter(commentWaitsToBeSent);
+  const failures = new Set(
+    (waiting.length > 0 ? store.deliveries.list(topicId) : [])
+      .filter(({ status }) => status === "failed")
+      .map(({ createdAt }) => createdAt),
+  );
+  return {
+    answered: comments.filter(({ unseen }) => unseen).map(({ id }) => id),
+    failed: waiting
+      .filter(({ messages }) => failures.has(messages.at(-1)?.sentAt ?? ""))
+      .map(({ id }) => id),
+  };
 }
 
 export function removeComment({ store }: DaemonContext, topicId: string, commentId: string) {

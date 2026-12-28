@@ -3,7 +3,7 @@ import { Empty, EmptyDescription } from "@quintal/ui/shadcn/empty";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Slider } from "@quintal/ui/shadcn/slider";
 import { cn } from "cn";
-import { useRef, useState } from "react";
+import { type Ref, useImperativeHandle, useRef, useState } from "react";
 import { Button, IconButton } from "./button.tsx";
 import { CircleAlertIcon, PauseIcon, PlayIcon } from "./icons.ts";
 import { Segments } from "./segments.tsx";
@@ -30,6 +30,11 @@ export interface TwinWords {
   readonly stacked: string;
 }
 
+export interface TwinControls {
+  readonly pause: () => number;
+  readonly playFrom: (seconds: number) => void;
+}
+
 export const twinLayouts = ["beside", "stacked"] as const;
 type TwinLayout = (typeof twinLayouts)[number];
 
@@ -42,12 +47,14 @@ const furthest = (videos: readonly HTMLVideoElement[]) =>
   videos.toSorted((one, other) => lengthOf(other) - lengthOf(one))[0];
 
 export function TwinPlayer({
+  ref,
   recordings,
   layout,
   onLayout,
   onRetry,
   words,
 }: {
+  ref: Ref<TwinControls>;
   recordings: Readonly<Partial<Record<MediaSide, Recording>>>;
   layout: TwinLayout | "one";
   onLayout: ((layout: TwinLayout) => void) | undefined;
@@ -100,15 +107,23 @@ export function TwinPlayer({
     }
   };
 
-  const toggle = () => {
-    if (playing) {
-      for (const video of videos()) video.pause();
-      setPlaying(false);
-      return;
-    }
-    if (time >= length - 0.05) seek(0);
+  const pause = () => {
+    for (const video of videos()) video.pause();
+    setPlaying(false);
+    return furthest(videos())?.currentTime ?? 0;
+  };
+
+  const playFrom = (seconds: number) => {
+    seek(seconds);
     setPlaying(true);
     startTogether();
+  };
+
+  useImperativeHandle(ref, () => ({ pause, playFrom }));
+
+  const toggle = () => {
+    if (playing) pause();
+    else playFrom(time >= length - 0.05 ? 0 : time);
   };
 
   const hold = () => {

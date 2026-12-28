@@ -23,7 +23,8 @@ const add = createRoute({
 const change = createRoute({
   method: "patch",
   path: commentPath,
-  description: "What the person does to a comment: edit it, follow up, settle it or open it again.",
+  description:
+    "What the person does to a comment: edit it, follow up, see its answer, settle it or open it again.",
   request: { params: commentParams, body: jsonBody(changeCommentSchema) },
   responses: { ...answer("The comment", commentSchema), ...errors(400, 401, 404) },
 });

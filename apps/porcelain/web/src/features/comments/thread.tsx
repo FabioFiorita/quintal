@@ -21,6 +21,7 @@ import { Notice } from "@/ui/notice.tsx";
 import { center } from "@/ui/reveal.ts";
 import { Composer } from "./composer.tsx";
 import { useDelivery } from "./use-comments.ts";
+import { useSeen } from "./use-seen.ts";
 
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
   const { t } = useLanguage();
@@ -66,17 +67,19 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   );
 }
 
-function Messages({ comment: { messages } }: { comment: Comment }) {
+function Messages({ comment }: { comment: Comment }) {
+  const { messages } = comment;
+  const latest = useSeen(comment);
   const { t } = useLanguage();
   const dates = useDates();
   const { topicId } = usePlace();
   const topic = useTopic(topicId).data?.topic;
   return (
     <MessageGroup className="gap-3" aria-live="polite">
-      {messages.map(({ by, body, writtenAt }) => {
+      {messages.map(({ by, body, writtenAt }, index) => {
         const isAgent = by === "agent";
         return (
-          <Message key={writtenAt}>
+          <Message key={writtenAt} ref={index === messages.length - 1 ? latest : undefined}>
             <MessageContent className="gap-1">
               <MessageHeader className="gap-2 px-0">
                 <span className="text-foreground">

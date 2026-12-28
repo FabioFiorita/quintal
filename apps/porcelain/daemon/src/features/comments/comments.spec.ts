@@ -2,6 +2,7 @@ import {
   commentSchema,
   deliverySchema,
   reviewTextSchema,
+  topicsSchema,
   type AddComment,
   type ChangeComment,
   type Comment,
@@ -34,7 +35,9 @@ async function reviewed(status: Delivery["status"], whileSending: () => Promise<
     commentSchema.parse(await post(`/comments/${commentId}/reply`, body));
   const send = async () => deliverySchema.parse(await post("/send", {})).copyText;
   const check = async () => reviewTextSchema.parse(await post("/check")).text;
-  return { ...daemon, id, git, post, add, change, reply, send, check };
+  const news = async () =>
+    topicsSchema.parse(await (await daemon.call("GET", "/topics")).json()).topics[0]?.news;
+  return { ...daemon, id, git, post, add, change, reply, send, check, news };
 }
 
 const noWork = async () => {};
@@ -98,6 +101,27 @@ test("an answer comes back, and a follow-up reaches the agent with what was said
   await reply(comment, { done: true });
   expect(store.comments.find(id, comment.id)).toMatchObject({ done: true, doneBy: "agent" });
   expect(await change(comment, { done: true })).toMatchObject({ done: true, doneBy: "person" });
+});
+
+test("the list of topics names an answer until the person has seen it", async () => {
+  const { add, send, reply, change, news } = await reviewed("delivered");
+  const comment = await add({ on: "topic" });
+  await send();
+  expect(await news()).toEqual({ answered: [], failed: [] });
+  await reply(comment, { done: true });
+  expect(await news()).toEqual({ answered: [comment.id], failed: [] });
+  expect(await change(comment, { seen: true })).toMatchObject({ done: true, doneBy: "agent" });
+  expect(await news()).toEqual({ answered: [], failed: [] });
+});
+
+test("the list of topics names a comment that failed until the person settles it", async () => {
+  const { add, send, change, news } = await reviewed("failed");
+  const comment = await add({ on: "topic" });
+  expect(await news()).toEqual({ answered: [], failed: [] });
+  await send();
+  expect(await news()).toEqual({ answered: [], failed: [comment.id] });
+  await change(comment, { done: true });
+  expect(await news()).toEqual({ answered: [], failed: [] });
 });
 
 test("an answer that arrives while the message is still being sent is kept", async () => {
