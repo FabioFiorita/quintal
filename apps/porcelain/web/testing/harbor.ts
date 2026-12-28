@@ -1,6 +1,7 @@
 export interface Commit {
   readonly message: string;
   readonly files: Readonly<Record<string, string>>;
+  readonly gone?: readonly string[];
 }
 
 const retryBefore = `import { charge, type Card } from "./charge.ts";

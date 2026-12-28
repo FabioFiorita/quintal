@@ -1,7 +1,10 @@
+import type { TopicDetail } from "@porcelain/contracts";
 import { Link } from "@tanstack/react-router";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useLanguage } from "@/language.tsx";
-import { usePlace } from "./place.ts";
+import { BookOpenIcon } from "@/ui/icons.ts";
+import { useTwoPanes } from "./panes.ts";
+import { shownIn, usePlace } from "./place.ts";
 import { viewNames, views } from "./views.ts";
 
 const sampleViews = ["review", "history"] as const;
@@ -11,7 +14,7 @@ const openTab =
 const otherTab =
   "flex items-center text-sm font-medium text-muted-foreground transition-colors hover:text-foreground";
 
-export function ViewTabs() {
+export function ViewTabs({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { topicId, view: open } = usePlace();
   return (
@@ -30,6 +33,27 @@ export function ViewTabs() {
           {t(viewNames[view])}
         </Link>
       ))}
+      {detail.explainers.length > 0 ? <BriefingLink /> : null}
     </nav>
+  );
+}
+
+function BriefingLink() {
+  const { t } = useLanguage();
+  const { topicId, view, place, kept } = usePlace();
+  const beside = useTwoPanes();
+  const shows = shownIn(place);
+  const isOpen = view === "review" && (shows === "briefing" || (beside && shows === undefined));
+  return (
+    <Link
+      to="/topics/$topicId/$view"
+      params={{ topicId, view: "review" }}
+      search={{ ...kept, briefing: "open", proof: "open" }}
+      aria-current={isOpen ? "true" : undefined}
+      className="my-auto ml-auto flex h-7 shrink-0 items-center gap-1.5 rounded-full border border-edge px-3 text-xs font-medium transition-colors hover:bg-hover aria-[current=true]:border-celadon aria-[current=true]:bg-celadon-soft aria-[current=true]:text-celadon-ink"
+    >
+      <BookOpenIcon aria-hidden="true" className="size-3.5" />
+      {t("briefing.title")}
+    </Link>
   );
 }

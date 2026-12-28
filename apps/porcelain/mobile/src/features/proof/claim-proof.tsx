@@ -2,7 +2,7 @@ import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Bar, Capped, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
-import { Statement } from "../claims/claim-card.tsx";
+import { Statement } from "../claims/statement.tsx";
 import { DecisionActions } from "../claims/decision-actions.tsx";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
@@ -30,20 +30,17 @@ export function ClaimProof({
 }) {
   const { t } = useLanguage();
   const { target, choose } = usePlace();
-  const alone = target.list !== "claims";
   const { citations } = claim;
   const at = Math.min(cite, citations.length);
   const citation = citations[at - 1];
   return (
     <>
       <Banner why={t("proof.claim")} title={claim.title} mark={claim.status}>
-        {alone ? <StepsAround shows="claim" /> : null}
+        <StepsAround shows="claim" />
       </Banner>
-      {alone ? (
-        <Capped>
-          <Statement claim={claim} />
-        </Capped>
-      ) : null}
+      <Capped>
+        <Statement claim={claim} />
+      </Capped>
       {citations.length > 1 ? (
         <ChipRow label={t("claim.citations")}>
           {citations.map((cited, index) => (
@@ -71,7 +68,7 @@ export function ClaimProof({
           <Quiet title={t("proof.noCitations.title")} body={t("proof.noCitations.body")} />
         )}
       </View>
-      {beside && !alone ? null : <DecideBar claim={claim} detail={detail} />}
+      <DecideBar claim={claim} detail={detail} />
     </>
   );
 }
@@ -99,7 +96,6 @@ function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDe
         </Note>
       ) : null}
       <DecisionActions
-        inBar
         claim={claim}
         checking={checking.has(claim.id)}
         deciding={decide.isPending}

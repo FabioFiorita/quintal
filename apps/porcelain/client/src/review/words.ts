@@ -1,20 +1,7 @@
-import type {
-  AgentTarget,
-  Claim,
-  DaemonErrorCode,
-  Evidence,
-  SupportKind,
-} from "@porcelain/contracts";
+import type { AgentTarget, DaemonErrorCode, Evidence, SupportKind } from "@porcelain/contracts";
 import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "../product.ts";
-
-export const statusWords: Record<Claim["status"], TranslationKey> = {
-  proven: "claim.proven",
-  doubt: "claim.doubt",
-  stale: "claim.stale",
-  unchecked: "claim.notChecked",
-};
 
 export const agentNames: Record<AgentTarget["kind"], string | undefined> = {
   t3: "T3 Code",
@@ -33,9 +20,7 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
         : t("count.notChecked.many", { number: format(number) }),
     check: (number: number) =>
       number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
-    doubts: (number: number) =>
-      number === 1 ? t("count.doubts.one") : t("count.doubts.many", { number: format(number) }),
-    marks: (kind: "stale" | Evidence["kind"], number: number) =>
+    marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
       t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
     needYou: (number: number) =>
       number === 1 ? t("count.needYou.one") : t("count.needYou.many", { number: format(number) }),
@@ -63,6 +48,9 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1
         ? t("count.supporting.one")
         : t("count.supporting.many", { number: format(number) }),
+    moved: (number: number) =>
+      number === 1 ? t("count.moved.one") : t("count.moved.many", { number: format(number) }),
+    others: (number: number) => t("changes.group.others", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
     decisions: (number: number) =>
       number === 1

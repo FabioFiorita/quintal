@@ -42,6 +42,7 @@ export {
   SearchIcon,
   SendIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   SunIcon,
   TextSearchIcon,
   TimerIcon,

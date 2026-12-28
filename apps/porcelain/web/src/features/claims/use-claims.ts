@@ -9,7 +9,7 @@ export function useClaims({ topic, claims }: TopicDetail) {
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
   const open = claims.find(({ id }) => id === place.claim);
-  const seen = place.list === "claims" || shownIn(place) === "claim" ? open : undefined;
+  const seen = shownIn(place) === "claim" ? open : undefined;
   return {
     problem: recheck.error ?? decide.error,
     checking,

@@ -72,6 +72,7 @@ const files = filesOf(patch).map(({ file, ...rest }) => ({
     reviewed: false,
     supporting: file.path.startsWith("test/"),
     supportKind: file.path.startsWith("test/") ? ("tests" as const) : null,
+    moved: null,
   },
 }));
 
@@ -223,6 +224,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
         summary: t("sample.remembers.statement"),
         core: ["src/refunds/refund.ts", "src/orders.ts"],
         repeats: ["test/refund.test.ts"],
+        sections: [],
         evidence: evidence.map(({ id }) => id),
       },
       {
@@ -230,6 +232,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
         summary: t("sample.explains.statement"),
         core: ["src/refunds/refund-button.ts"],
         repeats: [],
+        sections: [],
         evidence: [],
       },
     ],

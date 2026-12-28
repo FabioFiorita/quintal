@@ -18,6 +18,7 @@ const worldSchema = z.object({
     maps: id,
     legend: id,
     limit: id,
+    screens: id,
     crossing: id,
   }),
 });

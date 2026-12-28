@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -30,6 +30,7 @@ import {
   worksMain,
   type Commit,
 } from "./harbor.ts";
+import { flatCommits, folderCommits } from "./screens.ts";
 import { startingPoints, type Ready } from "./starting-points.ts";
 
 const file = (name: string) => fileURLToPath(new URL(name, import.meta.url));
@@ -97,8 +98,9 @@ function repository(root: string) {
     }
   };
   const commit = (folder: string, commits: readonly Commit[]) => {
-    for (const { message, files } of commits) {
+    for (const { message, files, gone = [] } of commits) {
       hours++;
+      for (const path of gone) rmSync(join(folder, path), { recursive: true });
       write(folder, files);
       git(folder, "add", "--all");
       git(folder, "commit", "--quiet", `--message=${message}`);
@@ -117,11 +119,10 @@ function repository(root: string) {
   return { root, write, commit, worktree, switchAway };
 }
 
-const keepChoices = (order: string, supporting: string, address: string) =>
+const keepOrder = (order: string, address: string) =>
   new Response(
     `<script>
       localStorage.setItem("porcelain.changes", ${JSON.stringify(order)});
-      localStorage.setItem("porcelain.changes.supporting", ${JSON.stringify(supporting)});
       location.replace(${JSON.stringify(address)});
     </script>`,
     { headers: { "content-type": "text/html" } },
@@ -155,19 +156,17 @@ export async function startWorld({
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
     let order = "related";
-    let supporting = "hidden";
     const address = await point.open?.({
       answerId,
-      organize: (next, files = "hidden") => {
+      organize: (next) => {
         order = next;
-        supporting = files;
       },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
       page: (path) => `${path}#token=${token}`,
       projectId,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
-    if (address) return keepChoices(order, supporting, address);
+    if (address) return keepOrder(order, address);
     const location = `/topics/${topicIds.get("seat")}/review`;
     return new Response(null, { status: 302, headers: { location, ...forget } });
   }
@@ -238,6 +237,15 @@ export async function startWorld({
     worktreePath: harbor.worktree("shared-limit", limitCommits, "ticket-desks"),
   });
   await group(limit);
+
+  harbor.worktree("flat-screens", flatCommits);
+  const screens = await topic("screens", {
+    projectId: harborId,
+    title: "Give each screen its own folder",
+    baseRef: "flat-screens",
+    worktreePath: harbor.worktree("screen-folders", folderCommits, "flat-screens"),
+  });
+  await group(screens);
 
   const search = await topic("search", {
     projectId: harborId,

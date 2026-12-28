@@ -11,7 +11,7 @@ import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
 import { BranchNotice } from "./branch-notice.tsx";
 import { Embedded, useTwoPanes } from "./panes.ts";
-import { usePlace } from "./place.ts";
+import { coversPage, usePlace } from "./place.ts";
 import { TopicHeader } from "./topic-header.tsx";
 import { ViewTabs } from "./view-tabs.tsx";
 import type { View } from "./views.ts";
@@ -35,13 +35,13 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   const Main = embedded ? "div" : "main";
   const Pane = panes[view];
 
-  const covered = !wide && place.proof !== undefined;
+  const covered = !wide && coversPage(place);
   const [seen, setSeen] = useState(!covered);
   if (!covered && !seen) setSeen(true);
 
   const page = (
     <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
-      <ViewTabs />
+      <ViewTabs detail={detail} />
       <div key={`${topicId} ${view}`} className="min-h-0 flex-1">
         <Pane detail={detail} />
       </div>

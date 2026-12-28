@@ -1,5 +1,5 @@
-import { briefingOf, stepsAround, useHistory, useLog } from "@porcelain/client";
-import type { Claim, TopicDetail } from "@porcelain/contracts";
+import { briefingOf, fileWords, stepsAround, useHistory, useLog } from "@porcelain/client";
+import type { ChangedFile, Claim, TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
@@ -13,7 +13,7 @@ import { FileProof } from "@/features/files/file-proof.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon, ChevronRightIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
@@ -64,17 +64,16 @@ function ReviewProof({ detail }: { detail: TopicDetail }) {
     );
   }
   if (claim) {
-    const alone = place.list !== "claims";
     return (
       <Shell
         banner={
           <Banner why={t("proof.claim")} title={claim.title} mark={claim.status}>
-            {alone ? <StepsAround shows="claim" /> : null}
+            <StepsAround shows="claim" />
           </Banner>
         }
       >
         <ClaimProof key={claim.id} claim={claim}>
-          {alone ? <ClaimPanel claim={claim} detail={detail} /> : null}
+          <ClaimPanel claim={claim} detail={detail} />
         </ClaimProof>
       </Shell>
     );
@@ -112,11 +111,10 @@ function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
   const { t } = useLanguage();
   const { format } = useCounts();
   const { place, pick } = usePlace();
-  const steps = stepsAround(useReview().homes, place, shows);
+  const steps = stepsAround(useReview().inOrder, place, shows);
   if (!steps || place.briefing) return null;
   const { at, total, previous, next } = steps;
-  const go = (id: string | undefined) =>
-    id && pick({ claim: place.claim, proof: place.proof, [shows]: id });
+  const go = (id: string | undefined) => id && pick({ proof: place.proof, [shows]: id });
   return (
     <div className="flex shrink-0 items-center text-xs text-muted-foreground tabular-nums">
       <span className="pr-1">{t("proof.step", { at: format(at), total: format(total) })}</span>
@@ -198,15 +196,40 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
     >
       <div className="flex h-full flex-col">
         <PathLine path={file.path}>
-          <LineCounts {...file} />
-          <LayoutChoice />
+          {file.moved === "same" ? null : (
+            <>
+              <LineCounts {...file} />
+              <LayoutChoice />
+            </>
+          )}
         </PathLine>
+        <MovedFrom file={file} />
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <FileDiff scope={scope} path={file.path} />
+          {file.moved === "same" ? (
+            <FileText path={file.path} />
+          ) : (
+            <FileDiff scope={scope} path={file.path} />
+          )}
         </div>
         <ReviewBar review={review} />
       </div>
     </Shell>
+  );
+}
+
+function MovedFrom({ file }: { file: ChangedFile }) {
+  const { from, proof } = fileWords(useLanguage(), file);
+  if (!from) return null;
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 border-b bg-sunk px-4 py-1.5 text-xs text-muted-foreground">
+      <p className="min-w-0 break-all">{from}</p>
+      {proof ? (
+        <p className="flex items-center gap-1.5 text-celadon-ink">
+          <ShieldCheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          {proof}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

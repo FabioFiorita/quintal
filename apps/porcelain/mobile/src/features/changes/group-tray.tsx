@@ -1,17 +1,14 @@
 import { describeGroup, type FileGroup } from "@porcelain/client";
 import { useLanguage } from "../../language.ts";
-import { Button, Card, Glyph, Tray, View, Words } from "../../ui/index.ts";
-import { FileRow } from "./file-row.tsx";
+import { Button, Glyph, Tray, View, Words } from "../../ui/index.ts";
 import { GroupMarks } from "./group-marks.tsx";
-import { LineCounts } from "./line-counts.tsx";
+import { GroupPart } from "./group-part.tsx";
 import type { Review } from "./use-review.ts";
-
-const headingTones = { first: "celadon", tests: "amber" } as const;
 
 export function GroupTray({ group, review }: { group: FileGroup; review: Review }) {
   const language = useLanguage();
   const { t } = language;
-  const { title, summary, state, hidden, parts, done } = describeGroup(language, group);
+  const { title, summary, state, parts, done } = describeGroup(language, group);
   return (
     <Tray done={done}>
       <View layout="top" gap="small" pad="head">
@@ -33,56 +30,20 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
         </View>
         {done ? <Glyph name="check" size={18} tone="celadon" /> : null}
       </View>
-      {parts.map((part) => {
-        const tone = part.kind in headingTones ? headingTones[part.kind as "first"] : "quiet";
-        return (
-          <View key={part.key} pad={part.isInside ? "nest" : "none"}>
-            {part.heading ? (
-              <View pad="side">
-                <Words size="tiny" face="strong" tone={tone}>
-                  {part.heading}
-                </Words>
-              </View>
-            ) : null}
-            {part.folds ? (
-              <Card
-                look="plain"
-                row
-                label={part.words}
-                open={part.open}
-                onPress={() => review.fold(part.key)}
-              >
-                <Glyph name={part.open ? "down" : "next"} tone="quiet" />
-                <View fill>
-                  <Words size="small" tone={part.kind === "tests" ? "amber" : "quiet"}>
-                    {part.words}
-                  </Words>
-                </View>
-                <LineCounts additions={part.additions} deletions={part.deletions} />
-              </Card>
-            ) : null}
-            {part.drawn.map((file) => (
-              <FileRow key={file.path} file={file} review={review} />
-            ))}
-          </View>
-        );
-      })}
+      {parts.map((part) => (
+        <GroupPart key={part.key} part={part} review={review} />
+      ))}
       <View layout="row" gap="regular" pad="head">
         <View fill>
           <Words size="tiny" tone="quiet">
             {state}
           </Words>
-          {hidden ? (
-            <Words size="tiny" tone="quiet">
-              {hidden}
-            </Words>
-          ) : null}
         </View>
         <Button
           kind="secondary"
           size="compact"
           label={t(done ? "changes.unmark" : "changes.group.mark")}
-          onPress={() => (done ? review.mark(group.inReview, false) : review.finish(group))}
+          onPress={() => (done ? review.mark(group.every, false) : review.finish(group))}
         />
       </View>
     </Tray>

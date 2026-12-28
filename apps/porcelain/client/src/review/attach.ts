@@ -1,28 +1,28 @@
 import type { Claim, Evidence, TopicDetail } from "@porcelain/contracts";
-import type { Sorted } from "./arrange.ts";
+import { filesOf, type Sorted } from "./arrange.ts";
 
 export interface Attached {
   readonly claims: readonly Claim[];
   readonly evidence: readonly Evidence[];
 }
 
-export interface Home extends Attached {
-  readonly key: string;
-  readonly title: string;
-  readonly path: string | undefined;
+export function wholeChange(
+  { topic, explainers }: Pick<TopicDetail, "topic" | "explainers">,
+  attached: Attached,
+) {
+  const summary = explainers.length > 0 ? "" : topic.summary;
+  const isEmpty = !summary && attached.claims.length + attached.evidence.length === 0;
+  return isEmpty ? undefined : { summary, attached };
 }
 
 export function attach(
   { claims, evidence }: Pick<TopicDetail, "claims" | "evidence">,
   sorted: readonly Sorted[],
-  hides: boolean,
 ) {
   const homes = new Map(
-    sorted.flatMap(({ key, core, repeats }) => {
-      const files = [...core, ...repeats];
-      if (!files.some(({ supporting }) => !hides || !supporting)) return [];
-      return files.map(({ path, supporting }) => [path, { key, supporting }] as const);
-    }),
+    sorted.flatMap((group) =>
+      filesOf(group).map(({ path, supporting }) => [path, { key: group.key, supporting }] as const),
+    ),
   );
   const onlyHome = (claim: Claim | undefined) => {
     const cited = claim?.citations.flatMap(({ path }) => homes.get(path) ?? []) ?? [];

@@ -1,17 +1,7 @@
 import type { Verdict as Decision } from "@porcelain/client";
-import {
-  type Claim,
-  isOutdated,
-  lineRange,
-  nameOf,
-  stillStands,
-  waitsForCheck,
-} from "@porcelain/contracts";
-import type { ReactNode } from "react";
-import { shownIn, usePlace } from "@/features/topic/place.ts";
+import { type Claim, isOutdated, stillStands, waitsForCheck } from "@porcelain/contracts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { Chip } from "@/ui/chip.tsx";
 import { Key } from "@/ui/key-hint.tsx";
 import { Notice } from "@/ui/notice.tsx";
 import { DecisionRow } from "./decision-row.tsx";
@@ -38,15 +28,13 @@ export function ClaimAnswer({
   onCheck,
   onReply,
   onDecide,
-  children,
-}: Answering & { children?: ReactNode }) {
+}: Answering) {
   const { t } = useLanguage();
   const { decision } = claim;
   const stands = stillStands(claim);
   return (
     <>
       <Statement claim={claim} checking={checking} onCheck={onCheck} />
-      {children}
       {isOutdated(claim) ? <Notice>{t("decision.outdated")}</Notice> : null}
       {decision && stands && !reply ? (
         <DecisionRow decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />
@@ -106,29 +94,6 @@ function Statement({
         </Notice>
       ) : null}
     </>
-  );
-}
-
-export function Citations({ claim: { id, citations } }: { claim: Claim }) {
-  const { t } = useLanguage();
-  const { place, show } = usePlace();
-  const current = shownIn(place) === "claim" ? (place.cite ?? 1) : undefined;
-  if (citations.length === 0) return <Notice>{t("claim.noCitations")}</Notice>;
-  return (
-    <ul aria-label={t("claim.citations")} className="flex flex-wrap gap-1.5">
-      {citations.map((citation, index) => (
-        <li key={index}>
-          <Chip
-            selected={current === index + 1}
-            title={citation.path}
-            onClick={() => show({ claim: id, cite: index + 1 })}
-            className="font-mono"
-          >
-            {nameOf(citation.path)}:{lineRange(citation)}
-          </Chip>
-        </li>
-      ))}
-    </ul>
   );
 }
 

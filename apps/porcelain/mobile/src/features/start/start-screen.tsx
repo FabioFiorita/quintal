@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { changesOrder, languages, changeLook, look, supportingFiles } from "../../kept.ts";
+import { changesOrder, languages, changeLook, look } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { forgetMachine } from "../../machine.ts";
 import { startingPoints } from "../../starting-points.ts";
@@ -35,10 +35,7 @@ function Start() {
       return point.open({
         ...(await openWorld()),
         forget: forgetMachine,
-        organize: async (order, supporting = "hidden") => {
-          await supportingFiles.save(supporting);
-          await changesOrder.save(order);
-        },
+        organize: changesOrder.save,
       });
     },
     onSuccess: (link) => {

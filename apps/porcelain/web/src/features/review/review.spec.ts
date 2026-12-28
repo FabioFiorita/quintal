@@ -71,7 +71,7 @@ const review = reviewOf(
     claims: [
       claim("one-change", "src/hold.ts", "test/hold.test.ts"),
       claim("two-changes", "src/hold.ts", "src/retry.ts"),
-      claim("hidden-change", "docs/hold.md"),
+      claim("only-docs", "docs/hold.md"),
       claim("unchanged-code", "src/seats.ts"),
     ],
     evidence: [clip("slow"), clip("guide"), clip("loose")],
@@ -79,7 +79,6 @@ const review = reviewOf(
   changes,
   {
     order: "related",
-    supporting: "hidden",
     shown: "all",
     find: "",
     open: undefined,
@@ -92,20 +91,16 @@ const idsIn = (key: string | undefined) => {
   return [...claims, ...evidence].map(({ id }) => id);
 };
 
-test("every claim and recording has one place, and none disappears with a hidden change", () => {
-  const [hold, retry] = review.groups;
+test("every claim and recording has one place, whatever its change is made of", () => {
+  const [hold, retry, guide] = review.groups;
   expect(idsIn(hold?.key)).toEqual(["one-change", "slow"]);
   expect(idsIn(retry?.key)).toEqual([]);
-  expect(idsIn(undefined)).toEqual([
-    "two-changes",
-    "hidden-change",
-    "unchanged-code",
-    "guide",
-    "loose",
-  ]);
+  expect(idsIn(guide?.key)).toEqual(["only-docs", "guide"]);
+  expect(idsIn(undefined)).toEqual(["two-changes", "unchanged-code", "loose"]);
+  expect(review.inOrder.evidence.map(({ id }) => id)).toEqual(["slow", "guide", "loose"]);
 });
 
-test("claims are read doubts first, and a mark on a change steps through the ones that ask", () => {
+test("claims are read doubts first, and the steps between them reach every one", () => {
   const claims = [
     claim("fine", "src/hold.ts"),
     claimIn("unchecked", "new", "src/hold.ts"),
@@ -120,59 +115,46 @@ test("claims are read doubts first, and a mark on a change steps through the one
   expect(marks.map(({ words }) => words)).toEqual([
     "2 doubts",
     "1 to look at again",
+    "2 claims",
     "1 measurement",
   ]);
-  const homes = [{ key: "hold", title: "Hold", path: "src/hold.ts", claims, evidence: [] }];
-  expect(stepsAround(homes, { list: "changes", claim: "wrong" }, "claim")).toMatchObject({
-    at: 1,
-    total: 3,
-    previous: undefined,
-    next: "worse",
+  expect(stepsAround({ claims, evidence: [] }, { claim: "moved" }, "claim")).toEqual({
+    at: 3,
+    total: 5,
+    previous: "worse",
+    next: "new",
   });
 });
 
-test("progress counts whole changes, and a deleted test is never hidden", () => {
+test("progress counts whole changes and only the files with code", () => {
   expect(review.words).toMatchObject({
-    progress: "1 of 2 changes reviewed",
+    progress: "1 of 3 changes reviewed",
     files: "1 of 3 code files",
-    supporting: "2 hidden: 1 test, 1 doc",
   });
-  expect(review.files.map(({ path }) => path)).toContain("test/old.test.ts");
 });
 
-function sortedInto(files: readonly object[], unfolded: ReadonlySet<string>) {
-  const paths = files.map((one) => (one as { path: string }).path);
-  const related = { ...changes.related, groups: [{ title: "Hold", core: paths }] };
+function partsOf(files: readonly object[], group: object, unfolded: string[] = []) {
+  const related = { ...changes.related, groups: [{ title: "Hold", core: [], ...group }] };
   const given = changesSchema.parse({ ...changes, files, related });
-  return reviewOf(language, { claims: [], evidence: [] }, given, {
+  const [only] = reviewOf(language, { claims: [], evidence: [] }, given, {
     order: "related",
-    supporting: "shown",
     shown: "all",
     find: "",
     open: undefined,
-    unfolded,
+    unfolded: new Set(unfolded.map((key) => `0 Hold ${key}`)),
   }).groups;
+  return describeGroup(language, only!).parts.map(({ words, heading, folds, drawn }) => [
+    heading ?? words,
+    folds,
+    drawn.length,
+  ]);
 }
 
-test("supporting files fold inside a change, unless the whole branch is supporting files", () => {
-  const shown = {
-    order: "folders",
-    supporting: "shown",
-    shown: "all",
-    find: "",
-    open: undefined,
-    unfolded: new Set<string>(),
-  } as const;
-  const drawnIn = (files: typeof changes.files) =>
-    reviewOf(language, { claims: [], evidence: [] }, { ...changes, files }, shown).files.map(
-      ({ path }) => path,
-    );
-  expect(drawnIn(changes.files)).toEqual(["src/hold.ts", "src/retry.ts", "test/old.test.ts"]);
-  const docs = changes.files.filter(({ supporting }) => supporting);
-  expect(drawnIn(docs)).toEqual(["test/hold.test.ts", "docs/hold.md"]);
-});
+const named = (start: string, count: number, more = {}) =>
+  Array.from({ length: count }, (_, index) => file(`${start}${index}.ts`, more));
+const pathsIn = (files: readonly { path: string }[]) => files.map(({ path }) => path);
 
-test("an opened row of supporting files is sorted by kind, and a long kind folds again", () => {
+test("supporting files fold inside a change, sorted by kind, and a long kind folds again", () => {
   const backs = (path: string, supportKind: string) =>
     file(path, { supporting: true, supportKind });
   const files = [
@@ -180,15 +162,38 @@ test("an opened row of supporting files is sorted by kind, and a long kind folds
     backs("AGENTS.md", "agents"),
     ...["a", "b", "c", "d"].map((name) => backs(`test/${name}.test.ts`, "tests")),
   ];
-  const [group] = sortedInto(files, new Set(["0 Hold supporting"]));
-  const { parts } = describeGroup(language, group!);
-  expect(
-    parts.map(({ words, heading, folds, drawn }) => [heading ?? words, folds, drawn.length]),
-  ).toEqual([
+  expect(partsOf(files, { core: pathsIn(files) }, ["supporting"])).toEqual([
     ["1 file", false, 1],
     ["5 supporting files", true, 0],
     ["4 tests", true, 0],
     ["1 agent file", false, 1],
+  ]);
+  const docs = files.slice(1, 2);
+  expect(partsOf(docs, { core: pathsIn(docs) })).toEqual([["Supporting files", false, 1]]);
+});
+
+test("proven moves and each repeated edit get their own row, wherever the agent put them", () => {
+  const moves = named("moved/", 6, { status: "renamed", oldPath: "old.ts", moved: "same" });
+  const [adapter, imports, fix] = [named("adapter/", 7), named("imports/", 15), named("fix/", 2)];
+  const files = [...moves, ...adapter, ...imports, ...fix];
+  const repeats = (title: string, some: readonly { path: string }[]) => ({
+    title,
+    repeats: pathsIn(some),
+  });
+  expect(
+    partsOf(files, {
+      core: pathsIn([...fix, ...moves.slice(0, 2)]),
+      repeats: pathsIn(moves.slice(2, 4)),
+      sections: [
+        repeats("Swap the adapter", [...adapter, ...moves.slice(4)]),
+        repeats("Update imports", imports),
+      ],
+    }),
+  ).toEqual([
+    ["Read first", false, 2],
+    ["Swap the adapter", true, 0],
+    ["Update imports", true, 0],
+    ["6 moved without code changes", true, 0],
   ]);
 });
 

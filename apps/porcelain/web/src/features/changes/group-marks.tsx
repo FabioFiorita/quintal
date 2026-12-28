@@ -15,12 +15,12 @@ export function GroupMarks({ attached }: { attached: Attached }) {
   if (marks.length === 0) return null;
   return (
     <p className="mt-1.5 flex flex-wrap gap-1.5">
-      {marks.map(({ kind, words, ids, target }) => (
+      {marks.map(({ kind, asks, words, ids, target }) => (
         <Badge
           key={kind}
-          tone={kind === "doubt" || kind === "stale" ? "amber" : "quiet"}
+          tone={asks ? "amber" : "quiet"}
           selected={open !== undefined && ids.includes(open)}
-          onClick={() => show({ claim: place.claim, ...target })}
+          onClick={() => show(target)}
         >
           <MarkIcon kind={kind} />
           {words}
@@ -31,7 +31,9 @@ export function GroupMarks({ attached }: { attached: Attached }) {
 }
 
 function MarkIcon({ kind }: Pick<GroupMark, "kind">) {
-  if (kind === "doubt" || kind === "stale") return <StatusMark mark={kind} className="size-3.5" />;
-  const Icon = icons[kind];
-  return <Icon aria-hidden="true" className="size-3.5" />;
+  if (kind === "video" || kind === "picture" || kind === "metric") {
+    const Icon = icons[kind];
+    return <Icon aria-hidden="true" className="size-3.5" />;
+  }
+  return <StatusMark mark={kind} className="size-3.5" />;
 }

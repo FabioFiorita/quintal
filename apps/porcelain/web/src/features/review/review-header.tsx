@@ -1,6 +1,8 @@
-import { type ReactNode, useState } from "react";
+import type { Claim } from "@porcelain/contracts";
+import { useState } from "react";
 import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
+import { ClaimsPill } from "@/features/claims/claims-pill.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -19,14 +21,14 @@ import {
 } from "@/ui/menu.tsx";
 import { Meter } from "@/ui/meter.tsx";
 
-export function ReviewHeader({ review, lead }: { review: Review; lead: ReactNode }) {
+export function ReviewHeader({ review, claims }: { review: Review; claims: readonly Claim[] }) {
   const { t } = useLanguage();
   const { place, pick } = usePlace();
-  const { words, progress, supporting, hides, toggleSupporting } = review;
+  const { words, progress } = review;
+  const hasFiles = progress.total > 0;
   return (
     <div className="@container shrink-0">
       <div className="flex items-center gap-2 px-3 pt-2.5 pb-2 wide:px-4">
-        {lead}
         <SearchField
           key={review.scope}
           label={t("files.search")}
@@ -34,30 +36,29 @@ export function ReviewHeader({ review, lead }: { review: Review; lead: ReactNode
           onChange={(event) => pick({ ...place, find: event.currentTarget.value || undefined })}
           className="min-w-0 flex-1"
         />
-        <Filter review={review} hasSupporting={supporting > 0} />
+        <Filter review={review} />
       </div>
-      {progress.total > 0 ? (
-        <>
-          <div className="flex items-baseline justify-between gap-x-4 px-4 pb-2 tabular-nums wide:px-5">
-            <p role="status" className="font-semibold whitespace-nowrap">
-              {words.progress}
-            </p>
-            <p className="flex min-w-0 items-baseline gap-3 text-xs whitespace-nowrap text-muted-foreground">
-              <span className="truncate">{words.files}</span>
-              {hides ? (
-                <button
-                  type="button"
-                  title={words.supporting}
-                  onClick={toggleSupporting}
-                  className="rounded-sm underline decoration-edge underline-offset-3 hover:text-foreground @max-lg:hidden"
-                >
-                  {words.hidden}
-                </button>
-              ) : null}
-            </p>
-          </div>
-          <Meter value={progress.done} most={progress.total} label={words.progress} />
-        </>
+      {hasFiles || claims.length > 0 ? (
+        <div className="flex min-h-6 items-center gap-x-3 px-4 pb-2 tabular-nums wide:px-5">
+          {hasFiles ? (
+            <>
+              <p role="status" className="font-semibold whitespace-nowrap">
+                {words.progress}
+              </p>
+              <p
+                className={`min-w-0 flex-1 truncate text-xs text-muted-foreground ${claims.length > 0 ? "max-wide:sr-only" : ""}`}
+              >
+                {words.files}
+              </p>
+            </>
+          ) : null}
+          <span className="ml-auto flex shrink-0">
+            <ClaimsPill claims={claims} />
+          </span>
+        </div>
+      ) : null}
+      {hasFiles ? (
+        <Meter value={progress.done} most={progress.total} label={words.progress} />
       ) : (
         <div className="border-b" />
       )}
@@ -65,11 +66,11 @@ export function ReviewHeader({ review, lead }: { review: Review; lead: ReactNode
   );
 }
 
-function Filter({ review, hasSupporting }: { review: Review; hasSupporting: boolean }) {
+function Filter({ review }: { review: Review }) {
   const { t } = useLanguage();
   const { pick } = usePlace();
   const [resetting, setResetting] = useState(false);
-  const { scope, order, shown, hides } = review;
+  const { scope, order, shown } = review;
   const chosen = [
     ...(scope === "working" ? [t("changes.scope.working")] : []),
     ...(order === "folders" ? [t("changes.organize.folders")] : []),
@@ -115,17 +116,6 @@ function Filter({ review, hasSupporting }: { review: Review; hasSupporting: bool
               ["left", t("changes.shown.left")],
             ]}
           />
-          {hasSupporting ? (
-            <Choice
-              label={t("changes.supporting")}
-              value={hides ? "hidden" : "shown"}
-              onChange={review.setSupporting}
-              options={[
-                ["hidden", t("changes.supporting.hide")],
-                ["shown", t("changes.supporting.show")],
-              ]}
-            />
-          ) : null}
           {review.marked.length > 0 ? (
             <>
               <MenuSeparator />

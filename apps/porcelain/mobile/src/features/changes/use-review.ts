@@ -9,7 +9,7 @@ import {
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
 import { useState } from "react";
-import { changesOrder, supportingFiles, useChangesOrder, useSupportingFiles } from "../../kept.ts";
+import { changesOrder, useChangesOrder } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { usePlace } from "../topic/place.ts";
 
@@ -20,14 +20,12 @@ export function useReview(scope: ChangeScope) {
   const [find, search] = useState("");
   const [shown, show] = useState<(typeof shownFiles)[number]>("all");
   const order = useChangesOrder() ?? "related";
-  const supporting = useSupportingFiles() ?? "hidden";
   const { unfolded, fold } = useUnfolded();
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
   const review = useReviewFiles(topicId, scope);
   const made = reviewOf(useLanguage(), detail ?? nothing, query.data, {
     order,
-    supporting,
     shown,
     find,
     open: beside ? target.path : undefined,
@@ -45,14 +43,13 @@ export function useReview(scope: ChangeScope) {
     show,
     order,
     organize: (next: typeof order) => void changesOrder.save(next),
-    support: (next: typeof supporting) => void supportingFiles.save(next),
     fold,
     problem: review.error,
     mark,
     reset: () => mark(made.marked, false),
-    finish: ({ inReview }: FileGroup) =>
+    finish: ({ every }: FileGroup) =>
       mark(
-        inReview.filter(({ reviewed }) => !reviewed),
+        every.filter(({ reviewed }) => !reviewed),
         true,
       ),
   };

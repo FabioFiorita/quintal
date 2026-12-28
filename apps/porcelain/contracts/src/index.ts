@@ -14,6 +14,7 @@ export {
   type ClaimStatus,
   type LocalDaemonMode,
   type MediaSide,
+  type MoveProof,
   type SupportKind,
   type SyncMode,
   type Theme,

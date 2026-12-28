@@ -172,16 +172,43 @@ const tideAnswer = (prompt: string) => ({
   ],
 });
 
-interface Grouped {
+interface Part {
   readonly title: string;
   readonly summary: string;
   readonly core?: RegExp;
   readonly repeats?: RegExp;
+}
+
+interface Grouped extends Part {
+  readonly sections?: readonly Part[];
   readonly supporting?: RegExp;
   readonly evidence?: RegExp;
 }
 
 const groupsOf: readonly Grouped[] = [
+  {
+    title: "Give each screen its own folder and open it only when it's needed",
+    summary:
+      "Before, nine screens shared one folder and all loaded at the start. Now each has its folder and loads when somebody opens it.",
+    core: /src\/app\.ts/,
+    repeats: /src\/features\//,
+    supporting: /screens\.test|pier\.test|docs\/screens/,
+    sections: [
+      {
+        title: "Keep the chosen pier after a restart",
+        summary:
+          "The choice lived in memory. Now it's in a file, and the first pier is the default.",
+        core: /src\/session|pier\/pier\.ts/,
+      },
+      { title: "Load the screen when a menu item opens", summary: "", repeats: /src\/menu\// },
+      { title: "Import from the new folders", summary: "", repeats: /src\/links\// },
+    ],
+  },
+  {
+    title: "Say how late a ferry is in words",
+    summary: "Before, the board showed a number alone. Now it says On time or 12 min late.",
+    core: /format\/late/,
+  },
   {
     title: "Extract the rate limit into common/limit.ts and call it from every desk",
     summary: "A blocked request now says when to try again. Each desk keeps its own number.",
@@ -249,12 +276,16 @@ function groupsIn(prompt: string) {
   const media = numbersIn(shown, /^(\d+)\. (.+)/);
   const numbers = (list: typeof listed, wanted: RegExp | undefined) =>
     list.flatMap(({ number, name }) => (wanted?.test(name) ? [number] : [])).join(", ");
+  const part = ({ title, summary, core, repeats }: Part) => ({
+    title,
+    summary,
+    core: numbers(listed, core),
+    repeats: numbers(listed, repeats),
+  });
   return {
-    groups: groupsOf.map(({ title, summary, core, repeats, supporting, evidence }) => ({
-      title,
-      summary,
-      core: numbers(listed, core),
-      repeats: numbers(listed, repeats),
+    groups: groupsOf.map(({ sections = [], supporting, evidence, ...group }) => ({
+      ...part(group),
+      sections: sections.map(part),
       supporting: numbers(listed, supporting),
       evidence: numbers(media, evidence),
     })),

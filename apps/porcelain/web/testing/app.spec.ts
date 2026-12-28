@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser } from "playwright";
+import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { linkCommand } from "../src/features/pairing/link-command.ts";
@@ -81,15 +81,15 @@ test("a link's token becomes a cookie scripts can't read, and leaves the address
   expect(kept).not.toContain(world.token);
 });
 
-test("the briefing opens in the proof with its writer, and the list beside it stays", async () => {
+const proofOf = (page: Page) => page.getByRole("complementary", { name: "Proof" });
+
+test("the briefing opens in the proof with its writer, and leads to a claim and back", async () => {
   const { page } = await openPage("/start/doubt");
-  const proof = page.getByRole("complementary", { name: "Proof" });
-  const open = page.getByRole("button", { name: /^The seat is held/, expanded: true });
-  await open.waitFor();
-  await page.getByRole("button", { name: "Briefing" }).click();
+  const proof = proofOf(page);
+  await proof.getByText("The seat is held for the whole payment").waitFor();
+  await page.getByRole("link", { name: "Briefing" }).click();
   await proof.getByText("Written by the agent that built this").waitFor();
   await proof.getByText("Newer commits came after it").waitFor();
-  expect(await open.count()).toBe(1);
   const explainer = page.frameLocator("iframe");
   await explainer.getByRole("slider").fill("5");
   await explainer.getByText("Seat 14A goes back on sale.").waitFor();
@@ -105,79 +105,72 @@ test("the briefing opens in the proof with its writer, and the list beside it st
 test("a link to a page of the old review opens what it named in Review", async () => {
   const { page } = await openPage("/start/review");
   const { pathname } = new URL(page.url());
-  const old = { explainer: ["", /^Changes/], claims: ["?claim=seat-2", /^Claims/] } as const;
-  for (const [name, [search, list]] of Object.entries(old)) {
+  const old = {
+    explainer: ["", "Written by the agent that built this"],
+    claims: ["?claim=seat-2", "Nobody is charged twice"],
+  } as const;
+  for (const [name, [search, shown]] of Object.entries(old)) {
     await page.goto(pathname.replace("review", name) + search);
-    await page.getByRole("button", { name: list, pressed: true }).waitFor();
+    await proofOf(page).getByText(shown).waitFor();
     await page.locator('[aria-current="page"]', { hasText: /^Review$/ }).waitFor();
   }
 });
 
-test("a topic opens on its first change, with marks that open the doubts and videos beside it", async () => {
+test("a topic opens on its first change, with marks that open its claims and videos", async () => {
   const { page } = await openPage("/start/review");
-  const lists = page.getByRole("navigation", { name: "Parts of the review" });
-  await lists.getByRole("button", { name: /^Changes/, pressed: true }).waitFor();
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
-  expect((await first.boundingBox())?.y).toBeLessThan(280);
-  expect(await page.getByText("The seat is held for the whole payment").count()).toBe(0);
+  expect((await first.boundingBox())?.y).toBeLessThan(240);
+  expect(await page.getByRole("button", { name: /^(Changes|Claims|Evidence)\b/ }).count()).toBe(0);
   await first.getByRole("button", { name: "1 video" }).click();
-  const proof = page.getByRole("complementary", { name: "Proof" });
-  await proof.getByText("Paying while the bank is slow").waitFor();
-  await first.getByRole("button", { name: "1 to look at again" }).waitFor({ state: "detached" });
+  await proofOf(page).getByText("Paying while the bank is slow").waitFor();
+  await first.getByRole("button", { name: "1 claim" }).click();
+  await proofOf(page).getByText("A slow bank never costs somebody their seat").waitFor();
 });
 
-test("each claim is listed once with doubts first, and evidence under its change", async () => {
+test("every claim is a few steps away with doubts first, and nothing without a change is lost", async () => {
   const { page } = await openPage("/start/review");
-  await page.getByRole("button", { name: /^Claims 5/ }).click();
-  const marks = await page
-    .getByRole("list", { name: "Claims" })
-    .getByRole("button")
-    .allInnerTexts();
-  expect(marks.map((text) => text.split("\n")[0])).toEqual([
+  const proof = proofOf(page);
+  await page.getByRole("button", { name: "5 claims 2 need you" }).click();
+  const claims = [
     "The seat is held for the whole payment",
     "Each failure says what to do next",
     "A declined card isn't tried again",
     "A slow bank never costs somebody their seat",
     "Nobody is charged twice",
-  ]);
-  await page.getByRole("button", { name: "Evidence 3" }).click();
-  const [change] = await page.getByRole("button", { name: "See the change" }).all();
-  await page
-    .getByRole("region", { name: "About the whole change" })
-    .getByRole("button", { name: /^Checkout tests/ })
-    .waitFor();
-  await change?.click();
-  await page.getByRole("button", { name: /^Changes/, pressed: true }).waitFor();
+  ];
+  for (const [index, title] of claims.entries()) {
+    if (index > 0) await proof.getByRole("button", { name: "Next", exact: true }).click();
+    await proof.getByText(title, { exact: true }).waitFor();
+    await proof.getByText(`${index + 1} of 5`).waitFor();
+  }
+  const whole = page.getByRole("region", { name: "About the whole change" });
+  await whole.getByRole("button", { name: "1 doubt" }).waitFor();
+  await whole.getByRole("button", { name: "1 measurement" }).click();
+  await proof.getByText("Checkout tests").waitFor();
 
   await page.goto("/start/settled");
-  await page.getByRole("button", { name: "Claims 2" }).waitFor();
-  expect(await page.getByRole("button", { name: /^Evidence|^Briefing/ }).count()).toBe(0);
-  await page.goto("/start/not_grouped");
-  await page.getByRole("button", { name: "Group changes" }).waitFor();
-  expect(await page.getByRole("navigation", { name: "Parts of the review" }).count()).toBe(0);
+  await page.getByRole("button", { name: "2 claims" }).first().waitFor();
+  expect(await page.getByRole("link", { name: "Briefing" }).count()).toBe(0);
 });
 
-test("a phone keeps one row, whose menu switches lists and opens the briefing", async () => {
+test("a phone opens the briefing and a claim over the review, and comes back to its place", async () => {
   const { page } = await openPage("/start/review");
   await page.setViewportSize({ width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   const top = (await first.boundingBox())?.y;
-  expect(top).toBeLessThan(260);
-  expect(await page.getByRole("navigation", { name: "Parts of the review" }).count()).toBe(0);
-  await page.getByRole("button", { name: /^Changes 3/ }).click();
-  await page.getByRole("menuitem", { name: "Briefing" }).click();
+  expect(top).toBeLessThan(240);
+  await page.getByRole("link", { name: "Briefing" }).click();
   await page.frameLocator("iframe").getByRole("slider").waitFor();
   await page.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("button", { name: "5 claims 2 need you" }).click();
+  await page.getByText("1 of 5").waitFor();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   expect((await first.boundingBox())?.y).toBe(top);
-  await page.getByRole("button", { name: /^Changes 3/ }).click();
-  await page.getByRole("menuitemradio", { name: /^Claims 5/ }).click();
-  await page.getByRole("button", { name: /^The seat is held/ }).click();
-  await page.getByRole("button", { name: /^The seat is held/, expanded: true }).waitFor();
 });
 
 test("a citation opens its lines, and checking leaves nothing to check", async () => {
   const { page } = await openPage("/start/claim");
-  await page.getByRole("button", { name: /^A slow bank never costs/ }).click();
+  await proofOf(page).getByRole("button", { name: "Previous", exact: true }).click();
   await page.getByRole("button", { name: "hold.ts:12–16" }).first().click();
   await page.getByText("Only the order that holds the seat can keep it.").waitFor();
   await page.getByRole("button", { name: "Check 2 claims" }).click();
@@ -288,7 +281,7 @@ test("a first visit goes from the sample's false claim to an answer about real c
   await page.getByText("1 needs you").first().waitFor();
   await page.getByRole("button", { name: "Reject" }).click();
   await page.getByRole("button", { name: "Reject claim" }).click();
-  await page.getByText("Nothing needs you").waitFor();
+  await page.getByText("1 needs you").first().waitFor({ state: "detached" });
   await page.getByRole("link", { name: "Choose a repository" }).click();
 
   await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);
@@ -333,34 +326,29 @@ test("theme, language and where a project is kept stay after a reload", async ()
     .waitFor();
 });
 
-test("progress counts changes and code files, and names what is hidden", async () => {
+test("progress counts changes and code files, and a reset starts over", async () => {
   const { page } = await openPage("/start/diff");
-  await page.getByText("0 of 3 changes reviewed").waitFor();
+  await page.getByText("0 of 4 changes reviewed").waitFor();
   await page.getByText("4 code files").waitFor();
-  await page.getByText("2 hidden: 1 test, 1 doc").waitFor();
   await page.keyboard.press("r");
   await page.getByText("1 of 4 code files").waitFor();
-  await page.getByText("0 of 3 changes reviewed").waitFor();
+  await page.getByText("0 of 4 changes reviewed").waitFor();
   await page.keyboard.press("g");
-  await page.getByText("1 of 3 changes reviewed").waitFor();
-  await page
-    .getByRole("region", { name: "Retry only what a second attempt can fix" })
-    .getByRole("button", { name: "Mark group reviewed" })
-    .click();
-  await page.getByText("2 of 3 changes reviewed").waitFor();
-  await page.keyboard.press("g");
-  await page.getByText("3 of 3 changes reviewed").waitFor();
-  await page.reload();
-  await page.getByText("3 of 3 changes reviewed").waitFor();
-
-  const guard = page.getByRole("button", { name: /^checkout\.test\.ts/ });
+  await page.getByText("1 of 4 changes reviewed").waitFor();
+  const retry = page.getByRole("region", { name: "Retry only what a second attempt can fix" });
+  const guard = retry.getByRole("button", { name: /^checkout\.test\.ts/ });
+  expect(await guard.count()).toBe(0);
   await page.getByRole("searchbox").fill("test");
   await guard.waitFor();
   await page.getByRole("searchbox").fill("");
   await guard.waitFor({ state: "detached" });
-  await page.getByRole("button", { name: "Show", exact: true }).click();
-  await page.getByText("4 of 6 files").waitFor();
-  expect(await guard.count()).toBe(0);
+  await retry.getByRole("button", { name: "Mark group reviewed" }).click();
+  await page.getByText("2 of 4 changes reviewed").waitFor();
+  await retry.getByRole("button", { name: "2 files" }).waitFor();
+  await page.keyboard.press("g");
+  await page.getByText("3 of 4 changes reviewed").waitFor();
+  await page.reload();
+  await page.getByText("3 of 4 changes reviewed").waitFor();
 
   await page.getByRole("button", { name: "Filter" }).click();
   await page.getByRole("menuitem", { name: "Reset progress" }).click();
@@ -383,17 +371,29 @@ test("files are listed by folder until a change is grouped, and repeats stay fol
   await desk.waitFor();
   await fold.click();
   await desk.waitFor({ state: "detached" });
-  await desks.getByRole("button", { name: "Mark group reviewed" }).click();
-  await page.getByText("1 of 2 changes reviewed").waitFor();
   const checks = page.getByRole("region", { name: "Run the tests on every push" });
-  expect(await checks.count()).toBe(0);
-  await page.getByRole("button", { name: "Show", exact: true }).click();
   const workflow = checks.getByRole("button", { name: /^check\.yml/ });
   const support = checks.getByRole("button", { name: "1 supporting file", expanded: false });
   await support.waitFor();
   expect(await workflow.count()).toBe(0);
   await support.click();
   await workflow.waitFor();
+});
+
+test("Git's proven moves are one row to tick, apart from fixes and each repeated edit", async () => {
+  const { page } = await openPage("/start/moves");
+  const screens = page.getByRole("region", { name: /^Give each screen its own folder/ });
+  await screens.getByRole("heading", { name: "Keep the chosen pier after a restart" }).waitFor();
+  await screens.getByRole("button", { name: /^pier\.ts/ }).waitFor();
+  await screens.getByRole("button", { name: /^Load the screen .* 7 files/ }).waitFor();
+  await screens.getByRole("button", { name: /^Import from the new folders 15 files/ }).waitFor();
+  const moved = screens.getByRole("button", { name: /^8 moved without code changes/ });
+  await moved.click();
+  expect(await screens.getByText("Same code", { exact: true }).count()).toBe(6);
+  await screens.getByRole("button", { name: /^arrivals\.ts .*Only imports/ }).click();
+  await proofOf(page).getByText("Moved from src/screens/arrivals.ts").waitFor();
+  await screens.getByRole("checkbox", { name: /8 moved without code changes/ }).click();
+  await page.getByText("8 of 35 code files").waitFor();
 });
 
 test("the sidebar lists each topic once, and To review filters the same list", async () => {

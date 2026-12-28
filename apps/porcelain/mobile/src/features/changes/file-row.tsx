@@ -1,3 +1,4 @@
+import { fileWords } from "@porcelain/client";
 import { type ChangedFile, folderOf, nameOf } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Card, ReviewCircle, View, Words } from "../../ui/index.ts";
@@ -5,24 +6,19 @@ import { usePlace } from "../topic/place.ts";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";
 
-const kinds = {
-  added: "changes.added",
-  untracked: "changes.untracked",
-  deleted: "changes.deleted",
-  renamed: "changes.renamed",
-} as const;
-
 export function FileRow({ file, review }: { file: ChangedFile; review: Review }) {
-  const { t } = useLanguage();
+  const language = useLanguage();
+  const { t } = language;
   const { target, prove, beside } = usePlace();
-  const { path, status, reviewed } = file;
+  const { path, reviewed, moved } = file;
+  const { status } = fileWords(language, file);
   const selected = beside && target.path === path;
   return (
     <View layout="row">
       <View fill>
         <Card
           look={selected ? "chosen" : "plain"}
-          label={path}
+          label={[path, status].filter(Boolean).join(", ")}
           selected={selected}
           onPress={() => prove({ scope: review.scope, path })}
         >
@@ -39,7 +35,7 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
                   {nameOf(path)}
                 </Words>
               </View>
-              <LineCounts {...file} />
+              {moved === "same" ? null : <LineCounts {...file} />}
             </View>
             <View layout="row" gap="regular">
               <View fill>
@@ -47,11 +43,11 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
                   {folderOf(path)}
                 </Words>
               </View>
-              {status === "modified" ? null : (
-                <Words size="tiny" tone="quiet">
-                  {t(kinds[status])}
+              {status ? (
+                <Words size="tiny" tone={moved ? "celadon" : "quiet"}>
+                  {status}
                 </Words>
-              )}
+              ) : null}
             </View>
           </View>
         </Card>

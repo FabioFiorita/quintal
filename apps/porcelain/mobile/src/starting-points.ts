@@ -2,17 +2,14 @@ import type { StartingPoints } from "@quintal/api/client/local";
 import type { Target } from "./features/topic/place.ts";
 import type { TopicView } from "./features/topic/views.ts";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "crossing";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "screens" | "crossing";
 
 export interface World {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly answerId: string;
   readonly topic: (topic: Topic, view: TopicView, target?: Target) => string;
   readonly proof: (topic: Topic, view: TopicView, target: Target) => string;
-  readonly organize: (
-    order: "related" | "folders",
-    supporting?: "hidden" | "shown",
-  ) => Promise<unknown>;
+  readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly forget: () => Promise<void>;
 }
 
@@ -31,14 +28,8 @@ export const startingPoints = {
   topic_review: {
     group: review,
     label: "Review",
-    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. Claims, Evidence and the briefing are one press away.",
+    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat", "review"),
-  },
-  topic_claim: {
-    group: review,
-    label: "A claim",
-    look: "The claims with the doubt first and open, with its reason and the three answers.",
-    open: async ({ topic }) => topic("seat", "review", { claim: "seat-3" }),
   },
   topic_settled: {
     group: review,
@@ -64,17 +55,14 @@ export const startingPoints = {
   topic_repeats: {
     group: review,
     label: "Repeats and supporting files",
-    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden by kind.",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its test, guide or workflow in one folded row.",
     open: async ({ topic }) => topic("limit", "review"),
   },
-  topic_supporting: {
+  topic_moves: {
     group: review,
-    label: "Supporting files shown",
-    look: "The same changes with their test, guide and workflow, then the one file no group explains.",
-    open: async ({ topic, organize }) => {
-      await organize("related", "shown");
-      return topic("limit", "review");
-    },
+    label: "Moves and real changes",
+    look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
+    open: async ({ topic }) => topic("screens", "review"),
   },
   topic_files: {
     group: review,

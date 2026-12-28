@@ -2,9 +2,9 @@
 
 Porcelain is a review workspace for changes that coding agents write. A topic is one change. Its page has three views:
 **Review**, where the person reads and decides, and **Files** and **History**, which are about the repository. Review
-holds three lists, and a list with nothing in it isn't offered: **Changes**, the files split into groups, **Claims**, and
-**Evidence**. The Proof beside them shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or
-the recording. The person decides claim by claim, and the decisions go back to the agent that built the change.
+is one list: the files split into groups, with the claims and evidence of each group as marks on it. The Proof beside
+them shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or the recording. The person
+decides claim by claim, and the decisions go back to the agent that built the change.
 
 ## Who holds what
 
@@ -39,19 +39,26 @@ the recording. The person decides claim by claim, and the decisions go back to t
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups. They are kept for one pair of base and head commits, and later commits mark them as older. Until then the
   files are listed by folder.
-- **Nothing stands between the person and the first change.** A topic opens on Changes. The briefing, doubts and
-  evidence are reached from the row above or from a mark on a group, and never listed over the files.
-- **A claim is written once in the left pane**, in Claims, with doubts first. [attach.ts](client/src/review/attach.ts)
-  finds the group each claim and recording belongs to, and the group shows only a mark such as "1 doubt". The mark opens
-  it in the Proof, where the person can also decide. Evidence is listed under its group, or under **About the whole
-  change** when it belongs to several, to none or to a hidden one.
-- **Review hides the files that only support a change**, such as tests and docs, and counts them by kind. Whoever
-  groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
-  [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost
-  lines is never hidden. The daemon answers with one flag on each file, so no app has a rule of its own.
-  When they are shown, each group still folds its own behind one row, sorted by kind inside.
-- **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed. **Reset
-  progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the decisions on claims.
+- **Nothing stands between the person and the first change.** A topic opens on its first group. The briefing, beside the
+  views, and the claims, beside the progress, are one press away and never listed over the files.
+- **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
+  [attach.ts](client/src/review/attach.ts) finds the group each claim and recording belongs to, and the group shows a
+  mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
+  change**, after the groups. The bar at the bottom shows only when claims wait for a check or decisions wait to be
+  sent.
+- **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
+  which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
+- **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same
+  bytes, or JavaScript and TypeScript where only import paths changed and each one still leads to the same file. Those
+  files get a row of their own, whatever the agent answered. Anything it can't prove counts as a change.
+- **The files that only support a change**, such as tests and docs, fold behind one row in their group, sorted by kind,
+  and are never counted as code. Whoever groups the files decides which ones those are, because a workflow is the change
+  itself when the change is about CI. [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A
+  test that was deleted or lost lines has a heading of its own. The daemon answers with flags on each file, so no app
+  has a rule of its own.
+- **Progress counts groups**, beside the files with code. **Mark group reviewed** marks every file of the group,
+  folded ones too. **Reset progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the
+  decisions on claims.
 - **Files puts what matters first**: pinned folders, then the folders this change touches, with the rest folded under
   All other files. **Organize for me** has an agent suggest pins and hides, and nothing moves until the person accepts.
   The [nearest choice a person made](contracts/src/files/layout.pure.ts) always beats an accepted suggestion. Pins, hides

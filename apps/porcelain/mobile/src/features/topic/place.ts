@@ -1,11 +1,9 @@
-import { listAsked, reviewLists, type ReviewList } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRoomyScreen } from "../../ui/index.ts";
 import { views, type TopicView } from "./views.ts";
 
 export interface Target {
-  readonly list?: ReviewList | undefined;
   readonly briefing?: "open" | "behind" | undefined;
   readonly claim?: string | undefined;
   readonly cite?: number | undefined;
@@ -21,7 +19,6 @@ export interface Target {
 type Written = Partial<Record<keyof Target | "view", string>>;
 
 const nothing: Record<keyof Target, undefined> = {
-  list: undefined,
   briefing: undefined,
   claim: undefined,
   cite: undefined,
@@ -39,14 +36,11 @@ const whole = (text: string | undefined) => {
   return Number.isInteger(number) && number > 0 ? number : undefined;
 };
 
-function readPlace({ list, briefing, cite, from, to, scope, view, ...rest }: Written) {
-  const open = views.find((one) => one === view) ?? ("review" satisfies TopicView);
-  const asked = reviewLists.find((one) => one === list);
+function readPlace({ briefing, cite, from, to, scope, view, ...rest }: Written) {
   return {
-    view: open,
+    view: views.find((one) => one === view) ?? ("review" satisfies TopicView),
     target: {
       ...rest,
-      list: open === "review" ? listAsked({ ...rest, list: asked }) : undefined,
       briefing: briefing === "open" || briefing === "behind" ? briefing : undefined,
       cite: whole(cite),
       from: whole(from),
@@ -68,8 +62,7 @@ export function usePlace() {
   const beside = useRoomyScreen();
   const { topicId, ...params } = useLocalSearchParams<Written & { topicId: string }>();
   const { view, target } = readPlace(params);
-  const choose = (next: Target) =>
-    router.setParams({ ...nothing, ...written({ list: target.list, ...next }) });
+  const choose = (next: Target) => router.setParams({ ...nothing, ...written(next) });
   return {
     topicId,
     view,
@@ -82,7 +75,7 @@ export function usePlace() {
       else {
         router.navigate({
           pathname: "/topics/[topicId]/proof",
-          params: { topicId, view, ...written({ list: target.list, ...next }) },
+          params: { topicId, view, ...written(next) },
         });
       }
     },

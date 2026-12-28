@@ -19,9 +19,17 @@ async function grouping(answers: (prompt: string) => unknown = () => ({ groups: 
   const read = async () => changesSchema.parse(await (await call("GET", at)).json());
   const everyPath = async () => {
     const { files, related } = await read();
-    const grouped = related!.groups.flatMap(({ core, repeats }) => [...core, ...repeats]);
-    const shown = [...grouped, ...related!.other];
+    const inPart = ({ core, repeats }: { core: string[]; repeats: string[] }) => [
+      ...core,
+      ...repeats,
+    ];
+    const shown = [...related!.groups.flatMap(inPart), ...related!.other];
     expect(shown.toSorted()).toEqual(files.map(({ path }) => path));
+    for (const group of related!.groups) {
+      const named = group.sections.flatMap(inPart);
+      expect(new Set(named).size).toBe(named.length);
+      expect(inPart(group)).toEqual(expect.arrayContaining(named));
+    }
     return related!;
   };
   const supporting = async () =>
@@ -65,6 +73,7 @@ test("the agent decides which files only support the change, and names decide th
         summary: "",
         core: "",
         repeats: "",
+        sections: [],
         supporting: numberOf(prompt, "old"),
         evidence: "",
       },
@@ -73,6 +82,7 @@ test("the agent decides which files only support the change, and names decide th
         summary: "",
         core: numberOf(prompt, "check.yml"),
         repeats: "",
+        sections: [],
         supporting: ["run.spec.ts", "tryout.ts"].map((name) => numberOf(prompt, name)).join(", "),
         evidence: "",
       },
@@ -108,7 +118,7 @@ test("a builder that names no supporting files gets its tests moved behind the c
   const sent = await ask("PUT", {
     groups: [{ title: "Wait", core: ["src/wait.spec.ts"], repeats: ["src/wait.ts"] }],
   });
-  expect(sent.groups).toEqual([{ title: "Wait", files: 2, supporting: 1 }]);
+  expect(sent.groups).toEqual([{ title: "Wait", files: 2, supporting: 1, sections: [] }]);
   const [group] = (await everyPath()).groups;
   expect(group).toMatchObject({ core: ["src/wait.ts"], repeats: ["src/wait.spec.ts"] });
   expect(await supporting()).toContain("src/wait.spec.ts");
@@ -138,6 +148,64 @@ test("a test that is deleted or loses lines is never counted as supporting", asy
   expect(kinds).toEqual([null, "tests", "tests", "tests"]);
 });
 
+test("named sections keep every file once, for apps that don't know sections too", async () => {
+  const { commit, ask, everyPath } = await grouping();
+  const names = ["a", "b", "c", "d", "e"].map((name) => `src/${name}.ts`);
+  commit("Move and fix", {
+    ...Object.fromEntries(names.map((path) => [path, `${path}\n`])),
+    "src/a.spec.ts": "a();\n",
+  });
+  const sent = await ask("PUT", {
+    groups: [
+      {
+        title: "Tidy the desks",
+        core: ["src/retry.ts"],
+        repeats: ["src/e.ts"],
+        sections: [
+          { title: "Keep the cart", core: ["src/a.ts"], repeats: ["src/a.spec.ts"] },
+          { title: "Swap the client", repeats: ["src/b.ts", "src/c.ts", "src/a.ts"] },
+          { title: "Nothing here", repeats: ["src/b.ts", "src/gone.ts"] },
+        ],
+      },
+      { title: "Only an edit", sections: [{ title: "Rename it", repeats: ["src/d.ts"] }] },
+    ],
+  });
+  expect(sent).toMatchObject({ ignored: ["src/gone.ts"], other: [] });
+  expect(sent.groups.map(({ files, sections }) => [files, sections])).toEqual([
+    [
+      6,
+      [
+        { title: "Keep the cart", files: 1 },
+        { title: "Swap the client", files: 2 },
+      ],
+    ],
+    [1, [{ title: "Rename it", files: 1 }]],
+  ]);
+  const [tidy, only] = (await everyPath()).groups;
+  expect(tidy).toMatchObject({
+    core: ["src/retry.ts", "src/a.ts"],
+    repeats: ["src/e.ts", "src/b.ts", "src/c.ts", "src/a.spec.ts"],
+    sections: [
+      { title: "Keep the cart", core: ["src/a.ts"], repeats: [] },
+      { title: "Swap the client", core: [], repeats: ["src/b.ts", "src/c.ts"] },
+    ],
+  });
+  expect(only).toMatchObject({ core: [], repeats: ["src/d.ts"] });
+});
+
+test("a small change is asked for a few groups, a large one for three to eight chapters", async () => {
+  const { prompts, git, commit, ask } = await grouping();
+  git("mv", "docs/notes.md", "src/notes.ts");
+  commit("Move", {});
+  await ask("POST");
+  expect(prompts[0]).toContain("Answer with one to four groups,");
+  expect(prompts[0]).toMatch(/^\d+\. notes\.ts \[same code\] renamed/m);
+  const many = Array.from({ length: 20 }, (_, index) => [`src/part-${index}.ts`, `${index};\n`]);
+  commit("Build more", Object.fromEntries(many));
+  await ask("POST");
+  expect(prompts[1]).toContain("Answer with three to eight groups, however large the change is,");
+});
+
 test("claims hand a change over, so a fresh agent groups it and places its evidence", async () => {
   const { prompts, call, at, read } = await grouping((prompt) =>
     prompt.startsWith("Group")
@@ -148,6 +216,7 @@ test("claims hand a change over, so a fresh agent groups it and places its evide
               summary: "",
               core: "1",
               repeats: "",
+              sections: [],
               supporting: "",
               evidence: "2, 9",
             },
@@ -181,6 +250,7 @@ test("an agent is asked once for the same commits, and groups from earlier ones 
     summary: "",
     core: "1",
     repeats: "",
+    sections: [],
     supporting: "",
     evidence: "",
   };
@@ -209,6 +279,7 @@ test("1,200 changed files fit in one bounded question and all come back", async 
           summary: "",
           core: same,
           repeats: "",
+          sections: [],
           supporting: "",
           evidence: "",
         },
@@ -217,6 +288,7 @@ test("1,200 changed files fit in one bounded question and all come back", async 
           summary: "",
           core: "2",
           repeats: "3-400, 9000-9999999",
+          sections: [],
           supporting: "",
           evidence: "",
         },

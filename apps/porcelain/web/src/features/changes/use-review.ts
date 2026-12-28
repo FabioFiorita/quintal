@@ -3,7 +3,6 @@ import {
   orders,
   reviewOf,
   shownFiles,
-  supportingChoices,
   useChanges,
   useReviewFiles,
   useTopic,
@@ -23,7 +22,6 @@ export function useReview() {
   const scope = place.scope ?? "topic";
   const [order, setOrder] = useKept("porcelain.changes", orders);
   const [shown, setShown] = useKept("porcelain.changes.shown", shownFiles);
-  const [supporting, setSupporting] = useKept("porcelain.changes.supporting", supportingChoices);
   const { unfolded, fold } = useUnfolded();
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
@@ -31,7 +29,6 @@ export function useReview() {
   const about = detail ?? nothing;
   const { all, files, ...made } = reviewOf(useLanguage(), about, query.data, {
     order,
-    supporting,
     shown,
     find: place.find ?? "",
     open: place.path,
@@ -58,7 +55,7 @@ export function useReview() {
     else if (!wide) closeProof();
   };
   const finish = (group: FileGroup) => {
-    const waiting = group.inReview.filter(({ reviewed }) => !reviewed);
+    const waiting = group.every.filter(({ reviewed }) => !reviewed);
     if (open && group.key === openGroup?.key) markAndGo(waiting, open.path);
     else mark(waiting, true);
   };
@@ -71,9 +68,6 @@ export function useReview() {
     setOrder,
     shown,
     setShown,
-    supportingChoice: supporting,
-    setSupporting,
-    toggleSupporting: () => setSupporting(made.hides ? "shown" : "hidden"),
     fold,
     open,
     openGroup,
@@ -81,7 +75,7 @@ export function useReview() {
     problem: review.error,
     mark,
     reset: () => mark(made.marked, false),
-    openFile: ({ path }: ChangedFile) => show({ claim: place.claim, cite: place.cite, path }),
+    openFile: ({ path }: ChangedFile) => show({ path }),
     previous: at > 0 ? () => go(files[at - 1]) : undefined,
     next: at < files.length - 1 ? () => go(files[at + 1]) : undefined,
     toggle: () => {

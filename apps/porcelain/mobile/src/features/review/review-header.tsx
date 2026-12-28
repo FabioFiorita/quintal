@@ -1,6 +1,6 @@
-import { orders, shownFiles, supportingChoices } from "@porcelain/client";
-import { type ChangeScope, changeScopes } from "@porcelain/contracts";
-import { useState, type ReactNode } from "react";
+import { orders, shownFiles } from "@porcelain/client";
+import { type ChangeScope, changeScopes, type Claim } from "@porcelain/contracts";
+import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import {
   Button,
@@ -14,22 +14,19 @@ import {
   Words,
 } from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
-
-const supportingWords = { hidden: "hide", shown: "show" } as const;
+import { ClaimsPill } from "../claims/claims-pill.tsx";
 
 export function ReviewHeader({
   review,
-  lead,
   onScope,
 }: {
   review: Review;
-  lead: ReactNode;
   onScope: (scope: ChangeScope) => void;
 }) {
   const { t } = useLanguage();
   const [filtering, setFiltering] = useState(false);
   const ask = useAskFirst();
-  const { hides, find, search, scope, order, shown, supporting } = review;
+  const { find, search, scope, order, shown } = review;
   const chosen = useChosen(review);
   const choices = <Value extends string>(
     label: string,
@@ -53,7 +50,6 @@ export function ReviewHeader({
   return (
     <>
       <View layout="row" gap="small" pad="bar">
-        {lead}
         <View fill>
           <TextField
             label={t("files.search")}
@@ -92,15 +88,6 @@ export function ReviewHeader({
             (one) => t(`changes.shown.${one}`),
             review.show,
           )}
-          {supporting > 0
-            ? choices(
-                t("changes.supporting"),
-                hides ? "hidden" : "shown",
-                supportingChoices,
-                (one) => t(`changes.supporting.${supportingWords[one]}`),
-                review.support,
-              )
-            : null}
           {review.marked.length > 0 ? (
             <Button
               kind="secondary"
@@ -123,22 +110,38 @@ export function ReviewHeader({
   );
 }
 
-export function Progress({ review: { progress, words, order, shown, scope } }: { review: Review }) {
+export function Progress({
+  review: { progress, words, order, shown, scope },
+  claims,
+}: {
+  review: Review;
+  claims: readonly Claim[];
+}) {
   const chosen = useChosen({ order, shown, scope });
-  if (progress.total === 0 && !chosen) return null;
+  const hasFiles = progress.total > 0;
+  if (!hasFiles && !chosen && claims.length === 0) return null;
   return (
     <View gap="small" pad="side">
       <View layout="row" gap="regular">
         <View fill>
-          <Words face="strong" heading live>
-            {words.progress}
-          </Words>
+          {hasFiles ? (
+            <>
+              <Words face="strong" heading live>
+                {words.progress}
+              </Words>
+              {words.files ? (
+                <Words size="tiny" tone="quiet">
+                  {words.files}
+                </Words>
+              ) : null}
+            </>
+          ) : null}
         </View>
-        <Words size="tiny" tone="quiet">
-          {words.files}
-        </Words>
+        <ClaimsPill claims={claims} />
       </View>
-      <Meter value={progress.done} most={progress.total} label={words.progress} />
+      {hasFiles ? (
+        <Meter value={progress.done} most={progress.total} label={words.progress} />
+      ) : null}
       {chosen ? (
         <Words size="small" tone="celadon">
           {chosen}

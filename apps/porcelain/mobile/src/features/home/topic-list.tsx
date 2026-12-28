@@ -126,7 +126,7 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   if (claimMarks(topic.claims).length === 0) return [];
   if (doubts + waiting === 0) return [{ text: t("sidebar.allProven"), tone: "celadon" }];
   return [
-    ...(doubts > 0 ? [{ text: counts.doubts(doubts), tone: "amber" } as const] : []),
+    ...(doubts > 0 ? [{ text: counts.marks("doubt", doubts), tone: "amber" } as const] : []),
     ...(waiting > 0 ? [{ text: counts.notChecked(waiting), tone: "quiet" } as const] : []),
   ];
 }

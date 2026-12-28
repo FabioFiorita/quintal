@@ -1,13 +1,13 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "crossing";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "screens" | "crossing";
 
 export interface Ready {
   readonly answerId: string;
   readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
-  readonly organize: (order: "related" | "folders", supporting?: "hidden" | "shown") => void;
+  readonly organize: (order: "related" | "folders") => void;
 }
 
 const review = "Review";
@@ -42,19 +42,19 @@ export const startingPoints = {
   review: {
     group: review,
     label: "Review",
-    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. Claims, Evidence and the briefing are one press away.",
+    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ at }) => at("seat", "review"),
   },
   claim: {
     group: review,
     label: "A claim",
-    look: "A proven claim open in the list of claims, next to the cited lines.",
+    look: "A proven claim in the proof, with the lines it cites and arrows to the other claims.",
     open: async ({ at }) => at("seat", "review?claim=seat-2"),
   },
   doubt: {
     group: review,
     label: "A doubt",
-    look: "The doubt is first in the list of claims, with its reason and Reject first.",
+    look: "The doubt is the first of five claims, with its reason and Reject first.",
     open: async ({ at }) => at("seat", "review?claim=seat-3"),
   },
   stale: {
@@ -72,7 +72,7 @@ export const startingPoints = {
   videos: {
     group: review,
     label: "Before and after videos",
-    look: "The list of evidence, and two videos that play, pause and seek together.",
+    look: "Two videos that play, pause and seek together.",
     open: async ({ at }) => at("seat", "review?evidence=slow-bank"),
   },
   pictures: {
@@ -111,17 +111,14 @@ export const startingPoints = {
   repeats: {
     group: review,
     label: "Repeats and supporting files",
-    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden by kind.",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its test, guide or workflow in one folded row.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
-  supporting: {
+  moves: {
     group: review,
-    label: "Supporting files shown",
-    look: "The same changes with their test, guide and workflow, then the one file no group explains.",
-    open: async ({ at, organize }) => {
-      organize("related", "shown");
-      return at("limit", "review?path=src/common/limit.ts");
-    },
+    label: "Moves and real changes",
+    look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
+    open: async ({ at }) => at("screens", "review"),
   },
   files: {
     group: code,

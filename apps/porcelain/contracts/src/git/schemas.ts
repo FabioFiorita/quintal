@@ -11,6 +11,7 @@ import {
   checkerProblems,
   checkers,
   fileStatuses,
+  moveProofs,
   supportKinds,
 } from "../values.pure.ts";
 
@@ -40,6 +41,13 @@ const changedFileSchema = fileChangeSchema.extend({
     .nullable()
     .default(null)
     .describe("What the file's name says it is. Null for code."),
+  moved: z
+    .enum(moveProofs)
+    .nullable()
+    .default(null)
+    .describe(
+      "Set only when Git's own contents prove that a renamed file kept its code. same is byte for byte. imports also changed import paths, and each one still leads to the same file. Null for every other file, renamed ones included.",
+    ),
 });
 
 const changeGroupSchema = z.object({
@@ -51,11 +59,25 @@ const changeGroupSchema = z.object({
 const manyPathsSchema = z.array(repoFileSchema).max(20_000);
 const pathsSchema = manyPathsSchema.default([]);
 
+const sectionSchema = z.object({
+  title: nameSchema.describe("The one edit or fix, such as Swap the payment client."),
+  summary: z.string().trim().max(500).default(""),
+  core: pathsSchema.describe("The files to read. Empty when every file repeats one edit."),
+  repeats: pathsSchema.describe("The files that make the edit the title names."),
+});
+
 const relatedFilesSchema = z.object({
   title: nameSchema.describe("What the change does, such as Extract the rate limit."),
   summary: z.string().trim().max(500).default(""),
   core: pathsSchema.describe("The files to read first, where the change itself is."),
   repeats: pathsSchema.describe("The files that only repeat a similar edit."),
+  sections: z
+    .array(sectionSchema)
+    .max(50)
+    .default([])
+    .describe(
+      "Named parts of the change, such as one fix or one repeated edit. The answer lists their files in core and repeats too, for apps that don't know sections.",
+    ),
   evidence: z
     .array(keySchema)
     .max(200)
@@ -85,7 +107,12 @@ export const groupChangesSchema = z.object({
 
 export const groupingSchema = z.object({
   groups: z.array(
-    z.object({ title: z.string(), files: z.int().min(0), supporting: z.int().min(0).default(0) }),
+    z.object({
+      title: z.string(),
+      files: z.int().min(0),
+      supporting: z.int().min(0).default(0),
+      sections: z.array(z.object({ title: z.string(), files: z.int().min(0) })).default([]),
+    }),
   ),
   other: z.array(repoFileSchema).describe("Changed files that no group names."),
   ignored: z.array(z.string()).describe("Named files that Git doesn't list as changed."),

@@ -10,71 +10,96 @@ import { matcher } from "@porcelain/contracts/rules";
 
 export const orders = ["related", "folders"] as const;
 export const shownFiles = ["all", "left"] as const;
-export const supportingChoices = ["hidden", "shown"] as const;
 
 const few = 3;
 
-export interface FilePart {
-  readonly key: string;
-  readonly kind: "first" | "rest" | "similar" | "tests" | "supporting" | "reviewed";
-  readonly inside?: SupportKind | null;
-  readonly files: readonly ChangedFile[];
-  readonly folds: boolean;
-  readonly open: boolean;
-  readonly drawn: readonly ChangedFile[];
-}
+type Files = readonly ChangedFile[];
 
-export interface FileGroup {
-  readonly key: string;
+interface Named {
   readonly title: string;
   readonly summary: string;
-  readonly files: readonly ChangedFile[];
-  readonly inReview: readonly ChangedFile[];
-  readonly hidden: number;
+}
+
+export interface FilePart {
+  readonly key: string;
+  readonly kind:
+    | "first"
+    | "rest"
+    | "section"
+    | "similar"
+    | "others"
+    | "tests"
+    | "moved"
+    | "supporting"
+    | "reviewed";
+  readonly named?: Named;
+  readonly inside?: SupportKind | null;
+  readonly divides?: boolean;
+  readonly files: Files;
+  readonly folds: boolean;
+  readonly open: boolean;
+  readonly drawn: Files;
+}
+
+export interface FileGroup extends Named {
+  readonly key: string;
+  readonly every: Files;
+  readonly inReview: Files;
+  readonly files: Files;
   readonly done: boolean;
   readonly parts: readonly FilePart[];
 }
 
-export interface Sorted extends Pick<FileGroup, "key" | "title" | "summary"> {
-  readonly core: readonly ChangedFile[];
-  readonly repeats: readonly ChangedFile[];
+interface Section extends Named {
+  readonly core: Files;
+  readonly repeats: Files;
+}
+
+export interface Sorted extends Section {
+  readonly key: string;
+  readonly sections: readonly Section[];
   readonly evidence: readonly string[];
 }
 
 export type Order = (typeof orders)[number];
 
+const plain = { summary: "", core: [], repeats: [], sections: [], evidence: [] };
+
 export function sortedBy({ files, related }: Changes, order: Order): Sorted[] {
   if (order === "folders" || !related) {
     return [...Map.groupBy(files, ({ path }) => folderOf(path))].map(([folder, core]) => ({
+      ...plain,
       key: folder,
       title: folder,
-      summary: "",
       core,
-      repeats: [],
-      evidence: [],
     }));
   }
   const fileAt = new Map(files.map((file) => [file.path, file]));
   const at = (paths: readonly string[]) => paths.flatMap((path) => fileAt.get(path) ?? []);
   return [
-    ...related.groups.map(({ core, repeats, ...group }, index) => ({
-      ...group,
-      key: `${index} ${group.title}`,
-      core: at(core),
-      repeats: at(repeats),
-    })),
-    {
-      key: "other",
-      title: "",
-      summary: "",
-      core: [],
-      repeats: at(related.other),
-      evidence: [],
-    },
+    ...related.groups.map(({ core, repeats, sections, ...group }, index) => {
+      const named = new Set(sections.flatMap((section) => [...section.core, ...section.repeats]));
+      const own = (paths: readonly string[]) => at(paths.filter((path) => !named.has(path)));
+      return {
+        ...group,
+        key: `${index} ${group.title}`,
+        core: own(core),
+        repeats: own(repeats),
+        sections: sections.map((section) => ({
+          ...section,
+          core: at(section.core),
+          repeats: at(section.repeats),
+        })),
+      };
+    }),
+    { ...plain, key: "other", title: "", repeats: at(related.other) },
   ];
 }
 
-function kindsOf(files: readonly ChangedFile[]) {
+export const filesOf = ({ sections, ...group }: Sorted): Files =>
+  [group, ...sections].flatMap(({ core, repeats }) => [...core, ...repeats]);
+
+function kindsOf(files: Files) {
   const byKind = Map.groupBy(files, ({ supportKind }) => supportKind);
   return [...supportKinds, null].flatMap((kind) => {
     const some = byKind.get(kind);
@@ -82,43 +107,33 @@ function kindsOf(files: readonly ChangedFile[]) {
   });
 }
 
-export function reviewSet(
-  files: readonly ChangedFile[],
-  choice: (typeof supportingChoices)[number],
-) {
-  const supporting = files.filter((file) => file.supporting);
-  const canHide = supporting.length > 0 && supporting.length < files.length;
-  const hides = canHide && choice === "hidden";
-  const inReview = hides ? files.filter((file) => !file.supporting) : files;
-  return {
-    supporting: canHide ? supporting.length : 0,
-    supportKinds: canHide ? kindsOf(supporting) : [],
-    hides,
-    inReview,
-    left: inReview.filter(({ reviewed }) => !reviewed).length,
-  };
-}
+const filled = (parts: readonly FilePart[]) => parts.filter(({ files }) => files.length > 0);
 
 const waits = ({ reviewed }: ChangedFile) => !reviewed;
 
-export const inReviewOf = ({ core, repeats }: Sorted, hides: boolean) =>
-  [...core, ...repeats].filter(({ supporting }) => !hides || !supporting);
+export function reviewSet(files: Files) {
+  const code = files.filter(({ supporting }) => !supporting);
+  const inReview = code.length > 0 ? code : files;
+  return {
+    inReview,
+    isAll: inReview.length === files.length,
+    left: inReview.filter(waits).length,
+  };
+}
 
-export function groupProgress(sorted: readonly Sorted[], hides: boolean) {
-  const sizes = sorted.map((group) => inReviewOf(group, hides)).filter((files) => files.length > 0);
-  return { total: sizes.length, done: sizes.filter((files) => !files.some(waits)).length };
+export function groupProgress(sorted: readonly Sorted[]) {
+  const sets = sorted.map(filesOf).filter(({ length }) => length > 0);
+  return { total: sets.length, done: sets.filter((files) => reviewSet(files).left === 0).length };
 }
 
 export function arrange(
   sorted: readonly Sorted[],
   {
-    hides,
     shown,
     find,
     open,
     unfolded,
   }: {
-    hides: boolean;
     shown: (typeof shownFiles)[number];
     find: string;
     open: string | undefined;
@@ -126,31 +141,26 @@ export function arrange(
   },
 ): FileGroup[] {
   const matches = matcher(find);
-  const isWanted = ({ reviewed, supporting }: ChangedFile) =>
-    (shown === "all" || !reviewed) && (find !== "" || !hides || !supporting);
-  const hasCode = sorted.some((group) => inReviewOf(group, true).length > 0);
-  const stays = (file: ChangedFile) => matches(file.path) && (file.path === open || isWanted(file));
+  const hasCode = sorted.some((group) => filesOf(group).some(({ supporting }) => !supporting));
   return sorted.flatMap((group) => {
-    const { key, title, summary, core, repeats } = group;
-    const every = [...core, ...repeats];
-    const inReview = inReviewOf(group, hides);
+    const { key, title, summary, core, repeats, sections } = group;
+    const every = filesOf(group);
+    const { inReview, left } = reviewSet(every);
+    const done = left === 0;
+    const stays = (file: ChangedFile) =>
+      matches(file.path) && (file.path === open || shown === "all" || (waits(file) && !done));
     const files = every.filter(stays);
     if (files.length === 0) return [];
-    const done = inReview.length > 0 && !inReview.some(waits);
-    const part = (
-      kind: FilePart["kind"],
-      inside: readonly ChangedFile[],
-      folds: boolean,
-      of = "",
-    ) => {
+    const part = (kind: FilePart["kind"], some: Files, folds: boolean, of = ""): FilePart => {
       const foldKey = `${key} ${kind}${of}`;
       const isOpen = !folds || find !== "" || unfolded.has(foldKey);
-      const drawn = isOpen ? inside : inside.filter(({ path }) => path === open);
-      return { key: foldKey, kind, files: inside, folds, open: isOpen, drawn };
+      const drawn = isOpen ? some : some.filter(({ path }) => path === open);
+      return { key: foldKey, kind, files: some, folds, open: isOpen, drawn };
     };
-    const supportParts = (backs: readonly ChangedFile[]): FilePart[] => {
-      const whole = part("supporting", backs, hasCode);
-      const kinds = kindsOf(backs);
+    const backing = files.filter(({ supporting }) => supporting);
+    const supportParts = (): FilePart[] => {
+      const whole = part("supporting", backing, hasCode);
+      const kinds = kindsOf(backing);
       if (!whole.folds || !whole.open || kinds.length < 2) return [whole];
       return [
         { ...whole, drawn: [] },
@@ -160,41 +170,65 @@ export function arrange(
         })),
       ];
     };
-    const isPlain = (file: ChangedFile) => stays(file) && !file.supporting && !losesTests(file);
-    const [first, others] = [core.filter(isPlain), repeats.filter(isPlain)];
-    const lost = files.filter(losesTests);
-    const folds = others.length > few;
-    const parts = done
-      ? [part("reviewed", files, true)]
-      : [
-          folds && first.length > 0
-            ? part("first", first, false)
-            : part("rest", folds ? first : [...first, ...others], false),
-          part("similar", folds ? others : [], true),
-          part("tests", lost, lost.length > few),
-          ...supportParts(files.filter(({ supporting }) => supporting)),
-        ];
-    return {
-      key,
-      title,
-      summary,
-      files,
-      inReview,
-      hidden: hides ? every.length - inReview.length : 0,
-      done,
-      parts: parts.filter((one) => one.files.length > 0),
+    const toRead = (some: Files) =>
+      some.filter((file) => stays(file) && !file.supporting && !file.moved && !losesTests(file));
+    const sectionParts = (section: Section, index: number) => {
+      const [read, alike] = [toRead(section.core), toRead(section.repeats)];
+      const all = [...read, ...alike];
+      const named = { title: section.title, summary: section.summary };
+      const of = ` ${index}`;
+      const isRow = read.length === 0 || !all.some(waits);
+      const folds = isRow || alike.length > few;
+      return {
+        reads: read.length > 0,
+        parts: [
+          { ...part("section", folds && !isRow ? read : all, isRow, of), named },
+          part("similar", folds && !isRow ? alike : [], true, of),
+        ],
+      };
     };
+    const partsLeft = (): FilePart[] => {
+      const [first, others] = [toRead(core), toRead(repeats)];
+      const named = sections.map(sectionParts);
+      const partsThat = (reads: boolean) =>
+        named.flatMap((section) => (section.reads === reads ? section.parts : []));
+      const folds = others.length > few;
+      const leads =
+        first.length > 0 && (folds || filled(named.flatMap(({ parts }) => parts)).length > 0);
+      const lost = files.filter(losesTests);
+      const moved = files.filter((file) => file.moved && !file.supporting);
+      const toOpen = filled([
+        part(leads ? "first" : "rest", folds ? first : [...first, ...others], false),
+        ...partsThat(true),
+        part("tests", lost, lost.length > few),
+      ]);
+      const rows = filled([
+        ...partsThat(false),
+        part(sections.length > 0 ? "others" : "similar", folds ? others : [], true),
+        part("moved", moved, true),
+        ...supportParts(),
+      ]);
+      const divides = toOpen.some(({ kind }) => kind === "section" || kind === "tests");
+      return [
+        ...toOpen,
+        ...rows.map((row, index) => ({ ...row, divides: divides && index === 0 })),
+      ];
+    };
+    const isRead = !backing.some(waits);
+    const parts = done
+      ? filled([
+          part("reviewed", isRead ? files : files.filter(({ supporting }) => !supporting), true),
+          ...(isRead ? [] : supportParts()),
+        ])
+      : partsLeft();
+    return { key, title, summary, every, inReview, files, done, parts };
   });
 }
 
 export const drawn = (groups: readonly FileGroup[]) =>
   groups.flatMap(({ parts }) => parts.flatMap((part) => part.drawn));
 
-export function nextToReview(
-  files: readonly ChangedFile[],
-  path: string,
-  marked: readonly ChangedFile[] = [],
-) {
+export function nextToReview(files: Files, path: string, marked: Files = []) {
   const skipped = new Set(marked.map((file) => file.path));
   const at = files.findIndex((file) => file.path === path);
   return [...files.slice(at + 1), ...files.slice(0, Math.max(0, at))].find(

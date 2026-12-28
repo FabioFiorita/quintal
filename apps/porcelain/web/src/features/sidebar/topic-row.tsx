@@ -77,7 +77,7 @@ function useTopicState({ claims }: ListedTopic) {
   const counts = useCounts();
   const waiting = claims.unchecked + claims.stale;
   const parts = [
-    ...(claims.doubt > 0 ? [counts.doubts(claims.doubt)] : []),
+    ...(claims.doubt > 0 ? [counts.marks("doubt", claims.doubt)] : []),
     ...(waiting > 0 ? [counts.notChecked(waiting)] : []),
   ];
   if (parts.length > 0) return parts.join(", ");

@@ -1,3 +1,4 @@
+import { fileWords } from "@porcelain/client";
 import { type ChangedFile, nameOf } from "@porcelain/contracts";
 import { LineCounts } from "@/features/proof/banner.tsx";
 import { useLanguage } from "@/language.tsx";
@@ -18,8 +19,10 @@ export function FileLine({
   onOpen: (file: ChangedFile) => void;
   onMark: Review["mark"];
 }) {
-  const { t } = useLanguage();
-  const { path, status, reviewed } = file;
+  const language = useLanguage();
+  const { t } = language;
+  const { path, reviewed, moved } = file;
+  const { status, from } = fileWords(language, file);
   return (
     <div className="relative flex h-full items-center">
       <CheckMark
@@ -30,17 +33,22 @@ export function FileLine({
       />
       <Row
         selected={selected}
+        title={[path, from].filter(Boolean).join("\n")}
         onClick={() => onOpen(file)}
         className="h-full items-center gap-2.5 py-0 pl-10"
       >
         <span className={reviewed ? "shrink-0 text-muted-foreground" : "shrink-0"}>
           {nameOf(path)}
         </span>
-        <span className="flex-1 truncate text-xs text-muted-foreground">{folder}</span>
-        {status === "modified" ? null : (
-          <span className="shrink-0 text-xs text-muted-foreground">{t(`changes.${status}`)}</span>
-        )}
-        <LineCounts {...file} />
+        <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{folder}</span>
+        {status ? (
+          <span
+            className={`shrink-0 text-xs ${moved ? "text-celadon-ink" : "text-muted-foreground"}`}
+          >
+            {status}
+          </span>
+        ) : null}
+        {moved === "same" ? null : <LineCounts {...file} />}
       </Row>
     </div>
   );

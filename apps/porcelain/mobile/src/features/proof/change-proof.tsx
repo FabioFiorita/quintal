@@ -1,13 +1,25 @@
-import type { FileGroup } from "@porcelain/client";
+import { type FileGroup, fileWords } from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, Even, IconPress, Note, Quiet, View, Words } from "../../ui/index.ts";
+import {
+  Bar,
+  Button,
+  Even,
+  Glyph,
+  IconPress,
+  Note,
+  Quiet,
+  Strip,
+  View,
+  Words,
+} from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
+import { FileText } from "./file-text.tsx";
 
 export function ChangeProof({
   claims,
@@ -42,16 +54,41 @@ export function ChangeProof({
               />
             )}
             <PathLine path={path}>
-              <LineCounts {...file} />
+              {file.moved === "same" ? null : <LineCounts {...file} />}
             </PathLine>
+            <MovedFrom file={file} />
             <View fill>
-              <FileDiff topicId={topicId} scope={scope} path={path} room={false} />
+              {file.moved === "same" ? (
+                <FileText topicId={topicId} path={path} cited={undefined} room={false} />
+              ) : (
+                <FileDiff topicId={topicId} scope={scope} path={path} room={false} />
+              )}
             </View>
             <ReviewBar review={review} file={file} group={shown} />
           </>
         );
       }}
     </Loaded>
+  );
+}
+
+function MovedFrom({ file }: { file: ChangedFile }) {
+  const { from, proof } = fileWords(useLanguage(), file);
+  if (!from) return null;
+  return (
+    <Strip look="sunk">
+      {proof ? <Glyph name="shield" size={18} tone="celadon" /> : null}
+      <View fill>
+        {proof ? (
+          <Words size="tiny" tone="celadon">
+            {proof}
+          </Words>
+        ) : null}
+        <Words size="tiny" tone="quiet">
+          {from}
+        </Words>
+      </View>
+    </Strip>
   );
 }
 
@@ -107,7 +144,7 @@ function ReviewBar({
             label={t("changes.group.mark")}
             onPress={() => {
               review.finish(group);
-              go(group.inReview);
+              go(group.every);
             }}
           />
         ) : null}

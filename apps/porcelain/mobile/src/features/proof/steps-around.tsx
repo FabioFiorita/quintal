@@ -9,7 +9,7 @@ export function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
   const { t } = useLanguage();
   const { format } = useCounts();
   const { target, choose } = usePlace();
-  const steps = stepsAround(useReview("topic").homes, target, shows);
+  const steps = stepsAround(useReview("topic").inOrder, target, shows);
   if (!steps || target.briefing) return null;
   const { at, total, previous, next } = steps;
   const go = (id: string | undefined) => choose({ [shows]: id });

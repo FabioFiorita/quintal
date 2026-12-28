@@ -12,29 +12,18 @@ export function DecisionActions({
   deciding,
   onCheck,
   onDecide,
-  inBar = false,
 }: {
   claim: Claim;
   checking: boolean;
   deciding: boolean;
   onCheck: () => void;
   onDecide: (decision: Verdict | null) => void;
-  inBar?: boolean;
 }) {
   const { t } = useLanguage();
   const [reply, setReply] = useState<Reply>();
   const { decision, status } = claim;
   if (decision && stillStands(claim)) {
-    const decided = (
-      <Decided decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />
-    );
-    return inBar ? (
-      decided
-    ) : (
-      <View ground="sunk" pad="all">
-        {decided}
-      </View>
-    );
+    return <Decided decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />;
   }
   const waits = waitsForCheck(claim);
   const lead = waits ? "check" : status === "proven" ? "approve" : "reject";
