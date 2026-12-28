@@ -1,20 +1,10 @@
-import type { CSSProperties } from "react";
+import { Progress } from "@quintal/ui/shadcn/progress";
 
-export function Meter({ value, most, label }: { value: number; most: number; label: string }) {
-  const share = { "--share": `${most === 0 ? 0 : (value / most) * 100}%` } as CSSProperties;
-  return (
-    <div
-      role="progressbar"
-      aria-label={label}
-      aria-valuemin={0}
-      aria-valuemax={most}
-      aria-valuenow={value}
-      className="h-1 overflow-hidden bg-groove"
-    >
-      <div
-        style={share}
-        className="h-full w-(--share) rounded-r-full bg-celadon transition-[width] duration-300 ease-settle"
-      />
-    </div>
-  );
-}
+export const Meter = ({ value, most, label }: { value: number; most: number; label: string }) => (
+  <Progress
+    aria-label={label}
+    value={value}
+    max={Math.max(1, most)}
+    className="[&_[data-slot=progress-indicator]]:bg-celadon [&_[data-slot=progress-track]]:h-1 [&_[data-slot=progress-track]]:rounded-none [&_[data-slot=progress-track]]:bg-groove"
+  />
+);

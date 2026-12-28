@@ -1,3 +1,4 @@
+import { Toggle } from "@quintal/ui/shadcn/toggle";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
@@ -6,17 +7,19 @@ export function Badge({
   selected,
   className,
   ...props
-}: ComponentProps<"button"> & { tone: "amber" | "quiet"; selected: boolean }) {
+}: Omit<ComponentProps<typeof Toggle>, "pressed" | "className"> & {
+  tone: "amber" | "quiet";
+  selected: boolean;
+  className?: string;
+}) {
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
+    <Toggle
+      pressed={selected}
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium whitespace-nowrap tabular-nums transition-colors",
+        "h-6 shrink-0 gap-1.5 rounded-md px-2 text-xs tabular-nums aria-pressed:ring-1 aria-pressed:ring-current",
         tone === "amber"
-          ? "bg-amber-soft text-amber-ink hover:bg-amber-mark"
-          : "bg-pick text-muted-foreground hover:bg-edge/70 hover:text-foreground",
-        selected && "ring-1 ring-current",
+          ? "bg-amber-soft text-amber-ink hover:bg-amber-mark hover:text-amber-ink aria-pressed:bg-amber-soft"
+          : "bg-pick text-muted-foreground hover:bg-edge/70 aria-pressed:bg-pick",
         className,
       )}
       {...props}

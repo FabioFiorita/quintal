@@ -1,4 +1,7 @@
 import { clock, mediaSides, type MediaSide } from "@porcelain/contracts/rules";
+import { Empty, EmptyDescription } from "@quintal/ui/shadcn/empty";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
+import { Slider } from "@quintal/ui/shadcn/slider";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { Button, IconButton } from "./button.tsx";
@@ -213,17 +216,18 @@ export function TwinPlayer({
         >
           {playing ? <PauseIcon className="fill-current" /> : <PlayIcon className="fill-current" />}
         </IconButton>
-        <input
-          type="range"
-          aria-label={words.position}
-          aria-valuetext={clock(time)}
-          min={0}
-          max={length || 1}
-          step={0.05}
-          value={Math.min(time, length || 1)}
-          onChange={(event) => seek(Number(event.currentTarget.value))}
-          className="h-7 flex-1 cursor-pointer accent-foreground"
-        />
+        <Field className="flex-1">
+          <FieldLabel className="sr-only">{words.position}</FieldLabel>
+          <Slider
+            min={0}
+            max={length || 1}
+            step={0.05}
+            format={clock}
+            value={[Math.min(time, length || 1)]}
+            onValueChange={(next) => seek([next].flat()[0] ?? 0)}
+            className="[&_[data-slot=slider-track]]:h-1.5 [&_[data-slot=slider-track]]:bg-edge"
+          />
+        </Field>
         <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
           {clock(time)} / {clock(length)}
         </span>
@@ -254,14 +258,14 @@ function Failed({
 }) {
   const [trying, setTrying] = useState(false);
   return (
-    <div
+    <Empty
       role="status"
-      className="flex aspect-video w-full flex-col items-center justify-center gap-3 self-start rounded-xl border border-edge bg-sunk p-4 text-center"
+      className="aspect-video flex-none gap-3 self-start rounded-xl border border-solid border-edge bg-sunk p-4"
     >
-      <p className="flex items-center gap-2 text-sm">
+      <EmptyDescription className="flex items-center gap-2 text-foreground">
         <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0 text-amber-ink" />
         {words.failed}
-      </p>
+      </EmptyDescription>
       <Button
         compact
         aria-label={`${words.retry}: ${name}`}
@@ -273,6 +277,6 @@ function Failed({
       >
         {words.retry}
       </Button>
-    </div>
+    </Empty>
   );
 }

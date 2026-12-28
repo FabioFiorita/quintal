@@ -1,3 +1,5 @@
+import { Alert, AlertDescription } from "@quintal/ui/shadcn/alert";
+import { Empty, EmptyContent, EmptyHeader, EmptyTitle } from "@quintal/ui/shadcn/empty";
 import { cn } from "cn";
 import type { ReactNode } from "react";
 import { CircleAlertIcon } from "./icons.ts";
@@ -12,25 +14,29 @@ export function Notice({
   className?: string;
 }) {
   return (
-    <div
+    <Alert
       role="status"
       className={cn(
-        "flex items-center gap-2 rounded-lg bg-amber-soft py-1 pr-1 pl-3 text-sm text-amber-ink",
+        "flex items-center gap-2 border-transparent bg-amber-soft py-1 pr-1 pl-3 text-amber-ink *:[svg]:translate-y-0",
         className,
       )}
     >
-      <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="flex-1 py-1">{children}</span>
+      <CircleAlertIcon aria-hidden="true" className="shrink-0" />
+      <AlertDescription className="flex-1 py-1 text-pretty text-current">
+        {children}
+      </AlertDescription>
       {action}
-    </div>
+    </Alert>
   );
 }
 
 export function Quiet({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-6 py-12 text-center">
-      <p className="font-heading text-xl font-semibold text-balance">{title}</p>
-      {children}
-    </div>
+    <Empty className="m-auto max-w-sm flex-none gap-3 px-6 py-12">
+      <EmptyHeader>
+        <EmptyTitle className="text-xl font-semibold">{title}</EmptyTitle>
+      </EmptyHeader>
+      {children ? <EmptyContent className="gap-3">{children}</EmptyContent> : null}
+    </Empty>
   );
 }
