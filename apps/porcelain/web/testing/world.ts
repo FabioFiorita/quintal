@@ -3,6 +3,7 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  commentSchema,
   historyAnswerSchema,
   projectSchema,
   topicDetailSchema,
@@ -11,7 +12,7 @@ import {
 } from "@porcelain/contracts";
 import { startDaemon } from "@porcelain/daemon/start";
 import type { StartingPoint } from "@quintal/api/client/local";
-import { agents, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
+import { agents, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
 import {
   deskCommits,
   harborMain,
@@ -197,6 +198,12 @@ export async function startWorld({
     await call("PUT", `${path}/claims/${claimId}/decision`, { choice: "approve", headSha });
   }
 
+  async function say(path: string, target: Record<string, unknown>, body: string) {
+    const comment = commentSchema.parse(await call("POST", `${path}/comments`, { target, body }));
+    await call("POST", `${path}/send`, { commentIds: [comment.id] });
+    return `${path}/comments/${comment.id}`;
+  }
+
   const group = (path: string) => call("POST", `${path}/changes/groups`, {});
 
   const claims = (key: string, given: typeof seatClaims) => ({
@@ -235,8 +242,20 @@ export async function startWorld({
     title: "One rate limit for every ticket desk",
     baseRef: "ticket-desks",
     worktreePath: harbor.worktree("shared-limit", limitCommits, "ticket-desks"),
+    agentTarget: { kind: "t3", threadId: "harbor-limits", label: "Harbor Tickets" },
   });
   await group(limit);
+  const answerLines = (side: string, line: number) => ({
+    on: "lines",
+    path: "src/answer.ts",
+    side,
+    startLine: line,
+    endLine: line,
+  });
+  const question = await say(limit, answerLines("before", 2), comments.answered);
+  await call("POST", `${question}/reply`, { body: comments.answer });
+  await call("PATCH", await say(limit, answerLines("after", 4), comments.settled), { done: true });
+  await say(limit, answerLines("after", 5), comments.fails);
 
   harbor.worktree("flat-screens", flatCommits);
   const screens = await topic("screens", {

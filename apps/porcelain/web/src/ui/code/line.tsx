@@ -1,6 +1,7 @@
 import { cn } from "cn";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { cutTokens, type Span, type Token, type TokenKind } from "@porcelain/contracts/rules";
+import { PlusIcon } from "../icons.ts";
 
 export type LineTone = "same" | "added" | "removed" | "celadon" | "amber" | "ink" | "empty";
 
@@ -14,6 +15,15 @@ const backgrounds: Record<LineTone, string> = {
   empty: "bg-sunk",
 };
 
+export interface LineChoice {
+  readonly label: string;
+  readonly chosen: boolean;
+  readonly reachable: boolean;
+  readonly onPress: (event: PointerEvent) => void;
+  readonly onClick: (event: MouseEvent) => void;
+  readonly onPass: () => void;
+}
+
 const signs: Partial<Record<LineTone, string>> = { added: "+", removed: "-" };
 
 export function CodeLine({
@@ -25,6 +35,7 @@ export function CodeLine({
   mark,
   scrolls,
   lineRef,
+  choice,
 }: {
   number: number | null;
   tone: LineTone;
@@ -34,25 +45,34 @@ export function CodeLine({
   mark?: Span | undefined;
   scrolls?: boolean;
   lineRef?: ((element: HTMLElement | null) => void) | undefined;
+  choice?: LineChoice | undefined;
 }) {
   return (
     <div
       ref={lineRef}
       data-line={number ?? undefined}
       data-tone={tone}
+      onPointerEnter={choice?.onPass}
       className={cn(
-        "flex min-h-5 font-mono text-xs leading-5 wide:min-h-[21px] wide:text-code",
+        "group/line flex min-h-5 font-mono text-xs leading-5 wide:min-h-[21px] wide:text-code",
         scrolls && "bg-paper",
-        backgrounds[tone],
+        choice?.chosen ? "bg-celadon-mark" : backgrounds[tone],
       )}
     >
-      <span
-        aria-hidden="true"
-        className={cn("flex shrink-0 select-none", scrolls && "sticky left-0 bg-inherit")}
-      >
-        <span className="w-11 pr-2 text-right text-muted-foreground/80 tabular-nums">{number}</span>
+      <span className={cn("flex shrink-0 select-none", scrolls && "sticky left-0 bg-inherit")}>
+        {choice ? (
+          <LineNumber number={number} choice={choice} />
+        ) : (
+          <span
+            aria-hidden="true"
+            className="w-11 pr-2 text-right text-muted-foreground/80 tabular-nums"
+          >
+            {number}
+          </span>
+        )}
         {change ? (
           <span
+            aria-hidden="true"
             className={cn(
               "w-4 text-center",
               change === "added" && "text-added",
@@ -73,6 +93,30 @@ export function CodeLine({
     </div>
   );
 }
+
+const LineNumber = ({ number, choice }: { number: number | null; choice: LineChoice }) => (
+  <button
+    type="button"
+    data-line-number
+    tabIndex={choice.reachable ? 0 : -1}
+    aria-label={choice.label}
+    aria-pressed={choice.chosen}
+    onPointerDown={choice.onPress}
+    onClick={choice.onClick}
+    onKeyDown={moveBetweenLines}
+    className={cn(
+      "relative flex w-11 cursor-pointer items-start justify-end pr-2 text-muted-foreground/80 tabular-nums outline-offset-[-2px] group-hover/line:text-foreground focus-visible:outline-2",
+      choice.chosen && "font-semibold text-celadon-ink",
+    )}
+  >
+    <PlusIcon
+      aria-hidden="true"
+      strokeWidth={3}
+      className="absolute top-0.5 left-0.5 size-4 rounded-sm bg-celadon-ink p-0.5 text-paper opacity-0 pointer-fine:group-hover/line:opacity-100"
+    />
+    {number}
+  </button>
+);
 
 const colors: Record<TokenKind, string | undefined> = {
   plain: undefined,
@@ -114,4 +158,13 @@ function paint({ text, kind }: Token, index: number) {
       {text}
     </span>
   );
+}
+
+function moveBetweenLines(event: KeyboardEvent<HTMLElement>) {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+  const diff = event.currentTarget.closest("[data-diff]");
+  if (!step || !diff) return;
+  const numbers = [...diff.querySelectorAll<HTMLElement>("[data-line-number]")];
+  event.preventDefault();
+  numbers[numbers.indexOf(event.currentTarget) + step]?.focus();
 }

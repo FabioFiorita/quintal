@@ -214,9 +214,13 @@ export function knownLines(hunks: readonly Hunk[], side: MediaSide) {
   return Array.from(lines, (line) => line ?? "").join("\n");
 }
 
-export function splitAfter(pairs: readonly SplitRow[], line: number | undefined) {
-  const end = pairs.findIndex(([, right]) => line !== undefined && right?.after === line) + 1;
-  return end === 0 || end === pairs.length ? [pairs] : [pairs.slice(0, end), pairs.slice(end)];
+export function splitAfter(pairs: readonly SplitRow[], ends: (pair: SplitRow) => boolean) {
+  const parts: SplitRow[][] = [[]];
+  for (const [at, pair] of pairs.entries()) {
+    parts.at(-1)!.push(pair);
+    if (at < pairs.length - 1 && ends(pair)) parts.push([]);
+  }
+  return parts;
 }
 
 const tab = 8;

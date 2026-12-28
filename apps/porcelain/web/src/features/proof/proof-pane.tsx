@@ -1,8 +1,9 @@
 import { briefingOf, fileWords, stepsAround, useHistory, useLog } from "@porcelain/client";
-import type { ChangedFile, Claim, TopicDetail } from "@porcelain/contracts";
+import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
+import { Discussion } from "@/features/comments/discussion.tsx";
 import { CheckProblem } from "@/features/claims/check-problem.tsx";
 import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
@@ -59,7 +60,7 @@ function ReviewProof({ detail }: { detail: TopicDetail }) {
           </Banner>
         }
       >
-        <EvidenceProof key={item.id} item={item} />
+        <EvidenceProof key={item.id} item={item} comments={detail.comments} />
       </Shell>
     );
   }
@@ -129,11 +130,24 @@ function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
 }
 
 function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
+  const { t } = useLanguage();
   const desk = useClaims(detail);
+  const answering = desk.answering(claim);
+  const { reply, onReply } = answering;
   return (
     <div className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-y-auto border-b bg-raised px-4 py-3">
       <CheckProblem desk={desk} />
-      <ClaimAnswer {...desk.answering(claim)} />
+      <ClaimAnswer {...answering} />
+      <Discussion
+        comments={detail.comments.filter(
+          ({ target }) => target.on === "claim" && target.claimId === claim.id,
+        )}
+        target={{ on: "claim", claimId: claim.id }}
+        draft={`claim ${claim.id}`}
+        writing={reply === "comment"}
+        onWriting={(writing) => onReply(writing ? "comment" : undefined)}
+        ask={stillStands(claim) && reply !== "reject" ? t("claim.comment") : undefined}
+      />
     </div>
   );
 }

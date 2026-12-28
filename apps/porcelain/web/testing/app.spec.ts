@@ -222,6 +222,47 @@ test("an approval of earlier code waits to be given again before it can be sent"
   expect(await page.getByText("You approved earlier code.").count()).toBe(0);
 });
 
+test("a comment stays under its lines, and the agent's answer appears without a reload", async () => {
+  const { page } = await openPage("/start/diff");
+  const line = (number: number) =>
+    page.getByRole("button", { name: `Comment on line ${number}`, exact: true });
+  await line(13).hover();
+  await page.mouse.down();
+  await line(16).hover();
+  await page.mouse.up();
+  await page.getByText("Lines 13–16").waitFor();
+  const box = page.getByRole("textbox", { name: "What should the agent know?" });
+  await box.fill("Is two minutes enough?");
+  await line(18).click({ modifiers: ["Shift"] });
+  await page.getByText("Lines 13–18").waitFor();
+  expect(await box.inputValue()).toBe("Is two minutes enough?");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  const thread = page.getByRole("region", { name: "Comment: Is two minutes enough?" });
+  await thread.getByText("T3 Code got it.").waitFor();
+
+  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.token}` };
+  const { comments } = await (await page.request.get(topic, { headers })).json();
+  const reply = { body: "Yes, for three attempts.", done: true };
+  await page.request.post(`${topic}/comments/${comments[0].id}/reply`, { headers, data: reply });
+  await thread.getByText("Yes, for three attempts.").waitFor();
+  await page.getByRole("button", { name: "1 answer" }).waitFor();
+  await thread.getByRole("button", { name: "Mark done" }).click();
+  await page.getByRole("button", { name: "1 answer" }).waitFor({ state: "detached" });
+});
+
+test("a comment the agent didn't get says so, and can be edited and sent again", async () => {
+  const { page } = await openPage("/start/comments");
+  const thread = page.getByRole("region", { name: /^Comment: Can this log/ });
+  await thread.getByText("T3 Code didn't get this.").waitFor();
+  await thread.getByRole("button", { name: "Edit" }).click();
+  const box = thread.getByRole("textbox");
+  expect(await box.inputValue()).toBe("Can this log how long the answer took?");
+  await thread.getByRole("button", { name: "Cancel" }).click();
+  await thread.getByRole("button", { name: "Try again" }).click();
+  await thread.getByText("T3 Code got it.").waitFor();
+});
+
 test("a worktree on another branch is named, and its Git actions are off", async () => {
   const { page } = await openPage("/start/other_branch");
   await page.getByText("The worktree is on print-margins.").waitFor();

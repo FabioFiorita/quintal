@@ -1,4 +1,5 @@
-import { describeGroup, type FileGroup } from "@porcelain/client";
+import { commentsIn, describeGroup, type FileGroup } from "@porcelain/client";
+import { useComments } from "@/features/comments/use-comments.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { CheckIcon } from "@/ui/icons.ts";
@@ -17,6 +18,8 @@ export function GroupCard({
 }) {
   const language = useLanguage();
   const { t } = language;
+  const attached = review.attachedTo(group.key);
+  const comments = commentsIn(useComments(), group.every, attached);
   const { title, summary, state, parts, done } = describeGroup(language, group);
   return (
     <section
@@ -38,7 +41,7 @@ export function GroupCard({
             {title}
           </h2>
           {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
-          <GroupMarks attached={review.attachedTo(group.key)} />
+          <GroupMarks attached={attached} comments={comments} files={group.every} />
         </div>
         {done ? (
           <Button

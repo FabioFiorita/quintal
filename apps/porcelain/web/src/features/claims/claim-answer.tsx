@@ -32,23 +32,22 @@ export function ClaimAnswer({
   const { t } = useLanguage();
   const { decision } = claim;
   const stands = stillStands(claim);
+  const rejecting = reply === "reject";
   return (
     <>
       <Statement claim={claim} checking={checking} onCheck={onCheck} />
       {isOutdated(claim) ? <Notice>{t("decision.outdated")}</Notice> : null}
-      {decision && stands && !reply ? (
+      {decision && stands && !rejecting ? (
         <DecisionRow decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />
       ) : null}
-      {reply ? (
+      {rejecting ? (
         <ReplyBox
-          key={reply}
-          choice={reply}
           saving={deciding}
-          onSave={(note) => onDecide({ choice: reply, note })}
+          onSave={(note) => onDecide({ choice: "reject", note })}
           onClose={() => onReply(undefined)}
         />
       ) : null}
-      {stands || reply ? null : (
+      {stands || rejecting ? null : (
         <Actions
           claim={claim}
           checking={checking}

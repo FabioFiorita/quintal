@@ -6,6 +6,19 @@ export { type Attached, wholeChange } from "./review/attach.ts";
 export * from "./review/marks.ts";
 export { reviewOf } from "./review/review.ts";
 export { briefingOf } from "./review/briefing.ts";
+export {
+  agentCalled,
+  type CommentMark,
+  commentDelivery,
+  commentMarks,
+  commentsElsewhere,
+  commentsIn,
+  excerptOf,
+  type LinesTarget,
+  placeComments,
+  type PlacedComment,
+  type SideLines,
+} from "./review/comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";
@@ -30,6 +43,7 @@ export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.
 export {
   useChanges,
   useCommit,
+  useDeliveries,
   useFile,
   useFileDiff,
   useHistory,

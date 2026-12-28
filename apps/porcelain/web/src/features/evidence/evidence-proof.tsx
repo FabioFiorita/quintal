@@ -1,18 +1,29 @@
 import { evidenceMedia, useMedia } from "@porcelain/client";
-import { mediaSides, type Evidence } from "@porcelain/contracts";
+import type { Comment, Evidence } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
 import { useState } from "react";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import { Button } from "@/ui/button.tsx";
 import { Comparison } from "@/ui/comparison.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { TwinPlayer, twinLayouts } from "@/ui/twin-player.tsx";
+import { EvidenceDiscussion } from "./evidence-discussion.tsx";
+import { PictureProof } from "./picture-proof.tsx";
 
-export function EvidenceProof({ item }: { item: Evidence }) {
+export function EvidenceProof({
+  item,
+  comments: every,
+}: {
+  item: Evidence;
+  comments: readonly Comment[];
+}) {
   const { topicId } = usePlace();
   const ticket = useMedia(topicId);
+  const [writing, setWriting] = useState(false);
+  const comments = every.filter(
+    ({ target }) => target.on === "evidence" && target.evidenceId === item.id,
+  );
   const text = [item.caption, item.note].filter(Boolean);
   return (
     <div className="flex h-full flex-col">
@@ -34,12 +45,20 @@ export function EvidenceProof({ item }: { item: Evidence }) {
               item.kind === "video" ? (
                 <VideoProof item={item} ticket={path} onRetry={ticket.refetch} />
               ) : (
-                <PictureProof item={item} ticket={path} />
+                <PictureProof item={item} ticket={path} comments={comments} />
               )
             }
           </Loaded>
         )}
       </div>
+      {item.kind === "picture" ? null : (
+        <EvidenceDiscussion
+          comments={comments}
+          target={{ on: "evidence", evidenceId: item.id }}
+          writing={writing}
+          onWriting={setWriting}
+        />
+      )}
     </div>
   );
 }
@@ -81,46 +100,6 @@ function VideoProof({
         stacked: t("evidence.stacked"),
       }}
     />
-  );
-}
-
-function PictureProof({ item, ticket }: { item: Evidence; ticket: string }) {
-  const { t } = useLanguage();
-  const [zoomed, setZoomed] = useState(false);
-  const names = { before: t("evidence.before"), after: t("evidence.after") };
-  const pictures = mediaSides.flatMap((side) => {
-    const media = evidenceMedia(ticket, item, side);
-    return media ? [{ name: names[side], look: media.look, src: media.src }] : [];
-  });
-  return (
-    <div className="flex h-full flex-col">
-      <div className="min-h-0 flex-1 overflow-auto p-4">
-        <div
-          className={
-            zoomed ? "flex gap-4" : "grid items-start gap-4 wide:grid-flow-col wide:auto-cols-fr"
-          }
-        >
-          {pictures.map(({ name, look, src }) => (
-            <figure key={name} className={zoomed ? "shrink-0" : ""}>
-              <figcaption className="pb-3 text-sm">
-                <span className="block font-semibold">{name}</span>
-                <span className="text-muted-foreground">{look}</span>
-              </figcaption>
-              <img
-                src={src}
-                alt={look || `${item.title}, ${name}`}
-                className={`rounded-lg border bg-raised ${zoomed ? "max-w-none" : "w-full"}`}
-              />
-            </figure>
-          ))}
-        </div>
-      </div>
-      <div className="flex h-13 shrink-0 items-center border-t px-4">
-        <Button compact aria-pressed={zoomed} onClick={() => setZoomed(!zoomed)}>
-          {t(zoomed ? "evidence.fit" : "evidence.fullSize")}
-        </Button>
-      </div>
-    </div>
   );
 }
 

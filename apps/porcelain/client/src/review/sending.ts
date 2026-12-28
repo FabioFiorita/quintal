@@ -10,7 +10,8 @@ export function useSending(
 ) {
   const send = useSend(id);
   const { data: deliveries } = useDeliveries(id);
-  const [last] = deliveries ?? [];
+  const releases = new Set(claims.map(({ decision }) => decision?.releasedAt));
+  const last = deliveries?.find(({ createdAt }) => releases.has(createdAt));
   const waiting = claims.filter(waitsToBeSent).length;
   if (waiting === 0 && !last) return null;
   const { t } = language;

@@ -90,7 +90,12 @@ export {
   type CommentTarget,
   type ReplyToComment,
 } from "./comments/schemas.ts";
-export { commentWaitsForAgent, commentWaitsToBeSent, notReceived } from "./comments/turns.pure.ts";
+export {
+  commentWaitsForAgent,
+  commentWaitsToBeSent,
+  isSettled,
+  notReceived,
+} from "./comments/turns.pure.ts";
 export { citationMarks } from "./history/marks.pure.ts";
 export {
   askHistorySchema,

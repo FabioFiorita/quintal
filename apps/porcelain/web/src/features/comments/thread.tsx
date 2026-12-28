@@ -1,0 +1,205 @@
+import { agentCalled, useSettleComment, useTopic } from "@porcelain/client";
+import { type Comment, isSettled, notReceived } from "@porcelain/contracts";
+import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@quintal/ui/shadcn/collapsible";
+import { Marker, MarkerContent, MarkerIcon } from "@quintal/ui/shadcn/marker";
+import { Message, MessageContent, MessageGroup, MessageHeader } from "@quintal/ui/shadcn/message";
+import { Spinner } from "@quintal/ui/shadcn/spinner";
+import { useState, type ReactNode } from "react";
+import { useDates } from "@/features/counts.ts";
+import { Failure } from "@/features/loaded.tsx";
+import { usePlace } from "@/features/topic/place.ts";
+import { useLanguage } from "@/language.tsx";
+import { Button } from "@/ui/button.tsx";
+import { CopyButton } from "@/ui/copy-button.tsx";
+import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from "@/ui/icons.ts";
+import { Notice } from "@/ui/notice.tsx";
+import { center } from "@/ui/reveal.ts";
+import { Composer } from "./composer.tsx";
+import { useDelivery } from "./use-comments.ts";
+
+export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
+  const { t } = useLanguage();
+  const { place } = usePlace();
+  const { messages } = comment;
+  const done = isSettled(comment);
+  const [folded, setFolded] = useState(done);
+  const words = messages.at(-1)?.body ?? "";
+  const thread = (
+    <div className="flex max-w-2xl flex-col gap-3">
+      {children}
+      <Messages comment={comment} />
+      <DeliveryState comment={comment} />
+      <Answering comment={comment} onDone={() => setFolded(true)} />
+    </div>
+  );
+  return (
+    <section
+      ref={place.comment === comment.id ? center : undefined}
+      aria-label={t("comment.thread", { words: messages[0]?.body ?? "" })}
+    >
+      {done ? (
+        <Collapsible open={!folded} onOpenChange={(open) => setFolded(!open)}>
+          <Marker render={<CollapsibleTrigger className="group/fold min-h-8" />}>
+            <MarkerIcon>
+              <CheckIcon className="text-celadon-ink" />
+            </MarkerIcon>
+            <MarkerContent className="flex-1 truncate">
+              <span className="font-medium text-foreground">{t("comment.done")}</span>{" "}
+              {folded ? words : null}
+            </MarkerContent>
+            <ChevronRightIcon
+              aria-hidden="true"
+              className="shrink-0 transition-transform group-aria-expanded/fold:rotate-90"
+            />
+          </Marker>
+          <CollapsibleContent className="pt-2">{thread}</CollapsibleContent>
+        </Collapsible>
+      ) : (
+        thread
+      )}
+    </section>
+  );
+}
+
+function Messages({ comment: { messages } }: { comment: Comment }) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  const { topicId } = usePlace();
+  const topic = useTopic(topicId).data?.topic;
+  return (
+    <MessageGroup className="gap-3" aria-live="polite">
+      {messages.map(({ by, body, writtenAt }) => {
+        const isAgent = by === "agent";
+        return (
+          <Message key={writtenAt}>
+            <MessageContent className="gap-1">
+              <MessageHeader className="gap-2 px-0">
+                <span className="text-foreground">
+                  {isAgent && topic ? agentCalled(t, topic) : t("comment.you")}
+                </span>
+                <span className="font-normal">{dates.moment(writtenAt)}</span>
+              </MessageHeader>
+              <Bubble variant={isAgent ? "outline" : "secondary"} className="max-w-full">
+                <BubbleContent
+                  className={`rounded-lg whitespace-pre-wrap ${isAgent ? "bg-raised!" : ""}`}
+                >
+                  {isAgent ? <WithCode text={body} /> : body}
+                </BubbleContent>
+              </Bubble>
+            </MessageContent>
+          </Message>
+        );
+      })}
+    </MessageGroup>
+  );
+}
+
+function WithCode({ text }: { text: string }) {
+  return text.split(/`([^`\n]+)`/).map((part, index) =>
+    index % 2 ? (
+      <code key={index} className="rounded-sm bg-muted px-1 font-mono text-[0.9em]">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
+  );
+}
+
+function DeliveryState({ comment }: { comment: Comment }) {
+  const { t } = useLanguage();
+  const delivery = useDelivery(comment);
+  if (!delivery) return null;
+  const { state, words } = delivery;
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2">
+        <Marker role="status" className="w-auto flex-1 basis-56">
+          <MarkerIcon>
+            {state === "sending" ? (
+              <Spinner role="presentation" aria-label={undefined} />
+            ) : state === "arrived" ? (
+              <CheckIcon className="text-celadon-ink" />
+            ) : (
+              <CircleAlertIcon className="text-amber-ink" />
+            )}
+          </MarkerIcon>
+          <MarkerContent className={state === "waiting" ? "text-amber-ink" : undefined}>
+            {words}
+          </MarkerContent>
+        </Marker>
+        {state === "waiting" ? (
+          <span className="flex gap-2">
+            {delivery.copyText ? (
+              <CopyButton
+                text={delivery.copyText}
+                copy={t("send.copy")}
+                copied={t("send.copied")}
+              />
+            ) : null}
+            {delivery.canSend ? (
+              <Button compact variant="default" onClick={delivery.send}>
+                {t("app.retry")}
+              </Button>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+      {delivery.error ? (
+        <Notice>
+          <Failure error={delivery.error} />
+        </Notice>
+      ) : null}
+    </>
+  );
+}
+
+function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }) {
+  const { t } = useLanguage();
+  const { topicId } = usePlace();
+  const settle = useSettleComment(topicId);
+  const [writing, setWriting] = useState(false);
+  const { id, target, messages } = comment;
+  const done = isSettled(comment);
+  const last = messages.at(-1);
+  const unread = last && notReceived(last) ? last.body : undefined;
+  if (writing) {
+    return (
+      <Composer
+        about={{ commentId: id, target }}
+        draft={`${topicId} ${id}`}
+        start={unread}
+        onClose={() => setWriting(false)}
+      />
+    );
+  }
+  return (
+    <>
+      <div className="flex gap-2">
+        <Button compact onClick={() => setWriting(true)}>
+          {t(unread === undefined ? "comment.reply" : "comment.edit")}
+        </Button>
+        <Button
+          compact
+          variant="ghost"
+          loading={settle.isPending}
+          onClick={() =>
+            settle.mutate({ commentId: id, done: !done }, { onSuccess: done ? undefined : onDone })
+          }
+        >
+          {t(done ? "comment.reopen" : "comment.markDone")}
+        </Button>
+      </div>
+      {settle.error ? (
+        <Notice>
+          <Failure error={settle.error} />
+        </Notice>
+      ) : null}
+    </>
+  );
+}

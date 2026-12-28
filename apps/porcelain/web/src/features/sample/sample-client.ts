@@ -4,6 +4,7 @@ import {
   type Changes,
   type Citation,
   type Claim,
+  type Comment,
   type CommitDetail,
   type Delivery,
   type HistoryAnswer,
@@ -163,6 +164,12 @@ function claimsIn(t: Translate): Claim[] {
   ];
 }
 
+const changedIn = <Kept extends { readonly id: string }>(
+  items: readonly Kept[],
+  id: string,
+  change: (item: Kept) => Partial<Kept>,
+) => items.map((item) => (item.id === id ? { ...item, ...change(item) } : item));
+
 export function createSampleClient(t: Translate, additions = nothingMore): PorcelainClient {
   const { explainers, evidence } = additions;
   const commits = [change, ...additions.earlier.map(commitOf)];
@@ -190,11 +197,16 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   let history = [...additions.history];
   let claims = claimsIn(t);
   let deliveries: Delivery[] = [];
+  let comments: Comment[] = [];
   const reviewed = new Set<string>();
 
   function changeClaim(claimId: string, change: (claim: Claim) => Partial<Claim>) {
-    claims = claims.map((claim) => (claim.id === claimId ? { ...claim, ...change(claim) } : claim));
+    claims = changedIn(claims, claimId, change);
     return claims.find(({ id }) => id === claimId)!;
+  }
+
+  function changeComment(commentId: string, change: (comment: Comment) => Partial<Comment>) {
+    comments = changedIn(comments, commentId, change);
   }
 
   const check = (claimId: string) =>
@@ -244,7 +256,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [project] }),
-    topic: async () => ({ topic, project, explainers, claims, evidence, comments: [] }),
+    topic: async () => ({ topic, project, explainers, claims, evidence, comments }),
     media: async () => "",
     machine: async () => ({
       id: "sample",
@@ -298,22 +310,61 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
         },
       })),
     undecide: async (_topicId, claimId) => changeClaim(claimId, () => ({ decision: undefined })),
+    addComment: async (_topicId, { target, body }) => {
+      const writtenAt = new Date().toISOString();
+      const comment: Comment = {
+        id: `comment-${comments.length + 1}`,
+        topicId: sampleTopicId,
+        target,
+        headSha,
+        messages: [{ by: "person", body, writtenAt }],
+        done: false,
+        createdAt: writtenAt,
+      };
+      comments = [...comments, comment];
+      return comment;
+    },
+    changeComment: async (_topicId, commentId, { body, done = false }) => {
+      changeComment(commentId, ({ messages }) => ({
+        done,
+        messages: body ? [{ by: "person", body, writtenAt: new Date().toISOString() }] : messages,
+      }));
+      return comments.find(({ id }) => id === commentId)!;
+    },
     deliveries: async () => ({ deliveries }),
-    send: async () => {
-      const decided = claims.flatMap(({ title, decision }) =>
-        decision ? [`- ${title}\n  ${t(`decision.${decision.choice}`)}. ${decision.note}`] : [],
-      );
+    send: async (_topicId, { commentIds }) => {
+      const said = comments.filter(({ id }) => commentIds?.includes(id));
+      const decided = commentIds
+        ? []
+        : claims.flatMap(({ title, decision }) =>
+            decision ? [`- ${title}\n  ${t(`decision.${decision.choice}`)}. ${decision.note}`] : [],
+          );
       const createdAt = new Date().toISOString();
       const delivery: Delivery = {
         id: createdAt,
         topicId: sampleTopicId,
         deliveredVia: "copy",
         status: "copy_only",
-        copyText: [topic.title, ...decided].join("\n"),
+        copyText: [
+          topic.title,
+          ...decided,
+          ...said.flatMap(({ messages }) => messages.map(({ body }) => body)),
+        ].join("\n"),
         createdAt,
         deliveredAt: null,
       };
       deliveries = [delivery, ...deliveries];
+      for (const { id } of said) {
+        changeComment(id, ({ messages }) => ({
+          messages: messages.map((message) => ({ ...message, sentAt: createdAt })),
+        }));
+      }
+      if (!commentIds) {
+        for (const { id, decision } of claims) {
+          if (!decision) continue;
+          changeClaim(id, () => ({ decision: { ...decision, releasedAt: createdAt } }));
+        }
+      }
       return delivery;
     },
     changes: async (_topicId, scope) => ({

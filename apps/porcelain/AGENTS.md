@@ -50,6 +50,13 @@ decides claim by claim, and the decisions and comments go back to the agent that
   waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
   with what it is about and the command that answers it. Its replies come back to the comment. Comments never leave the
   machine, for synced projects too.
+- **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
+  until the person marks it done. In the web app Send keeps the comment and delivers that one at once, and what
+  each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
+- **A comment follows its lines.** The app finds the quoted lines again after every commit. When they changed, the
+  comment stays where they were and shows the old lines. shadcn's Code Block shows those. It can't draw the diff: its
+  lines sit inside one `pre`, so nothing can open under a line, and it has one column of numbers, no word marks and no
+  split view.
 - **The session is known from the hand-over.** `topic upsert` reads it from the
   [variables each tool gives its commands](daemon/src/cli/calling-agent.ts), so run it inside the session that made the
   change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
