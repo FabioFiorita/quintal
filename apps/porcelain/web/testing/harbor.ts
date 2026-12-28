@@ -339,6 +339,20 @@ test("a blocked request says when to try again", async () => {
 });
 `;
 
+const limitGuide = `# Rate limits
+
+Every ticket desk shares \`src/common/limit.ts\`. A blocked request waits 60 seconds.
+`;
+
+const checkWorkflow = `on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: node --test
+`;
+
 const answerBefore = `export async function answer(route: string, request: Request) {
   console.log("Answered", route);
   return Response.json({ route, url: request.url });
@@ -378,6 +392,7 @@ export const limitCommits: readonly Commit[] = [
       ...routes(routeAfter),
       "src/common/limit.ts": limit,
       "test/limit.test.ts": limitTest,
+      "docs/limits.md": limitGuide,
     },
   },
   {
@@ -385,6 +400,7 @@ export const limitCommits: readonly Commit[] = [
     files: {
       "src/answer.ts": answerAfter,
       "src/common/log.ts": log,
+      ".github/workflows/check.yml": checkWorkflow,
       "package.json":
         '{ "name": "harbor-tickets", "private": true, "type": "module", "engines": { "node": "24" } }\n',
     },

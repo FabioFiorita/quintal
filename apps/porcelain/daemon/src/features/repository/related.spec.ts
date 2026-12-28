@@ -24,7 +24,9 @@ async function grouping(answers: (prompt: string) => unknown = () => ({ groups: 
     expect(shown.toSorted()).toEqual(files.map(({ path }) => path));
     return related!;
   };
-  return { ...repository, prompts, call, at, ask, read, everyPath };
+  const supporting = async () =>
+    (await read()).files.flatMap(({ path, supporting: backs }) => (backs ? [path] : []));
+  return { ...repository, prompts, call, at, ask, read, everyPath, supporting };
 }
 
 test("a builder's groups hold each file Git lists once, and nothing else", async () => {
@@ -42,7 +44,7 @@ test("a builder's groups hold each file Git lists once, and nothing else", async
   expect(await everyPath()).toMatchObject({
     groups: [
       { title: "Lower the limit", core: ["src/retry.ts"], repeats: ["src/a.ts"] },
-      { title: "Say why", core: ["docs/guide.md", "src/b.ts"], repeats: [] },
+      { title: "Say why", core: ["src/b.ts"], repeats: ["docs/guide.md"] },
     ],
     other: ["src/c.ts"],
     madeBy: null,
@@ -53,8 +55,59 @@ test("a builder's groups hold each file Git lists once, and nothing else", async
   expect((await everyPath()).groups).toHaveLength(2);
 });
 
+test("the agent decides which files only support the change, and names decide the rest", async () => {
+  const numberOf = (prompt: string, name: string) =>
+    new RegExp(`^(\\d+)\\. ${name}`, "m").exec(prompt)?.[1] ?? "";
+  const { prompts, commit, ask, everyPath, supporting } = await grouping((prompt) => ({
+    groups: [
+      { title: "Tidy", summary: "", core: "", repeats: "", supporting: numberOf(prompt, "old") },
+      {
+        title: "Check every push",
+        summary: "",
+        core: numberOf(prompt, "check.yml"),
+        repeats: "",
+        supporting: ["run.spec.ts", "tryout.ts"].map((name) => numberOf(prompt, name)).join(", "),
+      },
+    ],
+  }));
+  commit("Check", {
+    ".github/workflows/check.yml": "run: all\n",
+    "src/run.spec.ts": "expect(run);\n",
+    "src/tryout.ts": "run(sample);\n",
+    "test/old.ts": "old();\n",
+  });
+  expect(await supporting()).toEqual([
+    ".github/workflows/check.yml",
+    "src/run.spec.ts",
+    "test/old.ts",
+  ]);
+  await ask("POST");
+  expect(prompts[0]).toMatch(/^\d+\. run\.spec\.ts \[tests\] added/m);
+  const { groups } = await everyPath();
+  expect(groups).toMatchObject([
+    { title: "Check every push", core: [".github/workflows/check.yml"] },
+    { title: "Tidy", core: [], repeats: ["test/old.ts"] },
+  ]);
+  const decided = ["src/run.spec.ts", "src/tryout.ts", "test/old.ts"];
+  expect(await supporting()).toEqual(decided);
+  commit("Test more", { "src/more.spec.ts": "more();\n" });
+  expect(await supporting()).toEqual([...decided, "src/more.spec.ts"].toSorted());
+});
+
+test("a builder that names no supporting files gets its tests moved behind the code", async () => {
+  const { commit, ask, everyPath, supporting } = await grouping();
+  commit("Wait", { "src/wait.spec.ts": "wait();\n", "src/wait.ts": "wait;\n" });
+  const sent = await ask("PUT", {
+    groups: [{ title: "Wait", core: ["src/wait.spec.ts"], repeats: ["src/wait.ts"] }],
+  });
+  expect(sent.groups).toEqual([{ title: "Wait", files: 2, supporting: 1 }]);
+  const [group] = (await everyPath()).groups;
+  expect(group).toMatchObject({ core: ["src/wait.ts"], repeats: ["src/wait.spec.ts"] });
+  expect(await supporting()).toContain("src/wait.spec.ts");
+});
+
 test("an agent is asked once for the same commits, and groups from earlier ones say so", async () => {
-  const one = { title: "Lower the limit", summary: "", core: "1", repeats: "" };
+  const one = { title: "Lower the limit", summary: "", core: "1", repeats: "", supporting: "" };
   const { prompts, commit, ask, read, everyPath } = await grouping(() => ({ groups: [one] }));
   expect((await read()).related).toBeNull();
   await Promise.all([ask("POST"), ask("POST")]);
@@ -75,8 +128,14 @@ test("1,200 changed files fit in one bounded question and all come back", async 
     const same = /^(\d+)\. 700 files with the same edit/m.exec(prompt)?.[1] ?? "";
     return {
       groups: [
-        { title: "Limit every route", summary: "", core: same, repeats: "" },
-        { title: "Name each service", summary: "", core: "2", repeats: "3-400, 9000-9999999" },
+        { title: "Limit every route", summary: "", core: same, repeats: "", supporting: "" },
+        {
+          title: "Name each service",
+          summary: "",
+          core: "2",
+          repeats: "3-400, 9000-9999999",
+          supporting: "",
+        },
       ],
     };
   });

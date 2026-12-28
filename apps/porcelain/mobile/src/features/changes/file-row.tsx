@@ -15,11 +15,11 @@ const kinds = {
 export function FileRow({
   file,
   scope,
-  onMark,
+  review,
 }: {
   file: ChangedFile;
   scope: ChangeScope;
-  onMark: Review["mark"];
+  review: Review;
 }) {
   const { t } = useLanguage();
   const { target, prove, beside } = usePlace();
@@ -55,6 +55,11 @@ export function FileRow({
                   {folderOf(path)}
                 </Words>
               </View>
+              {file.supporting && review.supporting > 0 && review.order !== "related" ? (
+                <Words size="tiny" tone="quiet">
+                  {t("changes.supporting")}
+                </Words>
+              ) : null}
               {status === "modified" ? null : (
                 <Words size="tiny" tone="quiet">
                   {t(kinds[status])}
@@ -67,7 +72,7 @@ export function FileRow({
       <ReviewCircle
         checked={reviewed}
         label={t("changes.reviewed.file", { path })}
-        onPress={() => onMark([file], !reviewed)}
+        onPress={() => review.mark([file], !reviewed)}
       />
     </View>
   );

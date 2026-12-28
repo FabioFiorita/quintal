@@ -1,4 +1,4 @@
-import { orders } from "@porcelain/client";
+import { orders, supportingChoices } from "@porcelain/client";
 import { themes, type Theme } from "@porcelain/contracts";
 import { keptOnDevice, useKeptOnDevice, type DeviceStorage } from "@quintal/api/client";
 import { locales } from "@quintal/i18n/locales";
@@ -37,6 +37,14 @@ export const changesOrder = keptOnDevice(keychain, "porcelain.changes", {
   read: (saved) => orderSchema.safeParse(saved).data,
 });
 
+const supportingSchema = z.enum(supportingChoices);
+
+export const supportingFiles = keptOnDevice(keychain, "porcelain.supporting", {
+  start: supportingChoices[0],
+  read: (saved) => supportingSchema.safeParse(saved).data,
+});
+
+export const useSupportingFiles = () => useKeptOnDevice(supportingFiles);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
 export const useConnection = () => useKeptOnDevice(connection);
 export const useLook = () => useKeptOnDevice(look);

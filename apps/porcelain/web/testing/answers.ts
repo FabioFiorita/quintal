@@ -172,12 +172,19 @@ const tideAnswer = (prompt: string) => ({
   ],
 });
 
-const groupsOf: readonly (readonly [string, string, RegExp, RegExp?])[] = [
+const groupsOf: readonly (readonly [
+  title: string,
+  summary: string,
+  core: RegExp | undefined,
+  repeats?: RegExp,
+  supporting?: RegExp,
+])[] = [
   [
     "Extract the rate limit into common/limit.ts and call it from every desk",
     "A blocked request now says when to try again. Each desk keeps its own number.",
-    /common\/limit\.ts|limit\.test/,
+    /common\/limit\.ts/,
     /routes\//,
+    /limit\.test|docs\/limits/,
   ],
   [
     "Log each answer as one line of JSON",
@@ -188,6 +195,7 @@ const groupsOf: readonly (readonly [string, string, RegExp, RegExp?])[] = [
     "Keep the seat while a payment retries",
     "Checkout holds the seat again before it charges, and a failed payment no longer releases it.",
     /hold\.ts|checkout\.ts/,
+    undefined,
     /checkout\.test/,
   ],
   [
@@ -200,23 +208,31 @@ const groupsOf: readonly (readonly [string, string, RegExp, RegExp?])[] = [
     "One sentence for each reason, and each one says the seat is safe.",
     /messages\.ts/,
   ],
+  [
+    "Run the tests on every push",
+    "The desks had no check of their own.",
+    undefined,
+    undefined,
+    /check\.yml/,
+  ],
 ];
 
 function groupsIn(prompt: string) {
   let folder = "";
   const listed = prompt.split("\n").flatMap((line) => {
     if (/^\S+\/$/.test(line)) folder = line;
-    const [, number = "", name = ""] = /^(\d+)\. (.+)/.exec(line) ?? [];
+    const [, number = "", name = ""] = /^(\d+)\. ([^|]+)/.exec(line) ?? [];
     return number ? [{ number, path: name.includes("such as") ? name : folder + name }] : [];
   });
   const numbers = (wanted: RegExp | undefined) =>
     listed.flatMap(({ number, path }) => (wanted?.test(path) ? [number] : [])).join(", ");
   return {
-    groups: groupsOf.map(([title, summary, core, repeats]) => ({
+    groups: groupsOf.map(([title, summary, core, repeats, supporting]) => ({
       title,
       summary,
       core: numbers(core),
       repeats: numbers(repeats),
+      supporting: numbers(supporting),
     })),
   };
 }

@@ -19,7 +19,7 @@ type Review = ReturnType<typeof useReview>;
 export function RelatedGroups({ review }: { review: Review }) {
   const { groups, query } = review;
   const related = query.data?.related;
-  if (!related) return <NotGrouped files={query.data?.files.length ?? 0} />;
+  if (!related) return <NotGrouped files={review.inReview.length} />;
   return (
     <div className="h-full overflow-y-auto overscroll-contain px-3 pt-2.5 pb-5 wide:px-4">
       <Maker related={related} />
@@ -168,6 +168,12 @@ function Group({ group, review }: { group: FileGroup; review: Review }) {
         </Row>
       ) : null}
       <FileLines files={group.unfolded} review={review} />
+      {group.supporting.length > 0 ? (
+        <h3 className="pt-2 pb-1 pl-3 font-sans text-xs font-medium text-muted-foreground">
+          {t("changes.supporting")}
+        </h3>
+      ) : null}
+      <FileLines files={group.supporting} review={review} />
     </section>
   );
 }

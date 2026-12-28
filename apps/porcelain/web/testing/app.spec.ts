@@ -250,22 +250,30 @@ test("theme, language and where a project is kept stay after a reload", async ()
     .waitFor();
 });
 
-test("each reviewed file brings the count down to zero, and it stays there", async () => {
+test("the count covers the files on screen, and supporting files wait until they are shown", async () => {
   const { page } = await openPage("/start/changes");
-  await page.getByText("6 files left to review").waitFor();
+  await page.getByText("4 files left to review").waitFor();
   await page.keyboard.press("r");
-  await page.getByText("5 files left to review").waitFor();
+  await page.getByText("3 files left to review").waitFor();
   await page.getByRole("button", { name: /^hold\.ts/ }).waitFor();
   await page.getByRole("checkbox", { name: "All reviewed: Nobody is charged twice" }).click();
-  await page.getByText("3 files left to review").waitFor();
-  for (const left of ["2 files left to review", "1 file left to review"]) {
-    await page.getByRole("button", { name: "Mark reviewed" }).click();
-    await page.getByText(left).waitFor();
-  }
+  await page.getByText("2 files left to review").waitFor();
   await page.getByRole("button", { name: "Mark reviewed" }).click();
-  await page.getByText("Every file is reviewed").first().waitFor();
+  await page.getByText("1 file left to review").waitFor();
+  await page.getByRole("button", { name: "Mark reviewed" }).click();
+  await page.getByText("Every file shown is reviewed").first().waitFor();
   await page.reload();
-  await page.getByText("6 of 6 reviewed").waitFor();
+  await page.getByText("4 of 4 reviewed").waitFor();
+  await page.getByText("2 supporting files hidden").waitFor();
+  const guard = page.getByRole("button", { name: /^checkout\.test\.ts/ });
+  expect(await guard.count()).toBe(0);
+  await page.getByRole("searchbox").fill("test");
+  await guard.waitFor();
+  await page.getByRole("searchbox").fill("");
+  await guard.waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await page.getByText("4 of 6 reviewed").waitFor();
+  await guard.waitFor();
 });
 
 test("grouping by change folds what repeats, and one tick reviews the whole group", async () => {
@@ -281,5 +289,10 @@ test("grouping by change folds what repeats, and one tick reviews the whole grou
   await fold.click();
   await desk.waitFor({ state: "detached" });
   await desks.getByRole("checkbox", { name: "All reviewed" }).click();
-  await page.getByText("3 files left to review").waitFor();
+  await page.getByText("2 files left to review").waitFor();
+  const checks = page.getByRole("region", { name: "Run the tests on every push" });
+  expect(await checks.count()).toBe(0);
+  await page.getByRole("button", { name: "Show", exact: true }).click();
+  await checks.getByRole("button", { name: /^check\.yml/ }).waitFor();
+  await page.getByText("6 files left to review").waitFor();
 });

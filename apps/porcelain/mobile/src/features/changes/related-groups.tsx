@@ -29,7 +29,7 @@ export function RelatedGroups({
   scope: ChangeScope;
 }) {
   const related = review.query.data?.related;
-  if (!related) return <NotGrouped files={review.all.length} />;
+  if (!related) return <NotGrouped files={review.inReview.length} />;
   return (
     <>
       <Maker related={related} />
@@ -105,7 +105,7 @@ function Group({ group, review, scope }: { group: FileGroup; review: Review; sco
   const about = describeGroup({ t, locale }, group);
   const { title, summary, done, fold } = about;
   const rows = (files: readonly ChangedFile[]) =>
-    files.map((file) => <FileRow key={file.path} file={file} scope={scope} onMark={review.mark} />);
+    files.map((file) => <FileRow key={file.path} file={file} scope={scope} review={review} />);
   return (
     <Tray done={done}>
       <View gap="small">
@@ -158,6 +158,14 @@ function Group({ group, review, scope }: { group: FileGroup; review: Review; sco
         </Card>
       ) : null}
       {rows(group.unfolded)}
+      {group.supporting.length > 0 ? (
+        <View pad="side">
+          <Words size="tiny" face="strong" tone="quiet">
+            {t("changes.supporting")}
+          </Words>
+        </View>
+      ) : null}
+      {rows(group.supporting)}
     </Tray>
   );
 }

@@ -9,7 +9,10 @@ export interface World {
   readonly answerId: string;
   readonly topic: (topic: Topic, view: TopicView, target?: Target) => string;
   readonly proof: (topic: Topic, view: TopicView, target: Target) => string;
-  readonly organize: (order: "claims" | "related") => Promise<unknown>;
+  readonly organize: (
+    order: "claims" | "related",
+    supporting?: "hidden" | "shown",
+  ) => Promise<unknown>;
   readonly forget: () => Promise<void>;
 }
 
@@ -64,7 +67,7 @@ export const startingPoints = {
   topic_changes: {
     group: review,
     label: "Changes",
-    look: "Files under their claims, with what is left to review.",
+    look: "Files under their claims, with what is left to review. A test and a README are hidden.",
     open: async ({ topic, organize }) => {
       await organize("claims");
       return topic("seat", "changes");
@@ -82,9 +85,18 @@ export const startingPoints = {
   topic_by_change: {
     group: review,
     label: "By change",
-    look: "Two changes and one other file. The shared limit comes first, and 14 desks that call it are folded.",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden.",
     open: async ({ topic, organize }) => {
       await organize("related");
+      return topic("limit", "changes");
+    },
+  },
+  topic_by_change_supporting: {
+    group: review,
+    label: "By change, with supporting files",
+    look: "The same changes with their test, guide and workflow, then the one file no group explains.",
+    open: async ({ topic, organize }) => {
+      await organize("related", "shown");
       return topic("limit", "changes");
     },
   },

@@ -263,7 +263,7 @@ export const commands: Readonly<Record<string, Command>> = {
   "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
   "groups set": {
     usage:
-      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths]}]>",
+      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], supporting: [paths]}]>",
     run: setGroups,
   },
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },

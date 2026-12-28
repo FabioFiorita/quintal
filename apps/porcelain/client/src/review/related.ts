@@ -2,7 +2,7 @@ import type { ChangedFile, Changes } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { useGroupChanges, useIsGrouping } from "../changes.ts";
-import type { FileGroup } from "./arrange.ts";
+import type { FileGroup, reviewSet } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
 const makerNames = { claude: "Claude Code", codex: "Codex" } as const;
@@ -16,6 +16,27 @@ export function useGrouping(topicId: string) {
     working,
     error,
     failed: !working && Boolean(error ?? data?.problem),
+  };
+}
+
+export function reviewWords(
+  language: { t: Translate; locale: Locale },
+  { inReview, supporting, hides, left }: ReturnType<typeof reviewSet>,
+) {
+  const { t } = language;
+  const counts = countWords(language);
+  const total = (key: "additions" | "deletions") =>
+    inReview.reduce((sum, file) => sum + file[key], 0);
+  return {
+    left:
+      left > 0 ? counts.left(left) : t(hides ? "changes.allReviewed.shown" : "changes.allReviewed"),
+    progress: t("changes.progress", {
+      done: counts.format(inReview.length - left),
+      total: counts.format(inReview.length),
+    }),
+    lines: { additions: total("additions"), deletions: total("deletions") },
+    supporting: hides ? counts.supportingHidden(supporting) : counts.supportingShown(supporting),
+    toggle: t(hides ? "changes.supporting.show" : "changes.supporting.hide"),
   };
 }
 

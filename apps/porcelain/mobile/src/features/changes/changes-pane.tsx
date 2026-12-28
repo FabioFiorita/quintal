@@ -13,12 +13,12 @@ import {
   View,
   Words,
 } from "../../ui/index.ts";
-import { useCounts } from "../counts.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { LineCounts } from "./line-counts.tsx";
 import { FileRow } from "./file-row.tsx";
 import { RelatedGroups } from "./related-groups.tsx";
+import { SupportingFiles } from "./supporting-files.tsx";
 import { useReview, type Review } from "./use-review.ts";
 
 export function ChangesPane({ detail: { topic, claims } }: { detail: TopicDetail }) {
@@ -96,8 +96,9 @@ function Files({
           ]}
         />
       </View>
+      <SupportingFiles review={review} />
       {groups.length === 0 ? (
-        <Quiet title={t("changes.allReviewed")} body={t("changes.allReviewed.body")} />
+        <Quiet title={review.words.left} body={t("changes.allReviewed.body")} />
       ) : review.order === "related" ? (
         <RelatedGroups groups={groups} review={review} scope={scope} />
       ) : (
@@ -107,7 +108,7 @@ function Files({
             group={group}
             claim={claims.find(({ id }) => id === group.claimId)}
             scope={scope}
-            onMark={review.mark}
+            review={review}
           />
         ))
       )}
@@ -115,27 +116,20 @@ function Files({
   );
 }
 
-function Progress({ review: { all, left } }: { review: Review }) {
-  const { t } = useLanguage();
-  const counts = useCounts();
-  const total = (key: "additions" | "deletions") => all.reduce((sum, file) => sum + file[key], 0);
-  const progress = t("changes.progress", {
-    done: counts.format(all.length - left),
-    total: counts.format(all.length),
-  });
+function Progress({ review: { inReview: files, left, words } }: { review: Review }) {
   return (
     <View gap="small">
       <Words size="large" face="heading" heading live>
-        {left === 0 ? t("changes.allReviewed") : counts.left(left)}
+        {words.left}
       </Words>
-      <Meter value={all.length - left} most={all.length} label={progress} />
+      <Meter value={files.length - left} most={files.length} label={words.progress} />
       <View layout="row" gap="regular">
         <View fill>
           <Words size="small" tone="quiet">
-            {progress}
+            {words.progress}
           </Words>
         </View>
-        <LineCounts additions={total("additions")} deletions={total("deletions")} />
+        <LineCounts {...words.lines} />
       </View>
     </View>
   );
@@ -145,12 +139,12 @@ function Group({
   group: { title, files },
   claim,
   scope,
-  onMark,
+  review,
 }: {
   group: FileGroup;
   claim: Claim | undefined;
   scope: ChangeScope;
-  onMark: Review["mark"];
+  review: Review;
 }) {
   const { t } = useLanguage();
   const done = files.every(({ reviewed }) => reviewed);
@@ -166,11 +160,11 @@ function Group({
         <ReviewCircle
           checked={done}
           label={t("changes.reviewed.group", { title })}
-          onPress={() => onMark(files, !done)}
+          onPress={() => review.mark(files, !done)}
         />
       </View>
       {files.map((file) => (
-        <FileRow key={file.path} file={file} scope={scope} onMark={onMark} />
+        <FileRow key={file.path} file={file} scope={scope} review={review} />
       ))}
     </View>
   );

@@ -36,6 +36,10 @@ and the decisions go back to the agent that built the change.
 - **By change, in Changes, says what the files are for.** The builder sends the groups with the
   [CLI](daemon/src/cli/commands.ts)'s `groups set`, or the person asks for them with **Group changes**. They are kept
   for one pair of base and head commits, and later commits mark them as older. Nothing groups files by itself.
+- **Changes hides the files that only support a change**, such as tests and docs, and says how many it hides. Whoever
+  groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
+  [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. The daemon answers with one flag
+  on each file, so no app has a rule of its own.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with

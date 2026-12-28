@@ -11,6 +11,7 @@ export {
   CloudIcon,
   CopyIcon,
   EyeIcon,
+  EyeOffIcon,
   FileIcon,
   FolderIcon,
   FolderOpenIcon,

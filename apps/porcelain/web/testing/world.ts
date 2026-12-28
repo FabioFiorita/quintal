@@ -115,10 +115,11 @@ function repository(root: string) {
   return { root, write, commit, worktree, switchAway };
 }
 
-const keepOrder = (order: string, address: string) =>
+const keepChoices = (order: string, supporting: string, address: string) =>
   new Response(
     `<script>
       localStorage.setItem("porcelain.changes", ${JSON.stringify(order)});
+      localStorage.setItem("porcelain.changes.supporting", ${JSON.stringify(supporting)});
       location.replace(${JSON.stringify(address)});
     </script>`,
     { headers: { "content-type": "text/html" } },
@@ -152,17 +153,19 @@ export async function startWorld({
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
     let order = "claims";
+    let supporting = "hidden";
     const address = await point.open?.({
       answerId,
-      organize: (next) => {
+      organize: (next, files = "hidden") => {
         order = next;
+        supporting = files;
       },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
       page: (path) => `${path}#token=${token}`,
       projectId,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
-    if (address) return keepOrder(order, address);
+    if (address) return keepChoices(order, supporting, address);
     const location = `/topics/${topicIds.get("seat")}/claims`;
     return new Response(null, { status: 302, headers: { location, ...forget } });
   }

@@ -23,6 +23,12 @@ const changedFileSchema = fileChangeSchema.extend({
     .default("")
     .describe("Names this exact change, so a review mark ends when the file changes again."),
   reviewed: z.boolean().default(false),
+  supporting: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Backs the change without being it, as tests and docs usually do. Who grouped the files decides, and names decide the rest.",
+    ),
 });
 
 const changeGroupSchema = z.object({
@@ -31,7 +37,8 @@ const changeGroupSchema = z.object({
   paths: z.array(repoFileSchema),
 });
 
-const pathsSchema = z.array(repoFileSchema).max(20_000).default([]);
+const manyPathsSchema = z.array(repoFileSchema).max(20_000);
+const pathsSchema = manyPathsSchema.default([]);
 
 const relatedFilesSchema = z.object({
   title: nameSchema.describe("What the change does, such as Extract the rate limit."),
@@ -40,8 +47,14 @@ const relatedFilesSchema = z.object({
   repeats: pathsSchema.describe("The files that only repeat a similar edit."),
 });
 
+const newGroupSchema = relatedFilesSchema.extend({
+  supporting: manyPathsSchema
+    .optional()
+    .describe("The files the apps hide until asked, such as tests. Names decide when it's absent."),
+});
+
 export const setChangeGroupsSchema = z.object({
-  groups: z.array(relatedFilesSchema).min(1).max(200),
+  groups: z.array(newGroupSchema).min(1).max(200),
 });
 
 export const madeGroupsSchema = setChangeGroupsSchema.extend({
@@ -55,7 +68,9 @@ export const groupChangesSchema = z.object({
 });
 
 export const groupingSchema = z.object({
-  groups: z.array(z.object({ title: z.string(), files: z.int().min(0) })),
+  groups: z.array(
+    z.object({ title: z.string(), files: z.int().min(0), supporting: z.int().min(0).default(0) }),
+  ),
   other: z.array(repoFileSchema).describe("Changed files that no group names."),
   ignored: z.array(z.string()).describe("Named files that Git doesn't list as changed."),
   problem: z.enum(checkerProblems).nullable(),
@@ -163,7 +178,7 @@ export const discardedSchema = gitActionSchema.extend({
 export type FileChange = z.infer<typeof fileChangeSchema>;
 export type ChangedFile = z.infer<typeof changedFileSchema>;
 export type ChangeGroup = z.infer<typeof changeGroupSchema>;
-export type RelatedFiles = z.infer<typeof relatedFilesSchema>;
+export type NewGroup = z.infer<typeof newGroupSchema>;
 export type SetChangeGroups = z.infer<typeof setChangeGroupsSchema>;
 export type MadeGroups = z.infer<typeof madeGroupsSchema>;
 export type Grouping = z.infer<typeof groupingSchema>;

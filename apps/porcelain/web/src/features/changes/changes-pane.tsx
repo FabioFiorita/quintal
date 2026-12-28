@@ -15,6 +15,7 @@ import { Notice, Quiet } from "@/ui/notice.tsx";
 import { Segments } from "@/ui/segments.tsx";
 import { StatusMark } from "@/ui/status-mark.tsx";
 import { FileLine } from "./file-line.tsx";
+import { SupportingFiles } from "./supporting-files.tsx";
 import { RelatedGroups } from "./related-groups.tsx";
 import { useReview } from "./use-review.ts";
 
@@ -61,6 +62,7 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
           ]}
         />
       </div>
+      <SupportingFiles review={review} />
       {problem ? (
         <div className="shrink-0 px-4 pt-3 wide:px-5">
           <Notice>
@@ -89,22 +91,14 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
 
 type Review = ReturnType<typeof useReview>;
 
-function Summary({ review: { query, scope, left } }: { review: Review }) {
+function Summary({ review: { inReview: files, scope, left, words } }: { review: Review }) {
   const { t } = useLanguage();
-  const counts = useCounts();
   const { pick } = usePlace();
-  const files = query.data?.files ?? [];
-  const total = (key: "additions" | "deletions") => files.reduce((sum, file) => sum + file[key], 0);
-  const words = left === 0 ? t("changes.allReviewed") : counts.left(left);
-  const progress = t("changes.progress", {
-    done: counts.format(files.length - left),
-    total: counts.format(files.length),
-  });
   return (
     <div className="shrink-0 px-4 pt-4 pb-3 wide:px-5">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p role="status" className="font-heading text-xl font-semibold">
-          {files.length > 0 ? words : null}
+          {files.length > 0 ? words.left : null}
         </p>
         <Segments
           label={t("changes.scope")}
@@ -119,11 +113,11 @@ function Summary({ review: { query, scope, left } }: { review: Review }) {
       {files.length > 0 ? (
         <>
           <div className="mt-3">
-            <Meter value={files.length - left} most={files.length} label={progress} />
+            <Meter value={files.length - left} most={files.length} label={words.progress} />
           </div>
           <p className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-            <span>{progress}</span>
-            <LineCounts additions={total("additions")} deletions={total("deletions")} />
+            <span>{words.progress}</span>
+            <LineCounts {...words.lines} />
             <span className="ml-auto hidden items-center gap-2.5 desk:flex">
               <KeyHint keys={["J", "K"]} label={t("claims.keys.move")} />
               <KeyHint keys={["R"]} label={t("changes.keys.review")} />
@@ -146,7 +140,7 @@ function Files({ review, claims }: { review: Review; claims: readonly Claim[] })
   if (groups.length === 0) {
     const allDone = shown === "left" && !place.find;
     return (
-      <Quiet title={t(allDone ? "changes.allReviewed" : "files.notFound")}>
+      <Quiet title={allDone ? review.words.left : t("files.notFound")}>
         {allDone ? <p className="text-muted-foreground">{t("changes.allReviewed.body")}</p> : null}
       </Quiet>
     );
@@ -175,6 +169,7 @@ function Files({ review, claims }: { review: Review; claims: readonly Claim[] })
             file={line.file}
             selected={line.file.path === open?.path}
             folder={line.group.claimId ? folderOf(line.file.path) : ""}
+            supporting={line.file.supporting && review.supporting > 0}
             onOpen={review.openFile}
             onMark={review.mark}
           />

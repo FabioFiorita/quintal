@@ -66,7 +66,12 @@ const filesOf = (text: string) =>
 
 const files = filesOf(patch).map(({ file, ...rest }) => ({
   ...rest,
-  file: { ...file, fingerprint: file.path, reviewed: false },
+  file: {
+    ...file,
+    fingerprint: file.path,
+    reviewed: false,
+    supporting: file.path.startsWith("test/"),
+  },
 }));
 
 const commitOf = ({ commit, patch: text }: SampleAdditions["earlier"][number]): CommitDetail => ({

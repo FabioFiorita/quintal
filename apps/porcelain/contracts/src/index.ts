@@ -116,7 +116,7 @@ export {
   type FileDiff,
   type Grouping,
   type MadeGroups,
-  type RelatedFiles,
+  type NewGroup,
   type RepoFile,
   type ReviewFiles,
   type ReviewMark,

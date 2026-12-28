@@ -29,6 +29,7 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Evidence**: one recording at full width. Switching between Before and After while it plays keeps the time.
 - **Changes**: Mark reviewed on a file's diff goes to the next one. By change folds files with a similar edit, the
   circle on a group marks all of them, and `topic_not_grouped` starts before anybody pressed Group changes.
+  Supporting files, such as tests, are hidden with their count, and `topic_by_change_supporting` shows them.
 - **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
 
 ## Tablet

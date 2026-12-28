@@ -10,6 +10,7 @@ import { DaemonError } from "../errors.ts";
 import { bytesAt, bytesIn, fingerprintOnDisk, isBinary } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
 import { checkedPath } from "./paths.ts";
+import { supportKind } from "./supporting.ts";
 import { mergeBase, type Workspace } from "./workspace.ts";
 
 export const diffOptions = [
@@ -173,6 +174,7 @@ export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
     [...joinChanges(raw, counts), ...untracked].map(async (file) => ({
       ...file,
       reviewed: false,
+      supporting: supportKind(file.path) !== null,
       fingerprint: await fingerprintOf(
         range.workspace,
         file.path,

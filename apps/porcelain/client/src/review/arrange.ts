@@ -3,6 +3,7 @@ import { matcher } from "@porcelain/contracts/rules";
 
 export const orders = ["claims", "folders", "related"] as const;
 export const shownFiles = ["all", "left"] as const;
+export const supportingChoices = ["hidden", "shown"] as const;
 
 const few = 3;
 
@@ -16,6 +17,7 @@ export interface FileGroup {
   readonly foldKey: string;
   readonly folded: readonly ChangedFile[];
   readonly unfolded: readonly ChangedFile[];
+  readonly supporting: readonly ChangedFile[];
 }
 
 interface Sorted extends Pick<FileGroup, "key" | "title" | "claimId"> {
@@ -60,16 +62,34 @@ function groupsOf({ files, groups, related }: Changes, order: Order): Sorted[] {
   }
 }
 
+export function reviewSet(
+  files: readonly ChangedFile[],
+  choice: (typeof supportingChoices)[number],
+) {
+  const supporting = files.filter((file) => file.supporting).length;
+  const canHide = supporting > 0 && supporting < files.length;
+  const hides = canHide && choice === "hidden";
+  const inReview = hides ? files.filter((file) => !file.supporting) : files;
+  return {
+    supporting: canHide ? supporting : 0,
+    hides,
+    inReview,
+    left: inReview.filter(({ reviewed }) => !reviewed).length,
+  };
+}
+
 export function arrange(
   changes: Changes,
   {
     order,
+    hides,
     shown,
     find,
     open,
     unfolded,
   }: {
     order: Order;
+    hides: boolean;
     shown: (typeof shownFiles)[number];
     find: string;
     open: string | undefined;
@@ -77,13 +97,16 @@ export function arrange(
   },
 ): FileGroup[] {
   const matches = matcher(find);
-  const stays = ({ path, reviewed }: ChangedFile) =>
-    matches(path) && (shown === "all" || !reviewed || path === open);
+  const isWanted = ({ reviewed, supporting }: ChangedFile) =>
+    (shown === "all" || !reviewed) && (find !== "" || !hides || !supporting);
+  const stays = (file: ChangedFile) => matches(file.path) && (file.path === open || isWanted(file));
   return groupsOf(changes, order).flatMap(({ core, repeats = [], summary = "", ...group }) => {
-    const [first, others] = [core.filter(stays), repeats.filter(stays)];
-    const files = [...first, ...others];
+    const files = [...core, ...repeats].filter(stays);
     if (files.length === 0) return [];
     const done = order === "related" && files.every(({ reviewed }) => reviewed);
+    const isApart = ({ supporting }: ChangedFile) => order === "related" && !done && supporting;
+    const isListed = (file: ChangedFile) => stays(file) && !isApart(file);
+    const [first, others] = [core.filter(isListed), repeats.filter(isListed)];
     const folds = others.length > few;
     const folded = done ? files : folds ? others : [];
     const foldKey = `${group.key} ${done}`;
@@ -92,16 +115,17 @@ export function arrange(
       ...group,
       summary,
       files,
-      first: done ? [] : folds ? first : files,
+      first: done ? [] : folds ? first : [...first, ...others],
       foldKey,
       folded,
       unfolded: showsAll ? folded : folded.filter(({ path }) => path === open),
+      supporting: files.filter(isApart),
     };
   });
 }
 
 export const drawn = (groups: readonly FileGroup[]) =>
-  groups.flatMap(({ first, unfolded }) => [...first, ...unfolded]);
+  groups.flatMap(({ first, unfolded, supporting }) => [...first, ...unfolded, ...supporting]);
 
 export function nextToReview(files: readonly ChangedFile[], path: string) {
   const at = files.findIndex((file) => file.path === path);

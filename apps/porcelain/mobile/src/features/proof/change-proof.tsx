@@ -3,7 +3,6 @@ import { useLanguage } from "../../language.ts";
 import { Bar, Button, Even, Note, Quiet, View, Words } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
-import { useCounts } from "../counts.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
@@ -66,7 +65,6 @@ function ReviewBar({
   reviewed: boolean;
 }) {
   const { t } = useLanguage();
-  const counts = useCounts();
   const { choose, back, beside } = usePlace();
   const next = review.nextAfter(path);
   const go = () => {
@@ -88,7 +86,7 @@ function ReviewBar({
         </Note>
       ) : null}
       <Words size="small" tone="quiet" center>
-        {review.left === 0 ? t("changes.allReviewed") : counts.left(review.left)}
+        {review.words.left}
       </Words>
       <Even>
         <Button

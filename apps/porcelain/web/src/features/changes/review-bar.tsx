@@ -9,7 +9,7 @@ import { Notice } from "@/ui/notice.tsx";
 import type { useReview } from "./use-review.ts";
 
 export function ReviewBar({
-  review: { open, left, problem, previous, next, toggle },
+  review: { open, left, words, problem, previous, next, toggle },
 }: {
   review: ReturnType<typeof useReview>;
 }) {
@@ -33,7 +33,7 @@ export function ReviewBar({
           <ChevronRightIcon />
         </IconButton>
         <p className="flex-1 pl-2 text-muted-foreground tabular-nums">
-          {left === 0 ? t("changes.allReviewed") : counts.leftHere(left)}
+          {left === 0 ? words.left : counts.leftHere(left)}
         </p>
         <Button variant={reviewed ? "outline" : "default"} onClick={toggle}>
           <CheckIcon aria-hidden="true" />

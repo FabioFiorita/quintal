@@ -7,7 +7,7 @@ export interface Ready {
   readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
-  readonly organize: (order: "claims" | "related") => void;
+  readonly organize: (order: "claims" | "related", supporting?: "hidden" | "shown") => void;
 }
 
 const review = "Review";
@@ -90,7 +90,7 @@ export const startingPoints = {
   changes: {
     group: code,
     label: "Changes",
-    look: "The diff, grouped by claim.",
+    look: "The diff, grouped by claim, with a test and a README hidden.",
     open: async ({ at }) => at("seat", "changes?path=src/checkout/checkout.ts"),
   },
   not_grouped: {
@@ -105,9 +105,18 @@ export const startingPoints = {
   by_change: {
     group: code,
     label: "By change",
-    look: "Two changes and one other file. The shared limit comes first, and 14 desks that call it are folded.",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and 4 supporting files are hidden.",
     open: async ({ at, organize }) => {
       organize("related");
+      return at("limit", "changes?path=src/common/limit.ts");
+    },
+  },
+  by_change_supporting: {
+    group: code,
+    label: "By change, with supporting files",
+    look: "The same changes with their test, guide and workflow, then the one file no group explains.",
+    open: async ({ at, organize }) => {
+      organize("related", "shown");
       return at("limit", "changes?path=src/common/limit.ts");
     },
   },
