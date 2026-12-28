@@ -6,6 +6,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { nextPosition } from "../claims/claims.ts";
+import { keepEvidence } from "../media/keep.ts";
 import { mediaTypeOf } from "../media/serve.ts";
 
 const played = /^(?:image|video)\//;
@@ -28,15 +29,18 @@ const pathsOf = ({ before, after }: NewEvidence) =>
     .filter((path) => path !== undefined);
 
 export async function addEvidence(
-  { store }: DaemonContext,
+  context: DaemonContext,
   topicId: string,
   added: readonly NewEvidence[],
 ) {
+  const { store } = context;
   store.topic(topicId);
   for (const path of added.flatMap(pathsOf)) await checkMedia(path);
+  const kept: NewEvidence[] = [];
+  for (const item of added) kept.push(await keepEvidence(context, topicId, item));
   store.changeTopic(topicId, () => {
     let position = nextPosition(store.evidence.list(topicId));
-    for (const { id = randomUUID(), sortOrder, ...evidence } of added) {
+    for (const { id = randomUUID(), sortOrder, ...evidence } of kept) {
       const order = sortOrder ?? store.evidence.find(topicId, id)?.sortOrder ?? position++;
       store.evidence.save(topicId, id, order, { ...evidence, id, topicId, sortOrder: order });
     }

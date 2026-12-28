@@ -101,6 +101,12 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
   madeBy: z.enum(checkers).nullable().describe("Null when the builder sent them."),
 });
 
+export const reviewedRangeSchema = madeGroupsSchema.pick({ baseSha: true, headSha: true }).extend({
+  merged: z
+    .boolean()
+    .describe("True once the change is in its base. The review then stays on these commits."),
+});
+
 export const groupChangesSchema = z.object({
   again: z.boolean().default(false).describe("Replaces groups that are already up to date."),
 });
@@ -224,6 +230,7 @@ export type ChangeGroup = z.infer<typeof changeGroupSchema>;
 export type NewGroup = z.infer<typeof newGroupSchema>;
 export type SetChangeGroups = z.infer<typeof setChangeGroupsSchema>;
 export type MadeGroups = z.infer<typeof madeGroupsSchema>;
+export type ReviewedRange = z.infer<typeof reviewedRangeSchema>;
 export type Grouping = z.infer<typeof groupingSchema>;
 export type ChangeScope = z.infer<typeof changeScopeSchema>;
 export type Changes = z.infer<typeof changesSchema>;

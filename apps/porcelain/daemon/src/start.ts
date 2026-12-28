@@ -13,6 +13,7 @@ import {
 import type { DaemonContext } from "./context.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
+import { keepShown } from "./features/media/keep.ts";
 import { createEventHub } from "./features/live/events.ts";
 import { createCloud } from "./features/sync/cloud.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
@@ -48,10 +49,12 @@ export async function startDaemon(
     deliver: deliverToAgent,
     cloud: cloud && createCloud(cloud),
     token,
+    mediaDir: join(dataDir, "media"),
     now,
     machine: { name: machineName(), home: homedir() },
     ...replaced,
   };
+  for (const { id } of store.topics()) await keepShown(context, id);
   const app = createDaemonApp();
   const listening = Promise.withResolvers<number>();
   const webApp = webAppFolder();
@@ -67,10 +70,9 @@ export async function startDaemon(
 
   const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${openPort}`;
   rememberAddress(dataDir, url);
-  for (const { id, status, worktreePath } of store.topics()) {
-    if (status === "closed") continue;
-    await heads.follow(id, worktreePath);
-    await lastKnownHead(context, id);
+  for (const { id, status } of store.topics()) {
+    const { worktreePath } = await lastKnownHead(context, id);
+    if (status !== "closed") await heads.follow(id, worktreePath);
   }
 
   function stop() {

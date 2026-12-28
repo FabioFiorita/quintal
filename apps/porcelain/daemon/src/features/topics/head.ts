@@ -3,6 +3,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { commitOf, git, nulSeparated } from "../../git/git.ts";
 import { standingOf } from "../../git/workspace.ts";
+import { knownRange, saveRange, settleRange } from "./range.ts";
 
 const canGoStale = ({ status }: Claim) => status === "proven" || status === "doubt";
 
@@ -40,22 +41,32 @@ const approvedAt = ({ decision }: Claim) =>
 export async function refreshHead(context: DaemonContext, topicId: string): Promise<Topic> {
   const { store } = context;
   const topic = store.topic(topicId);
+  if (knownRange(context, topicId)?.merged) return topic;
   const project = store.project(topic.projectId);
   const claims = store.claims.list(topicId);
-  const standing = await standingOf(project, topic, topic.headSha);
+  const live = await standingOf(project, topic, topic.headSha);
+  const range = await settleRange(context, project, topic, live.headSha);
+  const standing = range?.merged
+    ? { worktreePath: null, checkedOutBranch: null, headSha: range.headSha }
+    : live;
   const outrun = (lookedAt: typeof checkedAt | typeof approvedAt) =>
     claimsOutrun(project.repoPath, claims, standing.headSha, lookedAt);
   const [stale, outdated] = await Promise.all([outrun(checkedAt), outrun(approvedAt)]);
   const known = store.topic(topicId);
+  if (knownRange(context, topicId)?.merged) return known;
   if (
+    !range?.merged &&
+    known.worktreePath === standing.worktreePath &&
     known.headSha === standing.headSha &&
     known.checkedOutBranch === standing.checkedOutBranch &&
     stale.length === 0 &&
     outdated.length === 0
   ) {
+    if (range) saveRange(context, topicId, range);
     return known;
   }
   return store.changeTopic(topicId, () => {
+    if (range) saveRange(context, topicId, range);
     for (const { id, checkedHeadSha } of stale) {
       const claim = store.claims.find(topicId, id);
       if (claim && canGoStale(claim) && claim.checkedHeadSha === checkedHeadSha) {

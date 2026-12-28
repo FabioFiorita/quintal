@@ -1,13 +1,19 @@
 import type { Changes, ChangeScope, ReviewFiles, Topic, WriteFile } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { commit, discard, pull, push } from "../../git/actions.ts";
-import { changedFiles, fileDiff, rangeOf } from "../../git/changes.ts";
+import { changedFiles, fileDiff } from "../../git/changes.ts";
 import { readText, treePaths, writeText } from "../../git/files.ts";
 import { commitDetail, commitLog } from "../../git/log.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
 import { lastKnownHead, refreshHead } from "../topics/head.ts";
 import { groupChanges } from "./groups.ts";
-import { sortedChanges } from "./related.ts";
+import { sortedChanges, topicRange } from "./related.ts";
+
+async function rangeIn(context: DaemonContext, topicId: string, scope: ChangeScope) {
+  const { topic, workspace } = await placeOf(context, topicId);
+  if (scope === "topic") return { topic, range: await topicRange(context, topic) };
+  return { topic, range: { workspace, baseSha: topic.headSha, headSha: topic.headSha } };
+}
 
 async function placeOf(context: DaemonContext, topicId: string) {
   const topic = await lastKnownHead(context, topicId);
@@ -19,8 +25,7 @@ export async function changesOf(
   topicId: string,
   scope: ChangeScope,
 ): Promise<Changes> {
-  const { topic, workspace } = await placeOf(context, topicId);
-  const range = await rangeOf(workspace, topic, scope);
+  const { topic, range } = await rangeIn(context, topicId, scope);
   const marks = new Map(
     context.store.reviewed
       .list(topicId)
@@ -56,8 +61,7 @@ export async function fileDiffOf(
   scope: ChangeScope,
   path: string,
 ) {
-  const { topic, workspace } = await placeOf(context, topicId);
-  return fileDiff(await rangeOf(workspace, topic, scope), path);
+  return fileDiff((await rangeIn(context, topicId, scope)).range, path);
 }
 
 export async function treeOf(context: DaemonContext, topicId: string) {

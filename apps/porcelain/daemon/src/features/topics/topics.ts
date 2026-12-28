@@ -10,6 +10,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
 import { lastKnownHead } from "./head.ts";
+import { knownRange, reopened } from "./range.ts";
 
 export function listedTopics({ store }: DaemonContext): ListedTopic[] {
   return store.topics().map((topic) => {
@@ -20,27 +21,35 @@ export function listedTopics({ store }: DaemonContext): ListedTopic[] {
 }
 
 export async function saveTopic(
-  { store, heads, now }: DaemonContext,
+  context: DaemonContext,
   { projectId, slug, worktreePath, branch, ...changes }: SaveTopic,
 ): Promise<Topic> {
+  const { store, heads, now } = context;
   const project = store.project(projectId);
   const known = store.topicWithSlug(projectId, slug);
   if (!known && changes.title === undefined) {
     throw new DaemonError("invalid_input", "A new topic needs a title.");
   }
+  const isElsewhere = worktreePath !== undefined || branch !== undefined;
   const place =
-    known && worktreePath === undefined && branch === undefined
+    known && !isElsewhere
       ? { worktreePath: known.worktreePath, branch: known.branch }
       : await findWorkspace(project, { worktreePath, branch });
   const standing = await standingOf(project, place, known?.headSha);
   const baseRef = changes.baseRef ?? known?.baseRef ?? project.defaultBranch;
-  await resolveRef(place.worktreePath ?? project.repoPath, baseRef);
+  const range = known && knownRange(context, known.id);
+  const lastBase = baseRef === known?.baseRef ? range?.baseSha : undefined;
+  const baseSha = await resolveRef(project.repoPath, baseRef, lastBase);
+  const stays =
+    known !== undefined &&
+    range?.merged === true &&
+    !(isElsewhere && (await reopened(context, project, known, baseSha, standing.headSha)));
 
   const saved = { ...changes, ...place, ...standing, baseRef };
   const current = store.topicWithSlug(projectId, slug);
   const at = now();
   const topic = current
-    ? store.changeTopic(current.id, () => saved)
+    ? store.changeTopic(current.id, () => (stays ? { ...changes, baseRef } : saved))
     : store.addTopic({
         title: slug,
         summary: "",
@@ -57,8 +66,9 @@ export async function saveTopic(
         createdAt: at,
         updatedAt: at,
       });
-  await heads.follow(topic.id, topic.status === "closed" ? null : topic.worktreePath);
-  return topic;
+  const read = await lastKnownHead(context, topic.id);
+  await heads.follow(topic.id, topic.status === "closed" ? null : read.worktreePath);
+  return read;
 }
 
 export async function topicDetail(context: DaemonContext, topicId: string): Promise<TopicDetail> {

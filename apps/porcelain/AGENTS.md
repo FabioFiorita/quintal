@@ -96,6 +96,16 @@ decides claim by claim, and the decisions go back to the agent that built the ch
 - **It's named Porcelain 2**, with its own bundle id and link scheme, so it sits beside the first Porcelain until that
   one retires. It has no updater yet.
 
+- **A merged review stays as the person left it.** Git alone says that a change was merged: its base or the project's
+  default branch has its commits, or has a squash commit whose title ends in the pull request's number.
+  [range.ts](daemon/src/features/topics/range.ts) then fixes the review on its own commits and it stops following the
+  branch, until an agent sends the topic again with new commits. A rebase merge can't be recognized, so that review stays
+  complete only while nobody adds commits to its branch.
+- **What a review shows is held from the start**, because a branch and its folder can go before the daemon sees the
+  merge. A ref under `refs/porcelain-v2/` keeps the commits in the repository, where the first Porcelain owns
+  `refs/porcelain/`. Pictures, videos and pages are [copied](daemon/src/features/media/keep.ts) to `media` in the data
+  folder when they are sent, so a file that is changed later has to be sent again.
+
 ## Traps
 
 - The first Porcelain still runs from `~/.porcelain`. Never read or write there. This one keeps its data in

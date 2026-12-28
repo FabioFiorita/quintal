@@ -13,6 +13,7 @@ export interface DaemonContext {
   deliver: Deliver;
   cloud: Cloud | null;
   token: string;
+  mediaDir: string;
   machine: { name: string; home: string };
   now: () => string;
 }
