@@ -369,6 +369,16 @@ function answerFor(prompt: string) {
   };
 }
 
+export const comments = {
+  answered: "Why did you replace this line?",
+  answer:
+    "`console.log` wrote plain text. `log` writes one line of JSON, so an alert can read the route.",
+  fails: "Can this log how long the answer took?",
+  settled: "Please keep the status in the log.",
+};
+
+const failedOnce = new Set<string>();
+
 export const agents = {
   askChecker: async ({ prompt, schema }) => {
     const answer = answerFor(prompt);
@@ -376,5 +386,9 @@ export const agents = {
       ? { checkedBy: "claude", value: schema.parse(answer), problem: null }
       : { checkedBy: null, value: null, problem: "checker_unavailable" };
   },
-  deliver: async () => ({ status: "delivered" }),
+  deliver: async (_target, text) => {
+    const fails = text.includes(comments.fails) && !failedOnce.has(text);
+    failedOnce.add(text);
+    return { status: fails ? "failed" : "delivered" };
+  },
 } satisfies Replacements;

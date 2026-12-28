@@ -62,6 +62,7 @@ export function useReview() {
 
   return {
     ...made,
+    changed: all,
     query,
     scope,
     order,

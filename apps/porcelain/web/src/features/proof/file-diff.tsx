@@ -6,8 +6,9 @@ import { Loaded } from "@/features/loaded.tsx";
 import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import { useLineComments } from "@/features/comments/line-comments.tsx";
 import type { CitedLines } from "@/ui/code/citation.tsx";
-import { DiffView, type DiffLayout } from "@/ui/code/diff-view.tsx";
+import { DiffView, type DiffLayout, type LineNotes } from "@/ui/code/diff-view.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Segments } from "@/ui/segments.tsx";
@@ -54,7 +55,13 @@ export function FileDiff({
       {(diff) => {
         const shown = patchedFile(path, diff);
         return "patched" in shown ? (
-          <Hunks patched={shown.patched} cited={cited} />
+          <CommentedHunks
+            key={path}
+            patched={shown.patched}
+            oldPath={diff.file.oldPath}
+            scope={scope}
+            cited={cited}
+          />
         ) : (
           <Quiet title={t(shown.unshown)} />
         );
@@ -63,7 +70,22 @@ export function FileDiff({
   );
 }
 
-export function Hunks({ patched, cited }: { patched: Patched; cited?: CitedLines | undefined }) {
+interface HunksProps {
+  patched: Patched;
+  cited?: CitedLines | undefined;
+}
+
+function CommentedHunks({
+  patched,
+  oldPath,
+  scope,
+  cited,
+}: HunksProps & { oldPath: string | null; scope: ChangeScope }) {
+  const notes = useLineComments(patched, oldPath, scope);
+  return <Hunks patched={patched} cited={cited} notes={notes} />;
+}
+
+export function Hunks({ patched, cited, notes }: HunksProps & { notes?: LineNotes }) {
   const { t } = useLanguage();
   const { unmodified } = useCounts();
   const { layout } = useLayout();
@@ -79,6 +101,7 @@ export function Hunks({ patched, cited }: { patched: Patched; cited?: CitedLines
       layout={layout}
       cited={cited}
       gapLabel={unmodified}
+      notes={notes}
     />
   );
 }

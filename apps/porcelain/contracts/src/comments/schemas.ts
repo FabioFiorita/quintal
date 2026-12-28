@@ -54,6 +54,10 @@ export const commentSchema = z.object({
   headSha: commitShaSchema.describe("The topic's head when the comment was written."),
   messages: z.array(commentMessageSchema),
   done: z.boolean(),
+  doneBy: z
+    .enum(commentWriters)
+    .optional()
+    .describe("Only the person's word settles a comment. The agent's still waits to be read."),
   createdAt: timestampSchema,
 });
 

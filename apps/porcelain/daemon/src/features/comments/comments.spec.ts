@@ -96,7 +96,8 @@ test("an answer comes back, and a follow-up reaches the agent with what was said
     "  Reviewer: Why 3?\n  You: The API allows 3.\n  Reviewer: Then say so.",
   );
   await reply(comment, { done: true });
-  expect(store.comments.find(id, comment.id)).toMatchObject({ done: true });
+  expect(store.comments.find(id, comment.id)).toMatchObject({ done: true, doneBy: "agent" });
+  expect(await change(comment, { done: true })).toMatchObject({ done: true, doneBy: "person" });
 });
 
 test("an answer that arrives while the message is still being sent is kept", async () => {

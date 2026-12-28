@@ -41,7 +41,7 @@ export function ReviewBar({ review }: { review: Review }) {
         <p className="grow pl-2 whitespace-nowrap text-muted-foreground tabular-nums">
           {left === 0 ? words.left : counts.leftHere(left)}
         </p>
-        <div className="ml-auto flex gap-2 max-wide:w-full max-wide:*:flex-1">
+        <div className="ml-auto flex gap-2 max-wide:w-full max-wide:flex-wrap max-wide:*:grow">
           <Button variant={reviewed || marksGroup ? "outline" : "default"} onClick={toggle}>
             {t(reviewed ? "changes.unmark" : "changes.mark")}
             <Key>R</Key>

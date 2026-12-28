@@ -1,4 +1,5 @@
 import type {
+  AddComment,
   AskHistory,
   Changes,
   ChangeScope,
@@ -168,6 +169,44 @@ export const useSend = change((client, topicId: string) => ({
   mutationFn: (message: SendToAgent) => client.send(topicId, message),
   onSettled: refresh(keys.topic(topicId)),
 }));
+
+const refreshComments = (topicId: string) =>
+  refresh([...keys.topic(topicId), "detail"], [...keys.topic(topicId), "deliveries"]);
+
+export interface WrittenComment extends AddComment {
+  readonly commentId?: string | undefined;
+}
+
+export const useWriteComment = change((client, topicId: string) => ({
+  mutationFn: ({ commentId, target, body }: WrittenComment) =>
+    commentId === undefined
+      ? client.addComment(topicId, { target, body })
+      : client.changeComment(topicId, commentId, { body }),
+  onSettled: refreshComments(topicId),
+}));
+
+export const useSettleComment = change((client, topicId: string) => ({
+  mutationFn: ({ commentId, done }: { commentId: string; done: boolean }) =>
+    client.changeComment(topicId, commentId, { done }),
+  onSettled: refreshComments(topicId),
+}));
+
+const sendingComment = (topicId: string) => ["send comment", topicId] as const;
+
+export const useSendComment = change((client, topicId: string) => ({
+  mutationKey: sendingComment(topicId),
+  mutationFn: (commentId: string) => client.send(topicId, { commentIds: [commentId], message: "" }),
+  onSettled: refreshComments(topicId),
+}));
+
+export function useCommentsBeingSent(topicId: string): ReadonlySet<string> {
+  return new Set(
+    useMutationState({
+      filters: { mutationKey: sendingComment(topicId), status: "pending" },
+      select: ({ state }) => state.variables as string,
+    }),
+  );
+}
 
 const asking = (topicId: string) => ["ask", topicId] as const;
 

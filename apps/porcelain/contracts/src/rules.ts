@@ -13,6 +13,7 @@ export {
   type Hunk,
   type Section,
   type Span,
+  type SplitRow,
 } from "./git/patch.pure.ts";
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
 export { machineAddress, readLink } from "./link.pure.ts";

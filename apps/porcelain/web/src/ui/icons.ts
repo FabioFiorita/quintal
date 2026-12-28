@@ -28,6 +28,7 @@ export {
   ListFilterIcon,
   LockIcon,
   MenuIcon,
+  MessageSquareIcon as MessageIcon,
   MonitorIcon,
   MoonIcon,
   PanelLeftIcon,

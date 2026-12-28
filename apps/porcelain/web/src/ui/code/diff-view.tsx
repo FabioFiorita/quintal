@@ -8,10 +8,13 @@ import {
   type Hunk,
   type MediaSide,
   type Span,
+  type SplitRow,
   type Token,
 } from "@porcelain/contracts/rules";
-import { Fragment, useState } from "react";
+import { cn } from "cn";
+import { Fragment, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { center } from "../reveal.ts";
+import type { Choosing } from "./choose-lines.ts";
 import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
 import { CodeLine, type LineTone } from "./line.tsx";
 import { HalfScrollbars, Halves, SideScroll } from "./side-scroll.tsx";
@@ -22,6 +25,14 @@ type Lines = readonly (readonly Token[])[] | null;
 
 const around = 3;
 
+export interface LineNotes {
+  readonly choosing: Choosing;
+  readonly canChoose: (row: DiffRow) => boolean;
+  readonly label: (line: number) => string;
+  readonly shown: readonly Span[];
+  readonly under: (row: DiffRow) => ReactNode;
+}
+
 export function DiffView({
   hunks,
   after,
@@ -30,6 +41,7 @@ export function DiffView({
   layout,
   cited,
   gapLabel,
+  notes,
 }: {
   hunks: readonly Hunk[];
   after: string | null;
@@ -38,12 +50,16 @@ export function DiffView({
   layout: DiffLayout;
   cited?: CitedLines | undefined;
   gapLabel: (lines: number) => string;
+  notes?: LineNotes | undefined;
 }) {
   const [opened, setOpened] = useState<readonly Span[]>([]);
-  const revealed = cited
-    ? [...opened, { from: cited.startLine - around, to: cited.endLine + around }]
-    : opened;
+  const revealed = [
+    ...opened,
+    ...(cited ? [{ from: cited.startLine - around, to: cited.endLine + around }] : []),
+    ...(notes?.shown.map(({ from, to }) => ({ from: from - around, to: to + around })) ?? []),
+  ];
   const sections = sectionsOf(hunks, after === null ? null : linesOf(after), revealed);
+  const firstRows = sections.find((section) => section.kind === "rows");
   const code = sections.map((section) =>
     section.kind === "gap" ? (
       <button
@@ -63,15 +79,25 @@ export function DiffView({
         cited={cited}
         beforeTokens={beforeTokens}
         afterTokens={afterTokens}
+        notes={notes}
+        reachable={section === firstRows}
       />
     ),
   );
-  if (layout === "unified") return <div className="pb-6">{code}</div>;
   return (
-    <SideScroll columns={longestLine(sections)}>
-      {code}
-      <HalfScrollbars />
-    </SideScroll>
+    <div
+      data-diff=""
+      className={cn(layout === "unified" && "pb-6", notes?.choosing.dragging && "select-none")}
+    >
+      {layout === "unified" ? (
+        code
+      ) : (
+        <SideScroll columns={longestLine(sections)}>
+          {code}
+          <HalfScrollbars />
+        </SideScroll>
+      )}
+    </div>
   );
 }
 
@@ -81,9 +107,28 @@ interface RowsProps {
   cited: CitedLines | undefined;
   beforeTokens: Lines;
   afterTokens: Lines;
+  notes: LineNotes | undefined;
+  reachable: boolean;
 }
 
-function Rows({ rows, layout, cited, beforeTokens, afterTokens }: RowsProps) {
+const isChosen = ({ choosing: { chosen } }: LineNotes, row: DiffRow) => {
+  const line = chosen && row[chosen.side];
+  return Boolean(line && line >= chosen.startLine && line <= chosen.endLine);
+};
+
+function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable }: RowsProps) {
+  const choiceOf = (row: DiffRow, number: number | null) => {
+    if (!notes?.canChoose(row) || number === null) return undefined;
+    const { choosing, label } = notes;
+    return {
+      label: label(number),
+      chosen: isChosen(notes, row),
+      reachable: reachable && row === rows[0],
+      onPress: (event: PointerEvent) => choosing.press(row, event),
+      onClick: (event: MouseEvent) => choosing.click(row, event),
+      onPass: () => choosing.pass(row),
+    };
+  };
   const line = (row: DiffRow | undefined, side: MediaSide) => {
     if (!row) return <CodeLine number={null} text="" tone="empty" change="same" scrolls />;
     const number = side === "before" ? row.before : row.after;
@@ -98,22 +143,28 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens }: RowsProps) {
         change={row.kind}
         tone={highlighted && cited ? cited.tone : (row.kind satisfies LineTone)}
         scrolls={layout === "split"}
+        choice={choiceOf(row, number)}
         lineRef={side === "after" && cited?.startLine === row.after ? center : undefined}
       />
     );
   };
-  const note = (row: DiffRow | undefined) =>
-    cited && row && row.after === cited.endLine ? <CitationNote {...cited} /> : null;
+  const citedAt = (row: DiffRow | undefined) =>
+    cited !== undefined && row !== undefined && row.after === cited.endLine;
+  const under = (row: DiffRow | undefined) => (row && notes ? notes.under(row) : null);
   if (layout === "unified") {
     return rows.map((row) => (
       <Fragment key={`${row.before} ${row.after}`}>
         {line(row, row.kind === "removed" ? "before" : "after")}
-        {note(row)}
+        {cited && citedAt(row) ? <CitationNote {...cited} /> : null}
+        {under(row)}
       </Fragment>
     ));
   }
-  return splitAfter(sideBySide(rows), cited?.endLine).map((pairs) => {
+  const ends = ([left, right]: SplitRow) =>
+    citedAt(right) || Boolean(under(left)) || Boolean(under(right));
+  return splitAfter(sideBySide(rows), ends).map((pairs) => {
     const [first] = pairs;
+    const [left, right] = pairs.at(-1) ?? [];
     return (
       <Fragment key={`${first?.[0]?.before} ${first?.[1]?.after}`}>
         <Halves
@@ -124,7 +175,9 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens }: RowsProps) {
             <Fragment key={at}>{line(right, "after")}</Fragment>
           ))}
         />
-        {note(pairs.at(-1)?.[1])}
+        {cited && citedAt(right) ? <CitationNote {...cited} /> : null}
+        {left === right ? null : under(left)}
+        {under(right)}
       </Fragment>
     );
   });

@@ -11,6 +11,7 @@ const line = z.coerce.number().int().min(1).optional().catch(undefined);
 export const placeSchema = z.object({
   briefing: z.enum(["open", "behind"]).optional().catch(undefined),
   claim: text,
+  comment: text,
   cite: line,
   reply: z.enum(decisionChoices).exclude(["approve"]).optional().catch(undefined),
   evidence: text,
@@ -53,7 +54,13 @@ export function usePlace() {
     show: (next: Place) => void navigate({ search: { ...kept, ...next, proof: "open" } }),
     pick: (next: Place) => void navigate({ search: { ...kept, ...next }, replace: true }),
     closeProof: () => {
-      const { proof: _proof, claim: _claim, evidence: _evidence, ...rest } = place;
+      const {
+        proof: _proof,
+        claim: _claim,
+        evidence: _evidence,
+        comment: _comment,
+        ...rest
+      } = place;
       void navigate({ search: rest, replace: true });
     },
   };

@@ -93,6 +93,12 @@ export const startingPoints = {
     look: "Its diff, with the claim that cites it marked on the lines.",
     open: async ({ at }) => at("seat", "review?path=src/checkout/checkout.ts"),
   },
+  comments: {
+    group: review,
+    label: "Comments on lines",
+    look: "An answer under a removed line, a settled comment folded to one row, and one that didn't reach the agent. Try again delivers it. Press a line number to write one.",
+    open: async ({ at }) => at("limit", "review?path=src/answer.ts&proof=open"),
+  },
   by_folder: {
     group: review,
     label: "By folder",

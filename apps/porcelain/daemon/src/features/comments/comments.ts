@@ -4,6 +4,7 @@ import {
   type AddComment,
   type ChangeComment,
   type Comment,
+  type CommentMessage,
   type CommentTarget,
   type ReplyToComment,
   type Topic,
@@ -100,6 +101,11 @@ function changeOne(
   return changed;
 }
 
+const settled = (done: boolean, by: CommentMessage["by"]) => ({
+  done,
+  doneBy: done ? by : undefined,
+});
+
 export function changeComment(
   context: DaemonContext,
   topicId: string,
@@ -107,11 +113,12 @@ export function changeComment(
   { body, done }: ChangeComment,
 ) {
   return changeOne(context, topicId, commentId, (comment) => {
-    if (body === undefined) return { ...comment, done: done ?? comment.done };
+    if (body === undefined)
+      return done === undefined ? comment : { ...comment, ...settled(done, "person") };
     const last = comment.messages.at(-1);
     const kept = last && notReceived(last) ? comment.messages.slice(0, -1) : comment.messages;
     const written = { by: "person" as const, body, writtenAt: context.now() };
-    return { ...comment, done: done ?? false, messages: [...kept, written] };
+    return { ...comment, ...settled(done ?? false, "person"), messages: [...kept, written] };
   });
 }
 
@@ -125,7 +132,11 @@ export function replyToComment(
   return changeOne(context, topicId, commentId, (comment) => {
     const { messages } = received(comment, at);
     const reply = { by: "agent" as const, body, writtenAt: at };
-    return { ...comment, done, messages: body === "" ? messages : [...messages, reply] };
+    return {
+      ...comment,
+      ...settled(done, "agent"),
+      messages: body === "" ? messages : [...messages, reply],
+    };
   });
 }
 
