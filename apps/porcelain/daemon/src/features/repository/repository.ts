@@ -1,9 +1,9 @@
-import type { Changes, ChangeScope, ReviewFiles, Topic, WriteFile } from "@porcelain/contracts";
+import type { Changes, ChangeScope, ReviewFiles } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
-import { commit, discard, pull, push } from "../../git/actions.ts";
 import { changedFiles, fileDiff } from "../../git/changes.ts";
-import { readText, treePaths, writeText } from "../../git/files.ts";
-import { commitDetail, commitLog } from "../../git/log.ts";
+import { readText, treePaths } from "../../git/files.ts";
+import { commitDetail } from "../../git/log.ts";
+import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
 import { lastKnownHead, refreshHead } from "../topics/head.ts";
 import { groupChanges } from "./groups.ts";
@@ -73,52 +73,20 @@ export async function fileOf(context: DaemonContext, topicId: string, path: stri
   return readText((await placeOf(context, topicId)).workspace, path);
 }
 
-export async function editFile(context: DaemonContext, topicId: string, file: WriteFile) {
-  const written = await writeText(await editableRoot(context.store.topic(topicId)), file);
-  context.store.changeTopic(topicId, () => {});
-  return written;
-}
-
-export async function logOf(
-  context: DaemonContext,
-  topicId: string,
-  page: { limit: number; skip: number },
-) {
-  const { topic, workspace } = await placeOf(context, topicId);
-  return commitLog(workspace.root, topic.headSha, page);
-}
-
 export async function commitOfTopic(context: DaemonContext, topicId: string, sha: string) {
   return commitDetail((await placeOf(context, topicId)).workspace.root, sha);
 }
 
-async function act(
-  context: DaemonContext,
-  topicId: string,
-  action: (root: string, branch: Topic["branch"]) => Promise<void>,
-) {
+export async function pullOf(context: DaemonContext, topicId: string) {
+  const { topic, workspace } = await placeOf(context, topicId);
+  if (topic.worktreePath === null || workspace.commit !== null) return { waiting: false };
+  return { waiting: await waitsOnOrigin(topic.worktreePath, topic) };
+}
+
+export async function pullTopic(context: DaemonContext, topicId: string) {
   const topic = context.store.topic(topicId);
-  await action(await editableRoot(topic), topic.branch);
+  await pull(await editableRoot(topic), topic.branch);
   await refreshHead(context, topicId);
   const { headSha } = context.store.changeTopic(topicId, () => {});
   return { headSha };
-}
-
-export const pullTopic = (context: DaemonContext, topicId: string) => act(context, topicId, pull);
-
-export const pushTopic = (context: DaemonContext, topicId: string) => act(context, topicId, push);
-
-export const commitTopic = (
-  context: DaemonContext,
-  topicId: string,
-  message: string,
-  paths: readonly string[] | undefined,
-) => act(context, topicId, (root) => commit(root, message, paths));
-
-export async function discardIn(context: DaemonContext, topicId: string, paths: readonly string[]) {
-  const root = await editableRoot(context.store.topic(topicId));
-  const { headSha } = await refreshHead(context, topicId);
-  const discarded = await discard(root, headSha, paths);
-  context.store.changeTopic(topicId, () => {});
-  return { headSha, discarded };
 }

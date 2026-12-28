@@ -4,7 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   commentSchema,
-  historyAnswerSchema,
   projectSchema,
   topicDetailSchema,
   topicSchema,
@@ -18,11 +17,12 @@ import {
   harborMain,
   legendCommits,
   limitCommits,
+  mapsAhead,
   mapsCommits,
   mapsMain,
   reminderCommits,
   searchCommits,
-  smallMain,
+  tideCommits,
   tideMain,
   seatCommits,
   seatReword,
@@ -115,9 +115,16 @@ function repository(root: string) {
   };
   const switchAway = (folder: string, name: string) =>
     git(folder, "switch", "--quiet", "--create", name);
+  const pushAhead = (folder: string, commits: readonly Commit[]) => {
+    git(root, "init", "--quiet", "--bare", `${root}.git`);
+    git(root, "remote", "add", "origin", `${root}.git`);
+    commit(folder, commits);
+    git(folder, "push", "--quiet", "origin", "HEAD");
+    git(folder, "reset", "--quiet", "--hard", `HEAD~${commits.length}`);
+  };
   mkdirSync(root, { recursive: true });
   git(root, "init", "--quiet", "--initial-branch=main");
-  return { root, write, commit, worktree, switchAway };
+  return { root, write, commit, worktree, switchAway, pushAhead };
 }
 
 const keepOrder = (order: string, address: string) =>
@@ -129,8 +136,6 @@ const keepOrder = (order: string, address: string) =>
     { headers: { "content-type": "text/html" } },
   );
 
-const nearby = ["Ferry Signs", "Lighthouse Log", "Pier Cafe", "Tide Tables"];
-
 export async function startWorld({
   folder,
   port,
@@ -141,30 +146,26 @@ export async function startWorld({
   fresh?: boolean;
 }) {
   const topicIds = new Map<string, string>();
-  let answerId = "";
-  let projectId = "";
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    { ...agents, page: startPage, machine: { name: "Studio", home: folder } },
+    { ...agents, page: startPage, machine: { name: "Studio" } },
   );
 
   async function startPage(request: Request) {
     const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
     if (name === "world") {
-      return Response.json({ token, topics: Object.fromEntries(topicIds), answerId, projectId });
+      return Response.json({ token, topics: Object.fromEntries(topicIds) });
     }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
     let order = "related";
     const address = await point.open?.({
-      answerId,
       organize: (next) => {
         order = next;
       },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
       page: (path) => `${path}#token=${token}`,
-      projectId,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
     if (address) return keepOrder(order, address);
@@ -215,13 +216,18 @@ export async function startWorld({
     })),
   });
 
-  const folderOf = (name: string) => join(folder, "code", name.toLowerCase().replace(" ", "-"));
-  for (const name of nearby) {
-    const { root, commit } = repository(folderOf(name));
-    commit(root, name === "Tide Tables" ? tideMain : smallMain(name));
+  async function firstReview() {
+    const tide = repository(join(folder, "code", "tide-tables"));
+    tide.commit(tide.root, tideMain);
+    const projectId = await project("Tide Tables", tide.root, "local_only");
+    await topic("tide", {
+      projectId,
+      title: "Read the tide from the harbor's own gauge",
+      baseRef: "main",
+      worktreePath: tide.worktree("own-gauge", tideCommits),
+    });
   }
-  if (fresh) return { url, token, stop };
-  projectId = await project("Tide Tables", folderOf("Tide Tables"), "local_only");
+  if (fresh) return { url, token, stop, firstReview };
 
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);
@@ -288,7 +294,6 @@ export async function startWorld({
     baseRef: "main",
     worktreePath: works.worktree("own-crossings", worksCommits),
   });
-  await call("PUT", `/projects/${worksId}/files/choice`, { path: "apps/kiosk", place: "pinned" });
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);
@@ -301,11 +306,13 @@ export async function startWorld({
     worktreePath: legendFolder,
   });
   maps.switchAway(legendFolder, "print-margins");
+  const scaleFolder = maps.worktree("scale-bar", mapsCommits);
+  maps.pushAhead(scaleFolder, mapsAhead);
   const mapsTopic = await topic("maps", {
     projectId: mapsId,
     title: "A scale bar on every page",
     baseRef: "main",
-    worktreePath: maps.worktree("scale-bar", mapsCommits),
+    worktreePath: scaleFolder,
     prNumber: 24,
     prUrl: "https://example.com/paper-maps/pull/24",
   });
@@ -330,11 +337,6 @@ export async function startWorld({
   });
   await call("POST", `${seat}/evidence`, { evidence });
   await call("POST", `${seat}/claims`, claims("seat", seatClaims));
-  const asked = await call("POST", `${seat}/history/ask`, {
-    mode: "why",
-    question: "Why does the seat stay held after a payment fails?",
-  });
-  answerId = historyAnswerSchema.parse(asked).id;
   await call("POST", `${seat}/claims/recheck`, {
     claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
   });
@@ -344,5 +346,5 @@ export async function startWorld({
   await group(seat);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
-  return { url, token, stop };
+  return { url, token, stop, firstReview };
 }

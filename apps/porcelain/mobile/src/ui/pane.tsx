@@ -21,7 +21,6 @@ const pads = {
   head: "px-3 py-1.5",
   all: "px-4 py-3",
   bar: "min-h-16 px-3 py-2",
-  tab: "pr-2 pb-2",
   nest: "ml-5 border-l border-border pl-1",
 } as const;
 const grounds = {
@@ -36,7 +35,6 @@ export function View({
   pad = "none",
   ground = "none",
   fill = false,
-  shown = true,
   label,
   children,
 }: {
@@ -46,13 +44,12 @@ export function View({
   pad?: keyof typeof pads;
   ground?: keyof typeof grounds;
   fill?: boolean;
-  shown?: boolean;
   children?: ReactNode;
 }) {
   return (
     <NativeView
       accessibilityLabel={label}
-      className={`${layouts[layout]} ${gaps[gap]} ${pads[pad]} ${grounds[ground]} ${fill ? "flex-1" : ""} ${shown ? "" : "hidden"}`}
+      className={`${layouts[layout]} ${gaps[gap]} ${pads[pad]} ${grounds[ground]} ${fill ? "flex-1" : ""}`}
     >
       {children}
     </NativeView>

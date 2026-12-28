@@ -79,10 +79,6 @@ const words = { copy: t("send.copy"), copied: t("send.copied") };
     <LivePane client:visible locale={locale} view="changes" />
   </Feature>
 
-  <Feature id="history" title={t("about.history.title")} lead={t("about.history.lead")}>
-    <LivePane client:visible locale={locale} view="history" />
-  </Feature>
-
   <Feature id="local" title={t("about.local.title")} lead={t("about.local.lead")}>
     <LiveKeeping client:visible locale={locale} />
   </Feature>

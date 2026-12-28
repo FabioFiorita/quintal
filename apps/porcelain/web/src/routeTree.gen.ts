@@ -11,8 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as TopicsTopicIdViewRouteImport } from './routes/topics.$topicId.$view'
+import { Route as TopicsTopicIdReviewRouteImport } from './routes/topics.$topicId.review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,49 +24,55 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WelcomeRoute = WelcomeRouteImport.update({
-  id: '/welcome',
-  path: '/welcome',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TopicsTopicIdViewRoute = TopicsTopicIdViewRouteImport.update({
   id: '/topics/$topicId/$view',
   path: '/topics/$topicId/$view',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopicsTopicIdReviewRoute = TopicsTopicIdReviewRouteImport.update({
+  id: '/topics/$topicId/review',
+  path: '/topics/$topicId/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
+  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
+  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/welcome': typeof WelcomeRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
+  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
+  fullPaths:
+    '/' | '/settings' | '/topics/$topicId/$view' | '/topics/$topicId/review'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
-  id: '__root__' | '/' | '/settings' | '/welcome' | '/topics/$topicId/$view'
+  to: '/' | '/settings' | '/topics/$topicId/$view' | '/topics/$topicId/review'
+  id:
+    | '__root__'
+    | '/'
+    | '/settings'
+    | '/topics/$topicId/$view'
+    | '/topics/$topicId/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SettingsRoute: typeof SettingsRoute
-  WelcomeRoute: typeof WelcomeRoute
   TopicsTopicIdViewRoute: typeof TopicsTopicIdViewRoute
+  TopicsTopicIdReviewRoute: typeof TopicsTopicIdReviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -85,18 +91,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/welcome': {
-      id: '/welcome'
-      path: '/welcome'
-      fullPath: '/welcome'
-      preLoaderRoute: typeof WelcomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/topics/$topicId/$view': {
       id: '/topics/$topicId/$view'
       path: '/topics/$topicId/$view'
       fullPath: '/topics/$topicId/$view'
       preLoaderRoute: typeof TopicsTopicIdViewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topics/$topicId/review': {
+      id: '/topics/$topicId/review'
+      path: '/topics/$topicId/review'
+      fullPath: '/topics/$topicId/review'
+      preLoaderRoute: typeof TopicsTopicIdReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -105,8 +111,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRoute: SettingsRoute,
-  WelcomeRoute: WelcomeRoute,
   TopicsTopicIdViewRoute: TopicsTopicIdViewRoute,
+  TopicsTopicIdReviewRoute: TopicsTopicIdReviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

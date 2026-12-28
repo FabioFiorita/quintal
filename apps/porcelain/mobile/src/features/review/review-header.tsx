@@ -1,8 +1,9 @@
 import { orders, shownFiles } from "@porcelain/client";
-import { type ChangeScope, changeScopes, type Claim } from "@porcelain/contracts";
+import { type ChangeScope, changeScopes, type Claim, type TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import {
+  Badge,
   Button,
   ChoiceMarks,
   IconPress,
@@ -15,16 +16,20 @@ import {
 } from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
 import { ClaimsPill } from "../claims/claims-pill.tsx";
+import { usePlace } from "../topic/place.ts";
 
 export function ReviewHeader({
+  detail,
   review,
   onScope,
 }: {
+  detail: TopicDetail;
   review: Review;
   onScope: (scope: ChangeScope) => void;
 }) {
   const { t } = useLanguage();
   const [filtering, setFiltering] = useState(false);
+  const { prove } = usePlace();
   const ask = useAskFirst();
   const { find, search, scope, order, shown } = review;
   const chosen = useChosen(review);
@@ -64,6 +69,13 @@ export function ReviewHeader({
           label={[t("review.filter"), chosen].filter(Boolean).join(": ")}
           onPress={() => setFiltering(true)}
         />
+        {detail.explainers.length > 0 ? (
+          <Badge
+            glyph="book"
+            label={t("briefing.title")}
+            onPress={() => prove({ briefing: "open" })}
+          />
+        ) : null}
       </View>
       <Sheet open={filtering} title={t("review.filter")} onClose={() => setFiltering(false)}>
         <View gap="large">

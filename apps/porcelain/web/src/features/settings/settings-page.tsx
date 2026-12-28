@@ -2,12 +2,11 @@ import { useLiveUpdates, useMachine, useProjects } from "@porcelain/client";
 import type { DesktopBridge, MachineStatus } from "@porcelain/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { daemonAddress } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
-import { AddProject } from "@/features/projects/add-project.tsx";
 import { ProjectSetting } from "@/features/projects/project-setting.tsx";
 import { SampleLink } from "@/features/sample/sample-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
@@ -15,7 +14,7 @@ import { useDesktopConnection } from "@/features/this-computer/queries.ts";
 import { ThisComputer } from "@/features/this-computer/this-computer.tsx";
 import { languageChoices, useLanguage, useLanguageChoice } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon, CloudIcon, LockIcon, PlusIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon, CloudIcon, LockIcon } from "@/ui/icons.ts";
 import { Segments } from "@/ui/segments.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { DisconnectButton } from "./disconnect-button.tsx";
@@ -73,7 +72,6 @@ function SettingsFrame({ action, children }: { action: ReactNode; children: Reac
 function Projects() {
   const { t } = useLanguage();
   const { data: machine } = useMachine();
-  const [adding, setAdding] = useState(false);
   return (
     <Section title="settings.projects" body="settings.projects.body">
       <Loaded query={useProjects()}>
@@ -110,11 +108,6 @@ function Projects() {
           <dd className="mt-0.5 text-muted-foreground">{t("sync.synced.body")}</dd>
         </div>
       </dl>
-      <Button onClick={() => setAdding(true)} className="self-start">
-        <PlusIcon aria-hidden="true" />
-        {t("project.add")}
-      </Button>
-      <AddProject open={adding} onClose={() => setAdding(false)} />
     </Section>
   );
 }

@@ -1,4 +1,4 @@
-import type { Claim } from "@porcelain/contracts";
+import type { TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
@@ -20,8 +20,15 @@ import {
   MenuTrigger,
 } from "@/ui/menu.tsx";
 import { Meter } from "@/ui/meter.tsx";
+import { BriefingLink } from "./briefing-link.tsx";
 
-export function ReviewHeader({ review, claims }: { review: Review; claims: readonly Claim[] }) {
+export function ReviewHeader({
+  review,
+  detail: { claims, explainers },
+}: {
+  review: Review;
+  detail: TopicDetail;
+}) {
   const { t } = useLanguage();
   const { place, pick } = usePlace();
   const { words, progress } = review;
@@ -37,6 +44,7 @@ export function ReviewHeader({ review, claims }: { review: Review; claims: reado
           className="min-w-0 flex-1"
         />
         <Filter review={review} />
+        {explainers.length > 0 ? <BriefingLink /> : null}
       </div>
       {hasFiles || claims.length > 0 ? (
         <div className="flex min-h-6 items-center gap-x-3 px-4 pb-2 tabular-nums wide:px-5">

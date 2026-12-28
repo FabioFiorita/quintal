@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
-import { linkCommand } from "../src/features/pairing/link-command.ts";
+import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
 import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
@@ -108,11 +108,13 @@ test("a link to a page of the old review opens what it named in Review", async (
   const old = {
     explainer: ["", "Written by the agent that built this"],
     claims: ["?claim=seat-2", "Nobody is charged twice"],
+    files: ["?path=src/seats/store.ts", "store.ts"],
+    history: ["?answer=gone&claim=seat-2", "Nobody is charged twice"],
   } as const;
   for (const [name, [search, shown]] of Object.entries(old)) {
     await page.goto(pathname.replace("review", name) + search);
-    await proofOf(page).getByText(shown).waitFor();
-    await page.locator('[aria-current="page"]', { hasText: /^Review$/ }).waitFor();
+    await proofOf(page).getByText(shown).first().waitFor();
+    expect(new URL(page.url()).pathname).toBe(pathname);
   }
 });
 
@@ -323,15 +325,28 @@ test("words selected in the briefing become a comment", async () => {
   expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
 });
 
-test("a worktree on another branch is named, and its Git actions are off", async () => {
+test("a worktree on another branch is named", async () => {
   const { page } = await openPage("/start/other_branch");
   await page.getByText("The worktree is on print-margins.").waitFor();
-  await page.getByRole("button", { name: "Git", exact: true }).click();
-  await page.getByText("The worktree is on another branch").waitFor();
-  for (const name of ["Pull", "Commit", "Push", "Discard changes"]) {
-    const item = page.getByRole("menuitem", { name });
-    expect(await item.getAttribute("aria-disabled"), name).toBe("true");
-  }
+});
+
+test("Pull shows only while origin has a newer commit", async () => {
+  const { page } = await openPage("/start/pull");
+  const pull = page.getByRole("button", { name: "Pull", exact: true });
+  await pull.click();
+  await pull.waitFor({ state: "detached" });
+  await page.getByText("There are new commits since these groups were made.").waitFor();
+});
+
+test("Find a file also finds what the change doesn't touch, and opens it beside the review", async () => {
+  const { page } = await openPage("/start/find_file");
+  await page.getByRole("button", { name: /^crossing\.ts/ }).waitFor();
+  const others = page.getByRole("region", { name: "Other files" });
+  expect(await others.getByText("crossing.ts", { exact: true }).count()).toBe(0);
+  await others.getByRole("button", { name: /^owns-crossing\.ts/ }).click();
+  await proofOf(page).getByText("return crossing.crewIds.includes(person.id);").waitFor();
+  await page.getByRole("searchbox").fill("");
+  await others.waitFor({ state: "detached" });
 });
 
 test("split code never wraps, and both sides scroll sideways together", async () => {
@@ -373,7 +388,7 @@ test("a project says Synced until its copies are gone from the cloud, and can tr
   expect(await page.getByText("This project is still synced.").count()).toBe(0);
 });
 
-test("a first visit goes from the sample's false claim to an answer about real code", async () => {
+test("a first visit goes from the sample's false claim to a project that appears by itself", async () => {
   const { page, problems } = await openPage("/", fresh);
   await page.getByText("One of these claims is wrong").waitFor();
   await page.getByText("saves the refund after the bank has paid").waitFor();
@@ -383,23 +398,17 @@ test("a first visit goes from the sample's false claim to an answer about real c
   await page.getByRole("button", { name: "Reject" }).click();
   await page.getByRole("button", { name: "Reject claim" }).click();
   await page.getByText("1 needs you").first().waitFor({ state: "detached" });
-  await page.getByRole("link", { name: "Choose a repository" }).click();
+  await page.getByRole("link", { name: "Review your own code" }).click();
 
   await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);
   await page.getByRole("button", { name: "Connect" }).click();
-  await page.getByRole("button", { name: /tide-tables/ }).click();
-  await page.getByLabel("Name").fill("Tide Tables");
-  await page.getByRole("button", { name: "Add project" }).click();
+  await page.getByRole("main").getByText("Nothing to review yet").waitFor();
+  await page.getByText(reviewCommand).waitFor();
 
-  await page.getByRole("button", { name: "How does this project start up?" }).click();
-  await page.getByRole("button", { name: "Ask", exact: true }).click();
-  await page.getByText("The tides come from the gauge in that harbor.").waitFor();
-  await page.getByRole("button", { name: "Tide Tables: Local only" }).first().waitFor();
-  expect(new URL(page.url()).pathname).toMatch(/^\/topics\/[\w-]+\/history$/);
+  await fresh.firstReview();
+  await page.getByRole("heading", { name: "Read the tide from the harbor's own gauge" }).waitFor();
+  expect(new URL(page.url()).pathname).toMatch(/^\/topics\/[\w-]+\/review$/);
   expect(problems.filter((problem) => !problem.includes("401"))).toEqual([]);
-
-  await page.goto("/");
-  await page.getByRole("heading", { name: "First look at Tide Tables" }).waitFor();
 });
 
 test("theme, language and where a project is kept stay after a reload", async () => {
@@ -408,11 +417,11 @@ test("theme, language and where a project is kept stay after a reload", async ()
   expect(await isDark()).toBe(false);
   await page.getByRole("radio", { name: "Dark" }).click();
   await page
-    .getByRole("group", { name: "Where Tide Tables is kept" })
+    .getByRole("group", { name: "Where Ferry Works is kept" })
     .getByRole("button", { name: "Synced" })
     .click();
   await page
-    .getByRole("group", { name: "Where Tide Tables is kept" })
+    .getByRole("group", { name: "Where Ferry Works is kept" })
     .getByRole("button", { name: "Synced", pressed: true })
     .waitFor();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
@@ -422,7 +431,7 @@ test("theme, language and where a project is kept stay after a reload", async ()
   expect(await isDark()).toBe(true);
   expect(await page.locator("html").getAttribute("lang")).toBe("pt-BR");
   await page
-    .getByRole("group", { name: "Onde Tide Tables fica" })
+    .getByRole("group", { name: "Onde Ferry Works fica" })
     .getByRole("button", { name: "Sincronizado", pressed: true })
     .waitFor();
 });
@@ -533,47 +542,6 @@ test("search finds a topic and opens it from the keyboard", async () => {
   await page.getByRole("option", { name: "A legend that explains every symbol" }).waitFor();
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { name: "A legend that explains every symbol" }).waitFor();
-});
-
-test("suggested pins and hides wait for a yes, keep the person's own, and hide nothing from search", async () => {
-  const { page } = await openPage("/start/monorepo");
-  const folders = (name: string) =>
-    page
-      .getByRole("navigation", { name })
-      .getByRole("button", { expanded: false })
-      .filter({ hasText: /./ });
-  const pinned = folders("Pinned");
-  await page.getByRole("button", { name: "Organize for me" }).click();
-  await page.getByRole("checkbox", { name: "archive" }).click();
-  expect(await pinned.allTextContents()).toEqual(["apps/kiosk"]);
-  await page.getByRole("button", { name: "Use selected" }).click();
-  await pinned.getByText("access").waitFor();
-  await page.reload();
-  await pinned.getByText("access").waitFor();
-  expect(await pinned.allTextContents()).toEqual([
-    "apps/kiosk",
-    "apps/crew",
-    "packages/access",
-    "packages/db",
-  ]);
-  await page.getByRole("button", { name: "Hidden 74" }).click();
-  expect(await folders("Hidden").allTextContents()).toEqual(["vendor", "generated"]);
-  await page.getByRole("searchbox").fill("tile-07");
-  await page.getByRole("button", { name: "tile-07.js" }).waitFor();
-});
-
-test("typing a question asks nothing until Enter, and an answer opens its lines", async () => {
-  const { page } = await openPage("/start/monorepo");
-  const sent: string[] = [];
-  page.on("request", (request) => sent.push(request.method()));
-  await page.getByRole("searchbox").pressSequentially("who owns a crossing");
-  await page.getByRole("button", { name: 'Ask Files: "who owns a crossing"' }).waitFor();
-  expect(sent.filter((method) => method !== "GET")).toEqual([]);
-  await page.getByRole("searchbox").press("Enter");
-  await page.getByRole("button", { name: /^owns-crossing\.ts:3–5/ }).click();
-  await page.getByText("Found for").waitFor();
-  expect(new URL(page.url()).searchParams.get("from")).toBe("3");
-  await page.getByText("return crossing.crewIds.includes(person.id);").waitFor();
 });
 
 test("the command that prints the link copies with one press", async () => {

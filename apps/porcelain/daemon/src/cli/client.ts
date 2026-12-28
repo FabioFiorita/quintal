@@ -1,10 +1,4 @@
-import {
-  daemonErrorSchema,
-  projectsSchema,
-  topicsSchema,
-  type Project,
-  type Topic,
-} from "@porcelain/contracts";
+import { daemonErrorSchema, topicsSchema, type Topic } from "@porcelain/contracts";
 import type { z } from "zod";
 import { addressOf, openDataDir, SetupError, tokenIn } from "../config.ts";
 
@@ -41,12 +35,6 @@ export function connect() {
     url,
     token,
     call,
-    async project(named: string): Promise<Project> {
-      const { projects } = await call(projectsSchema, "GET", "/projects");
-      const found = projects.find(({ id, name }) => id === named || name === named);
-      if (!found) throw new SetupError(`There is no project ${named}.`);
-      return found;
-    },
     async topic(named: string): Promise<Topic> {
       const { topics } = await call(topicsSchema, "GET", "/topics");
       const found = topics.filter(({ id, slug }) => id === named || slug === named);

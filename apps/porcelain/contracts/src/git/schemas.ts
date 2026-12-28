@@ -1,11 +1,5 @@
 import { z } from "zod";
-import {
-  commitShaSchema,
-  keySchema,
-  longTextSchema,
-  nameSchema,
-  repoFileSchema,
-} from "../shared.ts";
+import { commitShaSchema, keySchema, nameSchema, repoFileSchema } from "../shared.ts";
 import {
   changeScopes,
   checkerProblems,
@@ -175,16 +169,7 @@ export const fileDiffSchema = z.object({
 
 export const treeSchema = z.object({ headSha: commitShaSchema, paths: z.array(repoFileSchema) });
 
-export const fileSchema = z.object({
-  path: repoFileSchema,
-  content: z.string(),
-  hash: z.string().describe("Send it back when saving, so a newer version is never overwritten."),
-});
-
-export const writeFileSchema = fileSchema.extend({
-  content: z.string().max(1_000_000),
-  hash: z.string().describe("The hash of the version being edited."),
-});
+export const fileSchema = z.object({ path: repoFileSchema, content: z.string() });
 
 const commitSchema = z.object({
   sha: commitShaSchema,
@@ -194,11 +179,6 @@ const commitSchema = z.object({
   body: z.string(),
 });
 
-export const commitLogSchema = z.object({
-  commits: z.array(commitSchema),
-  hasMore: z.boolean(),
-});
-
 export const commitDetailSchema = z.object({
   commit: commitSchema,
   files: z.array(fileChangeSchema),
@@ -206,24 +186,10 @@ export const commitDetailSchema = z.object({
   tooLarge: z.boolean(),
 });
 
-export const commitChangesSchema = z.object({
-  message: longTextSchema.trim().min(1),
-  paths: z.array(repoFileSchema).min(1).optional().describe("Every change when absent."),
-});
-
-export const discardSchema = z.object({ paths: z.array(repoFileSchema).min(1).max(200) });
-
 export const gitActionSchema = z.object({ headSha: commitShaSchema });
 
-export const discardedSchema = gitActionSchema.extend({
-  discarded: z.array(
-    z.object({
-      path: repoFileSchema,
-      blob: commitShaSchema
-        .nullable()
-        .describe("What was thrown away, still readable with git cat-file -p."),
-    }),
-  ),
+export const pullSchema = z.object({
+  waiting: z.boolean().describe("Whether origin has commits of this branch to fast-forward to."),
 });
 
 export type FileChange = z.infer<typeof fileChangeSchema>;
@@ -240,7 +206,5 @@ export type ReviewFiles = z.infer<typeof reviewFilesSchema>;
 export type ReviewMark = z.infer<typeof reviewMarkSchema>;
 export type FileDiff = z.infer<typeof fileDiffSchema>;
 export type RepoFile = z.infer<typeof fileSchema>;
-export type WriteFile = z.infer<typeof writeFileSchema>;
 export type Commit = z.infer<typeof commitSchema>;
 export type CommitDetail = z.infer<typeof commitDetailSchema>;
-export type Discarded = z.infer<typeof discardedSchema>;

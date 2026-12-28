@@ -7,8 +7,6 @@ import { agentRoutes } from "./features/agents/routes.ts";
 import { claimRoutes } from "./features/claims/routes.ts";
 import { commentRoutes } from "./features/comments/routes.ts";
 import { evidenceRoutes } from "./features/evidence/routes.ts";
-import { fileRoutes } from "./features/files/routes.ts";
-import { historyRoutes } from "./features/history/routes.ts";
 import { liveRoutes } from "./features/live/routes.ts";
 import { healthRoutes, machineRoutes } from "./features/machine/routes.ts";
 import { mediaRoutes } from "./features/media/routes.ts";
@@ -38,10 +36,8 @@ export function createDaemonApp() {
     .route("/", claimRoutes)
     .route("/", commentRoutes)
     .route("/", evidenceRoutes)
-    .route("/", historyRoutes)
     .route("/", agentRoutes)
     .route("/", repositoryRoutes)
-    .route("/", fileRoutes)
     .route("/", syncRoutes)
     .route("/", liveRoutes);
 }

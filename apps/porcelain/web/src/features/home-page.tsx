@@ -1,14 +1,14 @@
 import { useProjects, useTopics } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
-import { Link, Navigate } from "@tanstack/react-router";
+import { Navigate } from "@tanstack/react-router";
 import { Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
-import { Button } from "@/ui/button.tsx";
 import { Quiet } from "@/ui/notice.tsx";
+import { HandOver } from "./hand-over.tsx";
+import { useIntroduced } from "./sample/introduced.ts";
 import { SampleLink, ToSample } from "./sample/sample-link.tsx";
 import { useSidebarFits } from "./sidebar/dock.ts";
 import { Sidebar } from "./sidebar/sidebar.tsx";
-import { useIntroduced } from "./welcome/introduced.ts";
 
 const newest = <Item extends { updatedAt: string }>(items: readonly Item[]) =>
   items.reduce<Item | undefined>(
@@ -42,34 +42,13 @@ function Landing({
   if (!fits) return <Sidebar />;
   const topic = newest(topics);
   if (topic) {
-    return (
-      <Navigate
-        to="/topics/$topicId/$view"
-        params={{ topicId: topic.id, view: "review" }}
-        replace
-      />
-    );
+    return <Navigate to="/topics/$topicId/review" params={{ topicId: topic.id }} replace />;
   }
-  const project = newest(projects);
   return (
     <main className="h-full py-2 pr-2">
       <div className="flex h-full overflow-y-auto rounded-xl border bg-paper shadow-pane">
-        <Quiet title={t(project ? "home.noTopics.title" : "home.noProjects.title")}>
-          <p className="text-base text-muted-foreground">
-            {t(project ? "home.noTopics.body" : "home.noProjects.body")}
-          </p>
-          <Button
-            variant="default"
-            render={
-              project ? (
-                <Link to="/welcome" search={{ step: "question", project: project.id }} />
-              ) : (
-                <Link to="/welcome" />
-              )
-            }
-          >
-            {t(project ? "home.ask" : "welcome.repository")}
-          </Button>
+        <Quiet title={t("home.none")}>
+          <HandOver />
           <SampleLink className="text-muted-foreground underline underline-offset-4 hover:text-foreground" />
         </Quiet>
       </div>

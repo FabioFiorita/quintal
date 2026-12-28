@@ -1,11 +1,11 @@
-import { briefingOf, useFoundPlace, useHistory } from "@porcelain/client";
+import { briefingOf } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Quiet, Scroll, Strip, View, Words } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
 import { BriefingPage } from "../explainer/briefing-page.tsx";
-import { usePlace, type Target } from "../topic/place.ts";
+import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { ChangeProof } from "./change-proof.tsx";
 import { CitedFile } from "./cited-code.tsx";
@@ -16,9 +16,9 @@ import { proofBeside } from "./target.ts";
 
 export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
   const { t } = useLanguage();
-  const { topicId, view, target: asked } = usePlace();
-  const target = beside ? proofBeside(view, asked, detail) : asked;
-  const why = useReason(topicId, target);
+  const { topicId, target: asked } = usePlace();
+  const target = beside ? proofBeside(asked, detail) : asked;
+  const why = t(target.briefing ? "proof.explainer" : "proof.file");
   const briefing = briefingOf(t, detail);
   if (briefing && target.briefing === "open") {
     return (
@@ -32,7 +32,7 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   if (target.commit) {
     return (
       <>
-        <Banner why={why.words} title={why.title ?? t("proof.commit")} />
+        <Banner why={why} title={t("proof.commit")} />
         <CommitProof key={target.commit} topicId={topicId} sha={target.commit} path={target.path} />
       </>
     );
@@ -51,8 +51,8 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
   if (target.path) {
     return (
       <>
-        <Banner why={why.words} title={why.title ?? nameOf(target.path)} />
-        <CitedFile topicId={topicId} target={target} path={target.path} note={why.note ?? ""} />
+        <Banner why={why} title={nameOf(target.path)} />
+        <CitedFile topicId={topicId} target={target} path={target.path} />
       </>
     );
   }
@@ -110,18 +110,4 @@ function BriefingAge({
       </View>
     </Strip>
   );
-}
-
-function useReason(topicId: string, { answer, briefing, path, from }: Target) {
-  const { t } = useLanguage();
-  const { view } = usePlace();
-  const { data: history } = useHistory(topicId);
-  const found = useFoundPlace(topicId, path, from);
-  const question = history?.find(({ id }) => id === answer)?.question;
-  if (question) return { words: t("proof.answer"), title: question };
-  if (view === "files" && found) {
-    return { words: t("proof.file.asked"), title: found.question, note: found.reason };
-  }
-  if (briefing) return { words: t("proof.explainer"), title: undefined };
-  return { words: t(view === "files" ? "proof.file" : "proof.history"), title: undefined };
 }

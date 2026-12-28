@@ -22,22 +22,21 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Phone
 
-- **One stack**: Home, a topic, its proof. Back returns to the same view, scrolled where it was.
+- **One stack**: Home, a topic, its proof. Back returns to the review, scrolled where it was.
 - **Review**: one list of groups. The pill beside the progress opens the claims in the proof, doubts first, and the
   arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
   group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
   anybody pressed Group changes.
 - **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit, for the files Git proves
   unchanged and for the supporting files. The circle on a row marks all its files.
-- **Briefing**: the button beside the views opens it over the topic and says who wrote it and at which commit. Its
+- **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
   buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
-- **Files**: `topic_monorepo` shows pinned folders, the ones this change touched and the rest folded. ⋯ on a row pins
-  or hides it, and the button beside the search suggests both. Typing filters names, and Ask Files, under the field so
-  the keyboard never covers it, answers with places that open at their lines.
+- **Find a file**: `topic_find_file`, then type crossing. The changed file comes first, and the ones under Other files
+  open whole in the proof.
 - **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
 
 ## Tablet

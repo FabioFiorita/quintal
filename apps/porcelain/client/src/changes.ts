@@ -1,19 +1,12 @@
 import type {
   AddComment,
-  AskHistory,
   Changes,
   ChangeScope,
-  ChooseFile,
   ClaimCheck,
-  CreateProject,
   Decide,
-  FileLayout,
-  FilesFound,
   ReviewFiles,
   SendToAgent,
-  SuggestLayout,
   UpdateProject,
-  WriteFile,
 } from "@porcelain/contracts";
 import {
   changeCachedQuery,
@@ -24,7 +17,6 @@ import {
 import {
   useIsMutating,
   useMutationState,
-  type MutationState,
   type QueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
@@ -44,20 +36,6 @@ interface Refreshing {
 }
 
 const checking = (topicId: string) => ["check", topicId] as const;
-
-export const useAddProject = change((client) => ({
-  mutationFn: (project: CreateProject) => client.addProject(project),
-  onSettled: refresh(keys.projects, keys.repositories),
-}));
-
-export const useFirstLook = change((client, projectId: string) => ({
-  mutationFn: async ({ title, question }: { title: string; question: AskHistory | undefined }) => {
-    const topic = await client.saveTopic({ projectId, slug: "first-look", title });
-    const answer = question && (await client.askHistory(topic.id, question));
-    return { topic, answer };
-  },
-  onSettled: refresh(keys.topics),
-}));
 
 const updating = (projectId: string) => ["project", projectId] as const;
 
@@ -213,104 +191,9 @@ export function useCommentsBeingSent(topicId: string): ReadonlySet<string> {
   );
 }
 
-const asking = (topicId: string) => ["ask", topicId] as const;
-
-export const useAskHistory = change((client, topicId: string) => ({
-  mutationKey: asking(topicId),
-  mutationFn: (question: AskHistory) => client.askHistory(topicId, question),
-  onSettled: refresh([...keys.topic(topicId), "history"]),
-}));
-
-export const useIsAsking = (topicId: string) => useIsMutating({ mutationKey: asking(topicId) }) > 0;
-
-const askingFiles = (topicId: string) => ["ask files", topicId] as const;
-
-export const useAskFiles = change((client, topicId: string) => ({
-  mutationKey: askingFiles(topicId),
-  mutationFn: (question: string) => client.askFiles(topicId, question),
-  gcTime: 60 * 60 * 1000,
-}));
-
-export const useAskedFiles = (topicId: string) =>
-  useMutationState({
-    filters: { mutationKey: askingFiles(topicId) },
-    select: ({ state }) => state as MutationState<FilesFound, Error, string>,
-  });
-
-const withChoice = (layout: FileLayout, { path, place }: ChooseFile): FileLayout => ({
-  ...layout,
-  choices: [
-    ...layout.choices.filter((choice) => choice.path !== path),
-    { path, place, by: "person" },
-  ],
-});
-
-const choosing = (projectId: string) => ["choose file", projectId] as const;
-
-export const useChooseFile = change((client, projectId: string) => ({
-  mutationKey: choosing(projectId),
-  mutationFn: (choice: ChooseFile) => client.chooseFile(projectId, choice),
-  onMutate: (choice: ChooseFile, context: Refreshing) =>
-    changeCachedQuery<FileLayout>(context.client, keys.fileLayout(projectId), (known) =>
-      withChoice(known, choice),
-    ),
-  onError: (
-    _error: unknown,
-    _choice: ChooseFile,
-    made: CachedChange<FileLayout> | undefined,
-    context: Refreshing,
-  ) => restoreCachedQuery(context.client, keys.fileLayout(projectId), made),
-  onSettled: (
-    _data: unknown,
-    _error: unknown,
-    _choice: ChooseFile,
-    _made: unknown,
-    context: Refreshing,
-  ) =>
-    refreshAfterLastChange(context.client, choosing(projectId), () =>
-      context.client.invalidateQueries({ queryKey: keys.fileLayout(projectId) }),
-    ),
-}));
-
-const organizing = (projectId: string) => ["organize files", projectId] as const;
-
-export const useSuggestLayout = change((client, projectId: string) => ({
-  mutationKey: organizing(projectId),
-  mutationFn: (asked: SuggestLayout) => client.suggestLayout(projectId, asked),
-  onSettled: refresh(keys.fileLayout(projectId)),
-}));
-
-export const useIsOrganizing = (projectId: string) =>
-  useIsMutating({ mutationKey: organizing(projectId) }) > 0;
-
-export const useAcceptLayout = change((client, projectId: string) => ({
-  mutationFn: (accepted: readonly string[]) => client.acceptLayout(projectId, [...accepted]),
-  onSettled: refresh(keys.fileLayout(projectId)),
-}));
-
-export const useSaveFile = change((client, topicId: string) => ({
-  mutationFn: (file: WriteFile) => client.saveFile(topicId, file),
-  onSettled: refresh(keys.topic(topicId)),
-}));
-
 export const usePull = change((client, topicId: string) => ({
   mutationFn: () => client.pull(topicId),
-  onSettled: refresh(keys.topic(topicId)),
-}));
-
-export const usePush = change((client, topicId: string) => ({
-  mutationFn: () => client.push(topicId),
-  onSettled: refresh(keys.topic(topicId)),
-}));
-
-export const useCommitChanges = change((client, topicId: string) => ({
-  mutationFn: (message: string) => client.commit(topicId, message),
-  onSettled: refresh(keys.topic(topicId)),
-}));
-
-export const useDiscard = change((client, topicId: string) => ({
-  mutationFn: (paths: readonly string[]) => client.discard(topicId, [...paths]),
-  onSettled: refresh(keys.topic(topicId)),
+  onSettled: refresh(keys.topic(topicId), keys.canPull(topicId)),
 }));
 
 export const useConnect = change((client) => ({

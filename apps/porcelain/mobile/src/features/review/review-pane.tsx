@@ -9,6 +9,7 @@ import { WholeChange } from "../changes/whole-change.tsx";
 import { ClaimsBar } from "../claims/claims-bar.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
+import { OtherFiles } from "./other-files.tsx";
 import { Progress, ReviewHeader } from "./review-header.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
@@ -19,7 +20,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const { find } = review;
   return (
     <>
-      <ReviewHeader review={review} onScope={setScope} />
+      <ReviewHeader detail={detail} review={review} onScope={setScope} />
       <Scroll paper tight refresh={review.query.refetch}>
         <Progress review={review} claims={detail.claims} />
         {review.problem ? (
@@ -30,7 +31,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         <Loaded query={review.query}>
           {({ files, related }) => (
             <>
-              {files.length === 0 ? (
+              {files.length === 0 && !find ? (
                 <Quiet
                   title={t("changes.none")}
                   body={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
@@ -41,7 +42,11 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                   <Groups review={review} />
                 </>
               )}
-              {find ? null : <WholeChange detail={detail} review={review} />}
+              {find ? (
+                <OtherFiles review={review} />
+              ) : (
+                <WholeChange detail={detail} review={review} />
+              )}
               {related && review.byChange ? <Maker related={related} /> : null}
             </>
           )}
@@ -57,11 +62,7 @@ function Groups({ review }: { review: Review }) {
   const { target } = usePlace();
   const { groups, find, words } = review;
   if (groups.length === 0) {
-    return find ? (
-      <Quiet title={t("files.notFound")} />
-    ) : (
-      <Quiet title={words.left} body={t("changes.allReviewed.body")} />
-    );
+    return find ? null : <Quiet title={words.left} body={t("changes.allReviewed.body")} />;
   }
   return groups.map((group) => (
     <Revealed key={group.key} on={group.files.some(({ path }) => path === target.path)}>

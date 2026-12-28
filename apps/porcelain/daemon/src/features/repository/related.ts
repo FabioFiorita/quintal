@@ -224,9 +224,7 @@ async function promptFor(
 ) {
   const code = edits.filter(({ support, moved }) => support === null && !moved);
   const isSmall = code.reduce((sum, { paths }) => sum + paths.length, 0) <= smallChange;
-  const { commits } = await commitLog(workspace.root, `${baseSha}..${headSha}`, {
-    limit: commitsShown,
-  });
+  const commits = await commitLog(workspace.root, `${baseSha}..${headSha}`, commitsShown);
   return `Group the files of one code change by what the change does, so a person can review it one idea at a time. You can only read.
 
 The change: ${topic.title}

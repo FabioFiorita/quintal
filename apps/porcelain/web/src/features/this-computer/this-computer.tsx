@@ -7,7 +7,7 @@ import {
 import type { TranslationKey } from "@porcelain/i18n";
 import type { ReactNode } from "react";
 import { Line, Panel, Section } from "@/features/settings/section.tsx";
-import { useIntroduced } from "@/features/welcome/introduced.ts";
+import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChoiceCards } from "@/ui/choice-cards.tsx";

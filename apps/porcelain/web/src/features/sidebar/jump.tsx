@@ -2,46 +2,30 @@ import { useProjects, useTopics, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
-import { AddProject } from "@/features/projects/add-project.tsx";
 import { useLanguage } from "@/language.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
-import { PlusIcon, SettingsIcon } from "@/ui/icons.ts";
+import { SettingsIcon } from "@/ui/icons.ts";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, Palette } from "@/ui/palette.tsx";
 import { TopicMark } from "./topic-row.tsx";
 
-type Opened = "search" | "project";
+const Open = createContext<() => void>(() => undefined);
 
-const Open = createContext<(what: Opened) => void>(() => undefined);
-
-export const useOpen = () => use(Open);
+export const useOpenSearch = () => use(Open);
 export const useSearchKeys = () => useShortcutHint("mod+k");
 
 export function Jump({ children }: { children: ReactNode }) {
-  const [opened, setOpened] = useState<Opened>();
-  const close = () => setOpened(undefined);
-  useShortcut("mod+k", () => setOpened("search"));
+  const [open, setOpen] = useState(false);
+  const show = () => setOpen(true);
+  useShortcut("mod+k", show);
   return (
-    <Open value={setOpened}>
+    <Open value={show}>
       {children}
-      <Search
-        open={opened === "search"}
-        onClose={close}
-        onAddProject={() => setOpened("project")}
-      />
-      <AddProject open={opened === "project"} onClose={close} />
+      <Search open={open} onClose={() => setOpen(false)} />
     </Open>
   );
 }
 
-function Search({
-  open,
-  onClose,
-  onAddProject,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onAddProject: () => void;
-}) {
+function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const topics = useTopics().data ?? [];
@@ -53,7 +37,7 @@ function Search({
   ];
   const go = (topicId: string) => {
     onClose();
-    void navigate({ to: "/topics/$topicId/$view", params: { topicId, view: "review" } });
+    void navigate({ to: "/topics/$topicId/review", params: { topicId } });
   };
   const group = (heading: string, listed: readonly ListedTopic[]) =>
     listed.length === 0 ? null : (
@@ -84,10 +68,6 @@ function Search({
         {group(t("sidebar.toReview"), waiting)}
         {group(t(waiting.length > 0 ? "search.others" : "sidebar.title"), rest)}
         <CommandGroup heading={t("search.more")}>
-          <CommandItem value="project" label={t("project.add")} onSelect={onAddProject}>
-            <PlusIcon aria-hidden="true" />
-            {t("project.add")}
-          </CommandItem>
           <CommandItem
             value="settings"
             label={t("view.settings")}

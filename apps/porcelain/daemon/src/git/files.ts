@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
-import { lstat, open, readFile, readlink } from "node:fs/promises";
-import { constants } from "node:fs";
-import type { RepoFile, WriteFile } from "@porcelain/contracts";
+import { lstat, readFile, readlink } from "node:fs/promises";
+import type { RepoFile } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
 import { git, gitBytes, nulSeparated } from "./git.ts";
 import { checkedPath, isAbsent, pathInside } from "./paths.ts";
@@ -49,26 +48,10 @@ export function bytesIn({ root, commit }: Workspace, path: string) {
   return commit === null ? bytesOnDisk(root, path) : bytesAt(root, commit, path);
 }
 
-const hashOf = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-
 export async function readText(workspace: Workspace, path: string): Promise<RepoFile> {
   const bytes = await bytesIn(workspace, path);
   if (isBinary(bytes)) throw new DaemonError("binary_file");
-  return { path, content: bytes.toString("utf8"), hash: hashOf(bytes) };
-}
-
-export async function writeText(root: string, { path, content, hash }: WriteFile) {
-  const file = await pathInside(root, path);
-  const current = await bytesOnDisk(root, path);
-  if ((await lstat(file)).isSymbolicLink()) throw new DaemonError("forbidden_path");
-  if (isBinary(current)) throw new DaemonError("binary_file");
-  if (hashOf(current) !== hash) throw new DaemonError("file_changed");
-  await using handle = await open(
-    file,
-    constants.O_WRONLY | constants.O_TRUNC | constants.O_NOFOLLOW,
-  );
-  await handle.writeFile(content);
-  return { path, content, hash: hashOf(Buffer.from(content)) };
+  return { path, content: bytes.toString("utf8") };
 }
 
 export async function treePaths({ root, commit }: Workspace) {

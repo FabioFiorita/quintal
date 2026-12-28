@@ -5,6 +5,7 @@ export { orders, shownFiles, type FileGroup } from "./review/arrange.ts";
 export { type Attached, wholeChange } from "./review/attach.ts";
 export * from "./review/marks.ts";
 export { reviewOf } from "./review/review.ts";
+export { otherFiles } from "./review/other-files.ts";
 export { briefingOf } from "./review/briefing.ts";
 export {
   agentCalled,
@@ -34,25 +35,20 @@ export {
   useGrouping,
 } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
-export { type FileRoot, isQuestion } from "./files/arrange.ts";
-export { type Asker, useAsker, useFoundPlace } from "./files/asker.ts";
-export { type Organizer, useOrganizer } from "./files/organizer.ts";
-export { type Files, useFiles } from "./files/files.ts";
 export { useTokens } from "./review/use-tokens.ts";
 export { countWords, dateWords, failureWords } from "./review/words.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
 export {
+  useCanPull,
   useChanges,
   useCommit,
   useDeliveries,
   useFile,
   useFileDiff,
-  useHistory,
-  useLog,
   useMachine,
   useMedia,
   useProjects,
-  useRepositories,
   useTopic,
   useTopics,
+  useTree,
 } from "./queries.ts";

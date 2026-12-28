@@ -4,13 +4,7 @@ import type { Locale } from "@quintal/i18n/locales";
 import { homeMarkdown } from "@quintal/landing/pages";
 import { agents, answers, commands, landing } from "../home/landing.ts";
 
-const sections = [
-  "about.read",
-  "about.evidence",
-  "about.changes",
-  "about.history",
-  "about.local",
-] as const;
+const sections = ["about.read", "about.evidence", "about.changes", "about.local"] as const;
 
 const block = (lines: string) => ["```sh", lines, "```"];
 

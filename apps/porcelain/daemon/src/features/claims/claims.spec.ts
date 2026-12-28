@@ -1,4 +1,4 @@
-import { claimChecksSchema, historyAnswerSchema, topicDetailSchema } from "@porcelain/contracts";
+import { claimChecksSchema, topicDetailSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "./checker.ts";
@@ -75,38 +75,4 @@ test("a reworded claim loses its verdict and decision, and the same claim keeps 
   });
   expect(await claim()).toMatchObject({ status: "unchecked", checkedAt: null });
   expect(await claim()).not.toHaveProperty("decision");
-});
-
-test("a history answer keeps only the citations Git confirms", async () => {
-  const repository = testRepository();
-  const head = repository.git("rev-parse", "HEAD");
-  const { call, review } = testDaemon({
-    askChecker: answering({
-      how: ["It stops at 3. [[f1]]"],
-      why: ["Somebody lowered it. [[c1]]", "A customer asked. [[c2]]"],
-      unknown: [],
-      commits: [
-        { mark: "c1", sha: head, note: "" },
-        { mark: "c2", sha: "0".repeat(40), note: "" },
-      ],
-      files: [{ ...proven.citations[0], mark: "f1" }],
-    }),
-  });
-  const { id } = await review(repository.root);
-  const asked = { mode: "why", question: "Why is the retry limit 3?" };
-  const answer = await call("POST", `/topics/${id}/history/ask`, asked);
-  const { answer: found, citations } = historyAnswerSchema.parse(await answer.json());
-  expect(found?.why).toEqual(["Somebody lowered it. [[c1]]", "A customer asked."]);
-  expect(citations.map(({ mark }) => mark)).toEqual(["c1", "f1"]);
-});
-
-test("without an agent, a history question returns the commits that match it", async () => {
-  const { call, id } = await claimed();
-  const asked = { mode: "why", question: "Why is the retry limit 3?" };
-  const answer = await call("POST", `/topics/${id}/history/ask`, asked);
-  expect(await answer.json()).toMatchObject({
-    answer: null,
-    problem: "checker_unavailable",
-    citations: [{ subject: "Lower the retry limit" }, { subject: "Add the retry limit" }],
-  });
 });

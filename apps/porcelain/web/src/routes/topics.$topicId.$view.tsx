@@ -1,16 +1,14 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { placeSchema } from "@/features/topic/place.ts";
-import { TopicPage } from "@/features/topic/topic-page.tsx";
-import { viewNamed } from "@/features/topic/views.ts";
 
 export const Route = createFileRoute("/topics/$topicId/$view")({
   validateSearch: placeSchema,
-  params: {
-    parse: ({ topicId, view: asked }) => {
-      const view = viewNamed(asked);
-      if (!view) throw notFound();
-      return { topicId, view };
-    },
+  beforeLoad: ({ params: { topicId }, search }) => {
+    throw redirect({
+      to: "/topics/$topicId/review",
+      params: { topicId },
+      search: { ...search, commit: undefined },
+      replace: true,
+    });
   },
-  component: TopicPage,
 });

@@ -100,6 +100,7 @@ export function createPorcelainQueries() {
     if (!focused) return;
     void queries.refetchQueries({ queryKey: liveKey }, { cancelRefetch: true });
     void queries.invalidateQueries({ queryKey: ["topic"] });
+    void queries.invalidateQueries({ queryKey: ["can pull"] });
   });
   return queries;
 }

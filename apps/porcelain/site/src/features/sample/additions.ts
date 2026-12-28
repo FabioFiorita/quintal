@@ -20,7 +20,6 @@ const recordings = {
 const topicId = "sample";
 const at = "2026-01-05T12:00:00.000Z";
 
-export const answerId = "saved-after-paying";
 export const recordingId = "twice";
 
 const order = {
@@ -93,31 +92,6 @@ export function sampleAdditions(locale: Locale): SampleAdditions {
         patch: earlierPatch,
       },
       { commit: first, patch: firstPatch },
-    ],
-    history: [
-      {
-        id: answerId,
-        topicId,
-        mode: "why",
-        question: t("demo.question"),
-        headSha: order.sha,
-        answer: { how: [t("demo.how")], why: [t("demo.why")], unknown: [t("demo.unknown")] },
-        citations: [
-          { ...order, kind: "commit", mark: "order", note: "" },
-          {
-            kind: "file",
-            mark: "code",
-            path: "src/refunds/refund.ts",
-            startLine: 7,
-            endLine: 8,
-            excerpt: "",
-            note: "",
-          },
-        ],
-        answeredBy: "claude",
-        problem: null,
-        askedAt: at,
-      },
     ],
   };
 }

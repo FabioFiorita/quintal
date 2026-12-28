@@ -1,4 +1,4 @@
-import { briefingOf, fileWords, stepsAround, useHistory, useLog } from "@porcelain/client";
+import { briefingOf, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
@@ -10,7 +10,6 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { FileProof } from "@/features/files/file-proof.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -23,18 +22,6 @@ import { FileDiff, LayoutChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
-  const { view } = usePlace();
-  switch (view) {
-    case "review":
-      return <ReviewProof detail={detail} />;
-    case "files":
-      return <FileProof claims={detail.claims} />;
-    case "history":
-      return <HistoryProof />;
-  }
-}
-
-function ReviewProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place } = usePlace();
   const shows = shownIn(place);
@@ -244,25 +231,5 @@ function MovedFrom({ file }: { file: ChangedFile }) {
         </p>
       ) : null}
     </div>
-  );
-}
-
-function HistoryProof() {
-  const { t } = useLanguage();
-  const { topicId, place } = usePlace();
-  const { data: history } = useHistory(topicId);
-  const { data: log } = useLog(topicId);
-  const answer = history?.find(({ id }) => id === place.answer);
-  const why = t(answer ? "proof.answer" : "proof.history");
-  if (place.path && !place.commit) {
-    return <CitedFile why={why} title={answer?.question ?? place.path} path={place.path} />;
-  }
-  const cited = answer?.citations.find((citation) => citation.kind === "commit");
-  const sha = place.commit ?? cited?.sha ?? log?.pages[0]?.commits[0]?.sha;
-  if (!sha) return null;
-  return (
-    <Shell banner={<Banner why={why} title={answer?.question ?? t("proof.commit")} />}>
-      <CommitProof key={sha} sha={sha} />
-    </Shell>
   );
 }

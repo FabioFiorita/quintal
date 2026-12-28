@@ -4,7 +4,7 @@ import { lazy, Suspense, useState, type ReactNode } from "react";
 import { smallButton } from "../../ui/buttons.ts";
 import { Frame } from "../../ui/frame.tsx";
 import { useHydrated } from "../../ui/hooks/use-hydrated.ts";
-import { answerId, recordingId, sampleAdditions } from "./additions.ts";
+import { recordingId, sampleAdditions } from "./additions.ts";
 
 const embeds = () => import("@porcelain/web/sample");
 const Workspace = lazy(async () => ({ default: (await embeds()).SampleWorkspace }));
@@ -12,10 +12,9 @@ const Pane = lazy(async () => ({ default: (await embeds()).SamplePane }));
 const Keeping = lazy(async () => ({ default: (await embeds()).SampleKeeping }));
 
 const views = {
-  explainer: { start: "review?briefing=open&proof=open", size: "tall" },
-  evidence: { start: `review?evidence=${recordingId}&proof=open`, size: "recording" },
-  changes: { start: "review", size: "short" },
-  history: { start: `history?answer=${answerId}`, size: "tall" },
+  explainer: { start: "?briefing=open&proof=open", size: "tall" },
+  evidence: { start: `?evidence=${recordingId}&proof=open`, size: "recording" },
+  changes: { start: "", size: "short" },
 } as const;
 
 export function LiveReview({ locale }: { locale: Locale }) {

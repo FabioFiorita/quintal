@@ -1,18 +1,18 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useIntroduced } from "@/features/welcome/introduced.ts";
-import { WelcomeBar } from "@/features/welcome/welcome-bar.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ArrowRightIcon } from "@/ui/icons.ts";
 import { Guide } from "./guide.tsx";
+import { useIntroduced } from "./introduced.ts";
+import { SampleBar } from "./sample-bar.tsx";
 import { SampleData } from "./sample-data.tsx";
 
 export function SampleRoom({ children }: { children: ReactNode }) {
   return (
     <SampleData>
       <div className="flex h-dvh flex-col bg-background">
-        <WelcomeBar step="try" />
+        <SampleBar />
         <Guide action={(done) => <ToOwnCode done={done} />} />
         <div className="titlebar-below min-h-0 flex-1 wide:pl-2">{children}</div>
       </div>
@@ -26,7 +26,7 @@ function ToOwnCode({ done }: { done: boolean }) {
   return (
     <Button
       variant={done ? "default" : "ghost"}
-      render={<Link to="/welcome" />}
+      render={<Link to="/" />}
       onClick={() => setIntroduced("yes")}
       className={done ? "max-wide:w-full" : "text-muted-foreground max-wide:hidden"}
     >

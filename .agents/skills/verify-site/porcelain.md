@@ -11,14 +11,13 @@ v click button "An order remembers its refund Proven"        # its cited lines o
 v click button "Nobody is refunded twice Not checked"
 v click button "Check it"        # the check finds a doubt and the lines turn amber
 v click button "Reject"
-v click link "History"
 v open /privacy
 v open /pt-BR/support
 v console
 v errors
 ```
 
-- A pane loads when it scrolls into view. The page must stay where it was when one loads, and when a tab, claim or
-  citation is pressed.
+- A pane loads when it scrolls into view. The page must stay where it was when one loads, and when a claim or citation
+  is pressed.
 - `J`, `K`, `X` and the other keys work only while the focus is inside a review.
 - The explainer runs in a sandboxed frame, so its fonts need the header in `public/_headers`.
