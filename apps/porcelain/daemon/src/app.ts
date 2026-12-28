@@ -5,6 +5,7 @@ import { allowOwnApps, requireConnection, requireTicket } from "./access/guard.t
 import { sessionRoutes } from "./access/routes.ts";
 import { agentRoutes } from "./features/agents/routes.ts";
 import { claimRoutes } from "./features/claims/routes.ts";
+import { commentRoutes } from "./features/comments/routes.ts";
 import { evidenceRoutes } from "./features/evidence/routes.ts";
 import { fileRoutes } from "./features/files/routes.ts";
 import { historyRoutes } from "./features/history/routes.ts";
@@ -35,6 +36,7 @@ export function createDaemonApp() {
     .route("/", projectRoutes)
     .route("/", topicRoutes)
     .route("/", claimRoutes)
+    .route("/", commentRoutes)
     .route("/", evidenceRoutes)
     .route("/", historyRoutes)
     .route("/", agentRoutes)

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import {
   claimSchema,
+  commentSchema,
   deliverySchema,
   evidenceSchema,
   explainerSchema,
@@ -13,6 +14,7 @@ import {
   reviewMarkSchema,
   topicSchema,
   type Claim,
+  type Comment,
   type Delivery,
   type Evidence,
   type Explainer,
@@ -215,6 +217,7 @@ export function openStore(
     },
     explainers: part<Explainer>("explainer", explainerSchema),
     claims: part<Claim>("claim", claimSchema),
+    comments: part<Comment>("comment", commentSchema),
     evidence: part<Evidence>("evidence", evidenceSchema),
     history: part<HistoryAnswer>("history", historyAnswerSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),

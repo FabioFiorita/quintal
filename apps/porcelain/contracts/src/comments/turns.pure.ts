@@ -1,0 +1,12 @@
+import type { Comment, CommentMessage } from "./schemas.ts";
+
+export const notReceived = ({ by, receivedAt }: CommentMessage) =>
+  by === "person" && receivedAt === undefined;
+
+export const commentWaitsToBeSent = ({ done, messages }: Comment) =>
+  !done && messages.some(notReceived);
+
+export function commentWaitsForAgent({ done, messages }: Comment) {
+  const last = messages.findLast(({ by, sentAt }) => by === "agent" || sentAt !== undefined);
+  return !done && last?.by === "person";
+}

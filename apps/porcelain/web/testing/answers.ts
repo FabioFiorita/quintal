@@ -376,5 +376,5 @@ export const agents = {
       ? { checkedBy: "claude", value: schema.parse(answer), problem: null }
       : { checkedBy: null, value: null, problem: "checker_unavailable" };
   },
-  deliver: async () => "delivered",
+  deliver: async () => ({ status: "delivered" }),
 } satisfies Replacements;

@@ -1,36 +1,54 @@
-import type { AgentTarget, Delivery } from "@porcelain/contracts";
+import type { AgentTarget } from "@porcelain/contracts";
 import { run, RunError } from "../../run.ts";
+import { deliverToClaude, type Delivered } from "./claude.ts";
 
-export type Deliver = (
-  target: AgentTarget,
-  text: string,
-  cwd: string,
-) => Promise<Delivery["status"]>;
+export type Deliver = (target: AgentTarget, text: string, cwd: string) => Promise<Delivered>;
 
-const sendTimeout = 30_000;
+type Send = (threadId: string, text: string, cwd: string) => Promise<Delivered>;
 
-function commandFor({ kind, threadId }: AgentTarget, text: string) {
-  if (threadId === undefined) return undefined;
-  if (kind === "t3") {
-    return { command: "t3", args: ["thread", "send", threadId, "-"], input: text };
-  }
-  if (kind === "codex") {
-    const args = ["queue", "--thread", threadId, `--message=${text}`, "--resume"];
-    return { command: "codex", args, input: "" };
-  }
-  return undefined;
+const timeout = 30_000;
+const orca = process.platform === "linux" ? "orca-ide" : "orca";
+
+const sendToT3: Send = async (threadId, text, cwd) => {
+  await run("t3", ["thread", "send", threadId, "-"], { cwd, timeout, input: text });
+  return { status: "delivered" };
+};
+
+const sendToCodex: Send = async (threadId, text, cwd) => {
+  await run("codex", ["app-server", "daemon", "start"], { cwd, timeout }).catch((error: unknown) =>
+    console.error("Codex's own daemon didn't start", error),
+  );
+  const args = ["queue", "--thread", threadId, `--message=${text}`, "--resume"];
+  const { stderr } = await run("codex", args, { cwd, timeout });
+  return { status: stderr.includes("could not resume") ? "queued" : "delivered" };
+};
+
+const sendToOrca: Send = async (threadId, text, cwd) => {
+  const from = ["--from", "porcelain", "--to", threadId, "--type", "handoff"];
+  const mail = ["--subject", "Porcelain review", "--body-file", "-", "--json"];
+  await run(orca, ["orchestration", "send", ...from, ...mail], { cwd, timeout, input: text });
+  return { status: "queued" };
+};
+
+function senderFor({ kind, runsIn }: AgentTarget): Send | undefined {
+  if (kind === "t3") return sendToT3;
+  if (kind === "codex") return sendToCodex;
+  if (kind !== "cli") return undefined;
+  if (runsIn === "claude") return deliverToClaude;
+  return runsIn === "orca" ? sendToOrca : undefined;
 }
 
 export const deliverToAgent: Deliver = async (target, text, cwd) => {
-  if (target.kind === "cli") return "queued";
-  const sending = commandFor(target, text);
-  if (!sending) return "copy_only";
+  const { kind, threadId } = target;
+  const send = senderFor(target);
+  if (!send || threadId === undefined) return { status: "copy_only" };
   try {
-    await run(sending.command, sending.args, { cwd, timeout: sendTimeout, input: sending.input });
-    return "delivered";
+    return await send(threadId, text, cwd);
   } catch (error) {
-    if (!(error instanceof RunError)) throw error;
-    console.error(`${sending.command} didn't take the message`, error.stderr);
-    return "failed";
+    console.error(
+      `${target.runsIn ?? kind} didn't take the message`,
+      error instanceof RunError ? error.stderr : error,
+    );
+    return { status: "failed" };
   }
 };

@@ -9,7 +9,7 @@ import {
 } from "../shared.ts";
 import { checkerProblems, checkers, claimStatuses, decisionChoices } from "../values.pure.ts";
 
-const lineRangeSchema = z.object({
+export const lineRangeSchema = z.object({
   path: repoFileSchema,
   startLine: z.int().min(1),
   endLine: z.int().min(1),
@@ -34,6 +34,9 @@ const decisionSchema = decideSchema.extend({
     .describe(
       "True when a cited file changed after an approval. It's never sent, and has to be given again.",
     ),
+  releasedAt: timestampSchema
+    .optional()
+    .describe("When the person pressed Send, so an agent that checks finds it."),
   sentToAgentAt: timestampSchema.optional(),
 });
 

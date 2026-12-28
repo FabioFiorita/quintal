@@ -4,7 +4,7 @@ Porcelain is a review workspace for changes that coding agents write. A topic is
 **Review**, where the person reads and decides, and **Files** and **History**, which are about the repository. Review
 is one list: the files split into groups, with the claims and evidence of each group as marks on it. The Proof beside
 them shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or the recording. The person
-decides claim by claim, and the decisions go back to the agent that built the change.
+decides claim by claim, and the decisions and comments go back to the agent that built the change.
 
 ## Who holds what
 
@@ -46,6 +46,14 @@ decides claim by claim, and the decisions go back to the agent that built the ch
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
   change**, after the groups. The bar at the bottom shows only when claims wait for a check or decisions wait to be
   sent.
+- **A comment is about one thing**: lines, a point in a picture, words of the brief, a claim or the whole change. It
+  waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
+  with what it is about and the command that answers it. Its replies come back to the comment. Comments never leave the
+  machine, for synced projects too.
+- **The session is known from the hand-over.** `topic upsert` reads it from the
+  [variables each tool gives its commands](daemon/src/cli/calling-agent.ts), so run it inside the session that made the
+  change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
+  `comments check` when the person asks it to check Porcelain.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same
@@ -148,5 +156,10 @@ decides claim by claim, and the decisions go back to the agent that built the ch
 - The phone reaches a machine over plain HTTP inside Tailscale, so its [config](mobile/app.config.ts) allows HTTP.
 - A development build of the desktop app keeps its daemon in its own profile and takes a free port. A packaged one uses
   `~/.porcelain-v2` and port 4920, so give a packaged test run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
+- Waking a session never goes around the tool's own rules. Claude Code tells its agent that the message came from another
+  session, and a session that skips permission prompts holds it for the person unless their settings have
+  `"crossSessionInbound": "accept"`. Porcelain reports that as `needs_approval` and changes no setting.
+- `codex queue` succeeds even when nothing woke the thread, so [deliver.ts](daemon/src/features/agents/deliver.ts)
+  starts Codex's own daemon first and reads its warning. On Linux, Orca's command is `orca-ide`: `orca` is a screen reader.
 - The keychain may be waiting for the person's answer. Nothing the window needs to open may wait for it.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.

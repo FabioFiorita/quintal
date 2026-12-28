@@ -1,7 +1,7 @@
 import { type Claim, type Topic, waitsToBeSent } from "@porcelain/contracts";
 import { useSend } from "../changes.ts";
 import { useDeliveries } from "../queries.ts";
-import { agentNames, countWords } from "./words.ts";
+import { agentName, countWords } from "./words.ts";
 
 export function useSending(
   { id, agentTarget }: Topic,
@@ -15,7 +15,7 @@ export function useSending(
   if (waiting === 0 && !last) return null;
   const { t } = language;
   const counts = countWords(language);
-  const agent = agentNames[agentTarget.kind];
+  const agent = agentName(agentTarget);
   return {
     send: () => send.mutate({ message: "" }),
     sendWords: agent ? t("send.to", { agent }) : t("send.prepare"),

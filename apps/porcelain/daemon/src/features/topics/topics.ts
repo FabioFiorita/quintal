@@ -82,5 +82,6 @@ export async function topicDetail(context: DaemonContext, topicId: string): Prom
       .map((explainer) => explainerSummarySchema.parse(explainer)),
     claims: store.claims.list(topicId),
     evidence: store.evidence.list(topicId),
+    comments: store.comments.list(topicId),
   };
 }

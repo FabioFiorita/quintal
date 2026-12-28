@@ -11,6 +11,7 @@ export interface DaemonContext {
   heads: HeadWatcher;
   askChecker: AskChecker;
   deliver: Deliver;
+  command: string;
   cloud: Cloud | null;
   token: string;
   mediaDir: string;

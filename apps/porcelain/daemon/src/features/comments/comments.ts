@@ -1,0 +1,162 @@
+import { randomUUID } from "node:crypto";
+import {
+  notReceived,
+  type AddComment,
+  type ChangeComment,
+  type Comment,
+  type CommentTarget,
+  type ReplyToComment,
+  type Topic,
+} from "@porcelain/contracts";
+import type { DaemonContext } from "../../context.ts";
+import { DaemonError } from "../../errors.ts";
+import { checkCitations } from "../claims/citations.ts";
+import { claimOf } from "../claims/claims.ts";
+import { mediaOf } from "../evidence/evidence.ts";
+import { topicRange } from "../repository/related.ts";
+import { refreshHead } from "../topics/head.ts";
+
+type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
+
+async function withExcerpt(context: DaemonContext, topic: Topic, target: LinesTarget) {
+  const { workspace, baseSha } = await topicRange(context, topic);
+  const read = target.side === "before" ? { ...workspace, commit: baseSha } : workspace;
+  const {
+    found: [found],
+    problems,
+  } = await checkCitations(read, [{ ...target, note: "" }]);
+  if (!found) throw new DaemonError("file_changed", problems[0]);
+  return { ...target, excerpt: found.excerpt };
+}
+
+async function checkedTarget(context: DaemonContext, topic: Topic, target: CommentTarget) {
+  const { store } = context;
+  switch (target.on) {
+    case "lines":
+      return withExcerpt(context, topic, target);
+    case "evidence":
+      if (target.side) mediaOf(context, topic.id, target.evidenceId, target.side);
+      else if (!store.evidence.find(topic.id, target.evidenceId))
+        throw new DaemonError("not_found");
+      return target;
+    case "brief":
+      if (!store.explainers.find(topic.id, target.kind)) throw new DaemonError("not_found");
+      return target;
+    case "claim":
+      claimOf(context, topic.id, target.claimId);
+      return target;
+    case "topic":
+      return target;
+  }
+}
+
+export async function addComment(
+  context: DaemonContext,
+  topicId: string,
+  { target, body }: AddComment,
+): Promise<Comment> {
+  const { store, now } = context;
+  const topic = await refreshHead(context, topicId);
+  const at = now();
+  const comment: Comment = {
+    id: randomUUID().slice(0, 8),
+    topicId,
+    target: await checkedTarget(context, topic, target),
+    headSha: topic.headSha,
+    messages: [{ by: "person", body, writtenAt: at }],
+    done: false,
+    createdAt: at,
+  };
+  store.changeTopic(topicId, () =>
+    store.comments.save(topicId, comment.id, Date.parse(at), comment),
+  );
+  return comment;
+}
+
+function rewrite(
+  { store }: DaemonContext,
+  topicId: string,
+  commentId: string,
+  change: (comment: Comment) => Comment,
+) {
+  const comment = store.comments.find(topicId, commentId);
+  if (!comment) throw new DaemonError("not_found");
+  const changed = change(comment);
+  store.comments.save(topicId, commentId, Date.parse(comment.createdAt), changed);
+  return changed;
+}
+
+function changeOne(
+  context: DaemonContext,
+  topicId: string,
+  commentId: string,
+  change: (comment: Comment) => Comment,
+) {
+  let changed: Comment | undefined;
+  context.store.changeTopic(topicId, () => {
+    changed = rewrite(context, topicId, commentId, change);
+  });
+  if (!changed) throw new DaemonError("not_found");
+  return changed;
+}
+
+export function changeComment(
+  context: DaemonContext,
+  topicId: string,
+  commentId: string,
+  { body, done }: ChangeComment,
+) {
+  return changeOne(context, topicId, commentId, (comment) => {
+    if (body === undefined) return { ...comment, done: done ?? comment.done };
+    const last = comment.messages.at(-1);
+    const kept = last && notReceived(last) ? comment.messages.slice(0, -1) : comment.messages;
+    const written = { by: "person" as const, body, writtenAt: context.now() };
+    return { ...comment, done: done ?? false, messages: [...kept, written] };
+  });
+}
+
+export function replyToComment(
+  context: DaemonContext,
+  topicId: string,
+  commentId: string,
+  { body, done }: ReplyToComment,
+) {
+  const at = context.now();
+  return changeOne(context, topicId, commentId, (comment) => {
+    const { messages } = received(comment, at);
+    const reply = { by: "agent" as const, body, writtenAt: at };
+    return { ...comment, done, messages: body === "" ? messages : [...messages, reply] };
+  });
+}
+
+export function removeComment({ store }: DaemonContext, topicId: string, commentId: string) {
+  store.changeTopic(topicId, () => {
+    if (!store.comments.remove(topicId, commentId)) throw new DaemonError("not_found");
+  });
+}
+
+const sent = (comment: Comment, at: string): Comment => ({
+  ...comment,
+  messages: comment.messages.map((message) =>
+    notReceived(message) ? { ...message, sentAt: at } : message,
+  ),
+});
+
+const received = (comment: Comment, at: string): Comment => ({
+  ...comment,
+  messages: comment.messages.map((message) =>
+    notReceived(message) && message.sentAt !== undefined ? { ...message, receivedAt: at } : message,
+  ),
+});
+
+function markAll(mark: typeof sent) {
+  return (context: DaemonContext, topicId: string, comments: readonly Comment[], at: string) => {
+    for (const { id } of comments) {
+      if (!context.store.comments.find(topicId, id)) continue;
+      rewrite(context, topicId, id, (comment) => mark(comment, at));
+    }
+  };
+}
+
+export const markSent = markAll(sent);
+export const markReceived = markAll(received);

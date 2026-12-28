@@ -77,6 +77,20 @@ export {
   type Evidence,
   type NewEvidence,
 } from "./evidence/schemas.ts";
+export {
+  addCommentSchema,
+  changeCommentSchema,
+  commentSchema,
+  replyToCommentSchema,
+  reviewTextSchema,
+  type AddComment,
+  type ChangeComment,
+  type Comment,
+  type CommentMessage,
+  type CommentTarget,
+  type ReplyToComment,
+} from "./comments/schemas.ts";
+export { commentWaitsForAgent, commentWaitsToBeSent, notReceived } from "./comments/turns.pure.ts";
 export { citationMarks } from "./history/marks.pure.ts";
 export {
   askHistorySchema,

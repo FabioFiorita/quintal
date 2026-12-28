@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,6 +72,18 @@ export function listenOptions({ host, port }: { host?: string; port?: string }) 
 const builtWebApp = new URL("../../web/dist", import.meta.url);
 
 export const webAppFolder = () => process.env.PORCELAIN_WEB_DIR ?? fileURLToPath(builtWebApp);
+
+const plain = /^[\w./:=@%+-]+$/;
+const quoted = (word: string) =>
+  plain.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`;
+
+export function cliCommand(dataDir: string) {
+  const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
+  if (!existsSync(cli)) return "porcelain";
+  const words = [process.execPath, "--disable-warning=ExperimentalWarning", cli].map(quoted);
+  const own = dataDir === dataDirFor(undefined);
+  return [...(own ? [] : [`PORCELAIN_DATA_DIR=${quoted(dataDir)}`]), ...words].join(" ");
+}
 
 export function cloudOptions() {
   const { PORCELAIN_CLOUD_URL: url, PORCELAIN_CLOUD_TOKEN: token } = process.env;

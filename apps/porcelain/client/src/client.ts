@@ -2,6 +2,7 @@ import {
   changesSchema,
   claimChecksSchema,
   claimSchema,
+  commentSchema,
   commitDetailSchema,
   commitLogSchema,
   daemonErrorSchema,
@@ -26,7 +27,9 @@ import {
   topicSchema,
   topicsSchema,
   treeSchema,
+  type AddComment,
   type AskHistory,
+  type ChangeComment,
   type ChangeScope,
   type ChooseFile,
   type CreateProject,
@@ -69,6 +72,7 @@ export function createPorcelainClient({
   const projectFiles = api.projects[":projectId"].files;
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
+  const comment = topic.comments[":commentId"];
   const at = (topicId: string) => ({ param: { topicId } });
 
   return {
@@ -101,6 +105,12 @@ export function createPorcelainClient({
       read(await claim.decision.$put({ param: { topicId, claimId }, json }), claimSchema),
     undecide: async (topicId: string, claimId: string) =>
       read(await claim.decision.$delete({ param: { topicId, claimId } }), claimSchema),
+    addComment: async (topicId: string, json: AddComment) =>
+      read(await topic.comments.$post({ ...at(topicId), json }), commentSchema),
+    changeComment: async (topicId: string, commentId: string, json: ChangeComment) =>
+      read(await comment.$patch({ param: { topicId, commentId }, json }), commentSchema),
+    removeComment: async (topicId: string, commentId: string) =>
+      empty(await comment.$delete({ param: { topicId, commentId } })),
     send: async (topicId: string, json: SendToAgent) =>
       read(await topic.send.$post({ ...at(topicId), json }), deliverySchema),
     deliveries: async (topicId: string) =>
