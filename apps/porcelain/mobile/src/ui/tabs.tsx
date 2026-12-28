@@ -58,7 +58,7 @@ export function Tabs<Value extends string>({
         onScroll={({ nativeEvent }) => look({ x: nativeEvent.contentOffset.x })}
         scrollEventThrottle={32}
         className="grow-0"
-        contentContainerClassName="min-w-full gap-1 px-3 pb-2"
+        contentContainerClassName="grow gap-1 px-2 pb-2"
       >
         {options.map((option) => {
           const selected = option.value === value;
@@ -73,7 +73,7 @@ export function Tabs<Value extends string>({
                 if (selected) show(false);
               }}
               onPress={() => onChange(option.value)}
-              className={`min-h-10 grow items-center justify-center rounded-[10px] px-3 ${selected ? "bg-raised shadow-sm" : "active:bg-pick"}`}
+              className={`min-h-10 grow items-center justify-center rounded-[10px] px-2 ${selected ? "bg-raised shadow-sm" : "active:bg-pick"}`}
             >
               <Text
                 numberOfLines={1}
