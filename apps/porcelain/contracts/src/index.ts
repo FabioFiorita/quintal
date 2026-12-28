@@ -15,7 +15,6 @@ export {
   type MediaSide,
   type MoveProof,
   type SupportKind,
-  type SyncMode,
   type Theme,
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
@@ -23,10 +22,8 @@ export {
   createProjectSchema,
   projectSchema,
   projectsSchema,
-  updateProjectSchema,
   type CreateProject,
   type Project,
-  type UpdateProject,
 } from "./projects/schemas.ts";
 export {
   explainerSchema,
@@ -152,13 +149,10 @@ export {
   machinesSchema,
   preferencesSchema,
   saveMachineSchema,
-  syncedTopicSchema,
-  syncedTopicsSchema,
   type CloudErrorCode,
   type Machine,
   type Preferences,
   type SaveMachine,
-  type SyncedTopic,
 } from "./cloud/schemas.ts";
 export type {
   ConnectAnswer,

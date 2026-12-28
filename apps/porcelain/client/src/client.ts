@@ -13,11 +13,9 @@ import {
   groupingSchema,
   machineStatusSchema,
   mediaTicketSchema,
-  projectSchema,
   projectsSchema,
   pullSchema,
   topicDetailSchema,
-  topicSchema,
   topicsSchema,
   treeSchema,
   type AddComment,
@@ -27,7 +25,6 @@ import {
   type LiveEvent,
   type ReviewFiles,
   type SendToAgent,
-  type UpdateProject,
 } from "@porcelain/contracts";
 import type { PorcelainDaemon } from "@porcelain/daemon";
 import { responseReader } from "@quintal/api/client";
@@ -65,11 +62,8 @@ export function createPorcelainClient({
     closeSession: async () => empty(await api.session.$delete()),
     machine: async () => read(await api.machine.$get(), machineStatusSchema),
     projects: async () => read(await api.projects.$get(), projectsSchema),
-    updateProject: async (projectId: string, json: UpdateProject) =>
-      read(await api.projects[":projectId"].$patch({ param: { projectId }, json }), projectSchema),
     topics: async () => read(await api.topics.$get(), topicsSchema),
     topic: async (topicId: string) => read(await topic.$get(at(topicId)), topicDetailSchema),
-    syncTopic: async (topicId: string) => read(await topic.sync.$post(at(topicId)), topicSchema),
     media: async (topicId: string) => {
       const ticket = await read(await topic["media-ticket"].$post(at(topicId)), mediaTicketSchema);
       return `${address}${ticket.path}`;

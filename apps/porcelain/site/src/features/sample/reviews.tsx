@@ -9,7 +9,6 @@ import { recordingId, sampleAdditions } from "./additions.ts";
 const embeds = () => import("@porcelain/web/sample");
 const Workspace = lazy(async () => ({ default: (await embeds()).SampleWorkspace }));
 const Pane = lazy(async () => ({ default: (await embeds()).SamplePane }));
-const Keeping = lazy(async () => ({ default: (await embeds()).SampleKeeping }));
 
 const views = {
   explainer: { start: "?briefing=open&proof=open", size: "tall" },
@@ -48,17 +47,6 @@ export function LivePane({ locale, view }: { locale: Locale; view: keyof typeof 
         <Pane locale={locale} additions={additions} start={start} />
       </Live>
     </Frame>
-  );
-}
-
-export function LiveKeeping({ locale }: { locale: Locale }) {
-  const [additions] = useState(() => sampleAdditions(locale));
-  return (
-    <div className="min-h-96 xl:min-h-72">
-      <Live locale={locale}>
-        <Keeping locale={locale} additions={additions} />
-      </Live>
-    </div>
   );
 }
 

@@ -21,7 +21,7 @@ export const startingPoints = {
   settings: {
     group: "Settings",
     label: "Settings",
-    look: "Projects, appearance, language, the machine and the account.",
+    look: "Appearance, language and the machine.",
     open: async ({ page }) => page("/settings"),
   },
   review: {
@@ -134,12 +134,6 @@ export const startingPoints = {
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
     open: async ({ at }) => at("legend", "review"),
-  },
-  synced: {
-    group: "Projects",
-    label: "A synced project",
-    look: "The header says Synced, and the project says what is copied.",
-    open: async ({ at }) => at("maps", "review"),
   },
   pairing: {
     group: "Connection",

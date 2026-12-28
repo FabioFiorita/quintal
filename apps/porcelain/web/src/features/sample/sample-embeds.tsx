@@ -1,4 +1,3 @@
-import { useTopic } from "@porcelain/client";
 import type { Locale } from "@quintal/i18n/locales";
 import {
   createMemoryHistory,
@@ -10,7 +9,6 @@ import {
   stringifySearchWith,
 } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
-import { KeepChoice } from "@/features/projects/project-sync.tsx";
 import { Embedded } from "@/features/topic/panes.ts";
 import { placeSchema } from "@/features/topic/place.ts";
 import { TopicPage } from "@/features/topic/topic-page.tsx";
@@ -55,14 +53,6 @@ export function SamplePane({ start, ...embed }: Embed & { start: string }) {
   );
 }
 
-export function SampleKeeping(embed: Embed) {
-  return (
-    <Stage {...embed}>
-      <Keeping />
-    </Stage>
-  );
-}
-
 function Stage({ locale, additions, children }: Embed & { children: ReactNode }) {
   const stage = useRef<HTMLDivElement>(null);
   return (
@@ -100,14 +90,4 @@ function sampleRouter(start: string) {
   });
   router.update({ ...router.options, scrollRestoration: keepPageStill });
   return router;
-}
-
-function Keeping() {
-  const { data: detail } = useTopic(sampleTopicId);
-  if (!detail) return null;
-  return (
-    <div className="flex flex-col gap-4">
-      <KeepChoice project={detail.project} topicId={sampleTopicId} />
-    </div>
-  );
 }

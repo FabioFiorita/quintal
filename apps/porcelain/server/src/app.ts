@@ -9,9 +9,6 @@ import { removeMachineRoute } from "./features/machines/routes/remove-machine.ts
 import { saveMachineRoute } from "./features/machines/routes/save-machine.ts";
 import { readPreferencesRoute } from "./features/preferences/routes/read-preferences.ts";
 import { savePreferencesRoute } from "./features/preferences/routes/save-preferences.ts";
-import { listSyncedTopicsRoute } from "./features/synced-topics/routes/list-synced-topics.ts";
-import { removeSyncedProjectRoute } from "./features/synced-topics/routes/remove-synced-project.ts";
-import { saveSyncedTopicRoute } from "./features/synced-topics/routes/save-synced-topic.ts";
 import { porcelain } from "./product.ts";
 
 export function createApp() {
@@ -24,8 +21,5 @@ export function createApp() {
     .route("/", saveMachineRoute)
     .route("/", removeMachineRoute)
     .route("/", readPreferencesRoute)
-    .route("/", savePreferencesRoute)
-    .route("/", listSyncedTopicsRoute)
-    .route("/", saveSyncedTopicRoute)
-    .route("/", removeSyncedProjectRoute);
+    .route("/", savePreferencesRoute);
 }

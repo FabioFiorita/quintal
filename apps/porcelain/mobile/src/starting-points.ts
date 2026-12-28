@@ -20,7 +20,7 @@ export const startingPoints = {
   home: {
     group: home,
     label: "Topics",
-    look: "Four projects, one of them synced, with doubts and claims not checked.",
+    look: "Four projects, with doubts and claims not checked.",
     open: async () => "/",
   },
   topic_review: {
@@ -123,7 +123,7 @@ export const startingPoints = {
   settings: {
     group: machine,
     label: "Settings",
-    look: "Local only or synced for each project, appearance, language and the machine.",
+    look: "Appearance, language and the machine.",
     open: async () => "/settings",
   },
 } as const satisfies StartingPoints<World>;

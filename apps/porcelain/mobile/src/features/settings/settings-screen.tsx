@@ -1,6 +1,5 @@
-import { useLiveUpdates, useMachine, useProjects } from "@porcelain/client";
-import { themes, type MachineStatus, type Project } from "@porcelain/contracts";
-import { useState } from "react";
+import { useLiveUpdates, useMachine } from "@porcelain/client";
+import { themes, type MachineStatus } from "@porcelain/contracts";
 import { changeLook, languages, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { queries } from "../../machine.ts";
@@ -8,58 +7,20 @@ import {
   Button,
   ChoiceMarks,
   InfoRow,
-  LinkRow,
   Rows,
   Scroll,
   Segments,
   View,
   Words,
 } from "../../ui/index.ts";
-import { SyncSheet } from "../projects/sync-sheet.tsx";
 import { ForgetLink } from "./disconnect.tsx";
 
 export function SettingsScreen() {
   return (
     <Scroll>
-      <Projects />
       <Look />
       <Machine />
     </Scroll>
-  );
-}
-
-function Projects() {
-  const { t } = useLanguage();
-  const { data: projects } = useProjects();
-  if (!projects || projects.length === 0) return null;
-  return (
-    <View gap="small">
-      <Rows title={t("settings.projects")}>
-        {projects.map((project) => (
-          <ProjectRow key={project.id} project={project} />
-        ))}
-      </Rows>
-      <View pad="side">
-        <Words size="small" tone="quiet">
-          {t("settings.projects.body")}
-        </Words>
-      </View>
-    </View>
-  );
-}
-
-function ProjectRow({ project }: { project: Project }) {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <LinkRow
-        label={project.name}
-        value={t(project.syncMode === "local_only" ? "sync.local" : "sync.synced")}
-        onPress={() => setOpen(true)}
-      />
-      <SyncSheet project={project} open={open} onClose={() => setOpen(false)} />
-    </>
   );
 }
 
@@ -125,6 +86,11 @@ function Machine() {
           </>
         ) : null}
       </Rows>
+      <View pad="side">
+        <Words size="small" tone="quiet">
+          {t("settings.machine.body")}
+        </Words>
+      </View>
       <Button
         kind="secondary"
         label={t("settings.checkAgain")}

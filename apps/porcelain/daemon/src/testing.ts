@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { LiveEvent, SyncMode, Topic } from "@porcelain/contracts";
+import type { LiveEvent, Topic } from "@porcelain/contracts";
 import { projectSchema, topicSchema } from "@porcelain/contracts";
 import { onTestFinished } from "vitest";
 import { createDaemonApp } from "./app.ts";
@@ -83,7 +83,6 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     askChecker: nobody,
     deliver: async () => ({ status: "copy_only" }),
     command: "porcelain",
-    cloud: null,
     token: "a-test-token",
     mediaDir: temporaryFolder(),
     machine: { name: "Studio" },
@@ -102,8 +101,8 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
       body: body === undefined ? null : JSON.stringify(body),
     });
 
-  async function review(repoPath: string, syncMode: SyncMode = "local_only"): Promise<Topic> {
-    const project = { name: `Fixture ${syncMode}`, repoPath, syncMode };
+  async function review(repoPath: string): Promise<Topic> {
+    const project = { name: "Fixture", repoPath };
     const { id: projectId } = projectSchema.parse(
       await (await call("POST", "/projects", project)).json(),
     );

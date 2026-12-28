@@ -9,12 +9,10 @@ import {
 } from "@quintal/api/server";
 import type { MachineStore } from "../../machines/domain.ts";
 import type { PreferenceStore } from "../../preferences/domain.ts";
-import type { SyncedTopicStore } from "../../synced-topics/domain.ts";
 
 export interface CloudDependencies extends SignedInDependencies {
   machines: MachineStore;
   preferences: PreferenceStore;
-  syncedTopics: SyncedTopicStore;
   now: () => string;
 }
 
@@ -23,12 +21,10 @@ interface CloudEnv extends AccountEnv {
 }
 
 export const accountRoutes = () =>
-  guardedRoutes(validatedRoutes<CloudEnv, CloudErrorCode>(["local_only_project"]), [
-    requireAccount(),
-  ]);
+  guardedRoutes(validatedRoutes<CloudEnv, CloudErrorCode>(), [requireAccount()]);
 
 export const errors = errorAnswers(cloudErrorSchema, {
-  400: "The input is invalid, or belongs to a project that stays on its machine",
+  400: "The input is invalid",
   401: "Not signed in",
   429: "Too many changes; wait a moment",
 });

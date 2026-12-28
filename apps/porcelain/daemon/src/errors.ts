@@ -1,7 +1,7 @@
 import type { DaemonErrorCode } from "@porcelain/contracts";
 import { CodedError } from "@quintal/api/contracts/rules";
 
-const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503> = {
+const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413> = {
   invalid_input: 400,
   not_connected: 401,
   not_found: 404,
@@ -17,8 +17,6 @@ const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503
   wrong_branch: 409,
   nothing_to_send: 409,
   git_failed: 409,
-  local_only_project: 403,
-  cloud_unavailable: 503,
 };
 
 export class DaemonError extends CodedError<DaemonErrorCode> {

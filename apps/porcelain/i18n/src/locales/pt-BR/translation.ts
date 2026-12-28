@@ -28,8 +28,8 @@ export default {
     "Gravações de antes e depois da mudança tocam juntas, no mesmo passo. Imagens e números são comparados do mesmo jeito.",
   "about.evidence.title": "Veja as duas versões ao mesmo tempo",
   "about.local.lead":
-    "Seu código, as afirmações e as suas decisões ficam em uma pasta no seu computador. Todo projeto começa como só local, e enquanto ele estiver assim o Porcelain se recusa a copiá-lo para a nuvem.",
-  "about.local.title": "Só local, até você dizer o contrário",
+    "Seu código, as afirmações e as suas decisões ficam em uma pasta no seu computador. O Porcelain não guarda cópia em nenhum outro lugar, e você não precisa criar conta.",
+  "about.local.title": "Suas revisões ficam no seu computador",
   "about.read.lead":
     "O agente que fez a mudança escreve uma página que a explica, com partes para experimentar. Quando uma frase precisar de prova, toque nela e o código abre.",
   "about.read.title": "Comece por uma página, não por um diff",
@@ -229,11 +229,9 @@ export default {
   "evidence.stacked": "Um sobre o outro",
   "evidence.video": "Vídeo",
   "failure.binary": "Este arquivo não é texto, então não aparece aqui.",
-  "failure.cloud": "A nuvem do Porcelain não confirmou.",
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
   "failure.git": "O Git recusou.",
-  "failure.localOnly": "Este projeto é só local, então nunca é copiado para a nuvem do Porcelain.",
   "failure.missingRef": "A branch ou o commit não existe mais.",
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
   "failure.notConnected": "Este aparelho não está mais conectado.",
@@ -398,14 +396,9 @@ export default {
   "phone.scan.settings": "Abrir os ajustes do aparelho",
   "phone.system": "Sistema",
   "phone.topic": "Escolha um tópico",
-  "privacy.cloud.1":
-    "Ela ainda não abriu, então hoje nada é copiado para lá. Quando abrir, uma conta vai guardar o seu e-mail, as suas preferências e os endereços onde os seus computadores respondem.",
-  "privacy.cloud.2":
-    "Um projeto só vai ser copiado se você escolher Sincronizado para ele. As cópias têm as afirmações, as linhas citadas, as suas decisões e os tempos medidos. Arquivos de código, explicações, vídeos e imagens nunca são copiados. Voltar para só local apaga as cópias.",
-  "privacy.cloud.title": "A nuvem do Porcelain",
   "privacy.description": "O que o Porcelain guarda, onde guarda e quem mais vê.",
   "privacy.machine.1":
-    "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não tem estatísticas nem anúncios, e não me avisa que você o usa.",
+    "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não guarda cópia em nenhum outro lugar e não tem conta. Ele não tem estatísticas nem anúncios, e não me avisa que você o usa.",
   "privacy.machine.2":
     "Conferir uma afirmação ou agrupar mudanças usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
   "privacy.machine.title": "O que fica no seu computador",
@@ -476,24 +469,14 @@ export default {
   "send.copy": "Copiar",
   "send.prepare": "Preparar para o meu agente",
   "send.to": "Enviar para {{agent}}",
-  "settings.account": "Conta do Porcelain",
-  "settings.account.body": "Lê os seus tópicos sincronizados longe desta máquina.",
-  "settings.account.later":
-    "As contas abrem junto com a nuvem do Porcelain. Até esta máquina entrar em uma, nada sai dela para o Porcelain, nem de um projeto sincronizado.",
-  "settings.account.none": "Sem conta",
-  "settings.account.ready": "Conectada nesta máquina",
-  "settings.account.status": "Conta",
-  "settings.account.synced": "Projetos sincronizados",
   "settings.address": "Endereço",
   "settings.checkAgain": "Verificar conexão",
-  "settings.keep": "Onde {{project}} fica",
   "settings.language": "Idioma",
   "settings.look": "Aparência e idioma",
   "settings.look.body": "Fica neste aparelho.",
   "settings.machine": "Máquina",
-  "settings.machine.body": "Onde o seu código está e as ferramentas de IA que o leem.",
-  "settings.projects": "Projetos",
-  "settings.projects.body": "Todo projeto começa como só local, e você pode mudar quando quiser.",
+  "settings.machine.body":
+    "Seu código e suas revisões ficam nesta máquina. Conferir uma afirmação ou agrupar mudanças usa o Claude Code ou o Codex dela, que envia o código que lê para o serviço dele.",
   "settings.tool.missing": "Não instalado",
   "settings.tool.ready": "Conectado",
   "settings.tool.signedOut": "Sem conta",
@@ -501,6 +484,7 @@ export default {
   "sidebar.hide": "Ocultar tópicos",
   "sidebar.nothingWaits": "Nada está esperando por você.",
   "sidebar.open": "Mostrar tópicos",
+  "sidebar.projects": "Projetos",
   "sidebar.search": "Buscar",
   "sidebar.title": "Tópicos",
   "sidebar.toReview": "A revisar",
@@ -531,20 +515,6 @@ export default {
   "support.setup.one": "1 de configuração",
   "support.tests.many": "{{number}} testes",
   "support.tests.one": "1 teste",
-  "sync.choose": "Onde este projeto fica",
-  "sync.copied": "Copiado para a sua conta",
-  "sync.copyNow": "Copiar este tópico agora",
-  "sync.local": "Só local",
-  "sync.local.body":
-    "Código, afirmações e páginas nunca vão para a nuvem do Porcelain. Conferir uma afirmação ou agrupar mudanças usa a ferramenta de IA configurada em {{machine}}, o Claude Code ou o Codex, que lê o código e o envia para o serviço dela, como de costume.",
-  "sync.noAccount":
-    "Esta máquina ainda não entrou em uma conta do Porcelain, então nada é copiado por enquanto.",
-  "sync.removing": "Apagando as cópias da nuvem do Porcelain",
-  "sync.stillSynced":
-    "Este projeto continua sincronizado. As cópias dele ainda podem estar na nuvem do Porcelain.",
-  "sync.synced": "Sincronizado",
-  "sync.synced.body":
-    "Os tópicos que você copia levam afirmações, linhas citadas, suas decisões e tempos para a sua conta do Porcelain. Arquivos de código, explicações, vídeos e imagens não são copiados.",
   "terms.checks.1":
     "As afirmações são conferidas por um agente de IA, que pode errar. Leia as linhas que ele cita. O que você aprova, mescla e publica é decisão sua.",
   "terms.checks.title": "Uma conferência não é garantia",

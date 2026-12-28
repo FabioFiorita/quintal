@@ -4,7 +4,6 @@ import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
 import {
   cliCommand,
-  cloudOptions,
   listenOptions,
   openDataDir,
   rememberAddress,
@@ -16,7 +15,6 @@ import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepShown } from "./features/media/keep.ts";
 import { createEventHub } from "./features/live/events.ts";
-import { createCloud } from "./features/sync/cloud.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
 import { webPage } from "./features/web/web-page.ts";
@@ -41,7 +39,6 @@ export async function startDaemon(
   const events = createEventHub();
   const store = openStore(join(dataDir, "porcelain.db"), { now, publish: events.publish });
   const heads = createHeadWatcher((topicId) => lastKnownHead(context, topicId));
-  const cloud = cloudOptions();
   const context: DaemonContext = {
     store,
     events,
@@ -49,7 +46,6 @@ export async function startDaemon(
     askChecker: askInstalledChecker,
     deliver: deliverToAgent,
     command: cliCommand(dataDir),
-    cloud: cloud && createCloud(cloud),
     token,
     mediaDir: join(dataDir, "media"),
     now,

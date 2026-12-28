@@ -35,8 +35,6 @@ const teahouse: Project = {
   id: "teahouse",
   name: "Corner Teahouse",
   repoPath: "~/code/teahouse",
-  syncMode: "local_only",
-  cloudCopy: false,
   defaultBranch: "main",
   machineId: "sample",
   createdAt: at,
@@ -191,7 +189,6 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     createdAt: at,
     updatedAt: at,
   };
-  let project = teahouse;
   let claims = claimsIn(t);
   let deliveries: Delivery[] = [];
   let comments: Comment[] = [];
@@ -252,8 +249,8 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
 
   return {
     ...createPorcelainClient({ address: daemonAddress }),
-    projects: async () => ({ projects: [project] }),
-    topic: async () => ({ topic, project, explainers, claims, evidence, comments }),
+    projects: async () => ({ projects: [teahouse] }),
+    topic: async () => ({ topic, project: teahouse, explainers, claims, evidence, comments }),
     media: async () => "",
     machine: async () => ({
       id: "sample",
@@ -263,12 +260,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
         claude: { version: "2.1.0", signedIn: true },
         codex: { version: null, signedIn: false },
       },
-      cloud: false,
     }),
-    updateProject: async (_projectId, { syncMode }) => {
-      project = { ...project, syncMode: syncMode ?? project.syncMode };
-      return project;
-    },
     commitDetail: async (_topicId, sha) =>
       commits.find(({ commit }) => commit.sha.startsWith(sha))!,
     recheck: async (_topicId, claimIds = []) => ({

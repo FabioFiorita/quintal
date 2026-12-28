@@ -1,6 +1,5 @@
 import type { TopicDetail } from "@porcelain/contracts";
 import { LiveNote } from "@/features/live-note.tsx";
-import { ProjectSync } from "@/features/projects/project-sync.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { ChevronRightIcon, GitBranchIcon, GitPullRequestIcon } from "@/ui/icons.ts";
 import { PullButton } from "./pull-button.tsx";
@@ -41,7 +40,6 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
       </div>
       <span className="flex-1 wide:hidden" />
       <LiveNote />
-      <ProjectSync project={project} topicId={topic.id} />
       <PullButton topic={topic} />
     </header>
   );

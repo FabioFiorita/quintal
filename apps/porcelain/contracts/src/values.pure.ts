@@ -2,9 +2,6 @@ export const protocolVersion = 1;
 
 export const desktopOrigin = "porcelain-v2://app";
 
-export const syncModes = ["local_only", "synced"] as const;
-export type SyncMode = (typeof syncModes)[number];
-
 export const topicStatuses = ["open", "approved", "changes_requested", "closed"] as const;
 export const agentKinds = ["t3", "codex", "cli", "copy"] as const;
 export const cliAgents = ["claude", "orca"] as const;
@@ -48,16 +45,9 @@ export const daemonErrorCodes = [
   "wrong_branch",
   "nothing_to_send",
   "git_failed",
-  "local_only_project",
-  "cloud_unavailable",
 ] as const;
 
-export const cloudErrorCodes = [
-  "invalid_input",
-  "local_only_project",
-  "not_signed_in",
-  "too_many_changes",
-] as const;
+export const cloudErrorCodes = ["invalid_input", "not_signed_in", "too_many_changes"] as const;
 
 export const localDaemonModes = ["off", "open", "always"] as const;
 export type LocalDaemonMode = (typeof localDaemonModes)[number];
