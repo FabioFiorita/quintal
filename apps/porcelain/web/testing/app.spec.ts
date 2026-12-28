@@ -373,6 +373,7 @@ test("files are listed by folder until a change is grouped, and repeats stay fol
   await desk.waitFor();
   await fold.click();
   await desk.waitFor({ state: "detached" });
+  await desks.getByRole("button", { name: /^4 supporting files 1 test removed/ }).waitFor();
   const checks = page.getByRole("region", { name: "Run the tests on every push" });
   const workflow = checks.getByRole("button", { name: /^check\.yml/ });
   const support = checks.getByRole("button", { name: "1 supporting file", expanded: false });
@@ -395,7 +396,7 @@ test("Git's proven moves are one row to tick, apart from fixes and each repeated
   await screens.getByRole("button", { name: /^arrivals\.ts .*Only imports/ }).click();
   await proofOf(page).getByText("Moved from src/screens/arrivals.ts").waitFor();
   await screens.getByRole("checkbox", { name: /8 moved without code changes/ }).click();
-  await page.getByText("8 of 35 code files").waitFor();
+  await page.getByText("8 of 34 code files").waitFor();
 });
 
 test("the sidebar lists each topic once, and To review filters the same list", async () => {

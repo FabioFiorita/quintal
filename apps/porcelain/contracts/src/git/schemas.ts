@@ -34,7 +34,7 @@ const changedFileSchema = fileChangeSchema.extend({
     .boolean()
     .default(false)
     .describe(
-      "Backs the change without being it, as tests and docs usually do. Who grouped the files decides, and names decide the rest. Never true for a test that was deleted or lost lines.",
+      "Backs the change without being it, as tests always do and docs usually do. Who grouped the files decides the rest, and names decide for files nobody grouped.",
     ),
   supportKind: z
     .enum(supportKinds)
@@ -88,7 +88,9 @@ const relatedFilesSchema = z.object({
 const newGroupSchema = relatedFilesSchema.extend({
   supporting: manyPathsSchema
     .optional()
-    .describe("The files the apps hide until asked, such as tests. Names decide when it's absent."),
+    .describe(
+      "The files the apps hide until asked, such as docs and edits that only follow from another file. Tests always join them. Names decide when it's absent.",
+    ),
 });
 
 export const setChangeGroupsSchema = z.object({

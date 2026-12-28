@@ -111,7 +111,7 @@ export const startingPoints = {
   repeats: {
     group: review,
     label: "Repeats and supporting files",
-    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its test, guide or workflow in one folded row.",
+    look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
   moves: {

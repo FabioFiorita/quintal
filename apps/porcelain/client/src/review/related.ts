@@ -50,7 +50,7 @@ export function madeWords(
   return madeBy ? t("changes.group.by", { name: makerNames[madeBy] }) : t("changes.group.builder");
 }
 
-const tones = { celadon: "celadon", amber: "amber", quiet: "quiet" } as const;
+const tones = { celadon: "celadon", quiet: "quiet" } as const;
 
 export function describeGroup(
   language: Language,
@@ -67,18 +67,27 @@ export function describeGroup(
     supporting: counts.supporting,
     similar: title ? counts.similar : counts.files,
     others: counts.others,
-    tests: counts.lostTests,
     moved: counts.moved,
   } satisfies Record<FilePart["kind"], (number: number) => string>;
   const headings: Partial<Record<FilePart["kind"], string>> = {
     first: t("changes.group.first"),
-    tests: t("changes.group.tests"),
     supporting: t("changes.supporting"),
   };
   const proofOf = (files: FilePart["files"]) => {
     const imports = files.filter(({ moved }) => moved === "imports").length;
     if (imports === 0) return t("moved.same");
     return t("moved.imports", { files: counts.files(imports) });
+  };
+  const removedIn = (files: FilePart["files"]) => {
+    const removed = files.filter(
+      ({ supportKind, status }) => supportKind === "tests" && status === "deleted",
+    ).length;
+    return removed > 0 ? counts.removedTests(removed) : "";
+  };
+  const noteOf = ({ kind, named, inside, files, folds: isFold, open }: FilePart) => {
+    if (named) return open ? named.summary : "";
+    if (kind === "moved") return proofOf(files);
+    return kind === "supporting" && isFold && inside === undefined ? removedIn(files) : "";
   };
   const namesOf = ({ kind, named, inside, files }: FilePart) => {
     if (named) return { words: named.title, heading: named.title };
@@ -94,16 +103,15 @@ export function describeGroup(
     summary: done ? "" : title ? summary : t("changes.group.other.body"),
     state: done ? t("changes.reviewed") : counts.leftHere(waiting.length),
     parts: parts.map((part) => {
-      const { kind, named, inside, files, folds: isFold, open } = part;
+      const { kind, named, inside, files, folds: isFold } = part;
       const { words, heading } = namesOf(part);
-      const note = named && open ? named.summary : kind === "moved" ? proofOf(files) : "";
       return {
         ...part,
         words,
         heading: isFold ? undefined : heading,
-        note,
+        note: noteOf(part),
         number: named && isFold ? counts.files(files.length) : "",
-        tone: kind === "first" ? tones.celadon : kind === "tests" ? tones.amber : tones.quiet,
+        tone: kind === "first" ? tones.celadon : tones.quiet,
         isNamed: named !== undefined,
         stands:
           (named !== undefined || kind === "moved") && files.some(({ reviewed }) => !reviewed),

@@ -1,6 +1,5 @@
 import {
   linesOf,
-  losesTests,
   type ChangedFile,
   type FileChange,
   type FileDiff,
@@ -203,7 +202,7 @@ export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
         reviewed: false,
         moved,
         supportKind: kind,
-        supporting: kind !== null && !losesTests({ ...file, moved, supportKind: kind }),
+        supporting: kind !== null,
         fingerprint: `${before.slice(0, 16)}-${now.slice(0, 32)}`,
       };
     }),

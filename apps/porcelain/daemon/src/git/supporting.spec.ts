@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { supportKind } from "./supporting.ts";
 
 test.each([
-  ["tests", "src/plan/plan.spec.ts test/checkout.test.ts pkg/limit_test.go tests/test_limit.py"],
+  [
+    "tests",
+    "src/plan/plan.spec.ts src/plan/plan.mock.ts test/checkout.test.ts pkg/limit_test.go tests/test_limit.py",
+  ],
   ["tests", "src/AppTests.swift src/__snapshots__/a.snap src/fixtures/order.json e2e/pay.ts"],
   ["docs", "README.md src/plan/NOTES.md docs/diagram.svg LICENSE guide/start.mdx"],
   ["agents", "AGENTS.md apps/web/CLAUDE.md .claude/settings.json .agents/skills/ship/run.sh"],

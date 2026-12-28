@@ -45,10 +45,10 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1 ? t("changes.left.one") : t("changes.left.many", { number: format(number) }),
     support: (kind: SupportKind | null, number: number) =>
       t(`support.${kind ?? "other"}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
-    lostTests: (number: number) =>
+    removedTests: (number: number) =>
       number === 1
-        ? t("count.lostTests.one")
-        : t("count.lostTests.many", { number: format(number) }),
+        ? t("count.removedTests.one")
+        : t("count.removedTests.many", { number: format(number) }),
     supporting: (number: number) =>
       number === 1
         ? t("count.supporting.one")

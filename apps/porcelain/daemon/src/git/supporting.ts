@@ -5,7 +5,7 @@ const sourceFolder = /^(?:src|lib|app|internal|pkg)$/;
 const testFolder =
   /^(?:tests?|__tests__|specs?|testing|test-?utils|testdata|e2e|cypress|(?:__)?(?:fixtures|mocks|snapshots)(?:__)?)$/i;
 const testName =
-  /[._-](?:tests?|spec|e2e|stories|cy)\.\w+$|^(?:test_.+|conftest)\.py$|(?:Tests?|Spec)\.(?:java|kt|cs|swift|scala|php|groovy)$|\.snap$/;
+  /[._-](?:tests?|spec|mocks?|e2e|stories|cy)\.\w+$|^(?:test_.+|conftest)\.py$|(?:Tests?|Spec)\.(?:java|kt|cs|swift|scala|php|groovy)$|\.snap$/;
 
 const generatedFolder = /^(?:__generated__|generated|dist|node_modules)$/;
 const generatedName =
