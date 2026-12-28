@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import type { Token, TokenKind } from "./highlight.ts";
-import type { Span } from "./patch.pure.ts";
+import { cutTokens, type Span, type Token, type TokenKind } from "@porcelain/contracts/rules";
 
 export type LineTone = "same" | "added" | "removed" | "celadon" | "amber" | "ink" | "empty";
 
@@ -115,15 +114,4 @@ function paint({ text, kind }: Token, index: number) {
       {text}
     </span>
   );
-}
-
-function cutTokens(tokens: readonly Token[], from: number, to: number): Token[] {
-  const cut: Token[] = [];
-  let at = 0;
-  for (const { text, kind } of tokens) {
-    const part = text.slice(Math.max(0, from - at), Math.max(0, to - at));
-    if (part) cut.push({ text: part, kind });
-    at += text.length;
-  }
-  return cut;
 }

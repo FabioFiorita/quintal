@@ -1,5 +1,5 @@
-import type { ChangedFile, Changes } from "@porcelain/contracts";
-import { matcher } from "@/ui/matcher.pure.ts";
+import { folderOf, type ChangedFile, type Changes } from "@porcelain/contracts";
+import { matcher } from "@porcelain/contracts/rules";
 
 export const orders = ["claims", "folders"] as const;
 export const shownFiles = ["all", "left"] as const;
@@ -10,8 +10,6 @@ export interface FileGroup {
   readonly claimId: string | null;
   readonly files: readonly ChangedFile[];
 }
-
-export const folderOf = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/"))) || "/";
 
 function groupsOf({ files, groups }: Changes, order: (typeof orders)[number]): FileGroup[] {
   if (order === "folders") {

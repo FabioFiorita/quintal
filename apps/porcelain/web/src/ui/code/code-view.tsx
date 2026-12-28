@@ -1,22 +1,20 @@
 import { Fragment } from "react";
 import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
 import { CodeLine } from "./line.tsx";
-import { linesOf } from "@porcelain/contracts/rules";
+import { linesOf, type Token } from "@porcelain/contracts/rules";
 import { center } from "../reveal.ts";
-import { useTokens } from "./use-tokens.ts";
 
 const linesPerBlock = 100;
 
 export function CodeView({
-  path,
   code,
+  tokens,
   cited,
 }: {
-  path: string;
   code: string;
+  tokens: readonly (readonly Token[])[] | null;
   cited?: CitedLines | undefined;
 }) {
-  const tokens = useTokens(path, code);
   const lines = linesOf(code);
   const blocks = Array.from({ length: Math.ceil(lines.length / linesPerBlock) }, (_, block) => ({
     first: block * linesPerBlock,

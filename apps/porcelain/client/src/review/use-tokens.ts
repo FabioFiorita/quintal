@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { highlight, languageOf, type Token } from "./highlight.ts";
+import type { Token } from "@porcelain/contracts/rules";
+import { highlight, languageOf } from "./highlight.ts";
 
 const biggest = 300_000;
 

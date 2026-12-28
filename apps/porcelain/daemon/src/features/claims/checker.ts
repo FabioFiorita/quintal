@@ -17,9 +17,7 @@ export type AskChecker = <Value>(request: {
 
 const checkTimeout = 5 * 60_000;
 
-const checkerEnvironment = Object.fromEntries(
-  Object.entries(process.env).filter(([name]) => name !== "CLAUDECODE"),
-);
+const checkerEnvironment = { ...process.env, CLAUDECODE: undefined };
 
 const claudeAnswerSchema = z.object({ is_error: z.literal(false), structured_output: z.unknown() });
 

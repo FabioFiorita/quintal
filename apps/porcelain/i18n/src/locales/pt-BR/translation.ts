@@ -202,7 +202,7 @@ export default {
   "failure.localOnly": "Este projeto é só local, então nunca é copiado para a nuvem do Porcelain.",
   "failure.missingRef": "A branch ou o commit não existe mais.",
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
-  "failure.notConnected": "Este navegador não está mais conectado.",
+  "failure.notConnected": "Este aparelho não está mais conectado.",
   "failure.notFound": "Não está mais na máquina.",
   "failure.notRepository": "Não há um repositório Git nesta pasta.",
   "failure.nothingToSend":
@@ -319,6 +319,32 @@ export default {
   "pair.token": "Link ou token",
   "pair.where":
     "Nessa máquina, o comando token do Porcelain mostra o link. Abrir o link já conecta este navegador.",
+  "phone.address": "Endereço da máquina",
+  "phone.address.missing":
+    "Só o token não diz onde a máquina está. O endereço dela é parecido com http://meu-computador:4920.",
+  "phone.connect.where":
+    "Na máquina onde está o seu código, o comando phone do Porcelain mostra um código para ler, e o comando token mostra um link para colar.",
+  "phone.decided": "{{done}} de {{total}} decididas",
+  "phone.disconnect": "Desconectar este aparelho",
+  "phone.disconnect.body": "Este aparelho esquece a máquina. Nada muda na máquina.",
+  "phone.disconnect.title": "Desconectar este aparelho?",
+  "phone.evidence": "Todas as evidências",
+  "phone.forgotten": "Conectar de novo",
+  "phone.loading": "Carregando",
+  "phone.pause": "Pausar",
+  "phone.pick": "Escolha algo para ver a prova aqui.",
+  "phone.play": "Tocar",
+  "phone.questions": "Perguntas feitas",
+  "phone.scan": "Ler o código",
+  "phone.scan.aim": "Aponte a câmera para o código na tela da sua máquina.",
+  "phone.scan.allow": "Permitir a câmera",
+  "phone.scan.allow.body":
+    "Ela só lê o código que conecta este aparelho. Nenhuma imagem é guardada.",
+  "phone.scan.allow.title": "O Porcelain precisa da câmera",
+  "phone.scan.other": "Este código não conecta o Porcelain.",
+  "phone.scan.settings": "Abrir os ajustes do aparelho",
+  "phone.system": "Sistema",
+  "phone.topic": "Escolha um tópico",
   "privacy.cloud.1":
     "Ela ainda não abriu, então hoje nada é copiado para lá. Quando abrir, uma conta vai guardar o seu e-mail, as suas preferências e os endereços onde os seus computadores respondem.",
   "privacy.cloud.2":
@@ -407,7 +433,7 @@ export default {
   "settings.keep": "Onde {{project}} fica",
   "settings.language": "Idioma",
   "settings.look": "Aparência e idioma",
-  "settings.look.body": "Fica neste navegador.",
+  "settings.look.body": "Fica neste aparelho.",
   "settings.machine": "Máquina",
   "settings.machine.body": "Onde o seu código está e as ferramentas de IA que o leem.",
   "settings.projects": "Projetos",

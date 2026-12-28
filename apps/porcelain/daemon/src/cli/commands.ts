@@ -16,6 +16,7 @@ import {
   topicDetailSchema,
   topicSchema,
 } from "@porcelain/contracts";
+import qrcode from "qrcode";
 import { z } from "zod";
 import { connectUrl, SetupError } from "../config.ts";
 import { startDaemon } from "../start.ts";
@@ -202,6 +203,16 @@ function showToken() {
   return { token, url, connectUrl: connectUrl(url, token) };
 }
 
+async function showCode() {
+  const { url, token } = connect();
+  const code = await qrcode.toString(connectUrl(url, token), { type: "terminal", small: true });
+  const { hostname } = new URL(url);
+  const reach = ["127.0.0.1", "localhost"].includes(hostname)
+    ? "Only this machine can open this address. Start the daemon with --host and its Tailscale address first."
+    : "Scan it in Porcelain on a phone or tablet that is on the same Tailscale network.";
+  return `${code}\n${url}\n${reach}`;
+}
+
 interface Command {
   usage: string;
   run: (args: readonly string[]) => unknown;
@@ -232,5 +243,6 @@ export const commands: Readonly<Record<string, Command>> = {
   "evidence add": { usage: "--topic <id|slug> --from-json <file>", run: addEvidence },
   "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
+  phone: { usage: "", run: showCode },
   token: { usage: "", run: showToken },
 };

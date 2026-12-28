@@ -23,6 +23,8 @@ export interface PhoneApp {
   readonly features: URL;
   /** Log line prefixes the local integrations write, by the name `integrations` prints. */
   readonly logs: Readonly<Record<string, string>>;
+  /** Ports of test servers on this machine that the app talks to, reached from the emulator. */
+  readonly serverPorts?: readonly number[];
 }
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -161,7 +163,9 @@ export class VerifyPhone extends VerifyCli {
     await writeFile(join(run.directory, "emulator.serial"), serial);
     const apk = await buildAndroid(mobileDirectory);
     await adb(serial, "install", "-r", apk);
-    await adb(serial, "reverse", `tcp:${run.port}`, `tcp:${run.port}`);
+    for (const port of [run.port, ...(this.#app.serverPorts ?? [])]) {
+      await adb(serial, "reverse", `tcp:${port}`, `tcp:${port}`);
+    }
     return {
       file: join(mobileDirectory, "node_modules/.bin/expo"),
       args: [

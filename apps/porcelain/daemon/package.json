@@ -21,10 +21,12 @@
     "@porcelain/contracts": "workspace:*",
     "@quintal/api": "workspace:*",
     "hono": "catalog:",
+    "qrcode": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "@types/qrcode": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

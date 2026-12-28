@@ -1,12 +1,11 @@
 import { useChanges, useTree } from "@porcelain/client";
-import type { ChangedFile } from "@porcelain/contracts";
+import { type ChangedFile, nameOf } from "@porcelain/contracts";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useState } from "react";
-import { nameOf } from "@/features/claims/status-words.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import { matcher } from "@/ui/matcher.pure.ts";
+import { matcher } from "@porcelain/contracts/rules";
 import { FileRow, FileTree, type FileChange } from "@/ui/file-tree.tsx";
 
 const mostFound = 200;

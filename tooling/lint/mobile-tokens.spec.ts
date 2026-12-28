@@ -92,6 +92,16 @@ test("reports a shared token that drifts from the web's root value", () => {
   ]);
 });
 
+test("reads a preset that uses the device's font, an embedded light theme and no list colours", () => {
+  const device = web
+    .replace('"Figtree Variable", sans-serif', "-apple-system, sans-serif")
+    .replace(":root {", ":root,\n.light {");
+  const source = phone
+    .replace('"Figtree"', '"System"')
+    .replace("--color-primary: var(--primary);", "$&\n  --color-mark-red: var(--mark-red);");
+  expect(mobileTokenProblems("apps/tastik/mobile/src/ui/theme.css", source, device)).toEqual([]);
+});
+
 test("turns the preset's oklch colours into the hex colours native and browser code read", () => {
   expect(hexColor("oklch(1 0 0)")).toBe("#ffffff");
   expect(hexColor("oklch(0.555 0.163 48.998)")).toBe("#bb4d00");

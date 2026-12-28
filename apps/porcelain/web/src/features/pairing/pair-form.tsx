@@ -1,7 +1,7 @@
-import { refusedWith, useConnect } from "@porcelain/client";
+import { readLink, refusedWith, useConnect } from "@porcelain/client";
 import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
-import { keepToken, tokenFrom, usesCookie } from "@/connection.ts";
+import { keepToken, usesCookie } from "@/connection.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useIntroduced } from "@/features/welcome/introduced.ts";
 import { useLanguage } from "@/language.tsx";
@@ -21,7 +21,7 @@ export function PairForm({
   const form = useForm({
     defaultValues: { token: "" },
     onSubmit: ({ value }) => {
-      const token = tokenFrom(value.token);
+      const { token } = readLink(value.token);
       connect.mutate(token, {
         onSuccess: () => {
           setIntroduced("yes");

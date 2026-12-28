@@ -20,7 +20,7 @@ function porcelain(dataDir: string, ...args: string[]) {
   return { child, printed };
 }
 
-test("starting prints where it answers, and only the token command prints the token", async () => {
+test("starting prints where it answers, and only the token command writes the token out", async () => {
   const dataDir = temporaryFolder();
   const token = tokenIn(dataDir);
   const daemon = porcelain(dataDir, "daemon", "start", "--port", "0");
@@ -37,6 +37,11 @@ test("starting prints where it answers, and only the token command prints the to
   const asked = porcelain(dataDir, "token");
   await once(asked.child, "close");
   expect(asked.printed.text).toContain(`${url}/#token=${token}`);
+  const phone = porcelain(dataDir, "phone");
+  await once(phone.child, "close");
+  expect(phone.printed.text).toContain("▄");
+  expect(phone.printed.text).toContain("Only this machine can open this address");
+  expect(phone.printed.text).not.toContain(token);
   daemon.child.kill();
   await once(daemon.child, "close");
   expect(daemon.printed.text).not.toContain(token);

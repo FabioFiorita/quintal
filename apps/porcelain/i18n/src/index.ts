@@ -16,3 +16,5 @@ declare module "i18next" {
 export type TranslationKey = keyof typeof en;
 
 export const translator = createTranslator({ en, "pt-BR": ptBR });
+
+export type Translate = ReturnType<typeof translator>;

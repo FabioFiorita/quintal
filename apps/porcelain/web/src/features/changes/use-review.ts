@@ -1,9 +1,15 @@
-import { useChanges, useReviewFiles } from "@porcelain/client";
+import {
+  arrange,
+  nextToReview,
+  orders,
+  shownFiles,
+  useChanges,
+  useReviewFiles,
+} from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useKept } from "@/ui/hooks/use-kept.ts";
-import { arrange, nextToReview, orders, shownFiles } from "./arrange.ts";
 
 export function useReview() {
   const { topicId, place, show, pick, closeProof } = usePlace();

@@ -1,6 +1,4 @@
-import { refusal } from "@porcelain/client";
-import type { DaemonErrorCode } from "@porcelain/contracts";
-import type { TranslationKey } from "@porcelain/i18n";
+import { failureWords } from "@porcelain/client";
 import { Skeleton } from "@quintal/ui/shadcn/skeleton";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -41,34 +39,15 @@ export function Loaded<Data>({
   );
 }
 
-const words: Partial<Record<DaemonErrorCode, TranslationKey>> = {
-  already_exists: "failure.alreadyExists",
-  binary_file: "failure.binary",
-  cloud_unavailable: "failure.cloud",
-  file_changed: "failure.fileChanged",
-  file_too_large: "failure.tooLarge",
-  forbidden_path: "failure.forbiddenPath",
-  git_failed: "failure.git",
-  local_only_project: "failure.localOnly",
-  missing_ref: "failure.missingRef",
-  no_worktree: "failure.noWorktree",
-  not_a_repository: "failure.notRepository",
-  not_connected: "failure.notConnected",
-  not_found: "failure.notFound",
-  nothing_to_send: "failure.nothingToSend",
-  wrong_branch: "failure.wrongBranch",
-};
-
 export function Failure({ error }: { error: unknown }) {
   const { t } = useLanguage();
-  const refused = refusal(error);
-  const word = refused && words[refused.error];
+  const { word, detail } = failureWords(error);
   return (
     <>
-      {t(word ?? "failure.unknown")}
-      {refused?.detail ? (
+      {t(word)}
+      {detail ? (
         <code className="mt-1 block font-mono text-xs wrap-anywhere whitespace-pre-wrap">
-          {refused.detail}
+          {detail}
         </code>
       ) : null}
     </>

@@ -1,0 +1,76 @@
+import { useHistory } from "@porcelain/client";
+import type { TopicDetail } from "@porcelain/contracts";
+import { useLanguage } from "../../language.ts";
+import { Quiet, Scroll } from "../../ui/index.ts";
+import { EvidenceView } from "../evidence/evidence-view.tsx";
+import { usePlace, type Target } from "../topic/place.ts";
+import { Banner } from "./banner.tsx";
+import { ChangeProof } from "./change-proof.tsx";
+import { CitedFile } from "./cited-code.tsx";
+import { ClaimProof } from "./claim-proof.tsx";
+import { CommitProof } from "./commit-proof.tsx";
+import { proofBeside } from "./target.ts";
+
+export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
+  const { t } = useLanguage();
+  const { topicId, view, target: asked } = usePlace();
+  const target = beside ? proofBeside(view, asked, detail) : asked;
+  const why = useReason(topicId, target);
+  if (target.commit) {
+    return (
+      <>
+        <Banner why={why.words} title={why.title ?? t("proof.commit")} />
+        <CommitProof key={target.commit} topicId={topicId} sha={target.commit} path={target.path} />
+      </>
+    );
+  }
+  if (target.path && target.scope) {
+    return (
+      <ChangeProof
+        key={target.path}
+        claims={detail.claims}
+        topicId={topicId}
+        scope={target.scope}
+        path={target.path}
+      />
+    );
+  }
+  if (target.path) {
+    return (
+      <>
+        <Banner why={why.words} title={why.title ?? target.path} />
+        <CitedFile topicId={topicId} target={target} path={target.path} />
+      </>
+    );
+  }
+  const item = detail.evidence.find(({ id }) => id === target.evidence);
+  if (item) {
+    return (
+      <Scroll paper>
+        <EvidenceView key={item.id} item={item} />
+      </Scroll>
+    );
+  }
+  const claim = detail.claims.find(({ id }) => id === target.claim);
+  if (claim) {
+    return (
+      <ClaimProof
+        key={claim.id}
+        claim={claim}
+        detail={detail}
+        cite={target.cite ?? 1}
+        beside={beside}
+      />
+    );
+  }
+  return <Quiet title={t("proof.title")} body={t("phone.pick")} />;
+}
+
+function useReason(topicId: string, { answer }: Target) {
+  const { t } = useLanguage();
+  const { view } = usePlace();
+  const { data: history } = useHistory(topicId);
+  const question = history?.find(({ id }) => id === answer)?.question;
+  if (question) return { words: t("proof.answer"), title: question };
+  return { words: t(view === "explainer" ? "proof.explainer" : "proof.history"), title: undefined };
+}

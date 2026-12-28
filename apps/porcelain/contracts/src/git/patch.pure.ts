@@ -1,4 +1,4 @@
-import type { MediaSide } from "@porcelain/contracts/rules";
+import type { MediaSide } from "../values.pure.ts";
 
 export interface DiffRow {
   readonly kind: "same" | "added" | "removed";

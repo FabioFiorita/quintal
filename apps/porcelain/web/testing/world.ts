@@ -135,6 +135,9 @@ export async function startWorld({
   async function startPage(request: Request) {
     const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
+    if (name === "world") {
+      return Response.json({ token, topics: Object.fromEntries(topicIds), answerId, projectId });
+    }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
     const address = await point.open?.({

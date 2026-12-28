@@ -30,8 +30,14 @@ and the decisions go back to the agent that built the change.
   The last command prints the link that connects a browser. A browser trades the token after `#` for a cookie and drops it from the
   address. That address is plain HTTP, so browser features that need HTTPS, such as the clipboard, need a fallback.
 
+- **The [phone and tablet app](mobile/src/app/_layout.tsx) reads and decides.** It keeps one machine's address and
+  token in the device's keychain, and both leave the device only to reach that machine. The daemon's `phone`
+  command draws the code to scan. It has no editor and no Git commands: those stay on the web.
+- **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
+  [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
-  [made-up repositories](web/testing/world.ts). The web tests and the verify-web skill open the same ones.
+  [made-up repositories](web/testing/world.ts). The web tests and the verify-web skill open the same ones, and the
+  phone's [own points](mobile/src/starting-points.ts) use the same world.
 - **A first visit starts with a [sample review](web/src/features/sample/sample-client.ts)** that needs no machine: the
   topic page with a client that answers from memory, and one false claim to catch. A machine that has projects
   skips it.
@@ -74,6 +80,7 @@ and the decisions go back to the agent that built the change.
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,
   never by the one that built the change.
-- Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn. Bring no viewer with its own
-  styles or shadow DOM.
+- Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn, and in
+  [mobile/src/ui/code](mobile/src/ui/code). Bring no viewer with its own styles or shadow DOM.
+- The phone reaches a machine over plain HTTP inside Tailscale, so its [config](mobile/app.config.ts) allows HTTP.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.

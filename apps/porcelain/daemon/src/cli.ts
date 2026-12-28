@@ -20,7 +20,8 @@ const command = commands[args.slice(0, words).join(" ")];
 
 if (command) {
   try {
-    console.log(JSON.stringify(await command.run(args.slice(words)), null, 2));
+    const answer = await command.run(args.slice(words));
+    console.log(typeof answer === "string" ? answer : JSON.stringify(answer, null, 2));
   } catch (error) {
     console.error(problemIn(error));
     process.exitCode = 1;

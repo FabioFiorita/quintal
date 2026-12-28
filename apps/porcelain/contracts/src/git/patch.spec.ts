@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { linesOf } from "@porcelain/contracts/rules";
+import { linesOf } from "./lines.pure.ts";
 import { parsePatch, sectionsOf } from "./patch.pure.ts";
 
 const patch = `diff --git a/src/a.ts b/src/a.ts

@@ -49,9 +49,17 @@ const logPage = 50;
 
 export type PorcelainClient = ReturnType<typeof createPorcelainClient>;
 
-export function createPorcelainClient({ address, token }: { address: string; token?: string }) {
+export function createPorcelainClient({
+  address,
+  token,
+  fetch,
+}: {
+  address: string;
+  token?: string;
+  fetch?: typeof globalThis.fetch;
+}) {
   const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
-  const api = hc<PorcelainDaemon>(address, { headers }).api;
+  const api = hc<PorcelainDaemon>(address, { headers, ...(fetch ? { fetch } : {}) }).api;
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
   const at = (topicId: string) => ({ param: { topicId } });

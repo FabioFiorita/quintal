@@ -1,6 +1,12 @@
-import type { ChangedFile, Claim, TopicDetail } from "@porcelain/contracts";
+import { type FileGroup } from "@porcelain/client";
+import {
+  type ChangedFile,
+  type Claim,
+  folderOf,
+  nameOf,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { Input } from "@quintal/ui/shadcn/input";
-import { nameOf } from "@/features/claims/status-words.ts";
 import { useCounts } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { LineCounts } from "@/features/proof/banner.tsx";
@@ -15,7 +21,6 @@ import { Notice, Quiet } from "@/ui/notice.tsx";
 import { Row } from "@/ui/row.tsx";
 import { Segments } from "@/ui/segments.tsx";
 import { StatusMark } from "@/ui/status-mark.tsx";
-import { folderOf, type FileGroup } from "./arrange.ts";
 import { useReview } from "./use-review.ts";
 
 export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {

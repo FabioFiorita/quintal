@@ -1,5 +1,10 @@
-import type { HistoryAnswer, HistoryCitation } from "@porcelain/contracts";
-import { lineRange, nameOf } from "@/features/claims/status-words.ts";
+import {
+  citationMarks,
+  type HistoryAnswer,
+  type HistoryCitation,
+  lineRange,
+  nameOf,
+} from "@porcelain/contracts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 
@@ -63,10 +68,8 @@ function Part({
   );
 }
 
-const marks = /\s*\[\[([^\]]+)\]\]/;
-
 function Cited({ text, citations }: { text: string; citations: readonly HistoryCitation[] }) {
-  return text.split(marks).map((part, index) => {
+  return text.split(citationMarks).map((part, index) => {
     if (index % 2 === 0) return part;
     const citation = citations.find(({ mark }) => mark === part);
     return citation ? <Cite key={index} citation={citation} /> : null;

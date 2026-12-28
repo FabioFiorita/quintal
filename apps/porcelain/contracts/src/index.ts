@@ -39,7 +39,7 @@ export {
   type TopicDetail,
 } from "./topics/schemas.ts";
 export { onAnotherBranch } from "./topics/branch.pure.ts";
-export { isOutdated, stillStands, waitsToBeSent } from "./claims/decisions.pure.ts";
+export { isOutdated, stillStands, waitsForCheck, waitsToBeSent } from "./claims/decisions.pure.ts";
 export {
   explainerMessageSchema,
   type ExplainerMessage,
@@ -68,6 +68,7 @@ export {
   type Evidence,
   type NewEvidence,
 } from "./evidence/schemas.ts";
+export { citationMarks } from "./history/marks.pure.ts";
 export {
   askHistorySchema,
   historyAnswerSchema,
@@ -112,7 +113,7 @@ export {
   type ReviewMark,
   type WriteFile,
 } from "./git/schemas.ts";
-export { linesOf } from "./git/lines.pure.ts";
+export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,
   daemonHealthSchema,

@@ -1,4 +1,4 @@
-import { useFileDiff } from "@porcelain/client";
+import { type Patched, patchedFile, useDiffTokens, useFileDiff } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
 import { useCounts } from "@/features/counts.ts";
@@ -8,7 +8,6 @@ import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import type { CitedLines } from "@/ui/code/citation.tsx";
 import { DiffView, type DiffLayout } from "@/ui/code/diff-view.tsx";
-import { parsePatch, type Hunk } from "@/ui/code/patch.pure.ts";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Segments } from "@/ui/segments.tsx";
@@ -52,47 +51,31 @@ export function FileDiff({
   const { topicId } = usePlace();
   return (
     <Loaded query={useFileDiff(topicId, scope, path)}>
-      {({ file, patch, before, after, tooLarge }) => {
-        if (tooLarge) return <Quiet title={t("failure.tooLarge")} />;
-        if (file.binary) return <Quiet title={t("failure.binary")} />;
-        return (
-          <Hunks
-            path={path}
-            hunks={parsePatch(patch)[0]?.hunks ?? []}
-            before={before}
-            after={after}
-            cited={cited}
-          />
+      {(diff) => {
+        const shown = patchedFile(path, diff);
+        return "patched" in shown ? (
+          <Hunks patched={shown.patched} cited={cited} />
+        ) : (
+          <Quiet title={t(shown.unshown)} />
         );
       }}
     </Loaded>
   );
 }
 
-export function Hunks({
-  path,
-  hunks,
-  before,
-  after,
-  cited,
-}: {
-  path: string;
-  hunks: readonly Hunk[];
-  before: string | null;
-  after: string | null;
-  cited?: CitedLines | undefined;
-}) {
+export function Hunks({ patched, cited }: { patched: Patched; cited?: CitedLines | undefined }) {
   const { t } = useLanguage();
   const { unmodified } = useCounts();
   const { layout } = useLayout();
+  const tokens = useDiffTokens(patched);
+  const { path, hunks, after } = patched;
   if (hunks.length === 0 && !cited) return <Quiet title={t("diff.nothing")} />;
   return (
     <DiffView
       key={path}
-      path={path}
       hunks={hunks}
-      before={before}
       after={after}
+      {...tokens}
       layout={layout}
       cited={cited}
       gapLabel={unmodified}

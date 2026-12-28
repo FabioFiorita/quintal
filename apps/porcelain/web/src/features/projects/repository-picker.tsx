@@ -1,5 +1,10 @@
 import { useAddProject, useMachine, useRepositories } from "@porcelain/client";
-import { createProjectSchema, type NearbyRepository, type Project } from "@porcelain/contracts";
+import {
+  createProjectSchema,
+  nameOf,
+  type NearbyRepository,
+  type Project,
+} from "@porcelain/contracts";
 import { Input } from "@quintal/ui/shadcn/input";
 import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
@@ -10,8 +15,7 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { CheckIcon, FolderIcon, LockIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
-import { nameOf } from "@/features/claims/status-words.ts";
-import { matcher } from "@/ui/matcher.pure.ts";
+import { matcher } from "@porcelain/contracts/rules";
 
 const enoughToSearch = 7;
 

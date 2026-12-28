@@ -1,4 +1,4 @@
-import { useMedia } from "@porcelain/client";
+import { evidenceMedia, useMedia } from "@porcelain/client";
 import type { Evidence, TopicDetail } from "@porcelain/contracts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
@@ -6,7 +6,6 @@ import { useLanguage } from "@/language.tsx";
 import { TimerIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Row } from "@/ui/row.tsx";
-import { evidenceMedia } from "./media.ts";
 
 export function EvidencePane({ detail: { topic, evidence } }: { detail: TopicDetail }) {
   const { t } = useLanguage();

@@ -1,5 +1,12 @@
-import type { Verdict as Decision } from "@porcelain/client";
-import { isOutdated, stillStands, type Claim } from "@porcelain/contracts";
+import { statusWords, type Verdict as Decision } from "@porcelain/client";
+import {
+  type Claim,
+  isOutdated,
+  lineRange,
+  nameOf,
+  stillStands,
+  waitsForCheck,
+} from "@porcelain/contracts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -11,7 +18,7 @@ import { reveal } from "@/ui/reveal.ts";
 import { Seam } from "@/ui/seam.tsx";
 import { DecisionRow } from "./decision-row.tsx";
 import { ReplyBox } from "./reply-box.tsx";
-import { lineRange, nameOf, statusColors, statusWords, waitsForCheck } from "./status-words.ts";
+import { statusColors } from "./status-words.ts";
 
 export type Reply = Exclude<Decision["choice"], "approve">;
 

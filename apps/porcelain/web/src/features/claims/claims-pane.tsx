@@ -1,7 +1,13 @@
-import { useBeingChecked, useCheckProblem, useDecide, useRecheck } from "@porcelain/client";
-import type { Claim, TopicDetail } from "@porcelain/contracts";
+import {
+  countOf,
+  useBeingChecked,
+  useCheckProblem,
+  useDecide,
+  useRecheck,
+} from "@porcelain/client";
+import { type Claim, type TopicDetail, waitsForCheck } from "@porcelain/contracts";
 import { useState } from "react";
-import { countOf, useCounts } from "@/features/counts.ts";
+import { useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useTwoPanes } from "@/features/topic/panes.ts";
 import { usePlace } from "@/features/topic/place.ts";
@@ -14,7 +20,6 @@ import { Notice, Quiet } from "@/ui/notice.tsx";
 import { Segments } from "@/ui/segments.tsx";
 import { ClaimCard, type Reply } from "./claim-card.tsx";
 import { SendBar } from "./send-bar.tsx";
-import { waitsForCheck } from "./status-words.ts";
 
 type Filter = "all" | "open" | "doubts";
 

@@ -1,4 +1,4 @@
-import { mediaSides, type MediaSide } from "@porcelain/contracts/rules";
+import { clock, mediaSides, type MediaSide } from "@porcelain/contracts/rules";
 import { cn } from "cn";
 import { useRef, useState } from "react";
 import { Button, IconButton } from "./button.tsx";
@@ -32,9 +32,6 @@ type TwinLayout = (typeof twinLayouts)[number];
 
 const enoughToPlay = 3;
 const drift = 0.2;
-
-const clock = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 const lengthOf = (video: HTMLVideoElement) => video.duration || 0;
 

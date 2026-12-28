@@ -1,4 +1,4 @@
-import { useMedia } from "@porcelain/client";
+import { evidenceMedia, useMedia } from "@porcelain/client";
 import { mediaSides, type Evidence } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
 import { useState } from "react";
@@ -9,7 +9,6 @@ import { Button } from "@/ui/button.tsx";
 import { Comparison } from "@/ui/comparison.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { TwinPlayer, twinLayouts } from "@/ui/twin-player.tsx";
-import { evidenceMedia } from "./media.ts";
 
 export function EvidenceProof({ item }: { item: Evidence }) {
   const { topicId } = usePlace();

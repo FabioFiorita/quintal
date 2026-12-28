@@ -13,7 +13,7 @@ import {
 } from "@porcelain/contracts";
 import { daemonAddress } from "@/connection.ts";
 import type { useLanguage } from "@/language.tsx";
-import { filesIn, knownLines, parsePatch } from "@/ui/code/patch.pure.ts";
+import { filesIn, knownLines, parsePatch } from "@porcelain/contracts/rules";
 import patch from "./teahouse.patch?raw";
 
 export const sampleTopicId = "sample";

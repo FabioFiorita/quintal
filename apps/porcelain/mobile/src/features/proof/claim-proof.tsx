@@ -1,0 +1,102 @@
+import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain/client";
+import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
+import { useLanguage } from "../../language.ts";
+import { Bar, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
+import { DecisionActions } from "../claims/decision-actions.tsx";
+import { nextToDecide } from "../claims/next.ts";
+import { Failure } from "../loaded.tsx";
+import { usePlace } from "../topic/place.ts";
+import { Banner } from "./banner.tsx";
+import { CitedCode } from "./cited-code.tsx";
+
+const tones: Record<Claim["status"], CitedLines["tone"]> = {
+  proven: "celadon",
+  doubt: "amber",
+  stale: "amber",
+  unchecked: "ink",
+};
+
+export function ClaimProof({
+  claim,
+  detail,
+  cite,
+  beside,
+}: {
+  claim: Claim;
+  detail: TopicDetail;
+  cite: number;
+  beside: boolean;
+}) {
+  const { t } = useLanguage();
+  const { choose } = usePlace();
+  const { citations } = claim;
+  const at = Math.min(cite, citations.length);
+  const citation = citations[at - 1];
+  return (
+    <>
+      <Banner why={t("proof.claim")} title={claim.title} mark={claim.status} />
+      {citations.length > 1 ? (
+        <ChipRow label={t("claim.citations")}>
+          {citations.map((cited, index) => (
+            <Chip
+              key={index}
+              mono
+              label={`${nameOf(cited.path)}:${lineRange(cited)}`}
+              hint={cited.path}
+              selected={index + 1 === at}
+              onPress={() => choose({ claim: claim.id, cite: index + 1 })}
+            />
+          ))}
+        </ChipRow>
+      ) : null}
+      <View fill>
+        {citation ? (
+          <CitedCode
+            topicId={claim.topicId}
+            citation={citation}
+            note={citation.note}
+            tone={tones[claim.status]}
+            room={beside}
+          />
+        ) : (
+          <Quiet title={t("proof.noCitations.title")} body={t("proof.noCitations.body")} />
+        )}
+      </View>
+      {beside ? null : <DecideBar claim={claim} detail={detail} />}
+    </>
+  );
+}
+
+function DecideBar({ claim, detail: { topic, claims } }: { claim: Claim; detail: TopicDetail }) {
+  const { backToClaims } = usePlace();
+  const checking = useBeingChecked(topic.id);
+  const recheck = useRecheck(topic.id);
+  const decide = useDecide(topic.id, topic.headSha);
+  const problem = decide.error ?? recheck.error;
+  const settle = (decision: Verdict | null) =>
+    decide.mutate(
+      { claimId: claim.id, decision },
+      {
+        onSuccess: () => {
+          if (decision) backToClaims(nextToDecide(claims, claim.id)?.id);
+        },
+      },
+    );
+  return (
+    <Bar>
+      {problem ? (
+        <Note>
+          <Failure error={problem} />
+        </Note>
+      ) : null}
+      <DecisionActions
+        inBar
+        claim={claim}
+        checking={checking.has(claim.id)}
+        deciding={decide.isPending}
+        onCheck={() => recheck.mutate([claim.id])}
+        onDecide={settle}
+      />
+    </Bar>
+  );
+}

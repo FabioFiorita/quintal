@@ -13,9 +13,6 @@ export function takeTokenFromAddress() {
   return token;
 }
 
-export const tokenFrom = (pasted: string) =>
-  (/[#&]token=([^&\s]+)/.exec(pasted)?.[1] ?? pasted).trim();
-
 export const keepToken = (token: string) => window.sessionStorage.setItem(tokenKey, token);
 
 export const forgetToken = () => window.sessionStorage.removeItem(tokenKey);

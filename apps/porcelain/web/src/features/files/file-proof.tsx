@@ -1,15 +1,14 @@
 import { useFile, useSaveFile, useTopic } from "@porcelain/client";
-import { onAnotherBranch, type Claim, type RepoFile } from "@porcelain/contracts";
+import { type Claim, nameOf, onAnotherBranch, type RepoFile } from "@porcelain/contracts";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { useBlocker } from "@tanstack/react-router";
 import { useState } from "react";
-import { nameOf } from "@/features/claims/status-words.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { Banner, PathLine } from "@/features/proof/banner.tsx";
+import { FileCode } from "@/features/proof/file-text.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { CodeView } from "@/ui/code/code-view.tsx";
 import { Notice, Quiet } from "@/ui/notice.tsx";
 
 const mostToEdit = 200_000;
@@ -58,7 +57,7 @@ function Editable({ file }: { file: RepoFile }) {
         ) : null}
       </PathLine>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <CodeView path={file.path} code={file.content} />
+        <FileCode path={file.path} code={file.content} />
       </div>
     </div>
   );

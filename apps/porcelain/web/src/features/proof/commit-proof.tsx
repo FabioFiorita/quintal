@@ -4,7 +4,7 @@ import { useDates } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import { parsePatch } from "@/ui/code/patch.pure.ts";
+import { parsePatch } from "@porcelain/contracts/rules";
 import { Quiet } from "@/ui/notice.tsx";
 import { Row } from "@/ui/row.tsx";
 import { LineCounts, PathLine } from "./banner.tsx";
@@ -65,7 +65,7 @@ function Shown({ detail: { commit, files, patch, tooLarge } }: { detail: CommitD
             {tooLarge ? (
               <Quiet title={t("failure.tooLarge")} />
             ) : (
-              <Hunks path={file.path} hunks={hunks} before={null} after={null} />
+              <Hunks patched={{ path: file.path, hunks, before: null, after: null }} />
             )}
           </div>
         </>

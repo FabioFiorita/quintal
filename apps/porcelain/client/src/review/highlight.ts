@@ -1,11 +1,5 @@
+import type { Token, TokenKind } from "@porcelain/contracts/rules";
 import type { ThemeRegistration } from "shiki/core";
-
-export type TokenKind = "plain" | "keyword" | "string" | "function" | "constant" | "comment";
-
-export interface Token {
-  readonly text: string;
-  readonly kind: TokenKind;
-}
 
 const languages = {
   astro: () => import("shiki/langs/astro.mjs"),

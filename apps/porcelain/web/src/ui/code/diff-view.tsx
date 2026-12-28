@@ -1,21 +1,20 @@
-import { linesOf, type MediaSide } from "@porcelain/contracts/rules";
-import { Fragment, useState } from "react";
-import { center } from "../reveal.ts";
-import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
-import type { Token } from "./highlight.ts";
-import { CodeLine, type LineTone } from "./line.tsx";
 import {
-  knownLines,
+  linesOf,
+  longestLine,
   sectionsOf,
   sideBySide,
-  longestLine,
   splitAfter,
   type DiffRow,
   type Hunk,
+  type MediaSide,
   type Span,
-} from "./patch.pure.ts";
+  type Token,
+} from "@porcelain/contracts/rules";
+import { Fragment, useState } from "react";
+import { center } from "../reveal.ts";
+import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
+import { CodeLine, type LineTone } from "./line.tsx";
 import { HalfScrollbars, Halves, SideScroll } from "./side-scroll.tsx";
-import { useTokens } from "./use-tokens.ts";
 
 export type DiffLayout = "unified" | "split";
 
@@ -24,25 +23,23 @@ type Lines = readonly (readonly Token[])[] | null;
 const around = 3;
 
 export function DiffView({
-  path,
   hunks,
-  before,
   after,
+  beforeTokens,
+  afterTokens,
   layout,
   cited,
   gapLabel,
 }: {
-  path: string;
   hunks: readonly Hunk[];
-  before: string | null;
   after: string | null;
+  beforeTokens: Lines;
+  afterTokens: Lines;
   layout: DiffLayout;
   cited?: CitedLines | undefined;
   gapLabel: (lines: number) => string;
 }) {
   const [opened, setOpened] = useState<readonly Span[]>([]);
-  const beforeTokens = useTokens(path, before ?? knownLines(hunks, "before"));
-  const afterTokens = useTokens(path, after ?? knownLines(hunks, "after"));
   const revealed = cited
     ? [...opened, { from: cited.startLine - around, to: cited.endLine + around }]
     : opened;
