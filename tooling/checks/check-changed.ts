@@ -62,6 +62,7 @@ export const shards = [
   "tastik-mobile",
   "capshug",
   "capshug-mobile",
+  "porcelain",
 ] as const;
 export type Shard = (typeof shards)[number];
 type PackageShard = Exclude<Shard, "repo">;
@@ -114,6 +115,10 @@ const packageShards: Record<
   },
   "capshug-mobile": {
     owns: (directory) => directory === "apps/capshug/mobile",
+    scripts: typecheckAndTest,
+  },
+  porcelain: {
+    owns: (directory) => directory.startsWith("apps/porcelain/"),
     scripts: typecheckAndTest,
   },
 };

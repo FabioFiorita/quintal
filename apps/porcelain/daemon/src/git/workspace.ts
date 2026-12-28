@@ -1,0 +1,104 @@
+import { realpath } from "node:fs/promises";
+import type { Project, Topic } from "@porcelain/contracts";
+import { DaemonError } from "../errors.ts";
+import { commitOf, git } from "./git.ts";
+import { isAbsent } from "./paths.ts";
+
+export interface Workspace {
+  root: string;
+  commit: string | null;
+}
+
+async function locate(path: string) {
+  const [root = "", commonDir = ""] = (
+    await git(path, ["rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"])
+  )
+    .trim()
+    .split("\n");
+  return { root, commonDir: await realpath(commonDir) };
+}
+
+export async function repositoryAt(path: string) {
+  try {
+    const real = await realpath(path);
+    const located = await locate(real);
+    if (located.root !== real) throw new DaemonError("not_a_repository", located.root);
+    return located;
+  } catch (error) {
+    if (error instanceof DaemonError || isAbsent(error)) {
+      throw new DaemonError("not_a_repository", path);
+    }
+    throw error;
+  }
+}
+
+export async function branchAt(root: string) {
+  return (await git(root, ["branch", "--show-current"])).trim() || null;
+}
+
+export async function defaultBranchOf(root: string) {
+  const remote = await commitOf(root, "refs/remotes/origin/HEAD");
+  if (remote === undefined) {
+    const hasMain = (await commitOf(root, "refs/heads/main")) !== undefined;
+    return hasMain ? "main" : ((await branchAt(root)) ?? "main");
+  }
+  const name = await git(root, ["rev-parse", "--abbrev-ref", "refs/remotes/origin/HEAD"]);
+  return name.trim();
+}
+
+async function worktreeWith(root: string, branch: string) {
+  const worktrees = (await git(root, ["worktree", "list", "--porcelain", "-z"])).split("\0\0");
+  const found = worktrees
+    .map((entry) => entry.split("\0"))
+    .find((lines) => lines.includes(`branch refs/heads/${branch}`));
+  return found?.[0]?.replace(/^worktree /, "");
+}
+
+export async function findWorkspace(
+  project: Project,
+  { worktreePath, branch }: { worktreePath?: string; branch?: string },
+) {
+  if (worktreePath !== undefined) {
+    const [repository, worktree] = await Promise.all([
+      repositoryAt(project.repoPath),
+      repositoryAt(worktreePath),
+    ]);
+    if (repository.commonDir !== worktree.commonDir) {
+      throw new DaemonError("not_a_repository", `${worktreePath} belongs to another repository.`);
+    }
+    return { worktreePath: worktree.root, branch: await branchAt(worktree.root) };
+  }
+  const { root } = await repositoryAt(project.repoPath);
+  if (branch === undefined) return { worktreePath: root, branch: await branchAt(root) };
+  return { worktreePath: (await worktreeWith(root, branch)) ?? null, branch };
+}
+
+export async function resolveRef(root: string, ref: string) {
+  const commit =
+    (await commitOf(root, ref)) ?? (await commitOf(root, `refs/remotes/origin/${ref}`));
+  if (commit === undefined) throw new DaemonError("missing_ref", ref);
+  return commit;
+}
+
+type Checkout = Pick<Topic, "worktreePath" | "branch">;
+
+export async function headOf(project: Project, { worktreePath, branch }: Checkout) {
+  if (worktreePath !== null) return resolveRef(worktreePath, "HEAD");
+  return resolveRef(project.repoPath, branch ?? "HEAD");
+}
+
+export function workspaceOf(project: Project, topic: Topic): Workspace {
+  return topic.worktreePath === null
+    ? { root: project.repoPath, commit: topic.headSha }
+    : { root: topic.worktreePath, commit: null };
+}
+
+export function editableRoot({ worktreePath }: Topic) {
+  if (worktreePath === null) throw new DaemonError("no_worktree");
+  return worktreePath;
+}
+
+export async function mergeBase(root: string, baseRef: string, headSha: string) {
+  const base = await resolveRef(root, baseRef);
+  return (await git(root, ["merge-base", base, headSha])).trim();
+}

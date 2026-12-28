@@ -18,6 +18,10 @@ Reminds people to take their medicines, keeps track of what they took and says w
 
 ![Four Capshug screens on an iPhone: the doses due today, adding a medicine from a photo of its box, the stock left in each pack, and the record of doses taken](.github/readme/capshug.webp)
 
+### Porcelain
+
+A workspace for reviewing what coding agents write: each claim about a change is checked against the code, next to the evidence and the diff. It is being built now, and runs on your own computer.
+
 ## Where to start reading
 
 - **A bad connection.** [This test](apps/tastik/client/src/features/lists/unreliable-network.spec.ts) plays random stories against the real server code: requests that never arrive, answers that get lost, an app closed halfway and a friend changing the same list. In the end, the phone must show what the server saved. Capshug has [its own](apps/capshug/client/src/features/doses/unreliable-network.spec.ts) for doses and stock.
@@ -37,6 +41,7 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 | `desktop`   | Tastik's Mac app: Electron with the web app inside.                                             |
 | `site`      | The marketing site, built with Astro.                                                           |
 | `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
+| `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.                           |
 | `client`    | API calls, response validation and the queries screens share, with an HTTP and a local adapter. |
 | `contracts` | The Zod schemas for data crossing an app boundary.                                              |
 | `i18n`      | The wording in English and Brazilian Portuguese.                                                |

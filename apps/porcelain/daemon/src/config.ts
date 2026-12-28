@@ -1,0 +1,67 @@
+import { randomBytes } from "node:crypto";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join, resolve, sep } from "node:path";
+import { isAbsent } from "./git/paths.ts";
+
+export class SetupError extends Error {
+  override name = "SetupError";
+}
+
+const defaultPort = "4920";
+
+export function openDataDir(chosen: string | undefined) {
+  const dataDir = resolve(chosen || join(homedir(), ".porcelain-v2"));
+  if (`${dataDir}${sep}`.startsWith(join(homedir(), ".porcelain", sep))) {
+    throw new SetupError("~/.porcelain belongs to the first Porcelain. Choose another folder.");
+  }
+  mkdirSync(dataDir, { recursive: true, mode: 0o700 });
+  return dataDir;
+}
+
+function readIfPresent(file: string) {
+  try {
+    return readFileSync(file, "utf8").trim();
+  } catch (error) {
+    if (isAbsent(error)) return undefined;
+    throw error;
+  }
+}
+
+export function tokenIn(dataDir: string) {
+  const file = join(dataDir, "daemon.token");
+  if (readIfPresent(file) === undefined) {
+    writeFileSync(file, `${randomBytes(32).toString("base64url")}\n`, { flag: "wx", mode: 0o600 });
+  }
+  chmodSync(file, 0o600);
+  const token = readIfPresent(file);
+  if (!token) throw new SetupError(`${file} is empty. Delete it to get a new token.`);
+  return token;
+}
+
+const addressFile = (dataDir: string) => join(dataDir, "daemon.url");
+
+export function rememberAddress(dataDir: string, url: string) {
+  writeFileSync(addressFile(dataDir), `${url}\n`);
+}
+
+export function addressOf(dataDir: string) {
+  return (
+    process.env.PORCELAIN_URL ??
+    readIfPresent(addressFile(dataDir)) ??
+    `http://127.0.0.1:${process.env.PORCELAIN_PORT ?? defaultPort}`
+  );
+}
+
+export const connectUrl = (url: string, token: string) => `${url}/#token=${token}`;
+
+export function listenOptions({ host, port }: { host?: string; port?: string }) {
+  const chosen = port ?? process.env.PORCELAIN_PORT ?? defaultPort;
+  if (!/^\d{1,5}$/.test(chosen)) throw new SetupError(`${chosen} isn't a port.`);
+  return { hostname: host ?? process.env.PORCELAIN_HOST ?? "127.0.0.1", port: Number(chosen) };
+}
+
+export function cloudOptions() {
+  const { PORCELAIN_CLOUD_URL: url, PORCELAIN_CLOUD_TOKEN: token } = process.env;
+  return url && token ? { url, token } : null;
+}

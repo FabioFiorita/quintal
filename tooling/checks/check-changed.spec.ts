@@ -61,6 +61,7 @@ const products: WorkspacePackage[] = [
   { name: "@tastik/server", directory: "apps/tastik/server", dependencies: [] },
   { name: "@capshug/server", directory: "apps/capshug/server", dependencies: [] },
   { name: "@capshug/mobile", directory: "apps/capshug/mobile", dependencies: [] },
+  { name: "@porcelain/daemon", directory: "apps/porcelain/daemon", dependencies: [] },
 ];
 
 function plannedShards(paths: readonly string[] | "full") {
@@ -83,6 +84,7 @@ test("the full check plans every shard with every package except the root", () =
     { shard: "tastik-mobile", packages: ["@tastik/mobile"] },
     { shard: "capshug", packages: ["@capshug/server"] },
     { shard: "capshug-mobile", packages: ["@capshug/mobile"] },
+    { shard: "porcelain", packages: ["@porcelain/daemon"] },
   ]);
 });
 

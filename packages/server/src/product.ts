@@ -17,19 +17,23 @@ import {
   type TrialEmailWording,
 } from "@quintal/subscriptions/server";
 
-export interface ServerProduct {
+export interface AccountProduct {
   brand: AccountPageBrand;
   emailFrom: string;
   appLink: string;
-  wording: ServerWording<AccountEmailWording | EmailConfirmedWording | TrialEmailWording>;
+  wording: ServerWording<AccountEmailWording | EmailConfirmedWording>;
   trustedOrigins: readonly string[];
   desktopSignIn?: { returnTo: string; wording: ServerWording<DesktopSignInWording> };
+}
+
+export interface ServerProduct extends AccountProduct {
+  wording: ServerWording<AccountEmailWording | EmailConfirmedWording | TrialEmailWording>;
   soldOnWeb: (Pick<SoldOnWeb, "wording"> & { accountPath: string }) | null;
   aiRequestsPerMonth: number;
 }
 
 export function productAuth(
-  { brand, wording, appLink, trustedOrigins, desktopSignIn }: ServerProduct,
+  { brand, wording, appLink, trustedOrigins, desktopSignIn }: AccountProduct,
   {
     origin,
     ...options
@@ -51,7 +55,7 @@ export function productAuth(
   });
 }
 
-export function productAccountEmails({ brand, wording }: ServerProduct, send: SendEmail) {
+export function productAccountEmails({ brand, wording }: AccountProduct, send: SendEmail) {
   return accountEmails({ send, wording, brand });
 }
 

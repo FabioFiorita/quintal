@@ -1,6 +1,6 @@
 # Quintal
 
-Quintal builds Tastik and Capshug. This file holds only what the code, checks and skills can't tell you. Each product's identity and traps are in its own `apps/<product>/AGENTS.md`.
+Quintal builds Tastik, Capshug and Porcelain. This file holds only what the code, checks and skills can't tell you. Each product's identity and traps are in its own `apps/<product>/AGENTS.md`.
 
 - **The code is public**, under the PolyForm Strict License. Secrets, credentials and private notes stay out of it.
 - **The owner approves** each production release once, store publication, domain changes and anything destructive.

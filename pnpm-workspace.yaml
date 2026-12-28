@@ -13,6 +13,7 @@ catalog:
   "@better-auth/expo": 1.7.31
   "@fontsource-variable/figtree": 5.3.1
   "@fontsource-variable/outfit": 5.3.1
+  "@hono/node-server": 2.1.13
   "@hono/zod-openapi": 1.6.4
   "@octokit/request": 10.0.19
   "@remotion/cli": 4.0.551

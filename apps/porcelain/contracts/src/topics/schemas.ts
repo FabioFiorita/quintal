@@ -1,0 +1,114 @@
+import { z } from "zod";
+import { claimSchema } from "../claims/schemas.ts";
+import { evidenceSchema } from "../evidence/schemas.ts";
+import { projectSchema } from "../projects/schemas.ts";
+import {
+  commitShaSchema,
+  keySchema,
+  longTextSchema,
+  nameSchema,
+  refSchema,
+  timestampSchema,
+} from "../shared.ts";
+import { agentKinds, explainerKinds, topicStatuses } from "../values.pure.ts";
+
+const agentTargetSchema = z.object({
+  kind: z.enum(agentKinds),
+  threadId: z
+    .string()
+    .max(200)
+    .regex(/^[a-z0-9][\w:.-]*$/i)
+    .optional(),
+  label: z.string().max(200).optional(),
+});
+
+const pullRequestUrlSchema = z.url({ protocol: /^https?$/ });
+
+export const topicSchema = z.object({
+  id: z.uuid(),
+  projectId: z.uuid(),
+  slug: keySchema,
+  title: nameSchema,
+  summary: longTextSchema,
+  branch: refSchema.nullable().describe("Null while the worktree has no branch checked out."),
+  baseRef: refSchema,
+  worktreePath: z
+    .string()
+    .nullable()
+    .describe("Null when the branch isn't checked out, so its files can be read but not changed."),
+  prNumber: z.int().positive().nullable(),
+  prUrl: pullRequestUrlSchema.nullable(),
+  prTitle: z.string().max(500).nullable(),
+  status: z.enum(topicStatuses),
+  agentTarget: agentTargetSchema,
+  version: z
+    .int()
+    .min(1)
+    .describe("Goes up by one with every change to the topic, so a reader knows what is newer."),
+  headSha: commitShaSchema,
+  createdAt: timestampSchema,
+  updatedAt: timestampSchema,
+});
+
+export const saveTopicSchema = topicSchema
+  .pick({
+    title: true,
+    summary: true,
+    baseRef: true,
+    prNumber: true,
+    prUrl: true,
+    prTitle: true,
+    status: true,
+    agentTarget: true,
+  })
+  .partial()
+  .extend({
+    projectId: z.uuid(),
+    slug: keySchema,
+    branch: refSchema.optional(),
+    worktreePath: z.string().min(1).optional(),
+  });
+
+export const explainerSchema = z.object({
+  kind: z.enum(explainerKinds),
+  title: nameSchema,
+  entry: z.string().describe("Path of the page inside its asset directory."),
+  assetDir: z.string().nullable(),
+  html: z.string().nullable().describe("The page itself when it has no file."),
+  updatedAt: timestampSchema,
+});
+
+export const saveExplainerSchema = z
+  .object({
+    title: nameSchema.optional(),
+    htmlPath: z.string().min(1).optional(),
+    html: z.string().min(1).max(5_000_000).optional(),
+    assetDir: z.string().min(1).optional().describe("The page's own folder when absent."),
+  })
+  .refine(({ html, htmlPath }) => (html === undefined) !== (htmlPath === undefined), {
+    error: "Give the page as a file or as HTML, not both.",
+  });
+
+export const explainerSummarySchema = explainerSchema.pick({
+  kind: true,
+  title: true,
+  entry: true,
+  updatedAt: true,
+});
+
+export const topicsSchema = z.object({ topics: z.array(topicSchema) });
+
+export const topicDetailSchema = z.object({
+  topic: topicSchema,
+  project: projectSchema,
+  explainers: z.array(explainerSummarySchema),
+  claims: z.array(claimSchema),
+  evidence: z.array(evidenceSchema),
+});
+
+export type AgentTarget = z.infer<typeof agentTargetSchema>;
+export type Topic = z.infer<typeof topicSchema>;
+export type SaveTopic = z.infer<typeof saveTopicSchema>;
+export type Explainer = z.infer<typeof explainerSchema>;
+export type SaveExplainer = z.infer<typeof saveExplainerSchema>;
+export type TopicDetail = z.infer<typeof topicDetailSchema>;

@@ -17,7 +17,8 @@ const source = "*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}";
 const server = "apps/*/server";
 const sharedServer = "packages/{*/src/server,server/src}";
 const servers = `{${server},${sharedServer}}`;
-const besideServers = partsGlob(appParts.filter((part) => part !== "server"));
+const besideServers = partsGlob(appParts.filter((part) => part !== "server" && part !== "daemon"));
+const daemon = "apps/*/daemon";
 const client = "apps/*/client";
 const localAdapter = `${client}/src/features/*/adapters/local.ts`;
 const frontend = partsGlob(frontendParts);
@@ -291,6 +292,22 @@ export const importBoundaries: readonly Boundary[] = [
     modules: /^@quintal\/(?:[^/]+\/)?server(?:\/|$)/,
     message:
       "@quintal/server and a shared package's server entry run only in apps/*/server, like the product's own server. Import its contracts entry, like @quintal/auth/contracts, and call the server through the product's client.",
+  },
+  {
+    files: `${daemon}/**/${source}`,
+    mode: "deny",
+    modules:
+      /^@quintal\/(?!api\/(?:contracts(?:\/|$)|server$))|^@[^/]+\/server(?:\/|$)|drizzle-orm|^cloudflare:/,
+    message:
+      "A daemon runs on a person's own computer with Node and SQLite. It may use the route helpers in @quintal/api/server and the error rules in @quintal/api/contracts, and nothing made for Workers, accounts or screens. It reaches the product's server over HTTP, through its features/sync/cloud.ts.",
+  },
+  {
+    files: `${daemon}/**/${source}`,
+    unless: { files: `${daemon}/src/{app,routes,start,access/guard,**/routes}.ts` },
+    mode: "deny",
+    modules: hono,
+    message:
+      "Only a daemon's app.ts, start.ts, access/guard.ts and routes.ts files import Hono. Each feature keeps its endpoints in its own routes.ts, and the work they do in plain functions beside it.",
   },
   {
     files: `packages/*/src/{contracts,client,mobile,web}/**/${source}`,
