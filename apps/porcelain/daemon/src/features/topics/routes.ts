@@ -13,7 +13,7 @@ import { jsonBody } from "@quintal/api/server";
 import { later, mediaPurpose, signPass } from "../../access/secrets.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import { saveExplainer } from "./explainer.ts";
-import { saveTopic, topicDetail } from "./topics.ts";
+import { listedTopics, saveTopic, topicDetail } from "./topics.ts";
 
 const list = createRoute({
   method: "get",
@@ -62,7 +62,7 @@ const mediaTicket = createRoute({
 });
 
 export const topicRoutes = daemonRoutes()
-  .openapi(list, (context) => context.json({ topics: context.env.store.topics() }, 200))
+  .openapi(list, (context) => context.json({ topics: listedTopics(context.env) }, 200))
   .openapi(save, async (context) =>
     context.json(await saveTopic(context.env, context.req.valid("json")), 200),
   )

@@ -9,6 +9,7 @@ export const topicStatuses = ["open", "approved", "changes_requested", "closed"]
 export const agentKinds = ["t3", "codex", "cli", "copy"] as const;
 export const explainerKinds = ["explainer", "walkthrough"] as const;
 export const claimStatuses = ["unchecked", "proven", "doubt", "stale"] as const;
+export type ClaimStatus = (typeof claimStatuses)[number];
 export const decisionChoices = ["approve", "reject", "comment"] as const;
 export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const mediaSides = ["before", "after"] as const;
@@ -20,6 +21,7 @@ export const checkers = ["claude", "codex"] as const;
 export const checkerProblems = ["checker_unavailable", "checker_timed_out"] as const;
 export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] as const;
 export const themes = ["system", "light", "dark"] as const;
+export type Theme = (typeof themes)[number];
 export const languages = ["en", "pt-BR"] as const;
 
 export const daemonErrorCodes = [

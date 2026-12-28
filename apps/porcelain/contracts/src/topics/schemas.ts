@@ -10,7 +10,7 @@ import {
   refSchema,
   timestampSchema,
 } from "../shared.ts";
-import { agentKinds, explainerKinds, topicStatuses } from "../values.pure.ts";
+import { agentKinds, claimStatuses, explainerKinds, topicStatuses } from "../values.pure.ts";
 
 const agentTargetSchema = z.object({
   kind: z.enum(agentKinds),
@@ -96,7 +96,15 @@ export const explainerSummarySchema = explainerSchema.pick({
   updatedAt: true,
 });
 
-export const topicsSchema = z.object({ topics: z.array(topicSchema) });
+const claimCountsSchema = z.record(z.enum(claimStatuses), z.int().min(0));
+
+export const topicsSchema = z.object({
+  topics: z.array(
+    topicSchema.extend({
+      claims: claimCountsSchema.describe("How many of its claims have each status."),
+    }),
+  ),
+});
 
 export const topicDetailSchema = z.object({
   topic: topicSchema,
@@ -108,6 +116,7 @@ export const topicDetailSchema = z.object({
 
 export type AgentTarget = z.infer<typeof agentTargetSchema>;
 export type Topic = z.infer<typeof topicSchema>;
+export type ListedTopic = z.infer<typeof topicsSchema>["topics"][number];
 export type SaveTopic = z.infer<typeof saveTopicSchema>;
 export type Explainer = z.infer<typeof explainerSchema>;
 export type SaveExplainer = z.infer<typeof saveExplainerSchema>;

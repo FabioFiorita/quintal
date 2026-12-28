@@ -15,7 +15,7 @@
     "typescript/no-deprecated": [
       "error",
       {
-        "allow": ["noWaitAfter"]
+        "allow": ["noWaitAfter", "execCommand"]
       }
     ],
     "eslint/no-empty": "error",

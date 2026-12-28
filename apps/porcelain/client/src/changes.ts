@@ -1,0 +1,128 @@
+import type {
+  AskHistory,
+  ClaimCheck,
+  CreateProject,
+  Decide,
+  SendToAgent,
+  UpdateProject,
+  WriteFile,
+} from "@porcelain/contracts";
+import {
+  useIsMutating,
+  useMutationState,
+  type QueryClient,
+  type QueryKey,
+} from "@tanstack/react-query";
+import { change } from "./product.ts";
+import { keys } from "./queries.ts";
+
+const refresh =
+  (...queryKeys: readonly QueryKey[]) =>
+  async (_data: unknown, _error: unknown, _sent: unknown, _made: unknown, context: Refreshing) => {
+    await Promise.all(
+      queryKeys.map((queryKey) => context.client.invalidateQueries({ queryKey: [...queryKey] })),
+    );
+  };
+
+interface Refreshing {
+  readonly client: QueryClient;
+}
+
+const checking = (topicId: string) => ["check", topicId] as const;
+
+export const useAddProject = change((client) => ({
+  mutationFn: (project: CreateProject) => client.addProject(project),
+  onSettled: refresh(keys.projects),
+}));
+
+export const useUpdateProject = change((client, projectId: string) => ({
+  mutationFn: (changes: UpdateProject) => client.updateProject(projectId, changes),
+  onSettled: refresh(keys.projects, ["topic"]),
+}));
+
+export const useSyncTopic = change((client, topicId: string) => ({
+  mutationFn: () => client.syncTopic(topicId),
+}));
+
+export const useRecheck = change((client, topicId: string) => ({
+  mutationKey: checking(topicId),
+  mutationFn: async (claimIds: readonly string[]) => {
+    const { results } = await client.recheck(topicId, [...claimIds]);
+    return results;
+  },
+  onSettled: refresh(keys.topic(topicId), keys.topics),
+}));
+
+export function useBeingChecked(topicId: string) {
+  const sent = useMutationState({
+    filters: { mutationKey: checking(topicId), status: "pending" },
+    select: ({ state }) => state.variables as readonly string[],
+  });
+  return new Set(sent.flat());
+}
+
+export function useCheckProblem(topicId: string) {
+  const problems = useMutationState({
+    filters: { mutationKey: checking(topicId), status: "success" },
+    select: ({ state }) => (state.data as ClaimCheck[]).find(({ problem }) => problem)?.problem,
+  });
+  return problems.at(-1) ?? undefined;
+}
+
+export const useDecide = change((client, topicId: string) => ({
+  mutationFn: ({ claimId, decision }: { claimId: string; decision: Decide | null }) =>
+    decision ? client.decide(topicId, claimId, decision) : client.undecide(topicId, claimId),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const useSend = change((client, topicId: string) => ({
+  mutationFn: (message: SendToAgent) => client.send(topicId, message),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+const asking = (topicId: string) => ["ask", topicId] as const;
+
+export const useAskHistory = change((client, topicId: string) => ({
+  mutationKey: asking(topicId),
+  mutationFn: (question: AskHistory) => client.askHistory(topicId, question),
+  onSettled: refresh([...keys.topic(topicId), "history"]),
+}));
+
+export const useIsAsking = (topicId: string) => useIsMutating({ mutationKey: asking(topicId) }) > 0;
+
+export const useSaveFile = change((client, topicId: string) => ({
+  mutationFn: (file: WriteFile) => client.saveFile(topicId, file),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const usePull = change((client, topicId: string) => ({
+  mutationFn: () => client.pull(topicId),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const usePush = change((client, topicId: string) => ({
+  mutationFn: () => client.push(topicId),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const useCommitChanges = change((client, topicId: string) => ({
+  mutationFn: (message: string) => client.commit(topicId, message),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const useDiscard = change((client, topicId: string) => ({
+  mutationFn: (paths: readonly string[]) => client.discard(topicId, [...paths]),
+  onSettled: refresh(keys.topic(topicId)),
+}));
+
+export const useConnect = change((client) => ({
+  mutationFn: (token: string) => client.openSession(token),
+  onSettled: async (_data, error, _token, _made, context) => {
+    if (!error) await context.client.invalidateQueries({ queryKey: keys.machine });
+  },
+}));
+
+export const useDisconnect = change((client) => ({
+  mutationFn: () => client.closeSession(),
+  onSettled: refresh(keys.machine),
+}));

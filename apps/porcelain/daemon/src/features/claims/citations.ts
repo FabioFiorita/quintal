@@ -1,6 +1,5 @@
-import type { Citation, LineRange } from "@porcelain/contracts";
+import { linesOf, type Citation, type LineRange } from "@porcelain/contracts";
 import { DaemonError } from "../../errors.ts";
-import { linesOf } from "../../git/changes.ts";
 import { readText } from "../../git/files.ts";
 import type { Workspace } from "../../git/workspace.ts";
 

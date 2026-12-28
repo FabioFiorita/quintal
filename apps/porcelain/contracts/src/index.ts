@@ -5,8 +5,10 @@ export {
   languages,
   mediaSides,
   themes,
+  type ClaimStatus,
   type MediaSide,
   type SyncMode,
+  type Theme,
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
@@ -28,11 +30,17 @@ export {
   topicsSchema,
   type AgentTarget,
   type Explainer,
+  type ListedTopic,
   type SaveExplainer,
   type SaveTopic,
   type Topic,
   type TopicDetail,
 } from "./topics/schemas.ts";
+export {
+  explainerMessageSchema,
+  type ExplainerMessage,
+  type ExplainerTheme,
+} from "./topics/explainer-messages.ts";
 export {
   addClaimsSchema,
   claimChecksSchema,
@@ -95,6 +103,7 @@ export {
   type RepoFile,
   type WriteFile,
 } from "./git/schemas.ts";
+export { linesOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,
   daemonHealthSchema,

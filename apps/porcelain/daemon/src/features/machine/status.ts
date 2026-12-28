@@ -23,10 +23,16 @@ async function toolStatus(command: string, signInArgs: readonly string[]) {
   return { version, signedIn: signedIn !== null };
 }
 
-export async function machineStatus({ store }: DaemonContext): Promise<MachineStatus> {
+export async function machineStatus({ store, cloud }: DaemonContext): Promise<MachineStatus> {
   const [claude, codex] = await Promise.all([
     toolStatus("claude", ["auth", "status"]),
     toolStatus("codex", ["login", "status"]),
   ]);
-  return { id: store.machineId, name: hostname(), protocolVersion, tools: { claude, codex } };
+  return {
+    id: store.machineId,
+    name: hostname(),
+    protocolVersion,
+    tools: { claude, codex },
+    cloud: cloud !== null,
+  };
 }

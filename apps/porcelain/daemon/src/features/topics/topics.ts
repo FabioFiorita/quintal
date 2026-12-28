@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   explainerSummarySchema,
+  type ListedTopic,
   type SaveTopic,
   type Topic,
   type TopicDetail,
@@ -9,6 +10,14 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { findWorkspace, headOf, resolveRef } from "../../git/workspace.ts";
 import { lastKnownHead } from "./head.ts";
+
+export function listedTopics({ store }: DaemonContext): ListedTopic[] {
+  return store.topics().map((topic) => {
+    const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
+    for (const { status } of store.claims.list(topic.id)) claims[status] += 1;
+    return { ...topic, claims };
+  });
+}
 
 export async function saveTopic(
   { store, heads, now }: DaemonContext,

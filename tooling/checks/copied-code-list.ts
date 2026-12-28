@@ -53,4 +53,10 @@ export const copiesWithAReason: readonly AllowedPair[] = [
     lines: 4,
     reason: "Astro makes a page only from a file in each site's own pages folder.",
   },
+  {
+    files: ["apps/porcelain/web/src/ui/dialog.tsx", "apps/tastik/web/src/ui/dialog.tsx"],
+    lines: 19,
+    reason:
+      "Tastik stays unchanged during its App Store review. After it, the dialog with a translated Close button moves to @quintal/ui.",
+  },
 ];

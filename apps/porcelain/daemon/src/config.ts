@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { isAbsent } from "./git/paths.ts";
 
 export class SetupError extends Error {
@@ -60,6 +61,10 @@ export function listenOptions({ host, port }: { host?: string; port?: string }) 
   if (!/^\d{1,5}$/.test(chosen)) throw new SetupError(`${chosen} isn't a port.`);
   return { hostname: host ?? process.env.PORCELAIN_HOST ?? "127.0.0.1", port: Number(chosen) };
 }
+
+const builtWebApp = new URL("../../web/dist", import.meta.url);
+
+export const webAppFolder = () => process.env.PORCELAIN_WEB_DIR ?? fileURLToPath(builtWebApp);
 
 export function cloudOptions() {
   const { PORCELAIN_CLOUD_URL: url, PORCELAIN_CLOUD_TOKEN: token } = process.env;

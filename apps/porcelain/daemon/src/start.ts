@@ -1,7 +1,14 @@
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
-import { cloudOptions, listenOptions, openDataDir, rememberAddress, tokenIn } from "./config.ts";
+import {
+  cloudOptions,
+  listenOptions,
+  openDataDir,
+  rememberAddress,
+  tokenIn,
+  webAppFolder,
+} from "./config.ts";
 import type { DaemonContext } from "./context.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
@@ -9,11 +16,19 @@ import { createEventHub } from "./features/live/events.ts";
 import { createCloud } from "./features/sync/cloud.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
+import { webPage } from "./features/web/web-page.ts";
 import { openStore } from "./store.ts";
+
+export interface Replacements extends Partial<Pick<DaemonContext, "askChecker" | "deliver">> {
+  page?: (request: Request) => Promise<Response | undefined>;
+}
 
 const everyAddress = new Set(["0.0.0.0", "::"]);
 
-export async function startDaemon(options: { host?: string; port?: string; dataDir?: string }) {
+export async function startDaemon(
+  options: { host?: string; port?: string; dataDir?: string },
+  { page, ...agents }: Replacements = {},
+) {
   const { hostname, port } = listenOptions(options);
   const dataDir = openDataDir(options.dataDir ?? process.env.PORCELAIN_DATA_DIR);
   const token = tokenIn(dataDir);
@@ -31,16 +46,22 @@ export async function startDaemon(options: { host?: string; port?: string; dataD
     cloud: cloud && createCloud(cloud),
     token,
     now,
+    ...agents,
   };
   const app = createDaemonApp();
-  const listening = Promise.withResolvers<void>();
-  const server = serve({ fetch: (request) => app.fetch(request, context), hostname, port }, () =>
-    listening.resolve(),
+  const listening = Promise.withResolvers<number>();
+  const webApp = webAppFolder();
+  const answer = async (request: Request) =>
+    new URL(request.url).pathname.startsWith("/api/")
+      ? app.fetch(request, context)
+      : ((await page?.(request)) ?? webPage(request, webApp));
+  const server = serve({ fetch: answer, hostname, port }, (address) =>
+    listening.resolve(address.port),
   );
   server.on("error", listening.reject);
-  await listening.promise;
+  const openPort = await listening.promise;
 
-  const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${port}`;
+  const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${openPort}`;
   rememberAddress(dataDir, url);
   for (const { id, status, worktreePath } of store.topics()) {
     if (status === "closed") continue;
@@ -55,5 +76,5 @@ export async function startDaemon(options: { host?: string; port?: string; dataD
   }
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
-  return { url, token, dataDir };
+  return { url, token, dataDir, answer, stop };
 }

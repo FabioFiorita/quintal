@@ -1,0 +1,52 @@
+export interface TreeFolder {
+  readonly kind: "folder";
+  readonly name: string;
+  readonly path: string;
+  readonly children: readonly TreeNode[];
+}
+
+interface TreeFile {
+  readonly kind: "file";
+  readonly name: string;
+  readonly path: string;
+}
+
+export type TreeNode = TreeFolder | TreeFile;
+
+interface Draft {
+  readonly folders: Map<string, Draft>;
+  readonly files: TreeFile[];
+}
+
+const draft = (): Draft => ({ folders: new Map(), files: [] });
+
+function finish(from: Draft, prefix: string): TreeNode[] {
+  const folders = [...from.folders].map(([name, inside]): TreeFolder => {
+    const path = prefix + name;
+    const children = finish(inside, `${path}/`);
+    const [only] = children;
+    return children.length === 1 && only?.kind === "folder"
+      ? { ...only, name: `${name}/${only.name}` }
+      : { kind: "folder", name, path, children };
+  });
+  const byName = (a: TreeNode, b: TreeNode) => a.name.localeCompare(b.name);
+  return [...folders.sort(byName), ...[...from.files].sort(byName)];
+}
+
+export function treeOf(paths: readonly string[]): TreeNode[] {
+  const root = draft();
+  for (const path of paths) {
+    const folders = path.split("/");
+    const name = folders.pop() ?? path;
+    let at = root;
+    for (const folder of folders) {
+      const next = at.folders.get(folder) ?? draft();
+      at.folders.set(folder, next);
+      at = next;
+    }
+    at.files.push({ kind: "file", name, path });
+  }
+  return finish(root, "");
+}
+
+export const isInside = (folder: string, path: string) => path.startsWith(`${folder}/`);

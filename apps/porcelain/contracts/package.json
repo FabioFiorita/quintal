@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./rules": "./src/rules.ts",
     "./app-version.json": "./src/app-version.json"
   },
   "scripts": {

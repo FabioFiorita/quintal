@@ -1,0 +1,326 @@
+export interface Commit {
+  readonly message: string;
+  readonly files: Readonly<Record<string, string>>;
+}
+
+const retryBefore = `import { charge, type Card } from "./charge.ts";
+
+export async function chargeWithRetry(card: Card, cents: number) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    const result = await charge(card, cents);
+    if (result.paid) return result;
+  }
+  return { paid: false, reason: "declined" } as const;
+}
+`;
+
+const retryAfter = `import { charge, type Card } from "./charge.ts";
+
+export const attempts = 3;
+
+const worthRetrying = new Set(["timeout", "bank_unavailable"]);
+
+export async function chargeWithRetry(card: Card, cents: number, orderId: string) {
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    const result = await charge(card, cents, { idempotencyKey: orderId });
+    if (result.paid || !worthRetrying.has(result.reason)) return result;
+  }
+  return { paid: false, reason: "timeout" } as const;
+}
+`;
+
+const holdBefore = `import { seats } from "./store.ts";
+
+const holdMinutes = 5;
+
+export async function holdSeat(seatId: string, orderId: string, now: Date) {
+  const until = new Date(now.getTime() + holdMinutes * 60_000);
+  return seats.hold(seatId, { orderId, until });
+}
+
+export async function releaseSeat(seatId: string, orderId: string) {
+  await seats.release(seatId, orderId);
+}
+`;
+
+const holdAfter = `import { seats } from "./store.ts";
+
+const holdMinutes = 5;
+const paymentMinutes = 2;
+
+const minutesAfter = (now: Date, minutes: number) => new Date(now.getTime() + minutes * 60_000);
+
+export async function holdSeat(seatId: string, orderId: string, now: Date) {
+  return seats.hold(seatId, { orderId, until: minutesAfter(now, holdMinutes) });
+}
+
+export async function keepSeatForPayment(seatId: string, orderId: string, now: Date) {
+  const held = await seats.find(seatId);
+  if (held?.orderId !== orderId) return false;
+  await seats.hold(seatId, { orderId, until: minutesAfter(now, paymentMinutes) });
+  return true;
+}
+
+export async function releaseSeat(seatId: string, orderId: string) {
+  await seats.release(seatId, orderId);
+}
+`;
+
+const checkoutBefore = `import { chargeWithRetry } from "../payments/retry.ts";
+import type { Card } from "../payments/charge.ts";
+import { releaseSeat } from "../seats/hold.ts";
+
+interface Order {
+  id: string;
+  seatId: string;
+  cents: number;
+}
+
+export async function checkout(order: Order, card: Card) {
+  const payment = await chargeWithRetry(card, order.cents);
+  if (!payment.paid) {
+    await releaseSeat(order.seatId, order.id);
+    return { status: "failed", message: "Your seat was released." } as const;
+  }
+  return { status: "sailing", orderId: order.id } as const;
+}
+`;
+
+const checkoutAfter = `import { chargeWithRetry } from "../payments/retry.ts";
+import type { Card } from "../payments/charge.ts";
+import { keepSeatForPayment } from "../seats/hold.ts";
+import { messageFor } from "./messages.ts";
+
+interface Order {
+  id: string;
+  seatId: string;
+  cents: number;
+}
+
+export async function checkout(order: Order, card: Card, now: Date) {
+  if (!(await keepSeatForPayment(order.seatId, order.id, now))) {
+    return { status: "seat_gone", message: messageFor("seat_gone") } as const;
+  }
+  const payment = await chargeWithRetry(card, order.cents, order.id);
+  if (!payment.paid) {
+    return { status: "try_again", message: messageFor(payment.reason) } as const;
+  }
+  return { status: "sailing", orderId: order.id } as const;
+}
+`;
+
+const messages = `const messages = {
+  timeout: "Your bank didn't answer. Your seat is still yours for two minutes.",
+  bank_unavailable: "Your bank is offline. Your seat is still yours for two minutes.",
+  declined: "Your bank said no. Try another card, your seat is still yours.",
+  seat_gone: "Somebody else has this seat now. Pick another one.",
+} as const;
+
+export const messageFor = (reason: keyof typeof messages) => messages[reason];
+`;
+
+const messagesReworded = messages.replace(
+  "Try another card, your seat is still yours.",
+  "Your seat is still yours, so try another card.",
+);
+
+const testAfter = `import { expect, test } from "vitest";
+import { checkout } from "../src/checkout/checkout.ts";
+import { bank, card, order, seats } from "./harness.ts";
+
+test("a bank that times out keeps the seat", async () => {
+  bank.answers("timeout", "timeout", "timeout");
+  const result = await checkout(order, card, new Date());
+  expect(result.status).toBe("try_again");
+  expect(await seats.find(order.seatId)).toMatchObject({ orderId: order.id });
+});
+
+test("a second attempt never charges twice", async () => {
+  bank.answers("timeout", "paid");
+  await checkout(order, card, new Date());
+  expect(bank.charges).toHaveLength(1);
+});
+`;
+
+const charge = `export interface Card {
+  token: string;
+}
+
+type Failure = "declined" | "timeout" | "bank_unavailable";
+type Payment = { paid: true; receipt: string } | { paid: false; reason: Failure };
+
+interface Options {
+  idempotencyKey?: string;
+}
+
+export async function charge(card: Card, cents: number, options: Options = {}): Promise<Payment> {
+  const answer = await fetch("https://bank.example/charges", {
+    method: "POST",
+    headers: { "idempotency-key": options.idempotencyKey ?? crypto.randomUUID() },
+    body: JSON.stringify({ token: card.token, cents }),
+  });
+  return (await answer.json()) as Payment;
+}
+`;
+
+const store = `interface Hold {
+  orderId: string;
+  until: Date;
+}
+
+const holds = new Map<string, Hold>();
+
+export const seats = {
+  find: async (seatId: string) => holds.get(seatId),
+  hold: async (seatId: string, hold: Hold) => void holds.set(seatId, hold),
+  release: async (seatId: string, orderId: string) => {
+    if (holds.get(seatId)?.orderId === orderId) holds.delete(seatId);
+  },
+};
+`;
+
+const searchBefore = `import { departures } from "./departures.ts";
+
+export function search(from: string, to: string) {
+  return departures
+    .filter((ferry) => ferry.from === from)
+    .filter((ferry) => ferry.to === to)
+    .sort((a, b) => a.leaves.localeCompare(b.leaves));
+}
+`;
+
+const searchAfter = `import { departures, type Ferry } from "./departures.ts";
+
+const routes = Map.groupBy(departures, ({ from, to }) => \`\${from} \${to}\`);
+
+export function search(from: string, to: string): readonly Ferry[] {
+  return routes.get(\`\${from} \${to}\`) ?? [];
+}
+`;
+
+const departures = `export interface Ferry {
+  id: string;
+  from: string;
+  to: string;
+  leaves: string;
+}
+
+export const departures: readonly Ferry[] = [
+  { id: "north-1", from: "Old Harbor", to: "North Island", leaves: "08:10" },
+  { id: "north-2", from: "Old Harbor", to: "North Island", leaves: "11:40" },
+  { id: "lighthouse-1", from: "Old Harbor", to: "Lighthouse Bay", leaves: "09:00" },
+];
+`;
+
+const readme = `# Harbor Tickets
+
+Seats on the ferries between the harbor and the islands.
+
+- \`src/checkout\` takes the payment.
+- \`src/seats\` holds a seat while somebody pays.
+- \`src/search\` lists the departures of a route.
+`;
+
+export const harborMain: readonly Commit[] = [
+  {
+    message: "Sell seats on the island ferries",
+    files: {
+      "README.md": readme,
+      "package.json": '{ "name": "harbor-tickets", "private": true, "type": "module" }\n',
+      "src/payments/charge.ts": charge,
+      "src/seats/store.ts": store,
+      "src/seats/hold.ts": holdBefore,
+      "src/search/departures.ts": departures,
+      "src/search/search.ts": searchBefore,
+    },
+  },
+  {
+    message:
+      "Retry a declined card five times\n\nThe harbor's old card machine drops one payment in ten, and a second attempt\nusually works.",
+    files: { "src/payments/retry.ts": retryBefore, "src/checkout/checkout.ts": checkoutBefore },
+  },
+];
+
+export const seatCommits: readonly Commit[] = [
+  {
+    message:
+      "Hold the seat while the payment retries\n\nPeople lost their seat when the bank was slow, because a failed payment\nreleased it at once. The hold now lasts two more minutes from each attempt.",
+    files: { "src/seats/hold.ts": holdAfter, "src/checkout/checkout.ts": checkoutAfter },
+  },
+  {
+    message:
+      "Retry only what a second attempt can fix\n\nA declined card stays declined, and five attempts made some banks block the\ncard. Three attempts cover every timeout we saw in a month of logs.",
+    files: {
+      "src/payments/retry.ts": retryAfter,
+      "src/checkout/messages.ts": messages,
+      "test/checkout.test.ts": testAfter,
+    },
+  },
+];
+
+export const seatReword = {
+  message: "Say the seat is safe before asking for another card",
+  files: { "src/checkout/messages.ts": messagesReworded },
+};
+
+export const seatUncommitted = {
+  "README.md": `${readme}\nA seat stays held for two minutes after each payment attempt.\n`,
+};
+
+export const searchCommits: readonly Commit[] = [
+  {
+    message:
+      "Look a route up instead of scanning every departure\n\nThe summer timetable has 14,000 departures, and each search read all of them.",
+    files: { "src/search/search.ts": searchAfter },
+  },
+];
+
+export const reminderCommits: readonly Commit[] = [
+  {
+    message: "Remind people the evening before they sail",
+    files: {
+      "src/reminders/remind.ts":
+        "const eveningHour = 19;\n\nexport function reminderFor(leaves: Date) {\n  const evening = new Date(leaves);\n  evening.setDate(evening.getDate() - 1);\n  evening.setHours(eveningHour, 0, 0, 0);\n  return evening;\n}\n",
+    },
+  },
+];
+
+export const mapsMain: readonly Commit[] = [
+  {
+    message: "Draw a walking map on paper",
+    files: {
+      "README.md": "# Paper Maps\n\nPrintable walking maps.\n",
+      "src/scale.ts": "export const metersPerCentimeter = 250;\n",
+    },
+  },
+];
+
+export const mapsCommits: readonly Commit[] = [
+  {
+    message: "Print a scale bar on every page",
+    files: {
+      "src/scale.ts":
+        "export const metersPerCentimeter = 250;\n\nexport const barLabel = (centimeters: number) => `${centimeters * metersPerCentimeter} m`;\n",
+    },
+  },
+];
+
+const texts = new Map(
+  [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits].flatMap(({ files }) =>
+    Object.entries(files),
+  ),
+);
+
+export function lines(path: string, first: string, last: string, note: string) {
+  const text = texts.get(path)?.split("\n") ?? [];
+  const start = text.findIndex((line) => line.includes(first));
+  const end = text.findIndex((line, index) => index >= start && line.includes(last));
+  if (start < 0 || end < 0) throw new Error(`${path} doesn't say "${first}" to "${last}".`);
+  return {
+    path,
+    startLine: start + 1,
+    endLine: end + 1,
+    excerpt: text.slice(start, end + 1).join("\n"),
+    note,
+  };
+}

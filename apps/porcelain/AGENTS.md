@@ -16,6 +16,22 @@ and the decisions go back to the agent that built the change.
   refuses again. Every new way to send data out goes through that same check, with a test. Going back to
   `local_only` also deletes the server's copies.
 - There are no subscriptions and no analytics.
+- **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
+  start the daemon on the machine's own Tailscale address:
+
+  ```sh
+  pnpm --filter @porcelain/web build
+  pnpm --filter @porcelain/daemon start --host "$(tailscale ip -4)"
+  ```
+
+  It prints a link that connects a browser. A browser trades the token after `#` for a cookie and drops it from the
+  address. That address is plain HTTP, so browser features that need HTTPS, such as the clipboard, need a fallback.
+
+- **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
+  [made-up repositories](web/testing/world.ts). The web tests and the verify-web skill open the same ones.
+- **Phase 2 is the Mac app.** Its setting for the Mac's own daemon has three modes: **Off**, where the Mac only views
+  other machines (the default), **While the app is open**, and **Always on**, a background service that starts with
+  the Mac.
 
 ## Traps
 
@@ -26,13 +42,16 @@ and the decisions go back to the agent that built the change.
   recordings use made-up projects, never a real repository's name, path, pull request or text.
 - The token opens every file in every project, so it never goes in a query string or a log. A player or a frame
   can't send it, and gets a media ticket that opens one topic's media for a few hours.
-- An explainer is a page an agent wrote, so it runs sandboxed and can't call out. The web app must also limit its
-  own `frame-src` to the daemon: without that, an explainer could leave for another site with what it knows in the
-  address.
+- An explainer is a page an agent wrote, so it runs sandboxed and can't call out. The
+  [page around it](daemon/src/features/web/web-page.ts) also limits its own `frame-src` to the daemon: without that,
+  an explainer could leave for another site with what it knows in the address. It asks to open a claim, a commit or
+  lines through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
 - Git and the agents run through `execFile` in [run.ts](daemon/src/run.ts), never a shell. Paths go through
   [paths.ts](daemon/src/git/paths.ts), which keeps them in the worktree and out of `.git`.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,
   never by the one that built the change.
+- Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn. Bring no viewer with its own
+  styles or shadow DOM.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.

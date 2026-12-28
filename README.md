@@ -37,7 +37,7 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 | Part        | What it is                                                                                      |
 | ----------- | ----------------------------------------------------------------------------------------------- |
 | `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
-| `web`       | Tastik's web app, built with React and TanStack Router.                                         |
+| `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router.                        |
 | `desktop`   | Tastik's Mac app: Electron with the web app inside.                                             |
 | `site`      | The marketing site, built with Astro.                                                           |
 | `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |

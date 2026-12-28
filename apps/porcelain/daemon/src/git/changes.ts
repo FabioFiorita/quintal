@@ -1,10 +1,17 @@
-import type { ChangedFile, ChangeScope, FileDiff } from "@porcelain/contracts";
+import { linesOf, type ChangedFile, type ChangeScope, type FileDiff } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
 import { bytesAt, bytesIn, isBinary } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
 import { mergeBase, type Workspace } from "./workspace.ts";
 
-export const diffOptions = ["-M", "--no-ext-diff", "--no-textconv", "--no-color"];
+export const diffOptions = [
+  "-M",
+  "--no-ext-diff",
+  "--no-textconv",
+  "--no-color",
+  "--src-prefix=a/",
+  "--dst-prefix=b/",
+];
 export const patchLimit = 4 * 1024 * 1024;
 
 const statusOf: Record<string, ChangedFile["status"]> = {
@@ -76,12 +83,6 @@ async function untrackedFiles(workspace: Workspace): Promise<ChangedFile[]> {
         };
       }),
   );
-}
-
-export function linesOf(text: string) {
-  const lines = text.split("\n");
-  if (lines.at(-1) === "") lines.pop();
-  return lines;
 }
 
 async function textOrNull(bytes: Promise<Buffer>) {

@@ -1,0 +1,231 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  historyAnswerSchema,
+  projectSchema,
+  topicSchema,
+  type SyncMode,
+} from "@porcelain/contracts";
+import { startDaemon } from "@porcelain/daemon/start";
+import type { StartingPoint } from "@quintal/api/client/local";
+import { agents, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
+import {
+  harborMain,
+  mapsCommits,
+  mapsMain,
+  reminderCommits,
+  searchCommits,
+  seatCommits,
+  seatReword,
+  seatUncommitted,
+  type Commit,
+} from "./harbor.ts";
+import { startingPoints, type Ready } from "./starting-points.ts";
+
+const file = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+const media = (name: string) => file(`media/${name}`);
+
+const evidence = [
+  {
+    id: "slow-bank",
+    groupTitle: "A slow bank",
+    kind: "video",
+    title: "Paying while the bank is slow",
+    caption: "Watch the label next to seat 14A when the first attempt fails.",
+    before: { path: media("before.webm"), posterPath: media("before.webp") },
+    after: { path: media("after.webm"), posterPath: media("after.webp") },
+  },
+  {
+    id: "message",
+    groupTitle: "A slow bank",
+    kind: "picture",
+    title: "What people read when it fails",
+    caption: "The new message says the seat is safe and what to do next.",
+    before: { path: media("before.webp") },
+    after: { path: media("after.webp") },
+  },
+  {
+    id: "tests",
+    groupTitle: "Tests",
+    kind: "metric",
+    title: "Checkout tests",
+    caption: "Three attempts instead of five, with a bank that answers at once.",
+    metric: { before: "41", after: "18", delta: "56% faster", unit: "s" },
+  },
+];
+
+const people = [
+  ["Ana Duarte", "ana@example.com"],
+  ["Theo Park", "theo@example.com"],
+] as const;
+
+function repository(root: string) {
+  let hours = 0;
+  const git = (folder: string, ...args: string[]) => {
+    const [name, email] = people[hours % people.length] ?? people[0];
+    const at = new Date(Date.UTC(2026, 0, 5, 9 + hours * 5)).toISOString();
+    execFileSync("git", args, {
+      cwd: folder,
+      stdio: "pipe",
+      env: {
+        PATH: process.env.PATH,
+        GIT_CONFIG_GLOBAL: "/dev/null",
+        GIT_CONFIG_NOSYSTEM: "1",
+        GIT_AUTHOR_NAME: name,
+        GIT_AUTHOR_EMAIL: email,
+        GIT_AUTHOR_DATE: at,
+        GIT_COMMITTER_NAME: name,
+        GIT_COMMITTER_EMAIL: email,
+        GIT_COMMITTER_DATE: at,
+      },
+    });
+  };
+  const write = (folder: string, files: Commit["files"]) => {
+    for (const [path, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(folder, path)), { recursive: true });
+      writeFileSync(join(folder, path), text);
+    }
+  };
+  const commit = (folder: string, commits: readonly Commit[]) => {
+    for (const { message, files } of commits) {
+      hours++;
+      write(folder, files);
+      git(folder, "add", "--all");
+      git(folder, "commit", "--quiet", `--message=${message}`);
+    }
+  };
+  const worktree = (name: string, commits: readonly Commit[]) => {
+    const folder = `${root}-${name}`;
+    git(root, "worktree", "add", "--quiet", "-b", name, folder);
+    commit(folder, commits);
+    return folder;
+  };
+  mkdirSync(root, { recursive: true });
+  git(root, "init", "--quiet", "--initial-branch=main");
+  return { root, write, commit, worktree };
+}
+
+export async function startWorld({ folder, port }: { folder: string; port: string }) {
+  const topicIds = new Map<string, string>();
+  let answerId = "";
+  const { url, token, answer, stop } = await startDaemon(
+    { host: "127.0.0.1", port, dataDir: join(folder, "data") },
+    { ...agents, page: startPage },
+  );
+
+  async function startPage(request: Request) {
+    const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
+    if (name === undefined) return undefined;
+    const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
+    if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
+    const address = await point.open?.({
+      answerId,
+      at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
+    });
+    const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
+    return new Response(null, {
+      status: 302,
+      headers: address ? { location: address } : { location: "/", ...forget },
+    });
+  }
+
+  async function call(method: string, path: string, body?: unknown): Promise<unknown> {
+    const response = await answer(
+      new Request(`${url}/api${path}`, {
+        method,
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: body === undefined ? null : JSON.stringify(body),
+      }),
+    );
+    if (!response.ok) throw new Error(`${method} ${path}: ${await response.text()}`);
+    return response.json();
+  }
+
+  const project = async (name: string, repoPath: string, syncMode: SyncMode) =>
+    projectSchema.parse(await call("POST", "/projects", { name, repoPath, syncMode })).id;
+
+  async function topic(key: string, details: Record<string, unknown>) {
+    const { id } = topicSchema.parse(await call("POST", "/topics", { slug: key, ...details }));
+    topicIds.set(key, id);
+    return `/topics/${id}`;
+  }
+
+  const claims = (key: string, given: typeof seatClaims) => ({
+    claims: given.map(({ title, statement, citations }, index) => ({
+      id: `${key}-${index + 1}`,
+      title,
+      statement,
+      citations,
+    })),
+  });
+
+  const harbor = repository(join(folder, "harbor-tickets"));
+  harbor.commit(harbor.root, harborMain);
+  const seatFolder = harbor.worktree("keep-the-seat", seatCommits);
+  const harborId = await project("Harbor Tickets", harbor.root, "local_only");
+
+  const reminders = harbor.worktree("evening-reminders", reminderCommits);
+  await topic("reminders", {
+    projectId: harborId,
+    title: "Remind people the evening before",
+    baseRef: "main",
+    worktreePath: reminders,
+  });
+
+  const search = await topic("search", {
+    projectId: harborId,
+    title: "Find a ferry without reading every departure",
+    summary: "A search looks its route up instead of reading 14,000 departures.",
+    baseRef: "main",
+    worktreePath: harbor.worktree("faster-search", searchCommits),
+    prNumber: 131,
+    prUrl: "https://example.com/harbor-tickets/pull/131",
+  });
+  await call("POST", `${search}/claims`, claims("search", searchClaims));
+  await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
+
+  const maps = repository(join(folder, "paper-maps"));
+  maps.commit(maps.root, mapsMain);
+  const mapsTopic = await topic("maps", {
+    projectId: await project("Paper Maps", maps.root, "synced"),
+    title: "A scale bar on every page",
+    baseRef: "main",
+    worktreePath: maps.worktree("scale-bar", mapsCommits),
+    prNumber: 24,
+    prUrl: "https://example.com/paper-maps/pull/24",
+  });
+  await call("POST", `${mapsTopic}/claims`, claims("maps", mapsClaims));
+
+  const seat = await topic("seat", {
+    projectId: harborId,
+    title: "Keep the seat while a payment retries",
+    summary: "A slow bank no longer costs somebody their seat.",
+    baseRef: "main",
+    worktreePath: seatFolder,
+    prNumber: 128,
+    prUrl: "https://example.com/harbor-tickets/pull/128",
+    prTitle: "Keep the seat while a payment retries",
+    agentTarget: { kind: "t3", threadId: "harbor-seats", label: "Harbor Tickets" },
+  });
+  await call("PUT", `${seat}/explainer/explainer`, {
+    title: "Keep the seat while a payment retries",
+    htmlPath: file("explainer/index.html"),
+  });
+  await call("POST", `${seat}/claims`, claims("seat", seatClaims));
+  await call("POST", `${seat}/evidence`, { evidence });
+  const asked = await call("POST", `${seat}/history/ask`, {
+    mode: "why",
+    question: "Why does the seat stay held after a payment fails?",
+  });
+  answerId = historyAnswerSchema.parse(asked).id;
+  await call("POST", `${seat}/claims/recheck`, {
+    claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
+  });
+  await call("PUT", `${seat}/claims/seat-1/decision`, { choice: "approve" });
+  harbor.commit(seatFolder, [seatReword]);
+  harbor.write(seatFolder, seatUncommitted);
+  await call("GET", seat);
+  return { url, token, stop };
+}

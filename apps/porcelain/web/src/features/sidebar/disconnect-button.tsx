@@ -1,0 +1,52 @@
+import { useDisconnect } from "@porcelain/client";
+import { useState } from "react";
+import { forgetToken, usesCookie } from "@/connection.ts";
+import { Failure } from "@/features/loaded.tsx";
+import { useLanguage } from "@/language.tsx";
+import { Button, IconButton } from "@/ui/button.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/ui/dialog.tsx";
+import { UnplugIcon } from "@/ui/icons.ts";
+import { Notice } from "@/ui/notice.tsx";
+
+export function DisconnectButton() {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const disconnect = useDisconnect();
+  const leave = () => {
+    if (usesCookie) return disconnect.mutate();
+    forgetToken();
+    window.location.reload();
+  };
+  return (
+    <>
+      <IconButton label={t("disconnect.open")} onClick={() => setOpen(true)}>
+        <UnplugIcon />
+      </IconButton>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent closeLabel={t("app.close")}>
+          <DialogHeader>
+            <DialogTitle>{t("disconnect.title")}</DialogTitle>
+            <DialogDescription>{t("disconnect.body")}</DialogDescription>
+          </DialogHeader>
+          {disconnect.isError ? (
+            <Notice>
+              <Failure error={disconnect.error} />
+            </Notice>
+          ) : null}
+          <DialogFooter>
+            <Button variant="default" loading={disconnect.isPending} onClick={leave}>
+              {t("disconnect.confirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
