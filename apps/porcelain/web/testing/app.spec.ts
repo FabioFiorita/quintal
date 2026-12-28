@@ -345,8 +345,10 @@ test("progress counts changes and code files, and a reset starts over", async ()
   await retry.getByRole("button", { name: "Mark group reviewed" }).click();
   await page.getByText("2 of 4 changes reviewed").waitFor();
   await retry.getByRole("button", { name: "2 files" }).waitFor();
+  const saving = page.waitForRequest((request) => request.url().endsWith("/changes/reviewed"));
   await page.keyboard.press("g");
   await page.getByText("3 of 4 changes reviewed").waitFor();
+  await (await saving).response();
   await page.reload();
   await page.getByText("3 of 4 changes reviewed").waitFor();
 
