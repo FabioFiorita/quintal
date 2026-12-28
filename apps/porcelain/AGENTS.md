@@ -49,7 +49,7 @@ the recording. The person decides claim by claim, and the decisions go back to t
   groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
   [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. A test that was deleted or lost
   lines is never hidden. The daemon answers with one flag on each file, so no app has a rule of its own.
-  When they are shown, each group still folds its own behind one row.
+  When they are shown, each group still folds its own behind one row, sorted by kind inside.
 - **Progress counts groups**, beside the files in review. Hidden files are never counted as reviewed. **Reset
   progress** in Filter, or the CLI's `reviews reset`, takes every mark back and leaves the decisions on claims.
 - **Files puts what matters first**: pinned folders, then the folders this change touches, with the rest folded under

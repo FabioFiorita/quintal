@@ -572,6 +572,8 @@ export default {
   "start.license": "O código é público sob a licença PolyForm Strict, para uso não comercial.",
   "start.open": "Em um segundo terminal, peça o link que abre o Porcelain",
   "start.title": "Rode no seu computador",
+  "support.agents.many": "{{number}} de agentes",
+  "support.agents.one": "1 de agentes",
   "support.check.1":
     "Rode claude ou codex em um terminal nesse computador e veja se você fez login. Depois, confira a afirmação de novo.",
   "support.check.title": "Uma conferência não termina",

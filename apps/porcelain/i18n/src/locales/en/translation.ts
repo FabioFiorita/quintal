@@ -562,6 +562,8 @@ export default {
   "start.license": "The code is public under the PolyForm Strict License, for noncommercial use.",
   "start.open": "In a second terminal, ask for the link that opens it",
   "start.title": "Run it on your computer",
+  "support.agents.many": "{{number}} agent files",
+  "support.agents.one": "1 agent file",
   "support.check.1":
     "Run claude or codex in a terminal on that computer and make sure you're signed in. Then check the claim again.",
   "support.check.title": "A check doesn't finish",

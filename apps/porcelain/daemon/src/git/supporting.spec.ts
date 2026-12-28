@@ -5,6 +5,7 @@ test.each([
   ["tests", "src/plan/plan.spec.ts test/checkout.test.ts pkg/limit_test.go tests/test_limit.py"],
   ["tests", "src/AppTests.swift src/__snapshots__/a.snap src/fixtures/order.json e2e/pay.ts"],
   ["docs", "README.md src/plan/NOTES.md docs/diagram.svg LICENSE guide/start.mdx"],
+  ["agents", "AGENTS.md apps/web/CLAUDE.md .claude/settings.json .agents/skills/ship/run.sh"],
   ["setup", ".github/workflows/check.yml .env.example apps/web/.storybook/main.ts Dockerfile"],
   ["setup", "infra/lib/stack.ts packages/scripts/src/release.ts modules/network/main.tf"],
   ["setup", "package.json apps/web/tsconfig.build.json vite.config.ts deny.toml"],

@@ -56,7 +56,10 @@ export function GroupCard({
         ) : null}
       </div>
       {parts.map((part) => (
-        <div key={part.key}>
+        <div
+          key={part.key}
+          className={part.isInside ? "ml-5 border-l border-border pl-1" : undefined}
+        >
           {part.heading ? (
             <h3
               className={`pt-1.5 pb-1 pl-3 font-sans text-xs font-medium ${part.kind === "first" ? "text-celadon-ink" : part.kind === "tests" ? "text-amber-ink" : "text-muted-foreground"}`}

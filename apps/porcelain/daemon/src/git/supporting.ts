@@ -11,6 +11,10 @@ const generatedFolder = /^(?:__generated__|generated|dist|node_modules)$/;
 const generatedName =
   /^(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|bun\.lockb|go\.sum)$|\.lock$|[._](?:gen|generated)\.\w+$|\.pb\.go$|_pb2(?:_grpc)?\.pyi?$|\.min\.(?:js|css)$|\.map$/;
 
+const agentFolder = /^\.(?:agents|claude|codex|cursor)$/;
+const agentName =
+  /^(?:AGENTS|CLAUDE|GEMINI|SKILL|copilot-instructions)(?:\.[\w-]+)?\.md$|^\.cursorrules$/;
+
 const docsFolder = /^docs?$/i;
 const docsName =
   /\.(?:mdx?|markdown|rst|adoc)$|^(?:readme|changelog|licen[cs]e|notice|contributing|authors|codeowners)(?:\.txt)?$/i;
@@ -30,6 +34,7 @@ export function supportKind(path: string): SupportKind | null {
 
   if (testName.test(name) || isInside(testFolder)) return "tests";
   if (generatedName.test(name) || isInside(generatedFolder)) return "generated";
+  if (agentName.test(name) || isInside(agentFolder)) return "agents";
   if (docsName.test(name) || docsFolder.test(folders[0] ?? "")) return "docs";
   if (setupName.test(name) || name.startsWith(".") || isInside(/^\../)) return "setup";
   if (outside.some((folder) => setupFolder.test(folder))) return "setup";

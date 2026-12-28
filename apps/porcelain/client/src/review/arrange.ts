@@ -3,6 +3,7 @@ import {
   losesTests,
   type ChangedFile,
   type Changes,
+  type SupportKind,
   supportKinds,
 } from "@porcelain/contracts";
 import { matcher } from "@porcelain/contracts/rules";
@@ -16,6 +17,7 @@ const few = 3;
 export interface FilePart {
   readonly key: string;
   readonly kind: "first" | "rest" | "similar" | "tests" | "supporting" | "reviewed";
+  readonly inside?: SupportKind | null;
   readonly files: readonly ChangedFile[];
   readonly folds: boolean;
   readonly open: boolean;
@@ -72,6 +74,14 @@ export function sortedBy({ files, related }: Changes, order: Order): Sorted[] {
   ];
 }
 
+function kindsOf(files: readonly ChangedFile[]) {
+  const byKind = Map.groupBy(files, ({ supportKind }) => supportKind);
+  return [...supportKinds, null].flatMap((kind) => {
+    const some = byKind.get(kind);
+    return some ? [{ kind, files: some }] : [];
+  });
+}
+
 export function reviewSet(
   files: readonly ChangedFile[],
   choice: (typeof supportingChoices)[number],
@@ -80,13 +90,9 @@ export function reviewSet(
   const canHide = supporting.length > 0 && supporting.length < files.length;
   const hides = canHide && choice === "hidden";
   const inReview = hides ? files.filter((file) => !file.supporting) : files;
-  const byKind = Map.groupBy(supporting, ({ supportKind }) => supportKind);
   return {
     supporting: canHide ? supporting.length : 0,
-    supportKinds: [...supportKinds, null].flatMap((kind) => {
-      const number = byKind.get(kind)?.length ?? 0;
-      return canHide && number > 0 ? [{ kind, number }] : [];
-    }),
+    supportKinds: canHide ? kindsOf(supporting) : [],
     hides,
     inReview,
     left: inReview.filter(({ reviewed }) => !reviewed).length,
@@ -131,11 +137,28 @@ export function arrange(
     const files = every.filter(stays);
     if (files.length === 0) return [];
     const done = inReview.length > 0 && !inReview.some(waits);
-    const part = (kind: FilePart["kind"], inside: readonly ChangedFile[], folds: boolean) => {
-      const foldKey = `${key} ${kind}`;
+    const part = (
+      kind: FilePart["kind"],
+      inside: readonly ChangedFile[],
+      folds: boolean,
+      of = "",
+    ) => {
+      const foldKey = `${key} ${kind}${of}`;
       const isOpen = !folds || find !== "" || unfolded.has(foldKey);
       const drawn = isOpen ? inside : inside.filter(({ path }) => path === open);
       return { key: foldKey, kind, files: inside, folds, open: isOpen, drawn };
+    };
+    const supportParts = (backs: readonly ChangedFile[]): FilePart[] => {
+      const whole = part("supporting", backs, hasCode);
+      const kinds = kindsOf(backs);
+      if (!whole.folds || !whole.open || kinds.length < 2) return [whole];
+      return [
+        { ...whole, drawn: [] },
+        ...kinds.map(({ kind, files: some }) => ({
+          ...part("supporting", some, some.length > few, ` ${kind}`),
+          inside: kind,
+        })),
+      ];
     };
     const isPlain = (file: ChangedFile) => stays(file) && !file.supporting && !losesTests(file);
     const [first, others] = [core.filter(isPlain), repeats.filter(isPlain)];
@@ -149,11 +172,7 @@ export function arrange(
             : part("rest", folds ? first : [...first, ...others], false),
           part("similar", folds ? others : [], true),
           part("tests", lost, lost.length > few),
-          part(
-            "supporting",
-            files.filter(({ supporting }) => supporting),
-            hasCode,
-          ),
+          ...supportParts(files.filter(({ supporting }) => supporting)),
         ];
     return {
       key,

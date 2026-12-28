@@ -36,7 +36,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
       {parts.map((part) => {
         const tone = part.kind in headingTones ? headingTones[part.kind as "first"] : "quiet";
         return (
-          <View key={part.key}>
+          <View key={part.key} pad={part.isInside ? "nest" : "none"}>
             {part.heading ? (
               <View pad="side">
                 <Words size="tiny" face="strong" tone={tone}>

@@ -1,4 +1,11 @@
-import { claimsToRead, distinctTitles, groupMarks, reviewOf, stepsAround } from "@porcelain/client";
+import {
+  claimsToRead,
+  describeGroup,
+  distinctTitles,
+  groupMarks,
+  reviewOf,
+  stepsAround,
+} from "@porcelain/client";
 import { changesSchema, type Claim, claimSchema, evidenceSchema } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { expect, test } from "vitest";
@@ -133,6 +140,20 @@ test("progress counts whole changes, and a deleted test is never hidden", () => 
   expect(review.files.map(({ path }) => path)).toContain("test/old.test.ts");
 });
 
+function sortedInto(files: readonly object[], unfolded: ReadonlySet<string>) {
+  const paths = files.map((one) => (one as { path: string }).path);
+  const related = { ...changes.related, groups: [{ title: "Hold", core: paths }] };
+  const given = changesSchema.parse({ ...changes, files, related });
+  return reviewOf(language, { claims: [], evidence: [] }, given, {
+    order: "related",
+    supporting: "shown",
+    shown: "all",
+    find: "",
+    open: undefined,
+    unfolded,
+  }).groups;
+}
+
 test("supporting files fold inside a change, unless the whole branch is supporting files", () => {
   const shown = {
     order: "folders",
@@ -149,6 +170,26 @@ test("supporting files fold inside a change, unless the whole branch is supporti
   expect(drawnIn(changes.files)).toEqual(["src/hold.ts", "src/retry.ts", "test/old.test.ts"]);
   const docs = changes.files.filter(({ supporting }) => supporting);
   expect(drawnIn(docs)).toEqual(["test/hold.test.ts", "docs/hold.md"]);
+});
+
+test("an opened row of supporting files is sorted by kind, and a long kind folds again", () => {
+  const backs = (path: string, supportKind: string) =>
+    file(path, { supporting: true, supportKind });
+  const files = [
+    file("src/hold.ts"),
+    backs("AGENTS.md", "agents"),
+    ...["a", "b", "c", "d"].map((name) => backs(`test/${name}.test.ts`, "tests")),
+  ];
+  const [group] = sortedInto(files, new Set(["0 Hold supporting"]));
+  const { parts } = describeGroup(language, group!);
+  expect(
+    parts.map(({ words, heading, folds, drawn }) => [heading ?? words, folds, drawn.length]),
+  ).toEqual([
+    ["1 file", false, 1],
+    ["5 supporting files", true, 0],
+    ["4 tests", true, 0],
+    ["1 agent file", false, 1],
+  ]);
 });
 
 test("titles drop the start they share, and only that", () => {

@@ -29,7 +29,9 @@ export function reviewWords(
   const { t } = language;
   const counts = countWords(language);
   const reviewed = inReview.length - left;
-  const kinds = supportKinds.map(({ kind, number }) => counts.support(kind, number)).join(", ");
+  const kinds = supportKinds
+    .map(({ kind, files }) => counts.support(kind, files.length))
+    .join(", ");
   const files = hides ? counts.codeFiles(inReview.length) : counts.files(inReview.length);
   const done = counts.format(reviewed);
   return {
@@ -78,16 +80,22 @@ export function describeGroup(
     tests: t("changes.group.tests"),
     supporting: t("changes.supporting"),
   };
+  const namesOf = ({ kind, files, folds: isFold }: FilePart, inside: FilePart["inside"]) => {
+    const words =
+      inside === undefined ? folds[kind](files.length) : counts.support(inside, files.length);
+    const heading = inside === undefined ? headings[kind] : words;
+    return { words, heading: isFold ? undefined : heading };
+  };
   return {
     done,
     title: title || t("changes.group.other"),
     summary: done ? "" : title ? summary : t("changes.group.other.body"),
     state: done ? t("changes.reviewed") : counts.leftHere(waiting.length),
     hidden: hidden > 0 ? t("review.hidden", { number: counts.format(hidden) }) : "",
-    parts: parts.map((part) => ({
+    parts: parts.map(({ inside, ...part }) => ({
       ...part,
-      heading: part.folds ? undefined : headings[part.kind],
-      words: folds[part.kind](part.files.length),
+      isInside: inside !== undefined,
+      ...namesOf(part, inside),
       additions: part.files.reduce((sum, { additions }) => sum + additions, 0),
       deletions: part.files.reduce((sum, { deletions }) => sum + deletions, 0),
     })),
