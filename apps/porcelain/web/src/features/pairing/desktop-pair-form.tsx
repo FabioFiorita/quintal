@@ -1,8 +1,8 @@
-import { machineAddress, readLink } from "@porcelain/client";
-import type { DesktopBridge } from "@porcelain/contracts";
+import type { ConnectAnswer, DesktopBridge } from "@porcelain/contracts";
+import { machineAddress, readLink } from "@porcelain/contracts/rules";
 import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useIntroduced } from "@/features/welcome/introduced.ts";
@@ -26,24 +26,22 @@ export function DesktopPairForm({
   const queries = useQueryClient();
   const [, setIntroduced] = useIntroduced();
   const [asksWhere, setAsksWhere] = useState(false);
-  const connect = useMutation({
-    mutationFn: desktop.connect,
-    onSuccess: async (answer) => {
-      if (answer !== "connected") return;
+  const [answer, setAnswer] = useState<ConnectAnswer>();
+  const form = useForm({
+    defaultValues: { pasted: "", written: "" },
+    onSubmit: async ({ value, formApi }) => {
+      const machine = pastedMachine(value);
+      if (!machine) return setAsksWhere(true);
+      const next = await desktop.connect(machine).catch(() => "refused" as const);
+      setAnswer(next);
+      if (next === "unreachable") return;
+      formApi.setFieldValue("pasted", "");
+      if (next === "refused") return;
       setIntroduced("yes");
       onConnected?.();
       await queries.resetQueries();
     },
   });
-  const form = useForm({
-    defaultValues: { pasted: "", written: "" },
-    onSubmit: ({ value }) => {
-      const machine = pastedMachine(value);
-      if (machine) connect.mutate(machine);
-      else setAsksWhere(true);
-    },
-  });
-  const answer = connect.isError ? "refused" : connect.data;
   return (
     <form
       onSubmit={(event) => {
@@ -81,13 +79,13 @@ export function DesktopPairForm({
         </form.Field>
       ) : null}
       {answer && answer !== "connected" ? <Notice>{t(problems[answer])}</Notice> : null}
-      <form.Subscribe selector={({ values }) => values}>
-        {(values) => (
+      <form.Subscribe selector={({ values, isSubmitting }) => ({ values, isSubmitting })}>
+        {({ values, isSubmitting }) => (
           <Button
             type="submit"
             variant="default"
             disabled={values.pasted.trim() === "" || (asksWhere && !pastedMachine(values))}
-            loading={connect.isPending}
+            loading={isSubmitting}
           >
             {t("pair.connect")}
           </Button>

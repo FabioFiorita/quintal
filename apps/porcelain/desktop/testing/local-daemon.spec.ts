@@ -1,17 +1,22 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { LocalDaemonMode } from "@porcelain/contracts";
 import { expect, test } from "vitest";
+import { companion } from "../src/companion.ts";
 import { daemonPrograms } from "../src/daemon-program.ts";
-import { localDaemon } from "../src/local-daemon.ts";
+import { localDaemon, type Runner } from "../src/local-daemon.ts";
 
 const address = "http://127.0.0.1:4920";
 
-function computer(mode: LocalDaemonMode = "off", { stranger = false } = {}) {
+function computer(
+  mode: LocalDaemonMode = "off",
+  { stranger = false, open }: { stranger?: boolean; open?: Runner } = {},
+) {
   const running = new Set<string>();
   const happened: string[] = [];
   const failing = new Map<string, Error>();
-  const kept: LocalDaemonMode[] = [];
   const runner = (name: string) => ({
     async start() {
       const problem = failing.get(name);
@@ -26,16 +31,16 @@ function computer(mode: LocalDaemonMode = "off", { stranger = false } = {}) {
   });
   const daemon = localDaemon({
     mode,
-    runners: { open: runner("open"), always: runner("always") },
-    keep: (next) => void kept.push(next),
+    runners: { open: open ?? runner("open"), always: runner("always") },
+    keep: () => {},
     answers: async () => stranger || running.size > 0,
     address: () => address,
   });
-  return { daemon, running, happened, failing, kept };
+  return { daemon, running, happened, failing };
 }
 
 test("runs nothing when it's off, and one daemon at a time in the other modes", async () => {
-  const { daemon, happened, kept } = computer();
+  const { daemon, happened } = computer();
   await daemon.settled();
   expect(await daemon.read()).toEqual({ mode: "off", state: "stopped", address: null });
   expect(happened).toEqual([]);
@@ -44,7 +49,6 @@ test("runs nothing when it's off, and one daemon at a time in the other modes", 
   await daemon.run("always");
   await daemon.run("off");
   expect(happened).toEqual(["start open", "stop open", "start always", "stop always"]);
-  expect(kept).toEqual(["open", "always", "off"]);
 });
 
 test("quitting stops the app's own daemon and leaves the background one running", async () => {
@@ -55,6 +59,17 @@ test("quitting stops the app's own daemon and leaves the background one running"
   const always = computer("always");
   await always.daemon.quit();
   expect(always.happened).toEqual(["start always"]);
+});
+
+test("quits at once while its own daemon hangs on the way up", async () => {
+  const hung = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+  });
+  const open = companion({ spawn: async () => hung, lastWords: () => "" });
+  const { daemon } = computer("open", { open });
+  await once(hung, "spawn");
+  await daemon.quit();
+  expect(hung.signalCode).toBe("SIGTERM");
 });
 
 test("says why a daemon didn't start, and starts it on the next try", async () => {

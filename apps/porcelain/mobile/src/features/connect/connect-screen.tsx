@@ -1,4 +1,4 @@
-import { machineAddress, readLink } from "@porcelain/client";
+import { machineAddress, readLink } from "@porcelain/contracts/rules";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";

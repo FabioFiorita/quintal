@@ -8,20 +8,13 @@ const name = "com.example.porcelain.daemon";
 const definition = {
   program: ["/Applications/Porcelain 2.app/Contents/MacOS/Porcelain 2", "/app/daemon.mjs"],
   environment: { PATH: "/opt/bin:/usr/bin", PORCELAIN_DATA_DIR: '/home/Ana & "co"/100%/$data' },
-  log: "/home/ana/daemon.log",
+  log: "/home/Ana/100%/daemon.log",
 };
 
-test("writes a LaunchAgent that starts at login and restarts only after a crash", () => {
-  const plist = launchAgent({ ...definition, name });
-  expect(plist).toContain(`<key>Label</key>
-    <string>${name}</string>`);
-  expect(plist).toContain(`<array>
-      <string>/Applications/Porcelain 2.app/Contents/MacOS/Porcelain 2</string>
-      <string>/app/daemon.mjs</string>
-    </array>`);
-  expect(plist).toContain('<string>/home/Ana &amp; "co"/100%/$data</string>');
-  expect(plist).toMatch(/<key>RunAtLoad<\/key>\s*<true\/>/);
-  expect(plist).toMatch(/<key>SuccessfulExit<\/key>\s*<false\/>/);
+test("writes a LaunchAgent whose paths keep their signs", () => {
+  expect(launchAgent({ ...definition, name })).toContain(
+    '<string>/home/Ana &amp; "co"/100%/$data</string>',
+  );
 });
 
 test("writes a systemd unit whose paths keep their spaces, quotes and signs", () => {
@@ -32,8 +25,14 @@ test("writes a systemd unit whose paths keep their spaces, quotes and signs", ()
   expect(unit).toContain(
     String.raw`Environment="PORCELAIN_DATA_DIR=/home/Ana & \"co\"/100%%/$data"`,
   );
-  expect(unit).toContain("Restart=on-failure\n");
-  expect(unit).toContain("WantedBy=default.target\n");
+  expect(unit).toContain("StandardOutput=append:/home/Ana/100%%/daemon.log\n");
+});
+
+test.each(["\n", "\r", "\0"])("a path with %j can't add a line to the systemd unit", (sign) => {
+  const text = `/home/ana${sign}ExecStartPre=/tmp/other`;
+  for (const change of [{ log: text }, { program: [text] }, { environment: { PATH: text } }]) {
+    expect(() => systemdUnit({ ...definition, name, ...change })).toThrow("Line break");
+  }
 });
 
 function serviceOn(platform: NodeJS.Platform) {

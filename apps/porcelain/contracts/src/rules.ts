@@ -15,5 +15,6 @@ export {
   type Span,
 } from "./git/patch.pure.ts";
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
+export { machineAddress, readLink } from "./link.pure.ts";
 export { matcher } from "./matcher.pure.ts";
 export { claimStatuses, mediaSides, type ClaimStatus, type MediaSide } from "./values.pure.ts";

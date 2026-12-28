@@ -7,7 +7,7 @@ import { StatusMark } from "@porcelain/web/status-mark";
 import { Commands } from "../features/home/commands.tsx";
 import { agents, answers, commands, landing } from "../features/home/landing.ts";
 import { LiveKeeping, LivePane, LiveReview } from "../features/sample/reviews.tsx";
-import { mainButton, quietButton } from "../ui/buttons.ts";
+import { mainButton } from "../ui/buttons.ts";
 import Layout from "./layout.astro";
 
 interface Props {
@@ -21,25 +21,23 @@ const words = { copy: t("send.copy"), copied: t("send.copied") };
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <section class={`${styles.wrap} pt-4 pb-16 xl:pt-9 xl:pb-24`} aria-labelledby="hero-title">
+  <section
+    class={`${styles.wrap} pt-2 pb-16 sm:pt-4 xl:pt-9 xl:pb-24`}
+    aria-labelledby="hero-title"
+  >
     <h1 id="hero-title" class={styles.title}>
       {t("hero.title")}
     </h1>
-    <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-12">
-      <p class={styles.lead}>{t("hero.lead")}</p>
+    <div class="grid gap-4 sm:gap-6 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end xl:gap-12">
+      <p class={`${styles.lead} max-sm:mt-3 max-sm:text-base`}>{t("hero.lead")}</p>
       <div>
-        <div class="flex flex-wrap gap-2.5">
-          <a class={mainButton} href={page.run.href}>
-            {page.run.label}
-          </a>
-          <a class={quietButton} href={page.code.href}>
-            {page.code.label}
-          </a>
-        </div>
-        <p class="mt-2.5 text-sm text-muted-foreground">{t("landing.note")}</p>
+        <a class={mainButton} href={page.run.href}>
+          {page.run.label}
+        </a>
+        <p class="mt-2 sm:mt-2.5 text-sm text-muted-foreground">{t("landing.note")}</p>
       </div>
     </div>
-    <div class="mt-8">
+    <div class="mt-5 sm:mt-8">
       <LiveReview client:load locale={locale} />
     </div>
     <p class="mt-4 text-center text-sm text-muted-foreground">{t("landing.live")}</p>

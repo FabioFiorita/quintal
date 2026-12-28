@@ -49,13 +49,19 @@ ${variables.join("\n")}
 `;
 }
 
-const quoted = (value: string) => `"${value.replace(/["\\]/g, "\\$&").replaceAll("%", "%%")}"`;
+function onOneLine(value: string) {
+  if (/[\0\r\n]/.test(value)) throw new Error(`Line break in ${JSON.stringify(value)}`);
+  return value.replaceAll("%", "%%");
+}
+
+const quoted = (value: string) => `"${onOneLine(value).replace(/["\\]/g, "\\$&")}"`;
 const argument = (value: string) => quoted(value).replaceAll("$", "$$$$");
 
 export function systemdUnit({ program, environment, log }: ServiceDefinition) {
   const variables = Object.entries(environment).map(
     ([key, value]) => `Environment=${quoted(`${key}=${value}`)}`,
   );
+  const output = `append:${onOneLine(log)}`;
   return `[Unit]
 Description=Porcelain 2 daemon
 
@@ -64,8 +70,8 @@ ExecStart=${program.map(argument).join(" ")}
 ${variables.join("\n")}
 Restart=on-failure
 RestartSec=5
-StandardOutput=append:${log}
-StandardError=append:${log}
+StandardOutput=${output}
+StandardError=${output}
 
 [Install]
 WantedBy=default.target

@@ -50,7 +50,8 @@ export function ExplainerPane({ detail }: { detail: TopicDetail }) {
           {(path) => (
             <LivePage
               key={`${page.kind} ${page.updatedAt}`}
-              src={`${path}/explainer/${page.kind}/${page.entry}?theme=${firstTheme}`}
+              folder={`${path}/explainer/${page.kind}/`}
+              page={`${page.entry}?theme=${firstTheme}`}
               title={page.title}
               loading={t("phone.loading")}
               message={theme}

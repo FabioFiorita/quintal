@@ -1,4 +1,4 @@
-import { useMachine, useUpdateProject } from "@porcelain/client";
+import { useIsUpdating, useMachine, useUpdateProject } from "@porcelain/client";
 import type { Project, SyncMode } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { ChoiceCards, Note, Sheet, View, Words } from "../../ui/index.ts";
@@ -16,16 +16,17 @@ export function SyncSheet({
   const { t } = useLanguage();
   const update = useUpdateProject(project.id);
   const { data: machine } = useMachine();
+  const updating = useIsUpdating(project.id);
   const kept = project.syncMode;
-  const chosen = update.isPending ? (update.variables.syncMode ?? kept) : kept;
   return (
     <Sheet open={open} title={project.name} titleVariant="name" onClose={onClose}>
       <View gap="regular">
         <ChoiceCards<SyncMode>
           label={t("sync.choose")}
-          picked={[chosen]}
+          picked={[kept]}
+          disabled={updating}
           onChange={([syncMode]) => {
-            if (syncMode && syncMode !== chosen && !update.isPending) update.mutate({ syncMode });
+            if (syncMode && syncMode !== kept) update.mutate({ syncMode });
           }}
           options={[
             {
@@ -36,6 +37,11 @@ export function SyncSheet({
             { value: "synced", label: t("sync.synced"), detail: t("sync.synced.body") },
           ]}
         />
+        {updating && project.cloudCopy ? (
+          <Words size="small" tone="quiet" live>
+            {t("sync.removing")}
+          </Words>
+        ) : null}
         {update.isError ? (
           <Note>
             <Failure error={update.error} />

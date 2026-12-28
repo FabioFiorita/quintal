@@ -13,6 +13,7 @@ import { useDates } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
+import { FolderPath } from "@/ui/folder-path.tsx";
 import { CheckIcon, FolderIcon, LockIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { matcher } from "@porcelain/contracts/rules";
@@ -180,9 +181,7 @@ function Choices({
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{name}</span>
-                <span className="block truncate font-mono text-xs text-muted-foreground">
-                  {place}
-                </span>
+                <FolderPath path={place} />
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">{dates.day(usedAt)}</span>
             </button>

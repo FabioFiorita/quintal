@@ -2,7 +2,7 @@ import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import type { Runner } from "./local-daemon.ts";
 
-const patience = 5_000;
+const patience = { start: 20_000, stop: 5_000 } as const;
 
 export function companion({
   spawn,
@@ -22,7 +22,11 @@ export function companion({
       const ended = once(started, "exit").then(() => {
         throw new Error(lastWords());
       });
-      await Promise.race([once(started, "message"), ended]);
+      const signal = AbortSignal.timeout(patience.start);
+      const ready = once(started, "message", { signal }).catch(() => {
+        throw new Error(lastWords());
+      });
+      await Promise.race([ready, ended]);
     },
     async stop() {
       const running = child;
@@ -30,7 +34,9 @@ export function companion({
       if (!running || !isAlive(running)) return;
       const ended = once(running, "exit");
       running.kill("SIGTERM");
-      const late = once(AbortSignal.timeout(patience), "abort").then(() => running.kill("SIGKILL"));
+      const late = once(AbortSignal.timeout(patience.stop), "abort").then(() =>
+        running.kill("SIGKILL"),
+      );
       await Promise.race([ended, late.then(() => ended)]);
     },
     isRunning: async () => child !== undefined && isAlive(child),

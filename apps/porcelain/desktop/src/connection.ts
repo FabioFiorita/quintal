@@ -1,8 +1,9 @@
 import type { ConnectAnswer, DesktopConnection, MachineChoice } from "@porcelain/contracts";
+import { machineAddress } from "@porcelain/contracts/rules";
 import { z } from "zod";
 
 export const machineSchema = z.object({
-  address: z.url({ protocol: /^https?$/ }).transform((address) => new URL(address).origin),
+  address: z.string().refine((address) => machineAddress(address) === address),
   token: z.string().regex(/^[\w-]{1,512}$/),
 });
 export type Machine = z.infer<typeof machineSchema>;

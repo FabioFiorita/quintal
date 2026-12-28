@@ -100,6 +100,7 @@ export function localDaemon({
     },
     settled: () => work,
     async quit() {
+      await runners.open.stop();
       await work;
       await runners.open.stop();
     },

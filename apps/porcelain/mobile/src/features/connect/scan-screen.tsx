@@ -1,4 +1,4 @@
-import { readLink } from "@porcelain/client";
+import { readLink } from "@porcelain/contracts/rules";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import { Button, Note, Quiet, Scanner, useCamera, Words } from "../../ui/index.ts";

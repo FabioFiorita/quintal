@@ -1,4 +1,5 @@
-import { readLink, refusedWith, useConnect } from "@porcelain/client";
+import { refusedWith, useConnect } from "@porcelain/client";
+import { readLink } from "@porcelain/contracts/rules";
 import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { keepToken, usesCookie } from "@/connection.ts";

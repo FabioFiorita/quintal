@@ -1,6 +1,7 @@
 import {
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   Cloud,
@@ -31,6 +32,7 @@ const glyphs = {
   next: withUniwind(ChevronRight),
   pause: withUniwind(Pause),
   play: withUniwind(Play),
+  previous: withUniwind(ChevronLeft),
   pullRequest: withUniwind(GitPullRequest),
   recheck: withUniwind(RefreshCw),
   scan: withUniwind(ScanLine),

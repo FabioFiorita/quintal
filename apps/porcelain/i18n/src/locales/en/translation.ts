@@ -488,6 +488,7 @@ export default {
     "Code, claims and pages never go to Porcelain's cloud. Checking a claim or asking history uses the AI tool set up on {{machine}}, Claude Code or Codex, which reads the code and sends it to its own service as usual.",
   "sync.noAccount":
     "This machine isn't signed in to a Porcelain account yet, so nothing is copied for now.",
+  "sync.removing": "Deleting its copies from Porcelain's cloud",
   "sync.stillSynced": "This project is still synced. Its copies may still be in Porcelain's cloud.",
   "sync.synced": "Synced",
   "sync.synced.body":

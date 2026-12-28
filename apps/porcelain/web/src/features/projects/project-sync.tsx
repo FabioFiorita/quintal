@@ -1,4 +1,4 @@
-import { useMachine, useSyncTopic, useUpdateProject } from "@porcelain/client";
+import { useIsUpdating, useMachine, useSyncTopic, useUpdateProject } from "@porcelain/client";
 import type { Project, SyncMode } from "@porcelain/contracts";
 import { useState } from "react";
 import { Failure } from "@/features/loaded.tsx";
@@ -14,7 +14,7 @@ import {
 } from "@/ui/dialog.tsx";
 import { CheckIcon, CloudIcon, LockIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
-import { SyncProblem } from "./sync-problem.tsx";
+import { SyncState } from "./sync-state.tsx";
 
 export function ProjectSync({
   project,
@@ -78,6 +78,7 @@ export function KeepChoice({
 }) {
   const { t } = useLanguage();
   const update = useUpdateProject(project.id);
+  const updating = useIsUpdating(project.id);
   const { data: machine } = useMachine();
   const machineName = machine?.name ?? "Porcelain";
   const synced = project.syncMode === "synced";
@@ -85,10 +86,8 @@ export function KeepChoice({
     <>
       <ChoiceCards<SyncMode>
         label={t("sync.choose")}
-        value={
-          update.isPending ? (update.variables.syncMode ?? project.syncMode) : project.syncMode
-        }
-        disabled={update.isPending}
+        value={project.syncMode}
+        disabled={updating}
         onChange={(syncMode) => update.mutate({ syncMode })}
         choices={[
           {
@@ -105,7 +104,7 @@ export function KeepChoice({
           },
         ]}
       />
-      <SyncProblem update={update} />
+      <SyncState project={project} update={update} />
       {synced && machine?.cloud === false ? (
         <p className="text-muted-foreground">{t("sync.noAccount")}</p>
       ) : null}

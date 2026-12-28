@@ -1,7 +1,6 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
 export { PorcelainClientProvider, refusal, refusedWith } from "./product.ts";
 export * from "./changes.ts";
-export { machineAddress, readLink } from "./link.ts";
 export { arrange, nextToReview, orders, shownFiles, type FileGroup } from "./review/arrange.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";

@@ -71,6 +71,8 @@ and the decisions go back to the agent that built the change.
   [page around it](daemon/src/features/web/web-page.ts) also limits its own `frame-src` to the daemon: without that,
   an explainer could leave for another site with what it knows in the address. It asks to open a claim, a commit or
   lines through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
+- On the phone, [our own page](mobile/src/ui/explainer-shell.ts) holds that frame. Android lets a page leave when the
+  app answers too late, so the frame has to be what stops it.
 - Git and the agents run through `execFile` in [run.ts](daemon/src/run.ts), never a shell. Paths go through
   [paths.ts](daemon/src/git/paths.ts), which keeps them in the worktree and out of `.git`.
 - A topic belongs to one branch, and somebody can switch its worktree away. Then the topic is read from its own

@@ -53,10 +53,16 @@ export const useFirstLook = change((client, projectId: string) => ({
   onSettled: refresh(keys.topics),
 }));
 
+const updating = (projectId: string) => ["project", projectId] as const;
+
 export const useUpdateProject = change((client, projectId: string) => ({
+  mutationKey: updating(projectId),
   mutationFn: (changes: UpdateProject) => client.updateProject(projectId, changes),
   onSettled: refresh(keys.projects, ["topic"]),
 }));
+
+export const useIsUpdating = (projectId: string) =>
+  useIsMutating({ mutationKey: updating(projectId) }) > 0;
 
 export const useSyncTopic = change((client, topicId: string) => ({
   mutationFn: () => client.syncTopic(topicId),
@@ -175,6 +181,7 @@ export const useDiscard = change((client, topicId: string) => ({
 }));
 
 export const useConnect = change((client) => ({
+  gcTime: 0,
   mutationFn: (token: string) => client.openSession(token),
   onSettled: async (_data, error, _token, _made, context) => {
     if (!error) await context.client.invalidateQueries({ queryKey: keys.machine });

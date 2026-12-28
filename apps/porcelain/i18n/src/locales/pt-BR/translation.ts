@@ -496,6 +496,7 @@ export default {
     "Código, afirmações e páginas nunca vão para a nuvem do Porcelain. Conferir uma afirmação ou perguntar ao histórico usa a ferramenta de IA configurada em {{machine}}, o Claude Code ou o Codex, que lê o código e o envia para o serviço dela, como de costume.",
   "sync.noAccount":
     "Esta máquina ainda não entrou em uma conta do Porcelain, então nada é copiado por enquanto.",
+  "sync.removing": "Apagando as cópias da nuvem do Porcelain",
   "sync.stillSynced":
     "Este projeto continua sincronizado. As cópias dele ainda podem estar na nuvem do Porcelain.",
   "sync.synced": "Sincronizado",

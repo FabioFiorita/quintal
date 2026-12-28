@@ -3,50 +3,43 @@ import { useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 import { withUniwind } from "uniwind";
+import { shellPage, tellScript } from "./explainer-shell.ts";
 import { Skeleton } from "./skeleton.tsx";
 
 const Page = withUniwind(WebView, { style: { fromClassName: "className" } });
 
-const hear = `(() => {
-  window.addEventListener("message", ({ data }) => {
-    if (data && data.porcelain === "open") window.ReactNativeWebView.postMessage(JSON.stringify(data));
-  });
-})(); true;`;
-
-const say = (message: unknown) =>
-  `window.postMessage(${JSON.stringify(message).replaceAll("<", "\\u003c")}, "*"); true;`;
-
 export function LivePage({
-  src,
+  folder,
+  page,
   title,
   loading,
   message,
   onMessage,
 }: {
-  src: string;
+  folder: string;
+  page: string;
   title: string;
   loading: string;
   message: object;
   onMessage: (data: unknown) => void;
 }) {
-  const page = useRef<WebView>(null);
+  const view = useRef<WebView>(null);
   const [shown, setShown] = useState(false);
-  const written = say(message);
-  useWhenReady(written, (script) => page.current?.injectJavaScript(script));
+  const script = tellScript(message);
+  useWhenReady(script, (told) => view.current?.injectJavaScript(told));
   return (
     <>
       <Page
-        ref={page}
-        source={{ uri: src }}
+        ref={view}
+        source={{ html: shellPage(page), baseUrl: folder }}
         accessibilityLabel={title}
-        originWhitelist={["http://*", "https://*"]}
-        injectedJavaScriptBeforeContentLoaded={hear}
+        originWhitelist={["*"]}
         onLoadEnd={() => {
-          page.current?.injectJavaScript(written);
+          view.current?.injectJavaScript(script);
           setShown(true);
         }}
         onMessage={({ nativeEvent }) => onMessage(parsed(nativeEvent.data))}
-        onShouldStartLoadWithRequest={({ url }) => withoutHash(url) === withoutHash(src)}
+        onShouldStartLoadWithRequest={({ url }) => url.startsWith(folder)}
         setSupportMultipleWindows={false}
         allowFileAccess={false}
         incognito
@@ -63,8 +56,6 @@ export function LivePage({
     </>
   );
 }
-
-const withoutHash = (url: string) => url.split("#")[0];
 
 function parsed(text: string): unknown {
   try {

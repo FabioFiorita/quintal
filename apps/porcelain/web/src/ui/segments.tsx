@@ -26,7 +26,10 @@ export function Segments<Value extends string>({
         if (chosen) onChange(chosen.value);
       }}
       spacing={0}
-      className={cn("h-8 shrink-0 gap-0.5 rounded-lg bg-pick p-0.5", className)}
+      className={cn(
+        "h-8 shrink-0 gap-0.5 rounded-lg bg-pick p-0.5 transition-opacity data-disabled:opacity-60",
+        className,
+      )}
     >
       {options.map((option) => (
         <ToggleGroupItem

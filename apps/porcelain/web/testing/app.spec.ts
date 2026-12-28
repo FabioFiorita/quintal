@@ -177,14 +177,22 @@ test("split code never wraps, and both sides scroll sideways together", async ()
   expect(heights).toEqual([21]);
 });
 
-test("a project that couldn't leave the cloud still says Synced, and can try again", async () => {
+test("a project says Synced until its copies are gone from the cloud, and can try again", async () => {
   const { page } = await openPage("/start/synced");
   const project = "**/api/projects/*";
-  await page.route(project, (route) =>
-    route.fulfill({ status: 503, json: { error: "cloud_unavailable" } }),
-  );
-  await page.getByRole("banner").getByRole("button", { name: "Paper Maps: Synced" }).click();
+  const { promise: deleting, resolve: fail } = Promise.withResolvers<void>();
+  await page.route(project, async (route) => {
+    await deleting;
+    await route.fulfill({ status: 503, json: { error: "cloud_unavailable" } });
+  });
+  const badge = page.getByRole("banner").getByRole("button", { name: "Paper Maps: Synced" });
+  await badge.click();
   await page.getByRole("radio", { name: /^Local only/ }).click();
+  await page.getByRole("radio", { name: /^Local only/, disabled: true }).waitFor();
+  await page.getByRole("button", { name: "Close" }).click();
+  await badge.click();
+  await page.getByRole("radio", { name: /^Synced/, checked: true, disabled: true }).waitFor();
+  fail();
   await page.getByText("This project is still synced.").waitFor();
   expect(await page.getByRole("radio", { name: /^Synced/ }).isChecked()).toBe(true);
   await page.unroute(project);

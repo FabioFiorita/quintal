@@ -57,6 +57,7 @@ test("connects to a machine without its token ever reaching the page", async () 
   await page.getByRole("textbox", { name: "Address of the machine" }).fill(remote.url);
   await page.getByRole("button", { name: "Connect" }).click();
   await page.getByText("The machine didn't accept this token.").waitFor();
+  expect(await token.inputValue()).toBe("");
   await token.fill(`${remote.url}/#token=${remote.token}`);
   await page.getByRole("button", { name: "Connect" }).click();
   await page.getByRole("heading", { level: 1, name: "Hold a seat" }).waitFor();

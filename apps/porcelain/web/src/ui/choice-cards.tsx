@@ -35,7 +35,7 @@ export function ChoiceCards<Value extends string>({
         <label
           key={choice.value}
           htmlFor={`${id}-${choice.value}`}
-          className="flex cursor-pointer gap-3 rounded-lg border bg-paper p-3.5 transition-colors has-data-checked:border-foreground"
+          className="flex cursor-pointer gap-3 rounded-lg border bg-paper p-3.5 transition-[border-color,opacity] has-data-checked:border-foreground has-data-disabled:cursor-default has-data-disabled:opacity-60"
         >
           <RadioGroupItem id={`${id}-${choice.value}`} value={choice.value} className="mt-0.5" />
           <span className="flex-1">

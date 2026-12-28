@@ -17,6 +17,7 @@ export function ChoiceCards<Value extends string>({
   options,
   picked,
   many = false,
+  disabled = false,
   mark,
   under,
   onChange,
@@ -25,6 +26,7 @@ export function ChoiceCards<Value extends string>({
   options: readonly ChoiceCard<Value>[];
   picked: readonly Value[];
   many?: boolean;
+  disabled?: boolean;
   mark?: (option: Value, picked: boolean) => ReactNode;
   under?: (option: Value) => ReactNode;
   onChange: (picked: readonly Value[]) => void;
@@ -43,6 +45,7 @@ export function ChoiceCards<Value extends string>({
               option={option}
               picked={chosen}
               many={many}
+              disabled={disabled}
               mark={mark?.(option.value, chosen)}
               onPress={() =>
                 onChange(
@@ -66,12 +69,14 @@ function Card<Value extends string>({
   option,
   picked,
   many,
+  disabled,
   mark,
   onPress,
 }: {
   option: ChoiceCard<Value>;
   picked: boolean;
   many: boolean;
+  disabled: boolean;
   mark: ReactNode;
   onPress: () => void;
 }) {
@@ -82,9 +87,10 @@ function Card<Value extends string>({
         picked && option.reply ? `${option.label}, ${option.reply}` : option.label
       }
       accessibilityHint={option.detail}
-      accessibilityState={many ? { checked: picked } : { selected: picked }}
+      accessibilityState={many ? { checked: picked, disabled } : { selected: picked, disabled }}
+      disabled={disabled}
       onPress={onPress}
-      className={`gap-3 rounded-2xl border-2 px-4 py-4 ${picked ? "border-selected bg-selected/10" : "border-border bg-card active:bg-muted"}`}
+      className={`gap-3 rounded-2xl border-2 px-4 py-4 ${picked ? "border-selected bg-selected/10" : "border-border bg-card active:bg-muted"} ${disabled ? "opacity-60" : ""}`}
     >
       <View className="flex-row items-center gap-4">
         {mark}
