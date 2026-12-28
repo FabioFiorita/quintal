@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, resolve, sep } from "node:path";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import {
   addClaimsSchema,
@@ -7,6 +7,7 @@ import {
   changeScopes,
   changesSchema,
   claimsSchema,
+  commentSchema,
   createProjectSchema,
   deliveriesSchema,
   evidenceListSchema,
@@ -15,15 +16,19 @@ import {
   explainerSummarySchema,
   groupingSchema,
   projectSchema,
+  replyToCommentSchema,
+  reviewTextSchema,
   saveExplainerSchema,
   saveTopicSchema,
   setChangeGroupsSchema,
   topicDetailSchema,
   topicSchema,
+  topicsSchema,
 } from "@porcelain/contracts";
 import qrcode from "qrcode";
 import { z } from "zod";
-import { connectUrl, SetupError } from "../config.ts";
+import { agentNamed, callingAgent } from "./calling-agent.ts";
+import { cliCommand, connectUrl, openDataDir, SetupError } from "../config.ts";
 import { startDaemon } from "../start.ts";
 import { connect } from "./client.ts";
 
@@ -90,14 +95,25 @@ async function upsertTopic(args: readonly string[]) {
     "pr-url": text,
     "t3-thread": text,
     "codex-thread": text,
+    "claude-session": text,
+    "orca-address": text,
     summary: text,
   });
   const daemon = connect();
   const { id: projectId } = await daemon.project(needed(values.project, "--project"));
-  const thread = values["t3-thread"] ?? values["codex-thread"];
+  const slug = needed(values.slug, "--slug");
+  const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
+  const known = topics.find((topic) => topic.projectId === projectId && topic.slug === slug);
+  const alreadyKnown = known !== undefined && known.agentTarget.kind !== "copy";
+  const named = agentNamed({
+    t3: values["t3-thread"],
+    orca: values["orca-address"],
+    codex: values["codex-thread"],
+    claude: values["claude-session"],
+  });
   const body = saveTopicSchema.parse({
     projectId,
-    slug: values.slug,
+    slug,
     title: values.title,
     summary: values.summary,
     worktreePath: path(values.worktree),
@@ -105,12 +121,11 @@ async function upsertTopic(args: readonly string[]) {
     baseRef: values.base,
     prNumber: values.pr === undefined ? undefined : Number(values.pr),
     prUrl: values["pr-url"],
-    agentTarget: thread && {
-      kind: values["t3-thread"] === undefined ? "codex" : "t3",
-      threadId: thread,
-    },
+    agentTarget: named ?? (alreadyKnown ? undefined : callingAgent(process.env)),
   });
-  return daemon.call(topicSchema, "POST", "/topics", body);
+  const topic = await daemon.call(topicSchema, "POST", "/topics", body);
+  const check = `${cliCommand(openDataDir(process.env.PORCELAIN_DATA_DIR))} comments check --topic ${topic.id}`;
+  return { ...topic, next: `When the reviewer asks you to check Porcelain, run: ${check}` };
 }
 
 async function setExplainer(args: readonly string[]) {
@@ -264,6 +279,40 @@ async function listDecisions(args: readonly string[]) {
   };
 }
 
+async function topicHere(daemon: ReturnType<typeof connect>, named: string | undefined) {
+  if (named !== undefined) return daemon.topic(named);
+  const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
+  const here = `${process.cwd()}${sep}`;
+  const found = topics.filter(
+    ({ status, worktreePath }) =>
+      status !== "closed" && worktreePath !== null && here.startsWith(`${worktreePath}${sep}`),
+  );
+  if (found.length === 1 && found[0]) return found[0];
+  const choices = (found.length > 0 ? found : topics).map(({ id, title }) => `${id} ${title}`);
+  throw new SetupError(["Say which topic with --topic:", ...choices].join("\n"));
+}
+
+async function checkComments(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id, title } = await topicHere(daemon, values.topic);
+  const review = await daemon.call(reviewTextSchema, "POST", `/topics/${id}/check`);
+  return review.text || `Nothing in "${title}" waits for you.`;
+}
+
+async function replyToComment(args: readonly string[]) {
+  const { values, positionals } = parsed(args, {
+    topic: text,
+    body: text,
+    done: { type: "boolean", default: false },
+  });
+  const body = replyToCommentSchema.parse({ body: values.body, done: values.done });
+  const daemon = connect();
+  const { id } = await topicHere(daemon, values.topic);
+  const comment = needed(positionals[0], "The comment's id");
+  return daemon.call(commentSchema, "POST", `/topics/${id}/comments/${comment}/reply`, body);
+}
+
 function showToken() {
   const { url, token } = connect();
   return { token, url, connectUrl: connectUrl(url, token) };
@@ -292,7 +341,7 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "topic upsert": {
     usage:
-      "--project <id|name> --slug <slug> [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>] [--summary <text>]",
+      "--project <id|name> --slug <slug> [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--summary <text>]",
     run: upsertTopic,
   },
   "explainer set": {
@@ -317,6 +366,11 @@ export const commands: Readonly<Record<string, Command>> = {
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
+  "comments check": { usage: "[--topic <id|slug>]", run: checkComments },
+  "comments reply": {
+    usage: "<commentId> [--topic <id|slug>] [--body <text>] [--done]",
+    run: replyToComment,
+  },
   phone: { usage: "", run: showCode },
   token: { usage: "", run: showToken },
 };

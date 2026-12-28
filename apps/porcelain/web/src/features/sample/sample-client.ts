@@ -244,7 +244,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [project] }),
-    topic: async () => ({ topic, project, explainers, claims, evidence }),
+    topic: async () => ({ topic, project, explainers, claims, evidence, comments: [] }),
     media: async () => "",
     machine: async () => ({
       id: "sample",

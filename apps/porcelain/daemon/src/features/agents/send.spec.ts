@@ -12,7 +12,7 @@ async function decided(
     deliver: async (target, text) => {
       const savedFirst = daemon.store.deliveries.list(topic.id).length === sent.length + 1;
       sent.push({ target, text, savedFirst });
-      return answer();
+      return { status: await answer() };
     },
   });
   const { root, commit } = testRepository();

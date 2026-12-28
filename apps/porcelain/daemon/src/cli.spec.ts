@@ -114,3 +114,21 @@ test("showing the groups lists each file once, and says when nobody grouped them
     current: true,
   });
 });
+
+test("a handed-over topic knows the agent that made it, and keeps it when another one updates it", async () => {
+  const { root } = testRepository();
+  for (const name of ["T3CODE_THREAD_ID", "ORCA_AGENT_SESSION_ID", "ORCA_TERMINAL_HANDLE"]) {
+    vi.stubEnv(name, "");
+  }
+  vi.stubEnv("CODEX_THREAD_ID", "");
+  vi.stubEnv("CLAUDE_CODE_SESSION_ID", "session-1");
+  const { run, id } = await savedTopic(root);
+  const update = async (more = "") =>
+    topicSchema.parse(await run(`topic upsert --project Harbor --slug limit${more}`)).agentTarget;
+  const claude = { kind: "cli", runsIn: "claude", threadId: "session-1" };
+  expect(await update()).toEqual(claude);
+  vi.stubEnv("CODEX_THREAD_ID", "thread-1");
+  expect(await update()).toEqual(claude);
+  expect(await update(" --codex-thread thread-1")).toEqual({ kind: "codex", threadId: "thread-1" });
+  expect(await run(`comments check --topic ${id}`)).toBe('Nothing in "Limit" waits for you.');
+});

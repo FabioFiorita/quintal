@@ -22,4 +22,5 @@ export const errors = errorAnswers(daemonErrorSchema, {
 export const projectParams = z.object({ projectId: z.uuid() });
 export const topicParams = z.object({ topicId: z.uuid() });
 export const claimParams = topicParams.extend({ claimId: keySchema });
+export const commentParams = topicParams.extend({ commentId: keySchema });
 export const evidenceParams = topicParams.extend({ evidenceId: keySchema });

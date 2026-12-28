@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { claimSchema } from "../claims/schemas.ts";
+import { commentSchema } from "../comments/schemas.ts";
 import { evidenceSchema } from "../evidence/schemas.ts";
 import { projectSchema } from "../projects/schemas.ts";
 import {
@@ -12,6 +13,7 @@ import {
 } from "../shared.ts";
 import {
   agentKinds,
+  cliAgents,
   claimStatuses,
   explainerKinds,
   explainerWriters,
@@ -20,10 +22,14 @@ import {
 
 const agentTargetSchema = z.object({
   kind: z.enum(agentKinds),
+  runsIn: z
+    .enum(cliAgents)
+    .optional()
+    .describe("Only with cli: where threadId is a session that can be woken."),
   threadId: z
     .string()
     .max(200)
-    .regex(/^[a-z0-9][\w:.-]*$/i)
+    .regex(/^[a-z0-9][\w:.%-]*$/i)
     .optional(),
   label: z.string().max(200).optional(),
 });
@@ -138,6 +144,7 @@ export const topicDetailSchema = z.object({
   explainers: z.array(explainerSummarySchema),
   claims: z.array(claimSchema),
   evidence: z.array(evidenceSchema),
+  comments: z.array(commentSchema).default([]),
 });
 
 export type AgentTarget = z.infer<typeof agentTargetSchema>;

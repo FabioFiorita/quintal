@@ -3,12 +3,17 @@ import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "../product.ts";
 
-export const agentNames: Record<AgentTarget["kind"], string | undefined> = {
+const agentNames: Record<AgentTarget["kind"], string | undefined> = {
   t3: "T3 Code",
   codex: "Codex",
   cli: "Porcelain CLI",
   copy: undefined,
 };
+
+const cliAgentNames = { claude: "Claude Code", orca: "Orca" } as const;
+
+export const agentName = ({ kind, runsIn }: AgentTarget) =>
+  runsIn ? cliAgentNames[runsIn] : agentNames[kind];
 
 export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
   const format = (number: number) => number.toLocaleString(locale);

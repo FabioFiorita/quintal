@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
 import {
+  cliCommand,
   cloudOptions,
   listenOptions,
   openDataDir,
@@ -47,6 +48,7 @@ export async function startDaemon(
     heads,
     askChecker: askInstalledChecker,
     deliver: deliverToAgent,
+    command: cliCommand(dataDir),
     cloud: cloud && createCloud(cloud),
     token,
     mediaDir: join(dataDir, "media"),

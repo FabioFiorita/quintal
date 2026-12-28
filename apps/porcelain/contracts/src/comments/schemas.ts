@@ -1,0 +1,86 @@
+import { z } from "zod";
+import { commitShaSchema, keySchema, longTextSchema, timestampSchema } from "../shared.ts";
+import { lineRangeSchema } from "../claims/schemas.ts";
+import { commentWriters, explainerKinds, lineSides, mediaSides } from "../values.pure.ts";
+
+const shareSchema = z.number().min(0).max(1);
+
+const commentTargetSchema = z.discriminatedUnion("on", [
+  z.object({ on: z.literal("topic") }).describe("The whole change."),
+  lineRangeSchema.extend({
+    on: z.literal("lines"),
+    side: z
+      .enum(lineSides)
+      .default("after")
+      .describe("before is the base, so removed lines can be commented on under their old path."),
+    excerpt: longTextSchema
+      .default("")
+      .describe("What the lines say. The daemon reads them when it's empty."),
+  }),
+  z.object({
+    on: z.literal("evidence"),
+    evidenceId: keySchema,
+    side: z.enum(mediaSides).optional(),
+    point: z
+      .object({ x: shareSchema, y: shareSchema })
+      .optional()
+      .describe("Where in the picture, as shares of its width and height from the top left."),
+    seconds: z.number().min(0).optional().describe("Where in the video."),
+  }),
+  z.object({
+    on: z.literal("brief"),
+    kind: z.enum(explainerKinds).default("explainer"),
+    quote: longTextSchema.trim().min(1).describe("The words the person selected."),
+  }),
+  z.object({ on: z.literal("claim"), claimId: keySchema }),
+]);
+
+const wordsSchema = longTextSchema.trim();
+
+const commentMessageSchema = z.object({
+  by: z.enum(commentWriters),
+  body: wordsSchema,
+  writtenAt: timestampSchema,
+  sentAt: timestampSchema.optional().describe("When the person pressed Send."),
+  receivedAt: timestampSchema
+    .optional()
+    .describe("When the agent got it. A sent message without it waits for the agent to check."),
+});
+
+export const commentSchema = z.object({
+  id: keySchema,
+  topicId: z.uuid(),
+  target: commentTargetSchema,
+  headSha: commitShaSchema.describe("The topic's head when the comment was written."),
+  messages: z.array(commentMessageSchema),
+  done: z.boolean(),
+  createdAt: timestampSchema,
+});
+
+export const addCommentSchema = z.object({
+  target: commentTargetSchema,
+  body: wordsSchema.min(1),
+});
+
+export const changeCommentSchema = z.object({
+  body: wordsSchema
+    .min(1)
+    .optional()
+    .describe("Rewrites what the agent hasn't got yet, or else follows up and opens it again."),
+  done: z.boolean().optional(),
+});
+
+export const replyToCommentSchema = z
+  .object({ body: wordsSchema.default(""), done: z.boolean().default(false) })
+  .refine(({ body, done }) => done || body !== "", { error: "Write a reply or mark it done." });
+
+export const reviewTextSchema = z.object({
+  text: z.string().describe("Everything the person sent that waits for the agent. Can be empty."),
+});
+
+export type CommentTarget = z.infer<typeof commentTargetSchema>;
+export type CommentMessage = z.infer<typeof commentMessageSchema>;
+export type Comment = z.infer<typeof commentSchema>;
+export type AddComment = z.infer<typeof addCommentSchema>;
+export type ChangeComment = z.infer<typeof changeCommentSchema>;
+export type ReplyToComment = z.infer<typeof replyToCommentSchema>;
