@@ -26,8 +26,8 @@ export default {
     "Recordings from before and after the change play together, in step. Pictures and numbers are compared the same way.",
   "about.evidence.title": "Watch both versions at once",
   "about.local.lead":
-    "Your code, the claims and your decisions stay in a folder on your computer. Every project starts as local only, and Porcelain refuses to copy one to its cloud while it stays that way.",
-  "about.local.title": "Local only, until you say otherwise",
+    "Your code, the claims and your decisions stay in a folder on your computer. Porcelain keeps no copy anywhere else, and there is no account to create.",
+  "about.local.title": "Your reviews stay on your computer",
   "about.read.lead":
     "The agent that made the change writes a page that explains it, with parts you can try. When a sentence needs backing, press it and the code opens.",
   "about.read.title": "Start with a page, not a diff",
@@ -227,11 +227,9 @@ export default {
   "evidence.stacked": "Stacked",
   "evidence.video": "Video",
   "failure.binary": "This file isn't text, so it can't be shown here.",
-  "failure.cloud": "Porcelain's cloud didn't confirm it.",
   "failure.fileChanged": "The file changed since you opened it. Open it again.",
   "failure.forbiddenPath": "This file is outside the repository.",
   "failure.git": "Git refused.",
-  "failure.localOnly": "This project is local only, so it's never copied to Porcelain's cloud.",
   "failure.missingRef": "The branch or commit no longer exists.",
   "failure.noWorktree": "This branch isn't checked out on the machine.",
   "failure.notConnected": "This device is no longer connected.",
@@ -392,14 +390,9 @@ export default {
   "phone.scan.settings": "Open the device's settings",
   "phone.system": "System",
   "phone.topic": "Choose a topic",
-  "privacy.cloud.1":
-    "It isn't open yet, so today nothing is copied to it. When it opens, an account will keep your email address, your preferences and the addresses where your computers answer.",
-  "privacy.cloud.2":
-    "A project will be copied only if you choose Synced for it. The copies hold its claims, the lines they cite, your decisions and timings. Code files, explainers, videos and pictures are never copied. Going back to local only deletes the copies.",
-  "privacy.cloud.title": "Porcelain's cloud",
   "privacy.description": "What Porcelain keeps, where it keeps it, and who else sees it.",
   "privacy.machine.1":
-    "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain has no statistics and no ads, and it doesn't tell me that you use it.",
+    "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain keeps no copy anywhere else and has no account. It has no statistics and no ads, and it doesn't tell me that you use it.",
   "privacy.machine.2":
     "Checking a claim or grouping changes runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
   "privacy.machine.title": "What stays on your computer",
@@ -468,25 +461,14 @@ export default {
   "send.copy": "Copy",
   "send.prepare": "Prepare for my agent",
   "send.to": "Send to {{agent}}",
-  "settings.account": "Porcelain account",
-  "settings.account.body": "Reads your synced topics away from this machine.",
-  "settings.account.later":
-    "Accounts open with Porcelain's cloud. Until this machine signs in, nothing leaves it for Porcelain, not even from a synced project.",
-  "settings.account.none": "Not signed in",
-  "settings.account.ready": "Signed in on this machine",
-  "settings.account.status": "Account",
-  "settings.account.synced": "Synced projects",
   "settings.address": "Address",
   "settings.checkAgain": "Check connection",
-  "settings.keep": "Where {{project}} is kept",
   "settings.language": "Language",
   "settings.look": "Appearance and language",
   "settings.look.body": "Kept on this device.",
   "settings.machine": "Machine",
-  "settings.machine.body": "Where your code is, and the AI tools that read it.",
-  "settings.projects": "Projects",
-  "settings.projects.body":
-    "Every project starts as local only, and you can change it at any time.",
+  "settings.machine.body":
+    "Your code and reviews stay on this machine. Checking a claim or grouping changes uses its Claude Code or Codex, which sends the code it reads to its own service.",
   "settings.tool.missing": "Not installed",
   "settings.tool.ready": "Signed in",
   "settings.tool.signedOut": "Not signed in",
@@ -494,6 +476,7 @@ export default {
   "sidebar.hide": "Hide topics",
   "sidebar.nothingWaits": "Nothing is waiting for you.",
   "sidebar.open": "Show topics",
+  "sidebar.projects": "Projects",
   "sidebar.search": "Search",
   "sidebar.title": "Topics",
   "sidebar.toReview": "To review",
@@ -524,19 +507,6 @@ export default {
   "support.setup.one": "1 config",
   "support.tests.many": "{{number}} tests",
   "support.tests.one": "1 test",
-  "sync.choose": "Where this project is kept",
-  "sync.copied": "Copied to your account",
-  "sync.copyNow": "Copy this topic now",
-  "sync.local": "Local only",
-  "sync.local.body":
-    "Code, claims and pages never go to Porcelain's cloud. Checking a claim or grouping changes uses the AI tool set up on {{machine}}, Claude Code or Codex, which reads the code and sends it to its own service as usual.",
-  "sync.noAccount":
-    "This machine isn't signed in to a Porcelain account yet, so nothing is copied for now.",
-  "sync.removing": "Deleting its copies from Porcelain's cloud",
-  "sync.stillSynced": "This project is still synced. Its copies may still be in Porcelain's cloud.",
-  "sync.synced": "Synced",
-  "sync.synced.body":
-    "Topics you copy put their claims, cited lines, your decisions and timings in your Porcelain account. Code files, explainers, videos and pictures aren't copied.",
   "terms.checks.1":
     "Claims are checked by an AI agent, which can be wrong. Read the lines it cites. What you approve, merge and release is your decision.",
   "terms.checks.title": "A check is not a guarantee",

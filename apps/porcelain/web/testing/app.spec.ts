@@ -364,30 +364,6 @@ test("split code never wraps, and both sides scroll sideways together", async ()
   expect(heights).toEqual([21]);
 });
 
-test("a project says Synced until its copies are gone from the cloud, and can try again", async () => {
-  const { page } = await openPage("/start/synced");
-  const project = "**/api/projects/*";
-  const { promise: deleting, resolve: fail } = Promise.withResolvers<void>();
-  await page.route(project, async (route) => {
-    await deleting;
-    await route.fulfill({ status: 503, json: { error: "cloud_unavailable" } });
-  });
-  const badge = page.getByRole("banner").getByRole("button", { name: "Paper Maps: Synced" });
-  await badge.click();
-  await page.getByRole("radio", { name: /^Local only/ }).click();
-  await page.getByRole("radio", { name: /^Local only/, disabled: true }).waitFor();
-  await page.getByRole("button", { name: "Close" }).click();
-  await badge.click();
-  await page.getByRole("radio", { name: /^Synced/, checked: true, disabled: true }).waitFor();
-  fail();
-  await page.getByText("This project is still synced.").waitFor();
-  expect(await page.getByRole("radio", { name: /^Synced/ }).isChecked()).toBe(true);
-  await page.unroute(project);
-  await page.getByRole("button", { name: "Try again" }).click();
-  await page.getByRole("radio", { name: /^Local only/, checked: true }).waitFor();
-  expect(await page.getByText("This project is still synced.").count()).toBe(0);
-});
-
 test("a first visit goes from the sample's false claim to a project that appears by itself", async () => {
   const { page, problems } = await openPage("/", fresh);
   await page.getByText("One of these claims is wrong").waitFor();
@@ -411,29 +387,17 @@ test("a first visit goes from the sample's false claim to a project that appears
   expect(problems.filter((problem) => !problem.includes("401"))).toEqual([]);
 });
 
-test("theme, language and where a project is kept stay after a reload", async () => {
+test("theme and language stay after a reload", async () => {
   const { page } = await openPage("/start/settings");
   const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
   expect(await isDark()).toBe(false);
   await page.getByRole("radio", { name: "Dark" }).click();
-  await page
-    .getByRole("group", { name: "Where Ferry Works is kept" })
-    .getByRole("button", { name: "Synced" })
-    .click();
-  await page
-    .getByRole("group", { name: "Where Ferry Works is kept" })
-    .getByRole("button", { name: "Synced", pressed: true })
-    .waitFor();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
   await page.getByRole("heading", { name: "Ajustes" }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Ajustes" }).waitFor();
   expect(await isDark()).toBe(true);
   expect(await page.locator("html").getAttribute("lang")).toBe("pt-BR");
-  await page
-    .getByRole("group", { name: "Onde Ferry Works fica" })
-    .getByRole("button", { name: "Sincronizado", pressed: true })
-    .waitFor();
 });
 
 test("progress counts changes and code files, and a reset starts over", async () => {

@@ -1,20 +1,17 @@
-import { useLiveUpdates, useMachine, useProjects } from "@porcelain/client";
+import { useLiveUpdates, useMachine } from "@porcelain/client";
 import type { DesktopBridge, MachineStatus } from "@porcelain/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { daemonAddress } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
-import { useCounts } from "@/features/counts.ts";
-import { Loaded } from "@/features/loaded.tsx";
-import { ProjectSetting } from "@/features/projects/project-setting.tsx";
 import { SampleLink } from "@/features/sample/sample-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { useDesktopConnection } from "@/features/this-computer/queries.ts";
 import { ThisComputer } from "@/features/this-computer/this-computer.tsx";
 import { languageChoices, useLanguage, useLanguageChoice } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon, CloudIcon, LockIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon } from "@/ui/icons.ts";
 import { Segments } from "@/ui/segments.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { DisconnectButton } from "./disconnect-button.tsx";
@@ -24,11 +21,9 @@ import { ThemeCards } from "./theme-cards.tsx";
 export function SettingsPage() {
   return (
     <SettingsFrame action={<SidebarButton />}>
-      <Projects />
       {desktop ? <ThisComputer desktop={desktop} /> : null}
       <Look />
       <Machine />
-      <Account />
     </SettingsFrame>
   );
 }
@@ -66,49 +61,6 @@ function SettingsFrame({ action, children }: { action: ReactNode; children: Reac
         </div>
       </main>
     </div>
-  );
-}
-
-function Projects() {
-  const { t } = useLanguage();
-  const { data: machine } = useMachine();
-  return (
-    <Section title="settings.projects" body="settings.projects.body">
-      <Loaded query={useProjects()}>
-        {(projects) =>
-          projects.length === 0 ? null : (
-            <ul
-              aria-label={t("settings.projects")}
-              className="divide-y rounded-xl border bg-raised"
-            >
-              {projects.map((project) => (
-                <li key={project.id}>
-                  <ProjectSetting project={project} />
-                </li>
-              ))}
-            </ul>
-          )
-        }
-      </Loaded>
-      <dl className="flex flex-col gap-3 rounded-xl bg-sunk px-4 py-3.5">
-        <div>
-          <dt className="flex items-center gap-1.5 font-semibold">
-            <LockIcon aria-hidden="true" className="size-3.5" />
-            {t("sync.local")}
-          </dt>
-          <dd className="mt-0.5 text-muted-foreground">
-            {t("sync.local.body", { machine: machine?.name ?? "Porcelain" })}
-          </dd>
-        </div>
-        <div>
-          <dt className="flex items-center gap-1.5 font-semibold">
-            <CloudIcon aria-hidden="true" className="size-3.5" />
-            {t("sync.synced")}
-          </dt>
-          <dd className="mt-0.5 text-muted-foreground">{t("sync.synced.body")}</dd>
-        </div>
-      </dl>
-    </Section>
   );
 }
 
@@ -168,6 +120,9 @@ function Machine() {
         </Button>
         {connection?.using === "local" ? null : <DisconnectButton />}
       </div>
+      <p>
+        <SampleLink className="font-medium underline underline-offset-4" />
+      </p>
     </Section>
   );
 }
@@ -201,29 +156,4 @@ function Tool({ tool: { version, signedIn } }: { tool: MachineStatus["tools"]["c
   const { t } = useLanguage();
   if (version === null) return t("settings.tool.missing");
   return t(signedIn ? "settings.tool.ready" : "settings.tool.signedOut");
-}
-
-function Account() {
-  const { t } = useLanguage();
-  const { data: machine } = useMachine();
-  const { data: projects } = useProjects();
-  const { format } = useCounts();
-  const synced = projects?.filter(({ syncMode }) => syncMode === "synced").length ?? 0;
-  if (!machine) return null;
-  return (
-    <Section title="settings.account" body="settings.account.body">
-      <Panel>
-        <Line label={t("settings.account.status")}>
-          {t(machine.cloud ? "settings.account.ready" : "settings.account.none")}
-        </Line>
-        <Line label={t("settings.account.synced")}>{format(synced)}</Line>
-      </Panel>
-      {machine.cloud ? null : (
-        <p className="text-muted-foreground">{t("settings.account.later")}</p>
-      )}
-      <p>
-        <SampleLink className="font-medium underline underline-offset-4" />
-      </p>
-    </Section>
-  );
 }

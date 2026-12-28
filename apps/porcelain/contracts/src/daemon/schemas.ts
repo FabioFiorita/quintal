@@ -20,7 +20,6 @@ export const machineStatusSchema = z.object({
   name: z.string(),
   protocolVersion: z.literal(protocolVersion),
   tools: z.object({ claude: toolSchema, codex: toolSchema }),
-  cloud: z.boolean().describe("Whether it has a Porcelain account to copy synced projects to."),
 });
 
 export const mediaTicketSchema = z.object({

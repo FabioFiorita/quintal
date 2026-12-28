@@ -4,7 +4,6 @@ import { claimMarks } from "./claim-marks.ts";
 import { useLanguage } from "../../language.ts";
 import { Card, Glyph, Groove, Quiet, View, Words } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
-import { SyncBadge } from "../projects/sync-badge.tsx";
 import { waitingIn } from "./order.ts";
 
 export function TopicList({
@@ -29,19 +28,14 @@ export function TopicList({
     const titles = distinctTitles(inside);
     return (
       <View key={project.id} gap={compact ? "tight" : "regular"}>
-        <View layout="row" gap="small">
-          <View fill>
-            <Words
-              size={compact ? "small" : "large"}
-              face={compact ? "strong" : "heading"}
-              lines={1}
-              heading
-            >
-              {project.name}
-            </Words>
-          </View>
-          <SyncBadge project={project} />
-        </View>
+        <Words
+          size={compact ? "small" : "large"}
+          face={compact ? "strong" : "heading"}
+          lines={1}
+          heading
+        >
+          {project.name}
+        </Words>
         {inside.length === 0 ? (
           <Words size="small" tone="quiet">
             {t("home.none")}

@@ -10,14 +10,11 @@ its history, and every Git action except Pull, are for the person's own agent.
 
 - **The daemon holds everything.** Repositories, topics, claims, evidence, explainers and decisions live on the
   person's machine, in the [daemon](daemon/src/start.ts)'s SQLite file. Apps talk to the daemon directly.
-- **The [server](server/src/app.ts) is thin**: accounts, where each machine answers, preferences, and copies of
-  topics from `synced` projects. It never gets a daemon's token, a file's path on a machine, a video or a picture.
-- **Local only is about Porcelain's cloud.** A `local_only` project, the default, is never copied there. The
-  [daemon](daemon/src/features/sync/sync.ts) refuses before it opens a connection, and the server's contract
-  refuses again. Every new way to send data there goes through that same check, with a test. Going back to
-  `local_only` first deletes the server's copies: until the server confirms it, the project stays `synced` and says so.
-  Checking a claim and grouping changes run the person's own Claude Code or Codex in every project, local only
-  included, and the app's words say so.
+- **The [server](server/src/app.ts) is thin** and isn't deployed: accounts, where each machine answers and preferences.
+  It never gets a review, a daemon's token or a file's path on a machine.
+- **Reviews stay on the computer.** Nothing copies one anywhere. An account will reach them through a tunnel later, never
+  by keeping them on the server. Checking a claim and grouping changes run the person's own Claude Code or Codex, which
+  sends what it reads to its own service, and Settings says so.
 - **A project appears with its repository's first review.** `topic upsert` finds the project by its Git folder, from any
   worktree, or [makes it](daemon/src/features/projects/projects.ts), named after the repository's folder. Nobody sets one
   up.
@@ -52,7 +49,7 @@ its history, and every Git action except Pull, are for the person's own agent.
 - **A comment is about one thing**: lines, a point in a picture, words of the brief, a claim or the whole change. It
   waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
   with what it is about and the command that answers it. Its replies come back to the comment. Comments never leave the
-  machine, for synced projects too.
+  machine.
 - **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
   until the person marks it done. In the web app Send keeps the comment and delivers that one at once, and what
   each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
@@ -91,7 +88,7 @@ its history, and every Git action except Pull, are for the person's own agent.
   before that exists has no author, and the app says so.
 - **The sidebar lists each topic once**, under its project, with what needs review first.
   [To review](client/src/review/waiting.ts) filters that list to open topics with a doubt, an outdated proof or an
-  unchecked claim. Where a project is kept shows in the topic's header and in Settings, not in the sidebar.
+  unchecked claim.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with

@@ -6,7 +6,7 @@ import { translator } from "@porcelain/i18n";
 import { StatusMark } from "@porcelain/web/status-mark";
 import { Commands } from "../features/home/commands.tsx";
 import { agents, answers, commands, landing } from "../features/home/landing.ts";
-import { LiveKeeping, LivePane, LiveReview } from "../features/sample/reviews.tsx";
+import { LivePane, LiveReview } from "../features/sample/reviews.tsx";
 import { mainButton } from "../ui/buttons.ts";
 import Layout from "./layout.astro";
 
@@ -79,9 +79,12 @@ const words = { copy: t("send.copy"), copied: t("send.copied") };
     <LivePane client:visible locale={locale} view="changes" />
   </Feature>
 
-  <Feature id="local" title={t("about.local.title")} lead={t("about.local.lead")}>
-    <LiveKeeping client:visible locale={locale} />
-  </Feature>
+  <section class={styles.section} aria-labelledby="local-title">
+    <h2 id="local-title" class={styles.heading}>
+      {t("about.local.title")}
+    </h2>
+    <p class={styles.lead}>{t("about.local.lead")}</p>
+  </section>
 
   <section class={styles.section} aria-labelledby="agents-title">
     <h2 id="agents-title" class={styles.heading}>

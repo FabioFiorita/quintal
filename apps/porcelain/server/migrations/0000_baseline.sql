@@ -18,17 +18,6 @@ CREATE TABLE `preferences` (
 	FOREIGN KEY (`account_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
-CREATE TABLE `synced_topics` (
-	`account_id` text NOT NULL,
-	`topic_id` text NOT NULL,
-	`project_id` text NOT NULL,
-	`version` integer NOT NULL,
-	`updated_at` text NOT NULL,
-	`record` text NOT NULL,
-	PRIMARY KEY(`account_id`, `topic_id`),
-	FOREIGN KEY (`account_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
 CREATE TABLE `account` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,

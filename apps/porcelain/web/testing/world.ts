@@ -2,13 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import {
-  commentSchema,
-  projectSchema,
-  topicDetailSchema,
-  topicSchema,
-  type SyncMode,
-} from "@porcelain/contracts";
+import { commentSchema, projectSchema, topicDetailSchema, topicSchema } from "@porcelain/contracts";
 import { startDaemon } from "@porcelain/daemon/start";
 import type { StartingPoint } from "@quintal/api/client/local";
 import { agents, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
@@ -185,8 +179,8 @@ export async function startWorld({
     return response.json();
   }
 
-  const project = async (name: string, repoPath: string, syncMode: SyncMode) =>
-    projectSchema.parse(await call("POST", "/projects", { name, repoPath, syncMode })).id;
+  const project = async (name: string, repoPath: string) =>
+    projectSchema.parse(await call("POST", "/projects", { name, repoPath })).id;
 
   async function topic(key: string, details: Record<string, unknown>) {
     const { id } = topicSchema.parse(await call("POST", "/topics", { slug: key, ...details }));
@@ -219,7 +213,7 @@ export async function startWorld({
   async function firstReview() {
     const tide = repository(join(folder, "code", "tide-tables"));
     tide.commit(tide.root, tideMain);
-    const projectId = await project("Tide Tables", tide.root, "local_only");
+    const projectId = await project("Tide Tables", tide.root);
     await topic("tide", {
       projectId,
       title: "Read the tide from the harbor's own gauge",
@@ -232,7 +226,7 @@ export async function startWorld({
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);
   const seatFolder = harbor.worktree("keep-the-seat", seatCommits);
-  const harborId = await project("Harbor Tickets", harbor.root, "local_only");
+  const harborId = await project("Harbor Tickets", harbor.root);
 
   const reminders = harbor.worktree("evening-reminders", reminderCommits);
   await topic("reminders", {
@@ -287,7 +281,7 @@ export async function startWorld({
 
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);
-  const worksId = await project("Ferry Works", works.root, "local_only");
+  const worksId = await project("Ferry Works", works.root);
   await topic("crossing", {
     projectId: worksId,
     title: "Show a crossing only to its own crew",
@@ -297,7 +291,7 @@ export async function startWorld({
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);
-  const mapsId = await project("Paper Maps", maps.root, "synced");
+  const mapsId = await project("Paper Maps", maps.root);
   const legendFolder = maps.worktree("legend", legendCommits);
   await topic("legend", {
     projectId: mapsId,

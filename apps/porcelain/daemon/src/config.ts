@@ -84,8 +84,3 @@ export function cliCommand(dataDir: string) {
   const own = dataDir === dataDirFor(undefined);
   return [...(own ? [] : [`PORCELAIN_DATA_DIR=${quoted(dataDir)}`]), ...words].join(" ");
 }
-
-export function cloudOptions() {
-  const { PORCELAIN_CLOUD_URL: url, PORCELAIN_CLOUD_TOKEN: token } = process.env;
-  return url && token ? { url, token } : null;
-}

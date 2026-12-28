@@ -6,7 +6,6 @@ import type {
   Decide,
   ReviewFiles,
   SendToAgent,
-  UpdateProject,
 } from "@porcelain/contracts";
 import {
   changeCachedQuery,
@@ -36,21 +35,6 @@ interface Refreshing {
 }
 
 const checking = (topicId: string) => ["check", topicId] as const;
-
-const updating = (projectId: string) => ["project", projectId] as const;
-
-export const useUpdateProject = change((client, projectId: string) => ({
-  mutationKey: updating(projectId),
-  mutationFn: (changes: UpdateProject) => client.updateProject(projectId, changes),
-  onSettled: refresh(keys.projects, ["topic"]),
-}));
-
-export const useIsUpdating = (projectId: string) =>
-  useIsMutating({ mutationKey: updating(projectId) }) > 0;
-
-export const useSyncTopic = change((client, topicId: string) => ({
-  mutationFn: () => client.syncTopic(topicId),
-}));
 
 export const useRecheck = change((client, topicId: string) => ({
   mutationKey: checking(topicId),

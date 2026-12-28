@@ -117,10 +117,10 @@ function Projects({
     }))
     .filter((one) => !onlyWaiting || one.topics.length > 0);
   return (
-    <section aria-label={t("settings.projects")}>
+    <section aria-label={t("sidebar.projects")}>
       <div className="flex h-9 items-center justify-between pr-1 pb-1 pl-2">
         <h2 className="font-sans text-xs font-medium text-muted-foreground">
-          {t("settings.projects")}
+          {t("sidebar.projects")}
         </h2>
         <div className="flex items-center gap-1">
           {waiting.length > 0 || onlyWaiting ? (

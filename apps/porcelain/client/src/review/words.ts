@@ -81,12 +81,10 @@ export function dateWords(locale: Locale) {
 
 const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
   binary_file: "failure.binary",
-  cloud_unavailable: "failure.cloud",
   file_changed: "failure.fileChanged",
   file_too_large: "failure.tooLarge",
   forbidden_path: "failure.forbiddenPath",
   git_failed: "failure.git",
-  local_only_project: "failure.localOnly",
   missing_ref: "failure.missingRef",
   no_worktree: "failure.noWorktree",
   not_connected: "failure.notConnected",
