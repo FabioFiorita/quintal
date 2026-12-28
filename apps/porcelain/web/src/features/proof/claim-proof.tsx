@@ -39,7 +39,7 @@ export function ClaimProof({ claim }: { claim: Claim }) {
           className="flex h-11 shrink-0 items-center gap-1.5 overflow-x-auto border-b px-4 [scrollbar-width:none]"
         >
           {citations.map((cited, index) => (
-            <li key={index}>
+            <li key={index} className="shrink-0">
               <Chip
                 selected={index + 1 === at}
                 title={cited.path}
