@@ -10,7 +10,7 @@ import { cn } from "cn";
 import type { ComponentProps, ReactNode } from "react";
 import { XIcon } from "./icons.ts";
 
-export { Dialog, DialogFooter, DialogHeader } from "@quintal/ui/shadcn/dialog";
+export { Dialog, DialogFooter, DialogHeader, DialogOverlay } from "@quintal/ui/shadcn/dialog";
 
 export function DialogTitle(props: ComponentProps<typeof SharedTitle>) {
   return <SharedTitle className="pr-10 text-xl font-semibold" {...props} />;

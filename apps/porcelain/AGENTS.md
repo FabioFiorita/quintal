@@ -40,6 +40,9 @@ and the decisions go back to the agent that built the change.
   groups the files decides which ones those are, because a workflow is the change itself when the change is about CI.
   [File names](daemon/src/git/supporting.ts) decide only for files nobody grouped. The daemon answers with one flag
   on each file, so no app has a rule of its own.
+- **The sidebar answers one question first: what needs the person now.** [To review](client/src/review/waiting.ts) lists
+  open topics with a doubt, an outdated proof or an unchecked claim, in that order. Projects fold, and a row is one line.
+  Where a project is kept shows in the topic's header and in Settings, not in the sidebar.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
@@ -80,6 +83,8 @@ and the decisions go back to the agent that built the change.
   lines through the few [messages](contracts/src/topics/explainer-messages.ts) the web app understands.
 - On the phone, [our own page](mobile/src/ui/explainer-shell.ts) holds that frame. Android lets a page leave when the
   app answers too late, so the frame has to be what stops it.
+- A machine with the first Porcelain has its own `porcelain` command, so the app shows the
+  [whole command](web/src/features/pairing/link-command.ts) that prints this one's link.
 - Git and the agents run through `execFile` in [run.ts](daemon/src/run.ts), never a shell. Paths go through
   [paths.ts](daemon/src/git/paths.ts), which keeps them in the worktree and out of `.git`.
 - A topic belongs to one branch, and somebody can switch its worktree away. Then the topic is read from its own

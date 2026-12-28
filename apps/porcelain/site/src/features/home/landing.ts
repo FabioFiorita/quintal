@@ -1,5 +1,6 @@
 import { translator, type TranslationKey } from "@porcelain/i18n";
 import { repositoryUrl, sitePath } from "@porcelain/i18n/site";
+import { linkCommand } from "@porcelain/web/link-command";
 import type { LandingAction, Question } from "@quintal/landing/contracts";
 import type { Locale } from "@quintal/i18n/locales";
 
@@ -11,7 +12,7 @@ export const commands = {
     "pnpm --filter @porcelain/web build",
     "pnpm --filter @porcelain/daemon start",
   ].join("\n"),
-  open: "node apps/porcelain/daemon/src/cli.ts token",
+  open: linkCommand,
 };
 
 const plainQuestions = ["faq.same", "faq.wrong", "faq.cost"] as const;

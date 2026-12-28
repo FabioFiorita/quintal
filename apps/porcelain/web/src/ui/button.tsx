@@ -16,6 +16,8 @@ export function Button({
       variant={variant}
       className={cn(
         compact && "h-7 px-2.5",
+        variant === "default" &&
+          "not-data-loading:not-data-pending:data-disabled:bg-pick not-data-loading:not-data-pending:data-disabled:text-muted-foreground not-data-loading:not-data-pending:data-disabled:opacity-100",
         variant === "outline" && "border-edge bg-raised hover:bg-sunk dark:hover:bg-accent",
         className,
       )}

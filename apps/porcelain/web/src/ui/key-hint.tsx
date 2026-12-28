@@ -1,3 +1,5 @@
+import { Kbd, KbdGroup } from "@quintal/ui/shadcn/kbd";
+
 export const Key = ({ children }: { children: string }) => (
   <kbd
     aria-hidden="true"
@@ -9,15 +11,14 @@ export const Key = ({ children }: { children: string }) => (
 
 export function KeyHint({ keys, label }: { keys: readonly string[]; label: string }) {
   return (
-    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-      {keys.map((key) => (
-        <kbd
-          key={key}
-          className="rounded-xs border border-edge bg-raised px-1.5 font-sans text-xs text-foreground"
-        >
-          {key}
-        </kbd>
-      ))}
+    <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <KbdGroup>
+        {keys.map((key) => (
+          <Kbd key={key} className="bg-pick">
+            {key}
+          </Kbd>
+        ))}
+      </KbdGroup>
       {label}
     </span>
   );

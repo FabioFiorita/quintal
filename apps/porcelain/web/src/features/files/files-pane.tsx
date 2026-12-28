@@ -1,11 +1,11 @@
 import { useChanges, useTree } from "@porcelain/client";
 import { type ChangedFile, nameOf } from "@porcelain/contracts";
-import { Input } from "@quintal/ui/shadcn/input";
 import { useState } from "react";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { matcher } from "@porcelain/contracts/rules";
+import { SearchField } from "@/ui/fields.tsx";
 import { FileRow, FileTree, type FileChange } from "@/ui/file-tree.tsx";
 
 const mostFound = 200;
@@ -26,14 +26,11 @@ export function FilesPane() {
   const open = (path: string) => show({ path });
   return (
     <div className="flex h-full flex-col">
-      <div className="shrink-0 border-b px-4 py-2 wide:px-5">
-        <Input
-          type="search"
-          aria-label={t("files.search")}
-          placeholder={t("files.search")}
+      <div className="shrink-0 border-b px-3 py-2.5 wide:px-4">
+        <SearchField
+          label={t("files.search")}
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
-          className="h-8 bg-raised text-sm"
         />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2 wide:p-3">

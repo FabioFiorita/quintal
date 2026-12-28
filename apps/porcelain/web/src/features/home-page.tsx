@@ -1,13 +1,12 @@
 import { useProjects, useTopics } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
-import { useMediaQuery } from "@quintal/ui/web";
 import { Link, Navigate } from "@tanstack/react-router";
 import { Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Quiet } from "@/ui/notice.tsx";
 import { SampleLink, ToSample } from "./sample/sample-link.tsx";
-import { sidebarFits } from "./sidebar/sidebar-button.tsx";
+import { useSidebarFits } from "./sidebar/dock.ts";
 import { Sidebar } from "./sidebar/sidebar.tsx";
 import { useIntroduced } from "./welcome/introduced.ts";
 
@@ -37,7 +36,7 @@ function Landing({
   topics: readonly ListedTopic[];
 }) {
   const { t } = useLanguage();
-  const fits = useMediaQuery(sidebarFits);
+  const fits = useSidebarFits();
   const [introduced] = useIntroduced();
   if (projects.length === 0 && introduced === "no") return <ToSample />;
   if (!fits) return <Sidebar />;
@@ -54,7 +53,7 @@ function Landing({
   const project = newest(projects);
   return (
     <main className="h-full py-2 pr-2">
-      <div className="flex h-full overflow-y-auto rounded-xl border bg-paper">
+      <div className="flex h-full overflow-y-auto rounded-xl border bg-paper shadow-pane">
         <Quiet title={t(project ? "home.noTopics.title" : "home.noProjects.title")}>
           <p className="text-base text-muted-foreground">
             {t(project ? "home.noTopics.body" : "home.noProjects.body")}

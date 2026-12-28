@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
+import { linkCommand } from "../src/features/pairing/link-command.ts";
 import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
@@ -237,7 +238,10 @@ test("theme, language and where a project is kept stay after a reload", async ()
     .getByRole("group", { name: "Where Tide Tables is kept" })
     .getByRole("button", { name: "Synced" })
     .click();
-  await page.getByRole("button", { name: "Tide Tables: Synced" }).waitFor();
+  await page
+    .getByRole("group", { name: "Where Tide Tables is kept" })
+    .getByRole("button", { name: "Synced", pressed: true })
+    .waitFor();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
   await page.getByRole("heading", { name: "Ajustes" }).waitFor();
   await page.reload();
@@ -295,4 +299,44 @@ test("grouping by change folds what repeats, and one tick reviews the whole grou
   await page.getByRole("button", { name: "Show", exact: true }).click();
   await checks.getByRole("button", { name: /^check\.yml/ }).waitFor();
   await page.getByText("6 files left to review").waitFor();
+});
+
+test("the sidebar puts what needs review first, and keeps what somebody folds", async () => {
+  const { page } = await openPage("/start/explainer");
+  const waiting = page.getByRole("region", { name: "To review" }).getByRole("link");
+  await waiting.first().waitFor();
+  expect(await waiting.allInnerTexts()).toEqual([
+    expect.stringContaining("Keep the seat while a payment retries"),
+    expect.stringContaining("A scale bar on every page"),
+  ]);
+  const project = page
+    .getByRole("button", { name: "Harbor Tickets", exact: false })
+    .and(page.locator("[aria-expanded]"));
+  await project.click();
+  const settled = page.getByRole("link", { name: "Find a ferry without reading every departure" });
+  await settled.waitFor();
+  await page.reload();
+  await settled.waitFor();
+
+  await page.keyboard.press("ControlOrMeta+b");
+  await page.getByRole("button", { name: "Show topics" }).waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Show topics" }).waitFor();
+});
+
+test("search finds a topic and opens it from the keyboard", async () => {
+  const { page } = await openPage("/start/explainer");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox").fill("legend");
+  await page.getByRole("option", { name: "A legend that explains every symbol" }).waitFor();
+  await page.keyboard.press("Enter");
+  await page.getByRole("heading", { name: "A legend that explains every symbol" }).waitFor();
+});
+
+test("the command that prints the link copies with one press", async () => {
+  const { page, context } = await openPage("/start/pairing");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy" }).click();
+  await page.getByRole("button", { name: "Copied" }).waitFor();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(linkCommand);
 });

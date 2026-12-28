@@ -16,15 +16,7 @@ import { CheckIcon, CloudIcon, LockIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { SyncState } from "./sync-state.tsx";
 
-export function ProjectSync({
-  project,
-  topicId,
-  quiet,
-}: {
-  project: Project;
-  topicId?: string;
-  quiet?: boolean;
-}) {
+export function ProjectSync({ project, topicId }: { project: Project; topicId?: string }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const local = project.syncMode === "local_only";
@@ -37,14 +29,10 @@ export function ProjectSync({
         variant="ghost"
         aria-label={`${project.name}: ${name}`}
         onClick={() => setOpen(true)}
-        className={
-          quiet
-            ? "h-6 gap-1 px-1.5 text-xs font-normal text-muted-foreground hover:bg-hover"
-            : "text-muted-foreground hover:bg-hover"
-        }
+        className="text-muted-foreground hover:bg-hover"
       >
-        <Icon aria-hidden="true" className={quiet ? "size-3" : "size-3.5"} />
-        <span className={quiet ? "" : "hidden wide:inline"}>{name}</span>
+        <Icon aria-hidden="true" className="size-3.5" />
+        <span className="hidden wide:inline">{name}</span>
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent closeLabel={t("app.close")}>

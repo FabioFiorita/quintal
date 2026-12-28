@@ -5,14 +5,13 @@ import {
   type NearbyRepository,
   type Project,
 } from "@porcelain/contracts";
-import { Input } from "@quintal/ui/shadcn/input";
-import { TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useDeferredValue, useState } from "react";
 import { useDates } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
+import { SearchField, TextField } from "@/ui/fields.tsx";
 import { FolderPath } from "@/ui/folder-path.tsx";
 import { CheckIcon, FolderIcon, LockIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
@@ -148,13 +147,11 @@ function Choices({
   return (
     <div className="flex flex-col gap-2">
       {repositories.length >= enoughToSearch ? (
-        <Input
-          type="search"
-          aria-label={t("project.search")}
-          placeholder={t("project.search")}
+        <SearchField
+          label={t("project.search")}
           value={search}
           onChange={(event) => setSearch(event.currentTarget.value)}
-          className="h-9 bg-raised text-sm"
+          className="h-9"
         />
       ) : null}
       <h2 className="font-sans text-sm font-semibold">{t("project.nearby")}</h2>

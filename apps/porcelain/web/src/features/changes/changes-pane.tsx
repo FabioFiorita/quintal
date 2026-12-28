@@ -1,13 +1,15 @@
 import { type FileGroup } from "@porcelain/client";
 import { type ChangedFile, type Claim, folderOf, type TopicDetail } from "@porcelain/contracts";
-import { Input } from "@quintal/ui/shadcn/input";
 import { useCounts } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { LineCounts } from "@/features/proof/banner.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import { IconButton } from "@/ui/button.tsx";
 import { CheckMark } from "@/ui/check-mark.tsx";
+import { SearchField } from "@/ui/fields.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
+import { ListFilterIcon } from "@/ui/icons.ts";
 import { KeyHint } from "@/ui/key-hint.tsx";
 import { LongList } from "@/ui/long-list.tsx";
 import { Meter } from "@/ui/meter.tsx";
@@ -24,6 +26,7 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
   const { place, pick } = usePlace();
   const review = useReview();
   const { query, scope, problem } = review;
+  const onlyLeft = review.shown === "left";
   useKeys({
     ...(review.next ? { j: review.next } : {}),
     ...(review.previous ? { k: review.previous } : {}),
@@ -33,24 +36,6 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
     <div className="flex h-full flex-col">
       <Summary review={review} />
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b px-4 pb-3 wide:px-5">
-        <Input
-          key={scope}
-          type="search"
-          aria-label={t("files.search")}
-          placeholder={t("files.search")}
-          defaultValue={place.find}
-          onChange={(event) => pick({ ...place, find: event.currentTarget.value || undefined })}
-          className="h-8 min-w-40 flex-1 bg-raised text-sm"
-        />
-        <Segments
-          label={t("changes.shown")}
-          value={review.shown}
-          onChange={review.setShown}
-          options={[
-            { value: "all", label: t("changes.shown.all") },
-            { value: "left", label: t("changes.shown.left") },
-          ]}
-        />
         <Segments
           label={t("changes.organize")}
           value={review.order}
@@ -61,6 +46,23 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
             { value: "folders", label: t("changes.organize.folders") },
           ]}
         />
+        <SearchField
+          key={scope}
+          label={t("files.search")}
+          defaultValue={place.find}
+          onChange={(event) => pick({ ...place, find: event.currentTarget.value || undefined })}
+          className="min-w-32 flex-1"
+        />
+        <IconButton
+          label={t("changes.onlyLeft")}
+          aria-pressed={onlyLeft}
+          onClick={() => review.setShown(onlyLeft ? "all" : "left")}
+          className={
+            onlyLeft ? "bg-foreground text-paper hover:bg-foreground hover:text-paper" : ""
+          }
+        >
+          <ListFilterIcon />
+        </IconButton>
       </div>
       <SupportingFiles review={review} />
       {problem ? (

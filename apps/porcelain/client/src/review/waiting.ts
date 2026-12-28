@@ -1,0 +1,15 @@
+import type { ClaimStatus, ListedTopic } from "@porcelain/contracts";
+
+const waits = ["doubt", "stale", "unchecked"] as const satisfies readonly ClaimStatus[];
+const settled = new Set<ListedTopic["status"]>(["approved", "closed"]);
+
+export const topicMark = ({ claims }: ListedTopic): ClaimStatus | undefined =>
+  waits.find((status) => claims[status] > 0) ?? (claims.proven > 0 ? "proven" : undefined);
+
+export const waitsForReview = (topic: ListedTopic) =>
+  !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
+
+export const toReview = (topics: readonly ListedTopic[]) => {
+  const waiting = topics.filter(waitsForReview);
+  return waits.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status));
+};

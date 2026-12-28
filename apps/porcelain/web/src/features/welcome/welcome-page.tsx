@@ -38,7 +38,7 @@ export function WelcomePage() {
 function ConnectStep({ onConnected }: { onConnected: () => void }) {
   const { t } = useLanguage();
   return (
-    <StepCard title={t("pair.title")} body={t("welcome.connect.body")}>
+    <StepCard title={t("pair.title")} body={t("pair.body")}>
       <PairForm onConnected={onConnected} />
     </StepCard>
   );

@@ -2,6 +2,7 @@
 @import "@fontsource-variable/schibsted-grotesk";
 
 @custom-variant titlebar-inset (&:is(.titlebar-inset *):not(.titlebar-below *));
+@custom-variant undocked (&:is(.undocked *));
 
 @theme inline {
   --font-heading: "Schibsted Grotesk Variable", sans-serif;
@@ -40,6 +41,7 @@
   --radius-4xl: calc(var(--radius) * 0.7);
   --shadow-lift: var(--lift);
   --shadow-key: var(--key);
+  --shadow-pane: var(--pane);
 }
 
 @theme {
@@ -82,7 +84,7 @@
   --destructive: #a4492f;
   --border: #e4e1dc;
   --input: #cfcac3;
-  --ring: #67625c;
+  --ring: #4f9d88;
   --radius: 10px;
   --paper: #fbfaf9;
   --raised: #ffffff;
@@ -111,7 +113,9 @@
   --syntax-constant: #93502f;
   --syntax-comment: #736c64;
   --lift:
-    0 0 0 1.5px #262422, 0 1px 2px rgb(60 50 40 / 0.05), 0 8px 24px -12px rgb(60 50 40 / 0.16);
+    0 0 0 1px rgb(60 50 40 / 0.3), 0 1px 2px rgb(60 50 40 / 0.08),
+    0 12px 28px -14px rgb(60 50 40 / 0.28);
+  --pane: 0 1px 2px rgb(60 50 40 / 0.04), 0 6px 20px -14px rgb(60 50 40 / 0.2);
   --key: 0 1px 2px rgb(60 50 40 / 0.14);
 }
 
@@ -135,7 +139,7 @@
   --destructive: #e79c86;
   --border: #332e2a;
   --input: #4b453f;
-  --ring: #aaa299;
+  --ring: #7fc2ae;
   --paper: #1e1b19;
   --raised: #282421;
   --sunk: #191715;
@@ -162,13 +166,14 @@
   --syntax-function: #a5c4e4;
   --syntax-constant: #e3ab8c;
   --syntax-comment: #968e84;
-  --lift: 0 0 0 1.5px #f0ece5, 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --lift: 0 0 0 1px rgb(255 240 220 / 0.34), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --pane: 0 6px 20px -14px rgb(0 0 0 / 0.6);
   --key: 0 1px 2px rgb(0 0 0 / 0.4);
 }
 
 @layer base {
   * {
-    @apply [scrollbar-color:var(--edge)_transparent];
+    @apply outline-ring [scrollbar-color:var(--edge)_transparent];
   }
   code,
   pre,

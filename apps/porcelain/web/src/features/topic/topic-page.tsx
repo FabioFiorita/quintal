@@ -57,7 +57,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   }
 
   const page = (
-    <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border">
+    <Main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
       <ViewTabs detail={detail} />
       <div key={`${topicId} ${view}`} className="min-h-0 flex-1">
         <Pane detail={detail} />
@@ -77,7 +77,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
             right={
               <aside
                 aria-label={t("proof.title")}
-                className="h-full overflow-hidden rounded-xl border bg-paper"
+                className="h-full overflow-hidden rounded-xl border bg-paper shadow-pane"
               >
                 <ProofPane detail={detail} />
               </aside>

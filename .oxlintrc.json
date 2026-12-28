@@ -702,7 +702,9 @@
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
         "import-boundaries/imports": "off",
+        "jsx-a11y/click-events-have-key-events": "off",
         "jsx-a11y/label-has-associated-control": "off",
+        "jsx-a11y/no-noninteractive-element-interactions": "off",
         "product-rules/no-source-comments": "off",
         "typescript/no-duplicate-type-constituents": "off",
         "shadcn/no-arbitrary-values": "off",

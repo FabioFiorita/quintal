@@ -24,12 +24,12 @@ export function ViewTabs({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const isSample = usePlace().topicId === sampleTopicId;
   return (
-    <div
-      className={`flex h-11 shrink-0 items-stretch gap-2.5 overflow-x-auto border-b px-3.5 [scrollbar-width:none] wide:gap-4 wide:px-5 ${isSample ? "" : "wide:justify-between"}`}
-    >
-      <Group label={t("view.review")} views={isSample ? sampleViews(detail) : review} />
-      <span aria-hidden="true" className="my-3 w-px shrink-0 bg-edge" />
-      <Group label={t("view.code")} views={isSample ? ["changes"] : code} />
+    <div className="@container shrink-0 border-b">
+      <div className="flex h-11 items-stretch gap-2.5 overflow-x-auto px-3.5 [scrollbar-width:none] @xl:gap-4 wide:px-4 @xl:px-5">
+        <Group label={t("view.review")} views={isSample ? sampleViews(detail) : review} />
+        <span aria-hidden="true" className="my-3 w-px shrink-0 bg-edge" />
+        <Group label={t("view.code")} views={isSample ? ["changes"] : code} />
+      </div>
     </div>
   );
 }
@@ -38,7 +38,7 @@ function Group({ label, views }: { label: string; views: readonly View[] }) {
   const { t } = useLanguage();
   const { topicId, view: open } = usePlace();
   return (
-    <nav aria-label={label} className="flex shrink-0 gap-2.5 wide:gap-4">
+    <nav aria-label={label} className="flex shrink-0 gap-2.5 @xl:gap-4">
       {views.map((view) => (
         <Link
           key={view}
