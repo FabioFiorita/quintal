@@ -9,6 +9,7 @@ import {
   historyAnswerSchema,
   madeGroupsSchema,
   projectSchema,
+  reviewedRangeSchema,
   reviewMarkSchema,
   topicSchema,
   type Claim,
@@ -20,6 +21,7 @@ import {
   type LiveEvent,
   type MadeGroups,
   type Project,
+  type ReviewedRange,
   type ReviewMark,
   type Topic,
 } from "@porcelain/contracts";
@@ -217,6 +219,7 @@ export function openStore(
     history: part<HistoryAnswer>("history", historyAnswerSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
+    ranges: part<ReviewedRange>("range", reviewedRangeSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),
   };

@@ -63,10 +63,12 @@ test("an explainer runs in a sandbox that can't call out, and reads only its own
   expect(policy).toContain("connect-src 'none';");
   expect(policy).toMatch(/sandbox allow-scripts$/);
   expect((await get("/explainer/explainer/style.css")).status).toBe(200);
-  for (const asset of ["%2e%2e%2fsecret.css", "..%2fsecret.css", "link.css", ".git/config"]) {
+  for (const asset of ["%2e%2e%2fsecret.css", "..%2fsecret.css", ".git/config"]) {
     expect((await get(`/explainer/explainer/${asset}`)).status, asset).toBe(403);
   }
-  expect((await get("/explainer/explainer/notes.txt")).status).toBe(404);
+  for (const asset of ["notes.txt", "link.css"]) {
+    expect((await get(`/explainer/explainer/${asset}`)).status, asset).toBe(404);
+  }
 });
 
 test("a ticket opens one topic's media, for a while, and nothing else", async () => {

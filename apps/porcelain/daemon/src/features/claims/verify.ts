@@ -1,6 +1,7 @@
 import type { Claim, ClaimCheck, Topic } from "@porcelain/contracts";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
+import { DaemonError } from "../../errors.ts";
 import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
 import { joined } from "../../joined.ts";
 import { refreshHead } from "../topics/head.ts";
@@ -74,6 +75,7 @@ async function check(
   const { store, askChecker, now } = context;
   const topic = await refreshHead(context, topicId);
   await requireOwnBranch(topic);
+  if (topic.worktreePath === null) throw new DaemonError("no_worktree");
   const claim = claimOf(context, topicId, claimId);
   const workspace = workspaceOf(store.project(topic.projectId), topic);
   const cited = await checkCitations(workspace, claim.citations);

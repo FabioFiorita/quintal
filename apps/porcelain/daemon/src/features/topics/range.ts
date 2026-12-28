@@ -1,0 +1,63 @@
+import type { Project, ReviewedRange, Topic } from "@porcelain/contracts";
+import type { DaemonContext } from "../../context.ts";
+import { DaemonError } from "../../errors.ts";
+import { commitOf } from "../../git/git.ts";
+import { endsBeforeMerge, holdCommit } from "../../git/landed.ts";
+import { mergeBase } from "../../git/workspace.ts";
+
+export const knownRange = ({ store }: Pick<DaemonContext, "store">, topicId: string) =>
+  store.ranges.list(topicId)[0];
+
+export function saveRange({ store }: DaemonContext, topicId: string, range: ReviewedRange) {
+  store.ranges.save(topicId, "range", 0, range);
+}
+
+export async function reopened(
+  context: DaemonContext,
+  { repoPath }: Project,
+  { id, headSha: mergedSha }: Topic,
+  base: string,
+  headSha: string,
+) {
+  if (headSha === mergedSha) return false;
+  const baseSha = await mergeBase(repoPath, base, headSha);
+  if (baseSha === headSha) return false;
+  await holdCommit(repoPath, id, headSha);
+  saveRange(context, id, { baseSha, headSha, merged: false });
+  return true;
+}
+
+async function rangeNow(
+  context: DaemonContext,
+  { repoPath, defaultBranch }: Project,
+  { id, baseRef, prNumber }: Topic,
+  headSha: string,
+): Promise<ReviewedRange | undefined> {
+  const last = knownRange(context, id) ?? context.store.madeGroups.list(id)[0];
+  const from = { baseRef, defaultBranch, prNumber, lastBase: last?.baseSha };
+  const now = await endsBeforeMerge(repoPath, headSha, from);
+  if (now.landed) return { ...now.ends, merged: true };
+  if (last && last.headSha !== headSha && (await commitOf(repoPath, last.headSha))) {
+    const before = await endsBeforeMerge(repoPath, last.headSha, from);
+    if (before.landed) return { ...before.ends, merged: true };
+  }
+  return now.ends.baseSha === headSha ? undefined : { ...now.ends, merged: false };
+}
+
+export async function settleRange(
+  context: DaemonContext,
+  project: Project,
+  topic: Topic,
+  headSha: string,
+) {
+  try {
+    const range = await rangeNow(context, project, topic, headSha);
+    if (range && range.headSha !== knownRange(context, topic.id)?.headSha) {
+      await holdCommit(project.repoPath, topic.id, range.headSha);
+    }
+    return range;
+  } catch (error) {
+    if (error instanceof DaemonError) return undefined;
+    throw error;
+  }
+}

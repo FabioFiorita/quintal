@@ -1,4 +1,5 @@
-import { realpath } from "node:fs/promises";
+import { realpath, stat } from "node:fs/promises";
+import { join } from "node:path";
 import { onAnotherBranch, type Project, type Topic } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
 import { commitOf, git } from "./git.ts";
@@ -73,11 +74,23 @@ export async function findWorkspace(
   return { worktreePath: (await worktreeWith(root, branch)) ?? null, branch };
 }
 
-export async function resolveRef(root: string, ref: string) {
+export async function resolveRef(root: string, ref: string, otherwise?: string) {
   const commit =
-    (await commitOf(root, ref)) ?? (await commitOf(root, `refs/remotes/origin/${ref}`));
+    (await commitOf(root, ref)) ??
+    (await commitOf(root, `refs/remotes/origin/${ref}`)) ??
+    otherwise;
   if (commit === undefined) throw new DaemonError("missing_ref", ref);
   return commit;
+}
+
+async function isWorktree(path: string) {
+  try {
+    await stat(join(path, ".git"));
+    return true;
+  } catch (error) {
+    if (isAbsent(error)) return false;
+    throw error;
+  }
 }
 
 type Checkout = Pick<Topic, "worktreePath" | "branch">;
@@ -86,18 +99,21 @@ export async function standingOf(
   project: Project,
   { worktreePath, branch }: Checkout,
   lastHead?: string,
-): Promise<Pick<Topic, "checkedOutBranch" | "headSha">> {
-  if (worktreePath === null) {
-    const headSha = await resolveRef(project.repoPath, branch ?? "HEAD");
-    return { checkedOutBranch: null, headSha };
+): Promise<Pick<Topic, "worktreePath" | "checkedOutBranch" | "headSha">> {
+  if (worktreePath === null || !(await isWorktree(worktreePath))) {
+    const headSha =
+      branch === null && lastHead !== undefined
+        ? lastHead
+        : await resolveRef(project.repoPath, branch ?? "HEAD", lastHead);
+    return { worktreePath: null, checkedOutBranch: null, headSha };
   }
   const checkedOutBranch = await branchAt(worktreePath);
   if (checkedOutBranch === branch) {
-    return { checkedOutBranch, headSha: await resolveRef(worktreePath, "HEAD") };
+    return { worktreePath, checkedOutBranch, headSha: await resolveRef(worktreePath, "HEAD") };
   }
   const own = branch === null ? undefined : await commitOf(worktreePath, `refs/heads/${branch}`);
   const headSha = own ?? lastHead ?? (await resolveRef(worktreePath, "HEAD"));
-  return { checkedOutBranch, headSha };
+  return { worktreePath, checkedOutBranch, headSha };
 }
 
 export function workspaceOf(project: Project, topic: Topic): Workspace {
@@ -119,7 +135,6 @@ export async function editableRoot(topic: Topic) {
   return topic.worktreePath;
 }
 
-export async function mergeBase(root: string, baseRef: string, headSha: string) {
-  const base = await resolveRef(root, baseRef);
+export async function mergeBase(root: string, base: string, headSha: string) {
   return (await git(root, ["merge-base", base, headSha])).trim();
 }

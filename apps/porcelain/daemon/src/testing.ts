@@ -84,6 +84,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     deliver: async () => "copy_only",
     cloud: null,
     token: "a-test-token",
+    mediaDir: temporaryFolder(),
     machine: { name: "Studio", home: "/nowhere" },
     now,
     ...changes,

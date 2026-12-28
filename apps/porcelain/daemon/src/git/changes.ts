@@ -2,10 +2,10 @@ import {
   linesOf,
   losesTests,
   type ChangedFile,
-  type ChangeScope,
   type FileChange,
   type FileDiff,
   type MoveProof,
+  type ReviewedRange,
 } from "@porcelain/contracts";
 import { filesIn } from "@porcelain/contracts/rules";
 import { DaemonError } from "../errors.ts";
@@ -14,7 +14,7 @@ import { git, nulSeparated } from "./git.ts";
 import { onlyImportsMoved, wholeFiles } from "./moves.ts";
 import { checkedPath } from "./paths.ts";
 import { supportKind } from "./supporting.ts";
-import { mergeBase, type Workspace } from "./workspace.ts";
+import { mergeBase, resolveRef, type Workspace } from "./workspace.ts";
 
 export const diffOptions = [
   "-M",
@@ -152,10 +152,12 @@ export interface ChangeRange {
 export async function rangeOf(
   workspace: Workspace,
   { baseRef, headSha }: { baseRef: string; headSha: string },
-  scope: ChangeScope,
+  known: ReviewedRange | undefined,
 ): Promise<ChangeRange> {
-  const baseSha = scope === "working" ? headSha : await mergeBase(workspace.root, baseRef, headSha);
-  return { workspace, baseSha, headSha };
+  const { root } = workspace;
+  if (known?.merged) return { workspace, baseSha: known.baseSha, headSha };
+  const base = await resolveRef(root, baseRef, known?.baseSha);
+  return { workspace, baseSha: await mergeBase(root, base, headSha), headSha };
 }
 
 const endsOf = ({ workspace, baseSha }: ChangeRange) =>

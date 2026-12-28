@@ -19,6 +19,7 @@ import { supportKind } from "../../git/supporting.ts";
 import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
 import { joined } from "../../joined.ts";
 import { lastKnownHead } from "../topics/head.ts";
+import { knownRange } from "../topics/range.ts";
 import { editsOf, listEdits, type Edit } from "./edits.ts";
 
 const onlyOne = "groups";
@@ -105,9 +106,9 @@ function fitToFiles(
   return { groups: fitted, other: [...waiting], ignored: [...ignored] };
 }
 
-async function topicRange(context: DaemonContext, topic: Topic) {
+export async function topicRange(context: DaemonContext, topic: Topic) {
   const workspace = workspaceOf(context.store.project(topic.projectId), topic);
-  return rangeOf(workspace, topic, "topic");
+  return rangeOf(workspace, topic, knownRange(context, topic.id));
 }
 
 const madeFor = ({ baseSha, headSha }: MadeGroups, range: ChangeRange) =>
