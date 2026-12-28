@@ -2,7 +2,7 @@ import type { ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Bar, Button, Even, Note, Quiet, View, Words } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
-import { useReview } from "../changes/use-review.ts";
+import { useReview, type Review } from "../changes/use-review.ts";
 import { useCounts } from "../counts.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
@@ -21,7 +21,7 @@ export function ChangeProof({
   path: string;
 }) {
   const { t } = useLanguage();
-  const review = useReview(topicId, scope);
+  const review = useReview(topicId, scope, path);
   return (
     <Loaded query={review.query}>
       {({ files, groups }) => {
@@ -31,11 +31,15 @@ export function ChangeProof({
         const claim = claims.find(({ id }) => id === group?.claimId);
         return (
           <>
-            <Banner
-              why={t(claim ? "proof.change.claim" : "proof.change")}
-              title={claim?.title ?? group?.title ?? path}
-              mark={claim?.status}
-            />
+            {review.relatedTitle ? (
+              <Banner why={t("proof.change.related")} title={review.relatedTitle} />
+            ) : (
+              <Banner
+                why={t(claim ? "proof.change.claim" : "proof.change")}
+                title={claim?.title ?? group?.title ?? path}
+                mark={claim?.status}
+              />
+            )}
             <PathLine path={path}>
               <LineCounts {...file} />
             </PathLine>
@@ -56,7 +60,7 @@ function ReviewBar({
   path,
   reviewed,
 }: {
-  review: ReturnType<typeof useReview>;
+  review: Review;
   scope: ChangeScope;
   path: string;
   reviewed: boolean;

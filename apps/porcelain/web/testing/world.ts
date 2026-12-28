@@ -13,8 +13,10 @@ import { startDaemon } from "@porcelain/daemon/start";
 import type { StartingPoint } from "@quintal/api/client/local";
 import { agents, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
 import {
+  deskCommits,
   harborMain,
   legendCommits,
+  limitCommits,
   mapsCommits,
   mapsMain,
   reminderCommits,
@@ -100,9 +102,9 @@ function repository(root: string) {
       git(folder, "commit", "--quiet", `--message=${message}`);
     }
   };
-  const worktree = (name: string, commits: readonly Commit[]) => {
+  const worktree = (name: string, commits: readonly Commit[], from = "main") => {
     const folder = `${root}-${name}`;
-    git(root, "worktree", "add", "--quiet", "-b", name, folder);
+    git(root, "worktree", "add", "--quiet", "-b", name, folder, from);
     commit(folder, commits);
     return folder;
   };
@@ -112,6 +114,15 @@ function repository(root: string) {
   git(root, "init", "--quiet", "--initial-branch=main");
   return { root, write, commit, worktree, switchAway };
 }
+
+const keepOrder = (order: string, address: string) =>
+  new Response(
+    `<script>
+      localStorage.setItem("porcelain.changes", ${JSON.stringify(order)});
+      location.replace(${JSON.stringify(address)});
+    </script>`,
+    { headers: { "content-type": "text/html" } },
+  );
 
 const nearby = ["Ferry Signs", "Lighthouse Log", "Pier Cafe", "Tide Tables"];
 
@@ -140,19 +151,20 @@ export async function startWorld({
     }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
     if (!point) return new Response(`There is no starting point ${name}.`, { status: 404 });
+    let order = "claims";
     const address = await point.open?.({
       answerId,
+      organize: (next) => {
+        order = next;
+      },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
       page: (path) => `${path}#token=${token}`,
       projectId,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
-    return new Response(null, {
-      status: 302,
-      headers: address
-        ? { location: address }
-        : { location: `/topics/${topicIds.get("seat")}/claims`, ...forget },
-    });
+    if (address) return keepOrder(order, address);
+    const location = `/topics/${topicIds.get("seat")}/claims`;
+    return new Response(null, { status: 302, headers: { location, ...forget } });
   }
 
   async function call(method: string, path: string, body?: unknown): Promise<unknown> {
@@ -210,6 +222,15 @@ export async function startWorld({
     baseRef: "main",
     worktreePath: reminders,
   });
+
+  harbor.worktree("ticket-desks", deskCommits);
+  const limit = await topic("limit", {
+    projectId: harborId,
+    title: "One rate limit for every ticket desk",
+    baseRef: "ticket-desks",
+    worktreePath: harbor.worktree("shared-limit", limitCommits, "ticket-desks"),
+  });
+  await call("POST", `${limit}/changes/groups`, {});
 
   const search = await topic("search", {
     projectId: harborId,

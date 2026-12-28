@@ -1,16 +1,8 @@
-import type { FileGroup } from "@porcelain/client";
-import {
-  type ChangedFile,
-  type ChangeScope,
-  type Claim,
-  folderOf,
-  nameOf,
-  type TopicDetail,
-} from "@porcelain/contracts";
+import type { FileGroup, shownFiles } from "@porcelain/client";
+import type { ChangeScope, Claim, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import {
-  Card,
   Meter,
   Note,
   Quiet,
@@ -25,13 +17,15 @@ import { useCounts } from "../counts.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { LineCounts } from "./line-counts.tsx";
-import { useReview } from "./use-review.ts";
+import { FileRow } from "./file-row.tsx";
+import { RelatedGroups } from "./related-groups.tsx";
+import { useReview, type Review } from "./use-review.ts";
 
 export function ChangesPane({ detail: { topic, claims } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
-  const { target } = usePlace();
+  const { target, beside } = usePlace();
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
-  const review = useReview(topic.id, scope);
+  const review = useReview(topic.id, scope, beside ? target.path : undefined);
   return (
     <Scroll paper refresh={review.query.refetch}>
       <Segments
@@ -65,8 +59,6 @@ export function ChangesPane({ detail: { topic, claims } }: { detail: TopicDetail
   );
 }
 
-type Review = ReturnType<typeof useReview>;
-
 function Files({
   review,
   scope,
@@ -77,11 +69,22 @@ function Files({
   claims: readonly Claim[];
 }) {
   const { t } = useLanguage();
-  const [shown, setShown] = useState<"all" | "left">("all");
+  const [shown, setShown] = useState<(typeof shownFiles)[number]>("all");
   const groups = review.groupsShown(shown);
   return (
     <>
       <Progress review={review} />
+      <Segments
+        tall
+        label={t("changes.organize")}
+        value={review.order}
+        onChange={review.organize}
+        options={[
+          { value: "related", label: t("changes.organize.related") },
+          { value: "claims", label: t("changes.organize.claims") },
+          { value: "folders", label: t("changes.organize.folders") },
+        ]}
+      />
       <View layout="row">
         <Segments
           label={t("changes.shown")}
@@ -95,16 +98,19 @@ function Files({
       </View>
       {groups.length === 0 ? (
         <Quiet title={t("changes.allReviewed")} body={t("changes.allReviewed.body")} />
-      ) : null}
-      {groups.map((group) => (
-        <Group
-          key={group.key}
-          group={group}
-          claim={claims.find(({ id }) => id === group.claimId)}
-          scope={scope}
-          onMark={review.mark}
-        />
-      ))}
+      ) : review.order === "related" ? (
+        <RelatedGroups groups={groups} review={review} scope={scope} />
+      ) : (
+        groups.map((group) => (
+          <Group
+            key={group.key}
+            group={group}
+            claim={claims.find(({ id }) => id === group.claimId)}
+            scope={scope}
+            onMark={review.mark}
+          />
+        ))
+      )}
     </>
   );
 }
@@ -147,7 +153,6 @@ function Group({
   onMark: Review["mark"];
 }) {
   const { t } = useLanguage();
-  const { target, prove, beside } = usePlace();
   const done = files.every(({ reviewed }) => reviewed);
   return (
     <View>
@@ -165,82 +170,8 @@ function Group({
         />
       </View>
       {files.map((file) => (
-        <FileRow
-          key={file.path}
-          file={file}
-          selected={beside && target.path === file.path}
-          onOpen={() => prove({ scope, path: file.path })}
-          onMark={() => onMark([file], !file.reviewed)}
-        />
+        <FileRow key={file.path} file={file} scope={scope} onMark={onMark} />
       ))}
-    </View>
-  );
-}
-
-const kinds = {
-  added: "changes.added",
-  untracked: "changes.untracked",
-  deleted: "changes.deleted",
-  renamed: "changes.renamed",
-} as const;
-
-function FileRow({
-  file,
-  selected,
-  onOpen,
-  onMark,
-}: {
-  file: ChangedFile;
-  selected: boolean;
-  onOpen: () => void;
-  onMark: () => void;
-}) {
-  const { t } = useLanguage();
-  const { path, status, reviewed } = file;
-  return (
-    <View layout="row">
-      <View fill>
-        <Card
-          look={selected ? "chosen" : "plain"}
-          label={path}
-          selected={selected}
-          onPress={onOpen}
-        >
-          <View>
-            <View layout="row" gap="regular">
-              <View fill>
-                <Words
-                  size="small"
-                  face="mono"
-                  tone={reviewed ? "quiet" : "text"}
-                  lines={1}
-                  cut="middle"
-                >
-                  {nameOf(path)}
-                </Words>
-              </View>
-              <LineCounts {...file} />
-            </View>
-            <View layout="row" gap="regular">
-              <View fill>
-                <Words size="tiny" tone="quiet" lines={1} cut="head">
-                  {folderOf(path)}
-                </Words>
-              </View>
-              {status === "modified" ? null : (
-                <Words size="tiny" tone="quiet">
-                  {t(kinds[status])}
-                </Words>
-              )}
-            </View>
-          </View>
-        </Card>
-      </View>
-      <ReviewCircle
-        checked={reviewed}
-        label={t("changes.reviewed.file", { path })}
-        onPress={onMark}
-      />
     </View>
   );
 }

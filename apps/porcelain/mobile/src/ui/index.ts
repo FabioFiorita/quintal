@@ -28,6 +28,7 @@ export { Skeleton } from "./skeleton.tsx";
 export { StatusMark } from "./status-mark.tsx";
 export { Strip } from "./strip.tsx";
 export { Tabs } from "./tabs.tsx";
+export { Tray } from "./tray.tsx";
 export { useDark, useTheme } from "./theme.ts";
 export { Words, type WordsTone } from "./words.tsx";
 export { Pane, View } from "./pane.tsx";

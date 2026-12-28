@@ -10,9 +10,11 @@ import {
   evidenceListSchema,
   explainerKinds,
   explainerSummarySchema,
+  groupingSchema,
   projectSchema,
   saveExplainerSchema,
   saveTopicSchema,
+  setChangeGroupsSchema,
   topicDetailSchema,
   topicSchema,
 } from "@porcelain/contracts";
@@ -171,6 +173,23 @@ async function addEvidence(args: readonly string[]) {
   return daemon.call(evidenceListSchema, "POST", `/topics/${id}/evidence`, body);
 }
 
+async function setGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text, "from-json": text });
+  const file = needed(values["from-json"], "--from-json");
+  const body = setChangeGroupsSchema.parse(listFrom(file, "groups"));
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  return daemon.call(groupingSchema, "PUT", `/topics/${id}/changes/groups`, body);
+}
+
+async function generateGroups(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text, again: { type: "boolean", default: false } });
+  const daemon = connect();
+  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { again } = values;
+  return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
+}
+
 const removes = (part: "claims" | "evidence") => async (args: readonly string[]) => {
   const { values, positionals } = parsed(args, { topic: text });
   const daemon = connect();
@@ -242,6 +261,12 @@ export const commands: Readonly<Record<string, Command>> = {
   "claim remove": { usage: "<claimId> --topic <id|slug>", run: removes("claims") },
   "evidence add": { usage: "--topic <id|slug> --from-json <file>", run: addEvidence },
   "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
+  "groups set": {
+    usage:
+      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths]}]>",
+    run: setGroups,
+  },
+  "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   phone: { usage: "", run: showCode },
   token: { usage: "", run: showToken },

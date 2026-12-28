@@ -2,13 +2,14 @@ import type { StartingPoints } from "@quintal/api/client/local";
 import type { Target } from "./features/topic/place.ts";
 import type { TopicView } from "./features/topic/views.ts";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit";
 
 export interface World {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly answerId: string;
   readonly topic: (topic: Topic, view: TopicView, target?: Target) => string;
   readonly proof: (topic: Topic, view: TopicView, target: Target) => string;
+  readonly organize: (order: "claims" | "related") => Promise<unknown>;
   readonly forget: () => Promise<void>;
 }
 
@@ -64,7 +65,28 @@ export const startingPoints = {
     group: review,
     label: "Changes",
     look: "Files under their claims, with what is left to review.",
-    open: async ({ topic }) => topic("seat", "changes"),
+    open: async ({ topic, organize }) => {
+      await organize("claims");
+      return topic("seat", "changes");
+    },
+  },
+  topic_not_grouped: {
+    group: review,
+    label: "Not grouped by change yet",
+    look: "By change before anybody asked. Group changes makes the groups.",
+    open: async ({ topic, organize }) => {
+      await organize("related");
+      return topic("seat", "changes");
+    },
+  },
+  topic_by_change: {
+    group: review,
+    label: "By change",
+    look: "Two changes and one other file. The shared limit comes first, and 14 desks that call it are folded.",
+    open: async ({ topic, organize }) => {
+      await organize("related");
+      return topic("limit", "changes");
+    },
   },
   topic_history: {
     group: review,

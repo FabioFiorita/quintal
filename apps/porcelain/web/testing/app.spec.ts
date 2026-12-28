@@ -267,3 +267,19 @@ test("each reviewed file brings the count down to zero, and it stays there", asy
   await page.reload();
   await page.getByText("6 of 6 reviewed").waitFor();
 });
+
+test("grouping by change folds what repeats, and one tick reviews the whole group", async () => {
+  const { page } = await openPage("/start/not_grouped");
+  await page.getByRole("button", { name: "Group changes" }).click();
+  await page.getByRole("region", { name: "Keep the seat while a payment retries" }).waitFor();
+  await page.goto("/start/by_change");
+  const desks = page.getByRole("region", { name: "Extract the rate limit" });
+  const desk = desks.getByRole("button", { name: "list-crew.ts" });
+  const fold = desks.getByRole("button", { name: "14 more with a similar edit" });
+  await fold.click();
+  await desk.waitFor();
+  await fold.click();
+  await desk.waitFor({ state: "detached" });
+  await desks.getByRole("checkbox", { name: "All reviewed" }).click();
+  await page.getByText("3 files left to review").waitFor();
+});

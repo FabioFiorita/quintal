@@ -27,7 +27,8 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Claims**: one is open at a time. A decision opens the next one without a decision and scrolls to its buttons.
   From the proof, a decision goes back to Claims.
 - **Evidence**: one recording at full width. Switching between Before and After while it plays keeps the time.
-- **Changes**: Mark reviewed on a file's diff goes to the next one.
+- **Changes**: Mark reviewed on a file's diff goes to the next one. By change folds files with a similar edit, the
+  circle on a group marks all of them, and `topic_not_grouped` starts before anybody pressed Group changes.
 - **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
 
 ## Tablet

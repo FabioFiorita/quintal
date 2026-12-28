@@ -187,6 +187,7 @@ describe("changing the worktree", () => {
       ["POST", "/commit", { message: "Not here" }],
       ["POST", "/discard", { paths: [notes.path] }],
       ["PUT", "/file", notes],
+      ["POST", "/changes/groups", {}],
     ] as const) {
       const refused = await change(method, path, body);
       expect(refused.status, path).toBe(409);

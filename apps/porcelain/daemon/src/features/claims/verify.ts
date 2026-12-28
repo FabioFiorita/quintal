@@ -2,6 +2,7 @@ import type { Claim, ClaimCheck, Topic } from "@porcelain/contracts";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
+import { joined } from "../../joined.ts";
 import { refreshHead } from "../topics/head.ts";
 import type { Checked } from "./checker.ts";
 import { checkCitations, type CheckedCitations } from "./citations.ts";
@@ -91,17 +92,8 @@ async function check(
   return { claim: checked, checkedBy: answer.checkedBy, problem: answer.problem };
 }
 
-const running = new WeakMap<DaemonContext["store"], Map<string, Promise<ClaimCheck>>>();
-
-export function verifyClaim(context: DaemonContext, topicId: string, claimId: string) {
-  const checks = running.get(context.store) ?? new Map<string, Promise<ClaimCheck>>();
-  running.set(context.store, checks);
-  const key = `${topicId} ${claimId}`;
-  const started =
-    checks.get(key) ?? check(context, topicId, claimId).finally(() => checks.delete(key));
-  checks.set(key, started);
-  return started;
-}
+export const verifyClaim = (context: DaemonContext, topicId: string, claimId: string) =>
+  joined(context.store, `check ${topicId} ${claimId}`, () => check(context, topicId, claimId));
 
 const checksAtOnce = 3;
 

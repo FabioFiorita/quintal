@@ -4,6 +4,8 @@ import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import { createCloud } from "./cloud.ts";
 
+const retryGroups = { groups: [{ title: "Try less often", core: ["src/retry.ts"] }] };
+
 function recordedCloud(status = 200) {
   const requests: { method: string; path: string; body: unknown }[] = [];
   const cloud = createCloud(
@@ -22,13 +24,14 @@ test("a local-only project never reaches the cloud, even when sync is called dir
   const { call, review } = testDaemon({ cloud });
   const { id } = await review(testRepository().root);
   await call("POST", `/topics/${id}/claims`, { claims: [limitClaim] });
+  await call("PUT", `/topics/${id}/changes/groups`, retryGroups);
   const refused = await call("POST", `/topics/${id}/sync`);
   expect(refused.status).toBe(403);
   expect(await refused.json()).toEqual({ error: "local_only_project" });
   expect(requests).toEqual([]);
 });
 
-test("a synced topic leaves without this machine's paths, agent or media", async () => {
+test("a synced topic leaves without this machine's paths, agent, media or groups", async () => {
   const { cloud, requests } = recordedCloud();
   const { call, review } = testDaemon({ cloud });
   const { root, write } = testRepository();
@@ -45,12 +48,14 @@ test("a synced topic leaves without this machine's paths, agent or media", async
       },
     ],
   });
+  await call("PUT", `/topics/${id}/changes/groups`, retryGroups);
   expect((await call("POST", `/topics/${id}/sync`)).status).toBe(200);
   const [sent] = requests;
   expect(sent).toMatchObject({ method: "POST", path: "https://cloud.test/api/synced-topics" });
   const snapshot: SyncedTopic = syncedTopicSchema.parse(sent?.body);
   expect(snapshot.metrics.map((metric) => metric.id)).toEqual(["speed"]);
   expect(JSON.stringify(sent?.body)).not.toContain(root);
+  expect(JSON.stringify(sent?.body)).not.toContain(retryGroups.groups[0]?.title);
 });
 
 function gate() {

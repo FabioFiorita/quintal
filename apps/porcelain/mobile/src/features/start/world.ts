@@ -11,7 +11,7 @@ const id = z.uuid();
 const worldSchema = z.object({
   token: z.string(),
   answerId: id,
-  topics: z.object({ seat: id, search: id, reminders: id, maps: id, legend: id }),
+  topics: z.object({ seat: id, search: id, reminders: id, maps: id, legend: id, limit: id }),
 });
 
 const linkTo = (path: string, view: string, target: Target) => {
@@ -21,7 +21,7 @@ const linkTo = (path: string, view: string, target: Target) => {
   return `${path}?${words.join("&")}`;
 };
 
-export async function openWorld(): Promise<Omit<World, "forget">> {
+export async function openWorld(): Promise<Omit<World, "forget" | "organize">> {
   const answer = await fetch(`${address}/start/world`);
   const { token, topics, answerId } = worldSchema.parse(await answer.json());
   await connectTo({ address, token });

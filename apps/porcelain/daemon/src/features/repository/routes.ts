@@ -11,8 +11,11 @@ import {
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
+  groupChangesSchema,
+  groupingSchema,
   repoFileSchema,
   reviewFilesSchema,
+  setChangeGroupsSchema,
   treeSchema,
   writeFileSchema,
 } from "@porcelain/contracts";
@@ -32,6 +35,7 @@ import {
   reviewFiles,
   treeOf,
 } from "./repository.ts";
+import { groupTopic, setGroups } from "./related.ts";
 
 const reading = errors(400, 401, 404, 409);
 const readingFile = errors(400, 401, 403, 404, 409, 413);
@@ -50,6 +54,24 @@ const review = createRoute({
     "Marks files as reviewed, or takes the mark back. A mark covers the change with that fingerprint, so a file that changes again waits for review.",
   request: { params: topicParams, body: jsonBody(reviewFilesSchema) },
   responses: { 204: { description: "Marked" }, ...errors(400, 401, 404) },
+});
+
+const setRelated = createRoute({
+  method: "put",
+  path: "/topics/{topicId}/changes/groups",
+  description:
+    "Replaces the groups that say what the change does. Git decides which files exist: one it doesn't list is ignored, and one no group names is still shown.",
+  request: { params: topicParams, body: jsonBody(setChangeGroupsSchema) },
+  responses: { ...answer("What each group holds", groupingSchema), ...reading },
+});
+
+const group = createRoute({
+  method: "post",
+  path: "/topics/{topicId}/changes/groups",
+  description:
+    "Asks a fresh agent that can only read to group the files by what the change does. Groups made for the same commits are kept.",
+  request: { params: topicParams, body: jsonBody(groupChangesSchema) },
+  responses: { ...answer("What each group holds", groupingSchema), ...reading },
 });
 
 const diff = createRoute({
@@ -154,6 +176,15 @@ export const repositoryRoutes = daemonRoutes()
   .openapi(review, (context) => {
     reviewFiles(context.env, context.req.valid("param").topicId, context.req.valid("json"));
     return context.body(null, 204);
+  })
+  .openapi(setRelated, async (context) => {
+    const { topicId } = context.req.valid("param");
+    return context.json(await setGroups(context.env, topicId, context.req.valid("json")), 200);
+  })
+  .openapi(group, async (context) => {
+    const { topicId } = context.req.valid("param");
+    const { again } = context.req.valid("json");
+    return context.json(await groupTopic(context.env, topicId, again), 200);
   })
   .openapi(diff, async (context) => {
     const { topicId } = context.req.valid("param");

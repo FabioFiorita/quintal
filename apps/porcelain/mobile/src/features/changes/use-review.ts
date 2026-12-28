@@ -1,20 +1,47 @@
-import { arrange, nextToReview, useChanges, useReviewFiles } from "@porcelain/client";
+import {
+  arrange,
+  drawn,
+  nextToReview,
+  useChanges,
+  useReviewFiles,
+  useUnfolded,
+  type shownFiles,
+} from "@porcelain/client";
 import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
+import { changesOrder, useChangesOrder } from "../../kept.ts";
 
-export function useReview(topicId: string, scope: ChangeScope) {
+export function useReview(topicId: string, scope: ChangeScope, open?: string) {
   const query = useChanges(topicId, scope);
   const review = useReviewFiles(topicId, scope);
+  const order = useChangesOrder() ?? "claims";
+  const { unfolded, fold } = useUnfolded();
   const all = query.data?.files ?? [];
-  const groupsShown = (shown: "all" | "left") =>
-    query.data ? arrange(query.data, { order: "claims", shown, find: "", open: undefined }) : [];
-  const inOrder = groupsShown("all").flatMap(({ files }) => files);
+  const waits = order === "related" && query.data?.related === null;
+  const groupsShown = (shown: (typeof shownFiles)[number]) =>
+    query.data
+      ? arrange(query.data, {
+          order: waits ? "folders" : order,
+          shown,
+          find: "",
+          open,
+          unfolded,
+        })
+      : [];
+  const groups = groupsShown("all");
   return {
     query,
     all,
     left: all.filter(({ reviewed }) => !reviewed).length,
+    order,
+    organize: (next: typeof order) => void changesOrder.save(next),
     groupsShown,
+    fold,
+    relatedTitle:
+      order === "related" && !waits
+        ? groups.find(({ files }) => files.some(({ path }) => path === open))?.title
+        : undefined,
     problem: review.error,
-    nextAfter: (path: string) => nextToReview(inOrder, path),
+    nextAfter: (path: string) => nextToReview(drawn(groups), path),
     mark: (files: readonly ChangedFile[], reviewed: boolean) =>
       review.mutate({
         files: files.map(({ path, fingerprint }) => ({ path, fingerprint })),
@@ -22,3 +49,5 @@ export function useReview(topicId: string, scope: ChangeScope) {
       }),
   };
 }
+
+export type Review = ReturnType<typeof useReview>;

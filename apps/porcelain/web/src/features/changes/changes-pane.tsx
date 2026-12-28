@@ -1,11 +1,5 @@
 import { type FileGroup } from "@porcelain/client";
-import {
-  type ChangedFile,
-  type Claim,
-  folderOf,
-  nameOf,
-  type TopicDetail,
-} from "@porcelain/contracts";
+import { type ChangedFile, type Claim, folderOf, type TopicDetail } from "@porcelain/contracts";
 import { Input } from "@quintal/ui/shadcn/input";
 import { useCounts } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
@@ -18,9 +12,10 @@ import { KeyHint } from "@/ui/key-hint.tsx";
 import { LongList } from "@/ui/long-list.tsx";
 import { Meter } from "@/ui/meter.tsx";
 import { Notice, Quiet } from "@/ui/notice.tsx";
-import { Row } from "@/ui/row.tsx";
 import { Segments } from "@/ui/segments.tsx";
 import { StatusMark } from "@/ui/status-mark.tsx";
+import { FileLine } from "./file-line.tsx";
+import { RelatedGroups } from "./related-groups.tsx";
 import { useReview } from "./use-review.ts";
 
 export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
@@ -60,6 +55,7 @@ export function ChangesPane({ detail: { claims } }: { detail: TopicDetail }) {
           value={review.order}
           onChange={review.setOrder}
           options={[
+            { value: "related", label: t("changes.organize.related") },
             { value: "claims", label: t("changes.organize.claims") },
             { value: "folders", label: t("changes.organize.folders") },
           ]}
@@ -145,9 +141,9 @@ type Line =
 
 function Files({ review, claims }: { review: Review; claims: readonly Claim[] }) {
   const { t } = useLanguage();
-  const { groups, files, open, shown } = review;
+  const { groups, open, order, shown } = review;
   const { place } = usePlace();
-  if (files.length === 0) {
+  if (groups.length === 0) {
     const allDone = shown === "left" && !place.find;
     return (
       <Quiet title={t(allDone ? "changes.allReviewed" : "files.notFound")}>
@@ -155,6 +151,7 @@ function Files({ review, claims }: { review: Review; claims: readonly Claim[] })
       </Quiet>
     );
   }
+  if (order === "related") return <RelatedGroups review={review} />;
   const lines = groups.flatMap((group): Line[] => [
     { kind: "group", group },
     ...group.files.map((file) => ({ kind: "file" as const, group, file })),
@@ -220,47 +217,6 @@ function GroupLine({
       <span className="shrink-0 text-xs leading-5 text-muted-foreground tabular-nums">
         {waiting.length > 0 ? counts.leftHere(waiting.length) : t("changes.reviewed")}
       </span>
-    </div>
-  );
-}
-
-function FileLine({
-  file,
-  folder,
-  selected,
-  onOpen,
-  onMark,
-}: {
-  file: ChangedFile;
-  folder: string;
-  selected: boolean;
-  onOpen: (file: ChangedFile) => void;
-  onMark: Review["mark"];
-}) {
-  const { t } = useLanguage();
-  const { path, status, reviewed } = file;
-  return (
-    <div className="relative flex h-full items-center">
-      <CheckMark
-        label={t("changes.reviewed.file", { path })}
-        checked={reviewed}
-        onChange={(next) => onMark([file], next)}
-        className="absolute left-3"
-      />
-      <Row
-        selected={selected}
-        onClick={() => onOpen(file)}
-        className="h-full items-center gap-2.5 py-0 pl-10"
-      >
-        <span className={reviewed ? "shrink-0 text-muted-foreground" : "shrink-0"}>
-          {nameOf(path)}
-        </span>
-        <span className="flex-1 truncate text-xs text-muted-foreground">{folder}</span>
-        {status === "modified" ? null : (
-          <span className="shrink-0 text-xs text-muted-foreground">{t(`changes.${status}`)}</span>
-        )}
-        <LineCounts {...file} />
-      </Row>
     </div>
   );
 }

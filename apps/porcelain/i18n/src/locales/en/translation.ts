@@ -47,6 +47,21 @@ export default {
   "changes.allReviewed": "Every file is reviewed",
   "changes.allReviewed.body": "A file comes back here if it changes again.",
   "changes.deleted": "Deleted",
+  "changes.group": "Group changes",
+  "changes.group.again": "Group again",
+  "changes.group.body":
+    "Claude Code or Codex on your machine reads the diff and puts the files of one change together. Git still decides which files are listed.",
+  "changes.group.builder": "Grouped by the agent that built it",
+  "changes.group.by": "Grouped by {{name}}",
+  "changes.group.failed":
+    "The files weren't grouped. Check that Claude Code or Codex is signed in on your machine, then try again.",
+  "changes.group.first": "Read first",
+  "changes.group.other": "Other changes",
+  "changes.group.other.body": "No group explains these files.",
+  "changes.group.similar": "{{number}} more with a similar edit",
+  "changes.group.stale": "There are new commits since these groups were made.",
+  "changes.group.title": "Review {{files}} one change at a time",
+  "changes.group.working": "Reading the diff. A large one can take a few minutes.",
   "changes.keys.review": "reviewed",
   "changes.left": "{{number}} left",
   "changes.mark": "Mark reviewed",
@@ -57,6 +72,7 @@ export default {
   "changes.organize": "Organize the diff",
   "changes.organize.claims": "By claim",
   "changes.organize.folders": "By folder",
+  "changes.organize.related": "By change",
   "changes.previous": "Previous file",
   "changes.progress": "{{done}} of {{total}} reviewed",
   "changes.renamed": "Renamed",
@@ -212,10 +228,10 @@ export default {
     "The worktree has another branch checked out, so nothing was done. Switch it back to this topic's branch first.",
   "faq.cost": "What does it cost?",
   "faq.cost.answer":
-    "Porcelain has no subscription. Checks and answers count toward the plan you already have for Claude Code or Codex.",
+    "Porcelain has no subscription. Checks, answers and groups count toward the plan you already have for Claude Code or Codex.",
   "faq.leaves": "Does my code leave my computer?",
   "faq.leaves.answer":
-    "It doesn't go to Porcelain. Checking a claim or asking about the history runs your own Claude Code or Codex, which sends what it reads to its own service, as it always does. The privacy policy has the details.",
+    "It doesn't go to Porcelain. Checking a claim, asking about the history or grouping changes runs your own Claude Code or Codex, which sends what it reads to its own service, as it always does. The privacy policy has the details.",
   "faq.same": "Does the agent that wrote the code check itself?",
   "faq.same.answer":
     "No. Each check starts a new agent that can only read, and Git confirms the lines it cites.",
@@ -375,7 +391,7 @@ export default {
   "privacy.machine.1":
     "Your repositories, claims, pages, evidence, questions and decisions are kept on your own computer. Porcelain has no statistics and no ads, and it doesn't tell me that you use it.",
   "privacy.machine.2":
-    "Checking a claim or asking about the history runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
+    "Checking a claim, asking about the history or grouping changes runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
   "privacy.machine.title": "What stays on your computer",
   "privacy.rights.1":
     "Everything Porcelain keeps is in one folder on your computer, called .porcelain-v2. Delete it and all of it is gone.",
@@ -395,6 +411,7 @@ export default {
   "proof.answer": "Cited by the answer to",
   "proof.change": "Changed in",
   "proof.change.claim": "Changed for the claim",
+  "proof.change.related": "Part of",
   "proof.claim": "Proof of the claim",
   "proof.commit": "This commit",
   "proof.evidence": "Evidence",
@@ -485,7 +502,7 @@ export default {
   "sync.copyNow": "Copy this topic now",
   "sync.local": "Local only",
   "sync.local.body":
-    "Code, claims and pages never go to Porcelain's cloud. Checking a claim or asking history uses the AI tool set up on {{machine}}, Claude Code or Codex, which reads the code and sends it to its own service as usual.",
+    "Code, claims and pages never go to Porcelain's cloud. Checking a claim, asking history or grouping changes uses the AI tool set up on {{machine}}, Claude Code or Codex, which reads the code and sends it to its own service as usual.",
   "sync.noAccount":
     "This machine isn't signed in to a Porcelain account yet, so nothing is copied for now.",
   "sync.removing": "Deleting its copies from Porcelain's cloud",

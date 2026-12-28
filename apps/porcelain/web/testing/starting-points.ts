@@ -1,12 +1,13 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend";
+type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit";
 
 export interface Ready {
   readonly answerId: string;
   readonly projectId: string;
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
+  readonly organize: (order: "claims" | "related") => void;
 }
 
 const review = "Review";
@@ -91,6 +92,24 @@ export const startingPoints = {
     label: "Changes",
     look: "The diff, grouped by claim.",
     open: async ({ at }) => at("seat", "changes?path=src/checkout/checkout.ts"),
+  },
+  not_grouped: {
+    group: code,
+    label: "Not grouped by change yet",
+    look: "By change before anybody asked. Group changes makes the groups.",
+    open: async ({ at, organize }) => {
+      organize("related");
+      return at("seat", "changes");
+    },
+  },
+  by_change: {
+    group: code,
+    label: "By change",
+    look: "Two changes and one other file. The shared limit comes first, and 14 desks that call it are folded.",
+    open: async ({ at, organize }) => {
+      organize("related");
+      return at("limit", "changes?path=src/common/limit.ts");
+    },
   },
   files: {
     group: code,

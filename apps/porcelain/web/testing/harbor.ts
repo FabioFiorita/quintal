@@ -285,6 +285,112 @@ export const reminderCommits: readonly Commit[] = [
   },
 ];
 
+const desks = ["cabins", "crew", "departures", "invoices", "lost-luggage", "passengers", "piers"];
+const verbs = ["list", "change"];
+
+const routes = (write: (name: string, most: number) => string) =>
+  Object.fromEntries(
+    desks.flatMap((desk, index) =>
+      verbs.map((verb) => [`src/routes/${verb}-${desk}.ts`, write(`${verb}-${desk}`, 20 + index)]),
+    ),
+  );
+
+const routeBefore = (name: string, most: number) => `import { counter } from "../counter.ts";
+import { answer } from "../answer.ts";
+
+export async function handle(request: Request) {
+  const used = await counter.add("${name}", request);
+  if (used > ${most}) return new Response("Too many", { status: 429 });
+  return answer("${name}", request);
+}
+`;
+
+const routeAfter = (name: string, most: number) => `import { limit } from "../common/limit.ts";
+import { answer } from "../answer.ts";
+
+export async function handle(request: Request) {
+  const blocked = await limit("${name}", request, ${most});
+  if (blocked) return blocked;
+  return answer("${name}", request);
+}
+`;
+
+const limit = `import { counter } from "../counter.ts";
+
+const retryAfterSeconds = 60;
+
+export async function limit(route: string, request: Request, most: number) {
+  const used = await counter.add(route, request);
+  if (used <= most) return undefined;
+  return new Response("Too many", {
+    status: 429,
+    headers: { "retry-after": String(retryAfterSeconds) },
+  });
+}
+`;
+
+const limitTest = `import { expect, test } from "vitest";
+import { limit } from "../src/common/limit.ts";
+import { request } from "./harness.ts";
+
+test("a blocked request says when to try again", async () => {
+  const blocked = await limit("list-piers", request, 0);
+  expect(blocked?.headers.get("retry-after")).toBe("60");
+});
+`;
+
+const answerBefore = `export async function answer(route: string, request: Request) {
+  console.log("Answered", route);
+  return Response.json({ route, url: request.url });
+}
+`;
+
+const answerAfter = `import { log } from "./common/log.ts";
+
+export async function answer(route: string, request: Request) {
+  log("route.answered", { route });
+  return Response.json({ route, url: request.url });
+}
+`;
+
+const log = `export function log(event: string, fields: Record<string, unknown>) {
+  console.log(JSON.stringify({ event, at: new Date().toISOString(), ...fields }));
+}
+`;
+
+export const deskCommits: readonly Commit[] = [
+  {
+    message: "Answer the ticket desks",
+    files: {
+      ...routes(routeBefore),
+      "src/answer.ts": answerBefore,
+      "src/counter.ts":
+        "const counts = new Map<string, number>();\n\nexport const counter = {\n  add: async (route: string, _request: Request) => {\n    const next = (counts.get(route) ?? 0) + 1;\n    counts.set(route, next);\n    return next;\n  },\n};\n",
+    },
+  },
+];
+
+export const limitCommits: readonly Commit[] = [
+  {
+    message:
+      "Share one rate limit between the desks\n\nEach desk counted requests by itself, and none said when to try again.",
+    files: {
+      ...routes(routeAfter),
+      "src/common/limit.ts": limit,
+      "test/limit.test.ts": limitTest,
+    },
+  },
+  {
+    message: "Log each answer as one line of JSON",
+    files: {
+      "src/answer.ts": answerAfter,
+      "src/common/log.ts": log,
+      "package.json":
+        '{ "name": "harbor-tickets", "private": true, "type": "module", "engines": { "node": "24" } }\n',
+    },
+  },
+];
+
 export const mapsMain: readonly Commit[] = [
   {
     message: "Draw a walking map on paper",

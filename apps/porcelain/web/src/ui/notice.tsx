@@ -26,10 +26,19 @@ export function Notice({
   );
 }
 
-export function Quiet({ title, children }: { title: string; children?: ReactNode }) {
+export function Quiet({
+  picture,
+  title,
+  children,
+}: {
+  picture?: ReactNode;
+  title: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="m-auto flex max-w-sm flex-col items-center gap-3 px-6 py-12 text-center">
-      <p className="font-heading text-xl font-semibold">{title}</p>
+      {picture}
+      <p className="font-heading text-xl font-semibold text-balance">{title}</p>
       {children}
     </div>
   );

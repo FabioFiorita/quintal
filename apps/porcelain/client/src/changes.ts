@@ -130,6 +130,17 @@ export const useReviewFiles = change((client, topicId: string, scope: ChangeScop
     ),
 }));
 
+const grouping = (topicId: string) => ["group", topicId] as const;
+
+export const useGroupChanges = change((client, topicId: string) => ({
+  mutationKey: grouping(topicId),
+  mutationFn: (again: boolean) => client.groupChanges(topicId, again),
+  onSettled: refresh([...keys.topic(topicId), "changes"]),
+}));
+
+export const useIsGrouping = (topicId: string) =>
+  useIsMutating({ mutationKey: grouping(topicId) }) > 0;
+
 export type Verdict = Omit<Decide, "headSha">;
 
 export const useDecide = change((client, topicId: string, headSha: string) => ({

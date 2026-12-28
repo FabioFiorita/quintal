@@ -15,7 +15,7 @@ and the decisions go back to the agent that built the change.
   [daemon](daemon/src/features/sync/sync.ts) refuses before it opens a connection, and the server's contract
   refuses again. Every new way to send data there goes through that same check, with a test. Going back to
   `local_only` first deletes the server's copies: until the server confirms it, the project stays `synced` and says so.
-  Checking a claim and asking history run the person's own Claude Code or Codex in every project, local only
+  Checking a claim, asking history and grouping changes run the person's own Claude Code or Codex in every project, local only
   included, and the app's words say so.
 - There are no subscriptions and no analytics.
 - **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
@@ -33,6 +33,9 @@ and the decisions go back to the agent that built the change.
 - **The [phone and tablet app](mobile/src/app/_layout.tsx) reads and decides.** It keeps one machine's address and
   token in the device's keychain, and both leave the device only to reach that machine. The daemon's `phone`
   command draws the code to scan. It has no editor and no Git commands: those stay on the web.
+- **By change, in Changes, says what the files are for.** The builder sends the groups with the
+  [CLI](daemon/src/cli/commands.ts)'s `groups set`, or the person asks for them with **Group changes**. They are kept
+  for one pair of base and head commits, and later commits mark them as older. Nothing groups files by itself.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
@@ -81,11 +84,15 @@ and the decisions go back to the agent that built the change.
 - An approval covers the code the person saw. A commit to a cited file marks it `outdated`, and it is never sent
   until it is given again.
 - A reviewed file is marked with the fingerprint Git gives its text, so it waits again when the text changes and
-  stays reviewed when the same text is committed. The marks never leave the machine.
+  stays reviewed when the same text is committed. The marks and the groups never leave the machine.
 - The [list of nearby repositories](daemon/src/features/projects/nearby.ts) names every repository in the person's
   home folder. A test world points `machine.home` at its own folder, so no real name reaches a screenshot.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
+- Git alone says which files changed. [related.ts](daemon/src/features/repository/related.ts) drops every path that Git
+  doesn't list, keeps each file in one group and shows the rest under Other changes. A big change reaches the agent as
+  a [numbered list](daemon/src/features/repository/edits.ts) with a fixed limit, where files with the same edit share
+  a number, and the agent answers with numbers.
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,
   never by the one that built the change.
 - Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn, and in

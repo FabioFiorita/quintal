@@ -1,10 +1,12 @@
 import {
   arrange,
+  drawn,
   nextToReview,
   orders,
   shownFiles,
   useChanges,
   useReviewFiles,
+  useUnfolded,
 } from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
@@ -17,15 +19,24 @@ export function useReview() {
   const scope = place.scope ?? "topic";
   const [order, setOrder] = useKept("porcelain.changes", orders);
   const [shown, setShown] = useKept("porcelain.changes.shown", shownFiles);
+  const { unfolded, fold } = useUnfolded();
   const query = useChanges(topicId, scope);
   const review = useReviewFiles(topicId, scope);
   const all = query.data?.files ?? [];
+  const waits = order === "related" && query.data?.related === null;
   const groups = query.data
-    ? arrange(query.data, { order, shown, find: place.find ?? "", open: place.path })
+    ? arrange(query.data, {
+        order: waits ? "folders" : order,
+        shown,
+        find: place.find ?? "",
+        open: place.path,
+        unfolded,
+      })
     : [];
-  const files = groups.flatMap((group) => group.files);
+  const files = drawn(groups);
   const open =
-    all.find(({ path }) => path === place.path) ?? (wide || place.proof ? files[0] : undefined);
+    all.find(({ path }) => path === place.path) ??
+    (wide || place.proof ? (files[0] ?? groups[0]?.files[0]) : undefined);
   const left = all.filter(({ reviewed }) => !reviewed).length;
   const at = files.findIndex(({ path }) => path === open?.path);
 
@@ -46,8 +57,13 @@ export function useReview() {
     shown,
     setShown,
     groups,
+    fold,
     files,
     open,
+    relatedTitle:
+      order === "related" && !waits
+        ? groups.find((group) => group.files.some(({ path }) => path === open?.path))?.title
+        : undefined,
     left,
     problem: review.error,
     mark,

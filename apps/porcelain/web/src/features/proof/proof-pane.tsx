@@ -114,14 +114,19 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
   if (!file) return <Quiet title={t("changes.none")} />;
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
+  const related = review.relatedTitle;
   return (
     <Shell
       banner={
-        <Banner
-          why={claim ? t("proof.change.claim") : t("proof.change")}
-          title={claim?.title ?? group?.title ?? file.path}
-          mark={claim?.status}
-        />
+        related ? (
+          <Banner why={t("proof.change.related")} title={related} />
+        ) : (
+          <Banner
+            why={claim ? t("proof.change.claim") : t("proof.change")}
+            title={claim?.title ?? group?.title ?? file.path}
+            mark={claim?.status}
+          />
+        )
       }
     >
       <div className="flex h-full flex-col">

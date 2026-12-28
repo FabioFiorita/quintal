@@ -210,6 +210,26 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     });
   };
 
+  const related: Changes["related"] = {
+    groups: [
+      {
+        title: t("sample.remembers"),
+        summary: t("sample.remembers.statement"),
+        core: ["src/refunds/refund.ts", "src/orders.ts"],
+        repeats: ["test/refund.test.ts"],
+      },
+      {
+        title: t("sample.explains"),
+        summary: t("sample.explains.statement"),
+        core: ["src/refunds/refund-button.ts"],
+        repeats: [],
+      },
+    ],
+    other: [],
+    madeBy: null,
+    current: true,
+  };
+
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [project] }),
@@ -294,7 +314,9 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
           ? []
           : files.map(({ file }) => ({ ...file, reviewed: reviewed.has(file.path) })),
       groups: groups(),
+      related,
     }),
+    groupChanges: async () => ({ groups: [], other: [], ignored: [], problem: null }),
     reviewFiles: async (_topicId, { files: marked, reviewed: isReviewed }) => {
       for (const { path } of marked) {
         if (isReviewed) reviewed.add(path);

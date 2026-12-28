@@ -172,7 +172,57 @@ const tideAnswer = (prompt: string) => ({
   ],
 });
 
+const groupsOf: readonly (readonly [string, string, RegExp, RegExp?])[] = [
+  [
+    "Extract the rate limit into common/limit.ts and call it from every desk",
+    "A blocked request now says when to try again. Each desk keeps its own number.",
+    /common\/limit\.ts|limit\.test/,
+    /routes\//,
+  ],
+  [
+    "Log each answer as one line of JSON",
+    "The route used to be part of a sentence that nothing could search.",
+    /common\/log\.ts|src\/answer/,
+  ],
+  [
+    "Keep the seat while a payment retries",
+    "Checkout holds the seat again before it charges, and a failed payment no longer releases it.",
+    /hold\.ts|checkout\.ts/,
+    /checkout\.test/,
+  ],
+  [
+    "Retry only what a second attempt can fix",
+    "Three attempts with one key for the order. A declined card ends the loop.",
+    /retry\.ts/,
+  ],
+  [
+    "Say what to do next when a payment fails",
+    "One sentence for each reason, and each one says the seat is safe.",
+    /messages\.ts/,
+  ],
+];
+
+function groupsIn(prompt: string) {
+  let folder = "";
+  const listed = prompt.split("\n").flatMap((line) => {
+    if (/^\S+\/$/.test(line)) folder = line;
+    const [, number = "", name = ""] = /^(\d+)\. (.+)/.exec(line) ?? [];
+    return number ? [{ number, path: name.includes("such as") ? name : folder + name }] : [];
+  });
+  const numbers = (wanted: RegExp | undefined) =>
+    listed.flatMap(({ number, path }) => (wanted?.test(path) ? [number] : [])).join(", ");
+  return {
+    groups: groupsOf.map(([title, summary, core, repeats]) => ({
+      title,
+      summary,
+      core: numbers(core),
+      repeats: numbers(repeats),
+    })),
+  };
+}
+
 function answerFor(prompt: string) {
+  if (prompt.startsWith("Group the files")) return groupsIn(prompt);
   const claim = every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
   if (claim) return claim;
   if (!prompt.startsWith("Answer a question")) return undefined;

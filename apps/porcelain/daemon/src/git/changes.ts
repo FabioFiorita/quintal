@@ -5,6 +5,7 @@ import {
   type FileChange,
   type FileDiff,
 } from "@porcelain/contracts";
+import { filesIn } from "@porcelain/contracts/rules";
 import { DaemonError } from "../errors.ts";
 import { bytesAt, bytesIn, fingerprintOnDisk, isBinary } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
@@ -229,4 +230,25 @@ export async function fileDiff(range: ChangeRange, path: string): Promise<FileDi
     if (!(error instanceof DaemonError) || error.code !== "file_too_large") throw error;
     return { file, patch: "", before: null, after: null, tooLarge: true };
   }
+}
+
+const newName = /^(?:\+\+\+ b|--- a)\/(.+?)\t?$/gm;
+
+export async function editedLines(range: ChangeRange) {
+  const patch = await git(range.workspace.root, [
+    "diff",
+    "--unified=0",
+    ...diffOptions,
+    ...endsOf(range),
+    "--",
+  ]);
+  return new Map(
+    filesIn(patch).flatMap((source) => {
+      const start = source.indexOf("\n@@");
+      const path = [...source.slice(0, start).matchAll(newName)].at(-1)?.[1];
+      if (start < 0 || path === undefined) return [];
+      const lines = source.slice(start).split("\n");
+      return [[path, lines.filter((line) => /^[+-]\s*\S/.test(line))] as const];
+    }),
+  );
 }

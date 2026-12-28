@@ -37,6 +37,7 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     left: (number: number) =>
       number === 1 ? t("count.left.one") : t("count.left.many", { number: format(number) }),
     leftHere: (number: number) => t("changes.left", { number: format(number) }),
+    similar: (number: number) => t("changes.group.similar", { number: format(number) }),
     decisions: (number: number) =>
       number === 1
         ? t("count.decisions.one")

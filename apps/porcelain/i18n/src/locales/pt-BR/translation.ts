@@ -49,6 +49,21 @@ export default {
   "changes.allReviewed": "Todos os arquivos foram revisados",
   "changes.allReviewed.body": "Um arquivo volta para cá se mudar de novo.",
   "changes.deleted": "Apagado",
+  "changes.group": "Agrupar mudanças",
+  "changes.group.again": "Agrupar de novo",
+  "changes.group.body":
+    "O Claude Code ou o Codex na sua máquina lê o diff e junta os arquivos da mesma mudança. O Git continua decidindo quais arquivos aparecem.",
+  "changes.group.builder": "Agrupado pelo agente que fez a mudança",
+  "changes.group.by": "Agrupado pelo {{name}}",
+  "changes.group.failed":
+    "Os arquivos não foram agrupados. Veja se o Claude Code ou o Codex está conectado na sua máquina e tente de novo.",
+  "changes.group.first": "Leia primeiro",
+  "changes.group.other": "Outras mudanças",
+  "changes.group.other.body": "Nenhum grupo explica estes arquivos.",
+  "changes.group.similar": "Mais {{number}} com uma edição parecida",
+  "changes.group.stale": "Há commits novos desde que estes grupos foram feitos.",
+  "changes.group.title": "Revise {{files}}, uma mudança por vez",
+  "changes.group.working": "Lendo o diff. Um diff grande pode levar alguns minutos.",
   "changes.keys.review": "revisado",
   "changes.left": "{{number}} a revisar",
   "changes.mark": "Marcar como revisado",
@@ -59,6 +74,7 @@ export default {
   "changes.organize": "Organizar o diff",
   "changes.organize.claims": "Afirmação",
   "changes.organize.folders": "Pasta",
+  "changes.organize.related": "Mudança",
   "changes.previous": "Arquivo anterior",
   "changes.progress": "{{done}} de {{total}} revisados",
   "changes.renamed": "Renomeado",
@@ -216,10 +232,10 @@ export default {
     "A worktree está com outra branch aberta, então nada foi feito. Volte para a branch deste tópico primeiro.",
   "faq.cost": "Quanto custa?",
   "faq.cost.answer":
-    "O Porcelain não tem assinatura. Conferências e respostas contam no plano que você já tem do Claude Code ou do Codex.",
+    "O Porcelain não tem assinatura. Conferências, respostas e grupos contam no plano que você já tem do Claude Code ou do Codex.",
   "faq.leaves": "Meu código sai do meu computador?",
   "faq.leaves.answer":
-    "Para o Porcelain, não. Conferir uma afirmação ou perguntar ao histórico usa o seu próprio Claude Code ou Codex, que envia o que lê para o serviço dele, como sempre faz. A política de privacidade explica os detalhes.",
+    "Para o Porcelain, não. Conferir uma afirmação, perguntar ao histórico ou agrupar mudanças usa o seu próprio Claude Code ou Codex, que envia o que lê para o serviço dele, como sempre faz. A política de privacidade explica os detalhes.",
   "faq.same": "O agente que escreveu o código confere a si mesmo?",
   "faq.same.answer":
     "Não. Cada conferência começa com um agente novo que só pode ler, e o Git confirma as linhas que ele cita.",
@@ -382,7 +398,7 @@ export default {
   "privacy.machine.1":
     "Seus repositórios, afirmações, páginas, evidências, perguntas e decisões ficam no seu próprio computador. O Porcelain não tem estatísticas nem anúncios, e não me avisa que você o usa.",
   "privacy.machine.2":
-    "Conferir uma afirmação ou perguntar ao histórico usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
+    "Conferir uma afirmação, perguntar ao histórico ou agrupar mudanças usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
   "privacy.machine.title": "O que fica no seu computador",
   "privacy.rights.1":
     "Tudo o que o Porcelain guarda está em uma pasta no seu computador, chamada .porcelain-v2. Apague a pasta e tudo some.",
@@ -403,6 +419,7 @@ export default {
   "proof.answer": "Citado na resposta a",
   "proof.change": "Mudou em",
   "proof.change.claim": "Mudou pela afirmação",
+  "proof.change.related": "Parte de",
   "proof.claim": "Prova da afirmação",
   "proof.commit": "Este commit",
   "proof.evidence": "Evidência",
@@ -493,7 +510,7 @@ export default {
   "sync.copyNow": "Copiar este tópico agora",
   "sync.local": "Só local",
   "sync.local.body":
-    "Código, afirmações e páginas nunca vão para a nuvem do Porcelain. Conferir uma afirmação ou perguntar ao histórico usa a ferramenta de IA configurada em {{machine}}, o Claude Code ou o Codex, que lê o código e o envia para o serviço dela, como de costume.",
+    "Código, afirmações e páginas nunca vão para a nuvem do Porcelain. Conferir uma afirmação, perguntar ao histórico ou agrupar mudanças usa a ferramenta de IA configurada em {{machine}}, o Claude Code ou o Codex, que lê o código e o envia para o serviço dela, como de costume.",
   "sync.noAccount":
     "Esta máquina ainda não entrou em uma conta do Porcelain, então nada é copiado por enquanto.",
   "sync.removing": "Apagando as cópias da nuvem do Porcelain",

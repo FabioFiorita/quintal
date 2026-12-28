@@ -6,6 +6,7 @@ import {
   evidenceSchema,
   explainerSchema,
   historyAnswerSchema,
+  madeGroupsSchema,
   projectSchema,
   reviewMarkSchema,
   topicSchema,
@@ -15,6 +16,7 @@ import {
   type Explainer,
   type HistoryAnswer,
   type LiveEvent,
+  type MadeGroups,
   type Project,
   type ReviewMark,
   type Topic,
@@ -192,6 +194,7 @@ export function openStore(
     evidence: part<Evidence>("evidence", evidenceSchema),
     history: part<HistoryAnswer>("history", historyAnswerSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
+    madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),
   };

@@ -1,6 +1,12 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, longTextSchema, repoFileSchema } from "../shared.ts";
-import { changeScopes, fileStatuses } from "../values.pure.ts";
+import {
+  commitShaSchema,
+  keySchema,
+  longTextSchema,
+  nameSchema,
+  repoFileSchema,
+} from "../shared.ts";
+import { changeScopes, checkerProblems, checkers, fileStatuses } from "../values.pure.ts";
 
 const fileChangeSchema = z.object({
   path: repoFileSchema,
@@ -25,6 +31,36 @@ const changeGroupSchema = z.object({
   paths: z.array(repoFileSchema),
 });
 
+const pathsSchema = z.array(repoFileSchema).max(20_000).default([]);
+
+const relatedFilesSchema = z.object({
+  title: nameSchema.describe("What the change does, such as Extract the rate limit."),
+  summary: z.string().trim().max(500).default(""),
+  core: pathsSchema.describe("The files to read first, where the change itself is."),
+  repeats: pathsSchema.describe("The files that only repeat a similar edit."),
+});
+
+export const setChangeGroupsSchema = z.object({
+  groups: z.array(relatedFilesSchema).min(1).max(200),
+});
+
+export const madeGroupsSchema = setChangeGroupsSchema.extend({
+  baseSha: commitShaSchema,
+  headSha: commitShaSchema,
+  madeBy: z.enum(checkers).nullable().describe("Null when the builder sent them."),
+});
+
+export const groupChangesSchema = z.object({
+  again: z.boolean().default(false).describe("Replaces groups that are already up to date."),
+});
+
+export const groupingSchema = z.object({
+  groups: z.array(z.object({ title: z.string(), files: z.int().min(0) })),
+  other: z.array(repoFileSchema).describe("Changed files that no group names."),
+  ignored: z.array(z.string()).describe("Named files that Git doesn't list as changed."),
+  problem: z.enum(checkerProblems).nullable(),
+});
+
 export const changeScopeSchema = z
   .enum(changeScopes)
   .default("topic")
@@ -36,6 +72,16 @@ export const changesSchema = z.object({
   headSha: commitShaSchema,
   files: z.array(changedFileSchema),
   groups: z.array(changeGroupSchema),
+  related: z
+    .object({
+      groups: z.array(relatedFilesSchema),
+      other: z.array(repoFileSchema).describe("Every changed file that no group has."),
+      madeBy: madeGroupsSchema.shape.madeBy,
+      current: z.boolean().describe("False once the topic has other commits than the groups."),
+    })
+    .nullable()
+    .default(null)
+    .describe("The same files, grouped by what the change does. Null until somebody groups them."),
 });
 
 export const reviewFilesSchema = z.object({
@@ -117,6 +163,10 @@ export const discardedSchema = gitActionSchema.extend({
 export type FileChange = z.infer<typeof fileChangeSchema>;
 export type ChangedFile = z.infer<typeof changedFileSchema>;
 export type ChangeGroup = z.infer<typeof changeGroupSchema>;
+export type RelatedFiles = z.infer<typeof relatedFilesSchema>;
+export type SetChangeGroups = z.infer<typeof setChangeGroupsSchema>;
+export type MadeGroups = z.infer<typeof madeGroupsSchema>;
+export type Grouping = z.infer<typeof groupingSchema>;
 export type ChangeScope = z.infer<typeof changeScopeSchema>;
 export type Changes = z.infer<typeof changesSchema>;
 export type ReviewFiles = z.infer<typeof reviewFilesSchema>;

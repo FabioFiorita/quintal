@@ -7,6 +7,7 @@ import { commitDetail, commitLog } from "../../git/log.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
 import { lastKnownHead, refreshHead } from "../topics/head.ts";
 import { groupChanges } from "./groups.ts";
+import { relatedIn } from "./related.ts";
 
 async function placeOf(context: DaemonContext, topicId: string) {
   const topic = await lastKnownHead(context, topicId);
@@ -31,7 +32,8 @@ export async function changesOf(
     reviewed: marks.get(file.path) === file.fingerprint,
   }));
   const groups = groupChanges(files, context.store.claims.list(topicId));
-  return { scope, baseSha: range.baseSha, headSha: topic.headSha, files, groups };
+  const related = await relatedIn(context, topic, files);
+  return { scope, baseSha: range.baseSha, headSha: topic.headSha, files, groups, related };
 }
 
 export function reviewFiles(
