@@ -39,7 +39,6 @@ export function ClaimProof({ claim, children }: { claim: Claim; children: ReactN
                 selected={index + 1 === at}
                 title={cited.path}
                 onClick={() => show({ ...place, claim: claim.id, cite: index + 1 })}
-                className="font-mono"
               >
                 {nameOf(cited.path)}:{lineRange(cited)}
               </Chip>

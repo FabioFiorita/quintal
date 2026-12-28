@@ -1,8 +1,10 @@
+import { Kbd } from "@quintal/ui/shadcn/kbd";
+
 export const Key = ({ children }: { children: string }) => (
-  <kbd
+  <Kbd
     aria-hidden="true"
-    className="hidden rounded-xs border border-current/30 px-1 font-sans text-xs leading-4 opacity-70 desk:inline"
+    className="hidden h-4.5 min-w-4.5 border border-current/30 bg-transparent text-current opacity-70 desk:inline-flex"
   >
     {children}
-  </kbd>
+  </Kbd>
 );
