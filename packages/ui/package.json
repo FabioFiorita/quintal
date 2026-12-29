@@ -29,6 +29,7 @@
     "tw-animate-css": "catalog:"
   },
   "devDependencies": {
+    "@expo/ui": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -48,12 +49,14 @@
     "react-native-keyboard-controller": "catalog:",
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
     "react-native-svg": "catalog:",
     "typescript": "catalog:",
     "uniwind": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@expo/ui": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@ui-sdk/react": "catalog:",
     "expo-glass-effect": "catalog:",
@@ -69,6 +72,7 @@
     "react-native-keyboard-controller": "catalog:",
     "react-native-reanimated": "catalog:",
     "react-native-safe-area-context": "catalog:",
+    "react-native-screens": "catalog:",
     "react-native-svg": "catalog:",
     "uniwind": "catalog:"
   },

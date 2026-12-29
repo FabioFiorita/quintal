@@ -18,6 +18,7 @@
   "dependencies": {
     "@bacons/apple-targets": "catalog:",
     "@expo-google-fonts/figtree": "catalog:",
+    "@expo/ui": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/apple": "workspace:*",
@@ -87,5 +88,14 @@
     "lucide-react": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "@expo/ui"
+        ]
+      }
+    }
   }
 }

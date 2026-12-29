@@ -17,6 +17,7 @@
   "dependencies": {
     "@expo-google-fonts/geist": "catalog:",
     "@expo-google-fonts/jetbrains-mono": "catalog:",
+    "@expo/ui": "catalog:",
     "@porcelain/client": "workspace:*",
     "@porcelain/contracts": "workspace:*",
     "@porcelain/i18n": "workspace:*",
@@ -66,5 +67,14 @@
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "exclude": [
+          "@expo/ui"
+        ]
+      }
+    }
   }
 }
