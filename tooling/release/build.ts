@@ -17,8 +17,7 @@ export interface BuildOptions {
   readonly easArgs: readonly string[];
 }
 
-const usage =
-  "Usage: node tooling/release/build.ts --app <tastik|capshug> --profile <development|preview|production> [options for EAS Build, such as --no-wait]";
+const usage = `Usage: node tooling/release/build.ts --app <${phoneApps.join("|")}> --profile <development|preview|production> [options for EAS Build, such as --no-wait]`;
 
 const ownedByScript = ["--platform", "-p", "--profile", "-e"];
 

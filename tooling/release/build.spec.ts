@@ -16,7 +16,7 @@ function recorder() {
 
 test("refuses an unknown app, a missing profile, a second profile and a platform", () => {
   expect(() => parseBuildArgs(["--app", "hello", "--profile", "preview"])).toThrow(
-    "Name the app with --app tastik or capshug",
+    "Name the app with --app tastik or capshug or porcelain",
   );
   expect(() => parseBuildArgs(["--app", "tastik"])).toThrow("Name the build profile");
   expect(() =>

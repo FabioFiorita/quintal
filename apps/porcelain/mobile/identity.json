@@ -1,5 +1,12 @@
 {
-  "name": "Porcelain",
-  "scheme": "porcelain",
-  "bundleId": "com.fabiofiorita.Porcelain"
+  "store": {
+    "name": "Porcelain",
+    "scheme": "porcelain",
+    "bundleId": "com.fabiofiorita.porcelain"
+  },
+  "preview": {
+    "name": "Porcelain 2",
+    "scheme": "porcelain-v2",
+    "bundleId": "com.fabiofiorita.porcelain.dev"
+  }
 }

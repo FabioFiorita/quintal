@@ -18,8 +18,7 @@ export interface OtaOptions {
   readonly easArgs: readonly string[];
 }
 
-const usage =
-  "Usage: node tooling/release/ota.ts --app <tastik|capshug> --channel <preview|production> [--skip-fingerprint-check | --local-ipa <path> --build-number <number> --ipa-sha256 <digest>] [--owner-approved-production] [eas update options, such as --message]";
+const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check | --local-ipa <path> --build-number <number> --ipa-sha256 <digest>] [--owner-approved-production] [eas update options, such as --message]`;
 
 const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 

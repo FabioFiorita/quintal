@@ -1,6 +1,6 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), build Porcelain's Mac and phone apps for the owner's devices, verify each surface and recover from failures.
+description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), build Porcelain's apps for the owner's devices, verify each surface and recover from failures.
 ---
 
 # Release
@@ -81,23 +81,12 @@ change on `main` and release the next version.
 
 ## Porcelain's apps
 
-Porcelain has no public release. Its Mac app and its iPhone and iPad app are for the owner's own devices, and
-one command makes both from `main`:
+Porcelain has no public release: both apps go to the owner's own devices. The first Porcelain is still on the
+App Store under the same Expo project, so a production build or update waits for the owner to replace it.
 
-```sh
-pnpm --filter @porcelain/mobile apps:owner --folder <served folder> --address <its https address> --password <file>
-```
-
-It runs `mac-app.yml` for Porcelain and `porcelain-phone.yml`, waits, and leaves both apps with an install page
-in the folder. `--only mac` or `--only phone` makes one. The Mac build waits for Check to pass on that commit.
-
-- **Serve the folder only on the owner's private network**, over HTTPS with a certificate the phone trusts, or
-  iOS refuses the install.
-- **The phone app is signed for named devices**, so its artifact is encrypted. Never upload it anywhere else. The
-  password is the `PORCELAIN_IOS_PASSWORD` secret, and it also opens the certificate.
-- **A new device** needs a new ad hoc profile for `com.fabiofiorita.porcelain.v2` in the `PORCELAIN_IOS_PROFILE`
-  secret. Never revoke a certificate or change another app's profile for it.
-- The build carries its own JavaScript. A change reaches the phone with the next build.
+- **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2.
+- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain`, then
+  `gh run download <run> --name mac-app`.
 
 ## Phone app
 
@@ -117,8 +106,8 @@ fingerprint; native modules and `app.config.ts` are in it.
 
 ### Preview
 
-The iPhone preview is an EAS internal build under the same bundle ID as the store app. From
-`apps/<product>/mobile`:
+The iPhone preview is an EAS internal build. Tastik's has the store app's bundle ID, and Capshug's and
+Porcelain's have their own. From `apps/<product>/mobile`:
 
 ```sh
 secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait
