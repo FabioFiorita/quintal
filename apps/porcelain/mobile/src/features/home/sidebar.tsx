@@ -2,7 +2,7 @@ import { useMachine, useProjects, useTopics } from "@porcelain/client";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { IconButton, Loading, Side, StatusText, Text } from "../../ui/index.ts";
+import { IconButton, NotLoaded, Side, StatusText, Text } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
 import { TopicList } from "./topic-list.tsx";
 
@@ -10,8 +10,8 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { t } = useLanguage();
   const router = useRouter();
   const { topicId } = useGlobalSearchParams<{ topicId?: string }>();
-  const { data: projects } = useProjects();
-  const { data: topics } = useTopics();
+  const projects = useProjects();
+  const topics = useTopics();
   const { data: machine } = useMachine();
   const lost = useLive() === "lost";
   return (
@@ -40,11 +40,11 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
         </View>
       }
     >
-      {projects && topics ? (
+      {projects.data && topics.data ? (
         <TopicList
           compact
-          projects={projects}
-          topics={topics}
+          projects={projects.data}
+          topics={topics.data}
           open={topicId}
           onOpen={(id) => {
             onOpened();
@@ -53,7 +53,12 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
           }}
         />
       ) : (
-        <Loading label={t("phone.loading")} />
+        <NotLoaded
+          loads={[projects, topics]}
+          label={t("phone.loading")}
+          notSaved={t("unreachable.title")}
+          problem={() => t("unreachable.title")}
+        />
       )}
     </Side>
   );

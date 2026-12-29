@@ -3,7 +3,7 @@ import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../language.ts";
-import { ErrorState, Loading, Text } from "../ui/index.ts";
+import { NotLoaded, Text } from "../ui/index.ts";
 import { ConnectAgain } from "./settings/disconnect.tsx";
 
 export function Loaded<Data>({
@@ -15,10 +15,16 @@ export function Loaded<Data>({
 }) {
   const { t } = useLanguage();
   if (query.data !== undefined) return children(query.data);
-  if (!query.isError) return <Loading label={t("phone.loading")} />;
   if (refusedWith(query.error, "not_connected")) return <ConnectAgain />;
-  const { word, detail } = failureWords(query.error);
-  return <ErrorState title={t(word)} detail={detail} onRetry={() => void query.refetch()} />;
+  return (
+    <NotLoaded
+      loads={[query]}
+      label={t("phone.loading")}
+      notSaved={t("unreachable.title")}
+      problem={(error) => t(failureWords(error).word)}
+      detail={(error) => failureWords(error).detail}
+    />
+  );
 }
 
 export function Failure({ error }: { error: unknown }) {

@@ -257,10 +257,7 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   const counts = useCounts();
   const doubts = topic.claims.doubt;
   const waiting = waitingIn(topic);
-  const merged =
-    topic.merged && !isArchived(topic)
-      ? [{ text: t("archive.merged") }]
-      : [];
+  const merged = topic.merged && !isArchived(topic) ? [{ text: t("archive.merged") }] : [];
   if (claimMarks(topic.claims).length === 0) return merged;
   if (doubts + waiting === 0) {
     return [{ text: t("sidebar.allProven"), tone: "celadon" }, ...merged];

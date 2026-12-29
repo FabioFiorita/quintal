@@ -4,9 +4,8 @@ import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
-  ErrorState,
   HeaderActions,
-  Loading,
+  NotLoaded,
   Scroll,
   useWhenReady,
   useWideScreen,
@@ -46,15 +45,16 @@ function Topics() {
   const refresh = () => Promise.all([machine.refetch(), projects.refetch(), topics.refetch()]);
   if (refusedWith(machine.error, "not_connected")) return <ConnectAgain />;
   if (projects.data === undefined || topics.data === undefined) {
-    if (!machine.isError) return <Loading label={t("phone.loading")} />;
     return (
-      <ErrorState
-        title={t("unreachable.title")}
-        detail={t("unreachable.body")}
-        onRetry={() => void refresh()}
+      <NotLoaded
+        loads={[machine, projects, topics]}
+        label={t("phone.loading")}
+        notSaved={t("unreachable.title")}
+        problem={() => t("unreachable.title")}
+        detail={() => t("unreachable.body")}
       >
         <ForgetLink />
-      </ErrorState>
+      </NotLoaded>
     );
   }
   return (

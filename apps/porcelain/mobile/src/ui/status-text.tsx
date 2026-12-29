@@ -9,21 +9,8 @@ const tones = {
 
 export type StatusTone = keyof typeof tones;
 
-export function StatusText({
-  tone,
-  live = false,
-  children,
-}: {
-  tone: StatusTone;
-  live?: boolean;
-  children: string;
-}) {
+export function StatusText({ tone, children }: { tone: StatusTone; children: string }) {
   return (
-    <Text
-      accessibilityLiveRegion={live ? "polite" : undefined}
-      className={`text-[15px] leading-[21px] font-semibold ${tones[tone]}`}
-    >
-      {children}
-    </Text>
+    <Text className={`text-[15px] leading-[21px] font-semibold ${tones[tone]}`}>{children}</Text>
   );
 }
