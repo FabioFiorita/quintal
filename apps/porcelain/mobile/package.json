@@ -5,6 +5,7 @@
   "type": "module",
   "main": "expo-router/entry",
   "scripts": {
+    "apps:owner": "node ../../../tooling/release/porcelain-apps.ts",
     "android:build": "node ../../../tooling/verify/android.ts .",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",

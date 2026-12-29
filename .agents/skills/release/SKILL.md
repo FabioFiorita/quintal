@@ -1,6 +1,6 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), verify each surface and recover from failures.
+description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), build Porcelain's Mac and phone apps for the owner's devices, verify each surface and recover from failures.
 ---
 
 # Release
@@ -68,7 +68,7 @@ development during work. Porcelain has only a development server: `@porcelain/se
 
 ## Mac app (Tastik)
 
-- **Test build**: `gh workflow run mac-app.yml --ref main` gives a signed, notarized artifact.
+- **Test build**: `gh workflow run mac-app.yml --ref main -f product=tastik` gives a signed, notarized artifact.
 - **Public release**: tag the approved green commit with `git tag tastik-v<version> <commit>` and push
   the tag. `mac-app.yml` runs automatically, verifies Gatekeeper and publishes the GitHub Release so
   installed copies get the one-click update button immediately.
@@ -78,6 +78,26 @@ development during work. Porcelain has only a development server: `@porcelain/se
 
 An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
 change on `main` and release the next version.
+
+## Porcelain's apps
+
+Porcelain has no public release. Its Mac app and its iPhone and iPad app are for the owner's own devices, and
+one command makes both from `main`:
+
+```sh
+pnpm --filter @porcelain/mobile apps:owner --folder <served folder> --address <its https address> --password <file>
+```
+
+It runs `mac-app.yml` for Porcelain and `porcelain-phone.yml`, waits, and leaves both apps with an install page
+in the folder. `--only mac` or `--only phone` makes one. The Mac build waits for Check to pass on that commit.
+
+- **Serve the folder only on the owner's private network**, over HTTPS with a certificate the phone trusts, or
+  iOS refuses the install.
+- **The phone app is signed for named devices**, so its artifact is encrypted. Never upload it anywhere else. The
+  password is the `PORCELAIN_IOS_PASSWORD` secret, and it also opens the certificate.
+- **A new device** needs a new ad hoc profile for `com.fabiofiorita.porcelain.v2` in the `PORCELAIN_IOS_PROFILE`
+  secret. Never revoke a certificate or change another app's profile for it.
+- The build carries its own JavaScript. A change reaches the phone with the next build.
 
 ## Phone app
 

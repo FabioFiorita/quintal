@@ -5,6 +5,7 @@ import { backgroundColors, mobileTokens } from "../../../tooling/lint/mobile-tok
 import identity from "./identity.json" with { type: "json" };
 
 const { name, scheme, bundleId } = identity;
+const besideTheFirst = process.env.PORCELAIN_BESIDE_THE_FIRST === "true";
 const stylesheet = "src/ui/theme.css";
 const background = backgroundColors(
   mobileTokens(readFileSync(new URL(stylesheet, import.meta.url), "utf8")),
@@ -40,11 +41,12 @@ const config: ExpoConfig = {
   icon: "./assets/icon.png",
   backgroundColor: background.light,
   ios: {
-    bundleIdentifier: bundleId,
+    bundleIdentifier: besideTheFirst ? "com.fabiofiorita.porcelain.v2" : bundleId,
     deploymentTarget: "27.0",
     supportsTablet: true,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
+      ...(besideTheFirst ? { CFBundleDisplayName: "Porcelain 2" } : {}),
       CFBundleAllowMixedLocalizations: true,
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: true },
     },

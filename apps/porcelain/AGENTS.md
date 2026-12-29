@@ -133,7 +133,8 @@ the code and its history. Every Git action except Pull is for the person's own a
   open**, a child process, and **Always on**, a [LaunchAgent or a systemd user service](desktop/src/service.ts) that
   starts at login.
 - **It's named Porcelain 2**, with its own bundle id and link scheme, so it sits beside the first Porcelain until that
-  one retires. It has no updater yet.
+  one retires. It has no updater yet. The phone app does the same in a build for the owner's devices, where
+  `PORCELAIN_BESIDE_THE_FIRST` sets its name and bundle id. Elsewhere it keeps the id that development builds have.
 
 - **A merged review stays as the person left it.** Git alone says that a change was merged: its base or the project's
   default branch has its commits, or has a squash commit whose title ends in the pull request's number.

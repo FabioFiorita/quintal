@@ -6,6 +6,7 @@ import type { Machine } from "./connection.ts";
 
 const sentOn = ["accept", "content-type", "range"];
 const keptBack = new Set(["connection", "keep-alive", "set-cookie", "transfer-encoding"]);
+const connectWait = 10_000;
 const withoutBody = new Set([204, 205, 304]);
 
 function answerFrom(message: IncomingMessage) {
@@ -35,6 +36,11 @@ export function forward(request: Request, { address, token }: Machine): Promise<
       resolve(answerFrom(message)),
     );
     outgoing.on("error", reject);
+    outgoing.on("socket", (socket) => {
+      AbortSignal.timeout(connectWait).addEventListener("abort", () => {
+        if (socket.connecting) outgoing.destroy(new Error(`${address} didn't answer.`));
+      });
+    });
     if (request.body) Readable.fromWeb(request.body as ReadableStream).pipe(outgoing);
     else outgoing.end();
   });

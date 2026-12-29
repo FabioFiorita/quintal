@@ -15,10 +15,11 @@ export function Gate({
   unreachable?: ReactNode;
   children: ReactNode;
 }) {
-  const { data, error, errorUpdateCount } = useMachine();
+  const { data, error, errorUpdateCount, failureCount } = useMachine();
   if (refusedWith(error, "not_connected")) return stranger;
   if (data) return children;
-  if (errorUpdateCount === 0) return <div aria-busy="true" className="min-h-dvh bg-background" />;
+  if (errorUpdateCount + failureCount === 0)
+    return <div aria-busy="true" className="min-h-dvh bg-background" />;
   return unreachable ?? <Unreachable />;
 }
 

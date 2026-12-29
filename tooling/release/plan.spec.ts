@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { releaseTarget, type Trigger } from "./plan.ts";
 
-const versions = { tastik: "5.0.1", capshug: "6.0.0" };
+const versions = { tastik: "5.0.1", capshug: "6.0.0", porcelain: "0.1.0" };
 const target = (trigger: Partial<Trigger>) =>
   releaseTarget(
     {
@@ -58,5 +58,14 @@ test("builds Tastik on demand from main or on its exact Mac release tag", () => 
   for (const name of ["5.0.2-beta.1", "5.0.1-beta.0", "5.0.1-beta.01", "5.0.1-rc.1"]) {
     expect(() => tag(name)).toThrow("must match");
   }
-  expect(() => target({ ...mac, product: "capshug" })).toThrow("Only Tastik");
+  expect(() => target({ ...mac, product: "capshug" })).toThrow("Choose tastik or porcelain");
+});
+
+test("builds Porcelain's Mac app from main and never from a tag", () => {
+  const mac = { macBuild: true, environment: "production", product: "porcelain" };
+  expect(target(mac)).toMatchObject({ product: "porcelain", version: "0.1.0" });
+  expect(() => target({ ...mac, refType: "tag", refName: "porcelain-v0.1.0" })).toThrow(
+    "must match",
+  );
+  expect(() => target({ ...mac, macBuild: false })).toThrow("Choose tastik or capshug");
 });
