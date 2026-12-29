@@ -94,6 +94,18 @@ export const startingPoints = {
     look: "An answer under a removed line, a settled comment folded to one row, and one that didn't reach the agent. Try again delivers it. Press a line number to write one.",
     open: async ({ at }) => at("limit", "review?path=src/answer.ts&proof=open"),
   },
+  approved: {
+    group: review,
+    label: "An approved change",
+    look: "Approved at its last commit, with the agent's answer in the bar at the bottom.",
+    open: async ({ at }) => at("crossing", "review"),
+  },
+  approved_earlier: {
+    group: review,
+    label: "New commits after the approval",
+    look: "The bar says that commits came after the approval and offers to approve again.",
+    open: async ({ at }) => at("screens", "review"),
+  },
   changed_again: {
     group: review,
     label: "Changed again",

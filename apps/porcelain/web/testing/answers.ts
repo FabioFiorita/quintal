@@ -277,6 +277,14 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
   ],
   "One rate limit for every ticket desk": [
     {
+      kind: "wrong",
+      text: "Nothing would notice any more if two desks shared one count.",
+      why: "The deleted test counted two desks apart, and the new one only checks when to try again.",
+      reaction: "objects",
+      path: "test/desks.test.ts",
+      quote: 'expect(await counter.add("list-piers", request)).toBe(1);',
+    },
+    {
       kind: "added",
       text: "Every push now waits for the desks' tests.",
       why: "The repository had no workflow before, and this one runs on every push.",
@@ -331,6 +339,8 @@ export const comments = {
   answered: "Why did you replace this line?",
   answer:
     "`console.log` wrote plain text. `log` writes one line of JSON, so an alert can read the route.",
+  changedAfter: "I moved the late format too, so please look at the last commit.",
+  finished: "Merged in `4f1c2ab`. The crews' page is live.",
   fails: "Can this log how long the answer took?",
   midnight: "What about a crossing that ends after midnight?",
   midnightAnswer: "It counts as night now, until 6 in the morning.",

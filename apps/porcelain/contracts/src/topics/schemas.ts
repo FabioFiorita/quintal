@@ -172,6 +172,7 @@ export const topicDetailSchema = z.object({
   claims: z.array(claimSchema),
   evidence: z.array(evidenceSchema),
   comments: z.array(commentSchema).default([]),
+  merged: z.boolean().default(false).describe("True once the change is in its base."),
 });
 
 export type AgentTarget = z.infer<typeof agentTargetSchema>;

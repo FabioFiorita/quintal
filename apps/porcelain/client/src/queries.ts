@@ -30,6 +30,13 @@ export const [, useTopic] = query(
   (client, _signal, topicId) => client.topic(topicId),
 );
 
+export const [, useNewGroups] = query(
+  (topicId: string, baseSha: string, headSha: string) =>
+    ["new groups", topicId, baseSha, headSha] as const,
+  (client, _signal, topicId) => client.groupChanges(topicId, false),
+  never,
+);
+
 export const [, useMedia] = query(
   (topicId: string) => ["media", topicId] as const,
   (client, _signal, topicId) => client.media(topicId),

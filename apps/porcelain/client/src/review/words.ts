@@ -29,6 +29,10 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
     comments: (kind: "answered" | "new" | "unsent" | "open", number: number) =>
       t(`count.comments.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+    claimsWithoutAnswer: (number: number) =>
+      number === 1 ? t("approve.claims.one") : t("approve.claims.many", { number: format(number) }),
+    goesWithApproval: (kind: "comments" | "decisions", number: number) =>
+      t(`approve.with.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
     needYou: (number: number) =>
       number === 1 ? t("count.needYou.one") : t("count.needYou.many", { number: format(number) }),
     files: (number: number) =>
@@ -82,6 +86,7 @@ export function dateWords(locale: Locale) {
 const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
   account_unreachable: "failure.accountUnreachable",
   binary_file: "failure.binary",
+  change_moved: "failure.changeMoved",
   file_changed: "failure.fileChanged",
   file_too_large: "failure.tooLarge",
   forbidden_path: "failure.forbiddenPath",

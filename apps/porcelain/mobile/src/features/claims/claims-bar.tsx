@@ -13,7 +13,13 @@ import { Bar, Button, copyToPhone, Even, Glyph, Note, View, Words } from "../../
 import { useCounts, useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 
-export function ClaimsBar({ detail: { topic, claims } }: { detail: TopicDetail }) {
+export function ClaimsBar({
+  detail: { topic, claims },
+  last,
+}: {
+  detail: TopicDetail;
+  last: boolean;
+}) {
   const { t } = useLanguage();
   const counts = useCounts();
   const sending = useSending(topic, claims, useLanguage());
@@ -25,7 +31,7 @@ export function ClaimsBar({ detail: { topic, claims } }: { detail: TopicDetail }
   const error = recheck.error ?? sending?.error;
   const waiting = sending?.waiting;
   return (
-    <Bar>
+    <Bar last={last}>
       {sending?.delivery ? (
         <LastDelivery key={sending.delivery.id} delivery={sending.delivery} />
       ) : null}

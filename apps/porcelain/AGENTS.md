@@ -64,8 +64,14 @@ its history, and every Git action except Pull, are for the person's own agent.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
   [attach.ts](client/src/review/attach.ts) finds the group each claim and recording belongs to, and the group shows a
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
-  change**, after the groups. The bar at the bottom shows only when claims wait for a check or decisions wait to be
-  sent.
+  change**, after the groups. The claims' bar at the bottom shows only when claims wait for a check or decisions wait to
+  be sent.
+- **Approve covers the whole change at one commit.** It is a [comment](contracts/src/comments/approval.pure.ts) on the
+  whole change with the commit in `approves`, so delivery, answers and news work as they do for every comment.
+  [One request](daemon/src/features/agents/approve.ts) sends it with whatever the person hasn't sent yet, once for each
+  commit, and the agent finishes the change: Porcelain never merges. A topic's `approved` status is read from it, so it
+  shows only after the message arrived and only until the next commit. Web and phone share
+  [useApproval](client/src/review/approval.ts).
 - **A comment is about one thing**: lines, a whole file, a commit, a point in a picture, words of the brief, a claim or
   the whole change. It
   waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
@@ -90,11 +96,15 @@ its history, and every Git action except Pull, are for the person's own agent.
   change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
   `comments check` when the person asks it to check Porcelain.
 - **The surprises card is empty more often than not.** While the files are grouped, a
-  [second fresh agent](daemon/src/features/repository/surprises.ts) compares the change with what the person asked for
-  and names at most five things they may not expect. One useless line costs their trust, so it drops what it thinks the
-  person would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means nothing was
-  found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt on real
-  merged changes, ordinary ones too, before it ships.
+  [second fresh agent](daemon/src/features/repository/surprises.ts) reads the diff with the lines the tests lost and
+  gained. It names mistakes worth fixing and what the person may not expect: what nobody asked for, what is missing and
+  what is gone. Nobody else in Porcelain looks for mistakes. It compares the change with the code beside it, with what
+  exists already and with the tests as they were. One useless line costs the person's trust, so it drops what it
+  thinks they would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means
+  nothing was found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt
+  on a made-up change with planted mistakes and on real merged changes that had none, before it ships.
+- **New commits are grouped again by themselves**, when the files were grouped before. What the person marked stays
+  marked, because a mark belongs to the file's text. The old groups stay on the screen until the new ones are ready.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same

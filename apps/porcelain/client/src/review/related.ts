@@ -2,6 +2,7 @@ import { type ChangedFile, type Changes, nameOf, type reviewSet } from "@porcela
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { useGroupChanges, useIsGrouping } from "../changes.ts";
+import { useNewGroups } from "../queries.ts";
 import type { FileGroup, FilePart, groupProgress } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
@@ -18,6 +19,20 @@ export function useGrouping(topicId: string) {
     working,
     error,
     failed: !working && Boolean(error ?? data?.problem),
+  };
+}
+
+export function useRegrouping(
+  t: Translate,
+  topicId: string,
+  { baseSha, headSha }: Pick<Changes, "baseSha" | "headSha">,
+) {
+  const { data, error, isFetching, refetch } = useNewGroups(topicId, baseSha, headSha);
+  const failed = !isFetching && Boolean(error ?? data?.problem);
+  return {
+    failed,
+    words: t(failed ? "changes.group.stale" : "changes.group.renewing"),
+    retry: () => void refetch(),
   };
 }
 

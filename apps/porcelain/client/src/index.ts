@@ -25,6 +25,13 @@ export {
   type SideLines,
   targetOn,
 } from "./review/comments.ts";
+export {
+  type Approval,
+  approvalWords,
+  type AskedApproval,
+  askedApproval,
+  useApproval,
+} from "./review/approval.ts";
 export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./review/diff.ts";
@@ -47,6 +54,7 @@ export {
   fileWords,
   madeWords,
   useGrouping,
+  useRegrouping,
 } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";

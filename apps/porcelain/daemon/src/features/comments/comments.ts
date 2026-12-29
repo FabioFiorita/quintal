@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   commentWaitsToBeSent,
+  hasArrived,
+  isApproval,
   notReceived,
   type AddComment,
   type ChangeComment,
@@ -69,30 +71,47 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
   }
 }
 
-export async function addComment(
-  context: DaemonContext,
-  topicId: string,
-  { target, body }: AddComment,
-): Promise<Comment> {
-  const { store, now } = context;
-  const topic = await refreshHead(context, topicId);
-  const checked = await checkedTarget(context, topic, target);
-  const read = await readNow(context, topic, checked);
+export function standingComments({ store }: Pick<DaemonContext, "store">, topicId: string) {
+  const { headSha } = store.topic(topicId);
+  return store.comments
+    .list(topicId)
+    .filter(
+      (comment) => !isApproval(comment) || comment.approves === headSha || hasArrived(comment),
+    );
+}
+
+export function keepComment(
+  { store, now }: DaemonContext,
+  { id: topicId, headSha }: Topic,
+  { target, body, approves, fingerprint }: AddComment & Pick<Comment, "approves" | "fingerprint">,
+): Comment {
   const at = now();
   const comment: Comment = {
     id: randomUUID().slice(0, 8),
     topicId,
-    target: checked,
-    headSha: topic.headSha,
-    ...read,
+    target,
+    headSha,
+    fingerprint,
     messages: [{ by: "person", body, writtenAt: at }],
     done: false,
+    approves,
     createdAt: at,
   };
   store.changeTopic(topicId, () =>
     store.comments.save(topicId, comment.id, Date.parse(at), comment),
   );
   return comment;
+}
+
+export async function addComment(
+  context: DaemonContext,
+  topicId: string,
+  { target, body }: AddComment,
+): Promise<Comment> {
+  const topic = await refreshHead(context, topicId);
+  const checked = await checkedTarget(context, topic, target);
+  const read = await readNow(context, topic, checked);
+  return keepComment(context, topic, { target: checked, body, ...read });
 }
 
 function rewrite(
@@ -171,8 +190,11 @@ export function replyToComment(
   return changeOne(context, topicId, commentId, answered, { archivedAt: null });
 }
 
-export function commentNews({ store }: DaemonContext, topicId: string): ListedTopic["news"] {
-  const comments = store.comments.list(topicId);
+export function commentNews(
+  { store }: DaemonContext,
+  topicId: string,
+  comments: readonly Comment[],
+): ListedTopic["news"] {
   const waiting = comments.filter(commentWaitsToBeSent);
   const failures = new Set(
     (waiting.length > 0 ? store.deliveries.list(topicId) : [])

@@ -1,7 +1,7 @@
-import { madeWords, useGrouping } from "@porcelain/client";
+import { madeWords, useGrouping, useRegrouping } from "@porcelain/client";
 import type { Changes } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Button, Note, View, Words } from "../../ui/index.ts";
+import { Button, Note, Spinning, View, Words } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 
@@ -38,36 +38,49 @@ export function NotGrouped() {
   );
 }
 
+export function NewCommits({ changes }: { changes: Changes }) {
+  const { t } = useLanguage();
+  const { topicId } = usePlace();
+  const { failed, words, retry } = useRegrouping(t, topicId, changes);
+  if (failed) {
+    return (
+      <Note action={<Button size="compact" label={t("app.retry")} onPress={retry} />}>
+        <Words size="small">{words}</Words>
+      </Note>
+    );
+  }
+  return (
+    <View layout="row" gap="small" pad="side">
+      <Spinning />
+      <View fill>
+        <Words size="small" tone="quiet" live>
+          {words}
+        </Words>
+      </View>
+    </View>
+  );
+}
+
 export function Maker({ related }: { related: NonNullable<Changes["related"]> }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
   const { groupAgain, working, failed, error } = useGrouping(topicId);
-  const words = madeWords(t, related, working);
-  const again = (
-    <Button
-      kind={related.current ? "secondary" : "primary"}
-      size="compact"
-      label={t("changes.group.again")}
-      loading={working}
-      onPress={groupAgain}
-    />
-  );
   return (
     <>
-      {related.current ? (
-        <View layout="row" gap="regular">
-          <View fill>
-            <Words size="small" tone="quiet" live>
-              {words}
-            </Words>
-          </View>
-          {again}
+      <View layout="row" gap="regular">
+        <View fill>
+          <Words size="small" tone="quiet" live>
+            {madeWords(t, related, working)}
+          </Words>
         </View>
-      ) : (
-        <Note action={again}>
-          <Words size="small">{words}</Words>
-        </Note>
-      )}
+        <Button
+          kind="secondary"
+          size="compact"
+          label={t("changes.group.again")}
+          loading={working}
+          onPress={groupAgain}
+        />
+      </View>
       {failed ? <Failed error={error} /> : null}
     </>
   );

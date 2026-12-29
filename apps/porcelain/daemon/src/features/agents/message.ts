@@ -1,4 +1,10 @@
-import type { Claim, Comment, CommentTarget, Topic } from "@porcelain/contracts";
+import {
+  type Claim,
+  type Comment,
+  type CommentTarget,
+  isApproval,
+  type Topic,
+} from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 
 const wordFor = { approve: "Approved", reject: "Rejected", comment: "Comment" } as const;
@@ -11,6 +17,8 @@ export interface Review {
   comments: readonly Comment[];
   message?: string;
 }
+
+export const shortSha = (sha: string) => sha.slice(0, 12);
 
 const indented = (text: string, by: string) => by + text.replaceAll("\n", `\n${by}`);
 const linesIn = (path: string, startLine: number, endLine: number) =>
@@ -49,7 +57,7 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
   switch (target.on) {
     case "topic":
       if (target.path) return [`the whole file ${target.path}`];
-      return [target.commit ? `the commit ${target.commit.slice(0, 12)}` : "the whole change"];
+      return [target.commit ? `the commit ${shortSha(target.commit)}` : "the whole change"];
     case "lines": {
       const lines = linesIn(target.path, target.startLine, target.endLine);
       const where =
@@ -75,7 +83,7 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
 
 function commentText(context: DaemonContext, { headSha }: Topic, comment: Comment) {
   const [place, quote] = placeOf(context, comment);
-  const older = comment.headSha === headSha ? "" : `, written at ${comment.headSha.slice(0, 12)}`;
+  const older = comment.headSha === headSha ? "" : `, written at ${shortSha(comment.headSha)}`;
   const said = comment.messages.map(({ by, body }) =>
     comment.messages.length === 1 ? body : `${by === "person" ? "Reviewer" : "You"}: ${body}`,
   );
@@ -86,23 +94,50 @@ function commentText(context: DaemonContext, { headSha }: Topic, comment: Commen
   ].join("\n");
 }
 
-const howToAnswer = ({ command }: DaemonContext, { id }: Topic) =>
+const replyCommand = ({ command }: DaemonContext, { id }: Topic, comment: string) =>
+  `  ${command} comments reply ${comment} --topic ${id} --body '<your answer>'`;
+
+const howToAnswer = (context: DaemonContext, topic: Topic) =>
   [
     "The reviewer reads your answers in Porcelain, so answer each comment there. If it asks for a change, make the change first. If it asks a question, only answer it:",
-    `  ${command} comments reply <comment> --topic ${id} --body '<your answer>'`,
+    replyCommand(context, topic, "<comment>"),
     "Add --done when nothing is left to do about it.",
   ].join("\n");
+
+const isOnlyApproval = (comment: Comment): comment is Comment & { approves: string } =>
+  isApproval(comment) && comment.messages.length === 1;
+
+function approvalText(
+  context: DaemonContext,
+  topic: Topic,
+  { id, approves }: Comment & { approves: string },
+  asksMore: boolean,
+) {
+  const covers = asksMore
+    ? "First do what the decisions and comments below ask. The approval covers that, and no other new work after that commit."
+    : "The approval doesn't cover new work after that commit.";
+  return [
+    `The reviewer approved this change at ${shortSha(approves)}. Finish it the way this project does. ${covers}`,
+    'The reviewer reads your answer in Porcelain. Say there what you did or what it waits for, such as "Merged" or "Waiting for checks", and again when that changes:',
+    replyCommand(context, topic, id),
+  ].join("\n");
+}
 
 export function reviewText(
   context: DaemonContext,
   { topic, claims, comments, message = "" }: Review,
 ) {
+  const approval = comments.find(isOnlyApproval);
+  const others = comments.filter((comment) => !isOnlyApproval(comment));
+  const asksMore =
+    others.length > 0 || claims.some(({ decision }) => decision.choice !== "approve");
   return [
-    `Review of "${topic.title}" at ${topic.headSha.slice(0, 12)}`,
+    `Review of "${topic.title}" at ${shortSha(topic.headSha)}`,
     message.trim(),
+    approval ? approvalText(context, topic, approval, asksMore) : "",
     claims.map(decisionText).join("\n"),
-    ...comments.map((comment) => commentText(context, topic, comment)),
-    comments.length > 0 ? howToAnswer(context, topic) : "",
+    ...others.map((comment) => commentText(context, topic, comment)),
+    others.length > 0 ? howToAnswer(context, topic) : "",
   ]
     .filter(Boolean)
     .join("\n\n");
