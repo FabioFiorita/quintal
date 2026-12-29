@@ -1,4 +1,4 @@
-import { type Approve, type Comment, hasArrived } from "@porcelain/contracts";
+import { type Approve, type Comment, hasArrived, waitsForPermission } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { keepComment, standingComments } from "../comments/comments.ts";
@@ -16,7 +16,8 @@ async function deliverApproval(
   const topic = await refreshHead(context, topicId);
   if (topic.headSha !== headSha) throw new DaemonError("change_moved");
   const given = standingComments(context, topicId).find(({ approves }) => approves === headSha);
-  if (given && hasArrived(given)) return given;
+  const deliveries = context.store.deliveries.list(topicId);
+  if (given && (hasArrived(given) || waitsForPermission(given, deliveries))) return given;
   const approval =
     given ??
     keepComment(context, topic, {

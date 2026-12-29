@@ -90,7 +90,12 @@ export {
   type CommentTarget,
   type ReplyToComment,
 } from "./comments/schemas.ts";
-export { hasArrived, isApproval, isApproved } from "./comments/approval.pure.ts";
+export {
+  hasArrived,
+  isApproval,
+  isApproved,
+  waitsForPermission,
+} from "./comments/approval.pure.ts";
 export {
   commentWaitsForAgent,
   commentWaitsToBeSent,
