@@ -1,7 +1,8 @@
 import { lineWords, type LinesTarget, type Patched, targetOn } from "@porcelain/client";
 import { createContext, use, useState, type ReactNode } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, type CodeRange, IconPress, View, Words } from "../../ui/index.ts";
+import { Bar, Button, type CodeRange, IconButton, Text } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 import { useProofComments } from "./open-comment.ts";
 
@@ -57,16 +58,14 @@ export function OrLinesBar({ children }: { children?: ReactNode }) {
   const { range, target } = chosen;
   return (
     <Bar>
-      <View layout="row" gap="small">
-        <View fill>
-          <Words size="small" face="strong" live>
+      <View className="flex-row items-center gap-2">
+        <View className="flex-1">
+          <Text variant="label" live>
             {lineWords(t, range)}
-          </Words>
-          <Words size="tiny" tone="quiet">
-            {t("comment.moreLines.phone")}
-          </Words>
+          </Text>
+          <Text variant="quiet">{t("comment.moreLines.phone")}</Text>
         </View>
-        <IconPress glyph="close" label={t("comment.cancel")} onPress={() => choose(undefined)} />
+        <IconButton icon="close" label={t("comment.cancel")} onPress={() => choose(undefined)} />
       </View>
       <Button
         label={t("claim.comment")}

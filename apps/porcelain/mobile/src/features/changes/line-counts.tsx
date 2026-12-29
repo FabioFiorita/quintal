@@ -1,12 +1,13 @@
-import { View, Words } from "../../ui/index.ts";
+import { View } from "react-native";
+import { StatusText } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 
 export function LineCounts({ additions, deletions }: { additions: number; deletions: number }) {
   const { format } = useCounts();
   return (
-    <View layout="row" gap="small">
-      <Words size="tiny" face="mono" tone="added">{`+${format(additions)}`}</Words>
-      <Words size="tiny" face="mono" tone="removed">{`-${format(deletions)}`}</Words>
+    <View className="flex-row items-center gap-2">
+      <StatusText tone="added">{`+${format(additions)}`}</StatusText>
+      <StatusText tone="removed">{`-${format(deletions)}`}</StatusText>
     </View>
   );
 }

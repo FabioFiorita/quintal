@@ -89,8 +89,7 @@ test("a comment sits under its last line, on its own side, and opens the lines i
       endLine,
       words: "",
       state: "",
-      glyph: "comment",
-      tone: "quiet",
+      icon: "comment",
     }) as const;
   const notes = [
     note("old", "before", 2, 2),

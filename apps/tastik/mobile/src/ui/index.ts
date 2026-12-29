@@ -1,6 +1,5 @@
 export { firstAnswerPending } from "@quintal/ui/queries";
 export * from "@quintal/ui/mobile";
-export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
 export { AnswerGlyph } from "./answer-glyph.tsx";

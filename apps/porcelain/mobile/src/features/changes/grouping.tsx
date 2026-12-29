@@ -1,17 +1,15 @@
 import { madeWords, useGrouping, useRegrouping } from "@porcelain/client";
 import type { Changes } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Note, Spinning, View, Words } from "../../ui/index.ts";
+import { Button, Notice, Text } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 
 function Failed({ error }: { error: unknown }) {
   const { t } = useLanguage();
-  return (
-    <Note>
-      {error ? <Failure error={error} /> : <Words size="small">{t("changes.group.failed")}</Words>}
-    </Note>
-  );
+  if (error) return <Failure error={error} />;
+  return <Text variant="error">{t("changes.group.failed")}</Text>;
 }
 
 export function NotGrouped() {
@@ -19,22 +17,21 @@ export function NotGrouped() {
   const { topicId } = usePlace();
   const { group, working, failed, error } = useGrouping(topicId);
   return (
-    <View gap="small">
-      <View layout="row" gap="regular" ground="sunk" pad="all">
-        <View fill>
-          <Words size="small" tone="quiet" live>
-            {t(working ? "changes.group.working" : "changes.group.body")}
-          </Words>
-        </View>
+    <Notice
+      actions={
         <Button
           size="compact"
           label={t(failed ? "app.retry" : "changes.group")}
           loading={working}
           onPress={group}
         />
-      </View>
+      }
+    >
+      <Text variant="quiet" live>
+        {t(working ? "changes.group.working" : "changes.group.body")}
+      </Text>
       {failed ? <Failed error={error} /> : null}
-    </View>
+    </Notice>
   );
 }
 
@@ -42,22 +39,16 @@ export function NewCommits({ changes }: { changes: Changes }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
   const { failed, words, retry } = useRegrouping(t, topicId, changes);
-  if (failed) {
-    return (
-      <Note action={<Button size="compact" label={t("app.retry")} onPress={retry} />}>
-        <Words size="small">{words}</Words>
-      </Note>
-    );
-  }
   return (
-    <View layout="row" gap="small" pad="side">
-      <Spinning />
-      <View fill>
-        <Words size="small" tone="quiet" live>
-          {words}
-        </Words>
-      </View>
-    </View>
+    <Notice
+      actions={
+        failed ? <Button size="compact" label={t("app.retry")} onPress={retry} /> : undefined
+      }
+    >
+      <Text variant="quiet" live>
+        {words}
+      </Text>
+    </Notice>
   );
 }
 
@@ -66,22 +57,17 @@ export function Maker({ related }: { related: NonNullable<Changes["related"]> })
   const { topicId } = usePlace();
   const { groupAgain, working, failed, error } = useGrouping(topicId);
   return (
-    <>
-      <View layout="row" gap="regular">
-        <View fill>
-          <Words size="small" tone="quiet" live>
-            {madeWords(t, related, working)}
-          </Words>
-        </View>
-        <Button
-          kind="secondary"
-          size="compact"
-          label={t("changes.group.again")}
-          loading={working}
-          onPress={groupAgain}
-        />
-      </View>
+    <View className="gap-3">
+      <Text variant="quiet" live>
+        {madeWords(t, related, working)}
+      </Text>
       {failed ? <Failed error={error} /> : null}
-    </>
+      <Button
+        kind="secondary"
+        label={t("changes.group.again")}
+        loading={working}
+        onPress={groupAgain}
+      />
+    </View>
   );
 }

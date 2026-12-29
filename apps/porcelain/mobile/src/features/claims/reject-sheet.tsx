@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Sheet, TextField, View, Words } from "../../ui/index.ts";
+import { Button, Sheet, Text, TextField } from "../../ui/index.ts";
 
 export function RejectSheet({
   open,
@@ -17,10 +18,8 @@ export function RejectSheet({
   const [note, setNote] = useState("");
   return (
     <Sheet open={open} title={t("claim.reject")} onClose={onClose}>
-      <View gap="regular">
-        <Words size="small" tone="quiet">
-          {claim}
-        </Words>
+      <View className="gap-5 px-2">
+        <Text variant="quiet">{claim}</Text>
         <TextField label={t("reply.reject")} lines="paragraph" value={note} onChange={setNote} />
         <Button
           label={t("reply.reject.save")}

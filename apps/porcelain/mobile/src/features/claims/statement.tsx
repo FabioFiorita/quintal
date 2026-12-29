@@ -1,28 +1,24 @@
 import type { Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { View, Words, type WordsTone } from "../../ui/index.ts";
+import { Card, StatusText, Text } from "../../ui/index.ts";
 
-const tones: Record<Claim["status"], WordsTone> = {
-  proven: "celadon",
-  doubt: "amber",
-  stale: "amber",
-  unchecked: "quiet",
-};
+const tones = { proven: "celadon", doubt: "amber", stale: "amber", unchecked: undefined } as const;
 
 export function Statement({ claim: { statement, verdictNote, status } }: { claim: Claim }) {
   const { t } = useLanguage();
+  const tone = tones[status];
   return (
     <>
-      <Words>{statement}</Words>
+      <Text>{statement}</Text>
       {verdictNote ? (
-        <View ground={status === "doubt" ? "amber" : "sunk"} pad="all">
-          <Words size="small">
-            <Words size="small" face="strong" tone={tones[status]}>
-              {t("claim.verdict")}
-            </Words>{" "}
-            {verdictNote}
-          </Words>
-        </View>
+        <Card>
+          {tone ? (
+            <StatusText tone={tone}>{t("claim.verdict")}</StatusText>
+          ) : (
+            <Text variant="section">{t("claim.verdict")}</Text>
+          )}
+          <Text>{verdictNote}</Text>
+        </Card>
       ) : null}
     </>
   );

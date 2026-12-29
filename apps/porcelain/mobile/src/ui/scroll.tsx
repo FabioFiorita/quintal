@@ -1,4 +1,10 @@
-import { readableWidth, usePullToRefresh, useWhenReady } from "@quintal/ui/mobile";
+import {
+  HomeIndicatorRoom,
+  readableWidth,
+  useHeaderOverlap,
+  usePullToRefresh,
+  useWhenReady,
+} from "@quintal/ui/mobile";
 import { createContext, useContext, useRef, type ReactNode } from "react";
 import {
   Platform,
@@ -7,30 +13,26 @@ import {
   type ScrollViewInstance,
   type ViewInstance,
 } from "react-native";
-import { BottomRoom } from "./room.tsx";
 
 const Reveal = createContext<(part: ViewInstance) => void>(() => undefined);
 const besideEdge = 8;
 
 export function Scroll({
   refresh,
-  tight = false,
-  paper = false,
   children,
 }: {
   refresh?: () => Promise<unknown>;
-  tight?: boolean;
-  paper?: boolean;
   children: ReactNode;
 }) {
   const list = useRef<ScrollViewInstance>(null);
   const content = useRef<ViewInstance>(null);
   const seen = useRef({ top: 0, height: 0 });
+  const hiddenTop = useHeaderOverlap();
   const show = (y: number, height: number) => {
     const { top, height: room } = seen.current;
-    const above = y - besideEdge;
+    const above = y - besideEdge - hiddenTop;
     const below = y + height + besideEdge - room;
-    if (y < top) list.current?.scrollTo({ y: Math.max(0, above) });
+    if (y < top + hiddenTop) list.current?.scrollTo({ y: Math.max(-hiddenTop, above) });
     else if (below > top) list.current?.scrollTo({ y: Math.min(above, below) });
   };
   const reveal = (part: ViewInstance) => {
@@ -50,16 +52,12 @@ export function Scroll({
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
       refreshControl={usePullToRefresh(refresh)}
-      className={`flex-1 ${paper ? "bg-paper" : "bg-background"}`}
+      className="flex-1 bg-background"
     >
-      <View
-        ref={content}
-        collapsable={false}
-        className={`${readableWidth} ${tight ? "gap-3 px-3 pt-3 pb-8" : "gap-5 px-4 pt-3 pb-6"}`}
-      >
+      <View ref={content} collapsable={false} className={`${readableWidth} gap-5 px-4 pt-3 pb-6`}>
         <Reveal value={reveal}>{children}</Reveal>
       </View>
-      {Platform.OS === "android" ? <BottomRoom /> : null}
+      {Platform.OS === "android" ? <HomeIndicatorRoom /> : null}
     </ScrollView>
   );
 }

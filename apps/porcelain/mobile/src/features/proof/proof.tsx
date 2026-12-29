@@ -1,12 +1,15 @@
 import { briefingOf } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Quiet, Scroll, Strip, useWhenReady, View, Words } from "../../ui/index.ts";
+import { BelowHeader, Scroll, StatusText, Strip, Text, useWhenReady } from "../../ui/index.ts";
 import { useReview } from "../changes/use-review.ts";
 import { useDates } from "../counts.ts";
 import { ChoosingLines } from "../comments/chosen-lines.tsx";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
 import { BriefingPage } from "../explainer/briefing-page.tsx";
+import { NothingHere } from "../loaded.tsx";
+import { LiveNote } from "../live-note.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { ChangeProof } from "./change-proof.tsx";
@@ -18,9 +21,12 @@ import { proofBeside } from "./target.ts";
 
 export function Proof(shown: { detail: TopicDetail; beside: boolean }) {
   return (
-    <ChoosingLines>
-      <Shown {...shown} />
-    </ChoosingLines>
+    <BelowHeader>
+      {shown.beside ? null : <LiveNote fixed />}
+      <ChoosingLines>
+        <Shown {...shown} />
+      </ChoosingLines>
+    </BelowHeader>
   );
 }
 
@@ -71,7 +77,7 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
     return (
       <>
         <StepsAround shows="evidence" />
-        <Scroll key={item.id} paper>
+        <Scroll key={item.id}>
           <EvidenceView item={item} comments={detail.comments} />
         </Scroll>
       </>
@@ -79,17 +85,9 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
   }
   const claim = detail.claims.find(({ id }) => id === target.claim);
   if (claim) {
-    return (
-      <ClaimProof
-        key={claim.id}
-        claim={claim}
-        detail={detail}
-        cite={target.cite ?? 1}
-        beside={beside}
-      />
-    );
+    return <ClaimProof key={claim.id} claim={claim} detail={detail} cite={target.cite ?? 1} />;
   }
-  return beside ? <FirstFile /> : <Quiet title={t("failure.notFound")} />;
+  return beside ? <FirstFile /> : <NothingHere title={t("failure.notFound")} />;
 }
 
 function FirstFile() {
@@ -98,7 +96,7 @@ function FirstFile() {
   const { files, groups, query } = useReview("topic");
   const first = files[0] ?? groups[0]?.files[0];
   useWhenReady(first?.path, (path) => choose({ scope: "topic", path }));
-  return query.data && !first ? <Quiet title={t("changes.none")} /> : null;
+  return query.data && !first ? <NothingHere title={t("changes.none")} /> : null;
 }
 
 function BriefingAge({
@@ -109,23 +107,13 @@ function BriefingAge({
   const { t } = useLanguage();
   const dates = useDates();
   return (
-    <Strip look="sunk">
-      <View fill>
-        <View layout="wrap" gap="regular">
-          {revision ? (
-            <Words size="tiny" tone="quiet">
-              {revision}
-            </Words>
-          ) : null}
-          <Words size="tiny" tone="quiet">
-            {t("briefing.updated", { when: dates.day(page.updatedAt) })}
-          </Words>
+    <Strip>
+      <View className="flex-1">
+        <View className="flex-row flex-wrap items-center gap-3">
+          {revision ? <Text variant="quiet">{revision}</Text> : null}
+          <Text variant="quiet">{t("briefing.updated", { when: dates.day(page.updatedAt) })}</Text>
         </View>
-        {earlier ? (
-          <Words size="tiny" tone="amber">
-            {t("briefing.earlier")}
-          </Words>
-        ) : null}
+        {earlier ? <StatusText tone="amber">{t("briefing.earlier")}</StatusText> : null}
       </View>
     </Strip>
   );

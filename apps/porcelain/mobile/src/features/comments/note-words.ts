@@ -12,9 +12,9 @@ import { useLanguage } from "../../language.ts";
 import type { NoteWords } from "../../ui/index.ts";
 
 const looks = {
-  answered: { glyph: "comment", tone: "amber" },
-  unsent: { glyph: "alert", tone: "amber" },
-  open: { glyph: "comment", tone: "quiet" },
+  answered: { icon: "comment", tone: "amber" },
+  unsent: { icon: "alert", tone: "amber" },
+  open: { icon: "comment" },
 } as const;
 
 export function useNoteWords(topicId: string) {
@@ -27,7 +27,7 @@ export function useNoteWords(topicId: string) {
     const said = last === comment.messages[0] && approvalWords(t, comment);
     const words = said || (last?.body.replaceAll("`", "").replaceAll(/\s+/g, " ") ?? "");
     if (isSettled(comment)) {
-      return { words, state: t("comment.done"), glyph: "check", tone: "celadon" };
+      return { words, state: t("comment.done"), icon: "check", tone: "celadon" };
     }
     if (!topic) return { words, state: "", ...looks.open };
     const delivery = commentDelivery(t, topic, comment, deliveries, beingSent.has(comment.id));

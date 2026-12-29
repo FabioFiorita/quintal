@@ -2,7 +2,7 @@ import { useWriting } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import type { ComponentProps } from "react";
 import { useLanguage } from "../../language.ts";
-import { MessageField, Note } from "../../ui/index.ts";
+import { MessageField } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 import { useDraft } from "./drafts.ts";
 
@@ -28,11 +28,7 @@ export function Composer({
   if (!draft.loaded) return null;
   return (
     <>
-      {error ? (
-        <Note>
-          <Failure error={error} />
-        </Note>
-      ) : null}
+      {error ? <Failure error={error} /> : null}
       <MessageField
         ref={ref}
         labels={{ message: write, send: t("comment.send") }}

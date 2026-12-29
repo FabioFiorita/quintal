@@ -1,7 +1,7 @@
 import { patchedFile, placeComments, useChanges, useFileDiff } from "@porcelain/client";
 import type { ChangedFile, Comment } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Words } from "../../ui/index.ts";
+import { StatusText } from "../../ui/index.ts";
 
 export function ChangedLines({ comment }: { comment: Comment }) {
   const { topicId, target } = comment;
@@ -19,8 +19,8 @@ function Changed({ comment, file: { path, oldPath } }: { comment: Comment; file:
   const [placed] = placeComments([comment], shown.patched, oldPath);
   if (!placed?.changed) return null;
   return (
-    <Words size="tiny" tone="amber">
+    <StatusText tone="amber">
       {t(placed.target.earlier ? "comment.removed" : "comment.changed")}
-    </Words>
+    </StatusText>
   );
 }

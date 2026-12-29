@@ -1,25 +1,23 @@
 import type { DescribedPart } from "@porcelain/client";
+import { Pressable, View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Card, Glyph, ReviewCircle, Rule, View, Words } from "../../ui/index.ts";
+import { Checkbox, Icon, Row, StatusText, Text } from "../../ui/index.ts";
 import { FileRow } from "./file-row.tsx";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";
 
 export function GroupPart({ part, review }: { part: DescribedPart; review: Review }) {
-  const { heading, note, isNamed, isInside, divides, folds, drawn, tone } = part;
+  const { heading, note, isNamed, isInside, folds, drawn, tone } = part;
   return (
-    <View pad={isInside ? "nest" : "none"}>
-      {divides || (heading && isNamed) ? <Rule /> : null}
+    <View className={isInside ? "ml-5 border-l border-border" : ""}>
       {heading ? (
-        <View pad="side">
-          <Words size={isNamed ? "small" : "tiny"} face="strong" tone={isNamed ? "text" : tone}>
-            {heading}
-          </Words>
-          {note ? (
-            <Words size="tiny" tone="quiet">
-              {note}
-            </Words>
-          ) : null}
+        <View className="border-b border-border px-3 py-2">
+          {tone === "celadon" && !isNamed ? (
+            <StatusText tone="celadon">{heading}</StatusText>
+          ) : (
+            <Text variant={isNamed ? "label" : "section"}>{heading}</Text>
+          )}
+          {note ? <Text variant="quiet">{note}</Text> : null}
         </View>
       ) : null}
       {folds ? <FoldedRow part={part} review={review} /> : null}
@@ -32,49 +30,37 @@ export function GroupPart({ part, review }: { part: DescribedPart; review: Revie
 
 function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
   const { t } = useLanguage();
-  const { words, note, number, stands, files, reviewed } = part;
+  const { words, note, number, stands, files, reviewed, open, tone } = part;
   return (
-    <View layout="row">
-      <View fill>
-        <Card
-          look="plain"
-          row
-          label={[words, number, note].filter(Boolean).join(", ")}
-          open={part.open}
-          onPress={() => review.fold(part.key)}
-        >
-          <Glyph name={part.open ? "down" : "next"} tone="quiet" />
-          <View fill>
-            <Words
-              size="small"
-              face={stands ? "strong" : "plain"}
-              tone={stands ? "text" : part.tone}
-            >
-              {words}
-            </Words>
-            {number ? (
-              <Words size="tiny" tone="quiet">
-                {number}
-              </Words>
-            ) : null}
-            {note ? (
-              <Words size="tiny" tone="quiet">
-                {note}
-              </Words>
-            ) : null}
-          </View>
-          {part.kind === "moved" ? (
-            <Glyph name="shield" size={18} tone="celadon" />
+    <Row>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={[words, number, note].filter(Boolean).join(", ")}
+        accessibilityState={{ expanded: open }}
+        onPress={() => review.fold(part.key)}
+        className="flex-1 flex-row items-center gap-3 py-2"
+      >
+        <Icon name={open ? "down" : "next"} size={18} tone="quiet" />
+        <View className="flex-1">
+          {tone === "celadon" && !stands ? (
+            <StatusText tone="celadon">{words}</StatusText>
           ) : (
-            <LineCounts additions={part.additions} deletions={part.deletions} />
+            <Text variant={stands ? "label" : "quiet"}>{words}</Text>
           )}
-        </Card>
-      </View>
-      <ReviewCircle
+          {number ? <Text variant="quiet">{number}</Text> : null}
+          {note ? <Text variant="quiet">{note}</Text> : null}
+        </View>
+        {part.kind === "moved" ? (
+          <Icon name="shield" size={18} color="accent-celadon-ink" />
+        ) : (
+          <LineCounts additions={part.additions} deletions={part.deletions} />
+        )}
+      </Pressable>
+      <Checkbox
         checked={reviewed}
         label={t("changes.reviewed.file", { path: words })}
-        onPress={() => review.mark(files, !reviewed)}
+        onChange={(checked) => review.mark(files, checked)}
       />
-    </View>
+    </Row>
   );
 }

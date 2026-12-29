@@ -7,7 +7,7 @@ export function StatusMark({ mark, size = 18 }: { mark: ClaimStatus; size?: numb
     "--color-celadon",
     "--color-amber",
     "--color-edge",
-    "--color-paper",
+    "--color-card",
   ]);
   const color = { proven: celadon, doubt: amber, stale: amber, unchecked: edge }[mark];
   const full = mark === "proven" || mark === "doubt";

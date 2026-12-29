@@ -1,7 +1,8 @@
 import { wholeChange } from "@porcelain/client";
 import { isApproval, type TopicDetail } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, View, Words } from "../../ui/index.ts";
+import { Button, Text } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { GroupMarks } from "./group-marks.tsx";
@@ -14,11 +15,9 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
   const inTheBar = detail.comments.findLast(isApproval);
   return (
-    <View ground="sunk" pad="all" gap="regular">
-      <View gap="small">
-        <Words face="strong" heading>
-          {t("whole.title")}
-        </Words>
+    <View className="gap-3">
+      <View className="gap-2 px-3">
+        <Text variant="heading">{t("whole.title")}</Text>
         <GroupMarks files={[]} attached={attached} comments={onBrief} />
       </View>
       <CommentRows
@@ -28,7 +27,6 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
       />
       <Button
         kind="secondary"
-        size="compact"
         label={t("comment.whole")}
         onPress={() => write(topic.id, { on: "topic" })}
       />

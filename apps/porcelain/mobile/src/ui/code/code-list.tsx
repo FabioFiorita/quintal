@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { FlatList, PixelRatio, Pressable, Text } from "react-native";
 import { ScopedVariables } from "uniwind";
-import { BottomRoom } from "../room.tsx";
 import { CodeLine, largestScale, longestShown } from "./code-line.tsx";
-import { NoteRow } from "../note-row.tsx";
+import { NoteLine, noteLabel } from "../note-row.tsx";
 import { firstShown, isWithin, sideOf, type CodeItem, type CodeRange } from "./items.ts";
 import { rowsOf } from "./rows.ts";
 
@@ -20,7 +19,6 @@ export function CodeList({
   items,
   gapLabel,
   onGap,
-  room = false,
   chosen,
   at,
   lineHint,
@@ -31,7 +29,6 @@ export function CodeList({
   items: readonly CodeItem[];
   gapLabel: (lines: number) => string;
   onGap?: ((gap: { from: number; to: number }) => void) | undefined;
-  room?: boolean;
   chosen?: CodeRange | undefined;
   at?: string | undefined;
   lineHint?: (line: string) => string;
@@ -65,7 +62,7 @@ export function CodeList({
         onLayout={({ nativeEvent: { layout } }) =>
           setScreen({ width: Math.floor(layout.width), height: Math.floor(layout.height) })
         }
-        className="flex-1 bg-paper"
+        className="flex-1 bg-card"
         contentInsetAdjustmentBehavior="automatic"
         data={screen.width === 0 ? [] : drawn}
         extraData={chosen}
@@ -93,13 +90,21 @@ export function CodeList({
           }
           if (item.kind === "note") {
             const { note } = item;
-            return <NoteRow look="code" {...note} onPress={() => onNote?.(note.id)} />;
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={noteLabel(note)}
+                onPress={() => onNote?.(note.id)}
+                className="h-[var(--note)] w-full flex-row items-center gap-3 border-y border-border bg-muted px-4 active:bg-pick"
+              >
+                <NoteLine {...note} />
+              </Pressable>
+            );
           }
           return (
             <Gap label={gapLabel(item.to - item.from + 1)} onPress={onGap && (() => onGap(item))} />
           );
         }}
-        ListFooterComponent={room ? <BottomRoom /> : undefined}
         contentContainerClassName="pb-6"
       />
     </ScopedVariables>
@@ -133,7 +138,7 @@ function Gap({ label, onPress }: { label: string; onPress: (() => void) | undefi
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      className="h-9 justify-center border-y border-border bg-sunk pl-16 active:bg-pick"
+      className="h-9 justify-center border-y border-border bg-muted pl-16 active:bg-pick"
     >
       <Text
         maxFontSizeMultiplier={largestScale}

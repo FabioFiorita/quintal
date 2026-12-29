@@ -1,26 +1,24 @@
 import { orders, shownFiles } from "@porcelain/client";
 import { type ChangeScope, changeScopes, type Claim, type TopicDetail } from "@porcelain/contracts";
-import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
-  Badge,
-  Button,
-  ChoiceMarks,
-  IconPress,
+  HeaderActions,
   Meter,
-  Sheet,
+  Pill,
+  StatusText,
+  Text,
   TextField,
   useAskFirst,
-  View,
-  Words,
 } from "../../ui/index.ts";
+import { useArchiving } from "../archive.ts";
 import type { Review } from "../changes/use-review.ts";
 import { ClaimsPill } from "../claims/claims-pill.tsx";
 import { Unfinished } from "../comments/unfinished.tsx";
 import { usePlace } from "../topic/place.ts";
 
-export function ReviewHeader({
-  detail,
+export function ReviewActions({
+  detail: { topic },
   review,
   onScope,
 }: {
@@ -29,129 +27,125 @@ export function ReviewHeader({
   onScope: (scope: ChangeScope) => void;
 }) {
   const { t } = useLanguage();
-  const [filtering, setFiltering] = useState(false);
-  const { prove } = usePlace();
   const ask = useAskFirst();
-  const { find, search, scope, order, shown } = review;
-  const chosen = useChosen(review);
-  const choices = <Value extends string>(
-    label: string,
+  const { archived, failed, does, change } = useArchiving(topic);
+  const section = <Value extends string>(
+    key: string,
+    title: string,
     value: Value,
     values: readonly Value[],
     word: (value: Value) => string,
     onChange: (value: Value) => void,
-  ) => (
-    <View gap="small">
-      <Words size="small" face="strong" tone="quiet">
-        {label}
-      </Words>
-      <ChoiceMarks
-        label={label}
-        value={value}
-        options={values.map((one) => ({ value: one, label: word(one) }))}
-        onChange={onChange}
-      />
-    </View>
-  );
+  ) => ({
+    key,
+    title,
+    options: values.map((one) => ({
+      label: word(one),
+      selected: one === value,
+      onPress: () => onChange(one),
+    })),
+  });
+  const reset = () =>
+    ask(t("changes.reset.title"), t("changes.reset.body"), {
+      label: t("changes.reset"),
+      danger: true,
+      onPress: review.reset,
+    });
+  const chosen = useChosen(review);
   return (
-    <>
-      <View layout="row" gap="small" pad="bar">
-        <View fill>
-          <TextField
-            label={t("files.search")}
-            hideLabel
-            placeholder={t("files.search")}
-            value={find}
-            onChange={search}
-          />
-        </View>
-        <IconPress
-          glyph="filter"
-          label={[t("review.filter"), chosen].filter(Boolean).join(": ")}
-          onPress={() => setFiltering(true)}
-        />
-        {detail.explainers.length > 0 ? (
-          <Badge
-            glyph="book"
-            label={t("briefing.title")}
-            onPress={() => prove({ briefing: "open" })}
-          />
-        ) : null}
-      </View>
-      <Sheet open={filtering} title={t("review.filter")} onClose={() => setFiltering(false)}>
-        <View gap="large">
-          {choices(
-            t("changes.scope"),
-            scope,
-            changeScopes,
-            (one) => t(`changes.scope.${one}`),
-            onScope,
-          )}
-          {choices(
-            t("changes.organize"),
-            order,
-            orders,
-            (one) => t(`changes.organize.${one}`),
-            review.organize,
-          )}
-          {choices(
-            t("changes.shown"),
-            shown,
-            shownFiles,
-            (one) => t(`changes.shown.${one}`),
-            review.show,
-          )}
-          {review.marked.length > 0 ? (
-            <Button
-              kind="secondary"
-              label={t("changes.reset")}
-              onPress={() =>
-                ask(t("changes.reset.title"), t("changes.reset.body"), {
-                  label: t("changes.reset"),
-                  danger: true,
-                  onPress: () => {
-                    setFiltering(false);
-                    review.reset();
-                  },
-                })
-              }
-            />
-          ) : null}
-        </View>
-      </Sheet>
-    </>
+    <HeaderActions
+      actions={[
+        {
+          icon: "filter",
+          label: [t("review.filter"), chosen].filter(Boolean).join(": "),
+          about: t("review.filter"),
+          menu: [
+            section(
+              "scope",
+              t("changes.scope"),
+              review.scope,
+              changeScopes,
+              (one) => t(`changes.scope.${one}`),
+              onScope,
+            ),
+            section(
+              "order",
+              t("changes.organize"),
+              review.order,
+              orders,
+              (one) => t(`changes.organize.${one}`),
+              review.organize,
+            ),
+            section(
+              "shown",
+              t("changes.shown"),
+              review.shown,
+              shownFiles,
+              (one) => t(`changes.shown.${one}`),
+              review.show,
+            ),
+            {
+              key: "reset",
+              options:
+                review.marked.length > 0
+                  ? [{ label: t("changes.reset"), danger: true, onPress: reset }]
+                  : [],
+            },
+          ],
+        },
+        ...(archived
+          ? []
+          : [
+              {
+                icon: failed ? ("alert" as const) : ("archive" as const),
+                label: failed ? `${t("app.retry")}: ${does}` : does,
+                onPress: change,
+              },
+            ]),
+      ]}
+    />
   );
 }
 
-export function Progress({
-  review: { progress, words, order, shown, scope },
-  claims,
-}: {
-  review: Review;
-  claims: readonly Claim[];
-}) {
+export function FindFile({ detail, review }: { detail: TopicDetail; review: Review }) {
+  const { t } = useLanguage();
+  const { prove } = usePlace();
+  return (
+    <View className="flex-row items-center gap-3">
+      <View className="flex-1">
+        <TextField
+          label={t("files.search")}
+          hideLabel
+          placeholder={t("files.search")}
+          value={review.find}
+          onChange={review.search}
+        />
+      </View>
+      {detail.explainers.length > 0 ? (
+        <Pill icon="book" label={t("briefing.title")} onPress={() => prove({ briefing: "open" })} />
+      ) : null}
+    </View>
+  );
+}
+
+export function Progress({ review, claims }: { review: Review; claims: readonly Claim[] }) {
   const { topicId } = usePlace();
-  const chosen = useChosen({ order, shown, scope });
+  const { progress, words } = review;
+  const chosen = useChosen(review);
   const hasFiles = progress.total > 0;
   if (!hasFiles && !chosen && claims.length === 0) return null;
   return (
-    <View gap="small" pad="side">
-      <View layout="ends" gap="small">
-        <View>
-          {hasFiles ? (
-            <>
-              <Words face="strong" heading live>
-                {words.progress}
-              </Words>
-              {words.files ? (
-                <Words size="tiny" tone="quiet">
-                  {words.files}
-                </Words>
-              ) : null}
-            </>
-          ) : null}
-        </View>
-        <View layout="wrap" gap="small">
+    <View className="gap-2">
+      <View className="flex-row flex-wrap items-center justify-between gap-2">
+        {hasFiles ? (
+          <View>
+            <Text variant="heading" live>
+              {words.progress}
+            </Text>
+            {words.files ? <Text variant="quiet">{words.files}</Text> : null}
+          </View>
+        ) : null}
+        <View className="flex-row flex-wrap items-center gap-2">
           <Unfinished topicId={topicId} />
           <ClaimsPill claims={claims} />
         </View>
@@ -159,11 +153,7 @@ export function Progress({
       {hasFiles ? (
         <Meter value={progress.done} most={progress.total} label={words.progress} />
       ) : null}
-      {chosen ? (
-        <Words size="small" tone="celadon">
-          {chosen}
-        </Words>
-      ) : null}
+      {chosen ? <StatusText tone="celadon">{chosen}</StatusText> : null}
     </View>
   );
 }

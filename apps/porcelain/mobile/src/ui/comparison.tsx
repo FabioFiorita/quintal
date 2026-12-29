@@ -1,6 +1,6 @@
+import { Text } from "@quintal/ui/mobile";
 import { View } from "react-native";
 import { ScopedVariables } from "uniwind";
-import { Words } from "./words.tsx";
 
 const amount = (value: string) => Number.parseFloat(value.replaceAll(/[^\d.]/g, "")) || 0;
 
@@ -20,16 +20,12 @@ export function Comparison({
       {rows.map(({ name, value, unit, current }) => (
         <View key={name} className="gap-1.5">
           <View className="flex-row justify-between">
-            <Words size="small" face="strong" tone={current ? "text" : "quiet"}>
-              {name}
-            </Words>
-            <Words size="small" face="strong" even>
-              {`${value} ${unit}`}
-            </Words>
+            <Text variant="label">{name}</Text>
+            <Text variant="label">{`${value} ${unit}`}</Text>
           </View>
           <ScopedVariables variables={{ "--share": `${(amount(value) / largest) * 100}%` }}>
             <View
-              className={`h-6 w-[var(--share)] rounded-r-md ${current ? "bg-foreground" : "bg-edge"}`}
+              className={`h-6 w-[var(--share)] rounded-r-md ${current ? "bg-foreground" : "bg-input"}`}
             />
           </ScopedVariables>
         </View>

@@ -17,11 +17,7 @@
       --destructive: #a4492f;
       --border: #e4e1dc;
       --input: #cfcac3;
-      --paper: #fbfaf9;
-      --raised: #ffffff;
-      --sunk: #f4f2f0;
       --pick: rgb(60 50 40 / 0.085);
-      --edge: #cfcac3;
       --groove: #dbd7d1;
       --celadon: #4f9d88;
       --celadon-ink: #25685a;
@@ -56,11 +52,7 @@
       --destructive: #e79c86;
       --border: #332e2a;
       --input: #4b453f;
-      --paper: #1e1b19;
-      --raised: #282421;
-      --sunk: #191715;
       --pick: rgb(255 240 220 / 0.095);
-      --edge: #4b453f;
       --groove: #3a342f;
       --celadon: #7fc2ae;
       --celadon-ink: #9bd3c2;
@@ -86,11 +78,7 @@
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-raised: var(--raised);
-  --color-sunk: var(--sunk);
   --color-pick: var(--pick);
-  --color-edge: var(--edge);
   --color-groove: var(--groove);
   --color-celadon: var(--celadon);
   --color-celadon-ink: var(--celadon-ink);
