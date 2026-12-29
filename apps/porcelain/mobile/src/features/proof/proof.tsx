@@ -3,6 +3,7 @@ import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Quiet, Scroll, Strip, View, Words } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
+import { ChoosingLines } from "../comments/chosen-lines.tsx";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
 import { BriefingPage } from "../explainer/briefing-page.tsx";
 import { usePlace } from "../topic/place.ts";
@@ -14,7 +15,15 @@ import { CommitProof } from "./commit-proof.tsx";
 import { StepsAround } from "./steps-around.tsx";
 import { proofBeside } from "./target.ts";
 
-export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
+export function Proof(shown: { detail: TopicDetail; beside: boolean }) {
+  return (
+    <ChoosingLines>
+      <Shown {...shown} />
+    </ChoosingLines>
+  );
+}
+
+function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
   const { t } = useLanguage();
   const { topicId, target: asked } = usePlace();
   const target = beside ? proofBeside(asked, detail) : asked;
@@ -62,7 +71,7 @@ export function Proof({ detail, beside }: { detail: TopicDetail; beside: boolean
       <>
         <StepsAround shows="evidence" />
         <Scroll key={item.id} paper>
-          <EvidenceView item={item} />
+          <EvidenceView item={item} comments={detail.comments} />
         </Scroll>
       </>
     );

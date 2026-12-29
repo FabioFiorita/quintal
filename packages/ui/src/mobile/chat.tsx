@@ -199,20 +199,24 @@ export function MessageField({
   text,
   placeholder,
   locked = false,
+  sending = false,
+  returnKey = "send",
   onChange,
   onSend,
   onListen,
 }: {
   ref?: Ref<TextInputInstance>;
-  labels: { readonly message: string; readonly send: string; readonly speak: string };
+  labels: { readonly message: string; readonly send: string; readonly speak?: string };
   text: string;
   placeholder: string;
   locked?: boolean;
+  sending?: boolean;
+  returnKey?: "send" | "newLine";
   onChange: (text: string) => void;
   onSend: () => void;
   onListen?: () => void;
 }) {
-  const ready = text.trim() !== "" && !locked;
+  const ready = text.trim() !== "" && !locked && !sending;
   return (
     <View className="flex-row items-end rounded-[26px] border border-input bg-input/30 pr-1 pl-4">
       <View className="flex-1">
@@ -220,14 +224,14 @@ export function MessageField({
           ref={ref}
           label={labels.message}
           hideLabel
-          lines="note"
+          lines={returnKey === "send" ? "note" : "letter"}
           value={text}
           onChange={onChange}
           placeholder={placeholder}
           onSubmit={ready ? onSend : undefined}
         />
       </View>
-      {onListen ? (
+      {onListen && labels.speak ? (
         <IconButton
           icon="mic"
           size="inset"
@@ -243,6 +247,7 @@ export function MessageField({
         kind="primary"
         label={labels.send}
         disabled={!ready}
+        loading={sending}
         onPress={onSend}
       />
     </View>

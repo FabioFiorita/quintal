@@ -66,17 +66,21 @@ the code and its history. Every Git action except Pull is for the person's own a
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
   change**, after the groups. The bar at the bottom shows only when claims wait for a check or decisions wait to be
   sent.
-- **A comment is about one thing**: lines, a point in a picture, words of the brief, a claim or the whole change. It
+- **A comment is about one thing**: lines, a whole file, a commit, a point in a picture, words of the brief, a claim or
+  the whole change. It
   waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
   with what it is about and the command that answers it. Its replies come back to the comment. Comments never leave the
   machine.
 - **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
-  until the person marks it done. In the web app Send keeps the comment and delivers that one at once, and what
+  until the person marks it done. Send keeps the comment and delivers that one at once, and what
   each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
-- **A new answer shows in its topic's row** in the sidebar, whichever review is open, and opens at that comment. The
-  daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it clears in every browser
-  once the answer is on a screen somebody is looking at. A comment whose delivery failed shows there too, until it
-  arrives or is settled.
+- **A new answer shows in its topic's row** in the sidebar, or on the phone's Home card, whichever review is open, and
+  opens at that comment. The daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it
+  clears on every device once the answer is on a screen somebody is looking at. A comment whose delivery failed shows
+  there too, until it arrives or is settled.
+- **On the phone a comment opens in its own sheet**, over the thing it is about, and closing it returns there. What the
+  person is typing is kept in the [device's keychain](mobile/src/features/comments/drafts.ts) until it's sent, because it
+  can quote private code, and forgetting the machine erases it.
 - **A comment follows its lines.** The app finds the quoted lines again after every commit. When they changed, the
   comment stays where they were and shows the old lines. shadcn's Code Block shows those. It can't draw the diff: its
   lines sit inside one `pre`, so nothing can open under a line, and it has one column of numbers, no word marks and no

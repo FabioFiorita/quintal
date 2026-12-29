@@ -61,6 +61,7 @@ const keyboards = {
 const lineStyles = {
   one: { multiline: false, shape: "rounded-4xl" },
   note: { multiline: true, shape: "max-h-28 py-3" },
+  letter: { multiline: true, shape: "max-h-44 py-3" },
   wrap: { multiline: true, shape: "rounded-4xl py-3" },
   paragraph: { multiline: true, shape: "min-h-24 rounded-2xl py-3" },
 } as const;
@@ -122,10 +123,12 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
-  const sizeFromValue = lines === "note" && Platform.OS === "ios";
-  const frame =
-    lines === "note" ? "" : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
-  const sides = lines === "note" ? "" : `pl-4 ${trailing ? "pr-12" : "pr-4"}`;
+  const framedOutside = lines === "note" || lines === "letter";
+  const sizeFromValue = framedOutside && Platform.OS === "ios";
+  const frame = framedOutside
+    ? ""
+    : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;
+  const sides = framedOutside ? "" : `pl-4 ${trailing ? "pr-12" : "pr-4"}`;
   const box = `min-h-12 ${frame} ${lineStyles[lines].shape} ${sides} font-sans text-[17px] text-foreground`;
   const changeFocus = (now: boolean) => {
     setFocused(now);
@@ -173,7 +176,7 @@ function returnKey(
   onSubmit: (() => void) | undefined,
   next: RefObject<TextInputInstance | null> | undefined,
 ) {
-  if (lines === "paragraph")
+  if (lines === "paragraph" || lines === "letter")
     return {
       submitBehavior: "newline",
       returnKeyType: "default",

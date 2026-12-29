@@ -18,7 +18,7 @@ export const shellPage = (page: string) => `<!doctype html>
     frame.contentWindow.postMessage(message, "*");
   };
   window.addEventListener("message", ({ source, data }) => {
-    if (source !== frame.contentWindow || !data || data.porcelain !== "open") return;
+    if (source !== frame.contentWindow || !["open", "selected"].includes(data?.porcelain)) return;
     window.ReactNativeWebView.postMessage(JSON.stringify(data));
   });
   frame.addEventListener("load", () => { if (last) window.tell(last); });

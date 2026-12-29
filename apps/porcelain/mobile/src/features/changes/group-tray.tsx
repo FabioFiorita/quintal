@@ -26,7 +26,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
               {summary}
             </Words>
           ) : null}
-          <GroupMarks attached={review.attachedTo(group.key)} />
+          <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
         </View>
         {done ? <Glyph name="check" size={18} tone="celadon" /> : null}
       </View>

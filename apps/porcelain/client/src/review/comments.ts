@@ -7,6 +7,7 @@ import {
   type Evidence,
   type Explainer,
   isSettled,
+  lineRange,
   linesOf,
   type MediaSide,
   notReceived,
@@ -90,8 +91,39 @@ export function placeComments(
   });
 }
 
-const samePlace = (target: CommentTarget, path: string) =>
-  target.on === "lines" && target.path === path;
+const isAbout = (target: CommentTarget, { path, oldPath }: ChangedFile) =>
+  (target.on === "lines" || target.on === "topic") &&
+  target.path !== undefined &&
+  (target.path === path || target.path === oldPath);
+
+export const commentsOnFile = (comments: readonly Comment[], path: string) =>
+  comments.filter(({ target }) => target.on === "topic" && target.path === path);
+
+export function placeOfComment({ target }: Pick<Comment, "target">, files: readonly ChangedFile[]) {
+  switch (target.on) {
+    case "lines":
+    case "topic": {
+      const file = files.find((one) => isAbout(target, one));
+      return file && { path: file.path };
+    }
+    case "claim":
+      return { claim: target.claimId };
+    case "evidence":
+      return { evidence: target.evidenceId };
+    case "brief":
+      return { briefing: "open" } as const;
+  }
+}
+
+export function lineWords(
+  t: Translate,
+  { side, ...range }: Pick<LinesTarget, "side" | "startLine" | "endLine">,
+) {
+  const many = range.startLine === range.endLine ? "" : "s";
+  return t(side === "before" ? `comment.about.oldLine${many}` : `comment.about.line${many}`, {
+    lines: lineRange(range),
+  });
+}
 
 export function commentsIn(
   comments: readonly Comment[],
@@ -101,10 +133,7 @@ export function commentsIn(
   return comments.filter(({ target }) => {
     if (target.on === "claim") return claims.some(({ id }) => id === target.claimId);
     if (target.on === "evidence") return evidence.some(({ id }) => id === target.evidenceId);
-    return files.some(
-      ({ path, oldPath }) =>
-        samePlace(target, path) || (oldPath !== null && samePlace(target, oldPath)),
-    );
+    return files.some((file) => isAbout(target, file));
   });
 }
 
@@ -131,7 +160,7 @@ export interface CommentMark {
   readonly first: Comment;
 }
 
-function newsOf(
+export function newsOf(
   { id, done, messages }: Comment,
   beingSent: ReadonlySet<string>,
 ): CommentMark["kind"] {

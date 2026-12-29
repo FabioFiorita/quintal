@@ -1,16 +1,23 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, longTextSchema, timestampSchema } from "../shared.ts";
+import {
+  commitShaSchema,
+  keySchema,
+  longTextSchema,
+  repoFileSchema,
+  timestampSchema,
+} from "../shared.ts";
 import { lineRangeSchema } from "../claims/schemas.ts";
 import { commentWriters, explainerKinds, lineSides, mediaSides } from "../values.pure.ts";
 
 const shareSchema = z.number().min(0).max(1);
 
-const commentTargetSchema = z.discriminatedUnion("on", [
+export const commentTargetSchema = z.discriminatedUnion("on", [
   z.object({
     on: z.literal("topic"),
     commit: commitShaSchema
       .optional()
       .describe("One commit, such as an older one behind an answer. Absent for the whole change."),
+    path: repoFileSchema.optional().describe("One whole file of the change."),
   }),
   lineRangeSchema.extend({
     on: z.literal("lines"),

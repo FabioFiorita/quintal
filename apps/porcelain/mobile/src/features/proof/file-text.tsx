@@ -1,6 +1,7 @@
 import { useFile, useTokens } from "@porcelain/client";
 import { CodeList, fileItems, type CitedLines } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
+import { useLineNotes } from "../comments/line-notes.ts";
 import { Loaded } from "../loaded.tsx";
 
 export function FileText({
@@ -33,13 +34,15 @@ function Code({
   room: boolean;
 }) {
   const { unmodified } = useCounts();
+  const { notes, list } = useLineNotes({ path, hunks: [], before: null, after: code }, "topic");
   return (
     <CodeList
-      key={`${path} ${cited?.startLine}`}
+      key={`${path} ${cited?.startLine} ${list.at}`}
       label={path}
-      items={fileItems(code, useTokens(path, code), cited)}
+      items={fileItems(code, useTokens(path, code), cited, notes)}
       gapLabel={unmodified}
       room={room}
+      {...list}
     />
   );
 }

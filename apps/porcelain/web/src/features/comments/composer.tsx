@@ -1,15 +1,16 @@
+import { useWriting } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@quintal/ui/shadcn/input-group";
 import { useMediaQuery } from "@quintal/ui/web";
 import type { ReactNode } from "react";
 import { Failure } from "@/features/loaded.tsx";
+import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { focus } from "@/ui/focus.ts";
 import { SendIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { useDraft } from "./drafts.ts";
-import { useWriting } from "./use-comments.ts";
 
 export function Composer({
   about,
@@ -27,7 +28,7 @@ export function Composer({
   const { t } = useLanguage();
   const touch = useMediaQuery("(pointer: coarse)");
   const [text, setText] = useDraft(draft, start);
-  const { saving, error, send } = useWriting();
+  const { saving, error, send } = useWriting(usePlace().topicId);
   const body = text.trim();
   const ready = body !== "" && !saving;
   const submit = () =>

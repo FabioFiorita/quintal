@@ -1,4 +1,10 @@
-import { excerptOf, type Patched, type PlacedComment, placeComments } from "@porcelain/client";
+import {
+  excerptOf,
+  type Patched,
+  type PlacedComment,
+  placeComments,
+  useComments,
+} from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import type { DiffRow } from "@porcelain/contracts/rules";
 import { useMediaQuery } from "@quintal/ui/web";
@@ -9,7 +15,6 @@ import type { LineNotes } from "@/ui/code/diff-view.tsx";
 import { Composer } from "./composer.tsx";
 import { QuotedLines, useLineWords } from "./quote.tsx";
 import { CommentThread } from "./thread.tsx";
-import { useComments } from "./use-comments.ts";
 
 export function useLineComments(
   patched: Patched,
@@ -23,7 +28,7 @@ export function useLineComments(
   const { choosing, clear } = useChooseLines();
   const { chosen, dragging } = choosing;
   const canChoose = ({ kind }: DiffRow) => scope === "topic" || kind !== "removed";
-  const placed = placeComments(useComments(), patched, oldPath).filter(
+  const placed = placeComments(useComments(topicId), patched, oldPath).filter(
     ({ side }) => scope === "topic" || side === "after",
   );
   const endsAt = ({ side, endLine }: Pick<PlacedComment, "side" | "endLine">, row: DiffRow) =>

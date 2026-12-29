@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import { Button, Even, Note, View, Words } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
-import { ReplySheet, type Reply } from "./reply-sheet.tsx";
+import { RejectSheet } from "./reject-sheet.tsx";
 
 export function DecisionActions({
   claim,
@@ -12,18 +12,27 @@ export function DecisionActions({
   deciding,
   onCheck,
   onDecide,
+  onComment,
 }: {
   claim: Claim;
   checking: boolean;
   deciding: boolean;
   onCheck: () => void;
   onDecide: (decision: Verdict | null) => void;
+  onComment: () => void;
 }) {
   const { t } = useLanguage();
-  const [reply, setReply] = useState<Reply>();
+  const [rejecting, setRejecting] = useState(false);
   const { decision, status } = claim;
   if (decision && stillStands(claim)) {
-    return <Decided decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />;
+    return (
+      <Decided
+        decision={decision}
+        undoing={deciding}
+        onUndo={() => onDecide(null)}
+        onComment={onComment}
+      />
+    );
   }
   const waits = waitsForCheck(claim);
   const lead = waits ? "check" : status === "proven" ? "approve" : "reject";
@@ -52,23 +61,17 @@ export function DecisionActions({
           size="compact"
           label={t("claim.reject")}
           disabled={deciding}
-          onPress={() => setReply("reject")}
+          onPress={() => setRejecting(true)}
         />
-        <Button
-          kind="secondary"
-          size="compact"
-          label={t("claim.comment")}
-          disabled={deciding}
-          onPress={() => setReply("comment")}
-        />
+        <Button kind="secondary" size="compact" label={t("claim.comment")} onPress={onComment} />
       </Even>
-      <ReplySheet
-        choice={reply}
+      <RejectSheet
+        open={rejecting}
         claim={claim.title}
-        onClose={() => setReply(undefined)}
-        onSave={(choice, note) => {
-          setReply(undefined);
-          onDecide({ choice, note });
+        onClose={() => setRejecting(false)}
+        onSave={(note) => {
+          setRejecting(false);
+          onDecide({ choice: "reject", note });
         }}
       />
     </View>
@@ -87,16 +90,18 @@ function Decided({
   decision: { choice, note, sentToAgentAt },
   undoing,
   onUndo,
+  onComment,
 }: {
   decision: NonNullable<Claim["decision"]>;
   undoing: boolean;
   onUndo: () => void;
+  onComment: () => void;
 }) {
   const { t } = useLanguage();
   const dates = useDates();
   return (
-    <View layout="row" gap="regular">
-      <View fill gap="tight">
+    <View gap="regular">
+      <View gap="tight">
         <Words size="small" face="strong">
           {t(`decision.${choice}`)}
         </Words>
@@ -107,13 +112,16 @@ function Decided({
             : t("decision.notSent")}
         </Words>
       </View>
-      <Button
-        kind="secondary"
-        size="compact"
-        label={t("decision.undo")}
-        loading={undoing}
-        onPress={onUndo}
-      />
+      <Even>
+        <Button
+          kind="secondary"
+          size="compact"
+          label={t("decision.undo")}
+          loading={undoing}
+          onPress={onUndo}
+        />
+        <Button kind="secondary" size="compact" label={t("claim.comment")} onPress={onComment} />
+      </Even>
     </View>
   );
 }

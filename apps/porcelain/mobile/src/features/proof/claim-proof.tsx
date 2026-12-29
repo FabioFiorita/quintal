@@ -2,6 +2,9 @@ import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Bar, Capped, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
+import { OrLinesBar } from "../comments/chosen-lines.tsx";
+import { CommentRows } from "../comments/comment-rows.tsx";
+import { useProofComments } from "../comments/open-comment.ts";
 import { Statement } from "../claims/statement.tsx";
 import { DecisionActions } from "../claims/decision-actions.tsx";
 import { Failure } from "../loaded.tsx";
@@ -30,7 +33,11 @@ export function ClaimProof({
 }) {
   const { t } = useLanguage();
   const { target, choose } = usePlace();
+  const { read } = useProofComments();
   const { citations } = claim;
+  const comments = detail.comments.filter(
+    ({ target: about }) => about.on === "claim" && about.claimId === claim.id,
+  );
   const at = Math.min(cite, citations.length);
   const citation = citations[at - 1];
   return (
@@ -40,6 +47,7 @@ export function ClaimProof({
       </Banner>
       <Capped>
         <Statement claim={claim} />
+        <CommentRows topicId={claim.topicId} comments={comments} onOpen={read} />
       </Capped>
       {citations.length > 1 ? (
         <ChipRow label={t("claim.citations")}>
@@ -68,13 +76,16 @@ export function ClaimProof({
           <Quiet title={t("proof.noCitations.title")} body={t("proof.noCitations.body")} />
         )}
       </View>
-      <DecideBar claim={claim} detail={detail} />
+      <OrLinesBar>
+        <DecideBar claim={claim} detail={detail} />
+      </OrLinesBar>
     </>
   );
 }
 
 function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDetail }) {
   const { back, beside } = usePlace();
+  const { write } = useProofComments();
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
@@ -101,6 +112,7 @@ function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDe
         deciding={decide.isPending}
         onCheck={() => recheck.mutate([claim.id])}
         onDecide={settle}
+        onComment={() => write({ on: "claim", claimId: claim.id })}
       />
     </Bar>
   );

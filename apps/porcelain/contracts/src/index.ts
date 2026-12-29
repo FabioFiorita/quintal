@@ -76,6 +76,7 @@ export {
   addCommentSchema,
   changeCommentSchema,
   commentSchema,
+  commentTargetSchema,
   replyToCommentSchema,
   reviewTextSchema,
   type AddComment,
