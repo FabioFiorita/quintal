@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import { Note, Quiet, Revealed, Scroll } from "../../ui/index.ts";
 import { GroupTray } from "../changes/group-tray.tsx";
-import { Maker, NotGrouped } from "../changes/grouping.tsx";
+import { Maker, NewCommits, NotGrouped } from "../changes/grouping.tsx";
 import { type Review, useReview } from "../changes/use-review.ts";
 import { WholeChange } from "../changes/whole-change.tsx";
 import { ClaimsBar } from "../claims/claims-bar.tsx";
@@ -34,29 +34,33 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           </Note>
         ) : null}
         <Loaded query={review.query}>
-          {({ files, related }) => (
-            <>
-              {find ? null : <Story detail={detail} related={related} />}
-              {files.length === 0 && !find ? (
-                <Quiet
-                  title={t("changes.none")}
-                  body={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
-                />
-              ) : (
-                <>
-                  {related || find ? null : <NotGrouped />}
-                  {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
-                  <Groups review={review} />
-                </>
-              )}
-              {find ? (
-                <OtherFiles review={review} />
-              ) : (
-                <WholeChange detail={detail} review={review} />
-              )}
-              {related && review.byChange ? <Maker related={related} /> : null}
-            </>
-          )}
+          {(changes) => {
+            const { files, related } = changes;
+            return (
+              <>
+                {find ? null : <Story detail={detail} related={related} />}
+                {related?.current === false ? <NewCommits changes={changes} /> : null}
+                {files.length === 0 && !find ? (
+                  <Quiet
+                    title={t("changes.none")}
+                    body={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
+                  />
+                ) : (
+                  <>
+                    {related || find ? null : <NotGrouped />}
+                    {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
+                    <Groups review={review} />
+                  </>
+                )}
+                {find ? (
+                  <OtherFiles review={review} />
+                ) : (
+                  <WholeChange detail={detail} review={review} />
+                )}
+                {related?.current && review.byChange ? <Maker related={related} /> : null}
+              </>
+            );
+          }}
         </Loaded>
       </Scroll>
       <ClaimsBar detail={detail} last={!hasApprovalBar(approval)} />

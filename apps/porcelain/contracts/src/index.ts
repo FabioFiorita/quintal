@@ -16,6 +16,7 @@ export {
   type SupportKind,
   type Theme,
   surpriseKinds,
+  surprisesShown,
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {

@@ -1,18 +1,26 @@
-import { surpriseKinds, type ChangedFile, type Surprise, type Topic } from "@porcelain/contracts";
+import {
+  surpriseKinds,
+  surprisesShown,
+  type ChangedFile,
+  type Surprise,
+  type Topic,
+} from "@porcelain/contracts";
 import { parsePatch } from "@porcelain/contracts/rules";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { fileDiff, type ChangeRange } from "../../git/changes.ts";
 import { commitLog } from "../../git/log.ts";
 
-const roomForAll = 240_000;
-const roomForSetup = 9000;
+const roomForChange = 200_000;
+const roomForTests = 80_000;
+const roomForNames = 30_000;
+const roomForSupport = 9000;
 const roomForCode = 24_000;
 const commitsShown = 40;
 
 const spaced = (text: string) => text.replaceAll(/\s+/g, " ").trim();
 
-const nameOnly = new Set<ChangedFile["supportKind"]>(["tests", "generated", "docs", "agents"]);
+const nameOnly = new Set<ChangedFile["supportKind"]>(["generated", "docs", "agents"]);
 
 function headingOf({ path, oldPath, status, additions, deletions }: ChangedFile) {
   const from = oldPath ? ` (was ${oldPath})` : "";
@@ -21,29 +29,38 @@ function headingOf({ path, oldPath, status, additions, deletions }: ChangedFile)
 
 type Lines = ReadonlyMap<string, readonly string[]>;
 
-function listDiff(files: readonly ChangedFile[], linesOf: Lines) {
-  const told = files.filter(({ moved }) => moved === null);
-  const named = told.filter(({ supportKind }) => nameOnly.has(supportKind));
-  const text = ({ path }: ChangedFile) => (linesOf.get(path) ?? []).join("\n");
-  const shown = told
-    .filter(({ supportKind }) => !nameOnly.has(supportKind))
-    .map((file) => ({ file, text: text(file) }))
+function listFiles(files: readonly ChangedFile[], linesOf: Lines, roomForAll: number) {
+  const shown = files
+    .map((file) => ({ file, text: (linesOf.get(file.path) ?? []).join("\n") }))
     .sort(
       (one, other) =>
         Number(one.file.supportKind === null) - Number(other.file.supportKind === null) ||
         one.text.length - other.text.length,
     );
-  const names = named.map(headingOf).join("\n").slice(0, 30_000);
-  let room = roomForAll - names.length;
-  const parts = shown.map(({ file, text: lines }, index) => {
-    const most = file.supportKind === null ? roomForCode : roomForSetup;
+  let room = roomForAll;
+  const parts = shown.map(({ file, text }, index) => {
+    const most = file.supportKind === null ? roomForCode : roomForSupport;
     const share = Math.max(0, Math.min(most, Math.floor(room / (shown.length - index))));
-    const kept = lines.length > share ? `${lines.slice(0, share)}\n… cut, open the file` : lines;
+    const kept = text.length > share ? `${text.slice(0, share)}\n… cut, open the file` : text;
     const part = `### ${headingOf(file)}\n${kept}`;
     room -= part.length + 1;
     return part;
   });
-  return `${parts.join("\n")}\n\nChanged too, by name only:\n${names || "none"}`;
+  return parts.join("\n") || "none";
+}
+
+function listDiff(files: readonly ChangedFile[], linesOf: Lines) {
+  const told = files.filter(({ moved }) => moved === null);
+  const named = told.filter(({ supportKind }) => nameOnly.has(supportKind));
+  const tests = told.filter(({ supportKind }) => supportKind === "tests");
+  const rest = told.filter((file) => !named.includes(file) && !tests.includes(file));
+  return `${listFiles(rest, linesOf, roomForChange)}
+
+The tests it changes:
+${listFiles(tests, linesOf, roomForTests)}
+
+Changed too, by name only:
+${named.map(headingOf).join("\n").slice(0, roomForNames) || "none"}`;
 }
 
 const answerSchema = z.object({
@@ -67,7 +84,7 @@ async function promptFor(
 ) {
   const { workspace, baseSha, headSha } = range;
   const commits = await commitLog(workspace.root, `${baseSha}..${headSha}`, commitsShown);
-  return `A coding agent made a change for a person, who is about to review it. Tell the person what would surprise them, before they read any code. You can only read.
+  return `A coding agent made a change for a person, who is about to review it. Before they read any code, tell them what is wrong with it and what would surprise them. Nobody else reads this change closely, and the person won't open its tests. You can only read.
 
 The change: ${title}
 ${spaced(summary).slice(0, 2000)}
@@ -81,37 +98,44 @@ ${
 What its commits say:
 ${commits.map(({ subject, body }) => `- ${subject} ${spaced(body).slice(0, 400)}`).join("\n") || "none"}
 
-The person leads a small team, is short on time, and answers for this change in front of others. A surprise is something they learn after the merge and say "I didn't know we did that". There are three kinds:
+The person leads a small team, is short on time, and answers for this change in front of others. There are four kinds of line:
+- wrong: a mistake that a careful colleague would send back.
 - added: the change does something nobody asked for. A choice the request left open counts when the agent took a way the person wouldn't expect in this repository.
 - missing: something that was asked for isn't there, or only partly.
 - removed: something people or the team had is gone, or can't be reached any more, and nobody asked for that.
+
+First read the request, the project's rules in the AGENTS.md or CLAUDE.md at the root and closest to the main changed files, and the whole diff below. Then make these comparisons, in the files and not from memory:
+1. With its neighbours. For each route, query, job, action or form that is new or changed, open the ones beside it that do the same kind of thing. Compare who may use it, whose data it reaches, what it leaves out of a list, how it handles what people type, what it records, and what happens when it fails. A step the neighbours all take and this one skips is wrong.
+2. With what exists. For each new function, component, constant or package, search the repository for something that already does the same, by what it does and not by its name. A second copy is wrong: name the first. So is a package that nothing imports.
+3. With the tests as they were. For each changed test, hold the lines it lost against the ones it gained. A test that is skipped or deleted while its behavior stays, or that no longer checks the exact result, is wrong: say what would now go unnoticed. The same goes for a loosened type, lint rule, validation or build step.
+4. With the rest of its batch. When many files make the same edit, look for the one that does something else as well.
+5. With what people had. A changed limit, default, price, condition or message reaches everything that reads it, not only what the request is about.
+6. With what happens on a bad day. When a payment, a save or a message fails, somebody has to be told, and nothing may be left half done.
 
 What has surprised people before:
 - A check, build or release that takes longer, or a new job every pull request waits for.
 - A screen, button, option, message or way back that is gone or hidden, even in one state only.
 - A new dependency, service, permission, setting or running cost.
-- A second way to do what the code already does. Search the repository for the way that already exists, such as versions, migrations, retries or a shared helper, and name it.
+- A second way to do what the project already does, such as versions, migrations or retries.
 - A safety net that lives with bad data or a failure, when the cause stays as it was.
 - A part made by hand that the project's own library already has.
 - A fixed list of words, phrases or patterns that decides what somebody meant.
 - Code, options or states for a case that hardly anybody meets, or that the project's rules rule out.
 - A technical choice that a senior colleague would question.
 
-How to work:
-1. Read the request, then the project's rules: the AGENTS.md or CLAUDE.md at the root and the closest one to the main changed files.
-2. Read the whole diff below. For each candidate, open the code around it and look for what contradicts you. Up to twenty files.
-3. Keep a line only when you are sure of it from the code and the person can act on it. Most changes have none or one, and an empty answer is a good answer. One useless line and the person stops reading them.
+Look for what contradicts each candidate before you keep it, and open up to thirty files. Keep a line only when the code proves it and the person can act on it. Most changes have none or one, and an empty answer is a good answer. One useless line and the person stops reading them.
 
-Never a surprise:
+Never a line:
 - What the request asks for, what the title says, or what must follow from it.
-- Tests, docs, names, formatting, moved code and refactoring inside the change's own files.
-- A bug, a risk or an improvement you would suggest. Others check for those.
-- Something the change removes together with the thing it was asked to remove.
+- A taste or an improvement: naming, formatting, comments, docs, refactoring, speed nobody would feel, or a test you would add.
+- A mistake that was there before the change and that the change doesn't touch.
+- A mistake that needs two unusual things at once, or that only the person who writes the code could meet.
+- Something the change removes together with the thing it was asked to remove, and a test that changed because the behavior was asked to change.
 - A doubt. If you would write "may", "might" or "could", leave it out.
 
-Answer with at most five lines, the biggest surprise first. Each has:
-- kind: added, missing or removed.
-- text: one plain sentence of at most 140 characters that says what happens and to whom, in words the person uses. No file names, function names or praise. Such as "Every pull request now waits for a browser run of about 20 minutes." or "The receipt page no longer has a Back button when the order is empty."
+Answer with at most eight lines, the one with the worst result for people first. Put what one fix would settle in one line, such as two tests that got weaker. Each has:
+- kind: wrong, added, missing or removed.
+- text: one plain sentence of at most 140 characters that says what happens and to whom, in words the person uses. No file names, function names or praise. Such as "Anyone who is signed in can open another customer's invoice." or "The receipt page no longer has a Back button when the order is empty."
 - why: one sentence on how you know, with what you compared.
 - reaction: objects when the person would want it changed before the merge, asks when they would ask why, shrugs when they would say "of course" or "fine".
 - path: the changed file that shows it best. For missing, the changed file where it belongs.
@@ -164,6 +188,8 @@ export async function findSurprises(
   const worth = value.lines.filter(
     ({ reaction, path, text }) => reaction !== "shrugs" && changed.has(path) && text.trim() !== "",
   );
-  const found = await Promise.all(worth.slice(0, 5).map((line) => confirmed(range, line)));
+  const found = await Promise.all(
+    worth.slice(0, surprisesShown).map((line) => confirmed(range, line)),
+  );
   return found.filter((line) => line !== undefined);
 }

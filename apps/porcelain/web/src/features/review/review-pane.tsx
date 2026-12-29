@@ -2,7 +2,7 @@ import { placeOfComment } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
-import { Maker, NotGrouped, OlderGroups } from "@/features/changes/grouping.tsx";
+import { Maker, NewCommits, NotGrouped } from "@/features/changes/grouping.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
@@ -42,28 +42,28 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
             </Notice>
           ) : null}
           <Loaded query={query}>
-            {({ files, related }) => (
-              <>
-                {find ? null : <Story detail={detail} related={related} />}
-                {related ? (
-                  <OlderGroups related={related} />
-                ) : find || files.length === 0 ? null : (
-                  <NotGrouped />
-                )}
-                {find ? null : <Surprises detail={detail} related={related} />}
-                {files.length > 0 || find ? (
-                  <Groups review={review} />
-                ) : (
-                  <NoChanges scope={review.scope} />
-                )}
-                {find ? (
-                  <OtherFiles find={find} groups={review.groups} />
-                ) : (
-                  <WholeChange detail={detail} review={review} />
-                )}
-                {related && review.byChange ? <Maker related={related} /> : null}
-              </>
-            )}
+            {(changes) => {
+              const { files, related } = changes;
+              return (
+                <>
+                  {find ? null : <Story detail={detail} related={related} />}
+                  {related?.current === false ? <NewCommits changes={changes} /> : null}
+                  {related || find || files.length === 0 ? null : <NotGrouped />}
+                  {find ? null : <Surprises detail={detail} related={related} />}
+                  {files.length > 0 || find ? (
+                    <Groups review={review} />
+                  ) : (
+                    <NoChanges scope={review.scope} />
+                  )}
+                  {find ? (
+                    <OtherFiles find={find} groups={review.groups} />
+                  ) : (
+                    <WholeChange detail={detail} review={review} />
+                  )}
+                  {related?.current && review.byChange ? <Maker related={related} /> : null}
+                </>
+              );
+            }}
           </Loaded>
         </div>
       </div>

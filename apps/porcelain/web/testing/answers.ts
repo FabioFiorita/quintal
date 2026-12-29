@@ -277,6 +277,14 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
   ],
   "One rate limit for every ticket desk": [
     {
+      kind: "wrong",
+      text: "Nothing would notice any more if two desks shared one count.",
+      why: "The deleted test counted two desks apart, and the new one only checks when to try again.",
+      reaction: "objects",
+      path: "test/desks.test.ts",
+      quote: 'expect(await counter.add("list-piers", request)).toBe(1);',
+    },
+    {
       kind: "added",
       text: "Every push now waits for the desks' tests.",
       why: "The repository had no workflow before, and this one runs on every push.",

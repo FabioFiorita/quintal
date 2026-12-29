@@ -96,11 +96,15 @@ its history, and every Git action except Pull, are for the person's own agent.
   change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
   `comments check` when the person asks it to check Porcelain.
 - **The surprises card is empty more often than not.** While the files are grouped, a
-  [second fresh agent](daemon/src/features/repository/surprises.ts) compares the change with what the person asked for
-  and names at most five things they may not expect. One useless line costs their trust, so it drops what it thinks the
-  person would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means nothing was
-  found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt on real
-  merged changes, ordinary ones too, before it ships.
+  [second fresh agent](daemon/src/features/repository/surprises.ts) reads the diff with the lines the tests lost and
+  gained. It names mistakes worth fixing and what the person may not expect: what nobody asked for, what is missing and
+  what is gone. Nobody else in Porcelain looks for mistakes. It compares the change with the code beside it, with what
+  exists already and with the tests as they were. One useless line costs the person's trust, so it drops what it
+  thinks they would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means
+  nothing was found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt
+  on a made-up change with planted mistakes and on real merged changes that had none, before it ships.
+- **New commits are grouped again by themselves**, when the files were grouped before. What the person marked stays
+  marked, because a mark belongs to the file's text. The old groups stay on the screen until the new ones are ready.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same
