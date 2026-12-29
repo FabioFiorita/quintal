@@ -1,4 +1,4 @@
-import type { ChangedFile, Surprise, Topic } from "@porcelain/contracts";
+import { surpriseKinds, type ChangedFile, type Surprise, type Topic } from "@porcelain/contracts";
 import { parsePatch } from "@porcelain/contracts/rules";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
@@ -49,7 +49,7 @@ function listDiff(files: readonly ChangedFile[], linesOf: Lines) {
 const answerSchema = z.object({
   lines: z.array(
     z.object({
-      kind: z.enum(["added", "missing", "removed"]),
+      kind: z.enum(surpriseKinds),
       text: z.string(),
       why: z.string(),
       reaction: z.enum(["objects", "asks", "shrugs"]),
