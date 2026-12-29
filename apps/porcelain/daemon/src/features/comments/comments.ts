@@ -13,6 +13,7 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { commitNamed } from "../../git/log.ts";
 import { checkCitations } from "../claims/citations.ts";
 import { claimOf } from "../claims/claims.ts";
 import { mediaOf } from "../evidence/evidence.ts";
@@ -49,6 +50,7 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
       claimOf(context, topic.id, target.claimId);
       return target;
     case "topic":
+      if (target.commit) await commitNamed(store.project(topic.projectId).repoPath, target.commit);
       return target;
   }
 }

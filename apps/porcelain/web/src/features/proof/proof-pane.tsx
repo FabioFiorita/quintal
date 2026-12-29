@@ -1,6 +1,7 @@
 import { briefingOf, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
-import type { ReactNode } from "react";
+import { AskPane } from "@/features/ask/ask-pane.tsx";
+import { ProjectFile } from "@/features/ask/project-file.tsx";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
@@ -10,8 +11,9 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { shownIn, usePlace } from "@/features/topic/place.ts";
+import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon, ChevronRightIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
@@ -20,8 +22,27 @@ import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
 import { FileDiff, LayoutChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
+import { Shell } from "./shell.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
+  const { place } = usePlace();
+  if (!place.ask) return <Proof detail={detail} />;
+  const isBehind = place.ask === "behind";
+  return (
+    <div className="relative h-full">
+      <div className={`h-full ${isBehind ? "invisible" : ""}`}>
+        <AskPane detail={detail} />
+      </div>
+      {isBehind ? (
+        <div className="absolute inset-0 bg-paper">
+          <Proof detail={detail} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function Proof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place } = usePlace();
   const shows = shownIn(place);
@@ -30,8 +51,22 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
   const claim = shows === "claim" && detail.claims.find(({ id }) => id === place.claim);
   if (shows === "commit" && place.commit) {
     return (
-      <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
+      <Shell
+        banner={
+          <Banner
+            why={t(place.briefing ? "proof.explainer" : "proof.answer")}
+            title={t("proof.commit")}
+          />
+        }
+      >
         <CommitProof sha={place.commit} />
+      </Shell>
+    );
+  }
+  if (shows === "path" && place.path && place.at) {
+    return (
+      <Shell banner={<Banner why={t("proof.answer")} title={place.path} />}>
+        <ProjectFile projectId={detail.project.id} {...place} path={place.path} />
       </Shell>
     );
   }
@@ -139,29 +174,19 @@ function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
   );
 }
 
-function Shell({ banner, children }: { banner: ReactNode; children: ReactNode }) {
-  return (
-    <div className="flex h-full flex-col">
-      {banner}
-      <div className="min-h-0 flex-1">{children}</div>
-    </div>
-  );
-}
+const citedIn = ({ from, to }: Place): CitedLines | undefined =>
+  from === undefined
+    ? undefined
+    : { startLine: from, endLine: to ?? from, note: "", tone: "celadon" };
 
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
-  const { place } = usePlace();
-  const cited = place.from && {
-    startLine: place.from,
-    endLine: place.to ?? place.from,
-    note: "",
-    tone: "celadon" as const,
-  };
+  const cited = citedIn(usePlace().place);
   return (
     <Shell banner={<Banner why={why} title={title} />}>
       <div className="flex h-full flex-col">
         <PathLine path={path} />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <FileText path={path} cited={cited || undefined} />
+          <FileText path={path} cited={cited} />
         </div>
       </div>
     </Shell>
@@ -176,8 +201,15 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;
-    return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
+    return (
+      <CitedFile
+        why={t(place.ask ? "proof.answer" : "proof.file")}
+        title={place.path}
+        path={place.path}
+      />
+    );
   }
+  const cited = citedIn(place);
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
@@ -207,9 +239,9 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
         <MovedFrom file={file} />
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {file.moved === "same" ? (
-            <FileText path={file.path} />
+            <FileText path={file.path} cited={cited} />
           ) : (
-            <FileDiff scope={scope} path={file.path} />
+            <FileDiff scope={scope} path={file.path} cited={cited} />
           )}
         </div>
         <ReviewBar review={review} />

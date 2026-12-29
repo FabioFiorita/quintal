@@ -1,11 +1,19 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
-import { commentSchema, projectSchema, topicDetailSchema, topicSchema } from "@porcelain/contracts";
+import {
+  type Ask,
+  commentSchema,
+  projectSchema,
+  shownConversationSchema,
+  topicDetailSchema,
+  topicSchema,
+} from "@porcelain/contracts";
 import { startDaemon } from "@porcelain/daemon/start";
 import type { StartingPoint } from "@quintal/api/client/local";
-import { agents, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
+import { agents, asked, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
 import {
   deskCommits,
   harborMain,
@@ -140,6 +148,7 @@ export async function startWorld({
   fresh?: boolean;
 }) {
   const topicIds = new Map<string, string>();
+  const projectIds = new Map<string, string>();
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
     { ...agents, page: startPage, machine: { name: "Studio" } },
@@ -159,6 +168,7 @@ export async function startWorld({
         order = next;
       },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
+      ask: (topic) => `/projects/${projectIds.get(topic)}/ask#token=${token}`,
       page: (path) => `${path}#token=${token}`,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
@@ -176,16 +186,28 @@ export async function startWorld({
       }),
     );
     if (!response.ok) throw new Error(`${method} ${path}: ${await response.text()}`);
-    return response.json();
+    return response.status === 204 ? undefined : response.json();
   }
 
   const project = async (name: string, repoPath: string) =>
     projectSchema.parse(await call("POST", "/projects", { name, repoPath })).id;
 
   async function topic(key: string, details: Record<string, unknown>) {
-    const { id } = topicSchema.parse(await call("POST", "/topics", { slug: key, ...details }));
+    const { id, projectId } = topicSchema.parse(
+      await call("POST", "/topics", { slug: key, ...details }),
+    );
     topicIds.set(key, id);
+    projectIds.set(key, projectId);
     return `/topics/${id}`;
+  }
+
+  async function ask(projectId: string, question: Ask) {
+    await call("POST", `/projects/${projectId}/questions`, question);
+    const isWorking = async () =>
+      shownConversationSchema
+        .parse(await call("GET", `/projects/${projectId}/conversation`))
+        .questions.some(({ working }) => working);
+    while (await isWorking()) await setTimeout(50);
   }
 
   async function approve(path: string, claimId: string) {
@@ -338,6 +360,11 @@ export async function startWorld({
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
   await group(seat);
+  await ask(harborId, {
+    question: asked.slowBank,
+    topicId: topicIds.get("seat"),
+    lookingAt: { path: "src/checkout/checkout.ts" },
+  });
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
   return { url, token, stop, firstReview };

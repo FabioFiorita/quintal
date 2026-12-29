@@ -17,6 +17,8 @@ export type AskChecker = <Value>(request: {
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
+const quickTimeout = 2 * 60_000;
+const timeoutFor = (quick: boolean) => (quick ? quickTimeout : checkTimeout);
 
 const checkerEnvironment = { ...process.env, CLAUDECODE: undefined };
 
@@ -44,14 +46,14 @@ const askClaude: Ask = async ({ root, prompt, jsonSchema, quick }) => {
       "--tools=Read,Grep,Glob",
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
-      ...(quick ? ["--effort=low"] : []),
+      ...(quick ? ["--model=sonnet", "--effort=low"] : []),
     ],
-    { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
+    { cwd: root, timeout: timeoutFor(quick), input: prompt, env: checkerEnvironment },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
-const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
+const askCodex: Ask = async ({ root, prompt, jsonSchema, quick }) => {
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
     const schemaFile = join(folder, "schema.json");
@@ -64,13 +66,15 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
         "--sandbox=read-only",
         "--ephemeral",
         "--ignore-user-config",
+        "--skip-git-repo-check",
+        ...(quick ? ["--config=model_reasoning_effort=low"] : []),
         "--color=never",
         `--cd=${root}`,
         `--output-schema=${schemaFile}`,
         `--output-last-message=${answerFile}`,
         "-",
       ],
-      { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
+      { cwd: root, timeout: timeoutFor(quick), input: prompt, env: checkerEnvironment },
     );
     return JSON.parse(await readFile(answerFile, "utf8")) as unknown;
   } finally {

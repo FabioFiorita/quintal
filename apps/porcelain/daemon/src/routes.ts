@@ -18,6 +18,7 @@ export const errors = errorAnswers(daemonErrorSchema, {
   413: "The file is too big to read here",
 });
 
+export const projectParams = z.object({ projectId: z.uuid() });
 export const topicParams = z.object({ topicId: z.uuid() });
 export const claimParams = topicParams.extend({ claimId: keySchema });
 export const commentParams = topicParams.extend({ commentId: keySchema });

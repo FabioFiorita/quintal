@@ -6,7 +6,12 @@ import { commentWriters, explainerKinds, lineSides, mediaSides } from "../values
 const shareSchema = z.number().min(0).max(1);
 
 const commentTargetSchema = z.discriminatedUnion("on", [
-  z.object({ on: z.literal("topic") }).describe("The whole change."),
+  z.object({
+    on: z.literal("topic"),
+    commit: commitShaSchema
+      .optional()
+      .describe("One commit, such as an older one behind an answer. Absent for the whole change."),
+  }),
   lineRangeSchema.extend({
     on: z.literal("lines"),
     side: z

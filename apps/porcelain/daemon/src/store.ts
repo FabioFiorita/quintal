@@ -3,22 +3,26 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import {
   claimSchema,
   commentSchema,
+  conversationSchema,
   deliverySchema,
   evidenceSchema,
   explainerSchema,
   madeGroupsSchema,
   projectSchema,
+  questionSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
   topicSchema,
   type Claim,
   type Comment,
+  type Conversation,
   type Delivery,
   type Evidence,
   type Explainer,
   type LiveEvent,
   type MadeGroups,
   type Project,
+  type Question,
   type ReviewedRange,
   type ReviewMark,
   type Topic,
@@ -50,6 +54,16 @@ const migrations = [
    ) STRICT;`,
   `CREATE TABLE file_layouts (
      project_id TEXT PRIMARY KEY REFERENCES projects (id) ON DELETE CASCADE,
+     record TEXT NOT NULL
+   ) STRICT;`,
+  `CREATE TABLE conversations (
+     id TEXT PRIMARY KEY,
+     project_id TEXT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+     record TEXT NOT NULL
+   ) STRICT;
+   CREATE TABLE questions (
+     id TEXT PRIMARY KEY,
+     conversation_id TEXT NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
      record TEXT NOT NULL
    ) STRICT;`,
 ];
@@ -124,6 +138,22 @@ export function openStore(
   );
   const removePart = db.prepare(
     "DELETE FROM topic_parts WHERE topic_id = ? AND part = ? AND id = ?",
+  );
+
+  const latestConversation = records(
+    conversationSchema,
+    "SELECT record FROM conversations WHERE project_id = ? ORDER BY rowid DESC LIMIT 1",
+  );
+  const writeConversation = db.prepare(
+    "INSERT INTO conversations (id, project_id, record) VALUES (?, ?, ?)",
+  );
+  const questionsIn = records(
+    questionSchema,
+    "SELECT record FROM questions WHERE conversation_id = ? ORDER BY rowid",
+  );
+  const writeQuestion = db.prepare(
+    `INSERT INTO questions (id, conversation_id, record) VALUES (?, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET record = excluded.record`,
   );
 
   function part<Value>(name: string, schema: z.ZodType<Value>): Part<Value> {
@@ -204,6 +234,20 @@ export function openStore(
     evidence: part<Evidence>("evidence", evidenceSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
+    conversationIn: (projectId: string): Conversation | undefined =>
+      latestConversation(projectId)[0],
+    startConversation(value: Conversation) {
+      const record = JSON.stringify(conversationSchema.parse(value));
+      writeConversation.run(value.id, value.projectId, record);
+      publish({ type: "conversation.updated", projectId: value.projectId });
+      return value;
+    },
+    questions: (conversationId: string) => questionsIn(conversationId),
+    saveQuestion(projectId: string, value: Question) {
+      const record = JSON.stringify(questionSchema.parse(value));
+      writeQuestion.run(value.id, value.conversationId, record);
+      publish({ type: "conversation.updated", projectId });
+    },
     ranges: part<ReviewedRange>("range", reviewedRangeSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),

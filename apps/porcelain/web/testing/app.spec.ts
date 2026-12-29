@@ -6,6 +6,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
+import { asked } from "./answers.ts";
 import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
@@ -349,6 +350,59 @@ test("Find a file also finds what the change doesn't touch, and opens it beside 
   await others.waitFor({ state: "detached" });
 });
 
+test("an answer opens its lines and commit beside the review, where they can be commented on", async () => {
+  const { page, problems } = await openPage("/start/ask");
+  const proof = proofOf(page);
+  const comment = async (words: string) => {
+    await proof.getByRole("textbox", { name: "What should the agent know?" }).fill(words);
+    await proof.getByRole("button", { name: "Send", exact: true }).click();
+    const thread = proof.getByRole("region", { name: `Comment: ${words}` });
+    await thread.getByText("T3 Code got it.").waitFor();
+  };
+  await proof.getByRole("button", { name: /^retry\.ts:/ }).click();
+  await proof.getByText("attempt <= attempts").waitFor();
+  await proof.getByRole("button", { name: "Back to the answers" }).click();
+  await proof.getByRole("button", { name: /^Hold the seat while/ }).click();
+  await proof.getByRole("button", { name: "Comment", exact: true }).click();
+  await comment("Say how long in the title.");
+  await page.getByText(/^About commit [0-9a-f]{9}$/).waitFor();
+
+  await proof.getByRole("button", { name: "Back to the answers" }).click();
+  await proof.getByRole("textbox", { name: "Ask about the code" }).fill(asked.desks);
+  await page.keyboard.press("Enter");
+  await proof.getByRole("button", { name: /^departures\.ts:/ }).click();
+  await proof.getByRole("button", { name: "Comment on line 1", exact: true }).click();
+  await comment("Where does this list come from?");
+  await page.reload();
+  await proof.getByRole("button", { name: "Back to the answers" }).click();
+  await proof.getByRole("region", { name: asked.desks }).waitFor();
+  expect(problems).toEqual([]);
+});
+
+test("the conversation follows the project out of the review, with the code it was about", async () => {
+  const { page } = await openPage("/start/ask");
+  await page.getByRole("link", { name: "Ask about Harbor Tickets" }).click();
+  await page.getByRole("heading", { name: "Ask about Harbor Tickets" }).waitFor();
+  const answer = page.getByRole("region", { name: asked.slowBank });
+  await answer.getByRole("button", { name: /^checkout\.ts:/ }).click();
+  const source = page.getByRole("complementary", { name: "File or commit" });
+  await source.getByText(/^The code as it was in commit [0-9a-f]{9}/).waitFor();
+  await source.getByText("keepSeatForPayment(").waitFor();
+});
+
+test("a question that got no answer is asked again, and a new conversation starts empty", async () => {
+  const { page } = await openPage("/start/ask_first");
+  const proof = proofOf(page);
+  await proof.getByText("Ask about the code", { exact: true }).waitFor();
+  await proof.getByRole("textbox", { name: "Ask about the code" }).fill(asked.unanswered);
+  await page.keyboard.press("Enter");
+  await proof.getByText("Claude Code and Codex didn't answer.").waitFor();
+  await proof.getByRole("button", { name: "Try again" }).click();
+  await proof.getByText("No line or commit was found to back this answer.").waitFor();
+  await proof.getByRole("button", { name: "New conversation" }).click();
+  await proof.getByRole("button", { name: "What does this project do?" }).waitFor();
+});
+
 test("split code never wraps, and both sides scroll sideways together", async () => {
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1200, height: 900 });
@@ -475,7 +529,9 @@ test("Git's proven moves are one row to tick, apart from fixes and each repeated
 
 test("the sidebar lists each topic once, and To review filters the same list", async () => {
   const { page } = await openPage("/start/review");
-  const topics = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
+  const topics = page
+    .getByRole("navigation", { name: "Topics" })
+    .getByRole("link", { name: /^(?!Ask about)/ });
   const filter = page.getByRole("button", { name: /^To review/ });
   const shown = async () => (await topics.allInnerTexts()).map((text) => text.split("\n")[0]);
   const [current, waiting] = ["Keep the seat while a payment retries", "A scale bar on every page"];

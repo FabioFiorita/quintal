@@ -4,6 +4,7 @@ import {
   claimSchema,
   commentSchema,
   commitDetailSchema,
+  conversationSchema,
   daemonErrorSchema,
   deliveriesSchema,
   deliverySchema,
@@ -15,10 +16,12 @@ import {
   mediaTicketSchema,
   projectsSchema,
   pullSchema,
+  shownConversationSchema,
   topicDetailSchema,
   topicsSchema,
   treeSchema,
   type AddComment,
+  type Ask,
   type ChangeComment,
   type ChangeScope,
   type Decide,
@@ -54,6 +57,8 @@ export function createPorcelainClient({
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
   const comment = topic.comments[":commentId"];
+  const project = api.projects[":projectId"];
+  const of = (projectId: string) => ({ param: { projectId } });
   const at = (topicId: string) => ({ param: { topicId } });
 
   return {
@@ -62,6 +67,23 @@ export function createPorcelainClient({
     closeSession: async () => empty(await api.session.$delete()),
     machine: async () => read(await api.machine.$get(), machineStatusSchema),
     projects: async () => read(await api.projects.$get(), projectsSchema),
+    conversation: async (projectId: string, topicId: string | undefined) =>
+      read(
+        await project.conversation.$get({ ...of(projectId), query: { topicId } }),
+        shownConversationSchema,
+      ),
+    startConversation: async (projectId: string) =>
+      read(await project.conversations.$post(of(projectId)), conversationSchema),
+    ask: async (projectId: string, json: Ask) =>
+      empty(await project.questions.$post({ ...of(projectId), json })),
+    askAgain: async (projectId: string, questionId: string) =>
+      empty(
+        await project.questions[":questionId"].retry.$post({ param: { projectId, questionId } }),
+      ),
+    projectFile: async (projectId: string, path: string, commit: string | undefined) =>
+      read(await project.file.$get({ ...of(projectId), query: { path, commit } }), fileSchema),
+    projectCommit: async (projectId: string, sha: string) =>
+      read(await project.commits[":sha"].$get({ param: { projectId, sha } }), commitDetailSchema),
     topics: async () => read(await api.topics.$get(), topicsSchema),
     topic: async (topicId: string) => read(await topic.$get(at(topicId)), topicDetailSchema),
     media: async (topicId: string) => {

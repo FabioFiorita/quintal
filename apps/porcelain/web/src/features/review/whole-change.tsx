@@ -52,6 +52,13 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
 function About({ comment: { target } }: { comment: Comment }) {
   const { t } = useLanguage();
   if (target.on === "lines") return <QuotedLines target={target} title={target.path} />;
+  if (target.on === "topic" && target.commit) {
+    return (
+      <p className="text-muted-foreground">
+        {t("comment.about.commit", { sha: target.commit.slice(0, 9) })}
+      </p>
+    );
+  }
   if (target.on !== "brief") return null;
   return (
     <blockquote className="text-muted-foreground">
