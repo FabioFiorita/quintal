@@ -21,6 +21,7 @@ import { useKept } from "@/ui/hooks/use-kept.ts";
 import {
   ArchiveIcon,
   ChevronRightIcon,
+  FileCodeIcon,
   PanelLeftIcon,
   SearchIcon,
   SettingsIcon,
@@ -29,7 +30,7 @@ import {
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { useDock, useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
-import { useChosenProject, useHasRail } from "./listed.ts";
+import { useChosenProject, useHasRail, useProjectInView } from "./listed.ts";
 import { ReviewRow } from "./review-row.tsx";
 
 type Leave = { onLeave?: (() => void) | undefined };
@@ -48,7 +49,10 @@ export function ReviewList({ onLeave }: Leave) {
         </h2>
         <Close onLeave={onLeave} />
       </div>
-      <SearchButton onLeave={onLeave} />
+      <div className="flex shrink-0 flex-col gap-2 border-b px-3 pb-3">
+        <SearchButton onLeave={onLeave} />
+        <SamplesLink onLeave={onLeave} />
+      </div>
       <Loaded query={useTopics()}>
         {(topics) => (
           <Reviews
@@ -93,23 +97,38 @@ function SearchButton({ onLeave }: Leave) {
   const open = useOpenSearch();
   const { text, ariaKeyshortcuts } = useSearchKeys();
   return (
-    <div className="shrink-0 border-b px-3 pb-3">
-      <button
-        type="button"
-        aria-keyshortcuts={ariaKeyshortcuts}
-        onClick={() => {
-          onLeave?.();
-          open();
-        }}
-        className="flex h-8 w-full items-center gap-2 rounded-md border bg-raised pr-1.5 pl-2 text-muted-foreground transition-colors hover:text-foreground max-wide:h-10"
-      >
-        <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
-        <span className="flex-1 truncate text-left">{t("sidebar.search")}</span>
-        <Kbd aria-hidden="true" className="bg-pick max-wide:hidden">
-          {text}
-        </Kbd>
-      </button>
-    </div>
+    <button
+      type="button"
+      aria-keyshortcuts={ariaKeyshortcuts}
+      onClick={() => {
+        onLeave?.();
+        open();
+      }}
+      className="flex h-8 w-full items-center gap-2 rounded-md border bg-raised pr-1.5 pl-2 text-muted-foreground transition-colors hover:text-foreground max-wide:h-10"
+    >
+      <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="flex-1 truncate text-left">{t("sidebar.search")}</span>
+      <Kbd aria-hidden="true" className="bg-pick max-wide:hidden">
+        {text}
+      </Kbd>
+    </button>
+  );
+}
+
+function SamplesLink({ onLeave }: Leave) {
+  const { t } = useLanguage();
+  const projectId = useProjectInView();
+  if (!projectId) return null;
+  return (
+    <Link
+      to="/projects/$projectId/samples"
+      params={{ projectId }}
+      onClick={onLeave}
+      className="flex h-8 items-center gap-2 rounded-md pr-1.5 pl-2 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground aria-[current=page]:bg-pick aria-[current=page]:text-foreground max-wide:h-10"
+    >
+      <FileCodeIcon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="flex-1 truncate">{t("samples.title")}</span>
+    </Link>
   );
 }
 

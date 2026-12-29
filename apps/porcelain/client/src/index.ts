@@ -1,6 +1,14 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
 export { PorcelainClientProvider, refusal, refusedWith } from "./product.ts";
 export * from "./changes.ts";
+export {
+  filesLike,
+  linesAt,
+  requestFor,
+  type SampleComment,
+  sampleShowing,
+  useLooking,
+} from "./samples.ts";
 export { orders, shownFiles, type FileGroup } from "./review/arrange.ts";
 export type { Attached } from "./review/attach.ts";
 export { wholeChange } from "./review/whole-change.ts";
@@ -72,6 +80,8 @@ export {
   useMachine,
   useMedia,
   useProjects,
+  useSampledFile,
+  useSamples,
   useTopic,
   useTopics,
   useTree,

@@ -12,7 +12,7 @@ import {
 import { startDaemon, type Replacements } from "@porcelain/daemon/start";
 import { webPage } from "@porcelain/daemon/web-page";
 import type { StartingPoint } from "@quintal/api/client/local";
-import { agents, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
+import { agents, comments, mapsClaims, sampledArea, searchClaims, seatClaims } from "./answers.ts";
 import {
   deskCommits,
   harborMain,
@@ -160,6 +160,7 @@ export async function startWorld({
   name?: string;
 }) {
   const topicIds = new Map<string, string>();
+  let samplesPath = "";
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
     { ...agents, page: startPage, machine: { name }, ...(tunnels && { tunnels }) },
@@ -180,6 +181,7 @@ export async function startWorld({
       },
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
       page: (path) => `${path}#token=${token}`,
+      samples: (search) => `${samplesPath}${search}#token=${token}`,
     });
     const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
     if (address) return keepOrder(order, address);
@@ -344,6 +346,8 @@ export async function startWorld({
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);
   const worksId = await project("Ferry Works", works.root);
+  samplesPath = `/projects/${worksId}/samples`;
+  await call("POST", samplesPath, { area: sampledArea });
   const crossing = await topic("crossing", {
     projectId: worksId,
     title: "Show a crossing only to its own crew",

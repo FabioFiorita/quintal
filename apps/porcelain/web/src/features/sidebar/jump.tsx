@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "@/language.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
-import { SettingsIcon } from "@/ui/icons.ts";
+import { FileCodeIcon, SettingsIcon } from "@/ui/icons.ts";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, Palette } from "@/ui/palette.tsx";
 import { TopicMark } from "./review-row.tsx";
 
@@ -73,6 +73,21 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
         {group(t(waiting.length > 0 ? "search.others" : "sidebar.title"), rest)}
         {group(t("archive.title"), topics.filter(isArchived))}
         <CommandGroup heading={t("search.more")}>
+          {projects.map(({ id, name }) => (
+            <CommandItem
+              key={id}
+              value={`samples ${id}`}
+              label={`${t("samples.title")} ${name}`}
+              onSelect={() => {
+                onClose();
+                void navigate({ to: "/projects/$projectId/samples", params: { projectId: id } });
+              }}
+            >
+              <FileCodeIcon aria-hidden="true" />
+              <span className="flex-1">{t("samples.title")}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{name}</span>
+            </CommandItem>
+          ))}
           <CommandItem
             value="settings"
             label={t("view.settings")}
