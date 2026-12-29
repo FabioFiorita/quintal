@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -36,11 +36,22 @@ beforeEach(() => {
   write("AGENTS.md", goodAgents);
   write("apps/demo/AGENTS.md", "Verify with `pnpm --filter @demo/web test`.\n");
   write(".agents/skills/verify-web/SKILL.md", "Start with `apps/demo/web/src/routes/`.\n");
+  symlinkSync("AGENTS.md", join(root, "CLAUDE.md"));
+  symlinkSync("AGENTS.md", join(root, "apps/demo/CLAUDE.md"));
 });
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe("agentTextProblems", () => {
+  it("fails an AGENTS.md that Claude can't see", () => {
+    rmSync(join(root, "apps/demo/CLAUDE.md"));
+    expect(agentTextProblems(root)).toEqual([
+      expect.stringMatching(
+        /^apps\/demo\/AGENTS\.md has no apps\/demo\/CLAUDE\.md linking to it\..+ln -s AGENTS\.md/,
+      ),
+    ]);
+  });
+
   it("fails a dead path and says where the pattern should point", () => {
     write("AGENTS.md", `${goodAgents}- Thin routes: \`apps/hello/web/src/routes/index.tsx\`.\n`);
     expect(agentTextProblems(root)).toEqual([
