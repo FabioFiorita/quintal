@@ -1,3 +1,4 @@
+import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./features/claims/checker.ts";
 import type { Deliver } from "./features/agents/deliver.ts";
 import type { EventHub } from "./features/live/events.ts";
@@ -14,6 +15,7 @@ export interface DaemonContext {
   token: string;
   mediaDir: string;
   machine: { name: string };
+  account: Account;
   now: () => string;
 }
 

@@ -156,11 +156,13 @@ export {
   type MachineStatus,
   type MediaTicket,
 } from "./daemon/schemas.ts";
+export { accountLinkSchema, doorName, enterSchema, type AccountLink } from "./account/schemas.ts";
 export {
   claimedLinkSchema,
   cloudErrorSchema,
   computerAccountSchema,
   computersSchema,
+  linkedComputerSchema,
   linkRequestSchema,
   linkStartedSchema,
   openedComputerSchema,
@@ -169,6 +171,7 @@ export {
   visitSchema,
   type CloudErrorCode,
   type Computer,
+  type LinkedComputer,
 } from "./cloud/schemas.ts";
 export type {
   ConnectAnswer,

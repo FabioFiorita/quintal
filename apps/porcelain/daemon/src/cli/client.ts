@@ -1,6 +1,18 @@
-import { daemonErrorSchema, topicsSchema, type Topic } from "@porcelain/contracts";
+import {
+  daemonErrorSchema,
+  topicsSchema,
+  type DaemonErrorCode,
+  type Topic,
+} from "@porcelain/contracts";
 import type { z } from "zod";
 import { addressOf, openDataDir, SetupError, tokenIn } from "../config.ts";
+
+const explained: Partial<Record<DaemonErrorCode, string>> = {
+  already_linked: "This computer is already linked. Run the unlink command first. The account",
+  no_cloudflared:
+    "Cloudflare's cloudflared carries the connection, and it isn't installed. Get it at https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/ and run this again.",
+  account_unreachable: "The account server doesn't answer",
+};
 
 export type DaemonClient = ReturnType<typeof connect>;
 
@@ -27,7 +39,9 @@ export function connect() {
     }
     const { data } = daemonErrorSchema.safeParse(await answered.json().catch(() => undefined));
     throw new SetupError(
-      data ? [data.error, data.detail].filter(Boolean).join(": ") : `HTTP ${answered.status}`,
+      data
+        ? [explained[data.error] ?? data.error, data.detail].filter(Boolean).join(": ")
+        : `HTTP ${answered.status}`,
     );
   }
 

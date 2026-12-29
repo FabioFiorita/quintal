@@ -44,6 +44,9 @@ export const daemonErrorCodes = [
   "wrong_branch",
   "nothing_to_send",
   "git_failed",
+  "already_linked",
+  "no_cloudflared",
+  "account_unreachable",
 ] as const;
 
 export const cloudErrorCodes = [

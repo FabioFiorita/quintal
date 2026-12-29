@@ -28,7 +28,7 @@ export const linkStartedSchema = z.object({
 
 export const linkRequestSchema = z.object({ name: nameSchema, expiresAt: timestampSchema });
 
-const linkedComputerSchema = z.object({
+export const linkedComputerSchema = z.object({
   computerId: z.uuid(),
   secret: secretSchema.describe("How this computer proves itself to the account server."),
   host: z.string().regex(/^[a-z0-9.-]+$/),
@@ -52,4 +52,5 @@ export const redeemVisitSchema = z.object({ code: secretSchema });
 export const visitSchema = z.object({ visitId: z.uuid() });
 
 export type Computer = z.infer<typeof computerSchema>;
+export type LinkedComputer = z.infer<typeof linkedComputerSchema>;
 export type CloudErrorCode = (typeof cloudErrorCodes)[number];

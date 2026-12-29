@@ -1,6 +1,5 @@
 import { hostname as machineName } from "node:os";
 import { join } from "node:path";
-import { serve } from "@hono/node-server";
 import { createDaemonApp } from "./app.ts";
 import {
   cliCommand,
@@ -11,6 +10,8 @@ import {
   webAppFolder,
 } from "./config.ts";
 import type { DaemonContext } from "./context.ts";
+import type { Tunnels } from "./features/account/cloudflared.ts";
+import { thisAccount } from "./features/account/this-account.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepShown } from "./features/media/keep.ts";
@@ -19,19 +20,21 @@ import { keepArchiving } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
 import { webPage } from "./features/web/web-page.ts";
+import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
 export interface Replacements extends Partial<
   Pick<DaemonContext, "askChecker" | "deliver" | "machine">
 > {
   page?: (request: Request) => Promise<Response | undefined>;
+  tunnels?: Tunnels;
 }
 
 const everyAddress = new Set(["0.0.0.0", "::"]);
 
 export async function startDaemon(
   options: { host?: string; port?: string; dataDir?: string },
-  { page, ...replaced }: Replacements = {},
+  { page, tunnels, ...replaced }: Replacements = {},
 ) {
   const { hostname, port } = listenOptions(options);
   const dataDir = openDataDir(options.dataDir ?? process.env.PORCELAIN_DATA_DIR);
@@ -40,6 +43,15 @@ export async function startDaemon(
   const events = createEventHub();
   const store = openStore(join(dataDir, "porcelain.db"), { now, publish: events.publish });
   const heads = createHeadWatcher((topicId) => lastKnownHead(context, topicId));
+  const machine = replaced.machine ?? { name: machineName() };
+  const app = createDaemonApp();
+  const webApp = webAppFolder();
+  const inside = (request: Request) => app.fetch(request, context);
+  const account = thisAccount(dataDir, { machine, now }, tunnels, () => ({
+    daemon: context,
+    inside,
+    page: (request) => webPage(request, webApp),
+  }));
   const context: DaemonContext = {
     store,
     events,
@@ -50,24 +62,17 @@ export async function startDaemon(
     token,
     mediaDir: join(dataDir, "media"),
     now,
-    machine: { name: machineName() },
     ...replaced,
+    machine,
+    account,
   };
   for (const { id } of store.topics()) await keepShown(context, id);
-  const app = createDaemonApp();
-  const listening = Promise.withResolvers<number>();
-  const webApp = webAppFolder();
   const answer = async (request: Request) =>
     new URL(request.url).pathname.startsWith("/api/")
-      ? app.fetch(request, context)
+      ? inside(request)
       : ((await page?.(request)) ?? webPage(request, webApp));
-  const server = serve({ fetch: answer, hostname, port }, (address) =>
-    listening.resolve(address.port),
-  );
-  server.on("error", listening.reject);
-  const openPort = await listening.promise;
-
-  const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${openPort}`;
+  const server = await listen(answer, hostname, port);
+  const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${server.port}`;
   rememberAddress(dataDir, url);
   for (const { id, status } of store.topics()) {
     const { worktreePath } = await lastKnownHead(context, id);
@@ -75,12 +80,13 @@ export async function startDaemon(
   }
 
   const stopArchiving = keepArchiving(context);
+  await account.resume();
 
   function stop() {
     stopArchiving();
+    account.close();
     heads.close();
     server.close(() => store.close());
-    if ("closeAllConnections" in server) server.closeAllConnections();
   }
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

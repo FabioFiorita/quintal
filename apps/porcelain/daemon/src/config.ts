@@ -73,6 +73,9 @@ const builtWebApp = new URL("../../web/dist", import.meta.url);
 
 export const webAppFolder = () => process.env.PORCELAIN_WEB_DIR ?? fileURLToPath(builtWebApp);
 
+export const accountOrigin = () =>
+  new URL(process.env.PORCELAIN_ACCOUNT_URL ?? "https://dev.porcelain.fabiofiorita.com").origin;
+
 const plain = /^[\w./:=@%+-]+$/;
 const quoted = (word: string) =>
   plain.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`;

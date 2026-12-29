@@ -299,7 +299,7 @@ export const importBoundaries: readonly Boundary[] = [
     modules:
       /^@quintal\/(?!api\/(?:contracts(?:\/|$)|server$))|^@[^/]+\/server(?:\/|$)|drizzle-orm|^cloudflare:/,
     message:
-      "A daemon runs on a person's own computer with Node and SQLite. It may use the route helpers in @quintal/api/server and the error rules in @quintal/api/contracts, and nothing made for Workers, accounts or screens. It reaches the product's server over HTTP, through its features/sync/cloud.ts.",
+      "A daemon runs on a person's own computer with Node and SQLite. It may use the route helpers in @quintal/api/server and the error rules in @quintal/api/contracts, and nothing made for Workers, accounts or screens. It reaches the product's server over HTTP, through its features/account/cloud.ts.",
   },
   {
     files: `${daemon}/**/${source}`,

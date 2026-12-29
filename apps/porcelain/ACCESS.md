@@ -1,0 +1,51 @@
+# How a computer is reached from away, and how someone could get in
+
+A linked computer answers at its own address, `porcelain-dev-<26 random characters>.fabiofiorita.com`. That address is
+public, and private code is behind it. So the daemon trusts neither the tunnel nor the address: it checks every request
+itself, in its [door](daemon/src/features/door/routes.ts).
+
+```text
+browser ── signs in, asks to open ──▶ account server          (holds accounts, computers, tunnels)
+browser ── one-use code ──▶ Cloudflare Tunnel ──▶ door ──▶ daemon
+                                                   └── "is this visit still open?" ──▶ account server
+```
+
+1. The account server gives a signed-in browser a code that works once, within a minute, on one computer.
+2. The browser gives it to the computer's door. The daemon trades it, with its own secret, for a visit.
+3. The door answers with a cookie: the visit and a signature made with the daemon's token, which stays on the computer.
+4. On every request the door checks the signature, then asks the account server whether that visit is still open. No
+   answer means no access.
+
+## Ways in, and what stops each
+
+| Someone who…                                                         | is stopped by                                                                                                         | tested in                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| finds the address                                                    | The door gives the app's public files and nothing else without a visit                                                | [door.spec.ts](daemon/src/features/door/door.spec.ts), "nobody passes without a visit" |
+| has the daemon's token or a local session                            | The door never reads the `Authorization` header or the local cookie                                                   | same test                                                                              |
+| forges or changes a visit cookie                                     | The signature needs the daemon's token, and is checked before anything is asked                                       | same test                                                                              |
+| steals a code from an address                                        | It works once, for a minute, on that computer only, and it follows a `#`, so no server or log receives it with a page | [app.spec.ts](server/src/app.spec.ts), "a visit's code works once"                     |
+| runs another site, also one under the same domain                    | `SameSite=Strict`, no cross-origin answers, `Sec-Fetch-Site`, and `Origin` on every change                            | door.spec.ts, "another site can't use the person's visit"                              |
+| points a name of their own at the door, or reaches its local port    | The door answers only for the computer's own name and still asks for a visit                                          | door.spec.ts, "it answers only for its own name"                                       |
+| listens on plain HTTP                                                | A redirect before anything is read, `Secure` cookies and HSTS                                                         | same test                                                                              |
+| has a visit and wants more than the review screen                    | The door has a list of routes. Whatever only the command line uses stays on the computer                              | door.spec.ts, "every route of the daemon is either open to a visit or stays"           |
+| signs in with another account                                        | Every question names the account, and another's computer doesn't exist                                                | app.spec.ts, "an account can't see, open or remove another's computer"                 |
+| creates an account to link a computer to the owner's domain          | Only the emails in `COMPUTER_OWNERS` can approve                                                                      | app.spec.ts, "only the accounts on the list"                                           |
+| approves someone else's link first                                   | The command line prints which account has the computer, and approval works once                                       | app.spec.ts, "a link is approved once"                                                 |
+| still has a browser open after sign-out, a new password or a removal | The visit goes with the session or the computer, and every request and live event asks                                | app.spec.ts, "signing out ends"; door.spec.ts, "live news stops"                       |
+| reads the account server's database                                  | It holds hashes of secrets and codes, and no project, path or review                                                  | app.spec.ts, "the database holds no secret"                                            |
+| writes a harmful explainer                                           | The page stays in its sandbox. The address it can see opens one topic's media, for as long as the visit lives         | door.spec.ts, "a visit reads and decides"                                              |
+
+## What is left
+
+- **Cloudflare ends the encryption**, so it could read what passes, like for any site behind it.
+- **A signed-in browser is the key.** Somebody with the person's unlocked phone, or their password, reads the reviews.
+  "Sign out other devices" and removing the computer end it.
+- **The account server decides who enters.** Whoever controls that Worker, its database or the Cloudflare account can
+  open a visit. The daemon's token doesn't help them, and neither does the database alone.
+- **The Worker's Cloudflare token can change the domain's DNS.** It is limited to that domain and to tunnels.
+- **Videos never pass**, so nobody watches one from away. A page that embeds one as text inside itself still shows it.
+
+## When a route is added to the daemon
+
+`door.spec.ts` fails until the route is on one of the lists. Add it to `reachable` in the door only when the web app
+needs it from away. A route that writes files, runs commands or changes the account stays on the computer.

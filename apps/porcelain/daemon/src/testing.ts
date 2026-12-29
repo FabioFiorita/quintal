@@ -7,7 +7,9 @@ import { projectSchema, topicSchema } from "@porcelain/contracts";
 import { onTestFinished } from "vitest";
 import { createDaemonApp } from "./app.ts";
 import type { DaemonContext } from "./context.ts";
+import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./features/claims/checker.ts";
+import { DaemonError } from "./errors.ts";
 import { createEventHub } from "./features/live/events.ts";
 import { openStore } from "./store.ts";
 
@@ -66,6 +68,19 @@ const nobody: AskChecker = async () => ({
   problem: "checker_unavailable",
 });
 
+export const noAccount: Account = {
+  current: () => undefined,
+  state: async () => ({ status: "off" }),
+  link: async () => ({ status: "off" }),
+  unlink: async () => {},
+  enter: async () => {
+    throw new DaemonError("not_connected");
+  },
+  isVisitOpen: async () => false,
+  resume: async () => {},
+  close() {},
+};
+
 const started = Date.parse("2026-01-05T12:00:00.000Z");
 
 export function testDaemon(changes: Partial<DaemonContext> = {}) {
@@ -86,6 +101,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     token: "a-test-token",
     mediaDir: temporaryFolder(),
     machine: { name: "Studio" },
+    account: noAccount,
     now,
     ...changes,
   };
@@ -110,7 +126,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     return topicSchema.parse(await (await call("POST", "/topics", topic)).json());
   }
 
-  return { context, store, published, send, call, review };
+  return { app, context, store, published, send, call, review };
 }
 
 export const limitClaim = {
