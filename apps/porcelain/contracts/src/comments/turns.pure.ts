@@ -5,6 +5,9 @@ export const notReceived = ({ by, receivedAt }: CommentMessage) =>
 
 export const isSettled = ({ done, doneBy }: Comment) => done && doneBy !== "agent";
 
+export const asksPerson = ({ choices, done, messages }: Comment) =>
+  choices !== undefined && !done && messages.every(({ by }) => by === "agent");
+
 export const commentWaitsToBeSent = ({ done, messages }: Comment) =>
   !done && messages.some(notReceived);
 

@@ -36,7 +36,7 @@ export interface PlacedComment extends SideLines {
 
 const excerptLimit = 4000;
 
-export const excerptOf = (text: string | null, { startLine, endLine }: SideLines) =>
+const excerptOf = (text: string | null, { startLine, endLine }: SideLines) =>
   linesOf(text ?? "")
     .slice(startLine - 1, endLine)
     .join("\n")

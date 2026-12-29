@@ -171,6 +171,8 @@ const onlyHere = [
   "POST /topics/:topicId/claims",
   "DELETE /topics/:topicId/claims/:claimId",
   "POST /topics/:topicId/comments/:commentId/reply",
+  "POST /topics/:topicId/questions",
+  "DELETE /topics/:topicId/questions/:commentId",
   "POST /topics/:topicId/evidence",
   "DELETE /topics/:topicId/evidence/:evidenceId",
   "POST /topics/:topicId/check",
