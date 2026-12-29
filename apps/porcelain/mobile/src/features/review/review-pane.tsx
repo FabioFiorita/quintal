@@ -11,6 +11,7 @@ import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { OtherFiles } from "./other-files.tsx";
 import { Progress, ReviewHeader } from "./review-header.tsx";
+import { Surprises } from "./surprises.tsx";
 import { Story } from "./story.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
@@ -41,6 +42,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
               ) : (
                 <>
                   {related || find ? null : <NotGrouped />}
+                  {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
                   <Groups review={review} />
                 </>
               )}

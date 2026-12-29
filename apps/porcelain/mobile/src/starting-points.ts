@@ -42,7 +42,7 @@ export const startingPoints = {
   topic_review: {
     group: review,
     label: "Review",
-    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
+    look: "What may surprise you comes first, and each line opens its code with the reason. Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat"),
   },
   topic_settled: {

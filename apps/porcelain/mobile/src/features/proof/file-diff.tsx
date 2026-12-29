@@ -67,7 +67,7 @@ export function Hunks({
     return <Quiet title={t("diff.nothing")} />;
   return (
     <CodeList
-      key={`${path} ${cited?.startLine} ${list?.at}`}
+      key={`${path} ${cited?.side} ${cited?.startLine} ${list?.at}`}
       label={path}
       items={diffItems({ hunks, after, opened, ...tokens, cited, notes })}
       gapLabel={unmodified}

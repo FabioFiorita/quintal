@@ -27,6 +27,8 @@ The repositories, claims and code stay in English in both languages, because a p
   arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
   group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
   anybody pressed Group changes.
+- **Surprises**: `topic_review`. The card above the groups opens each line's code, marked, with the reason above it. One of
+  them is a removed line. `topic_repeats` has a card that says nobody sent what was asked for.
 - **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit, for the files Git proves
   unchanged and for the supporting files. The circle on a row marks all its files.
 - **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and

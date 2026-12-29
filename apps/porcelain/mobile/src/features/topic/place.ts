@@ -12,6 +12,7 @@ export interface Target {
   readonly commit?: string | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
+  readonly side?: "before" | undefined;
   readonly comment?: string | undefined;
   readonly play?: string | undefined;
 }
@@ -28,6 +29,7 @@ const nothing: Record<keyof Target, undefined> = {
   commit: undefined,
   from: undefined,
   to: undefined,
+  side: undefined,
   comment: undefined,
   play: undefined,
 };
@@ -37,13 +39,14 @@ const whole = (text: string | undefined) => {
   return Number.isInteger(number) && number > 0 ? number : undefined;
 };
 
-function readTarget({ briefing, cite, from, to, scope, ...rest }: Written): Target {
+function readTarget({ briefing, cite, from, to, side, scope, ...rest }: Written): Target {
   return {
     ...rest,
     briefing: briefing === "open" || briefing === "behind" ? briefing : undefined,
     cite: whole(cite),
     from: whole(from),
     to: whole(to),
+    side: side === "before" ? side : undefined,
     scope: scope === "working" || scope === "topic" ? scope : undefined,
   };
 }

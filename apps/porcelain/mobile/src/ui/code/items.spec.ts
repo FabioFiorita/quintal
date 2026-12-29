@@ -59,6 +59,21 @@ test("a citation outside the change is revealed, marked and easy to find", () =>
   ]);
 });
 
+test("a line the change removed is marked on its own side", () => {
+  const items = diffItems({
+    hunks: parsePatch(patch)[0]?.hunks ?? [],
+    after,
+    opened: [],
+    beforeTokens: null,
+    afterTokens: null,
+    cited: { startLine: 2, endLine: 2, side: "before", note: "", tone: "amber" },
+  });
+  expect(items.filter((item) => item.kind === "line" && item.cited)).toMatchObject([
+    { number: 2, change: "removed", cited: "amber" },
+  ]);
+  expect(items[firstShown(items)]).toMatchObject({ change: "removed" });
+});
+
 test("a whole file keeps its line numbers and marks the cited lines", () => {
   const items = fileItems(after, null, cited);
   expect(items).toHaveLength(30);

@@ -1,4 +1,11 @@
-import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
+import {
+  briefingOf,
+  citedAt,
+  commentsOnFile,
+  fileWords,
+  stepsAround,
+  surpriseAt,
+} from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
@@ -11,9 +18,8 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
@@ -150,13 +156,8 @@ function Shell({ banner, children }: { banner: ReactNode; children: ReactNode })
   );
 }
 
-const citedIn = ({ from, to, side }: Place): CitedLines | undefined =>
-  from === undefined
-    ? undefined
-    : { startLine: from, endLine: to ?? from, side, note: "", tone: "celadon" };
-
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
-  const cited = citedIn(usePlace().place);
+  const cited = citedAt(usePlace().place);
   return (
     <Shell banner={<Banner why={why} title={title} />}>
       <div className="flex h-full flex-col">
@@ -180,11 +181,8 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
     if (!place.path) return <Quiet title={t("changes.none")} />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
-  const cited = citedIn(place);
-  const surprise = query.data.related?.surprises?.find(
-    ({ path, side, line }) =>
-      path === file.path && line === place.from && side === (place.side ?? "after"),
-  );
+  const surprise = surpriseAt(query.data, { ...place, path: file.path });
+  const cited = citedAt(place, surprise);
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
@@ -219,11 +217,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
           {file.moved === "same" ? (
             <FileText path={file.path} cited={cited} />
           ) : (
-            <FileDiff
-              scope={scope}
-              path={file.path}
-              cited={cited && surprise ? { ...cited, note: surprise.why, tone: "amber" } : cited}
-            />
+            <FileDiff scope={scope} path={file.path} cited={cited} />
           )}
         </div>
         <ProofDiscussion
