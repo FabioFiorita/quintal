@@ -104,7 +104,7 @@ function FileLines({ files, review }: { files: readonly ChangedFile[]; review: R
               file={file}
               folder={review.byChange ? shortFolder(file.path) : ""}
               selected={selected}
-              onReach={review.readAhead}
+              onReach={review.pointAt}
               onOpen={review.openFile}
               onMark={review.mark}
             />

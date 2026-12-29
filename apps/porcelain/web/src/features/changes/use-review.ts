@@ -36,7 +36,7 @@ export function useReview() {
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
   const review = useReviewFiles(topicId, scope);
-  const readAhead = useReadAhead(topicId, scope);
+  const ahead = useReadAhead(topicId, scope);
   const about = detail ?? nothing;
   const { all, files, ...made } = reviewOf(useLanguage(), about, query.data, {
     order,
@@ -87,16 +87,18 @@ export function useReview() {
     mark,
     reset: () => mark(made.marked, false),
     openFile: ({ path }: ChangedFile) => show({ path }),
-    readAhead: ({ path }: ChangedFile) => readAhead(path),
-    nearby: open
-      ? [
-          files[at + 1],
-          files[at + 2],
-          files[at - 1],
-          made.nextAfter(open.path),
-          openGroup && made.nextAfter(open.path, leftIn(openGroup)),
-        ].filter((file) => file !== undefined)
-      : [],
+    pointAt: ({ path }: ChangedFile) => ahead.readPointedAt(path),
+    readNearby: () => {
+      if (!open) return;
+      const nearby = [
+        files[at + 1],
+        files[at + 2],
+        files[at - 1],
+        made.nextAfter(open.path),
+        openGroup && made.nextAfter(open.path, leftIn(openGroup)),
+      ];
+      ahead.readNearby(nearby.flatMap((file) => (file ? [file.path] : [])));
+    },
     previous: at > 0 ? () => go(files[at - 1]) : undefined,
     next: at < files.length - 1 ? () => go(files[at + 1]) : undefined,
     toggle: () => {

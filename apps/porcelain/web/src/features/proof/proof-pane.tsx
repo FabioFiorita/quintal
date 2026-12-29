@@ -1,6 +1,6 @@
 import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
-import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
@@ -15,6 +15,7 @@ import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
+import { useEachTime } from "@/ui/hooks/use-each-time.ts";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
@@ -175,8 +176,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
   const review = useReview();
   const { query, scope, open: file, openGroup, byChange, left } = review;
   const { place } = usePlace();
-  const readNearby = useEffectEvent(() => review.nearby.forEach(review.readAhead));
-  useEffect(() => readNearby(), [file?.path, left]);
+  useEachTime(`${file?.path} ${left}`, review.readNearby);
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;
