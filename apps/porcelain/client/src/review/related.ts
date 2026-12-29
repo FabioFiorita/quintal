@@ -130,15 +130,17 @@ export function describeGroup(
 export type DescribedPart = ReturnType<typeof describeGroup>["parts"][number];
 
 export function fileWords({ t }: Language, file: ChangedFile) {
-  const { path, oldPath, status, moved } = file;
+  const { path, oldPath, status, moved, returned } = file;
   const isSameName = oldPath !== null && nameOf(oldPath) === nameOf(path);
   const proof = moved ? t(moved === "same" ? "moved.file.same" : "moved.file.imports") : "";
   return {
-    status: moved
-      ? proof
-      : status === "modified"
-        ? ""
-        : t(isSameName ? "changes.moved" : `changes.${status}`),
+    status: returned
+      ? t("changes.returned")
+      : moved
+        ? proof
+        : status === "modified"
+          ? ""
+          : t(isSameName ? "changes.moved" : `changes.${status}`),
     from: oldPath === null ? "" : t("moved.from", { path: oldPath }),
     proof: moved ? t(moved === "same" ? "moved.same" : "moved.imports.only") : "",
   };

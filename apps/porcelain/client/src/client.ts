@@ -104,10 +104,14 @@ export function createPorcelainClient({
       empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
     groupChanges: async (topicId: string, again: boolean) =>
       read(await topic.changes.groups.$post({ ...at(topicId), json: { again } }), groupingSchema),
-    fileDiff: async (topicId: string, scope: ChangeScope, path: string, signal?: AbortSignal) =>
+    fileDiff: async (
+      topicId: string,
+      { scope, path, comment }: { scope: ChangeScope; path: string; comment?: string | undefined },
+      signal?: AbortSignal,
+    ) =>
       read(
         await topic.changes.file.$get(
-          { ...at(topicId), query: { scope, path } },
+          { ...at(topicId), query: { scope, path, comment } },
           { init: signal ? { signal } : {} },
         ),
         fileDiffSchema,

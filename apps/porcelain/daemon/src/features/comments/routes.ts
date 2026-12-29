@@ -49,10 +49,10 @@ export const commentRoutes = daemonRoutes()
     const { topicId } = context.req.valid("param");
     return context.json(await addComment(context.env, topicId, context.req.valid("json")), 200);
   })
-  .openapi(change, (context) => {
+  .openapi(change, async (context) => {
     const { topicId, commentId } = context.req.valid("param");
     const changes = context.req.valid("json");
-    return context.json(changeComment(context.env, topicId, commentId, changes), 200);
+    return context.json(await changeComment(context.env, topicId, commentId, changes), 200);
   })
   .openapi(reply, (context) => {
     const { topicId, commentId } = context.req.valid("param");

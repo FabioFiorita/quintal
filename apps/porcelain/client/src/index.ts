@@ -24,10 +24,18 @@ export {
   type PlacedComment,
   placeOfComment,
   type SideLines,
+  targetOn,
 } from "./review/comments.ts";
 export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
-export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
+export {
+  diffLooks,
+  type Patched,
+  patchedFile,
+  patchedSince,
+  sinceWords,
+  useDiffTokens,
+} from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
 export { useJustArchived } from "./review/just-archived.ts";

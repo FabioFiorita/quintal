@@ -43,9 +43,10 @@ export const [, useChanges] = query(
 );
 
 export const [, useFileDiff] = query(
-  (topicId: string, scope: ChangeScope, path: string) =>
-    [...keys.topic(topicId), "diff", scope, path] as const,
-  (client, signal, topicId, scope, path) => client.fileDiff(topicId, scope, path, signal),
+  (topicId: string, scope: ChangeScope, path: string, comment?: string) =>
+    [...keys.topic(topicId), "diff", scope, path, comment ?? null] as const,
+  (client, signal, topicId, scope, path, comment?) =>
+    client.fileDiff(topicId, { scope, path, comment }, signal),
   always,
 );
 

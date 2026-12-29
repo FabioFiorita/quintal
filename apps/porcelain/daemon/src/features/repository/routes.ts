@@ -9,6 +9,7 @@ import {
   gitActionSchema,
   groupChangesSchema,
   groupingSchema,
+  keySchema,
   pullSchema,
   repoFileSchema,
   reviewFilesSchema,
@@ -69,9 +70,15 @@ const group = createRoute({
 const diff = createRoute({
   method: "get",
   path: "/topics/{topicId}/changes/file",
+  description:
+    "Also says what changed since the person marked the file, or since they wrote the comment that is named.",
   request: {
     params: topicParams,
-    query: z.object({ scope: changeScopeSchema, path: repoFileSchema }),
+    query: z.object({
+      scope: changeScopeSchema,
+      path: repoFileSchema,
+      comment: keySchema.optional(),
+    }),
   },
   responses: {
     ...answer("One file's patch, with its text before and after", fileDiffSchema),
@@ -122,8 +129,8 @@ export const repositoryRoutes = daemonRoutes()
     const { scope } = context.req.valid("query");
     return context.json(await changesOf(context.env, topicId, scope), 200);
   })
-  .openapi(review, (context) => {
-    reviewFiles(context.env, context.req.valid("param").topicId, context.req.valid("json"));
+  .openapi(review, async (context) => {
+    await reviewFiles(context.env, context.req.valid("param").topicId, context.req.valid("json"));
     return context.body(null, 204);
   })
   .openapi(setRelated, async (context) => {
@@ -137,8 +144,7 @@ export const repositoryRoutes = daemonRoutes()
   })
   .openapi(diff, async (context) => {
     const { topicId } = context.req.valid("param");
-    const { scope, path } = context.req.valid("query");
-    return context.json(await fileDiffOf(context.env, topicId, scope, path), 200);
+    return context.json(await fileDiffOf(context.env, topicId, context.req.valid("query")), 200);
   })
   .openapi(tree, async (context) => {
     const { topicId } = context.req.valid("param");
