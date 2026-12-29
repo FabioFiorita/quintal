@@ -577,7 +577,7 @@ test("an agent's question shows in the sidebar until one press answers it", asyn
   await mark.click();
   const thread = page.getByRole("region", { name: /links to the old screens/ });
   await thread.getByRole("button", { name: "Open the new screen Recommended" }).click();
-  await thread.getByText("Your agent got it.").waitFor();
+  await thread.getByText("T3 Code got it.").waitFor();
   await mark.waitFor({ state: "detached" });
 });
 
