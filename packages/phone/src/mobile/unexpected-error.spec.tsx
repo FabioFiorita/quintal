@@ -1,9 +1,12 @@
+import {
+  createLocalErrorReporting,
+  errorDetail,
+} from "@quintal/integrations/error-reporting/local";
+import { errorContextSchema } from "@quintal/integrations/mobile/error-context";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
+import { UnexpectedErrorScreen } from "@quintal/ui/mobile";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { createLocalErrorReporting, errorDetail } from "../error-reporting/local.ts";
-import { errorContextSchema } from "./error-reporting.ts";
-import { UnexpectedErrorScreen } from "./unexpected-error.tsx";
 
 const crash = new TypeError("format.formatToParts is not a function");
 

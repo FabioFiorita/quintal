@@ -3,16 +3,17 @@ import { PorcelainClientProvider } from "@porcelain/client";
 import { pickLocale } from "@quintal/i18n/locales";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useLocales } from "expo-localization";
-import { Stack } from "expo-router";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { WithSidebar } from "../features/home/with-sidebar.tsx";
 import { useLive } from "../features/live.ts";
-import { useConnection, useLook, type Connection } from "../kept.ts";
+import { useConnection, useLook, type Connection, type Look } from "../kept.ts";
 import { LanguageProvider, useLanguage } from "../language.ts";
 import { clientFor, queries } from "../machine.ts";
 import {
   AppRoot,
   refetchWhenAppReturns,
+  UnexpectedErrorScreen,
   useSheets,
   useStackOptions,
   useTheme,
@@ -30,12 +31,11 @@ const nowhere: Connection = { address: "http://localhost", token: "" };
 export default function RootLayout() {
   const connection = useConnection();
   const look = useLook();
-  const device = useLocales().map(({ languageTag }) => languageTag);
+  const locale = useChosenLocale(look?.language);
   const ready = connection !== undefined && look !== undefined;
   useTheme(look?.theme);
   useWhenReady(ready ? "ready" : undefined, () => SplashScreen.hide());
   if (!ready) return null;
-  const locale = look.language === "system" ? pickLocale(device) : look.language;
   return (
     <LanguageProvider locale={locale}>
       <QueryClientProvider client={queries}>
@@ -47,6 +47,23 @@ export default function RootLayout() {
       </QueryClientProvider>
     </LanguageProvider>
   );
+}
+
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  const locale = useChosenLocale(useLook()?.language);
+  useWhenReady(error, () => SplashScreen.hide());
+  return (
+    <LanguageProvider locale={locale}>
+      <AppRoot>
+        <UnexpectedErrorScreen error={error} retry={retry} errorDetail={({ message }) => message} />
+      </AppRoot>
+    </LanguageProvider>
+  );
+}
+
+function useChosenLocale(language: Look["language"] = "system") {
+  const device = useLocales().map(({ languageTag }) => languageTag);
+  return language === "system" ? pickLocale(device) : language;
 }
 
 function Screens({ connected }: { connected: boolean }) {
