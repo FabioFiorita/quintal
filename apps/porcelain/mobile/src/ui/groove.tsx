@@ -15,7 +15,7 @@ export function Groove({ marks, label }: { marks: readonly ClaimStatus[]; label:
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}
-      className="h-2 flex-row gap-px overflow-hidden rounded-[3px] bg-groove"
+      className="my-1.5 h-2 flex-row gap-px overflow-hidden rounded-[3px] bg-groove"
     >
       {marks.map((mark, index) => (
         <View key={index} className={`flex-1 ${fills[mark]}`} />

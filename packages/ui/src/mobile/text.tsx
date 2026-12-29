@@ -13,6 +13,7 @@ const variants = {
   error: "font-sans text-[15px] leading-[20px] text-destructive",
   amount: "font-sans text-[17px] leading-[24px] font-semibold text-foreground tabular-nums",
   action: "font-sans text-[15px] leading-[20px] font-semibold text-primary-foreground",
+  code: "font-mono text-[14px] leading-[20px] text-muted-foreground",
   clock:
     "font-heading text-[56px] leading-[64px] font-semibold text-primary-foreground tabular-nums",
 } as const;
@@ -32,6 +33,8 @@ export function Text({
   struck = false,
   fill = false,
   lines,
+  cut = "tail",
+  live = false,
   selectable = false,
   largestScale,
 }: {
@@ -41,6 +44,8 @@ export function Text({
   struck?: boolean;
   fill?: boolean;
   lines?: number;
+  cut?: "head" | "middle" | "tail";
+  live?: boolean;
   selectable?: boolean;
   largestScale?: number;
 }) {
@@ -50,13 +55,14 @@ export function Text({
       ref={problemSpot}
       key={struck ? "struck" : "plain"}
       numberOfLines={lines}
+      ellipsizeMode={cut}
       selectable={selectable}
       maxFontSizeMultiplier={largestScale}
       textBreakStrategy={fill ? "highQuality" : "balanced"}
       lineBreakStrategyIOS={fill ? "standard" : "push-out"}
       className={`${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
       accessibilityRole={roles[variant]}
-      accessibilityLiveRegion={variant === "error" ? "polite" : undefined}
+      accessibilityLiveRegion={live || variant === "error" ? "polite" : undefined}
     >
       {children}
     </NativeText>

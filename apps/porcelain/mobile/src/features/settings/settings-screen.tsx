@@ -1,26 +1,18 @@
 import { useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
+import { View } from "react-native";
 import { changeLook, languages, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import {
-  Button,
-  ChoiceMarks,
-  InfoRow,
-  Rows,
-  Scroll,
-  Segments,
-  View,
-  Words,
-} from "../../ui/index.ts";
+import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
 import { ForgetLink } from "./disconnect.tsx";
 
 export function SettingsScreen() {
   return (
-    <Scroll>
+    <FormScreen>
       <Look />
       <Machine />
-    </Scroll>
+    </FormScreen>
   );
 }
 
@@ -34,30 +26,27 @@ function Look() {
     dark: t("theme.dark"),
   };
   return (
-    <View gap="regular">
-      <View pad="side">
-        <Words size="small" tone="quiet" heading>
-          {t("settings.look")}
-        </Words>
+    <View className="gap-5">
+      <View className="gap-2">
+        <Text variant="label">{t("theme.choose")}</Text>
+        <Choice
+          fill
+          label={t("theme.choose")}
+          value={look?.theme ?? "system"}
+          onChange={(theme) => void changeLook({ theme })}
+          options={themes.map((value) => ({ value, label: themeNames[value] }))}
+        />
       </View>
-      <Segments
-        tall
-        label={t("theme.choose")}
-        value={look?.theme ?? "system"}
-        onChange={(theme) => void changeLook({ theme })}
-        options={themes.map((value) => ({ value, label: themeNames[value] }))}
-      />
-      <ChoiceMarks
-        label={t("settings.language")}
-        value={look?.language ?? "system"}
-        onChange={(language) => void changeLook({ language })}
-        options={languages.map((value) => ({ value, label: names[value] }))}
-      />
-      <View pad="side">
-        <Words size="small" tone="quiet">
-          {t("settings.look.body")}
-        </Words>
+      <View className="gap-2">
+        <Text variant="label">{t("settings.language")}</Text>
+        <Choice
+          label={t("settings.language")}
+          value={look?.language ?? "system"}
+          onChange={(language) => void changeLook({ language })}
+          options={languages.map((value) => ({ value, label: names[value] }))}
+        />
       </View>
+      <Text variant="quiet">{t("settings.look.body")}</Text>
     </View>
   );
 }
@@ -72,7 +61,7 @@ function Machine() {
     return t(signedIn ? "settings.tool.ready" : "settings.tool.signedOut");
   };
   return (
-    <View gap="regular">
+    <>
       <Rows title={t("settings.machine")}>
         <InfoRow
           label={machine?.name ?? "Porcelain"}
@@ -86,11 +75,7 @@ function Machine() {
           </>
         ) : null}
       </Rows>
-      <View pad="side">
-        <Words size="small" tone="quiet">
-          {t("settings.machine.body")}
-        </Words>
-      </View>
+      <Text variant="quiet">{t("settings.machine.body")}</Text>
       <Button
         kind="secondary"
         label={t("settings.checkAgain")}
@@ -98,6 +83,6 @@ function Machine() {
         onPress={() => void refetch()}
       />
       <ForgetLink />
-    </View>
+    </>
   );
 }

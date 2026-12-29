@@ -1,7 +1,8 @@
 import { useMachine, useProjects, useTopics } from "@porcelain/client";
 import { useGlobalSearchParams, useRouter } from "expo-router";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { IconPress, Side, Skeleton, View, Words } from "../../ui/index.ts";
+import { IconButton, Loading, Side, StatusText, Text } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
 import { TopicList } from "./topic-list.tsx";
 
@@ -17,17 +18,19 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
     <Side
       title={t("sidebar.title")}
       foot={
-        <View layout="row" gap="small">
-          <View fill>
-            <Words size="small" face="strong" lines={1}>
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1">
+            <Text variant="label" lines={1}>
               {machine?.name ?? "Porcelain"}
-            </Words>
-            <Words size="tiny" tone={lost ? "amber" : "quiet"}>
-              {t(lost ? "connection.lost" : "machine.reads")}
-            </Words>
+            </Text>
+            {lost ? (
+              <StatusText tone="amber">{t("connection.lost")}</StatusText>
+            ) : (
+              <Text variant="quiet">{t("machine.reads")}</Text>
+            )}
           </View>
-          <IconPress
-            glyph="settings"
+          <IconButton
+            icon="settings"
             label={t("view.settings")}
             onPress={() => {
               onOpened();
@@ -50,7 +53,7 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
           }}
         />
       ) : (
-        <Skeleton label={t("phone.loading")} />
+        <Loading label={t("phone.loading")} />
       )}
     </Side>
   );

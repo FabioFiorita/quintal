@@ -23,7 +23,7 @@ export function Beside({
   return (
     <View className="flex-1 flex-row bg-background">
       {side && fits && open ? (
-        <View className="w-72 border-r border-border bg-background">{side}</View>
+        <View className="w-80 border-r border-border bg-muted/40">{side}</View>
       ) : null}
       <View className="flex-1">{children}</View>
       {side && !fits ? (

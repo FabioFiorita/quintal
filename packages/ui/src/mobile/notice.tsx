@@ -9,7 +9,7 @@ export function Notice({
   children,
 }: {
   title?: string;
-  actions: ReactNode;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
   const wide = useWideScreen();

@@ -1,8 +1,9 @@
 import { failureWords, refusedWith } from "@porcelain/client";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../language.ts";
-import { Button, Note, Skeleton, View, Words } from "../ui/index.ts";
+import { ErrorState, Loading, Text } from "../ui/index.ts";
 import { ConnectAgain } from "./settings/disconnect.tsx";
 
 export function Loaded<Data>({
@@ -14,38 +15,23 @@ export function Loaded<Data>({
 }) {
   const { t } = useLanguage();
   if (query.data !== undefined) return children(query.data);
-  if (!query.isError) return <Skeleton label={t("phone.loading")} />;
+  if (!query.isError) return <Loading label={t("phone.loading")} />;
   if (refusedWith(query.error, "not_connected")) return <ConnectAgain />;
-  return (
-    <View pad="all">
-      <Note
-        action={
-          <Button
-            kind="secondary"
-            size="compact"
-            label={t("app.retry")}
-            loading={query.isFetching}
-            onPress={() => void query.refetch()}
-          />
-        }
-      >
-        <Failure error={query.error} />
-      </Note>
-    </View>
-  );
+  const { word, detail } = failureWords(query.error);
+  return <ErrorState title={t(word)} detail={detail} onRetry={() => void query.refetch()} />;
 }
 
 export function Failure({ error }: { error: unknown }) {
   const { t } = useLanguage();
   const { word, detail } = failureWords(error);
   return (
-    <>
-      <Words size="small">{t(word)}</Words>
+    <View className="gap-1">
+      <Text variant="error">{t(word)}</Text>
       {detail ? (
-        <Words size="tiny" face="mono" tone="quiet" selectable>
+        <Text variant="code" selectable>
           {detail}
-        </Words>
+        </Text>
       ) : null}
-    </>
+    </View>
   );
 }

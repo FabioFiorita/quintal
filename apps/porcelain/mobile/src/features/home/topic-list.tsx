@@ -8,9 +8,20 @@ import {
 } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import type { ReactNode } from "react";
+import { Pressable, View } from "react-native";
 import { claimMarks } from "./claim-marks.ts";
 import { useLanguage } from "../../language.ts";
-import { Badge, Card, Glyph, Groove, Quiet, SwipeRow, View, Words } from "../../ui/index.ts";
+import {
+  Card,
+  EmptyState,
+  Groove,
+  Icon,
+  Pill,
+  SideRow,
+  StatusText,
+  SwipeRow,
+  Text,
+} from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
 import { useUnfinished } from "../comments/drafts.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
@@ -34,7 +45,7 @@ export function TopicList({
   const { t } = useLanguage();
   const [justArchived, setJustArchived] = useJustArchived();
   if (projects.length === 0) {
-    return <Quiet title={t("home.none")} body={t("home.none.phone")} />;
+    return <EmptyState title={t("home.none")} hint={t("home.none.phone")} />;
   }
   return projects.map((project) => {
     const inside = reviewFirst(topics.filter(({ projectId }) => projectId === project.id));
@@ -55,20 +66,13 @@ export function TopicList({
       ));
     };
     return (
-      <View key={project.id} gap={compact ? "tight" : "regular"}>
-        <Words
-          size={compact ? "small" : "large"}
-          face={compact ? "strong" : "heading"}
-          lines={1}
-          heading
-        >
-          {project.name}
-        </Words>
-        {inside.length === 0 ? (
-          <Words size="small" tone="quiet">
-            {t("home.none")}
-          </Words>
-        ) : null}
+      <View key={project.id} className={compact ? "gap-0.5" : "gap-2.5"}>
+        <View className={compact ? "px-2 pt-2" : ""}>
+          <Text variant={compact ? "section" : "heading"} lines={1}>
+            {project.name}
+          </Text>
+          {inside.length === 0 ? <Text variant="quiet">{t("home.none")}</Text> : null}
+        </View>
         {cards(current)}
         <Archived
           projectId={project.id}
@@ -101,24 +105,20 @@ function Archived({
   const count = format(topics.length);
   return (
     <>
-      <Card
-        look="plain"
-        row
-        label={`${t("archive.title")}, ${count}`}
-        open={shown}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${t("archive.title")}, ${count}`}
+        accessibilityState={{ expanded: shown }}
         onPress={() => fold(key)}
+        className="min-h-12 flex-row items-center gap-3 rounded-2xl px-2 py-1.5 active:bg-muted"
       >
-        <Glyph name="archive" tone="quiet" />
-        <View fill>
-          <Words size="small" tone="quiet">
-            {t("archive.title")}
-          </Words>
+        <Icon name="archive" tone="quiet" />
+        <View className="flex-1">
+          <Text variant="quiet">{t("archive.title")}</Text>
         </View>
-        <Words size="small" tone="quiet">
-          {count}
-        </Words>
-        <Glyph name={shown ? "down" : "next"} tone="quiet" />
-      </Card>
+        <Text variant="quiet">{count}</Text>
+        <Icon name={shown ? "down" : "next"} size={18} tone="quiet" />
+      </Pressable>
       {cards(shown ? topics : topics.filter(({ id }) => id === open))}
     </>
   );
@@ -155,81 +155,76 @@ function TopicCard({
     archiving.change();
   };
   const asks = working || failed || (archived && justArchived);
+  const label = [title, ...words].join(", ");
+  const { shared, own } = name ?? { shared: "", own: title };
+  const foot =
+    news.length > 0 || unfinished || asks ? (
+      <>
+        {asks ? <ArchiveAgain topic={topic} archiving={archiving} onPress={archive} /> : null}
+        {news.map(({ kind, words: said }) => (
+          <Pill
+            key={kind}
+            icon={kind === "answered" ? "comment" : "alert"}
+            iconColor="accent-amber-ink"
+            label={said}
+            accessibilityLabel={`${said}: ${title}`}
+            onPress={() => read(topic.id, topic.news[kind])}
+          />
+        ))}
+        <Unfinished topicId={topic.id} />
+      </>
+    ) : null;
   return (
     <SwipeRow actions={[{ label: does, onPress: archive }]}>
-      <Card
-        look={compact ? (selected ? "chosen" : "plain") : "raised"}
-        label={[title, ...words].join(", ")}
-        selected={selected}
-        onPress={onOpen}
-        foot={
-          news.length > 0 || unfinished || asks ? (
-            <>
-              {asks ? <ArchiveAgain topic={topic} archiving={archiving} onPress={archive} /> : null}
-              {news.map(({ kind, words: said }) => (
-                <Badge
-                  key={kind}
-                  glyph={kind === "answered" ? "comment" : "alert"}
-                  tone="amber"
-                  label={said}
-                  accessibilityLabel={`${said}: ${title}`}
-                  onPress={() => read(topic.id, topic.news[kind])}
-                />
-              ))}
-              <Unfinished topicId={topic.id} />
-            </>
-          ) : null
-        }
-      >
-        <View gap="tight">
-          <Title compact={compact} {...(name ?? { shared: "", own: title })} />
-          {compact ? null : <Branch branch={branch} prNumber={prNumber} />}
+      {compact ? (
+        <View className="bg-background">
+          <SideRow
+            title={title}
+            titleLines={2}
+            detail={<Notes notes={notes} />}
+            label={label}
+            selected={selected}
+            onPress={onOpen}
+          />
+          {foot ? <View className="flex-row flex-wrap gap-2 px-2 pb-2">{foot}</View> : null}
         </View>
-        {marks.length > 0 && !compact ? <Groove marks={marks} label={words.join(", ")} /> : null}
-        <Notes notes={notes} compact={compact} />
-      </Card>
+      ) : (
+        <Card label={label} onPress={onOpen} foot={foot}>
+          <Text variant="heading" lines={3}>
+            {shared ? <Text variant="quiet">{`${shared} `}</Text> : null}
+            {own}
+          </Text>
+          <Branch branch={branch} prNumber={prNumber} />
+          {marks.length > 0 ? <Groove marks={marks} label={words.join(", ")} /> : null}
+          <Notes notes={notes} />
+        </Card>
+      )}
     </SwipeRow>
   );
 }
 
-function Title({ shared, own, compact }: { shared: string; own: string; compact: boolean }) {
-  return (
-    <Words
-      size={compact ? "small" : "regular"}
-      face={compact ? "strong" : "heading"}
-      lines={compact ? 2 : 3}
-    >
-      {shared ? (
-        <Words size={compact ? "small" : "regular"} tone="quiet">
-          {`${shared} `}
-        </Words>
-      ) : null}
-      {own}
-    </Words>
-  );
-}
-
-function Notes({ notes, compact }: { notes: readonly Note[]; compact: boolean }) {
+function Notes({ notes }: { notes: readonly Note[] }) {
   if (notes.length === 0) return null;
   return (
-    <View layout="wrap" gap={compact ? "small" : "regular"}>
-      {notes.map(({ text, tone }) => (
-        <Words
-          key={text}
-          size={compact ? "tiny" : "small"}
-          tone={tone}
-          face={tone === "quiet" ? "plain" : "strong"}
-        >
-          {text}
-        </Words>
-      ))}
+    <View className="flex-row flex-wrap items-center gap-x-3">
+      {notes.map(({ text, tone }) =>
+        tone ? (
+          <StatusText key={text} tone={tone}>
+            {text}
+          </StatusText>
+        ) : (
+          <Text key={text} variant="quiet">
+            {text}
+          </Text>
+        ),
+      )}
     </View>
   );
 }
 
 function ArchiveAgain({
   topic,
-  archiving: { archived, working, failed, glyph, does },
+  archiving: { archived, working, failed, icon, does },
   onPress,
 }: {
   topic: ListedTopic;
@@ -241,13 +236,13 @@ function ArchiveAgain({
   return (
     <>
       {archived ? (
-        <Words size="small" tone="quiet" live>
+        <Text variant="quiet" live>
           {t("archive.done")}
-        </Words>
+        </Text>
       ) : null}
-      <Badge
-        glyph={glyph}
-        tone={failed ? "amber" : "quiet"}
+      <Pill
+        icon={icon}
+        iconColor={failed ? "accent-amber-ink" : undefined}
         label={words}
         accessibilityLabel={`${words}: ${topic.title}`}
         loading={working}
@@ -264,7 +259,7 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   const waiting = waitingIn(topic);
   const merged =
     topic.merged && !isArchived(topic)
-      ? [{ text: t("archive.merged"), tone: "quiet" } as const]
+      ? [{ text: t("archive.merged") }]
       : [];
   if (claimMarks(topic.claims).length === 0) return merged;
   if (doubts + waiting === 0) {
@@ -272,27 +267,27 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   }
   return [
     ...(doubts > 0 ? [{ text: counts.marks("doubt", doubts), tone: "amber" } as const] : []),
-    ...(waiting > 0 ? [{ text: counts.notChecked(waiting), tone: "quiet" } as const] : []),
+    ...(waiting > 0 ? [{ text: counts.notChecked(waiting) }] : []),
     ...merged,
   ];
 }
 
-type Note = { text: string; tone: "amber" | "quiet" | "celadon" };
+type Note = { text: string; tone?: "amber" | "celadon" };
 
 function Branch({ branch, prNumber }: { branch: string | null; prNumber: number | null }) {
   return (
-    <View layout="row" gap="small">
+    <View className="flex-row items-center gap-2">
       {branch ? (
         <>
-          <Glyph name="branch" size={13} tone="quiet" />
-          <View fill>
-            <Words size="tiny" face="mono" tone="quiet" lines={1} cut="middle">
+          <Icon name="branch" size={14} tone="quiet" />
+          <View className="flex-1">
+            <Text variant="code" lines={1} cut="middle">
               {branch}
-            </Words>
+            </Text>
           </View>
         </>
       ) : null}
-      {prNumber ? <Words size="tiny" face="mono" tone="quiet">{`#${prNumber}`}</Words> : null}
+      {prNumber ? <Text variant="code">{`#${prNumber}`}</Text> : null}
     </View>
   );
 }

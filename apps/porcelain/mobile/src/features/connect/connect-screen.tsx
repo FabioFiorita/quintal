@@ -1,17 +1,9 @@
 import { machineAddress, readLink } from "@porcelain/contracts/rules";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import {
-  ActionScreen,
-  Button,
-  Logo,
-  MainAction,
-  Note,
-  TextField,
-  View,
-  Words,
-} from "../../ui/index.ts";
+import { ActionScreen, Button, Logo, MainAction, Text, TextField } from "../../ui/index.ts";
 import { ConnectProblem, useConnectMachine } from "./use-connect-machine.tsx";
 
 export function ConnectScreen() {
@@ -32,12 +24,10 @@ export function ConnectScreen() {
     <>
       <Stack.Screen options={{ headerRight: undefined }} />
       <ActionScreen>
-        <View gap="small">
+        <View className="gap-2">
           <Logo />
-          <Words size="huge" face="heading" heading>
-            {t("pair.title")}
-          </Words>
-          <Words tone="quiet">{t("phone.connect.where")}</Words>
+          <Text variant="title">{t("pair.title")}</Text>
+          <Text variant="quiet">{t("phone.connect.where")}</Text>
         </View>
         <Button
           kind="secondary"
@@ -54,9 +44,7 @@ export function ConnectScreen() {
         />
         {asked && address === undefined ? (
           <>
-            <Note>
-              <Words size="small">{t("pair.address.missing")}</Words>
-            </Note>
+            <Text variant="error">{t("pair.address.missing")}</Text>
             <TextField
               label={t("pair.address")}
               keyboard="url"

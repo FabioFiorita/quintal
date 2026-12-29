@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
+import { Text } from "@quintal/ui/mobile";
 import { BottomRoom, TopRoom } from "./room.tsx";
-import { Words } from "./words.tsx";
 
 export function Side({
   title,
@@ -15,16 +15,14 @@ export function Side({
   return (
     <>
       <TopRoom />
-      <View className="h-14 justify-center px-3">
-        <Words size="large" face="heading" heading>
-          {title}
-        </Words>
-      </View>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
-        className="flex-1 bg-background"
-        contentContainerClassName="gap-6 px-3 pt-1 pb-6"
+        className="flex-1"
+        contentContainerClassName="gap-3 p-2 pb-6"
       >
+        <View className="px-2">
+          <Text variant="title">{title}</Text>
+        </View>
         {children}
       </ScrollView>
       <View className="border-t border-border py-1.5 pr-1.5 pl-3">{foot}</View>

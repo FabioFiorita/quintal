@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.ts";
-import { Beside, IconPress, useSideFits, useWideScreen } from "../../ui/index.ts";
+import { Beside, IconButton, useSideFits, useWideScreen } from "../../ui/index.ts";
 import { Sidebar } from "./sidebar.tsx";
 
 export function WithSidebar({
@@ -26,8 +26,8 @@ export function WithSidebar({
       {children(
         wide
           ? () => (
-              <IconPress
-                glyph="sidebar"
+              <IconButton
+                icon="sidebar"
                 label={t(open ? "sidebar.hide" : "sidebar.open")}
                 onPress={() => (fits ? setHidden(open) : setDrawn(!open))}
               />

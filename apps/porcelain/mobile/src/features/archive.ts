@@ -11,7 +11,7 @@ export function useArchiving({ id, archivedAt }: Pick<Topic, "id" | "archivedAt"
     working: isPending,
     failed: isError,
     does: t(archived ? "archive.bringBack" : "archive.archive"),
-    glyph: isError ? "alert" : archived ? "bringBack" : "archive",
+    icon: isError ? "alert" : archived ? "bringBack" : "archive",
     change: () => mutate(!archived),
   } as const;
 }

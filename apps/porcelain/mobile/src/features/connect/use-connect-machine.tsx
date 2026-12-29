@@ -1,8 +1,9 @@
 import { refusal, refusedWith } from "@porcelain/client";
 import { useMutation } from "@tanstack/react-query";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { connectTo } from "../../machine.ts";
-import { Note, Words } from "../../ui/index.ts";
+import { Text } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 
 export const useConnectMachine = () => useMutation({ mutationFn: connectTo });
@@ -10,25 +11,12 @@ export const useConnectMachine = () => useMutation({ mutationFn: connectTo });
 export function ConnectProblem({ error }: { error: unknown }) {
   const { t } = useLanguage();
   if (!error) return null;
-  if (refusedWith(error, "not_connected")) {
-    return (
-      <Note>
-        <Words size="small">{t("pair.refused")}</Words>
-      </Note>
-    );
-  }
+  if (refusedWith(error, "not_connected")) return <Text variant="error">{t("pair.refused")}</Text>;
+  if (refusal(error)) return <Failure error={error} />;
   return (
-    <Note>
-      {refusal(error) ? (
-        <Failure error={error} />
-      ) : (
-        <>
-          <Words size="small" face="strong">
-            {t("unreachable.title")}
-          </Words>
-          <Words size="small">{t("unreachable.body")}</Words>
-        </>
-      )}
-    </Note>
+    <View className="gap-1">
+      <Text variant="error">{t("unreachable.title")}</Text>
+      <Text variant="quiet">{t("unreachable.body")}</Text>
+    </View>
   );
 }
