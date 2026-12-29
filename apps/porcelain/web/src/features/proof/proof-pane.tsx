@@ -26,7 +26,7 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { keepFile, wasInChange } from "@/features/topic/kept-place.ts";
+import { keepFileTop, wasInChange } from "@/features/topic/kept-place.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -253,7 +253,7 @@ function OpenFile({
         <div
           key={file.path}
           data-keeps-place
-          onScroll={({ currentTarget }) => keepFile(topic.id, file.path, currentTarget.scrollTop)}
+          onScroll={({ currentTarget }) => keepFileTop(topic.id, file.path, currentTarget.scrollTop)}
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           {file.moved === "same" ? (

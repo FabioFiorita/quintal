@@ -1,4 +1,4 @@
-import { keepFile, keptPlace } from "./kept-place.ts";
+import { keepFileTop, keptPlace } from "./kept-place.ts";
 
 const scrollTo = (element: HTMLElement | null, top: number | undefined) =>
   top !== undefined && element?.closest("[data-keeps-place]")?.scrollTo({ top });
@@ -21,7 +21,7 @@ export function ReturnToFile({ topicId, path }: { topicId: string; path: string 
       ref={(element) => {
         const { file } = keptPlace(topicId);
         if (file?.path === path) scrollTo(element, file.top);
-        else if (element) keepFile(topicId, path, 0);
+        else if (element) keepFileTop(topicId, path, 0);
       }}
     />
   );

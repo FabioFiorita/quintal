@@ -42,11 +42,11 @@ export function placeToReturnTo(topicId: string, search: Place) {
   return undefined;
 }
 
-export const keepList = (topicId: string, list: number) => {
+export const keepListTop = (topicId: string, list: number) => {
   if (topicId !== sampleTopicId) keep(topicId, { list });
 };
 
-export const keepFile = (topicId: string, path: string, top: number) => {
+export const keepFileTop = (topicId: string, path: string, top: number) => {
   if (topicId !== sampleTopicId) keep(topicId, { file: { path, top } });
 };
 
