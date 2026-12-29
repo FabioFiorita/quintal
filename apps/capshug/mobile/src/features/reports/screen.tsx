@@ -10,17 +10,18 @@ import {
 } from "@capshug/contracts";
 import { calendarDay } from "@capshug/i18n/dates";
 import { useState, type ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
+  Choice,
   Columns,
   Donut,
   EmptyState,
+  Icon,
+  Menu,
   NotLoaded,
   OfflineNote,
-  Segments,
-  SelectField,
   StackedBar,
   Swatch,
   Text,
@@ -80,8 +81,9 @@ export function ReportsScreen() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <PersonTabs people={people} person={person} onChange={choose} />
-        <Segments
+        <Choice
           label={t("reports.title")}
+          fill
           options={[
             { value: "rhythm", label: t(other ? "people.rhythm" : "rhythm.title") },
             { value: "report", label: t("reports.report") },
@@ -100,8 +102,9 @@ export function ReportsScreen() {
           <>
             <View className={wide ? "flex-row items-center gap-4" : "gap-3"}>
               <View className={wide ? "grow-[4] basis-0" : ""}>
-                <Segments
+                <Choice
                   label={t("reports.period")}
+                  fill
                   options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
                   value={period}
                   onChange={(next) => {
@@ -150,32 +153,45 @@ function MedicineFilter({
   onChange: (medicineId: string | null) => void;
 }) {
   const { t } = useLanguage();
+  const shown = chosen ? nameWithStrength(chosen) : t("reports.allMedicines");
+  const label = `${t("reports.medicine")}, ${shown}`;
   return (
-    <SelectField
-      hideLabel
-      label={t("reports.medicine")}
-      shown={chosen ? nameWithStrength(chosen) : t("reports.allMedicines")}
+    <Menu
+      fill
+      label={label}
+      title={t("reports.medicine")}
       sections={[
         {
-          key: "all",
+          key: "medicines",
           options: [
             {
               label: t("reports.allMedicines"),
               selected: chosen === null,
               onPress: () => onChange(null),
             },
+            ...choices.map((choice) => ({
+              label: nameWithStrength(choice),
+              selected: chosen?.id === choice.id,
+              onPress: () => onChange(choice.id),
+            })),
           ],
         },
-        {
-          key: "medicines",
-          options: choices.map((choice) => ({
-            label: nameWithStrength(choice),
-            selected: chosen?.id === choice.id,
-            onPress: () => onChange(choice.id),
-          })),
-        },
       ]}
-    />
+    >
+      {(open) => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={open}
+          className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
+        >
+          <View className="flex-1 py-2">
+            <Text variant="label">{shown}</Text>
+          </View>
+          <Icon name="next" tone="quiet" />
+        </Pressable>
+      )}
+    </Menu>
   );
 }
 

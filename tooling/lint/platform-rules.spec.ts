@@ -38,16 +38,20 @@ const rejected = {
   ],
   "mobile/src/ui/system-menu.tsx": [
     'export { Menu } from "@expo/ui/swift-ui";',
-    ".ios and .android files of a shared part",
+    "What stays on the screen is ours",
+  ],
+  "mobile/src/ui/segments.ios.tsx": [
+    'export { SegmentedControl } from "@expo/ui/community/segmented-control";',
+    "What stays on the screen is ours",
   ],
   "mobile/src/features/menu.ios.tsx": [
     'export { FormSheet } from "react-native-screens/experimental";',
-    ".ios and .android files of a shared part",
+    "What stays on the screen is ours",
   ],
   "mobile/src/ui/pop-up.tsx": ['export { Modal } from "react-native";', "Show it in Sheet, Menu"],
   "mobile/src/features/header.tsx": [
     'import { Stack } from "expo-router";\nexport const Header = () => <Stack.Toolbar placement="right" />;',
-    "Use HeaderActions or SelectionBar",
+    "Use HeaderActions",
   ],
   "mobile/src/features/row.tsx": [
     'import { Link } from "expo-router";\nexport const Row = () => <Link href="/"><Link.Menu>{null}</Link.Menu></Link>;',
@@ -62,7 +66,7 @@ const rejected = {
 const accepted = {
   "mobile/src/ui/bar.types.ts": "export interface BarProps { readonly label: string }",
   "mobile/src/ui/bar.ios.tsx":
-    'import { Host } from "@expo/ui/swift-ui";\nimport { Stack } from "expo-router";\nimport type { BarProps } from "./bar.types.ts";\n\nexport function Bar({ label }: BarProps) {\n  return <Stack.Toolbar><Host>{label}</Host></Stack.Toolbar>;\n}',
+    'import { Stack } from "expo-router";\nimport type { BarProps } from "./bar.types.ts";\n\nexport function Bar({ label }: BarProps) {\n  return <Stack.Toolbar>{label}</Stack.Toolbar>;\n}',
   "mobile/src/ui/bar.android.tsx":
     'import { Platform } from "react-native";\nimport type { BarProps } from "./bar.types.ts";\n\nexport function Bar(props: BarProps) {\n  return `${Platform.Version} ${props.label}`;\n}',
   "mobile/src/ui/bars.tsx": 'export { Bar } from "./bar";\nexport type * from "./bar.types.ts";',

@@ -96,7 +96,7 @@ describe("adding a medicine with AI on the phone", () => {
     await expect.element(textbox(t("medicineForm.boxHowMany"))).toHaveValue("30");
     await expect.element(textbox(t("medicineForm.stockHowMany"))).toHaveValue("30");
     await expect.element(textbox(t("medicineForm.strength"))).toHaveValue("50 mg");
-    await expect.element(button(`${t("medicineForm.form")}, ${t("form.pill")}`)).toBeVisible();
+    await expect.element(button(t("form.pill"))).toHaveAttribute("aria-selected", "true");
     await expect.element(pickerField(t("schedule.timeNumber", { number: 2 }))).toHaveValue("20:00");
     expect(await client.listMedicines()).toEqual([]);
     await confirmAndClose();

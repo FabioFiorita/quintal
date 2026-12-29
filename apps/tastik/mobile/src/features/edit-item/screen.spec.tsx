@@ -1,4 +1,3 @@
-import { choose } from "@quintal/mobile-testing/screen";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikContractError } from "@tastik/client";
 import { focusManager, onlineManager } from "@tanstack/react-query";
@@ -260,11 +259,10 @@ describe("editing an item on the phone", () => {
 
   test("a tag added from the item's tag picker is the one it gets", async () => {
     await showItem({ withFile: false });
-    await page.getByRole("button", { name: "Tag, No tag" }).click();
-    await page.getByRole("button", { name: "New tag" }).click();
+    await page.getByRole("button", { name: "Tag: No tag" }).click();
     await page.getByRole("textbox", { name: "New tag" }).fill("Launch");
     await page.getByRole("button", { name: "Add tag" }).click();
-    await expect.element(page.getByRole("button", { name: "Tag, Launch" })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Tag: Launch" })).toBeVisible();
   });
 
   test("in a mixed list, a simple item becomes one that counts", async () => {
@@ -279,7 +277,7 @@ describe("editing an item on the phone", () => {
         ids.item = (await local.getList(ids.list)).items[0]!.id;
       },
     });
-    await choose("Kind of item", "Stepper");
+    await page.getByLabelText("Stepper", { exact: true }).click();
     await page.getByRole("button", { name: "Save" }).click();
     await expect
       .poll(async () => (await client.getList(ids.list)).items)
@@ -299,7 +297,7 @@ describe("editing an item on the phone", () => {
         ids.item = (await local.getList(ids.list)).items[0]?.id ?? "";
       },
     });
-    await page.getByRole("button", { name: "To do" }).click();
+    await page.getByLabelText("To do", { exact: true }).click();
     await page.getByRole("button", { name: "Save" }).click();
     await expect
       .poll(async () => {

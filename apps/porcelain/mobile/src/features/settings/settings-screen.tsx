@@ -1,10 +1,11 @@
 import { agentSteps, useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { changeLook, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { Button, FormScreen, InfoRow, PickOne, Rows, Segments, Text } from "../../ui/index.ts";
+import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
 import { SignedIn } from "../account/signed-in.tsx";
 import { useLive } from "../live.ts";
 import { ForgetLink } from "./disconnect.tsx";
@@ -45,25 +46,36 @@ function Look() {
   };
   return (
     <>
-      <View className="gap-1.5">
-        <Text variant="label">{t("theme.choose")}</Text>
-        <Segments
+      <Titled title={t("theme.choose")}>
+        <Choice
+          fill
           label={t("theme.choose")}
           value={look?.theme ?? "system"}
           onChange={(theme) => void changeLook({ theme })}
           options={themes.map((value) => ({ value, label: themeNames[value] }))}
         />
-      </View>
-      <View className="gap-2">
-        <PickOne
+      </Titled>
+      <Titled title={t("settings.language")} note={t("settings.look.body")}>
+        <Choice
           label={t("settings.language")}
           value={look?.language ?? "system"}
           onChange={(language) => void changeLook({ language })}
           options={languageChoices.map((value) => ({ value, label: names[value] }))}
         />
-        <Note text={t("settings.look.body")} />
-      </View>
+      </Titled>
     </>
+  );
+}
+
+function Titled({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <View className="gap-2">
+      <View className="px-3">
+        <Text variant="section">{title}</Text>
+      </View>
+      {children}
+      {note ? <Note text={note} /> : null}
+    </View>
   );
 }
 

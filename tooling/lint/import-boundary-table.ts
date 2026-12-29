@@ -507,11 +507,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,
-    unless: { files: "{apps/*/mobile/src/ui,packages/*/src/mobile}/**/*.{ios,android}.{ts,tsx}" },
+    unless: { files: "packages/ui/src/mobile/{menu,sheet}.ios.tsx" },
     mode: "deny",
     modules: /^(?:@expo\/ui|react-native-screens\/experimental)(?:\/|$)/,
     message:
-      "The system's own controls look and behave differently on each phone. Use them only in the .ios and .android files of a shared part in packages/ui/src/mobile or the app's src/ui, such as Menu, Segments or Sheet.",
+      "What stays on the screen is ours, in the product's own look: Choice, Button, Pill, TextField, Rows. Only what opens over it for a moment is the system's, through Menu, HoldMenu and Sheet from @quintal/ui/mobile.",
   },
   {
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,

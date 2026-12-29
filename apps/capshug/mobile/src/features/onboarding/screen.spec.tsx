@@ -1,4 +1,3 @@
-import { choose } from "@quintal/mobile-testing/screen";
 import { useSession, useSignIn } from "@capshug/client";
 import type { CreateMedicine } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
@@ -260,9 +259,9 @@ describe("Capshug's first run on the phone", () => {
     });
     await careForYourself();
     await textbox("Medicine name").fill("Lacrifilm");
-    await expect.element(button("Form, Pill")).toBeVisible();
-    await choose("Form", "Drops");
-    await expect.element(button("Form, Drops")).toBeVisible();
+    await expect.element(button("Pill")).toHaveAttribute("aria-selected", "true");
+    await button("Drops").click();
+    await expect.element(button("Drops")).toHaveAttribute("aria-selected", "true");
     await button("Continue").click();
 
     await expect.element(title("How often do you use it?")).toBeVisible();

@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   ActionScreen,
-  Segments,
+  Choice,
   MainAction,
   useDiscardChanges,
   useLanguage,
@@ -44,8 +44,9 @@ export function NewListScreen() {
     };
 
   const wayChoice = aiFeatures ? (
-    <Segments
+    <Choice
       label={t("lists.new")}
+      fill
       value={way}
       onChange={setWay}
       options={ways.map((value) => ({

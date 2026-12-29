@@ -1,6 +1,7 @@
 import { useBulkItems, useDuplicateItem, useNewId } from "@tastik/client";
 import type { BulkItems, ListDetail } from "@tastik/contracts";
-import { SelectionBar, Text, useLanguage, useAskFirst } from "../../ui/index.ts";
+import { View } from "react-native";
+import { Menu, Pill, Text, useLanguage, useAskFirst } from "../../ui/index.ts";
 
 export function SelectBar({
   detail,
@@ -49,42 +50,42 @@ export function SelectBar({
     });
   }
 
-  if (chosen.length === 0) return <Text variant="quiet">{t("bulk.hint")}</Text>;
   return (
-    <SelectionBar
-      actions={[
-        {
-          icon: "complete",
-          label: t("bulk.complete"),
-          onPress: () => apply({ action: "complete", itemIds: chosen }),
-        },
-        {
-          icon: "reopen",
-          label: t("bulk.reopen"),
-          onPress: () => apply({ action: "reopen", itemIds: chosen }),
-        },
-        ...(detail.tags.length > 0
-          ? [
-              {
-                icon: "tag" as const,
-                label: t("editItem.tag"),
-                menu: [
-                  {
-                    key: "tags",
-                    options: [{ id: null, name: t("tags.none") }, ...detail.tags].map(
-                      ({ id, name }) => ({
-                        label: name,
-                        onPress: () => apply({ action: "tag", itemIds: chosen, tagId: id }),
-                      }),
-                    ),
-                  },
-                ],
-              },
-            ]
-          : []),
-        { icon: "duplicate", label: t("item.duplicate"), onPress: duplicate },
-        { icon: "delete", label: t("item.delete"), onPress: remove },
-      ]}
-    />
+    <View className="gap-2.5">
+      {chosen.length === 0 ? <Text variant="quiet">{t("bulk.hint")}</Text> : null}
+      {chosen.length > 0 ? (
+        <View className="flex-row flex-wrap gap-2">
+          <Pill
+            label={t("bulk.complete")}
+            onPress={() => apply({ action: "complete", itemIds: chosen })}
+          />
+          <Pill
+            label={t("bulk.reopen")}
+            onPress={() => apply({ action: "reopen", itemIds: chosen })}
+          />
+          {detail.tags.length > 0 ? (
+            <Menu
+              label={t("editItem.tag")}
+              title={t("editItem.tag")}
+              sections={[
+                {
+                  key: "tags",
+                  options: [{ id: null, name: t("tags.none") }, ...detail.tags].map(
+                    ({ id, name }) => ({
+                      label: name,
+                      onPress: () => apply({ action: "tag", itemIds: chosen, tagId: id }),
+                    }),
+                  ),
+                },
+              ]}
+            >
+              {(open) => <Pill label={t("editItem.tag")} onPress={open} />}
+            </Menu>
+          ) : null}
+          <Pill label={t("item.duplicate")} onPress={duplicate} />
+          <Pill label={t("item.delete")} onPress={remove} />
+        </View>
+      ) : null}
+    </View>
   );
 }

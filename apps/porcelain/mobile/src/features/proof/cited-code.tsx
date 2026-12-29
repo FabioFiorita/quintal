@@ -3,7 +3,7 @@ import type { LineRange } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { type CitedLines, HomeIndicatorRoom, Segments, Strip, Text } from "../../ui/index.ts";
+import { Choice, type CitedLines, HomeIndicatorRoom, Strip, Text } from "../../ui/index.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import { Loaded } from "../loaded.tsx";
 import type { Target } from "../topic/place.ts";
@@ -31,11 +31,7 @@ export function CitedCode({
   return (
     <>
       <PathLine path={path}>
-        {changed ? (
-          <View className="w-40">
-            <Segments {...citedLookChoice(t)} value={look} onChange={setLook} />
-          </View>
-        ) : null}
+        {changed ? <Choice {...citedLookChoice(t)} value={look} onChange={setLook} /> : null}
       </PathLine>
       {note ? (
         <Strip tone={tone}>

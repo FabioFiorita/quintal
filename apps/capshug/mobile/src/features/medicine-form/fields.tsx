@@ -15,8 +15,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import {
   Button,
-  PickOne,
-  Segments,
+  Choice,
   ColorPicker,
   OptionalDateField,
   Text,
@@ -143,16 +142,19 @@ export function FormFields({
   const { t } = useLanguage();
   return (
     <>
-      <PickOne
-        label={t("medicineForm.form")}
-        value={form}
-        onChange={(chosen) => onChange({ form: chosen, unit: unitForForm(chosen, unit) })}
-        options={medicineForms.map((choice) => ({ value: choice, label: t(`form.${choice}`) }))}
-      />
+      <View className="gap-1.5">
+        <Text variant="label">{t("medicineForm.form")}</Text>
+        <Choice
+          label={t("medicineForm.form")}
+          value={form}
+          onChange={(chosen) => onChange({ form: chosen, unit: unitForForm(chosen, unit) })}
+          options={medicineForms.map((choice) => ({ value: choice, label: t(`form.${choice}`) }))}
+        />
+      </View>
       {form === "injection" ? (
         <View className="gap-1.5">
           <Text variant="label">{t("medicineForm.injectionUnit")}</Text>
-          <Segments
+          <Choice
             label={t("medicineForm.injectionUnit")}
             value={unit}
             onChange={(chosen) => onChange({ form, unit: chosen })}
@@ -160,6 +162,7 @@ export function FormFields({
               value: choice,
               label: t(`medicineForm.injectionUnit.${choice}`),
             }))}
+            fill
           />
         </View>
       ) : null}
@@ -248,7 +251,8 @@ export function MedicineFields({
         />
       ) : null}
       <View className="gap-1.5">
-        <PickOne
+        <Text variant="label">{t("medicineForm.alert")}</Text>
+        <Choice
           label={t("medicineForm.alert")}
           value={draft.alert}
           onChange={(alert) => set({ alert })}

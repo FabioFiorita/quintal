@@ -92,7 +92,7 @@ const pairs = {
 } satisfies Rule;
 
 const systemParts: Record<string, Record<string, string>> = {
-  Stack: { Toolbar: "HeaderActions or SelectionBar" },
+  Stack: { Toolbar: "HeaderActions" },
   Link: { Menu: "HoldMenu", Trigger: "HoldMenu", Preview: "HoldMenu" },
 };
 

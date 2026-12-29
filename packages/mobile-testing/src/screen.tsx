@@ -50,12 +50,3 @@ export function useScreenRoot(wording: Parameters<typeof createTranslator>[0] = 
       state.root.render(<LanguageProvider locale={locale}>{screen}</LanguageProvider>),
   };
 }
-
-export function selectField(field: string) {
-  return page.getByRole("button", { name: new RegExp(`^${field}, `) }).first();
-}
-
-export async function choose(field: string, option: string) {
-  await selectField(field).click();
-  await page.getByRole("menu").getByRole("button", { name: option, exact: true }).click();
-}

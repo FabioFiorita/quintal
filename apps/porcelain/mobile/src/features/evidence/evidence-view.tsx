@@ -9,7 +9,7 @@ import {
 import { useState } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Comparison, Player, Segments, SpotPicture, Text } from "../../ui/index.ts";
+import { Button, Choice, Comparison, Player, SpotPicture, Text } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";
@@ -63,7 +63,8 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
   });
   return (
     <>
-      <Segments
+      <Choice
+        fill
         label={t("evidence.side")}
         value={shown}
         onChange={setShown}

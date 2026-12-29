@@ -1,4 +1,3 @@
-import { choose } from "@quintal/mobile-testing/screen";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
@@ -39,7 +38,7 @@ describe("adding a medicine by hand on the phone", () => {
   test("ADD-7 and SCH-2: three daily times in one block and a 7-day course, then it closes", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Amoxicilina");
-    await choose("Form", "Capsule");
+    await button("Capsule").click();
     await textbox("Strength (optional)").fill("500 mg");
     await textbox("How many are left? (optional)").fill("21");
     await button("Add a time").click();
@@ -81,11 +80,7 @@ describe("adding a medicine by hand on the phone", () => {
       choose: () => pick(pickerField("Starts on"), "2026-12-05"),
       goes: closesToMedicines,
     },
-    {
-      due: "only as needed",
-      choose: () => choose("How often", "As needed"),
-      goes: closesToMedicines,
-    },
+    { due: "only as needed", choose: () => button("As needed").click(), goes: closesToMedicines },
   ])("a medicine due $due closes to where it shows", async ({ choose, goes }) => {
     await show(addByHand, { timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone });
     await textbox("Name").fill("Losartana");
@@ -115,7 +110,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Tyle");
     await button("Tylenol (Oral Pill)").click();
-    await choose("How often", "As needed");
+    await button("As needed").click();
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     const [made] = await client.listMedicines();
@@ -144,7 +139,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect
       .element(page.getByText("Active ingredient: dipirona monoidratada", { exact: true }))
       .toBeVisible();
-    await choose("How often", "As needed");
+    await button("As needed").click();
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
@@ -162,7 +157,7 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Omeprazol").click();
     await textbox("Name").fill("Omeprazol manipulado");
     await expect.element(page.getByText("Active ingredient: omeprazol")).not.toBeInTheDocument();
-    await choose("How often", "As needed");
+    await button("As needed").click();
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
@@ -174,7 +169,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Metformina");
     await button("Add another schedule").click();
-    await choose("How often", "As needed");
+    await button("As needed").first().click();
     await button("Remove schedule 1").click();
     await button("Add a time").click();
     await pick(pickerField("Time 2"), "20:00");
@@ -249,14 +244,14 @@ describe("adding a medicine by hand on the phone", () => {
   test("ADD-8: insulin asks for its dose and stock in units, and a form without that choice goes back to its own unit", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Lantus");
-    await choose("Form", "Injection");
+    await button("Injection").click();
     await button("Units").click();
     await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByText("Dose in units", { exact: true })).toBeVisible();
-    await choose("Form", "Pill");
+    await button("Pill").click();
     await expect.element(button("Units")).not.toBeInTheDocument();
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
-    await choose("Form", "Injection");
+    await button("Injection").click();
     await button("Units").click();
     await textbox("How much is left, in units? (optional)").fill("300");
     await textbox("Dose at time 1").fill("10");
