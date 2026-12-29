@@ -1,10 +1,10 @@
 import { linesOf, type Citation, type LineRange } from "@porcelain/contracts";
+import { spaced } from "@quintal/api/contracts/rules";
 import { DaemonError } from "../../errors.ts";
 import { readText } from "../../git/files.ts";
 import type { Workspace } from "../../git/workspace.ts";
 
 const excerptLimit = 4000;
-const spaced = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export interface CheckedCitations<Cited extends Citation = Citation> {
   found: Cited[];

@@ -1,5 +1,6 @@
 import type { AccountLink } from "@porcelain/contracts";
 import { DaemonError } from "../../errors.ts";
+import { joined } from "../../joined.ts";
 import { createScheduler } from "../../scheduler.ts";
 import { isRefused, type cloudAt } from "./cloud.ts";
 import type { Tunnels } from "./cloudflared.ts";
@@ -115,8 +116,6 @@ export function createAccount({
     return waiting ? { status: "waiting", ...waiting } : { status: "off" };
   }
 
-  const visits = new Map<string, Promise<boolean>>();
-
   async function askVisit(current: Link, visitId: string) {
     try {
       await ask(current, connectTo(current.origin).checkVisit(current.secret, visitId));
@@ -165,13 +164,8 @@ export function createAccount({
     },
     async isVisitOpen(visitId: string) {
       if (!link) return false;
-      const asked = visits.get(visitId) ?? askVisit(link, visitId);
-      visits.set(visitId, asked);
-      try {
-        return await asked;
-      } finally {
-        if (visits.get(visitId) === asked) visits.delete(visitId);
-      }
+      const current = link;
+      return joined(current, visitId, () => askVisit(current, visitId));
     },
     async resume() {
       if (link) await start(link);
