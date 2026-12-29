@@ -60,6 +60,7 @@ export {
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";
 export { countWords, dateWords, failureWords } from "./review/words.ts";
+export { readTopicAhead, useReadAhead } from "./read-ahead.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
 export {
   useCanPull,

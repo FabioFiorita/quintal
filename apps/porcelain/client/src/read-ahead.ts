@@ -1,0 +1,68 @@
+import type { ChangeScope } from "@porcelain/contracts";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import type { PorcelainClient } from "./client.ts";
+import { usePorcelainClient } from "./product.ts";
+import { changesQuery, fileDiffQuery, topicQuery } from "./queries.ts";
+import { firstDrawn, type Order, type ShownFiles } from "./review/arrange.ts";
+import { codeOf, patchedFile, patchedSince } from "./review/diff.ts";
+import { tokensQuery } from "./review/use-tokens.ts";
+
+interface Place {
+  readonly queries: QueryClient;
+  readonly client: PorcelainClient;
+  readonly topicId: string;
+  readonly scope: ChangeScope;
+}
+
+const justRead = { staleTime: 10_000, retry: false } as const;
+const nothing = () => undefined;
+
+async function readDiff({ queries, client, topicId, scope }: Place, path: string) {
+  const query = fileDiffQuery(client, topicId, scope, path);
+  const diff = await queries.query({ ...query, ...justRead }).catch(nothing);
+  const shown = diff && (patchedSince(path, diff) ?? patchedFile(path, diff));
+  if (!shown || !("patched" in shown)) return;
+  for (const code of Object.values(codeOf(shown.patched))) {
+    void queries.query(tokensQuery(path, code)).catch(nothing);
+  }
+}
+
+export async function readTopicAhead(
+  queries: QueryClient,
+  client: PorcelainClient,
+  topicId: string,
+  view: { order: Order; shown: ShownFiles },
+) {
+  const read = queries.query({ ...changesQuery(client, topicId, "topic"), ...justRead });
+  void queries.query({ ...topicQuery(client, topicId), ...justRead }).catch(nothing);
+  const changes = await read.catch(nothing);
+  const first = changes && firstDrawn(changes, view);
+  if (first) await readDiff({ queries, client, topicId, scope: "topic" }, first.path);
+}
+
+function skippingPassedOver(read: (place: Place, path: string) => Promise<void>) {
+  let latest: Parameters<typeof read> | undefined;
+  let reading = false;
+  return async (place: Place, path: string) => {
+    latest = [place, path];
+    if (reading) return;
+    reading = true;
+    while (latest) {
+      const next = latest;
+      latest = undefined;
+      await read(...next);
+    }
+    reading = false;
+  };
+}
+
+const readPointedAt = skippingPassedOver(readDiff);
+
+export function useReadAhead(topicId: string, scope: ChangeScope) {
+  const place = { queries: useQueryClient(), client: usePorcelainClient(), topicId, scope };
+  return {
+    readNearby: (paths: readonly string[]) =>
+      new Set(paths).forEach((path) => void readDiff(place, path)),
+    readPointedAt: (path: string) => void readPointedAt(place, path),
+  };
+}

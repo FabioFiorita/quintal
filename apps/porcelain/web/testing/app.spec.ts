@@ -424,6 +424,20 @@ test("a file the change doesn't touch and a commit can both be commented on", as
   expect(problems).toEqual([]);
 });
 
+test("the next file is already here when somebody opens it", async () => {
+  const { page, context } = await openPage("/start/moves");
+  await proofOf(page).locator("[data-line]").first().waitFor();
+  await page.waitForLoadState("load");
+  await page.waitForFunction(() => {
+    const read = performance.getEntriesByType("resource");
+    return read.filter(({ name }) => name.includes("/changes/file?")).length > 2;
+  });
+  await context.setOffline(true);
+  await page.keyboard.press("j");
+  await page.waitForURL(/path=/);
+  await proofOf(page).locator("[data-line]").first().waitFor();
+});
+
 test("split code never wraps, and both sides scroll sideways together", async () => {
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1200, height: 900 });
