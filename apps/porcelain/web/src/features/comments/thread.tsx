@@ -70,7 +70,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   );
 }
 
-export function Messages({ comment }: { comment: Comment }) {
+export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswers?: boolean }) {
   const { messages, approves } = comment;
   const latest = useSeen(comment);
   const { t } = useLanguage();
@@ -80,6 +80,7 @@ export function Messages({ comment }: { comment: Comment }) {
   return (
     <MessageGroup className="gap-3" aria-live="polite">
       {messages.map(({ by, body, writtenAt }, index) => {
+        if (onlyAnswers && index === 0) return null;
         const isAgent = by === "agent";
         const said =
           approves && index === 0 ? t("approve.said", { sha: approves.slice(0, 9) }) : body;

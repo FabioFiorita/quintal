@@ -12,8 +12,9 @@ export function ApprovalBar({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const approval = useApproval(useLanguage(), detail);
   const [asking, setAsking] = useState<string>();
+  const [writing, setWriting] = useState(false);
   const { state, comment, canApprove, unread } = approval;
-  const { id, headSha } = detail.topic;
+  const { headSha } = detail.topic;
   if (!comment && !canApprove) return null;
   return (
     <section
@@ -22,18 +23,24 @@ export function ApprovalBar({ detail }: { detail: TopicDetail }) {
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <State approval={approval} />
-        {canApprove ? (
-          <Button
-            variant={unread.length === 0 ? "default" : "outline"}
-            onClick={() => setAsking(headSha)}
-            className="ml-auto"
-          >
-            <CheckIcon aria-hidden="true" />
-            {t(state === "moved" ? "approve.again" : "approve.approve")}
-          </Button>
-        ) : null}
+        <div className="ml-auto flex gap-2">
+          {comment && comment.messages.length > 1 && !writing ? (
+            <Button onClick={() => setWriting(true)}>{t("comment.reply")}</Button>
+          ) : null}
+          {canApprove ? (
+            <Button
+              variant={unread.length === 0 ? "default" : "outline"}
+              onClick={() => setAsking(headSha)}
+            >
+              <CheckIcon aria-hidden="true" />
+              {t(state === "moved" ? "approve.again" : "approve.approve")}
+            </Button>
+          ) : null}
+        </div>
       </div>
-      {comment ? <Answer key={comment.id} comment={comment} /> : null}
+      {comment ? (
+        <Answer comment={comment} writing={writing} onClose={() => setWriting(false)} />
+      ) : null}
       <ApproveDialog
         approval={approval}
         topic={detail.topic}
@@ -71,28 +78,26 @@ function State({ approval: { state, sha, reviewed } }: { approval: Approval }) {
   );
 }
 
-function Answer({ comment }: { comment: Comment }) {
-  const { t } = useLanguage();
-  const [writing, setWriting] = useState(false);
+function Answer({
+  comment,
+  writing,
+  onClose,
+}: {
+  comment: Comment;
+  writing: boolean;
+  onClose: () => void;
+}) {
   const { id, topicId, target, messages } = comment;
   return (
     <>
       {messages.length > 1 ? (
         <div className="flex max-h-48 flex-col-reverse overflow-y-auto overscroll-contain">
-          <Messages comment={comment} />
+          <Messages comment={comment} onlyAnswers />
         </div>
       ) : null}
       <DeliveryState comment={comment} />
       {writing ? (
-        <Composer
-          about={{ commentId: id, target }}
-          draft={`${topicId} ${id}`}
-          onClose={() => setWriting(false)}
-        />
-      ) : messages.length > 1 ? (
-        <Button compact onClick={() => setWriting(true)} className="self-start">
-          {t("comment.reply")}
-        </Button>
+        <Composer about={{ commentId: id, target }} draft={`${topicId} ${id}`} onClose={onClose} />
       ) : null}
     </>
   );
