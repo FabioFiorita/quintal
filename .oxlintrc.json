@@ -15,13 +15,19 @@
     "typescript/no-deprecated": [
       "error",
       {
-        "allow": ["noWaitAfter", "execCommand"]
+        "allow": ["noWaitAfter"]
       }
     ],
     "eslint/no-empty": "error",
     "import-boundaries/imports": "error"
   },
   "overrides": [
+    {
+      "files": ["apps/porcelain/web/src/ui/copy-button.tsx"],
+      "rules": {
+        "typescript/no-deprecated": ["error", { "allow": ["execCommand"] }]
+      }
+    },
     {
       "files": ["apps/*/*/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
       "excludeFiles": ["**/*.spec.{ts,tsx}", "**/testing/**", "**/*testing.{ts,tsx}"],
