@@ -6,7 +6,12 @@ import {
 } from "@porcelain/contracts";
 import type { PorcelainApp } from "@porcelain/server";
 import { productErrors, responseReader } from "@quintal/api/client";
-import { httpAccount, type AccountClient, type AccountFailureCode } from "@quintal/auth/client";
+import {
+  httpAccount,
+  type AccountClient,
+  type AccountFailureCode,
+  type AccountFetchOptions,
+} from "@quintal/auth/client";
 import { hc } from "hono/client";
 import type { z } from "zod";
 
@@ -26,13 +31,20 @@ const { read, empty } = responseReader({
 
 export type PorcelainAccountClient = ReturnType<typeof createAccountClient>;
 
-export function createAccountClient(address: string) {
-  const { api } = hc<PorcelainApp>(address);
+export function createAccountClient(
+  address: string,
+  {
+    fetch: send = (input, init) => fetch(input, init),
+    ...kept
+  }: Pick<AccountFetchOptions, "fetch" | "session"> = {},
+) {
+  const { api } = hc<PorcelainApp>(address, { fetch: send });
   const computer = api.computers[":computerId"];
   const link = api.links[":code"];
   const account: AccountClient = httpAccount({
     baseUrl: address,
-    fetch: (input, init) => fetch(input, init),
+    fetch: send,
+    ...kept,
     product: {
       name: "Porcelain",
       failures: {

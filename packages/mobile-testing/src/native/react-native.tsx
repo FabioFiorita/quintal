@@ -483,10 +483,16 @@ export function useWindowDimensions() {
 
 type PlatformName = "ios" | "android";
 
-export const Platform: { OS: PlatformName; Version: string | number; isPad: boolean } = {
+export const Platform: {
+  OS: PlatformName;
+  Version: string | number;
+  isPad: boolean;
+  constants: { osVersion: string };
+} = {
   OS: "ios",
   Version: "26.0",
   isPad: false,
+  constants: { osVersion: "26.0" },
 };
 
 export function setPlatform(

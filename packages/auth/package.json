@@ -8,6 +8,7 @@
     "./client": "./src/client/index.ts",
     "./client/local": "./src/client/adapters/local.ts",
     "./mobile": "./src/mobile/index.ts",
+    "./mobile/sign-in": "./src/mobile/sign-in.tsx",
     "./mobile/start-client": "./src/mobile/start-client.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts",

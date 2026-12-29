@@ -10,10 +10,11 @@ export {
   useOpenComputer,
   useRemoveComputer,
   useRequestPasswordReset,
+  useSession,
   useSignIn,
   useSignOut,
   useSignOutOtherDevices,
   useSignUp,
   useVerifyTwoFactor,
 } from "./queries.ts";
-export { accountFailureWord } from "./words.ts";
+export { accountFailureWord, linkComputerCommand } from "./words.ts";

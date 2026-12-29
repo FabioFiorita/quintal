@@ -1,13 +1,14 @@
 import "../ui/theme.css";
 import { PorcelainClientProvider } from "@porcelain/client";
+import { AccountClientProvider } from "@porcelain/client/account";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { WithSidebar } from "../features/home/with-sidebar.tsx";
 import { useLive } from "../features/live.ts";
-import { useConnection, useLook, type Connection } from "../kept.ts";
+import { useAccountSession, useConnected, useLook, type Connection } from "../kept.ts";
 import { LanguageProvider, useChosenLocale, useLanguage } from "../language.ts";
-import { clientFor, queries } from "../machine.ts";
+import { account, clientFor, queries } from "../machine.ts";
 import {
   AppRoot,
   refetchWhenAppReturns,
@@ -27,7 +28,7 @@ refetchWhenAppReturns();
 const nowhere: Connection = { address: "http://localhost", token: "" };
 
 export default function RootLayout() {
-  const connection = useConnection();
+  const connection = useConnected();
   const look = useLook();
   const locale = useChosenLocale();
   const ready = connection !== undefined && look !== undefined;
@@ -38,9 +39,11 @@ export default function RootLayout() {
     <LanguageProvider locale={locale}>
       <QueryClientProvider client={queries}>
         <AppRoot>
-          <PorcelainClientProvider value={clientFor(connection ?? nowhere)}>
-            <Screens connected={connection !== null} />
-          </PorcelainClientProvider>
+          <AccountClientProvider value={account}>
+            <PorcelainClientProvider value={clientFor(connection ?? nowhere)}>
+              <Screens connected={connection !== null} />
+            </PorcelainClientProvider>
+          </AccountClientProvider>
         </AppRoot>
       </QueryClientProvider>
     </LanguageProvider>
@@ -61,6 +64,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 
 function Screens({ connected }: { connected: boolean }) {
   const { t } = useLanguage();
+  const signedIn = useAccountSession() !== null;
   const wide = useWideScreen();
   const options = useStackOptions();
   const { screenLayout, sheet } = useSheets();
@@ -107,6 +111,17 @@ function Screens({ connected }: { connected: boolean }) {
             </Stack.Protected>
             <Stack.Protected guard={!connected}>
               <Stack.Screen name="scan" options={{ ...plain, title: t("phone.scan") }} />
+              <Stack.Protected guard={!signedIn}>
+                <Stack.Screen name="sign-in" options={{ ...plain, title: t("signIn.title") }} />
+                <Stack.Screen
+                  name="forgot-password"
+                  options={{ ...plain, title: t("forgot.title") }}
+                />
+                <Stack.Screen
+                  name="two-step-code"
+                  options={{ ...plain, title: t("twoStep.title") }}
+                />
+              </Stack.Protected>
             </Stack.Protected>
             <Stack.Screen
               name="start/[name]"

@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { accountServer } from "@porcelain/contracts";
 import { isAbsent } from "./git/paths.ts";
 
 export class SetupError extends Error {
@@ -74,7 +75,7 @@ const builtWebApp = new URL("../../web/dist", import.meta.url);
 export const webAppFolder = () => process.env.PORCELAIN_WEB_DIR ?? fileURLToPath(builtWebApp);
 
 export const accountOrigin = () =>
-  new URL(process.env.PORCELAIN_ACCOUNT_URL ?? "https://dev.porcelain.fabiofiorita.com").origin;
+  new URL(process.env.PORCELAIN_ACCOUNT_URL ?? accountServer).origin;
 
 const plain = /^[\w./:=@%+-]+$/;
 const quoted = (word: string) =>

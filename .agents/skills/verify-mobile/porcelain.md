@@ -68,7 +68,24 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Connecting
 
-- `pairing` forgets the machine. Paste the link that the daemon's `token` command prints. A token alone asks for
+- `pairing` forgets the machine. Press Use a link or token, then paste the link that the daemon's `token` command prints. A token alone asks for
   the address. Leave screenshots for after connecting, because the link opens every file on that machine.
 - The emulator's camera is black, so check scanning on a phone, with the daemon's `phone` command.
 - Stop the test world to see Reconnecting on a topic, and "Your machine isn't answering" after a restart.
+
+## With an account
+
+This runs the test world as a computer linked to a local account server, with its door, in place of `start:testing`:
+
+```sh
+node .agents/skills/verify-mobile/porcelain-account.ts # --two adds a second computer
+```
+
+It prints the person to sign in with and its process. Open the app without a starting point, because those connect with
+the token.
+
+- **Sign in**: the only computer opens by itself, and with two there is a list. Settings switches between them.
+- **Stop the app and open it**: the reviews come back without a sign-in.
+- **Turn the computer off** with `kill -USR1 <process>`: a restart says "Your machine isn't answering". Signing in then
+  waits for it. `kill -USR2 <process>` turns it on and ends every visit, and the app comes back by itself.
+- **Recordings** say that they stay on the computer. Pictures and the briefing open.

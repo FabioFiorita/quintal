@@ -174,7 +174,7 @@ export const startingPoints = {
   pairing: {
     group: machine,
     label: "Pairing",
-    look: "A device that no machine knows yet. Paste a link, or a token with an address.",
+    look: "A device that no machine knows yet. Sign in, or press Use a link or token to paste one.",
     open: async ({ forget }) => {
       await forget();
       return "/";

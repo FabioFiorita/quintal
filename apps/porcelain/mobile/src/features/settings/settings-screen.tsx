@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { changeLook, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
+import { SignedIn } from "../account/signed-in.tsx";
 import { useLive } from "../live.ts";
 import { ForgetLink } from "./disconnect.tsx";
 
@@ -73,6 +74,7 @@ function Note({ text }: { text: string }) {
 function Machine() {
   const { t } = useLanguage();
   const connection = useConnection();
+  const typed = connection && "token" in connection ? connection : undefined;
   const { data: machine, isFetching, refetch } = useMachine();
   const lost = useLive() === "lost";
   const tool = ({ version, signedIn }: MachineStatus["tools"]["claude"]) => {
@@ -86,7 +88,7 @@ function Machine() {
           label={machine?.name ?? "Porcelain"}
           value={t(lost ? "connection.lost" : "machine.reads")}
         />
-        <InfoRow label={t("settings.address")} detail={connection?.address} />
+        {typed ? <InfoRow label={t("settings.address")} detail={typed.address} /> : null}
         {machine ? (
           <>
             <InfoRow label="Claude Code" value={tool(machine.tools.claude)} />
@@ -101,7 +103,7 @@ function Machine() {
         loading={isFetching}
         onPress={() => void refetch()}
       />
-      <ForgetLink />
+      {typed ? <ForgetLink /> : <SignedIn />}
     </>
   );
 }

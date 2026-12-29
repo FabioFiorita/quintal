@@ -21,6 +21,7 @@
     "@porcelain/contracts": "workspace:*",
     "@porcelain/i18n": "workspace:*",
     "@quintal/api": "workspace:*",
+    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",

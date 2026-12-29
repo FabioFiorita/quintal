@@ -1,4 +1,4 @@
-import { evidenceMedia, useMedia } from "@porcelain/client";
+import { evidenceMedia, useMachine, useMedia } from "@porcelain/client";
 import {
   type Comment,
   type Evidence,
@@ -10,7 +10,7 @@ import { useState } from "react";
 import { useConnection } from "../../kept.ts";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Choice, Comparison, Player, SpotPicture, Text } from "../../ui/index.ts";
+import { Button, Choice, Comparison, Notice, Player, SpotPicture, Text } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";
@@ -53,6 +53,8 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
   const { t } = useLanguage();
   const { read, write } = useProofComments();
   const ticket = useMedia(item.topicId);
+  const connection = useConnection();
+  const staysThere = connection != null && "computerId" in connection;
   const [shown, setShown] = useState<ChangeSide>(item.after ? "after" : "before");
   const names = { before: t("evidence.before"), after: t("evidence.after") };
   const pins = comments.flatMap((comment, index) => {
@@ -77,7 +79,9 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
           if (!media) return <Text variant="quiet">{t("evidence.missing")}</Text>;
           return (
             <>
-              {item.kind === "video" ? (
+              {item.kind === "video" && staysThere ? (
+                <VideoStays />
+              ) : item.kind === "video" ? (
                 <Video item={item} ticket={path} shown={shown} onRetry={ticket.refetch} />
               ) : (
                 <SpotPicture
@@ -99,6 +103,17 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
         }}
       </Loaded>
     </>
+  );
+}
+
+function VideoStays() {
+  const { t } = useLanguage();
+  const { data: machine } = useMachine();
+  if (!machine) return null;
+  return (
+    <Notice title={t("evidence.staysHere.title")}>
+      <Text variant="quiet">{t("evidence.staysHere", { name: machine.name })}</Text>
+    </Notice>
   );
 }
 
