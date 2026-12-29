@@ -46,7 +46,8 @@ The repositories, claims and code stay in English in both languages, because a p
   back: it leaves the list by itself after a few seconds, but never while it's open.
 - **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
   buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
-- **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.
+- **Recordings**: one at full width, in the system's own player. Switching between Before and After while it plays keeps
+  the time. The recordings here are WebM, which only Android plays, so for iOS add an MP4 with the `evidence` route.
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.

@@ -7,7 +7,6 @@ import {
   changeSides,
 } from "@porcelain/contracts";
 import { useState } from "react";
-import { useConnection } from "../../kept.ts";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { Button, Choice, Comparison, Player, SpotPicture, Text } from "../../ui/index.ts";
@@ -78,7 +77,7 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
           return (
             <>
               {item.kind === "video" ? (
-                <Video item={item} ticket={path} shown={shown} onRetry={ticket.refetch} />
+                <Video item={item} src={media.src} onRetry={ticket.refetch} />
               ) : (
                 <SpotPicture
                   key={shown}
@@ -104,34 +103,23 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
 
 function Video({
   item,
-  ticket,
-  shown,
+  src,
   onRetry,
 }: {
   item: Evidence;
-  ticket: string;
-  shown: ChangeSide;
+  src: string;
   onRetry: () => Promise<unknown>;
 }) {
   const { t } = useLanguage();
-  const connection = useConnection();
   const { write } = useProofComments();
   const { play } = usePlace().target;
   const [tries, setTries] = useState(0);
-  const before = evidenceMedia(ticket, item, "before");
-  const after = evidenceMedia(ticket, item, "after");
   return (
     <Player
       key={tries}
-      address={connection?.address ?? ""}
-      recordings={{ ...(before ? { before } : {}), ...(after ? { after } : {}) }}
-      shown={shown}
+      src={src}
       label={item.title}
       words={{
-        play: t("phone.play"),
-        pause: t("phone.pause"),
-        position: t("evidence.position"),
-        speed: t("evidence.speed"),
         failed: t("evidence.failed"),
         retry: t("app.retry"),
         action: t("claim.comment"),
