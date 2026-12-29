@@ -2,7 +2,7 @@ import { type Changes, type Surprise, surpriseKinds } from "@porcelain/contracts
 import type { Translate } from "@porcelain/i18n";
 
 export const surprisesByKind = (t: Translate, surprises: readonly Surprise[]) =>
-  surpriseKinds
+  [...surpriseKinds, "other" as const]
     .map((kind) => ({
       kind,
       title: t(`surprises.${kind}`),

@@ -622,6 +622,7 @@ export default {
   "surprises.noRequest":
     "Nobody sent what was asked for, so this compares the change with its title and commits.",
   "surprises.none": "No surprises found.",
+  "surprises.other": "Also worth a look",
   "surprises.removed": "Taken away",
   "surprises.title": "What may surprise you",
   "surprises.unchecked": "It didn't look for surprises.",
