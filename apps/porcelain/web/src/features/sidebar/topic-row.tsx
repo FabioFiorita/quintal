@@ -127,10 +127,7 @@ function useTopicState(topic: ListedTopic) {
   const { t } = useLanguage();
   const counts = useCounts();
   const waiting = claims.unchecked + claims.stale;
-  const parts = [
-    ...(claims.doubt > 0 ? [counts.marks("doubt", claims.doubt)] : []),
-    ...(waiting > 0 ? [counts.notChecked(waiting)] : []),
-  ];
-  if (parts.length > 0) return parts.join(", ");
+  if (claims.doubt > 0) return counts.marks("doubt", claims.doubt);
+  if (waiting > 0) return counts.notChecked(waiting);
   return topicMark(topic) === "proven" ? t("sidebar.allProven") : undefined;
 }
