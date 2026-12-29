@@ -94,7 +94,7 @@ async function check(
   return { claim: checked, checkedBy: answer.checkedBy, problem: answer.problem };
 }
 
-export const verifyClaim = (context: DaemonContext, topicId: string, claimId: string) =>
+const verifyClaim = (context: DaemonContext, topicId: string, claimId: string) =>
   joined(context.store, `check ${topicId} ${claimId}`, () => check(context, topicId, claimId));
 
 const checksAtOnce = 3;

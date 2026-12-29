@@ -1,19 +1,13 @@
 import { z } from "zod";
-import { keySchema, longTextSchema, timestampSchema } from "../shared.ts";
+import { keySchema, timestampSchema } from "../shared.ts";
 import { agentKinds, deliveryProblems, deliveryStatuses } from "../values.pure.ts";
 
 export const sendToAgentSchema = z.object({
-  claimIds: z
-    .array(keySchema)
-    .max(200)
-    .optional()
-    .describe("Every decision not sent yet when absent. An empty list sends the message alone."),
   commentIds: z
     .array(keySchema)
     .max(200)
     .optional()
-    .describe("Every comment the agent hasn't got yet when claimIds is absent too."),
-  message: longTextSchema.default(""),
+    .describe("Everything the agent hasn't got yet, decisions too, when absent."),
 });
 
 export const deliverySchema = z.object({

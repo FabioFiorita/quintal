@@ -11,7 +11,7 @@ import { jsonBody } from "@quintal/api/server";
 import { answer, claimParams, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import { groupInBackground } from "../repository/related.ts";
 import { addClaims, decide, removeClaim, undecide } from "./claims.ts";
-import { recheckClaims, verifyClaim } from "./verify.ts";
+import { recheckClaims } from "./verify.ts";
 
 const claimPath = "/topics/{topicId}/claims/{claimId}";
 
@@ -31,24 +31,14 @@ const remove = createRoute({
   responses: { 204: { description: "Removed" }, ...errors(400, 401, 404) },
 });
 
-const verify = createRoute({
-  method: "post",
-  path: `${claimPath}/verify`,
-  description:
-    "Asks a fresh agent that can only read to check the claim. Without one, only the cited lines are compared with Git.",
-  request: { params: claimParams },
-  responses: {
-    ...answer("The checked claim", claimChecksSchema),
-    ...errors(400, 401, 404, 409),
-  },
-});
-
 const recheck = createRoute({
   method: "post",
   path: "/topics/{topicId}/claims/recheck",
+  description:
+    "Asks a fresh agent that can only read to check each claim. Without one, only the cited lines are compared with Git.",
   request: { params: topicParams, body: jsonBody(recheckSchema) },
   responses: {
-    ...answer("The claims that were checked again", claimChecksSchema),
+    ...answer("The checked claims", claimChecksSchema),
     ...errors(400, 401, 404, 409),
   },
 });
@@ -79,10 +69,6 @@ export const claimRoutes = daemonRoutes()
     const { topicId, claimId } = context.req.valid("param");
     removeClaim(context.env, topicId, claimId);
     return context.body(null, 204);
-  })
-  .openapi(verify, async (context) => {
-    const { topicId, claimId } = context.req.valid("param");
-    return context.json({ results: [await verifyClaim(context.env, topicId, claimId)] }, 200);
   })
   .openapi(recheck, async (context) => {
     const { topicId } = context.req.valid("param");

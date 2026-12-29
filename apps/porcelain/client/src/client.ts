@@ -78,8 +78,6 @@ export function createPorcelainClient({
       const ticket = await read(await topic["media-ticket"].$post(at(topicId)), mediaTicketSchema);
       return `${address}${ticket.path}`;
     },
-    checkClaim: async (topicId: string, claimId: string) =>
-      read(await claim.verify.$post({ param: { topicId, claimId } }), claimChecksSchema),
     recheck: async (topicId: string, claimIds: string[] | undefined) =>
       read(
         await topic.claims.recheck.$post({ ...at(topicId), json: { claimIds } }),
@@ -93,8 +91,6 @@ export function createPorcelainClient({
       read(await topic.comments.$post({ ...at(topicId), json }), commentSchema),
     changeComment: async (topicId: string, commentId: string, json: ChangeComment) =>
       read(await comment.$patch({ param: { topicId, commentId }, json }), commentSchema),
-    removeComment: async (topicId: string, commentId: string) =>
-      empty(await comment.$delete({ param: { topicId, commentId } })),
     send: async (topicId: string, json: SendToAgent) =>
       read(await topic.send.$post({ ...at(topicId), json }), deliverySchema),
     approve: async (topicId: string, json: Approve) =>

@@ -18,7 +18,7 @@ export function useSending(
   const counts = countWords(language);
   const agent = agentName(agentTarget);
   return {
-    send: () => send.mutate({ message: "" }),
+    send: () => send.mutate(),
     sendWords: agent ? t("send.to", { agent }) : t("send.prepare"),
     sending: send.isPending,
     error: send.error,

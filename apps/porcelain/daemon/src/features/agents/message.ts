@@ -15,7 +15,6 @@ export interface Review {
   topic: Topic;
   claims: readonly Decided[];
   comments: readonly Comment[];
-  message?: string;
 }
 
 export const shortSha = (sha: string) => sha.slice(0, 12);
@@ -123,17 +122,13 @@ function approvalText(
   ].join("\n");
 }
 
-export function reviewText(
-  context: DaemonContext,
-  { topic, claims, comments, message = "" }: Review,
-) {
+export function reviewText(context: DaemonContext, { topic, claims, comments }: Review) {
   const approval = comments.find(isOnlyApproval);
   const others = comments.filter((comment) => !isOnlyApproval(comment));
   const asksMore =
     others.length > 0 || claims.some(({ decision }) => decision.choice !== "approve");
   return [
     `Review of "${topic.title}" at ${shortSha(topic.headSha)}`,
-    message.trim(),
     approval ? approvalText(context, topic, approval, asksMore) : "",
     claims.map(decisionText).join("\n"),
     ...others.map((comment) => commentText(context, topic, comment)),

@@ -87,7 +87,7 @@ test("an approval the session is holding for permission isn't sent again", async
   expect((await approve()).id).toBe(held.id);
   expect(sent).toHaveLength(1);
   await comment("Why 3?");
-  await post("/send", { message: "" });
+  await post("/send", {});
   expect(sent[1]).toContain("Why 3?");
   expect(sent[1]).not.toContain("approved this change");
   expect((await listed())?.status).toBe("open");

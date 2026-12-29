@@ -18,9 +18,10 @@ async function claimed(askChecker?: AskChecker) {
   const daemon = testDaemon(askChecker ? { askChecker } : {});
   const { id } = await daemon.review(repository.root);
   await daemon.call("POST", `/topics/${id}/claims`, { claims: [limitClaim] });
-  const verify = async (path: string, body?: unknown) =>
-    claimChecksSchema.parse(await (await daemon.call("POST", `/topics/${id}${path}`, body)).json())
-      .results;
+  const verify = async (claimIds?: string[]) => {
+    const answer = await daemon.call("POST", `/topics/${id}/claims/recheck`, { claimIds });
+    return claimChecksSchema.parse(await answer.json()).results;
+  };
   const claim = async () => {
     const detail = await (await daemon.call("GET", `/topics/${id}`)).json();
     return topicDetailSchema.parse(detail).claims[0];
@@ -30,38 +31,38 @@ async function claimed(askChecker?: AskChecker) {
 
 test("a proven claim goes stale only when a commit touches a file it cites", async () => {
   const { verify, claim, commit, store, id } = await claimed(answering(proven));
-  const [checked] = await verify("/claims/limit/verify");
+  const [checked] = await verify(["limit"]);
   expect(checked).toMatchObject({ checkedBy: "claude", claim: { status: "proven" } });
   expect(checked?.claim.checkedHeadSha).toBe(store.topic(id).headSha);
   commit("Notes", { "docs/notes.md": "More\n" });
   expect((await claim())?.status).toBe("proven");
   const head = commit("Longer wait", { "src/retry.ts": "export const limit = 3;\nwait = 200;\n" });
   expect((await claim())?.status).toBe("stale");
-  const rechecked = await verify("/claims/recheck", {});
+  const rechecked = await verify();
   expect(rechecked).toMatchObject([{ claim: { status: "proven", checkedHeadSha: head } }]);
-  expect(await verify("/claims/recheck", {})).toEqual([]);
+  expect(await verify()).toEqual([]);
 });
 
 test("an agent proves nothing with lines that Git doesn't have", async () => {
   const citations = [{ ...proven.citations[0], excerpt: "export const limit = 4;" }];
   const { verify } = await claimed(answering({ ...proven, citations }));
-  const [checked] = await verify("/claims/limit/verify");
+  const [checked] = await verify(["limit"]);
   expect(checked?.claim.status).toBe("unchecked");
   expect(checked?.claim.verdictNote).toContain("no line that Git has");
 });
 
 test("without an agent, wrong citations raise a doubt and right ones prove nothing", async () => {
   const { verify, write } = await claimed();
-  expect(await verify("/claims/limit/verify")).toMatchObject([
+  expect(await verify(["limit"])).toMatchObject([
     { claim: { status: "unchecked" }, checkedBy: null, problem: "checker_unavailable" },
   ]);
   write("src/retry.ts", "export const limit = 9;\n");
-  expect(await verify("/claims/limit/verify")).toMatchObject([{ claim: { status: "doubt" } }]);
+  expect(await verify(["limit"])).toMatchObject([{ claim: { status: "doubt" } }]);
 });
 
 test("a reworded claim loses its verdict and decision, and the same claim keeps them", async () => {
   const { verify, call, claim, store, id } = await claimed(answering(proven));
-  await verify("/claims/limit/verify");
+  await verify(["limit"]);
   const { headSha } = store.topic(id);
   await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve", headSha });
   await call("POST", `/topics/${id}/claims`, { claims: [limitClaim] });
