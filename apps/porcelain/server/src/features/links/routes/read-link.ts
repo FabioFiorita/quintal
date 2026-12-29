@@ -1,11 +1,11 @@
 import { createRoute } from "@hono/zod-openapi";
-import { redeemVisitSchema, linkRequestSchema } from "@porcelain/contracts";
+import { linkRequestSchema, oneUseCodeSchema } from "@porcelain/contracts";
 import { errors, personRoutes } from "../../access/routes/shared.ts";
 
 const read = createRoute({
   method: "get",
   path: "/links/{code}",
-  request: { params: redeemVisitSchema },
+  request: { params: oneUseCodeSchema },
   responses: {
     200: {
       description: "Which computer asks",

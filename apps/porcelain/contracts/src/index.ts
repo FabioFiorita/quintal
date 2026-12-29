@@ -6,11 +6,13 @@ export {
   explainerKinds,
   explainerWriters,
   localDaemonModes,
+  machineChoices,
   mediaSides,
   supportKinds,
   themes,
   type ClaimStatus,
   type LocalDaemonMode,
+  type MachineChoice,
   type MediaSide,
   type MoveProof,
   type SupportKind,
@@ -170,7 +172,7 @@ export {
   type MachineStatus,
   type MediaTicket,
 } from "./daemon/schemas.ts";
-export { accountLinkSchema, doorName, enterSchema, type AccountLink } from "./account/schemas.ts";
+export { accountLinkSchema, doorName, type AccountLink } from "./account/schemas.ts";
 export {
   claimedLinkSchema,
   cloudErrorSchema,
@@ -179,8 +181,8 @@ export {
   linkedComputerSchema,
   linkRequestSchema,
   linkStartedSchema,
+  oneUseCodeSchema,
   openedComputerSchema,
-  redeemVisitSchema,
   startLinkSchema,
   visitSchema,
   type CloudErrorCode,
@@ -193,5 +195,4 @@ export type {
   DesktopConnection,
   LocalDaemon,
   LocalDaemonProblem,
-  MachineChoice,
 } from "./desktop.ts";
