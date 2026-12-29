@@ -699,10 +699,6 @@
       }
     },
     {
-      "files": ["apps/*/daemon/src/scheduler.ts"],
-      "rules": { "product-rules/no-ad-hoc-timers": "off" }
-    },
-    {
       "files": ["packages/ui/src/ui/shadcn/**/*.tsx"],
       "plugins": ["oxc", "typescript", "unicorn", "vitest", "jsx-a11y"],
       "rules": {
