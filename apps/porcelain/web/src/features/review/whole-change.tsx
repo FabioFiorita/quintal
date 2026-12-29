@@ -12,24 +12,30 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const [writing, setWriting] = useState(false);
   const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
   const inTheBar = detail.comments.findLast(isApproval);
+  const said = elsewhere.filter((comment) => comment !== inTheBar);
+  const isBare = [attached.claims, attached.evidence, onBrief, said].every(
+    (some) => some.length === 0,
+  );
   return (
     <section
       aria-label={t("whole.title")}
-      className="rounded-xl border border-dashed border-edge px-4 py-3"
+      className={isBare ? "" : "rounded-xl border border-dashed border-edge px-4 py-3"}
     >
-      <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
-      <GroupMarks files={[]} attached={attached} comments={onBrief} />
-      <div className="mt-3">
-        <Discussion
-          comments={elsewhere.filter((comment) => comment !== inTheBar)}
-          target={{ on: "topic" }}
-          draft="topic"
-          writing={writing}
-          onWriting={setWriting}
-          ask={t("comment.whole")}
-          headed={(comment) => <About comment={comment} />}
-        />
-      </div>
+      {isBare ? null : (
+        <div className="mb-3">
+          <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
+          <GroupMarks files={[]} attached={attached} comments={onBrief} />
+        </div>
+      )}
+      <Discussion
+        comments={said}
+        target={{ on: "topic" }}
+        draft="topic"
+        writing={writing}
+        onWriting={setWriting}
+        ask={t("comment.whole")}
+        headed={(comment) => <About comment={comment} />}
+      />
     </section>
   );
 }

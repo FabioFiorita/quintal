@@ -119,8 +119,7 @@ export default {
   "changes.deleted": "Apagado",
   "changes.group": "Agrupar mudanças",
   "changes.group.again": "Agrupar de novo",
-  "changes.group.body":
-    "Por pasta. O Claude Code ou o Codex pode ler o diff e agrupar os arquivos por mudança.",
+  "changes.group.body": "Por pasta, não por mudança.",
   "changes.group.builder": "Agrupado pelo agente que fez a mudança",
   "changes.group.by": "Agrupado pelo {{name}}",
   "changes.group.failed":
@@ -640,8 +639,7 @@ export default {
   "support.tests.one": "1 teste",
   "surprises.added": "Ninguém pediu",
   "surprises.missing": "Pedido e não feito",
-  "surprises.noRequest":
-    "Ninguém enviou o que foi pedido, então a comparação é com o título e os commits da mudança.",
+  "surprises.noRequest": "Comparado só com o título e os commits.",
   "surprises.none": "Nenhuma surpresa encontrada.",
   "surprises.other": "Vale olhar também",
   "surprises.removed": "Deixou de existir",

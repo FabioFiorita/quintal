@@ -55,6 +55,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
         <span className="min-w-0 flex-1">
           <span className={`text-pretty ${stands ? "font-medium" : "text-muted-foreground"}`}>
             {words}
+            {"\u2060"}
             <ChevronRightIcon
               aria-hidden="true"
               className="ml-1 inline size-4 align-[-3px] text-muted-foreground transition-transform group-aria-expanded:rotate-90"

@@ -115,8 +115,7 @@ export default {
   "changes.deleted": "Deleted",
   "changes.group": "Group changes",
   "changes.group.again": "Group again",
-  "changes.group.body":
-    "Listed by folder. Claude Code or Codex can read the diff and group the files by change.",
+  "changes.group.body": "Listed by folder, not by change.",
   "changes.group.builder": "Grouped by the agent that built it",
   "changes.group.by": "Grouped by {{name}}",
   "changes.group.failed":
@@ -629,8 +628,7 @@ export default {
   "support.tests.one": "1 test",
   "surprises.added": "Not asked for",
   "surprises.missing": "Asked for and missing",
-  "surprises.noRequest":
-    "Nobody sent what was asked for, so this compares the change with its title and commits.",
+  "surprises.noRequest": "Compared only with the title and commits.",
   "surprises.none": "No surprises found.",
   "surprises.other": "Also worth a look",
   "surprises.removed": "Taken away",
