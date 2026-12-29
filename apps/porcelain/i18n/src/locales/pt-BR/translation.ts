@@ -639,6 +639,7 @@ export default {
   "surprises.noRequest":
     "Ninguém enviou o que foi pedido, então a comparação é com o título e os commits da mudança.",
   "surprises.none": "Nenhuma surpresa encontrada.",
+  "surprises.other": "Vale olhar também",
   "surprises.removed": "Deixou de existir",
   "surprises.title": "O que pode surpreender você",
   "surprises.unchecked": "Surpresas não foram procuradas.",

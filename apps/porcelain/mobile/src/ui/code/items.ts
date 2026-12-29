@@ -21,6 +21,7 @@ export interface CodeNote extends CodeRange, NoteWords {
 export interface CitedLines {
   readonly startLine: number;
   readonly endLine: number;
+  readonly side?: "before" | undefined;
   readonly note: string;
   readonly tone: "celadon" | "amber" | "ink";
 }
@@ -44,8 +45,12 @@ type Lines = readonly (readonly Token[])[] | null;
 
 const around = 3;
 
-const toneAt = (cited: CitedLines | undefined, line: number | null) =>
-  cited && line !== null && line >= cited.startLine && line <= cited.endLine
+const toneAt = (cited: CitedLines | undefined, line: number | null, side: MediaSide = "after") =>
+  cited &&
+  line !== null &&
+  side === (cited.side ?? "after") &&
+  line >= cited.startLine &&
+  line <= cited.endLine
     ? cited.tone
     : undefined;
 
@@ -106,7 +111,9 @@ export function diffItems({
 }): readonly CodeItem[] {
   const revealed = [
     ...opened,
-    ...(cited ? [{ from: cited.startLine - around, to: cited.endLine + around }] : []),
+    ...(cited && !cited.side
+      ? [{ from: cited.startLine - around, to: cited.endLine + around }]
+      : []),
     ...notes
       .filter(({ side }) => side === "after")
       .map(({ startLine, endLine }) => ({ from: startLine, to: endLine })),
@@ -118,7 +125,7 @@ export function diffItems({
         : section.rows.map((row): CodeItem => {
             const removed = row.kind === "removed";
             const number = removed ? row.before : row.after;
-            const tone = removed ? undefined : toneAt(cited, number);
+            const tone = toneAt(cited, number, removed ? "before" : "after");
             const tokens = removed ? beforeTokens : afterTokens;
             return {
               kind: "line",
