@@ -12,7 +12,6 @@ import {
   addComment,
   askReviewer,
   changeComment,
-  removeComment,
   replyToComment,
   withdrawQuestion,
 } from "./comments.ts";
@@ -43,13 +42,6 @@ const reply = createRoute({
   description: "The agent's answer, or its word that the comment is done.",
   request: { params: commentParams, body: jsonBody(replyToCommentSchema) },
   responses: { ...answer("The comment", commentSchema), ...errors(400, 401, 404) },
-});
-
-const remove = createRoute({
-  method: "delete",
-  path: commentPath,
-  request: { params: commentParams },
-  responses: { 204: { description: "Removed" }, ...errors(400, 401, 404) },
 });
 
 const ask = createRoute({
@@ -91,9 +83,4 @@ export const commentRoutes = daemonRoutes()
     const { topicId, commentId } = context.req.valid("param");
     const answered = context.req.valid("json");
     return context.json(replyToComment(context.env, topicId, commentId, answered), 200);
-  })
-  .openapi(remove, (context) => {
-    const { topicId, commentId } = context.req.valid("param");
-    removeComment(context.env, topicId, commentId);
-    return context.body(null, 204);
   });

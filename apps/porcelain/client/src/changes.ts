@@ -5,7 +5,6 @@ import type {
   ClaimCheck,
   Decide,
   ReviewFiles,
-  SendToAgent,
 } from "@porcelain/contracts";
 import {
   changeCachedQuery,
@@ -130,7 +129,7 @@ export const useDecide = change((client, topicId: string, headSha: string) => ({
 }));
 
 export const useSend = change((client, topicId: string) => ({
-  mutationFn: (message: SendToAgent) => client.send(topicId, message),
+  mutationFn: () => client.send(topicId, {}),
   onSettled: refresh(keys.topic(topicId)),
 }));
 
@@ -164,7 +163,7 @@ const sendingComment = (topicId: string) => ["send comment", topicId] as const;
 
 export const useSendComment = change((client, topicId: string) => ({
   mutationKey: sendingComment(topicId),
-  mutationFn: (commentId: string) => client.send(topicId, { commentIds: [commentId], message: "" }),
+  mutationFn: (commentId: string) => client.send(topicId, { commentIds: [commentId] }),
   onSettled: refreshComments(topicId),
 }));
 

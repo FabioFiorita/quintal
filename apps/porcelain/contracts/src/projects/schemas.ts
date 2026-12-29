@@ -19,7 +19,6 @@ export const createProjectSchema = z.object({
     .string()
     .min(1)
     .describe("Absolute path of the repository, or of a worktree or folder in it."),
-  defaultBranch: refSchema.optional().describe("Read from the repository when absent."),
 });
 
 export type Project = z.infer<typeof projectSchema>;

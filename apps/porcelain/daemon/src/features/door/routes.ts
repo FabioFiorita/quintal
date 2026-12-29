@@ -29,12 +29,10 @@ export const reachable = [
   "POST /topics/:topicId/send",
   "PUT /topics/:topicId/approval",
   "POST /topics/:topicId/claims/recheck",
-  "POST /topics/:topicId/claims/:claimId/verify",
   "PUT /topics/:topicId/claims/:claimId/decision",
   "DELETE /topics/:topicId/claims/:claimId/decision",
   "POST /topics/:topicId/comments",
   "PATCH /topics/:topicId/comments/:commentId",
-  "DELETE /topics/:topicId/comments/:commentId",
   "PUT /topics/:topicId/changes/reviewed",
   "POST /topics/:topicId/changes/groups",
 ];

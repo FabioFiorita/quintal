@@ -25,7 +25,7 @@ async function deliverApproval(
       body: `Approved at ${shortSha(headSha)}.`,
       approves: headSha,
     });
-  await sendToAgent(context, topicId, { message: "" });
+  await sendToAgent(context, topicId);
   return context.store.comments.find(topicId, approval.id) ?? approval;
 }
 

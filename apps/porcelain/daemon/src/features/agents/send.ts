@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
   commentWaitsForAgent,
   commentWaitsToBeSent,
-  stillStands,
   waitsForPermission,
   waitsToBeSent,
   type Claim,
@@ -16,23 +15,14 @@ import { markReceived, markSent, standingComments } from "../comments/comments.t
 import { refreshHead } from "../topics/head.ts";
 import { reviewText, type Decided } from "./message.ts";
 
-function chosenToSend(
-  context: DaemonContext,
-  topicId: string,
-  { claimIds, commentIds }: Pick<SendToAgent, "claimIds" | "commentIds">,
-) {
-  const everything = claimIds === undefined && commentIds === undefined;
-  const claims = context.store.claims.list(topicId);
+function chosenToSend(context: DaemonContext, topicId: string, { commentIds }: SendToAgent) {
   const deliveries = context.store.deliveries.list(topicId);
   const comments = standingComments(context, topicId)
     .filter(commentWaitsToBeSent)
     .filter((comment) => !waitsForPermission(comment, deliveries));
-  return {
-    claims: everything
-      ? claims.filter(waitsToBeSent)
-      : claims.filter(stillStands).filter(({ id }) => claimIds?.includes(id)),
-    comments: everything ? comments : comments.filter(({ id }) => commentIds?.includes(id)),
-  };
+  if (commentIds)
+    return { claims: [], comments: comments.filter(({ id }) => commentIds.includes(id)) };
+  return { claims: context.store.claims.list(topicId).filter(waitsToBeSent), comments };
 }
 
 function markDecisions(
@@ -52,21 +42,19 @@ function markDecisions(
 export async function sendToAgent(
   context: DaemonContext,
   topicId: string,
-  { message, ...chosen }: SendToAgent,
+  chosen: SendToAgent = {},
 ): Promise<Delivery> {
   const { store, deliver, now } = context;
   const topic = await refreshHead(context, topicId);
   const { claims, comments } = chosenToSend(context, topicId, chosen);
-  if (claims.length === 0 && comments.length === 0 && message.trim() === "") {
-    throw new DaemonError("nothing_to_send");
-  }
+  if (claims.length === 0 && comments.length === 0) throw new DaemonError("nothing_to_send");
   const createdAt = now();
   const saved: Delivery = {
     id: randomUUID(),
     topicId,
     deliveredVia: topic.agentTarget.kind,
     status: "copy_only",
-    copyText: reviewText(context, { topic, claims, comments, message }),
+    copyText: reviewText(context, { topic, claims, comments }),
     createdAt,
     deliveredAt: null,
   };

@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { basename, dirname } from "node:path";
-import type { Project } from "@porcelain/contracts";
-import type { createProjectSchema } from "@porcelain/contracts";
-import type { z } from "zod";
+import type { CreateProject, Project } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { defaultBranchOf, repositoryAt } from "../../git/workspace.ts";
 
@@ -16,13 +14,13 @@ async function projectIn(projects: readonly Project[], commonDir: string) {
 
 export async function projectAt(
   { store, now }: DaemonContext,
-  { name, repoPath, defaultBranch }: z.output<typeof createProjectSchema>,
+  { name, repoPath }: CreateProject,
 ): Promise<Project> {
   const { root, commonDir } = await repositoryAt(repoPath);
   const known = await projectIn(store.projects(), commonDir);
   if (known) return known;
   const main = basename(commonDir) === ".git" ? dirname(commonDir) : root;
-  const branch = defaultBranch ?? (await defaultBranchOf(main));
+  const defaultBranch = await defaultBranchOf(main);
   const sentMeanwhile = store.projects().find((project) => project.repoPath === main);
   if (sentMeanwhile) return sentMeanwhile;
   const createdAt = now();
@@ -30,7 +28,7 @@ export async function projectAt(
     id: randomUUID(),
     name: name ?? basename(main),
     repoPath: main,
-    defaultBranch: branch,
+    defaultBranch,
     machineId: store.machineId,
     createdAt,
     updatedAt: createdAt,

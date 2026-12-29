@@ -26,7 +26,7 @@ async function decided(
     return daemon.call("PUT", `/topics/${id}/claims/limit/decision`, { ...decision, headSha });
   };
   await decide();
-  const send = (body = {}) => daemon.call("POST", `/topics/${id}/send`, body);
+  const send = () => daemon.call("POST", `/topics/${id}/send`, {});
   return { ...daemon, commit, id, sent, decide, send };
 }
 
@@ -60,12 +60,9 @@ test("an approval of code that changed since is never sent until it's given agai
   const { sent, send, decide, commit, store, id } = await decided(async () => "delivered", approve);
   commit("Notes", { "docs/notes.md": "More\n" });
   commit("Longer wait", longerWait);
-  for (const body of [{}, { claimIds: ["limit"] }]) {
-    expect(await (await send(body)).json()).toEqual({ error: "nothing_to_send" });
-  }
+  expect(await (await send()).json()).toEqual({ error: "nothing_to_send" });
   expect(store.claims.find(id, "limit")?.decision?.outdated).toBe(true);
-  expect((await send({ message: "One question first." })).status).toBe(200);
-  expect(sent[0]?.text).not.toContain("Approved");
+  expect(sent).toEqual([]);
   await decide();
   expect(deliverySchema.parse(await (await send()).json()).copyText).toContain("Approved");
 });

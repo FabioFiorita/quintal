@@ -118,10 +118,10 @@ export async function askReviewer(
   return keepComment(context, topic, asked, "agent");
 }
 
-export function withdrawQuestion(context: DaemonContext, topicId: string, commentId: string) {
-  const comment = context.store.comments.find(topicId, commentId);
+export function withdrawQuestion({ store }: DaemonContext, topicId: string, commentId: string) {
+  const comment = store.comments.find(topicId, commentId);
   if (!comment || !asksPerson(comment)) throw new DaemonError("not_found");
-  removeComment(context, topicId, commentId);
+  store.changeTopic(topicId, () => void store.comments.remove(topicId, commentId));
 }
 
 export async function addComment(
@@ -231,12 +231,6 @@ export function commentNews(
       .filter(({ messages }) => failures.has(messages.at(-1)?.sentAt ?? ""))
       .map(({ id }) => id),
   };
-}
-
-export function removeComment({ store }: DaemonContext, topicId: string, commentId: string) {
-  store.changeTopic(topicId, () => {
-    if (!store.comments.remove(topicId, commentId)) throw new DaemonError("not_found");
-  });
 }
 
 const sent = (comment: Comment, at: string): Comment => ({
