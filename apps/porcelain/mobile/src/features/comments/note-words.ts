@@ -1,5 +1,6 @@
 import {
   agentCalled,
+  approvalWords,
   commentDelivery,
   newsOf,
   useCommentsBeingSent,
@@ -23,7 +24,8 @@ export function useNoteWords(topicId: string) {
   const beingSent = useCommentsBeingSent(topicId);
   return (comment: Comment): NoteWords => {
     const last = comment.messages.at(-1);
-    const words = last?.body.replaceAll("`", "").replaceAll(/\s+/g, " ") ?? "";
+    const said = last === comment.messages[0] && approvalWords(t, comment);
+    const words = said || (last?.body.replaceAll("`", "").replaceAll(/\s+/g, " ") ?? "");
     if (isSettled(comment)) {
       return { words, state: t("comment.done"), glyph: "check", tone: "celadon" };
     }

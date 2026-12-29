@@ -42,7 +42,7 @@ export const startingPoints = {
   topic_review: {
     group: review,
     label: "Review",
-    look: "Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
+    look: "What may surprise you comes first, and each line opens its code with the reason. Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat"),
   },
   topic_settled: {
@@ -83,6 +83,18 @@ export const startingPoints = {
     label: "Find a file",
     look: "Type crossing. The changed file comes first, then the files this change doesn't touch.",
     open: async ({ topic }) => topic("crossing"),
+  },
+  topic_approved: {
+    group: review,
+    label: "An approved change",
+    look: "Approved at its last commit, with the agent's answer in the bar at the bottom. Press it to read the answer and reply.",
+    open: async ({ topic }) => topic("crossing"),
+  },
+  topic_approved_earlier: {
+    group: review,
+    label: "New commits after the approval",
+    look: "The bar says that commits came after the approval and offers to approve again.",
+    open: async ({ topic }) => topic("screens"),
   },
   topic_other_branch: {
     group: review,

@@ -10,12 +10,18 @@ import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 
 const inT3: AgentTarget = { kind: "t3", threadId: "thread-1" };
 
-async function reviewed(answers: Delivery["status"][] = [], agentTarget = inT3) {
+async function reviewed(
+  answers: (Delivery["status"] | "needs_approval")[] = [],
+  agentTarget = inT3,
+) {
   const sent: string[] = [];
   const daemon = testDaemon({
     deliver: async (_target, text) => {
       sent.push(text);
-      return { status: answers.shift() ?? "delivered" };
+      const answer = answers.shift() ?? "delivered";
+      return answer === "needs_approval"
+        ? { status: "failed", problem: answer }
+        : { status: answer };
     },
   });
   const { root, commit } = testRepository();
@@ -73,6 +79,20 @@ test("an approval that didn't arrive isn't one until trying again delivers it", 
   expect((await approve()).id).toBe(failed.id);
   expect(sent).toHaveLength(2);
   expect(await listed()).toMatchObject({ status: "approved", news: { failed: [] } });
+});
+
+test("an approval the session is holding for permission isn't sent again", async () => {
+  const { approve, comment, post, sent, listed } = await reviewed(["needs_approval"]);
+  const held = await approve();
+  expect((await approve()).id).toBe(held.id);
+  expect(sent).toHaveLength(1);
+  await comment("Why 3?");
+  await post("/send", { message: "" });
+  expect(sent[1]).toContain("Why 3?");
+  expect(sent[1]).not.toContain("approved this change");
+  expect((await listed())?.status).toBe("open");
+  await post(`/comments/${held.id}/reply`, { body: "Merged." });
+  expect((await listed())?.status).toBe("approved");
 });
 
 test("an approval takes the comments and decisions that weren't sent with it", async () => {

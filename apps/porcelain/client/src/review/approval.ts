@@ -1,14 +1,18 @@
 import {
+  type Comment,
   commentWaitsToBeSent,
   hasArrived,
   isApproval,
   reviewSet,
+  type Topic,
   type TopicDetail,
   waitsToBeSent,
 } from "@porcelain/contracts";
+import type { Translate } from "@porcelain/i18n";
 import { useApprove, useIsApproving } from "../changes.ts";
 import { refusedWith } from "../product.ts";
 import { useChanges } from "../queries.ts";
+import { agentCalled } from "./comments.ts";
 import { claimsToRead } from "./marks.ts";
 import { countWords } from "./words.ts";
 
@@ -40,12 +44,14 @@ export function useApproval(
     comments: comments.filter((one) => !isApproval(one) && commentWaitsToBeSent(one)).length,
     decisions: claims.filter(waitsToBeSent).length,
   };
+  const reviewed = changes && (left > 0 ? counts.left(left) : t("changes.allReviewed"));
+  const said = { undelivered: "undelivered", approved: "approved", moved: "changed" } as const;
   return {
     state,
+    words: state === "open" ? reviewed : t(`approve.${said[state]}`),
     comment: given,
     sha: given?.approves?.slice(0, 9),
     canApprove: !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
-    reviewed: changes && (left > 0 ? counts.left(left) : t("changes.allReviewed")),
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),
       ...(waiting > 0 ? [counts.claimsWithoutAnswer(waiting)] : []),
@@ -63,4 +69,25 @@ export function useApproval(
   };
 }
 
+export const approvalWords = (t: Translate, { approves }: Comment) =>
+  approves && t("approve.said", { sha: approves.slice(0, 9) });
+
 export type Approval = ReturnType<typeof useApproval>;
+
+export interface AskedApproval {
+  readonly approval: Approval;
+  readonly topic: Topic;
+  readonly seenSha: string | undefined;
+  readonly onClose: () => void;
+}
+
+export function askedApproval(t: Translate, { approval, topic, seenSha, onClose }: AskedApproval) {
+  const sha = seenSha ?? topic.headSha;
+  return {
+    ...approval,
+    open: seenSha !== undefined,
+    body: t("approve.body", { agent: agentCalled(t, topic), sha: sha.slice(0, 9) }),
+    hasMoved: seenSha !== undefined && approval.hasMoved(seenSha),
+    approve: () => approval.approve(sha, { onSuccess: onClose }),
+  };
+}

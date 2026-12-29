@@ -1,4 +1,11 @@
-import { commentsOnFile, type FileGroup, fileWords, useComments } from "@porcelain/client";
+import {
+  citedAt,
+  commentsOnFile,
+  type FileGroup,
+  fileWords,
+  surpriseAt,
+  useComments,
+} from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import {
@@ -38,16 +45,19 @@ export function ChangeProof({
 }) {
   const { t } = useLanguage();
   const review = useReview(scope);
+  const { target } = usePlace();
   const { read, write } = useProofComments();
   const comments = commentsOnFile(useComments(topicId), path);
   return (
     <Loaded query={review.query}>
-      {({ files, groups }) => {
+      {({ files, groups, related }) => {
         const file = files.find((one) => one.path === path);
         if (!file) return <Quiet title={t("failure.notFound")} />;
         const shown = review.byChange ? review.groupAt(path) : undefined;
         const group = groups.find(({ paths }) => paths.includes(path));
         const claim = claims.find(({ id }) => id === group?.claimId);
+        const surprise = surpriseAt({ related }, target);
+        const cited = citedAt(target, surprise);
         return (
           <>
             {shown?.title ? (
@@ -68,6 +78,13 @@ export function ChangeProof({
               />
             </PathLine>
             <MovedFrom file={file} />
+            {surprise ? (
+              <Strip look="amber">
+                <View fill>
+                  <Words size="small">{surprise.why}</Words>
+                </View>
+              </Strip>
+            ) : null}
             {comments.length > 0 ? (
               <Capped>
                 <CommentRows topicId={topicId} comments={comments} onOpen={read} />
@@ -75,9 +92,9 @@ export function ChangeProof({
             ) : null}
             <View fill>
               {file.moved === "same" ? (
-                <FileText topicId={topicId} path={path} cited={undefined} room={false} />
+                <FileText topicId={topicId} path={path} cited={cited} room={false} />
               ) : (
-                <FileDiff topicId={topicId} scope={scope} path={path} room={false} />
+                <FileDiff topicId={topicId} scope={scope} path={path} cited={cited} room={false} />
               )}
             </View>
             <OrLinesBar>

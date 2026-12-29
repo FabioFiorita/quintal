@@ -27,6 +27,8 @@ The repositories, claims and code stay in English in both languages, because a p
   arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
   group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
   anybody pressed Group changes.
+- **Surprises**: `topic_review`. The card above the groups opens each line's code, marked, with the reason above it. One of
+  them is a removed line. `topic_repeats` has a card that says nobody sent what was asked for.
 - **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit, for the files Git proves
   unchanged and for the supporting files. The circle on a row marks all its files.
 - **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and
@@ -34,6 +36,9 @@ The repositories, claims and code stay in English in both languages, because a p
   app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where
   the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the daemon's
   API at `/api/topics/<id>/comments/<id>/reply`. The Android emulator's own keyboard shows the field above it.
+- **Approve**: `topic_repeats`. Approve change opens a sheet with what is unread and what goes along. The first try isn't
+  delivered, so the bar offers Try again. `topic_approved` opens the agent's answer from the bar, and
+  `topic_approved_earlier` asks for a new approval after new commits.
 - **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its card for eight seconds. The box at the top of
   a review does the same, and an archived review says so with Bring back. Mark the last file of the merged one and go
   back: it leaves the list by itself after a few seconds, but never while it's open.

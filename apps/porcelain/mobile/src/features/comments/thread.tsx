@@ -1,5 +1,18 @@
-import { agentCalled, useSeeComment, useSettleComment, useDelivery } from "@porcelain/client";
-import { type Comment, isSettled, notReceived, type TopicDetail } from "@porcelain/contracts";
+import {
+  agentCalled,
+  approvalWords,
+  useSeeComment,
+  useSettleComment,
+  useDelivery,
+} from "@porcelain/client";
+import {
+  type Comment,
+  hasArrived,
+  isApproval,
+  isSettled,
+  notReceived,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import {
@@ -42,8 +55,9 @@ export function Thread({
   const see = useSeeComment(topicId);
   useWhenReady(useLooking() && unseen ? messages.length : undefined, () => see.mutate(id));
   const latest = messages.length - 1;
+  const undelivered = isApproval(comment) && !hasArrived(comment);
   return (
-    <ChatScreen footer={<Answering comment={comment} onDone={onDone} />}>
+    <ChatScreen footer={undelivered ? null : <Answering comment={comment} onDone={onDone} />}>
       <About
         target={comment.target}
         detail={detail}
@@ -59,7 +73,7 @@ export function Thread({
               name={by === "agent" ? agentCalled(t, detail.topic) : t("comment.you")}
               when={dates.moment(writtenAt)}
             >
-              {body}
+              {(index === 0 && approvalWords(t, comment)) || body}
             </Message>
           </View>
         ))}
@@ -69,7 +83,7 @@ export function Thread({
   );
 }
 
-function DeliveryState({ comment }: { comment: Comment }) {
+export function DeliveryState({ comment }: { comment: Comment }) {
   const { t } = useLanguage();
   const delivery = useDelivery(t, comment);
   const [copied, setCopied] = useState(false);
@@ -143,15 +157,17 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
             onPress={() => setEditing("asked")}
           />
         )}
-        <Button
-          kind="secondary"
-          size="compact"
-          label={t(done ? "comment.reopen" : "comment.markDone")}
-          loading={settle.isPending}
-          onPress={() =>
-            settle.mutate({ commentId: id, done: !done }, done ? {} : { onSuccess: onDone })
-          }
-        />
+        {isApproval(comment) ? null : (
+          <Button
+            kind="secondary"
+            size="compact"
+            label={t(done ? "comment.reopen" : "comment.markDone")}
+            loading={settle.isPending}
+            onPress={() =>
+              settle.mutate({ commentId: id, done: !done }, done ? {} : { onSuccess: onDone })
+            }
+          />
+        )}
       </Even>
       {writes ? (
         <Composer

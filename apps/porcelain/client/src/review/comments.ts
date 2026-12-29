@@ -12,6 +12,7 @@ import {
   type MediaSide,
   notReceived,
   type Topic,
+  waitsForPermission,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Hunk } from "@porcelain/contracts/rules";
@@ -250,7 +251,8 @@ export function commentDelivery(
     status === "copy_only"
       ? t("comment.copyOnly")
       : t(problem === "needs_approval" ? "comment.needsApproval" : "comment.failed", { agent });
-  return { state: "waiting", words, copyText, canSend: status !== "copy_only" } as const;
+  const canSend = status !== "copy_only" && !waitsForPermission(comment, deliveries);
+  return { state: "waiting", words, copyText, canSend } as const;
 }
 
 export const agentCalled = (t: Translate, { agentTarget }: Topic) =>

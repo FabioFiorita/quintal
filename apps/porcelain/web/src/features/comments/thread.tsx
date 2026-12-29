@@ -1,5 +1,6 @@
 import {
   agentCalled,
+  approvalWords,
   useCommentsBeingSent,
   useDelivery,
   useSettleComment,
@@ -31,7 +32,7 @@ import { useSeen } from "./use-seen.ts";
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
   const { t } = useLanguage();
   const { topicId, place } = usePlace();
-  const { messages, approves } = comment;
+  const { messages } = comment;
   const isBeingSent = useCommentsBeingSent(topicId).has(comment.id);
   const done = isSettled(comment);
   const [folded, setFolded] = useState(done);
@@ -49,9 +50,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
       ref={place.comment === comment.id ? center : isBeingSent ? reveal : undefined}
       className="scroll-my-5"
       aria-label={
-        approves
-          ? t("approve.said", { sha: approves.slice(0, 9) })
-          : t("comment.thread", { words: messages[0]?.body ?? "" })
+        approvalWords(t, comment) ?? t("comment.thread", { words: messages[0]?.body ?? "" })
       }
     >
       {done ? (
@@ -79,7 +78,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
 }
 
 export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswers?: boolean }) {
-  const { messages, approves } = comment;
+  const { messages } = comment;
   const latest = useSeen(comment);
   const { t } = useLanguage();
   const dates = useDates();
@@ -90,8 +89,7 @@ export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswe
       {messages.map(({ by, body, writtenAt }, index) => {
         if (onlyAnswers && index === 0) return null;
         const isAgent = by === "agent";
-        const said =
-          approves && index === 0 ? t("approve.said", { sha: approves.slice(0, 9) }) : body;
+        const said = (index === 0 && approvalWords(t, comment)) || body;
         return (
           <Message key={writtenAt} ref={index === messages.length - 1 ? latest : undefined}>
             <MessageContent className="gap-1">

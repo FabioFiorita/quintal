@@ -10,7 +10,6 @@ import {
   lineSides,
   supportKinds,
   surpriseKinds,
-  surprisesShown,
 } from "../values.pure.ts";
 
 const fileChangeSchema = z.object({
@@ -101,9 +100,10 @@ export const setChangeGroupsSchema = z.object({
 
 const surpriseSchema = z.object({
   kind: z
-    .enum(surpriseKinds)
+    .enum([...surpriseKinds, "other"])
+    .catch("other")
     .describe(
-      "wrong is a mistake to send back, added is something nobody asked for, missing was asked for and isn't there, and removed is gone without being asked for.",
+      "wrong is a mistake to send back, added is something nobody asked for, missing was asked for and isn't there, and removed is gone without being asked for. other is a kind this app is too old to know.",
     ),
   text: z.string().max(300).describe("One plain sentence for the person who reviews."),
   why: z.string().max(600).describe("How the agent knows."),
@@ -122,7 +122,6 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
     .describe("What whoever grouped the files says the change is for."),
   surprises: z
     .array(surpriseSchema)
-    .max(surprisesShown)
     .nullable()
     .default(null)
     .describe(

@@ -1,4 +1,11 @@
-import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
+import {
+  briefingOf,
+  citedAt,
+  commentsOnFile,
+  fileWords,
+  stepsAround,
+  surpriseAt,
+} from "@porcelain/client";
 import {
   type ChangedFile,
   type Changes,
@@ -17,9 +24,8 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useEachTime } from "@/ui/hooks/use-each-time.ts";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
@@ -156,13 +162,8 @@ function Shell({ banner, children }: { banner: ReactNode; children: ReactNode })
   );
 }
 
-const citedIn = ({ from, to, side }: Place): CitedLines | undefined =>
-  from === undefined
-    ? undefined
-    : { startLine: from, endLine: to ?? from, side, note: "", tone: "celadon" };
-
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
-  const cited = citedIn(usePlace().place);
+  const cited = citedAt(usePlace().place);
   return (
     <Shell banner={<Banner why={why} title={title} />}>
       <div className="flex h-full flex-col">
@@ -204,13 +205,10 @@ function OpenFile({
   const [writtenOn, writeOn] = useState<string>();
   const { place } = usePlace();
   const { scope, openGroup, byChange } = review;
-  const cited = citedIn(place);
+  const surprise = surpriseAt(changes, { ...place, path: file.path });
+  const cited = citedAt(place, surprise);
   const since = useSince(scope, file.path, cited !== undefined);
   const isSince = since?.look === "since";
-  const surprise = changes.related?.surprises?.find(
-    ({ path, side, line }) =>
-      path === file.path && line === place.from && side === (place.side ?? "after"),
-  );
   const group = changes.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
@@ -249,7 +247,7 @@ function OpenFile({
             <FileDiff
               scope={scope}
               path={file.path}
-              cited={cited && surprise ? { ...cited, note: surprise.why, tone: "amber" } : cited}
+              cited={cited}
               since={isSince ? since.patched : undefined}
             />
           )}

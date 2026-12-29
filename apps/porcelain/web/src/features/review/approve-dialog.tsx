@@ -1,5 +1,4 @@
-import { agentCalled, type Approval } from "@porcelain/client";
-import type { Topic } from "@porcelain/contracts";
+import { type AskedApproval, askedApproval } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { draftsOf } from "@/features/comments/drafts.ts";
 import { Failure } from "@/features/loaded.tsx";
@@ -15,30 +14,17 @@ import {
 } from "@/ui/dialog.tsx";
 import { Notice } from "@/ui/notice.tsx";
 
-export function ApproveDialog({
-  approval,
-  topic,
-  seenSha,
-  onClose,
-}: {
-  approval: Approval;
-  topic: Topic;
-  seenSha: string | undefined;
-  onClose: () => void;
-}) {
+export function ApproveDialog(asked: AskedApproval) {
   const { t } = useLanguage();
-  const { unread, goesWithIt, sending, error, approve } = approval;
-  const sha = seenSha ?? topic.headSha;
-  const hasMoved = seenSha !== undefined && approval.hasMoved(seenSha);
-  const drafts = seenSha === undefined ? [] : draftsOf(topic.id);
+  const approval = askedApproval(t, asked);
+  const { open, unread, goesWithIt, hasMoved, error } = approval;
+  const drafts = open ? draftsOf(asked.topic.id) : [];
   return (
-    <Dialog open={seenSha !== undefined} onOpenChange={(open) => (open ? undefined : onClose())}>
+    <Dialog open={open} onOpenChange={(opened) => (opened ? undefined : asked.onClose())}>
       <DialogContent closeLabel={t("app.close")}>
         <DialogHeader>
           <DialogTitle>{t("approve.title")}</DialogTitle>
-          <DialogDescription>
-            {t("approve.body", { agent: agentCalled(t, topic), sha: sha.slice(0, 9) })}
-          </DialogDescription>
+          <DialogDescription>{approval.body}</DialogDescription>
         </DialogHeader>
         {unread.length > 0 ? <Listed title={t("approve.unread")} items={unread} /> : null}
         {goesWithIt.length > 0 ? (
@@ -63,13 +49,9 @@ export function ApproveDialog({
         ) : null}
         <DialogFooter>
           {hasMoved ? (
-            <Button onClick={onClose}>{t("app.close")}</Button>
+            <Button onClick={asked.onClose}>{t("app.close")}</Button>
           ) : (
-            <Button
-              variant="default"
-              loading={sending}
-              onClick={() => approve(sha, { onSuccess: onClose })}
-            >
+            <Button variant="default" loading={approval.sending} onClick={approval.approve}>
               {t(error ? "app.retry" : "approve.approve")}
             </Button>
           )}
