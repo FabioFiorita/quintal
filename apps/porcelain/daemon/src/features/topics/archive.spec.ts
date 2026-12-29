@@ -78,8 +78,10 @@ test("a merged review stays while somebody has it open, and while a doubt waits"
   review.store.claims.save(review.id, "limit", 0, { ...claim, status: "doubt" });
   await review.merge();
   expect(await review.settle()).toBe(false);
+  expect(await review.listed()).toMatchObject({ claims: { doubt: 1 }, answeredDoubts: 0 });
   const { headSha } = await review.read();
   await review.call("PUT", `${review.at}/claims/limit/decision`, { choice: "approve", headSha });
+  expect(await review.listed()).toMatchObject({ claims: { doubt: 0 }, answeredDoubts: 1 });
   const leave = review.context.events.subscribe(() => {}, review.id);
   expect(await review.settle()).toBe(false);
   leave();

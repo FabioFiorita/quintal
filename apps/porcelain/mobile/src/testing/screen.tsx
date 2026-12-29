@@ -40,6 +40,7 @@ function createTestClient() {
           doubt: count("doubt"),
           stale: count("stale"),
         },
+        answeredDoubts: 0,
         news: { answered: [], failed: [], asked: [] },
         merged: false,
         started: false,

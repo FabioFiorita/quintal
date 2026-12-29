@@ -129,7 +129,8 @@ export function TopicMark({ topic }: { topic: ListedTopic }) {
   );
 }
 
-function useTopicState({ claims }: ListedTopic) {
+function useTopicState(topic: ListedTopic) {
+  const { claims } = topic;
   const { t } = useLanguage();
   const counts = useCounts();
   const waiting = claims.unchecked + claims.stale;
@@ -138,5 +139,5 @@ function useTopicState({ claims }: ListedTopic) {
     ...(waiting > 0 ? [counts.notChecked(waiting)] : []),
   ];
   if (parts.length > 0) return parts.join(", ");
-  return claims.proven > 0 ? t("sidebar.allProven") : undefined;
+  return topicMark(topic) === "proven" ? t("sidebar.allProven") : undefined;
 }
