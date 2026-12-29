@@ -3,8 +3,8 @@
 Porcelain is a review workspace for changes that coding agents write. A topic is one change, and its page is one
 screen: the files split into groups, with the claims and evidence of each group as marks on it. The Proof beside them
 shows the briefing the builder or a fresh reader wrote, the diff, the cited lines or the recording. The person decides
-claim by claim, and the decisions and comments go back to the agent that built the change. **Ask** answers questions about
-the code and its history. Every Git action except Pull is for the person's own agent.
+claim by claim, and the decisions and comments go back to the agent that built the change. Questions about the code or
+its history, and every Git action except Pull, are for the person's own agent.
 
 ## Who holds what
 
@@ -19,7 +19,7 @@ the code and its history. Every Git action except Pull is for the person's own a
 - **A [visit](server/src/features/visits/store.ts) is one browser on one computer.** It belongs to the sign-in that
   opened it, so signing out, a new password, deleting the account or removing the computer ends it. Removing a computer
   closes it before it asks Cloudflare to delete the tunnel, so a failure there never leaves it open.
-- **Reviews stay on the computer.** Nothing copies one anywhere. Checking a claim, grouping changes and asking run the
+- **Reviews stay on the computer.** Nothing copies one anywhere. Checking a claim and grouping changes run the
   person's own Claude Code or Codex, which sends what it reads to its own service, and Settings says so.
 - **`porcelain link` opens the computer to its owner's signed-in browsers**, through a
   [tunnel the daemon runs](daemon/src/features/account/account.ts) with `cloudflared`. What comes through it meets the
@@ -102,13 +102,6 @@ the code and its history. Every Git action except Pull is for the person's own a
   decisions on claims.
 - **Find a file looks in the whole repository.** The changed files come first, then the ones this change doesn't touch,
   and either opens in the Proof.
-- **A conversation belongs to the project**, not to one review. Ask in a review and the project's button in the sidebar
-  open the same one. Each [question](contracts/src/conversations/schemas.ts) remembers the review and what was on the
-  screen. A question from a review reads that review's code, and one from the project reads the default branch. Lines the
-  open code doesn't have open as they were in the commit they were answered from. A new conversation leaves the earlier
-  ones in the database, and no screen lists them yet.
-- **Answers have to be quick.** A fresh agent that can only read gets [what Git finds first](daemon/src/features/conversations/clues.ts),
-  such as likely lines and commits, because each round of its own searching costs seconds. It runs on a fast model.
 - **Pull shows only when it would work**: origin has a commit this branch can move forward to. The
   [daemon](daemon/src/git/pull.ts) asks origin without fetching, when the page opens and when the person comes back to it.
 - **The briefing says who wrote it.** `explainer set --by reader` marks one from a fresh reader. An explainer saved
@@ -195,8 +188,7 @@ the code and its history. Every Git action except Pull is for the person's own a
   doesn't list, keeps each file in one group and shows the rest under Other changes. A big change reaches the agent as
   a [numbered list](daemon/src/features/repository/edits.ts) with a fixed limit, where files with the same edit share
   a number, and the agent answers with numbers.
-- An agent's verdict or answer counts only with lines Git confirms. An answer's [lines and commits](daemon/src/features/conversations/places.ts)
-  that Git doesn't find are dropped. Claims are checked by a new agent that can only read,
+- An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,
   never by the one that built the change.
 - Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn, and in
   [mobile/src/ui/code](mobile/src/ui/code). Bring no viewer with its own styles or shadow DOM.
@@ -209,6 +201,6 @@ the code and its history. Every Git action except Pull is for the person's own a
 - `codex queue` succeeds even when nothing woke the thread, so [deliver.ts](daemon/src/features/agents/deliver.ts)
   starts Codex's own daemon first and reads its warning. On Linux, Orca's command is `orca-ide`: `orca` is a screen reader.
 - The keychain may be waiting for the person's answer. Nothing the window needs to open may wait for it.
-- A database from before the single screen still holds a `file_layouts` table and `history` rows. Nothing reads them, and
-  a topic opens the same with or without them.
+- A database can hold a `file_layouts` table, `history` rows and `conversations` with their `questions`, from features
+  that are gone. Nothing reads them, and a topic opens the same with or without them.
 - `protocolVersion` changes only for a break. Add optional fields instead, because apps and daemons update apart.

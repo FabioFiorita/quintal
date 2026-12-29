@@ -19,7 +19,6 @@ import { CopyButton } from "@/ui/copy-button.tsx";
 import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { center } from "@/ui/reveal.ts";
-import { WithCode } from "@/ui/with-code.tsx";
 import { Composer } from "./composer.tsx";
 import { useDelivery } from "./use-comments.ts";
 import { useSeen } from "./use-seen.ts";
@@ -100,6 +99,18 @@ function Messages({ comment }: { comment: Comment }) {
         );
       })}
     </MessageGroup>
+  );
+}
+
+function WithCode({ text }: { text: string }) {
+  return text.split(/`([^`\n]+)`/).map((part, index) =>
+    index % 2 ? (
+      <code key={index} className="rounded-sm bg-muted px-1 font-mono text-[0.9em]">
+        {part}
+      </code>
+    ) : (
+      part
+    ),
   );
 }
 

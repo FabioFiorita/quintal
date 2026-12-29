@@ -22,7 +22,6 @@
   "dependencies": {
     "@quintal/api": "workspace:*",
     "@quintal/i18n": "workspace:*",
-    "@shadcn/react": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "shadcn": "catalog:",

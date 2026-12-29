@@ -75,32 +75,6 @@ export default {
   "archive.merged": "Mesclado",
   "archive.title": "Arquivados",
   "archive.undo": "Desfazer",
-  "ask.about": "Perguntar sobre {{project}}",
-  "ask.answeredFrom": "O código como estava no commit {{sha}}, quando isto foi respondido.",
-  "ask.back": "Voltar para as respostas",
-  "ask.conversation": "Perguntas e respostas",
-  "ask.example.file": "O que este arquivo faz?",
-  "ask.example.latest": "O que mudou por último?",
-  "ask.example.project": "O que este projeto faz?",
-  "ask.example.why": "Por que este arquivo mudou antes?",
-  "ask.gone": "Estas linhas não chegaram a um commit e mudaram depois.",
-  "ask.lookingAt": "Vendo {{what}}",
-  "ask.lookingAt.commit": "commit {{sha}}",
-  "ask.new": "Nova conversa",
-  "ask.opensHere": "Os arquivos e commits das respostas abrem aqui",
-  "ask.send": "Perguntar",
-  "ask.source": "Arquivo ou commit",
-  "ask.sources": "De onde vem a resposta",
-  "ask.start": "Pergunte sobre o código",
-  "ask.start.body":
-    "Um agente novo lê o código e o histórico e responde com as linhas e os commits que sustentam a resposta. Ele não pode mudar nada.",
-  "ask.timedOut": "A resposta demorou demais.",
-  "ask.title": "Perguntar",
-  "ask.toEnd": "Ir para a última resposta",
-  "ask.unavailable": "O Claude Code e o Codex não responderam.",
-  "ask.unbacked": "Nenhuma linha ou commit foi encontrado para sustentar esta resposta.",
-  "ask.working": "Lendo o código. Costuma levar de 10 a 20 segundos.",
-  "ask.write": "Pergunte sobre o código ou o histórico",
   "away.lost": "Veja se o computador está ligado e se o Porcelain está rodando nele.",
   "away.refused":
     "Este navegador não conseguiu abrir o computador. Volte aos seus computadores e abra de novo.",
@@ -324,7 +298,7 @@ export default {
     "O Porcelain não tem assinatura. Conferências e grupos contam no plano que você já tem do Claude Code ou do Codex.",
   "faq.leaves": "Meu código sai do meu computador?",
   "faq.leaves.answer":
-    "Para o Porcelain, não. Conferir uma afirmação, agrupar mudanças ou fazer uma pergunta usa o seu próprio Claude Code ou Codex, que envia o que lê para o serviço dele, como sempre faz. A política de privacidade explica os detalhes.",
+    "Para o Porcelain, não. Conferir uma afirmação ou agrupar mudanças usa o seu próprio Claude Code ou Codex, que envia o que lê para o serviço dele, como sempre faz. A política de privacidade explica os detalhes.",
   "faq.same": "O agente que escreveu o código confere a si mesmo?",
   "faq.same.answer":
     "Não. Cada conferência começa com um agente novo que só pode ler, e o Git confirma as linhas que ele cita.",
@@ -509,14 +483,13 @@ export default {
   "privacy.machine.1":
     "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não guarda cópia em nenhum outro lugar. Ele não tem estatísticas nem anúncios, e não me avisa que você o usa.",
   "privacy.machine.2":
-    "Conferir uma afirmação, agrupar mudanças ou fazer uma pergunta usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
+    "Conferir uma afirmação ou agrupar mudanças usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
   "privacy.machine.title": "O que fica no seu computador",
   "privacy.rights.1":
     "Tudo o que o Porcelain guarda está em uma pasta no seu computador, chamada .porcelain-v2. Apague a pasta e tudo some.",
   "privacy.site.1":
     "Ele não tem cookies nem estatísticas. Se você mudar a aparência da revisão de exemplo, o seu navegador se lembra, e isso nunca sai dele.",
   "privacy.site.title": "Este site",
-  "proof.answer": "De uma resposta",
   "proof.change": "Mudou em",
   "proof.change.claim": "Mudou pela afirmação",
   "proof.change.related": "Parte de",
@@ -587,7 +560,7 @@ export default {
   "settings.look.body": "Fica neste aparelho.",
   "settings.machine": "Máquina",
   "settings.machine.body":
-    "Seu código e suas revisões ficam nesta máquina. Conferir uma afirmação, agrupar mudanças ou fazer uma pergunta usa o Claude Code ou o Codex dela, que envia o código que lê para o serviço dele.",
+    "Seu código e suas revisões ficam nesta máquina. Conferir uma afirmação ou agrupar mudanças usa o Claude Code ou o Codex dela, que envia o código que lê para o serviço dele.",
   "settings.tool.missing": "Não instalado",
   "settings.tool.ready": "Conectado",
   "settings.tool.signedOut": "Sem conta",

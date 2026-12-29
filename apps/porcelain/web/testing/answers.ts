@@ -288,74 +288,7 @@ function groupsIn(prompt: string) {
   };
 }
 
-export const asked = {
-  slowBank: "What happens to the seat when the bank is slow?",
-  desks: "Where are the departures kept?",
-  unanswered: "How many people buy a ticket each day?",
-};
-
-const failedQuestions = new Set<string>();
-
-function answerTo(prompt: string) {
-  const question = /^The question: (.+)$/m.exec(prompt)?.[1] ?? "";
-  if (question === asked.unanswered && !failedQuestions.has(question)) {
-    failedQuestions.add(question);
-    return undefined;
-  }
-  const cite = (...place: Parameters<typeof lines>) => {
-    const { excerpt, ...cited } = lines(...place);
-    return { ...cited, firstLine: excerpt.split("\n")[0] ?? "" };
-  };
-  const commit = (subject: string, note: string) => {
-    const before = prompt.slice(0, prompt.indexOf(`\n${subject}\n`));
-    const [sha = ""] = before.slice(before.lastIndexOf("\n") + 1).split(" ");
-    return { sha, note };
-  };
-  if (question === asked.slowBank) {
-    return {
-      answer:
-        "The seat stays held for two more minutes while the payment is tried up to three times. If the bank still doesn't answer, the person is told to try again and keeps the seat.",
-      places: [
-        cite(
-          "src/checkout/checkout.ts",
-          "if (!(await keepSeatForPayment",
-          "  }",
-          "Holds the seat before the card is charged.",
-        ),
-        cite(
-          "src/payments/retry.ts",
-          "for (let attempt = 1",
-          "  }",
-          "Tries the payment up to three times.",
-        ),
-      ],
-      commits: [
-        commit(
-          "Hold the seat while the payment retries",
-          "Says that slow banks cost people their seats.",
-        ),
-      ],
-    };
-  }
-  if (question === asked.desks) {
-    return {
-      answer: "They are in one file, which every search reads.",
-      places: [
-        cite(
-          "src/search/departures.ts",
-          "export const departures",
-          "export const departures",
-          "The list itself.",
-        ),
-      ],
-      commits: [],
-    };
-  }
-  return { answer: "Nothing in the code or its history says that.", places: [], commits: [] };
-}
-
 function answerFor(prompt: string) {
-  if (prompt.startsWith("Answer a question")) return answerTo(prompt);
   if (prompt.startsWith("Group the files")) return groupsIn(prompt);
   return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
 }
