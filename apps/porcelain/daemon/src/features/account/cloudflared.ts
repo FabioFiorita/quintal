@@ -33,6 +33,7 @@ export const cloudflared = (dataDir: string): Tunnels => ({
       cwd: dataDir,
       env: {
         ...Object.fromEntries(kept.map((name) => [name, process.env[name]])),
+        NODE_ENV: "production",
         TUNNEL_TOKEN: tunnelToken,
       },
       stdio: "ignore",
