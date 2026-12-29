@@ -9,7 +9,7 @@ import { PullButton } from "./pull-button.tsx";
 
 export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetail }) {
   return (
-    <header className="flex h-13 shrink-0 items-center gap-1.5 border-b pr-3 pl-4 undocked:pl-3 wide:gap-2 titlebar-inset:undocked:pl-(--after-lights)">
+    <header className="flex h-13 shrink-0 items-center gap-1.5 border-b pr-3 pl-4 undocked:pl-3 wide:gap-2 titlebar-inset:undocked:pl-21">
       <SidebarButton />
       <p
         title={project.repoPath}

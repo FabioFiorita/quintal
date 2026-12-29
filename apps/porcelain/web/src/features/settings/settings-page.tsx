@@ -59,7 +59,7 @@ function SettingsFrame({ action, children }: { action: ReactNode; children: Reac
   const { t } = useLanguage();
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-13 shrink-0 items-center gap-2 pr-3 pl-4 undocked:pl-3 titlebar-inset:undocked:pl-(--after-lights)">
+      <header className="flex h-13 shrink-0 items-center gap-2 pr-3 pl-4 undocked:pl-3 titlebar-inset:undocked:pl-21">
         {action}
         <h1 className="text-base font-semibold">{t("view.settings")}</h1>
       </header>

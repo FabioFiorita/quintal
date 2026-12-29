@@ -3,6 +3,8 @@ import { useKept } from "@/ui/hooks/use-kept.ts";
 
 const everyProject = "all";
 
+export const useHasRail = () => (useProjects().data ?? []).length > 1;
+
 export function useChosenProject() {
   const projects = useProjects().data ?? [];
   const [kept, keep] = useKept("porcelain.sidebar.project", [
