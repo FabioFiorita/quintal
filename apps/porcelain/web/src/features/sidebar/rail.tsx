@@ -61,7 +61,7 @@ export function Rail({ onLeave }: { onLeave?: (() => void) | undefined }) {
                       aria-hidden="true"
                       className="grid size-5 shrink-0 place-items-center rounded-md bg-foreground/10 text-xs font-semibold uppercase"
                     >
-                      {[...name][0]}
+                      {name.charAt(0)}
                     </span>
                   </RailItem>
                 ))

@@ -157,11 +157,8 @@ function Part({ title, count, children }: { title: string; count: number; childr
   const { format } = useCounts();
   return (
     <section aria-label={title}>
-      <SidebarGroupLabel
-        render={<h3 />}
-        className="sticky top-0 z-10 justify-between rounded-none border-b bg-sidebar px-4 font-sans text-muted-foreground"
-      >
-        {title}
+      <SidebarGroupLabel className="sticky top-0 z-10 justify-between rounded-none border-b bg-sidebar px-4 text-muted-foreground">
+        <h3>{title}</h3>
         <span className="tabular-nums">{format(count)}</span>
       </SidebarGroupLabel>
       {children}
