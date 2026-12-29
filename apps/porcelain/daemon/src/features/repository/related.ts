@@ -328,10 +328,11 @@ async function group(context: DaemonContext, topicId: string, again: boolean): P
   const lines = await editedLines(range);
   const edits = editsOf(files, lines);
   const evidence = context.store.evidence.list(topicId);
+  const prompt = await promptFor(topic, range, edits, evidence);
   const [{ checkedBy, value, problem }, surprises] = await Promise.all([
     context.askChecker({
       root: range.workspace.root,
-      prompt: await promptFor(topic, range, edits, evidence),
+      prompt,
       schema: answerSchema,
     }),
     findSurprises(context, topic, range, files, lines),
