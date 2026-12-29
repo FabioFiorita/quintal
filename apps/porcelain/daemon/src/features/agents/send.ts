@@ -11,18 +11,18 @@ import {
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { workspaceOf } from "../../git/workspace.ts";
-import { markReceived, markSent } from "../comments/comments.ts";
+import { markReceived, markSent, standingComments } from "../comments/comments.ts";
 import { refreshHead } from "../topics/head.ts";
 import { reviewText, type Decided } from "./message.ts";
 
 function chosenToSend(
-  { store }: DaemonContext,
+  context: DaemonContext,
   topicId: string,
   { claimIds, commentIds }: Pick<SendToAgent, "claimIds" | "commentIds">,
 ) {
   const everything = claimIds === undefined && commentIds === undefined;
-  const claims = store.claims.list(topicId);
-  const comments = store.comments.list(topicId).filter(commentWaitsToBeSent);
+  const claims = context.store.claims.list(topicId);
+  const comments = standingComments(context, topicId).filter(commentWaitsToBeSent);
   return {
     claims: everything
       ? claims.filter(waitsToBeSent)
@@ -98,7 +98,7 @@ export async function checkReview(context: DaemonContext, topicId: string) {
     .list(topicId)
     .filter(waitsToBeSent)
     .filter(({ decision }) => decision.releasedAt !== undefined);
-  const comments = store.comments.list(topicId).filter(commentWaitsForAgent);
+  const comments = standingComments(context, topicId).filter(commentWaitsForAgent);
   if (claims.length === 0 && comments.length === 0) return "";
   const at = now();
   store.changeTopic(topicId, () => {

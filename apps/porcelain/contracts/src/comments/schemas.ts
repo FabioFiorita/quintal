@@ -74,7 +74,18 @@ export const commentSchema = z.object({
     .boolean()
     .optional()
     .describe("The agent answered, and the person hasn't had the answer on a screen yet."),
+  approves: commitShaSchema
+    .optional()
+    .describe(
+      "The person's yes to the whole change, as it was at this commit. Its first message says so, and the rest is the agent's answer and what follows.",
+    ),
   createdAt: timestampSchema,
+});
+
+export const approveSchema = z.object({
+  headSha: commitShaSchema.describe(
+    "The commit on the person's screen. An approval of any other than the latest is refused as change_moved.",
+  ),
 });
 
 export const addCommentSchema = z.object({
@@ -102,6 +113,7 @@ export const reviewTextSchema = z.object({
 export type CommentTarget = z.infer<typeof commentTargetSchema>;
 export type CommentMessage = z.infer<typeof commentMessageSchema>;
 export type Comment = z.infer<typeof commentSchema>;
+export type Approve = z.infer<typeof approveSchema>;
 export type AddComment = z.infer<typeof addCommentSchema>;
 export type ChangeComment = z.infer<typeof changeCommentSchema>;
 export type ReplyToComment = z.infer<typeof replyToCommentSchema>;

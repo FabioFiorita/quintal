@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   explainerSummarySchema,
+  isApproved,
+  type Comment,
   type ListedTopic,
   type SaveTopic,
   type Topic,
@@ -9,18 +11,28 @@ import {
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
-import { commentNews } from "../comments/comments.ts";
+import { commentNews, standingComments } from "../comments/comments.ts";
 import { wasMerged } from "./archive.ts";
 import { backToList, lastKnownHead } from "./head.ts";
 import { knownRange, reopened } from "./range.ts";
+
+const withApproval = (topic: Topic, comments: readonly Comment[]): Topic =>
+  topic.status === "open" && isApproved(comments, topic.headSha)
+    ? { ...topic, status: "approved" }
+    : topic;
 
 export function listedTopics(context: DaemonContext): ListedTopic[] {
   const { store } = context;
   return store.topics().map((topic) => {
     const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
     for (const { status } of store.claims.list(topic.id)) claims[status] += 1;
-    const news = commentNews(context, topic.id);
-    return { ...topic, claims, news, merged: wasMerged(context, topic.id) };
+    const comments = standingComments(context, topic.id);
+    return {
+      ...withApproval(topic, comments),
+      claims,
+      news: commentNews(context, topic.id, comments),
+      merged: wasMerged(context, topic.id),
+    };
   });
 }
 
@@ -84,14 +96,16 @@ export async function saveTopic(
 export async function topicDetail(context: DaemonContext, topicId: string): Promise<TopicDetail> {
   const { store } = context;
   const topic = await lastKnownHead(context, topicId);
+  const comments = standingComments(context, topicId);
   return {
-    topic,
+    topic: withApproval(topic, comments),
     project: store.project(topic.projectId),
     explainers: store.explainers
       .list(topicId)
       .map((explainer) => explainerSummarySchema.parse(explainer)),
     claims: store.claims.list(topicId),
     evidence: store.evidence.list(topicId),
-    comments: store.comments.list(topicId),
+    comments,
+    merged: wasMerged(context, topicId),
   };
 }

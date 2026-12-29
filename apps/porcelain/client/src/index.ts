@@ -25,6 +25,7 @@ export {
   placeOfComment,
   type SideLines,
 } from "./review/comments.ts";
+export { type Approval, useApproval } from "./review/approval.ts";
 export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";

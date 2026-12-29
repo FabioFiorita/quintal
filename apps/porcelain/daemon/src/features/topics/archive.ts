@@ -7,6 +7,7 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { createScheduler } from "../../scheduler.ts";
+import { standingComments } from "../comments/comments.ts";
 import { changesOf } from "../repository/repository.ts";
 import { lastKnownHead } from "./head.ts";
 import { knownRange } from "./range.ts";
@@ -23,18 +24,18 @@ export function setArchived(context: DaemonContext, topicId: string, archived: b
   }));
 }
 
-function waitsForPerson({ store }: DaemonContext, topicId: string) {
+function waitsForPerson(context: DaemonContext, topicId: string) {
   return (
-    store.claims
+    context.store.claims
       .list(topicId)
       .some(
         (claim) =>
           (claim.status === "doubt" && !stillStands(claim)) ||
           (waitsToBeSent(claim) && claim.decision.choice !== "approve"),
       ) ||
-    store.comments
-      .list(topicId)
-      .some((comment) => comment.unseen === true || commentWaitsToBeSent(comment))
+    standingComments(context, topicId).some(
+      (comment) => comment.unseen === true || commentWaitsToBeSent(comment),
+    )
   );
 }
 

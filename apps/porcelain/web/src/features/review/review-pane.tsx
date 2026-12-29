@@ -7,10 +7,12 @@ import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
 import { Notice, Quiet } from "@/ui/notice.tsx";
+import { ApprovalBar } from "./approval-bar.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { Story } from "./story.tsx";
@@ -66,6 +68,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         </div>
       </div>
       <ClaimsBar detail={detail} desk={desk} />
+      {detail.topic.id === sampleTopicId ? null : <ApprovalBar detail={detail} />}
     </div>
   );
 }

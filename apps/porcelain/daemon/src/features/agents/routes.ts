@@ -1,5 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
+  approveSchema,
+  commentSchema,
   deliveriesSchema,
   deliverySchema,
   reviewTextSchema,
@@ -7,6 +9,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
+import { approveChange } from "./approve.ts";
 import { checkReview, deliveriesOf, sendToAgent } from "./send.ts";
 
 const send = createRoute({
@@ -17,6 +20,21 @@ const send = createRoute({
   request: { params: topicParams, body: jsonBody(sendToAgentSchema) },
   responses: {
     ...answer("The message and whether the agent took it", deliverySchema),
+    ...errors(400, 401, 404, 409),
+  },
+});
+
+const approve = createRoute({
+  method: "put",
+  path: "/topics/{topicId}/approval",
+  description:
+    "The person's yes to the whole change. It goes to the topic's agent with every decision and comment that isn't sent yet, and once for each commit: asking again only sends one that didn't arrive.",
+  request: { params: topicParams, body: jsonBody(approveSchema) },
+  responses: {
+    ...answer(
+      "The approval, as a comment on the whole change. Its first message has receivedAt once the agent got it.",
+      commentSchema,
+    ),
     ...errors(400, 401, 404, 409),
   },
 });
@@ -44,6 +62,10 @@ export const agentRoutes = daemonRoutes()
   .openapi(send, async (context) => {
     const { topicId } = context.req.valid("param");
     return context.json(await sendToAgent(context.env, topicId, context.req.valid("json")), 200);
+  })
+  .openapi(approve, async (context) => {
+    const { topicId } = context.req.valid("param");
+    return context.json(await approveChange(context.env, topicId, context.req.valid("json")), 200);
   })
   .openapi(check, async (context) => {
     const { topicId } = context.req.valid("param");

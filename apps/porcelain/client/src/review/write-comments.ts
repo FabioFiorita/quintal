@@ -1,7 +1,9 @@
-import type { ChangedFile, Comment } from "@porcelain/contracts";
+import { type ChangedFile, type Comment, hasArrived } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import {
+  useApprove,
   useCommentsBeingSent,
+  useIsApproving,
   useSendComment,
   useWriteComment,
   type WrittenComment,
@@ -43,12 +45,22 @@ export function useWriting(topicId: string) {
 }
 
 export function useDelivery(t: Translate, comment: Comment) {
-  const { topicId } = comment;
+  const { id, topicId, approves } = comment;
   const topic = useTopic(topicId).data?.topic;
   const { data: deliveries } = useDeliveries(topicId);
   const beingSent = useCommentsBeingSent(topicId);
   const send = useSendComment(topicId);
+  const approve = useApprove(topicId);
+  const isApproving = useIsApproving(topicId);
   if (!topic || !deliveries) return undefined;
-  const delivery = commentDelivery(t, topic, comment, deliveries, beingSent.has(comment.id));
-  return delivery && { ...delivery, error: send.error, send: () => send.mutate(comment.id) };
+  const approved = hasArrived(comment) ? undefined : approves;
+  const isBeingSent = beingSent.has(id) || (approved !== undefined && isApproving);
+  const delivery = commentDelivery(t, topic, comment, deliveries, isBeingSent);
+  return (
+    delivery && {
+      ...delivery,
+      error: approved === undefined ? send.error : approve.error,
+      send: () => (approved === undefined ? send.mutate(id) : approve.mutate(approved)),
+    }
+  );
 }

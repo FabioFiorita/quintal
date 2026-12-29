@@ -44,6 +44,14 @@ browser ── one-use code ──▶ Cloudflare Tunnel ──▶ door ──▶
 - **The account server decides who enters.** Whoever controls that Worker, its database or the Cloudflare account can
   open a visit. The daemon's token doesn't help them, and neither does the database alone.
 - **The Worker's Cloudflare token can change the domain's DNS.** It is limited to that domain and to tunnels.
+- **The list of owners holds emails, and nobody proves that an email is theirs**, because this server sends none. Someone
+  who registers an owner's email first could link their own computer, never open the owner's. So the owner signs up
+  before the email goes on the list. Require a confirmed email before anyone else gets an account.
+- **Another site under the same domain could replace the sign-in cookie**, because the shared sign-in uses `__Secure-`,
+  not `__Host-`. The person would then be in somebody else's account, with none of their own computers. The approval page
+  and the command line both name the account. The cookie that opens a computer is `__Host-` and can't be replaced.
+- **Approving a stranger's link gives that stranger a name on the owner's domain** and the owner's email, but no way into
+  the owner's computers. The approval page says to continue only after running the command.
 - **Videos never pass**, so nobody watches one from away. A page that embeds one as text inside itself still shows it.
 
 ## Seeing it work
