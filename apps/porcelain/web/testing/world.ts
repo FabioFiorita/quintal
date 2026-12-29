@@ -9,7 +9,8 @@ import {
   topicDetailSchema,
   topicSchema,
 } from "@porcelain/contracts";
-import { startDaemon } from "@porcelain/daemon/start";
+import { startDaemon, type Replacements } from "@porcelain/daemon/start";
+import { webPage } from "@porcelain/daemon/web-page";
 import type { StartingPoint } from "@quintal/api/client/local";
 import {
   agents,
@@ -44,6 +45,8 @@ import {
 } from "./harbor.ts";
 import { flatCommits, folderCommits } from "./screens.ts";
 import { startingPoints, type Ready } from "./starting-points.ts";
+
+export const pagesIn = (folder: string) => (request: Request) => webPage(request, folder);
 
 const file = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 const media = (name: string) => file(`media/${name}`);
@@ -155,15 +158,17 @@ export async function startWorld({
   folder,
   port,
   fresh,
+  tunnels,
 }: {
   folder: string;
   port: string;
   fresh?: boolean;
+  tunnels?: Replacements["tunnels"];
 }) {
   const topicIds = new Map<string, string>();
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    { ...agents, page: startPage, machine: { name: "Studio" } },
+    { ...agents, page: startPage, machine: { name: "Studio" }, ...(tunnels && { tunnels }) },
   );
 
   async function startPage(request: Request) {

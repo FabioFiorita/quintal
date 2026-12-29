@@ -1,19 +1,22 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DesktopBridge, LocalDaemon } from "@porcelain/contracts";
+import { person, startAway } from "@porcelain/server/testing/away";
 import { projectSchema, topicSchema } from "@porcelain/contracts";
-import { startDaemon } from "@porcelain/daemon/start";
+import { startDaemon, type Replacements } from "@porcelain/daemon/start";
+import { webPage } from "@porcelain/daemon/web-page";
 import { temporaryFolder, testRepository } from "@porcelain/daemon/testing";
 import type { Page } from "playwright";
-import { expect, inject, onTestFinished, test } from "vitest";
+import { expect, inject, onTestFinished, test, vi } from "vitest";
 import { handOverLink, launchDesktop } from "./launch.ts";
 
+type LaunchOptions = Pick<NonNullable<Parameters<typeof launchDesktop>[2]>, "env" | "flags">;
 type DesktopWindow = typeof globalThis & { porcelainDesktop: DesktopBridge };
 
-async function studio() {
+async function studio(tunnels?: Replacements["tunnels"]) {
   const { url, token, stop } = await startDaemon(
     { host: "127.0.0.1", port: "0", dataDir: temporaryFolder() },
-    { machine: { name: "Studio" } },
+    { machine: { name: "Studio" }, ...(tunnels && { tunnels }) },
   );
   onTestFinished(stop);
   const send = async (path: string, method: string, body: unknown) => {
@@ -30,9 +33,9 @@ async function studio() {
   return { url, token, topicId };
 }
 
-async function openApp(profile = temporaryFolder()) {
+async function openApp(profile = temporaryFolder(), at: LaunchOptions = {}) {
   const mode = inject("electronSandboxMode");
-  const desktop = await launchDesktop(inject("desktopApp"), mode, { profile });
+  const desktop = await launchDesktop(inject("desktopApp"), mode, { profile, ...at });
   onTestFinished(() => desktop.close());
   const page = await desktop.firstWindow();
   page.setDefaultTimeout(10_000);
@@ -51,6 +54,7 @@ test("connects to a machine without its token ever reaching the page", async () 
   const remote = await studio();
   const { page, profile } = await openApp();
   await go(page, `/topics/${remote.topicId}/review?briefing=open&proof=open`);
+  await page.getByRole("button", { name: "Use a link or token" }).click();
   const token = page.getByRole("textbox", { name: "Link or token" });
   await token.fill("not-the-token");
   await page.getByRole("button", { name: "Connect" }).click();
@@ -146,4 +150,61 @@ test("runs this computer's daemon only while the app is open", async () => {
   await again.page.getByRole("radio", { name: /^Off/ }).click();
   await again.page.getByRole("link", { name: "Back" }).waitFor();
   expect(await run(again.page, "off")).toEqual({ mode: "off", state: "stopped", address: null });
+});
+
+async function awayStudio() {
+  const app = inject("desktopApp");
+  const away = await startAway({
+    folder: temporaryFolder(),
+    pages: (request) => webPage(request, join(app, "../account")),
+  });
+  onTestFinished(() => away.stop());
+  vi.stubEnv("PORCELAIN_ACCOUNT_URL", away.origin);
+  vi.stubEnv("PORCELAIN_WEB_DIR", join(app, "renderer"));
+  onTestFinished(() => void vi.unstubAllEnvs());
+  const { topicId, ...daemon } = await studio(away.tunnels);
+  const at = { env: { PORCELAIN_ACCOUNT_URL: away.origin }, flags: away.chromiumArguments };
+  return { away, at, topicId, computer: await away.link(daemon) };
+}
+
+test("signs in once, opens the only computer and comes back to it", async () => {
+  const { away, at, topicId, computer } = await awayStudio();
+  const { desktop, page, profile } = await openApp(undefined, at);
+  const bridges = () => page.evaluate(() => "porcelainDesktop" in window);
+  await go(page, `/topics/${topicId}/review`);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("textbox", { name: "Email" }).fill(person.email);
+  await page.getByLabel("Password", { exact: true }).fill(person.password);
+  expect(page.url()).toContain(away.origin);
+  expect(await bridges()).toBe(false);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(`${computer.address}/**`);
+  await page.getByText("Hold a seat").first().waitFor();
+  expect(await bridges()).toBe(false);
+  await page.evaluate(() => {
+    location.assign("https://porcelain-other.example.com/");
+    window.open("https://outside.invalid/new");
+  });
+  await expect
+    .poll(() => readFileSync(join(profile, "opened-in-browser.txt"), "utf8"))
+    .toBe("https://outside.invalid/new\nhttps://porcelain-other.example.com/\n");
+  expect(page.url()).toContain(computer.address);
+  await desktop.close();
+
+  const again = await openApp(profile, at);
+  await again.page.waitForURL(`${computer.address}/**`);
+  await again.page.getByText("Hold a seat").first().waitFor();
+
+  await away.endVisits();
+  await again.page.goto(`${computer.address}/topics/${topicId}/review?proof=open`);
+  await again.page.frameLocator("iframe").getByRole("heading", { name: "Seats" }).waitFor();
+  expect(again.page.url()).toContain(`${computer.address}/topics/${topicId}/review`);
+
+  computer.turn("off");
+  await again.page.reload();
+  await again.page.getByRole("heading", { name: "Your machine isn't answering" }).waitFor();
+  await again.page.getByRole("button", { name: "Try again" }).click();
+  await again.page.getByRole("heading", { name: "Waiting for Studio" }).waitFor();
+  computer.turn("on");
+  await again.page.getByText("Hold a seat").first().waitFor();
 });

@@ -1205,6 +1205,9 @@ importers:
       '@porcelain/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@porcelain/server':
+        specifier: workspace:*
+        version: link:../server
       '@porcelain/web':
         specifier: workspace:*
         version: link:../web
@@ -1219,7 +1222,7 @@ importers:
         version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: 'catalog:'
-        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
+        version: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
@@ -1721,7 +1724,7 @@ importers:
         version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: 'catalog:'
-        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
+        version: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       electron-updater:
         specifier: 'catalog:'
         version: 6.8.12(supports-color@10.2.2)
@@ -19002,7 +19005,7 @@ snapshots:
       - dmg-builder
       - supports-color
 
-  electron-builder@26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2):
+  electron-builder@26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2):
     dependencies:
       app-builder-lib: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       builder-util: 26.16.0(supports-color@10.2.2)
@@ -19015,6 +19018,7 @@ snapshots:
       simple-update-notifier: 2.0.0
       yargs: 17.7.3
     transitivePeerDependencies:
+      - dmg-builder
       - electron-builder-squirrel-windows
       - supports-color
 

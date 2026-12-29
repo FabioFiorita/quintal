@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/ui/logo.tsx";
+import { WindowStrip } from "@/ui/window-strip.tsx";
 
 export function Frame({
   title,
@@ -11,7 +12,8 @@ export function Frame({
   children?: ReactNode;
 }) {
   return (
-    <main className="flex h-dvh overflow-y-auto overscroll-contain bg-background px-4 py-8">
+    <main className="flex h-dvh overflow-y-auto overscroll-contain bg-background px-4 py-8 titlebar-inset:pt-12">
+      <WindowStrip />
       <div className="m-auto flex w-full max-w-md flex-col gap-5">
         <Logo className="size-10" />
         <div>

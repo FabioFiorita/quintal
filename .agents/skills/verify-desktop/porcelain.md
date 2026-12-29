@@ -18,6 +18,13 @@ v screenshot "$e/settings.png"
 
 `inspect` also shows the connection and the state of this computer's daemon.
 
+## Signed in to an account
+
+`start --server` also runs an account server, with the made-up machine linked to it through a stand-in for
+Cloudflare. Press Sign in and use `ana@example.com` with the password `correct horse battery`. The window then
+leaves `porcelain-v2://app` for the account's page and the computer's own address, where `open` can't lead and
+`inspect` shows no connection. `kill -USR1` on the server's process turns the computer off, and `-USR2` on.
+
 ## This computer's daemon
 
 Settings has three modes. In a development run the daemon's folder is inside the run's own profile and it
@@ -42,7 +49,7 @@ changes with every build, so the Keychain asks again after an update. Before rep
 item with `security delete-generic-password -s 'Porcelain 2 Safe Storage'`, but only when nobody uses the app
 there.
 
-- The Keychain keeps the machine's token, and asks once.
+- The Keychain keeps the machine's token and the key to the sign-in cookies, and asks once.
 - **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
 - `porcelain-v2://topics/<id>` opens the topic, with the app open or closed.

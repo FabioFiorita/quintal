@@ -93,9 +93,11 @@ export default {
   "archive.merged": "Merged",
   "archive.title": "Archived",
   "archive.undo": "Undo",
+  "away.failed":
+    "Check your internet, that the computer is on and that Porcelain is running there.",
   "away.lost": "Check that the computer is on and that Porcelain is running there.",
   "away.refused":
-    "This browser couldn't open the computer. Go back to your computers and open it again.",
+    "This device couldn't open the computer. Go back to your computers and open it again.",
   "away.refused.title": "The computer didn't open",
   "branch.body":
     "This page shows the last commit of {{branch}}. Switch the worktree back to it to check claims or group changes.",
@@ -491,8 +493,10 @@ export default {
   "pair.refused": "The machine didn't accept this token. Copy the newest one and try again.",
   "pair.run": "Run this on the machine with your code",
   "pair.run.where": "Run it from the quintal folder, where Porcelain's code is.",
+  "pair.signIn": "Sign in, and the reviews on your computer open here.",
   "pair.title": "Connect to your machine",
   "pair.token": "Link or token",
+  "pair.typed": "Use a link or token",
   "phone.connect.where":
     "On the machine with your code, Porcelain's phone command shows a code to scan, and its token command shows a link to paste.",
   "phone.decided": "{{done}} of {{total}} decided",
