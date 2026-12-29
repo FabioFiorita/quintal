@@ -1,6 +1,7 @@
 import { describeGroup, type FileGroup } from "@porcelain/client";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Glyph, Tray, View, Words } from "../../ui/index.ts";
+import { Button, Icon, Rows, Text } from "../../ui/index.ts";
 import { GroupMarks } from "./group-marks.tsx";
 import { GroupPart } from "./group-part.tsx";
 import type { Review } from "./use-review.ts";
@@ -10,33 +11,24 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
   const { t } = language;
   const { title, summary, state, parts, done } = describeGroup(language, group);
   return (
-    <Tray done={done}>
-      <View layout="top" gap="small" pad="head">
-        <View fill gap="tight">
-          <Words
-            size={review.byChange ? "regular" : "tiny"}
-            face={review.byChange ? "heading" : "mono"}
-            tone={done ? "quiet" : "text"}
-            heading
-          >
-            {title}
-          </Words>
-          {summary ? (
-            <Words size="small" tone="quiet">
-              {summary}
-            </Words>
-          ) : null}
-          <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
+    <View className="gap-2">
+      <View className="gap-1 px-3">
+        <View className="flex-row items-center gap-2">
+          <View className="flex-1">
+            <Text variant={review.byChange ? "heading" : "section"}>{title}</Text>
+          </View>
+          {done ? <Icon name="check" size={18} color="accent-celadon-ink" /> : null}
         </View>
-        {done ? <Glyph name="check" size={18} tone="celadon" /> : null}
+        {summary ? <Text variant="quiet">{summary}</Text> : null}
+        <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
       </View>
-      {parts.map((part) => (
-        <GroupPart key={part.key} part={part} review={review} />
-      ))}
-      <View layout="ends" gap="small" pad="head">
-        <Words size="tiny" tone="quiet">
-          {state}
-        </Words>
+      <Rows>
+        {parts.map((part) => (
+          <GroupPart key={part.key} part={part} review={review} />
+        ))}
+      </Rows>
+      <View className="flex-row flex-wrap items-center justify-between gap-2 pl-3">
+        <Text variant="quiet">{state}</Text>
         <Button
           kind="secondary"
           size="compact"
@@ -44,6 +36,6 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
           onPress={() => (done ? review.mark(group.every, false) : review.finish(group))}
         />
       </View>
-    </Tray>
+    </View>
   );
 }

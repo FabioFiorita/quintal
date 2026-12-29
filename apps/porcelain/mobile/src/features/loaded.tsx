@@ -1,9 +1,9 @@
 import { failureWords, refusedWith } from "@porcelain/client";
 import type { UseQueryResult } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../language.ts";
-import { NotLoaded, Text } from "../ui/index.ts";
+import { EmptyState, NotLoaded, Text } from "../ui/index.ts";
 import { ConnectAgain } from "./settings/disconnect.tsx";
 
 export function Loaded<Data>({
@@ -38,6 +38,14 @@ export function Failure({ error }: { error: unknown }) {
           {detail}
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+export function NothingHere(shown: ComponentProps<typeof EmptyState>) {
+  return (
+    <View className="flex-1 px-4 pt-3">
+      <EmptyState {...shown} />
     </View>
   );
 }

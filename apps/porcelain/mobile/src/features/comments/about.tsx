@@ -2,16 +2,17 @@ import { evidenceMedia, lineWords, type LinesTarget, useMedia } from "@porcelain
 import type { CommentTarget, Evidence, TopicDetail } from "@porcelain/contracts";
 import { clock } from "@porcelain/contracts/rules";
 import type { ReactNode } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   Card,
-  Glyph,
+  Icon,
   Picture,
   QuotedCode,
   SpotPicture,
   StatusMark,
-  View,
-  Words,
+  StatusText,
+  Text,
 } from "../../ui/index.ts";
 
 export function About({
@@ -36,28 +37,26 @@ export function About({
     if (!claim) return null;
     return (
       <Place onShow={onShow} mark={<StatusMark mark={claim.status} size={20} />}>
-        <Words size="small" face="strong">
-          {claim.title}
-        </Words>
+        <Text variant="label">{claim.title}</Text>
       </Place>
     );
   }
   if (target.on === "brief") {
     return (
-      <Place onShow={onShow} mark={<Glyph name="book" tone="quiet" />}>
-        <Words size="small" tone="quiet" lines={5}>
+      <Place onShow={onShow} mark={<Icon name="book" tone="quiet" />}>
+        <Text variant="quiet" lines={5}>
           {t("comment.about.words", { words: target.quote })}
-        </Words>
+        </Text>
       </Place>
     );
   }
   const { path, commit } = target;
   return (
-    <Place onShow={onShow} mark={<Glyph name={path ? "file" : "branch"} tone="quiet" />}>
-      <Words size="small" face={path ? "mono" : "strong"} lines={2} cut="head">
+    <Place onShow={onShow} mark={<Icon name={path ? "file" : "branch"} tone="quiet" />}>
+      <Text lines={2} cut="head">
         {path ??
           (commit ? t("comment.about.commit", { sha: commit.slice(0, 9) }) : t("whole.title"))}
-      </Words>
+      </Text>
     </Place>
   );
 }
@@ -72,10 +71,12 @@ function Place({
   children: ReactNode;
 }) {
   return (
-    <Card look="chosen" row {...(onShow ? { onPress: onShow } : {})}>
-      {mark}
-      <View fill>{children}</View>
-      {onShow ? <Glyph name="next" tone="quiet" /> : null}
+    <Card {...(onShow ? { onPress: onShow } : {})}>
+      <View className="flex-row items-center gap-3">
+        {mark}
+        <View className="flex-1">{children}</View>
+        {onShow ? <Icon name="next" tone="quiet" /> : null}
+      </View>
     </Card>
   );
 }
@@ -91,14 +92,12 @@ function Lines({
 }) {
   const { t } = useLanguage();
   return (
-    <View gap="small">
-      <Place onShow={onShow} mark={<Glyph name="file" tone="quiet" />}>
-        <Words size="tiny" face="mono" lines={1} cut="head">
+    <View className="gap-2">
+      <Place onShow={onShow} mark={<Icon name="file" tone="quiet" />}>
+        <Text variant="code" lines={1} cut="head">
           {target.path}
-        </Words>
-        <Words size="tiny" tone="quiet">
-          {lineWords(t, target)}
-        </Words>
+        </Text>
+        <Text variant="quiet">{lineWords(t, target)}</Text>
       </Place>
       {changed}
       {target.excerpt ? <QuotedCode code={target.excerpt} /> : null}
@@ -132,34 +131,30 @@ function Shown({
         ? t("comment.about.spot", { side: name })
         : t("comment.wholePicture");
   const mark = item.metric ? (
-    <Glyph name="timer" tone="quiet" />
+    <Icon name="timer" tone="quiet" />
   ) : isVideo ? (
-    <Glyph name="play" boxed />
+    <View className="size-14 items-center justify-center rounded-lg border border-border bg-muted">
+      <Icon name="play" tone="quiet" />
+    </View>
   ) : point ? (
-    <Glyph name="picture" tone="quiet" />
+    <Icon name="image" tone="quiet" />
   ) : (
     <Picture src={src} />
   );
   const place = (
     <Place onShow={onShow} mark={mark}>
-      <Words size="small" face="strong" lines={2}>
+      <Text variant="label" lines={2}>
         {item.title}
-      </Words>
-      {words ? (
-        <Words size="tiny" tone="quiet">
-          {words}
-        </Words>
-      ) : null}
+      </Text>
+      {words ? <Text variant="quiet">{words}</Text> : null}
       {seconds !== undefined && onShow ? (
-        <Words size="tiny" tone="celadon" face="strong">
-          {t("comment.playFrom")}
-        </Words>
+        <StatusText tone="celadon">{t("comment.playFrom")}</StatusText>
       ) : null}
     </Place>
   );
   if (!point || !src) return place;
   return (
-    <View gap="small">
+    <View className="gap-2">
       {place}
       <SpotPicture
         src={src}

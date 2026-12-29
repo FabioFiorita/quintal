@@ -2,7 +2,8 @@ import { CameraView, useCameraPermissions } from "expo-camera";
 import type { ReactNode } from "react";
 import { Linking, View } from "react-native";
 import { withUniwind } from "uniwind";
-import { BottomRoom } from "./room.tsx";
+import { HomeIndicatorRoom } from "@quintal/ui/mobile";
+import { BelowHeader } from "./below-header.tsx";
 
 const Camera = withUniwind(CameraView);
 
@@ -26,8 +27,8 @@ export function Scanner({
   children: ReactNode;
 }) {
   return (
-    <View className="flex-1 bg-background">
-      <View className="mx-4 mt-2 flex-1 overflow-hidden rounded-2xl border border-border bg-sunk">
+    <BelowHeader>
+      <View className="mx-4 mt-2 flex-1 overflow-hidden rounded-2xl border border-border bg-muted">
         <Camera
           accessibilityLabel={label}
           facing="back"
@@ -37,7 +38,7 @@ export function Scanner({
         />
       </View>
       <View className="min-h-28 justify-center gap-3 px-6 py-4">{children}</View>
-      <BottomRoom />
-    </View>
+      <HomeIndicatorRoom />
+    </BelowHeader>
   );
 }

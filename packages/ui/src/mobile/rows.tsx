@@ -30,6 +30,7 @@ export function Row({
   label,
   value,
   checked,
+  selected,
   disabled = false,
   loading,
   spinner = "accent-muted-foreground",
@@ -40,22 +41,24 @@ export function Row({
   label?: string;
   value?: string;
   checked?: boolean;
+  selected?: boolean;
   disabled?: boolean;
   loading?: boolean;
   spinner?: string;
 }) {
-  if (!onPress && !onLongPress) return <View className={rowClass}>{children}</View>;
+  const ground = selected ? "bg-selected/15 dark:bg-selected/25" : "";
+  if (!onPress && !onLongPress) return <View className={`${rowClass} ${ground}`}>{children}</View>;
   const press = pressState({ loading: loading === true, disabled });
   return (
     <Pressable
       accessibilityRole={checked === undefined ? "button" : "checkbox"}
       accessibilityLabel={label}
       accessibilityValue={value === undefined ? undefined : { text: value }}
-      accessibilityState={{ ...press.accessibilityState, checked }}
+      accessibilityState={{ ...press.accessibilityState, checked, selected }}
       disabled={press.disabled}
       onPress={onPress}
       onLongPress={onLongPress}
-      className={`${rowClass} active:bg-muted ${press.dimmed}`}
+      className={`${rowClass} ${ground || "active:bg-muted"} ${press.dimmed}`}
     >
       {children}
       {loading === undefined ? null : (

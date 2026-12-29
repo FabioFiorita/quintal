@@ -1,8 +1,9 @@
 import type { Verdict } from "@porcelain/client";
 import { type Claim, isOutdated, stillStands, waitsForCheck } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Even, Note, View, Words } from "../../ui/index.ts";
+import { Button, Even, Notice, Text } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { RejectSheet } from "./reject-sheet.tsx";
 
@@ -38,7 +39,7 @@ export function DecisionActions({
   const lead = waits ? "check" : status === "proven" ? "approve" : "reject";
   const kindOf = (action: typeof lead) => (lead === action ? "primary" : "secondary");
   return (
-    <View gap="regular">
+    <View className="gap-3">
       {status === "stale" ? <Reason>{t("claim.moved")}</Reason> : null}
       {isOutdated(claim) ? <Reason>{t("decision.outdated")}</Reason> : null}
       {waits ? (
@@ -80,9 +81,9 @@ export function DecisionActions({
 
 function Reason({ children }: { children: string }) {
   return (
-    <Note>
-      <Words size="small">{children}</Words>
-    </Note>
+    <Notice>
+      <Text>{children}</Text>
+    </Notice>
   );
 }
 
@@ -100,17 +101,15 @@ function Decided({
   const { t } = useLanguage();
   const dates = useDates();
   return (
-    <View gap="regular">
-      <View gap="tight">
-        <Words size="small" face="strong">
-          {t(`decision.${choice}`)}
-        </Words>
-        {note ? <Words size="small">{note}</Words> : null}
-        <Words size="tiny" tone="quiet">
+    <View className="gap-3">
+      <View className="gap-1">
+        <Text variant="label">{t(`decision.${choice}`)}</Text>
+        {note ? <Text>{note}</Text> : null}
+        <Text variant="quiet">
           {sentToAgentAt
             ? t("decision.sent", { when: dates.moment(sentToAgentAt) })
             : t("decision.notSent")}
-        </Words>
+        </Text>
       </View>
       <Even>
         <Button

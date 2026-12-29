@@ -1,13 +1,11 @@
 import { clock, type MediaSide } from "@porcelain/contracts/rules";
-import { Button, useThemeColors, useWhenReady } from "@quintal/ui/mobile";
+import { Button, IconButton, Pill, Text, useThemeColors, useWhenReady } from "@quintal/ui/mobile";
 import { useRef, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { View } from "react-native";
 import { WebView } from "react-native-webview";
 import { ScopedVariables, withUniwind } from "uniwind";
-import { IconPress } from "./icon-press.tsx";
 import { orderScript, playerPage, type PlayerOrder, type PlayerState } from "./player-page.ts";
 import { Scrubber } from "./scrubber.tsx";
-import { Words } from "./words.tsx";
 
 const Stage = withUniwind(WebView, { style: { fromClassName: "className" } });
 
@@ -50,8 +48,8 @@ export function Player({
   const stage = useRef<WebView>(null);
   const [state, setState] = useState(waiting);
   const [rate, setRate] = useState(1);
-  const [sunk] = useThemeColors(["--color-sunk"]);
-  const [html] = useState(() => playerPage(recordings, shown, sunk ?? "transparent"));
+  const [muted] = useThemeColors(["--color-muted"]);
+  const [html] = useState(() => playerPage(recordings, shown, muted ?? "transparent"));
   const order = (given: PlayerOrder) => stage.current?.injectJavaScript(orderScript(given));
   useWhenReady(shown, (side) => order({ show: side }));
   const { time, length, playing, ratio, failed } = state;
@@ -62,7 +60,7 @@ export function Player({
   return (
     <View className="gap-1">
       <ScopedVariables variables={{ "--ratio": ratio || 16 / 10 }}>
-        <View className="max-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-sunk aspect-[var(--ratio)]">
+        <View className="max-h-[460px] w-full overflow-hidden rounded-xl border border-border bg-muted aspect-[var(--ratio)]">
           <Stage
             ref={stage}
             source={{ html, baseUrl: address }}
@@ -74,21 +72,19 @@ export function Player({
             setSupportMultipleWindows={false}
             onMessage={({ nativeEvent }) => setState(JSON.parse(nativeEvent.data) as PlayerState)}
             onLoadEnd={() => order({ show: shown })}
-            className="flex-1 bg-sunk"
+            className="flex-1 bg-muted"
           />
           {failed.includes(shown) ? (
-            <View className="absolute inset-0 items-center justify-center gap-3 bg-sunk px-6">
-              <Words size="small" center>
-                {words.failed}
-              </Words>
+            <View className="absolute inset-0 items-center justify-center gap-3 bg-muted px-6">
+              <Text center>{words.failed}</Text>
               <Button kind="secondary" size="compact" label={words.retry} onPress={onRetry} />
             </View>
           ) : null}
         </View>
       </ScopedVariables>
       <View className="flex-row items-center gap-2">
-        <IconPress
-          glyph={playing ? "pause" : "play"}
+        <IconButton
+          icon={playing ? "pause" : "play"}
           label={playing ? words.pause : words.play}
           disabled={length === 0}
           onPress={() => order({ play: !playing })}
@@ -100,23 +96,16 @@ export function Player({
           text={`${clock(time)} / ${clock(length)}`}
           onChange={(to) => order({ seek: to })}
         />
-        <Words size="tiny" tone="quiet" even>
-          {`${clock(time)} / ${clock(length)}`}
-        </Words>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={words.speed}
-          accessibilityValue={{ text: `${rate}×` }}
-          hitSlop={8}
+        <Text variant="quiet">{`${clock(time)} / ${clock(length)}`}</Text>
+        <Pill
+          label={`${rate}×`}
+          accessibilityLabel={`${words.speed}: ${rate}×`}
           onPress={() => {
             const next = rate === 1 ? 2 : 1;
             setRate(next);
             order({ rate: next });
           }}
-          className="min-h-9 min-w-10 items-center justify-center rounded-lg bg-pick px-2 active:bg-edge"
-        >
-          <Text className="font-sans text-[14px] font-semibold text-foreground">{rate}×</Text>
-        </Pressable>
+        />
       </View>
       <Button
         kind="secondary"

@@ -8,8 +8,9 @@ import {
 } from "@porcelain/contracts";
 import { useState } from "react";
 import { useConnection } from "../../kept.ts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Button, Comparison, Player, Segments, SpotPicture, View, Words } from "../../ui/index.ts";
+import { Button, Choice, Comparison, Player, SpotPicture, Text } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";
@@ -29,13 +30,11 @@ export function EvidenceView({
     ({ target }) => target.on === "evidence" && target.evidenceId === id,
   );
   return (
-    <View gap="regular">
-      <View gap="tight">
-        <Words size="large" face="heading" heading>
-          {title}
-        </Words>
-        {caption ? <Words tone="quiet">{caption}</Words> : null}
-        {note ? <Words size="small">{note}</Words> : null}
+    <View className="gap-3">
+      <View className="gap-1">
+        <Text variant="heading">{title}</Text>
+        {caption ? <Text variant="quiet">{caption}</Text> : null}
+        {note ? <Text>{note}</Text> : null}
       </View>
       {metric ? <Numbers metric={metric} /> : <Media item={item} comments={comments} />}
       {item.kind === "video" ? null : (
@@ -65,8 +64,8 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
   });
   return (
     <>
-      <Segments
-        tall
+      <Choice
+        fill
         label={t("evidence.side")}
         value={shown}
         onChange={setShown}
@@ -75,7 +74,7 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
       <Loaded query={ticket}>
         {(path) => {
           const media = evidenceMedia(path, item, shown);
-          if (!media) return <Words tone="quiet">{t("evidence.missing")}</Words>;
+          if (!media) return <Text variant="quiet">{t("evidence.missing")}</Text>;
           return (
             <>
               {item.kind === "video" ? (
@@ -93,16 +92,8 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
                   onPin={read}
                 />
               )}
-              {item.kind === "video" ? null : (
-                <Words size="small" tone="quiet">
-                  {t("comment.spotHint")}
-                </Words>
-              )}
-              {media.look ? (
-                <Words size="small" tone="quiet">
-                  {media.look}
-                </Words>
-              ) : null}
+              {item.kind === "video" ? null : <Text variant="quiet">{t("comment.spotHint")}</Text>}
+              {media.look ? <Text variant="quiet">{media.look}</Text> : null}
             </>
           );
         }}
@@ -158,10 +149,8 @@ function Numbers({ metric }: { metric: NonNullable<Evidence["metric"]> }) {
   const { t } = useLanguage();
   const { before, after, delta, unit = "" } = metric;
   return (
-    <View gap="large">
-      <Words size="huge" face="heading" even>
-        {delta}
-      </Words>
+    <View className="gap-5">
+      <Text variant="title">{delta}</Text>
       <Comparison
         rows={[
           { name: t("evidence.before"), value: before, unit, current: false },

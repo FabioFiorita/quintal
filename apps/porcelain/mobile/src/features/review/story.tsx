@@ -1,14 +1,15 @@
 import { storyOf } from "@porcelain/client";
 import type { Changes, TopicDetail } from "@porcelain/contracts";
-import { View, Words } from "../../ui/index.ts";
+import { View } from "react-native";
+import { Text } from "../../ui/index.ts";
 
 export function Story({ detail, related }: { detail: TopicDetail; related: Changes["related"] }) {
   const { why, now } = storyOf(detail, related);
   if (!why && !now) return null;
   return (
-    <View gap="tight" pad="side">
-      {why ? <Words tone="quiet">{why}</Words> : null}
-      {now ? <Words>{now}</Words> : null}
+    <View className="gap-1">
+      {why ? <Text variant="quiet">{why}</Text> : null}
+      {now ? <Text>{now}</Text> : null}
     </View>
   );
 }

@@ -1,19 +1,11 @@
 import { useTopic, useComments } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
-import {
-  ChatScreen,
-  IconPress,
-  Quiet,
-  Strip,
-  useFocusOnceOpen,
-  View,
-  Words,
-} from "../../ui/index.ts";
+import { ChatScreen, HeaderActions, useFocusOnceOpen } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
-import { Loaded } from "../loaded.tsx";
+import { Loaded, NothingHere } from "../loaded.tsx";
 import { About } from "./about.tsx";
 import { Composer } from "./composer.tsx";
 import { useDraft } from "./drafts.ts";
@@ -73,31 +65,37 @@ function Threads({ ids = "", detail }: { ids: string | undefined; detail: TopicD
   const every = ids.split(" ").flatMap((id) => comments.find((one) => one.id === id) ?? []);
   const [at, setAt] = useState(0);
   const comment = every[at];
-  if (!comment) return <Quiet title={t("failure.notFound")} />;
+  if (!comment) return <NothingHere title={t("failure.notFound")} />;
   const place = targetOf(comment.target, comment.id);
   const leave = () => (at + 1 < every.length ? setAt(at + 1) : router.back());
   return (
     <>
       {every.length > 1 ? (
-        <Strip look="sunk">
-          <View fill>
-            <Words size="small" tone="quiet" even>
-              {t("proof.step", { at: format(at + 1), total: format(every.length) })}
-            </Words>
-          </View>
-          <IconPress
-            glyph="previous"
-            label={t("proof.previous")}
-            disabled={at === 0}
-            onPress={() => setAt(at - 1)}
+        <>
+          <Stack.Screen
+            options={{
+              title: t("proof.step", { at: format(at + 1), total: format(every.length) }),
+            }}
           />
-          <IconPress
-            glyph="next"
-            label={t("proof.next")}
-            disabled={at + 1 === every.length}
-            onPress={() => setAt(at + 1)}
+          <HeaderActions
+            actions={[
+              ...(at === 0
+                ? []
+                : [
+                    {
+                      icon: "previous" as const,
+                      label: t("proof.previous"),
+                      onPress: () => setAt(at - 1),
+                    },
+                  ]),
+              ...(at + 1 === every.length
+                ? []
+                : [
+                    { icon: "next" as const, label: t("proof.next"), onPress: () => setAt(at + 1) },
+                  ]),
+            ]}
           />
-        </Strip>
+        </>
       ) : null}
       <Thread
         key={comment.id}

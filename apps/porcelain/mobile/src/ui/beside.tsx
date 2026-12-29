@@ -44,12 +44,3 @@ export function Beside({
     </View>
   );
 }
-
-export function BesideProof({ proof, children }: { proof: ReactNode; children: ReactNode }) {
-  return (
-    <View className="flex-1 flex-row gap-2 px-2">
-      <View className="max-w-md flex-[5]">{children}</View>
-      <View className="flex-[6]">{proof}</View>
-    </View>
-  );
-}

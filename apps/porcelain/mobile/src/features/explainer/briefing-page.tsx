@@ -6,8 +6,9 @@ import {
   type TopicDetail,
 } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, Capped, LivePage, useDark, View, Words } from "../../ui/index.ts";
+import { Bar, Button, Capped, LivePage, Text, useDark } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";
@@ -43,7 +44,7 @@ export function BriefingPage({
   };
 
   return (
-    <View fill>
+    <View className="flex-1">
       {comments.length > 0 ? (
         <Capped>
           <CommentRows topicId={topic.id} comments={comments} onOpen={read} />
@@ -64,9 +65,9 @@ export function BriefingPage({
       </Loaded>
       {selected ? (
         <Bar>
-          <Words size="small" tone="quiet" lines={2}>
+          <Text variant="quiet" lines={2}>
             {t("comment.about.words", { words: selected })}
-          </Words>
+          </Text>
           <Button
             label={t("claim.comment")}
             onPress={() => write({ on: "brief", kind, quote: selected })}

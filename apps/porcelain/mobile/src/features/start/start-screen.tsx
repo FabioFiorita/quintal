@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { changesOrder, languages, changeLook, look } from "../../kept.ts";
-import { useLanguage } from "../../language.ts";
 import { forgetMachine } from "../../machine.ts";
 import { startingPoints } from "../../starting-points.ts";
-import { Quiet, useWhileMounted, useWideScreen } from "../../ui/index.ts";
+import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
 import { themes } from "@porcelain/contracts";
+import { NothingHere } from "../loaded.tsx";
 import { openWorld, underneath } from "./world.ts";
 
 const points: Readonly<Record<string, (typeof startingPoints)[keyof typeof startingPoints]>> =
@@ -16,7 +16,6 @@ export function StartScreen() {
 }
 
 function Start() {
-  const { t } = useLanguage();
   const router = useRouter();
   const beside = useWideScreen();
   const { name, language, theme } = useLocalSearchParams<{
@@ -49,11 +48,7 @@ function Start() {
     start.mutate();
     return () => undefined;
   });
-  return start.isError ? (
-    <Quiet title={name} body={start.error.message} />
-  ) : (
-    <Quiet title={t("phone.loading")} />
-  );
+  return start.isError ? <NothingHere title={name} hint={start.error.message} /> : null;
 }
 
 const find = <Value extends string, Key extends string>(

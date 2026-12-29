@@ -14,22 +14,21 @@ import {
   type TopicDetail,
 } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
+  AppBubble,
   Button,
   ChatScreen,
   copyToPhone,
   Even,
-  Glyph,
-  Message,
-  Note,
+  Icon,
+  PersonBubble,
   ReadFromHere,
-  Spinning,
+  Text,
   useFocusOnceOpen,
   useLooking,
   useWhenReady,
-  View,
-  Words,
 } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
@@ -64,17 +63,17 @@ export function Thread({
         changed={<ChangedLines comment={comment} />}
         onShow={onShow}
       />
-      <View gap="large">
+      <View className="gap-5">
         {messages.map(({ by, body, writtenAt }, index) => (
           <View key={writtenAt}>
             {index === latest && index > 0 ? <ReadFromHere /> : null}
-            <Message
+            <Said
               mine={by !== "agent"}
               name={by === "agent" ? agentCalled(t, detail.topic) : t("comment.you")}
               when={dates.moment(writtenAt)}
             >
               {(index === 0 && approvalWords(t, comment)) || body}
-            </Message>
+            </Said>
           </View>
         ))}
       </View>
@@ -82,6 +81,50 @@ export function Thread({
     </ChatScreen>
   );
 }
+
+function Said({
+  mine,
+  name,
+  when,
+  children,
+}: {
+  mine: boolean;
+  name: string;
+  when: string;
+  children: string;
+}) {
+  return (
+    <View className="gap-1">
+      <View className={`flex-row items-baseline gap-2 ${mine ? "self-end" : "pl-10"}`}>
+        <Text variant="label">{name}</Text>
+        <Text variant="quiet">{when}</Text>
+      </View>
+      {mine ? (
+        <PersonBubble>{children}</PersonBubble>
+      ) : (
+        <AppBubble>
+          <Text fill selectable>
+            {children.split(/`([^`\n]+)`/).map((part, index) =>
+              index % 2 ? (
+                <Text key={index} variant="code">
+                  {part}
+                </Text>
+              ) : (
+                part
+              ),
+            )}
+          </Text>
+        </AppBubble>
+      )}
+    </View>
+  );
+}
+
+const looks = {
+  sending: { name: "sync", tone: "quiet" },
+  waiting: { name: "alert", color: "accent-amber-ink" },
+  arrived: { name: "check", color: "accent-celadon-ink" },
+} as const;
 
 export function DeliveryState({ comment }: { comment: Comment }) {
   const { t } = useLanguage();
@@ -92,24 +135,14 @@ export function DeliveryState({ comment }: { comment: Comment }) {
   const waits = state === "waiting";
   const copyText = waits ? delivery.copyText : undefined;
   return (
-    <View gap="small">
-      <View layout="row" gap="small">
-        {state === "sending" ? (
-          <Spinning />
-        ) : (
-          <Glyph name={waits ? "alert" : "check"} tone={waits ? "amber" : "celadon"} />
-        )}
-        <View fill>
-          <Words size="small" tone={waits ? "amber" : "quiet"} live>
-            {words}
-          </Words>
+    <View className="gap-2">
+      <View className="flex-row items-center gap-2">
+        <Icon {...looks[state]} />
+        <View className="flex-1">
+          <Text live>{words}</Text>
         </View>
       </View>
-      {error ? (
-        <Note>
-          <Failure error={error} />
-        </Note>
-      ) : null}
+      {error ? <Failure error={error} /> : null}
       {waits ? (
         <Even>
           {copyText ? (
@@ -143,11 +176,7 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
   const writes = done ? text !== "" : unread === undefined || editing !== false;
   return (
     <>
-      {settle.error ? (
-        <Note>
-          <Failure error={settle.error} />
-        </Note>
-      ) : null}
+      {settle.error ? <Failure error={settle.error} /> : null}
       <Even>
         {writes || done ? null : (
           <Button

@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
-import { Icon } from "@quintal/ui/mobile";
+import { Icon } from "./icon.tsx";
 
-export type TickFill = "empty" | "half" | "full";
+type TickFill = "empty" | "half" | "full";
 
 const slot = "size-11 items-center justify-center";
 

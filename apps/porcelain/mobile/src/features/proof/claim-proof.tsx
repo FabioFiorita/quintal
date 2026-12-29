@@ -1,13 +1,14 @@
 import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain/client";
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Capped, Chip, ChipRow, Note, Quiet, View, type CitedLines } from "../../ui/index.ts";
+import { Bar, Capped, Choice, type CitedLines, Strip } from "../../ui/index.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Statement } from "../claims/statement.tsx";
 import { DecisionActions } from "../claims/decision-actions.tsx";
-import { Failure } from "../loaded.tsx";
+import { Failure, NothingHere } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { CitedCode } from "./cited-code.tsx";
@@ -24,12 +25,10 @@ export function ClaimProof({
   claim,
   detail,
   cite,
-  beside,
 }: {
   claim: Claim;
   detail: TopicDetail;
   cite: number;
-  beside: boolean;
 }) {
   const { t } = useLanguage();
   const { target, choose } = usePlace();
@@ -50,30 +49,31 @@ export function ClaimProof({
         <CommentRows topicId={claim.topicId} comments={comments} onOpen={read} />
       </Capped>
       {citations.length > 1 ? (
-        <ChipRow label={t("claim.citations")}>
-          {citations.map((cited, index) => (
-            <Chip
-              key={index}
-              mono
-              label={`${nameOf(cited.path)}:${lineRange(cited)}`}
-              hint={cited.path}
-              selected={index + 1 === at}
-              onPress={() => choose({ ...target, claim: claim.id, cite: index + 1 })}
+        <Strip>
+          <View className="flex-1">
+            <Choice
+              scroll
+              label={t("claim.citations")}
+              value={String(at)}
+              options={citations.map((cited, index) => ({
+                value: String(index + 1),
+                label: `${nameOf(cited.path)}:${lineRange(cited)}`,
+              }))}
+              onChange={(cite) => choose({ ...target, claim: claim.id, cite: Number(cite) })}
             />
-          ))}
-        </ChipRow>
+          </View>
+        </Strip>
       ) : null}
-      <View fill>
+      <View className="flex-1">
         {citation ? (
           <CitedCode
             topicId={claim.topicId}
             citation={citation}
             note={citation.note}
             tone={tones[claim.status]}
-            room={beside}
           />
         ) : (
-          <Quiet title={t("proof.noCitations.title")} body={t("proof.noCitations.body")} />
+          <NothingHere title={t("proof.noCitations.title")} hint={t("proof.noCitations.body")} />
         )}
       </View>
       <OrLinesBar>
@@ -101,11 +101,7 @@ function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDe
     );
   return (
     <Bar>
-      {problem ? (
-        <Note>
-          <Failure error={problem} />
-        </Note>
-      ) : null}
+      {problem ? <Failure error={problem} /> : null}
       <DecisionActions
         claim={claim}
         checking={checking.has(claim.id)}

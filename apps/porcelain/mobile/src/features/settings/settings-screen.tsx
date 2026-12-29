@@ -1,5 +1,6 @@
 import { useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
+import type { ReactNode } from "react";
 import { View } from "react-native";
 import { changeLook, languages, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
@@ -26,9 +27,8 @@ function Look() {
     dark: t("theme.dark"),
   };
   return (
-    <View className="gap-5">
-      <View className="gap-2">
-        <Text variant="label">{t("theme.choose")}</Text>
+    <>
+      <Titled title={t("theme.choose")}>
         <Choice
           fill
           label={t("theme.choose")}
@@ -36,17 +36,35 @@ function Look() {
           onChange={(theme) => void changeLook({ theme })}
           options={themes.map((value) => ({ value, label: themeNames[value] }))}
         />
-      </View>
-      <View className="gap-2">
-        <Text variant="label">{t("settings.language")}</Text>
+      </Titled>
+      <Titled title={t("settings.language")} note={t("settings.look.body")}>
         <Choice
           label={t("settings.language")}
           value={look?.language ?? "system"}
           onChange={(language) => void changeLook({ language })}
           options={languages.map((value) => ({ value, label: names[value] }))}
         />
+      </Titled>
+    </>
+  );
+}
+
+function Titled({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <View className="gap-2">
+      <View className="px-3">
+        <Text variant="section">{title}</Text>
       </View>
-      <Text variant="quiet">{t("settings.look.body")}</Text>
+      {children}
+      {note ? <Note text={note} /> : null}
+    </View>
+  );
+}
+
+function Note({ text }: { text: string }) {
+  return (
+    <View className="px-3">
+      <Text variant="quiet">{text}</Text>
     </View>
   );
 }
@@ -75,7 +93,7 @@ function Machine() {
           </>
         ) : null}
       </Rows>
-      <Text variant="quiet">{t("settings.machine.body")}</Text>
+      <Note text={t("settings.machine.body")} />
       <Button
         kind="secondary"
         label={t("settings.checkAgain")}

@@ -1,8 +1,9 @@
 import type { Approval } from "@porcelain/client";
 import type { Comment, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, NoteRow, View, Words } from "../../ui/index.ts";
+import { Bar, Button, NoteRow, Rows, Text } from "../../ui/index.ts";
 import { useNoteWords } from "../comments/note-words.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { DeliveryState } from "../comments/thread.tsx";
@@ -28,19 +29,17 @@ export function ApprovalBar({ detail, approval }: { detail: TopicDetail; approva
   return (
     <Bar>
       {!comment ? (
-        <View layout="row" gap="regular">
-          <View fill>
-            <Words size="small" face="strong" even>
-              {words}
-            </Words>
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1">
+            <Text variant="label">{words}</Text>
           </View>
           {approve}
         </View>
       ) : state === "undelivered" ? (
         <>
-          <Words size="small" face="strong" live>
+          <Text variant="label" live>
             {words}
-          </Words>
+          </Text>
           <DeliveryState comment={comment} />
         </>
       ) : (
@@ -74,15 +73,16 @@ function Given({
   const { read } = useCommentSheet();
   const look =
     state === "moved"
-      ? ({ glyph: "alert", tone: "amber" } as const)
-      : ({ glyph: "check", tone: unseen ? "amber" : "celadon" } as const);
+      ? ({ icon: "alert", tone: "amber" } as const)
+      : ({ icon: "check", tone: unseen ? "amber" : "celadon" } as const);
   return (
-    <NoteRow
-      look="card"
-      words={words}
-      state={messages.length > 1 ? note.words : note.state}
-      {...look}
-      onPress={() => read(topicId, [id])}
-    />
+    <Rows>
+      <NoteRow
+        words={words}
+        state={messages.length > 1 ? note.words : note.state}
+        {...look}
+        onPress={() => read(topicId, [id])}
+      />
+    </Rows>
   );
 }

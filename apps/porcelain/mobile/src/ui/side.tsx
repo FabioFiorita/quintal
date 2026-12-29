@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
-import { Text } from "@quintal/ui/mobile";
-import { BottomRoom, TopRoom } from "./room.tsx";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { HomeIndicatorRoom, Text } from "@quintal/ui/mobile";
 
 export function Side({
   title,
@@ -14,7 +14,7 @@ export function Side({
 }) {
   return (
     <>
-      <TopRoom />
+      <SafeAreaView edges={["top"]} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         className="flex-1"
@@ -26,7 +26,7 @@ export function Side({
         {children}
       </ScrollView>
       <View className="border-t border-border py-1.5 pr-1.5 pl-3">{foot}</View>
-      <BottomRoom />
+      <HomeIndicatorRoom />
     </>
   );
 }

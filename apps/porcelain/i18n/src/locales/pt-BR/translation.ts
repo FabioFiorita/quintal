@@ -187,6 +187,7 @@ export default {
   "claim.reject": "Rejeitar",
   "claim.stale": "Desatualizada",
   "claim.verdict": "Conferida:",
+  "claim.verdict.title": "Conferida",
   "claims.check.many": "Conferir {{number}} afirmações",
   "claims.check.one": "Conferir 1 afirmação",
   "claims.noChecker":

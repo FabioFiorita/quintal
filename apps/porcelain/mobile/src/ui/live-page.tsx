@@ -1,10 +1,9 @@
-import { useWhenReady } from "@quintal/ui/mobile";
+import { Loading, useWhenReady } from "@quintal/ui/mobile";
 import { useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 import { withUniwind } from "uniwind";
 import { shellPage, tellScript } from "./explainer-shell.ts";
-import { Skeleton } from "./skeleton.tsx";
 
 const Page = withUniwind(WebView, { style: { fromClassName: "className" } });
 
@@ -45,12 +44,12 @@ export function LivePage({
         incognito
         overScrollMode="never"
         contentInsetAdjustmentBehavior="never"
-        className="flex-1 bg-paper"
+        className="flex-1 bg-card"
         containerStyle={{ flex: 1 }}
       />
       {shown ? null : (
-        <View className="absolute inset-0 bg-paper">
-          <Skeleton label={loading} />
+        <View className="absolute inset-0 bg-card">
+          <Loading label={loading} />
         </View>
       )}
     </>

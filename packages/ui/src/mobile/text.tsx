@@ -31,6 +31,7 @@ export function Text({
   children,
   center = false,
   struck = false,
+  dimmed = struck,
   fill = false,
   lines,
   cut = "tail",
@@ -42,6 +43,7 @@ export function Text({
   children: ReactNode;
   center?: boolean;
   struck?: boolean;
+  dimmed?: boolean;
   fill?: boolean;
   lines?: number;
   cut?: "head" | "middle" | "tail";
@@ -60,7 +62,7 @@ export function Text({
       maxFontSizeMultiplier={largestScale}
       textBreakStrategy={fill ? "highQuality" : "balanced"}
       lineBreakStrategyIOS={fill ? "standard" : "push-out"}
-      className={`${variants[variant]} ${center ? "text-center" : ""} ${struck ? "text-muted-foreground line-through" : ""}`}
+      className={`${variants[variant]} ${center ? "text-center" : ""} ${dimmed ? "text-muted-foreground" : ""} ${struck ? "line-through" : ""}`}
       accessibilityRole={roles[variant]}
       accessibilityLiveRegion={live || variant === "error" ? "polite" : undefined}
     >

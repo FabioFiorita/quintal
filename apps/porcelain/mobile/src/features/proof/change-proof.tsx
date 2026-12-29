@@ -8,26 +8,25 @@ import {
   useSince,
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   Bar,
   Button,
   Capped,
   Even,
-  Glyph,
-  IconPress,
-  Note,
-  Quiet,
+  Icon,
+  IconButton,
+  StatusText,
   Strip,
-  View,
-  Words,
+  Text,
 } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
-import { Failure, Loaded } from "../loaded.tsx";
+import { Failure, Loaded, NothingHere } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
@@ -59,7 +58,7 @@ export function ChangeProof({
     <Loaded query={review.query}>
       {({ files, groups, related }) => {
         const file = files.find((one) => one.path === path);
-        if (!file) return <Quiet title={t("failure.notFound")} />;
+        if (!file) return <NothingHere title={t("failure.notFound")} />;
         const shown = review.byChange ? review.groupAt(path) : undefined;
         const group = groups.find(({ paths }) => paths.includes(path));
         const claim = claims.find(({ id }) => id === group?.claimId);
@@ -78,8 +77,8 @@ export function ChangeProof({
             )}
             <PathLine path={path}>
               {file.moved === "same" ? null : <LineCounts {...(isSince ? since : file)} />}
-              <IconPress
-                glyph="comment"
+              <IconButton
+                icon="comment"
                 label={t("comment.onFile")}
                 onPress={() => write({ on: "topic", path })}
               />
@@ -87,9 +86,9 @@ export function ChangeProof({
             <MovedFrom file={file} />
             {since ? <SinceChoice {...since} /> : null}
             {surprise ? (
-              <Strip look="amber">
-                <View fill>
-                  <Words size="small">{surprise.why}</Words>
+              <Strip tone="amber">
+                <View className="flex-1">
+                  <Text>{surprise.why}</Text>
                 </View>
               </Strip>
             ) : null}
@@ -98,9 +97,9 @@ export function ChangeProof({
                 <CommentRows topicId={topicId} comments={comments} onOpen={read} />
               </Capped>
             ) : null}
-            <View fill>
+            <View className="flex-1">
               {file.moved === "same" ? (
-                <FileText topicId={topicId} path={path} cited={cited} room={false} />
+                <FileText topicId={topicId} path={path} cited={cited} />
               ) : (
                 <FileDiff
                   topicId={topicId}
@@ -108,7 +107,6 @@ export function ChangeProof({
                   path={path}
                   cited={cited}
                   since={isSince ? since.patched : undefined}
-                  room={false}
                 />
               )}
             </View>
@@ -126,17 +124,11 @@ function MovedFrom({ file }: { file: ChangedFile }) {
   const { from, proof } = fileWords(useLanguage(), file);
   if (!from) return null;
   return (
-    <Strip look="sunk">
-      {proof ? <Glyph name="shield" size={18} tone="celadon" /> : null}
-      <View fill>
-        {proof ? (
-          <Words size="tiny" tone="celadon">
-            {proof}
-          </Words>
-        ) : null}
-        <Words size="tiny" tone="quiet">
-          {from}
-        </Words>
+    <Strip>
+      {proof ? <Icon name="shield" color="accent-celadon-ink" size={18} /> : null}
+      <View className="flex-1">
+        {proof ? <StatusText tone="celadon">{proof}</StatusText> : null}
+        <Text variant="quiet">{from}</Text>
       </View>
     </Strip>
   );
@@ -169,25 +161,19 @@ function ReviewBar({
   const marksGroup = group !== undefined && !group.done;
   return (
     <Bar>
-      {review.problem ? (
-        <Note>
-          <Failure error={review.problem} />
-        </Note>
-      ) : null}
-      <View layout="row">
-        <View fill>
-          <Words size="small" tone="quiet">
-            {review.words.left}
-          </Words>
+      {review.problem ? <Failure error={review.problem} /> : null}
+      <View className="flex-row items-center">
+        <View className="flex-1">
+          <Text variant="quiet">{review.words.left}</Text>
         </View>
-        <IconPress
-          glyph="previous"
+        <IconButton
+          icon="previous"
           label={t("changes.previous")}
           disabled={at <= 0}
           onPress={() => show(review.files[at - 1])}
         />
-        <IconPress
-          glyph="next"
+        <IconButton
+          icon="next"
           label={t("changes.next")}
           disabled={at === review.files.length - 1}
           onPress={() => show(review.files[at + 1])}

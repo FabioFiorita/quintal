@@ -47,6 +47,7 @@ export {
 } from "./chat.tsx";
 export { OpenFirstScreenOnUnknownLink } from "./not-found.tsx";
 export { Card } from "./card.tsx";
+export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { CheckboxRow } from "./checkbox-row.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
@@ -85,7 +86,9 @@ export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
 export {
+  BottomBar,
   FloatingHeader,
+  HomeIndicatorRoom,
   KeyboardScreen,
   StepBar,
   StepRow,

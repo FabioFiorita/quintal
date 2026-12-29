@@ -1,7 +1,8 @@
 import { surprisesByKind } from "@porcelain/client";
 import type { Changes, ChangeScope, TopicDetail } from "@porcelain/contracts";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Card, Glyph, Tray, View, Words } from "../../ui/index.ts";
+import { Icon, Row, Rows, StatusText, Text } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
 export function Surprises({
@@ -17,48 +18,34 @@ export function Surprises({
   const { target, prove, beside } = usePlace();
   if (!related?.surprises?.length) return null;
   return (
-    <Tray done={false}>
-      <View pad="head">
-        <Words face="heading" heading>
-          {t("surprises.title")}
-        </Words>
+    <View className="gap-2">
+      <View className="px-3">
+        <Text variant="heading">{t("surprises.title")}</Text>
+        {detail.topic.asked ? null : <Text variant="quiet">{t("surprises.noRequest")}</Text>}
       </View>
-      {surprisesByKind(t, related.surprises).map(({ kind, title, lines }) => (
-        <View key={kind}>
-          <View pad="side">
-            <Words size="tiny" face="strong" tone="amber">
-              {title}
-            </Words>
-          </View>
-          {lines.map(({ text, path, line, side }) => {
+      <Rows>
+        {surprisesByKind(t, related.surprises).flatMap(({ title, lines }) =>
+          lines.map(({ text, path, line, side }, index) => {
             const before = side === "before" ? side : undefined;
-            const selected =
-              beside && target.path === path && target.from === line && target.side === before;
             return (
-              <Card
+              <Row
                 key={text}
-                look={selected ? "chosen" : "plain"}
-                row
-                label={text}
-                selected={selected}
+                label={`${title}: ${text}`}
+                selected={
+                  beside && target.path === path && target.from === line && target.side === before
+                }
                 onPress={() => prove({ scope, path, from: line, side: before })}
               >
-                <View fill>
-                  <Words size="small">{text}</Words>
+                <View className="flex-1 gap-0.5 py-2">
+                  {index === 0 ? <StatusText tone="amber">{title}</StatusText> : null}
+                  <Text>{text}</Text>
                 </View>
-                <Glyph name="next" tone="quiet" />
-              </Card>
+                <Icon name="next" size={18} tone="quiet" />
+              </Row>
             );
-          })}
-        </View>
-      ))}
-      {detail.topic.asked ? null : (
-        <View pad="head">
-          <Words size="tiny" tone="quiet">
-            {t("surprises.noRequest")}
-          </Words>
-        </View>
-      )}
-    </Tray>
+          }),
+        )}
+      </Rows>
+    </View>
   );
 }

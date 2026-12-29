@@ -60,7 +60,7 @@ export function SpotPicture({
             onLoad={({ nativeEvent: { source } }) => {
               if (source.height > 0) setRatio(source.width / source.height);
             }}
-            className="size-full rounded-xl border border-border bg-sunk"
+            className="size-full rounded-xl border border-border bg-muted"
           />
         </View>
         {pins.map(({ id, spot, number, label: name }) => (
@@ -77,11 +77,11 @@ export function SpotPicture({
               className="absolute top-[var(--y)] left-[var(--x)] -mt-3.5 -ml-3.5 active:opacity-80"
             >
               <View
-                className={`size-7 items-center justify-center rounded-full ${number ? "border-2 border-paper bg-celadon-ink" : "border-[3px] border-celadon"}`}
+                className={`size-7 items-center justify-center rounded-full ${number ? "border-2 border-card bg-celadon-ink" : "border-[3px] border-celadon"}`}
               >
                 <Text
                   maxFontSizeMultiplier={1.2}
-                  className="font-sans text-[13px] font-semibold text-paper"
+                  className="font-sans text-[13px] font-semibold text-card"
                 >
                   {number}
                 </Text>

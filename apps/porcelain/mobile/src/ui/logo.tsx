@@ -4,8 +4,8 @@ import Svg, { Circle, Path } from "react-native-svg";
 
 export function Logo() {
   const [raised, edge, line, celadon] = useThemeColors([
-    "--color-raised",
-    "--color-edge",
+    "--color-card",
+    "--color-input",
     "--color-muted-foreground",
     "--color-celadon",
   ]);

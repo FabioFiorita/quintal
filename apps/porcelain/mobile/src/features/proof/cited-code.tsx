@@ -1,17 +1,11 @@
-import { citedLookChoice, type citedLooks, useCitedFile } from "@porcelain/client";
+import { citedLookChoice, type citedLooks, useChanges, useCitedFile } from "@porcelain/client";
 import type { LineRange } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import {
-  BottomRoom,
-  Segments,
-  Skeleton,
-  Strip,
-  View,
-  Words,
-  type CitedLines,
-} from "../../ui/index.ts";
+import { Choice, type CitedLines, HomeIndicatorRoom, Strip, Text } from "../../ui/index.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
+import { Loaded } from "../loaded.tsx";
 import type { Target } from "../topic/place.ts";
 import { PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
@@ -22,38 +16,37 @@ export function CitedCode({
   citation,
   note,
   tone,
-  room,
 }: {
   topicId: string;
   citation: LineRange;
   note: string;
   tone: CitedLines["tone"];
-  room: boolean;
 }) {
   const { t } = useLanguage();
   const { path } = citation;
+  const changes = useChanges(topicId, "topic");
   const { changed, waiting } = useCitedFile(topicId, path);
   const [look, setLook] = useState<(typeof citedLooks)[number]>("diff");
   const cited: CitedLines = { ...citation, note, tone };
   return (
     <>
       <PathLine path={path}>
-        {changed ? <Segments {...citedLookChoice(t)} value={look} onChange={setLook} /> : null}
+        {changed ? <Choice {...citedLookChoice(t)} value={look} onChange={setLook} /> : null}
       </PathLine>
       {note ? (
-        <Strip look={tone}>
-          <View fill>
-            <Words size="small">{note}</Words>
+        <Strip tone={tone}>
+          <View className="flex-1">
+            <Text>{note}</Text>
           </View>
         </Strip>
       ) : null}
-      <View fill>
+      <View className="flex-1">
         {waiting ? (
-          <Skeleton label={t("phone.loading")} />
+          <Loaded query={changes}>{() => null}</Loaded>
         ) : changed && look === "diff" ? (
-          <FileDiff topicId={topicId} scope="topic" path={path} cited={cited} room={room} />
+          <FileDiff topicId={topicId} scope="topic" path={path} cited={cited} />
         ) : (
-          <FileText topicId={topicId} path={path} cited={cited} room={room} />
+          <FileText topicId={topicId} path={path} cited={cited} />
         )}
       </View>
     </>
@@ -71,16 +64,15 @@ export function CitedFile({
 }) {
   if (from) {
     return (
-      <View fill>
+      <View className="flex-1">
         <CitedCode
           topicId={topicId}
           citation={{ path, startLine: from, endLine: to ?? from }}
           note=""
           tone="celadon"
-          room={false}
         />
         <OrLinesBar>
-          <BottomRoom />
+          <HomeIndicatorRoom />
         </OrLinesBar>
       </View>
     );
@@ -88,11 +80,11 @@ export function CitedFile({
   return (
     <>
       <PathLine path={path} />
-      <View fill>
-        <FileText topicId={topicId} path={path} cited={undefined} room={false} />
+      <View className="flex-1">
+        <FileText topicId={topicId} path={path} cited={undefined} />
       </View>
       <OrLinesBar>
-        <BottomRoom />
+        <HomeIndicatorRoom />
       </OrLinesBar>
     </>
   );

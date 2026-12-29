@@ -2,13 +2,14 @@ import { useCommit, useComments } from "@porcelain/client";
 import { type CommitDetail, nameOf } from "@porcelain/contracts";
 import { parsePatch } from "@porcelain/contracts/rules";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, Chip, ChipRow, Quiet, View, Words } from "../../ui/index.ts";
+import { Bar, Button, Choice, Strip, Text } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { useDates } from "../counts.ts";
-import { Loaded } from "../loaded.tsx";
+import { Loaded, NothingHere } from "../loaded.tsx";
 import { PathLine } from "./banner.tsx";
 import { Hunks } from "./file-diff.tsx";
 
@@ -65,56 +66,43 @@ function Shown({
   const hunks = parsePatch(patch).find((one) => one.path === file?.path)?.hunks ?? [];
   return (
     <>
-      <View pad="all" gap="tight">
-        <Words size="large" face="heading" heading>
-          {commit.subject}
-        </Words>
-        {commit.body ? (
-          <Words size="small" lines={6}>
-            {commit.body}
-          </Words>
-        ) : null}
-        <View layout="row" gap="regular">
-          <Words size="tiny" face="mono" tone="quiet">
-            {commit.sha.slice(0, 7)}
-          </Words>
-          <Words size="tiny" tone="quiet">
-            {commit.author}
-          </Words>
-          <Words size="tiny" tone="quiet">
-            {dates.day(commit.authoredAt)}
-          </Words>
+      <View className="px-4 py-3 gap-1">
+        <Text variant="heading">{commit.subject}</Text>
+        {commit.body ? <Text lines={6}>{commit.body}</Text> : null}
+        <View className="flex-row items-center gap-3">
+          <Text variant="code">{commit.sha.slice(0, 7)}</Text>
+          <Text variant="quiet">{commit.author}</Text>
+          <Text variant="quiet">{dates.day(commit.authoredAt)}</Text>
         </View>
       </View>
       {files.length > 1 ? (
-        <ChipRow label={t("commit.files")}>
-          {files.map((one) => (
-            <Chip
-              key={one.path}
-              mono
-              label={nameOf(one.path)}
-              hint={one.path}
-              selected={one.path === file?.path}
-              onPress={() => setPath(one.path)}
+        <Strip>
+          <View className="flex-1">
+            <Choice
+              scroll
+              label={t("commit.files")}
+              value={file?.path ?? ""}
+              options={files.map((one) => ({ value: one.path, label: nameOf(one.path) }))}
+              onChange={setPath}
             />
-          ))}
-        </ChipRow>
+          </View>
+        </Strip>
       ) : null}
       {file ? (
         <>
           <PathLine path={file.path}>
             <LineCounts {...file} />
           </PathLine>
-          <View fill>
+          <View className="flex-1">
             {tooLarge ? (
-              <Quiet title={t("failure.tooLarge")} />
+              <NothingHere title={t("failure.tooLarge")} />
             ) : (
-              <Hunks patched={{ path: file.path, hunks, before: null, after: null }} room={false} />
+              <Hunks patched={{ path: file.path, hunks, before: null, after: null }} />
             )}
           </View>
         </>
       ) : (
-        <Quiet title={t("commit.empty")} />
+        <NothingHere title={t("commit.empty")} />
       )}
     </>
   );

@@ -1,46 +1,43 @@
-import { Pressable, View } from "react-native";
-import { Glyph, type GlyphName } from "./glyph.tsx";
-import { Words } from "./words.tsx";
+import { Icon, type IconName, Row, Text } from "@quintal/ui/mobile";
+import { View } from "react-native";
+import { StatusText } from "./status-text.tsx";
 
 export interface NoteWords {
   readonly words: string;
   readonly state: string;
-  readonly glyph: GlyphName;
-  readonly tone: "quiet" | "amber" | "celadon";
+  readonly icon: IconName;
+  readonly tone?: "amber" | "celadon";
 }
 
-const looks = {
-  code: "h-[var(--note)] w-full border-y border-border bg-sunk pr-3 pl-4",
-  card: "min-h-14 rounded-xl border border-border bg-raised py-2 pr-3 pl-3",
-} as const;
+const colors = { amber: "accent-amber-ink", celadon: "accent-celadon-ink" } as const;
 
-export function NoteRow({
-  look,
-  words,
-  state,
-  glyph,
-  tone,
-  onPress,
-}: NoteWords & { look: keyof typeof looks; onPress: () => void }) {
+export const noteLabel = ({ words, state }: NoteWords) => [words, state].filter(Boolean).join(", ");
+
+export function NoteLine({ words, state, icon, tone }: NoteWords) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={[words, state].filter(Boolean).join(", ")}
-      onPress={onPress}
-      className={`flex-row items-center gap-3 active:bg-pick ${looks[look]}`}
-    >
-      <Glyph name={glyph} size={17} tone={tone} />
+    <>
+      <Icon name={icon} size={18} tone="quiet" color={tone && colors[tone]} />
       <View className="flex-1">
-        <Words size="small" lines={1}>
-          {words}
-        </Words>
-        {state ? (
-          <Words size="tiny" tone={tone} lines={1}>
+        <Text lines={1}>{words}</Text>
+        {!state ? null : tone ? (
+          <StatusText tone={tone} lines={1}>
             {state}
-          </Words>
-        ) : null}
+          </StatusText>
+        ) : (
+          <Text variant="quiet" lines={1}>
+            {state}
+          </Text>
+        )}
       </View>
-      <Glyph name="next" size={16} tone="quiet" />
-    </Pressable>
+      <Icon name="next" size={18} tone="quiet" />
+    </>
+  );
+}
+
+export function NoteRow({ onPress, ...note }: NoteWords & { onPress: () => void }) {
+  return (
+    <Row label={noteLabel(note)} onPress={onPress}>
+      <NoteLine {...note} />
+    </Row>
   );
 }

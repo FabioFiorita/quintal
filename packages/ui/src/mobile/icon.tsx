@@ -43,7 +43,6 @@ import {
   Sparkles,
   Square,
   Timer,
-  Unplug,
   Users,
   X,
 } from "lucide-react-native";
@@ -97,7 +96,6 @@ const icons = {
   shield: withUniwind(ShieldCheck),
   timer: withUniwind(Timer),
   unchecked: withUniwind(CircleDashed),
-  unplug: withUniwind(Unplug),
 } as const;
 
 export type IconName = keyof typeof icons;

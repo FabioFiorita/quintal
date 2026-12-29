@@ -8,8 +8,9 @@ import {
 } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Bar, Button, copyToPhone, Even, Glyph, Note, View, Words } from "../../ui/index.ts";
+import { Bar, Button, copyToPhone, Even, Icon, Text } from "../../ui/index.ts";
 import { useCounts, useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 
@@ -35,16 +36,14 @@ export function ClaimsBar({
       {sending?.delivery ? (
         <LastDelivery key={sending.delivery.id} delivery={sending.delivery} />
       ) : null}
-      {error || unanswered ? (
-        <Note>
-          {error ? <Failure error={error} /> : <Words size="small">{t("claims.noChecker")}</Words>}
-        </Note>
+      {error ? (
+        <Failure error={error} />
+      ) : unanswered ? (
+        <Text variant="error">{t("claims.noChecker")}</Text>
       ) : null}
       {waiting || toCheck.length > 0 ? (
         <>
-          <Words size="small" face="strong">
-            {waiting ?? counts.notChecked(toCheck.length)}
-          </Words>
+          <Text variant="label">{waiting ?? counts.notChecked(toCheck.length)}</Text>
           <Even>
             {toCheck.length > 0 ? (
               <Button
@@ -75,15 +74,14 @@ function LastDelivery({ delivery: { arrived, words, createdAt, copyText } }: { d
   const dates = useDates();
   const [copied, setCopied] = useState(false);
   return (
-    <View layout="row" gap="small">
-      <Glyph name={arrived ? "check" : "alert"} tone={arrived ? "celadon" : "amber"} />
-      <View fill>
-        <Words size="small" live>
-          {words}
-        </Words>
-        <Words size="tiny" tone="quiet">
-          {dates.moment(createdAt)}
-        </Words>
+    <View className="flex-row items-center gap-2">
+      <Icon
+        name={arrived ? "check" : "alert"}
+        color={arrived ? "accent-celadon-ink" : "accent-amber-ink"}
+      />
+      <View className="flex-1">
+        <Text live>{words}</Text>
+        <Text variant="quiet">{dates.moment(createdAt)}</Text>
       </View>
       <Button
         kind="secondary"

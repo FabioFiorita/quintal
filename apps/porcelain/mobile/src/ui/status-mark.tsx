@@ -3,13 +3,13 @@ import { useThemeColors } from "@quintal/ui/mobile";
 import Svg, { Circle, Path } from "react-native-svg";
 
 export function StatusMark({ mark, size = 18 }: { mark: ClaimStatus; size?: number }) {
-  const [celadon, amber, edge, paper] = useThemeColors([
+  const [celadon, amber, empty, paper] = useThemeColors([
     "--color-celadon",
     "--color-amber",
-    "--color-edge",
-    "--color-paper",
+    "--color-input",
+    "--color-card",
   ]);
-  const color = { proven: celadon, doubt: amber, stale: amber, unchecked: edge }[mark];
+  const color = { proven: celadon, doubt: amber, stale: amber, unchecked: empty }[mark];
   const full = mark === "proven" || mark === "doubt";
   return (
     <Svg width={size} height={size} viewBox="0 0 20 20" aria-hidden>
