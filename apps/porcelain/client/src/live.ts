@@ -64,6 +64,7 @@ const liveQuery = (client: PorcelainClient, queries: QueryClient, openTopic?: st
         throw error;
       }
     },
+    enabled: () => focusManager.isFocused(),
     retry: (_failures, error) => !refusedWith(error, "not_connected"),
     retryDelay: (failures) => Math.min(500 * 2 ** failures, 5000),
     refetchOnWindowFocus: false,
@@ -97,8 +98,8 @@ export function createPorcelainQueries() {
     }
   });
   focusManager.subscribe((focused) => {
-    if (!focused) return;
-    void queries.refetchQueries({ queryKey: liveKey }, { cancelRefetch: true });
+    if (!focused) return void queries.cancelQueries({ queryKey: liveKey });
+    void queries.refetchQueries({ queryKey: liveKey });
     void queries.invalidateQueries({ queryKey: ["topic"] });
     void queries.invalidateQueries({ queryKey: ["can pull"] });
   });
