@@ -7,25 +7,29 @@ import { CodeList, diffItems, Quiet, type CitedLines, type CodeNote } from "../.
 import { useCounts } from "../counts.ts";
 import { useLineNotes } from "../comments/line-notes.ts";
 import { Loaded } from "../loaded.tsx";
+import { usePlace } from "../topic/place.ts";
 
 export function FileDiff({
   topicId,
   scope,
   path,
   cited,
+  since,
   room,
 }: {
   topicId: string;
   scope: ChangeScope;
   path: string;
   cited?: CitedLines | undefined;
+  since?: Patched | undefined;
   room: boolean;
 }) {
   const { t } = useLanguage();
+  const { comment } = usePlace().target;
   return (
-    <Loaded query={useFileDiff(topicId, scope, path)}>
+    <Loaded query={useFileDiff(topicId, scope, path, comment)}>
       {(diff) => {
-        const shown = patchedFile(path, diff);
+        const shown = since ? { patched: since } : patchedFile(path, diff);
         if ("unshown" in shown) return <Quiet title={t(shown.unshown)} />;
         return <DiffWithNotes patched={shown.patched} scope={scope} cited={cited} room={room} />;
       }}
@@ -67,7 +71,7 @@ export function Hunks({
     return <Quiet title={t("diff.nothing")} />;
   return (
     <CodeList
-      key={`${path} ${cited?.side} ${cited?.startLine} ${list?.at}`}
+      key={`${path} ${patched.whole !== undefined} ${cited?.side} ${cited?.startLine} ${list?.at}`}
       label={path}
       items={diffItems({ hunks, after, opened, ...tokens, cited, notes })}
       gapLabel={unmodified}

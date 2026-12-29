@@ -16,10 +16,11 @@ function Changed({ comment, file: { path, oldPath } }: { comment: Comment; file:
   const { data: diff } = useFileDiff(comment.topicId, "topic", path);
   const shown = diff && patchedFile(path, diff);
   if (!shown || "unshown" in shown) return null;
-  if (!placeComments([comment], shown.patched, oldPath)[0]?.changed) return null;
+  const [placed] = placeComments([comment], shown.patched, oldPath);
+  if (!placed?.changed) return null;
   return (
     <Words size="tiny" tone="amber">
-      {t("comment.changed")}
+      {t(placed.target.earlier ? "comment.removed" : "comment.changed")}
     </Words>
   );
 }

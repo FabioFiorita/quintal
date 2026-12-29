@@ -1,4 +1,4 @@
-import { excerptOf, lineWords, type LinesTarget, type Patched } from "@porcelain/client";
+import { lineWords, type LinesTarget, type Patched, targetOn } from "@porcelain/client";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.ts";
 import { Bar, Button, type CodeRange, IconPress, View, Words } from "../../ui/index.ts";
@@ -8,6 +8,7 @@ import { useProofComments } from "./open-comment.ts";
 interface Chosen {
   readonly at: string;
   readonly anchor: number;
+  readonly range: CodeRange;
   readonly target: LinesTarget;
 }
 
@@ -29,19 +30,22 @@ const useAt = () => {
 export function useChosenLines(patched: Patched, oldPath: string | null) {
   const { chosen, choose } = use(Choosing);
   const at = useAt();
-  const target = chosen?.at === at ? chosen.target : undefined;
+  const shown = chosen?.at === at ? chosen.range : undefined;
   const press = (side: CodeRange["side"], line: number) => {
-    const again = target?.side === side ? chosen : undefined;
-    if (again && target?.startLine === target?.endLine && line === again.anchor) {
+    const again = shown?.side === side ? chosen : undefined;
+    if (again && shown?.startLine === shown?.endLine && line === again.anchor) {
       return choose(undefined);
     }
     const anchor = again?.anchor ?? line;
     const range = { side, startLine: Math.min(anchor, line), endLine: Math.max(anchor, line) };
-    const path = side === "before" ? (oldPath ?? patched.path) : patched.path;
-    const excerpt = excerptOf(patched[side], range);
-    choose({ at, anchor, target: { on: "lines", path, ...range, excerpt } });
+    choose({ at, anchor, range, target: targetOn(patched, oldPath, range) });
   };
-  return { chosen: target, press };
+  return { chosen: shown, press };
+}
+
+export function useForgetLines() {
+  const { choose } = use(Choosing);
+  return () => choose(undefined);
 }
 
 export function OrLinesBar({ children }: { children?: ReactNode }) {
@@ -50,13 +54,13 @@ export function OrLinesBar({ children }: { children?: ReactNode }) {
   const { write } = useProofComments();
   const at = useAt();
   if (chosen?.at !== at) return children;
-  const { target } = chosen;
+  const { range, target } = chosen;
   return (
     <Bar>
       <View layout="row" gap="small">
         <View fill>
           <Words size="small" face="strong" live>
-            {lineWords(t, target)}
+            {lineWords(t, range)}
           </Words>
           <Words size="tiny" tone="quiet">
             {t("comment.moreLines.phone")}

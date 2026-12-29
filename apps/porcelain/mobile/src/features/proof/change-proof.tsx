@@ -5,6 +5,7 @@ import {
   fileWords,
   surpriseAt,
   useComments,
+  useSince,
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
@@ -31,6 +32,7 @@ import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
+import { SinceChoice } from "./since-choice.tsx";
 
 export function ChangeProof({
   claims,
@@ -48,6 +50,11 @@ export function ChangeProof({
   const { target } = usePlace();
   const { read, write } = useProofComments();
   const comments = commentsOnFile(useComments(topicId), path);
+  const since = useSince(
+    { topicId, scope, path, comment: target.comment },
+    target.from !== undefined,
+  );
+  const isSince = since?.look === "since";
   return (
     <Loaded query={review.query}>
       {({ files, groups, related }) => {
@@ -70,7 +77,7 @@ export function ChangeProof({
               />
             )}
             <PathLine path={path}>
-              {file.moved === "same" ? null : <LineCounts {...file} />}
+              {file.moved === "same" ? null : <LineCounts {...(isSince ? since : file)} />}
               <IconPress
                 glyph="comment"
                 label={t("comment.onFile")}
@@ -78,6 +85,7 @@ export function ChangeProof({
               />
             </PathLine>
             <MovedFrom file={file} />
+            {since ? <SinceChoice {...since} /> : null}
             {surprise ? (
               <Strip look="amber">
                 <View fill>
@@ -94,7 +102,14 @@ export function ChangeProof({
               {file.moved === "same" ? (
                 <FileText topicId={topicId} path={path} cited={cited} room={false} />
               ) : (
-                <FileDiff topicId={topicId} scope={scope} path={path} cited={cited} room={false} />
+                <FileDiff
+                  topicId={topicId}
+                  scope={scope}
+                  path={path}
+                  cited={cited}
+                  since={isSince ? since.patched : undefined}
+                  room={false}
+                />
               )}
             </View>
             <OrLinesBar>
