@@ -54,12 +54,8 @@ export function actionsInWidget(swift: string, siri: readonly string[]) {
     .map(([, name]) => name);
 }
 
-/** The tests every phone app's own app.config.spec.ts runs. What only one app sets up stays there. */
-export function phoneConfigTests({
-  mobile,
-  config,
-  siriNames,
-}: TestedPhone & { readonly siriNames: readonly string[] }) {
+/** The test every phone app's own app.config.spec.ts runs. */
+export function phonePermissionTests(mobile: URL) {
   test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
     const introspected = introspectExpoConfig(mobile);
     expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
@@ -71,6 +67,15 @@ export function phoneConfigTests({
       CFBundleLocalizations: ["en", "pt-BR"],
     });
   });
+}
+
+/** The tests of a phone app in the stores. What only one app sets up stays in its own spec. */
+export function phoneConfigTests({
+  mobile,
+  config,
+  siriNames,
+}: TestedPhone & { readonly siriNames: readonly string[] }) {
+  phonePermissionTests(mobile);
 
   test("Siri knows the app by the names it hears instead of its own", () => {
     expect(introspectExpoConfig(mobile).ios?.infoPlist).toMatchObject({

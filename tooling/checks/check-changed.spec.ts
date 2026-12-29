@@ -134,10 +134,9 @@ test("changing a check that packages use checks the packages whose typecheck or 
     realWorkspace,
     references,
   );
-  expect(selected).toHaveLength(["@capshug/mobile", "@quintal/tooling", "@tastik/mobile"].length);
-  expect(selected).toEqual(
-    expect.arrayContaining(["@capshug/mobile", "@quintal/tooling", "@tastik/mobile"]),
-  );
+  const users = ["@capshug/mobile", "@porcelain/mobile", "@quintal/tooling", "@tastik/mobile"];
+  expect(selected).toHaveLength(users.length);
+  expect(selected).toEqual(expect.arrayContaining(users));
 });
 
 test.each([
