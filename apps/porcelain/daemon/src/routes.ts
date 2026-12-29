@@ -16,6 +16,7 @@ export const errors = errorAnswers(daemonErrorSchema, {
   404: "The project, topic, claim, file or commit doesn't exist",
   409: "Git refused, the file changed meanwhile, or the worktree is missing or on another branch",
   413: "The file is too big to read here",
+  503: "The account server doesn't answer",
 });
 
 export const projectParams = z.object({ projectId: z.uuid() });

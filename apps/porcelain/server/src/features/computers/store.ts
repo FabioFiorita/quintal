@@ -3,7 +3,7 @@ import { user } from "@quintal/auth/server";
 import { and, asc, count, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { CloudError } from "../../errors.ts";
-import { newSecret, randomLabel } from "../../secrets.ts";
+import { later, newSecret, randomLabel } from "../../secrets.ts";
 import type { Tunnels } from "../../tunnels.ts";
 import { computers } from "./tables.ts";
 
@@ -14,6 +14,7 @@ export interface Hosting {
 }
 
 const computersPerAccount = 10;
+const secondsUntilItsNameIsKnown = 15;
 
 export type ComputerService = ReturnType<typeof computerService>;
 
@@ -37,19 +38,17 @@ export function computerService(binding: D1Database, { tunnels, hostFor, owners 
 
   return {
     own,
-    async list(accountId: string): Promise<Computer[]> {
+    async list(accountId: string, now: string): Promise<Computer[]> {
       const rows = await db
         .select()
         .from(computers)
         .where(eq(computers.accountId, accountId))
         .orderBy(asc(computers.name), asc(computers.linkedAt));
       return Promise.all(
-        rows.map(async ({ id, name, linkedAt, tunnelId, secretHash }) => ({
-          id,
-          name,
-          linkedAt,
-          online: secretHash !== null && (await tunnels.isOnline(tunnelId)),
-        })),
+        rows.map(async ({ id, name, linkedAt, tunnelId, secretHash }) => {
+          const canOpen = secretHash !== null && later(linkedAt, secondsUntilItsNameIsKnown) < now;
+          return { id, name, linkedAt, online: canOpen && (await tunnels.isOnline(tunnelId)) };
+        }),
       );
     },
     async requireRoom(accountId: string) {

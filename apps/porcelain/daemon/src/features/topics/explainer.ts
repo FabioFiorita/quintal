@@ -108,8 +108,7 @@ export async function explainerAsset(
   if (!explainer) throw new DaemonError("not_found");
   const { entry, assetDir, html } = explainer;
   if (asset === "") {
-    const { pathname } = new URL(request.url);
-    return new Response(null, { status: 302, headers: { ...sandbox, location: pathname + entry } });
+    return new Response(null, { status: 302, headers: { ...sandbox, location: `./${entry}` } });
   }
   if (html !== null && asset === entry) return pageAnswer(html);
   if (assetDir === null) throw new DaemonError("not_found");

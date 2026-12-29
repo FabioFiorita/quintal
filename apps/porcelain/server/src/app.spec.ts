@@ -140,6 +140,10 @@ test("a computer is linked, opened and removed", async () => {
     computers: [{ ...listed, online: false }],
   });
   online.add(`tunnel-${linked.computerId}`);
+  expect(await (await ana("GET", "/computers")).json()).toMatchObject({
+    computers: [{ online: false }],
+  });
+  await server.db.prepare("update computers set linked_at = '2026-01-01T00:00:00.000Z'").run();
   expect(await (await ana("GET", "/computers")).json()).toEqual({
     computers: [{ ...listed, online: true }],
   });

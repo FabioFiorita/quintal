@@ -3,6 +3,7 @@ import { answerErrors } from "@quintal/api/server";
 import type { DaemonEnv } from "./context.ts";
 import { allowOwnApps, requireConnection, requireTicket } from "./access/guard.ts";
 import { sessionRoutes } from "./access/routes.ts";
+import { accountRoutes } from "./features/account/routes.ts";
 import { agentRoutes } from "./features/agents/routes.ts";
 import { claimRoutes } from "./features/claims/routes.ts";
 import { commentRoutes } from "./features/comments/routes.ts";
@@ -30,6 +31,7 @@ export function createDaemonApp() {
   app.route("/", mediaRoutes);
   return app
     .route("/", sessionRoutes)
+    .route("/", accountRoutes)
     .route("/", machineRoutes)
     .route("/", projectRoutes)
     .route("/", topicRoutes)

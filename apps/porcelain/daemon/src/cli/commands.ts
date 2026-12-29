@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve, sep } from "node:path";
 import { parseArgs, type ParseArgsConfig } from "node:util";
 import {
+  accountLinkSchema,
   addClaimsSchema,
   addEvidenceSchema,
   changeScopes,
@@ -29,6 +30,7 @@ import qrcode from "qrcode";
 import { z } from "zod";
 import { agentNamed, callingAgent } from "./calling-agent.ts";
 import { cliCommand, connectUrl, openDataDir, SetupError } from "../config.ts";
+import { pause } from "../scheduler.ts";
 import { startDaemon } from "../start.ts";
 import { connect } from "./client.ts";
 
@@ -323,6 +325,34 @@ async function showCode() {
   return `${code}\n${url}\n${reach}`;
 }
 
+const everyTwoSeconds = 2000;
+
+async function linkComputer() {
+  const daemon = connect();
+  const asked = await daemon.call(accountLinkSchema, "POST", "/account");
+  if (asked.status === "waiting") {
+    const code = await qrcode.toString(asked.approveAt, { type: "terminal", small: true });
+    console.log(
+      `Open this address, sign in and approve this computer:\n${asked.approveAt}\n${code}`,
+    );
+  }
+  for (;;) {
+    const link = await daemon.call(accountLinkSchema, "GET", "/account");
+    if (link.status === "linked") {
+      return `Linked to ${link.email}. If that isn't your account, run the unlink command now.\nSign in at ${link.openAt} on any device to open this computer.`;
+    }
+    if (link.status === "off") throw new SetupError("Nobody approved it in time. Run it again.");
+    await pause(everyTwoSeconds);
+  }
+}
+
+async function unlinkComputer() {
+  await connect().call(z.undefined(), "DELETE", "/account");
+  return "Unlinked. Nobody reaches this computer through the account now.";
+}
+
+const showLink = () => connect().call(accountLinkSchema, "GET", "/account");
+
 interface Command {
   usage: string;
   run: (args: readonly string[]) => unknown;
@@ -362,6 +392,9 @@ export const commands: Readonly<Record<string, Command>> = {
     usage: "<commentId> [--topic <id|slug>] [--body <text>] [--done]",
     run: replyToComment,
   },
+  link: { usage: "", run: linkComputer },
+  unlink: { usage: "", run: unlinkComputer },
+  account: { usage: "", run: showLink },
   phone: { usage: "", run: showCode },
   token: { usage: "", run: showToken },
 };
