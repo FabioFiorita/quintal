@@ -111,6 +111,7 @@ test("showing the groups lists each file once, and says when nobody grouped them
     other: ["src/a.ts"],
     madeBy: null,
     story: null,
+    surprises: null,
     current: true,
   });
 });
@@ -126,11 +127,15 @@ test("a handed-over topic knows its agent and its reason, and keeps both when an
   const update = async (more = "") =>
     topicSchema.parse(await run(`topic upsert --project repo --slug limit${more}`));
   const claude = { kind: "cli", runsIn: "claude", threadId: "session-1" };
-  expect((await update(" --why Slow --now Fast")).agentTarget).toEqual(claude);
+  const request = join(temporaryFolder(), "request.md");
+  writeFileSync(request, "Make it fast.");
+  const handed = await update(` --why Slow --now Fast --asked ${request}`);
+  expect(handed.agentTarget).toEqual(claude);
   vi.stubEnv("CODEX_THREAD_ID", "thread-1");
   expect(await update()).toMatchObject({
     agentTarget: claude,
     story: { why: "Slow", now: "Fast" },
+    asked: "Make it fast.",
   });
   expect((await update(" --codex-thread thread-1")).agentTarget).toEqual({
     kind: "codex",

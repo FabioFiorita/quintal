@@ -1,8 +1,7 @@
-import { useLiveUpdates, useMachine } from "@porcelain/client";
+import { useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
 import { changeLook, languages, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { queries } from "../../machine.ts";
 import {
   Button,
   ChoiceMarks,
@@ -13,6 +12,7 @@ import {
   View,
   Words,
 } from "../../ui/index.ts";
+import { useLive } from "../live.ts";
 import { ForgetLink } from "./disconnect.tsx";
 
 export function SettingsScreen() {
@@ -66,7 +66,7 @@ function Machine() {
   const { t } = useLanguage();
   const connection = useConnection();
   const { data: machine, isFetching, refetch } = useMachine();
-  const lost = useLiveUpdates(queries) === "lost";
+  const lost = useLive() === "lost";
   const tool = ({ version, signedIn }: MachineStatus["tools"]["claude"]) => {
     if (version === null) return t("settings.tool.missing");
     return t(signedIn ? "settings.tool.ready" : "settings.tool.signedOut");

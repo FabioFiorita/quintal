@@ -1,11 +1,10 @@
-import { useLiveUpdates } from "@porcelain/client";
 import { useLanguage } from "../language.ts";
-import { queries } from "../machine.ts";
 import { Glyph, View, Words } from "../ui/index.ts";
+import { useLive } from "./live.ts";
 
 export function LiveNote() {
   const { t } = useLanguage();
-  if (useLiveUpdates(queries) !== "lost") return null;
+  if (useLive() !== "lost") return null;
   return (
     <View layout="row" gap="small" pad="all">
       <Glyph name="unplug" tone="amber" />

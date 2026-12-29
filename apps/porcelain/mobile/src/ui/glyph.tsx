@@ -1,4 +1,6 @@
 import {
+  Archive,
+  ArchiveRestore,
   BookOpen,
   Check,
   ChevronDown,
@@ -34,6 +36,8 @@ import { View } from "react-native";
 import { withUniwind } from "uniwind";
 
 const glyphs = {
+  archive: withUniwind(Archive),
+  bringBack: withUniwind(ArchiveRestore),
   alert: withUniwind(CircleAlert),
   book: withUniwind(BookOpen),
   branch: withUniwind(GitBranch),

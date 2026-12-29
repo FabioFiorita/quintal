@@ -57,8 +57,8 @@ the code and its history. Every Git action except Pull is for the person's own a
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups, and `groups show` prints them. They are kept for one pair of base and head commits, and later commits mark
   them as older. Until then the files are listed by folder.
-- **Little stands between the person and the first change.** Above it are two sentences at most: why the change exists,
-  and what is different now. The builder sends them with `--why` and `--now`, and whoever groups the files writes them
+- **Little stands between the person and the first change.** Above it are two sentences at most, why the change exists
+  and what is different now, and the surprises card when there is one. The builder sends them with `--why` and `--now`, and whoever groups the files writes them
   when it didn't. The briefing, beside the search, and the claims, beside the progress, are one press away and never
   listed over the files.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
@@ -89,6 +89,12 @@ the code and its history. Every Git action except Pull is for the person's own a
   [variables each tool gives its commands](daemon/src/cli/calling-agent.ts), so run it inside the session that made the
   change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
   `comments check` when the person asks it to check Porcelain.
+- **The surprises card is empty more often than not.** While the files are grouped, a
+  [second fresh agent](daemon/src/features/repository/surprises.ts) compares the change with what the person asked for
+  and names at most five things they may not expect. One useless line costs their trust, so it drops what it thinks the
+  person would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means nothing was
+  found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt on real
+  merged changes, ordinary ones too, before it ships.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same
@@ -154,9 +160,10 @@ the code and its history. Every Git action except Pull is for the person's own a
   every browser agrees, and nothing in the review changes. The person archives any review. A merged one goes by itself
   once it has no doubt to answer, no new answer, no comment or rejection that hasn't arrived and no half-read files.
   New commits and an agent's answer bring one back. A merged review the person brought back stays until they archive it.
-- **A review on somebody's screen is never archived by itself.** The web app names the open review when it connects to
+- **A review on somebody's screen is never archived by itself.** Each app names the open review when it connects to
   the [live events](daemon/src/features/live/routes.ts), and the rule runs a few seconds after that connection ends, and
-  every five minutes. The phone app still lists archived reviews and doesn't say what it has open.
+  every five minutes. On the phone, everything that follows those events goes through
+  [one hook](mobile/src/features/live.ts), because another review's name would open a second connection.
 - **What a review shows is held from the start**, because a branch and its folder can go before the daemon sees the
   merge. A ref under `refs/porcelain-v2/` keeps the commits in the repository, where the first Porcelain owns
   `refs/porcelain/`. Pictures, videos and pages are [copied](daemon/src/features/media/keep.ts) to `media` in the data

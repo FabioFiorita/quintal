@@ -631,6 +631,14 @@ export default {
   "support.setup.one": "1 de configuração",
   "support.tests.many": "{{number}} testes",
   "support.tests.one": "1 teste",
+  "surprises.added": "Ninguém pediu",
+  "surprises.missing": "Pedido e não feito",
+  "surprises.noRequest":
+    "Ninguém enviou o que foi pedido, então a comparação é com o título e os commits da mudança.",
+  "surprises.none": "Nenhuma surpresa encontrada.",
+  "surprises.removed": "Deixou de existir",
+  "surprises.title": "O que pode surpreender você",
+  "surprises.unchecked": "Surpresas não foram procuradas.",
   "terms.checks.1":
     "As afirmações são conferidas por um agente de IA, que pode errar. Leia as linhas que ele cita. O que você aprova, mescla e publica é decisão sua.",
   "terms.checks.title": "Uma conferência não é garantia",

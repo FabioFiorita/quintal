@@ -61,6 +61,7 @@ export async function saveTopic(
         title: slug,
         summary: "",
         story: null,
+        asked: "",
         prNumber: null,
         prUrl: null,
         prTitle: null,

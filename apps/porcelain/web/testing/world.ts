@@ -373,6 +373,8 @@ export async function startWorld({
       why: "When the bank was slow, people lost the seat they were paying for.",
       now: "The seat stays theirs for two more minutes, and they can pay again.",
     },
+    asked:
+      "People tell us they lose their seat when the bank is slow. Keep it for them while the payment is tried again, and tell them what to do when it fails.",
     baseRef: "main",
     worktreePath: seatFolder,
     prNumber: 128,

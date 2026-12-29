@@ -6,7 +6,9 @@ import {
   checkers,
   fileStatuses,
   moveProofs,
+  lineSides,
   supportKinds,
+  surpriseKinds,
 } from "../values.pure.ts";
 
 const fileChangeSchema = z.object({
@@ -91,6 +93,19 @@ export const setChangeGroupsSchema = z.object({
   groups: z.array(newGroupSchema).min(1).max(200),
 });
 
+const surpriseSchema = z.object({
+  kind: z
+    .enum(surpriseKinds)
+    .describe(
+      "added is something nobody asked for, missing was asked for and isn't there, and removed is gone without being asked for.",
+    ),
+  text: z.string().max(300).describe("One plain sentence for the person who reviews."),
+  why: z.string().max(600).describe("How the agent knows."),
+  path: repoFileSchema,
+  side: z.enum(lineSides).describe("before when the change removed the line."),
+  line: z.int().min(1),
+});
+
 export const madeGroupsSchema = setChangeGroupsSchema.extend({
   baseSha: commitShaSchema,
   headSha: commitShaSchema,
@@ -99,6 +114,14 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
     .nullable()
     .default(null)
     .describe("What whoever grouped the files says the change is for."),
+  surprises: z
+    .array(surpriseSchema)
+    .max(5)
+    .nullable()
+    .default(null)
+    .describe(
+      "What the person may not expect, from a fresh agent, each on a changed line that Git confirms. Null when no agent answered.",
+    ),
 });
 
 export const reviewedRangeSchema = madeGroupsSchema.pick({ baseSha: true, headSha: true }).extend({
@@ -142,6 +165,7 @@ export const changesSchema = z.object({
       other: z.array(repoFileSchema).describe("Every changed file that no group has."),
       madeBy: madeGroupsSchema.shape.madeBy,
       story: madeGroupsSchema.shape.story,
+      surprises: madeGroupsSchema.shape.surprises,
       current: z.boolean().describe("False once the topic has other commits than the groups."),
     })
     .nullable()
@@ -197,6 +221,7 @@ export const pullSchema = z.object({
   waiting: z.boolean().describe("Whether origin has commits of this branch to fast-forward to."),
 });
 
+export type Surprise = z.infer<typeof surpriseSchema>;
 export type FileChange = z.infer<typeof fileChangeSchema>;
 export type ChangedFile = z.infer<typeof changedFileSchema>;
 export type ChangeGroup = z.infer<typeof changeGroupSchema>;

@@ -34,6 +34,9 @@ The repositories, claims and code stay in English in both languages, because a p
   app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where
   the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the daemon's
   API at `/api/topics/<id>/comments/<id>/reply`. The Android emulator's own keyboard shows the field above it.
+- **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its card for eight seconds. The box at the top of
+  a review does the same, and an archived review says so with Bring back. Mark the last file of the merged one and go
+  back: it leaves the list by itself after a few seconds, but never while it's open.
 - **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
   buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width. Switching between Before and After while it plays keeps the time.

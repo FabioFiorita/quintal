@@ -4,6 +4,7 @@ import {
   isArchived,
   newsMarks,
   reviewFirst,
+  useJustArchived,
   waitsForReview,
   useMachine,
   useProjects,
@@ -30,7 +31,7 @@ import { useKept } from "@/ui/hooks/use-kept.ts";
 import { AskIcon, ChevronRightIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
-import { ArchivedTopics, useJustArchived } from "./archived-topics.tsx";
+import { ArchivedTopics } from "./archived-topics.tsx";
 import { useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
 import { NewsIcon, TopicRow } from "./topic-row.tsx";
