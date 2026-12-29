@@ -10,7 +10,6 @@ type Topic =
   | "screens"
   | "crossing"
   | "overtime"
-  | "titles"
   | "storm";
 
 export interface Ready {
@@ -110,7 +109,7 @@ export const startingPoints = {
   changed_again: {
     group: review,
     label: "Changed again",
-    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed.",
+    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed. One line above the groups names the file, until it is reviewed again.",
     open: async ({ at }) => at("overtime", "review?path=apps/office/src/overtime.ts&proof=open"),
   },
   news: {
@@ -131,14 +130,8 @@ export const startingPoints = {
   not_grouped: {
     group: review,
     label: "Not grouped yet",
-    look: "Files by folder until somebody asks. Group changes makes the groups.",
+    look: "Files by folder until somebody asks. Group changes makes the groups. In the sidebar, this review says Still changing.",
     open: async ({ at }) => at("reminders", "review"),
-  },
-  returned: {
-    group: review,
-    label: "New commits after a review",
-    look: "One line names the file that changed after it was reviewed, and pressing the name opens it. The line is gone once the file is reviewed again. In the sidebar, the evening reminders say Still changing.",
-    open: async ({ at }) => at("titles", "review"),
   },
   repeats: {
     group: review,

@@ -67,7 +67,6 @@ const files = filesOf(patch).map(({ file, ...rest }) => ({
     ...file,
     fingerprint: file.path,
     reviewed: false,
-    returned: false,
     supporting: file.path.startsWith("test/"),
     supportKind: file.path.startsWith("test/") ? ("tests" as const) : null,
     moved: null,

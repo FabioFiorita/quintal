@@ -640,13 +640,6 @@ export const worksCommits: readonly Commit[] = [
   },
 ];
 
-export const worksLater: Commit = {
-  message: "Name the page of a crossing",
-  files: {
-    "apps/crew/src/pages/crossing.ts": `${crossingPageChecked}\nexport const title = "Your crossing";\n`,
-  },
-};
-
 const texts = new Map(
   [...harborMain, ...seatCommits, ...searchCommits, ...mapsCommits].flatMap(({ files }) =>
     Object.entries(files),

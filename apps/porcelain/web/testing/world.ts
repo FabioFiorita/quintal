@@ -31,7 +31,6 @@ import {
   seatReword,
   seatUncommitted,
   worksCommits,
-  worksLater,
   worksMain,
   type Commit,
 } from "./harbor.ts";
@@ -341,20 +340,6 @@ export async function startWorld({
     agentTarget: { kind: "t3", threadId: "own-crossings", label: "Ferry Works" },
   });
   await approveChange(crossing, comments.finished);
-  const titlesFolder = works.worktree("crossing-titles", worksCommits);
-  const titles = await topic("titles", {
-    projectId: worksId,
-    title: "Give each crossing's page a title",
-    baseRef: "main",
-    worktreePath: titlesFolder,
-  });
-  const first = changesSchema.parse(await call("GET", `${titles}/changes`));
-  await call("PUT", `${titles}/changes/reviewed`, {
-    scope: "topic",
-    reviewed: true,
-    files: first.files,
-  });
-  works.commit(titlesFolder, [worksLater]);
 
   const overtimeFolder = works.worktree("night-overtime", overtimeCommits);
   const overtime = await topic("overtime", {
