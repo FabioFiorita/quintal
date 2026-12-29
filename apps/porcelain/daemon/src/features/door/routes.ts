@@ -14,6 +14,12 @@ import { whileOpen } from "./still-open.ts";
 export const reachable = [
   "GET /machine",
   "GET /projects",
+  "GET /projects/:projectId/commits/:sha",
+  "GET /projects/:projectId/conversation",
+  "GET /projects/:projectId/file",
+  "POST /projects/:projectId/conversations",
+  "POST /projects/:projectId/questions",
+  "POST /projects/:projectId/questions/:questionId/retry",
   "GET /topics",
   "GET /topics/:topicId",
   "GET /topics/:topicId/deliveries",
