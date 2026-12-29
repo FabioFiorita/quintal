@@ -5,10 +5,10 @@ import { useArchiving } from "../archive.ts";
 
 export function ArchiveIcon({ topic }: { topic: Topic }) {
   const { t } = useLanguage();
-  const { working, failed, does, glyph, change } = useArchiving(topic);
+  const { working, failed, does, icon, change } = useArchiving(topic);
   return (
     <IconPress
-      glyph={glyph}
+      glyph={icon}
       label={failed ? `${t("app.retry")}: ${does}` : does}
       loading={working}
       onPress={change}
@@ -18,7 +18,7 @@ export function ArchiveIcon({ topic }: { topic: Topic }) {
 
 export function ArchivedNote({ topic }: { topic: Topic }) {
   const { t } = useLanguage();
-  const { archived, working, failed, does, glyph, change } = useArchiving(topic);
+  const { archived, working, failed, does, icon, change } = useArchiving(topic);
   if (!archived) return null;
   return (
     <View layout="row" gap="small" pad="all">
@@ -29,7 +29,7 @@ export function ArchivedNote({ topic }: { topic: Topic }) {
         </Words>
       </View>
       <Badge
-        glyph={glyph}
+        glyph={icon}
         tone={failed ? "amber" : "quiet"}
         label={failed ? t("app.retry") : does}
         loading={working}

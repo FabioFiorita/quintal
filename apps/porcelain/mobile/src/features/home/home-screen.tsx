@@ -1,15 +1,14 @@
 import { refusedWith, useMachine, useProjects, useTopics } from "@porcelain/client";
-import { Stack, useIsFocused, useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
+import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
-  Button,
-  IconPress,
-  Quiet,
+  EmptyState,
+  HeaderActions,
+  NotLoaded,
   Scroll,
-  Skeleton,
   useWhenReady,
   useWideScreen,
-  View,
 } from "../../ui/index.ts";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded } from "../loaded.tsx";
@@ -23,16 +22,14 @@ export function HomeScreen() {
   const wide = useWideScreen();
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <IconPress
-              glyph="settings"
-              label={t("view.settings")}
-              onPress={() => router.navigate("/settings")}
-            />
-          ),
-        }}
+      <HeaderActions
+        actions={[
+          {
+            icon: "settings",
+            label: t("view.settings"),
+            onPress: () => router.navigate("/settings"),
+          },
+        ]}
       />
       {wide ? <NewestTopic /> : <Topics />}
     </>
@@ -48,16 +45,16 @@ function Topics() {
   const refresh = () => Promise.all([machine.refetch(), projects.refetch(), topics.refetch()]);
   if (refusedWith(machine.error, "not_connected")) return <ConnectAgain />;
   if (projects.data === undefined || topics.data === undefined) {
-    if (!machine.isError) return <Skeleton label={t("phone.loading")} />;
     return (
-      <Quiet title={t("unreachable.title")} body={t("unreachable.body")}>
-        <Button
-          label={t("app.retry")}
-          loading={machine.isFetching}
-          onPress={() => void refresh()}
-        />
+      <NotLoaded
+        loads={[machine, projects, topics]}
+        label={t("phone.loading")}
+        notSaved={t("unreachable.title")}
+        problem={() => t("unreachable.title")}
+        detail={() => t("unreachable.body")}
+      >
         <ForgetLink />
-      </Quiet>
+      </NotLoaded>
     );
   }
   return (
@@ -84,16 +81,16 @@ function NewestTopic() {
     router.navigate({ pathname: "/topics/[topicId]", params: { topicId: id } }),
   );
   return (
-    <View fill>
-      <Loaded query={topics}>
-        {(all) =>
-          all.length === 0 ? (
-            <Quiet title={t("home.none")} body={t("home.none.phone")} />
+    <Loaded query={topics}>
+      {(all) => (
+        <View className="flex-1 justify-center px-4">
+          {all.length === 0 ? (
+            <EmptyState title={t("home.none")} hint={t("home.none.phone")} />
           ) : (
-            <Quiet title={t("phone.topic")} />
-          )
-        }
-      </Loaded>
-    </View>
+            <EmptyState title={t("phone.topic")} />
+          )}
+        </View>
+      )}
+    </Loaded>
   );
 }

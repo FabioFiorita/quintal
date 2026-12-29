@@ -1,33 +1,49 @@
 import {
+  Archive,
+  ArchiveRestore,
   ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   Award,
+  BookOpen,
   Camera,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CircleAlert,
+  CircleCheck,
+  CircleDashed,
   CircleUser,
-  Expand,
   Ellipsis,
+  Expand,
   File,
   Flame,
+  GitBranch,
   GripVertical,
   Image,
+  ListFilter,
   Mail,
+  MessageSquare,
   Mic,
   Minus,
   MonitorSmartphone,
   PanelLeft,
   Paperclip,
+  Pause,
+  Pencil,
+  Play,
   Plus,
   RefreshCw,
   Search,
+  Settings,
   Share,
+  ShieldCheck,
   SkipForward,
   Sparkles,
   Square,
+  Timer,
+  Unplug,
   Users,
   X,
 } from "lucide-react-native";
@@ -65,6 +81,23 @@ const icons = {
   streak: withUniwind(Flame),
   submit: withUniwind(ArrowUp),
   sync: withUniwind(RefreshCw),
+  archive: withUniwind(Archive),
+  bringBack: withUniwind(ArchiveRestore),
+  alert: withUniwind(CircleAlert),
+  book: withUniwind(BookOpen),
+  branch: withUniwind(GitBranch),
+  checked: withUniwind(CircleCheck),
+  comment: withUniwind(MessageSquare),
+  edit: withUniwind(Pencil),
+  filter: withUniwind(ListFilter),
+  pause: withUniwind(Pause),
+  play: withUniwind(Play),
+  previous: withUniwind(ChevronLeft),
+  settings: withUniwind(Settings),
+  shield: withUniwind(ShieldCheck),
+  timer: withUniwind(Timer),
+  unchecked: withUniwind(CircleDashed),
+  unplug: withUniwind(Unplug),
 } as const;
 
 export type IconName = keyof typeof icons;
@@ -84,13 +117,15 @@ export function Icon({
   name,
   size = 20,
   tone = "text",
+  color = tones[tone],
   bold = false,
 }: {
   name: IconName;
   size?: number;
   tone?: IconTone;
+  color?: string;
   bold?: boolean;
 }) {
   const Glyph = icons[name];
-  return <Glyph size={size} strokeWidth={bold ? 3 : 2} colorClassName={tones[tone]} />;
+  return <Glyph size={size} strokeWidth={bold ? 3 : 2} colorClassName={color} />;
 }

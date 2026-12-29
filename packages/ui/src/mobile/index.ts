@@ -46,6 +46,7 @@ export {
   type ChatAnswer,
 } from "./chat.tsx";
 export { OpenFirstScreenOnUnknownLink } from "./not-found.tsx";
+export { Card } from "./card.tsx";
 export { CheckboxRow } from "./checkbox-row.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
@@ -76,6 +77,7 @@ export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-acti
 export { Icon, type IconName } from "./icon.tsx";
 export { IconButton } from "./icon-button.tsx";
 export { useChanged, useDiscardChanges } from "./discard-changes.ts";
+export { Pill } from "./pill.tsx";
 export { ProviderButton, type SignInProvider } from "./provider-button.tsx";
 export { useScreenLanguage } from "./language.ts";
 export { Loading, LoadingWhile } from "./loading.tsx";
@@ -92,6 +94,7 @@ export {
 export { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 export { useSheets, useStackOptions } from "./stack-options.tsx";
 export { Sheet, SheetOption } from "./sheet.tsx";
+export { SideRow } from "./side-row.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";
 export { SwitchRow } from "./switch-row.tsx";

@@ -55,7 +55,7 @@ export function Scroll({
       <View
         ref={content}
         collapsable={false}
-        className={`${readableWidth} ${tight ? "gap-3 px-3 pt-3 pb-8" : "gap-6 px-4 pt-3 pb-8"}`}
+        className={`${readableWidth} ${tight ? "gap-3 px-3 pt-3 pb-8" : "gap-5 px-4 pt-3 pb-6"}`}
       >
         <Reveal value={reveal}>{children}</Reveal>
       </View>

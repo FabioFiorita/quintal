@@ -18,10 +18,14 @@ export interface MenuSection {
 }
 
 const symbols = {
+  alert: "exclamationmark.circle",
+  archive: "archivebox",
   close: "xmark",
+  filter: "line.3.horizontal.decrease",
   more: "ellipsis",
   plus: "plus",
   search: "magnifyingglass",
+  settings: "gearshape",
   sort: "arrow.up.arrow.down",
 } as const;
 

@@ -1,5 +1,5 @@
 import { useIsOffline } from "@quintal/api/client";
-import { useState, type ReactElement } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
 import { View } from "react-native";
 import { EmptyState } from "./empty-state.tsx";
 import { ErrorState } from "./error-state.tsx";
@@ -19,12 +19,16 @@ export function NotLoaded({
   label,
   notSaved,
   problem,
+  detail,
+  children,
 }: {
   loads: readonly Load<unknown>[];
   waiting?: boolean;
   label: string | null;
   notSaved: string | ReactElement;
   problem: (error: unknown) => string;
+  detail?: (error: unknown) => string | undefined;
+  children?: ReactNode;
 }) {
   const pending = loads.some(({ isPending }) => isPending);
   const failed = loads.filter(({ isError }) => isError);
@@ -37,13 +41,17 @@ export function NotLoaded({
     );
   }
   if (pending || waiting) return label === null ? null : <Loading label={label} />;
+  const error = failed[0]?.error;
   return (
     <ErrorState
-      title={problem(failed[0]?.error)}
+      title={problem(error)}
+      detail={detail?.(error)}
       onRetry={() => {
         for (const { refetch } of failed.length > 0 ? failed : loads) void refetch();
       }}
-    />
+    >
+      {children}
+    </ErrorState>
   );
 }
 

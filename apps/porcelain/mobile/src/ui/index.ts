@@ -40,6 +40,7 @@ export { Side } from "./side.tsx";
 export { Skeleton } from "./skeleton.tsx";
 export { SpotPicture, type Pin, type Spot } from "./spot-picture.tsx";
 export { Spinning } from "./spinning.tsx";
+export { StatusText, type StatusTone } from "./status-text.tsx";
 export { StatusMark } from "./status-mark.tsx";
 export { Strip } from "./strip.tsx";
 export { Tray } from "./tray.tsx";

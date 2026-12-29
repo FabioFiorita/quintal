@@ -1,6 +1,5 @@
 export { firstAnswerPending } from "@quintal/ui/queries";
 export * from "@quintal/ui/mobile";
-export { Card } from "./card.tsx";
 export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { copyText } from "./clipboard.ts";
 export { LanguageProvider, useLanguage } from "./language.ts";
@@ -8,6 +7,5 @@ export { AnswerGlyph } from "./answer-glyph.tsx";
 export { ListMark, type ListMarkIcon } from "./list-mark.tsx";
 export { AddedRow, DragHandle, ListScreen, ReorderScreen } from "./list-screen.tsx";
 export { IconPicker } from "./mark-picker.tsx";
-export { Pill } from "./pill.tsx";
 export { Stepper } from "./stepper.tsx";
 export { Tally, TallyPicture } from "./tally.tsx";

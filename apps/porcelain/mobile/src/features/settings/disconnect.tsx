@@ -1,6 +1,6 @@
 import { useLanguage } from "../../language.ts";
 import { forgetMachine } from "../../machine.ts";
-import { Button, Quiet, useAskFirst } from "../../ui/index.ts";
+import { Button, ErrorState, useAskFirst } from "../../ui/index.ts";
 
 export function ForgetLink() {
   const { t } = useLanguage();
@@ -23,8 +23,10 @@ export function ForgetLink() {
 export function ConnectAgain() {
   const { t } = useLanguage();
   return (
-    <Quiet title={t("failure.notConnected")} body={t("pair.refused")}>
-      <Button label={t("phone.forgotten")} onPress={() => void forgetMachine()} />
-    </Quiet>
+    <ErrorState
+      title={t("failure.notConnected")}
+      detail={t("pair.refused")}
+      action={{ label: t("phone.forgotten"), onPress: () => void forgetMachine() }}
+    />
   );
 }

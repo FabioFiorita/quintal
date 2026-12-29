@@ -2,13 +2,14 @@ import { sortedLists, useLists, searchResultKey, searchResultWords } from "@tast
 import type { List, SearchResult } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { useState, type ComponentProps } from "react";
+import { FlatList, View } from "react-native";
 import {
   Icon,
   IconButton,
   ListMark,
   MenuSheet,
+  SideRow,
   Text,
   TextField,
   useLanguage,
@@ -163,38 +164,19 @@ function SidebarList({ list, ...opened }: OpenedInPlace & { list: List }) {
 
 function SidebarRow({
   list,
-  title,
-  detail,
-  selected = false,
   count,
-  onPress,
-}: {
+  ...row
+}: Pick<ComponentProps<typeof SideRow>, "title" | "detail" | "selected" | "onPress"> & {
   list: Pick<List, "icon" | "color">;
-  title: string;
-  detail?: string;
-  selected?: boolean;
   count?: string;
-  onPress: () => void;
 }) {
   const { t } = useLanguage();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t("lists.open", { name: title })}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className={`min-h-12 flex-row items-center gap-3 rounded-2xl px-2 py-1.5 ${selected ? "bg-selected/15 dark:bg-selected/25" : "active:bg-muted"}`}
-    >
-      <ListMark icon={list.icon} color={list.color} size="small" />
-      <View className="flex-1">
-        <Text lines={1}>{title}</Text>
-        {detail ? (
-          <Text variant="quiet" lines={1}>
-            {detail}
-          </Text>
-        ) : null}
-      </View>
-      {count === undefined ? null : <Text variant="quiet">{count}</Text>}
-    </Pressable>
+    <SideRow
+      label={t("lists.open", { name: row.title })}
+      picture={<ListMark icon={list.icon} color={list.color} size="small" />}
+      trailing={count}
+      {...row}
+    />
   );
 }
