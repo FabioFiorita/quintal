@@ -5,7 +5,6 @@ export {
   desktopOrigin,
   explainerKinds,
   explainerWriters,
-  languages,
   localDaemonModes,
   mediaSides,
   supportKinds,
@@ -156,15 +155,18 @@ export {
   type MediaTicket,
 } from "./daemon/schemas.ts";
 export {
+  claimedLinkSchema,
   cloudErrorSchema,
-  machineSchema,
-  machinesSchema,
-  preferencesSchema,
-  saveMachineSchema,
+  computerAccountSchema,
+  computersSchema,
+  linkRequestSchema,
+  linkStartedSchema,
+  openedComputerSchema,
+  redeemVisitSchema,
+  startLinkSchema,
+  visitSchema,
   type CloudErrorCode,
-  type Machine,
-  type Preferences,
-  type SaveMachine,
+  type Computer,
 } from "./cloud/schemas.ts";
 export type {
   ConnectAnswer,

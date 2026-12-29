@@ -105,7 +105,8 @@ function fakeTools(fake: Fake) {
         const body = JSON.stringify({ status: "ok", version: "5.0.1", commit: answer });
         return { status: 200, text: async () => body };
       }
-      if (pathname === "/api/subscription") return { status: 401, text: async () => "" };
+      if (pathname === "/api/subscription" || pathname === "/api/computers")
+        return { status: 401, text: async () => "" };
       if (pathname === "/app/") {
         const stale = webAppAnswers++ < staleWebApp;
         const page = stale
@@ -148,6 +149,22 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
   );
   expect(fake.summary()).toContain("Smoke test passed");
   expect(fake.outputs).toEqual({ url: "https://tastik.fabiofiorita.com" });
+});
+
+test("deploys Porcelain's server to development, and nothing else of Porcelain", async () => {
+  const fake = fakeTools({ live: undefined });
+  const porcelain: Release = {
+    server: new URL("porcelain/server/", apps),
+    site: new URL("porcelain/site/", apps),
+    version: "5.0.1",
+    commit,
+  };
+  const development = serverOptions(["--app", "porcelain", "--env", "development"]);
+  expect(await deployServer(development, porcelain, fake.tools)).toBe(0);
+  expect(fake.outputs).toEqual({ url: "https://dev.porcelain.fabiofiorita.com" });
+  const production = serverOptions(["--app", "porcelain", "--env", "production"]);
+  await expect(deployServer(production, porcelain, fake.tools)).rejects.toThrow("no ORIGIN");
+  expect(() => parseDeployArgs(["site", "--app", "porcelain"])).toThrow("tastik or capshug");
 });
 
 test("waits for the new version to reach the edge before judging it", async () => {

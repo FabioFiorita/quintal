@@ -63,7 +63,7 @@ command with `-f environment=development` deploys `dev.<product>.fabiofiorita.co
 without deploying it. Add `-f rehearse_rollback=true` to watch development roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:development` (or `@capshug/server`) deploys
-development during work. In an emergency the owner approved, a production or site deploy runs with
+development during work. Porcelain has only a development server: `@porcelain/server` deploys the same way. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)

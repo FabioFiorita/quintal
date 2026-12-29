@@ -315,6 +315,15 @@ export function createAuth({
       ...(desktop ? [desktopSignIn(desktop, startSocial)] : []),
     ],
   });
+  async function signedIn(request: Request) {
+    const usesCookie = !request.headers.has("authorization");
+    const result = await auth.api.getSession({
+      headers: request.headers,
+      query: { disableRefresh: usesCookie },
+    });
+    return result && { accountId: result.user.id, sessionId: result.session.id };
+  }
+
   return {
     handler: async (request: Request) => {
       const apple = socialSignIn.apple ? await appleAuthorizationCode(request) : null;
@@ -326,14 +335,8 @@ export function createAuth({
       return response;
     },
     emailConfirmed: emailConfirmedPage,
-    accountId: async (request: Request) => {
-      const usesCookie = !request.headers.has("authorization");
-      const result = await auth.api.getSession({
-        headers: request.headers,
-        query: { disableRefresh: usesCookie },
-      });
-      return result?.user.id ?? null;
-    },
+    signedIn,
+    accountId: async (request: Request) => (await signedIn(request))?.accountId ?? null,
   };
 }
 

@@ -42,5 +42,5 @@ export { authRoute, type AuthDependencies } from "./routes/auth.ts";
 export { resetPasswordRoute } from "./routes/reset-password.ts";
 export { readerOf, type Reader } from "./reader.ts";
 export { accountStore, rememberReader } from "./store.ts";
-export { user } from "./tables.ts";
+export { session, user } from "./tables.ts";
 export { codeChallenge, randomToken } from "./tokens.ts";

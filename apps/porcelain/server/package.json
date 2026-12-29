@@ -7,10 +7,12 @@
     ".": "./index.ts"
   },
   "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy:development": "node ../../../tooling/release/deploy.ts server --app porcelain --env development",
     "typecheck": "pnpm types:generate && tsc && tsc -p tsconfig.node.json",
     "types:generate": "mkdir -p .wrangler && wrangler types .wrangler/worker.d.ts",
     "prepare:types": "test -f .wrangler/worker.d.ts || pnpm types:generate",
-    "test": "wrangler deploy --dry-run && pnpm db:check && vitest run",
+    "test": "wrangler deploy --dry-run --env development && pnpm db:check && vitest run",
     "db:generate": "drizzle-kit generate",
     "db:check": "node ../../../tooling/migrations/check.ts"
   },
@@ -20,7 +22,9 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/server": "workspace:*",
-    "drizzle-orm": "catalog:"
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

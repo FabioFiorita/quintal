@@ -1,21 +1,21 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "df2420f4-7720-4a31-a5ee-5d29cd75e419",
+  "id": "beaf994d-7e0c-4998-8468-bb39c8841819",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
-    "machines": {
-      "name": "machines",
+    "computers": {
+      "name": "computers",
       "columns": {
-        "account_id": {
-          "name": "account_id",
+        "id": {
+          "name": "id",
           "type": "text",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
-        "id": {
-          "name": "id",
+        "account_id": {
+          "name": "account_id",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -28,40 +28,63 @@
           "notNull": true,
           "autoincrement": false
         },
-        "tailscale_url": {
-          "name": "tailscale_url",
+        "host": {
+          "name": "host",
           "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lan_url": {
-          "name": "lan_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "protocol_version": {
-          "name": "protocol_version",
-          "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "last_seen_at": {
-          "name": "last_seen_at",
+        "tunnel_id": {
+          "name": "tunnel_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dns_record_id": {
+          "name": "dns_record_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "secret_hash": {
+          "name": "secret_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "linked_at": {
+          "name": "linked_at",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "computers_host_unique": {
+          "name": "computers_host_unique",
+          "columns": ["host"],
+          "isUnique": true
+        },
+        "computers_secret_hash_unique": {
+          "name": "computers_secret_hash_unique",
+          "columns": ["secret_hash"],
+          "isUnique": true
+        },
+        "computers_account": {
+          "name": "computers_account",
+          "columns": ["account_id"],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
-        "machines_account_id_user_id_fk": {
-          "name": "machines_account_id_user_id_fk",
-          "tableFrom": "machines",
+        "computers_account_id_user_id_fk": {
+          "name": "computers_account_id_user_id_fk",
+          "tableFrom": "computers",
           "tableTo": "user",
           "columnsFrom": ["account_id"],
           "columnsTo": ["id"],
@@ -69,54 +92,139 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "machines_account_id_id_pk": {
-          "columns": ["account_id", "id"],
-          "name": "machines_account_id_id_pk"
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
-    "preferences": {
-      "name": "preferences",
+    "computer_links": {
+      "name": "computer_links",
       "columns": {
-        "account_id": {
-          "name": "account_id",
+        "code_hash": {
+          "name": "code_hash",
           "type": "text",
           "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
-        "theme": {
-          "name": "theme",
+        "secret_hash": {
+          "name": "secret_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "language": {
-          "name": "language",
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "computer_id": {
+          "name": "computer_id",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
         },
-        "default_machine_id": {
-          "name": "default_machine_id",
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "computer_links_secret_hash_unique": {
+          "name": "computer_links_secret_hash_unique",
+          "columns": ["secret_hash"],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "visits": {
+      "name": "visits",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "computer_id": {
+          "name": "computer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "session_id": {
+          "name": "session_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "code_hash": {
+          "name": "code_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "code_expires_at": {
+          "name": "code_expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "visits_code_hash_unique": {
+          "name": "visits_code_hash_unique",
+          "columns": ["code_hash"],
+          "isUnique": true
+        },
+        "visits_computer": {
+          "name": "visits_computer",
+          "columns": ["computer_id"],
+          "isUnique": false
+        },
+        "visits_session": {
+          "name": "visits_session",
+          "columns": ["session_id"],
+          "isUnique": false
+        }
+      },
       "foreignKeys": {
-        "preferences_account_id_user_id_fk": {
-          "name": "preferences_account_id_user_id_fk",
-          "tableFrom": "preferences",
-          "tableTo": "user",
-          "columnsFrom": ["account_id"],
+        "visits_computer_id_computers_id_fk": {
+          "name": "visits_computer_id_computers_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "computers",
+          "columnsFrom": ["computer_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "visits_session_id_session_id_fk": {
+          "name": "visits_session_id_session_id_fk",
+          "tableFrom": "visits",
+          "tableTo": "session",
+          "columnsFrom": ["session_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"

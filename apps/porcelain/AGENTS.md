@@ -10,8 +10,15 @@ the code and its history. Every Git action except Pull is for the person's own a
 
 - **The daemon holds everything.** Repositories, topics, claims, evidence, explainers and decisions live on the
   person's machine, in the [daemon](daemon/src/start.ts)'s SQLite file. Apps talk to the daemon directly.
-- **The [server](server/src/app.ts) is thin** and isn't deployed: accounts, where each machine answers and preferences.
-  It never gets a review, a daemon's token or a file's path on a machine.
+- **The [server](server/src/app.ts) is thin**: accounts, their linked computers and each one's Cloudflare Tunnel. It never
+  gets a project's name, a path, a review or the daemon's token, in its database or its logs. Only its development
+  environment exists, at `dev.porcelain.fabiofiorita.com`.
+- **A computer joins an account in the browser.** The daemon asks for a [link](server/src/features/links/store.ts), the
+  person approves it signed in, and the daemon collects its secret and its tunnel once. Only the emails in the
+  Worker's `COMPUTER_OWNERS` secret can approve one, because each tunnel is a name on the owner's own domain.
+- **A [visit](server/src/features/visits/store.ts) is one browser on one computer.** It belongs to the sign-in that
+  opened it, so signing out, a new password, deleting the account or removing the computer ends it. Removing a computer
+  closes it before it asks Cloudflare to delete the tunnel, so a failure there never leaves it open.
 - **Reviews stay on the computer.** Nothing copies one anywhere. An account will reach them through a tunnel later, never
   by keeping them on the server. Checking a claim, grouping changes and asking run the person's own Claude Code or Codex,
   which sends what it reads to its own service, and Settings says so.
