@@ -686,7 +686,6 @@ test("a merged review leaves the list only after it is read and somebody opens a
   await page.keyboard.press("r");
   await page.getByText("2 of 2 files").waitFor();
   await topics.getByRole("link", { name: "A scale bar on every page" }).click();
-  await topics.getByRole("button", { name: /^Tide Tables/ }).click();
   await topics.getByRole("button", { name: "Archived 2" }).waitFor();
   expect(await row.count()).toBe(0);
 });
