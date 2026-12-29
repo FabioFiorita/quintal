@@ -50,6 +50,11 @@ export const topicSchema = z.object({
   asked: longTextSchema
     .default("")
     .describe("What the person asked for, in their own words, to compare the change with."),
+  after: z.uuid().nullable().default(null).describe("The review to read before this one."),
+  draft: z
+    .boolean()
+    .default(false)
+    .describe("Its agent is still changing it, so it doesn't wait for a review yet."),
   branch: refSchema.nullable().describe("Null while the worktree has no branch checked out."),
   baseRef: refSchema,
   worktreePath: z
@@ -103,6 +108,8 @@ export const saveTopicSchema = topicSchema
     slug: keySchema,
     story: storySchema.optional(),
     asked: longTextSchema.optional(),
+    after: z.uuid().optional(),
+    draft: z.boolean().optional(),
     branch: refSchema.optional(),
     worktreePath: z.string().min(1).optional(),
   });
@@ -161,6 +168,7 @@ export const topicsSchema = z.object({
       claims: claimCountsSchema.describe("How many of its claims have each status."),
       news: commentNewsSchema.default({ answered: [], failed: [] }),
       merged: z.boolean().default(false).describe("True once the change is in its base."),
+      started: z.boolean().default(false).describe("Whether the person marked any file."),
     }),
   ),
 });

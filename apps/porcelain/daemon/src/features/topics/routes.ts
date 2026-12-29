@@ -13,6 +13,7 @@ import {
 import { jsonBody } from "@quintal/api/server";
 import { later, mediaPurpose, signPass } from "../../access/secrets.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
+import { groupInBackground } from "../repository/related.ts";
 import { setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
 import { listedTopics, saveTopic, topicDetail } from "./topics.ts";
@@ -74,9 +75,13 @@ const mediaTicket = createRoute({
 
 export const topicRoutes = daemonRoutes()
   .openapi(list, (context) => context.json({ topics: listedTopics(context.env) }, 200))
-  .openapi(save, async (context) =>
-    context.json(await saveTopic(context.env, context.req.valid("json")), 200),
-  )
+  .openapi(save, async (context) => {
+    const sent = context.req.valid("json");
+    const before = context.env.store.topicWithSlug(sent.projectId, sent.slug);
+    const topic = await saveTopic(context.env, sent);
+    if (before?.draft && !topic.draft) groupInBackground(context.env, topic.id);
+    return context.json(topic, 200);
+  })
   .openapi(read, async (context) => {
     const { topicId } = context.req.valid("param");
     return context.json(await topicDetail(context.env, topicId), 200);

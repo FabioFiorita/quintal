@@ -109,7 +109,7 @@ export const startingPoints = {
   changed_again: {
     group: review,
     label: "Changed again",
-    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed.",
+    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed. One line above the groups names the file, until it is reviewed again.",
     open: async ({ at }) => at("overtime", "review?path=apps/office/src/overtime.ts&proof=open"),
   },
   news: {
@@ -130,7 +130,7 @@ export const startingPoints = {
   not_grouped: {
     group: review,
     label: "Not grouped yet",
-    look: "Files by folder until somebody asks. Group changes makes the groups.",
+    look: "Files by folder until somebody asks. Group changes makes the groups. In the sidebar, this review says Still changing.",
     open: async ({ at }) => at("reminders", "review"),
   },
   repeats: {

@@ -8,7 +8,7 @@ export const topicMark = ({ claims }: ListedTopic): ClaimStatus | undefined =>
   waits.find((status) => claims[status] > 0) ?? (claims.proven > 0 ? "proven" : undefined);
 
 export const waitsForReview = (topic: ListedTopic) =>
-  !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
+  !topic.draft && !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
@@ -28,10 +28,40 @@ export function newsMarks(
   });
 }
 
+function inReadingOrder(topics: readonly ListedTopic[]) {
+  const ids = new Set(topics.map(({ id }) => id));
+  const followers = Map.groupBy(topics, ({ after }) => (after && ids.has(after) ? after : null));
+  const ordered = new Set<ListedTopic>();
+  const add = (topic: ListedTopic) => {
+    if (ordered.has(topic)) return;
+    ordered.add(topic);
+    followers.get(topic.id)?.forEach(add);
+  };
+  followers.get(null)?.forEach(add);
+  topics.forEach(add);
+  return [...ordered];
+}
+
 export const reviewFirst = (topics: readonly ListedTopic[]) => {
   const waiting = topics.filter(waitsForReview);
-  return [
+  return inReadingOrder([
     ...waits.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status)),
-    ...topics.filter((topic) => !waitsForReview(topic)),
-  ];
+    ...topics.filter((topic) => !waitsForReview(topic) && !topic.draft),
+    ...topics.filter(({ draft }) => draft),
+  ]);
 };
+
+export function nextToReview(topics: readonly ListedTopic[], topicId: string) {
+  const ordered = reviewFirst(topics);
+  const at = ordered.findIndex(({ id }) => id === topicId);
+  const project = ordered[at]?.projectId;
+  return [...ordered.slice(at + 1), ...ordered.slice(0, Math.max(0, at))].find(
+    (topic) =>
+      topic.projectId === project &&
+      !topic.draft &&
+      !topic.started &&
+      !topic.merged &&
+      !isArchived(topic) &&
+      !settled.has(topic.status),
+  );
+}

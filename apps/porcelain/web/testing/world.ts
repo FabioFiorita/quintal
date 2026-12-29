@@ -252,6 +252,7 @@ export async function startWorld({
   await topic("reminders", {
     projectId: harborId,
     title: "Remind people the evening before",
+    draft: true,
     baseRef: "main",
     worktreePath: reminders,
   });
@@ -410,6 +411,7 @@ export async function startWorld({
   await call("POST", `${seat}/claims/recheck`, {
     claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
   });
+  await topic("search", { projectId: harborId, after: topicIds.get("seat") });
   await approve(seat, "seat-1");
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);

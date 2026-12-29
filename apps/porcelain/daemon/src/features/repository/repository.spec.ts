@@ -63,6 +63,8 @@ describe("reading a change", () => {
     expect(await waiting()).toEqual([]);
     write("src/retry.ts", "export const limit = 4;\n");
     expect(await waiting()).toEqual(["src/retry.ts"]);
+    const { files } = changesSchema.parse(await read("/changes"));
+    expect(files.filter(({ returned }) => returned)).toMatchObject([{ path: "src/retry.ts" }]);
     await mark(false);
     expect(await waiting()).toEqual(["docs/new.md", "src/retry.ts"]);
   });

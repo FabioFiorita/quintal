@@ -469,3 +469,17 @@ test("a surprise stands on a changed line that Git confirms, and a failed look s
   expect((await read()).related?.surprises).toBeNull();
   expect(asked).toEqual([true, true]);
 });
+
+test("a draft is grouped once it is ready, not while its agent changes it", async () => {
+  const { prompts, call, at } = await grouping();
+  const address = at.replace("/changes", "");
+  const { topic } = topicDetailSchema.parse(await (await call("GET", address)).json());
+  const { projectId, slug } = topic;
+  const upsert = (draft: boolean) => call("POST", "/topics", { projectId, slug, draft });
+  await upsert(true);
+  await call("POST", `${address}/claims`, { claims: [limitClaim] });
+  await upsert(true);
+  expect(prompts).toEqual([]);
+  await upsert(false);
+  await expect.poll(() => prompts.length).toBe(1);
+});
