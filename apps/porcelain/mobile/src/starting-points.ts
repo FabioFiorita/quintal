@@ -1,7 +1,16 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 import type { Target } from "./features/topic/place.ts";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "screens" | "crossing";
+type Topic =
+  | "seat"
+  | "search"
+  | "reminders"
+  | "maps"
+  | "legend"
+  | "limit"
+  | "screens"
+  | "crossing"
+  | "storm";
 
 export interface World {
   readonly topics: Readonly<Record<Topic, string>>;
@@ -22,6 +31,12 @@ export const startingPoints = {
     group: home,
     label: "Topics",
     look: "Four projects, with doubts and claims not checked.",
+    open: async () => "/",
+  },
+  archive: {
+    group: home,
+    label: "Merged and archived",
+    look: "Warn before a storm tide is merged and half read, so it stays and says Merged. Swipe a review to archive it, and undo it on its card. Archived opens the one already there.",
     open: async () => "/",
   },
   topic_review: {

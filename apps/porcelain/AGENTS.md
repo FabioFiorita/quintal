@@ -160,9 +160,10 @@ the code and its history. Every Git action except Pull is for the person's own a
   every browser agrees, and nothing in the review changes. The person archives any review. A merged one goes by itself
   once it has no doubt to answer, no new answer, no comment or rejection that hasn't arrived and no half-read files.
   New commits and an agent's answer bring one back. A merged review the person brought back stays until they archive it.
-- **A review on somebody's screen is never archived by itself.** The web app names the open review when it connects to
+- **A review on somebody's screen is never archived by itself.** Each app names the open review when it connects to
   the [live events](daemon/src/features/live/routes.ts), and the rule runs a few seconds after that connection ends, and
-  every five minutes. The phone app still lists archived reviews and doesn't say what it has open.
+  every five minutes. On the phone, everything that follows those events goes through
+  [one hook](mobile/src/features/live.ts), because another review's name would open a second connection.
 - **What a review shows is held from the start**, because a branch and its folder can go before the daemon sees the
   merge. A ref under `refs/porcelain-v2/` keeps the commits in the repository, where the first Porcelain owns
   `refs/porcelain/`. Pictures, videos and pages are [copied](daemon/src/features/media/keep.ts) to `media` in the data
