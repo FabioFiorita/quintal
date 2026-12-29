@@ -10,8 +10,7 @@ export interface CredentialsOptions {
   readonly easArgs: readonly string[];
 }
 
-const usage =
-  "Usage: node tooling/release/credentials.ts --app <tastik|capshug> [options for EAS credentials]";
+const usage = `Usage: node tooling/release/credentials.ts --app <${phoneApps.join("|")}> [options for EAS credentials]`;
 
 export function parseCredentialsArgs(argv: readonly string[]): CredentialsOptions {
   let app: string | undefined;
