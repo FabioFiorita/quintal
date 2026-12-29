@@ -33,7 +33,7 @@ export function AwaySettings({ desktop }: { desktop: DesktopBridge }) {
   const { t } = useLanguage();
   const cameFromAccount = useDesktopConnection(desktop)?.using === "account";
   return (
-    <div className="undocked h-dvh bg-background wide:pl-2">
+    <div className="undocked h-dvh bg-paper">
       <SettingsFrame
         action={
           cameFromAccount ? (
@@ -59,14 +59,12 @@ function SettingsFrame({ action, children }: { action: ReactNode; children: Reac
   const { t } = useLanguage();
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-13 shrink-0 items-center gap-2 pr-3 pl-1 undocked:pl-3 titlebar-inset:undocked:pl-21">
+      <header className="flex h-13 shrink-0 items-center gap-2 pr-3 pl-4 undocked:pl-3 titlebar-inset:undocked:pl-(--after-lights)">
         {action}
         <h1 className="text-base font-semibold">{t("view.settings")}</h1>
       </header>
-      <main className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
-        <div className="h-full overflow-y-auto overscroll-contain border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
-          <div className="mx-auto max-w-215 divide-y px-4 wide:px-8">{children}</div>
-        </div>
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-t">
+        <div className="mx-auto max-w-215 divide-y px-4 wide:px-8">{children}</div>
       </main>
     </div>
   );

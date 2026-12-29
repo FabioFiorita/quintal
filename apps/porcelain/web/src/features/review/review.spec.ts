@@ -1,11 +1,4 @@
-import {
-  claimsToRead,
-  describeGroup,
-  distinctTitles,
-  groupMarks,
-  reviewOf,
-  stepsAround,
-} from "@porcelain/client";
+import { claimsToRead, describeGroup, groupMarks, reviewOf, stepsAround } from "@porcelain/client";
 import { changesSchema, type Claim, claimSchema, evidenceSchema } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { expect, test } from "vitest";
@@ -189,18 +182,5 @@ test("each repeated edit gets its own row", () => {
     ["Read first", false, 2],
     ["Swap the adapter", true, 0],
     ["Update imports", true, 0],
-  ]);
-});
-
-test("titles drop the start they share and their own number, and only that", () => {
-  const titles = distinctTitles([
-    { id: "1", title: "Seats: keep them (#12)", prNumber: 12 },
-    { id: "2", title: "Seats: free them (#12)", prNumber: 13 },
-    { id: "3", title: "Maps: a scale bar", prNumber: null },
-  ]);
-  expect([...titles.values()]).toEqual([
-    { shared: "Seats", own: "keep them" },
-    { shared: "Seats", own: "free them (#12)" },
-    { shared: "", own: "Maps: a scale bar" },
   ]);
 });

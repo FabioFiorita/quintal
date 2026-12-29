@@ -18,8 +18,8 @@ const config: ExpoConfig = phoneAppConfig({
   projectId: "e14cdaa2-be46-4c7e-8554-432e5f386871",
   appStoreId: "6796720233",
   reasons: { camera },
-  font: { family: "Schibsted Grotesk", code: "JetBrains Mono" },
-  iconBackground: "#efedea",
+  font: { family: "Geist", code: "JetBrains Mono" },
+  iconBackground: "#f4f6f6",
   darkSplash: "./assets/splash-dark.png",
   infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } },
   plugins: [

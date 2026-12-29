@@ -1,6 +1,6 @@
 import { type ListedTopic, topicsSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { nextToReview, reviewFirst, topicMark, waitsForReview } from "./waiting.ts";
+import { inbox, nextToReview, reviewFirst, topicMark, waitsForReview } from "./waiting.ts";
 
 const idOf = (name: string) => `00000000-0000-4000-8000-0000000000${name}`;
 const at = "2026-01-05T09:00:00.000Z";
@@ -73,4 +73,19 @@ test("a review whose doubts are all answered waits for nobody and isn't all prov
   const topics = listed({ 11: { claims: proven, answeredDoubts: 1 }, 12: { claims: proven } });
   expect(topics.map(topicMark)).toEqual([undefined, "proven"]);
   expect(topics.filter(waitsForReview)).toEqual([]);
+});
+
+test("the inbox starts with what needs somebody, and keeps a review in place while it can be undone", () => {
+  const news = { asked: [], answered: ["a"], failed: [] };
+  const topics = listed({
+    11: {},
+    12: { news },
+    13: { claims: doubt, archivedAt: at },
+    14: { archivedAt: at },
+    15: { claims: doubt },
+  });
+  const titles = (justArchived?: string) =>
+    Object.values(inbox(topics, justArchived)).map((part) => part.map(({ title }) => title));
+  expect(titles()).toEqual([["15", "12"], ["11"], ["13", "14"]]);
+  expect(titles(idOf("13"))).toEqual([["13", "15", "12"], ["11"], ["14"]]);
 });

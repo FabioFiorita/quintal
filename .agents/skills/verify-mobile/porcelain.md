@@ -41,7 +41,7 @@ The repositories, claims and code stay in English in both languages, because a p
   `topic_approved_earlier` asks for a new approval after new commits.
 - **Changed again**: `proof_changed_again`. The file opens on Since your review with only what is new, and Whole change is
   beside it. Open the answer, then its file: the first choice says Since your comment.
-- **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its card for eight seconds. The box at the top of
+- **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its row for eight seconds. The box at the top of
   a review does the same, and an archived review says so with Bring back. Mark the last file of the merged one and go
   back: it leaves the list by itself after a few seconds, but never while it's open.
 - **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
@@ -58,7 +58,7 @@ The repositories, claims and code stay in English in both languages, because a p
 
 - The topic and its proof show together both ways, and choosing a claim, file or commit changes the proof. It starts on
   the briefing, or on the first file.
-- The button in the header hides the topics when sideways, which leaves more room for code. Upright they open over the
+- The button in the header hides the reviews when sideways, which leaves more room for code. Upright they open over the
   page, and choosing one closes them.
 - A phone emulator can show the iPad's sizes. This is an 11-inch iPad upright. Put both back with `reset` when you finish:
 

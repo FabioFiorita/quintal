@@ -6,7 +6,7 @@ import { useLanguage } from "@/language.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
 import { SettingsIcon } from "@/ui/icons.ts";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, Palette } from "@/ui/palette.tsx";
-import { TopicMark } from "./topic-row.tsx";
+import { TopicMark } from "./review-row.tsx";
 
 const Open = createContext<() => void>(() => undefined);
 
@@ -69,7 +69,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Palette open={open} onClose={onClose} title={t("search.title")} description={t("search.body")}>
       <CommandEmpty>{t("search.none")}</CommandEmpty>
       <CommandList className="max-h-[58dvh]">
-        {group(t("sidebar.toReview"), waiting)}
+        {group(t("sidebar.needsYou"), waiting)}
         {group(t(waiting.length > 0 ? "search.others" : "sidebar.title"), rest)}
         {group(t("archive.title"), topics.filter(isArchived))}
         <CommandGroup heading={t("search.more")}>

@@ -15,9 +15,9 @@ export {
 export { Comparison } from "./comparison.tsx";
 export { Even } from "./even.tsx";
 export { useFocusOnceOpen } from "./focus-once-open.ts";
-export { Groove, Meter } from "./groove.tsx";
 export { LivePage } from "./live-page.tsx";
 export { Logo } from "./logo.tsx";
+export { Meter } from "./meter.tsx";
 export { NoteRow, type NoteWords } from "./note-row.tsx";
 export { Picture } from "./picture.tsx";
 export { Player } from "./player.tsx";

@@ -68,7 +68,7 @@ test("signing in opens the only computer, and an ended session asks for the sign
   const server = startAccount({ ...studio, online: true });
   await signIn();
   show(<HomeRoute />);
-  await expect.element(page.getByText("Corner Teahouse")).toBeVisible();
+  await expect.element(page.getByText("Needs you")).toBeVisible();
   const kept = connection.current();
   expect(kept).toEqual({ address: `https://${studio.id}.example.com`, computerId: studio.id });
 
@@ -87,7 +87,7 @@ test("several computers are a list, one that is off says so, and signing out for
   await page.getByRole("button", { name: "Open Studio" }).click();
   await expect.element(page.getByText(/^Your machine isn't answering/)).toBeVisible();
   await page.getByRole("button", { name: "Open Kitchen laptop" }).click();
-  await expect.element(page.getByText("Corner Teahouse")).toBeVisible();
+  await expect.element(page.getByText("Needs you")).toBeVisible();
   show(<SettingsRoute />);
   await expect.element(page.getByText("Signed in as ana@example.com")).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();

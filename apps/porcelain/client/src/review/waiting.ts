@@ -13,7 +13,7 @@ export const waitsForReview = (topic: ListedTopic) =>
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
-export const hasNews = ({ news }: ListedTopic) =>
+const hasNews = ({ news }: ListedTopic) =>
   news.asked.length + news.answered.length + news.failed.length > 0;
 
 export function newsMarks(
@@ -52,6 +52,18 @@ export const reviewFirst = (topics: readonly ListedTopic[]) => {
     ...topics.filter(({ draft }) => draft),
   ]);
 };
+
+const needsYou = (topic: ListedTopic) => waitsForReview(topic) || hasNews(topic);
+
+export function inbox(topics: readonly ListedTopic[], justArchived?: string) {
+  const ordered = reviewFirst(topics);
+  const listed = ordered.filter((topic) => !isArchived(topic) || topic.id === justArchived);
+  return {
+    needsYou: listed.filter(needsYou),
+    others: listed.filter((topic) => !needsYou(topic)),
+    archived: ordered.filter((topic) => !listed.includes(topic)),
+  };
+}
 
 export function nextToReview(topics: readonly ListedTopic[], topicId: string) {
   const ordered = reviewFirst(topics);

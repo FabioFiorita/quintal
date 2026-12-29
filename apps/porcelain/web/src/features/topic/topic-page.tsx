@@ -26,7 +26,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   if (!covered && !seen) setSeen(true);
 
   const page = (
-    <main className="flex h-full flex-col overflow-hidden border-t bg-paper wide:rounded-xl wide:border wide:shadow-pane">
+    <main className="flex h-full flex-col overflow-hidden">
       <div key={topicId} className="min-h-0 flex-1">
         <ReviewPane detail={detail} />
       </div>
@@ -37,16 +37,13 @@ function Workspace({ detail }: { detail: TopicDetail }) {
     <div className="flex h-full flex-col">
       <TopicHeader detail={detail} />
       <BranchNotice topic={detail.topic} />
-      <div className="min-h-0 flex-1 wide:pr-2 wide:pb-2">
+      <div className="min-h-0 flex-1">
         {wide ? (
           <Split
             label={t("topic.resize")}
             left={page}
             right={
-              <aside
-                aria-label={t("proof.title")}
-                className="h-full overflow-hidden rounded-xl border bg-paper shadow-pane"
-              >
+              <aside aria-label={t("proof.title")} className="h-full overflow-hidden">
                 <ProofPane detail={detail} />
               </aside>
             }

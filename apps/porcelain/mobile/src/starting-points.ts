@@ -30,14 +30,14 @@ const machine = "Machine";
 export const startingPoints = {
   home: {
     group: home,
-    label: "Topics",
-    look: "Four projects, with doubts and claims not checked.",
+    label: "Reviews",
+    look: "What needs you comes first, then the other reviews, from four projects.",
     open: async () => "/",
   },
   archive: {
     group: home,
     label: "Merged and archived",
-    look: "Warn before a storm tide is merged and half read, so it stays and says Merged. Swipe a review to archive it, and undo it on its card. Archived opens the one already there.",
+    look: "Warn before a storm tide is merged and half read, so it stays and says Merged. Swipe a review to archive it, and undo it on its row. Archived opens the one already there.",
     open: async () => "/",
   },
   topic_review: {

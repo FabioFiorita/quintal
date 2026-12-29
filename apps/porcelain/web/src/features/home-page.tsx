@@ -27,12 +27,10 @@ function Landing({ topics }: { topics: readonly ListedTopic[] }) {
     return <Navigate to="/topics/$topicId/review" params={{ topicId: topic.id }} replace />;
   }
   return (
-    <main className="h-full py-2 pr-2">
-      <div className="flex h-full overflow-y-auto rounded-xl border bg-paper shadow-pane">
-        <Quiet title={t("home.none")}>
-          <HandOver />
-        </Quiet>
-      </div>
+    <main className="flex h-full overflow-y-auto">
+      <Quiet title={t("home.none")}>
+        <HandOver />
+      </Quiet>
     </main>
   );
 }

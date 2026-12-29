@@ -15,8 +15,8 @@
     "update:preview": "node ../../../tooling/release/ota.ts --app porcelain --channel preview"
   },
   "dependencies": {
+    "@expo-google-fonts/geist": "catalog:",
     "@expo-google-fonts/jetbrains-mono": "catalog:",
-    "@expo-google-fonts/schibsted-grotesk": "catalog:",
     "@porcelain/client": "workspace:*",
     "@porcelain/contracts": "workspace:*",
     "@porcelain/i18n": "workspace:*",
