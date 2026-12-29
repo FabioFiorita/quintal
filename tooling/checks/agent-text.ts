@@ -1,7 +1,8 @@
-import { existsSync, globSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, globSync, lstatSync, readFileSync, readlinkSync } from "node:fs";
+import { dirname, join } from "node:path";
 
 export const agentTextGlobs = ["AGENTS.md", "apps/*/AGENTS.md", ".agents/skills/**/*.md"];
+const claudeLinkGlobs = ["AGENTS.md", "apps/*/AGENTS.md", "tooling/*/AGENTS.md"];
 export const rootAgentsBudget = 6_656;
 export const tableRowBudget = 300;
 
@@ -136,6 +137,14 @@ function scriptProblem(span: CodeSpan, workspace: Workspace): string | undefined
   return `${span.file}:${span.line} runs \`${span.text}\`, but ${where} has no "${script}" script. Agents run the commands these docs give them, so a missing script fails mid-task. Use a script that exists, run a tool's binary with \`pnpm exec\`, or add the script.`;
 }
 
+function claudeLinkProblem(root: string, file: string): string | undefined {
+  const link = join(dirname(file), "CLAUDE.md");
+  const path = join(root, link);
+  const linked = lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+  if (linked && readlinkSync(path) === "AGENTS.md") return undefined;
+  return `${file} has no ${link} linking to it. Claude Code loads CLAUDE.md and skips AGENTS.md, so without the link Claude never sees this file. Run \`ln -s AGENTS.md ${link}\`.`;
+}
+
 function wideTableProblem(file: string, markdown: string): string | undefined {
   const row = markdown
     .split("\n")
@@ -147,7 +156,10 @@ function wideTableProblem(file: string, markdown: string): string | undefined {
 export function agentTextProblems(root: string): string[] {
   const workspace = readWorkspace(root);
   const files = agentTextGlobs.flatMap((pattern) => globSync(pattern, { cwd: root })).sort();
-  const problems: string[] = [];
+  const problems = claudeLinkGlobs
+    .flatMap((pattern) => globSync(pattern, { cwd: root }))
+    .sort()
+    .flatMap((file) => claudeLinkProblem(root, file) ?? []);
   for (const file of files) {
     const markdown = readFileSync(join(root, file), "utf8");
     if (file === "AGENTS.md") {
