@@ -4,8 +4,9 @@ import {
   useSettleComment,
   useTopic,
   useDelivery,
+  useWriting,
 } from "@porcelain/client";
-import { type Comment, isSettled, notReceived } from "@porcelain/contracts";
+import { asksPerson, type Comment, isSettled, notReceived } from "@porcelain/contracts";
 import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
 import {
   Collapsible,
@@ -190,6 +191,7 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
       />
     );
   }
+  if (asksPerson(comment)) return <Choices comment={comment} onWrite={() => setWriting(true)} />;
   return (
     <>
       <div className="flex gap-2">
@@ -210,6 +212,40 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
       {settle.error ? (
         <Notice>
           <Failure error={settle.error} />
+        </Notice>
+      ) : null}
+    </>
+  );
+}
+
+function Choices({ comment, onWrite }: { comment: Comment; onWrite: () => void }) {
+  const { t } = useLanguage();
+  const { saving, error, send } = useWriting(usePlace().topicId);
+  const { id, target, choices, recommended } = comment;
+  return (
+    <>
+      <div className="flex flex-wrap gap-2">
+        {choices?.map((body) => (
+          <Button
+            key={body}
+            variant={body === recommended ? "default" : "outline"}
+            disabled={saving}
+            onClick={() => send({ commentId: id, target, body }, () => {})}
+            className="h-auto min-h-8 py-1.5 text-left whitespace-normal"
+          >
+            {body}
+            {body === recommended ? (
+              <span className="font-normal opacity-70">{t("question.recommended")}</span>
+            ) : null}
+          </Button>
+        ))}
+        <Button variant="ghost" disabled={saving} onClick={onWrite}>
+          {t("question.other")}
+        </Button>
+      </div>
+      {error ? (
+        <Notice>
+          <Failure error={error} />
         </Notice>
       ) : null}
     </>

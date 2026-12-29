@@ -1,13 +1,21 @@
 import { createRoute } from "@hono/zod-openapi";
 import {
   addCommentSchema,
+  askReviewerSchema,
   changeCommentSchema,
   commentSchema,
   replyToCommentSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, commentParams, daemonRoutes, errors, topicParams } from "../../routes.ts";
-import { addComment, changeComment, removeComment, replyToComment } from "./comments.ts";
+import {
+  addComment,
+  askReviewer,
+  changeComment,
+  removeComment,
+  replyToComment,
+  withdrawQuestion,
+} from "./comments.ts";
 
 const commentPath = "/topics/{topicId}/comments/{commentId}";
 
@@ -44,7 +52,32 @@ const remove = createRoute({
   responses: { 204: { description: "Removed" }, ...errors(400, 401, 404) },
 });
 
+const ask = createRoute({
+  method: "post",
+  path: "/topics/{topicId}/questions",
+  description: "The agent asks the person something about the change, with answers to press.",
+  request: { params: topicParams, body: jsonBody(askReviewerSchema) },
+  responses: { ...answer("The question", commentSchema), ...errors(400, 401, 404) },
+});
+
+const withdraw = createRoute({
+  method: "delete",
+  path: "/topics/{topicId}/questions/{commentId}",
+  description: "Takes back a question that nobody has answered.",
+  request: { params: commentParams },
+  responses: { 204: { description: "Withdrawn" }, ...errors(400, 401, 404) },
+});
+
 export const commentRoutes = daemonRoutes()
+  .openapi(ask, async (context) => {
+    const { topicId } = context.req.valid("param");
+    return context.json(await askReviewer(context.env, topicId, context.req.valid("json")), 200);
+  })
+  .openapi(withdraw, (context) => {
+    const { topicId, commentId } = context.req.valid("param");
+    withdrawQuestion(context.env, topicId, commentId);
+    return context.body(null, 204);
+  })
   .openapi(add, async (context) => {
     const { topicId } = context.req.valid("param");
     return context.json(await addComment(context.env, topicId, context.req.valid("json")), 200);

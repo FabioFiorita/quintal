@@ -77,6 +77,7 @@ export {
 export {
   addCommentSchema,
   approveSchema,
+  askReviewerSchema,
   changeCommentSchema,
   commentSchema,
   commentTargetSchema,
@@ -84,6 +85,7 @@ export {
   reviewTextSchema,
   type AddComment,
   type Approve,
+  type AskReviewer,
   type ChangeComment,
   type Comment,
   type CommentMessage,
@@ -97,6 +99,7 @@ export {
   waitsForPermission,
 } from "./comments/approval.pure.ts";
 export {
+  asksPerson,
   commentWaitsForAgent,
   commentWaitsToBeSent,
   isSettled,

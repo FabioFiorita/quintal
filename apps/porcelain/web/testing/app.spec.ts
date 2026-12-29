@@ -571,6 +571,19 @@ test("a finished review opens the next ready one", async () => {
   await page.waitForURL(({ pathname }) => pathname === address);
 });
 
+test("an agent's question shows in the sidebar until one press answers it", async () => {
+  const { page } = await openPage("/start/question");
+  const mark = page.getByRole("link", { name: "1 question: Give each screen its own folder" });
+  await mark.click();
+  const thread = page.getByRole("region", { name: /links to the old screens/ });
+  await thread.getByRole("button", { name: "Open the new screen Recommended" }).click();
+  await thread
+    .getByText(/^T3 Code got it|copied|Copy/)
+    .first()
+    .waitFor();
+  await mark.waitFor({ state: "detached" });
+});
+
 test("the sidebar lists each topic once, and To review filters the same list", async () => {
   const { page } = await openPage("/start/review");
   const topics = page.getByRole("navigation", { name: "Topics" }).getByRole("link");

@@ -3,6 +3,7 @@ import {
   commitShaSchema,
   keySchema,
   longTextSchema,
+  nameSchema,
   repoFileSchema,
   timestampSchema,
 } from "../shared.ts";
@@ -65,6 +66,8 @@ const commentMessageSchema = z.object({
     .describe("When the agent got it. A sent message without it waits for the agent to check."),
 });
 
+const choicesSchema = z.array(nameSchema).min(2).max(4);
+
 export const commentSchema = z.object({
   id: keySchema,
   topicId: z.uuid(),
@@ -75,6 +78,10 @@ export const commentSchema = z.object({
     .optional()
     .describe("Names the change to its file when the person last wrote here."),
   messages: z.array(commentMessageSchema),
+  choices: choicesSchema
+    .optional()
+    .describe("The answers to press. Only on a question that the agent asked."),
+  recommended: nameSchema.optional().describe("The choice the agent would take."),
   done: z.boolean(),
   doneBy: z
     .enum(commentWriters)
@@ -103,6 +110,16 @@ export const addCommentSchema = z.object({
   body: wordsSchema.min(1),
 });
 
+export const askReviewerSchema = z
+  .object({
+    question: wordsSchema.min(1),
+    choices: choicesSchema,
+    recommended: nameSchema,
+  })
+  .refine(({ choices, recommended }) => choices.includes(recommended), {
+    error: "Recommend one of the answers.",
+  });
+
 export const changeCommentSchema = z.object({
   body: wordsSchema
     .min(1)
@@ -125,5 +142,6 @@ export type CommentMessage = z.infer<typeof commentMessageSchema>;
 export type Comment = z.infer<typeof commentSchema>;
 export type Approve = z.infer<typeof approveSchema>;
 export type AddComment = z.infer<typeof addCommentSchema>;
+export type AskReviewer = z.infer<typeof askReviewerSchema>;
 export type ChangeComment = z.infer<typeof changeCommentSchema>;
 export type ReplyToComment = z.infer<typeof replyToCommentSchema>;

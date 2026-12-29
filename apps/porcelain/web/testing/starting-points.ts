@@ -133,6 +133,12 @@ export const startingPoints = {
     look: "Files by folder until somebody asks. Group changes makes the groups. In the sidebar, this review says Still changing.",
     open: async ({ at }) => at("reminders", "review"),
   },
+  question: {
+    group: review,
+    label: "A question from the agent",
+    look: "The sidebar says 1 question. It opens at the end of the review, with two answers to press, the recommended one marked, and a way to write another.",
+    open: async ({ at }) => at("screens", "review"),
+  },
   repeats: {
     group: review,
     label: "Repeats and supporting files",
