@@ -6,16 +6,13 @@ import { Loaded } from "../loaded.tsx";
 import { Proof } from "../proof/proof.tsx";
 import { ReviewPane } from "../review/review-pane.tsx";
 import { usePlace } from "./place.ts";
-import { TopicTitle } from "./topic-title.tsx";
 
 export function TopicScreen() {
   const { topicId, beside } = usePlace();
   const topic = useTopic(topicId);
   return (
     <>
-      <Stack.Screen
-        options={{ headerTitle: () => (topic.data ? <TopicTitle detail={topic.data} /> : null) }}
-      />
+      <Stack.Screen options={{ title: topic.data?.topic.title ?? "" }} />
       <Loaded query={topic}>
         {(detail) =>
           beside ? (
