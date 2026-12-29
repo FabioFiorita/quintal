@@ -48,6 +48,7 @@ function apply(queries: QueryClient, event: LiveEvent) {
       return;
     case "project.updated":
       void queries.invalidateQueries({ queryKey: keys.projects });
+      void queries.invalidateQueries({ queryKey: keys.samples(event.projectId) });
       void queries.invalidateQueries({ queryKey: ["topic"] });
   }
 }

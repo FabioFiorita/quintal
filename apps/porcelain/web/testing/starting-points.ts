@@ -15,6 +15,7 @@ type Topic =
 export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
+  readonly samples: (search: string) => string;
   readonly organize: (order: "related" | "folders") => void;
 }
 
@@ -138,6 +139,12 @@ export const startingPoints = {
     look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
+  change_samples: {
+    group: review,
+    label: "Code samples of a change",
+    look: "One folded line above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
+    open: async ({ at }) => at("limit", "review"),
+  },
   moves: {
     group: review,
     label: "Moves and real changes",
@@ -167,6 +174,18 @@ export const startingPoints = {
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
     open: async ({ at }) => at("legend", "review"),
+  },
+  samples: {
+    group: "Code samples",
+    label: "Samples of one part",
+    look: "Two kinds of parts from three apps. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
+    open: async ({ samples }) => samples("?area=The+pages+in+every+app"),
+  },
+  samples_start: {
+    group: "Code samples",
+    label: "Choosing what to see",
+    look: "A question, what was seen before and the largest folders. A part that nobody read yet fails here, with Try again.",
+    open: async ({ samples }) => samples(""),
   },
   pairing: {
     group: "Connection",

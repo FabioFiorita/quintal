@@ -328,7 +328,75 @@ function groupsIn(prompt: string) {
   };
 }
 
+export const sampledArea = "The pages in every app";
+
+const samplesAnswer = {
+  samples: [
+    {
+      part: "Page",
+      text: "Finds what the address names and answers with it. The browser draws the rest.",
+      path: "apps/crew/src/pages/crossing.ts",
+      first: 4,
+      last: 7,
+      opening: "export async function crossingPage(person: Person, crossingId: string) {",
+      like: ["apps/*/src/pages/*.ts"],
+      except: ["apps/kiosk/src/pages/settings.ts"],
+      different: [
+        {
+          path: "apps/office/src/pages/settings.ts",
+          how: "Answers with fixed text instead of asking the database",
+        },
+      ],
+    },
+    {
+      part: "Rule",
+      text: "Says whether a person may see something, for every page that asks.",
+      path: "packages/access/src/owns-crossing.ts",
+      first: 3,
+      last: 6,
+      opening: "export function ownsCrossing(person: Person, crossing: Crossing) {",
+      like: [],
+      except: [],
+      different: [],
+    },
+  ],
+  areas: ["The tables in the database", "Overtime in the office app"],
+};
+
+const deskSamples = {
+  samples: [
+    {
+      part: "Route",
+      text: "Counts the request, and answers it unless the desk is over its number.",
+      path: "src/routes/list-cabins.ts",
+      first: 4,
+      last: 8,
+      opening: "export async function handle(request: Request) {",
+      like: ["src/routes/*.ts"],
+      except: [],
+      different: [],
+    },
+    {
+      part: "Rate limit",
+      text: "Says whether a request may go on, for every desk that asks.",
+      path: "src/common/limit.ts",
+      first: 5,
+      last: 12,
+      opening: "export async function limit(route: string, request: Request, most: number) {",
+      like: [],
+      except: [],
+      different: [],
+    },
+  ],
+};
+
 function answerFor(prompt: string) {
+  if (prompt.startsWith("Show a person how one code change")) {
+    return titleIn(prompt) === "One rate limit for every ticket desk" ? deskSamples : undefined;
+  }
+  if (prompt.startsWith("Show a person how the code")) {
+    return prompt.includes(`<part>${sampledArea}</part>`) ? samplesAnswer : undefined;
+  }
   if (prompt.startsWith("Group the files")) return groupsIn(prompt);
   if (prompt.startsWith("A coding agent made"))
     return { lines: surprisesOf[titleIn(prompt)] ?? [] };

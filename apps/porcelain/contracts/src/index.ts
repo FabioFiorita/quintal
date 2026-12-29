@@ -116,6 +116,20 @@ export {
   type SendToAgent,
 } from "./agents/schemas.ts";
 export {
+  lookedSchema,
+  lookSchema,
+  projectSamplesSchema,
+  samplesOfProjectSchema,
+  changeSamplesSchema,
+  samplesOfChangeSchema,
+  type ChangeSamples,
+  type SamplesOfChange,
+  type Looked,
+  type ProjectSamples,
+  type Sample,
+  type SamplesOfProject,
+} from "./samples/schemas.ts";
+export {
   changeScopeSchema,
   changesSchema,
   commitDetailSchema,

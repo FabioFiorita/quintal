@@ -7,6 +7,8 @@ import {
   evidenceSchema,
   explainerSchema,
   madeGroupsSchema,
+  projectSamplesSchema,
+  changeSamplesSchema,
   projectSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
@@ -19,6 +21,8 @@ import {
   type LiveEvent,
   type MadeGroups,
   type Project,
+  type ProjectSamples,
+  type ChangeSamples,
   type ReviewedRange,
   type ReviewMark,
   type Topic,
@@ -61,6 +65,12 @@ const migrations = [
      id TEXT PRIMARY KEY,
      conversation_id TEXT NOT NULL REFERENCES conversations (id) ON DELETE CASCADE,
      record TEXT NOT NULL
+   ) STRICT;`,
+  `CREATE TABLE samples (
+     project_id TEXT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
+     area TEXT NOT NULL,
+     record TEXT NOT NULL,
+     PRIMARY KEY (project_id, area)
    ) STRICT;`,
 ];
 
@@ -127,6 +137,13 @@ export function openStore(
     `INSERT INTO topics (id, project_id, slug, record) VALUES (?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET record = excluded.record`,
   );
+  const samplesIn = records(
+    projectSamplesSchema,
+    "SELECT record FROM samples WHERE project_id = ? ORDER BY rowid DESC",
+  );
+  const writeSamples = db.prepare(
+    "INSERT OR REPLACE INTO samples (project_id, area, record) VALUES (?, ?, ?)",
+  );
   const writePart = db.prepare(
     `INSERT INTO topic_parts (topic_id, part, id, position, record) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT (topic_id, part, id)
@@ -185,6 +202,10 @@ export function openStore(
       publish({ type: "project.updated", projectId: value.id });
       return value;
     },
+    samples: (projectId: string) => samplesIn(projectId),
+    saveSamples(projectId: string, value: ProjectSamples) {
+      writeSamples.run(projectId, value.area, JSON.stringify(projectSamplesSchema.parse(value)));
+    },
     topics: () => allTopics(),
     topic,
     topicWithSlug: (projectId: string, slug: string): Topic | undefined =>
@@ -214,6 +235,7 @@ export function openStore(
     evidence: part<Evidence>("evidence", evidenceSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
+    changeSamples: part<ChangeSamples>("samples", changeSamplesSchema),
     ranges: part<ReviewedRange>("range", reviewedRangeSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),

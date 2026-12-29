@@ -15,6 +15,9 @@ import { whileOpen } from "./still-open.ts";
 export const reachable = [
   "GET /machine",
   "GET /projects",
+  "GET /projects/:projectId/samples",
+  "POST /projects/:projectId/samples",
+  "GET /projects/:projectId/samples/file",
   "GET /topics",
   "GET /topics/:topicId",
   "GET /topics/:topicId/deliveries",
@@ -35,6 +38,8 @@ export const reachable = [
   "PATCH /topics/:topicId/comments/:commentId",
   "PUT /topics/:topicId/changes/reviewed",
   "POST /topics/:topicId/changes/groups",
+  "GET /topics/:topicId/samples",
+  "POST /topics/:topicId/samples",
 ];
 
 const visitCookie = "__Host-porcelain_visit";

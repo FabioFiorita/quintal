@@ -1,10 +1,10 @@
-import { isArchived, topicTitle, useProjects, useTopics, waitsForReview } from "@porcelain/client";
+import { inbox, topicTitle, useProjects, useTopics } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "@/language.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
-import { SettingsIcon } from "@/ui/icons.ts";
+import { FileCodeIcon, SettingsIcon } from "@/ui/icons.ts";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, Palette } from "@/ui/palette.tsx";
 import { TopicMark } from "./review-row.tsx";
 
@@ -31,11 +31,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const topics = useTopics().data ?? [];
   const projects = useProjects().data ?? [];
   const names = new Map(projects.map(({ id, name }) => [id, name]));
-  const listed = topics.filter((topic) => !isArchived(topic));
-  const [waiting, rest] = [
-    listed.filter(waitsForReview),
-    listed.filter((topic) => !waitsForReview(topic)),
-  ];
+  const { needsYou, others, archived } = inbox(topics);
   const go = (topicId: string) => {
     onClose();
     void navigate({ to: "/topics/$topicId/review", params: { topicId } });
@@ -69,10 +65,25 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Palette open={open} onClose={onClose} title={t("search.title")} description={t("search.body")}>
       <CommandEmpty>{t("search.none")}</CommandEmpty>
       <CommandList className="max-h-[58dvh]">
-        {group(t("sidebar.needsYou"), waiting)}
-        {group(t(waiting.length > 0 ? "search.others" : "sidebar.title"), rest)}
-        {group(t("archive.title"), topics.filter(isArchived))}
+        {group(t("sidebar.needsYou"), needsYou)}
+        {group(t(needsYou.length > 0 ? "search.others" : "sidebar.title"), others)}
+        {group(t("archive.title"), archived)}
         <CommandGroup heading={t("search.more")}>
+          {projects.map(({ id, name }) => (
+            <CommandItem
+              key={id}
+              value={`samples ${id}`}
+              label={`${t("samples.title")} ${name}`}
+              onSelect={() => {
+                onClose();
+                void navigate({ to: "/projects/$projectId/samples", params: { projectId: id } });
+              }}
+            >
+              <FileCodeIcon aria-hidden="true" />
+              <span className="flex-1">{t("samples.title")}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{name}</span>
+            </CommandItem>
+          ))}
           <CommandItem
             value="settings"
             label={t("view.settings")}
