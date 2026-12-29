@@ -168,7 +168,9 @@ test("a phone opens the briefing and a claim over the review, and comes back to 
   await page.setViewportSize({ width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   const top = (await first.boundingBox())?.y;
-  expect(top).toBeLessThan(300);
+  const surprises = page.getByRole("region", { name: "What may surprise you" });
+  expect((await surprises.boundingBox())?.y).toBeLessThan(300);
+  expect(top).toBeLessThan(520);
   await page.getByRole("link", { name: "Briefing" }).click();
   await page.frameLocator("iframe").getByRole("slider").waitFor();
   await page.getByRole("button", { name: "Back", exact: true }).click();
