@@ -5,6 +5,7 @@
   "directories": { "app": "dist/app", "output": "dist/packages", "buildResources": "build" },
   "files": ["**/*"],
   "asar": true,
+  "electronFuses": { "enableCookieEncryption": true },
   "protocols": [{ "name": "Porcelain 2", "schemes": ["porcelain-v2"] }],
   "publish": null,
   "linux": {

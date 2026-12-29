@@ -6,52 +6,15 @@ import {
   visitSchema,
   type CloudErrorCode,
 } from "@porcelain/contracts";
-import { testDatabase } from "@quintal/api/testing";
-import { testAccountServer } from "@quintal/server/testing";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { createApp } from "./app.ts";
-import { CloudError } from "./errors.ts";
-import type { Hosting } from "./features/computers/store.ts";
-import { porcelain } from "./product.ts";
-import { cloudServices } from "./services.ts";
-import type { Tunnel } from "./tunnels.ts";
+import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
-const tunnels = new Map<string, Tunnel & { host: string }>();
-const online = new Set<string>();
-const cloudflare = { isDown: false };
-
-const answer = <Value>(value: Value) =>
-  cloudflare.isDown ? Promise.reject(new CloudError("tunnel_failed")) : Promise.resolve(value);
-
-const hosting: Hosting = {
-  tunnels: {
-    async open(computerId, host) {
-      await answer(null);
-      const tunnel = { tunnelId: `tunnel-${computerId}`, dnsRecordId: `record-${computerId}` };
-      tunnels.set(tunnel.tunnelId, { ...tunnel, host });
-      return tunnel;
-    },
-    token: (tunnelId) => answer(`token for ${tunnelId}`),
-    isOnline: (tunnelId) => answer(online.has(tunnelId)),
-    async close({ tunnelId }) {
-      await answer(null);
-      tunnels.delete(tunnelId);
-    },
-  },
-  hostFor: (label) => `porcelain-${label}.example.com`,
-  owners: new Set(["ana@example.com", "bia@example.com"]),
-};
-
-async function testApp() {
-  const database = await testDatabase<D1Database>(new URL("../index.ts", import.meta.url).href);
-  const own = cloudServices(database.db, hosting);
-  return testAccountServer(porcelain, { database, origin, app: createApp(), own });
-}
+const { cloudflare, hosting, online, tunnels } = pretendCloudflare();
 
 let server: Awaited<ReturnType<typeof testApp>>;
 beforeAll(async () => {
-  server = await testApp();
+  server = await testApp(origin, hosting);
 });
 afterAll(() => server.dispose());
 beforeEach(async () => {

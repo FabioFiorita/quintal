@@ -195,4 +195,5 @@ export type {
   DesktopConnection,
   LocalDaemon,
   LocalDaemonProblem,
+  TitleBar,
 } from "./desktop.ts";

@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  buildAccountPages,
   buildDesktop,
   desktopDirectory,
   packagedAppImage,
@@ -21,7 +22,10 @@ export const porcelain: DesktopApp = {
   packageCommand: "pnpm --filter @porcelain/desktop package",
   features: new URL("../../../apps/porcelain/web/features.ts", import.meta.url),
   ensureElectron,
-  build: (directory) => buildDesktop(directory),
+  async build(directory, server) {
+    await buildDesktop(directory);
+    if (server) await buildAccountPages(join(directory, "../account"));
+  },
   server: new URL("./porcelain-server.ts", import.meta.url),
   sandboxMode,
   handOverLink,
@@ -30,7 +34,7 @@ export const porcelain: DesktopApp = {
     return {
       inspect: command("inspect", 0, () => [
         "eval",
-        `Promise.all([${bridge}.connection(), ${bridge}.localDaemon()]).then(([connection, localDaemon]) => ({
+        `Promise.all([${bridge}?.connection(), ${bridge}?.localDaemon()]).then(([connection, localDaemon]) => ({
           url: location.href,
           language: document.documentElement.lang,
           heading: document.querySelector("h1")?.textContent ?? null,

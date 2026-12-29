@@ -15,7 +15,6 @@ import {
 import { desktop } from "./desktop.ts";
 
 startAppearance();
-document.documentElement.classList.toggle("titlebar-inset", desktop?.titleBar === "inset");
 
 const code = door ? takeFromAddress("code") : undefined;
 const given = door ? undefined : takeFromAddress("token");

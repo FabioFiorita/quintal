@@ -2,15 +2,12 @@ import type { ConnectAnswer, DesktopBridge } from "@porcelain/contracts";
 import { machineAddress, readLink } from "@porcelain/contracts/rules";
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { TextField } from "@/ui/fields.tsx";
-import { LaptopIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
-import { Way } from "@/ui/way.tsx";
 import { PairSteps } from "./pair-steps.tsx";
 
 const problems = {
@@ -44,7 +41,6 @@ export function DesktopPairForm({ desktop }: { desktop: DesktopBridge }) {
         event.preventDefault();
         void form.handleSubmit();
       }}
-      className="flex flex-col gap-6"
     >
       <PairSteps>
         <form.Field name="pasted">
@@ -90,12 +86,6 @@ export function DesktopPairForm({ desktop }: { desktop: DesktopBridge }) {
           )}
         </form.Subscribe>
       </PairSteps>
-      <Way
-        link={<Link to="/settings" />}
-        icon={<LaptopIcon aria-hidden="true" />}
-        title={t("local.here.link")}
-        body={t("local.here")}
-      />
     </form>
   );
 }

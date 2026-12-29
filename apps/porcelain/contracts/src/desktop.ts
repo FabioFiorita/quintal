@@ -18,12 +18,14 @@ export interface DesktopConnection {
 
 export type ConnectAnswer = "connected" | "refused" | "unreachable";
 
+export type TitleBar = "inset" | "system";
+
 export interface DesktopBridge {
-  readonly titleBar: "inset" | "system";
   readonly windowKey: () => Promise<string>;
   readonly connection: () => Promise<DesktopConnection>;
   readonly connect: (machine: { address: string; token: string }) => Promise<ConnectAnswer>;
-  readonly use: (choice: MachineChoice) => Promise<void>;
+  readonly openAccount: () => Promise<void>;
+  readonly use: (choice: Exclude<MachineChoice, "account">) => Promise<void>;
   readonly disconnect: () => Promise<void>;
   readonly localDaemon: () => Promise<LocalDaemon>;
   readonly runLocalDaemon: (mode: LocalDaemonMode) => Promise<LocalDaemon>;

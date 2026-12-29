@@ -4,7 +4,9 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./index.ts"
+    ".": "./index.ts",
+    "./testing": "./testing.ts",
+    "./testing/away": "./testing-away.ts"
   },
   "scripts": {
     "dev": "pnpm --filter @porcelain/web build:account && wrangler dev --port 8787",

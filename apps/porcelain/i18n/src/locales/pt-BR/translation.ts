@@ -97,9 +97,11 @@ export default {
   "archive.merged": "Mesclado",
   "archive.title": "Arquivados",
   "archive.undo": "Desfazer",
+  "away.failed":
+    "Veja se a sua internet funciona, se o computador está ligado e se o Porcelain está rodando nele.",
   "away.lost": "Veja se o computador está ligado e se o Porcelain está rodando nele.",
   "away.refused":
-    "Este navegador não conseguiu abrir o computador. Volte aos seus computadores e abra de novo.",
+    "Este aparelho não conseguiu abrir o computador. Volte aos seus computadores e abra de novo.",
   "away.refused.title": "O computador não abriu",
   "branch.body":
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para conferir afirmações ou agrupar mudanças.",
@@ -499,8 +501,10 @@ export default {
   "pair.refused": "A máquina não aceitou este token. Copie o mais novo e tente de novo.",
   "pair.run": "Rode isto na máquina onde está o seu código",
   "pair.run.where": "Rode na pasta quintal, onde fica o código do Porcelain.",
+  "pair.signIn": "Entre na sua conta, e as revisões do seu computador abrem aqui.",
   "pair.title": "Conecte à sua máquina",
   "pair.token": "Link ou token",
+  "pair.typed": "Usar um link ou token",
   "phone.connect.where":
     "Na máquina onde está o seu código, o comando phone do Porcelain mostra um código para ler, e o comando token mostra um link para colar.",
   "phone.decided": "{{done}} de {{total}} decididas",

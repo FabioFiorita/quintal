@@ -15,6 +15,7 @@
     "@porcelain/contracts": "workspace:*",
     "@porcelain/daemon": "workspace:*",
     "@porcelain/i18n": "workspace:*",
+    "@porcelain/server": "workspace:*",
     "@porcelain/web": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@types/node": "catalog:",
