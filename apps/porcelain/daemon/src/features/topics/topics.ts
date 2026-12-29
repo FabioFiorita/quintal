@@ -32,6 +32,7 @@ export function listedTopics(context: DaemonContext): ListedTopic[] {
       claims,
       news: commentNews(context, topic.id, comments),
       merged: wasMerged(context, topic.id),
+      started: store.reviewed.list(topic.id).some(({ scope }) => scope === "topic"),
     };
   });
 }
@@ -74,6 +75,8 @@ export async function saveTopic(
         summary: "",
         story: null,
         asked: "",
+        after: null,
+        draft: false,
         prNumber: null,
         prUrl: null,
         prTitle: null,
