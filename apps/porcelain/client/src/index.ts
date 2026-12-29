@@ -40,7 +40,7 @@ export { type Since, useSince } from "./review/since.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
 export { useJustArchived } from "./review/just-archived.ts";
-export { distinctTitles } from "./review/titles.ts";
+export { distinctTitles, topicTitle } from "./review/titles.ts";
 export {
   hasNews,
   isArchived,

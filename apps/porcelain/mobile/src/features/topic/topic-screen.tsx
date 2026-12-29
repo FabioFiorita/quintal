@@ -1,4 +1,4 @@
-import { useTopic } from "@porcelain/client";
+import { topicTitle, useTopic } from "@porcelain/client";
 import { Stack } from "expo-router";
 import { View } from "react-native";
 import { BelowHeader } from "../../ui/index.ts";
@@ -12,7 +12,7 @@ export function TopicScreen() {
   const topic = useTopic(topicId);
   return (
     <>
-      <Stack.Screen options={{ title: topic.data?.topic.title ?? "" }} />
+      <Stack.Screen options={{ title: topic.data ? topicTitle(topic.data.topic) : "" }} />
       <Loaded query={topic}>
         {(detail) =>
           beside ? (
