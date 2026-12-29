@@ -49,8 +49,8 @@ export function TopicRow({
         <TooltipTrigger
           render={
             <Link
-              to="/topics/$topicId/$view"
-              params={{ topicId: id, view: "review" }}
+              to="/topics/$topicId/review"
+              params={{ topicId: id }}
               aria-current={open ? "page" : undefined}
               onClick={onOpen}
               className="flex items-start gap-2 rounded-md px-2 py-1.5 leading-5 max-wide:py-3"
@@ -96,8 +96,8 @@ export function TopicRow({
               key={kind}
               render={
                 <Link
-                  to="/topics/$topicId/$view"
-                  params={{ topicId: id, view: "review" }}
+                  to="/topics/$topicId/review"
+                  params={{ topicId: id }}
                   search={{ comment: first }}
                   aria-label={`${words}: ${title}`}
                   onClick={onOpen}
