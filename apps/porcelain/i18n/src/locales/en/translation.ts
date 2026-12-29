@@ -469,6 +469,7 @@ export default {
     "Somebody who presses Refund again reads that the order was already refunded.",
   "sample.explains.verdict": "The button shows the message when the refund answers false.",
   "sample.machine": "your computer",
+  "sample.now": "The order remembers its refund, and a second press says why nothing happened.",
   "sample.once": "Nobody is refunded twice",
   "sample.once.order": "It looks at the order first, and saves the refund after the bank has paid.",
   "sample.once.statement":
@@ -483,8 +484,8 @@ export default {
   "sample.remembers.save": "Saved once the bank has paid.",
   "sample.remembers.statement": "The moment of the refund is saved with the order.",
   "sample.remembers.verdict": "The order has the field, and a refund fills it in.",
-  "sample.summary": "A second press on Refund no longer pays somebody twice.",
   "sample.title": "Refund an order only once",
+  "sample.why": "A second press on Refund paid the same order back twice.",
   "search.body": "Search by title, project, branch or pull request.",
   "search.more": "More",
   "search.none": "No topic matches.",
@@ -520,6 +521,7 @@ export default {
   "start.license": "The code is public under the PolyForm Strict License, for noncommercial use.",
   "start.open": "In a second terminal, ask for the link that opens it",
   "start.title": "Run it on your computer",
+  "story.title": "Why this change exists",
   "support.agents.many": "{{number}} agent files",
   "support.agents.one": "1 agent file",
   "support.check.1":

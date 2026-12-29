@@ -72,6 +72,11 @@ async function start(args: readonly string[]) {
   return { status: "running", url, host, port: Number(port), dataDir };
 }
 
+function storyFrom({ why, now }: { why?: string | undefined; now?: string | undefined }) {
+  if (why === undefined && now === undefined) return undefined;
+  return { why: needed(why, "--why"), now: needed(now, "--now") };
+}
+
 async function upsertTopic(args: readonly string[]) {
   const { values } = parsed(args, {
     project: text,
@@ -87,6 +92,8 @@ async function upsertTopic(args: readonly string[]) {
     "claude-session": text,
     "orca-address": text,
     summary: text,
+    why: text,
+    now: text,
   });
   const daemon = connect();
   const slug = needed(values.slug, "--slug");
@@ -111,6 +118,7 @@ async function upsertTopic(args: readonly string[]) {
     slug,
     title: values.title,
     summary: values.summary,
+    story: storyFrom(values),
     worktreePath: startsHere ? here : path(values.worktree),
     branch: values.branch,
     baseRef: values.base,
@@ -332,7 +340,7 @@ export const commands: Readonly<Record<string, Command>> = {
   "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
   "topic upsert": {
     usage:
-      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--summary <text>]",
+      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--summary <notes for whoever groups the files>]",
     run: upsertTopic,
   },
   "explainer set": {

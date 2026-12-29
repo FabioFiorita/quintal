@@ -4,12 +4,15 @@ import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
 import { listLimit } from "./edits.ts";
 
+const story = { why: "Retries took too long.", now: "They stop sooner." };
+
 async function grouping(answers: (prompt: string) => unknown = () => ({ groups: [] })) {
   const repository = testRepository();
   const prompts: string[] = [];
   const askChecker: AskChecker = async ({ prompt, schema }) => {
     prompts.push(prompt);
-    return { checkedBy: "claude", value: schema.parse(answers(prompt)), problem: null };
+    const answer = { ...story, ...(answers(prompt) as object) };
+    return { checkedBy: "claude", value: schema.parse(answer), problem: null };
   };
   const { call, review } = testDaemon({ askChecker });
   const { id } = await review(repository.root);
@@ -242,6 +245,7 @@ test("claims hand a change over, so a fresh agent groups it and places its evide
     .toMatchObject({
       groups: [{ title: "Lower the limit", evidence: ["evidence-2"] }],
       madeBy: "claude",
+      story,
     });
   expect(prompts[0]).toContain("2. Attempts");
   expect(prompts).toHaveLength(1);

@@ -475,6 +475,7 @@ export default {
     "Quem toca em Reembolsar de novo lê que o pedido já foi reembolsado.",
   "sample.explains.verdict": "O botão mostra a mensagem quando o reembolso responde false.",
   "sample.machine": "seu computador",
+  "sample.now": "O pedido lembra do seu reembolso, e um segundo toque diz por que nada aconteceu.",
   "sample.once": "Ninguém recebe o reembolso duas vezes",
   "sample.once.order":
     "Ele olha o pedido primeiro e só salva o reembolso depois que o banco pagou.",
@@ -491,8 +492,8 @@ export default {
   "sample.remembers.save": "Salvo depois que o banco pagou.",
   "sample.remembers.statement": "O momento do reembolso fica salvo no pedido.",
   "sample.remembers.verdict": "O pedido tem o campo, e um reembolso o preenche.",
-  "sample.summary": "Um segundo toque em Reembolsar não paga mais ninguém duas vezes.",
   "sample.title": "Reembolsar um pedido só uma vez",
+  "sample.why": "Um segundo toque em Reembolsar devolvia o dinheiro do mesmo pedido duas vezes.",
   "search.body": "Busque por título, projeto, branch ou pull request.",
   "search.more": "Mais",
   "search.none": "Nenhum tópico encontrado.",
@@ -528,6 +529,7 @@ export default {
   "start.license": "O código é público sob a licença PolyForm Strict, para uso não comercial.",
   "start.open": "Em um segundo terminal, peça o link que abre o Porcelain",
   "start.title": "Rode no seu computador",
+  "story.title": "Por que esta mudança existe",
   "support.agents.many": "{{number}} de agentes",
   "support.agents.one": "1 de agentes",
   "support.check.1":

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, nameSchema, repoFileSchema } from "../shared.ts";
+import { commitShaSchema, keySchema, nameSchema, repoFileSchema, storySchema } from "../shared.ts";
 import {
   changeScopes,
   checkerProblems,
@@ -95,6 +95,10 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
   baseSha: commitShaSchema,
   headSha: commitShaSchema,
   madeBy: z.enum(checkers).nullable().describe("Null when the builder sent them."),
+  story: storySchema
+    .nullable()
+    .default(null)
+    .describe("What whoever grouped the files says the change is for."),
 });
 
 export const reviewedRangeSchema = madeGroupsSchema.pick({ baseSha: true, headSha: true }).extend({
@@ -137,6 +141,7 @@ export const changesSchema = z.object({
       groups: z.array(relatedFilesSchema),
       other: z.array(repoFileSchema).describe("Every changed file that no group has."),
       madeBy: madeGroupsSchema.shape.madeBy,
+      story: madeGroupsSchema.shape.story,
       current: z.boolean().describe("False once the topic has other commits than the groups."),
     })
     .nullable()

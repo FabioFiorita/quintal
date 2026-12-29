@@ -241,6 +241,22 @@ const groupsOf: readonly Grouped[] = [
   },
 ];
 
+const stories: Readonly<Record<string, { why: string; now: string }>> = {
+  "One rate limit for every ticket desk": {
+    why: "Each desk counted requests in its own way, so a busy one could still slow the others down.",
+    now: "Every desk uses the same limit, and somebody who is stopped learns when to try again.",
+  },
+  "Give each screen its own folder": {
+    why: "All nine screens loaded at the start, even the ones nobody opened.",
+    now: "The app opens sooner, and it remembers the pier somebody chose.",
+  },
+};
+
+function storyFor(prompt: string) {
+  const title = /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
+  return stories[title] ?? { why: "", now: "" };
+}
+
 function groupsIn(prompt: string) {
   const [files = "", shown = ""] = prompt.split("The videos, pictures and numbers");
   const numbersIn = (list: string, entry: RegExp) => {
@@ -262,6 +278,7 @@ function groupsIn(prompt: string) {
     repeats: numbers(listed, repeats),
   });
   return {
+    ...storyFor(prompt),
     groups: groupsOf.map(({ sections = [], supporting, evidence, ...group }) => ({
       ...part(group),
       sections: sections.map(part),

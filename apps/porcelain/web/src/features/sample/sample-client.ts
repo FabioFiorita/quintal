@@ -174,7 +174,8 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     projectId: teahouse.id,
     slug: "refund-once",
     title: t("sample.title"),
-    summary: t("sample.summary"),
+    summary: "",
+    story: { why: t("sample.why"), now: t("sample.now") },
     branch: "refund-once",
     baseRef: "main",
     worktreePath: null,
@@ -246,6 +247,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     ],
     other: [],
     madeBy: null,
+    story: null,
     current: true,
   };
 

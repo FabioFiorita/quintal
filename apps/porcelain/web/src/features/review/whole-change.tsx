@@ -1,10 +1,4 @@
-import {
-  briefingOf,
-  commentsElsewhere,
-  commentsIn,
-  commentsOnBrief,
-  wholeChange,
-} from "@porcelain/client";
+import { briefingOf, commentsElsewhere, commentsIn, commentsOnBrief } from "@porcelain/client";
 import type { Comment, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { GroupMarks } from "@/features/changes/group-marks.tsx";
@@ -13,12 +7,10 @@ import { Discussion } from "@/features/comments/discussion.tsx";
 import { QuotedLines } from "@/features/comments/quote.tsx";
 import { useLanguage } from "@/language.tsx";
 
-const nothing = { summary: "", attached: { claims: [], evidence: [] } };
-
 export function WholeChange({ detail, review }: { detail: TopicDetail; review: Review }) {
   const { t } = useLanguage();
   const [writing, setWriting] = useState(false);
-  const { summary, attached } = wholeChange(detail, review.attachedTo(undefined)) ?? nothing;
+  const attached = review.attachedTo(undefined);
   const { comments } = detail;
   const onBrief = commentsOnBrief(comments, briefingOf(t, detail)?.page.kind);
   const marked = [...commentsIn(comments, [], attached), ...onBrief];
@@ -32,7 +24,6 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
       className="rounded-xl border border-dashed border-edge px-4 py-3"
     >
       <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
-      {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
       <GroupMarks attached={attached} comments={marked} files={[]} />
       <div className="mt-3">
         <Discussion

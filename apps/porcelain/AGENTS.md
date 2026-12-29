@@ -46,8 +46,10 @@ the code and its history. Every Git action except Pull is for the person's own a
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups, and `groups show` prints them. They are kept for one pair of base and head commits, and later commits mark
   them as older. Until then the files are listed by folder.
-- **Nothing stands between the person and the first change.** A topic opens on its first group. The briefing, beside
-  the search, and the claims, beside the progress, are one press away and never listed over the files.
+- **Little stands between the person and the first change.** Above it are two sentences at most: why the change exists,
+  and what is different now. The builder sends them with `--why` and `--now`, and whoever groups the files writes them
+  when it didn't. The briefing, beside the search, and the claims, beside the progress, are one press away and never
+  listed over the files.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
   [attach.ts](client/src/review/attach.ts) finds the group each claim and recording belongs to, and the group shows a
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole

@@ -369,7 +369,10 @@ export async function startWorld({
   const seat = await topic("seat", {
     projectId: harborId,
     title: "Keep the seat while a payment retries",
-    summary: "A slow bank no longer costs somebody their seat.",
+    story: {
+      why: "When the bank was slow, people lost the seat they were paying for.",
+      now: "The seat stays theirs for two more minutes, and they can pay again.",
+    },
     baseRef: "main",
     worktreePath: seatFolder,
     prNumber: 128,

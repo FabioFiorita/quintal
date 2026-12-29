@@ -110,11 +110,12 @@ test("showing the groups lists each file once, and says when nobody grouped them
     groups: [{ ...group, files: 3, supportingFiles: 1 }],
     other: ["src/a.ts"],
     madeBy: null,
+    story: null,
     current: true,
   });
 });
 
-test("a handed-over topic knows the agent that made it, and keeps it when another one updates it", async () => {
+test("a handed-over topic knows its agent and its reason, and keeps both when another one updates it", async () => {
   const { root } = testRepository();
   for (const name of ["T3CODE_THREAD_ID", "ORCA_AGENT_SESSION_ID", "ORCA_TERMINAL_HANDLE"]) {
     vi.stubEnv(name, "");
@@ -123,12 +124,18 @@ test("a handed-over topic knows the agent that made it, and keeps it when anothe
   vi.stubEnv("CLAUDE_CODE_SESSION_ID", "session-1");
   const { run, id } = await savedTopic(root);
   const update = async (more = "") =>
-    topicSchema.parse(await run(`topic upsert --project repo --slug limit${more}`)).agentTarget;
+    topicSchema.parse(await run(`topic upsert --project repo --slug limit${more}`));
   const claude = { kind: "cli", runsIn: "claude", threadId: "session-1" };
-  expect(await update()).toEqual(claude);
+  expect((await update(" --why Slow --now Fast")).agentTarget).toEqual(claude);
   vi.stubEnv("CODEX_THREAD_ID", "thread-1");
-  expect(await update()).toEqual(claude);
-  expect(await update(" --codex-thread thread-1")).toEqual({ kind: "codex", threadId: "thread-1" });
+  expect(await update()).toMatchObject({
+    agentTarget: claude,
+    story: { why: "Slow", now: "Fast" },
+  });
+  expect((await update(" --codex-thread thread-1")).agentTarget).toEqual({
+    kind: "codex",
+    threadId: "thread-1",
+  });
   expect(await run(`comments check --topic ${id}`)).toBe('Nothing in "Limit" waits for you.');
 });
 

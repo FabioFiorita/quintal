@@ -143,6 +143,7 @@ export {
   type ReviewMark,
   type SetChangeGroups,
 } from "./git/schemas.ts";
+export type { Story } from "./shared.ts";
 export { reviewSet } from "./git/progress.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
