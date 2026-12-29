@@ -16,6 +16,7 @@ import {
   mediaTicketSchema,
   projectsSchema,
   pullSchema,
+  samplesOfChangeSchema,
   samplesOfProjectSchema,
   topicDetailSchema,
   topicSchema,
@@ -112,6 +113,10 @@ export function createPorcelainClient({
       empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
     groupChanges: async (topicId: string, again: boolean) =>
       read(await topic.changes.groups.$post({ ...at(topicId), json: { again } }), groupingSchema),
+    changeSamples: async (topicId: string) =>
+      read(await topic.samples.$get(at(topicId)), samplesOfChangeSchema),
+    lookAtChange: async (topicId: string) =>
+      read(await topic.samples.$post(at(topicId)), lookedSchema),
     fileDiff: async (
       topicId: string,
       { scope, path, comment }: { scope: ChangeScope; path: string; comment?: string | undefined },

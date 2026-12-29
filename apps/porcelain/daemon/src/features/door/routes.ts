@@ -38,6 +38,8 @@ export const reachable = [
   "PATCH /topics/:topicId/comments/:commentId",
   "PUT /topics/:topicId/changes/reviewed",
   "POST /topics/:topicId/changes/groups",
+  "GET /topics/:topicId/samples",
+  "POST /topics/:topicId/samples",
 ];
 
 const visitCookie = "__Host-porcelain_visit";

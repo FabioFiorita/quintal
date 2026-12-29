@@ -63,6 +63,15 @@ async function confirmed(
   };
 }
 
+export async function confirmedIn(
+  workspace: Workspace,
+  code: readonly string[],
+  answered: readonly Answered[],
+) {
+  const read = answered.slice(0, samplesShown).map((given) => confirmed(workspace, code, given));
+  return (await Promise.all(read)).filter((sample) => sample !== undefined);
+}
+
 async function look({ store, askChecker, now }: DaemonContext, projectId: string, area: string) {
   const { name, repoPath: root } = store.project(projectId);
   const headSha = await resolveRef(root, "HEAD");
@@ -74,15 +83,12 @@ async function look({ store, askChecker, now }: DaemonContext, projectId: string
     schema: answerSchema,
   });
   if (!value) return { problem };
-  const read = value.samples
-    .slice(0, samplesShown)
-    .map((given) => confirmed(workspace, code, given));
   store.saveSamples(projectId, {
     area,
     headSha,
     madeBy: checkedBy,
     lookedAt: now(),
-    samples: (await Promise.all(read)).filter((sample) => sample !== undefined),
+    samples: await confirmedIn(workspace, code, value.samples),
     areas: value.areas
       .map((one) => spaced(one).slice(0, 200))
       .filter(Boolean)

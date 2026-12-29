@@ -4,10 +4,12 @@ import {
   lookedSchema,
   lookSchema,
   repoFileSchema,
+  samplesOfChangeSchema,
   samplesOfProjectSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
-import { answer, daemonRoutes, errors } from "../../routes.ts";
+import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
+import { lookAtChange, samplesOfChange } from "./change-samples.ts";
 import { lookAtProject, sampledFile, samplesOf } from "./samples.ts";
 
 const params = z.object({ projectId: z.uuid() });
@@ -39,6 +41,25 @@ const file = createRoute({
   responses: { ...answer("The file", fileSchema), ...errors(400, 401, 403, 404, 409, 413) },
 });
 
+const readChange = createRoute({
+  method: "get",
+  path: "/topics/{topicId}/samples",
+  request: { params: topicParams },
+  responses: {
+    ...answer("Real code that shows how the change is built", samplesOfChangeSchema),
+    ...errors(400, 401, 404),
+  },
+});
+
+const lookChange = createRoute({
+  method: "post",
+  path: "/topics/{topicId}/samples",
+  description:
+    "Asks a fresh agent that can only read to choose samples of the code the change wrote. They replace the ones it had.",
+  request: { params: topicParams },
+  responses: { ...answer("Whether it answered", lookedSchema), ...errors(400, 401, 404, 409) },
+});
+
 export const samplesRoutes = daemonRoutes()
   .openapi(read, async ({ env, req, json }) =>
     json(await samplesOf(env, req.valid("param").projectId), 200),
@@ -48,4 +69,10 @@ export const samplesRoutes = daemonRoutes()
   )
   .openapi(file, async ({ env, req, json }) =>
     json(await sampledFile(env, req.valid("param").projectId, req.valid("query")), 200),
+  )
+  .openapi(readChange, ({ env, req, json }) =>
+    json(samplesOfChange(env, req.valid("param").topicId), 200),
+  )
+  .openapi(lookChange, async ({ env, req, json }) =>
+    json(await lookAtChange(env, req.valid("param").topicId), 200),
   );

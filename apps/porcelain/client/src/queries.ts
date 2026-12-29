@@ -70,6 +70,11 @@ export const [fileDiffQuery, useFileDiff] = query(
   always,
 );
 
+export const [, useChangeSamples] = query(
+  (topicId: string) => [...keys.topic(topicId), "samples"] as const,
+  (client, _signal, topicId) => client.changeSamples(topicId),
+);
+
 export const [, useTree] = query(
   (topicId: string) => [...keys.topic(topicId), "tree"] as const,
   async (client, _signal, topicId) => {

@@ -4,15 +4,18 @@ import {
   placeComments,
   targetOn,
   useComments,
+  useFilesLike,
 } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import type { DiffRow } from "@porcelain/contracts/rules";
 import { useMediaQuery } from "@quintal/ui/web";
+import { useState } from "react";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useChooseLines } from "@/ui/code/choose-lines.ts";
 import type { LineNotes } from "@/ui/code/diff-view.tsx";
 import { Composer } from "./composer.tsx";
+import { Reach, type Reaches } from "@/features/samples/reach.tsx";
 import { QuotedLines, useLineWords } from "./quote.tsx";
 import { CommentThread } from "./thread.tsx";
 
@@ -24,7 +27,6 @@ export function useLineComments(
   const { t } = useLanguage();
   const { topicId } = usePlace();
   const lineWords = useLineWords();
-  const touch = useMediaQuery("(pointer: coarse)");
   const { choosing, clear } = useChooseLines();
   const { chosen, dragging } = choosing;
   const canChoose = ({ kind }: DiffRow) => scope === "topic" || kind !== "removed";
@@ -53,14 +55,13 @@ export function useLineComments(
           </CommentThread>
         ))}
         {lines ? (
-          <Composer
-            about={{ target: targetOn(patched, oldPath, lines) }}
-            draft={`${topicId} ${patched.path}`}
+          <Writing
+            topicId={topicId}
+            path={patched.path}
+            target={targetOn(patched, oldPath, lines)}
+            lines={lineWords(lines)}
             onClose={clear}
-          >
-            <span className="block font-medium text-foreground">{lineWords(lines)}</span>
-            {t(touch ? "comment.moreLines.touch" : "comment.moreLines")}
-          </Composer>
+          />
         ) : null}
       </div>
     );
@@ -75,4 +76,35 @@ export function useLineComments(
       .map(({ startLine, endLine }) => ({ from: startLine, to: endLine })),
     under,
   };
+}
+
+function Writing({
+  topicId,
+  path,
+  target,
+  lines,
+  onClose,
+}: {
+  topicId: string;
+  path: string;
+  target: ReturnType<typeof targetOn>;
+  lines: string;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const touch = useMediaQuery("(pointer: coarse)");
+  const alike = useFilesLike(topicId, path);
+  const [reach, setReach] = useState<Reaches>("one");
+  return (
+    <Composer
+      about={{ target }}
+      also={reach === "all" ? alike : []}
+      draft={`${topicId} ${path}`}
+      onClose={onClose}
+    >
+      <p className="font-medium text-foreground">{lines}</p>
+      <p>{t(touch ? "comment.moreLines.touch" : "comment.moreLines")}</p>
+      <Reach alike={alike} value={reach} onChange={setReach} />
+    </Composer>
+  );
 }

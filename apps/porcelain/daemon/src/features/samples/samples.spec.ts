@@ -1,4 +1,9 @@
-import { fileSchema, lookedSchema, samplesOfProjectSchema } from "@porcelain/contracts";
+import {
+  fileSchema,
+  lookedSchema,
+  samplesOfChangeSchema,
+  samplesOfProjectSchema,
+} from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import type { AskChecker } from "../claims/checker.ts";
 import { testDaemon, testRepository } from "../../testing.ts";
@@ -125,4 +130,44 @@ test("a project starts with its largest folders", () => {
     "packages/ui/src",
   ]);
   expect(mainFolders(["index.ts"])).toEqual([]);
+});
+
+test("a change's samples stay inside the code it wrote", async () => {
+  const { root, git, commit } = testRepository();
+  git("switch", "--quiet", "main");
+  commit("Add a form", { "src/forms/ferry.ts": form("ferry"), "src/forms/gone.ts": form("gone") });
+  git("switch", "--quiet", "-c", "more-forms");
+  git("rm", "--quiet", "src/forms/gone.ts");
+  commit("Add more forms", {
+    "src/forms/pier.ts": form("pier"),
+    "src/forms/boat.ts": form("boat"),
+    "src/forms/old.ts": form("old"),
+    "src/forms/pier.test.ts": "test.todo();\n",
+  });
+  const asked: string[] = [];
+  const askChecker: AskChecker = async ({ prompt, schema }) => {
+    asked.push(prompt);
+    const samples = [sample, { ...sample, path: "src/forms/ferry.ts", opening: form("ferry") }];
+    return { checkedBy: "claude", value: schema.parse({ samples }), problem: null };
+  };
+  const { call, review } = testDaemon({ askChecker });
+  const { id, headSha } = await review(root);
+  const at = `/topics/${id}/samples`;
+  const read = async () => samplesOfChangeSchema.parse(await (await call("GET", at)).json());
+  expect(await read()).toEqual({ look: null, reading: false });
+  expect(lookedSchema.parse(await (await call("POST", at)).json())).toEqual({ problem: null });
+  expect(asked[0]).toContain("src/forms/pier.ts new +5 -0");
+  expect(asked[0]).not.toMatch(/gone|ferry|pier\.test/);
+  const { look } = await read();
+  expect(look?.headSha).toBe(headSha);
+  expect(look?.samples.map(({ path, startLine, alike }) => ({ path, startLine, alike }))).toEqual([
+    {
+      path: "src/forms/pier.ts",
+      startLine: 3,
+      alike: [
+        { path: "src/forms/boat.ts", differs: null },
+        { path: "src/forms/old.ts", differs: "Saves by itself" },
+      ],
+    },
+  ]);
 });

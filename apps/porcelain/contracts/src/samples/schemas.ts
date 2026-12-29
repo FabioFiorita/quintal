@@ -20,12 +20,20 @@ const sampleSchema = z.object({
 
 const areaSchema = z.string().trim().min(1).max(200);
 
-export const projectSamplesSchema = z.object({
-  area: areaSchema.describe("The part of the project, in the person's words."),
+export const changeSamplesSchema = z.object({
   headSha: commitShaSchema.describe("The commit the lines are from."),
   madeBy: z.enum(checkers),
   lookedAt: timestampSchema,
   samples: z.array(sampleSchema),
+});
+
+export const samplesOfChangeSchema = z.object({
+  look: changeSamplesSchema.nullable(),
+  reading: z.boolean().describe("Whether an agent is reading the change now."),
+});
+
+export const projectSamplesSchema = changeSamplesSchema.extend({
+  area: areaSchema.describe("The part of the project, in the person's words."),
   areas: z.array(nameSchema).describe("Parts the person could ask to see next."),
 });
 
@@ -41,5 +49,8 @@ export const lookSchema = z.object({ area: areaSchema });
 export const lookedSchema = z.object({ problem: z.enum(checkerProblems).nullable() });
 
 export type Sample = z.infer<typeof sampleSchema>;
+export type ChangeSamples = z.infer<typeof changeSamplesSchema>;
+export type SamplesOfChange = z.infer<typeof samplesOfChangeSchema>;
 export type ProjectSamples = z.infer<typeof projectSamplesSchema>;
 export type SamplesOfProject = z.infer<typeof samplesOfProjectSchema>;
+export type Looked = z.infer<typeof lookedSchema>;

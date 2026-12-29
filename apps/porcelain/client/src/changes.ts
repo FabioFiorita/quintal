@@ -126,6 +126,14 @@ export const useLookAt = change((client, projectId: string) => ({
   onSettled: refresh(keys.samples(projectId)),
 }));
 
+export const lookingAtChange = (topicId: string) => ["look at change", topicId] as const;
+
+export const useLookAtChange = change((client, topicId: string) => ({
+  mutationKey: lookingAtChange(topicId),
+  mutationFn: () => client.lookAtChange(topicId),
+  onSettled: refresh([...keys.topic(topicId), "samples"]),
+}));
+
 export type Verdict = Omit<Decide, "headSha">;
 
 export const useDecide = change((client, topicId: string, headSha: string) => ({

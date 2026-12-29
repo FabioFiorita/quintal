@@ -139,6 +139,12 @@ export const startingPoints = {
     look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
+  change_samples: {
+    group: review,
+    label: "Code samples of a change",
+    look: "One folded line above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
+    open: async ({ at }) => at("limit", "review"),
+  },
   moves: {
     group: review,
     label: "Moves and real changes",
