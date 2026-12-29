@@ -5,6 +5,10 @@ interface Modifier {
 }
 
 export const accessibilityLabel = (label: string): Modifier => ({ accessibilityLabel: label });
+export const frame = (): Modifier => ({});
+export const opacity = (): Modifier => ({});
+export const contentShape = (): Modifier => ({});
+export const shapes = { rectangle: () => undefined };
 
 const CloseMenu = createContext(() => {});
 
@@ -12,8 +16,8 @@ export function Host({ children }: { children?: ReactNode }) {
   return <>{children}</>;
 }
 
-export function RNHostView({ children }: { children?: ReactNode }) {
-  return <span aria-hidden>{children}</span>;
+export function Rectangle() {
+  return null;
 }
 
 export function Menu({

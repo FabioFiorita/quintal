@@ -1,33 +1,46 @@
-import { Button, Host, Menu as SystemMenu, RNHostView, Section, Toggle } from "@expo/ui/swift-ui";
-import { accessibilityLabel } from "@expo/ui/swift-ui/modifiers";
+import { Button, Host, Menu as SystemMenu, Rectangle, Section, Toggle } from "@expo/ui/swift-ui";
+import {
+  accessibilityLabel,
+  contentShape,
+  frame,
+  opacity,
+  shapes,
+} from "@expo/ui/swift-ui/modifiers";
 import { View } from "react-native";
 import { withUniwind } from "uniwind";
 import { shownSections, type MenuOption, type MenuProps } from "./menu.types.ts";
 
-const Area = withUniwind(Host);
+const Over = withUniwind(Host);
 
 export function Menu({ label, sections, fill = false, children }: MenuProps) {
   return (
-    <Area ignoreSafeArea="all" className={fill ? "self-stretch" : "self-start"}>
-      <SystemMenu
-        modifiers={[accessibilityLabel(label)]}
-        label={
-          <RNHostView matchContents boundedByHost>
-            <View accessibilityElementsHidden>{children(openedBySystem)}</View>
-          </RNHostView>
-        }
-      >
-        {shownSections(sections).map(({ key, title, options }) => (
-          <Section key={key} title={title}>
-            {options.map((option) => (
-              <Item key={option.label} {...option} />
-            ))}
-          </Section>
-        ))}
-      </SystemMenu>
-    </Area>
+    <View className={fill ? "self-stretch" : "self-start"}>
+      <View aria-hidden pointerEvents="none">
+        {children(openedBySystem)}
+      </View>
+      <Over ignoreSafeArea="all" className="absolute inset-0">
+        <SystemMenu
+          modifiers={[accessibilityLabel(label)]}
+          label={<Rectangle modifiers={unseen} />}
+        >
+          {shownSections(sections).map(({ key, title, options }) => (
+            <Section key={key} title={title}>
+              {options.map((option) => (
+                <Item key={option.label} {...option} />
+              ))}
+            </Section>
+          ))}
+        </SystemMenu>
+      </Over>
+    </View>
   );
 }
+
+const unseen = [
+  frame({ maxWidth: Infinity, maxHeight: Infinity }),
+  opacity(0),
+  contentShape(shapes.rectangle()),
+];
 
 const openedBySystem = () => undefined;
 

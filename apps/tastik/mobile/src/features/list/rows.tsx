@@ -93,7 +93,7 @@ export function ItemRow({
               label={tag ? `${editLabel}, ${tag}` : editLabel}
               title={item.name}
               sections={menu}
-              className="flex-1 justify-center py-2"
+              className="-mx-2 flex-1 justify-center rounded-lg bg-card px-2 py-2"
             >
               <Text struck={isDone(item)} lines={3}>
                 {item.name}

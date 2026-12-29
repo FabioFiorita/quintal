@@ -142,7 +142,7 @@ export function MedicinePack({
           label={[medicine.name, medicine.strength, stock.amount, ...stock.notes, status]
             .filter(Boolean)
             .join(", ")}
-          className="flex-1 gap-3 active:opacity-70"
+          className="-m-3 flex-1 gap-3 rounded-2xl bg-card p-3 active:opacity-70"
         >
           <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
             <Text variant="name">{medicine.name}</Text>
