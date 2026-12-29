@@ -19,15 +19,8 @@ export interface Ready {
 }
 
 const review = "Review";
-const firstTime = "First time";
 
 export const startingPoints = {
-  onboarding_try: {
-    group: firstTime,
-    label: "Try a review",
-    look: "A made-up change with one false claim to catch. It needs no machine.",
-    open: async ({ page }) => page("/topics/sample/review?claim=once"),
-  },
   settings: {
     group: "Settings",
     label: "Settings",
@@ -118,12 +111,6 @@ export const startingPoints = {
     look: "In the sidebar, the shared rate limit has a new answer and a comment that wasn't delivered. Each opens its comment, and an answer somebody has seen is gone from the row.",
     open: async ({ at }) => at("seat", "review"),
   },
-  breaks: {
-    group: review,
-    label: "Breaks nobody noticed",
-    look: "The first change says that 3 of 4 breaks went unnoticed. The mark opens them, and each one opens its line. The second change says that its break was noticed.",
-    open: async ({ at }) => at("seat", "review"),
-  },
   by_folder: {
     group: review,
     label: "By folder",
@@ -154,7 +141,7 @@ export const startingPoints = {
   moves: {
     group: review,
     label: "Moves and real changes",
-    look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
+    look: "A move of nine screens. What to read is open, and two repeated edits have a row each. A moved file says Moved, and opens with where it came from.",
     open: async ({ at }) => at("screens", "review"),
   },
   find_file: {

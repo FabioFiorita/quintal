@@ -29,8 +29,6 @@ import {
 } from "@porcelain/contracts";
 import qrcode from "qrcode";
 import { z } from "zod";
-import { openBox } from "./box.ts";
-import { breakChange } from "./break.ts";
 import { agentNamed, callingAgent } from "./calling-agent.ts";
 import { cliCommand, connectUrl, openDataDir, SetupError } from "../config.ts";
 import { pause } from "../scheduler.ts";
@@ -249,14 +247,6 @@ async function showGroups(args: readonly string[]) {
   return { ...related, groups };
 }
 
-async function tryBreaks(args: readonly string[]) {
-  const { values } = parsed(args, { topic: text, run: text });
-  const { daemon, ...topic } = await topicHere(values.topic);
-  const command = needed(values.run, "--run");
-  const runTests = await openBox(topic.worktreePath ?? process.cwd(), command);
-  return breakChange(daemon, topic, command, runTests);
-}
-
 async function resetReview(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
   const { daemon, id } = await topicNamed(values.topic);
@@ -430,10 +420,6 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "groups show": { usage: "--topic <id|slug>", run: showGroups },
   "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
-  break: {
-    usage: '[--topic <id|slug>] --run "<command that runs the related tests>"',
-    run: tryBreaks,
-  },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   "comments check": { usage: "[--topic <id|slug>]", run: checkComments },

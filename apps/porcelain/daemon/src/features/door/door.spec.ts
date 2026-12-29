@@ -159,8 +159,6 @@ test("it answers only for its own name, and only over HTTPS", async () => {
 });
 
 const onlyHere = [
-  "POST /topics/:topicId/breaks/pick",
-  "PUT /topics/:topicId/breaks",
   "GET /health",
   "POST /session",
   "DELETE /session",

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useTwoPanes } from "@/features/topic/panes.ts";
+import { useWide } from "@/features/topic/panes.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { BookOpenIcon } from "@/ui/icons.ts";
@@ -7,7 +7,7 @@ import { BookOpenIcon } from "@/ui/icons.ts";
 export function BriefingLink() {
   const { t } = useLanguage();
   const { topicId, place, kept } = usePlace();
-  const beside = useTwoPanes();
+  const beside = useWide();
   const shows = shownIn(place);
   const isOpen = shows === "briefing" || (beside && shows === undefined);
   return (

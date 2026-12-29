@@ -2,7 +2,7 @@ import { fileWords } from "@porcelain/client";
 import { type ChangedFile, folderOf, nameOf } from "@porcelain/contracts";
 import { Pressable, View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { Checkbox, Row, StatusText, Text } from "../../ui/index.ts";
+import { Checkbox, Row, Text } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";
@@ -11,7 +11,7 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
   const language = useLanguage();
   const { t } = language;
   const { target, prove, beside } = usePlace();
-  const { path, reviewed, moved } = file;
+  const { path, reviewed } = file;
   const { status } = fileWords(language, file);
   const selected = beside && target.path === path;
   return (
@@ -29,7 +29,7 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
               {nameOf(path)}
             </Text>
           </View>
-          {moved === "same" ? null : <LineCounts {...file} />}
+          <LineCounts {...file} />
         </View>
         <View className="flex-row items-center gap-3">
           <View className="flex-1">
@@ -37,8 +37,7 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
               {folderOf(path)}
             </Text>
           </View>
-          {status && moved ? <StatusText tone="celadon">{status}</StatusText> : null}
-          {status && !moved ? <Text variant="quiet">{status}</Text> : null}
+          {status ? <Text variant="quiet">{status}</Text> : null}
         </View>
       </Pressable>
       <Checkbox

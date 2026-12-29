@@ -10,7 +10,6 @@ export { otherFiles } from "./review/other-files.ts";
 export { briefingOf } from "./review/briefing.ts";
 export { storyOf } from "./review/story.ts";
 export { citedAt, surpriseAt, surprisesByKind } from "./review/surprises.ts";
-export { breaksIn, noteOnLine } from "./review/breaks.ts";
 export {
   agentCalled,
   type CommentMark,
@@ -40,7 +39,7 @@ export { type Since, useSince } from "./review/since.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
 export { useJustArchived } from "./review/just-archived.ts";
-export { distinctTitles } from "./review/titles.ts";
+export { distinctTitles, topicTitle } from "./review/titles.ts";
 export {
   hasNews,
   isArchived,

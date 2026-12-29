@@ -1,8 +1,9 @@
-import type { ChangeScope, TopicDetail } from "@porcelain/contracts";
+import type { ChangeScope, Topic, TopicDetail } from "@porcelain/contracts";
 import { useApproval } from "@porcelain/client";
 import { useState } from "react";
+import { Linking, View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import { EmptyState, Revealed, Scroll, Text } from "../../ui/index.ts";
+import { EmptyState, Pill, Revealed, Scroll, Text } from "../../ui/index.ts";
 import { GroupTray } from "../changes/group-tray.tsx";
 import { Maker, NewCommits, NotGrouped } from "../changes/grouping.tsx";
 import { type Review, useReview } from "../changes/use-review.ts";
@@ -31,9 +32,10 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
     <>
       <ReviewActions detail={detail} review={review} onScope={setScope} />
       <Scroll refresh={review.query.refetch}>
-        <Text variant="quiet">
-          {topic.prNumber ? `${project.name}   #${topic.prNumber}` : project.name}
-        </Text>
+        <View className="flex-row flex-wrap items-center gap-3">
+          <Text variant="quiet">{project.name}</Text>
+          <PullRequest topic={topic} />
+        </View>
         <FindFile detail={detail} review={review} />
         <LiveNote />
         <ArchivedNote topic={topic} />
@@ -88,4 +90,19 @@ function Groups({ review }: { review: Review }) {
       <GroupTray group={group} review={review} />
     </Revealed>
   ));
+}
+
+function PullRequest({ topic: { prNumber, prUrl } }: { topic: Topic }) {
+  const { t } = useLanguage();
+  if (!prNumber) return null;
+  const number = `#${prNumber}`;
+  if (!prUrl) return <Text variant="quiet">{number}</Text>;
+  return (
+    <Pill
+      icon="branch"
+      label={number}
+      accessibilityLabel={`${t("topic.openPullRequest")} ${number}`}
+      onPress={() => void Linking.openURL(prUrl).catch(() => undefined)}
+    />
+  );
 }

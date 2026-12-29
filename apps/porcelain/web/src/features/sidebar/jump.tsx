@@ -1,4 +1,4 @@
-import { isArchived, useProjects, useTopics, waitsForReview } from "@porcelain/client";
+import { isArchived, topicTitle, useProjects, useTopics, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
@@ -55,7 +55,10 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
               onSelect={() => go(topic.id)}
             >
               <TopicMark topic={topic} />
-              <span className="flex-1 truncate">{topic.title}</span>
+              <span className="flex-1 truncate">{topicTitle(topic)}</span>
+              <span className="shrink-0 font-mono text-xs text-muted-foreground">
+                {pullRequest}
+              </span>
               <span className="shrink-0 text-xs text-muted-foreground">{project}</span>
             </CommandItem>
           );

@@ -153,9 +153,8 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
 
 test("deploys Porcelain's server to development, and nothing else of Porcelain", async () => {
   const fake = fakeTools({ live: undefined });
-  const porcelain: Release = {
+  const porcelain: Omit<Release, "site"> = {
     server: new URL("porcelain/server/", apps),
-    site: new URL("porcelain/site/", apps),
     version: "5.0.1",
     commit,
   };

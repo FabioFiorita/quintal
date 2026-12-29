@@ -12,15 +12,7 @@ import {
 import { startDaemon, type Replacements } from "@porcelain/daemon/start";
 import { webPage } from "@porcelain/daemon/web-page";
 import type { StartingPoint } from "@quintal/api/client/local";
-import {
-  agents,
-  comments,
-  mapsClaims,
-  searchBreaks,
-  seatBreaks,
-  searchClaims,
-  seatClaims,
-} from "./answers.ts";
+import { agents, comments, mapsClaims, searchClaims, seatClaims } from "./answers.ts";
 import {
   deskCommits,
   harborMain,
@@ -234,11 +226,6 @@ export async function startWorld({
     await call("PATCH", `${path}/comments/${id}`, { seen: true });
   }
 
-  async function tryBreaks(path: string, breaks: readonly unknown[]) {
-    const { headSha } = topicDetailSchema.parse(await call("GET", path)).topic;
-    await call("PUT", `${path}/breaks`, { headSha, breaks });
-  }
-
   const group = (path: string) => call("POST", `${path}/changes/groups`, {});
 
   const claims = (key: string, given: typeof seatClaims) => ({
@@ -327,7 +314,6 @@ export async function startWorld({
   });
   await call("POST", `${search}/claims`, claims("search", searchClaims));
   await group(search);
-  await tryBreaks(search, searchBreaks);
   await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
 
   const tide = repository(join(folder, "tide-tables"));
@@ -442,7 +428,6 @@ export async function startWorld({
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
   await group(seat);
-  await tryBreaks(seat, seatBreaks);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
   return { url, token, stop, firstReview };

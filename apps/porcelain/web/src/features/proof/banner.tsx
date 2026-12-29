@@ -1,7 +1,7 @@
 import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
-import { useTwoPanes } from "@/features/topic/panes.ts";
+import { useWide } from "@/features/topic/panes.ts";
 import { coversPage, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -11,7 +11,7 @@ import { StatusMark } from "@/ui/status-mark.tsx";
 export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
   const { t } = useLanguage();
   const { place, pick, closeProof } = usePlace();
-  const beside = useTwoPanes();
+  const beside = useWide();
   const { proof } = place;
   const back =
     place.briefing === "behind"

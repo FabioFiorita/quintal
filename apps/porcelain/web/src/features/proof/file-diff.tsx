@@ -10,7 +10,7 @@ import type { ChangeScope } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
-import { useTwoPanes } from "@/features/topic/panes.ts";
+import { useWide } from "@/features/topic/panes.ts";
 import { ReturnToFile } from "@/features/topic/kept-scroll.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
@@ -26,7 +26,7 @@ const layouts = ["unified", "split"] as const satisfies DiffLayout[];
 function useLayout() {
   const [layout, setLayout] = useKept<DiffLayout>("porcelain.diff", layouts);
   const desk = useMediaQuery("(min-width: 1180px)");
-  const roomy = useTwoPanes() && desk;
+  const roomy = useWide() && desk;
   return { layout: roomy ? layout : "unified", setLayout, roomy } as const;
 }
 

@@ -1,4 +1,4 @@
-import { folderOf, nameOf, type ChangedFile, type FileChange } from "@porcelain/contracts";
+import { folderOf, nameOf, type FileChange } from "@porcelain/contracts";
 import { supportKind } from "../../git/supporting.ts";
 
 export const listLimit = 200_000;
@@ -12,7 +12,6 @@ export interface Edit {
   readonly lines: readonly string[];
   readonly status: FileChange["status"];
   readonly support: ReturnType<typeof supportKind>;
-  readonly moved: boolean;
   readonly additions: number;
   readonly deletions: number;
 }
@@ -31,23 +30,21 @@ function shapeOf({ path, oldPath, status }: FileChange, lines: readonly string[]
 }
 
 export function editsOf(
-  files: readonly (FileChange & Pick<ChangedFile, "moved">)[],
+  files: readonly FileChange[],
   linesOf: ReadonlyMap<string, readonly string[]>,
 ): Edit[] {
-  const lines = ({ path, moved }: (typeof files)[number]) =>
-    moved ? [] : (linesOf.get(path) ?? []);
+  const lines = ({ path }: FileChange) => linesOf.get(path) ?? [];
   const alike = Map.groupBy(files, (file) =>
-    [supportKind(file.path), file.moved !== null, shapeOf(file, lines(file))].join("\0"),
+    [supportKind(file.path), shapeOf(file, lines(file))].join("\0"),
   );
   return [...alike.values()]
     .map((same) => {
-      const { status, path, moved } = same[0]!;
+      const { status, path } = same[0]!;
       return {
         paths: same.map(({ path }) => path),
         lines: status === "deleted" ? [] : lines(same[0]!),
         status,
         support: supportKind(path),
-        moved: moved !== null,
         additions: same.reduce((sum, file) => sum + file.additions, 0),
         deletions: same.reduce((sum, file) => sum + file.deletions, 0),
       };
@@ -72,10 +69,9 @@ function excerpt(lines: readonly string[], room: number) {
 
 export function listEdits(edits: readonly Edit[]) {
   let folder: string | undefined;
-  const names = edits.map(({ paths, status, support, moved, additions, deletions }, index) => {
+  const names = edits.map(({ paths, status, support, additions, deletions }, index) => {
     const [path = ""] = paths;
-    const marks = `${support ? `[${support}] ` : ""}${moved ? "[same code] " : ""}`;
-    const counts = `${marks}${status} +${additions} -${deletions}`;
+    const counts = `${support ? `[${support}] ` : ""}${status} +${additions} -${deletions}`;
     if (paths.length > 1) {
       const some = paths.slice(0, examples).join(", ");
       return `${index + 1}. ${paths.length} files with the same edit, such as ${some} ${counts}`;

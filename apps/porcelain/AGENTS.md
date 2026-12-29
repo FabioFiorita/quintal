@@ -13,8 +13,8 @@ the person's own agent.
   in `~/.porcelain-v2` on port 4920: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
 - **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
-  until somebody reloads. The tables `file_layouts`, `conversations` and `questions` are left from features that are
-  gone, and nothing reads them.
+  until somebody reloads. The tables `file_layouts`, `conversations` and `questions`, and the topic parts named `breaks`,
+  are left from features that are gone, and nothing reads them.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
 - **Phones and browsers reach the daemon over plain HTTP** on Tailscale, where the clipboard and whatever else needs
   HTTPS has to have a fallback.
@@ -24,11 +24,7 @@ the person's own agent.
   merge, so that review stays complete only while nobody adds commits to its branch.
 - **Measure a change to an agent's prompt**, such as the [surprises](daemon/src/features/repository/surprises.ts), on a
   made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.
-- **CI can't open the [box](daemon/src/cli/box.ts) that `porcelain break` runs tests in.** After changing it, run tests
-  that write files, stop them halfway and look at the files. Only the command line runs tests, never the daemon.
 - **Other tools surprise.** `codex queue` succeeds even when no thread woke. `cloudflared` reads the person's own
   settings unless it gets a file. A Claude Code session may hold a message until the person allows it
   (`crossSessionInbound`): Porcelain says so and changes no setting. The keychain can wait for the person, so nothing
   the window needs to open waits for it.
-- **The [site](site/astro.config.ts) isn't published.** Its address still shows the first Porcelain, and Fábio approves
-  the change.

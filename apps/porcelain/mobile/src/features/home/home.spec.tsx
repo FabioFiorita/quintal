@@ -1,10 +1,10 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { sampleTopicId } from "@porcelain/client/sample";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
 import TopicRoute from "../../app/topics/[topicId]/index.tsx";
 import { connection } from "../../kept.ts";
+import { sampleTopicId } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();

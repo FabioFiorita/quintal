@@ -85,16 +85,10 @@ export function describeGroup(
     supporting: counts.supporting,
     similar: title ? counts.similar : counts.files,
     others: counts.others,
-    moved: counts.moved,
   } satisfies Record<FilePart["kind"], (number: number) => string>;
   const headings: Partial<Record<FilePart["kind"], string>> = {
     first: t("changes.group.first"),
     supporting: t("changes.supporting"),
-  };
-  const proofOf = (files: FilePart["files"]) => {
-    const imports = files.filter(({ moved }) => moved === "imports").length;
-    if (imports === 0) return t("moved.same");
-    return t("moved.imports", { files: counts.files(imports) });
   };
   const removedIn = (files: FilePart["files"]) => {
     const removed = files.filter(
@@ -104,7 +98,6 @@ export function describeGroup(
   };
   const noteOf = ({ kind, named, inside, files, folds: isFold, open }: FilePart) => {
     if (named) return open ? named.summary : "";
-    if (kind === "moved") return proofOf(files);
     return kind === "supporting" && isFold && inside === undefined ? removedIn(files) : "";
   };
   const namesOf = ({ kind, named, inside, files }: FilePart) => {
@@ -131,8 +124,7 @@ export function describeGroup(
         number: named && isFold ? counts.files(files.length) : "",
         tone: kind === "first" ? tones.celadon : tones.quiet,
         isNamed: named !== undefined,
-        stands:
-          (named !== undefined || kind === "moved") && files.some(({ reviewed }) => !reviewed),
+        stands: named !== undefined && files.some(({ reviewed }) => !reviewed),
         isInside: inside !== undefined,
         reviewed: files.every(({ reviewed }) => reviewed),
         additions: files.reduce((sum, { additions }) => sum + additions, 0),
@@ -145,18 +137,14 @@ export function describeGroup(
 export type DescribedPart = ReturnType<typeof describeGroup>["parts"][number];
 
 export function fileWords({ t }: Language, file: ChangedFile) {
-  const { path, oldPath, status, moved, returned } = file;
+  const { path, oldPath, status, returned } = file;
   const isSameName = oldPath !== null && nameOf(oldPath) === nameOf(path);
-  const proof = moved ? t(moved === "same" ? "moved.file.same" : "moved.file.imports") : "";
   return {
     status: returned
       ? t("changes.returned")
-      : moved
-        ? proof
-        : status === "modified"
-          ? ""
-          : t(isSameName ? "changes.moved" : `changes.${status}`),
+      : status === "modified"
+        ? ""
+        : t(isSameName ? "changes.moved" : `changes.${status}`),
     from: oldPath === null ? "" : t("moved.from", { path: oldPath }),
-    proof: moved ? t(moved === "same" ? "moved.same" : "moved.imports.only") : "",
   };
 }

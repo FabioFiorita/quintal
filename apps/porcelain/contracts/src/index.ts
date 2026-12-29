@@ -15,7 +15,6 @@ export {
   type LocalDaemonMode,
   type MachineChoice,
   type ChangeSide,
-  type MoveProof,
   type SupportKind,
   type Theme,
   surpriseKinds,
@@ -70,16 +69,6 @@ export {
   type LineRange,
   type NewClaim,
 } from "./claims/schemas.ts";
-export {
-  mostBreaks,
-  pickBreaksSchema,
-  pickedBreaksSchema,
-  saveBreaksSchema,
-  type Break,
-  type PickedBreaks,
-  type SaveBreaks,
-  type TriedBreak,
-} from "./breaks/schemas.ts";
 export {
   addEvidenceSchema,
   evidenceListSchema,

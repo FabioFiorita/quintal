@@ -29,8 +29,8 @@ The repositories, claims and code stay in English in both languages, because a p
   anybody pressed Group changes.
 - **Surprises**: `topic_review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic_repeats` has a card that says nobody sent what was asked for.
-- **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit, for the files Git proves
-  unchanged and for the supporting files. The circle on a row marks all its files.
+- **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit and for the supporting
+  files. A moved file says Moved, and opens with where it came from. The circle on a row marks all its files.
 - **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and
   another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Type, stop the
   app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where

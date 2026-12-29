@@ -1,5 +1,3 @@
-import { createSampleClient } from "@porcelain/client/sample";
-import { translator } from "@porcelain/i18n";
 import { beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
@@ -7,6 +5,7 @@ import SettingsRoute from "../../app/settings.tsx";
 import SignInRoute from "../../app/sign-in.tsx";
 import { connection, session } from "../../kept.ts";
 import { forgetMachine } from "../../machine.ts";
+import { createSampleClient } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
@@ -22,7 +21,7 @@ beforeEach(async () => {
 function startAccount(...computers: { id: string; name: string; online: boolean }[]) {
   const server = { signedIn: true };
   const user = { id: "ana", email: "ana@example.com", name: "", emailVerified: false };
-  const sample = createSampleClient(translator("en"), account);
+  const sample = createSampleClient(account);
   const host = (id: string) => `https://${id}.example.com`;
   const refuse = (error: string) => Response.json({ error }, { status: 401 });
 

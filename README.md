@@ -39,7 +39,7 @@ Each product has one folder under `apps/`, with one package per part, named `@<p
 | `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
 | `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router.                        |
 | `desktop`   | Tastik's and Porcelain's Mac apps: Electron with the web app inside.                            |
-| `site`      | The marketing site, built with Astro.                                                           |
+| `site`      | Tastik's and Capshug's marketing sites, built with Astro.                                       |
 | `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
 | `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.                           |
 | `client`    | API calls, response validation and the queries screens share, with an HTTP and a local adapter. |

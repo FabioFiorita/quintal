@@ -55,9 +55,9 @@ export function ReviewHeader({
                 {words.progress}
               </p>
               <p
-                className={`min-w-0 flex-1 truncate text-xs text-muted-foreground ${claims.length > 0 ? "max-wide:sr-only" : ""}`}
+                className={`flex h-4 min-w-0 flex-1 flex-wrap overflow-hidden text-xs text-muted-foreground before:h-4 before:w-px ${claims.length > 0 ? "max-wide:sr-only" : ""}`}
               >
-                {words.files}
+                <span className="whitespace-nowrap">{words.files}</span>
               </p>
             </>
           ) : null}

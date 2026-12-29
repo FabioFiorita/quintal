@@ -38,7 +38,6 @@ import {
   Search,
   Settings,
   Share,
-  ShieldCheck,
   SkipForward,
   Sparkles,
   Square,
@@ -93,7 +92,6 @@ const icons = {
   play: withUniwind(Play),
   previous: withUniwind(ChevronLeft),
   settings: withUniwind(Settings),
-  shield: withUniwind(ShieldCheck),
   timer: withUniwind(Timer),
   unchecked: withUniwind(CircleDashed),
 } as const;

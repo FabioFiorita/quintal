@@ -3,36 +3,6 @@ import { sharedWording } from "../../shared-wording.ts";
 
 export default {
   ...sharedWording["pt-BR"],
-  "about.agents.any": "Qualquer outro agente",
-  "about.agents.any.body":
-    "Entrega o trabalho com os comandos do Porcelain. Você copia as suas decisões de volta para ele.",
-  "about.agents.check": "Claude Code ou Codex",
-  "about.agents.check.body":
-    "Confere as afirmações, com o seu login e só com permissão de leitura.",
-  "about.agents.send": "T3 Code ou Codex",
-  "about.agents.send.body": "Recebe as suas decisões na mesma conversa que escreveu o código.",
-  "about.agents.title": "Continue com os agentes que você tem",
-  "about.changes.lead":
-    "Os arquivos são agrupados pelo que a mudança faz, e cada grupo mostra as afirmações e gravações que são dele. Marque um grupo como revisado e o próximo abre. Se um arquivo mudar de novo, ele volta.",
-  "about.changes.title": "Revise uma mudança por vez",
-  "about.claims.doubt":
-    "O código faz outra coisa, ou só uma parte. As linhas ficam marcadas em âmbar, com o que está errado.",
-  "about.claims.lead":
-    "Um agente novo confere cada afirmação. Ele só pode ler, e não é o mesmo que escreveu o código. A resposta dele só vale com linhas que o Git confirma.",
-  "about.claims.proven":
-    "O código faz o que a afirmação diz. As linhas que mostram isso ficam marcadas em verde.",
-  "about.claims.stale":
-    "O código mudou depois da conferência. Uma aprovação que você já deu só é enviada se você a der de novo.",
-  "about.claims.title": "Três respostas, e você vê o porquê",
-  "about.evidence.lead":
-    "Gravações de antes e depois da mudança tocam juntas, no mesmo passo. Imagens e números são comparados do mesmo jeito.",
-  "about.evidence.title": "Veja as duas versões ao mesmo tempo",
-  "about.local.lead":
-    "Seu código, as afirmações e as suas decisões ficam em uma pasta no seu computador. O Porcelain não guarda cópia em nenhum outro lugar, e você não precisa de conta.",
-  "about.local.title": "Suas revisões ficam no seu computador",
-  "about.read.lead":
-    "O agente que fez a mudança escreve uma página que a explica, com partes para experimentar. Quando uma frase precisar de prova, toque nela e o código abre.",
-  "about.read.title": "Comece por uma página, não por um diff",
   "account.waiting.body":
     "Ele abre sozinho assim que responder. Se demorar mais de um minuto, veja se o computador está ligado e se o Porcelain está rodando nele.",
   "account.waiting.title": "Esperando {{name}}",
@@ -107,13 +77,6 @@ export default {
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para conferir afirmações ou agrupar mudanças.",
   "branch.none": "A worktree está sem nenhuma branch aberta agora.",
   "branch.other": "A worktree está na branch {{current}}.",
-  "breaks.changed": "Nenhum teste falhou quando trocamos esta linha por: {{line}}",
-  "breaks.explained": "Nenhum teste falhou quando quebramos estas linhas de propósito.",
-  "breaks.noticed.many": "Os testes notaram as {{number}} quebras",
-  "breaks.noticed.one": "Os testes notaram 1 quebra",
-  "breaks.removed": "Nenhum teste falhou quando tiramos esta linha.",
-  "breaks.unnoticed.many": "{{number}} de {{total}} quebras passaram despercebidas",
-  "breaks.unnoticed.one": "1 quebra passou despercebida",
   "briefing.back": "Voltar para a explicação",
   "briefing.builder": "Escrita pelo agente que fez a mudança",
   "briefing.earlier": "Há commits mais novos que ela",
@@ -181,13 +144,10 @@ export default {
   "claim.checking": "Conferindo",
   "claim.citations": "Linhas citadas",
   "claim.comment": "Comentar",
-  "claim.doubt": "Dúvida",
   "claim.moved": "O código citado mudou depois desta conferência.",
   "claim.noCitations": "Nenhuma linha citada ainda",
   "claim.notChecked": "Não conferida",
-  "claim.proven": "Provada",
   "claim.reject": "Rejeitar",
-  "claim.stale": "Desatualizada",
   "claim.verdict": "Conferida:",
   "claim.verdict.title": "Conferida",
   "claims.check.many": "Conferir {{number}} afirmações",
@@ -257,8 +217,6 @@ export default {
   "count.files.one": "1 arquivo",
   "count.left.many": "{{number}} arquivos a revisar",
   "count.left.one": "1 arquivo a revisar",
-  "count.moved.many": "{{number}} movidos sem mudar o código",
-  "count.moved.one": "1 movido sem mudar o código",
   "count.needYou.many": "{{number}} precisam de você",
   "count.needYou.one": "1 precisa de você",
   "count.notChecked.many": "{{number}} não conferidas",
@@ -284,13 +242,6 @@ export default {
   "delivery.delivered": "{{agent}} recebeu suas decisões.",
   "delivery.failed": "{{agent}} não recebeu suas decisões. Copie e cole por lá.",
   "delivery.queued": "{{agent}} recebe suas decisões quando terminar o que está fazendo.",
-  "demo.sent": "Dinheiro devolvido por um pedido",
-  "demo.sent.caption": "O pedido era de 24,00. Isto saiu do banco depois de dois toques.",
-  "demo.sent.less": "24,00 a menos",
-  "demo.twice": "Reembolsar tocado duas vezes",
-  "demo.twice.after": "O banco envia uma vez, e a página diz por quê",
-  "demo.twice.before": "O banco envia 24,00 duas vezes",
-  "demo.twice.caption": "Alguém toca em Reembolsar, espera um segundo e toca de novo.",
   "device.disconnect": "Desconectar este aparelho",
   "device.disconnect.body": "Este aparelho esquece a máquina. Nada muda na máquina.",
   "device.disconnect.title": "Desconectar este aparelho?",
@@ -341,58 +292,17 @@ export default {
   "failure.unknown": "Não deu certo.",
   "failure.wrongBranch":
     "A worktree está com outra branch aberta, então nada foi feito. Volte para a branch deste tópico primeiro.",
-  "faq.cost": "Quanto custa?",
-  "faq.cost.answer":
-    "O Porcelain não tem assinatura. Conferências e grupos contam no plano que você já tem do Claude Code ou do Codex.",
-  "faq.leaves": "Meu código sai do meu computador?",
-  "faq.leaves.answer":
-    "Para o Porcelain, não. Conferir uma afirmação ou agrupar mudanças usa o seu próprio Claude Code ou Codex, que envia o que lê para o serviço dele, como sempre faz. A política de privacidade explica os detalhes.",
-  "faq.same": "O agente que escreveu o código confere a si mesmo?",
-  "faq.same.answer":
-    "Não. Cada conferência começa com um agente novo que só pode ler, e o Git confirma as linhas que ele cita.",
-  "faq.work": "Posso usar no trabalho?",
-  "faq.work.answer":
-    "Não com o código público, porque a licença dele só cobre uso não comercial. Se quiser usar, pergunte pelo suporte.",
-  "faq.work.link": "suporte",
-  "faq.wrong": "Uma conferência pode errar?",
-  "faq.wrong.answer": "Pode. Por isso as linhas ficam sempre ao lado dela, e a decisão é sua.",
   "files.notFound": "Nenhum arquivo tem esse nome.",
   "files.others": "Outros arquivos",
   "files.search": "Buscar arquivo",
-  "final.title": "Use na sua próxima mudança.",
   "git.pull": "Puxar (pull)",
   "git.pull.failed": "Nada foi puxado",
   "git.pull.waits": "Há commits novos no origin",
-  "guide.approved": "Olhe de novo antes de aprovar",
-  "guide.approved.body":
-    "Você aprovou, mas dois toques no mesmo instante ainda pagam duas vezes. Desfaça e rejeite a afirmação.",
-  "guide.decided": "Essa foi uma revisão de verdade",
-  "guide.decided.body":
-    "Você leu uma afirmação, conferiu a prova e achou o que o agente deixou passar. Agora faça isso com o seu código.",
-  "guide.doubt": "A conferência achou uma dúvida",
-  "guide.doubt.body":
-    "Leia o motivo e decida. A sua resposta volta para o agente que escreveu o código.",
-  "guide.label": "Guia",
-  "guide.leave": "Sair do exemplo",
-  "guide.next": "Revisar o seu código",
-  "guide.read": "Uma destas afirmações está errada",
-  "guide.read.body":
-    "Um agente mudou este código e diz que ninguém recebe o reembolso duas vezes. Leia as linhas citadas e toque em Conferir.",
-  "guide.skip": "Ir para o meu código",
-  "hero.lead":
-    "Seu agente diz o que mudou. O Porcelain confere cada afirmação no código e abre as linhas que provam ou desmentem.",
-  "hero.title": "Saiba o que seus agentes fizeram.",
   "home.none": "Nada para revisar ainda",
   "home.none.body":
     "Um projeto aparece aqui quando um agente envia uma revisão do repositório dele. Seu agente, ou você, pode enviar uma com este comando:",
   "home.none.phone":
     "Um projeto aparece aqui quando um agente envia uma revisão do repositório dele.",
-  "landing.code": "Ler o código",
-  "landing.live":
-    "Este é o próprio Porcelain, revisando uma loja inventada. Nada do que você fizer aqui fica salvo.",
-  "landing.loading": "Abrindo a revisão",
-  "landing.note": "Ainda em construção, então por enquanto ele roda a partir do código.",
-  "landing.run": "Rodar no seu computador",
   "local.always": "Sempre ligado",
   "local.always.body":
     "Continua rodando depois que você sai do app e liga de novo quando você entra no computador.",
@@ -463,33 +373,7 @@ export default {
   "menu.zoomIn": "Aumentar Zoom",
   "menu.zoomOut": "Diminuir Zoom",
   "menu.zoomReset": "Tamanho Real",
-  "meta.description":
-    "O Porcelain confere no código cada coisa que um agente diz que fez, e abre as linhas que provam ou desmentem. Ele roda no seu próprio computador.",
-  "meta.title": "Porcelain: confira o que seus agentes de código fizeram",
-  "moved.file.imports": "Só importações",
-  "moved.file.same": "Mesmo código",
   "moved.from": "Movido de {{path}}",
-  "moved.imports":
-    "O Git encontrou o mesmo código. Só caminhos de importação mudaram em {{files}}.",
-  "moved.imports.only": "O Git encontrou o mesmo código. Só caminhos de importação mudaram.",
-  "moved.same": "O Git encontrou o mesmo código nos dois lugares.",
-  "page.already": "Já reembolsado",
-  "page.changed": "O que mudou",
-  "page.lead":
-    "A casa de chá devolve o dinheiro quando alguém devolve um pedido. Tocar em Reembolsar de novo enviava o dinheiro outra vez.",
-  "page.looks": "O reembolso olha antes de pagar",
-  "page.looks.body": "Se o pedido já tem esse momento, nenhum dinheiro é enviado.",
-  "page.nothing": "Nada enviado ainda",
-  "page.proof": "Ver a prova",
-  "page.refund": "Reembolsar 24,00",
-  "page.remembers": "O pedido lembra do reembolso",
-  "page.remembers.body": "Um pedido agora guarda o momento em que o dinheiro voltou.",
-  "page.reset": "Recomeçar",
-  "page.says": "A página diz por que nada aconteceu",
-  "page.says.body": "Um segundo toque responde que o pedido já foi reembolsado.",
-  "page.sent": "24,00 enviados",
-  "page.title": "Um segundo toque não paga mais duas vezes",
-  "page.try": "Toque em Reembolsar algumas vezes",
   "pair.address": "Endereço da máquina",
   "pair.address.missing":
     "Só o token não diz onde a máquina está. O endereço dela é parecido com http://meu-computador:4920.",
@@ -523,22 +407,6 @@ export default {
   "phone.scan.settings": "Abrir os ajustes do aparelho",
   "phone.system": "Sistema",
   "phone.topic": "Escolha um tópico",
-  "privacy.account.1":
-    "A conta é opcional. Ela abre as revisões do seu computador nos seus outros aparelhos e guarda seu e-mail, sua senha de um jeito que ninguém consegue ler, onde você está conectado e os nomes dos seus computadores.",
-  "privacy.account.2":
-    "O que você abre viaja do seu computador até o seu aparelho pela Cloudflare. Eu não guardo nada disso, e os vídeos nunca saem do seu computador. Quando você remove um computador ou sai da conta, esse acesso acaba.",
-  "privacy.account.title": "Se você usar uma conta",
-  "privacy.description": "O que o Porcelain guarda, onde guarda e quem mais vê.",
-  "privacy.machine.1":
-    "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não guarda cópia em nenhum outro lugar. Ele não tem estatísticas nem anúncios, e não me avisa que você o usa.",
-  "privacy.machine.2":
-    "Conferir uma afirmação ou agrupar mudanças usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
-  "privacy.machine.title": "O que fica no seu computador",
-  "privacy.rights.1":
-    "Tudo o que o Porcelain guarda está em uma pasta no seu computador, chamada .porcelain-v2. Apague a pasta e tudo some.",
-  "privacy.site.1":
-    "Ele não tem cookies nem estatísticas. Se você mudar a aparência da revisão de exemplo, o seu navegador se lembra, e isso nunca sai dele.",
-  "privacy.site.title": "Este site",
   "proof.change": "Mudou em",
   "proof.change.claim": "Mudou pela afirmação",
   "proof.change.related": "Parte de",
@@ -570,31 +438,6 @@ export default {
   "review.progress.files": "Revisados: {{done}} de {{files}}",
   "review.progress.many": "{{done}} de {{total}} mudanças revisadas",
   "review.progress.one": "{{done}} de 1 mudança revisada",
-  "sample.explains": "Um segundo toque diz por que nada aconteceu",
-  "sample.explains.line": "A pessoa lê isto em vez de um erro.",
-  "sample.explains.statement":
-    "Quem toca em Reembolsar de novo lê que o pedido já foi reembolsado.",
-  "sample.explains.verdict": "O botão mostra a mensagem quando o reembolso responde false.",
-  "sample.machine": "seu computador",
-  "sample.now": "O pedido lembra do seu reembolso, e um segundo toque diz por que nada aconteceu.",
-  "sample.once": "Ninguém recebe o reembolso duas vezes",
-  "sample.once.order":
-    "Ele olha o pedido primeiro e só salva o reembolso depois que o banco pagou.",
-  "sample.once.statement":
-    "Não importa quantas vezes alguém toque em Reembolsar, o banco devolve o dinheiro uma vez.",
-  "sample.once.test": "O teste espera o primeiro reembolso terminar antes de começar o segundo.",
-  "sample.once.verdict":
-    "Dois toques no mesmo instante leem o pedido antes de qualquer um salvar o reembolso, então o banco paga duas vezes. O teste nunca tenta isso.",
-  "sample.open": "Experimentar a revisão de exemplo",
-  "sample.open.body":
-    "Uma mudança inventada, com uma afirmação falsa para encontrar. Não precisa de máquina.",
-  "sample.remembers": "Um pedido lembra do seu reembolso",
-  "sample.remembers.field": "O campo novo.",
-  "sample.remembers.save": "Salvo depois que o banco pagou.",
-  "sample.remembers.statement": "O momento do reembolso fica salvo no pedido.",
-  "sample.remembers.verdict": "O pedido tem o campo, e um reembolso o preenche.",
-  "sample.title": "Reembolsar um pedido só uma vez",
-  "sample.why": "Um segundo toque em Reembolsar devolvia o dinheiro do mesmo pedido duas vezes.",
   "search.body": "Busque por título, projeto, branch ou pull request.",
   "search.more": "Mais",
   "search.none": "Nenhum tópico encontrado.",
@@ -626,30 +469,15 @@ export default {
   "sidebar.title": "Tópicos",
   "sidebar.toReview": "A revisar",
   "signIn.ended": "Você saiu da conta. Entre de novo para ver seus computadores.",
-  "start.install": "Baixe e inicie",
-  "start.lead":
-    "O Porcelain ainda está sendo construído, então não existe instalador. Você já pode rodá-lo a partir do código, com Git, Node 24 e pnpm.",
-  "start.license": "O código é público sob a licença PolyForm Strict, para uso não comercial.",
-  "start.open": "Em um segundo terminal, peça o link que abre o Porcelain",
-  "start.title": "Rode no seu computador",
   "story.title": "Por que esta mudança existe",
   "support.agents.many": "{{number}} de agentes",
   "support.agents.one": "1 de agentes",
-  "support.check.1":
-    "Rode claude ou codex em um terminal nesse computador e veja se você fez login. Depois, confira a afirmação de novo.",
-  "support.check.title": "Uma conferência não termina",
-  "support.connect.1":
-    "Peça um link novo com o comando token do Porcelain, no computador que tem o seu código, e abra esse link. De outro aparelho, os dois precisam estar na mesma rede do Tailscale.",
-  "support.connect.title": "O navegador não conecta",
   "support.docs.many": "{{number}} docs",
   "support.docs.one": "1 doc",
   "support.generated.many": "{{number}} gerados",
   "support.generated.one": "1 gerado",
   "support.other.many": "{{number}} outros",
   "support.other.one": "1 outro",
-  "support.remove.1":
-    "Pare o Porcelain e apague a pasta .porcelain-v2 na sua pasta pessoal. Os seus repositórios não ficam nela, então continuam como estão.",
-  "support.remove.title": "Remover tudo",
   "support.setup.many": "{{number}} de configuração",
   "support.setup.one": "1 de configuração",
   "support.tests.many": "{{number}} testes",
@@ -664,28 +492,11 @@ export default {
   "surprises.title": "O que pode surpreender você",
   "surprises.unchecked": "Surpresas não foram procuradas.",
   "surprises.wrong": "Vale corrigir",
-  "terms.checks.1":
-    "As afirmações são conferidas por um agente de IA, que pode errar. Leia as linhas que ele cita. O que você aprova, mescla e publica é decisão sua.",
-  "terms.checks.title": "Uma conferência não é garantia",
-  "terms.description": "Os termos de uso do Porcelain, do código dele e deste site.",
-  "terms.fair.1":
-    "Revise só código que você tem permissão de ler, e não use o Porcelain para prejudicar outras pessoas ou os sistemas delas.",
-  "terms.intro": "Estes termos valem para o Porcelain no seu computador e para este site.",
-  "terms.license.1":
-    "O código é público sob a licença PolyForm Strict 1.0.0. Ela permite uso não comercial, e não permite distribuir cópias nem versões modificadas.",
-  "terms.license.title": "O código",
-  "terms.tools.1":
-    "O Porcelain usa o Claude Code, o Codex e o Git com as suas próprias contas. Os termos e preços deles continuam valendo, e o que eles consumirem é cobrado de você.",
-  "terms.tools.title": "As ferramentas que você conecta",
-  "terms.warranty.1":
-    "O Porcelain é oferecido como está. Eu trabalho para que ele seja confiável, mas não posso prometer que nunca falhe, então mantenha o seu trabalho no Git.",
-  "terms.what.1":
-    "O Porcelain ajuda você a revisar código escrito por agentes. Ele ainda está sendo construído, então partes dele podem mudar ou quebrar.",
-  "terms.what.title": "Sobre o Porcelain",
   "theme.choose": "Tema",
   "theme.dark": "Escuro",
   "theme.light": "Claro",
   "theme.system": "Igual ao do aparelho",
+  "topic.openPullRequest": "Abrir pull request",
   "topic.resize": "Largura da página",
   "unreachable.body":
     "Veja se ela está ligada, se o Porcelain está rodando e se o Tailscale está conectado.",

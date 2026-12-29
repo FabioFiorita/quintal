@@ -216,7 +216,7 @@ test("a small change is asked for a few groups, a large one for three to eight c
   commit("Move", {});
   await ask("POST");
   expect(prompts[0]).toContain("Answer with one to four groups,");
-  expect(prompts[0]).toMatch(/^\d+\. notes\.ts \[same code\] renamed/m);
+  expect(prompts[0]).toMatch(/^\d+\. notes\.ts renamed/m);
   const many = Array.from({ length: 20 }, (_, index) => [`src/part-${index}.ts`, `${index};\n`]);
   commit("Build more", Object.fromEntries(many));
   await ask("POST");

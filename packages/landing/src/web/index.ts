@@ -5,4 +5,4 @@ export { Plans } from "./plans.tsx";
 export { Questions } from "./questions.tsx";
 export { connectSite } from "./startup.ts";
 export { StickyBar } from "./sticky-bar.tsx";
-export { landing, primaryAction } from "./styles.ts";
+export { landing } from "./styles.ts";

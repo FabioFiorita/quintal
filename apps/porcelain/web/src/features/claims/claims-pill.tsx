@@ -19,7 +19,7 @@ export function ClaimsPill({ claims }: { claims: readonly Claim[] }) {
       className="rounded-full"
     >
       <StatusMark mark={first.status} className="size-3.5" />
-      <span className={waiting > 0 ? "max-wide:sr-only" : undefined}>
+      <span className={waiting > 0 ? "sr-only" : undefined}>
         {counts.marks("claims", claims.length)}
       </span>
       {waiting > 0 ? <span className="font-normal">{counts.needYou(waiting)}</span> : null}

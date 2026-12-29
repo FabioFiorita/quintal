@@ -173,40 +173,34 @@ test("supporting files fold inside a change, sorted by kind, and a long kind fol
   expect(partsOf(docs, { core: pathsIn(docs) })).toEqual([["Supporting files", false, 1]]);
 });
 
-test("proven moves and each repeated edit get their own row, wherever the agent put them", () => {
-  const moves = named("moved/", 6, { status: "renamed", oldPath: "old.ts", moved: "same" });
+test("each repeated edit gets its own row", () => {
   const [adapter, imports, fix] = [named("adapter/", 7), named("imports/", 15), named("fix/", 2)];
-  const files = [...moves, ...adapter, ...imports, ...fix];
+  const files = [...adapter, ...imports, ...fix];
   const repeats = (title: string, some: readonly { path: string }[]) => ({
     title,
     repeats: pathsIn(some),
   });
   expect(
     partsOf(files, {
-      core: pathsIn([...fix, ...moves.slice(0, 2)]),
-      repeats: pathsIn(moves.slice(2, 4)),
-      sections: [
-        repeats("Swap the adapter", [...adapter, ...moves.slice(4)]),
-        repeats("Update imports", imports),
-      ],
+      core: pathsIn(fix),
+      sections: [repeats("Swap the adapter", adapter), repeats("Update imports", imports)],
     }),
   ).toEqual([
     ["Read first", false, 2],
     ["Swap the adapter", true, 0],
     ["Update imports", true, 0],
-    ["6 moved without code changes, Git found the same code in both places.", true, 0],
   ]);
 });
 
-test("titles drop the start they share, and only that", () => {
+test("titles drop the start they share and their own number, and only that", () => {
   const titles = distinctTitles([
-    { id: "1", title: "Seats: keep them" },
-    { id: "2", title: "Seats: free them" },
-    { id: "3", title: "Maps: a scale bar" },
+    { id: "1", title: "Seats: keep them (#12)", prNumber: 12 },
+    { id: "2", title: "Seats: free them (#12)", prNumber: 13 },
+    { id: "3", title: "Maps: a scale bar", prNumber: null },
   ]);
   expect([...titles.values()]).toEqual([
     { shared: "Seats", own: "keep them" },
-    { shared: "Seats", own: "free them" },
+    { shared: "Seats", own: "free them (#12)" },
     { shared: "", own: "Maps: a scale bar" },
   ]);
 });

@@ -49,10 +49,9 @@ function listFiles(files: readonly ChangedFile[], linesOf: Lines, roomForAll: nu
 }
 
 function listDiff(files: readonly ChangedFile[], linesOf: Lines) {
-  const told = files.filter(({ moved }) => moved === null);
-  const named = told.filter(({ supportKind }) => nameOnly.has(supportKind));
-  const tests = told.filter(({ supportKind }) => supportKind === "tests");
-  const rest = told.filter((file) => !named.includes(file) && !tests.includes(file));
+  const named = files.filter(({ supportKind }) => nameOnly.has(supportKind));
+  const tests = files.filter(({ supportKind }) => supportKind === "tests");
+  const rest = files.filter((file) => !named.includes(file) && !tests.includes(file));
   return `${listFiles(rest, linesOf, roomForChange)}
 
 The tests it changes:
