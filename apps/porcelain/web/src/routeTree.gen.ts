@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ProjectsProjectIdAskRouteImport } from './routes/projects.$projectId.ask'
 import { Route as TopicsTopicIdViewRouteImport } from './routes/topics.$topicId.$view'
 import { Route as TopicsTopicIdReviewRouteImport } from './routes/topics.$topicId.review'
 
@@ -23,11 +22,6 @@ const IndexRoute = IndexRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsProjectIdAskRoute = ProjectsProjectIdAskRouteImport.update({
-  id: '/projects/$projectId/ask',
-  path: '/projects/$projectId/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TopicsTopicIdViewRoute = TopicsTopicIdViewRouteImport.update({
@@ -44,14 +38,12 @@ const TopicsTopicIdReviewRoute = TopicsTopicIdReviewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/projects/$projectId/ask': typeof ProjectsProjectIdAskRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/projects/$projectId/ask': typeof ProjectsProjectIdAskRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
@@ -59,30 +51,19 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/projects/$projectId/ask': typeof ProjectsProjectIdAskRoute
   '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/settings'
-    | '/projects/$projectId/ask'
-    | '/topics/$topicId/$view'
-    | '/topics/$topicId/review'
+    '/' | '/settings' | '/topics/$topicId/$view' | '/topics/$topicId/review'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/settings'
-    | '/projects/$projectId/ask'
-    | '/topics/$topicId/$view'
-    | '/topics/$topicId/review'
+  to: '/' | '/settings' | '/topics/$topicId/$view' | '/topics/$topicId/review'
   id:
     | '__root__'
     | '/'
     | '/settings'
-    | '/projects/$projectId/ask'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
   fileRoutesById: FileRoutesById
@@ -90,7 +71,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SettingsRoute: typeof SettingsRoute
-  ProjectsProjectIdAskRoute: typeof ProjectsProjectIdAskRoute
   TopicsTopicIdViewRoute: typeof TopicsTopicIdViewRoute
   TopicsTopicIdReviewRoute: typeof TopicsTopicIdReviewRoute
 }
@@ -109,13 +89,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/$projectId/ask': {
-      id: '/projects/$projectId/ask'
-      path: '/projects/$projectId/ask'
-      fullPath: '/projects/$projectId/ask'
-      preLoaderRoute: typeof ProjectsProjectIdAskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/topics/$topicId/$view': {
@@ -138,7 +111,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRoute: SettingsRoute,
-  ProjectsProjectIdAskRoute: ProjectsProjectIdAskRoute,
   TopicsTopicIdViewRoute: TopicsTopicIdViewRoute,
   TopicsTopicIdReviewRoute: TopicsTopicIdReviewRoute,
 }

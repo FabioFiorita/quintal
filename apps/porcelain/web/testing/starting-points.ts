@@ -13,7 +13,6 @@ type Topic =
 
 export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
-  readonly ask: (topic: Topic) => string;
   readonly page: (path: string) => string;
   readonly organize: (order: "related" | "folders") => void;
 }
@@ -126,24 +125,6 @@ export const startingPoints = {
     label: "Moves and real changes",
     look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
     open: async ({ at }) => at("screens", "review"),
-  },
-  ask: {
-    group: review,
-    label: "A question and its answer",
-    look: "The answer beside the review, with the lines and the commit behind it. Each opens in the proof, and the arrow leads back.",
-    open: async ({ at }) => at("seat", "review?path=src/checkout/checkout.ts&ask=open&proof=open"),
-  },
-  ask_first: {
-    group: review,
-    label: "The first question",
-    look: "Nothing asked in this project yet, with two questions to press.",
-    open: async ({ at }) => at("maps", "review?ask=open&proof=open"),
-  },
-  ask_project: {
-    group: review,
-    label: "Ask about a project",
-    look: "The same conversation as in its reviews, opened from the sidebar. The lines exist only on the review's branch, so they open as they were in its commit.",
-    open: async ({ ask }) => ask("seat"),
   },
   find_file: {
     group: review,

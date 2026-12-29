@@ -16,7 +16,7 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
     on: z.literal("topic"),
     commit: commitShaSchema
       .optional()
-      .describe("One commit, such as an older one behind an answer. Absent for the whole change."),
+      .describe("One commit, such as one the briefing opens. Absent for the whole change."),
     path: repoFileSchema.optional().describe("One whole file of the change."),
   }),
   lineRangeSchema.extend({

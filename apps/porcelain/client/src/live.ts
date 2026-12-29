@@ -40,7 +40,6 @@ function apply(queries: QueryClient, event: LiveEvent) {
       connection.set("live");
       void queries.invalidateQueries({ queryKey: keys.projects });
       void queries.invalidateQueries({ queryKey: keys.topics });
-      void queries.invalidateQueries({ queryKey: keys.conversations });
       for (const { topicId, version } of event.topics) topicMoved(queries, topicId, version);
       return;
     case "topic.updated":
@@ -50,9 +49,6 @@ function apply(queries: QueryClient, event: LiveEvent) {
     case "project.updated":
       void queries.invalidateQueries({ queryKey: keys.projects });
       void queries.invalidateQueries({ queryKey: ["topic"] });
-      return;
-    case "conversation.updated":
-      void queries.invalidateQueries({ queryKey: keys.conversation(event.projectId) });
   }
 }
 

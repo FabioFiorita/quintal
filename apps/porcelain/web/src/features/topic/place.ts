@@ -9,7 +9,6 @@ const text = z
 const line = z.coerce.number().int().min(1).optional().catch(undefined);
 
 export const placeSchema = z.object({
-  ask: z.enum(["open", "behind"]).optional().catch(undefined),
   briefing: z.enum(["open", "behind"]).optional().catch(undefined),
   claim: text,
   comment: text,
@@ -22,15 +21,13 @@ export const placeSchema = z.object({
   from: line,
   to: line,
   side: z.literal("before").optional().catch(undefined),
-  at: text,
   commit: text,
   proof: z.literal("open").optional().catch(undefined),
 });
 
 export type Place = z.infer<typeof placeSchema>;
 
-export function shownIn({ ask, briefing, commit, path, evidence, claim }: Place) {
-  if (ask === "open") return "ask";
+export function shownIn({ briefing, commit, path, evidence, claim }: Place) {
   if (briefing === "open") return "briefing";
   if (commit) return "commit";
   if (path) return "path";
@@ -61,7 +58,6 @@ export function usePlace() {
         claim: _claim,
         evidence: _evidence,
         comment: _comment,
-        ask: _ask,
         ...rest
       } = place;
       void navigate({ search: rest, replace: true });

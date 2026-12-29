@@ -1,8 +1,6 @@
 import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
-import { useState } from "react";
-import { AskPane } from "@/features/ask/ask-pane.tsx";
-import { ProjectFile } from "@/features/ask/project-file.tsx";
+import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
@@ -24,27 +22,8 @@ import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
 import { FileDiff, LayoutChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
-import { Shell } from "./shell.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
-  const { place } = usePlace();
-  if (!place.ask) return <Proof detail={detail} />;
-  const isBehind = place.ask === "behind";
-  return (
-    <div className="relative h-full">
-      <div className={`h-full ${isBehind ? "invisible" : ""}`}>
-        <AskPane detail={detail} />
-      </div>
-      {isBehind ? (
-        <div className="absolute inset-0 bg-paper">
-          <Proof detail={detail} />
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function Proof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { place } = usePlace();
   const shows = shownIn(place);
@@ -53,22 +32,8 @@ function Proof({ detail }: { detail: TopicDetail }) {
   const claim = shows === "claim" && detail.claims.find(({ id }) => id === place.claim);
   if (shows === "commit" && place.commit) {
     return (
-      <Shell
-        banner={
-          <Banner
-            why={t(place.briefing ? "proof.explainer" : "proof.answer")}
-            title={t("proof.commit")}
-          />
-        }
-      >
+      <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
         <CommitProof sha={place.commit} />
-      </Shell>
-    );
-  }
-  if (shows === "path" && place.path && place.at) {
-    return (
-      <Shell banner={<Banner why={t("proof.answer")} title={place.path} />}>
-        <ProjectFile projectId={detail.project.id} {...place} path={place.path} />
       </Shell>
     );
   }
@@ -176,6 +141,15 @@ function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
   );
 }
 
+function Shell({ banner, children }: { banner: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col">
+      {banner}
+      <div className="min-h-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
 const citedIn = ({ from, to, side }: Place): CitedLines | undefined =>
   from === undefined
     ? undefined
@@ -204,13 +178,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;
-    return (
-      <CitedFile
-        why={t(place.ask ? "proof.answer" : "proof.file")}
-        title={place.path}
-        path={place.path}
-      />
-    );
+    return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
   const cited = citedIn(place);
   const surprise = query.data.related?.surprises?.find(

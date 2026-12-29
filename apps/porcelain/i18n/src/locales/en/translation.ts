@@ -71,32 +71,6 @@ export default {
   "archive.merged": "Merged",
   "archive.title": "Archived",
   "archive.undo": "Undo",
-  "ask.about": "Ask about {{project}}",
-  "ask.answeredFrom": "The code as it was in commit {{sha}}, when this was answered.",
-  "ask.back": "Back to the answers",
-  "ask.conversation": "Questions and answers",
-  "ask.example.file": "What does this file do?",
-  "ask.example.latest": "What changed last?",
-  "ask.example.project": "What does this project do?",
-  "ask.example.why": "Why did this file change before?",
-  "ask.gone": "These lines were never committed, and they have changed since.",
-  "ask.lookingAt": "Looking at {{what}}",
-  "ask.lookingAt.commit": "commit {{sha}}",
-  "ask.new": "New conversation",
-  "ask.opensHere": "Files and commits from the answers open here",
-  "ask.send": "Ask",
-  "ask.source": "File or commit",
-  "ask.sources": "What the answer comes from",
-  "ask.start": "Ask about the code",
-  "ask.start.body":
-    "A fresh agent reads the code and its history, and answers with the lines and commits behind it. It can't change anything.",
-  "ask.timedOut": "The answer took too long.",
-  "ask.title": "Ask",
-  "ask.toEnd": "Go to the latest answer",
-  "ask.unavailable": "Claude Code and Codex didn't answer.",
-  "ask.unbacked": "No line or commit was found to back this answer.",
-  "ask.working": "Reading the code. This usually takes 10 to 20 seconds.",
-  "ask.write": "Ask about the code or its history",
   "away.lost": "Check that the computer is on and that Porcelain is running there.",
   "away.refused":
     "This browser couldn't open the computer. Go back to your computers and open it again.",
@@ -323,7 +297,7 @@ export default {
     "Porcelain has no subscription. Checks and groups count toward the plan you already have for Claude Code or Codex.",
   "faq.leaves": "Does my code leave my computer?",
   "faq.leaves.answer":
-    "It doesn't go to Porcelain. Checking a claim, grouping changes or asking a question runs your own Claude Code or Codex, which sends what it reads to its own service, as it always does. The privacy policy has the details.",
+    "It doesn't go to Porcelain. Checking a claim or grouping changes runs your own Claude Code or Codex, which sends what it reads to its own service, as it always does. The privacy policy has the details.",
   "faq.same": "Does the agent that wrote the code check itself?",
   "faq.same.answer":
     "No. Each check starts a new agent that can only read, and Git confirms the lines it cites.",
@@ -504,14 +478,13 @@ export default {
   "privacy.machine.1":
     "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain keeps no copy anywhere else. It has no statistics and no ads, and it doesn't tell me that you use it.",
   "privacy.machine.2":
-    "Checking a claim, grouping changes or asking a question runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
+    "Checking a claim or grouping changes runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
   "privacy.machine.title": "What stays on your computer",
   "privacy.rights.1":
     "Everything Porcelain keeps is in one folder on your computer, called .porcelain-v2. Delete it and all of it is gone.",
   "privacy.site.1":
     "It has no cookies and no statistics. If you change how the sample review looks, your browser remembers it, and that never leaves your browser.",
   "privacy.site.title": "This website",
-  "proof.answer": "From an answer",
   "proof.change": "Changed in",
   "proof.change.claim": "Changed for the claim",
   "proof.change.related": "Part of",
@@ -580,7 +553,7 @@ export default {
   "settings.look.body": "Kept on this device.",
   "settings.machine": "Machine",
   "settings.machine.body":
-    "Your code and reviews stay on this machine. Checking a claim, grouping changes or asking a question uses its Claude Code or Codex, which sends the code it reads to its own service.",
+    "Your code and reviews stay on this machine. Checking a claim or grouping changes uses its Claude Code or Codex, which sends the code it reads to its own service.",
   "settings.tool.missing": "Not installed",
   "settings.tool.ready": "Signed in",
   "settings.tool.signedOut": "Not signed in",

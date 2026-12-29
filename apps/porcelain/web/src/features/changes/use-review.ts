@@ -38,9 +38,9 @@ export function useReview() {
   const isElsewhere = about.explainers.length > 0 || !["briefing", undefined].includes(shows);
   const at = files.findIndex(({ path }) => path === (place.path ?? files[0]?.path));
   const open =
-    (shows === "path" && !place.at ? all.find(({ path }) => path === place.path) : undefined) ??
+    (shows === "path" ? all.find(({ path }) => path === place.path) : undefined) ??
     (isElsewhere || !(wide || place.proof) ? undefined : (files[0] ?? made.groups[0]?.files[0]));
-  const openGroup = made.groupAt(shows === "ask" ? place.path : open?.path);
+  const openGroup = made.groupAt(open?.path);
 
   const mark = (some: readonly ChangedFile[], reviewed: boolean) =>
     review.mutate({ files: some, reviewed });

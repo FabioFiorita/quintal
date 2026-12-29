@@ -51,7 +51,7 @@ function OnCommit({ sha }: { sha: string }) {
   );
 }
 
-export function CommitChanges({
+function CommitChanges({
   detail: { commit, files, patch, tooLarge },
   path: shown,
   onPath,

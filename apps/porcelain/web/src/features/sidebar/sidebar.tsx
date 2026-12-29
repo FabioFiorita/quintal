@@ -28,7 +28,7 @@ import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
-import { AskIcon, ChevronRightIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { ArchivedTopics } from "./archived-topics.tsx";
@@ -197,7 +197,6 @@ function ProjectTopics({
   onArchive: (topicId: string) => void;
 }) {
   const language = useLanguage();
-  const { projectId } = useParams({ strict: false });
   const { t } = language;
   const { format } = useCounts();
   const [kept, keep] = useKept(`porcelain.project.${id}`, ["unset", "open", "closed"]);
@@ -210,38 +209,27 @@ function ProjectTopics({
       disabled={staysOpen}
       onOpenChange={(next) => keep(next ? "open" : "closed")}
     >
-      <div className="flex items-center">
-        <CollapsibleTrigger
-          title={repoPath}
-          className="group flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-hover max-wide:h-11"
-        >
-          <ChevronRightIcon
-            aria-hidden="true"
-            className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
-          />
-          <span className="flex-1 truncate font-medium">{name}</span>
-          {folded.map(({ kind, words }) => (
-            <Badge key={kind} className="rounded-md bg-amber-soft px-1.5 text-amber-ink">
-              <NewsIcon kind={kind} />
-              <span className="sr-only">{words}</span>
-            </Badge>
-          ))}
-          {topics.length > 0 ? (
-            <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-              {format(topics.length)}
-            </span>
-          ) : null}
-        </CollapsibleTrigger>
-        <IconButton
-          label={t("ask.about", { project: name })}
-          render={<Link to="/projects/$projectId/ask" params={{ projectId: id }} />}
-          aria-current={projectId === id ? "page" : undefined}
-          onClick={onLeave}
-          className="aria-[current=page]:bg-raised aria-[current=page]:text-foreground aria-[current=page]:shadow-key"
-        >
-          <AskIcon />
-        </IconButton>
-      </div>
+      <CollapsibleTrigger
+        title={repoPath}
+        className="group flex h-8 w-full items-center gap-2 rounded-md px-2 text-left transition-colors hover:bg-hover max-wide:h-11"
+      >
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
+        />
+        <span className="flex-1 truncate font-medium">{name}</span>
+        {folded.map(({ kind, words }) => (
+          <Badge key={kind} className="rounded-md bg-amber-soft px-1.5 text-amber-ink">
+            <NewsIcon kind={kind} />
+            <span className="sr-only">{words}</span>
+          </Badge>
+        ))}
+        {topics.length > 0 ? (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+            {format(topics.length)}
+          </span>
+        ) : null}
+      </CollapsibleTrigger>
       <CollapsibleContent className="pb-2">
         {topics.length + archived.length === 0 ? (
           <p className="py-1.5 pr-2 pl-8 text-muted-foreground">{t("home.none")}</p>

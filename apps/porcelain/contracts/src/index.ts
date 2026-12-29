@@ -88,18 +88,6 @@ export {
   type ReplyToComment,
 } from "./comments/schemas.ts";
 export {
-  askSchema,
-  conversationSchema,
-  questionSchema,
-  shownConversationSchema,
-  type Ask,
-  type Conversation,
-  type LookingAt,
-  type Question,
-  type ShownConversation,
-  type ShownQuestion,
-} from "./conversations/schemas.ts";
-export {
   commentWaitsForAgent,
   commentWaitsToBeSent,
   isSettled,

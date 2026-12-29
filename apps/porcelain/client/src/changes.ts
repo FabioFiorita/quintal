@@ -1,6 +1,5 @@
 import type {
   AddComment,
-  Ask,
   Changes,
   ChangeScope,
   ClaimCheck,
@@ -34,21 +33,6 @@ const refresh =
 interface Refreshing {
   readonly client: QueryClient;
 }
-
-export const useAsk = change((client, projectId: string) => ({
-  mutationFn: (asked: Ask) => client.ask(projectId, asked),
-  onSettled: refresh(keys.conversation(projectId)),
-}));
-
-export const useAskAgain = change((client, projectId: string) => ({
-  mutationFn: (questionId: string) => client.askAgain(projectId, questionId),
-  onSettled: refresh(keys.conversation(projectId)),
-}));
-
-export const useStartConversation = change((client, projectId: string) => ({
-  mutationFn: () => client.startConversation(projectId),
-  onSettled: refresh(keys.conversation(projectId)),
-}));
 
 const checking = (topicId: string) => ["check", topicId] as const;
 
