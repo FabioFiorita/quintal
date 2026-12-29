@@ -1,12 +1,10 @@
 import { z } from "zod";
-import { triedBreaksSchema } from "../breaks/schemas.ts";
 import { commitShaSchema, keySchema, nameSchema, repoFileSchema, storySchema } from "../shared.ts";
 import {
   changeScopes,
   checkerProblems,
   checkers,
   fileStatuses,
-  moveProofs,
   readMoments,
   changeSides,
   supportKinds,
@@ -43,13 +41,6 @@ const changedFileSchema = fileChangeSchema.extend({
     .nullable()
     .default(null)
     .describe("What the file's name says it is. Null for code."),
-  moved: z
-    .enum(moveProofs)
-    .nullable()
-    .default(null)
-    .describe(
-      "Set only when Git's own contents prove that a renamed file kept its code. same is byte for byte. imports also changed import paths, and each one still leads to the same file. Null for every other file, renamed ones included.",
-    ),
 });
 
 const changeGroupSchema = z.object({
@@ -177,12 +168,6 @@ export const changesSchema = z.object({
     .nullable()
     .default(null)
     .describe("The same files, grouped by what the change does. Null until somebody groups them."),
-  breaks: triedBreaksSchema
-    .nullable()
-    .default(null)
-    .describe(
-      "Lines broken on purpose, and whether the tests noticed. Null when nobody tried it on this commit.",
-    ),
 });
 
 export const reviewFilesSchema = z.object({

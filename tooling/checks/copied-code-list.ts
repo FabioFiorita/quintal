@@ -53,20 +53,4 @@ export const copiesWithAReason: readonly AllowedPair[] = [
     lines: 4,
     reason: "Astro makes a page only from a file in each site's own pages folder.",
   },
-  {
-    files: [
-      "apps/capshug/site/src/pages/[page].md.ts",
-      "apps/porcelain/site/src/pages/[page].md.ts",
-    ],
-    lines: 4,
-    reason: "Astro makes a page only from a file in each site's own pages folder.",
-  },
-  {
-    files: [
-      "apps/porcelain/site/src/pages/[page].md.ts",
-      "apps/tastik/site/src/pages/[page].md.ts",
-    ],
-    lines: 4,
-    reason: "Astro makes a page only from a file in each site's own pages folder.",
-  },
 ];

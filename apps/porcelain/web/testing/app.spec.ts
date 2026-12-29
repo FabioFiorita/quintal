@@ -138,20 +138,6 @@ test("a topic opens on its first change, with marks that open its claims and vid
   await proofOf(page).getByText("A slow bank never costs somebody their seat").waitFor();
 });
 
-test("a group says which breaks no test noticed, and each one opens its line", async () => {
-  const { page } = await openPage("/start/review");
-  const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
-  const mark = first.getByRole("button", { name: "3 of 4 breaks went unnoticed" });
-  await page.getByText("1 break noticed").waitFor();
-  const line = first.getByRole("button", { name: /^Somebody who is paying takes a seat/ });
-  expect(await line.count()).toBe(0);
-  await mark.click();
-  await line.click();
-  await proofOf(page).getByText("changed this line to: if (!held) return false;").waitFor();
-  await first.getByRole("button", { name: /^The seat isn't held longer/ }).click();
-  await proofOf(page).getByText("No test failed when we took this line out.").waitFor();
-});
-
 test("every claim is a few steps away with doubts first, and nothing without a change is lost", async () => {
   const { page } = await openPage("/start/review");
   const proof = proofOf(page);
@@ -540,18 +526,8 @@ test("split code never wraps, and both sides scroll sideways together", async ()
   expect(heights).toEqual([21]);
 });
 
-test("a first visit goes from the sample's false claim to a project that appears by itself", async () => {
+test("a first visit connects, and its first project appears by itself", async () => {
   const { page, problems } = await openPage("/", fresh);
-  await page.getByText("One of these claims is wrong").waitFor();
-  await page.getByText("saves the refund after the bank has paid").waitFor();
-  await page.getByRole("button", { name: "Check it" }).click();
-  await page.getByText("so the bank pays twice").first().waitFor();
-  await page.getByText("1 needs you").first().waitFor();
-  await page.getByRole("button", { name: "Reject" }).click();
-  await page.getByRole("button", { name: "Reject claim" }).click();
-  await page.getByText("1 needs you").first().waitFor({ state: "detached" });
-  await page.getByRole("link", { name: "Review your own code" }).click();
-
   await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);
   await page.getByRole("button", { name: "Connect" }).click();
   await page.getByRole("main").getByText("Nothing to review yet").waitFor();
@@ -633,20 +609,19 @@ test("files are listed by folder until a change is grouped, and repeats stay fol
   await workflow.waitFor();
 });
 
-test("Git's proven moves are one row to tick, apart from fixes and each repeated edit", async () => {
+test("a moved file says so and where it came from, apart from fixes and each repeated edit", async () => {
   const { page } = await openPage("/start/moves");
   const screens = page.getByRole("region", { name: /^Give each screen its own folder/ });
   await screens.getByRole("heading", { name: "Keep the chosen pier after a restart" }).waitFor();
-  await screens.getByRole("button", { name: /^pier\.ts/ }).waitFor();
   await screens.getByRole("button", { name: /^Load the screen .* 7 files/ }).waitFor();
   await screens.getByRole("button", { name: /^Import from the new folders 15 files/ }).waitFor();
-  const moved = screens.getByRole("button", { name: /^8 moved without code changes/ });
-  await moved.click();
-  expect(await screens.getByText("Same code", { exact: true }).count()).toBe(6);
-  await screens.getByRole("button", { name: /^arrivals\.ts .*Only imports/ }).click();
+  await screens.getByRole("button", { name: /^pier\.ts .*Moved/ }).waitFor();
+  await screens.getByRole("button", { name: /^8 / }).click();
+  await screens.getByRole("button", { name: /^arrivals\.ts .*Moved/ }).click();
   await proofOf(page).getByText("Moved from src/screens/arrivals.ts").waitFor();
-  await screens.getByRole("checkbox", { name: /8 moved without code changes/ }).click();
-  await page.getByText("8 of 34 code files").waitFor();
+  await screens.getByRole("button", { name: /^fares\.ts .*Moved/ }).click();
+  await proofOf(page).getByText("Moved from src/screens/fares.ts").waitFor();
+  await proofOf(page).getByText("No lines changed").waitFor();
 });
 
 test("a finished review opens the next ready one", async () => {

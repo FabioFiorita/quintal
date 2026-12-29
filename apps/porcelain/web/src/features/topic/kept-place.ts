@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
-import { sampleTopicId } from "@porcelain/client/sample";
 import { type Place, placeSchema } from "./place.ts";
 
 const keptSchema = z.object({
@@ -43,11 +42,11 @@ export function placeToReturnTo(topicId: string, search: Place) {
 }
 
 export const keepListTop = (topicId: string, list: number) => {
-  if (topicId !== sampleTopicId) keep(topicId, { list });
+  keep(topicId, { list });
 };
 
 export const keepFileTop = (topicId: string, path: string, top: number) => {
-  if (topicId !== sampleTopicId) keep(topicId, { file: { path, top } });
+  keep(topicId, { file: { path, top } });
 };
 
 export const wasInChange = (topicId: string, path: string) =>

@@ -1,7 +1,7 @@
 @import "@quintal/ui/web/base.css";
 @import "@fontsource-variable/schibsted-grotesk";
 
-@custom-variant titlebar-inset (&:is(.titlebar-inset *):not(.titlebar-below *));
+@custom-variant titlebar-inset (&:is(.titlebar-inset *));
 @custom-variant undocked (&:is(.undocked *));
 @custom-variant hover-ready (@media (hover: hover));
 @custom-variant hover-none (@media (hover: none));

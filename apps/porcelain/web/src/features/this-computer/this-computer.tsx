@@ -7,7 +7,6 @@ import {
 import type { TranslationKey } from "@porcelain/i18n";
 import type { ReactNode } from "react";
 import { Line, Panel, Section } from "@/features/settings/section.tsx";
-import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChoiceCards } from "@/ui/choice-cards.tsx";
@@ -97,7 +96,6 @@ function stateOf({ state }: LocalDaemon, asked: LocalDaemonMode | undefined): St
 
 function Switches({ desktop, running }: { desktop: DesktopBridge; running: boolean }) {
   const { t } = useLanguage();
-  const [, setIntroduced] = useIntroduced();
   const connection = useDesktopConnection(desktop);
   const leaveFor = async (changing: Promise<void>) => {
     await changing;
@@ -119,10 +117,7 @@ function Switches({ desktop, running }: { desktop: DesktopBridge; running: boole
     <Button
       variant="default"
       className="self-start"
-      onClick={() => {
-        setIntroduced("yes");
-        void leaveFor(desktop.use("local"));
-      }}
+      onClick={() => void leaveFor(desktop.use("local"))}
     >
       {t("local.use")}
     </Button>

@@ -5,8 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./account": "./src/account/index.ts",
-    "./sample": "./src/sample/index.ts"
+    "./account": "./src/account/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

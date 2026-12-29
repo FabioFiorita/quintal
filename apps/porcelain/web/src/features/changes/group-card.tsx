@@ -38,11 +38,7 @@ export function GroupCard({
             {title}
           </h2>
           {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
-          <GroupMarks
-            files={group.every}
-            attached={review.attachedTo(group.key)}
-            breaks={review.query.data?.breaks}
-          />
+          <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
         </div>
         {done ? (
           <Button

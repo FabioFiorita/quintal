@@ -2,35 +2,6 @@ import { sharedWording } from "../../shared-wording.ts";
 
 export default {
   ...sharedWording.en,
-  "about.agents.any": "Any other agent",
-  "about.agents.any.body":
-    "Hands its work over with Porcelain's commands. You copy your decisions back to it.",
-  "about.agents.check": "Claude Code or Codex",
-  "about.agents.check.body": "Checks the claims, signed in as you and allowed only to read.",
-  "about.agents.send": "T3 Code or Codex",
-  "about.agents.send.body": "Gets your decisions in the same conversation that wrote the code.",
-  "about.agents.title": "Keep the agents you have",
-  "about.changes.lead":
-    "Files are grouped by what the change does, and each group shows the claims and recordings that belong to it. Mark a group as reviewed and the next one opens. If a file changes again, it comes back.",
-  "about.changes.title": "Review one change at a time",
-  "about.claims.doubt":
-    "The code does something else, or not all of it. The lines are marked in amber, with what's wrong.",
-  "about.claims.lead":
-    "A new agent checks each claim. It can only read, and it isn't the one that wrote the code. Its answer counts only with lines that Git confirms.",
-  "about.claims.proven":
-    "The code does what the claim says. The lines that show it are marked in green.",
-  "about.claims.stale":
-    "The code changed after the check. An approval you gave before isn't sent until you give it again.",
-  "about.claims.title": "Three answers, and you can see why",
-  "about.evidence.lead":
-    "Recordings from before and after the change play together, in step. Pictures and numbers are compared the same way.",
-  "about.evidence.title": "Watch both versions at once",
-  "about.local.lead":
-    "Your code, the claims and your decisions stay in a folder on your computer. Porcelain keeps no copy anywhere else, and you don't need an account.",
-  "about.local.title": "Your reviews stay on your computer",
-  "about.read.lead":
-    "The agent that made the change writes a page that explains it, with parts you can try. When a sentence needs backing, press it and the code opens.",
-  "about.read.title": "Start with a page, not a diff",
   "account.waiting.body":
     "It opens by itself as soon as it answers. If that takes more than a minute, check that the computer is on and that Porcelain is running there.",
   "account.waiting.title": "Waiting for {{name}}",
@@ -103,13 +74,6 @@ export default {
     "This page shows the last commit of {{branch}}. Switch the worktree back to it to check claims or group changes.",
   "branch.none": "The worktree has no branch checked out right now.",
   "branch.other": "The worktree is on {{current}}.",
-  "breaks.changed": "No test failed when we changed this line to: {{line}}",
-  "breaks.explained": "No test failed when we broke these lines on purpose.",
-  "breaks.noticed.many": "All {{number}} breaks noticed",
-  "breaks.noticed.one": "1 break noticed",
-  "breaks.removed": "No test failed when we took this line out.",
-  "breaks.unnoticed.many": "{{number}} of {{total}} breaks went unnoticed",
-  "breaks.unnoticed.one": "1 break went unnoticed",
   "briefing.back": "Back to the briefing",
   "briefing.builder": "Written by the agent that built this",
   "briefing.earlier": "Newer commits came after it",
@@ -177,13 +141,10 @@ export default {
   "claim.checking": "Checking",
   "claim.citations": "Cited lines",
   "claim.comment": "Comment",
-  "claim.doubt": "Doubt",
   "claim.moved": "The cited code changed after this check.",
   "claim.noCitations": "No lines cited yet",
   "claim.notChecked": "Not checked",
-  "claim.proven": "Proven",
   "claim.reject": "Reject",
-  "claim.stale": "Stale",
   "claim.verdict": "Checked:",
   "claim.verdict.title": "Checked",
   "claims.check.many": "Check {{number}} claims",
@@ -253,8 +214,6 @@ export default {
   "count.files.one": "1 file",
   "count.left.many": "{{number}} files left to review",
   "count.left.one": "1 file left to review",
-  "count.moved.many": "{{number}} moved without code changes",
-  "count.moved.one": "1 moved without code changes",
   "count.needYou.many": "{{number}} need you",
   "count.needYou.one": "1 needs you",
   "count.notChecked.many": "{{number}} not checked",
@@ -280,13 +239,6 @@ export default {
   "delivery.delivered": "{{agent}} has your decisions.",
   "delivery.failed": "{{agent}} didn't get your decisions. Copy them instead.",
   "delivery.queued": "{{agent}} gets your decisions when it finishes its turn.",
-  "demo.sent": "Money sent back for one order",
-  "demo.sent.caption": "The order was 24.00. This is what left the bank after two presses.",
-  "demo.sent.less": "24.00 less",
-  "demo.twice": "Refund pressed twice",
-  "demo.twice.after": "The bank sends it once, and the page says why",
-  "demo.twice.before": "The bank sends 24.00 twice",
-  "demo.twice.caption": "Somebody presses Refund, waits a second and presses it again.",
   "device.disconnect": "Disconnect this device",
   "device.disconnect.body": "This device forgets the machine. Nothing on the machine changes.",
   "device.disconnect.title": "Disconnect this device?",
@@ -336,58 +288,16 @@ export default {
   "failure.unknown": "That didn't work.",
   "failure.wrongBranch":
     "The worktree has another branch checked out, so nothing was done. Switch it back to this topic's branch first.",
-  "faq.cost": "What does it cost?",
-  "faq.cost.answer":
-    "Porcelain has no subscription. Checks and groups count toward the plan you already have for Claude Code or Codex.",
-  "faq.leaves": "Does my code leave my computer?",
-  "faq.leaves.answer":
-    "It doesn't go to Porcelain. Checking a claim or grouping changes runs your own Claude Code or Codex, which sends what it reads to its own service, as it always does. The privacy policy has the details.",
-  "faq.same": "Does the agent that wrote the code check itself?",
-  "faq.same.answer":
-    "No. Each check starts a new agent that can only read, and Git confirms the lines it cites.",
-  "faq.work": "Can I use it at work?",
-  "faq.work.answer":
-    "Not from the public code, whose license covers noncommercial use only. Ask through support if you'd like to.",
-  "faq.work.link": "support",
-  "faq.wrong": "Can a check be wrong?",
-  "faq.wrong.answer":
-    "Yes. That's why the lines are always beside it, and why the decision is yours.",
   "files.notFound": "No file has that name.",
   "files.others": "Other files",
   "files.search": "Find a file",
-  "final.title": "Try it on your next change.",
   "git.pull": "Pull",
   "git.pull.failed": "Nothing was pulled",
   "git.pull.waits": "There are new commits on origin",
-  "guide.approved": "Look again before you approve",
-  "guide.approved.body":
-    "You approved it, but two presses at the same moment still pay twice. Undo it, then reject the claim.",
-  "guide.decided": "That was a real review",
-  "guide.decided.body":
-    "You read a claim, checked its proof and caught what the agent missed. Now try it with your own code.",
-  "guide.doubt": "The check found a doubt",
-  "guide.doubt.body":
-    "Read why, then decide. Your answer goes back to the agent that wrote the code.",
-  "guide.label": "Guide",
-  "guide.leave": "Leave the sample",
-  "guide.next": "Review your own code",
-  "guide.read": "One of these claims is wrong",
-  "guide.read.body":
-    "An agent changed this code and says nobody is refunded twice. Read the lines it cites, then press Check it.",
-  "guide.skip": "Skip to my code",
-  "hero.lead":
-    "Your agent says what it changed. Porcelain checks each claim against the code, and opens the lines that prove it or prove it wrong.",
-  "hero.title": "Know what your agents built.",
   "home.none": "Nothing to review yet",
   "home.none.body":
     "A project appears here when an agent sends a review from its repository. Your agent, or you, can send one with this command:",
   "home.none.phone": "A project appears here when an agent sends a review from its repository.",
-  "landing.code": "Read the code",
-  "landing.live":
-    "This is Porcelain itself, reviewing a made-up shop. Nothing you do here is saved.",
-  "landing.loading": "Opening the review",
-  "landing.note": "Still being built, so for now it runs from its code.",
-  "landing.run": "Run it on your computer",
   "local.always": "Always on",
   "local.always.body": "Keeps running after you quit, and starts again when you log in.",
   "local.back": "Go back to {{machine}}",
@@ -456,32 +366,7 @@ export default {
   "menu.zoomIn": "Zoom In",
   "menu.zoomOut": "Zoom Out",
   "menu.zoomReset": "Actual Size",
-  "meta.description":
-    "Porcelain checks each thing a coding agent says it did against the code, and opens the lines that prove it or prove it wrong. It runs on your own computer.",
-  "meta.title": "Porcelain: check what your coding agents built",
-  "moved.file.imports": "Only imports",
-  "moved.file.same": "Same code",
   "moved.from": "Moved from {{path}}",
-  "moved.imports": "Git found the same code. Only import paths changed in {{files}}.",
-  "moved.imports.only": "Git found the same code. Only import paths changed.",
-  "moved.same": "Git found the same code in both places.",
-  "page.already": "Already refunded",
-  "page.changed": "What changed",
-  "page.lead":
-    "The teahouse sends money back when somebody returns an order. Pressing Refund again used to send it again.",
-  "page.looks": "Refund looks before it pays",
-  "page.looks.body": "If the order already has that moment, no money is sent.",
-  "page.nothing": "Nothing sent yet",
-  "page.proof": "See the proof",
-  "page.refund": "Refund 24.00",
-  "page.remembers": "The order remembers its refund",
-  "page.remembers.body": "An order now keeps the moment its money went back.",
-  "page.reset": "Start over",
-  "page.says": "The page says why nothing happened",
-  "page.says.body": "A second press answers that the order was already refunded.",
-  "page.sent": "24.00 sent",
-  "page.title": "A second press no longer pays twice",
-  "page.try": "Press Refund a few times",
   "pair.address": "Address of the machine",
   "pair.address.missing":
     "A token alone doesn't say where the machine is. Its address looks like http://my-computer:4920.",
@@ -514,22 +399,6 @@ export default {
   "phone.scan.settings": "Open the device's settings",
   "phone.system": "System",
   "phone.topic": "Choose a topic",
-  "privacy.account.1":
-    "An account is optional. It opens your computer's reviews on your other devices, and it keeps your email, your password in a form nobody can read, where you are signed in, and your computers' names.",
-  "privacy.account.2":
-    "What you open travels from your computer to your device through Cloudflare. I don't keep it, and videos never leave your computer. When you remove a computer or sign out, that access ends.",
-  "privacy.account.title": "If you use an account",
-  "privacy.description": "What Porcelain keeps, where it keeps it, and who else sees it.",
-  "privacy.machine.1":
-    "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain keeps no copy anywhere else. It has no statistics and no ads, and it doesn't tell me that you use it.",
-  "privacy.machine.2":
-    "Checking a claim or grouping changes runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
-  "privacy.machine.title": "What stays on your computer",
-  "privacy.rights.1":
-    "Everything Porcelain keeps is in one folder on your computer, called .porcelain-v2. Delete it and all of it is gone.",
-  "privacy.site.1":
-    "It has no cookies and no statistics. If you change how the sample review looks, your browser remembers it, and that never leaves your browser.",
-  "privacy.site.title": "This website",
   "proof.change": "Changed in",
   "proof.change.claim": "Changed for the claim",
   "proof.change.related": "Part of",
@@ -561,29 +430,6 @@ export default {
   "review.progress.files": "{{done}} of {{files}} reviewed",
   "review.progress.many": "{{done}} of {{total}} changes reviewed",
   "review.progress.one": "{{done}} of 1 change reviewed",
-  "sample.explains": "A second press says why nothing happened",
-  "sample.explains.line": "The person reads this instead of an error.",
-  "sample.explains.statement":
-    "Somebody who presses Refund again reads that the order was already refunded.",
-  "sample.explains.verdict": "The button shows the message when the refund answers false.",
-  "sample.machine": "your computer",
-  "sample.now": "The order remembers its refund, and a second press says why nothing happened.",
-  "sample.once": "Nobody is refunded twice",
-  "sample.once.order": "It looks at the order first, and saves the refund after the bank has paid.",
-  "sample.once.statement":
-    "However many times Refund is pressed, the bank pays the order back once.",
-  "sample.once.test": "The test waits for the first refund to end before it starts the second.",
-  "sample.once.verdict":
-    "Two presses at the same moment both read the order before either one saves the refund, so the bank pays twice. The test never tries it.",
-  "sample.open": "Try the sample review",
-  "sample.open.body": "A made-up change with one false claim to catch. It needs no machine.",
-  "sample.remembers": "An order remembers its refund",
-  "sample.remembers.field": "The new field.",
-  "sample.remembers.save": "Saved once the bank has paid.",
-  "sample.remembers.statement": "The moment of the refund is saved with the order.",
-  "sample.remembers.verdict": "The order has the field, and a refund fills it in.",
-  "sample.title": "Refund an order only once",
-  "sample.why": "A second press on Refund paid the same order back twice.",
   "search.body": "Search by title, project, branch or pull request.",
   "search.more": "More",
   "search.none": "No topic matches.",
@@ -615,30 +461,15 @@ export default {
   "sidebar.title": "Topics",
   "sidebar.toReview": "To review",
   "signIn.ended": "You were signed out. Sign in again to see your computers.",
-  "start.install": "Get it and start it",
-  "start.lead":
-    "Porcelain is still being built, so there's no installer yet. You can already run it from its code, with Git, Node 24 and pnpm.",
-  "start.license": "The code is public under the PolyForm Strict License, for noncommercial use.",
-  "start.open": "In a second terminal, ask for the link that opens it",
-  "start.title": "Run it on your computer",
   "story.title": "Why this change exists",
   "support.agents.many": "{{number}} agent files",
   "support.agents.one": "1 agent file",
-  "support.check.1":
-    "Run claude or codex in a terminal on that computer and make sure you're signed in. Then check the claim again.",
-  "support.check.title": "A check doesn't finish",
-  "support.connect.1":
-    "Ask for a new link with Porcelain's token command on the computer with your code, and open that link. From another device, both have to be on the same Tailscale network.",
-  "support.connect.title": "The browser doesn't connect",
   "support.docs.many": "{{number}} docs",
   "support.docs.one": "1 doc",
   "support.generated.many": "{{number}} generated",
   "support.generated.one": "1 generated",
   "support.other.many": "{{number}} other",
   "support.other.one": "1 other",
-  "support.remove.1":
-    "Stop Porcelain and delete the .porcelain-v2 folder in your home folder. Your repositories aren't in it, so they stay as they are.",
-  "support.remove.title": "Remove everything",
   "support.setup.many": "{{number}} config",
   "support.setup.one": "1 config",
   "support.tests.many": "{{number}} tests",
@@ -653,24 +484,6 @@ export default {
   "surprises.title": "What may surprise you",
   "surprises.unchecked": "It didn't look for surprises.",
   "surprises.wrong": "Worth fixing",
-  "terms.checks.1":
-    "Claims are checked by an AI agent, which can be wrong. Read the lines it cites. What you approve, merge and release is your decision.",
-  "terms.checks.title": "A check is not a guarantee",
-  "terms.description": "The terms for using Porcelain, its code and this website.",
-  "terms.fair.1":
-    "Review only code you're allowed to read, and don't use Porcelain to harm other people or their systems.",
-  "terms.intro": "These terms cover Porcelain on your computer, and this website.",
-  "terms.license.1":
-    "The code is public under the PolyForm Strict License 1.0.0. It allows noncommercial use, and it doesn't allow handing out copies or changed versions.",
-  "terms.license.title": "The code",
-  "terms.tools.1":
-    "Porcelain runs Claude Code, Codex and Git with your own accounts. Their terms and prices still apply, and what they use is charged to you.",
-  "terms.tools.title": "The tools you connect",
-  "terms.warranty.1":
-    "Porcelain comes as it is. I work to keep it reliable, but I can't promise that it never fails, so keep your work in Git.",
-  "terms.what.1":
-    "Porcelain helps you review code that coding agents write. It is still being built, so parts of it can change or break.",
-  "terms.what.title": "About Porcelain",
   "theme.choose": "Theme",
   "theme.dark": "Dark",
   "theme.light": "Light",

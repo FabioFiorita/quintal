@@ -7,7 +7,6 @@ import type { ReactNode } from "react";
 import { daemonAddress, door } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
 import { ComputersLink } from "@/features/pairing/computers-link.tsx";
-import { SampleLink } from "@/features/sample/sample-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { useDesktopConnection } from "@/features/this-computer/queries.ts";
 import { ThisComputer } from "@/features/this-computer/this-computer.tsx";
@@ -131,9 +130,6 @@ function Machine() {
         {door ? <ComputersLink door={door} /> : null}
         {door || connection?.using === "local" ? null : <DisconnectButton />}
       </div>
-      <p>
-        <SampleLink className="font-medium underline underline-offset-4" />
-      </p>
     </Section>
   );
 }

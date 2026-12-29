@@ -10,7 +10,7 @@ export const surprisesByKind = (t: Translate, surprises: readonly Surprise[]) =>
     }))
     .filter(({ lines }) => lines.length > 0);
 
-export interface Lines {
+interface Lines {
   readonly path?: string | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;

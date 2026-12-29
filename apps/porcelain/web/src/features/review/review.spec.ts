@@ -173,28 +173,22 @@ test("supporting files fold inside a change, sorted by kind, and a long kind fol
   expect(partsOf(docs, { core: pathsIn(docs) })).toEqual([["Supporting files", false, 1]]);
 });
 
-test("proven moves and each repeated edit get their own row, wherever the agent put them", () => {
-  const moves = named("moved/", 6, { status: "renamed", oldPath: "old.ts", moved: "same" });
+test("each repeated edit gets its own row", () => {
   const [adapter, imports, fix] = [named("adapter/", 7), named("imports/", 15), named("fix/", 2)];
-  const files = [...moves, ...adapter, ...imports, ...fix];
+  const files = [...adapter, ...imports, ...fix];
   const repeats = (title: string, some: readonly { path: string }[]) => ({
     title,
     repeats: pathsIn(some),
   });
   expect(
     partsOf(files, {
-      core: pathsIn([...fix, ...moves.slice(0, 2)]),
-      repeats: pathsIn(moves.slice(2, 4)),
-      sections: [
-        repeats("Swap the adapter", [...adapter, ...moves.slice(4)]),
-        repeats("Update imports", imports),
-      ],
+      core: pathsIn(fix),
+      sections: [repeats("Swap the adapter", adapter), repeats("Update imports", imports)],
     }),
   ).toEqual([
     ["Read first", false, 2],
     ["Swap the adapter", true, 0],
     ["Update imports", true, 0],
-    ["6 moved without code changes, Git found the same code in both places.", true, 0],
   ]);
 });
 

@@ -1,3 +1,4 @@
+import { createPorcelainClient, type PorcelainClient } from "@porcelain/client";
 import {
   protocolVersion,
   type Changes,
@@ -8,21 +9,12 @@ import {
   type Delivery,
   type Project,
   type Topic,
-  type TopicDetail,
 } from "@porcelain/contracts";
 import { filesIn, knownLines, parsePatch } from "@porcelain/contracts/rules";
-import type { Translate } from "@porcelain/i18n";
-import { createPorcelainClient, type PorcelainClient } from "../client.ts";
 import { patch } from "./teahouse.ts";
 
 export const sampleTopicId = "sample";
 export const falseClaimId = "once";
-
-export interface SampleAdditions extends Pick<TopicDetail, "explainers" | "evidence"> {
-  readonly earlier: readonly Pick<CommitDetail, "commit" | "patch">[];
-}
-
-const nothingMore: SampleAdditions = { explainers: [], evidence: [], earlier: [] };
 
 const headSha = "4e1c0a7d52b9";
 const baseSha = "b7f20c91e6a3";
@@ -66,18 +58,10 @@ const files = filesOf(patch).map(({ file, ...rest }) => ({
     reviewed: false,
     supporting: file.path.startsWith("test/"),
     supportKind: file.path.startsWith("test/") ? ("tests" as const) : null,
-    moved: null,
   },
 }));
 
-const commitOf = ({ commit, patch: text }: SampleAdditions["earlier"][number]): CommitDetail => ({
-  commit,
-  patch: text,
-  files: filesOf(text).map(({ file }) => file),
-  tooLarge: false,
-});
-
-const change = commitOf({
+const change: CommitDetail = {
   commit: {
     sha: headSha,
     author: "Coding agent",
@@ -86,7 +70,9 @@ const change = commitOf({
     body: "",
   },
   patch,
-});
+  files: files.map(({ file }) => file),
+  tooLarge: false,
+};
 
 const cite = (path: string, startLine: number, endLine: number, note: string): Citation => ({
   path,
@@ -96,7 +82,7 @@ const cite = (path: string, startLine: number, endLine: number, note: string): C
   note,
 });
 
-function claimsIn(t: Translate): Claim[] {
+function claimsIn(): Claim[] {
   const claim = (
     id: string,
     words: Pick<Claim, "title" | "statement" | "verdictNote">,
@@ -116,13 +102,13 @@ function claimsIn(t: Translate): Claim[] {
     claim(
       "remembers",
       {
-        title: t("sample.remembers"),
-        statement: t("sample.remembers.statement"),
-        verdictNote: t("sample.remembers.verdict"),
+        title: "An order remembers its refund",
+        statement: "The moment of the refund is saved with the order.",
+        verdictNote: "The order has the field, and a refund fills it in.",
       },
       [
-        cite("src/orders.ts", 5, 5, t("sample.remembers.field")),
-        cite("src/refunds/refund.ts", 8, 8, t("sample.remembers.save")),
+        cite("src/orders.ts", 5, 5, "The new field."),
+        cite("src/refunds/refund.ts", 8, 8, "Saved once the bank has paid."),
       ],
       0,
     ),
@@ -130,13 +116,23 @@ function claimsIn(t: Translate): Claim[] {
       ...claim(
         falseClaimId,
         {
-          title: t("sample.once"),
-          statement: t("sample.once.statement"),
+          title: "Nobody is refunded twice",
+          statement: "However many times Refund is pressed, the bank pays the order back once.",
           verdictNote: "",
         },
         [
-          cite("src/refunds/refund.ts", 6, 8, t("sample.once.order")),
-          cite("test/refund.test.ts", 6, 7, t("sample.once.test")),
+          cite(
+            "src/refunds/refund.ts",
+            6,
+            8,
+            "It looks at the order first, and saves the refund after the bank has paid.",
+          ),
+          cite(
+            "test/refund.test.ts",
+            6,
+            7,
+            "The test waits for the first refund to end before it starts the second.",
+          ),
         ],
         1,
       ),
@@ -147,11 +143,11 @@ function claimsIn(t: Translate): Claim[] {
     claim(
       "explains",
       {
-        title: t("sample.explains"),
-        statement: t("sample.explains.statement"),
-        verdictNote: t("sample.explains.verdict"),
+        title: "A second press says why nothing happened",
+        statement: "Somebody who presses Refund again reads that the order was already refunded.",
+        verdictNote: "The button shows the message when the refund answers false.",
       },
-      [cite("src/refunds/refund-button.ts", 5, 5, t("sample.explains.line"))],
+      [cite("src/refunds/refund-button.ts", 5, 5, "The person reads this instead of an error.")],
       2,
     ),
   ];
@@ -163,20 +159,17 @@ const changedIn = <Kept extends { readonly id: string }>(
   change: (item: Kept) => Partial<Kept>,
 ) => items.map((item) => (item.id === id ? { ...item, ...change(item) } : item));
 
-export function createSampleClient(
-  t: Translate,
-  address: string,
-  additions = nothingMore,
-): PorcelainClient {
-  const { explainers, evidence } = additions;
-  const commits = [change, ...additions.earlier.map(commitOf)];
+export function createSampleClient(address: string): PorcelainClient {
   const topic: Topic = {
     id: sampleTopicId,
     projectId: teahouse.id,
     slug: "refund-once",
-    title: t("sample.title"),
+    title: "Refund an order only once",
     summary: "",
-    story: { why: t("sample.why"), now: t("sample.now") },
+    story: {
+      why: "A second press on Refund paid the same order back twice.",
+      now: "The order remembers its refund, and a second press says why nothing happened.",
+    },
     asked: "",
     after: null,
     draft: false,
@@ -196,7 +189,7 @@ export function createSampleClient(
     broughtBack: false,
     updatedAt: at,
   };
-  let claims = claimsIn(t);
+  let claims = claimsIn();
   let deliveries: Delivery[] = [];
   let comments: Comment[] = [];
   const reviewed = new Set<string>();
@@ -215,7 +208,11 @@ export function createSampleClient(
       checkedAt: new Date().toISOString(),
       checkedHeadSha: headSha,
       ...(claimId === falseClaimId
-        ? { status: "doubt" as const, verdictNote: t("sample.once.verdict") }
+        ? {
+            status: "doubt" as const,
+            verdictNote:
+              "Two presses at the same moment both read the order before either one saves the refund, so the bank pays twice. The test never tries it.",
+          }
         : {}),
     }));
 
@@ -233,16 +230,16 @@ export function createSampleClient(
   const related: Changes["related"] = {
     groups: [
       {
-        title: t("sample.remembers"),
-        summary: t("sample.remembers.statement"),
+        title: "An order remembers its refund",
+        summary: "The moment of the refund is saved with the order.",
         core: ["src/refunds/refund.ts", "src/orders.ts"],
         repeats: ["test/refund.test.ts"],
         sections: [],
-        evidence: evidence.map(({ id }) => id),
+        evidence: [],
       },
       {
-        title: t("sample.explains"),
-        summary: t("sample.explains.statement"),
+        title: "A second press says why nothing happened",
+        summary: "Somebody who presses Refund again reads that the order was already refunded.",
         core: ["src/refunds/refund-button.ts"],
         repeats: [],
         sections: [],
@@ -262,24 +259,23 @@ export function createSampleClient(
     topic: async () => ({
       topic,
       project: teahouse,
-      explainers,
+      explainers: [],
       claims,
-      evidence,
+      evidence: [],
       comments,
       merged: false,
     }),
     media: async () => "",
     machine: async () => ({
       id: "sample",
-      name: t("sample.machine"),
+      name: "your computer",
       protocolVersion,
       tools: {
         claude: { version: "2.1.0", signedIn: true },
         codex: { version: null, signedIn: false },
       },
     }),
-    commitDetail: async (_topicId, sha) =>
-      commits.find(({ commit }) => commit.sha.startsWith(sha))!,
+    commitDetail: async () => change,
     recheck: async (_topicId, claimIds = []) => ({
       results: claimIds.map((id) => ({ claim: check(id), checkedBy: null, problem: null })),
     }),
@@ -321,7 +317,7 @@ export function createSampleClient(
       const decided = commentIds
         ? []
         : claims.flatMap(({ title, decision }) =>
-            decision ? [`- ${title}\n  ${t(`decision.${decision.choice}`)}. ${decision.note}`] : [],
+            decision ? [`- ${title}\n  ${decision.choice}. ${decision.note}`] : [],
           );
       const createdAt = new Date().toISOString();
       const delivery: Delivery = {
@@ -365,7 +361,6 @@ export function createSampleClient(
             })),
       groups: groups(),
       related,
-      breaks: null,
     }),
     groupChanges: async () => ({ groups: [], other: [], ignored: [], problem: null }),
     reviewFiles: async (_topicId, { files: marked, reviewed: isReviewed }) => {

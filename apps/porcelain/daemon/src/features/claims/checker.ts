@@ -13,7 +13,6 @@ export type AskChecker = <Value>(request: {
   root: string;
   prompt: string;
   schema: z.ZodType<Value>;
-  timeout?: number;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
@@ -26,12 +25,11 @@ interface Asked {
   root: string;
   prompt: string;
   jsonSchema: string;
-  timeout: number;
 }
 
 type Ask = (asked: Asked) => Promise<unknown>;
 
-const askClaude: Ask = async ({ root, prompt, jsonSchema, timeout }) => {
+const askClaude: Ask = async ({ root, prompt, jsonSchema }) => {
   const { stdout } = await run(
     "claude",
     [
@@ -45,12 +43,12 @@ const askClaude: Ask = async ({ root, prompt, jsonSchema, timeout }) => {
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
     ],
-    { cwd: root, timeout, input: prompt, env: checkerEnvironment },
+    { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
-const askCodex: Ask = async ({ root, prompt, jsonSchema, timeout }) => {
+const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
     const schemaFile = join(folder, "schema.json");
@@ -69,7 +67,7 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema, timeout }) => {
         `--output-last-message=${answerFile}`,
         "-",
       ],
-      { cwd: root, timeout, input: prompt, env: checkerEnvironment },
+      { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
     );
     return JSON.parse(await readFile(answerFile, "utf8")) as unknown;
   } finally {
@@ -82,16 +80,11 @@ const checkers: readonly (readonly [Checker, Ask])[] = [
   ["codex", askCodex],
 ];
 
-export const askInstalledChecker: AskChecker = async ({
-  root,
-  prompt,
-  schema,
-  timeout = checkTimeout,
-}) => {
+export const askInstalledChecker: AskChecker = async ({ root, prompt, schema }) => {
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
   for (const [checkedBy, ask] of checkers) {
     try {
-      const value = schema.parse(await ask({ root, prompt, jsonSchema, timeout }));
+      const value = schema.parse(await ask({ root, prompt, jsonSchema }));
       return { checkedBy, value, problem: null };
     } catch (error) {
       if (error instanceof RunError && error.timedOut) {

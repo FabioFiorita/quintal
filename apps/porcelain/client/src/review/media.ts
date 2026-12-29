@@ -4,13 +4,11 @@ export function evidenceMedia(ticket: string, item: Evidence, side: ChangeSide) 
   const media = item[side];
   if (!media) return undefined;
   const served = `${ticket}/evidence/${encodeURIComponent(item.id)}/media/${side}`;
-  const isSample = ticket === "";
-  const src = isSample ? media.path : served;
-  const poster = isSample ? media.posterPath : media.posterPath && `${served}/poster`;
+  const poster = media.posterPath && `${served}/poster`;
   return {
-    src,
+    src: served,
     poster,
-    still: item.kind === "picture" ? src : poster,
+    still: item.kind === "picture" ? served : poster,
     look: media.label ?? media.look ?? "",
   };
 }

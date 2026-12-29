@@ -1,5 +1,4 @@
 import { PorcelainClientProvider, type PorcelainClient } from "@porcelain/client";
-import { createSampleClient, sampleTopicId } from "@porcelain/client/sample";
 import {
   protocolVersion,
   type Claim,
@@ -7,18 +6,18 @@ import {
   type ListedTopic,
   type LiveEvent,
 } from "@porcelain/contracts";
-import { translator } from "@porcelain/i18n";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { LanguageProvider, useChosenLocale } from "../language.ts";
 import { queries } from "../machine.ts";
+import { createSampleClient, sampleTopicId } from "./sample.ts";
 
 const offline = () => new TypeError("The network connection was lost.");
 
 function createTestClient() {
-  const sample = createSampleClient(translator("en"), "http://localhost");
+  const sample = createSampleClient("http://localhost");
   const approvals: Comment[] = [];
   let lost = false;
   let drop = () => {};

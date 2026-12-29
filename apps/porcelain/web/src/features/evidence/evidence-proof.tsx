@@ -4,7 +4,6 @@ import { useState } from "react";
 import { door } from "@/connection.ts";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { Loaded } from "@/features/loaded.tsx";
-import { sampleTopicId } from "@porcelain/client/sample";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Comparison } from "@/ui/comparison.tsx";
@@ -48,7 +47,7 @@ export function EvidenceProof({
                   ticket={path}
                   comments={comments}
                   onRetry={ticket.refetch}
-                  staysHome={door !== undefined && topicId !== sampleTopicId}
+                  staysHome={door !== undefined}
                 />
               ) : (
                 <PictureProof item={item} ticket={path} comments={comments} />

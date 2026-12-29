@@ -303,7 +303,7 @@ function failedDeploy(
 
 export async function deployServer(
   options: Extract<DeployOptions, { surface: "server" }>,
-  release: Release,
+  release: Omit<Release, "site">,
   tools: Tools,
 ): Promise<number> {
   const cwd = release.server;
