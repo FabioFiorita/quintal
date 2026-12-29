@@ -10,8 +10,8 @@ interface PlayedClip {
 }
 
 export interface ClipFiles {
-  put(name: string, video: ReadableStream, type: string, key: string): Promise<void>;
-  get(name: string, asked: Headers, key: string): Promise<PlayedClip | undefined>;
+  put: (name: string, video: ReadableStream, type: string, key: string) => Promise<void>;
+  get: (name: string, asked: Headers, key: string) => Promise<PlayedClip | undefined>;
 }
 
 const secondsKept = 24 * 60 * 60;

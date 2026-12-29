@@ -6,18 +6,15 @@ import {
   visitSchema,
   type CloudErrorCode,
 } from "@porcelain/contracts";
-import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test, vi } from "vitest";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
 const { cloudflare, hosting, online, tunnels } = pretendCloudflare();
 
-const clock = { hoursLater: 0 };
-const now = () => new Date(Date.now() + clock.hoursLater * 60 * 60 * 1000).toISOString();
-
 let server: Awaited<ReturnType<typeof testApp>>;
 beforeAll(async () => {
-  server = await testApp(origin, hosting, now);
+  server = await testApp(origin, hosting);
 });
 afterAll(() => server.dispose());
 beforeEach(async () => {
@@ -25,7 +22,6 @@ beforeEach(async () => {
   tunnels.clear();
   online.clear();
   cloudflare.isDown = false;
-  clock.hoursLater = 0;
 });
 
 const json = { "content-type": "application/json" };
@@ -273,9 +269,11 @@ test("a video plays for a day, only for an open visit of the computer that sent 
   }
 
   await expectRefusal(playClip(stranger), 404, "not_found");
-  clock.hoursLater = 25;
+  vi.useFakeTimers({ toFake: ["Date"], now: vi.getRealSystemTime() + 25 * 60 * 60 * 1000 });
+  onTestFinished(() => void vi.useRealTimers());
   await expectRefusal(playClip(visitId), 404, "not_found");
-  clock.hoursLater = 0;
+  vi.useRealTimers();
+  expect((await playClip(visitId)).status).toBe(200);
   await ana("POST", "/auth/sign-out", {});
   await expectRefusal(playClip(visitId), 404, "not_found");
 });

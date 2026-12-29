@@ -88,4 +88,4 @@ the token.
 - **Stop the app and open it**: the reviews come back without a sign-in.
 - **Turn the computer off** with `kill -USR1 <process>`: a restart says "Your machine isn't answering". Signing in then
   waits for it. `kill -USR2 <process>` turns it on and ends every visit, and the app comes back by itself.
-- **Recordings** say that they stay on the computer. Pictures and the briefing open.
+- **Recordings** play from the account server, which gets each one from the computer the first time.
