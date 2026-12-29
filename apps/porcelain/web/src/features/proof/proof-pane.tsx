@@ -253,7 +253,9 @@ function OpenFile({
         <div
           key={file.path}
           data-keeps-place
-          onScroll={({ currentTarget }) => keepFileTop(topic.id, file.path, currentTarget.scrollTop)}
+          onScroll={({ currentTarget }) =>
+            keepFileTop(topic.id, file.path, currentTarget.scrollTop)
+          }
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
           {file.moved === "same" ? (
