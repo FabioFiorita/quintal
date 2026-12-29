@@ -3,6 +3,7 @@ import {
   isArchived,
   newsMarks,
   reviewFirst,
+  topicMark,
   useJustArchived,
   useUnfolded,
 } from "@porcelain/client";
@@ -142,7 +143,7 @@ function TopicCard({
   onOpen: () => void;
 }) {
   const { title, branch, prNumber, claims } = topic;
-  const marks = claimMarks(claims);
+  const marks = topicMark(topic) ? claimMarks(claims) : [];
   const notes = useNotes(topic);
   const words = notes.map(({ text }) => text);
   const { read } = useCommentSheet();
@@ -258,7 +259,7 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   const doubts = topic.claims.doubt;
   const waiting = waitingIn(topic);
   const merged = topic.merged && !isArchived(topic) ? [{ text: t("archive.merged") }] : [];
-  if (claimMarks(topic.claims).length === 0) return merged;
+  if (!topicMark(topic)) return merged;
   if (doubts + waiting === 0) {
     return [{ text: t("sidebar.allProven"), tone: "celadon" }, ...merged];
   }

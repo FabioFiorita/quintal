@@ -166,7 +166,14 @@ const claimCountsSchema = z.record(z.enum(claimStatuses), z.int().min(0));
 export const topicsSchema = z.object({
   topics: z.array(
     topicSchema.extend({
-      claims: claimCountsSchema.describe("How many of its claims have each status."),
+      claims: claimCountsSchema.describe(
+        "How many of its claims have each status, without the doubts the person answered.",
+      ),
+      answeredDoubts: z
+        .int()
+        .min(0)
+        .default(0)
+        .describe("Doubts the person answered. They don't wait, and they aren't proven either."),
       news: commentNewsSchema.default({ answered: [], failed: [], asked: [] }),
       merged: z.boolean().default(false).describe("True once the change is in its base."),
       started: z.boolean().default(false).describe("Whether the person marked any file."),

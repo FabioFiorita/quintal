@@ -1,6 +1,6 @@
 import { type ListedTopic, topicsSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { nextToReview, reviewFirst, waitsForReview } from "./waiting.ts";
+import { nextToReview, reviewFirst, topicMark, waitsForReview } from "./waiting.ts";
 
 const idOf = (name: string) => `00000000-0000-4000-8000-0000000000${name}`;
 const at = "2026-01-05T09:00:00.000Z";
@@ -66,4 +66,11 @@ test("the next review is ready, in the same project and not started", () => {
   expect(nextToReview(topics, idOf("18"))?.title).toBe("11");
   expect(nextToReview(topics, idOf("14"))).toBeUndefined();
   expect(nextToReview(topics, idOf("99"))).toBeUndefined();
+});
+
+test("a review whose doubts are all answered waits for nobody and isn't all proven", () => {
+  const proven = { unchecked: 0, proven: 2, doubt: 0, stale: 0 };
+  const topics = listed({ 11: { claims: proven, answeredDoubts: 1 }, 12: { claims: proven } });
+  expect(topics.map(topicMark)).toEqual([undefined, "proven"]);
+  expect(topics.filter(waitsForReview)).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   explainerSummarySchema,
   isApproved,
+  stillStands,
   type Comment,
   type ListedTopic,
   type SaveTopic,
@@ -25,11 +26,14 @@ export function listedTopics(context: DaemonContext): ListedTopic[] {
   const { store } = context;
   return store.topics().map((topic) => {
     const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
-    for (const { status } of store.claims.list(topic.id)) claims[status] += 1;
+    const all = store.claims.list(topic.id);
+    const answered = all.filter((claim) => claim.status === "doubt" && stillStands(claim));
+    for (const claim of all) if (!answered.includes(claim)) claims[claim.status] += 1;
     const comments = standingComments(context, topic.id);
     return {
       ...withApproval(topic, comments),
       claims,
+      answeredDoubts: answered.length,
       news: commentNews(context, topic.id, comments),
       merged: wasMerged(context, topic.id),
       started: store.reviewed.list(topic.id).some(({ scope }) => scope === "topic"),
