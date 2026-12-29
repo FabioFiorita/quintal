@@ -1,3 +1,4 @@
+import { choose } from "@quintal/mobile-testing/screen";
 import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldCapshug } from "../import/find.ts";
 import type { LocalCapshugClient } from "@capshug/client/local";
@@ -115,7 +116,7 @@ describe("ONB-4: asking for notifications when the first reminder needs them", (
   test("a medicine taken only as needed asks nothing", async () => {
     const { notifications } = await show(addByHand);
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Dipirona");
-    await button("As needed").click();
+    await choose("How often", "As needed");
     await button("Add").click();
     await expect
       .poll(routerNavigations)
@@ -152,7 +153,7 @@ describe("REM-7, REM-8 and ONB-5: Critical alerts", () => {
       notifications: criticalBuild,
     });
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Insulina");
-    await button("Critical alert").click();
+    await choose("Reminder", "Critical alert");
     await button("Add").click();
     await expect.poll(() => notifications.criticalRequests()).toBe(1);
     await expect(notifications.notifications.permission()).resolves.toBe("granted");
@@ -194,7 +195,7 @@ describe("REM-9 and ONB-5: Alarms", () => {
       alarms: { access: "not_asked" },
     });
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Varfarina");
-    await button("Alarm").click();
+    await choose("Reminder", "Alarm");
     await button("Add").click();
     await expect.poll(() => alarms.requests()).toBe(1);
     await expect.poll(() => notifications.permissionRequests()).toBe(1);

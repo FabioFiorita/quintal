@@ -105,7 +105,7 @@ export function sheetOptions({
 }: {
   title: string;
   surface: string | undefined;
-  close: NativeStackNavigationOptions["headerLeft"];
+  close: NativeStackNavigationOptions;
   device: Device;
   height?: SheetHeight;
   cornerRadius?: number;
@@ -128,7 +128,7 @@ export function sheetOptions({
       presentation: "formSheet",
       sheetAllowedDetents: [1],
       headerLargeTitleEnabled: false,
-      headerLeft: close,
+      ...close,
       headerStyle: { backgroundColor: surface },
       contentStyle: { backgroundColor: surface, bottom: 0 },
     };
@@ -137,7 +137,7 @@ export function sheetOptions({
     title,
     presentation: "modal",
     headerLargeTitleEnabled: false,
-    headerLeft: close,
+    ...close,
     ...(device.platform === "ios" ? {} : { headerStyle: { backgroundColor: surface } }),
     contentStyle: { backgroundColor: surface },
   };

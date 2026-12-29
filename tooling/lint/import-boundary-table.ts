@@ -429,7 +429,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `apps/*/mobile/src/**/${source}`,
     unless: {
       files:
-        "{**/*.spec.tsx,apps/capshug/mobile/src/ui/{date-time-fields,late-time,stock-text}.tsx,apps/porcelain/mobile/src/ui/{code/code-line,code/code-list,spot-picture,status-text}.tsx,apps/tastik/mobile/src/ui/stepper.tsx}",
+        "{**/*.spec.tsx,apps/capshug/mobile/src/ui/{late-time,picker-button,stock-text}.tsx,apps/porcelain/mobile/src/ui/{code/code-line,code/code-list,spot-picture,status-text}.tsx,apps/tastik/mobile/src/ui/stepper.tsx}",
     },
     mode: "deny",
     modules: /^react-native$/,
@@ -485,13 +485,42 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,
     unless: {
       files:
-        "{**/*.spec.tsx,packages/ui/**,packages/ai/src/mobile/use-ai-consent.ts,packages/auth/src/mobile/settings.tsx,apps/capshug/mobile/src/features/{alarms/start.ts,today/actions.ts}}",
+        "{**/*.spec.tsx,packages/ui/**,packages/ai/src/mobile/use-ai-consent.ts,packages/auth/src/mobile/settings.tsx,apps/capshug/mobile/src/features/alarms/start.ts}",
     },
     mode: "deny",
     modules: /^react-native$/,
     names: ["Alert"],
     message:
       "Ask before doing something with useAskFirst, which writes Cancel, and say what went wrong with tellProblem, whose text Android never cuts. Both are in @quintal/ui/mobile and each app's src/ui. The files let through ask with buttons of their own.",
+  },
+  {
+    files: `{apps/*/mobile,packages/*}/src/**/${source}`,
+    unless: {
+      files:
+        "{**/*.{ios,android}.{ts,tsx},apps/*/mobile/src/{integrations/**,development.ts,machine.ts},apps/capshug/mobile/src/features/reminders/device.ts,packages/apple/src/mobile/{menu-tap-guard,native}.ts,packages/auth/src/mobile/start-client.ts,packages/import/src/device/mobile.ts,packages/phone/src/mobile/{development,start-integrations}.ts}",
+    },
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["Platform"],
+    message:
+      "A screen never asks which phone it is on. Put what differs in a shared part with an .ios and an .android file that take the same props, like packages/ui/src/mobile/menu.ios.tsx, and import it without an extension. The files let through talk to the phone or the server and draw nothing.",
+  },
+  {
+    files: `{apps/*/mobile,packages/*}/src/**/${source}`,
+    unless: { files: "{apps/*/mobile/src/ui,packages/*/src/mobile}/**/*.{ios,android}.{ts,tsx}" },
+    mode: "deny",
+    modules: /^(?:@expo\/ui|react-native-screens\/experimental)(?:\/|$)/,
+    message:
+      "The system's own controls look and behave differently on each phone. Use them only in the .ios and .android files of a shared part in packages/ui/src/mobile or the app's src/ui, such as Menu, Segments or Sheet.",
+  },
+  {
+    files: `{apps/*/mobile,packages/*}/src/**/${source}`,
+    unless: { files: "packages/ui/src/mobile/{drawn-sheet,update-required}.tsx" },
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["Modal", "ActionSheetIOS"],
+    message:
+      "Show it in Sheet, Menu or SelectField from @quintal/ui/mobile, which use the iPhone's own sheets and menus and ours on Android.",
   },
   {
     files: "**/*",

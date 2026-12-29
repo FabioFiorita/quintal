@@ -1,6 +1,5 @@
 import { useState, type ReactNode, type Ref, type RefObject } from "react";
 import {
-  Platform,
   Text as NativeText,
   TextInput,
   View,
@@ -8,6 +7,7 @@ import {
   type TextInputProps,
 } from "react-native";
 import { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
+import { noteGrowsByItself } from "./note-height";
 import { LinkLook } from "./text-link.tsx";
 import { Text } from "./text.tsx";
 import { useThemeColors } from "./theme-colors.ts";
@@ -124,7 +124,7 @@ export function TextField({
   const [height, setHeight] = useState(0);
   useKeepRoomAboveKeyboard(keepRoom && height > 0 ? height + fieldGap : 0);
   const framedOutside = lines === "note" || lines === "letter";
-  const sizeFromValue = framedOutside && Platform.OS === "ios";
+  const sizeFromValue = framedOutside && !noteGrowsByItself;
   const frame = framedOutside
     ? ""
     : `border bg-input/30 ${error ? "border-destructive" : "border-input"}`;

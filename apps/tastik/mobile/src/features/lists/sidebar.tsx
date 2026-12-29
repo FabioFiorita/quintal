@@ -8,7 +8,7 @@ import {
   Icon,
   IconButton,
   ListMark,
-  MenuSheet,
+  Menu,
   SideRow,
   Text,
   TextField,
@@ -36,19 +36,15 @@ export function ListsSidebar(opened: OpenedInPlace) {
   const { visible, choice, nothing } = useListsInView(lists);
   const [text, setText] = useState("");
   const sortMenu = useListSortMenu();
-  const [sorting, setSorting] = useState(false);
   const searching = text.trim() !== "";
   const { results, more, message } = useSearchResults(text);
   const header = (
     <View className="gap-3 px-2 pb-2">
       <View className="flex-row items-center justify-between">
         <Text variant="title">{t("lists.title")}</Text>
-        <IconButton
-          icon="sort"
-          tone="quiet"
-          label={t("lists.sort")}
-          onPress={() => setSorting(true)}
-        />
+        <Menu label={t("lists.sort")} title={t("lists.sort")} sections={sortMenu}>
+          {(open) => <IconButton icon="sort" tone="quiet" label={t("lists.sort")} onPress={open} />}
+        </Menu>
       </View>
       <TextField
         label={t("search.label")}
@@ -81,38 +77,30 @@ export function ListsSidebar(opened: OpenedInPlace) {
     ? results.map((result) => ({ key: searchResultKey(result), result }))
     : sortedLists(visible, sort).map((list) => ({ key: list.id, list }));
   return (
-    <>
-      <FlatList
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        data={rows}
-        keyExtractor={(row) => row.key}
-        renderItem={({ item: row }) =>
-          "list" in row ? (
-            <SidebarList list={row.list} {...opened} />
-          ) : (
-            <FoundRow result={row.result} {...opened} />
-          )
-        }
-        ListHeaderComponent={header}
-        ListFooterComponent={
-          searching && note ? (
-            <View className="px-2 pt-1">
-              <Text variant="quiet">{note}</Text>
-            </View>
-          ) : undefined
-        }
-        className="flex-1"
-        contentContainerClassName="gap-0.5 p-2 pb-6"
-        contentInsetAdjustmentBehavior="automatic"
-      />
-      <MenuSheet
-        title={t("lists.sort")}
-        sections={sortMenu}
-        open={sorting}
-        onClose={() => setSorting(false)}
-      />
-    </>
+    <FlatList
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      data={rows}
+      keyExtractor={(row) => row.key}
+      renderItem={({ item: row }) =>
+        "list" in row ? (
+          <SidebarList list={row.list} {...opened} />
+        ) : (
+          <FoundRow result={row.result} {...opened} />
+        )
+      }
+      ListHeaderComponent={header}
+      ListFooterComponent={
+        searching && note ? (
+          <View className="px-2 pt-1">
+            <Text variant="quiet">{note}</Text>
+          </View>
+        ) : undefined
+      }
+      className="flex-1"
+      contentContainerClassName="gap-0.5 p-2 pb-6"
+      contentInsetAdjustmentBehavior="automatic"
+    />
   );
 }
 

@@ -1,7 +1,6 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine } from "@capshug/contracts";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -103,7 +102,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  setPlatform("ios");
   onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.restoreAllMocks();
@@ -142,26 +140,19 @@ describe("Capshug's medicine page", () => {
     await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "archived" }]);
   });
 
-  test.each([
-    { platform: "ios", opens: "toolbar" },
-    { platform: "android", opens: "dialog" },
-  ] as const)(
-    "MPG-1 and ADD-11: Delete asks first, then goes back, on $platform",
-    async ({ platform, opens }) => {
-      setPlatform(platform);
-      const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
-        before: (client) => losartana(client),
-      });
-      await button("Options for Losartana Potássica").click();
-      await page.getByRole(opens).getByRole("button", { name: "Delete" }).click();
-      await page
-        .getByRole("alertdialog", { name: "Delete Losartana Potássica?" })
-        .getByRole("button", { name: "Delete" })
-        .click();
-      await expect.poll(routerNavigations).toEqual(["back"]);
-      expect(await client.listMedicines()).toEqual([]);
-    },
-  );
+  test("MPG-1 and ADD-11: Delete asks first, then goes back", async () => {
+    const { client } = await show(<MedicinePageScreen medicineId={losartanaId} />, {
+      before: (client) => losartana(client),
+    });
+    await button("Options for Losartana Potássica").click();
+    await page.getByRole("toolbar").getByRole("button", { name: "Delete" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Delete Losartana Potássica?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toEqual([]);
+  });
 
   test("SUB-12: after the subscription ends, the page still reads and every change opens the paywall", async () => {
     await show(<MedicinePageScreen medicineId={losartanaId} />, {

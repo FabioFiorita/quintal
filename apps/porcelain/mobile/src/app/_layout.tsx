@@ -73,62 +73,56 @@ function Screens({ connected }: { connected: boolean }) {
     <>
       {connected ? <LiveUpdates /> : null}
       <WithSidebar shown={connected}>
-        {(sidebarButton) => (
-          <Stack
-            screenLayout={screenLayout}
-            screenOptions={{ ...options, animation: wide ? "none" : "default" }}
-          >
+        <Stack
+          screenLayout={screenLayout}
+          screenOptions={{ ...options, animation: wide ? "none" : "default" }}
+        >
+          <Stack.Screen
+            name="index"
+            options={
+              connected
+                ? { title: t("sidebar.title"), headerShown: !wide }
+                : { ...plain, title: "" }
+            }
+          />
+          <Stack.Protected guard={connected}>
             <Stack.Screen
-              name="index"
-              options={
-                connected
-                  ? { title: t("sidebar.title"), headerShown: !wide }
-                  : { ...plain, title: "" }
-              }
+              name="topics/[topicId]/index"
+              options={{
+                ...plain,
+                title: "",
+                headerBackVisible: !wide,
+              }}
             />
-            <Stack.Protected guard={connected}>
-              <Stack.Screen
-                name="topics/[topicId]/index"
-                options={{
-                  ...plain,
-                  title: "",
-                  headerBackVisible: !wide,
-                  headerLeft: sidebarButton,
-                }}
-              />
-              <Stack.Screen
-                name="topics/[topicId]/proof"
-                options={{ ...plain, title: t("proof.title") }}
-              />
-              <Stack.Screen
-                name="topics/[topicId]/comment"
-                options={({ route }) => ({
-                  ...sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all")),
-                  animation: "default",
-                })}
-              />
-              <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
-            </Stack.Protected>
-            <Stack.Protected guard={!connected}>
-              <Stack.Screen name="scan" options={{ ...plain, title: t("phone.scan") }} />
-              <Stack.Protected guard={!signedIn}>
-                <Stack.Screen name="sign-in" options={{ ...plain, title: t("signIn.title") }} />
-                <Stack.Screen
-                  name="forgot-password"
-                  options={{ ...plain, title: t("forgot.title") }}
-                />
-                <Stack.Screen
-                  name="two-step-code"
-                  options={{ ...plain, title: t("twoStep.title") }}
-                />
-              </Stack.Protected>
-            </Stack.Protected>
             <Stack.Screen
-              name="start/[name]"
-              options={{ ...plain, title: "", animation: "none" }}
+              name="topics/[topicId]/proof"
+              options={{ ...plain, title: t("proof.title") }}
             />
-          </Stack>
-        )}
+            <Stack.Screen
+              name="topics/[topicId]/comment"
+              options={({ route }) => ({
+                ...sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all")),
+                animation: "default",
+              })}
+            />
+            <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!connected}>
+            <Stack.Screen name="scan" options={{ ...plain, title: t("phone.scan") }} />
+            <Stack.Protected guard={!signedIn}>
+              <Stack.Screen name="sign-in" options={{ ...plain, title: t("signIn.title") }} />
+              <Stack.Screen
+                name="forgot-password"
+                options={{ ...plain, title: t("forgot.title") }}
+              />
+              <Stack.Screen
+                name="two-step-code"
+                options={{ ...plain, title: t("twoStep.title") }}
+              />
+            </Stack.Protected>
+          </Stack.Protected>
+          <Stack.Screen name="start/[name]" options={{ ...plain, title: "", animation: "none" }} />
+        </Stack>
       </WithSidebar>
     </>
   );

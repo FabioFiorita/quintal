@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { changeLook, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
+import { Button, FormScreen, InfoRow, PickOne, Rows, Segments, Text } from "../../ui/index.ts";
 import { SignedIn } from "../account/signed-in.tsx";
 import { useLive } from "../live.ts";
 import { ForgetLink } from "./disconnect.tsx";
@@ -47,22 +47,22 @@ function Look() {
   return (
     <>
       <Titled title={t("theme.choose")}>
-        <Choice
-          fill
+        <Segments
           label={t("theme.choose")}
           value={look?.theme ?? "system"}
           onChange={(theme) => void changeLook({ theme })}
           options={themes.map((value) => ({ value, label: themeNames[value] }))}
         />
       </Titled>
-      <Titled title={t("settings.language")} note={t("settings.look.body")}>
-        <Choice
+      <View className="gap-2">
+        <PickOne
           label={t("settings.language")}
           value={look?.language ?? "system"}
           onChange={(language) => void changeLook({ language })}
           options={languageChoices.map((value) => ({ value, label: names[value] }))}
         />
-      </Titled>
+        <Note text={t("settings.look.body")} />
+      </View>
     </>
   );
 }

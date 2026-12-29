@@ -1,19 +1,21 @@
 import { isRunningLow, type Medicine } from "@capshug/contracts";
 import { moreBoxesText } from "@capshug/i18n/medicine-words";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import {
   AmountText,
   Bubbles,
   Button,
   Level,
-  MenuButton,
+  HoldMenu,
+  IconButton,
+  Menu,
   StockText,
   SwipeRow,
   Text,
   useClock,
   useLanguage,
   useToday,
-  type MenuOption,
+  type MenuSection,
 } from "../../ui/index.ts";
 import type { MedicineActions } from "./actions.ts";
 import { useOtherPerson } from "../people/people.ts";
@@ -97,15 +99,11 @@ export function MedicinePack({
   actions,
   options,
   inGrid = false,
-  onOpen,
-  onActions,
 }: {
   medicine: Medicine;
   actions: MedicineActions;
-  options: readonly MenuOption[];
+  options: MenuSection["options"];
   inGrid?: boolean;
-  onOpen: () => void;
-  onActions: () => void;
 }) {
   const { t, locale } = useLanguage();
   const { uses24hourClock } = useClock();
@@ -129,24 +127,21 @@ export function MedicinePack({
     { label: t("medicines.delete"), danger: true, onPress: () => actions.remove(medicine) },
   ];
 
+  const sections = [{ key: medicine.id, options }];
+  const optionsLabel = t("app.optionsFor", { name: medicine.name });
+
   const pack = (
     <View
       className={`${inGrid ? "flex-1 justify-between" : ""} gap-3 rounded-2xl border border-border bg-card px-4 py-3.5`}
     >
       <View className="flex-row items-start gap-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={[
-            medicine.name,
-            medicine.strength,
-            stock.amount,
-            ...stock.notes,
-            status,
-          ]
+        <HoldMenu
+          href={`/medicines/${medicine.id}`}
+          title={medicine.name}
+          sections={sections}
+          label={[medicine.name, medicine.strength, stock.amount, ...stock.notes, status]
             .filter(Boolean)
             .join(", ")}
-          onPress={onOpen}
-          onLongPress={onActions}
           className="flex-1 gap-3 active:opacity-70"
         >
           <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
@@ -160,13 +155,11 @@ export function MedicinePack({
             quiet={paused || medicine.finished}
             small={inGrid}
           />
-        </Pressable>
+        </HoldMenu>
         <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
-          <MenuButton
-            label={t("app.optionsFor", { name: medicine.name })}
-            options={options}
-            onPress={onActions}
-          />
+          <Menu label={optionsLabel} title={medicine.name} sections={sections}>
+            {(open) => <IconButton icon="more" label={optionsLabel} onPress={open} />}
+          </Menu>
         </View>
       </View>
       {low ? (

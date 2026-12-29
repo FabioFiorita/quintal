@@ -10,19 +10,17 @@ import {
 } from "@capshug/contracts";
 import { calendarDay } from "@capshug/i18n/dates";
 import { useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
-  Choice,
   Columns,
   Donut,
   EmptyState,
-  Icon,
   NotLoaded,
   OfflineNote,
-  Sheet,
-  SheetOption,
+  Segments,
+  SelectField,
   StackedBar,
   Swatch,
   Text,
@@ -82,9 +80,8 @@ export function ReportsScreen() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <PersonTabs people={people} person={person} onChange={choose} />
-        <Choice
+        <Segments
           label={t("reports.title")}
-          fill
           options={[
             { value: "rhythm", label: t(other ? "people.rhythm" : "rhythm.title") },
             { value: "report", label: t("reports.report") },
@@ -103,9 +100,8 @@ export function ReportsScreen() {
           <>
             <View className={wide ? "flex-row items-center gap-4" : "gap-3"}>
               <View className={wide ? "grow-[4] basis-0" : ""}>
-                <Choice
+                <Segments
                   label={t("reports.period")}
-                  fill
                   options={reportPeriods.map((value) => ({ value, label: t(periodLabels[value]) }))}
                   value={period}
                   onChange={(next) => {
@@ -154,41 +150,32 @@ function MedicineFilter({
   onChange: (medicineId: string | null) => void;
 }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const shown = chosen ? nameWithStrength(chosen) : t("reports.allMedicines");
-  function choose(medicineId: string | null) {
-    setOpen(false);
-    onChange(medicineId);
-  }
   return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t("reports.medicine")}, ${shown}`}
-        onPress={() => setOpen(true)}
-        className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
-      >
-        <View className="flex-1 py-2">
-          <Text variant="label">{shown}</Text>
-        </View>
-        <Icon name="next" tone="quiet" />
-      </Pressable>
-      <Sheet menu open={open} title={t("reports.medicine")} onClose={() => setOpen(false)}>
-        <SheetOption
-          label={t("reports.allMedicines")}
-          selected={chosen === null}
-          onPress={() => choose(null)}
-        />
-        {choices.map((choice) => (
-          <SheetOption
-            key={choice.id}
-            label={nameWithStrength(choice)}
-            selected={chosen?.id === choice.id}
-            onPress={() => choose(choice.id)}
-          />
-        ))}
-      </Sheet>
-    </>
+    <SelectField
+      hideLabel
+      label={t("reports.medicine")}
+      shown={chosen ? nameWithStrength(chosen) : t("reports.allMedicines")}
+      sections={[
+        {
+          key: "all",
+          options: [
+            {
+              label: t("reports.allMedicines"),
+              selected: chosen === null,
+              onPress: () => onChange(null),
+            },
+          ],
+        },
+        {
+          key: "medicines",
+          options: choices.map((choice) => ({
+            label: nameWithStrength(choice),
+            selected: chosen?.id === choice.id,
+            onPress: () => onChange(choice.id),
+          })),
+        },
+      ]}
+    />
   );
 }
 

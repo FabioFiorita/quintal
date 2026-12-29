@@ -17,20 +17,14 @@ import {
 } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, type AlertButton } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { useClock, useLanguage } from "../../ui/index.ts";
+import { showAlert, useClock, useLanguage } from "../../ui/index.ts";
 import { useTrackingAccess } from "../paywall/gate.ts";
 import { changeAlert } from "../medicines/change-alert.ts";
 import { wallTimeOf } from "./clock-time.ts";
 import { problemMessage } from "./problems.ts";
 import { takeCheck } from "./take-check.ts";
 import { dueTime, spokenRow } from "./wording.ts";
-
-function confirmDose(title: string, detail: string, buttons: AlertButton[]) {
-  if (Platform.OS === "android") Alert.alert("", `${title}\n\n${detail}`, buttons);
-  else Alert.alert(title, detail, buttons);
-}
 
 export interface DoseRow {
   readonly dose: Dose;
@@ -144,7 +138,7 @@ export function useDoseActions(now: string, date: string) {
       const check = checkRow(row, new Date().toISOString());
       switch (check.kind) {
         case "early":
-          return confirmDose(
+          return showAlert(
             t("today.earlyTitle", { name: spokenRow(medicine), context: verb }),
             detailFor(row, t("today.earlyDetail", { time: dueTime(clock, dose) })),
             [
@@ -154,7 +148,7 @@ export function useDoseActions(now: string, date: string) {
           );
         case "veryLate": {
           const time = clock.writeTime(wallTimeOf(check.nextDoseAt, dose, row.timeZone));
-          return confirmDose(
+          return showAlert(
             t(row.other ? "today.veryLateTitleFor" : "today.veryLateTitle", {
               name: spokenRow(medicine),
             }),
@@ -175,13 +169,13 @@ export function useDoseActions(now: string, date: string) {
     }),
     takeAll: access.track((rows: readonly DoseRow[]) => {
       if (!canTakeTogether(rows, new Date().toISOString())) {
-        Alert.alert(t("today.reviewSeparately"));
+        showAlert(t("today.reviewSeparately"));
         return;
       }
       recordTaken(rows);
     }),
     skip: access.track((row: DoseRow) => {
-      confirmDose(
+      showAlert(
         t("today.skipTitle", { name: spokenRow(row.medicine) }),
         detailFor(row, t("today.skipDetail", { context: doseVerb(row.medicine.form) })),
         [
@@ -198,7 +192,7 @@ export function useDoseActions(now: string, date: string) {
           .mutateAsync({ doses, minutes, snoozedAt: new Date().toISOString() })
           .catch(failed);
       };
-      Alert.alert(t("today.snoozeTitle"), undefined, [
+      showAlert(t("today.snoozeTitle"), undefined, [
         ...snoozeMinutes.map((minutes) => ({
           text: t(`today.snooze${minutes}`),
           onPress: () => snoozeFor(minutes),

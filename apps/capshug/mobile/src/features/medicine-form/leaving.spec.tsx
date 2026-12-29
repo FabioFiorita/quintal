@@ -1,3 +1,4 @@
+import { choose } from "@quintal/mobile-testing/screen";
 import { messageRead, read } from "@capshug/contracts/testing";
 import type { Locale } from "@capshug/i18n";
 import {
@@ -111,7 +112,7 @@ describe("leaving a medicine that isn't saved", () => {
   test("adding the medicine closes the sheet without asking", async () => {
     const { client } = await addByHand();
     await field("Name").fill("Dipirona");
-    await button("As needed").click();
+    await choose("How often", "As needed");
     await button("Add").click();
     await expect
       .poll(routerNavigations)

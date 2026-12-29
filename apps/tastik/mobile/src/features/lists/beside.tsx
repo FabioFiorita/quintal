@@ -1,9 +1,9 @@
-import { AccountButton } from "@quintal/auth/mobile";
+import { useAccountAction } from "@quintal/auth/mobile";
 import { Stack } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import {
-  IconButton,
+  HeaderActions,
   useLanguage,
   useRoomyScreen,
   SideDrawer,
@@ -32,27 +32,29 @@ export function ListsBeside({
   const [drawn, setDrawn] = useState(false);
   const stays = roomy && !hidden;
   const newList = useNewList();
+  const account = useAccountAction();
   const sidebar = <ListsSidebar openListId={openListId} onOpened={() => setDrawn(false)} />;
   return (
     <>
       <Stack.Screen
         options={{
           gestureEnabled: openListId !== undefined && !wide,
-          headerLeft: wide
-            ? () => (
-                <View className="flex-row items-center gap-1">
-                  <IconButton
-                    icon="sidebar"
-                    label={t("lists.sidebar")}
-                    onPress={() => (roomy ? setHidden(!hidden) : setDrawn(!drawn))}
-                  />
-                  <AccountButton />
-                  <IconButton icon="plus" label={t("lists.new")} onPress={newList} />
-                </View>
-              )
-            : undefined,
         }}
       />
+      {wide ? (
+        <HeaderActions
+          side="left"
+          actions={[
+            {
+              icon: "sidebar",
+              label: t("lists.sidebar"),
+              onPress: () => (roomy ? setHidden(!hidden) : setDrawn(!drawn)),
+            },
+            account,
+            { icon: "plus", label: t("lists.new"), onPress: newList },
+          ]}
+        />
+      ) : null}
       <View className={`flex-1 flex-row-reverse ${wide ? "bg-background" : ""}`}>
         <SidebarStays value={stays}>
           <View className="flex-1">{children}</View>

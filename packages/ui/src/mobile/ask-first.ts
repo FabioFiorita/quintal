@@ -1,5 +1,6 @@
-import { Alert, Platform } from "react-native";
+import { Alert } from "react-native";
 import { useScreenLanguage } from "./language.ts";
+import { showAlert } from "./show-alert";
 
 export interface AnswerOption {
   readonly label: string;
@@ -21,7 +22,5 @@ export function useAskFirst() {
 }
 
 export function tellProblem(t: (key: "app.close") => string, problem: string) {
-  const buttons = [{ text: t("app.close") }];
-  if (Platform.OS === "android") Alert.alert("", problem, buttons);
-  else Alert.alert(problem, undefined, buttons);
+  showAlert(problem, undefined, [{ text: t("app.close") }]);
 }

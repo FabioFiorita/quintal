@@ -19,8 +19,8 @@ import {
   Button,
   Icon,
   IconButton,
+  Menu,
   Sheet,
-  SheetOption,
   Text,
   useLanguage,
   useAskFirst,
@@ -135,20 +135,11 @@ function FilesSection({
 }) {
   const { t } = useLanguage();
   const { files: device } = useIntegrations();
-  const [choosing, setChoosing] = useState(false);
-  const [chosen, setChosen] = useState<FileSource | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
-  function choose(source: FileSource) {
-    setChosen(source);
-    setChoosing(false);
-  }
-
-  async function pickChosen() {
-    if (chosen === null) return;
-    setChosen(null);
+  async function pick(source: FileSource) {
     setProblem(null);
-    const picked = await device.pick(chosen).catch(() => null);
+    const picked = await device.pick(source).catch(() => null);
     if (picked === null) setProblem(t("attachments.pickFailed"));
     else if ("denied" in picked) setProblem(t("attachments.cameraDenied"));
     else onPicked(picked.files);
@@ -159,15 +150,23 @@ function FilesSection({
       <View className="flex-row items-center justify-between">
         <Text variant="label">{t("attachments.title")}</Text>
         <View className="-my-2.5 -mr-2">
-          <IconButton
-            icon="plus"
-            tone="quiet"
+          <Menu
             label={t("attachments.add")}
-            onPress={() => {
-              setProblem(null);
-              setChoosing(true);
-            }}
-          />
+            title={t("attachments.add")}
+            sections={[
+              {
+                key: "sources",
+                options: sources.map(({ source, label }) => ({
+                  label: t(label),
+                  onPress: () => void pick(source),
+                })),
+              },
+            ]}
+          >
+            {(open) => (
+              <IconButton icon="plus" tone="quiet" label={t("attachments.add")} onPress={open} />
+            )}
+          </Menu>
         </View>
       </View>
       <Text variant="quiet">{t("attachments.limit")}</Text>
@@ -177,17 +176,6 @@ function FilesSection({
           {message}
         </Text>
       ))}
-      <Sheet
-        menu
-        open={choosing}
-        title={t("attachments.add")}
-        onClose={() => setChoosing(false)}
-        onClosed={() => void pickChosen()}
-      >
-        {sources.map(({ source, label }) => (
-          <SheetOption key={source} label={t(label)} onPress={() => choose(source)} />
-        ))}
-      </Sheet>
     </View>
   );
 }

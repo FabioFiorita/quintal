@@ -3,6 +3,7 @@ import {
   routerReplacements,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
+import { Stack } from "expo-router";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -17,7 +18,7 @@ function AfterCommit({ name }: { name: string }) {
 
 function SheetHeader() {
   const { sheet } = useSheets();
-  return sheet("Account").headerLeft?.({ canGoBack: false }) ?? null;
+  return <Stack.Screen options={sheet("Account")} />;
 }
 
 describe("Account as a sheet", () => {

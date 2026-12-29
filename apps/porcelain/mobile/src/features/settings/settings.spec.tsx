@@ -1,3 +1,4 @@
+import { choose } from "@quintal/mobile-testing/screen";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
@@ -11,7 +12,7 @@ test("speaks the language chosen, and forgets the machine after asking", async (
   await connection.save({ address: "http://teahouse.local:4900", token: "teahouse" });
   show(<SettingsRoute />);
   await expect.element(page.getByText("http://teahouse.local:4900")).toBeVisible();
-  await page.getByRole("button", { name: "Português (Brasil)" }).click();
+  await choose("Language", "Português (Brasil)");
   await page.getByRole("button", { name: "Desconectar este aparelho" }).click();
   const asked = page.getByRole("alertdialog", { name: "Desconectar este aparelho?" });
   await asked.getByRole("button", { name: "Desconectar" }).click();

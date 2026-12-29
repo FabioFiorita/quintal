@@ -5,10 +5,11 @@ import {
   type Theme,
 } from "expo-router";
 import { createContext, use, type ReactElement } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 import { ScopedVariables, useCSSVariable, useUniwind } from "uniwind";
+import { noCloseSheet, useCloseSheet } from "./close-sheet";
+import { currentDevice } from "./device";
 import { useGoBack } from "./first-screen-under.tsx";
-import { IconButton } from "./icon-button.tsx";
 import {
   navigationTheme,
   pixels,
@@ -17,21 +18,12 @@ import {
   sheetSurface,
   sheetVariables,
   stackOptions,
-  type Device,
   type NavigationColors,
   type SheetHeight,
 } from "./navigation.ts";
-import { useScreenLanguage } from "./language.ts";
+import { SheetGrabber } from "./sheet-grabber";
 import { SheetTitle } from "./sheet-title.tsx";
 import { useThemeColors } from "./theme-colors.ts";
-
-export function currentDevice(): Device {
-  return {
-    platform: Platform.OS,
-    version: Platform.Version,
-    tablet: Platform.OS === "ios" && Platform.isPad,
-  };
-}
 
 function useNavigationColors(): { dark: boolean; colors: NavigationColors } {
   const { theme } = useUniwind();
@@ -61,12 +53,6 @@ export function useStackOptions(): NativeStackNavigationOptions {
   });
 }
 
-function CloseSheet() {
-  const { t } = useScreenLanguage();
-  const close = useGoBack();
-  return <IconButton icon="close" label={t("app.close")} onPress={close} />;
-}
-
 const InsideSheet = createContext(false);
 
 export function useInsideSheet() {
@@ -93,11 +79,7 @@ function ContentHeightSheetFrame({ title, children }: { title: string; children:
   const close = useGoBack();
   return (
     <View className="rounded-t-4xl border-x border-t border-border bg-background">
-      {Platform.OS === "ios" ? null : (
-        <View aria-hidden className="items-center pt-2">
-          <View className="h-1 w-9 rounded-full bg-muted-foreground/40" />
-        </View>
-      )}
+      <SheetGrabber />
       <View className="px-4 pt-4">
         <SheetTitle title={title} onClose={close} />
       </View>
@@ -131,12 +113,13 @@ function sheetLayout({
 
 export function useSheets() {
   const surface = sheetSurface(useNavigationColors());
+  const close = useCloseSheet();
   const cornerRadius = pixels(useCSSVariable("--radius-4xl"));
   const sheet = (title: string, { height }: { height?: SheetHeight } = {}) =>
     sheetOptions({
       title,
       surface,
-      close: () => <CloseSheet />,
+      close,
       device: currentDevice(),
       height,
       cornerRadius,
@@ -145,6 +128,7 @@ export function useSheets() {
     screenLayout: sheetLayout,
     sheet,
     firstSheetStep: (title: string) => sheetStepOptions(sheet(title), currentDevice()),
+    withoutClose: noCloseSheet,
     sheetOnTablet: (title: string): NativeStackNavigationOptions =>
       currentDevice().tablet ? sheet(title) : { title, headerLargeTitleEnabled: false },
   };

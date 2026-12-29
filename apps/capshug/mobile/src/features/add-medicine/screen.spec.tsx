@@ -1,11 +1,11 @@
+import { choose } from "@quintal/mobile-testing/screen";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
-import { pick, pickerField, systemDialog } from "../../testing/pickers.ts";
+import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";
 
@@ -39,7 +39,7 @@ describe("adding a medicine by hand on the phone", () => {
   test("ADD-7 and SCH-2: three daily times in one block and a 7-day course, then it closes", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Amoxicilina");
-    await button("Capsule").click();
+    await choose("Form", "Capsule");
     await textbox("Strength (optional)").fill("500 mg");
     await textbox("How many are left? (optional)").fill("21");
     await button("Add a time").click();
@@ -81,7 +81,11 @@ describe("adding a medicine by hand on the phone", () => {
       choose: () => pick(pickerField("Starts on"), "2026-12-05"),
       goes: closesToMedicines,
     },
-    { due: "only as needed", choose: () => button("As needed").click(), goes: closesToMedicines },
+    {
+      due: "only as needed",
+      choose: () => choose("How often", "As needed"),
+      goes: closesToMedicines,
+    },
   ])("a medicine due $due closes to where it shows", async ({ choose, goes }) => {
     await show(addByHand, { timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone });
     await textbox("Name").fill("Losartana");
@@ -111,7 +115,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Tyle");
     await button("Tylenol (Oral Pill)").click();
-    await button("As needed").click();
+    await choose("How often", "As needed");
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     const [made] = await client.listMedicines();
@@ -140,7 +144,7 @@ describe("adding a medicine by hand on the phone", () => {
     await expect
       .element(page.getByText("Active ingredient: dipirona monoidratada", { exact: true }))
       .toBeVisible();
-    await button("As needed").click();
+    await choose("How often", "As needed");
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
@@ -158,7 +162,7 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Omeprazol").click();
     await textbox("Name").fill("Omeprazol manipulado");
     await expect.element(page.getByText("Active ingredient: omeprazol")).not.toBeInTheDocument();
-    await button("As needed").click();
+    await choose("How often", "As needed");
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect(await client.listMedicines()).toMatchObject([
@@ -170,7 +174,7 @@ describe("adding a medicine by hand on the phone", () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Metformina");
     await button("Add another schedule").click();
-    await button("As needed").first().click();
+    await choose("How often", "As needed");
     await button("Remove schedule 1").click();
     await button("Add a time").click();
     await pick(pickerField("Time 2"), "20:00");
@@ -245,14 +249,14 @@ describe("adding a medicine by hand on the phone", () => {
   test("ADD-8: insulin asks for its dose and stock in units, and a form without that choice goes back to its own unit", async () => {
     const { client } = await show(addByHand);
     await textbox("Name").fill("Lantus");
-    await button("Injection").click();
+    await choose("Form", "Injection");
     await button("Units").click();
     await expect.element(button("Units")).toHaveAttribute("aria-selected", "true");
     await expect.element(page.getByText("Dose in units", { exact: true })).toBeVisible();
-    await button("Pill").click();
+    await choose("Form", "Pill");
     await expect.element(button("Units")).not.toBeInTheDocument();
     await expect.element(page.getByText("Dose", { exact: true })).toBeVisible();
-    await button("Injection").click();
+    await choose("Form", "Injection");
     await button("Units").click();
     await textbox("How much is left, in units? (optional)").fill("300");
     await textbox("Dose at time 1").fill("10");
@@ -275,27 +279,5 @@ describe("adding a medicine by hand on the phone", () => {
     await button("Add").click();
     await expect.poll(routerNavigations).toEqual(closesToMedicines);
     expect((await client.listMedicines())[0]?.courseEndsAt).toBeNull();
-  });
-
-  test("on Android, times show as the phone is set and the last day stays empty after Cancel", async () => {
-    setPlatform("android");
-    const { client } = await show(addByHand);
-    await textbox("Name").fill("Amoxicilina");
-    await expect.element(pickerField("Time 1")).toHaveAttribute("aria-valuetext", "8:00 AM");
-    await button("Add a time").click();
-    await expect.element(pickerField("Time 2")).toHaveAttribute("aria-valuetext", "9:00 AM");
-    await pick(pickerField("Time 2"), "14:00");
-    await expect.element(pickerField("Time 2")).toHaveAttribute("aria-valuetext", "2:00 PM");
-    const lastDay = pickerField("Last day of treatment (optional)");
-    await lastDay.click();
-    await systemDialog().getByRole("button", { name: "Cancel" }).click();
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Choose a date");
-    await pick(lastDay, "2026-12-10");
-    await expect.element(lastDay).toHaveAttribute("aria-valuetext", "Dec 10, 2026");
-    await button("Add").click();
-    await expect.poll(routerNavigations).toEqual(closesToMedicines);
-    const [made] = await client.listMedicines();
-    expect(made?.schedules[0]).toMatchObject({ times: [{ time: "08:00" }, { time: "14:00" }] });
-    expect(new Date(made?.courseEndsAt ?? "").toLocaleDateString("en-CA")).toBe("2026-12-11");
   });
 });

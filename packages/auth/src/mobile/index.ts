@@ -1,4 +1,4 @@
-export { AccountButton } from "./account-button.tsx";
+export { AccountButton, useAccountAction } from "./account-button.tsx";
 export { accountScreens, type AccountApp, type AccountScreensOptions } from "./account-screens.tsx";
 export { useAccountLanguage, type AccountScreenWords } from "./language.ts";
 export { SettingsStack, type SettingsStackScreen } from "./settings.tsx";

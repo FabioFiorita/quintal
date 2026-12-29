@@ -9,7 +9,8 @@ import { weekdayName } from "@capshug/i18n/dates";
 import { View } from "react-native";
 import {
   Button,
-  Choice,
+  PickOne,
+  Segments,
   DateField,
   IconButton,
   MultiChoice,
@@ -216,12 +217,11 @@ function Repeat({
           keyboard="number"
         />
       </View>
-      <Choice
+      <Segments
         label={t("schedule.every")}
         value={schedule.unit}
         onChange={(unit) => onChange({ unit })}
         options={repeatUnits.map((unit) => ({ value: unit, label: unitWords[unit] }))}
-        fill
       />
       {problem(field("every")) ? <Text variant="error">{problem(field("every"))}</Text> : null}
       {schedule.unit === "week" ? (
@@ -295,7 +295,7 @@ export function ScheduleBlock({
           <IconButton icon="close" label={t("schedule.remove", { number })} onPress={onRemove} />
         </View>
       ) : null}
-      <Choice
+      <PickOne
         label={t("schedule.kind")}
         value={schedule.kind}
         onChange={(kind) => set({ kind })}

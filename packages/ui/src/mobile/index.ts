@@ -55,13 +55,18 @@ export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ColorPicker, Mark, markFills, type MarkColor } from "./mark.tsx";
-export {
-  HeaderActions,
-  MenuSheet,
-  type HeaderAction,
-  type MenuOption,
-  type MenuSection,
-} from "./menu.tsx";
+export { HeaderActions } from "./header-actions";
+export type { HeaderAction } from "./header-actions.types.ts";
+export { HoldMenu } from "./hold-menu";
+export { Menu } from "./menu";
+export type { MenuOption, MenuSection } from "./menu.types.ts";
+export { PickOne } from "./pick-one";
+export { ScrollEndRoom } from "./scroll-end-room";
+export { Segments } from "./segments";
+export { SelectField } from "./select-field.tsx";
+export { SelectionBar } from "./selection-bar";
+export type { SelectionAction } from "./selection-bar.types.ts";
+export { showAlert } from "./show-alert";
 export { NotLoaded, useFreshAnswer, type Load } from "./not-loaded.tsx";
 export { ActionScreen } from "./action-screen.tsx";
 export {
@@ -72,7 +77,8 @@ export {
   usePaywallOptions,
 } from "./first-screen-under.tsx";
 export { useShowProblems } from "./form-problems.ts";
-export { FormScreen } from "./form-screen.tsx";
+export { useFocusOnceOpen } from "./focus-once-open.ts";
+export { FormScreen } from "./form-screen";
 export { useSaveForm } from "./save-form.ts";
 export { MainAction, SecondaryAction, type MainActionProps } from "./pinned-action.tsx";
 export { Icon, type IconName } from "./icon.tsx";
@@ -95,7 +101,8 @@ export {
 } from "./keyboard-screen.tsx";
 export { useKeepRoomAboveKeyboard } from "./keyboard-room.ts";
 export { useSheets, useStackOptions } from "./stack-options.tsx";
-export { Sheet, SheetOption } from "./sheet.tsx";
+export { Sheet } from "./sheet";
+export { SheetOption } from "./sheet-option.tsx";
 export { SideRow } from "./side-row.tsx";
 export { SwatchPicker } from "./swatch-picker.tsx";
 export { SwipeRow, type SwipeAction } from "./swipe-row.tsx";

@@ -14,7 +14,6 @@ export {
 } from "./code/items.ts";
 export { Comparison } from "./comparison.tsx";
 export { Even } from "./even.tsx";
-export { useFocusOnceOpen } from "./focus-once-open.ts";
 export { LivePage } from "./live-page.tsx";
 export { Logo } from "./logo.tsx";
 export { Meter } from "./meter.tsx";

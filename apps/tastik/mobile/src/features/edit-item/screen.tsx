@@ -12,9 +12,10 @@ import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import {
   ActionScreen,
-  Choice,
   ErrorState,
   HeaderActions,
+  PickOne,
+  Segments,
   MainAction,
   NumberField,
   Text,
@@ -101,15 +102,12 @@ function ItemFields({
         error={errorFor("name")}
       />
       {listKind === "multi" ? (
-        <>
-          <Text variant="label">{t("list.itemKind")}</Text>
-          <Choice
-            label={t("list.itemKind")}
-            value={draft.kind}
-            onChange={(kind) => set({ kind })}
-            options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
-          />
-        </>
+        <PickOne
+          label={t("list.itemKind")}
+          value={draft.kind}
+          onChange={(kind) => set({ kind })}
+          options={itemKinds.map((value) => ({ value, label: t(`try.kind.${value}`) }))}
+        />
       ) : null}
       {draft.kind === "stepper" ? (
         <SideBySide>
@@ -145,15 +143,15 @@ function ItemFields({
         </SideBySide>
       ) : null}
       {draft.kind === "kanban" ? (
-        <>
+        <View className="gap-1.5">
           <Text variant="label">{t("editItem.stage")}</Text>
-          <Choice
+          <Segments
             label={t("editItem.stage")}
             value={draft.stage}
             onChange={(stage) => set({ stage })}
             options={stages.map((value) => ({ value, label: t(`try.stage.${value}`) }))}
           />
-        </>
+        </View>
       ) : null}
       <TagField
         listId={listId}

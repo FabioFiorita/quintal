@@ -1,18 +1,12 @@
 import {
-  HomeIndicatorRoom,
   readableWidth,
+  ScrollEndRoom,
   useHeaderOverlap,
   usePullToRefresh,
   useWhenReady,
 } from "@quintal/ui/mobile";
 import { createContext, useContext, useRef, type ReactNode } from "react";
-import {
-  Platform,
-  ScrollView,
-  View,
-  type ScrollViewInstance,
-  type ViewInstance,
-} from "react-native";
+import { ScrollView, View, type ScrollViewInstance, type ViewInstance } from "react-native";
 
 const Reveal = createContext<(part: ViewInstance) => void>(() => undefined);
 const besideEdge = 8;
@@ -57,7 +51,7 @@ export function Scroll({
       <View ref={content} collapsable={false} className={`${readableWidth} gap-5 px-4 pt-3 pb-6`}>
         <Reveal value={reveal}>{children}</Reveal>
       </View>
-      {Platform.OS === "android" ? <HomeIndicatorRoom /> : null}
+      <ScrollEndRoom />
     </ScrollView>
   );
 }

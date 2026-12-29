@@ -2,6 +2,7 @@ import { topicTitle, useTopic } from "@porcelain/client";
 import { Stack } from "expo-router";
 import { View } from "react-native";
 import { BelowHeader } from "../../ui/index.ts";
+import { SidebarButton } from "../home/with-sidebar.tsx";
 import { Loaded } from "../loaded.tsx";
 import { Proof } from "../proof/proof.tsx";
 import { ReviewPane } from "../review/review-pane.tsx";
@@ -13,6 +14,7 @@ export function TopicScreen() {
   return (
     <>
       <Stack.Screen options={{ title: topic.data ? topicTitle(topic.data.topic) : "" }} />
+      <SidebarButton />
       <Loaded query={topic}>
         {(detail) =>
           beside ? (

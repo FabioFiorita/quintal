@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Button,
-  Choice,
+  Segments,
   DateField,
   EmptyState,
   ActionScreen,
@@ -144,7 +144,7 @@ function EditDoseForm({
         }
       />
       {choices.length > 0 ? (
-        <Choice
+        <Segments
           label={t("editDose.status")}
           options={choices.map((value) => ({
             value,

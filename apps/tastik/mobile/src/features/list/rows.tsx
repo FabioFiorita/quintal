@@ -2,12 +2,12 @@ import { itemPrices, numbers } from "@tastik/i18n";
 import { useChangeItem, useDeleteItem, useMoveItem, type Selection } from "@tastik/client";
 import { firstNoteLine, isDone, limits, linkHost, type Item } from "@tastik/contracts";
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   Checkbox,
   DragHandle,
+  HoldMenu,
   Pill,
   Row,
   Stepper,
@@ -19,7 +19,7 @@ import {
 } from "../../ui/index.ts";
 import { TagPill } from "../tags/tag-pill.tsx";
 import { AttachmentBadge } from "./attachment-badge.tsx";
-import { ItemMenu } from "./item-menu.tsx";
+import { useRowMenu } from "./item-menu.tsx";
 import { StageCircle } from "./stage-circle.tsx";
 
 export function ItemRow({
@@ -42,11 +42,11 @@ export function ItemRow({
   const { haptics } = useIntegrations();
   const change = useChangeItem(item);
   const moveItem = useMoveItem();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const menu = useRowMenu(item);
   const deleteItem = useDeleteItem();
   const number = numbers(locale);
   const firstNote = firstNoteLine(item.notes);
-  const edit = () => router.navigate(`/lists/${item.listId}/items/${item.id}`);
+  const href = `/lists/${item.listId}/items/${item.id}` as const;
   const editLabel = t("list.editItem", { name: item.name });
   const bare = hideCheckbox && item.kind !== "kanban";
 
@@ -88,11 +88,11 @@ export function ItemRow({
             />
           )}
           <View className={`flex-1 self-stretch ${bare ? "pl-1" : ""}`}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tag ? `${editLabel}, ${tag}` : editLabel}
-              onPress={edit}
-              onLongPress={() => setMenuOpen(true)}
+            <HoldMenu
+              href={href}
+              label={tag ? `${editLabel}, ${tag}` : editLabel}
+              title={item.name}
+              sections={menu}
               className="flex-1 justify-center py-2"
             >
               <Text struck={isDone(item)} lines={3}>
@@ -114,7 +114,7 @@ export function ItemRow({
                   {t("sharing.addedBy", { name: addedBy })}
                 </Text>
               ) : null}
-            </Pressable>
+            </HoldMenu>
             {item.url ? (
               <TextLink
                 label={linkHost(item.url)}
@@ -146,11 +146,10 @@ export function ItemRow({
                 name: item.name,
                 amount: itemPrices(locale)(item),
               })}
-              onPress={edit}
+              onPress={() => router.navigate(href)}
             />
           ) : null}
           {draggable ? <DragHandle label={t("list.reorder", { name: item.name })} /> : null}
-          <ItemMenu item={item} open={menuOpen} onClose={() => setMenuOpen(false)} />
         </Row>
       </View>
     </SwipeRow>

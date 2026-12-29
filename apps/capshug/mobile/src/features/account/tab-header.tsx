@@ -1,23 +1,13 @@
-import { AccountButton } from "@quintal/auth/mobile";
-import { Stack } from "expo-router";
-import type { ReactNode } from "react";
-import { View } from "react-native";
-import { useWideScreen } from "../../ui/index.ts";
+import { useAccountAction } from "@quintal/auth/mobile";
+import { HeaderActions, useWideScreen, type HeaderAction } from "../../ui/index.ts";
 
-export function TabHeader({ actions }: { actions?: ReactNode }) {
+export function TabHeader({ actions = [] }: { actions?: readonly HeaderAction[] }) {
   const wide = useWideScreen();
-  const beside = (
-    <View className="flex-row items-center gap-1">
-      <AccountButton />
-      {actions}
-    </View>
-  );
+  const account = useAccountAction();
   return (
-    <Stack.Screen
-      options={{
-        headerLeft: wide ? undefined : () => <AccountButton />,
-        headerRight: wide ? () => beside : actions === undefined ? undefined : () => actions,
-      }}
-    />
+    <>
+      <HeaderActions side="left" actions={wide ? [] : [account]} />
+      <HeaderActions actions={wide ? [account, ...actions] : actions} />
+    </>
   );
 }

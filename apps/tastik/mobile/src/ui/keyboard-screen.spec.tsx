@@ -3,7 +3,7 @@ import {
   emitKeyboard,
   keyboardListened,
   reportScroll,
-  setPlatform,
+  setSystemVersion,
 } from "@quintal/mobile-testing/react-native";
 import { setKeyboardVisible } from "@quintal/mobile-testing/react-native-keyboard-controller";
 import { setSafeAreaInsets } from "@quintal/mobile-testing/react-native-safe-area-context";
@@ -36,7 +36,7 @@ describe("keyboard on the phone", () => {
   const avoiding = () => page.getByTestId("keyboard-avoiding");
 
   test("a list ends right above its quick-add bar while the keyboard is open", async () => {
-    setPlatform("ios", "27.2");
+    setSystemVersion("27.2");
     setSafeAreaInsets({ bottom: 34 });
     setKeyboardVisible(true);
     showList(header, <Text>Add an item</Text>);
@@ -47,7 +47,7 @@ describe("keyboard on the phone", () => {
   });
 
   test("a pinned Save rides the keyboard without the home-indicator room, and rises by exactly that room, so it sits fully above the keyboard", async () => {
-    setPlatform("ios", "27.2");
+    setSystemVersion("27.2");
     setSafeAreaInsets({ bottom: 34 });
     render(
       <ActionScreen>
@@ -191,7 +191,7 @@ describe("keyboard on the phone", () => {
   });
 
   test("on the iPhone a form the keyboard left past its end goes back to where it was once the keyboard closes", async () => {
-    setPlatform("ios", "26.1");
+    setSystemVersion("26.1");
     render(
       <FormScreen>
         {Array.from({ length: 150 }, (_, line) => (

@@ -1,4 +1,12 @@
-import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  cloneElement,
+  createContext,
+  use,
+  useState,
+  useSyncExternalStore,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useRegistered } from "../ui/hooks/use-registered.ts";
 import { useSetOptions } from "../ui/hooks/use-set-options.ts";
 
@@ -67,6 +75,10 @@ function Screen({
     headerShown?: boolean;
     headerLeft?: (props: { canGoBack: boolean }) => ReactNode;
     headerRight?: () => ReactNode;
+    unstable_headerLeftItems?: () => readonly {
+      accessibilityLabel?: string;
+      onPress?: () => void;
+    }[];
   };
 }) {
   useSetOptions(options?.headerShown, showHeader);
@@ -76,6 +88,14 @@ function Screen({
       {options?.title ? <h1>{options.title}</h1> : null}
       {options?.headerLeft?.({ canGoBack: history.headerBack ?? history.canGoBack })}
       {options?.headerRight?.()}
+      {options?.unstable_headerLeftItems?.().map(({ accessibilityLabel, onPress }) => (
+        <button
+          key={accessibilityLabel}
+          type="button"
+          aria-label={accessibilityLabel}
+          onClick={onPress}
+        />
+      ))}
     </>
   );
 }
@@ -177,8 +197,54 @@ export const Stack = {
     Button: ToolbarButton,
     Menu: ToolbarMenu,
     MenuAction: ToolbarMenuAction,
+    Spacer: () => null,
   }),
 };
+
+const noOpening: (open: boolean) => void = () => {};
+
+const LinkMenu = createContext({ href: "", open: false, setOpen: noOpening });
+
+function LinkRoot({ href, children }: { href: string; children?: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return <LinkMenu value={{ href, open, setOpen }}>{children}</LinkMenu>;
+}
+
+function LinkTrigger({
+  children,
+}: {
+  children: ReactElement<{ onPress?: () => void; onLongPress?: () => void }>;
+}) {
+  const { href, setOpen } = use(LinkMenu);
+  return cloneElement(children, {
+    onPress: () => router.navigate(href),
+    onLongPress: () => setOpen(true),
+  });
+}
+
+function LinkContextMenu({
+  title,
+  inline = false,
+  children,
+}: {
+  title?: string;
+  inline?: boolean;
+  children?: ReactNode;
+}) {
+  const { open, setOpen } = use(LinkMenu);
+  if (inline) return <ToolbarMenu inline title={title} children={children} />;
+  return open ? (
+    <div role="menu">
+      <CloseMenu value={() => setOpen(false)}>{children}</CloseMenu>
+    </div>
+  ) : null;
+}
+
+export const Link = Object.assign(LinkRoot, {
+  Trigger: LinkTrigger,
+  Menu: LinkContextMenu,
+  MenuAction: ToolbarMenuAction,
+});
 
 interface Prevented {
   data: { action: { type: "GO_BACK" | "POP" | "POP_TO" | "POP_TO_TOP" } };

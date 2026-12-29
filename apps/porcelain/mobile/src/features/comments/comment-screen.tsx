@@ -3,6 +3,7 @@ import type { TopicDetail } from "@porcelain/contracts";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
+import type { TextInputInstance } from "react-native";
 import { ChatScreen, HeaderActions, useFocusOnceOpen } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 import { Loaded, NothingHere } from "../loaded.tsx";
@@ -34,7 +35,7 @@ function NewComment({ id, detail }: { id: string; detail: TopicDetail }) {
   const { topic } = detail;
   const { targetOf, show } = useAboutPlace(topic.id);
   const { target } = useDraft({ id, topicId: topic.id });
-  const field = useFocusOnceOpen(true);
+  const field = useFocusOnceOpen<TextInputInstance>(true);
   const [about] = useState(target);
   if (!about) return null;
   const place = targetOf(about, undefined);
