@@ -48,8 +48,8 @@ export function Player({
   const stage = useRef<WebView>(null);
   const [state, setState] = useState(waiting);
   const [rate, setRate] = useState(1);
-  const [sunk] = useThemeColors(["--color-sunk"]);
-  const [html] = useState(() => playerPage(recordings, shown, sunk ?? "transparent"));
+  const [muted] = useThemeColors(["--color-muted"]);
+  const [html] = useState(() => playerPage(recordings, shown, muted ?? "transparent"));
   const order = (given: PlayerOrder) => stage.current?.injectJavaScript(orderScript(given));
   useWhenReady(shown, (side) => order({ show: side }));
   const { time, length, playing, ratio, failed } = state;
