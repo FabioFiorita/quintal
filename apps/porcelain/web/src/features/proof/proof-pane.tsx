@@ -28,6 +28,7 @@ import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
+import { useEachTime } from "@/ui/hooks/use-each-time.ts";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
@@ -180,8 +181,9 @@ function CitedFile({ why, title, path }: { why: string; title: string; path: str
 function ChangeProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const review = useReview();
-  const { query, open: file } = review;
+  const { query, open: file, left } = review;
   const { place } = usePlace();
+  useEachTime(`${file?.path} ${left}`, review.readNearby);
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;

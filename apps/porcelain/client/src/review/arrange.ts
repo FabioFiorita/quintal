@@ -61,6 +61,7 @@ export interface Sorted extends Section {
 }
 
 export type Order = (typeof orders)[number];
+export type ShownFiles = (typeof shownFiles)[number];
 
 const plain = { summary: "", core: [], repeats: [], sections: [], evidence: [] };
 
@@ -123,7 +124,7 @@ export function arrange(
     open,
     unfolded,
   }: {
-    shown: (typeof shownFiles)[number];
+    shown: ShownFiles;
     find: string;
     open: string | undefined;
     unfolded: ReadonlySet<string>;
@@ -214,6 +215,11 @@ export function arrange(
 
 export const drawn = (groups: readonly FileGroup[]) =>
   groups.flatMap(({ parts }) => parts.flatMap((part) => part.drawn));
+
+export function firstDrawn(changes: Changes, view: { order: Order; shown: ShownFiles }) {
+  const nothing = { find: "", open: undefined, unfolded: new Set<string>() };
+  return drawn(arrange(sortedBy(changes, view.order), { shown: view.shown, ...nothing }))[0];
+}
 
 export function nextToReview(files: Files, path: string, marked: Files = []) {
   const skipped = new Set(marked.map((file) => file.path));

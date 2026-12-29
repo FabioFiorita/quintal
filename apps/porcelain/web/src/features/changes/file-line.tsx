@@ -10,12 +10,14 @@ export function FileLine({
   file,
   folder,
   selected,
+  onReach,
   onOpen,
   onMark,
 }: {
   file: ChangedFile;
   folder: string;
   selected: boolean;
+  onReach: (file: ChangedFile) => void;
   onOpen: (file: ChangedFile) => void;
   onMark: Review["mark"];
 }) {
@@ -34,6 +36,7 @@ export function FileLine({
       <Row
         selected={selected}
         title={[path, from].filter(Boolean).join("\n")}
+        onPointerEnter={() => onReach(file)}
         onClick={() => onOpen(file)}
         className="h-full items-center gap-2.5 py-0 pl-10"
       >

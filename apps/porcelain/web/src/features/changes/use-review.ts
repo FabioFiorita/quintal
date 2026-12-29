@@ -4,6 +4,7 @@ import {
   reviewOf,
   shownFiles,
   useChanges,
+  useReadAhead,
   useReviewFiles,
   useTopic,
   useUnfolded,
@@ -12,7 +13,16 @@ import type { ChangedFile } from "@porcelain/contracts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
-import { useKept } from "@/ui/hooks/use-kept.ts";
+import { keptIn, useKept } from "@/ui/hooks/use-kept.ts";
+
+const kept = { order: "porcelain.changes", shown: "porcelain.changes.shown" } as const;
+
+export const keptView = () => ({
+  order: keptIn(kept.order, orders),
+  shown: keptIn(kept.shown, shownFiles),
+});
+
+const leftIn = ({ every }: FileGroup) => every.filter(({ reviewed }) => !reviewed);
 
 const nothing = { claims: [], evidence: [], explainers: [] };
 
@@ -20,12 +30,13 @@ export function useReview() {
   const { topicId, place, show, pick, closeProof } = usePlace();
   const wide = useTwoPanes();
   const scope = place.scope ?? "topic";
-  const [order, setOrder] = useKept("porcelain.changes", orders);
-  const [shown, setShown] = useKept("porcelain.changes.shown", shownFiles);
+  const [order, setOrder] = useKept(kept.order, orders);
+  const [shown, setShown] = useKept(kept.shown, shownFiles);
   const { unfolded, fold } = useUnfolded();
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
   const review = useReviewFiles(topicId, scope);
+  const ahead = useReadAhead(topicId, scope);
   const about = detail ?? nothing;
   const { all, files, ...made } = reviewOf(useLanguage(), about, query.data, {
     order,
@@ -54,7 +65,7 @@ export function useReview() {
     else if (!wide) closeProof();
   };
   const finish = (group: FileGroup) => {
-    const waiting = group.every.filter(({ reviewed }) => !reviewed);
+    const waiting = leftIn(group);
     if (open && group.key === openGroup?.key) markAndGo(waiting, open.path);
     else mark(waiting, true);
   };
@@ -76,6 +87,18 @@ export function useReview() {
     mark,
     reset: () => mark(made.marked, false),
     openFile: ({ path }: ChangedFile) => show({ path }),
+    pointAt: ({ path }: ChangedFile) => ahead.readPointedAt(path),
+    readNearby: () => {
+      if (!open) return;
+      const nearby = [
+        files[at + 1],
+        files[at + 2],
+        files[at - 1],
+        made.nextAfter(open.path),
+        openGroup && made.nextAfter(open.path, leftIn(openGroup)),
+      ];
+      ahead.readNearby(nearby.flatMap((file) => (file ? [file.path] : [])));
+    },
     previous: at > 0 ? () => go(files[at - 1]) : undefined,
     next: at < files.length - 1 ? () => go(files[at + 1]) : undefined,
     toggle: () => {

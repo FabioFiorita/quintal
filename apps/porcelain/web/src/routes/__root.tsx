@@ -20,6 +20,7 @@ import { PanelLeftIcon } from "@/ui/icons.ts";
 export const Route = createRootRouteWithContext<{
   linkRefused: boolean;
   cameThroughDoor: boolean;
+  readAhead: (topicId: string) => void;
 }>()({
   component: Root,
   errorComponent: ErrorPage,

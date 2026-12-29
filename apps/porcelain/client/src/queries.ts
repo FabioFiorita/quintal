@@ -25,7 +25,7 @@ export const [, useTopics] = query(keys.topics, async (client) => {
   return topics;
 });
 
-export const [, useTopic] = query(
+export const [topicQuery, useTopic] = query(
   (topicId: string) => [...keys.topic(topicId), "detail"] as const,
   (client, _signal, topicId) => client.topic(topicId),
 );
@@ -43,13 +43,13 @@ export const [, useMedia] = query(
   { staleTime: 6 * 60 * 60 * 1000 },
 );
 
-export const [, useChanges] = query(
+export const [changesQuery, useChanges] = query(
   keys.changes,
   (client, _signal, topicId, scope) => client.changes(topicId, scope),
   always,
 );
 
-export const [, useFileDiff] = query(
+export const [fileDiffQuery, useFileDiff] = query(
   (topicId: string, scope: ChangeScope, path: string, comment?: string) =>
     [...keys.topic(topicId), "diff", scope, path, comment ?? null] as const,
   (client, signal, topicId, scope, path, comment?) =>

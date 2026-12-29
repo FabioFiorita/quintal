@@ -3,6 +3,7 @@ import {
   commentWaitsForAgent,
   commentWaitsToBeSent,
   stillStands,
+  waitsForPermission,
   waitsToBeSent,
   type Claim,
   type Delivery,
@@ -22,7 +23,10 @@ function chosenToSend(
 ) {
   const everything = claimIds === undefined && commentIds === undefined;
   const claims = context.store.claims.list(topicId);
-  const comments = standingComments(context, topicId).filter(commentWaitsToBeSent);
+  const deliveries = context.store.deliveries.list(topicId);
+  const comments = standingComments(context, topicId)
+    .filter(commentWaitsToBeSent)
+    .filter((comment) => !waitsForPermission(comment, deliveries));
   return {
     claims: everything
       ? claims.filter(waitsToBeSent)
