@@ -7,8 +7,9 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { CheckIcon, CircleAlertIcon } from "@/ui/icons.ts";
 import { ApproveDialog } from "./approve-dialog.tsx";
+import { NextReview } from "./next-review.tsx";
 
-export function ApprovalBar({ detail }: { detail: TopicDetail }) {
+export function ApprovalBar({ detail, finished }: { detail: TopicDetail; finished: boolean }) {
   const { t } = useLanguage();
   const approval = useApproval(useLanguage(), detail);
   const [asking, setAsking] = useState<string>();
@@ -23,10 +24,11 @@ export function ApprovalBar({ detail }: { detail: TopicDetail }) {
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <State approval={approval} />
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
           {comment && comment.messages.length > 1 && !writing ? (
             <Button onClick={() => setWriting(true)}>{t("comment.reply")}</Button>
           ) : null}
+          {finished || state === "approved" ? <NextReview leads={!canApprove} /> : null}
           {canApprove ? (
             <Button
               variant={unread.length === 0 ? "default" : "outline"}

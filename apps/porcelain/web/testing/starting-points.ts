@@ -10,6 +10,7 @@ type Topic =
   | "screens"
   | "crossing"
   | "overtime"
+  | "titles"
   | "storm";
 
 export interface Ready {
@@ -132,6 +133,12 @@ export const startingPoints = {
     label: "Not grouped yet",
     look: "Files by folder until somebody asks. Group changes makes the groups.",
     open: async ({ at }) => at("reminders", "review"),
+  },
+  returned: {
+    group: review,
+    label: "New commits after a review",
+    look: "One line names the file that changed after it was reviewed, and pressing the name opens it. The line is gone once the file is reviewed again. In the sidebar, the evening reminders say Still changing.",
+    open: async ({ at }) => at("titles", "review"),
   },
   repeats: {
     group: review,

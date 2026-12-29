@@ -31,6 +31,7 @@ import {
   seatReword,
   seatUncommitted,
   worksCommits,
+  worksLater,
   worksMain,
   type Commit,
 } from "./harbor.ts";
@@ -252,6 +253,7 @@ export async function startWorld({
   await topic("reminders", {
     projectId: harborId,
     title: "Remind people the evening before",
+    draft: true,
     baseRef: "main",
     worktreePath: reminders,
   });
@@ -339,6 +341,20 @@ export async function startWorld({
     agentTarget: { kind: "t3", threadId: "own-crossings", label: "Ferry Works" },
   });
   await approveChange(crossing, comments.finished);
+  const titlesFolder = works.worktree("crossing-titles", worksCommits);
+  const titles = await topic("titles", {
+    projectId: worksId,
+    title: "Give each crossing's page a title",
+    baseRef: "main",
+    worktreePath: titlesFolder,
+  });
+  const first = changesSchema.parse(await call("GET", `${titles}/changes`));
+  await call("PUT", `${titles}/changes/reviewed`, {
+    scope: "topic",
+    reviewed: true,
+    files: first.files,
+  });
+  works.commit(titlesFolder, [worksLater]);
 
   const overtimeFolder = works.worktree("night-overtime", overtimeCommits);
   const overtime = await topic("overtime", {
@@ -410,6 +426,7 @@ export async function startWorld({
   await call("POST", `${seat}/claims/recheck`, {
     claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
   });
+  await topic("search", { projectId: harborId, after: topicIds.get("seat") });
   await approve(seat, "seat-1");
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);

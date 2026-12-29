@@ -45,6 +45,7 @@ export {
   hasNews,
   isArchived,
   newsMarks,
+  nextToReview,
   reviewFirst,
   topicMark,
   waitsForReview,

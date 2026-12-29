@@ -26,7 +26,7 @@ export function TopicRow({
 }) {
   const { t } = useLanguage();
   const { topicId } = useParams({ strict: false });
-  const { id, title, prNumber, merged } = topic;
+  const { id, title, prNumber, merged, draft } = topic;
   const justArchived = offersUndo === true && isArchived(topic);
   const open = topicId === id;
   const state = useTopicState(topic);
@@ -40,7 +40,9 @@ export function TopicRow({
     ? (["archive.done"] as const)
     : merged && !isArchived(topic)
       ? (["archive.merged"] as const)
-      : [];
+      : draft && !isArchived(topic)
+        ? (["sidebar.draft"] as const)
+        : [];
   return (
     <div className={`group/row relative rounded-md transition-colors ${look}`}>
       <Tooltip delay={600}>

@@ -72,7 +72,7 @@ export const claimRoutes = daemonRoutes()
     const { topicId } = context.req.valid("param");
     const { claims } = context.req.valid("json");
     const all = addClaims(context.env, topicId, claims);
-    groupInBackground(context.env, topicId);
+    if (!context.env.store.topic(topicId).draft) groupInBackground(context.env, topicId);
     return context.json({ claims: all }, 200);
   })
   .openapi(remove, (context) => {

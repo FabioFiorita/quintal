@@ -129,6 +129,10 @@ its history, and every Git action except Pull, are for the person's own agent.
 - **The sidebar lists each topic once**, under its project, with what needs review first.
   [To review](client/src/review/waiting.ts) filters that list to open topics with a doubt, an outdated proof or an
   unchecked claim.
+- **The order to read in comes from the agents.** `topic upsert --after <slug>` puts a review right after another one, and
+  `--draft` marks one that is still changing until an update leaves the flag out. A draft isn't waiting for anybody, so
+  To review and **Open next review** skip it, and its files are grouped once it is ready. The button shows when every
+  file is reviewed, and opens the project's next review that is ready and has no reviewed file.
 - **What web and phone share** is in [client](client/src/index.ts), such as the hooks and words, and in
   [contracts](contracts/src/index.ts), such as reading a diff. Each app draws its own parts.
 - **Every state has a [starting point](web/testing/starting-points.ts)**, on a real daemon with
@@ -201,8 +205,8 @@ its history, and every Git action except Pull, are for the person's own agent.
   `requireOwnBranch` in [workspace.ts](daemon/src/git/workspace.ts), which refuse.
 - An approval covers the code the person saw. A commit to a cited file marks it `outdated`, and it is never sent
   until it is given again.
-- A reviewed file is marked with the fingerprint Git gives its text, so it waits again when the text changes and
-  stays reviewed when the same text is committed. The marks and the groups never leave the machine.
+- A reviewed file is marked with the fingerprint Git gives its text, so it waits again when the text changes, with a
+  line above the groups that names it, and stays reviewed when the same text is committed. The marks and the groups never leave the machine.
 - Every change to a topic goes through `changeTopic` in the [store](daemon/src/store.ts), which adds one to its
   version and tells the readers. A write that skips it is invisible until somebody reloads.
 - Git alone says which files changed. [related.ts](daemon/src/features/repository/related.ts) drops every path that Git
