@@ -126,7 +126,7 @@ export default {
   "changes.group.failed":
     "Os arquivos não foram agrupados. Veja se o Claude Code ou o Codex está conectado na sua máquina e tente de novo.",
   "changes.group.first": "Leia primeiro",
-  "changes.group.mark": "Marcar grupo como revisado",
+  "changes.group.mark": "Marcar grupo",
   "changes.group.other": "Outras mudanças",
   "changes.group.other.body": "Nenhum grupo explica estes arquivos.",
   "changes.group.others": "Mais {{number}} arquivos alterados",
