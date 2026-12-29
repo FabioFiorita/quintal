@@ -1,9 +1,10 @@
 import {
   agentCalled,
   approvalWords,
+  useCommentsBeingSent,
+  useDelivery,
   useSettleComment,
   useTopic,
-  useDelivery,
   useWriting,
 } from "@porcelain/client";
 import { asksPerson, type Comment, isSettled, notReceived } from "@porcelain/contracts";
@@ -25,14 +26,15 @@ import { Button } from "@/ui/button.tsx";
 import { CopyButton } from "@/ui/copy-button.tsx";
 import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
-import { center } from "@/ui/reveal.ts";
+import { center, reveal } from "@/ui/reveal.ts";
 import { Composer } from "./composer.tsx";
 import { useSeen } from "./use-seen.ts";
 
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
   const { t } = useLanguage();
-  const { place } = usePlace();
+  const { topicId, place } = usePlace();
   const { messages } = comment;
+  const isBeingSent = useCommentsBeingSent(topicId).has(comment.id);
   const done = isSettled(comment);
   const [folded, setFolded] = useState(done);
   const words = messages.at(-1)?.body ?? "";
@@ -46,7 +48,8 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   );
   return (
     <section
-      ref={place.comment === comment.id ? center : undefined}
+      ref={place.comment === comment.id ? center : isBeingSent ? reveal : undefined}
+      className="scroll-my-5"
       aria-label={
         approvalWords(t, comment) ?? t("comment.thread", { words: messages[0]?.body ?? "" })
       }

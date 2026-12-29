@@ -53,7 +53,7 @@ export function useApproval(
     words: state === "open" ? reviewed : t(`approve.${said[state]}`),
     comment: given,
     sha: given?.approves?.slice(0, 9),
-    canApprove: !merged && (state === "open" || state === "moved"),
+    canApprove: !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),
       ...(waiting > 0 ? [counts.claimsWithoutAnswer(waiting)] : []),

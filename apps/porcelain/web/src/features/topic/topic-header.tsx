@@ -20,7 +20,7 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
       <h1 className="truncate text-base font-semibold" title={topic.title}>
         {topic.title}
       </h1>
-      <div className="hidden flex-1 items-center gap-3 pl-2 text-muted-foreground wide:flex">
+      <div className="hidden shrink-0 grow items-center gap-3 pl-2 text-muted-foreground wide:flex">
         {topic.branch ? (
           <span className="flex items-center gap-1.5 max-desk:hidden" title={topic.branch}>
             <GitBranchIcon aria-hidden="true" className="size-3.5 shrink-0" />

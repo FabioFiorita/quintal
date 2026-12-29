@@ -78,10 +78,15 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
 
 export function dateWords(locale: Locale) {
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const time = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
   const moment = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   return {
     day: (at: string) => day.format(new Date(at)),
-    moment: (at: string) => moment.format(new Date(at)),
+    moment: (at: string) => {
+      const date = new Date(at);
+      const isToday = date.toDateString() === new Date().toDateString();
+      return (isToday ? time : moment).format(date);
+    },
   };
 }
 
@@ -104,7 +109,9 @@ const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
 export function failureWords(error: unknown): { word: TranslationKey; detail?: string } {
   const refused = refusal(error);
   return {
-    word: (refused && refusals[refused.error]) ?? "failure.unknown",
+    word:
+      (refused && refusals[refused.error]) ??
+      (error instanceof TypeError ? "unreachable.title" : "failure.unknown"),
     ...(refused?.detail ? { detail: refused.detail } : {}),
   };
 }

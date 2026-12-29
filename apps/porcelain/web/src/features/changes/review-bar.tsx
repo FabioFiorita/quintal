@@ -1,5 +1,6 @@
 import { useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
+import { useTwoPanes } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons.ts";
@@ -10,6 +11,7 @@ import type { Review } from "./use-review.ts";
 export function ReviewBar({ review }: { review: Review }) {
   const { t } = useLanguage();
   const counts = useCounts();
+  const beside = useTwoPanes();
   const { open, left, words, problem, previous, next, toggle, finishGroup } = review;
   if (!open) return null;
   const { reviewed } = open;
@@ -38,9 +40,11 @@ export function ReviewBar({ review }: { review: Review }) {
         >
           <ChevronRightIcon />
         </IconButton>
-        <p className="grow pl-2 whitespace-nowrap text-muted-foreground tabular-nums">
-          {left === 0 ? words.left : counts.leftHere(left)}
-        </p>
+        {beside ? null : (
+          <p className="grow pl-2 whitespace-nowrap text-muted-foreground tabular-nums">
+            {left === 0 ? words.left : counts.leftHere(left)}
+          </p>
+        )}
         <div className="ml-auto flex gap-2 max-wide:w-full max-wide:flex-wrap max-wide:*:grow">
           <Button variant={reviewed || marksGroup ? "outline" : "default"} onClick={toggle}>
             {t(reviewed ? "changes.unmark" : "changes.mark")}

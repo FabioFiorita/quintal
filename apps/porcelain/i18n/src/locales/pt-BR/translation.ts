@@ -126,7 +126,7 @@ export default {
   "changes.group.failed":
     "Os arquivos não foram agrupados. Veja se o Claude Code ou o Codex está conectado na sua máquina e tente de novo.",
   "changes.group.first": "Leia primeiro",
-  "changes.group.mark": "Marcar grupo como revisado",
+  "changes.group.mark": "Marcar grupo",
   "changes.group.other": "Outras mudanças",
   "changes.group.other.body": "Nenhum grupo explica estes arquivos.",
   "changes.group.others": "Mais {{number}} arquivos alterados",
@@ -555,7 +555,7 @@ export default {
   "review.files.done": "{{done}} de {{files}}",
   "review.filter": "Filtrar",
   "review.next": "Abrir a próxima revisão",
-  "review.progress.files": "{{done}} de {{files}} revisados",
+  "review.progress.files": "Revisados: {{done}} de {{files}}",
   "review.progress.many": "{{done}} de {{total}} mudanças revisadas",
   "review.progress.one": "{{done}} de 1 mudança revisada",
   "sample.explains": "Um segundo toque diz por que nada aconteceu",

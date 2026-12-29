@@ -309,7 +309,7 @@ test("commits after an approval ask for a new one, and an older page can't give 
   await bar.getByRole("button", { name: "Approve change again" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Approve change" }).click();
-  await dialog.getByText("That didn't work.").waitFor();
+  await dialog.getByText("Your machine isn't answering").waitFor();
   await bar.getByText("New commits since you approved").waitFor();
   await dialog.getByRole("button", { name: "Try again" }).click();
   await bar.getByText("T3 Code got it.").waitFor();
