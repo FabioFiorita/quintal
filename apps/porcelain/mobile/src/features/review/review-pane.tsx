@@ -1,4 +1,5 @@
 import type { ChangeScope, TopicDetail } from "@porcelain/contracts";
+import { useApproval } from "@porcelain/client";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
 import { Note, Quiet, Revealed, Scroll } from "../../ui/index.ts";
@@ -9,6 +10,7 @@ import { WholeChange } from "../changes/whole-change.tsx";
 import { ClaimsBar } from "../claims/claims-bar.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
+import { ApprovalBar, hasApprovalBar } from "./approval-bar.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { Progress, ReviewHeader } from "./review-header.tsx";
 import { Surprises } from "./surprises.tsx";
@@ -17,6 +19,7 @@ import { Story } from "./story.tsx";
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { target } = usePlace();
+  const approval = useApproval(useLanguage(), detail);
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
   const review = useReview(scope);
   const { find } = review;
@@ -56,7 +59,8 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           )}
         </Loaded>
       </Scroll>
-      <ClaimsBar detail={detail} />
+      <ClaimsBar detail={detail} last={!hasApprovalBar(approval)} />
+      <ApprovalBar detail={detail} approval={approval} />
     </>
   );
 }

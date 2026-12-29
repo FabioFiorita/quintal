@@ -54,14 +54,13 @@ export function ApprovalBar({ detail }: { detail: TopicDetail }) {
   );
 }
 
-function State({ approval: { state, sha, reviewed } }: { approval: Approval }) {
+function State({ approval: { state, words, sha } }: { approval: Approval }) {
   const { t } = useLanguage();
   if (state === "open") {
-    return <p className="min-w-0 flex-auto font-medium tabular-nums">{reviewed}</p>;
+    return <p className="min-w-0 flex-auto font-medium tabular-nums">{words}</p>;
   }
   const isApproved = state === "approved";
   const Icon = isApproved ? CheckIcon : CircleAlertIcon;
-  const words = { approved: "approved", moved: "changed", undelivered: "undelivered" } as const;
   return (
     <p role="status" className="flex min-w-0 flex-auto items-center gap-2 font-medium">
       <Icon
@@ -69,7 +68,7 @@ function State({ approval: { state, sha, reviewed } }: { approval: Approval }) {
         className={`size-4 shrink-0 ${isApproved ? "text-celadon-ink" : "text-amber-ink"}`}
       />
       <span>
-        {t(`approve.${words[state]}`)}{" "}
+        {words}{" "}
         <span className="text-xs font-normal whitespace-nowrap text-muted-foreground">
           {t("approve.at", { sha: sha ?? "" })}
         </span>

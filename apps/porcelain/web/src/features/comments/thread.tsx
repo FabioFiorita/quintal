@@ -1,4 +1,10 @@
-import { agentCalled, useSettleComment, useTopic, useDelivery } from "@porcelain/client";
+import {
+  agentCalled,
+  approvalWords,
+  useSettleComment,
+  useTopic,
+  useDelivery,
+} from "@porcelain/client";
 import { type Comment, isSettled, notReceived } from "@porcelain/contracts";
 import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
 import {
@@ -25,7 +31,7 @@ import { useSeen } from "./use-seen.ts";
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
   const { t } = useLanguage();
   const { place } = usePlace();
-  const { messages, approves } = comment;
+  const { messages } = comment;
   const done = isSettled(comment);
   const [folded, setFolded] = useState(done);
   const words = messages.at(-1)?.body ?? "";
@@ -41,9 +47,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
     <section
       ref={place.comment === comment.id ? center : undefined}
       aria-label={
-        approves
-          ? t("approve.said", { sha: approves.slice(0, 9) })
-          : t("comment.thread", { words: messages[0]?.body ?? "" })
+        approvalWords(t, comment) ?? t("comment.thread", { words: messages[0]?.body ?? "" })
       }
     >
       {done ? (
@@ -71,7 +75,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
 }
 
 export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswers?: boolean }) {
-  const { messages, approves } = comment;
+  const { messages } = comment;
   const latest = useSeen(comment);
   const { t } = useLanguage();
   const dates = useDates();
@@ -82,8 +86,7 @@ export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswe
       {messages.map(({ by, body, writtenAt }, index) => {
         if (onlyAnswers && index === 0) return null;
         const isAgent = by === "agent";
-        const said =
-          approves && index === 0 ? t("approve.said", { sha: approves.slice(0, 9) }) : body;
+        const said = (index === 0 && approvalWords(t, comment)) || body;
         return (
           <Message key={writtenAt} ref={index === messages.length - 1 ? latest : undefined}>
             <MessageContent className="gap-1">
