@@ -3151,6 +3151,9 @@ importers:
       oxc-parser:
         specifier: 'catalog:'
         version: 0.162.0
+      playwright:
+        specifier: 'catalog:'
+        version: 1.66.1
       semver:
         specifier: 'catalog:'
         version: 7.8.6
