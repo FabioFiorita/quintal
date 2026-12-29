@@ -14,6 +14,7 @@ export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const mediaSides = ["before", "after"] as const;
 export type MediaSide = (typeof mediaSides)[number];
 export const lineSides = ["before", "after"] as const;
+export const readMoments = ["mark", "comment"] as const;
 export const commentWriters = ["person", "agent"] as const;
 export const fileStatuses = ["added", "modified", "deleted", "renamed", "untracked"] as const;
 export const supportKinds = ["tests", "docs", "agents", "setup", "generated"] as const;

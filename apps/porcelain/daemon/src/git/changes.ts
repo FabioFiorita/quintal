@@ -8,7 +8,7 @@ import {
 } from "@porcelain/contracts";
 import { filesIn } from "@porcelain/contracts/rules";
 import { DaemonError } from "../errors.ts";
-import { bytesAt, bytesIn, fingerprintOnDisk, isBinary } from "./files.ts";
+import { bytesAt, bytesIn, fingerprintOnDisk, isBinary, textNamedBy, textStored } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
 import { onlyImportsMoved, wholeFiles } from "./moves.ts";
 import { checkedPath } from "./paths.ts";
@@ -178,6 +178,12 @@ const summaryOf = (
     ...paths,
   ]);
 
+async function blobNow(range: ChangeRange, path: string, { after }: Blobs) {
+  return notStored.test(after) ? fingerprintOnDisk(range.workspace.root, path) : after;
+}
+
+const fingerprintOf = (before: string, now: string) => `${before.slice(0, 16)}-${now.slice(0, 32)}`;
+
 export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
   const [raw, counts, untracked] = await Promise.all([
     summaryOf(range, "--raw"),
@@ -190,37 +196,48 @@ export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
   const files = await Promise.all(
     [...joinChanges(raw, counts), ...untracked].map(async (file) => {
       const { path, status } = file;
-      const { before, after, plain } = blobs.get(path) ?? unstored;
-      const now = notStored.test(after)
-        ? await fingerprintOnDisk(range.workspace.root, path)
-        : after;
+      const found = blobs.get(path) ?? unstored;
+      const { before, plain } = found;
+      const now = await blobNow(range, path, found);
       const kind = supportKind(path);
       const isSame = status === "renamed" && plain && before === now;
       const moved = isSame ? "same" : (plain && onlyImports.get(path)) || null;
       return {
         ...file,
         reviewed: false,
+        returned: false,
         moved,
         supportKind: kind,
         supporting: kind !== null,
-        fingerprint: `${before.slice(0, 16)}-${now.slice(0, 32)}`,
+        fingerprint: fingerprintOf(before, now),
       };
     }),
   );
   return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
-async function changedFile(range: ChangeRange, path: string): Promise<FileChange | undefined> {
+interface Fingerprinted {
+  file: FileChange;
+  fingerprint: string;
+}
+
+async function changedFile(range: ChangeRange, path: string): Promise<Fingerprinted | undefined> {
+  const named = async (file: FileChange, blobs: Blobs) => ({
+    file,
+    fingerprint: fingerprintOf(blobs.before, await blobNow(range, path, blobs)),
+  });
   const statusIn = async (paths: readonly string[]) =>
-    parseStatuses(await summaryOf(range, "--name-status", paths)).find(
-      (file) => file.path === path,
-    );
+    parseStatuses(await summaryOf(range, "--raw", paths)).find((file) => file.path === path);
   const alone = await statusIn([checkedPath(path)]);
-  if (!alone) return (await untrackedFiles(range.workspace, path))[0];
-  const { oldPath, status } = (alone.status === "added" && (await statusIn([]))) || alone;
+  if (!alone) {
+    const [untracked] = await untrackedFiles(range.workspace, path);
+    return untracked && named(untracked, unstored);
+  }
+  const found = (alone.status === "added" && (await statusIn([]))) || alone;
+  const { oldPath, status } = found;
   const paths = oldPath === null ? [path] : [oldPath, path];
   const counts = parseCounts(await summaryOf(range, "--numstat", paths)).get(path);
-  return { path, oldPath, status, ...(counts ?? noLines) };
+  return named({ path, oldPath, status, ...(counts ?? noLines) }, found);
 }
 
 function patchOf(range: ChangeRange, { path, oldPath, status }: FileChange) {
@@ -233,17 +250,49 @@ function patchOf(range: ChangeRange, { path, oldPath, status }: FileChange) {
   return git(root, ["diff", ...diffOptions, ...endsOf(range), "--", ...paths]);
 }
 
-export async function fileDiff(range: ChangeRange, path: string): Promise<FileDiff> {
-  const file = await changedFile(range, path);
-  if (!file) throw new DaemonError("not_found");
+export interface ReadBefore {
+  from: NonNullable<FileDiff["since"]>["from"];
+  fingerprint: string;
+}
+
+async function changedSince(
+  { workspace: { root, commit } }: ChangeRange,
+  { file: { path, status }, fingerprint }: Fingerprinted,
+  read: ReadBefore | undefined,
+): Promise<FileDiff["since"]> {
+  const id = read && textNamedBy(read.fingerprint);
+  const sameBase = read?.fingerprint.split("-")[0] === fingerprint.split("-")[0];
+  if (!read || id === undefined || !sameBase || status === "deleted") return null;
+  try {
+    const before = await textStored(root, id);
+    if (before === undefined) return null;
+    const now = commit === null ? ["--", path] : [`${commit}:${path}`, "--"];
+    const patch = await git(root, ["diff", ...diffOptions, id, ...now]);
+    return patch.length > patchLimit ? null : { from: read.from, patch, before };
+  } catch (error) {
+    if (error instanceof DaemonError) return null;
+    throw error;
+  }
+}
+
+export async function fileDiff(
+  range: ChangeRange,
+  path: string,
+  readBefore: (found: Fingerprinted) => ReadBefore | undefined = () => undefined,
+): Promise<FileDiff> {
+  const found = await changedFile(range, path);
+  if (!found) throw new DaemonError("not_found");
+  const { file } = found;
   const { workspace, baseSha } = range;
   const isNew = file.status === "added" || file.status === "untracked";
-  if (file.binary) return { file, patch: "", before: null, after: null, tooLarge: false };
+  const nothing = { file, patch: "", before: null, after: null, since: null };
+  if (file.binary) return { ...nothing, tooLarge: false };
   try {
-    const [patch, before, after] = await Promise.all([
+    const [patch, before, after, since] = await Promise.all([
       patchOf(range, file),
       isNew ? null : bytesAt(workspace.root, baseSha, file.oldPath ?? path),
       file.status === "deleted" ? null : bytesIn(workspace, path),
+      changedSince(range, found, readBefore(found)),
     ]);
     const tooLarge = patch.length > patchLimit;
     return {
@@ -252,10 +301,11 @@ export async function fileDiff(range: ChangeRange, path: string): Promise<FileDi
       before: before && before.toString("utf8"),
       after: after && after.toString("utf8"),
       tooLarge,
+      since: tooLarge ? null : since,
     };
   } catch (error) {
     if (!(error instanceof DaemonError) || error.code !== "file_too_large") throw error;
-    return { file, patch: "", before: null, after: null, tooLarge: true };
+    return { ...nothing, tooLarge: true };
   }
 }
 

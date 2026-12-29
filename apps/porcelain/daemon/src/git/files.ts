@@ -36,6 +36,40 @@ export async function fingerprintOnDisk(root: string, path: string) {
   }
 }
 
+const nowIn = /^[0-9a-f]{16}-(?!0+$)([0-9a-f]{32})$/;
+
+export const textNamedBy = (fingerprint: string) => nowIn.exec(fingerprint)?.[1];
+
+export async function keepTexts(
+  { root, commit }: Workspace,
+  files: readonly { path: string; fingerprint: string }[],
+) {
+  if (commit !== null) return;
+  try {
+    const listed = ["ls-files", "-z", "--modified", "--others", "--exclude-standard"];
+    const unstored = new Set(nulSeparated(await git(root, listed)));
+    const wanted = files.filter(
+      ({ path, fingerprint }) => unstored.has(path) && textNamedBy(fingerprint) !== undefined,
+    );
+    const onDisk = await Promise.all(
+      wanted.map(async ({ path }) => {
+        const file = await pathInside(root, path);
+        return (await lstat(file)).isFile() ? [file] : [];
+      }),
+    );
+    const paths = onDisk.flat();
+    if (paths.length > 0) await git(root, ["hash-object", "-w", "--no-filters", "--", ...paths]);
+  } catch (error) {
+    if (!(error instanceof DaemonError) && !isAbsent(error)) throw error;
+  }
+}
+
+export async function textStored(root: string, id: string) {
+  if (Number(await git(root, ["cat-file", "-s", id])) > textLimit) return undefined;
+  const bytes = await gitBytes(root, ["cat-file", "blob", id]);
+  return isBinary(bytes) ? undefined : bytes.toString("utf8");
+}
+
 export async function bytesAt(root: string, commit: string, path: string) {
   const entry = await git(root, ["ls-tree", "-l", "-z", commit, "--", checkedPath(path)]);
   const [, kind, blob = "", size] = /^\d+ (\w+) (\w+) +(\d+|-)\t/.exec(entry) ?? [];

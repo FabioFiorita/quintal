@@ -1,8 +1,8 @@
 import {
-  excerptOf,
   type Patched,
   type PlacedComment,
   placeComments,
+  targetOn,
   useComments,
 } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
@@ -43,7 +43,10 @@ export function useLineComments(
         {here.map(({ comment, target, changed, ...place }) => (
           <CommentThread key={comment.id} comment={comment}>
             {changed ? (
-              <QuotedLines target={target} title={t("comment.changed")} />
+              <QuotedLines
+                target={target}
+                title={t(target.earlier ? "comment.removed" : "comment.changed")}
+              />
             ) : place.startLine === place.endLine ? null : (
               <p className="text-xs text-muted-foreground">{lineWords(place)}</p>
             )}
@@ -51,16 +54,7 @@ export function useLineComments(
         ))}
         {lines ? (
           <Composer
-            about={{
-              target: {
-                on: "lines",
-                path: lines.side === "before" ? (oldPath ?? patched.path) : patched.path,
-                side: lines.side,
-                startLine: lines.startLine,
-                endLine: lines.endLine,
-                excerpt: excerptOf(patched[lines.side], lines),
-              },
-            }}
+            about={{ target: targetOn(patched, oldPath, lines) }}
             draft={`${topicId} ${patched.path}`}
             onClose={clear}
           >
