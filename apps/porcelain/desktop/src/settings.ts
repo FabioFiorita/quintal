@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { localDaemonModes } from "@porcelain/contracts";
+import { localDaemonModes, machineChoices } from "@porcelain/contracts";
 import { z } from "zod";
 
 const settingsSchema = z.object({
   mode: z.enum(localDaemonModes).catch("off"),
-  using: z.enum(["remote", "local"]).nullable().catch(null),
+  using: z.enum(machineChoices).nullable().catch(null),
 });
 type Settings = z.infer<typeof settingsSchema>;
 

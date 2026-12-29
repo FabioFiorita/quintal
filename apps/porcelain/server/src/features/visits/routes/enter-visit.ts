@@ -1,5 +1,5 @@
 import { createRoute } from "@hono/zod-openapi";
-import { redeemVisitSchema, visitSchema } from "@porcelain/contracts";
+import { oneUseCodeSchema, visitSchema } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { computerRoutes, errors } from "../../access/routes/shared.ts";
 
@@ -7,7 +7,7 @@ const enter = createRoute({
   method: "post",
   path: "/computer/visits",
   description: "Trades the code a browser brought for its visit. Works once.",
-  request: { body: jsonBody(redeemVisitSchema) },
+  request: { body: jsonBody(oneUseCodeSchema) },
   responses: {
     200: {
       description: "The visit to ask about on every request",

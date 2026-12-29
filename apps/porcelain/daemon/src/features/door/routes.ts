@@ -1,4 +1,4 @@
-import { doorName, enterSchema, mediaTicketSchema } from "@porcelain/contracts";
+import { doorName, mediaTicketSchema, oneUseCodeSchema } from "@porcelain/contracts";
 import { answerErrors } from "@quintal/api/server";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -161,7 +161,7 @@ export function createDoor() {
   app.use("/api/*", requireOwnPage);
   app.post("/api/visit", async (context) => {
     const { token, now, account } = context.env.daemon;
-    const { data } = enterSchema.safeParse(await context.req.json().catch(() => undefined));
+    const { data } = oneUseCodeSchema.safeParse(await context.req.json().catch(() => undefined));
     if (!data) throw new DaemonError("invalid_input");
     const { visitId } = await account.enter(data.code);
     const expiresAt = later(now(), visitHours);

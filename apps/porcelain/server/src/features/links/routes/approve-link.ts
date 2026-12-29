@@ -1,11 +1,11 @@
 import { createRoute } from "@hono/zod-openapi";
-import { redeemVisitSchema } from "@porcelain/contracts";
+import { oneUseCodeSchema } from "@porcelain/contracts";
 import { errors, personRoutes } from "../../access/routes/shared.ts";
 
 const approve = createRoute({
   method: "post",
   path: "/links/{code}/approve",
-  request: { params: redeemVisitSchema },
+  request: { params: oneUseCodeSchema },
   responses: {
     204: { description: "The computer is in the account" },
     ...errors(400, 401, 403, 404, 409, 429, 503),

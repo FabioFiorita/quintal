@@ -47,7 +47,7 @@ export const openedComputerSchema = z.object({
   address: z.url().describe("Works once, within a minute. The code is after the #."),
 });
 
-export const redeemVisitSchema = z.object({ code: secretSchema });
+export const oneUseCodeSchema = z.object({ code: secretSchema });
 
 export const visitSchema = z.object({ visitId: z.uuid() });
 

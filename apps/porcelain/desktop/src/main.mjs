@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
-import { desktopOrigin, localDaemonModes } from "@porcelain/contracts";
+import { desktopOrigin, localDaemonModes, machineChoices } from "@porcelain/contracts";
 import { webPage } from "@porcelain/daemon/web-page";
 import { app, BrowserWindow, ipcMain, Menu, protocol, safeStorage, session, shell } from "electron";
 import { z } from "zod";
@@ -172,7 +172,7 @@ async function start() {
   answerPage(ipcMain, "window-key", nothing, () => windowKey);
   answerPage(ipcMain, "connection", nothing, () => connection.read());
   answerPage(ipcMain, "connect", machineSchema, (machine) => connection.connect(machine));
-  answerPage(ipcMain, "use", z.enum(["remote", "local"]), (using) => connection.use(using));
+  answerPage(ipcMain, "use", z.enum(machineChoices), (using) => connection.use(using));
   answerPage(ipcMain, "disconnect", nothing, () => connection.disconnect());
   answerPage(ipcMain, "local-daemon", nothing, () => local.read());
   answerPage(ipcMain, "run-local-daemon", z.enum(localDaemonModes), async (mode) => {

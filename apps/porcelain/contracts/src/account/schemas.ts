@@ -15,8 +15,6 @@ export const accountLinkSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
-export const enterSchema = z.object({ code: z.string().regex(/^[\w-]{43}$/) });
-
 export const doorName = "porcelain-door";
 
 export type AccountLink = z.infer<typeof accountLinkSchema>;

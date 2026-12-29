@@ -1,4 +1,4 @@
-import type { LocalDaemonMode, localDaemonProblems } from "./values.pure.ts";
+import type { LocalDaemonMode, localDaemonProblems, MachineChoice } from "./values.pure.ts";
 
 export type LocalDaemonProblem = (typeof localDaemonProblems)[number];
 
@@ -9,8 +9,6 @@ export interface LocalDaemon {
   readonly problem?: LocalDaemonProblem;
   readonly detail?: string;
 }
-
-export type MachineChoice = "remote" | "local";
 
 export interface DesktopConnection {
   readonly using: MachineChoice | null;
