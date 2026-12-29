@@ -97,6 +97,8 @@ async function upsertTopic(args: readonly string[]) {
     why: text,
     now: text,
     asked: text,
+    after: text,
+    draft: { type: "boolean", default: false },
   });
   const daemon = connect();
   const slug = needed(values.slug, "--slug");
@@ -122,6 +124,8 @@ async function upsertTopic(args: readonly string[]) {
     title: values.title,
     summary: values.summary,
     story: storyFrom(values),
+    after: values.after === undefined ? undefined : (await daemon.topic(values.after)).id,
+    draft: values.draft,
     asked: values.asked === undefined ? undefined : readFileSync(values.asked, "utf8"),
     worktreePath: startsHere ? here : path(values.worktree),
     branch: values.branch,
@@ -372,7 +376,7 @@ export const commands: Readonly<Record<string, Command>> = {
   "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
   "topic upsert": {
     usage:
-      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--summary <notes for whoever groups the files>]",
+      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--after <slug of the review to read first>] [--draft, until an update without it] [--summary <notes for whoever groups the files>]",
     run: upsertTopic,
   },
   "explainer set": {

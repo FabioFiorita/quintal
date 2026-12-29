@@ -51,6 +51,8 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1 ? t("changes.left.one") : t("changes.left.many", { number: format(number) }),
     support: (kind: SupportKind | null, number: number) =>
       t(`support.${kind ?? "other"}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+    returned: (number: number) =>
+      number === 1 ? t("count.returned.one") : t("count.returned.many", { number: format(number) }),
     removedTests: (number: number) =>
       number === 1
         ? t("count.removedTests.one")

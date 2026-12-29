@@ -137,6 +137,14 @@ test("a handed-over topic knows its agent and its reason, and keeps both when an
     story: { why: "Slow", now: "Fast" },
     asked: "Make it fast.",
   });
+  const later = await run(
+    "topic upsert --project repo --slug later --title Later --after limit --draft",
+  );
+  expect(later).toMatchObject({ after: id, draft: true });
+  expect(await run("topic upsert --project repo --slug later")).toMatchObject({
+    after: id,
+    draft: false,
+  });
   expect((await update(" --codex-thread thread-1")).agentTarget).toEqual({
     kind: "codex",
     threadId: "thread-1",

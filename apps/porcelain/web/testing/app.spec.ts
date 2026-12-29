@@ -562,6 +562,15 @@ test("Git's proven moves are one row to tick, apart from fixes and each repeated
   await page.getByText("8 of 34 code files").waitFor();
 });
 
+test("a finished review opens the next ready one", async () => {
+  const { page } = await openPage("/start/settled");
+  await page.getByRole("button", { name: "Mark group reviewed" }).first().click();
+  const next = page.getByRole("link", { name: "Open next review" });
+  const address = await next.getAttribute("href");
+  await next.click();
+  await page.waitForURL(({ pathname }) => pathname === address);
+});
+
 test("the sidebar lists each topic once, and To review filters the same list", async () => {
   const { page } = await openPage("/start/review");
   const topics = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
@@ -672,4 +681,10 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
   await page.getByRole("button", { name: /^clock\.ts/ }).click();
   await proof.getByText("Atlantic/Azores").waitFor();
   expect(await whole.count()).toBe(0);
+
+  const cameBack = page.getByText("1 file changed after you reviewed it");
+  await cameBack.getByRole("button", { name: "overtime.ts" }).click();
+  await whole.waitFor();
+  await page.getByRole("button", { name: "Mark file reviewed" }).click();
+  await cameBack.waitFor({ state: "detached" });
 });

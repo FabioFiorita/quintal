@@ -370,6 +370,7 @@ export const groupInBackground = (context: DaemonContext, topicId: string) =>
   );
 
 export async function followCommits(context: DaemonContext, topicId: string) {
-  await lastKnownHead(context, topicId);
-  if (context.store.madeGroups.find(topicId, onlyOne)) groupInBackground(context, topicId);
+  const { draft } = await lastKnownHead(context, topicId);
+  if (!draft && context.store.madeGroups.find(topicId, onlyOne))
+    groupInBackground(context, topicId);
 }
