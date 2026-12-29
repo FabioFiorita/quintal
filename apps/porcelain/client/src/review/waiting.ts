@@ -13,7 +13,7 @@ export const waitsForReview = (topic: ListedTopic) =>
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
-export const hasNews = ({ news }: ListedTopic) =>
+const hasNews = ({ news }: ListedTopic) =>
   news.asked.length + news.answered.length + news.failed.length > 0;
 
 export function newsMarks(

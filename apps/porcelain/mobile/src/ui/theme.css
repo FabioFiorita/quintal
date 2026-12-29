@@ -14,7 +14,7 @@
       --selected: #161b1d;
       --muted: #f1f3f3;
       --muted-foreground: #556468;
-      --destructive: #e7000b;
+      --destructive: #dc000b;
       --border: #e3e7e8;
       --input: #e3e7e8;
       --pick: rgb(9 11 12 / 0.09);
@@ -105,7 +105,7 @@
 }
 
 @theme {
-  --font-sans: "System";
+  --font-sans: "Geist";
   --font-heading: "Geist";
   --font-mono: "JetBrains Mono";
 }

@@ -56,7 +56,7 @@ function Shell() {
     <SidebarProvider
       open={docked}
       onOpenChange={() => (fits ? toggle() : undefined)}
-      className={`h-dvh min-h-0 overflow-hidden text-sm ${fits ? "railed" : ""} ${docked ? "" : "undocked"}`}
+      className={`h-dvh min-h-0 overflow-hidden text-sm ${fits ? "[--after-lights:36px] [--rail:48px]" : "[--after-lights:84px]"} ${docked ? "" : "undocked"}`}
     >
       <Jump>
         {fits ? <Rail /> : null}
