@@ -24,6 +24,18 @@ const rejected = {
   ],
   "mobile/src/features/design.ts": ['import "@expo/ui";', "src/ui"],
   "mobile/src/features/styles.ts": ['export { StyleSheet } from "react-native";', "src/ui"],
+  "mobile/src/ui/words.tsx": [
+    'import { Text } from "react-native";',
+    "Every phone app writes words with Text",
+  ],
+  "mobile/src/ui/spinning.tsx": [
+    'import { ActivityIndicator } from "react-native";',
+    "waits with Loading",
+  ],
+  "mobile/src/ui/glyph.tsx": [
+    'import { Check } from "lucide-react-native";',
+    "Draw an icon with Icon",
+  ],
   "mobile/src/ui/list-screen.tsx": [
     'import { KeyboardStickyView } from "react-native-keyboard-controller";',
     "packages/ui/src/mobile/keyboard-screen.tsx",
