@@ -682,6 +682,7 @@ export default {
   "theme.dark": "Escuro",
   "theme.light": "Claro",
   "theme.system": "Igual ao do aparelho",
+  "topic.openPullRequest": "Abrir pull request",
   "topic.resize": "Largura da página",
   "unreachable.body":
     "Veja se ela está ligada, se o Porcelain está rodando e se o Tailscale está conectado.",

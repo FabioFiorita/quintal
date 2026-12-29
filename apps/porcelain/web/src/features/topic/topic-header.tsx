@@ -1,9 +1,10 @@
-import { isArchived } from "@porcelain/client";
+import { isArchived, topicTitle } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { ArchiveButton } from "@/features/archive-button.tsx";
 import { LiveNote } from "@/features/live-note.tsx";
+import { PullRequestLink } from "@/features/pull-request-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
-import { ChevronRightIcon, GitBranchIcon, GitPullRequestIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon, GitBranchIcon } from "@/ui/icons.ts";
 import { PullButton } from "./pull-button.tsx";
 
 export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetail }) {
@@ -18,7 +19,7 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
         <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-edge" />
       </p>
       <h1 className="truncate text-base font-semibold" title={topic.title}>
-        {topic.title}
+        {topicTitle(topic)}
       </h1>
       <div className="hidden shrink-0 grow items-center gap-3 pl-2 text-muted-foreground wide:flex">
         {topic.branch ? (
@@ -27,18 +28,7 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
             <span className="max-w-64 truncate font-mono text-xs">{topic.branch}</span>
           </span>
         ) : null}
-        {topic.prNumber && topic.prUrl ? (
-          <a
-            href={topic.prUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={topic.prTitle ?? undefined}
-            className="flex shrink-0 items-center gap-1 rounded-sm hover:text-foreground hover:underline"
-          >
-            <GitPullRequestIcon aria-hidden="true" className="size-3.5" />
-            <span className="font-mono text-xs">#{topic.prNumber}</span>
-          </a>
-        ) : null}
+        <PullRequestLink topic={topic} className="h-7 border border-edge bg-raised px-2" />
       </div>
       <span className="flex-1 wide:hidden" />
       <LiveNote />

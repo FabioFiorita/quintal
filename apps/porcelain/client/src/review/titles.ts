@@ -1,7 +1,19 @@
 const opening = /^(?:\[([^\]]{1,30})\]|([^:]{1,30}):)\s+(?=\S)/;
 
-export function distinctTitles(topics: readonly { readonly id: string; readonly title: string }[]) {
-  const parts = topics.map(({ id, title }) => {
+interface Titled {
+  readonly title: string;
+  readonly prNumber: number | null;
+}
+
+export function topicTitle({ title, prNumber }: Titled) {
+  const repeated = ` (#${prNumber})`;
+  return title.endsWith(repeated) ? title.slice(0, -repeated.length) : title;
+}
+
+export function distinctTitles(topics: readonly (Titled & { readonly id: string })[]) {
+  const parts = topics.map((topic) => {
+    const { id } = topic;
+    const title = topicTitle(topic);
     const [start = "", inBrackets, beforeColon] = opening.exec(title) ?? [];
     return { id, title, start, shared: inBrackets ?? beforeColon ?? "" };
   });

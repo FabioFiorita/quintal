@@ -670,7 +670,9 @@ test("an agent's question shows in the sidebar until one press answers it", asyn
 
 test("the sidebar lists each topic once, and To review filters the same list", async () => {
   const { page } = await openPage("/start/review");
-  const topics = page.getByRole("navigation", { name: "Topics" }).getByRole("link");
+  const list = page.getByRole("navigation", { name: "Topics" });
+  const pullRequests = list.getByRole("link", { name: /^Open pull request/ });
+  const topics = list.locator("a:not([target])");
   const filter = page.getByRole("button", { name: /^To review/ });
   const shown = async () => (await topics.allInnerTexts()).map((text) => text.split("\n")[0]);
   const [current, waiting] = ["Keep the seat while a payment retries", "A scale bar on every page"];
@@ -682,6 +684,7 @@ test("the sidebar lists each topic once, and To review filters the same list", a
   await filter.click();
   await settled.waitFor({ state: "detached" });
   expect(await shown()).toEqual([current, waiting]);
+  expect(await pullRequests.first().getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
   await page.reload();
   await topics.first().waitFor();
   expect(await shown()).toEqual([current, waiting]);

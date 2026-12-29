@@ -198,15 +198,15 @@ test("proven moves and each repeated edit get their own row, wherever the agent 
   ]);
 });
 
-test("titles drop the start they share, and only that", () => {
+test("titles drop the start they share and their own number, and only that", () => {
   const titles = distinctTitles([
-    { id: "1", title: "Seats: keep them" },
-    { id: "2", title: "Seats: free them" },
-    { id: "3", title: "Maps: a scale bar" },
+    { id: "1", title: "Seats: keep them (#12)", prNumber: 12 },
+    { id: "2", title: "Seats: free them (#12)", prNumber: 13 },
+    { id: "3", title: "Maps: a scale bar", prNumber: null },
   ]);
   expect([...titles.values()]).toEqual([
     { shared: "Seats", own: "keep them" },
-    { shared: "Seats", own: "free them" },
+    { shared: "Seats", own: "free them (#12)" },
     { shared: "", own: "Maps: a scale bar" },
   ]);
 });

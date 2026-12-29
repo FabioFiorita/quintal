@@ -1,10 +1,10 @@
 import { isArchived, newsMarks, topicMark, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { Badge } from "@quintal/ui/shadcn/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@quintal/ui/shadcn/tooltip";
 import { Link, useParams } from "@tanstack/react-router";
 import { ArchiveButton } from "@/features/archive-button.tsx";
 import { useCounts } from "@/features/counts.ts";
+import { PullRequestLink } from "@/features/pull-request-link.tsx";
 import { useLanguage } from "@/language.tsx";
 import { CircleAlertIcon, MessageIcon } from "@/ui/icons.ts";
 import { StatusMark } from "@/ui/status-mark.tsx";
@@ -26,7 +26,7 @@ export function TopicRow({
 }) {
   const { t } = useLanguage();
   const { topicId } = useParams({ strict: false });
-  const { id, title, prNumber, merged, draft } = topic;
+  const { id, title, prNumber, branch, merged, draft } = topic;
   const justArchived = offersUndo === true && isArchived(topic);
   const open = topicId === id;
   const state = useTopicState(topic);
@@ -45,52 +45,45 @@ export function TopicRow({
         : [];
   return (
     <div className={`group/row relative rounded-md transition-colors ${look}`}>
-      <Tooltip delay={600}>
-        <TooltipTrigger
-          render={
-            <Link
-              to="/topics/$topicId/review"
-              params={{ topicId: id }}
-              aria-current={open ? "page" : undefined}
-              onClick={onOpen}
-              className="flex items-start gap-2 rounded-md px-2 py-1.5 leading-5 max-wide:py-3"
-            >
-              <TopicMark topic={topic} />
-              <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">
-                {shared ? (
-                  <span className="font-normal text-muted-foreground">
-                    {shared.length > mostShared ? `${shared.slice(0, mostShared)}…` : shared}{" "}
-                  </span>
-                ) : null}
-                {own}
-              </span>
-              {state ? <span className="sr-only">{state}</span> : null}
-              <span
-                className={`min-w-7 shrink-0 text-right font-mono text-xs leading-5 font-normal text-muted-foreground hover-none:pr-8 hover-ready:group-focus-within/row:invisible hover-ready:group-hover/row:invisible ${justArchived ? "invisible" : ""}`}
-              >
-                {prNumber ? `#${prNumber}` : null}
-              </span>
-            </Link>
-          }
+      <Link
+        to="/topics/$topicId/review"
+        params={{ topicId: id }}
+        title={title}
+        aria-current={open ? "page" : undefined}
+        onClick={onOpen}
+        className="flex items-start gap-2 rounded-md px-2 pt-1.5 leading-5 after:absolute after:inset-0 max-wide:pt-3"
+      >
+        <TopicMark topic={topic} />
+        <span className="line-clamp-2 min-w-0 flex-1 wrap-anywhere">
+          {shared ? (
+            <span className="font-normal text-muted-foreground">
+              {shared.length > mostShared ? `${shared.slice(0, mostShared)}…` : shared}{" "}
+            </span>
+          ) : null}
+          {own}
+        </span>
+      </Link>
+      <div className="flex min-h-8 items-center gap-2 pr-0.5 pl-7 text-xs font-normal text-muted-foreground max-wide:min-h-11">
+        {prNumber ? (
+          <PullRequestLink topic={topic} className="relative h-6 px-1 max-wide:h-9" />
+        ) : branch ? (
+          <span className="truncate pl-1 font-mono">{branch}</span>
+        ) : null}
+        {state ? <span className="truncate">{state}</span> : null}
+        {marks.map((mark) => (
+          <Badge key={mark} variant="outline" className="rounded-md font-normal">
+            {t(mark)}
+          </Badge>
+        ))}
+        <ArchiveButton
+          topic={topic}
+          words={justArchived ? "archive.undo" : undefined}
+          onArchive={onArchive}
+          className="relative ml-auto size-7 hover-none:size-9 hover-ready:opacity-0 hover-ready:group-focus-within/row:opacity-100 hover-ready:group-hover/row:opacity-100"
         />
-        <TooltipContent side="right" sideOffset={8} className="flex-col items-start gap-0.5 py-2">
-          <span className="font-medium text-pretty">{title}</span>
-          {state ? <span className="opacity-70">{state}</span> : null}
-        </TooltipContent>
-      </Tooltip>
-      <ArchiveButton
-        topic={topic}
-        words={justArchived ? "archive.undo" : undefined}
-        onArchive={onArchive}
-        className="absolute top-0.5 right-0.5 size-7 hover-none:size-9 hover-ready:opacity-0 hover-ready:group-focus-within/row:opacity-100 hover-ready:group-hover/row:opacity-100"
-      />
-      {marks.length > 0 || news.length > 0 ? (
-        <p className="flex flex-wrap gap-1.5 pr-2 pb-2 pl-8">
-          {marks.map((mark) => (
-            <Badge key={mark} variant="outline" className="rounded-md font-normal">
-              {t(mark)}
-            </Badge>
-          ))}
+      </div>
+      {news.length > 0 ? (
+        <p className="relative flex w-fit flex-wrap gap-1.5 pr-2 pb-2 pl-8">
           {news.map(({ kind, first, words }) => (
             <Badge
               key={kind}

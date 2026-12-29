@@ -671,6 +671,7 @@ export default {
   "theme.dark": "Dark",
   "theme.light": "Light",
   "theme.system": "Same as device",
+  "topic.openPullRequest": "Open pull request",
   "topic.resize": "Width of the page",
   "unreachable.body":
     "Check that it's on, that Porcelain is running and that Tailscale is connected.",
