@@ -1,15 +1,13 @@
 import {
-  diffLooks,
   type Patched,
   patchedFile,
-  patchedSince,
+  type Since,
   sinceWords,
   useDiffTokens,
   useFileDiff,
 } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
-import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { useTwoPanes } from "@/features/topic/panes.ts";
@@ -48,20 +46,7 @@ export function LayoutChoice() {
   );
 }
 
-type Look = (typeof diffLooks)[number];
-
-export function useSince(scope: ChangeScope, path: string, startsWhole: boolean) {
-  const { topicId, place } = usePlace();
-  const [chosen, choose] = useState<{ at: string; look: Look }>();
-  const { data } = useFileDiff(topicId, scope, path, place.comment);
-  const since = data && patchedSince(path, data);
-  if (!since) return undefined;
-  const at = `${path} ${place.comment}`;
-  const look = chosen?.at === at ? chosen.look : startsWhole ? "whole" : "since";
-  return { ...since, look, onLook: (next: Look) => choose({ at, look: next }) };
-}
-
-export function SinceChoice({ from, look, onLook }: NonNullable<ReturnType<typeof useSince>>) {
+export function SinceChoice({ from, look, onLook }: Since) {
   const { t } = useLanguage();
   return (
     <div className="flex shrink-0 border-b bg-sunk px-4 py-1.5">

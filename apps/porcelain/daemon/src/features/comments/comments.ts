@@ -1,10 +1,12 @@
 import { randomUUID } from "node:crypto";
 import {
+  asksPerson,
   commentWaitsToBeSent,
   hasArrived,
   isApproval,
   notReceived,
   type AddComment,
+  type AskReviewer,
   type ChangeComment,
   type Comment,
   type CommentMessage,
@@ -83,24 +85,43 @@ export function standingComments({ store }: Pick<DaemonContext, "store">, topicI
 export function keepComment(
   { store, now }: DaemonContext,
   { id: topicId, headSha }: Topic,
-  { target, body, approves, fingerprint }: AddComment & Pick<Comment, "approves" | "fingerprint">,
+  {
+    body,
+    ...about
+  }: AddComment & Pick<Comment, "approves" | "fingerprint" | "choices" | "recommended">,
+  by: CommentMessage["by"] = "person",
 ): Comment {
   const at = now();
   const comment: Comment = {
+    ...about,
     id: randomUUID().slice(0, 8),
     topicId,
-    target,
     headSha,
-    fingerprint,
-    messages: [{ by: "person", body, writtenAt: at }],
+    messages: [{ by, body, writtenAt: at }],
     done: false,
-    approves,
     createdAt: at,
   };
   store.changeTopic(topicId, () =>
     store.comments.save(topicId, comment.id, Date.parse(at), comment),
   );
   return comment;
+}
+
+export async function askReviewer(
+  context: DaemonContext,
+  topicId: string,
+  { question, choices, recommended }: AskReviewer,
+) {
+  const topic = await refreshHead(context, topicId);
+  const asked = { target: { on: "topic" as const }, body: question, choices, recommended };
+  context.store.changeTopic(topicId, () => ({ archivedAt: null }));
+  return keepComment(context, topic, asked, "agent");
+}
+
+export function withdrawQuestion(context: DaemonContext, topicId: string, commentId: string) {
+  const comment = context.store.comments.find(topicId, commentId);
+  if (!comment || !asksPerson(comment)) throw new DaemonError("not_found");
+  removeComment(context, topicId, commentId);
 }
 
 export async function addComment(
@@ -202,7 +223,10 @@ export function commentNews(
       .map(({ createdAt }) => createdAt),
   );
   return {
-    answered: comments.filter(({ unseen }) => unseen).map(({ id }) => id),
+    asked: comments.filter(asksPerson).map(({ id }) => id),
+    answered: comments
+      .filter((comment) => comment.unseen && !asksPerson(comment))
+      .map(({ id }) => id),
     failed: waiting
       .filter(({ messages }) => failures.has(messages.at(-1)?.sentAt ?? ""))
       .map(({ id }) => id),

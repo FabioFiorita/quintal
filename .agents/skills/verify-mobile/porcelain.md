@@ -39,6 +39,8 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Approve**: `topic_repeats`. Approve change opens a sheet with what is unread and what goes along. The first try isn't
   delivered, so the bar offers Try again. `topic_approved` opens the agent's answer from the bar, and
   `topic_approved_earlier` asks for a new approval after new commits.
+- **Changed again**: `proof_changed_again`. The file opens on Since your review with only what is new, and Whole change is
+  beside it. Open the answer, then its file: the first choice says Since your comment.
 - **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its card for eight seconds. The box at the top of
   a review does the same, and an archived review says so with Bring back. Mark the last file of the merged one and go
   back: it leaves the list by itself after a few seconds, but never while it's open.

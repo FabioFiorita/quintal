@@ -80,6 +80,9 @@ its history, and every Git action except Pull, are for the person's own agent.
 - **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
   until the person marks it done. Send keeps the comment and delivers that one at once, and what
   each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
+- **An agent's question is a comment that the agent starts**, with two to four answers to press and the one it
+  recommends. The answer goes back the way a comment does. Its mark in the sidebar stays until the person answers or the
+  agent runs `questions withdraw`, because seeing a question isn't answering it.
 - **A new answer shows in its topic's row** in the sidebar, or on the phone's Home card, whichever review is open, and
   opens at that comment. The daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it
   clears on every device once the answer is on a screen somebody is looking at. A comment whose delivery failed shows

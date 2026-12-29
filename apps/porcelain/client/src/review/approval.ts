@@ -1,4 +1,5 @@
 import {
+  asksPerson,
   type Comment,
   commentWaitsToBeSent,
   hasArrived,
@@ -39,6 +40,7 @@ export function useApproval(
         : "moved";
   const left = changes ? reviewSet(changes.files).left : 0;
   const answers = comments.filter(({ unseen }) => unseen).length;
+  const asked = comments.filter(asksPerson).length;
   const waiting = claimsToRead(claims).waiting;
   const unsent = {
     comments: comments.filter((one) => !isApproval(one) && commentWaitsToBeSent(one)).length,
@@ -55,6 +57,7 @@ export function useApproval(
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),
       ...(waiting > 0 ? [counts.claimsWithoutAnswer(waiting)] : []),
+      ...(asked > 0 ? [counts.comments("asked", asked)] : []),
       ...(answers > 0 ? [counts.comments("new", answers)] : []),
     ],
     goesWithIt: (["comments", "decisions"] as const).flatMap((kind) =>

@@ -5,6 +5,7 @@ import {
   fileWords,
   stepsAround,
   surpriseAt,
+  useSince,
 } from "@porcelain/client";
 import {
   type ChangedFile,
@@ -32,7 +33,7 @@ import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from 
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
-import { FileDiff, LayoutChoice, SinceChoice, useSince } from "./file-diff.tsx";
+import { FileDiff, LayoutChoice, SinceChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
@@ -203,11 +204,14 @@ function OpenFile({
 }) {
   const { t } = useLanguage();
   const [writtenOn, writeOn] = useState<string>();
-  const { place } = usePlace();
+  const { topicId, place } = usePlace();
   const { scope, openGroup, byChange } = review;
   const surprise = surpriseAt(changes, { ...place, path: file.path });
   const cited = citedAt(place, surprise);
-  const since = useSince(scope, file.path, cited !== undefined);
+  const since = useSince(
+    { topicId, scope, path: file.path, comment: place.comment },
+    cited !== undefined,
+  );
   const isSince = since?.look === "since";
   const group = changes.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);

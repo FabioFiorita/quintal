@@ -5,6 +5,7 @@ import {
   accountLinkSchema,
   addClaimsSchema,
   addEvidenceSchema,
+  askReviewerSchema,
   changeScopes,
   changesSchema,
   claimsSchema,
@@ -324,6 +325,32 @@ async function replyToComment(args: readonly string[]) {
   return daemon.call(commentSchema, "POST", `/topics/${id}/comments/${comment}/reply`, body);
 }
 
+async function askReviewer(args: readonly string[]) {
+  const { values } = parsed(args, {
+    topic: text,
+    question: text,
+    answer: { type: "string", multiple: true, default: [] },
+    recommend: text,
+  });
+  const body = askReviewerSchema.parse({
+    question: values.question,
+    choices: values.answer,
+    recommended: values.recommend,
+  });
+  const daemon = connect();
+  const { id } = await topicHere(daemon, values.topic);
+  return daemon.call(commentSchema, "POST", `/topics/${id}/questions`, body);
+}
+
+async function withdrawQuestion(args: readonly string[]) {
+  const { values, positionals } = parsed(args, { topic: text });
+  const daemon = connect();
+  const { id } = await topicHere(daemon, values.topic);
+  const question = needed(positionals[0], "The question's id");
+  await daemon.call(z.unknown(), "DELETE", `/topics/${id}/questions/${question}`);
+  return { withdrawn: question };
+}
+
 function showToken() {
   const { url, token } = connect();
   return { token, url, connectUrl: connectUrl(url, token) };
@@ -406,6 +433,12 @@ export const commands: Readonly<Record<string, Command>> = {
     usage: "<commentId> [--topic <id|slug>] [--body <text>] [--done]",
     run: replyToComment,
   },
+  "questions ask": {
+    usage:
+      "--question <text> --answer <text> --answer <text> [up to four] --recommend <one of them> [--topic <id|slug>]",
+    run: askReviewer,
+  },
+  "questions withdraw": { usage: "<questionId> [--topic <id|slug>]", run: withdrawQuestion },
   link: { usage: "", run: linkComputer },
   unlink: { usage: "", run: unlinkComputer },
   account: { usage: "", run: showLink },

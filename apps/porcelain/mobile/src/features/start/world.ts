@@ -19,6 +19,7 @@ const worldSchema = z.object({
     limit: id,
     screens: id,
     crossing: id,
+    overtime: id,
     storm: id,
   }),
 });

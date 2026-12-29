@@ -109,21 +109,21 @@ test("the list of topics names an answer until the person has seen it", async ()
   const { add, send, reply, change, news } = await reviewed("delivered");
   const comment = await add({ on: "topic" });
   await send();
-  expect(await news()).toEqual({ answered: [], failed: [] });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [] });
   await reply(comment, { done: true });
-  expect(await news()).toEqual({ answered: [comment.id], failed: [] });
+  expect(await news()).toEqual({ asked: [], answered: [comment.id], failed: [] });
   expect(await change(comment, { seen: true })).toMatchObject({ done: true, doneBy: "agent" });
-  expect(await news()).toEqual({ answered: [], failed: [] });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [] });
 });
 
 test("the list of topics names a comment that failed until the person settles it", async () => {
   const { add, send, change, news } = await reviewed("failed");
   const comment = await add({ on: "topic" });
-  expect(await news()).toEqual({ answered: [], failed: [] });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [] });
   await send();
-  expect(await news()).toEqual({ answered: [], failed: [comment.id] });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [comment.id] });
   await change(comment, { done: true });
-  expect(await news()).toEqual({ answered: [], failed: [] });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [] });
 });
 
 test("an answer that arrives while the message is still being sent is kept", async () => {
@@ -163,4 +163,23 @@ test("removed lines can still be commented on after the merge", async () => {
   git("merge", "--quiet", "--no-ff", "--message=Merge it", "feature");
   const { target } = await add({ ...limitLine, side: "before" });
   expect(target).toMatchObject({ excerpt: "export const limit = 5;" });
+});
+
+test("a question waits for the person, and goes back to the agent or is withdrawn", async () => {
+  const { post, change, send, news, call, id } = await reviewed("delivered");
+  const asked = { question: "Keep three tries?", choices: ["Three", "Five"], recommended: "Three" };
+  expect(await post("/questions", { ...asked, recommended: "Nine" })).toMatchObject({
+    error: "invalid_input",
+  });
+  const ask = async () => commentSchema.parse(await post("/questions", asked));
+  const withdraw = async ({ id: questionId }: Comment) =>
+    (await call("DELETE", `/topics/${id}/questions/${questionId}`)).status;
+  const [first, second] = [await ask(), await ask()];
+  expect(await withdraw(second)).toBe(204);
+  await change(first, { seen: true });
+  expect(await news()).toEqual({ asked: [first.id], answered: [], failed: [] });
+  await change(first, { body: "Five" });
+  expect(await news()).toEqual({ asked: [], answered: [], failed: [] });
+  expect(await withdraw(first)).toBe(404);
+  expect(await send()).toContain("You: Keep three tries?\n  Reviewer: Five");
 });
