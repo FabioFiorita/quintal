@@ -60,6 +60,7 @@ export async function saveTopic(
     : store.addTopic({
         title: slug,
         summary: "",
+        story: null,
         prNumber: null,
         prUrl: null,
         prTitle: null,

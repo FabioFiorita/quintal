@@ -13,6 +13,7 @@ import { useKeys } from "@/ui/hooks/use-keys.ts";
 import { Notice, Quiet } from "@/ui/notice.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
+import { Story } from "./story.tsx";
 import { WholeChange } from "./whole-change.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
@@ -40,6 +41,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           <Loaded query={query}>
             {({ files, related }) => (
               <>
+                {find ? null : <Story detail={detail} related={related} />}
                 {related ? (
                   <OlderGroups related={related} />
                 ) : find || files.length === 0 ? null : (

@@ -9,6 +9,7 @@ import {
   longTextSchema,
   nameSchema,
   refSchema,
+  storySchema,
   timestampSchema,
 } from "../shared.ts";
 import {
@@ -42,6 +43,10 @@ export const topicSchema = z.object({
   slug: keySchema,
   title: nameSchema,
   summary: longTextSchema,
+  story: storySchema
+    .nullable()
+    .default(null)
+    .describe("Why the change exists and what it changes, from the agent that made it."),
   branch: refSchema.nullable().describe("Null while the worktree has no branch checked out."),
   baseRef: refSchema,
   worktreePath: z
@@ -93,6 +98,7 @@ export const saveTopicSchema = topicSchema
   .extend({
     projectId: z.uuid(),
     slug: keySchema,
+    story: storySchema.optional(),
     branch: refSchema.optional(),
     worktreePath: z.string().min(1).optional(),
   });

@@ -24,3 +24,12 @@ export const refSchema = z
 export const nameSchema = z.string().trim().min(1).max(200);
 
 export const longTextSchema = z.string().max(20_000);
+
+const sentenceSchema = z.string().trim().max(240);
+
+export const storySchema = z.object({
+  why: sentenceSchema.describe("One plain sentence: what was wrong or missing."),
+  now: sentenceSchema.describe("One plain sentence: what is different for the people who use it."),
+});
+
+export type Story = z.infer<typeof storySchema>;
