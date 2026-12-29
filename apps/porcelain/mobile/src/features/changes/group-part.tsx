@@ -51,7 +51,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
           {note ? <Text variant="quiet">{note}</Text> : null}
         </View>
         {part.kind === "moved" ? (
-          <Icon name="shield" size={18} color="accent-celadon-ink" />
+          <Icon name="shield" size={18} tone="celadon" />
         ) : (
           <LineCounts additions={part.additions} deletions={part.deletions} />
         )}

@@ -17,7 +17,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
           <View className="flex-1">
             <Text variant={review.byChange ? "heading" : "section"}>{title}</Text>
           </View>
-          {done ? <Icon name="check" size={18} color="accent-celadon-ink" /> : null}
+          {done ? <Icon name="check" size={18} tone="celadon" /> : null}
         </View>
         {summary ? <Text variant="quiet">{summary}</Text> : null}
         <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />

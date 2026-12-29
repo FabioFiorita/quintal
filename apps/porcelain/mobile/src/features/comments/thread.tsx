@@ -122,8 +122,8 @@ function Said({
 
 const looks = {
   sending: { name: "sync", tone: "quiet" },
-  waiting: { name: "alert", color: "accent-amber-ink" },
-  arrived: { name: "check", color: "accent-celadon-ink" },
+  waiting: { name: "alert", tone: "amber" },
+  arrived: { name: "check", tone: "celadon" },
 } as const;
 
 export function DeliveryState({ comment }: { comment: Comment }) {

@@ -107,6 +107,8 @@ const tones = {
   onTick: "accent-primary-foreground",
   onSelected: "accent-background",
   onAction: "accent-primary-foreground",
+  amber: "accent-amber-ink",
+  celadon: "accent-celadon-ink",
 } as const;
 
 export type IconTone = keyof typeof tones;
@@ -115,15 +117,13 @@ export function Icon({
   name,
   size = 20,
   tone = "text",
-  color = tones[tone],
   bold = false,
 }: {
   name: IconName;
   size?: number;
   tone?: IconTone;
-  color?: string;
   bold?: boolean;
 }) {
   const Glyph = icons[name];
-  return <Glyph size={size} strokeWidth={bold ? 3 : 2} colorClassName={color} />;
+  return <Glyph size={size} strokeWidth={bold ? 3 : 2} colorClassName={tones[tone]} />;
 }

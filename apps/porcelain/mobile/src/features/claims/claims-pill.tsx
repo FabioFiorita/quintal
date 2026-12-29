@@ -15,7 +15,7 @@ export function ClaimsPill({ claims }: { claims: readonly Claim[] }) {
   return (
     <Pill
       icon={asking ? "alert" : "checked"}
-      iconColor={asking ? "accent-amber-ink" : undefined}
+      iconTone={asking ? "amber" : undefined}
       label={asking || all}
       accessibilityLabel={[all, asking].filter(Boolean).join(", ")}
       onPress={() => prove({ claim: first.id })}
