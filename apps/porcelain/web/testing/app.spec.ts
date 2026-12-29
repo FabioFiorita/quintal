@@ -97,6 +97,8 @@ test("the briefing opens in the proof with its writer, and leads to a claim and 
   const explainer = page.frameLocator("iframe");
   await explainer.getByRole("slider").fill("5");
   await explainer.getByText("Seat 14A goes back on sale.").waitFor();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await explainer.locator('html[data-theme="dark"]').waitFor();
   expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
   const policy = (await page.request.get("/")).headers()["content-security-policy"];
   expect(policy).toContain("frame-src 'self'");

@@ -1,10 +1,3 @@
-const setTheme = (theme) => (document.documentElement.dataset.theme = theme);
-setTheme(new URLSearchParams(location.search).get("theme") ?? "light");
-
-window.addEventListener("message", ({ source, data }) => {
-  if (source === window.parent && data?.porcelain === "theme") setTheme(data.theme);
-});
-
 for (const button of document.querySelectorAll("button")) {
   const { claim, path, start, end } = button.dataset;
   const target = claim ? { claim } : { path, startLine: Number(start), endLine: Number(end) };

@@ -79,8 +79,16 @@ const sandbox = {
   "referrer-policy": "no-referrer",
 };
 
-const tellSelection = `
+const pageScript = `
 <script>
+  {
+    const show = (theme) => (document.documentElement.dataset.theme = theme);
+    const chosen = new URLSearchParams(location.search).get("theme");
+    if (chosen) show(chosen);
+    addEventListener("message", ({ source, data }) => {
+      if (source === parent && data?.porcelain === "theme") show(data.theme);
+    });
+  }
   document.addEventListener("selectionchange", () =>
     parent.postMessage({ porcelain: "selected", words: String(getSelection()) }, "*"),
   );
@@ -88,7 +96,7 @@ const tellSelection = `
 `;
 
 const pageAnswer = (html: string) =>
-  new Response(html + tellSelection, {
+  new Response(html + pageScript, {
     headers: {
       ...sandbox,
       "cache-control": "private, no-cache",
