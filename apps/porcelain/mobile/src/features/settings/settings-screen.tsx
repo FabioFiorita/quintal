@@ -1,7 +1,6 @@
 import { agentSteps, useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
-import type { ReactNode } from "react";
 import { View } from "react-native";
 import { changeLook, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
@@ -65,18 +64,6 @@ function Look() {
         <Note text={t("settings.look.body")} />
       </View>
     </>
-  );
-}
-
-function Titled({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <View className="gap-2">
-      <View className="px-3">
-        <Text variant="section">{title}</Text>
-      </View>
-      {children}
-      {note ? <Note text={note} /> : null}
-    </View>
   );
 }
 
