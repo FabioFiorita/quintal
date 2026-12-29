@@ -632,3 +632,30 @@ test("the command that prints the link copies with one press", async () => {
   await page.getByRole("button", { name: "Copied" }).waitFor();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(linkCommand);
 });
+
+test("a file that changed again opens on the fix, and a comment lands on its line in both views", async () => {
+  const { page } = await openPage("/start/changed_again");
+  const proof = proofOf(page);
+  const whole = proof.getByRole("button", { name: "Whole change" });
+  const extra = proof.getByText("return isNight(shift) ? extra * nightRate : extra;");
+  await page.getByRole("button", { name: /^overtime\.ts .*Changed again/ }).waitFor();
+  await proof.getByText("const nightEnds = 6;").waitFor();
+  expect(await extra.count()).toBe(0);
+  await page.getByRole("button", { name: "1 answer" }).click();
+  await proof.getByText("It counts as night now, until 6 in the morning.").waitFor();
+  await proof.getByRole("button", { name: "Since your comment", pressed: true }).waitFor();
+  expect(await extra.count()).toBe(0);
+
+  await proof.getByRole("button", { name: "Comment on line 7", exact: true }).last().click();
+  await proof.getByText("Removed line 7").waitFor();
+  await proof.getByRole("textbox").fill("Keep this on one line.");
+  await proof.getByRole("button", { name: "Send", exact: true }).click();
+  const thread = proof.getByRole("region", { name: "Comment: Keep this on one line." });
+  await thread.getByText("T3 Code got it.").waitFor();
+  await whole.click();
+  await extra.waitFor();
+  await thread.getByText("You commented on these lines of an earlier version:").waitFor();
+  await page.getByRole("button", { name: /^clock\.ts/ }).click();
+  await proof.getByText("Atlantic/Azores").waitFor();
+  expect(await whole.count()).toBe(0);
+});

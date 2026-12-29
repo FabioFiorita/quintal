@@ -60,10 +60,13 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
       return [target.commit ? `the commit ${shortSha(target.commit)}` : "the whole change"];
     case "lines": {
       const lines = linesIn(target.path, target.startLine, target.endLine);
-      return [
-        target.side === "before" ? `${lines} as it was before the change` : lines,
-        target.excerpt,
-      ];
+      const where =
+        target.side === "before"
+          ? `${lines} as it was before the change`
+          : target.earlier
+            ? `lines that a later edit removed near ${lines}`
+            : lines;
+      return [where, target.excerpt];
     }
     case "claim": {
       const claim = store.claims.find(topicId, target.claimId);

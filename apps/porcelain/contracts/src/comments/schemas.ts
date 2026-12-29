@@ -28,6 +28,12 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
     excerpt: longTextSchema
       .default("")
       .describe("What the lines say. The daemon reads them when it's empty."),
+    earlier: z
+      .literal(true)
+      .optional()
+      .describe(
+        "The excerpt is from the text the person read before, and a later edit removed it. The numbers say where it stood in the file as it is now.",
+      ),
   }),
   z.object({
     on: z.literal("evidence"),
@@ -64,6 +70,10 @@ export const commentSchema = z.object({
   topicId: z.uuid(),
   target: commentTargetSchema,
   headSha: commitShaSchema.describe("The topic's head when the comment was written."),
+  fingerprint: z
+    .string()
+    .optional()
+    .describe("Names the change to its file when the person last wrote here."),
   messages: z.array(commentMessageSchema),
   done: z.boolean(),
   doneBy: z
