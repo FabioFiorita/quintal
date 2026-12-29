@@ -334,6 +334,8 @@ export const comments = {
   changedAfter: "I moved the late format too, so please look at the last commit.",
   finished: "Merged in `4f1c2ab`. The crews' page is live.",
   fails: "Can this log how long the answer took?",
+  midnight: "What about a crossing that ends after midnight?",
+  midnightAnswer: "It counts as night now, until 6 in the morning.",
   settled: "Please keep the status in the log.",
 };
 

@@ -1,7 +1,7 @@
-import type { Changes, ChangeScope, ReviewFiles } from "@porcelain/contracts";
+import type { Changes, ChangeScope, FileChange, ReviewFiles } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { changedFiles, fileDiff } from "../../git/changes.ts";
-import { readText, treePaths } from "../../git/files.ts";
+import { keepTexts, readText, treePaths } from "../../git/files.ts";
 import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
@@ -20,32 +20,44 @@ async function placeOf(context: DaemonContext, topicId: string) {
   return { topic, workspace: workspaceOf(context.store.project(topic.projectId), topic) };
 }
 
+function marksOf({ store }: DaemonContext, topicId: string, scope: ChangeScope) {
+  const marks = new Map(
+    store.reviewed
+      .list(topicId)
+      .filter((mark) => mark.scope === scope)
+      .map(({ path, fingerprint }) => [path, fingerprint]),
+  );
+  return ({ path, oldPath }: FileChange, now: string) => {
+    const read = marks.get(path);
+    return {
+      reviewed: read === now,
+      readBefore: read === now ? undefined : (read ?? marks.get(oldPath ?? "")),
+    };
+  };
+}
+
 export async function changesOf(
   context: DaemonContext,
   topicId: string,
   scope: ChangeScope,
 ): Promise<Changes> {
   const { topic, range } = await rangeIn(context, topicId, scope);
-  const marks = new Map(
-    context.store.reviewed
-      .list(topicId)
-      .filter((mark) => mark.scope === scope)
-      .map(({ path, fingerprint }) => [path, fingerprint]),
-  );
-  const changed = (await changedFiles(range)).map((file) => ({
-    ...file,
-    reviewed: marks.get(file.path) === file.fingerprint,
-  }));
+  const markOf = marksOf(context, topicId, scope);
+  const changed = (await changedFiles(range)).map((file) => {
+    const { reviewed, readBefore } = markOf(file, file.fingerprint);
+    return { ...file, reviewed, returned: readBefore !== undefined };
+  });
   const { files, related } = await sortedChanges(context, topic, changed);
   const groups = groupChanges(files, context.store.claims.list(topicId));
   return { scope, baseSha: range.baseSha, headSha: topic.headSha, files, groups, related };
 }
 
-export function reviewFiles(
-  { store }: DaemonContext,
+export async function reviewFiles(
+  context: DaemonContext,
   topicId: string,
   { scope, reviewed, files }: ReviewFiles,
 ) {
+  const { store } = context;
   store.changeTopic(topicId, () => {
     for (const { path, fingerprint } of files) {
       const id = `${scope} ${path}`;
@@ -53,15 +65,26 @@ export function reviewFiles(
       else store.reviewed.remove(topicId, id);
     }
   });
+  if (reviewed) await keepTexts((await placeOf(context, topicId)).workspace, files);
 }
 
 export async function fileDiffOf(
   context: DaemonContext,
   topicId: string,
-  scope: ChangeScope,
-  path: string,
+  { scope, path, comment: commentId }: { scope: ChangeScope; path: string; comment?: string },
 ) {
-  return fileDiff((await rangeIn(context, topicId, scope)).range, path);
+  const { range } = await rangeIn(context, topicId, scope);
+  const comment = commentId && scope === "topic" && context.store.comments.find(topicId, commentId);
+  const markOf = marksOf(context, topicId, scope);
+  return fileDiff(range, path, ({ file, fingerprint: now }) => {
+    const { fingerprint, target } = comment || {};
+    const on = target && "path" in target ? target.path : undefined;
+    if (fingerprint && fingerprint !== now && (on === file.path || on === file.oldPath)) {
+      return { from: "comment", fingerprint };
+    }
+    const { readBefore } = markOf(file, now);
+    return readBefore === undefined ? undefined : { from: "mark", fingerprint: readBefore };
+  });
 }
 
 export async function treeOf(context: DaemonContext, topicId: string) {

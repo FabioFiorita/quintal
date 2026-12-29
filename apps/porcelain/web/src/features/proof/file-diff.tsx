@@ -1,6 +1,15 @@
-import { type Patched, patchedFile, useDiffTokens, useFileDiff } from "@porcelain/client";
+import {
+  diffLooks,
+  type Patched,
+  patchedFile,
+  patchedSince,
+  sinceWords,
+  useDiffTokens,
+  useFileDiff,
+} from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import { useMediaQuery } from "@quintal/ui/web";
+import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { useTwoPanes } from "@/features/topic/panes.ts";
@@ -39,24 +48,48 @@ export function LayoutChoice() {
   );
 }
 
+type Look = (typeof diffLooks)[number];
+
+export function useSince(scope: ChangeScope, path: string, startsWhole: boolean) {
+  const { topicId, place } = usePlace();
+  const [chosen, choose] = useState<{ at: string; look: Look }>();
+  const { data } = useFileDiff(topicId, scope, path, place.comment);
+  const since = data && patchedSince(path, data);
+  if (!since) return undefined;
+  const at = `${path} ${place.comment}`;
+  const look = chosen?.at === at ? chosen.look : startsWhole ? "whole" : "since";
+  return { ...since, look, onLook: (next: Look) => choose({ at, look: next }) };
+}
+
+export function SinceChoice({ from, look, onLook }: NonNullable<ReturnType<typeof useSince>>) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex shrink-0 border-b bg-sunk px-4 py-1.5">
+      <Segments {...sinceWords(t, from)} value={look} onChange={onLook} />
+    </div>
+  );
+}
+
 export function FileDiff({
   scope,
   path,
   cited,
+  since,
 }: {
   scope: ChangeScope;
   path: string;
   cited?: CitedLines | undefined;
+  since?: Patched | undefined;
 }) {
   const { t } = useLanguage();
-  const { topicId } = usePlace();
+  const { topicId, place } = usePlace();
   return (
-    <Loaded query={useFileDiff(topicId, scope, path)}>
+    <Loaded query={useFileDiff(topicId, scope, path, place.comment)}>
       {(diff) => {
-        const shown = patchedFile(path, diff);
+        const shown = since ? { patched: since } : patchedFile(path, diff);
         return "patched" in shown ? (
           <CommentedHunks
-            key={path}
+            key={`${path} ${since !== undefined}`}
             patched={shown.patched}
             oldPath={diff.file.oldPath}
             scope={scope}
@@ -91,7 +124,8 @@ export function Hunks({ patched, cited, notes }: HunksProps & { notes?: LineNote
   const { layout } = useLayout();
   const tokens = useDiffTokens(patched);
   const { path, hunks, after } = patched;
-  if (hunks.length === 0 && !cited) return <Quiet title={t("diff.nothing")} />;
+  if (hunks.length === 0 && !cited && !notes?.shown.length)
+    return <Quiet title={t("diff.nothing")} />;
   return (
     <DiffView
       key={path}

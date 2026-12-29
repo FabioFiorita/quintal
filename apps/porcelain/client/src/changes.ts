@@ -72,7 +72,9 @@ function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
   const marked = new Set(files.map(({ path }) => path));
   return {
     ...changes,
-    files: changes.files.map((file) => (marked.has(file.path) ? { ...file, reviewed } : file)),
+    files: changes.files.map((file) =>
+      marked.has(file.path) ? { ...file, reviewed, returned: false } : file,
+    ),
   };
 }
 

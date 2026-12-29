@@ -205,6 +205,13 @@ its history, and every Git action except Pull, are for the person's own agent.
   doesn't list, keeps each file in one group and shows the rest under Other changes. A big change reaches the agent as
   a [numbered list](daemon/src/features/repository/edits.ts) with a fixed limit, where files with the same edit share
   a number, and the agent answers with numbers.
+- A file that comes back opens on **only what changed since the person read it**, in `since` beside the
+  [whole diff](daemon/src/git/changes.ts). The mark names the text they read, and a comment names the one it was written
+  on, so opening its answer shows the fix even when the file was never marked. Text that wasn't committed is stored in
+  Git as a loose object when it is marked. When Git lost it, or a rebase brought another base text for that file, only the
+  whole change shows, because the difference would mix in other people's work.
+- A line the fix removed is in no version Git compares for the whole change. A comment on it is kept as `earlier`, at the
+  place [where it stood](client/src/review/comments.ts).
 - An agent's verdict counts only with lines Git confirms. Claims are checked by a new agent that can only read,
   never by the one that built the change.
 - Code, trees and diffs are drawn by the parts in [web/src/ui](web/src/ui), on shadcn, and in
