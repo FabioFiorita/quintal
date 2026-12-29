@@ -393,8 +393,6 @@ export default {
   "phone.evidence": "Todas as evidências",
   "phone.forgotten": "Conectar de novo",
   "phone.loading": "Carregando",
-  "phone.pause": "Pausar",
-  "phone.play": "Tocar",
   "phone.scan": "Ler o código",
   "phone.scan.aim": "Aponte a câmera para o código na tela da sua máquina.",
   "phone.scan.allow": "Permitir a câmera",

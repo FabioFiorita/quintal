@@ -432,6 +432,9 @@ catalogs:
     expo-updates:
       specifier: 58.0.24
       version: 58.0.24
+    expo-video:
+      specifier: 58.0.14
+      version: 58.0.14
     expo-web-browser:
       specifier: 58.1.0
       version: 58.1.0
@@ -1341,6 +1344,9 @@ importers:
       expo-updates:
         specifier: 'catalog:'
         version: 58.0.24(f4e0101a5348618da0126bbc68d8a174)
+      expo-video:
+        specifier: 'catalog:'
+        version: 58.0.14(84752e12116a1dadbbaa344bedaf97bb)
       lucide-react-native:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
@@ -9599,6 +9605,13 @@ packages:
     peerDependenciesMeta:
       expo-dev-client:
         optional: true
+
+  expo-video@58.0.14:
+    resolution: {integrity: sha512-PYB85kvyvTN8E40TUOgHTI+nucp9O2aFYf4IULZUE71l0iW+YmXIAcp+ZwsLuMSYtdt5QRPqdpdvbyXWeEZLPw==}
+    peerDependencies:
+      expo: '*'
+      react: '*'
+      react-native: '*'
 
   expo-web-browser@58.1.0:
     resolution: {integrity: sha512-WNMMTyrXkKQt6Id7u4GnwrWO8UFw/cVl7oSUUwyo1X14lKdc7uE+1poW9VCuXzOog7QOjmQytBclWdeDW75K1A==}
@@ -20047,6 +20060,24 @@ snapshots:
       - react-native-webview
       - react-native-worklets
       - supports-color
+
+  expo-video@58.0.14(84752e12116a1dadbbaa344bedaf97bb):
+    dependencies:
+      expo: 58.1.4(6443b2fe8a9aaf6a6038d215b97c6aab)
+      react: 19.3.1
+      react-native: 0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
+    transitivePeerDependencies:
+      - '@expo/dom-webview'
+      - '@expo/log-box'
+      - '@expo/metro-runtime'
+      - '@expo/ui'
+      - expo-constants
+      - expo-font
+      - expo-linking
+      - expo-router
+      - expo-symbols
+      - react-native-webview
+      - react-native-worklets
 
   expo-web-browser@58.1.0(5cc1f2715b3c287d8a56238c1186413c):
     dependencies:

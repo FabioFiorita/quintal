@@ -386,8 +386,6 @@ export default {
   "phone.evidence": "All the evidence",
   "phone.forgotten": "Connect again",
   "phone.loading": "Loading",
-  "phone.pause": "Pause",
-  "phone.play": "Play",
   "phone.scan": "Scan the code",
   "phone.scan.aim": "Point the camera at the code on your machine's screen.",
   "phone.scan.allow": "Allow the camera",
