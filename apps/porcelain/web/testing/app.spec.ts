@@ -387,7 +387,8 @@ test("Pull shows only while origin has a newer commit", async () => {
   const pull = page.getByRole("button", { name: "Pull", exact: true });
   await pull.click();
   await pull.waitFor({ state: "detached" });
-  await page.getByText("There are new commits since these groups were made.").waitFor();
+  await page.getByRole("button", { name: /^1 supporting file/ }).waitFor();
+  await page.getByText(/^Grouped by/).waitFor();
 });
 
 test("Find a file also finds what the change doesn't touch, and opens it beside the review", async () => {

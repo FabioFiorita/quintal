@@ -47,6 +47,7 @@ export {
   fileWords,
   madeWords,
   useGrouping,
+  useRegrouping,
 } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";

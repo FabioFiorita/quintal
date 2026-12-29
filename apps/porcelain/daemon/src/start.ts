@@ -16,6 +16,7 @@ import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepShown } from "./features/media/keep.ts";
 import { createEventHub } from "./features/live/events.ts";
+import { followCommits } from "./features/repository/related.ts";
 import { keepArchiving } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
@@ -42,7 +43,7 @@ export async function startDaemon(
   const now = () => new Date().toISOString();
   const events = createEventHub();
   const store = openStore(join(dataDir, "porcelain.db"), { now, publish: events.publish });
-  const heads = createHeadWatcher((topicId) => lastKnownHead(context, topicId));
+  const heads = createHeadWatcher((topicId) => followCommits(context, topicId));
   const machine = replaced.machine ?? { name: machineName() };
   const app = createDaemonApp();
   const webApp = webAppFolder();

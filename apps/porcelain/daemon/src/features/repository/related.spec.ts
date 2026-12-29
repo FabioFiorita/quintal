@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
 import { listLimit } from "./edits.ts";
+import { followCommits } from "./related.ts";
 
 const story = { why: "Retries took too long.", now: "They stop sooner." };
 
@@ -14,7 +15,7 @@ async function grouping(
   const prompts: string[] = [];
   const askChecker: AskChecker = async ({ prompt, schema }) => {
     if (prompt.startsWith("A coding agent made")) {
-      const lines = surprising(prompt);
+      const lines = await surprising(prompt);
       return lines
         ? { checkedBy: "claude", value: schema.parse({ lines }), problem: null }
         : { checkedBy: null, value: null, problem: "checker_timed_out" };
@@ -23,7 +24,7 @@ async function grouping(
     const answer = { ...story, ...(answers(prompt) as object) };
     return { checkedBy: "claude", value: schema.parse(answer), problem: null };
   };
-  const { call, review } = testDaemon({ askChecker });
+  const { call, review, context } = testDaemon({ askChecker });
   const { id } = await review(repository.root);
   const at = `/topics/${id}/changes`;
   const ask = async (method: string, body: unknown = {}) =>
@@ -46,7 +47,8 @@ async function grouping(
   };
   const supporting = async () =>
     (await read()).files.flatMap(({ path, supporting: backs }) => (backs ? [path] : []));
-  return { ...repository, prompts, call, at, ask, read, everyPath, supporting };
+  const follow = () => followCommits(context, id);
+  return { ...repository, prompts, call, at, ask, read, everyPath, supporting, follow };
 }
 
 test("a builder's groups hold each file Git lists once, and nothing else", async () => {
@@ -285,6 +287,66 @@ test("an agent is asked once for the same commits, and groups from earlier ones 
   expect((await everyPath()).current).toBe(true);
 });
 
+test("new commits are grouped without asking, and what was marked stays marked", async () => {
+  const one = {
+    title: "Lower the limit",
+    summary: "",
+    core: "1",
+    repeats: "",
+    sections: [],
+    supporting: "",
+    evidence: "",
+  };
+  const { prompts, commit, call, at, ask, read, follow } = await grouping(() => ({
+    groups: [one],
+  }));
+  await follow();
+  expect(prompts).toEqual([]);
+  await ask("POST");
+  const { files } = await read();
+  await call("PUT", `${at}/reviewed`, { scope: "topic", reviewed: true, files });
+  commit("Wait longer", { "src/wait.ts": "export const wait = 200;\n" });
+  await follow();
+  await expect.poll(async () => (await read()).related?.current).toBe(true);
+  expect(prompts).toHaveLength(2);
+  expect((await read()).files.map(({ path, reviewed }) => [path, reviewed])).toEqual([
+    ["src/retry.ts", true],
+    ["src/wait.ts", false],
+  ]);
+});
+
+test("commits that arrive while an agent groups are grouped too, and a builder's own groups win", async () => {
+  const one = {
+    title: "By the agent",
+    summary: "",
+    core: "1",
+    repeats: "",
+    sections: [],
+    supporting: "",
+    evidence: "",
+  };
+  const during: (() => unknown)[] = [];
+  const { prompts, commit, ask, everyPath } = await grouping(
+    () => ({ groups: [one] }),
+    async () => {
+      await during.shift()?.();
+      return [];
+    },
+  );
+  during.push(async () => {
+    commit("Wait longer", { "src/wait.ts": "export const wait = 200;\n" });
+    await everyPath().catch(() => undefined);
+  });
+  await ask("POST");
+  expect(prompts).toHaveLength(2);
+  expect(await everyPath()).toMatchObject({ current: true, madeBy: "claude" });
+  commit("Wait less", { "src/wait.ts": "export const wait = 50;\n" });
+  const groups = [{ title: "By the builder", core: ["src/retry.ts"], repeats: ["src/wait.ts"] }];
+  during.push(() => ask("PUT", { groups }));
+  await ask("POST");
+  expect(await everyPath()).toMatchObject({ current: true, madeBy: null });
+});
+
 test("1,200 changed files fit in one bounded question and all come back", async () => {
   const { prompts, git, commit, ask, everyPath } = await grouping((prompt) => {
     const same = /^(\d+)\. 700 files with the same edit/m.exec(prompt)?.[1] ?? "";
@@ -336,6 +398,24 @@ test("1,200 changed files fit in one bounded question and all come back", async 
   expect(groups.map(({ core, repeats }) => core.length + repeats.length)).toEqual([700, 399]);
   expect(groups[0]?.core).toHaveLength(1);
   expect(other).toHaveLength(102);
+});
+
+test("the agent that looks for mistakes reads the lines a test lost and gained", async () => {
+  const seen: string[] = [];
+  const { git, commit, ask } = await grouping(undefined, (prompt) => {
+    seen.push(prompt);
+    return [];
+  });
+  const checks = (check: string) => ({ "src/retry.spec.ts": `expect(limit).${check};\n` });
+  git("switch", "--quiet", "main");
+  commit("Test", checks("toBe(5)"));
+  git("switch", "--quiet", "feature");
+  git("merge", "--quiet", "main");
+  commit("Weaken", checks("toBeDefined()"));
+  await ask("POST");
+  expect(seen[0]).toContain(
+    "### src/retry.spec.ts modified +1 -1\n-expect(limit).toBe(5);\n+expect(limit).toBeDefined();",
+  );
 });
 
 test("a surprise stands on a changed line that Git confirms, and a failed look says nothing", async () => {

@@ -98,7 +98,7 @@ const surpriseSchema = z.object({
     .enum([...surpriseKinds, "other"])
     .catch("other")
     .describe(
-      "added is something nobody asked for, missing was asked for and isn't there, and removed is gone without being asked for. other is a kind this app is too old to know.",
+      "wrong is a mistake to send back, added is something nobody asked for, missing was asked for and isn't there, and removed is gone without being asked for. other is a kind this app is too old to know.",
     ),
   text: z.string().max(300).describe("One plain sentence for the person who reviews."),
   why: z.string().max(600).describe("How the agent knows."),
