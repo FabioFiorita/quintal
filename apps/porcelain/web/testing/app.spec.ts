@@ -438,6 +438,48 @@ test("the next file is already here when somebody opens it", async () => {
   await proofOf(page).locator("[data-line]").first().waitFor();
 });
 
+test("a review comes back where somebody left it, and never where they left another", async () => {
+  const { page } = await openPage("/start/diff");
+  await page.setViewportSize({ width: 1440, height: 600 });
+  const { pathname } = new URL(page.url());
+  const headers = { authorization: `Bearer ${world.token}` };
+  const { topic } = await (
+    await page.request.get(`${world.url}/api${pathname.replace("/review", "")}`, { headers })
+  ).json();
+  const { projectId, worktreePath } = topic;
+  const data = { slug: "twin", title: "The same files again", projectId, worktreePath };
+  const twin = await (await page.request.post(`${world.url}/api/topics`, { headers, data })).json();
+
+  const scrollers = page.locator("[data-keeps-place]");
+  const place = () => scrollers.evaluateAll((some) => some.map(({ scrollTop }) => scrollTop));
+  const scrollTo = (tops: number[]) =>
+    scrollers.evaluateAll((some, to) => {
+      for (const [index, top] of to.entries()) some[index]?.scrollTo({ top });
+    }, tops);
+  const open = async (title: string) => {
+    await page.getByRole("link", { name: title }).click();
+    await page.getByRole("heading", { level: 1, name: title }).waitFor();
+    await proofOf(page).locator("[data-line]").first().waitFor();
+  };
+
+  await scrollTo([90, 60]);
+  await expect.poll(place).toEqual([90, 60]);
+  await open(twin.title);
+  await proofOf(page).getByTitle("src/checkout/checkout.ts").waitFor();
+  expect(await place()).toEqual([0, 0]);
+  await scrollTo([30, 20]);
+  await expect.poll(place).toEqual([30, 20]);
+
+  await open(topic.title);
+  expect(new URL(page.url()).searchParams.get("path")).toBe("src/checkout/checkout.ts");
+  expect(await place()).toEqual([90, 60]);
+  await page.reload();
+  await proofOf(page).locator("[data-line]").first().waitFor();
+  expect(await place()).toEqual([90, 60]);
+  await open(twin.title);
+  expect(await place()).toEqual([30, 20]);
+});
+
 test("split code never wraps, and both sides scroll sideways together", async () => {
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1200, height: 900 });

@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { useTwoPanes } from "@/features/topic/panes.ts";
+import { ReturnToFile } from "@/features/topic/kept-scroll.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useLineComments } from "@/features/comments/line-comments.tsx";
@@ -115,7 +116,13 @@ function CommentedHunks({
   cited,
 }: HunksProps & { oldPath: string | null; scope: ChangeScope }) {
   const notes = useLineComments(patched, oldPath, scope);
-  return <Hunks patched={patched} cited={cited} notes={notes} />;
+  const { topicId } = usePlace();
+  return (
+    <>
+      <Hunks patched={patched} cited={cited} notes={notes} />
+      <ReturnToFile topicId={topicId} path={patched.path} />
+    </>
+  );
 }
 
 export function Hunks({ patched, cited, notes }: HunksProps & { notes?: LineNotes }) {

@@ -8,6 +8,8 @@ import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { keepList } from "@/features/topic/kept-place.ts";
+import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
@@ -20,6 +22,7 @@ import { Surprises } from "./surprises.tsx";
 import { WholeChange } from "./whole-change.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
+  const topicId = detail.topic.id;
   const review = useReview();
   const desk = useClaims(detail);
   const { find, query } = review;
@@ -34,7 +37,11 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
     <div className="flex h-full flex-col">
       <ToComment detail={detail} review={review} />
       <ReviewHeader review={review} detail={detail} />
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div
+        data-keeps-place
+        onScroll={({ currentTarget }) => keepList(topicId, currentTarget.scrollTop)}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+      >
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-3 pt-3 pb-6 wide:px-4">
           {review.problem ? (
             <Notice>
@@ -61,6 +68,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                     <WholeChange detail={detail} review={review} />
                   )}
                   {related?.current && review.byChange ? <Maker related={related} /> : null}
+                  <ReturnToList topicId={topicId} />
                 </>
               );
             }}
