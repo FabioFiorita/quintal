@@ -7,6 +7,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
+import { comments } from "./answers.ts";
 import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
@@ -273,6 +274,47 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
   await thread.getByRole("button", { name: "Cancel" }).click();
   await thread.getByRole("button", { name: "Try again" }).click();
   await thread.getByText("T3 Code got it.").waitFor();
+});
+
+test("approving says what is unread, sends what waits with it, and tries again when it fails", async () => {
+  const { page } = await openPage("/start/comments");
+  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.token}` };
+  const unsent = { target: { on: "topic" }, body: comments.fails };
+  await page.request.post(`${topic}/comments`, { headers, data: unsent });
+  await page.getByRole("button", { name: "Comment on the whole change" }).click();
+  await page.getByRole("textbox").fill("One more thing");
+  const bar = page.getByRole("region", { name: "Approve change" });
+  await bar.getByRole("button", { name: "Approve change" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText(/files left to review$/).waitFor();
+  await dialog.getByText("1 comment you haven't sent").waitFor();
+  await dialog.getByText("One more thing").waitFor();
+  await dialog.getByRole("button", { name: "Approve change" }).click();
+  await dialog.waitFor({ state: "detached" });
+  await bar.getByText("Approval not delivered").waitFor();
+  await bar.getByText("T3 Code didn't get this.").waitFor();
+  await bar.getByRole("button", { name: "Try again" }).click();
+  await bar.getByText("Approved", { exact: false }).getByText("Commit").waitFor();
+  await bar.getByText("T3 Code got it.").waitFor();
+  expect(await bar.getByRole("button", { name: "Approve change" }).count()).toBe(0);
+});
+
+test("commits after an approval ask for a new one, and an older page can't give it", async () => {
+  const { page } = await openPage("/start/approved_earlier");
+  const bar = page.getByRole("region", { name: "Approve change" });
+  await bar.getByText("New commits since you approved").waitFor();
+  await bar.getByText(comments.changedAfter).waitFor();
+  await page.route("**/approval", (route) => route.abort(), { times: 1 });
+  await bar.getByRole("button", { name: "Approve change again" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Approve change" }).click();
+  await dialog.getByText("That didn't work.").waitFor();
+  await bar.getByText("New commits since you approved").waitFor();
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await bar.getByText("T3 Code got it.").waitFor();
+  const older = page.getByRole("region", { name: "About the whole change" });
+  await older.getByText(comments.changedAfter).waitFor();
 });
 
 test("an answer in another review shows in the sidebar until somebody sees it", async () => {

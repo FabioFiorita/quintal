@@ -41,6 +41,7 @@ export const daemonErrorCodes = [
   "binary_file",
   "file_too_large",
   "file_changed",
+  "change_moved",
   "no_worktree",
   "wrong_branch",
   "nothing_to_send",

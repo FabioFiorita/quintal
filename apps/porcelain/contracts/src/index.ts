@@ -75,18 +75,21 @@ export {
 } from "./evidence/schemas.ts";
 export {
   addCommentSchema,
+  approveSchema,
   changeCommentSchema,
   commentSchema,
   commentTargetSchema,
   replyToCommentSchema,
   reviewTextSchema,
   type AddComment,
+  type Approve,
   type ChangeComment,
   type Comment,
   type CommentMessage,
   type CommentTarget,
   type ReplyToComment,
 } from "./comments/schemas.ts";
+export { hasArrived, isApproval, isApproved } from "./comments/approval.pure.ts";
 export {
   commentWaitsForAgent,
   commentWaitsToBeSent,

@@ -20,6 +20,7 @@ import {
   topicsSchema,
   treeSchema,
   type AddComment,
+  type Approve,
   type ChangeComment,
   type ChangeScope,
   type Decide,
@@ -96,6 +97,8 @@ export function createPorcelainClient({
       empty(await comment.$delete({ param: { topicId, commentId } })),
     send: async (topicId: string, json: SendToAgent) =>
       read(await topic.send.$post({ ...at(topicId), json }), deliverySchema),
+    approve: async (topicId: string, json: Approve) =>
+      read(await topic.approval.$put({ ...at(topicId), json }), commentSchema),
     deliveries: async (topicId: string) =>
       read(await topic.deliveries.$get(at(topicId)), deliveriesSchema),
     changes: async (topicId: string, scope: ChangeScope) =>

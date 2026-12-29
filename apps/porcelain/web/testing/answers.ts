@@ -331,6 +331,8 @@ export const comments = {
   answered: "Why did you replace this line?",
   answer:
     "`console.log` wrote plain text. `log` writes one line of JSON, so an alert can read the route.",
+  changedAfter: "I moved the late format too, so please look at the last commit.",
+  finished: "Merged in `4f1c2ab`. The crews' page is live.",
   fails: "Can this log how long the answer took?",
   settled: "Please keep the status in the log.",
 };
