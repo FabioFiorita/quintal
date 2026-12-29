@@ -22,3 +22,5 @@ export function getCalendars() {
     },
   ];
 }
+
+export const useLocales = () => getLocales();

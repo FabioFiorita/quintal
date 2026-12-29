@@ -1,14 +1,12 @@
 import "../ui/theme.css";
 import { PorcelainClientProvider } from "@porcelain/client";
-import { pickLocale } from "@quintal/i18n/locales";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useLocales } from "expo-localization";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { WithSidebar } from "../features/home/with-sidebar.tsx";
 import { useLive } from "../features/live.ts";
-import { useConnection, useLook, type Connection, type Look } from "../kept.ts";
-import { LanguageProvider, useLanguage } from "../language.ts";
+import { useConnection, useLook, type Connection } from "../kept.ts";
+import { LanguageProvider, useChosenLocale, useLanguage } from "../language.ts";
 import { clientFor, queries } from "../machine.ts";
 import {
   AppRoot,
@@ -31,7 +29,7 @@ const nowhere: Connection = { address: "http://localhost", token: "" };
 export default function RootLayout() {
   const connection = useConnection();
   const look = useLook();
-  const locale = useChosenLocale(look?.language);
+  const locale = useChosenLocale();
   const ready = connection !== undefined && look !== undefined;
   useTheme(look?.theme);
   useWhenReady(ready ? "ready" : undefined, () => SplashScreen.hide());
@@ -50,7 +48,7 @@ export default function RootLayout() {
 }
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  const locale = useChosenLocale(useLook()?.language);
+  const locale = useChosenLocale();
   useWhenReady(error, () => SplashScreen.hide());
   return (
     <LanguageProvider locale={locale}>
@@ -59,11 +57,6 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
       </AppRoot>
     </LanguageProvider>
   );
-}
-
-function useChosenLocale(language: Look["language"] = "system") {
-  const device = useLocales().map(({ languageTag }) => languageTag);
-  return language === "system" ? pickLocale(device) : language;
 }
 
 function Screens({ connected }: { connected: boolean }) {
