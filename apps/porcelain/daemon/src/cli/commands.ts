@@ -355,8 +355,8 @@ async function showCode() {
   const code = await qrcode.toString(connectUrl(url, token), { type: "terminal", small: true });
   const { hostname } = new URL(url);
   const reach = ["127.0.0.1", "localhost"].includes(hostname)
-    ? "Only this machine can open this address. Start the daemon with --host and its Tailscale address first."
-    : "Scan it in Porcelain on a phone or tablet that is on the same Tailscale network.";
+    ? "Only this machine can open this address. To use another device, run the link command and sign in there."
+    : "Scan it in Porcelain on a phone or tablet that can reach this address.";
   return `${code}\n${url}\n${reach}`;
 }
 

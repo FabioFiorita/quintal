@@ -21,6 +21,13 @@ class CloudRefusal extends Error {
 export const isRefused = (error: unknown, reason: CloudErrorCode) =>
   error instanceof CloudRefusal && error.reason === reason;
 
+export interface Clip {
+  clip: string;
+  key: string;
+  type: string;
+  video: ArrayBuffer;
+}
+
 export type Cloud = ReturnType<typeof cloudAt>;
 
 export function cloudAt(origin: string, request: typeof fetch = fetch) {
@@ -28,18 +35,28 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
     schema: Schema,
     method: string,
     path: string,
-    { secret, body }: { secret?: string; body?: unknown } = {},
+    {
+      secret,
+      body = null,
+      headers = { "content-type": "application/json" },
+      seconds = 10,
+    }: {
+      secret?: string;
+      body?: BodyInit | null;
+      headers?: Record<string, string>;
+      seconds?: number;
+    } = {},
   ): Promise<z.output<Schema>> {
     try {
       const answered = await request(`${origin}/api${path}`, {
         method,
         headers: {
-          "content-type": "application/json",
+          ...headers,
           ...(secret === undefined ? {} : { authorization: `Bearer ${secret}` }),
         },
-        body: body === undefined ? null : JSON.stringify(body),
+        body,
         redirect: "error",
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(seconds * 1000),
       });
       const written = answered.status === 204 ? undefined : await answered.json();
       if (!answered.ok) throw new CloudRefusal(cloudErrorSchema.parse(written).error);
@@ -51,13 +68,21 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
   }
 
   return {
-    startLink: (name: string) => call(linkStartedSchema, "POST", "/links", { body: { name } }),
+    startLink: (name: string) =>
+      call(linkStartedSchema, "POST", "/links", { body: JSON.stringify({ name }) }),
     collectLink: (secret: string) => call(claimedLinkSchema, "POST", "/links/collect", { secret }),
     account: (secret: string) => call(computerAccountSchema, "GET", "/computer", { secret }),
     unlink: (secret: string) => call(z.undefined(), "DELETE", "/computer", { secret }),
     enter: (secret: string, code: string) =>
-      call(visitSchema, "POST", "/computer/visits", { secret, body: { code } }),
+      call(visitSchema, "POST", "/computer/visits", { secret, body: JSON.stringify({ code }) }),
     checkVisit: (secret: string, visitId: string) =>
       call(z.undefined(), "GET", `/computer/visits/${visitId}`, { secret }),
+    keepClip: (secret: string, { clip, key, type, video }: Clip) =>
+      call(z.undefined(), "PUT", `/computer/clips/${clip}`, {
+        secret,
+        body: video,
+        headers: { "content-type": type, "clip-key": key },
+        seconds: 120,
+      }),
   };
 }

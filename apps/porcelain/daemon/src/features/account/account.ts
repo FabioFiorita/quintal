@@ -2,7 +2,7 @@ import type { AccountLink } from "@porcelain/contracts";
 import { DaemonError } from "../../errors.ts";
 import { joined } from "../../joined.ts";
 import { createScheduler } from "../../scheduler.ts";
-import { isRefused, type cloudAt } from "./cloud.ts";
+import { isRefused, type Clip, type cloudAt } from "./cloud.ts";
 import type { Tunnels } from "./cloudflared.ts";
 import type { Link, linkFile } from "./link-file.ts";
 
@@ -166,6 +166,10 @@ export function createAccount({
       if (!link) return false;
       const current = link;
       return joined(current, visitId, () => askVisit(current, visitId));
+    },
+    async keepClip(clip: Clip) {
+      if (!link) throw new DaemonError("not_connected");
+      await ask(link, connectTo(link.origin).keepClip(link.secret, clip));
     },
     async resume() {
       if (link) await start(link);

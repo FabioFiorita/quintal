@@ -24,6 +24,7 @@
     { "name": "AUTH_ATTEMPTS", "namespace_id": "5001", "simple": { "limit": 10, "period": 60 } },
     { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 60, "period": 60 } },
   ],
+  "r2_buckets": [{ "binding": "CLIPS", "bucket_name": "porcelain-local-clips" }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -51,6 +52,7 @@
         },
         { "name": "CHANGES", "namespace_id": "6002", "simple": { "limit": 60, "period": 60 } },
       ],
+      "r2_buckets": [{ "binding": "CLIPS", "bucket_name": "porcelain-development-clips" }],
       "d1_databases": [
         {
           "binding": "DB",

@@ -9,7 +9,7 @@ import { DaemonError } from "../../errors.ts";
 import { mediaRoutes } from "../media/routes.ts";
 import type { Answer } from "../../listen.ts";
 import type { Link } from "../account/link-file.ts";
-import { sayVideosStay } from "./videos-stay.ts";
+import { allowClips, createClips, isVideo } from "./clips.ts";
 import { whileOpen } from "./still-open.ts";
 
 export const reachable = [
@@ -42,7 +42,6 @@ const visitHours = 30 * 24;
 const visitPurpose = (visitId: string) => `visit ${visitId}`;
 const shownPurpose = (visitId: string, topicId: string) => `shown ${visitId} ${topicId}`;
 const passedOn = ["accept", "content-type", "range"];
-const staysHere = /^video\//;
 
 export interface DoorEnv {
   Bindings: {
@@ -95,28 +94,31 @@ const requireShown = defineMiddleware<DoorEnv>(async (context, next) => {
     throw new DaemonError("not_connected");
   }
   await requireOpen(context, visitId);
+  context.set("visitId", visitId);
   await next();
   context.res.headers.set("access-control-allow-origin", "*");
 });
 
+function askInside(
+  { inside, daemon, link }: DoorEnv["Bindings"],
+  path: string,
+  init?: RequestInit,
+) {
+  const headers = new Headers(init?.headers);
+  headers.set("authorization", `Bearer ${daemon.token}`);
+  return inside(new Request(`http://${link.host}/api${path}`, { ...init, headers }));
+}
+
 async function passOn({ env, req }: DoorContext, path: string) {
   const { search } = new URL(req.url);
-  const headers = new Headers({ authorization: `Bearer ${env.daemon.token}` });
+  const headers = new Headers();
   for (const name of passedOn) {
     const value = req.header(name);
     if (value !== undefined) headers.set(name, value);
   }
   const { method, signal } = req.raw;
   const body = method === "GET" || method === "HEAD" ? null : await req.arrayBuffer();
-  const answered = await env.inside(
-    new Request(`http://${env.link.host}/api${path}${search}`, { method, headers, body, signal }),
-  );
-  if (staysHere.test(answered.headers.get("content-type") ?? "")) {
-    await answered.body?.cancel();
-    return new Response("A video stays on its computer.", { status: 403 });
-  }
-  const isPage = answered.headers.get("content-type")?.startsWith("text/html");
-  if (isPage && answered.status === 200 && method === "GET") return sayVideosStay(answered);
+  const answered = await askInside(env, path + search, { method, headers, body, signal });
   return new Response(answered.body, answered);
 }
 
@@ -150,12 +152,22 @@ export function createDoor() {
   app.use(privately);
   app.use(toItself);
 
+  const clipAddress = createClips();
   const shown = "/api/shown/:pass";
   app.use(`${shown}/topics/:topicId/*`, requireShown);
   for (const path of new Set(mediaRoutes.routes.map((route) => route.path))) {
-    app.get(`${shown}${path}`, (context) =>
-      passOn(context, context.req.path.slice(context.req.path.indexOf("/topics/"))),
-    );
+    app.get(`${shown}${path}`, async (context) => {
+      const { env, req, var: known } = context;
+      const file = req.path.slice(req.path.indexOf("/topics/"));
+      const answered = await passOn(context, file);
+      if (isVideo(answered)) {
+        await answered.body?.cancel();
+        const whole = await askInside(env, file);
+        return context.redirect(await clipAddress(env.daemon, env.link, known.visitId, whole));
+      }
+      if (answered.headers.has("content-security-policy")) allowClips(answered.headers, env.link);
+      return answered;
+    });
   }
 
   app.use("/api/*", requireOwnPage);
@@ -211,6 +223,7 @@ export function createDoor() {
     const headers = new Headers(page.headers);
     headers.delete("content-length");
     headers.set("cache-control", "no-cache, no-transform");
+    allowClips(headers, env.link);
     return new Response(req.method === "HEAD" ? null : html, { status: page.status, headers });
   });
   return app;

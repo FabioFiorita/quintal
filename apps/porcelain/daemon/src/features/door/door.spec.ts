@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import type { Clip } from "../account/cloud.ts";
 import { mediaTicketSchema } from "@porcelain/contracts";
 import { beforeEach, expect, test } from "vitest";
 import { signPass } from "../../access/secrets.ts";
@@ -21,11 +22,12 @@ const link = {
   origin: "https://account.example.com",
 };
 
-const cloud = { open: new Set<string>(), isDown: false, asked: 0 };
+const cloud = { open: new Set<string>(), isDown: false, asked: 0, kept: [] as Clip[] };
 beforeEach(() => {
   cloud.open.clear();
   cloud.isDown = false;
   cloud.asked = 0;
+  cloud.kept = [];
 });
 
 function away() {
@@ -41,6 +43,10 @@ function away() {
         cloud.asked += 1;
         if (cloud.isDown) throw new DaemonError("account_unreachable");
         return cloud.open.has(id);
+      },
+      async keepClip(clip) {
+        if (cloud.isDown) throw new DaemonError("account_unreachable");
+        cloud.kept.push(clip);
       },
     },
   });
@@ -204,7 +210,24 @@ test("every route of the daemon is either open to a visit or stays on the comput
   }
 });
 
-test("a visit reads and decides, and shows pictures, sounds and pages but never a video", async () => {
+async function expectToGoToTheStorage(watch: () => Promise<Response>) {
+  cloud.isDown = false;
+  const [first, second] = await Promise.all([watch(), watch()]);
+  const [kept, ...again] = cloud.kept;
+  expect(again).toEqual([]);
+  expect(kept?.type).toBe("video/mp4");
+  expect(Buffer.from(kept?.video ?? new ArrayBuffer()).toString()).toBe("0123456789");
+  const at = `${link.origin}/api/clips/${kept?.clip}?visit=${visitId}&key=${kept?.key}`;
+  for (const video of [first, second, await watch()]) {
+    expect(video.status).toBe(302);
+    expect(video.headers.get("location")).toBe(at);
+    expect(video.headers.get("cache-control")).toContain("no-store");
+    expect(await video.text()).toBe("");
+  }
+  expect(cloud.kept).toHaveLength(1);
+}
+
+test("a visit reads and decides, and shows pictures, sounds and pages", async () => {
   const { knock, enter, call, review } = away();
   const { root, write } = testRepository();
   const { id } = await review(root);
@@ -238,15 +261,16 @@ test("a visit reads and decides, and shows pictures, sounds and pages but never 
   const shown = await knock(poster, { headers: { "sec-fetch-site": "cross-site" } });
   expect(await shown.text()).toBe("a picture");
   expect(shown.headers.get("access-control-allow-origin")).toBe("*");
-  const video = await knock(`${ticket.path}/evidence/clip/media/after`);
-  expect(video.status).toBe(403);
-  expect(await video.text()).not.toContain("0123");
+  const watch = () =>
+    knock(`${ticket.path}/evidence/clip/media/after`, { headers: { range: "bytes=2-" } });
+  await expectToGoToTheStorage(watch);
   const front = await knock(`${ticket.path}/explainer/explainer/`);
   expect(front.status).toBe(302);
   expect(front.headers.get("location")).toBe("./index.html");
   const page = await knock(`${ticket.path}/explainer/explainer/index.html`);
   expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts");
-  expect(await page.text()).toMatch(/This video stays on the computer.*<h1>Retries<\/h1>/s);
+  expect(await page.text()).toContain("<h1>Retries</h1>");
+  expect(page.headers.get("content-security-policy")).toContain(`blob: ${link.origin}`);
   const voice = `${ticket.path}/explainer/explainer/voice.mp3`;
   const heard = await knock(voice, { headers: { range: "bytes=2-6" } });
   expect(heard.status).toBe(206);

@@ -77,6 +77,7 @@ export const noAccount: Account = {
     throw new DaemonError("not_connected");
   },
   isVisitOpen: async () => false,
+  keepClip: async () => {},
   resume: async () => {},
   close() {},
 };

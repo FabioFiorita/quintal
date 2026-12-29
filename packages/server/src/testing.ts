@@ -103,9 +103,11 @@ export function testAccountServer<Database extends JobServices["db"], Own extend
     origin,
     app,
     own,
+    now,
   }: {
     database: TestDatabase<Database>;
     origin: string;
+    now?: () => string;
     app: {
       request: (
         input: RequestInfo | URL,
@@ -116,7 +118,7 @@ export function testAccountServer<Database extends JobServices["db"], Own extend
     own: Own;
   },
 ) {
-  const { services, signIn, server } = testAccounts(product, database, origin, {});
+  const { services, signIn, server } = testAccounts(product, database, origin, now ? { now } : {});
   const bindings = { ...own, ...services, ...signIn(own) };
   return {
     ...server,

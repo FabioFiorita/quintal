@@ -12,9 +12,12 @@ import { pretendCloudflare, testApp } from "../testing.ts";
 const origin = "https://porcelain.test";
 const { cloudflare, hosting, online, tunnels } = pretendCloudflare();
 
+const clock = { hoursLater: 0 };
+const now = () => new Date(Date.now() + clock.hoursLater * 60 * 60 * 1000).toISOString();
+
 let server: Awaited<ReturnType<typeof testApp>>;
 beforeAll(async () => {
-  server = await testApp(origin, hosting);
+  server = await testApp(origin, hosting, now);
 });
 afterAll(() => server.dispose());
 beforeEach(async () => {
@@ -22,6 +25,7 @@ beforeEach(async () => {
   tunnels.clear();
   online.clear();
   cloudflare.isDown = false;
+  clock.hoursLater = 0;
 });
 
 const json = { "content-type": "application/json" };
@@ -230,6 +234,56 @@ test("the computer unlinks itself, and deleting the account closes its tunnels",
   expect((await ana("POST", "/auth/delete-user", { password })).status).toBe(200);
   expect(tunnels.size).toBe(0);
   expect(await server.rowsIn("computers")).toBe(0);
+});
+
+const [clip, key] = ["c".repeat(64), "d".repeat(64)];
+
+const keepClip = (secret: string, type = "video/mp4") =>
+  server.fetch(`${origin}/api/computer/clips/${clip}`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${secret}`, "content-type": type, "clip-key": key },
+    body: "0123456789",
+  });
+
+const playClip = (visit: string, headers: Record<string, string> = {}) =>
+  server.fetch(`${origin}/api/clips/${clip}?${new URLSearchParams({ visit, key })}`, { headers });
+
+test("a video plays for a day, only for an open visit of the computer that sent it", async () => {
+  const ana = await signUp("ana@example.com");
+  const bia = await signUp("bia@example.com");
+  const [workshop, other] = [await link(ana), await link(bia)];
+  const { visitId } = await enter(ana, workshop);
+  const { visitId: stranger } = await enter(bia, other);
+  expect((await keepClip(workshop.secret)).status).toBe(204);
+
+  const whole = await playClip(visitId);
+  expect(whole.status).toBe(200);
+  expect(whole.headers.get("content-type")).toBe("video/mp4");
+  expect(whole.headers.get("cache-control")).toContain("no-store");
+  expect(await whole.text()).toBe("0123456789");
+  for (const [range, contentRange, text] of [
+    ["bytes=0-1", "bytes 0-1/10", "01"],
+    ["bytes=4-", "bytes 4-9/10", "456789"],
+    ["bytes=-3", "bytes 7-9/10", "789"],
+  ] as const) {
+    const part = await playClip(visitId, { range });
+    expect(part.status, range).toBe(206);
+    expect(part.headers.get("content-range"), range).toBe(contentRange);
+    expect(await part.text(), range).toBe(text);
+  }
+
+  await expectRefusal(playClip(stranger), 404, "not_found");
+  clock.hoursLater = 25;
+  await expectRefusal(playClip(visitId), 404, "not_found");
+  clock.hoursLater = 0;
+  await ana("POST", "/auth/sign-out", {});
+  await expectRefusal(playClip(visitId), 404, "not_found");
+});
+
+test("only a linked computer keeps a video, and nothing but a video", async () => {
+  const { secret } = await link(await signUp("ana@example.com"));
+  await expectRefusal(keepClip("s".repeat(43)), 401, "not_linked");
+  await expectRefusal(keepClip(secret, "text/html"), 400, "invalid_input");
 });
 
 test("the database holds no secret, code or tunnel token", async () => {

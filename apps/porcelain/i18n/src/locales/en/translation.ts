@@ -267,8 +267,6 @@ export default {
   "evidence.side": "Which version",
   "evidence.speed": "Playback speed",
   "evidence.stacked": "Stacked",
-  "evidence.staysHere": "Open this review on {{name}} to watch it.",
-  "evidence.staysHere.title": "A video stays where it was recorded",
   "evidence.video": "Video",
   "failure.accountUnreachable": "Your sign-in couldn't be checked just now. Try again in a moment.",
   "failure.binary": "This file isn't text, so it can't be shown here.",
@@ -500,8 +498,7 @@ export default {
   "theme.system": "Same as device",
   "topic.openPullRequest": "Open pull request",
   "topic.resize": "Width of the page",
-  "unreachable.body":
-    "Check that it's on, that Porcelain is running and that Tailscale is connected.",
+  "unreachable.body": "Check that it's on, connected to the internet and running Porcelain.",
   "unreachable.short": "Not answering",
   "unreachable.title": "Your machine isn't answering",
   "view.settings": "Settings",

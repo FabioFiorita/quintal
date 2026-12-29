@@ -14,6 +14,7 @@ export const decisionChoices = ["approve", "reject", "comment"] as const;
 export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const changeSides = ["before", "after"] as const;
 export type ChangeSide = (typeof changeSides)[number];
+export const clipTypes = ["video/mp4", "video/quicktime", "video/webm"] as const;
 export const readMoments = ["mark", "comment"] as const;
 export const commentWriters = ["person", "agent"] as const;
 export const fileStatuses = ["added", "modified", "deleted", "renamed", "untracked"] as const;

@@ -13,6 +13,25 @@ export type VisitService = ReturnType<typeof visitService>;
 
 export function visitService(binding: AnyD1Database) {
   const db = drizzle(binding);
+
+  async function openVisit(visitId: string, now: string) {
+    const [open] = await db
+      .select({ computerId: computers.id, secretHash: computers.secretHash })
+      .from(visits)
+      .innerJoin(computers, eq(computers.id, visits.computerId))
+      .innerJoin(session, eq(session.id, visits.sessionId))
+      .where(
+        and(
+          eq(visits.id, visitId),
+          eq(session.userId, computers.accountId),
+          isNull(visits.codeHash),
+          gt(visits.expiresAt, now),
+          gt(session.expiresAt, new Date(now)),
+        ),
+      );
+    return open;
+  }
+
   return {
     async start(computerId: string, sessionId: string, now: string) {
       const { secret: code, hash: codeHash } = await newSecret();
@@ -45,22 +64,12 @@ export function visitService(binding: AnyD1Database) {
       return entered;
     },
     async isOpen(secretHash: string, visitId: string, now: string) {
-      const [open] = await db
-        .select({ id: visits.id })
-        .from(visits)
-        .innerJoin(computers, eq(computers.id, visits.computerId))
-        .innerJoin(session, eq(session.id, visits.sessionId))
-        .where(
-          and(
-            eq(visits.id, visitId),
-            eq(computers.secretHash, secretHash),
-            eq(session.userId, computers.accountId),
-            isNull(visits.codeHash),
-            gt(visits.expiresAt, now),
-            gt(session.expiresAt, new Date(now)),
-          ),
-        );
-      return open !== undefined;
+      return (await openVisit(visitId, now))?.secretHash === secretHash;
+    },
+    async computerOf(visitId: string, now: string) {
+      const open = await openVisit(visitId, now);
+      if (!open?.secretHash) throw new CloudError("not_found");
+      return open.computerId;
     },
   };
 }

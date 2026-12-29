@@ -270,8 +270,6 @@ export default {
   "evidence.side": "Qual versão",
   "evidence.speed": "Velocidade",
   "evidence.stacked": "Um sobre o outro",
-  "evidence.staysHere": "Abra esta revisão em {{name}} para assistir.",
-  "evidence.staysHere.title": "O vídeo fica onde foi gravado",
   "evidence.video": "Vídeo",
   "failure.accountUnreachable":
     "Não deu para conferir sua conta agora. Tente de novo daqui a pouco.",
@@ -509,8 +507,7 @@ export default {
   "theme.system": "Igual ao do aparelho",
   "topic.openPullRequest": "Abrir pull request",
   "topic.resize": "Largura da página",
-  "unreachable.body":
-    "Veja se ela está ligada, se o Porcelain está rodando e se o Tailscale está conectado.",
+  "unreachable.body": "Veja se ela está ligada, conectada à internet e com o Porcelain rodando.",
   "unreachable.short": "Sem resposta",
   "unreachable.title": "Sua máquina não responde",
   "view.settings": "Ajustes",
