@@ -129,7 +129,7 @@ test("a topic opens on its first change, with marks that open its claims and vid
   const surprises = page.getByRole("region", { name: "What may surprise you" });
   expect((await surprises.boundingBox())?.y).toBeLessThan(300);
   expect((await first.boundingBox())?.y).toBeLessThan(520);
-  await surprises.getByRole("button", { name: /^A seat isn't free/ }).click();
+  await surprises.getByRole("button", { name: /A seat isn't free/ }).click();
   await proofOf(page).getByText("Checkout used to release the seat").waitFor();
   expect(await page.getByRole("button", { name: /^(Changes|Claims|Evidence)\b/ }).count()).toBe(0);
   await first.getByRole("button", { name: "1 video" }).click();

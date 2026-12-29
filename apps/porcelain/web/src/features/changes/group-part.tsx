@@ -53,12 +53,13 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
         className="group items-start gap-2.5 py-2 pl-10"
       >
         <span className="min-w-0 flex-1">
-          <span className={`text-pretty ${stands ? "font-medium" : "text-muted-foreground"}`}>
-            {words}
-            {"\u2060"}
+          <span
+            className={`flex items-start gap-1 ${stands ? "font-medium" : "text-muted-foreground"}`}
+          >
+            <span className="min-w-0 text-pretty">{words}</span>
             <ChevronRightIcon
               aria-hidden="true"
-              className="ml-1 inline size-4 align-[-3px] text-muted-foreground transition-transform group-aria-expanded:rotate-90"
+              className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
             />
           </span>
           {note ? (

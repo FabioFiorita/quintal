@@ -115,7 +115,7 @@ export default {
   "changes.deleted": "Deleted",
   "changes.group": "Group changes",
   "changes.group.again": "Group again",
-  "changes.group.body": "Listed by folder, not by change.",
+  "changes.group.body": "Listed by folder.",
   "changes.group.builder": "Grouped by the agent that built it",
   "changes.group.by": "Grouped by {{name}}",
   "changes.group.failed":

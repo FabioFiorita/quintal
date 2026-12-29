@@ -119,7 +119,7 @@ export default {
   "changes.deleted": "Apagado",
   "changes.group": "Agrupar mudanças",
   "changes.group.again": "Agrupar de novo",
-  "changes.group.body": "Por pasta, não por mudança.",
+  "changes.group.body": "Listado por pasta.",
   "changes.group.builder": "Agrupado pelo agente que fez a mudança",
   "changes.group.by": "Agrupado pelo {{name}}",
   "changes.group.failed":
