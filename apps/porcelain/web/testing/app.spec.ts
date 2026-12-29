@@ -672,7 +672,7 @@ test("the sidebar lists each topic once, and To review filters the same list", a
   const { page } = await openPage("/start/review");
   const list = page.getByRole("navigation", { name: "Topics" });
   const pullRequests = list.getByRole("link", { name: /^Open pull request/ });
-  const topics = list.locator("a:not([target])");
+  const topics = list.locator("a:not([aria-label])");
   const filter = page.getByRole("button", { name: /^To review/ });
   const shown = async () => (await topics.allInnerTexts()).map((text) => text.split("\n")[0]);
   const [current, waiting] = ["Keep the seat while a payment retries", "A scale bar on every page"];
