@@ -4,6 +4,7 @@ import { query } from "./product.ts";
 export const keys = {
   machine: ["machine"],
   projects: ["projects"],
+  samples: (projectId: string) => ["samples", projectId] as const,
   topics: ["topics"],
   canPull: (topicId: string) => ["can pull", topicId] as const,
   topic: (topicId: string) => ["topic", topicId] as const,
@@ -19,6 +20,18 @@ export const [, useProjects] = query(keys.projects, async (client) => {
   const { projects } = await client.projects();
   return projects;
 });
+
+export const [, useSamples] = query(
+  keys.samples,
+  (client, _signal, projectId) => client.samples(projectId),
+  always,
+);
+
+export const [, useSampledFile] = query(
+  (projectId: string, area: string, path: string) =>
+    [...keys.samples(projectId), "file", area, path] as const,
+  (client, _signal, projectId, area, path) => client.sampledFile(projectId, area, path),
+);
 
 export const [, useTopics] = query(keys.topics, async (client) => {
   const { topics } = await client.topics();

@@ -118,6 +118,14 @@ export const useGroupChanges = change((client, topicId: string) => ({
 export const useIsGrouping = (topicId: string) =>
   useIsMutating({ mutationKey: grouping(topicId) }) > 0;
 
+export const looking = (projectId: string) => ["look", projectId] as const;
+
+export const useLookAt = change((client, projectId: string) => ({
+  mutationKey: looking(projectId),
+  mutationFn: (area: string) => client.lookAt(projectId, area),
+  onSettled: refresh(keys.samples(projectId)),
+}));
+
 export type Verdict = Omit<Decide, "headSha">;
 
 export const useDecide = change((client, topicId: string, headSha: string) => ({

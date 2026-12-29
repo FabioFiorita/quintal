@@ -769,3 +769,38 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
   await page.getByRole("button", { name: "Mark file reviewed" }).click();
   await cameBack.waitFor({ state: "detached" });
 });
+
+test("a comment on a sample goes to every file like it, in words to paste", async () => {
+  const { page, context } = await openPage("/start/samples");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const samples = page.getByRole("main");
+  await samples.getByRole("button", { name: "11 more files like this" }).click();
+  await samples.getByRole("button", { name: /^settings\.ts .*office.*Answers with fixed/ }).click();
+  await proofOf(page).getByText('export const title = "settings"').waitFor();
+  await samples.getByRole("button", { name: /^Page/ }).click();
+  await proofOf(page).getByRole("button", { name: "Comment on line 6", exact: true }).click();
+  await proofOf(page).getByRole("button", { name: "All 12 like it", pressed: true }).waitFor();
+  await page.getByRole("textbox", { name: "What should change?" }).fill("Ask who owns it first.");
+  await page.getByRole("button", { name: "Add comment" }).click();
+  await page.reload();
+  const kept = page.getByRole("region", { name: "Your comments" });
+  await kept.getByText("Ask who owns it first.").waitFor();
+  await kept.getByRole("button", { name: "Copy for your agent" }).click();
+  await kept.getByRole("button", { name: "Copied" }).waitFor();
+  const words = await page.evaluate(() => navigator.clipboard.readText());
+  expect(words).toContain("1. apps/crew/src/pages/crossing.ts:6 (");
+  expect(words).toContain("Ask who owns it first.");
+  expect(words.match(/^- apps\//gm)).toHaveLength(11);
+  await kept.getByRole("button", { name: "Remove all" }).click();
+  await kept.waitFor({ state: "detached" });
+});
+
+test("a part that couldn't be read says so and can be tried again", async () => {
+  const { page } = await openPage("/start/samples_start");
+  await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The lighthouse");
+  await page.keyboard.press("Enter");
+  await page.getByText("No samples came back.").waitFor();
+  await page.getByRole("button", { name: "Try again" }).waitFor();
+  await page.getByRole("button", { name: "The pages in every app" }).click();
+  await page.getByRole("region", { name: "Page", exact: true }).waitFor();
+});

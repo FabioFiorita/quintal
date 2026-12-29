@@ -13,6 +13,7 @@ import { healthRoutes, machineRoutes } from "./features/machine/routes.ts";
 import { mediaRoutes } from "./features/media/routes.ts";
 import { projectRoutes } from "./features/projects/routes.ts";
 import { repositoryRoutes } from "./features/repository/routes.ts";
+import { samplesRoutes } from "./features/samples/routes.ts";
 import { topicRoutes } from "./features/topics/routes.ts";
 
 export function createDaemonApp() {
@@ -33,6 +34,7 @@ export function createDaemonApp() {
     .route("/", accountRoutes)
     .route("/", machineRoutes)
     .route("/", projectRoutes)
+    .route("/", samplesRoutes)
     .route("/", topicRoutes)
     .route("/", claimRoutes)
     .route("/", commentRoutes)
