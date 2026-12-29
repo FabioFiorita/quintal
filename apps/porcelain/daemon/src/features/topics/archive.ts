@@ -1,4 +1,5 @@
 import {
+  asksPerson,
   commentWaitsToBeSent,
   reviewSet,
   stillStands,
@@ -34,7 +35,7 @@ function waitsForPerson(context: DaemonContext, topicId: string) {
           (waitsToBeSent(claim) && claim.decision.choice !== "approve"),
       ) ||
     standingComments(context, topicId).some(
-      (comment) => comment.unseen === true || commentWaitsToBeSent(comment),
+      (comment) => comment.unseen === true || asksPerson(comment) || commentWaitsToBeSent(comment),
     )
   );
 }

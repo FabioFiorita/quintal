@@ -115,8 +115,8 @@ export function TopicRow({
   );
 }
 
-export function NewsIcon({ kind }: { kind: "answered" | "failed" }) {
-  const Icon = kind === "answered" ? MessageIcon : CircleAlertIcon;
+export function NewsIcon({ kind }: { kind: "asked" | "answered" | "failed" }) {
+  const Icon = kind === "failed" ? CircleAlertIcon : MessageIcon;
   return <Icon aria-hidden="true" />;
 }
 
