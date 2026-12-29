@@ -338,6 +338,8 @@ async function group(context: DaemonContext, topicId: string, again: boolean): P
     findSurprises(context, topic, range, files, lines),
   ]);
   if (!value) return groupingOf(nothing, problem);
+  const sent = context.store.madeGroups.find(topicId, onlyOne);
+  if (sent && madeFor(sent, range) && !again) return groupingOf(fitToFiles(files, sent.groups));
   const groups = readGroups(value, edits, evidence);
   const kept = keep(context, topicId, range, files, {
     groups,
@@ -348,10 +350,26 @@ async function group(context: DaemonContext, topicId: string, again: boolean): P
   return kept ?? groupingOf(nothing, "checker_unavailable");
 }
 
+async function groupLatest(
+  context: DaemonContext,
+  topicId: string,
+  again: boolean,
+): Promise<Grouping> {
+  const { headSha } = await lastKnownHead(context, topicId);
+  const grouping = await group(context, topicId, again);
+  const hasMoved = context.store.topic(topicId).headSha !== headSha;
+  return hasMoved ? groupLatest(context, topicId, false) : grouping;
+}
+
 export const groupTopic = (context: DaemonContext, topicId: string, again: boolean) =>
-  joined(context.store, `group ${topicId}`, () => group(context, topicId, again));
+  joined(context.store, `group ${topicId}`, () => groupLatest(context, topicId, again));
 
 export const groupInBackground = (context: DaemonContext, topicId: string) =>
   void groupTopic(context, topicId, false).catch((error: unknown) =>
     console.error("The changes weren't grouped", error),
   );
+
+export async function followCommits(context: DaemonContext, topicId: string) {
+  await lastKnownHead(context, topicId);
+  if (context.store.madeGroups.find(topicId, onlyOne)) groupInBackground(context, topicId);
+}

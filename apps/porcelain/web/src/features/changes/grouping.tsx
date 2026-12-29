@@ -1,4 +1,4 @@
-import { madeWords, useGrouping } from "@porcelain/client";
+import { madeWords, useGrouping, useRegrouping } from "@porcelain/client";
 import type { Changes } from "@porcelain/contracts";
 import { Failure } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
@@ -31,20 +31,26 @@ export function NotGrouped() {
   );
 }
 
-export function OlderGroups({ related }: { related: NonNullable<Changes["related"]> }) {
+export function NewCommits({ changes }: { changes: Changes }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
-  const { groupAgain, working } = useGrouping(topicId);
-  if (related.current) return null;
+  const { failed, words, retry } = useRegrouping(t, topicId, changes);
+  if (!failed) {
+    return (
+      <p role="status" className="px-4.5 text-pretty text-muted-foreground">
+        {words}
+      </p>
+    );
+  }
   return (
     <Notice
       action={
-        <Button compact variant="default" loading={working} onClick={groupAgain}>
-          {t("changes.group.again")}
+        <Button compact variant="default" onClick={retry}>
+          {t("app.retry")}
         </Button>
       }
     >
-      {madeWords(t, related, working)}
+      {words}
     </Notice>
   );
 }
@@ -55,15 +61,13 @@ export function Maker({ related }: { related: NonNullable<Changes["related"]> })
   const { groupAgain, working, failed, error } = useGrouping(topicId);
   return (
     <>
-      {related.current ? (
-        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <p role="status">{madeWords(t, related, working)}</p>
-          <Button compact variant="ghost" loading={working} onClick={groupAgain}>
-            <RefreshCwIcon aria-hidden="true" />
-            {t("changes.group.again")}
-          </Button>
-        </div>
-      ) : null}
+      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <p role="status">{madeWords(t, related, working)}</p>
+        <Button compact variant="ghost" loading={working} onClick={groupAgain}>
+          <RefreshCwIcon aria-hidden="true" />
+          {t("changes.group.again")}
+        </Button>
+      </div>
       {failed ? <Failed error={error} /> : null}
     </>
   );
