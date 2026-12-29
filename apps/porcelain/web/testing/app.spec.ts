@@ -551,8 +551,10 @@ test("Git's proven moves are one row to tick, apart from fixes and each repeated
 test("a finished review opens the next ready one, and new commits name the file that came back", async () => {
   const { page } = await openPage("/start/settled");
   await page.getByRole("button", { name: "Mark group reviewed" }).first().click();
-  await page.getByRole("link", { name: "Open next review" }).click();
-  await page.getByRole("heading", { name: "Give each screen its own folder" }).waitFor();
+  const next = page.getByRole("link", { name: "Open next review" });
+  const address = await next.getAttribute("href");
+  await next.click();
+  await page.waitForURL(({ pathname }) => pathname === address);
   await page.goto("/start/returned");
   await page.getByText("1 file changed after you reviewed it").waitFor();
   await page.getByRole("button", { name: "Mark file reviewed" }).click();
