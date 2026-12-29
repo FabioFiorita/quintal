@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { Fragment } from "react";
 import type { SelectionAction, SelectionBarProps } from "./selection-bar.types.ts";
+import { useWideScreen } from "./wide-screen.ts";
 
 const symbols = {
   complete: "checkmark.circle",
@@ -11,11 +12,13 @@ const symbols = {
 } as const satisfies Record<SelectionAction["icon"], string>;
 
 export function SelectionBar({ actions }: SelectionBarProps) {
+  const inTheMiddle = useWideScreen();
   return (
     <Stack.Toolbar placement="bottom">
+      {inTheMiddle ? <Stack.Toolbar.Spacer /> : null}
       {actions.map((action, index) => (
         <Fragment key={action.icon}>
-          {index > 0 ? <Stack.Toolbar.Spacer /> : null}
+          {index > 0 && !inTheMiddle ? <Stack.Toolbar.Spacer /> : null}
           {"menu" in action ? (
             <Stack.Toolbar.Menu icon={symbols[action.icon]} accessibilityLabel={action.label}>
               {action.menu.flatMap(({ options }) =>
@@ -35,6 +38,7 @@ export function SelectionBar({ actions }: SelectionBarProps) {
           )}
         </Fragment>
       ))}
+      {inTheMiddle ? <Stack.Toolbar.Spacer /> : null}
     </Stack.Toolbar>
   );
 }
