@@ -1,4 +1,4 @@
-import { testDatabase, testWorkerBindings } from "@quintal/api/testing";
+import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
 import { testSecret, testServer, type TestServerOverrides } from "@quintal/server/testing";
 import { limits } from "@tastik/contracts";
 import { createApp } from "./src/app.ts";
@@ -24,25 +24,6 @@ import { tastik } from "./src/product.ts";
 export { testSecret };
 
 export const testOrigin = "http://tastik.test";
-
-function bucketInNode(bucket: R2Bucket): R2Bucket {
-  return new Proxy(bucket, {
-    get(target, property) {
-      if (property !== "put") {
-        const value: unknown = Reflect.get(target, property);
-        return typeof value === "function" ? value.bind(target) : value;
-      }
-      return async (key: string, value: unknown, options?: R2PutOptions) =>
-        target.put(
-          key,
-          value instanceof ReadableStream
-            ? await new Response(value).arrayBuffer()
-            : (value as ArrayBuffer),
-          options,
-        );
-    },
-  });
-}
 
 function withContentLength(init: RequestInit | undefined): RequestInit | undefined {
   if (!(init?.body instanceof Blob)) return init;

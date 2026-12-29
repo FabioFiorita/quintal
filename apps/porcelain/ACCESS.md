@@ -55,7 +55,13 @@ the visit ended. When the account answers that the session ended, the app forget
 | copies the phone app's files                                         | The session is in the Keychain or the Keystore, and the visit is never written                                             | [kept.ts](mobile/src/kept.ts), checked by hand                                         |
 | still has a browser open after sign-out, a new password or a removal | The visit goes with the session or the computer, and every request and live event asks                                     | app.spec.ts, "signing out ends"; door.spec.ts, "live news stops"                       |
 | reads the account server's database                                  | It holds hashes of secrets and codes, and no project, path or review                                                       | app.spec.ts, "the database holds no secret"                                            |
+| has the address of a video                                           | It plays only while the visit in it is open, on that visit's computer, with the right key                                  | app.spec.ts, "a video plays"; door.spec.ts, "a visit reads and decides"                |
 | writes a harmful explainer                                           | The page stays in its sandbox. The address it can see opens one topic's media, for as long as the visit lives              | door.spec.ts, "a visit reads and decides"                                              |
+
+## The bucket for videos
+
+It needs one rule, set when it is made:
+`wrangler r2 bucket lifecycle add porcelain-development-clips day --expire-days 1`.
 
 ## What is left
 
@@ -73,8 +79,10 @@ the visit ended. When the account answers that the session ended, the app forget
   and the command line both name the account. The cookie that opens a computer is `__Host-` and can't be replaced.
 - **Approving a stranger's link gives that stranger a name on the owner's domain** and the owner's email, but no way into
   the owner's computers. The approval page says to continue only after running the command.
-- **Videos never pass**, because Cloudflare's terms keep them off a tunnel on its normal plans. The screen says so in
-  their place. Pictures and sounds pass. A page that embeds a video as text inside itself still shows it.
+- **A video leaves the computer.** Cloudflare's terms keep video off a tunnel, so the door never passes one. It sends the
+  video to the account server's storage, once, and points the player there. The storage locks it with a key made on the
+  computer, which Cloudflare uses and doesn't keep. It plays only while the visit is open, stops after a day, and the
+  bucket's own rule then deletes it. The door sends it again when somebody opens it later.
 
 ## Seeing it work
 

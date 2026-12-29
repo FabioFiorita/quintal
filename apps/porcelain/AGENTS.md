@@ -16,8 +16,8 @@ the person's own agent.
   until somebody reloads. The tables `file_layouts`, `conversations` and `questions`, and the topic parts named `breaks`,
   are left from features that are gone, and nothing reads them.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
-- **Phones and browsers reach the daemon over plain HTTP** on Tailscale, where the clipboard and whatever else needs
-  HTTPS has to have a fallback.
+- **From away there is one way in: the account and its tunnel.** Don't offer Tailscale or another network to the person.
+  A browser may still open the daemon over plain HTTP, so whatever needs HTTPS, like the clipboard, has a fallback.
 - **We draw code and diffs ourselves**, in [web/src/ui](web/src/ui). shadcn's Code Block can't open a comment under a
   line, mark words or split the view, and another viewer would bring its own styles.
 - **Only Git's word counts** for what changed, moved or was merged, whatever an agent answers. Git can't show a rebase

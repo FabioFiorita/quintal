@@ -1,7 +1,6 @@
 import { useMedia } from "@porcelain/client";
 import type { Comment, Evidence } from "@porcelain/contracts";
 import { useState } from "react";
-import { door } from "@/connection.ts";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
@@ -47,7 +46,6 @@ export function EvidenceProof({
                   ticket={path}
                   comments={comments}
                   onRetry={ticket.refetch}
-                  staysHome={door !== undefined}
                 />
               ) : (
                 <PictureProof item={item} ticket={path} comments={comments} />

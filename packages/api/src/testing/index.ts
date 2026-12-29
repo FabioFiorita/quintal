@@ -62,6 +62,20 @@ export async function testWorkerBindings<WorkerEnv>(fileInServer: string) {
   return { env: platform.env, dispose: platform.dispose };
 }
 
+export function bucketInNode<Bucket extends object>(bucket: Bucket): Bucket {
+  return new Proxy(bucket, {
+    get(target, property) {
+      const value: unknown = Reflect.get(target, property);
+      if (typeof value !== "function") return value;
+      if (property !== "put") return value.bind(target);
+      return async (key: string, body: unknown, ...rest: unknown[]) => {
+        const sent = body instanceof ReadableStream ? await new Response(body).arrayBuffer() : body;
+        return value.call(target, key, sent, ...rest);
+      };
+    },
+  });
+}
+
 export function testRateLimits() {
   const blocked = { changes: false, authAttempts: false, searches: false };
   return {
