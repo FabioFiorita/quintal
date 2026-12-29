@@ -5,11 +5,18 @@ import {
   fileWords,
   stepsAround,
   surpriseAt,
+  useSince,
 } from "@porcelain/client";
-import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
+import {
+  type ChangedFile,
+  type Changes,
+  type Claim,
+  stillStands,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
-import { useReview } from "@/features/changes/use-review.ts";
+import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { CheckProblem } from "@/features/claims/check-problem.tsx";
@@ -26,7 +33,7 @@ import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
-import { FileDiff, LayoutChoice } from "./file-diff.tsx";
+import { FileDiff, LayoutChoice, SinceChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
@@ -170,20 +177,42 @@ function CitedFile({ why, title, path }: { why: string; title: string; path: str
   );
 }
 
-function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) {
+function ChangeProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
-  const [writtenOn, writeOn] = useState<string>();
   const review = useReview();
-  const { query, scope, open: file, openGroup, byChange } = review;
+  const { query, open: file } = review;
   const { place } = usePlace();
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
-  const surprise = surpriseAt(query.data, { ...place, path: file.path });
+  return <OpenFile file={file} detail={detail} changes={query.data} review={review} />;
+}
+
+function OpenFile({
+  file,
+  detail: { claims, comments },
+  changes,
+  review,
+}: {
+  file: ChangedFile;
+  detail: TopicDetail;
+  changes: Changes;
+  review: Review;
+}) {
+  const { t } = useLanguage();
+  const [writtenOn, writeOn] = useState<string>();
+  const { topicId, place } = usePlace();
+  const { scope, openGroup, byChange } = review;
+  const surprise = surpriseAt(changes, { ...place, path: file.path });
   const cited = citedAt(place, surprise);
-  const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
+  const since = useSince(
+    { topicId, scope, path: file.path, comment: place.comment },
+    cited !== undefined,
+  );
+  const isSince = since?.look === "since";
+  const group = changes.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
   return (
@@ -204,7 +233,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
         <PathLine path={file.path}>
           {file.moved === "same" ? null : (
             <>
-              <LineCounts {...file} />
+              <LineCounts {...(isSince ? since : file)} />
               <LayoutChoice />
             </>
           )}
@@ -213,11 +242,17 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
           </IconButton>
         </PathLine>
         <MovedFrom file={file} />
+        {since ? <SinceChoice {...since} /> : null}
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {file.moved === "same" ? (
             <FileText path={file.path} cited={cited} />
           ) : (
-            <FileDiff scope={scope} path={file.path} cited={cited} />
+            <FileDiff
+              scope={scope}
+              path={file.path}
+              cited={cited}
+              since={isSince ? since.patched : undefined}
+            />
           )}
         </div>
         <ProofDiscussion

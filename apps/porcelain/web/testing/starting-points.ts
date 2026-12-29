@@ -9,6 +9,7 @@ type Topic =
   | "limit"
   | "screens"
   | "crossing"
+  | "overtime"
   | "storm";
 
 export interface Ready {
@@ -92,6 +93,12 @@ export const startingPoints = {
     label: "Comments on lines",
     look: "An answer under a removed line, a settled comment folded to one row, and one that didn't reach the agent. Try again delivers it. Press a line number to write one.",
     open: async ({ at }) => at("limit", "review?path=src/answer.ts&proof=open"),
+  },
+  changed_again: {
+    group: review,
+    label: "Changed again",
+    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed.",
+    open: async ({ at }) => at("overtime", "review?path=apps/office/src/overtime.ts&proof=open"),
   },
   news: {
     group: review,

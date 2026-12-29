@@ -10,6 +10,7 @@ type Topic =
   | "limit"
   | "screens"
   | "crossing"
+  | "overtime"
   | "storm";
 
 export interface World {
@@ -126,6 +127,13 @@ export const startingPoints = {
     look: "The diff, why it is shown, and Mark group reviewed.",
     open: async ({ proof: open }) =>
       open("seat", { scope: "topic", path: "src/checkout/checkout.ts" }),
+  },
+  proof_changed_again: {
+    group: proof,
+    label: "Changed again",
+    look: "A file that was read, commented on and fixed opens on only the fix, with one press to the whole change. In the review it says Changed again.",
+    open: async ({ proof: open }) =>
+      open("overtime", { scope: "topic", path: "apps/office/src/overtime.ts" }),
   },
   comments_lines: {
     group: comments,

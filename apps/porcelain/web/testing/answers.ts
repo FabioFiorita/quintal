@@ -332,6 +332,8 @@ export const comments = {
   answer:
     "`console.log` wrote plain text. `log` writes one line of JSON, so an alert can read the route.",
   fails: "Can this log how long the answer took?",
+  midnight: "What about a crossing that ends after midnight?",
+  midnightAnswer: "It counts as night now, until 6 in the morning.",
   settled: "Please keep the status in the log.",
 };
 
