@@ -75,8 +75,10 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           </Loaded>
         </div>
       </div>
-      <ClaimsBar detail={detail} desk={desk} />
-      <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-sunk px-4 py-2.5 empty:hidden wide:px-5">
+        <ClaimsBar detail={detail} desk={desk} />
+        <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
+      </div>
     </div>
   );
 }

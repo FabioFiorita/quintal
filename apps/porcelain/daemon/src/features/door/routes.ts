@@ -42,7 +42,7 @@ const visitHours = 30 * 24;
 const visitPurpose = (visitId: string) => `visit ${visitId}`;
 const shownPurpose = (visitId: string, topicId: string) => `shown ${visitId} ${topicId}`;
 const passedOn = ["accept", "content-type", "range"];
-const staysHere = /^(?:audio|video)\//;
+const staysHere = /^video\//;
 
 export interface DoorEnv {
   Bindings: {
@@ -113,7 +113,7 @@ async function passOn({ env, req }: DoorContext, path: string) {
   );
   if (staysHere.test(answered.headers.get("content-type") ?? "")) {
     await answered.body?.cancel();
-    return new Response("A video or a recording stays on its computer.", { status: 403 });
+    return new Response("A video stays on its computer.", { status: 403 });
   }
   const isPage = answered.headers.get("content-type")?.startsWith("text/html");
   if (isPage && answered.status === 200 && method === "GET") return sayVideosStay(answered);

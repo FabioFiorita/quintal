@@ -1,4 +1,4 @@
-import { useWriting } from "@porcelain/client";
+import { useTopic, useWriting, writeToWords } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import type { ComponentProps } from "react";
 import { useLanguage } from "../../language.ts";
@@ -23,8 +23,10 @@ export function Composer({
 }) {
   const { t } = useLanguage();
   const draft = useDraft({ id, topicId }, start);
+  const { data: detail } = useTopic(topicId);
   const { saving, error, send } = useWriting(topicId);
-  const write = t(about.commentId && start === undefined ? "comment.reply" : "comment.write");
+  const isReply = about.commentId && start === undefined;
+  const write = isReply ? t("comment.reply") : writeToWords(t, detail?.topic);
   if (!draft.loaded) return null;
   return (
     <>

@@ -20,11 +20,11 @@ export function ApprovalBar({ detail, finished }: { detail: TopicDetail; finishe
   return (
     <section
       aria-label={t("approve.approve")}
-      className="flex shrink-0 flex-col gap-2 border-t bg-sunk px-4 py-2.5 wide:px-5"
+      className={`flex flex-col gap-2 ${comment ? "w-full" : "max-wide:flex-auto"}`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <State approval={approval} />
-        <div className="ml-auto flex flex-wrap justify-end gap-2">
+        <div className="ml-auto flex flex-wrap justify-end gap-2 max-wide:flex-auto max-wide:*:flex-auto">
           {comment && comment.messages.length > 1 && !writing ? (
             <Button onClick={() => setWriting(true)}>{t("comment.reply")}</Button>
           ) : null}
@@ -58,9 +58,7 @@ export function ApprovalBar({ detail, finished }: { detail: TopicDetail; finishe
 
 function State({ approval: { state, words, sha } }: { approval: Approval }) {
   const { t } = useLanguage();
-  if (state === "open") {
-    return <p className="min-w-0 flex-auto font-medium tabular-nums">{words}</p>;
-  }
+  if (state === "open") return null;
   const isApproved = state === "approved";
   const Icon = isApproved ? CheckIcon : CircleAlertIcon;
   return (

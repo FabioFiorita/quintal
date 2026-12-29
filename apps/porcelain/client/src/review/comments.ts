@@ -255,5 +255,10 @@ export function commentDelivery(
   return { state: "waiting", words, copyText, canSend } as const;
 }
 
+export const writeToWords = (t: Translate, topic: Topic | undefined) => {
+  const agent = topic && agentName(topic.agentTarget);
+  return agent ? t("comment.write.to", { agent }) : t("comment.write");
+};
+
 export const agentCalled = (t: Translate, { agentTarget }: Topic) =>
   agentName(agentTarget) ?? t("send.agent");

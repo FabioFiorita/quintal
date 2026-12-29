@@ -5,7 +5,7 @@ const words = {
 
 const saidWhereItFails = `<script>
   addEventListener("error", ({ target }) => {
-    const player = target instanceof Element && target.closest("video, audio");
+    const player = target instanceof Element && target.closest("video");
     if (!player) return;
     const note = document.createElement("p");
     note.setAttribute("role", "note");

@@ -73,8 +73,8 @@ the visit ended. When the account answers that the session ended, the app forget
   and the command line both name the account. The cookie that opens a computer is `__Host-` and can't be replaced.
 - **Approving a stranger's link gives that stranger a name on the owner's domain** and the owner's email, but no way into
   the owner's computers. The approval page says to continue only after running the command.
-- **Videos never pass**, so nobody watches one from away, and the phone says so in its place. A page that
-  embeds one as text inside itself still shows it.
+- **Videos never pass**, because Cloudflare's terms keep them off a tunnel on its normal plans. The screen says so in
+  their place. Pictures and sounds pass. A page that embeds a video as text inside itself still shows it.
 
 ## Seeing it work
 

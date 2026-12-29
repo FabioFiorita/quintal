@@ -204,19 +204,23 @@ test("every route of the daemon is either open to a visit or stays on the comput
   }
 });
 
-test("a visit reads and decides, and shows pictures and pages but never a video", async () => {
+test("a visit reads and decides, and shows pictures, sounds and pages but never a video", async () => {
   const { knock, enter, call, review } = away();
   const { root, write } = testRepository();
   const { id } = await review(root);
   write("../clip.mp4", "0123456789");
   write("../clip.png", "a picture");
   write("../page/index.html", "<h1>Retries</h1>");
+  write("../page/voice.mp3", "a voice");
   const path = (name: string) => join(root, "..", name);
   const after = { path: path("clip.mp4"), posterPath: path("clip.png") };
   await call("POST", `/topics/${id}/evidence`, {
     evidence: [{ id: "clip", kind: "video", title: "Clip", after }],
   });
-  await call("PUT", `/topics/${id}/explainer/explainer`, { htmlPath: path("page/index.html") });
+  await call("PUT", `/topics/${id}/explainer/explainer`, {
+    htmlPath: path("page/index.html"),
+    assetDir: path("page"),
+  });
 
   const headers = { cookie: (await enter()).cookie, origin: home };
   const detail = await knock(`/api/topics/${id}`, { headers });
@@ -243,6 +247,10 @@ test("a visit reads and decides, and shows pictures and pages but never a video"
   const page = await knock(`${ticket.path}/explainer/explainer/index.html`);
   expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts");
   expect(await page.text()).toMatch(/This video stays on the computer.*<h1>Retries<\/h1>/s);
+  const voice = `${ticket.path}/explainer/explainer/voice.mp3`;
+  const heard = await knock(voice, { headers: { range: "bytes=2-6" } });
+  expect(heard.status).toBe(206);
+  expect(await heard.text()).toBe("voice");
 
   const otherTopic = poster.replace(`/topics/${id}`, `/topics/${visitId}`);
   expect((await knock(otherTopic)).status).toBe(401);
