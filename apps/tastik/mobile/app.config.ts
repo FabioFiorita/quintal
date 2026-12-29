@@ -11,6 +11,7 @@ const config: ExpoConfig = phoneAppConfig({
   version: appVersion.version,
   projectId: "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae",
   appStoreId: "6459197048",
+  nativeSignIn: true,
   siteServices: ["webcredentials", "applinks"],
   reasons: {
     photos: {

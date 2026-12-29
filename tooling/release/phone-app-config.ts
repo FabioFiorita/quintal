@@ -17,24 +17,35 @@ interface PhoneAppSettings {
   readonly version: string;
   readonly scheme: string;
   readonly bundleId: string;
-  readonly appGroup: string;
+  /** Only for an app with a widget, which reads the group's folder. */
+  readonly appGroup?: string;
   /** Expo's ID for the project, which its builds and updates belong to. */
-  readonly projectId: string;
-  readonly appStoreId: string;
+  readonly projectId?: string;
+  readonly appStoreId?: string;
+  /** Only for an app that people sign in to with Apple or Google. */
+  readonly nativeSignIn?: boolean;
   /** What the app's own site does on an iPhone: offer saved passwords, open links in the app. */
-  readonly siteServices: readonly ("webcredentials" | "applinks")[];
+  readonly siteServices?: readonly ("webcredentials" | "applinks")[];
   readonly reasons: {
-    readonly photos: Reason;
     readonly camera: Reason;
-    readonly microphone: Reason;
-    readonly speech: Reason;
+    /** Only for an app that takes and chooses photos. */
+    readonly photos?: Reason;
+    /** Both only for an app that turns speech into text. */
+    readonly microphone?: Reason;
+    readonly speech?: Reason;
     /** Only for an app that rings alarms. */
     readonly alarms?: Reason;
   };
-  /** A family of @expo-google-fonts. RevenueCat's paywall draws with its own copies in assets/fonts. */
-  readonly font: { readonly family: string; readonly paywallStyles: readonly string[] };
+  /** Families of @expo-google-fonts. RevenueCat's paywall draws with its own copies in assets/fonts. */
+  readonly font: {
+    readonly family: string;
+    readonly code?: string;
+    readonly paywallStyles?: readonly string[];
+  };
   readonly iconBackground: string;
   readonly darkSplash: string;
+  /** What only this app tells iOS. */
+  readonly infoPlist?: Readonly<Record<string, unknown>>;
   /** What the app is allowed beyond its App Group. */
   readonly entitlements?: Readonly<Record<string, unknown>>;
   /** What only this app uses. */
@@ -59,11 +70,13 @@ export function phoneAppConfig({
   appGroup,
   projectId,
   appStoreId,
+  nativeSignIn = false,
   siteServices,
   reasons,
   font,
   iconBackground,
   darkSplash,
+  infoPlist,
   entitlements,
   plugins,
 }: PhoneAppSettings) {
@@ -71,8 +84,15 @@ export function phoneAppConfig({
     mobileTokens(readFileSync(new URL("src/ui/theme.css", mobile), "utf8")),
     "src/ui/theme.css",
   );
-  const fontFile = (weight: string) =>
-    `node_modules/@expo-google-fonts/${font.family.toLowerCase()}/${weight}/${font.family}_${weight}.ttf`;
+  const fontFile = (family: string, weight: string) =>
+    `node_modules/@expo-google-fonts/${family.toLowerCase().replaceAll(" ", "-")}/${weight}/${family.replaceAll(" ", "")}_${weight}.ttf`;
+  const families = font.code ? [font.family, font.code] : [font.family];
+  const inPortuguese = {
+    NSMicrophoneUsageDescription: reasons.microphone,
+    NSSpeechRecognitionUsageDescription: reasons.speech,
+    NSPhotoLibraryUsageDescription: reasons.photos,
+    NSCameraUsageDescription: reasons.camera,
+  };
   const sites = [`${slug}.fabiofiorita.com`, `dev.${slug}.fabiofiorita.com`];
   return {
     name,
@@ -95,15 +115,21 @@ export function phoneAppConfig({
           })),
         }),
         ...(reasons.alarms && { NSAlarmKitUsageDescription: reasons.alarms.en }),
+        ...infoPlist,
       },
-      appStoreUrl: `https://apps.apple.com/app/id${appStoreId}`,
+      ...(appStoreId && { appStoreUrl: `https://apps.apple.com/app/id${appStoreId}` }),
       deploymentTarget: "27.0",
       supportsTablet: true,
-      associatedDomains: siteServices.flatMap((service) =>
-        sites.map((site) => `${service}:${site}`),
-      ),
+      ...(siteServices && {
+        associatedDomains: siteServices.flatMap((service) =>
+          sites.map((site) => `${service}:${site}`),
+        ),
+      }),
       config: { usesNonExemptEncryption: false },
-      entitlements: { "com.apple.security.application-groups": [appGroup], ...entitlements },
+      entitlements: {
+        ...(appGroup && { "com.apple.security.application-groups": [appGroup] }),
+        ...entitlements,
+      },
     },
     android: {
       package: bundleId,
@@ -118,45 +144,61 @@ export function phoneAppConfig({
       ["expo-localization", { supportedLocales: { ios: ["en", "pt-BR"] } }],
       "expo-secure-store",
       "expo-dev-client",
-      "@bacons/apple-targets",
-      "expo-apple-authentication",
-      [
-        "@react-native-google-signin/google-signin",
-        { iosUrlScheme: googleIosUrlScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) },
-      ],
+      ...(appGroup ? ["@bacons/apple-targets"] : []),
+      ...(nativeSignIn
+        ? [
+            "expo-apple-authentication",
+            [
+              "@react-native-google-signin/google-signin",
+              { iosUrlScheme: googleIosUrlScheme(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID) },
+            ],
+          ]
+        : []),
       ...plugins,
-      [
-        "expo-image-picker",
-        {
-          photosPermission: reasons.photos.en,
-          cameraPermission: reasons.camera.en,
-          // `false` here would take the microphone away from dictation on both phones.
-          microphonePermission: reasons.microphone.en,
-        },
-      ],
-      [
-        "expo-speech-recognition",
-        {
-          microphonePermission: reasons.microphone.en,
-          speechRecognitionPermission: reasons.speech.en,
-        },
-      ],
+      ...(reasons.photos
+        ? [
+            [
+              "expo-image-picker",
+              {
+                photosPermission: reasons.photos.en,
+                cameraPermission: reasons.camera.en,
+                // `false` here would take the microphone away from dictation on both phones.
+                microphonePermission: reasons.microphone?.en,
+              },
+            ],
+          ]
+        : []),
+      ...(reasons.microphone && reasons.speech
+        ? [
+            [
+              "expo-speech-recognition",
+              {
+                microphonePermission: reasons.microphone.en,
+                speechRecognitionPermission: reasons.speech.en,
+              },
+            ],
+          ]
+        : []),
       [
         "expo-font",
         {
           android: {
             fonts: [
-              {
-                fontFamily: font.family,
+              ...families.map((family) => ({
+                fontFamily: family,
                 fontDefinitions: weights.map((weight) => ({
-                  path: fontFile(weight),
+                  path: fontFile(family, weight),
                   weight: Number(weight.slice(0, 3)),
                 })),
-              },
-              ...font.paywallStyles.map((style) => `./assets/fonts/${font.family}-${style}.ttf`),
+              })),
+              ...(font.paywallStyles ?? []).map(
+                (style) => `./assets/fonts/${font.family}-${style}.ttf`,
+              ),
             ],
           },
-          ios: { fonts: weights.map(fontFile) },
+          ios: {
+            fonts: families.flatMap((family) => weights.map((weight) => fontFile(family, weight))),
+          },
         },
       ],
       [
@@ -173,10 +215,11 @@ export function phoneAppConfig({
     locales: {
       "pt-BR": {
         ios: {
-          NSMicrophoneUsageDescription: reasons.microphone["pt-BR"],
-          NSSpeechRecognitionUsageDescription: reasons.speech["pt-BR"],
-          NSPhotoLibraryUsageDescription: reasons.photos["pt-BR"],
-          NSCameraUsageDescription: reasons.camera["pt-BR"],
+          ...Object.fromEntries(
+            Object.entries(inPortuguese).flatMap(([key, reason]) =>
+              reason ? [[key, reason["pt-BR"]]] : [],
+            ),
+          ),
           NSFaceIDUsageDescription: `Permita que o ${name} use o Face ID.`,
           ...(reasons.alarms && { NSAlarmKitUsageDescription: reasons.alarms["pt-BR"] }),
           NSLocalNetworkUsageDescription:
@@ -185,8 +228,10 @@ export function phoneAppConfig({
       },
     },
     experiments: { typedRoutes: true, reactCompiler: true },
-    runtimeVersion: { policy: "fingerprint" as const },
-    updates: { url: `https://u.expo.dev/${projectId}` },
-    extra: { eas: { projectId } },
+    ...(projectId && {
+      runtimeVersion: { policy: "fingerprint" as const },
+      updates: { url: `https://u.expo.dev/${projectId}` },
+      extra: { eas: { projectId } },
+    }),
   };
 }
