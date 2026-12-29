@@ -10,6 +10,7 @@ export { otherFiles } from "./review/other-files.ts";
 export { briefingOf } from "./review/briefing.ts";
 export { storyOf } from "./review/story.ts";
 export { citedAt, surpriseAt, surprisesByKind } from "./review/surprises.ts";
+export { breaksIn, noteOnLine } from "./review/breaks.ts";
 export {
   agentCalled,
   type CommentMark,

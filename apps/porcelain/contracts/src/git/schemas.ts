@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { triedBreaksSchema } from "../breaks/schemas.ts";
 import { commitShaSchema, keySchema, nameSchema, repoFileSchema, storySchema } from "../shared.ts";
 import {
   changeScopes,
@@ -176,6 +177,12 @@ export const changesSchema = z.object({
     .nullable()
     .default(null)
     .describe("The same files, grouped by what the change does. Null until somebody groups them."),
+  breaks: triedBreaksSchema
+    .nullable()
+    .default(null)
+    .describe(
+      "Lines broken on purpose, and whether the tests noticed. Null when nobody tried it on this commit.",
+    ),
 });
 
 export const reviewFilesSchema = z.object({

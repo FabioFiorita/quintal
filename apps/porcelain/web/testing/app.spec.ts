@@ -138,6 +138,20 @@ test("a topic opens on its first change, with marks that open its claims and vid
   await proofOf(page).getByText("A slow bank never costs somebody their seat").waitFor();
 });
 
+test("a group says which breaks no test noticed, and each one opens its line", async () => {
+  const { page } = await openPage("/start/review");
+  const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
+  const mark = first.getByRole("button", { name: "3 of 4 breaks went unnoticed" });
+  await page.getByText("1 break noticed").waitFor();
+  const line = first.getByRole("button", { name: /^Somebody who is paying takes a seat/ });
+  expect(await line.count()).toBe(0);
+  await mark.click();
+  await line.click();
+  await proofOf(page).getByText("changed this line to: if (!held) return false;").waitFor();
+  await first.getByRole("button", { name: /^The seat isn't held longer/ }).click();
+  await proofOf(page).getByText("No test failed when we took this line out.").waitFor();
+});
+
 test("every claim is a few steps away with doubts first, and nothing without a change is lost", async () => {
   const { page } = await openPage("/start/review");
   const proof = proofOf(page);

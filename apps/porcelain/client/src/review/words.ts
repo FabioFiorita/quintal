@@ -27,6 +27,12 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
     marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
       t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+    unnoticedBreaks: (number: number, total: number) =>
+      total === 1
+        ? t("breaks.unnoticed.one")
+        : t("breaks.unnoticed.many", { number: format(number), total: format(total) }),
+    noticedBreaks: (number: number) =>
+      number === 1 ? t("breaks.noticed.one") : t("breaks.noticed.many", { number: format(number) }),
     comments: (kind: "asked" | "answered" | "new" | "unsent" | "open", number: number) =>
       t(`count.comments.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
     claimsWithoutAnswer: (number: number) =>

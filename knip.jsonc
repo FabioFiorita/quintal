@@ -22,6 +22,10 @@
       // voice.ts finds the pauses in a narration with the machine's own ffmpeg.
       "ignoreBinaries": ["ffmpeg"],
     },
+    "apps/porcelain/daemon": {
+      // box.ts runs the machine's own bubblewrap.
+      "ignoreBinaries": ["bwrap"],
+    },
     "apps/*/{client,contracts}": {
       "includeEntryExports": true,
     },

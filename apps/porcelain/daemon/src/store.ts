@@ -10,6 +10,7 @@ import {
   projectSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
+  saveBreaksSchema,
   topicSchema,
   type Claim,
   type Comment,
@@ -21,6 +22,7 @@ import {
   type Project,
   type ReviewedRange,
   type ReviewMark,
+  type SaveBreaks,
   type Topic,
 } from "@porcelain/contracts";
 import type { z } from "zod";
@@ -214,6 +216,7 @@ export function openStore(
     evidence: part<Evidence>("evidence", evidenceSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
+    breaks: part<SaveBreaks>("breaks", saveBreaksSchema),
     ranges: part<ReviewedRange>("range", reviewedRangeSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
     close: () => db.close(),

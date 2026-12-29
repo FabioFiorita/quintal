@@ -68,6 +68,16 @@ export {
   type NewClaim,
 } from "./claims/schemas.ts";
 export {
+  mostBreaks,
+  pickBreaksSchema,
+  pickedBreaksSchema,
+  saveBreaksSchema,
+  type Break,
+  type PickedBreaks,
+  type SaveBreaks,
+  type TriedBreak,
+} from "./breaks/schemas.ts";
+export {
   addEvidenceSchema,
   evidenceListSchema,
   evidenceSchema,
