@@ -1,4 +1,4 @@
-import { agentCalled, useSettleComment, useTopic } from "@porcelain/client";
+import { agentCalled, useSettleComment, useTopic, useDelivery } from "@porcelain/client";
 import { type Comment, isSettled, notReceived } from "@porcelain/contracts";
 import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
 import {
@@ -20,7 +20,6 @@ import { CheckIcon, ChevronRightIcon, CircleAlertIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { center } from "@/ui/reveal.ts";
 import { Composer } from "./composer.tsx";
-import { useDelivery } from "./use-comments.ts";
 import { useSeen } from "./use-seen.ts";
 
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
@@ -116,7 +115,7 @@ function WithCode({ text }: { text: string }) {
 
 function DeliveryState({ comment }: { comment: Comment }) {
   const { t } = useLanguage();
-  const delivery = useDelivery(comment);
+  const delivery = useDelivery(t, comment);
   if (!delivery) return null;
   const { state, words } = delivery;
   return (

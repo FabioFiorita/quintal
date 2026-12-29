@@ -55,7 +55,9 @@ export function DiffView({
   const [opened, setOpened] = useState<readonly Span[]>([]);
   const revealed = [
     ...opened,
-    ...(cited ? [{ from: cited.startLine - around, to: cited.endLine + around }] : []),
+    ...(cited && !cited.side
+      ? [{ from: cited.startLine - around, to: cited.endLine + around }]
+      : []),
     ...(notes?.shown.map(({ from, to }) => ({ from: from - around, to: to + around })) ?? []),
   ];
   const sections = sectionsOf(hunks, after === null ? null : linesOf(after), revealed);
@@ -135,11 +137,12 @@ export function choiceOf(
 }
 
 function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable }: RowsProps) {
+  const citedSide = cited?.side ?? "after";
   const line = (row: DiffRow | undefined, side: MediaSide) => {
     if (!row) return <CodeLine number={null} text="" tone="empty" change="same" scrolls />;
     const number = side === "before" ? row.before : row.after;
     const tokens = side === "before" ? beforeTokens : afterTokens;
-    const highlighted = side === "after" && isCited(cited, row.after);
+    const highlighted = side === citedSide && isCited(cited, number);
     return (
       <CodeLine
         number={number}
@@ -150,12 +153,12 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
         tone={highlighted && cited ? cited.tone : (row.kind satisfies LineTone)}
         scrolls={layout === "split"}
         choice={notes && choiceOf(notes, row, number, reachable && row === rows[0])}
-        lineRef={side === "after" && cited?.startLine === row.after ? center : undefined}
+        lineRef={highlighted && cited?.startLine === number ? center : undefined}
       />
     );
   };
   const citedAt = (row: DiffRow | undefined) =>
-    cited !== undefined && row !== undefined && row.after === cited.endLine;
+    cited !== undefined && row !== undefined && row[citedSide] === cited.endLine;
   const under = (row: DiffRow | undefined) => (row && notes ? notes.under(row) : null);
   if (layout === "unified") {
     return rows.map((row) => (
@@ -167,7 +170,7 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
     ));
   }
   const ends = ([left, right]: SplitRow) =>
-    citedAt(right) || Boolean(under(left)) || Boolean(under(right));
+    citedAt(left) || citedAt(right) || Boolean(under(left)) || Boolean(under(right));
   return splitAfter(sideBySide(rows), ends).map((pairs) => {
     const [first] = pairs;
     const [left, right] = pairs.at(-1) ?? [];
@@ -181,7 +184,7 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
             <Fragment key={at}>{line(right, "after")}</Fragment>
           ))}
         />
-        {cited && citedAt(right) ? <CitationNote {...cited} /> : null}
+        {cited && (citedAt(left) || citedAt(right)) ? <CitationNote {...cited} /> : null}
         {left === right ? null : under(left)}
         {under(right)}
       </Fragment>

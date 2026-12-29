@@ -12,6 +12,8 @@ export interface Target {
   readonly commit?: string | undefined;
   readonly from?: number | undefined;
   readonly to?: number | undefined;
+  readonly comment?: string | undefined;
+  readonly play?: string | undefined;
 }
 
 type Written = Partial<Record<keyof Target, string>>;
@@ -26,6 +28,8 @@ const nothing: Record<keyof Target, undefined> = {
   commit: undefined,
   from: undefined,
   to: undefined,
+  comment: undefined,
+  play: undefined,
 };
 
 const whole = (text: string | undefined) => {
@@ -44,7 +48,7 @@ function readTarget({ briefing, cite, from, to, scope, ...rest }: Written): Targ
   };
 }
 
-const written = (target: Target): Written =>
+export const written = (target: Target): Written =>
   Object.fromEntries(
     Object.entries(target).flatMap(([key, value]) =>
       value === undefined ? [] : [[key, String(value)]],

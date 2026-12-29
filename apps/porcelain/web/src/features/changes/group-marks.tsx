@@ -1,13 +1,12 @@
 import {
   type Attached,
   type CommentMark,
-  commentMarks,
   type GroupMark,
   groupMarks,
-  useCommentsBeingSent,
+  placeOfComment,
+  useCommentMarks,
 } from "@porcelain/client";
 import type { ChangedFile, Comment } from "@porcelain/contracts";
-import { placeOfComment } from "@/features/comments/place-of-comment.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Badge } from "@/ui/badge.tsx";
@@ -17,18 +16,18 @@ import { StatusMark } from "@/ui/status-mark.tsx";
 const icons = { video: PlayIcon, picture: ImageIcon, metric: TimerIcon };
 
 export function GroupMarks({
+  files,
   attached,
   comments,
-  files,
 }: {
-  attached: Attached;
-  comments: readonly Comment[];
   files: readonly ChangedFile[];
+  attached: Attached;
+  comments?: readonly Comment[];
 }) {
   const { topicId, place, show } = usePlace();
   const language = useLanguage();
   const marks = groupMarks(language, attached);
-  const said = commentMarks(language, comments, useCommentsBeingSent(topicId));
+  const said = useCommentMarks(language, topicId, files, attached, comments);
   const shows = shownIn(place);
   const open = shows === "claim" || shows === "evidence" ? place[shows] : undefined;
   if (marks.length + said.length === 0) return null;
@@ -50,7 +49,7 @@ export function GroupMarks({
           key={kind}
           tone={commentTones[kind]}
           selected={place.comment !== undefined && ids.includes(place.comment)}
-          onClick={() => show(placeOfComment(first, files) ?? { comment: first.id })}
+          onClick={() => show({ comment: first.id, ...placeOfComment(first, files) })}
         >
           <MessageIcon aria-hidden="true" className="size-3.5" />
           {words}

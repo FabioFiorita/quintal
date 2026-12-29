@@ -57,8 +57,8 @@ its history, and every Git action except Pull, are for the person's own agent.
   other change the person asks with **Group changes**. The [CLI](daemon/src/cli/commands.ts)'s `groups set` also takes
   groups, and `groups show` prints them. They are kept for one pair of base and head commits, and later commits mark
   them as older. Until then the files are listed by folder.
-- **Little stands between the person and the first change.** Above it are two sentences at most: why the change exists,
-  and what is different now. The builder sends them with `--why` and `--now`, and whoever groups the files writes them
+- **Little stands between the person and the first change.** Above it are two sentences at most, why the change exists
+  and what is different now, and the surprises card when there is one. The builder sends them with `--why` and `--now`, and whoever groups the files writes them
   when it didn't. The briefing, beside the search, and the claims, beside the progress, are one press away and never
   listed over the files.
 - **A claim is read and answered in the Proof**, with doubts first and arrows to every other claim.
@@ -66,17 +66,21 @@ its history, and every Git action except Pull, are for the person's own agent.
   mark such as "1 doubt" that opens it. One that belongs to several groups or to none is under **About the whole
   change**, after the groups. The bar at the bottom shows only when claims wait for a check or decisions wait to be
   sent.
-- **A comment is about one thing**: lines, a point in a picture, words of the brief, a claim or the whole change. It
+- **A comment is about one thing**: lines, a whole file, a commit, a point in a picture, words of the brief, a claim or
+  the whole change. It
   waits until the person presses Send, and then reaches the [session that made the change](daemon/src/features/agents/deliver.ts)
   with what it is about and the command that answers it. Its replies come back to the comment. Comments never leave the
   machine.
 - **Only the person settles a comment.** An agent's `--done` shows as its word, and the group keeps its "1 answer" mark
-  until the person marks it done. In the web app Send keeps the comment and delivers that one at once, and what
+  until the person marks it done. Send keeps the comment and delivers that one at once, and what
   each thread says about its delivery comes from the [message that carried it](client/src/review/comments.ts).
-- **A new answer shows in its topic's row** in the sidebar, whichever review is open, and opens at that comment. The
-  daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it clears in every browser
-  once the answer is on a screen somebody is looking at. A comment whose delivery failed shows there too, until it
-  arrives or is settled.
+- **A new answer shows in its topic's row** in the sidebar, or on the phone's Home card, whichever review is open, and
+  opens at that comment. The daemon keeps [whether the person has seen it](web/src/features/comments/use-seen.ts), so it
+  clears on every device once the answer is on a screen somebody is looking at. A comment whose delivery failed shows
+  there too, until it arrives or is settled.
+- **On the phone a comment opens in its own sheet**, over the thing it is about, and closing it returns there. What the
+  person is typing is kept in the [device's keychain](mobile/src/features/comments/drafts.ts) until it's sent, because it
+  can quote private code, and forgetting the machine erases it.
 - **A comment follows its lines.** The app finds the quoted lines again after every commit. When they changed, the
   comment stays where they were and shows the old lines. shadcn's Code Block shows those. It can't draw the diff: its
   lines sit inside one `pre`, so nothing can open under a line, and it has one column of numbers, no word marks and no
@@ -85,6 +89,12 @@ its history, and every Git action except Pull, are for the person's own agent.
   [variables each tool gives its commands](daemon/src/cli/calling-agent.ts), so run it inside the session that made the
   change. An update never replaces it; a flag such as `--claude-session` does. An agent nobody can wake runs
   `comments check` when the person asks it to check Porcelain.
+- **The surprises card is empty more often than not.** While the files are grouped, a
+  [second fresh agent](daemon/src/features/repository/surprises.ts) compares the change with what the person asked for
+  and names at most five things they may not expect. One useless line costs their trust, so it drops what it thinks the
+  person would shrug at, and the daemon drops a line whose code Git doesn't show as changed. No card means nothing was
+  found, and the line under the groups says so, or says that nobody looked. Measure a change to its prompt on real
+  merged changes, ordinary ones too, before it ships.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same

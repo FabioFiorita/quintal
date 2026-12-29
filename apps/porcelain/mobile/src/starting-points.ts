@@ -14,6 +14,7 @@ export interface World {
 const home = "Home";
 const review = "Review";
 const proof = "Proof";
+const comments = "Comments";
 const machine = "Machine";
 
 export const startingPoints = {
@@ -110,6 +111,30 @@ export const startingPoints = {
     look: "The diff, why it is shown, and Mark group reviewed.",
     open: async ({ proof: open }) =>
       open("seat", { scope: "topic", path: "src/checkout/checkout.ts" }),
+  },
+  comments_lines: {
+    group: comments,
+    label: "Comments in the code",
+    look: "An answer under a removed line, a settled comment and one the agent didn't get. Press a line, then another, to comment on both.",
+    open: async ({ proof: open }) => open("limit", { scope: "topic", path: "src/answer.ts" }),
+  },
+  comments_answers: {
+    group: comments,
+    label: "New answers",
+    look: "One rate limit for every ticket desk has an answer to read and a comment that wasn't delivered, and each opens over the list.",
+    open: async () => "/",
+  },
+  comments_moment: {
+    group: comments,
+    label: "A moment of a video",
+    look: "Play the recording, press Comment, and the time it stopped at goes with the comment.",
+    open: async ({ proof: open }) => open("seat", { evidence: "slow-bank" }),
+  },
+  comments_words: {
+    group: comments,
+    label: "Words of the briefing",
+    look: "Hold a word to select it. Comment appears under the page.",
+    open: async ({ proof: open }) => open("seat", { briefing: "open" }),
   },
   pairing: {
     group: machine,

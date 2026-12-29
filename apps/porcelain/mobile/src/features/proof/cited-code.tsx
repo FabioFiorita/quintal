@@ -2,7 +2,16 @@ import { citedLookChoice, type citedLooks, useCitedFile } from "@porcelain/clien
 import type { LineRange } from "@porcelain/contracts";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
-import { Segments, Skeleton, Strip, View, Words, type CitedLines } from "../../ui/index.ts";
+import {
+  BottomRoom,
+  Segments,
+  Skeleton,
+  Strip,
+  View,
+  Words,
+  type CitedLines,
+} from "../../ui/index.ts";
+import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import type { Target } from "../topic/place.ts";
 import { PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
@@ -62,21 +71,29 @@ export function CitedFile({
 }) {
   if (from) {
     return (
-      <CitedCode
-        topicId={topicId}
-        citation={{ path, startLine: from, endLine: to ?? from }}
-        note=""
-        tone="celadon"
-        room
-      />
+      <View fill>
+        <CitedCode
+          topicId={topicId}
+          citation={{ path, startLine: from, endLine: to ?? from }}
+          note=""
+          tone="celadon"
+          room={false}
+        />
+        <OrLinesBar>
+          <BottomRoom />
+        </OrLinesBar>
+      </View>
     );
   }
   return (
     <>
       <PathLine path={path} />
       <View fill>
-        <FileText topicId={topicId} path={path} cited={undefined} room />
+        <FileText topicId={topicId} path={path} cited={undefined} room={false} />
       </View>
+      <OrLinesBar>
+        <BottomRoom />
+      </OrLinesBar>
     </>
   );
 }

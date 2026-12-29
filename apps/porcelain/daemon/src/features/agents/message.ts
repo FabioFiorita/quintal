@@ -48,6 +48,7 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
   const { store } = context;
   switch (target.on) {
     case "topic":
+      if (target.path) return [`the whole file ${target.path}`];
       return [target.commit ? `the commit ${target.commit.slice(0, 12)}` : "the whole change"];
     case "lines": {
       const lines = linesIn(target.path, target.startLine, target.endLine);

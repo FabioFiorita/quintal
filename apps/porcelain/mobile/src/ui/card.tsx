@@ -2,10 +2,10 @@ import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
 const looks = {
-  raised: "rounded-2xl border border-border bg-paper active:bg-raised",
-  bare: "active:opacity-70",
-  plain: "rounded-xl border border-transparent active:bg-pick",
-  chosen: "rounded-xl border border-border bg-raised",
+  raised: { box: "rounded-2xl border border-border bg-paper", pressed: "active:bg-raised" },
+  bare: { box: "", pressed: "active:opacity-70" },
+  plain: { box: "rounded-xl border border-transparent", pressed: "active:bg-pick" },
+  chosen: { box: "rounded-xl border border-border bg-raised", pressed: "" },
 } as const;
 
 export function Card({
@@ -15,6 +15,7 @@ export function Card({
   open,
   selected,
   onPress,
+  foot,
   children,
 }: {
   look?: keyof typeof looks;
@@ -23,21 +24,32 @@ export function Card({
   open?: boolean;
   selected?: boolean;
   onPress?: () => void;
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const near = `px-3 py-3 ${row ? "gap-3" : "gap-1"}`;
   const room = { raised: "gap-3 px-4 py-4", bare: "", plain: near, chosen: near }[look];
-  const box = `${looks[look]} ${room} ${row ? "flex-row items-center" : ""}`;
-  if (!onPress) return <View className={box}>{children}</View>;
-  return (
+  const inside = `${room} ${row ? "flex-row items-center" : ""}`;
+  const { box, pressed } = looks[look];
+  if (!onPress) return <View className={`${box} ${inside}`}>{children}</View>;
+  const face = (className: string) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ expanded: open, selected }}
       onPress={onPress}
-      className={box}
+      className={`${pressed} ${inside} ${className}`}
     >
       {children}
     </Pressable>
+  );
+  if (!foot) return face(box);
+  return (
+    <View className={box}>
+      {face("rounded-2xl")}
+      <View className={`flex-row flex-wrap gap-2 ${look === "raised" ? "px-4 pb-4" : "px-3 pb-3"}`}>
+        {foot}
+      </View>
+    </View>
   );
 }

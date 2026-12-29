@@ -1,8 +1,7 @@
-import { useCommit } from "@porcelain/client";
+import { useCommit, useComments } from "@porcelain/client";
 import type { CommitDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
-import { useComments } from "@/features/comments/use-comments.ts";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { useDates } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
@@ -37,10 +36,11 @@ export function CommitProof({ sha }: { sha: string }) {
 }
 
 function OnCommit({ sha }: { sha: string }) {
+  const { topicId } = usePlace();
   const [writing, setWriting] = useState(false);
   return (
     <ProofDiscussion
-      comments={useComments().filter(
+      comments={useComments(topicId).filter(
         ({ target }) => target.on === "topic" && target.commit === sha,
       )}
       target={{ on: "topic", commit: sha }}

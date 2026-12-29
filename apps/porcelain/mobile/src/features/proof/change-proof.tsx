@@ -1,9 +1,10 @@
-import { type FileGroup, fileWords } from "@porcelain/client";
+import { commentsOnFile, type FileGroup, fileWords, useComments } from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import {
   Bar,
   Button,
+  Capped,
   Even,
   Glyph,
   IconPress,
@@ -15,6 +16,9 @@ import {
 } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
+import { OrLinesBar } from "../comments/chosen-lines.tsx";
+import { CommentRows } from "../comments/comment-rows.tsx";
+import { useProofComments } from "../comments/open-comment.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
@@ -34,6 +38,8 @@ export function ChangeProof({
 }) {
   const { t } = useLanguage();
   const review = useReview(scope);
+  const { read, write } = useProofComments();
+  const comments = commentsOnFile(useComments(topicId), path);
   return (
     <Loaded query={review.query}>
       {({ files, groups }) => {
@@ -55,8 +61,18 @@ export function ChangeProof({
             )}
             <PathLine path={path}>
               {file.moved === "same" ? null : <LineCounts {...file} />}
+              <IconPress
+                glyph="comment"
+                label={t("comment.onFile")}
+                onPress={() => write({ on: "topic", path })}
+              />
             </PathLine>
             <MovedFrom file={file} />
+            {comments.length > 0 ? (
+              <Capped>
+                <CommentRows topicId={topicId} comments={comments} onOpen={read} />
+              </Capped>
+            ) : null}
             <View fill>
               {file.moved === "same" ? (
                 <FileText topicId={topicId} path={path} cited={undefined} room={false} />
@@ -64,7 +80,9 @@ export function ChangeProof({
                 <FileDiff topicId={topicId} scope={scope} path={path} room={false} />
               )}
             </View>
-            <ReviewBar review={review} file={file} group={shown} />
+            <OrLinesBar>
+              <ReviewBar review={review} file={file} group={shown} />
+            </OrLinesBar>
           </>
         );
       }}

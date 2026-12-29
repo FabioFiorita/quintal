@@ -1,4 +1,4 @@
-import { briefingOf, commentsElsewhere, commentsIn, commentsOnBrief } from "@porcelain/client";
+import { wholeChange } from "@porcelain/client";
 import type { Comment, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { GroupMarks } from "@/features/changes/group-marks.tsx";
@@ -10,21 +10,14 @@ import { useLanguage } from "@/language.tsx";
 export function WholeChange({ detail, review }: { detail: TopicDetail; review: Review }) {
   const { t } = useLanguage();
   const [writing, setWriting] = useState(false);
-  const attached = review.attachedTo(undefined);
-  const { comments } = detail;
-  const onBrief = commentsOnBrief(comments, briefingOf(t, detail)?.page.kind);
-  const marked = [...commentsIn(comments, [], attached), ...onBrief];
-  const elsewhere = commentsElsewhere(comments, review.changed, detail).filter(
-    (comment) =>
-      !onBrief.includes(comment) && (comment.target.on !== "lines" || review.scope === "topic"),
-  );
+  const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
   return (
     <section
       aria-label={t("whole.title")}
       className="rounded-xl border border-dashed border-edge px-4 py-3"
     >
       <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
-      <GroupMarks attached={attached} comments={marked} files={[]} />
+      <GroupMarks files={[]} attached={attached} comments={onBrief} />
       <div className="mt-3">
         <Discussion
           comments={elsewhere}
@@ -43,6 +36,9 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
 function About({ comment: { target } }: { comment: Comment }) {
   const { t } = useLanguage();
   if (target.on === "lines") return <QuotedLines target={target} title={target.path} />;
+  if (target.on === "topic" && target.path) {
+    return <p className="font-mono text-xs text-muted-foreground">{target.path}</p>;
+  }
   if (target.on === "topic" && target.commit) {
     return (
       <p className="text-muted-foreground">

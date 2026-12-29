@@ -15,6 +15,7 @@ export {
   type MoveProof,
   type SupportKind,
   type Theme,
+  surpriseKinds,
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
@@ -76,6 +77,7 @@ export {
   addCommentSchema,
   changeCommentSchema,
   commentSchema,
+  commentTargetSchema,
   replyToCommentSchema,
   reviewTextSchema,
   type AddComment,
@@ -124,6 +126,7 @@ export {
   type FileDiff,
   type Grouping,
   type MadeGroups,
+  type Surprise,
   type NewGroup,
   type RepoFile,
   type ReviewFiles,

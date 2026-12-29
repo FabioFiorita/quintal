@@ -1,4 +1,4 @@
-import { changesSchema, groupingSchema } from "@porcelain/contracts";
+import { changesSchema, groupingSchema, topicDetailSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
@@ -6,10 +6,19 @@ import { listLimit } from "./edits.ts";
 
 const story = { why: "Retries took too long.", now: "They stop sooner." };
 
-async function grouping(answers: (prompt: string) => unknown = () => ({ groups: [] })) {
+async function grouping(
+  answers: (prompt: string) => unknown = () => ({ groups: [] }),
+  surprising: (prompt: string) => unknown = () => [],
+) {
   const repository = testRepository();
   const prompts: string[] = [];
   const askChecker: AskChecker = async ({ prompt, schema }) => {
+    if (prompt.startsWith("A coding agent made")) {
+      const lines = surprising(prompt);
+      return lines
+        ? { checkedBy: "claude", value: schema.parse({ lines }), problem: null }
+        : { checkedBy: null, value: null, problem: "checker_timed_out" };
+    }
     prompts.push(prompt);
     const answer = { ...story, ...(answers(prompt) as object) };
     return { checkedBy: "claude", value: schema.parse(answer), problem: null };
@@ -327,4 +336,56 @@ test("1,200 changed files fit in one bounded question and all come back", async 
   expect(groups.map(({ core, repeats }) => core.length + repeats.length)).toEqual([700, 399]);
   expect(groups[0]?.core).toHaveLength(1);
   expect(other).toHaveLength(102);
+});
+
+test("a surprise stands on a changed line that Git confirms, and a failed look says nothing", async () => {
+  const line = { why: "Compared both.", reaction: "asks", path: "src/retry.ts" };
+  const answers: unknown[] = [
+    [
+      { ...line, kind: "added", text: "Three tries now.", quote: "  export  const limit = 3;" },
+      {
+        ...line,
+        kind: "removed",
+        text: "Five tries are gone.",
+        quote: "export const limit = 5;",
+      },
+      { ...line, kind: "added", text: "Made up.", quote: "export const limit = 9;" },
+      { ...line, kind: "added", text: "Other file.", quote: "x", path: "../secret.txt" },
+      { ...line, kind: "added", text: "Of course.", quote: "x", reaction: "shrugs" },
+    ],
+    undefined,
+  ];
+  const asked: boolean[] = [];
+  const { ask, read, call, at } = await grouping(
+    () => ({
+      groups: [
+        {
+          title: "Limit",
+          summary: "",
+          core: "1",
+          repeats: "",
+          sections: [],
+          supporting: "",
+          evidence: "",
+        },
+      ],
+    }),
+    (prompt) => {
+      asked.push(prompt.includes("<request>\nTry less often.\n</request>"));
+      return answers.shift();
+    },
+  );
+  const { topic } = topicDetailSchema.parse(
+    await (await call("GET", at.replace("/changes", ""))).json(),
+  );
+  const { projectId, slug } = topic;
+  await call("POST", "/topics", { projectId, slug, asked: "Try less often." });
+  await ask("POST");
+  expect((await read()).related?.surprises).toMatchObject([
+    { text: "Three tries now.", side: "after", line: 1 },
+    { text: "Five tries are gone.", side: "before", line: 1 },
+  ]);
+  await ask("POST", { again: true });
+  expect((await read()).related?.surprises).toBeNull();
+  expect(asked).toEqual([true, true]);
 });

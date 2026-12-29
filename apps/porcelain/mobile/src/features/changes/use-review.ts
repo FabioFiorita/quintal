@@ -36,6 +36,7 @@ export function useReview(scope: ChangeScope) {
   return {
     ...made,
     query,
+    changed: query.data?.files ?? [],
     scope,
     find,
     search,

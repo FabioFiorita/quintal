@@ -253,9 +253,41 @@ const stories: Readonly<Record<string, { why: string; now: string }>> = {
 };
 
 function storyFor(prompt: string) {
-  const title = /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
-  return stories[title] ?? { why: "", now: "" };
+  return stories[titleIn(prompt)] ?? { why: "", now: "" };
 }
+
+const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
+  "Keep the seat while a payment retries": [
+    {
+      kind: "added",
+      text: "Somebody who pays at once now has two minutes to finish instead of five.",
+      why: "Checkout replaces the five-minute hold with one of two minutes, whatever time was left.",
+      reaction: "objects",
+      path: "src/seats/hold.ts",
+      quote: "await seats.hold(seatId, { orderId, until: minutesAfter(now, paymentMinutes) });",
+    },
+    {
+      kind: "removed",
+      text: "A seat isn't free for others as soon as a payment fails.",
+      why: "Checkout used to release the seat after the last attempt, and nothing releases it now before the hold ends.",
+      reaction: "asks",
+      path: "src/checkout/checkout.ts",
+      quote: "await releaseSeat(order.seatId, order.id);",
+    },
+  ],
+  "One rate limit for every ticket desk": [
+    {
+      kind: "added",
+      text: "Every push now waits for the desks' tests.",
+      why: "The repository had no workflow before, and this one runs on every push.",
+      reaction: "asks",
+      path: ".github/workflows/check.yml",
+      quote: "on: push",
+    },
+  ],
+};
+
+const titleIn = (prompt: string) => /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
 
 function groupsIn(prompt: string) {
   const [files = "", shown = ""] = prompt.split("The videos, pictures and numbers");
@@ -290,6 +322,8 @@ function groupsIn(prompt: string) {
 
 function answerFor(prompt: string) {
   if (prompt.startsWith("Group the files")) return groupsIn(prompt);
+  if (prompt.startsWith("A coding agent made"))
+    return { lines: surprisesOf[titleIn(prompt)] ?? [] };
   return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
 }
 

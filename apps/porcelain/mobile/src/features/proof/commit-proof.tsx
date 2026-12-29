@@ -1,10 +1,12 @@
-import { useCommit } from "@porcelain/client";
+import { useCommit, useComments } from "@porcelain/client";
 import { type CommitDetail, nameOf } from "@porcelain/contracts";
 import { parsePatch } from "@porcelain/contracts/rules";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
-import { Chip, ChipRow, Quiet, View, Words } from "../../ui/index.ts";
+import { Bar, Button, Chip, ChipRow, Quiet, View, Words } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
+import { CommentRows } from "../comments/comment-rows.tsx";
+import { useProofComments } from "../comments/open-comment.ts";
 import { useDates } from "../counts.ts";
 import { Loaded } from "../loaded.tsx";
 import { PathLine } from "./banner.tsx";
@@ -21,8 +23,31 @@ export function CommitProof({
 }) {
   return (
     <Loaded query={useCommit(topicId, sha)}>
-      {(detail) => <Shown detail={detail} first={path} />}
+      {(detail) => (
+        <>
+          <Shown detail={detail} first={path} />
+          <CommitComments sha={sha} />
+        </>
+      )}
     </Loaded>
+  );
+}
+
+function CommitComments({ sha }: { sha: string }) {
+  const { t } = useLanguage();
+  const { topicId, read, write } = useProofComments();
+  const comments = useComments(topicId).filter(
+    ({ target }) => target.on === "topic" && target.commit === sha,
+  );
+  return (
+    <Bar>
+      <CommentRows topicId={topicId} comments={comments} onOpen={read} />
+      <Button
+        kind="secondary"
+        label={t("claim.comment")}
+        onPress={() => write({ on: "topic", commit: sha })}
+      />
+    </Bar>
   );
 }
 
@@ -84,7 +109,7 @@ function Shown({
             {tooLarge ? (
               <Quiet title={t("failure.tooLarge")} />
             ) : (
-              <Hunks patched={{ path: file.path, hunks, before: null, after: null }} room />
+              <Hunks patched={{ path: file.path, hunks, before: null, after: null }} room={false} />
             )}
           </View>
         </>

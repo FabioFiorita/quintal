@@ -1,4 +1,22 @@
-import { linesOf, sectionsOf, type Hunk, type Span, type Token } from "@porcelain/contracts/rules";
+import type { NoteWords } from "../note-row.tsx";
+import {
+  linesOf,
+  sectionsOf,
+  type Hunk,
+  type MediaSide,
+  type Span,
+  type Token,
+} from "@porcelain/contracts/rules";
+
+export interface CodeRange {
+  readonly side: MediaSide;
+  readonly startLine: number;
+  readonly endLine: number;
+}
+
+export interface CodeNote extends CodeRange, NoteWords {
+  readonly id: string;
+}
 
 export interface CitedLines {
   readonly startLine: number;
@@ -17,7 +35,10 @@ export type CodeItem =
       readonly tokens?: readonly Token[] | undefined;
       readonly mark?: Span | undefined;
     }
-  | { readonly kind: "gap"; readonly from: number; readonly to: number };
+  | { readonly kind: "gap"; readonly from: number; readonly to: number }
+  | { readonly kind: "note"; readonly note: CodeNote };
+
+type CodeLineItem = Extract<CodeItem, { kind: "line" }>;
 
 type Lines = readonly (readonly Token[])[] | null;
 
@@ -28,12 +49,34 @@ const toneAt = (cited: CitedLines | undefined, line: number | null) =>
     ? cited.tone
     : undefined;
 
+export const sideOf = ({ change }: Pick<CodeLineItem, "change">): CodeRange["side"] =>
+  change === "removed" ? "before" : "after";
+
+export const isWithin = (range: CodeRange | undefined, item: CodeLineItem) =>
+  range !== undefined &&
+  item.number !== null &&
+  sideOf(item) === range.side &&
+  item.number >= range.startLine &&
+  item.number <= range.endLine;
+
+function withNotes(items: readonly CodeItem[], notes: readonly CodeNote[]): readonly CodeItem[] {
+  if (notes.length === 0) return items;
+  return items.flatMap((item): CodeItem[] => {
+    if (item.kind !== "line") return [item];
+    const under = notes.filter(
+      ({ side, endLine }) => side === sideOf(item) && endLine === item.number,
+    );
+    return [item, ...under.map((note) => ({ kind: "note", note }) as const)];
+  });
+}
+
 export function fileItems(
   code: string,
   tokens: Lines,
   cited: CitedLines | undefined,
+  notes: readonly CodeNote[] = [],
 ): readonly CodeItem[] {
-  return linesOf(code).map((text, index) => ({
+  const items = linesOf(code).map((text, index): CodeItem => ({
     kind: "line",
     number: index + 1,
     change: "same",
@@ -41,6 +84,7 @@ export function fileItems(
     cited: toneAt(cited, index + 1),
     tokens: tokens?.[index],
   }));
+  return withNotes(items, notes);
 }
 
 export function diffItems({
@@ -50,6 +94,7 @@ export function diffItems({
   beforeTokens,
   afterTokens,
   cited,
+  notes = [],
 }: {
   hunks: readonly Hunk[];
   after: string | null;
@@ -57,30 +102,40 @@ export function diffItems({
   beforeTokens: Lines;
   afterTokens: Lines;
   cited: CitedLines | undefined;
+  notes?: readonly CodeNote[];
 }): readonly CodeItem[] {
-  const revealed = cited
-    ? [...opened, { from: cited.startLine - around, to: cited.endLine + around }]
-    : opened;
-  return sectionsOf(hunks, after === null ? null : linesOf(after), revealed).flatMap((section) =>
-    section.kind === "gap"
-      ? [section]
-      : section.rows.map((row): CodeItem => {
-          const removed = row.kind === "removed";
-          const number = removed ? row.before : row.after;
-          const tone = removed ? undefined : toneAt(cited, number);
-          const tokens = removed ? beforeTokens : afterTokens;
-          return {
-            kind: "line",
-            number,
-            change: row.kind,
-            text: row.text,
-            cited: tone,
-            tokens: number === null ? undefined : tokens?.[number - 1],
-            mark: tone ? undefined : row.mark,
-          };
-        }),
+  const revealed = [
+    ...opened,
+    ...(cited ? [{ from: cited.startLine - around, to: cited.endLine + around }] : []),
+    ...notes
+      .filter(({ side }) => side === "after")
+      .map(({ startLine, endLine }) => ({ from: startLine, to: endLine })),
+  ];
+  const items = sectionsOf(hunks, after === null ? null : linesOf(after), revealed).flatMap(
+    (section) =>
+      section.kind === "gap"
+        ? [section]
+        : section.rows.map((row): CodeItem => {
+            const removed = row.kind === "removed";
+            const number = removed ? row.before : row.after;
+            const tone = removed ? undefined : toneAt(cited, number);
+            const tokens = removed ? beforeTokens : afterTokens;
+            return {
+              kind: "line",
+              number,
+              change: row.kind,
+              text: row.text,
+              cited: tone,
+              tokens: number === null ? undefined : tokens?.[number - 1],
+              mark: tone ? undefined : row.mark,
+            };
+          }),
   );
+  return withNotes(items, notes);
 }
 
-export const firstCited = (items: readonly CodeItem[]) =>
-  items.findIndex((item) => item.kind === "line" && item.cited !== undefined);
+export function firstShown(items: readonly CodeItem[], note?: string) {
+  const at = items.findIndex((item) => item.kind === "note" && item.note.id === note);
+  if (at !== -1) return at;
+  return items.findIndex((item) => item.kind === "line" && item.cited !== undefined);
+}

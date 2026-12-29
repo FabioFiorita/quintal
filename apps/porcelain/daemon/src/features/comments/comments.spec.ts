@@ -57,6 +57,7 @@ test("the agent is told exactly what each comment is about", async () => {
   await add({ on: "brief", quote: "It retries less." });
   await add({ on: "claim", claimId: "limit" });
   await add({ on: "topic" }, "Split this in two.");
+  await add({ on: "topic", path: "src/retry.ts" }, "Rename this file.");
   const text = await send();
   const kept = store.evidence.find(id, "shot")?.after?.path;
   expect(text).toContain(
@@ -69,6 +70,7 @@ test("the agent is told exactly what each comment is about", async () => {
   expect(text).toContain('these words in the explainer "The brief"\n  > It retries less.');
   expect(text).toContain('the claim "Retries stop at 3"\n  > The limit went from 5 to 3.');
   expect(text).toContain("on the whole change\n  Split this in two.");
+  expect(text).toContain("on the whole file src/retry.ts\n  Rename this file.");
   expect(text).toContain(`porcelain comments reply <comment> --topic ${id}`);
 });
 

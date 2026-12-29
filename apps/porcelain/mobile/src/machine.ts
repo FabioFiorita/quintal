@@ -1,6 +1,6 @@
 import { createPorcelainClient, createPorcelainQueries } from "@porcelain/client";
 import { fetch } from "expo/fetch";
-import { connection, type Connection } from "./kept.ts";
+import { connection, drafts, type Connection } from "./kept.ts";
 
 export const queries = createPorcelainQueries();
 
@@ -12,6 +12,6 @@ export async function connectTo(found: Connection) {
 }
 
 export async function forgetMachine() {
-  await connection.forget();
+  await Promise.all([connection.forget(), drafts.forget()]);
   queries.clear();
 }

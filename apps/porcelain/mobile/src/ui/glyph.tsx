@@ -15,7 +15,9 @@ import {
   GitPullRequest,
   Image,
   ListFilter,
+  MessageSquare,
   Pause,
+  Pencil,
   Play,
   RefreshCw,
   ScanLine,
@@ -25,6 +27,7 @@ import {
   ShieldCheck,
   Timer,
   Unplug,
+  X,
 } from "lucide-react-native";
 import { View } from "react-native";
 import { withUniwind } from "uniwind";
@@ -35,7 +38,10 @@ const glyphs = {
   branch: withUniwind(GitBranch),
   check: withUniwind(Check),
   claims: withUniwind(CircleCheck),
+  close: withUniwind(X),
+  comment: withUniwind(MessageSquare),
   copy: withUniwind(Copy),
+  edit: withUniwind(Pencil),
   eye: withUniwind(Eye),
   down: withUniwind(ChevronDown),
   file: withUniwind(File),

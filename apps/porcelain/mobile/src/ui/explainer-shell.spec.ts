@@ -4,6 +4,7 @@ import { shellPage, tellScript } from "./explainer-shell.ts";
 
 const folder = "http://machine.test/ticket/explainer/";
 const claim = { porcelain: "open", claim: "seat-1" };
+const selected = { porcelain: "selected", words: "It retries less." };
 
 test.each([
   ["a popup", `open("http://outside.test/")`, "allow-popups"],
@@ -20,6 +21,7 @@ test.each([
   const explainer = `<script>onmessage = ({ data }) => {
     parent.postMessage({ porcelain: "other" }, "*");
     parent.postMessage({ ...${JSON.stringify(claim)}, theme: data.theme }, "*");
+    parent.postMessage(${JSON.stringify(selected)}, "*");
     ${leave};
   };</script>`;
   await page.route("**/*", (route) => {
@@ -35,7 +37,7 @@ test.each([
   await page.evaluate(tellScript({ porcelain: "theme", theme: "dark" }));
 
   await expect.poll(() => said.join("\n")).toContain(refusal);
-  expect(heard).toEqual([{ ...claim, theme: "dark" }]);
+  expect(heard).toEqual([{ ...claim, theme: "dark" }, selected]);
   expect(page.url()).toBe(folder);
   expect(page.context().pages()).toHaveLength(1);
   expect(asked).toEqual([folder, `${folder}index.html?theme=dark`]);

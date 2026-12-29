@@ -20,6 +20,7 @@ export const placeSchema = z.object({
   find: text,
   from: line,
   to: line,
+  side: z.literal("before").optional().catch(undefined),
   commit: text,
   proof: z.literal("open").optional().catch(undefined),
 });

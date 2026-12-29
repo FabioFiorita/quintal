@@ -11,6 +11,7 @@ import { Failure, Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { OtherFiles } from "./other-files.tsx";
 import { Progress, ReviewHeader } from "./review-header.tsx";
+import { Story } from "./story.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
@@ -31,6 +32,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         <Loaded query={review.query}>
           {({ files, related }) => (
             <>
+              {find ? null : <Story detail={detail} related={related} />}
               {files.length === 0 && !find ? (
                 <Quiet
                   title={t("changes.none")}

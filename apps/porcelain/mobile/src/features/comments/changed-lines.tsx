@@ -1,0 +1,25 @@
+import { patchedFile, placeComments, useChanges, useFileDiff } from "@porcelain/client";
+import type { ChangedFile, Comment } from "@porcelain/contracts";
+import { useLanguage } from "../../language.ts";
+import { Words } from "../../ui/index.ts";
+
+export function ChangedLines({ comment }: { comment: Comment }) {
+  const { topicId, target } = comment;
+  const files = useChanges(topicId, "topic").data?.files;
+  const path = target.on === "lines" ? target.path : undefined;
+  const file = files?.find((one) => one.path === path || one.oldPath === path);
+  return file ? <Changed comment={comment} file={file} /> : null;
+}
+
+function Changed({ comment, file: { path, oldPath } }: { comment: Comment; file: ChangedFile }) {
+  const { t } = useLanguage();
+  const { data: diff } = useFileDiff(comment.topicId, "topic", path);
+  const shown = diff && patchedFile(path, diff);
+  if (!shown || "unshown" in shown) return null;
+  if (!placeComments([comment], shown.patched, oldPath)[0]?.changed) return null;
+  return (
+    <Words size="tiny" tone="amber">
+      {t("comment.changed")}
+    </Words>
+  );
+}

@@ -1,19 +1,21 @@
-import { briefingOf, fileWords, stepsAround } from "@porcelain/client";
+import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
+import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { CheckProblem } from "@/features/claims/check-problem.tsx";
 import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
-import { shownIn, usePlace } from "@/features/topic/place.ts";
+import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
+import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon, ChevronRightIcon, ShieldCheckIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
@@ -148,28 +150,28 @@ function Shell({ banner, children }: { banner: ReactNode; children: ReactNode })
   );
 }
 
+const citedIn = ({ from, to, side }: Place): CitedLines | undefined =>
+  from === undefined
+    ? undefined
+    : { startLine: from, endLine: to ?? from, side, note: "", tone: "celadon" };
+
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
-  const { place } = usePlace();
-  const cited = place.from && {
-    startLine: place.from,
-    endLine: place.to ?? place.from,
-    note: "",
-    tone: "celadon" as const,
-  };
+  const cited = citedIn(usePlace().place);
   return (
     <Shell banner={<Banner why={why} title={title} />}>
       <div className="flex h-full flex-col">
         <PathLine path={path} />
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <FileText path={path} cited={cited || undefined} />
+          <FileText path={path} cited={cited} />
         </div>
       </div>
     </Shell>
   );
 }
 
-function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
+function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
+  const [writtenOn, writeOn] = useState<string>();
   const review = useReview();
   const { query, scope, open: file, openGroup, byChange } = review;
   const { place } = usePlace();
@@ -178,6 +180,11 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
     if (!place.path) return <Quiet title={t("changes.none")} />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
+  const cited = citedIn(place);
+  const surprise = query.data.related?.surprises?.find(
+    ({ path, side, line }) =>
+      path === file.path && line === place.from && side === (place.side ?? "after"),
+  );
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
@@ -203,15 +210,30 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
               <LayoutChoice />
             </>
           )}
+          <IconButton label={t("comment.onFile")} onClick={() => writeOn(file.path)}>
+            <MessageIcon />
+          </IconButton>
         </PathLine>
         <MovedFrom file={file} />
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {file.moved === "same" ? (
-            <FileText path={file.path} />
+            <FileText path={file.path} cited={cited} />
           ) : (
-            <FileDiff scope={scope} path={file.path} />
+            <FileDiff
+              scope={scope}
+              path={file.path}
+              cited={cited && surprise ? { ...cited, note: surprise.why, tone: "amber" } : cited}
+            />
           )}
         </div>
+        <ProofDiscussion
+          comments={commentsOnFile(comments, file.path)}
+          target={{ on: "topic", path: file.path }}
+          draft={`file ${file.path}`}
+          writing={writtenOn === file.path}
+          onWriting={(writing) => writeOn(writing ? file.path : undefined)}
+          hideStart
+        />
         <ReviewBar review={review} />
       </div>
     </Shell>

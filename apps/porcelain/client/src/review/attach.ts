@@ -6,15 +6,6 @@ export interface Attached {
   readonly evidence: readonly Evidence[];
 }
 
-export function wholeChange(
-  { topic, explainers }: Pick<TopicDetail, "topic" | "explainers">,
-  attached: Attached,
-) {
-  const summary = explainers.length > 0 ? "" : topic.summary;
-  const isEmpty = !summary && attached.claims.length + attached.evidence.length === 0;
-  return isEmpty ? undefined : { summary, attached };
-}
-
 export function attach(
   { claims, evidence }: Pick<TopicDetail, "claims" | "evidence">,
   sorted: readonly Sorted[],

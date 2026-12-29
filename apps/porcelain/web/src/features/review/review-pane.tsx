@@ -1,3 +1,4 @@
+import { placeOfComment } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
@@ -5,7 +6,6 @@ import { Maker, NotGrouped, OlderGroups } from "@/features/changes/grouping.tsx"
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
-import { placeOfComment } from "@/features/comments/place-of-comment.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
@@ -14,6 +14,7 @@ import { Notice, Quiet } from "@/ui/notice.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { Story } from "./story.tsx";
+import { Surprises } from "./surprises.tsx";
 import { WholeChange } from "./whole-change.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
@@ -47,6 +48,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                 ) : find || files.length === 0 ? null : (
                   <NotGrouped />
                 )}
+                {find ? null : <Surprises detail={detail} related={related} />}
                 {files.length > 0 || find ? (
                   <Groups review={review} />
                 ) : (
@@ -84,7 +86,7 @@ function ToComment({
     <Navigate
       to="/topics/$topicId/review"
       params={{ topicId }}
-      search={{ ...kept, ...at, proof: "open" }}
+      search={{ ...kept, comment: comment.id, ...at, proof: "open" }}
       replace
     />
   );
