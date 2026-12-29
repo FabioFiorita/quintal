@@ -1,4 +1,4 @@
-import { useTopic, useWriting, writeToWords } from "@porcelain/client";
+import { forEvery, useTopic, useWriting, writeToWords } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { usePlace } from "@/features/topic/place.ts";
@@ -8,9 +8,11 @@ import { CommentBox } from "./comment-box.tsx";
 
 export function Composer({
   about,
+  also,
   ...box
 }: {
   about: Omit<WrittenComment, "body">;
+  also?: readonly string[] | undefined;
   draft: string;
   start?: string | undefined;
   onClose: () => void;
@@ -26,7 +28,7 @@ export function Composer({
       asks={writeToWords(t, detail?.topic)}
       saving={saving}
       error={error}
-      onSubmit={(body, onDone) => send({ ...about, body }, onDone)}
+      onSubmit={(body, onDone) => send({ ...about, body: forEvery(t, body, also ?? []) }, onDone)}
       submit={
         <>
           <SendIcon aria-hidden="true" />

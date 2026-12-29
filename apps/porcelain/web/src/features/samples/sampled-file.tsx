@@ -14,9 +14,9 @@ import { useChooseLines, type ChosenLines } from "@/ui/code/choose-lines.ts";
 import { CodeView } from "@/ui/code/code-view.tsx";
 import type { LineNotes } from "@/ui/code/diff-view.tsx";
 import { ChevronLeftIcon } from "@/ui/icons.ts";
-import { Segments } from "@/ui/segments.tsx";
 import { useSampleComments } from "./kept-comments.ts";
 import { useSamplesPlace } from "./place.ts";
+import { Reach, type Reaches } from "./reach.tsx";
 import { CommentLine } from "./your-comments.tsx";
 
 interface Shown {
@@ -114,7 +114,7 @@ function Writing({
   const { projectId } = useSamplesPlace();
   const { add } = useSampleComments(projectId);
   const alike = filesLike(sample, path);
-  const [reach, setReach] = useState<"all" | "one">(alike.length > 0 ? "all" : "one");
+  const [reach, setReach] = useState<Reaches>(alike.length > 0 ? "all" : "one");
   const { startLine, endLine } = lines;
   return (
     <CommentBox
@@ -139,18 +139,7 @@ function Writing({
     >
       <p className="font-medium text-foreground">{lineWords(lines)}</p>
       <p>{t(touch ? "comment.moreLines.touch" : "comment.moreLines")}</p>
-      {alike.length > 0 ? (
-        <Segments
-          label={t("samples.for")}
-          value={reach}
-          options={[
-            { value: "all", label: t("samples.for.all", { number: String(alike.length + 1) }) },
-            { value: "one", label: t("samples.for.one") },
-          ]}
-          onChange={setReach}
-          className="mt-2 w-fit"
-        />
-      ) : null}
+      <Reach alike={alike} value={reach} onChange={setReach} />
     </CommentBox>
   );
 }

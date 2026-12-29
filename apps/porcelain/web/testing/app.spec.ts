@@ -804,3 +804,30 @@ test("a part that couldn't be read says so and can be tried again", async () => 
   await page.getByRole("button", { name: "The pages in every app" }).click();
   await page.getByRole("region", { name: "Page", exact: true }).waitFor();
 });
+
+test("a comment on one of a change's samples can count for every file like it", async () => {
+  const { page } = await openPage("/start/change_samples");
+  const samples = page.getByRole("region", { name: "Code samples" });
+  await samples.getByRole("button", { name: "Code samples Route, Rate limit" }).click();
+  await samples.getByRole("button", { name: "13 more files like this" }).waitFor();
+  await samples.getByRole("button", { name: /^Route/ }).click();
+  await proofOf(page)
+    .getByRole("button", { name: "Comment on line 8", exact: true })
+    .last()
+    .click();
+  await proofOf(page).getByRole("button", { name: "Only here", pressed: true }).waitFor();
+  await proofOf(page).getByRole("button", { name: "All 14 like it" }).click();
+  await page.getByRole("textbox", { name: /Write to/ }).fill("Name the number.");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await proofOf(page).getByText("- src/routes/change-piers.ts").waitFor();
+  await page.reload();
+  await samples.getByRole("region", { name: "Rate limit" }).waitFor();
+});
+
+test("a large change offers its samples, and says when none came back", async () => {
+  const { page } = await openPage("/start/moves");
+  const samples = page.getByRole("region", { name: "Code samples" });
+  await samples.getByRole("button", { name: "Show samples" }).click();
+  await samples.getByText("No samples came back.").waitFor();
+  await samples.getByRole("button", { name: "Try again" }).waitFor();
+});

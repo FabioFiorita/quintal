@@ -8,6 +8,9 @@ export {
   type SampleComment,
   sampleShowing,
   useLooking,
+  useSamplesInReview,
+  useFilesLike,
+  forEvery,
 } from "./samples.ts";
 export { orders, shownFiles, type FileGroup } from "./review/arrange.ts";
 export type { Attached } from "./review/attach.ts";

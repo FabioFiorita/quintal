@@ -363,7 +363,37 @@ const samplesAnswer = {
   areas: ["The tables in the database", "Overtime in the office app"],
 };
 
+const deskSamples = {
+  samples: [
+    {
+      part: "Route",
+      text: "Counts the request, and answers it unless the desk is over its number.",
+      path: "src/routes/list-cabins.ts",
+      first: 4,
+      last: 8,
+      opening: "export async function handle(request: Request) {",
+      like: ["src/routes/*.ts"],
+      except: [],
+      different: [],
+    },
+    {
+      part: "Rate limit",
+      text: "Says whether a request may go on, for every desk that asks.",
+      path: "src/common/limit.ts",
+      first: 5,
+      last: 12,
+      opening: "export async function limit(route: string, request: Request, most: number) {",
+      like: [],
+      except: [],
+      different: [],
+    },
+  ],
+};
+
 function answerFor(prompt: string) {
+  if (prompt.startsWith("Show a person how one code change")) {
+    return titleIn(prompt) === "One rate limit for every ticket desk" ? deskSamples : undefined;
+  }
   if (prompt.startsWith("Show a person how the code")) {
     return prompt.includes(`<part>${sampledArea}</part>`) ? samplesAnswer : undefined;
   }

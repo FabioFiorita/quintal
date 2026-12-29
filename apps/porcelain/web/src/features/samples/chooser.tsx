@@ -4,14 +4,14 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@quintal/ui/shadcn
 import { Spinner } from "@quintal/ui/shadcn/spinner";
 import { useForm } from "@tanstack/react-form";
 import type { ReactNode } from "react";
-import { useDates } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { ChevronRightIcon, RefreshCwIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { Row } from "@/ui/row.tsx";
 import { type OpenFile, useSamplesPlace } from "./place.ts";
+import { ReadAt } from "./read-at.tsx";
 import { SampleCard } from "./sample-card.tsx";
 import { YourComments } from "./your-comments.tsx";
 
@@ -57,7 +57,11 @@ export function Chooser({
                   {looking.error ? <Failure error={looking.error} /> : t("samples.failed")}
                 </Notice>
               ) : look ? (
-                <ReadAt look={look} moved={look.headSha !== headSha} again={looking.look} />
+                <ReadAt
+                  look={look}
+                  moved={look.headSha !== headSha ? t("samples.moved") : undefined}
+                  again={() => looking.look(area)}
+                />
               ) : (
                 <Button variant="default" onClick={() => looking.look(area)} className="self-start">
                   {t("samples.show")}
@@ -129,31 +133,6 @@ function AreaForm({ leads, onChoose }: { leads: boolean; onChoose: (area: string
   );
 }
 
-function ReadAt({
-  look: { area, headSha, lookedAt },
-  moved,
-  again,
-}: {
-  look: ProjectSamples;
-  moved: boolean;
-  again: (area: string) => void;
-}) {
-  const { t } = useLanguage();
-  const dates = useDates();
-  return (
-    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-      <p className="flex-1 text-pretty">
-        {t("samples.at", { sha: headSha.slice(0, 9), when: dates.day(lookedAt) })}
-        {moved ? ` ${t("samples.moved")}` : null}
-      </p>
-      <Button compact variant="ghost" onClick={() => again(area)}>
-        <RefreshCwIcon aria-hidden="true" />
-        {t("samples.again")}
-      </Button>
-    </div>
-  );
-}
-
 function Samples({
   look,
   open,
@@ -162,6 +141,7 @@ function Samples({
   open: Pick<OpenFile, "part" | "path"> | undefined;
 }) {
   const { t } = useLanguage();
+  const { openFile } = useSamplesPlace();
   if (look.samples.length === 0) {
     return <p className="text-pretty text-muted-foreground">{t("samples.empty")}</p>;
   }
@@ -170,9 +150,9 @@ function Samples({
       {look.samples.map((sample) => (
         <li key={`${sample.part} ${sample.path}`}>
           <SampleCard
-            area={look.area}
             sample={sample}
             open={open?.part === sample.part ? open.path : undefined}
+            onOpen={(path) => openFile({ area: look.area, part: sample.part, path })}
           />
         </li>
       ))}

@@ -275,6 +275,7 @@ export async function startWorld({
     agentTarget: { kind: "t3", threadId: "harbor-limits", label: "Harbor Tickets" },
   });
   await group(limit);
+  await call("POST", `${limit}/samples`);
   const answerLines = (side: string, line: number) => ({
     on: "lines",
     path: "src/answer.ts",

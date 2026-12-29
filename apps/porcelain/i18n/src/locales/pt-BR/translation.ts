@@ -445,6 +445,9 @@ export default {
   "samples.at": "Commit {{sha}}, lido em {{when}}",
   "samples.body":
     "Alguns arquivos reais que mostram como o código é feito, cada um com os que se parecem com ele.",
+  "samples.change.body": "Leia alguns arquivos reais que mostram como esta mudança foi feita.",
+  "samples.change.empty": "Nenhum código desta mudança representa o resto.",
+  "samples.change.moved": "Esta mudança tem commits mais novos.",
   "samples.comments.many": "{{number}} comentários",
   "samples.comments.one": "1 comentário",
   "samples.comments.add": "Adicionar comentário",

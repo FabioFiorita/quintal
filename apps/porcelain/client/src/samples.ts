@@ -1,7 +1,35 @@
-import type { ProjectSamples, Sample, SamplesOfProject } from "@porcelain/contracts";
+import type {
+  ChangedFile,
+  ChangeSamples,
+  Looked,
+  ProjectSamples,
+  Sample,
+  SamplesOfProject,
+} from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
-import { useMutationState } from "@tanstack/react-query";
-import { looking, useLookAt } from "./changes.ts";
+import { type MutationState, useMutationState } from "@tanstack/react-query";
+import { looking, lookingAtChange, useLookAt, useLookAtChange } from "./changes.ts";
+import { useChangeSamples } from "./queries.ts";
+
+function lookingNow(
+  look: ChangeSamples | null | undefined,
+  last: MutationState<Looked, unknown, unknown> | undefined,
+  reading: boolean,
+) {
+  const working = last?.status === "pending" || reading;
+  const answered = look && last && Date.parse(look.lookedAt) > last.submittedAt;
+  return {
+    working,
+    failed: !working && !answered && Boolean(last?.error ?? last?.data?.problem),
+    error: last?.error ?? null,
+  };
+}
+
+const useRuns = (mutationKey: readonly string[]) =>
+  useMutationState({
+    filters: { mutationKey },
+    select: ({ state }) => state as MutationState<Looked, unknown, unknown>,
+  });
 
 export function useLooking(
   projectId: string,
@@ -9,22 +37,38 @@ export function useLooking(
   { looks, reading }: SamplesOfProject,
 ) {
   const { mutate } = useLookAt(projectId);
-  const last = useMutationState({
-    filters: { mutationKey: looking(projectId) },
-    select: ({ state }) => state,
-  })
-    .filter(({ variables }) => variables === area)
-    .at(-1);
+  const last = useRuns(looking(projectId)).findLast(({ variables }) => variables === area);
   const look = looks.find((one) => one.area === area);
-  const working = last?.status === "pending" || reading.some((one) => one === area);
-  const answered = look && last && Date.parse(look.lookedAt) > last.submittedAt;
-  const { problem } = (last?.data ?? {}) as { problem?: unknown };
   return {
     look: (wanted: string) => mutate(wanted),
-    working,
-    failed: !working && !answered && Boolean(last?.error ?? problem),
-    error: last?.error ?? null,
+    ...lookingNow(
+      look,
+      last,
+      reading.some((one) => one === area),
+    ),
   };
+}
+
+const enoughToSample = 6;
+
+export function useSamplesInReview(topicId: string, files: readonly ChangedFile[]) {
+  const { mutate } = useLookAtChange(topicId);
+  const last = useRuns(lookingAtChange(topicId)).at(-1);
+  const { data } = useChangeSamples(topicId);
+  if (!data) return undefined;
+  const { look, reading } = data;
+  const toRead = files.filter(
+    ({ supporting, status, binary }) => !supporting && status !== "deleted" && !binary,
+  );
+  if (!look && toRead.length < enoughToSample) return undefined;
+  return { found: look, look: () => mutate(), ...lookingNow(look, last, reading) };
+}
+
+export function useFilesLike(topicId: string, path: string) {
+  const sample = useChangeSamples(topicId).data?.look?.samples.find(
+    (one) => one.path === path || one.alike.some((other) => other.path === path),
+  );
+  return sample ? filesLike(sample, path) : [];
 }
 
 export const sampleShowing = ({ samples }: ProjectSamples, part: string | undefined) =>
@@ -52,6 +96,12 @@ export const linesAt = ({
 }: Pick<SampleComment, "path" | "startLine" | "endLine">) =>
   startLine === endLine ? `${path}:${startLine}` : `${path}:${startLine}-${endLine}`;
 
+const forAll = (t: Translate, alike: readonly string[]) =>
+  [t("samples.request.all"), ...alike.map((path) => `- ${path}`)].join("\n");
+
+export const forEvery = (t: Translate, body: string, alike: readonly string[]) =>
+  alike.length > 0 ? `${body}\n\n${forAll(t, alike)}` : body;
+
 export function requestFor(
   t: Translate,
   project: string,
@@ -61,9 +111,7 @@ export function requestFor(
     [
       `${index + 1}. ${linesAt(comment)} (${comment.headSha.slice(0, 9)})`,
       comment.body,
-      ...(comment.alike.length > 0
-        ? [t("samples.request.all"), ...comment.alike.map((path) => `- ${path}`)]
-        : [t("samples.request.one")]),
+      comment.alike.length > 0 ? forAll(t, comment.alike) : t("samples.request.one"),
     ].join("\n"),
   );
   return [t("samples.request", { project }), ...asked].join("\n\n");

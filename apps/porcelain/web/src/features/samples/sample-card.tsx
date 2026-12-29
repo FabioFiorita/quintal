@@ -8,28 +8,22 @@ import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { ChevronRightIcon, FileCodeIcon } from "@/ui/icons.ts";
 import { Row } from "@/ui/row.tsx";
-import { useSamplesPlace } from "./place.ts";
 
 export function SampleCard({
-  area,
   sample: { part, text, path, alike },
   open,
+  onOpen,
 }: {
-  area: string;
   sample: Sample;
   open: string | undefined;
+  onOpen: (path: string) => void;
 }) {
   const counts = useCounts();
-  const { openFile } = useSamplesPlace();
   const [unfolded, setUnfolded] = useState(() => alike.some((other) => other.path === open));
   const others = [...alike].sort((a, b) => Number(b.differs !== null) - Number(a.differs !== null));
   return (
     <section aria-label={part} className="rounded-xl border bg-raised p-1.5 shadow-key">
-      <Row
-        selected={open === path}
-        onClick={() => openFile({ area, part, path })}
-        className="flex-col gap-1"
-      >
+      <Row selected={open === path} onClick={() => onOpen(path)} className="flex-col gap-1">
         <span className="font-semibold">{part}</span>
         <span className="text-pretty text-muted-foreground">{text}</span>
         <FileName path={path} />
@@ -49,7 +43,7 @@ export function SampleCard({
                 <li key={other}>
                   <Row
                     selected={open === other}
-                    onClick={() => openFile({ area, part, path: other })}
+                    onClick={() => onOpen(other)}
                     className="flex-col gap-0.5 py-1.5"
                   >
                     <FileName path={other} />
