@@ -3,7 +3,7 @@ import type { ExpoConfig } from "expo/config";
 import { phoneAppConfig } from "../../../tooling/release/phone-app-config.ts";
 import identity from "./identity.json" with { type: "json" };
 
-const besideTheFirst = process.env.PORCELAIN_BESIDE_THE_FIRST === "true";
+const preview = process.env.EXPO_PUBLIC_PORCELAIN_VARIANT === "preview";
 
 const camera = {
   en: "Porcelain reads the code that connects this device to your computer.",
@@ -12,18 +12,16 @@ const camera = {
 
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
-  ...identity,
-  ...(besideTheFirst && { bundleId: "com.fabiofiorita.porcelain.v2" }),
+  ...(preview ? identity.preview : identity.store),
   slug: "porcelain",
   version: appVersion.version,
+  projectId: "e14cdaa2-be46-4c7e-8554-432e5f386871",
+  appStoreId: "6796720233",
   reasons: { camera },
   font: { family: "Schibsted Grotesk", code: "JetBrains Mono" },
   iconBackground: "#efedea",
   darkSplash: "./assets/splash-dark.png",
-  infoPlist: {
-    ...(besideTheFirst && { CFBundleDisplayName: "Porcelain 2" }),
-    NSAppTransportSecurity: { NSAllowsArbitraryLoads: true },
-  },
+  infoPlist: { NSAppTransportSecurity: { NSAllowsArbitraryLoads: true } },
   plugins: [
     [
       "expo-camera",

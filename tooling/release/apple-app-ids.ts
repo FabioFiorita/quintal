@@ -93,6 +93,14 @@ const capshugCapabilities = {
   },
 };
 
+const porcelainCapabilities = {
+  IN_APP_PURCHASE: inAppPurchase,
+  PUSH_NOTIFICATIONS: {
+    entitlements: ["aps-environment"],
+    reason: "Porcelain sends no pushes yet. Declare it with the feature that sends them.",
+  },
+};
+
 export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   tastik: {
     bundleIdentifier: "com.fabiofiorita.Tastik",
@@ -166,6 +174,25 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
       },
     ],
   },
+  porcelain: {
+    bundleIdentifier: "com.fabiofiorita.porcelain",
+    capabilities: {
+      ...porcelainCapabilities,
+      ASSOCIATED_DOMAINS: {
+        entitlements: ["com.apple.developer.associated-domains"],
+        reason:
+          "The first Porcelain opens links to its site. Declare it when this one has a site that does.",
+      },
+    },
+    extensions: [],
+  },
+};
+
+// The first Porcelain is on the App Store, so a preview installs beside it.
+const porcelainPreview: AppleAppId = {
+  bundleIdentifier: "com.fabiofiorita.porcelain.dev",
+  capabilities: porcelainCapabilities,
+  extensions: [],
 };
 
 // Preview needs its own App Group and Time Sensitive Notifications
@@ -190,5 +217,9 @@ const capshugPreview: AppleAppId = {
 };
 
 export function appleAppIdFor(app: PhoneApp, profile: string) {
-  return app === "capshug" && profile === "preview" ? capshugPreview : appleAppIds[app];
+  const previews: Partial<Record<PhoneApp, AppleAppId>> = {
+    capshug: capshugPreview,
+    porcelain: porcelainPreview,
+  };
+  return (profile === "preview" && previews[app]) || appleAppIds[app];
 }
