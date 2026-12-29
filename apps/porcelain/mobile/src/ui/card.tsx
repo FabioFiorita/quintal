@@ -47,7 +47,9 @@ export function Card({
   return (
     <View className={box}>
       {face("rounded-2xl")}
-      <View className={`flex-row flex-wrap gap-2 ${look === "raised" ? "px-4 pb-4" : "px-3 pb-3"}`}>
+      <View
+        className={`flex-row flex-wrap items-center gap-2 ${look === "raised" ? "px-4 pb-4" : "px-3 pb-3"}`}
+      >
         {foot}
       </View>
     </View>

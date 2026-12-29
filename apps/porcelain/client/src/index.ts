@@ -29,6 +29,7 @@ export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
+export { useJustArchived } from "./review/just-archived.ts";
 export { distinctTitles } from "./review/titles.ts";
 export {
   hasNews,

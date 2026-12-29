@@ -5,23 +5,12 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@quintal/ui/shadcn/collapsible";
-import { useAt } from "@quintal/ui/hooks/use-render-again-at";
 import { useParams } from "@tanstack/react-router";
-import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { ArchiveIcon, ChevronRightIcon } from "@/ui/icons.ts";
 import { TopicRow } from "./topic-row.tsx";
-
-const undoFor = 8000;
-
-export function useJustArchived() {
-  const [last, setLast] = useState<{ topicId: string; until: number }>();
-  useAt(last?.until ?? null, () => setLast(undefined));
-  const archived = (topicId: string) => setLast({ topicId, until: Date.now() + undoFor });
-  return [last?.topicId, archived] as const;
-}
 
 export function ArchivedTopics({
   projectId,

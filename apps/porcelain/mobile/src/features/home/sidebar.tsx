@@ -1,8 +1,8 @@
-import { useLiveUpdates, useMachine, useProjects, useTopics } from "@porcelain/client";
+import { useMachine, useProjects, useTopics } from "@porcelain/client";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { useLanguage } from "../../language.ts";
-import { queries } from "../../machine.ts";
 import { IconPress, Side, Skeleton, View, Words } from "../../ui/index.ts";
+import { useLive } from "../live.ts";
 import { TopicList } from "./topic-list.tsx";
 
 export function Sidebar() {
@@ -12,7 +12,7 @@ export function Sidebar() {
   const { data: projects } = useProjects();
   const { data: topics } = useTopics();
   const { data: machine } = useMachine();
-  const lost = useLiveUpdates(queries) === "lost";
+  const lost = useLive() === "lost";
   return (
     <Side
       title={t("sidebar.title")}

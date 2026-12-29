@@ -1,11 +1,12 @@
 import "../ui/theme.css";
-import { PorcelainClientProvider, useLiveUpdates } from "@porcelain/client";
+import { PorcelainClientProvider } from "@porcelain/client";
 import { pickLocale } from "@quintal/i18n/locales";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useLocales } from "expo-localization";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { Sidebar } from "../features/home/sidebar.tsx";
+import { useLive } from "../features/live.ts";
 import { useConnection, useLook, type Connection } from "../kept.ts";
 import { LanguageProvider, useLanguage } from "../language.ts";
 import { clientFor, queries } from "../machine.ts";
@@ -100,6 +101,6 @@ function Screens({ connected }: { connected: boolean }) {
 }
 
 function LiveUpdates() {
-  useLiveUpdates(queries);
+  useLive();
   return null;
 }
