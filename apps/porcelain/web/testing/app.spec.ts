@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
@@ -643,38 +643,43 @@ test("an agent's question shows in the sidebar until one press answers it", asyn
   await mark.waitFor({ state: "detached" });
 });
 
-test("the sidebar lists each topic once, and To review filters the same list", async () => {
+test("the list starts with what needs somebody, and a project shows only its own", async () => {
   const { page } = await openPage("/start/review");
-  const list = page.getByRole("navigation", { name: "Topics" });
-  const pullRequests = list.getByRole("link", { name: /^Open pull request/ });
-  const topics = list.locator("a:not([aria-label])");
-  const filter = page.getByRole("button", { name: /^To review/ });
-  const shown = async () => (await topics.allInnerTexts()).map((text) => text.split("\n")[0]);
-  const [current, waiting] = ["Keep the seat while a payment retries", "A scale bar on every page"];
-  const settled = topics.filter({ hasText: "Find a ferry without reading every departure" });
-  await settled.waitFor();
-  const all = await shown();
+  const list = page.getByRole("navigation", { name: "Reviews" });
+  const titles = (part: Locator) => part.locator("a:not([aria-label])").allInnerTexts();
+  const needsYou = list.getByRole("region", { name: "Needs you" });
+  const others = list.getByRole("region", { name: "Other reviews" });
+  await others.getByText("Find a ferry without reading every departure").waitFor();
+  const first = await titles(needsYou);
+  expect(first).toContain("Keep the seat while a payment retries");
+  expect(first).toContain("A scale bar on every page");
+  const all = await titles(list);
+  expect(all).toEqual([...first, ...(await titles(others))]);
   expect(new Set(all).size).toBe(all.length);
-  expect(all).toEqual(expect.arrayContaining([current, waiting]));
-  await filter.click();
-  await settled.waitFor({ state: "detached" });
-  expect(await shown()).toEqual([current, waiting]);
-  expect(await pullRequests.first().getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
+  const pullRequest = needsYou.getByRole("link", { name: /^Open pull request/ }).first();
+  expect(await pullRequest.getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
+
+  const projects = page.getByRole("navigation", { name: "Projects" });
+  const own = ["A scale bar on every page", "A legend that explains every symbol"];
+  await projects.getByRole("button", { name: "Paper Maps, Needs you" }).click();
+  await page.getByRole("heading", { name: "Paper Maps" }).waitFor();
+  expect(await titles(list)).toEqual(own);
   await page.reload();
-  await topics.first().waitFor();
-  expect(await shown()).toEqual([current, waiting]);
-  await filter.click();
-  await settled.waitFor();
+  await page.getByRole("heading", { name: "Paper Maps" }).waitFor();
+  expect(await titles(list)).toEqual(own);
 
   await page.keyboard.press("ControlOrMeta+b");
-  await page.getByRole("button", { name: "Show topics" }).waitFor();
+  await page.getByRole("button", { name: "Show reviews" }).waitFor();
   await page.reload();
-  await page.getByRole("button", { name: "Show topics" }).waitFor();
+  await page.getByRole("button", { name: "Show reviews" }).waitFor();
+  await projects.getByRole("button", { name: "Reviews, Needs you" }).click();
+  await others.waitFor();
+  expect(await titles(list)).toEqual(all);
 });
 
 test("a review is archived and undone in its row, and opens and comes back from the archive", async () => {
   const { page } = await openPage("/start/review");
-  const topics = page.getByRole("navigation", { name: "Topics" });
+  const topics = page.getByRole("navigation", { name: "Reviews" });
   const title = "Remind people the evening before";
   const row = topics.getByRole("link", { name: title });
   await topics.getByRole("button", { name: `Archive: ${title}` }).focus();
@@ -687,21 +692,21 @@ test("a review is archived and undone in its row, and opens and comes back from 
   await page.getByRole("heading", { name: title, level: 1 }).waitFor();
   const header = page.getByRole("banner");
   await header.getByRole("button", { name: `Archive: ${title}` }).click();
-  await topics.getByRole("button", { name: "Archived 1" }).waitFor();
+  await topics.getByRole("button", { name: "Archived 2" }).waitFor();
   await page.goto("/start/review");
-  await topics.getByRole("button", { name: "Archived 1" }).waitFor();
+  await topics.getByRole("button", { name: "Archived 2" }).waitFor();
   expect(await row.count()).toBe(0);
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("combobox").fill("evening");
   await page.getByRole("option", { name: title }).click();
   await header.getByRole("button", { name: `Bring back: ${title}` }).click();
-  await topics.getByRole("button", { name: "Archived 1" }).waitFor({ state: "detached" });
+  await topics.getByRole("button", { name: "Archived 1" }).waitFor();
   await row.waitFor();
 });
 
 test("a merged review leaves the list only after it is read and somebody opens another", async () => {
   const { page } = await openPage("/start/archive");
-  const topics = page.getByRole("navigation", { name: "Topics" });
+  const topics = page.getByRole("navigation", { name: "Reviews" });
   const row = topics.getByRole("link", { name: "Warn before a storm tide" });
   await topics.getByText("Merged", { exact: true }).waitFor();
   await page.getByRole("button", { name: /^warning\.ts/ }).click();

@@ -9,10 +9,10 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
 
-test("lists each project's reviews and opens the one pressed", async () => {
+test("lists the reviews that need somebody first, and opens the one pressed", async () => {
   await connection.save({ address: "http://localhost", token: "teahouse" });
   const { open } = show(<HomeRoute />);
-  await expect.element(page.getByText("Corner Teahouse")).toBeVisible();
+  await expect.element(page.getByText("Needs you")).toBeVisible();
   await expect.element(page.getByRole("button", { name: /^Print the menu/ })).toBeVisible();
   await page.getByRole("button", { name: /^Refund an order only once/ }).click();
   await expect

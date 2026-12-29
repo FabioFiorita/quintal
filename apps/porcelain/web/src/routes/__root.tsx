@@ -1,3 +1,5 @@
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@quintal/ui/shadcn/resizable";
+import { SidebarProvider } from "@quintal/ui/shadcn/sidebar";
 import { createRootRouteWithContext, Outlet, useLocation } from "@tanstack/react-router";
 import { door } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
@@ -9,11 +11,9 @@ import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
 import { AwaySettings } from "@/features/settings/settings-page.tsx";
 import { useDock, useSidebarFits } from "@/features/sidebar/dock.ts";
 import { Jump } from "@/features/sidebar/jump.tsx";
-import { Sidebar } from "@/features/sidebar/sidebar.tsx";
+import { Rail } from "@/features/sidebar/rail.tsx";
+import { ReviewList } from "@/features/sidebar/review-list.tsx";
 import { useLanguage } from "@/language.tsx";
-import { IconButton } from "@/ui/button.tsx";
-import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
-import { PanelLeftIcon } from "@/ui/icons.ts";
 
 export const Route = createRootRouteWithContext<{
   linkRefused: boolean;
@@ -48,43 +48,32 @@ function Root() {
 
 function Shell() {
   useConnection();
+  const { t } = useLanguage();
   const fits = useSidebarFits();
   const { isOpen, toggle } = useDock();
   const docked = fits && isOpen;
-  useShortcut(fits ? "mod+b" : null, toggle);
   return (
-    <Jump>
-      <div className={`flex h-dvh overflow-hidden bg-background ${docked ? "" : "undocked"}`}>
-        {fits ? (
-          <div
-            inert={!isOpen}
-            className={`shrink-0 overflow-hidden transition-[width] duration-200 ease-settle ${isOpen ? "w-68" : "w-0"}`}
-          >
-            <div className="h-full w-68">
-              <Sidebar action={<HideSidebar onHide={toggle} />} />
-            </div>
-          </div>
-        ) : null}
-        <div className="h-full flex-1 undocked:wide:pl-2">
-          <Outlet />
-        </div>
-      </div>
-    </Jump>
-  );
-}
-
-function HideSidebar({ onHide }: { onHide: () => void }) {
-  const { t } = useLanguage();
-  const { text, ariaKeyshortcuts } = useShortcutHint("mod+b");
-  const label = t("sidebar.hide");
-  return (
-    <IconButton
-      label={label}
-      tooltip={`${label} (${text})`}
-      aria-keyshortcuts={ariaKeyshortcuts}
-      onClick={onHide}
+    <SidebarProvider
+      open={docked}
+      onOpenChange={() => (fits ? toggle() : undefined)}
+      className={`h-dvh min-h-0 overflow-hidden text-sm ${fits ? "railed" : ""} ${docked ? "" : "undocked"}`}
     >
-      <PanelLeftIcon />
-    </IconButton>
+      <Jump>
+        {fits ? <Rail /> : null}
+        <ResizablePanelGroup autoSaveId="porcelain.sidebar" className="min-w-0 flex-1">
+          {docked ? (
+            <>
+              <ResizablePanel id="reviews" defaultSize="308px" minSize="230px" maxSize="460px">
+                <ReviewList />
+              </ResizablePanel>
+              <ResizableHandle aria-label={t("sidebar.resize")} />
+            </>
+          ) : null}
+          <ResizablePanel id="review" className="bg-paper">
+            <Outlet />
+          </ResizablePanel>
+        </ResizablePanelGroup>
+      </Jump>
+    </SidebarProvider>
   );
 }

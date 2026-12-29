@@ -39,13 +39,12 @@ export { type Since, useSince } from "./review/since.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
 export { useJustArchived } from "./review/just-archived.ts";
-export { distinctTitles, topicTitle } from "./review/titles.ts";
+export { topicTitle } from "./review/titles.ts";
 export {
-  hasNews,
+  inbox,
   isArchived,
   newsMarks,
   nextToReview,
-  reviewFirst,
   topicMark,
   waitsForReview,
 } from "./review/waiting.ts";

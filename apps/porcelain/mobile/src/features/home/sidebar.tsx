@@ -42,7 +42,6 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
     >
       {projects.data && topics.data ? (
         <TopicList
-          compact
           projects={projects.data}
           topics={topics.data}
           open={topicId}

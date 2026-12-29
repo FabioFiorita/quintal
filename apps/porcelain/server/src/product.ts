@@ -5,7 +5,7 @@ import type { AccountProduct } from "@quintal/server";
 const shared = accountWording("Porcelain");
 
 export const porcelain = {
-  brand: { name: "Porcelain", accent: "#1d4f91", onAccent: "#ffffff", darkAccent: "#9cc2f5" },
+  brand: { name: "Porcelain", accent: "#161b1d", onAccent: "#f9fbfb", darkAccent: "#e3e7e8" },
   emailFrom: "Porcelain <account@porcelain.fabiofiorita.com>",
   appLink: desktopOrigin,
   wording: {

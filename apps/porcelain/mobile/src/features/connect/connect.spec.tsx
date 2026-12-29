@@ -34,6 +34,6 @@ test("a refused link says so, and the right one opens the reviews", async () => 
   expect(connection.current()).toBeNull();
   await link.fill(`${address}/#token=newest`);
   await connect.click();
-  await expect.element(page.getByText("Corner Teahouse")).toBeVisible();
+  await expect.element(page.getByText("Needs you")).toBeVisible();
   expect(connection.current()).toEqual({ address, token: "newest" });
 });

@@ -17,7 +17,7 @@ export const CheckMark = ({
     checked={checked}
     onCheckedChange={(next) => onChange(next === true)}
     className={cn(
-      "m-px size-4.5 cursor-pointer border-[1.5px] border-edge bg-raised hover:border-celadon data-checked:border-celadon data-checked:bg-celadon data-checked:text-paper dark:bg-raised dark:data-checked:bg-celadon",
+      "m-px size-4.5 cursor-pointer border-[1.5px] border-edge bg-raised hover:border-foreground data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground dark:bg-raised dark:data-checked:bg-primary",
       className,
     )}
   />

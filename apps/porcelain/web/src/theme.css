@@ -1,5 +1,5 @@
 @import "@quintal/ui/web/base.css";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/geist";
 
 @custom-variant titlebar-inset (&:is(.titlebar-inset *));
 @custom-variant undocked (&:is(.undocked *));
@@ -7,11 +7,16 @@
 @custom-variant hover-none (@media (hover: none));
 
 @theme inline {
-  --font-heading: "Schibsted Grotesk Variable", sans-serif;
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", "Roboto", "Noto Sans", sans-serif;
+  --font-heading: "Geist Variable", sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono:
     "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Code", "DejaVu Sans Mono", monospace;
+  --color-sidebar: var(--background);
+  --color-sidebar-foreground: var(--foreground);
+  --color-sidebar-accent: var(--pick);
+  --color-sidebar-accent-foreground: var(--foreground);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--ring);
   --color-raised: var(--raised);
   --color-paper: var(--paper);
   --color-sunk: var(--sunk);
@@ -68,109 +73,117 @@
 :root,
 .light {
   color-scheme: light;
-  --background: #efedea;
-  --foreground: #262422;
-  --card: #fbfaf9;
-  --card-foreground: #262422;
+  --background: #f4f6f6;
+  --foreground: #090b0c;
+  --card: #ffffff;
+  --card-foreground: #090b0c;
   --popover: #ffffff;
-  --popover-foreground: #262422;
-  --primary: #262422;
-  --primary-foreground: #fbfaf9;
-  --selected: #262422;
-  --secondary: #e6e3df;
-  --secondary-foreground: #262422;
-  --muted: #f4f2f0;
-  --muted-foreground: #67625c;
-  --accent: #f0eeeb;
-  --accent-foreground: #262422;
-  --destructive: #a4492f;
-  --border: #e4e1dc;
-  --input: #cfcac3;
-  --ring: #4f9d88;
+  --popover-foreground: #090b0c;
+  --primary: #161b1d;
+  --primary-foreground: #f9fbfb;
+  --selected: #161b1d;
+  --secondary: #f1f3f3;
+  --secondary-foreground: #161b1d;
+  --muted: #f1f3f3;
+  --muted-foreground: #556468;
+  --accent: #f1f3f3;
+  --accent-foreground: #161b1d;
+  --destructive: #e7000b;
+  --border: #e3e7e8;
+  --input: #e3e7e8;
+  --ring: #67787c;
   --radius: 10px;
-  --paper: #fbfaf9;
+  --paper: #ffffff;
   --raised: #ffffff;
-  --sunk: #f4f2f0;
-  --pick: rgb(60 50 40 / 0.085);
-  --hover: rgb(60 50 40 / 0.05);
-  --edge: #cfcac3;
-  --groove: #dbd7d1;
-  --celadon: #4f9d88;
-  --celadon-ink: #25685a;
-  --celadon-soft: #e2efea;
-  --celadon-mark: #cbe5dc;
-  --amber: #cf9126;
-  --amber-ink: #835007;
-  --amber-soft: #f9edd5;
-  --amber-mark: #f6dfae;
-  --added: #56702c;
-  --added-soft: #edf2df;
-  --added-mark: #d3dfb5;
-  --removed: #a4492f;
-  --removed-soft: #fae9e3;
-  --removed-mark: #f0cbbe;
-  --syntax-keyword: #83497a;
-  --syntax-string: #7a5a1c;
-  --syntax-function: #3b5f86;
-  --syntax-constant: #93502f;
-  --syntax-comment: #736c64;
+  --sunk: #f9fbfb;
+  --pick: rgb(9 11 12 / 0.09);
+  --hover: rgb(9 11 12 / 0.05);
+  --edge: #d1d5d6;
+  --groove: #e3e7e8;
+  --celadon: #009966;
+  --celadon-ink: #007a55;
+  --celadon-soft: #e2faef;
+  --celadon-mark: #b3f2d4;
+  --amber: #fe9a00;
+  --amber-ink: #973c00;
+  --amber-soft: #fff7d5;
+  --amber-mark: #fee685;
+  --added: #007a55;
+  --added-soft: #e7fcf2;
+  --added-mark: #a4f4cf;
+  --removed: #c10007;
+  --removed-soft: #fef2f2;
+  --removed-mark: #ffc9c9;
+  --syntax-keyword: #7934bb;
+  --syntax-string: #00694f;
+  --syntax-function: #2057c4;
+  --syntax-constant: #ab4400;
+  --syntax-comment: #556468;
   --lift:
-    0 0 0 1px rgb(60 50 40 / 0.3), 0 1px 2px rgb(60 50 40 / 0.08),
-    0 12px 28px -14px rgb(60 50 40 / 0.28);
-  --pane: 0 1px 2px rgb(60 50 40 / 0.04), 0 6px 20px -14px rgb(60 50 40 / 0.2);
-  --key: 0 1px 2px rgb(60 50 40 / 0.14);
+    0 0 0 1px rgb(9 11 12 / 0.3), 0 1px 2px rgb(9 11 12 / 0.08),
+    0 12px 28px -14px rgb(9 11 12 / 0.28);
+  --pane: 0 1px 2px rgb(9 11 12 / 0.04), 0 6px 20px -14px rgb(9 11 12 / 0.2);
+  --key: 0 1px 2px rgb(9 11 12 / 0.14);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #161412;
-  --foreground: #f0ece5;
-  --card: #1e1b19;
-  --card-foreground: #f0ece5;
-  --popover: #282421;
-  --popover-foreground: #f0ece5;
-  --primary: #f0ece5;
-  --primary-foreground: #1e1b19;
-  --selected: #f0ece5;
-  --secondary: #35302c;
-  --secondary-foreground: #f0ece5;
-  --muted: #191715;
-  --muted-foreground: #aaa299;
-  --accent: #332e2a;
-  --accent-foreground: #f0ece5;
-  --destructive: #e79c86;
-  --border: #332e2a;
-  --input: #4b453f;
-  --ring: #7fc2ae;
-  --paper: #1e1b19;
-  --raised: #282421;
-  --sunk: #191715;
-  --pick: rgb(255 240 220 / 0.095);
-  --hover: rgb(255 240 220 / 0.05);
-  --edge: #4b453f;
-  --groove: #3a342f;
-  --celadon: #7fc2ae;
-  --celadon-ink: #9bd3c2;
-  --celadon-soft: #20322c;
-  --celadon-mark: #274a40;
-  --amber: #dba84e;
-  --amber-ink: #ecc27a;
-  --amber-soft: #37291a;
-  --amber-mark: #553d1b;
-  --added: #b4cb8b;
-  --added-soft: #25291c;
-  --added-mark: #465130;
-  --removed: #e79c86;
-  --removed-soft: #33221d;
-  --removed-mark: #633a2f;
-  --syntax-keyword: #d6a5cc;
-  --syntax-string: #dcc08a;
-  --syntax-function: #a5c4e4;
-  --syntax-constant: #e3ab8c;
-  --syntax-comment: #968e84;
-  --lift: 0 0 0 1px rgb(255 240 220 / 0.34), 0 12px 32px -12px rgb(0 0 0 / 0.6);
+  --background: #090b0c;
+  --foreground: #f9fbfb;
+  --card: #1e2224;
+  --card-foreground: #f9fbfb;
+  --popover: #22292b;
+  --popover-foreground: #f9fbfb;
+  --primary: #e3e7e8;
+  --primary-foreground: #161b1d;
+  --selected: #e3e7e8;
+  --secondary: #22292b;
+  --secondary-foreground: #f9fbfb;
+  --muted: #22292b;
+  --muted-foreground: #9ca8ab;
+  --accent: #22292b;
+  --accent-foreground: #f9fbfb;
+  --destructive: #ff6467;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.15);
+  --ring: #67787c;
+  --paper: #161b1d;
+  --raised: #22292b;
+  --sunk: #121517;
+  --pick: rgb(249 251 251 / 0.09);
+  --hover: rgb(249 251 251 / 0.05);
+  --edge: rgb(255 255 255 / 0.17);
+  --groove: rgb(255 255 255 / 0.1);
+  --celadon: #37d097;
+  --celadon-ink: #78e5b9;
+  --celadon-soft: #0a2d23;
+  --celadon-mark: #004935;
+  --amber: #f5af20;
+  --amber-ink: #f7d46b;
+  --amber-soft: #3b270c;
+  --amber-mark: #663d08;
+  --added: #62d8a6;
+  --added-soft: #0e271f;
+  --added-mark: #004c38;
+  --removed: #f98e8b;
+  --removed-soft: #341818;
+  --removed-mark: #6c2a27;
+  --syntax-keyword: #cfabf6;
+  --syntax-string: #89dbbe;
+  --syntax-function: #97c1f7;
+  --syntax-constant: #f4b581;
+  --syntax-comment: #9ca8ab;
+  --lift: 0 0 0 1px rgb(255 255 255 / 0.34), 0 12px 32px -12px rgb(0 0 0 / 0.6);
   --pane: 0 6px 20px -14px rgb(0 0 0 / 0.6);
   --key: 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+.titlebar-inset {
+  --after-lights: 84px;
+}
+.railed {
+  --rail: 48px;
+  --after-lights: 36px;
 }
 
 @layer base {

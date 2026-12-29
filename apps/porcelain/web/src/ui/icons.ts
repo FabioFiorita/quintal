@@ -14,6 +14,7 @@ export {
   GitBranchIcon,
   GitPullRequestIcon,
   ImageIcon,
+  InboxIcon,
   LaptopIcon,
   ListFilterIcon,
   MenuIcon,

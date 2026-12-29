@@ -1,0 +1,216 @@
+import { inbox, useJustArchived, useMachine, useProjects, useTopics } from "@porcelain/client";
+import type { ListedTopic } from "@porcelain/contracts";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@quintal/ui/shadcn/collapsible";
+import { Kbd } from "@quintal/ui/shadcn/kbd";
+import { SidebarContent, SidebarFooter, SidebarGroupLabel } from "@quintal/ui/shadcn/sidebar";
+import { useParams } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { useConnection } from "@/features/connection.ts";
+import { useCounts } from "@/features/counts.ts";
+import { HandOver } from "@/features/hand-over.tsx";
+import { Loaded } from "@/features/loaded.tsx";
+import { useLanguage } from "@/language.tsx";
+import { IconButton } from "@/ui/button.tsx";
+import { useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
+import { useKept } from "@/ui/hooks/use-kept.ts";
+import { ArchiveIcon, ChevronRightIcon, PanelLeftIcon, SearchIcon, XIcon } from "@/ui/icons.ts";
+import { StatusDot } from "@/ui/status-dot.tsx";
+import { useDock, useSidebarFits } from "./dock.ts";
+import { useOpenSearch, useSearchKeys } from "./jump.tsx";
+import { useChosenProject } from "./listed.ts";
+import { ReviewRow } from "./review-row.tsx";
+
+type Leave = { onLeave?: (() => void) | undefined };
+
+export function ReviewList({ onLeave }: Leave) {
+  const { t } = useLanguage();
+  const { chosen } = useChosenProject();
+  return (
+    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+      <div
+        data-titlebar=""
+        className="flex h-13 shrink-0 items-center gap-2 pr-2 pl-4 titlebar-inset:pl-(--after-lights)"
+      >
+        <h2 title={chosen?.repoPath} className="flex-1 truncate text-base font-semibold">
+          {chosen?.name ?? t("sidebar.title")}
+        </h2>
+        <Close onLeave={onLeave} />
+      </div>
+      <SearchButton onLeave={onLeave} />
+      <Loaded query={useTopics()}>
+        {(topics) => (
+          <Reviews
+            topics={chosen ? topics.filter(({ projectId }) => projectId === chosen.id) : topics}
+            onLeave={onLeave}
+          />
+        )}
+      </Loaded>
+      <Machine />
+    </div>
+  );
+}
+
+function Close({ onLeave }: Leave) {
+  const { t } = useLanguage();
+  const { toggle } = useDock();
+  const fits = useSidebarFits();
+  const { text, ariaKeyshortcuts } = useShortcutHint("mod+b");
+  if (onLeave) {
+    return (
+      <IconButton label={t("app.close")} onClick={onLeave}>
+        <XIcon />
+      </IconButton>
+    );
+  }
+  if (!fits) return null;
+  const label = t("sidebar.hide");
+  return (
+    <IconButton
+      label={label}
+      tooltip={`${label} (${text})`}
+      aria-keyshortcuts={ariaKeyshortcuts}
+      onClick={toggle}
+    >
+      <PanelLeftIcon />
+    </IconButton>
+  );
+}
+
+function SearchButton({ onLeave }: Leave) {
+  const { t } = useLanguage();
+  const open = useOpenSearch();
+  const { text, ariaKeyshortcuts } = useSearchKeys();
+  return (
+    <div className="shrink-0 border-b px-3 pb-3">
+      <button
+        type="button"
+        aria-keyshortcuts={ariaKeyshortcuts}
+        onClick={() => {
+          onLeave?.();
+          open();
+        }}
+        className="flex h-8 w-full items-center gap-2 rounded-md border bg-raised pr-1.5 pl-2 text-muted-foreground transition-colors hover:text-foreground max-wide:h-10"
+      >
+        <SearchIcon aria-hidden="true" className="size-4 shrink-0" />
+        <span className="flex-1 truncate text-left">{t("sidebar.search")}</span>
+        <Kbd aria-hidden="true" className="bg-pick max-wide:hidden">
+          {text}
+        </Kbd>
+      </button>
+    </div>
+  );
+}
+
+function Reviews({ topics, onLeave }: Leave & { topics: readonly ListedTopic[] }) {
+  const { t } = useLanguage();
+  const fits = useSidebarFits();
+  const names = new Map((useProjects().data ?? []).map(({ id, name }) => [id, name]));
+  const [justArchived, setJustArchived] = useJustArchived();
+  const { chosen } = useChosenProject();
+  const { needsYou, others, archived } = inbox(topics, justArchived);
+  const rows = (shown: readonly ListedTopic[]) => (
+    <ul>
+      {shown.map((topic) => (
+        <ReviewRow
+          key={topic.id}
+          topic={topic}
+          project={chosen || names.size < 2 ? undefined : names.get(topic.projectId)}
+          justArchived={topic.id === justArchived}
+          onArchive={() => setJustArchived(topic.id)}
+          onOpen={onLeave}
+        />
+      ))}
+    </ul>
+  );
+  return (
+    <SidebarContent className="gap-0 overscroll-contain">
+      <nav aria-label={t("sidebar.title")}>
+        {topics.length === 0 ? (
+          <div className="flex flex-col gap-2 p-4">
+            <p className={fits ? "text-muted-foreground" : "font-semibold"}>{t("home.none")}</p>
+            {fits ? null : <HandOver />}
+          </div>
+        ) : null}
+        {needsYou.length > 0 ? (
+          <Part title={t("sidebar.needsYou")} count={needsYou.length}>
+            {rows(needsYou)}
+          </Part>
+        ) : topics.length > 0 ? (
+          <p className="border-b px-4 py-3 text-muted-foreground">{t("sidebar.nothingWaits")}</p>
+        ) : null}
+        {others.length > 0 ? (
+          <Part title={t("search.others")} count={others.length}>
+            {rows(others)}
+          </Part>
+        ) : null}
+        {archived.length > 0 ? <Archived topics={archived} rows={rows} /> : null}
+      </nav>
+    </SidebarContent>
+  );
+}
+
+function Part({ title, count, children }: { title: string; count: number; children: ReactNode }) {
+  const { format } = useCounts();
+  return (
+    <section aria-label={title}>
+      <SidebarGroupLabel
+        render={<h3 />}
+        className="sticky top-0 z-10 justify-between rounded-none border-b bg-sidebar px-4 font-sans text-muted-foreground"
+      >
+        {title}
+        <span className="tabular-nums">{format(count)}</span>
+      </SidebarGroupLabel>
+      {children}
+    </section>
+  );
+}
+
+function Archived({
+  topics,
+  rows,
+}: {
+  topics: readonly ListedTopic[];
+  rows: (shown: readonly ListedTopic[]) => ReactNode;
+}) {
+  const { t } = useLanguage();
+  const { format } = useCounts();
+  const { topicId } = useParams({ strict: false });
+  const [kept, keep] = useKept("porcelain.archive", ["closed", "open"]);
+  const isOpen = kept === "open";
+  return (
+    <Collapsible open={isOpen} onOpenChange={(next) => keep(next ? "open" : "closed")}>
+      <CollapsibleTrigger className="group flex h-9 w-full items-center gap-2 border-b px-4 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground max-wide:h-11">
+        <ArchiveIcon aria-hidden="true" className="size-4 shrink-0" />
+        <span className="flex-1 truncate">{t("archive.title")}</span>
+        <span className="tabular-nums">{format(topics.length)}</span>
+        <ChevronRightIcon
+          aria-hidden="true"
+          className="size-4 shrink-0 transition-transform group-aria-expanded:rotate-90"
+        />
+      </CollapsibleTrigger>
+      <CollapsibleContent>{rows(topics)}</CollapsibleContent>
+      {isOpen ? null : rows(topics.filter(({ id }) => id === topicId))}
+    </Collapsible>
+  );
+}
+
+function Machine() {
+  const { t } = useLanguage();
+  const { data: machine } = useMachine();
+  const lost = useConnection() === "lost";
+  return (
+    <SidebarFooter className="border-t px-4 py-2.5">
+      <p role="status" className="flex items-center gap-2.5 text-xs text-muted-foreground">
+        <StatusDot tone={lost ? "waiting" : "good"} />
+        <span className="truncate">{machine?.name}</span>
+        <span className={lost ? "shrink-0 text-amber-ink" : "sr-only"}>
+          {t(lost ? "connection.lost" : "machine.reads")}
+        </span>
+      </p>
+    </SidebarFooter>
+  );
+}

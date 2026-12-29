@@ -14,10 +14,7 @@ export const Split = ({
     <ResizablePanel defaultSize={45} minSize={34} maxSize={62}>
       {left}
     </ResizablePanel>
-    <ResizableHandle
-      aria-label={label}
-      className="w-2 rounded-full bg-transparent transition-colors hover:bg-edge/60 focus-visible:bg-edge"
-    />
+    <ResizableHandle aria-label={label} />
     <ResizablePanel>{right}</ResizablePanel>
   </ResizablePanelGroup>
 );

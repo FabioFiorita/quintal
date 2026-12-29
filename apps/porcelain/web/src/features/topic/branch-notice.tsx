@@ -8,7 +8,7 @@ export function BranchNotice({ topic }: { topic: Topic }) {
   const branch = topic.branch ?? topic.headSha.slice(0, 7);
   const current = topic.checkedOutBranch;
   return (
-    <div className="shrink-0 px-3 pb-2 wide:pr-2 wide:pl-0">
+    <div className="shrink-0 border-b p-2">
       <Notice>
         <span className="font-semibold">
           {current ? t("branch.other", { current }) : t("branch.none")}

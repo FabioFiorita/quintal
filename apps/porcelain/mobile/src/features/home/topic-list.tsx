@@ -1,24 +1,21 @@
 import {
-  distinctTitles,
+  inbox,
   isArchived,
   newsMarks,
-  reviewFirst,
   topicMark,
+  topicTitle,
   useJustArchived,
-  useUnfolded,
 } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { claimMarks } from "./claim-marks.ts";
 import { useLanguage } from "../../language.ts";
 import {
-  Card,
   EmptyState,
-  Groove,
   Icon,
   Pill,
-  SideRow,
+  Rows,
+  StatusMark,
   StatusText,
   SwipeRow,
   Text,
@@ -34,118 +31,99 @@ export function TopicList({
   projects,
   topics,
   open,
-  compact = false,
   onOpen,
 }: {
   projects: readonly Project[];
   topics: readonly ListedTopic[];
   open?: string | undefined;
-  compact?: boolean;
   onOpen: (topicId: string) => void;
 }) {
   const { t } = useLanguage();
   const [justArchived, setJustArchived] = useJustArchived();
-  if (projects.length === 0) {
+  if (topics.length === 0) {
     return <EmptyState title={t("home.none")} hint={t("home.none.phone")} />;
   }
-  return projects.map((project) => {
-    const inside = reviewFirst(topics.filter(({ projectId }) => projectId === project.id));
-    const current = inside.filter((topic) => !isArchived(topic) || topic.id === justArchived);
-    const cards = (shown: readonly ListedTopic[]) => {
-      const titles = distinctTitles(shown);
-      return shown.map((topic) => (
-        <TopicCard
-          key={topic.id}
-          topic={topic}
-          name={titles.get(topic.id)}
-          compact={compact}
-          selected={topic.id === open}
-          justArchived={topic.id === justArchived}
-          onArchive={() => setJustArchived(topic.id)}
-          onOpen={() => onOpen(topic.id)}
-        />
-      ));
-    };
-    return (
-      <View key={project.id} className={compact ? "gap-0.5" : "gap-2.5"}>
-        <View className={compact ? "px-2 pt-2" : ""}>
-          <Text variant={compact ? "section" : "heading"} lines={1}>
-            {project.name}
-          </Text>
-          {inside.length === 0 ? <Text variant="quiet">{t("home.none")}</Text> : null}
+  const names = new Map(projects.map(({ id, name }) => [id, name]));
+  const { needsYou, others, archived } = inbox(topics, justArchived);
+  const rows = (shown: readonly ListedTopic[]) =>
+    shown.map((topic) => (
+      <TopicRow
+        key={topic.id}
+        topic={topic}
+        project={names.size > 1 ? names.get(topic.projectId) : undefined}
+        selected={topic.id === open}
+        justArchived={topic.id === justArchived}
+        onArchive={() => setJustArchived(topic.id)}
+        onOpen={() => onOpen(topic.id)}
+      />
+    ));
+  return (
+    <>
+      {needsYou.length > 0 ? (
+        <Rows title={t("sidebar.needsYou")}>{rows(needsYou)}</Rows>
+      ) : (
+        <View className="px-3">
+          <Text variant="quiet">{t("sidebar.nothingWaits")}</Text>
         </View>
-        {cards(current)}
-        <Archived
-          projectId={project.id}
-          topics={inside.filter((topic) => !current.includes(topic))}
-          open={open}
-          cards={cards}
-        />
-      </View>
-    );
-  });
+      )}
+      {others.length > 0 ? <Rows title={t("search.others")}>{rows(others)}</Rows> : null}
+      {archived.length > 0 ? <Archived topics={archived} open={open} rows={rows} /> : null}
+    </>
+  );
 }
 
 function Archived({
-  projectId,
   topics,
   open,
-  cards,
+  rows,
 }: {
-  projectId: string;
   topics: readonly ListedTopic[];
   open: string | undefined;
-  cards: (shown: readonly ListedTopic[]) => ReactNode;
+  rows: (shown: readonly ListedTopic[]) => ReactNode;
 }) {
   const { t } = useLanguage();
   const { format } = useCounts();
-  const { unfolded, fold } = useUnfolded();
-  if (topics.length === 0) return null;
-  const key = `archive ${projectId}`;
-  const shown = unfolded.has(key);
+  const [shown, setShown] = useState(false);
   const count = format(topics.length);
   return (
-    <>
+    <Rows>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t("archive.title")}, ${count}`}
         accessibilityState={{ expanded: shown }}
-        onPress={() => fold(key)}
-        className="min-h-12 flex-row items-center gap-3 rounded-2xl px-2 py-1.5 active:bg-muted"
+        onPress={() => setShown(!shown)}
+        className="min-h-14 flex-row items-center gap-2.5 border-b border-border px-3 active:bg-muted"
       >
-        <Icon name="archive" tone="quiet" />
+        <Icon name="archive" size={18} tone="quiet" />
         <View className="flex-1">
           <Text variant="quiet">{t("archive.title")}</Text>
         </View>
         <Text variant="quiet">{count}</Text>
         <Icon name={shown ? "down" : "next"} size={18} tone="quiet" />
       </Pressable>
-      {cards(shown ? topics : topics.filter(({ id }) => id === open))}
-    </>
+      {rows(shown ? topics : topics.filter(({ id }) => id === open))}
+    </Rows>
   );
 }
 
-function TopicCard({
+function TopicRow({
   topic,
-  name,
-  compact,
+  project,
   selected,
   justArchived,
   onArchive,
   onOpen,
 }: {
   topic: ListedTopic;
-  name: { shared: string; own: string } | undefined;
-  compact: boolean;
+  project: string | undefined;
   selected: boolean;
   justArchived: boolean;
   onArchive: () => void;
   onOpen: () => void;
 }) {
-  const { title, branch, prNumber, claims } = topic;
-  const marks = topicMark(topic) ? claimMarks(claims) : [];
+  const { title, branch, prNumber } = topic;
+  const mark = topicMark(topic);
   const notes = useNotes(topic);
-  const words = notes.map(({ text }) => text);
   const { read } = useCommentSheet();
   const news = newsMarks(useLanguage(), [topic]);
   const unfinished = useUnfinished(topic.id).length > 0;
@@ -156,50 +134,60 @@ function TopicCard({
     archiving.change();
   };
   const asks = working || failed || (archived && justArchived);
-  const label = [title, ...words].join(", ");
-  const { shared, own } = name ?? { shared: "", own: title };
-  const foot =
-    news.length > 0 || unfinished || asks ? (
-      <>
-        {asks ? <ArchiveAgain topic={topic} archiving={archiving} onPress={archive} /> : null}
-        {news.map(({ kind, words: said }) => (
-          <Pill
-            key={kind}
-            icon={kind === "answered" ? "comment" : "alert"}
-            iconTone="amber"
-            label={said}
-            accessibilityLabel={`${said}: ${title}`}
-            onPress={() => read(topic.id, topic.news[kind])}
-          />
-        ))}
-        <Unfinished topicId={topic.id} />
-      </>
-    ) : null;
+  const reference = prNumber ? `#${prNumber}` : branch;
   return (
     <SwipeRow actions={[{ label: does, onPress: archive }]}>
-      {compact ? (
-        <View className="bg-background">
-          <SideRow
-            title={title}
-            titleLines={2}
-            detail={<Notes notes={notes} />}
-            label={label}
-            selected={selected}
+      <View className="border-b border-border bg-card">
+        <View className={selected ? "bg-selected/10 dark:bg-selected/15" : ""}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={[title, project, ...notes.map(({ text }) => text)]
+              .filter(Boolean)
+              .join(", ")}
+            accessibilityState={{ selected }}
             onPress={onOpen}
-          />
-          {foot ? <View className="flex-row flex-wrap gap-2 px-2 pb-2">{foot}</View> : null}
+            className="min-h-14 flex-row gap-2.5 px-3 py-3 active:bg-muted"
+          >
+            <View className="w-4.5 pt-0.5">{mark ? <StatusMark mark={mark} /> : null}</View>
+            <View className="flex-1 gap-0.5">
+              <View className="flex-row items-center justify-between gap-3">
+                {project ? (
+                  <View className="shrink">
+                    <Text variant="quiet" lines={1}>
+                      {project}
+                    </Text>
+                  </View>
+                ) : null}
+                {reference ? (
+                  <View className="shrink">
+                    <Text variant="code" lines={1} cut="middle">
+                      {reference}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text lines={3}>{topicTitle(topic)}</Text>
+              <Notes notes={notes} />
+            </View>
+          </Pressable>
+          {news.length > 0 || unfinished || asks ? (
+            <View className="flex-row flex-wrap items-center gap-2 pr-3 pb-3 pl-10">
+              {asks ? <ArchiveAgain topic={topic} archiving={archiving} onPress={archive} /> : null}
+              {news.map(({ kind, words }) => (
+                <Pill
+                  key={kind}
+                  icon={kind === "answered" ? "comment" : "alert"}
+                  iconTone="amber"
+                  label={words}
+                  accessibilityLabel={`${words}: ${title}`}
+                  onPress={() => read(topic.id, topic.news[kind])}
+                />
+              ))}
+              <Unfinished topicId={topic.id} />
+            </View>
+          ) : null}
         </View>
-      ) : (
-        <Card label={label} onPress={onOpen} foot={foot}>
-          <Text variant="heading" lines={3}>
-            {shared ? <Text variant="quiet">{`${shared} `}</Text> : null}
-            {own}
-          </Text>
-          <Branch branch={branch} prNumber={prNumber} />
-          {marks.length > 0 ? <Groove marks={marks} label={words.join(", ")} /> : null}
-          <Notes notes={notes} />
-        </Card>
-      )}
+      </View>
     </SwipeRow>
   );
 }
@@ -271,21 +259,3 @@ function useNotes(topic: ListedTopic): readonly Note[] {
 }
 
 type Note = { text: string; tone?: "amber" | "celadon" };
-
-function Branch({ branch, prNumber }: { branch: string | null; prNumber: number | null }) {
-  return (
-    <View className="flex-row items-center gap-2">
-      {branch ? (
-        <>
-          <Icon name="branch" size={14} tone="quiet" />
-          <View className="flex-1">
-            <Text variant="code" lines={1} cut="middle">
-              {branch}
-            </Text>
-          </View>
-        </>
-      ) : null}
-      {prNumber ? <Text variant="code">{`#${prNumber}`}</Text> : null}
-    </View>
-  );
-}
