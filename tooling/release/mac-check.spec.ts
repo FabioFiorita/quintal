@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { gatekeeperProblem, signatureProblem } from "../scripts/check-release.ts";
+import { gatekeeperProblem, signatureProblem } from "./mac-check.ts";
 
 const signedByTastik = `Executable=/Volumes/Tastik/Tastik.app/Contents/MacOS/Tastik
 Identifier=com.fabiofiorita.tastik

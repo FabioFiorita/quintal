@@ -1,5 +1,5 @@
-# Build a signed Tastik app from main for testing, or publish a GitHub Release automatically when
-# a tastik-v* release tag is pushed. See .agents/skills/release/SKILL.md.
+# Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
+# automatically when a tastik-v* release tag is pushed. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
@@ -7,11 +7,18 @@ on:
     tags:
       - "tastik-v*"
   workflow_dispatch:
+    inputs:
+      product:
+        description: App to build
+        type: choice
+        options: [tastik, porcelain]
+        default: tastik
+        required: true
 
 permissions: {}
 
 concurrency:
-  group: mac-app-${{ github.ref_name }}
+  group: mac-app-${{ inputs.product || 'tastik' }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +29,7 @@ jobs:
       contents: read
       actions: read
     outputs:
+      product: ${{ steps.plan.outputs.product }}
       version: ${{ steps.plan.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,7 +42,7 @@ jobs:
       - id: plan
         run: node tooling/release/plan.ts
         env:
-          PRODUCT: tastik
+          PRODUCT: ${{ inputs.product || 'tastik' }}
           TARGET_ENVIRONMENT: production
           MAC_BUILD: "true"
           EVENT: ${{ github.event_name }}
@@ -51,14 +59,16 @@ jobs:
       contents: read
     environment: production
     env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
       VERSION: ${{ needs.plan.outputs.version }}
+      DESKTOP: apps/${{ needs.plan.outputs.product }}/desktop
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          filter: "@tastik/desktop..."
+          filter: "@${{ needs.plan.outputs.product }}/desktop..."
       - name: Developer ID certificate into a keychain that lives only for this job
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -76,21 +86,22 @@ jobs:
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/certificate.p12"
       - name: Build, sign and notarize
-        run: pnpm --filter @tastik/desktop package:production --notarize --version "$VERSION"
+        run: pnpm --filter "@$PRODUCT/desktop" package:production --notarize --version "$VERSION"
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
       - name: The app inside the DMG is signed, notarized, accepted by Gatekeeper, and opens
-        run: pnpm --filter @tastik/desktop check:release "dist/packages/Tastik-$VERSION-arm64.dmg"
+        working-directory: ${{ env.DESKTOP }}
+        run: pnpm check:release dist/packages/*-"$VERSION"-arm64.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: mac-app
           path: |
-            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64.dmg
-            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64-mac.zip
-            apps/tastik/desktop/dist/packages/Tastik-${{ env.VERSION }}-arm64-mac.zip.blockmap
-            apps/tastik/desktop/dist/packages/${{ contains(env.VERSION, '-beta.') && 'beta' || 'latest' }}-mac.yml
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64.dmg
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip.blockmap
+            ${{ env.DESKTOP }}/dist/packages/${{ contains(env.VERSION, '-beta.') && 'beta' || 'latest' }}-mac.yml
           if-no-files-found: error
           retention-days: 14
       - name: Remove the keychain

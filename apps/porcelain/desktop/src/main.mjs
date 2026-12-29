@@ -3,12 +3,13 @@ import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { desktopOrigin, localDaemonModes } from "@porcelain/contracts";
 import { webPage } from "@porcelain/daemon/web-page";
-import { app, BrowserWindow, ipcMain, protocol, safeStorage, session, shell } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, protocol, safeStorage, session, shell } from "electron";
 import { z } from "zod";
 import { machineConnection, machineSchema } from "./connection.ts";
 import { daemonPrograms } from "./daemon-program.ts";
 import { forward } from "./forward.ts";
 import { localDaemon } from "./local-daemon.ts";
+import { menuTemplate } from "./menu.ts";
 import { answerPage, nothing } from "./requests.ts";
 import { sealedFile } from "./sealed.ts";
 import { keptSettings } from "./settings.ts";
@@ -75,6 +76,8 @@ function openWindow() {
     ...(process.platform === "darwin"
       ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 18 } }
       : {}),
+    name: "main",
+    windowStatePersistence: true,
     width: 1360,
     height: 860,
     minWidth: 360,
@@ -177,6 +180,20 @@ async function start() {
     return local.run(mode);
   });
 
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate(
+      menuTemplate({
+        platform: process.platform,
+        languages: app.getPreferredSystemLanguages(),
+        open: openPath,
+        travel: (way) => {
+          const history = window?.webContents.navigationHistory;
+          if (way === "back") history?.goBack();
+          else history?.goForward();
+        },
+      }),
+    ),
+  );
   window = openWindow();
   window.once("ready-to-show", () => window?.show());
   show(window, startPath ?? "/");

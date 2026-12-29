@@ -1,62 +1,13 @@
 import { execFile } from "node:child_process";
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
 import { buildDesktop, desktopDirectory, refuseInMemoryClient, type ReleaseFeed } from "./build.ts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
+import { type Env, withNotarization } from "../../../../tooling/release/mac-signing.ts";
 import { appContentsProblem } from "./contents.ts";
 
 const exec = promisify(execFile);
-
-export const developerIdTeam = "9QH8M89WF9";
-
-const appStoreConnectKey = ["ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_PRIVATE_KEY_B64"] as const;
-const notarizeCommand =
-  "secret appstore -- pnpm --filter @tastik/desktop package:production --notarize";
-
-type Env = Readonly<Record<string, string | undefined>>;
-
-export function notarizeProblem(env: Env, platform: NodeJS.Platform) {
-  if (platform !== "darwin") {
-    return "--notarize runs only on macOS: signing needs the Developer ID Application certificate in the keychain. The Mac app workflow does it for each tastik-v<version> tag; package without --notarize here.";
-  }
-  const missing = appStoreConnectKey.filter((name) => !env[name]);
-  if (missing.length > 0) {
-    return `--notarize needs the App Store Connect API key, and ${missing.join(", ")} is not set. Run \`${notarizeCommand}\`.`;
-  }
-  return undefined;
-}
-
-export function decodePrivateKey(base64: string) {
-  const key = Buffer.from(base64, "base64").toString("utf8");
-  if (!key.includes("-----BEGIN PRIVATE KEY-----")) {
-    throw new Error(
-      "ASC_PRIVATE_KEY_B64 is not a base64-encoded App Store Connect .p8 key. Store the .p8 file's contents encoded with `base64`.",
-    );
-  }
-  return key;
-}
-
-const notaryCredentialsPreferredOverApiKey = [
-  "APPLE_ID",
-  "APPLE_APP_SPECIFIC_PASSWORD",
-  "APPLE_KEYCHAIN_PROFILE",
-];
-
-export function notarizedBuild(env: Env, keyPath: string) {
-  const childEnv: Record<string, string | undefined> = {
-    ...env,
-    APPLE_API_KEY: keyPath,
-    APPLE_API_KEY_ID: env.ASC_KEY_ID,
-    APPLE_API_ISSUER: env.ASC_ISSUER_ID,
-  };
-  for (const name of notaryCredentialsPreferredOverApiKey) delete childEnv[name];
-  return {
-    args: [`--config.mac.identity=${developerIdTeam}`, "--config.forceCodeSigning=true"],
-    env: childEnv,
-  };
-}
 
 const zipWithoutMacDiskImageTools = ["zip:arm64"];
 
@@ -165,13 +116,6 @@ async function packageDesktop() {
   }
   const releasesRefused = releasesProblem(values);
   if (releasesRefused) throw new Error(releasesRefused);
-  if (values.notarize) {
-    const problem = notarizeProblem(process.env, process.platform);
-    if (problem) throw new Error(problem);
-  }
-  const privateKey = values.notarize
-    ? decodePrivateKey(process.env.ASC_PRIVATE_KEY_B64 ?? "")
-    : null;
 
   const electron = JSON.parse(
     await readFile(join(desktopDirectory, "node_modules/electron/package.json"), "utf8"),
@@ -184,14 +128,7 @@ async function packageDesktop() {
   await rm(join(desktopDirectory, "dist/packages", macUpdateFile), { force: true });
   await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
 
-  const keyDirectory = privateKey ? await mkdtemp(join(tmpdir(), "tastik-notarize-")) : null;
-  try {
-    let signing = { args: [] as string[], env: process.env as Env };
-    if (privateKey && keyDirectory) {
-      const keyPath = join(keyDirectory, `AuthKey_${process.env.ASC_KEY_ID}.p8`);
-      await writeFile(keyPath, privateKey, { mode: 0o600 });
-      signing = notarizedBuild(process.env, keyPath);
-    }
+  const run = async (signing: { args: string[]; env: Env }) => {
     const { stdout, stderr } = await exec(
       join(desktopDirectory, "node_modules/.bin/electron-builder"),
       [
@@ -209,9 +146,8 @@ async function packageDesktop() {
       },
     );
     console.log(stdout, stderr);
-  } finally {
-    if (keyDirectory) await rm(keyDirectory, { recursive: true, force: true });
-  }
+  };
+  await (values.notarize ? withNotarization("tastik", run) : run({ args: [], env: process.env }));
   await refuseBundledPackages(join(desktopDirectory, "dist/packages"), targets);
   if (targets.includes("--mac")) {
     const problem = await macUpdateProblem(join(desktopDirectory, "dist/packages"), values.version);

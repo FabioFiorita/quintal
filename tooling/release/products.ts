@@ -5,6 +5,9 @@
 
 export const products = ["tastik", "capshug"] as const;
 export type Product = (typeof products)[number];
+/** The products with a signed Mac app. */
+export const macApps = ["tastik", "porcelain"] as const;
+export type MacApp = (typeof macApps)[number];
 /** Porcelain has a server and nothing in a store yet, so only its server deploys from here. */
 export const servers = [...products, "porcelain"] as const;
 export type Server = (typeof servers)[number];

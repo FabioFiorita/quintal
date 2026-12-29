@@ -1196,9 +1196,15 @@ importers:
       '@porcelain/daemon':
         specifier: workspace:*
         version: link:../daemon
+      '@porcelain/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@porcelain/web':
         specifier: workspace:*
         version: link:../web
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
-import { products, type Environment, type Product } from "./products.ts";
+import { macApps, products, type Environment, type MacApp, type Product } from "./products.ts";
 
 export interface Trigger {
   readonly event: string;
@@ -13,29 +13,33 @@ export interface Trigger {
 }
 
 export interface Target {
-  readonly product: Product;
+  readonly product: Product | MacApp;
   readonly version: string;
   readonly environment: Environment;
 }
 
-export function releaseTarget(trigger: Trigger, versionOf: (product: Product) => string): Target {
+export function releaseTarget(
+  trigger: Trigger,
+  versionOf: (product: Product | MacApp) => string,
+): Target {
   const macTagPush = trigger.event === "push" && trigger.macBuild && trigger.refType === "tag";
   if (trigger.event !== "workflow_dispatch" && !macTagPush)
     throw new Error("Start the workflow manually.");
-  const product = trigger.product as Product;
-  if (!products.includes(product)) throw new Error("Choose Tastik or Capshug.");
+  const choices: readonly (Product | MacApp)[] = trigger.macBuild ? macApps : products;
+  const product = choices.find((choice) => choice === trigger.product);
+  if (!product) throw new Error(`Choose ${choices.join(" or ")}.`);
   const environment = trigger.environment;
   if (environment !== "development" && environment !== "production")
     throw new Error("Choose development or production.");
   if (trigger.rehearseRollback && environment !== "development")
     throw new Error("Rollback rehearsals run only in development.");
   const version = versionOf(product);
-  if (trigger.macBuild && (product !== "tastik" || environment !== "production"))
-    throw new Error("Only Tastik has a signed Mac build.");
+  if (trigger.macBuild && environment !== "production")
+    throw new Error("A signed Mac build is for production.");
   if (trigger.macBuild && trigger.refType === "tag") {
     const beta = trigger.refName.match(/-beta\.([1-9]\d*)$/)?.[1];
     const desktopVersion = beta ? `${version}-beta.${beta}` : version;
-    if (trigger.refName !== `tastik-v${desktopVersion}`)
+    if (product !== "tastik" || trigger.refName !== `tastik-v${desktopVersion}`)
       throw new Error(
         `The Mac release tag must match tastik-v${version} or tastik-v${version}-beta.N.`,
       );

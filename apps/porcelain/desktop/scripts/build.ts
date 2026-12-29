@@ -40,7 +40,7 @@ function bundle(directory: string) {
   });
 }
 
-export async function buildDesktop(directory: string) {
+export async function buildDesktop(directory: string, version = appVersion.version) {
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await Promise.all([
@@ -52,7 +52,7 @@ export async function buildDesktop(directory: string) {
       JSON.stringify({
         name: "porcelain-v2",
         productName: "Porcelain 2",
-        version: appVersion.version,
+        version,
         description: "Review what your agents changed, claim by claim.",
         author: "Fábio Fiorita",
         license: "PolyForm-Strict-1.0.0",

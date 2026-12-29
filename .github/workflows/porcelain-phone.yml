@@ -1,0 +1,85 @@
+# Build Porcelain for the owner's own iPhone and iPad from main. The signed app names those devices
+# and artifacts of a public repository are public, so it leaves the runner encrypted.
+# See .agents/skills/release/SKILL.md.
+name: Porcelain phone app
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: porcelain-phone
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    environment: production
+    defaults:
+      run:
+        working-directory: apps/porcelain/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          filter: "@porcelain/mobile..."
+      - name: Build, without a signature or a secret
+        run: |
+          set -euo pipefail
+          pnpm exec expo prebuild -p ios --clean
+          xcodebuild archive -quiet -workspace ios/Porcelain.xcworkspace -scheme Porcelain \
+            -configuration Release -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/Porcelain.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
+        env:
+          PORCELAIN_BESIDE_THE_FIRST: "true"
+      - name: Sign for the registered devices, then encrypt
+        env:
+          CERTIFICATE: ${{ secrets.PORCELAIN_IOS_CERTIFICATE }}
+          PASSWORD: ${{ secrets.PORCELAIN_IOS_PASSWORD }}
+          PROFILE: ${{ secrets.PORCELAIN_IOS_PROFILE }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          keychain="$RUNNER_TEMP/phone.keychain-db"
+          lock=$(openssl rand -hex 24)
+          printf '%s' "$CERTIFICATE" | base64 --decode > certificate.p12
+          security create-keychain -p "$lock" "$keychain"
+          security unlock-keychain -p "$lock" "$keychain"
+          security import certificate.p12 -P "$PASSWORD" -A -t cert -f pkcs12 -k "$keychain" > /dev/null
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$lock" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          identity=$(security find-identity -v -p codesigning "$keychain" | awk '/Apple Distribution/ { print $2; exit }')
+          mkdir Payload
+          mv Porcelain.xcarchive/Products/Applications/Porcelain.app Payload/
+          app=Payload/Porcelain.app
+          printf '%s' "$PROFILE" | base64 --decode > "$app/embedded.mobileprovision"
+          security cms -D -i "$app/embedded.mobileprovision" > profile.plist
+          plutil -extract Entitlements xml1 -o entitlements.plist profile.plist
+          id=$(plutil -extract application-identifier raw entitlements.plist)
+          test "$id" = "${id%%.*}.$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
+          plutil -replace keychain-access-groups -json "[\"$id\"]" entitlements.plist
+          find "$app/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+            xargs -0 -n 1 codesign --force --sign "$identity" --keychain "$keychain"
+          codesign --force --sign "$identity" --keychain "$keychain" --entitlements entitlements.plist --generate-entitlement-der "$app"
+          codesign --verify --deep --strict "$app"
+          zip -qry Porcelain.ipa Payload
+          openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:PASSWORD -in Porcelain.ipa -out Porcelain.ipa.enc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-app
+          path: ${{ runner.temp }}/Porcelain.ipa.enc
+          if-no-files-found: error
+          retention-days: 3
+      - name: Remove what signed it
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/phone.keychain-db" || true
+          rm -rf "$RUNNER_TEMP"/{certificate.p12,profile.plist,Payload,Porcelain.ipa}

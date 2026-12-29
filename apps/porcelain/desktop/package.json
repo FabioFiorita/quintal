@@ -6,13 +6,17 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "package": "node scripts/package.ts",
+    "package:production": "node scripts/package.ts",
+    "check:release": "node scripts/check-release.ts",
     "typecheck": "tsc",
     "test": "vitest run"
   },
   "devDependencies": {
     "@porcelain/contracts": "workspace:*",
     "@porcelain/daemon": "workspace:*",
+    "@porcelain/i18n": "workspace:*",
     "@porcelain/web": "workspace:*",
+    "@quintal/i18n": "workspace:*",
     "@types/node": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",

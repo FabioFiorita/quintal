@@ -16,6 +16,7 @@
   },
   "mac": {
     "target": [{ "target": "dmg", "arch": ["arm64"] }],
+    "artifactName": "Porcelain-2-${version}-${arch}.${ext}",
     "category": "public.app-category.developer-tools",
     "identity": "-",
     "hardenedRuntime": true,
