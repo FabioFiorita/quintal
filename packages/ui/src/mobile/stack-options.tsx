@@ -51,10 +51,11 @@ export function useNavigationTheme(): Theme {
 }
 
 export function useStackOptions(): NativeStackNavigationOptions {
-  const { colors } = useNavigationColors();
+  const { dark, colors } = useNavigationColors();
   const headingFont = useCSSVariable("--font-heading");
   return stackOptions({
     headingFont: typeof headingFont === "string" ? headingFont : undefined,
+    dark,
     colors,
     device: currentDevice(),
   });

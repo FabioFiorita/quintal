@@ -2,7 +2,7 @@ import type { ChangeScope, TopicDetail } from "@porcelain/contracts";
 import { useApproval } from "@porcelain/client";
 import { useState } from "react";
 import { useLanguage } from "../../language.ts";
-import { EmptyState, Revealed, Scroll } from "../../ui/index.ts";
+import { EmptyState, Revealed, Scroll, Text } from "../../ui/index.ts";
 import { GroupTray } from "../changes/group-tray.tsx";
 import { Maker, NewCommits, NotGrouped } from "../changes/grouping.tsx";
 import { type Review, useReview } from "../changes/use-review.ts";
@@ -22,6 +22,7 @@ import { Story } from "./story.tsx";
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const { target } = usePlace();
+  const { topic, project } = detail;
   const approval = useApproval(useLanguage(), detail);
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
   const review = useReview(scope);
@@ -30,10 +31,13 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
     <>
       <ReviewActions detail={detail} review={review} onScope={setScope} />
       <Scroll refresh={review.query.refetch}>
+        <Text variant="quiet">
+          {topic.prNumber ? `${project.name}   #${topic.prNumber}` : project.name}
+        </Text>
         <FindFile detail={detail} review={review} />
         <LiveNote />
-        <ArchivedNote topic={detail.topic} />
-        <BranchNote topic={detail.topic} />
+        <ArchivedNote topic={topic} />
+        <BranchNote topic={topic} />
         <Progress review={review} claims={detail.claims} />
         {review.problem ? <Failure error={review.problem} /> : null}
         <Loaded query={review.query}>

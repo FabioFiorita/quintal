@@ -24,10 +24,12 @@ export function fullScreenBackSwipe(device: Device): boolean {
 
 export function stackOptions({
   headingFont,
+  dark,
   colors,
   device,
 }: {
   headingFont: string | undefined;
+  dark: boolean;
   colors: NavigationColors;
   device: Device;
 }): NativeStackNavigationOptions {
@@ -42,6 +44,7 @@ export function stackOptions({
     headerTitleStyle: { fontFamily: headingFont, color: colors.foreground },
     headerLargeTitleStyle: { fontFamily: headingFont, color: colors.foreground },
     contentStyle: { backgroundColor: colors.background },
+    statusBarStyle: dark ? "light" : "dark",
   };
 }
 
