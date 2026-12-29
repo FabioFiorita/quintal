@@ -220,9 +220,9 @@ export function openStore(
         const changes = change(before);
         return saveTopic({
           ...before,
+          updatedAt: now(),
           ...changes,
           version: before.version + 1,
-          updatedAt: now(),
         });
       });
       announce(changed);

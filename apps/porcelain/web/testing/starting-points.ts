@@ -1,6 +1,15 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 
-type Topic = "seat" | "search" | "reminders" | "maps" | "legend" | "limit" | "screens" | "crossing";
+type Topic =
+  | "seat"
+  | "search"
+  | "reminders"
+  | "maps"
+  | "legend"
+  | "limit"
+  | "screens"
+  | "crossing"
+  | "storm";
 
 export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
@@ -141,6 +150,12 @@ export const startingPoints = {
     label: "Find a file",
     look: "The changed file first, then the files this change doesn't touch. A press opens one in the proof.",
     open: async ({ at }) => at("crossing", "review?find=crossing"),
+  },
+  archive: {
+    group: review,
+    label: "Merged and archived",
+    look: "A merged review that is half read stays in the list and says Merged. Read its last file and open another review, and it goes to Archived by itself. The one already there opens as it was left.",
+    open: async ({ at }) => at("storm", "review"),
   },
   pull: {
     group: review,

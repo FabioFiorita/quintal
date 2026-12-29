@@ -25,6 +25,7 @@ export {
   type Project,
 } from "./projects/schemas.ts";
 export {
+  archiveTopicSchema,
   explainerSchema,
   explainerSummarySchema,
   saveExplainerSchema,
@@ -142,6 +143,7 @@ export {
   type ReviewMark,
   type SetChangeGroups,
 } from "./git/schemas.ts";
+export { reviewSet } from "./git/progress.pure.ts";
 export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,

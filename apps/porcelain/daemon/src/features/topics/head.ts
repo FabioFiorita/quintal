@@ -5,6 +5,8 @@ import { commitOf, git, nulSeparated } from "../../git/git.ts";
 import { standingOf } from "../../git/workspace.ts";
 import { knownRange, saveRange, settleRange } from "./range.ts";
 
+export const backToList = { archivedAt: null, broughtBack: false } as const;
+
 const canGoStale = ({ status }: Claim) => status === "proven" || status === "doubt";
 
 async function pathsMoved(root: string, from: string, to: string) {
@@ -65,7 +67,7 @@ export async function refreshHead(context: DaemonContext, topicId: string): Prom
     if (range) saveRange(context, topicId, range);
     return known;
   }
-  return store.changeTopic(topicId, () => {
+  return store.changeTopic(topicId, ({ headSha }) => {
     if (range) saveRange(context, topicId, range);
     for (const { id, checkedHeadSha } of stale) {
       const claim = store.claims.find(topicId, id);
@@ -80,7 +82,8 @@ export async function refreshHead(context: DaemonContext, topicId: string): Prom
         store.claims.save(topicId, id, claim.sortOrder, marked);
       }
     }
-    return standing;
+    const hasNewCommits = range !== undefined && standing.headSha !== headSha;
+    return hasNewCommits ? { ...standing, ...backToList } : standing;
   });
 }
 

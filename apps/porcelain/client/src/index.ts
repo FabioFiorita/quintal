@@ -26,7 +26,14 @@ export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";
 export { type Sent, useSending } from "./review/sending.ts";
 export { distinctTitles } from "./review/titles.ts";
-export { hasNews, newsMarks, reviewFirst, topicMark, waitsForReview } from "./review/waiting.ts";
+export {
+  hasNews,
+  isArchived,
+  newsMarks,
+  reviewFirst,
+  topicMark,
+  waitsForReview,
+} from "./review/waiting.ts";
 export {
   type DescribedPart,
   describeGroup,

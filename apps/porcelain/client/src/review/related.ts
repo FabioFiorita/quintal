@@ -1,8 +1,8 @@
-import { type ChangedFile, type Changes, nameOf } from "@porcelain/contracts";
+import { type ChangedFile, type Changes, nameOf, type reviewSet } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { useGroupChanges, useIsGrouping } from "../changes.ts";
-import type { FileGroup, FilePart, groupProgress, reviewSet } from "./arrange.ts";
+import type { FileGroup, FilePart, groupProgress } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
 const makerNames = { claude: "Claude Code", codex: "Codex" } as const;

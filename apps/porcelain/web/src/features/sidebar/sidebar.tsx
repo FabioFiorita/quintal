@@ -1,10 +1,10 @@
 import {
   distinctTitles,
   hasNews,
+  isArchived,
   newsMarks,
   reviewFirst,
   waitsForReview,
-  useLiveUpdates,
   useMachine,
   useProjects,
   useTopics,
@@ -17,9 +17,9 @@ import {
   CollapsibleTrigger,
 } from "@quintal/ui/shadcn/collapsible";
 import { Kbd } from "@quintal/ui/shadcn/kbd";
-import { useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useConnection } from "@/features/connection.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
 import { Loaded } from "@/features/loaded.tsx";
@@ -30,6 +30,7 @@ import { useKept } from "@/ui/hooks/use-kept.ts";
 import { AskIcon, ChevronRightIcon, SearchIcon, SettingsIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
+import { ArchivedTopics, useJustArchived } from "./archived-topics.tsx";
 import { useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
 import { NewsIcon, TopicRow } from "./topic-row.tsx";
@@ -91,7 +92,8 @@ function SearchButton({ onLeave }: Leave) {
   );
 }
 
-const needsLook = (topic: ListedTopic) => waitsForReview(topic) || hasNews(topic);
+const needsLook = (topic: ListedTopic) =>
+  !isArchived(topic) && (waitsForReview(topic) || hasNews(topic));
 
 const shownTopics = ["all", "waiting"] as const;
 
@@ -105,15 +107,22 @@ function Projects({
   const { topicId } = useParams({ strict: false });
   const fits = useSidebarFits();
   const [shown, show] = useKept("porcelain.sidebar.topics", shownTopics);
+  const [justArchived, setJustArchived] = useJustArchived();
   const waiting = topics.filter(needsLook);
   const onlyWaiting = shown === "waiting";
+  const current = topics.filter((topic) => !isArchived(topic) || topic.id === justArchived);
   const listed = onlyWaiting
-    ? topics.filter((topic) => topic.id === topicId || needsLook(topic))
-    : topics;
+    ? current.filter(
+        (topic) => topic.id === topicId || topic.id === justArchived || needsLook(topic),
+      )
+    : current;
   const inside = projects
     .map((project) => ({
       project,
       topics: listed.filter(({ projectId }) => projectId === project.id),
+      archived: onlyWaiting
+        ? []
+        : topics.filter((topic) => topic.projectId === project.id && !current.includes(topic)),
     }))
     .filter((one) => !onlyWaiting || one.topics.length > 0);
   return (
@@ -152,9 +161,13 @@ function Projects({
               {...one}
               openAtFirst={
                 projects.length === 1 ||
-                one.topics.some((topic) => topic.id === topicId || needsLook(topic))
+                [...one.topics, ...one.archived].some(
+                  (topic) => topic.id === topicId || needsLook(topic),
+                )
               }
               staysOpen={onlyWaiting}
+              justArchived={justArchived}
+              onArchive={setJustArchived}
               onLeave={onLeave}
             />
           </li>
@@ -167,14 +180,20 @@ function Projects({
 function ProjectTopics({
   project: { id, name, repoPath },
   topics,
+  archived,
   openAtFirst,
   staysOpen,
+  justArchived,
+  onArchive,
   onLeave,
 }: Leave & {
   project: Project;
   topics: readonly ListedTopic[];
+  archived: readonly ListedTopic[];
   openAtFirst: boolean;
   staysOpen: boolean;
+  justArchived: string | undefined;
+  onArchive: (topicId: string) => void;
 }) {
   const language = useLanguage();
   const { projectId } = useParams({ strict: false });
@@ -223,7 +242,7 @@ function ProjectTopics({
         </IconButton>
       </div>
       <CollapsibleContent className="pb-2">
-        {topics.length === 0 ? (
+        {topics.length + archived.length === 0 ? (
           <p className="py-1.5 pr-2 pl-8 text-muted-foreground">{t("home.none")}</p>
         ) : (
           <ul className="flex flex-col gap-px pt-px pl-3.5">
@@ -233,11 +252,16 @@ function ProjectTopics({
                   topic={topic}
                   title={titles.get(topic.id) ?? { shared: "", own: topic.title }}
                   onOpen={onLeave}
+                  justArchived={topic.id === justArchived}
+                  onArchive={() => onArchive(topic.id)}
                 />
               </li>
             ))}
           </ul>
         )}
+        {archived.length > 0 ? (
+          <ArchivedTopics projectId={id} topics={archived} onOpen={onLeave} />
+        ) : null}
       </CollapsibleContent>
     </Collapsible>
   );
@@ -246,7 +270,7 @@ function ProjectTopics({
 function Machine({ onLeave }: Leave) {
   const { t } = useLanguage();
   const { data: machine } = useMachine();
-  const lost = useLiveUpdates(useQueryClient()) === "lost";
+  const lost = useConnection() === "lost";
   return (
     <div className="flex h-13 shrink-0 items-center gap-0.5 border-t pr-2.5 pl-4.5">
       <p role="status" className="flex flex-1 items-center gap-2.5">

@@ -15,6 +15,7 @@ import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepShown } from "./features/media/keep.ts";
 import { createEventHub } from "./features/live/events.ts";
+import { keepArchiving } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
 import { webPage } from "./features/web/web-page.ts";
@@ -73,7 +74,10 @@ export async function startDaemon(
     if (status !== "closed") await heads.follow(id, worktreePath);
   }
 
+  const stopArchiving = keepArchiving(context);
+
   function stop() {
+    stopArchiving();
     heads.close();
     server.close(() => store.close());
     if ("closeAllConnections" in server) server.closeAllConnections();

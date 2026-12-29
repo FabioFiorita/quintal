@@ -3,6 +3,8 @@
 
 @custom-variant titlebar-inset (&:is(.titlebar-inset *):not(.titlebar-below *));
 @custom-variant undocked (&:is(.undocked *));
+@custom-variant hover-ready (@media (hover: hover));
+@custom-variant hover-none (@media (hover: none));
 
 @theme inline {
   --font-heading: "Schibsted Grotesk Variable", sans-serif;

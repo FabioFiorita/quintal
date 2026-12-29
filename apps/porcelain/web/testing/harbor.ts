@@ -484,6 +484,18 @@ export const tideCommits: readonly Commit[] = [
   },
 ];
 
+export const stormCommits: readonly Commit[] = [
+  {
+    message: "Warn before a storm tide",
+    files: {
+      "src/storm.ts":
+        "const usualHighest = 4.2;\n\nexport const isStormTide = (meters: number) => meters > usualHighest;\n",
+      "src/warning.ts":
+        'import { isStormTide } from "./storm.ts";\n\nexport const warningFor = (meters: number) =>\n  isStormTide(meters) ? "Move your boat to the inner harbor." : undefined;\n',
+    },
+  },
+];
+
 const many = (folder: string, names: readonly string[], text: (name: string) => string) =>
   Object.fromEntries(names.map((name) => [`${folder}/${name}`, text(name)]));
 

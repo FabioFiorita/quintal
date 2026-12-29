@@ -64,9 +64,19 @@ export const topicSchema = z.object({
     .min(1)
     .describe("Goes up by one with every change to the topic, so a reader knows what is newer."),
   headSha: commitShaSchema,
+  archivedAt: timestampSchema
+    .nullable()
+    .default(null)
+    .describe("When it left the list of reviews to work on. Everything in it stays as it was."),
+  broughtBack: z
+    .boolean()
+    .default(false)
+    .describe("The person took it out of the archive after its merge, so only they archive it."),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
+
+export const archiveTopicSchema = z.object({ archived: z.boolean() });
 
 export const saveTopicSchema = topicSchema
   .pick({
@@ -140,6 +150,7 @@ export const topicsSchema = z.object({
     topicSchema.extend({
       claims: claimCountsSchema.describe("How many of its claims have each status."),
       news: commentNewsSchema.default({ answered: [], failed: [] }),
+      merged: z.boolean().default(false).describe("True once the change is in its base."),
     }),
   ),
 });

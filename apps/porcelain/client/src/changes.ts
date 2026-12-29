@@ -196,6 +196,11 @@ export const usePull = change((client, topicId: string) => ({
   onSettled: refresh(keys.topic(topicId), keys.canPull(topicId)),
 }));
 
+export const useArchive = change((client, topicId: string) => ({
+  mutationFn: (archived: boolean) => client.archive(topicId, archived),
+  onSettled: refresh(keys.topics, keys.topic(topicId)),
+}));
+
 export const useConnect = change((client) => ({
   gcTime: 0,
   mutationFn: (token: string) => client.openSession(token),

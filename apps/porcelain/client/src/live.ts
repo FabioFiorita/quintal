@@ -56,12 +56,12 @@ function apply(queries: QueryClient, event: LiveEvent) {
   }
 }
 
-const liveQuery = (client: PorcelainClient, queries: QueryClient) =>
+const liveQuery = (client: PorcelainClient, queries: QueryClient, openTopic?: string) =>
   queryOptions({
-    queryKey: liveKey,
+    queryKey: [...liveKey, openTopic],
     queryFn: async ({ signal }) => {
       try {
-        await client.follow(signal, (event) => apply(queries, event));
+        await client.follow(signal, (event) => apply(queries, event), openTopic);
         throw new Error("The daemon closed the connection.");
       } catch (error) {
         if (!signal.aborted) connection.set("lost");
@@ -75,8 +75,8 @@ const liveQuery = (client: PorcelainClient, queries: QueryClient) =>
     gcTime: 0,
   });
 
-export function useLiveUpdates(queries: QueryClient): Connection {
-  useQuery(liveQuery(usePorcelainClient(), queries));
+export function useLiveUpdates(queries: QueryClient, openTopic?: string): Connection {
+  useQuery(liveQuery(usePorcelainClient(), queries, openTopic));
   return useSyncExternalStore(connection.subscribe, () => connection.get());
 }
 

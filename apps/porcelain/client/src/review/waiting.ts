@@ -10,6 +10,8 @@ export const topicMark = ({ claims }: ListedTopic): ClaimStatus | undefined =>
 export const waitsForReview = (topic: ListedTopic) =>
   !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
 
+export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
+
 export const hasNews = ({ news }: ListedTopic) => news.answered.length + news.failed.length > 0;
 
 export function newsMarks(
