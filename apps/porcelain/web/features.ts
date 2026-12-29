@@ -5,7 +5,10 @@ import { startingPoints } from "./testing/starting-points.ts";
 export function features() {
   return {
     startingPoints: startingPointMap(startingPoints),
-    screens: { review: { path: "/topics/<id>/review" } },
+    screens: {
+      review: { path: "/topics/<id>/review" },
+      ask: { path: "/projects/<id>/ask" },
+    },
     languages: [...locales],
   };
 }

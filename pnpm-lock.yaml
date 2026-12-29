@@ -255,6 +255,9 @@ catalogs:
     '@shadcn/lint':
       specifier: 0.2.5
       version: 0.2.5
+    '@shadcn/react':
+      specifier: 0.3.1
+      version: 0.3.1
     '@tailwindcss/vite':
       specifier: 4.3.5
       version: 4.3.5
@@ -1204,7 +1207,7 @@ importers:
         version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: 'catalog:'
-        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
+        version: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
@@ -1685,7 +1688,7 @@ importers:
         version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: 'catalog:'
-        version: 26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
+        version: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       electron-updater:
         specifier: 'catalog:'
         version: 6.8.12(supports-color@10.2.2)
@@ -3021,6 +3024,9 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@shadcn/react':
+        specifier: 'catalog:'
+        version: 0.3.1(@types/react@19.3.4)(react@19.3.1)
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -7107,6 +7113,17 @@ packages:
       '@typescript-eslint/parser':
         optional: true
       eslint:
+        optional: true
+
+  '@shadcn/react@0.3.1':
+    resolution: {integrity: sha512-2gOR0HDMtWeRsCZfNDaU0YDFdgH3zsDQ6lz67Fv/y/qjY9y+R8kJqAn6q56phqv7/zHi0wqURjntrNO9zL7vnQ==}
+    peerDependencies:
+      '@types/react': '>=19'
+      react: '>=19'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react:
         optional: true
 
   '@shadcn/registry@0.3.1':
@@ -16930,6 +16947,11 @@ snapshots:
     optionalDependencies:
       oxc-parser: 0.148.0
 
+  '@shadcn/react@0.3.1(@types/react@19.3.4)(react@19.3.1)':
+    optionalDependencies:
+      '@types/react': 19.3.4
+      react: 19.3.1
+
   '@shadcn/registry@0.3.1(supports-color@10.2.2)':
     dependencies:
       '@babel/core': 7.29.16(supports-color@10.2.2)
@@ -18963,7 +18985,7 @@ snapshots:
       - dmg-builder
       - supports-color
 
-  electron-builder@26.18.0(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2):
+  electron-builder@26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2):
     dependencies:
       app-builder-lib: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
       builder-util: 26.16.0(supports-color@10.2.2)
@@ -18976,6 +18998,7 @@ snapshots:
       simple-update-notifier: 2.0.0
       yargs: 17.7.3
     transitivePeerDependencies:
+      - dmg-builder
       - electron-builder-squirrel-windows
       - supports-color
 

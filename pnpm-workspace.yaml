@@ -23,6 +23,7 @@ catalog:
   "@revenuecat/purchases-js": 1.84.1
   "@rolldown/plugin-babel": 0.3.2
   "@shadcn/lint": 0.2.5
+  "@shadcn/react": 0.3.1
   "@tailwindcss/vite": 4.3.5
   "@react-native-google-signin/google-signin": 17.0.0
   "@react-native-async-storage/async-storage": 2.2.0

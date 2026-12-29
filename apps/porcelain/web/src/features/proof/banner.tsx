@@ -2,21 +2,51 @@ import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
-import { usePlace } from "@/features/topic/place.ts";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon } from "@/ui/icons.ts";
+import { AskIcon, ChevronLeftIcon } from "@/ui/icons.ts";
 import { StatusMark } from "@/ui/status-mark.tsx";
 
-export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
+export function Banner(shown: Shown & { children?: ReactNode }) {
   const { t } = useLanguage();
-  const { place, pick, closeProof } = usePlace();
+  const { topicId, place, pick, show, closeProof } = usePlace();
   const beside = useTwoPanes();
   const { proof } = place;
+  const isFromAnswer = place.commit ?? place.from;
+  const isAskedAbout = !isFromAnswer && shownIn({ ...place, ask: undefined });
   const back =
-    place.briefing === "behind"
-      ? { label: t("briefing.back"), onClick: () => pick({ briefing: "open", proof }) }
-      : proof && !beside && { label: t("app.back"), onClick: closeProof };
+    place.ask === "behind"
+      ? { label: t("ask.back"), onClick: () => pick({ ...place, ask: "open" }) }
+      : place.briefing === "behind"
+        ? { label: t("briefing.back"), onClick: () => pick({ briefing: "open", proof }) }
+        : place.ask && !beside && isAskedAbout
+          ? { label: t("app.back"), onClick: () => pick({ ...place, ask: undefined }) }
+          : proof && !beside && { label: t("app.back"), onClick: closeProof };
+  return (
+    <BannerRow {...shown} back={back || undefined}>
+      {shown.children}
+      {beside || place.ask || topicId === sampleTopicId ? null : (
+        <IconButton label={t("ask.title")} onClick={() => show({ ...place, ask: "open" })}>
+          <AskIcon />
+        </IconButton>
+      )}
+    </BannerRow>
+  );
+}
+
+export function BannerRow({
+  why,
+  title,
+  mark,
+  back,
+  children,
+}: Shown & {
+  back: { label: string; onClick: () => void } | undefined;
+  children?: ReactNode;
+}) {
+  const { t } = useLanguage();
   return (
     <div
       role="group"

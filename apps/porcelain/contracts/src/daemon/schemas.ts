@@ -47,6 +47,7 @@ export const liveEventSchema = z.discriminatedUnion("type", [
   }),
   topicVersionSchema.extend({ type: z.literal("topic.updated") }),
   z.object({ type: z.literal("project.updated"), projectId: z.uuid() }),
+  z.object({ type: z.literal("conversation.updated"), projectId: z.uuid() }),
 ]);
 
 export type DaemonErrorCode = (typeof daemonErrorCodes)[number];

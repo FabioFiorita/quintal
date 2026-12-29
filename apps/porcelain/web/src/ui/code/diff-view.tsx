@@ -12,11 +12,11 @@ import {
   type Token,
 } from "@porcelain/contracts/rules";
 import { cn } from "cn";
-import { Fragment, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { center } from "../reveal.ts";
 import type { Choosing } from "./choose-lines.ts";
 import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
-import { CodeLine, type LineTone } from "./line.tsx";
+import { CodeLine, type LineChoice, type LineTone } from "./line.tsx";
 import { HalfScrollbars, Halves, SideScroll } from "./side-scroll.tsx";
 
 export type DiffLayout = "unified" | "split";
@@ -116,19 +116,25 @@ const isChosen = ({ choosing: { chosen } }: LineNotes, row: DiffRow) => {
   return Boolean(line && line >= chosen.startLine && line <= chosen.endLine);
 };
 
-function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable }: RowsProps) {
-  const choiceOf = (row: DiffRow, number: number | null) => {
-    if (!notes?.canChoose(row) || number === null) return undefined;
-    const { choosing, label } = notes;
-    return {
-      label: label(number),
-      chosen: isChosen(notes, row),
-      reachable: reachable && row === rows[0],
-      onPress: (event: PointerEvent) => choosing.press(row, event),
-      onClick: (event: MouseEvent) => choosing.click(row, event),
-      onPass: () => choosing.pass(row),
-    };
+export function choiceOf(
+  notes: LineNotes,
+  row: DiffRow,
+  number: number | null,
+  reachable: boolean,
+): LineChoice | undefined {
+  if (!notes.canChoose(row) || number === null) return undefined;
+  const { choosing, label } = notes;
+  return {
+    label: label(number),
+    chosen: isChosen(notes, row),
+    reachable,
+    onPress: (event) => choosing.press(row, event),
+    onClick: (event) => choosing.click(row, event),
+    onPass: () => choosing.pass(row),
   };
+}
+
+function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable }: RowsProps) {
   const line = (row: DiffRow | undefined, side: MediaSide) => {
     if (!row) return <CodeLine number={null} text="" tone="empty" change="same" scrolls />;
     const number = side === "before" ? row.before : row.after;
@@ -143,7 +149,7 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
         change={row.kind}
         tone={highlighted && cited ? cited.tone : (row.kind satisfies LineTone)}
         scrolls={layout === "split"}
-        choice={choiceOf(row, number)}
+        choice={notes && choiceOf(notes, row, number, reachable && row === rows[0])}
         lineRef={side === "after" && cited?.startLine === row.after ? center : undefined}
       />
     );

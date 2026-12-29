@@ -3,6 +3,8 @@ import { useState } from "react";
 import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
 import { ClaimsPill } from "@/features/claims/claims-pill.tsx";
+import { AskLink } from "@/features/ask/ask-link.tsx";
+import { sampleTopicId } from "@/features/sample/sample-client.ts";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -24,13 +26,13 @@ import { BriefingLink } from "./briefing-link.tsx";
 
 export function ReviewHeader({
   review,
-  detail: { claims, explainers },
+  detail: { claims, explainers, project },
 }: {
   review: Review;
   detail: TopicDetail;
 }) {
   const { t } = useLanguage();
-  const { place, pick } = usePlace();
+  const { topicId, place, pick } = usePlace();
   const { words, progress } = review;
   const hasFiles = progress.total > 0;
   return (
@@ -45,6 +47,9 @@ export function ReviewHeader({
         />
         <Filter review={review} />
         {explainers.length > 0 ? <BriefingLink /> : null}
+        {topicId === sampleTopicId ? null : (
+          <AskLink projectId={project.id} path={review.open?.path} />
+        )}
       </div>
       {hasFiles || claims.length > 0 ? (
         <div className="flex min-h-6 items-center gap-x-3 px-4 pb-2 tabular-nums wide:px-5">

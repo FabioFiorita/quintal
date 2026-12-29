@@ -5,6 +5,8 @@ export const keys = {
   machine: ["machine"],
   projects: ["projects"],
   topics: ["topics"],
+  conversations: ["conversation"],
+  conversation: (projectId: string) => ["conversation", projectId] as const,
   canPull: (topicId: string) => ["can pull", topicId] as const,
   topic: (topicId: string) => ["topic", topicId] as const,
   changes: (topicId: string, scope: ChangeScope) => ["topic", topicId, "changes", scope] as const,
@@ -24,6 +26,26 @@ export const [, useTopics] = query(keys.topics, async (client) => {
   const { topics } = await client.topics();
   return topics;
 });
+
+export const [, useConversation] = query(
+  (projectId: string, topicId: string | undefined) =>
+    [...keys.conversation(projectId), topicId ?? null] as const,
+  (client, _signal, projectId, topicId) => client.conversation(projectId, topicId),
+  always,
+);
+
+export const [, useProjectFile] = query(
+  (projectId: string, path: string, commit: string | undefined) =>
+    ["project file", projectId, path, commit ?? null] as const,
+  (client, _signal, projectId, path, commit) => client.projectFile(projectId, path, commit),
+  always,
+);
+
+export const [, useProjectCommit] = query(
+  (projectId: string, sha: string) => ["project commit", projectId, sha] as const,
+  (client, _signal, projectId, sha) => client.projectCommit(projectId, sha),
+  never,
+);
 
 export const [, useTopic] = query(
   (topicId: string) => [...keys.topic(topicId), "detail"] as const,

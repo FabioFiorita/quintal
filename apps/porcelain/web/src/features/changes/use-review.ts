@@ -34,19 +34,18 @@ export function useReview() {
     open: place.path,
     unfolded,
   });
-  const isElsewhere =
-    about.explainers.length > 0 || place.claim || place.evidence || place.commit || place.path;
-  const at = files.findIndex(({ path }) => path === (place.path ?? files[0]?.path));
   const shows = shownIn(place);
+  const isElsewhere = about.explainers.length > 0 || !["briefing", undefined].includes(shows);
+  const at = files.findIndex(({ path }) => path === (place.path ?? files[0]?.path));
   const open =
-    (shows === "path" ? all.find(({ path }) => path === place.path) : undefined) ??
+    (shows === "path" && !place.at ? all.find(({ path }) => path === place.path) : undefined) ??
     (isElsewhere || !(wide || place.proof) ? undefined : (files[0] ?? made.groups[0]?.files[0]));
-  const openGroup = made.groupAt(open?.path);
+  const openGroup = made.groupAt(shows === "ask" ? place.path : open?.path);
 
   const mark = (some: readonly ChangedFile[], reviewed: boolean) =>
     review.mutate({ files: some, reviewed });
   const go = (file: ChangedFile | undefined) => {
-    if (file) pick({ ...place, briefing: undefined, path: file.path });
+    if (file) pick({ proof: place.proof, path: file.path });
   };
   const markAndGo = (some: readonly ChangedFile[], after: string) => {
     mark(some, true);

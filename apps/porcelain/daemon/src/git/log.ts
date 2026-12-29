@@ -16,15 +16,27 @@ function parseCommits(output: string): Commit[] {
     });
 }
 
-export async function commitLog(root: string, range: string, limit: number) {
-  const options = [format, `--max-count=${limit}`, "--end-of-options", range, "--"];
-  return parseCommits(await git(root, ["log", ...options]));
+export async function commitLog(
+  root: string,
+  range: string,
+  limit: number,
+  { words = [], paths = [] }: { words?: readonly string[]; paths?: readonly string[] } = {},
+) {
+  const saying = words.map((word) => `--grep=${word}`);
+  const matching = ["--regexp-ignore-case", "--fixed-strings", ...saying];
+  const options = [format, `--max-count=${limit}`, ...matching, "--end-of-options", range, "--"];
+  return parseCommits(await git(root, ["log", ...options, ...paths]));
 }
 
-export async function commitDetail(root: string, sha: string): Promise<CommitDetail> {
+export async function commitNamed(root: string, sha: string) {
   const found = await commitOf(root, sha);
   const [commit] = found === undefined ? [] : await commitLog(root, found, 1);
   if (!commit) throw new DaemonError("not_found");
+  return commit;
+}
+
+export async function commitDetail(root: string, sha: string): Promise<CommitDetail> {
+  const commit = await commitNamed(root, sha);
   const show = (...options: string[]) =>
     git(root, [
       "show",
