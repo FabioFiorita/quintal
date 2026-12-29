@@ -174,10 +174,10 @@ function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
   );
 }
 
-const citedIn = ({ from, to }: Place): CitedLines | undefined =>
+const citedIn = ({ from, to, side }: Place): CitedLines | undefined =>
   from === undefined
     ? undefined
-    : { startLine: from, endLine: to ?? from, note: "", tone: "celadon" };
+    : { startLine: from, endLine: to ?? from, side, note: "", tone: "celadon" };
 
 function CitedFile({ why, title, path }: { why: string; title: string; path: string }) {
   const cited = citedIn(usePlace().place);
@@ -210,6 +210,10 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
     );
   }
   const cited = citedIn(place);
+  const surprise = query.data.related?.surprises?.find(
+    ({ path, side, line }) =>
+      path === file.path && line === place.from && side === (place.side ?? "after"),
+  );
   const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
@@ -241,7 +245,11 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
           {file.moved === "same" ? (
             <FileText path={file.path} cited={cited} />
           ) : (
-            <FileDiff scope={scope} path={file.path} cited={cited} />
+            <FileDiff
+              scope={scope}
+              path={file.path}
+              cited={cited && surprise ? { ...cited, note: surprise.why, tone: "amber" } : cited}
+            />
           )}
         </div>
         <ReviewBar review={review} />

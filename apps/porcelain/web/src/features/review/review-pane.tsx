@@ -14,6 +14,7 @@ import { Notice, Quiet } from "@/ui/notice.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { Story } from "./story.tsx";
+import { Surprises } from "./surprises.tsx";
 import { WholeChange } from "./whole-change.tsx";
 
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
@@ -47,6 +48,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                 ) : find || files.length === 0 ? null : (
                   <NotGrouped />
                 )}
+                {find ? null : <Surprises detail={detail} related={related} />}
                 {files.length > 0 || find ? (
                   <Groups review={review} />
                 ) : (

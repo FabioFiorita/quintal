@@ -8,6 +8,7 @@ export { reviewOf } from "./review/review.ts";
 export { otherFiles } from "./review/other-files.ts";
 export { briefingOf } from "./review/briefing.ts";
 export { storyOf } from "./review/story.ts";
+export { surprisesByKind } from "./review/surprises.ts";
 export {
   agentCalled,
   type CommentMark,

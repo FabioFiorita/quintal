@@ -42,12 +42,15 @@ export function reviewWords(
 
 export function madeWords(
   t: Translate,
-  { madeBy, current }: NonNullable<Changes["related"]>,
+  { madeBy, current, surprises }: NonNullable<Changes["related"]>,
   working: boolean,
 ) {
   if (working) return t("changes.group.working");
   if (!current) return t("changes.group.stale");
-  return madeBy ? t("changes.group.by", { name: makerNames[madeBy] }) : t("changes.group.builder");
+  if (!madeBy) return t("changes.group.builder");
+  const by = t("changes.group.by", { name: makerNames[madeBy] });
+  if (surprises?.length) return by;
+  return `${by}. ${t(surprises ? "surprises.none" : "surprises.unchecked")}`;
 }
 
 const tones = { celadon: "celadon", quiet: "quiet" } as const;

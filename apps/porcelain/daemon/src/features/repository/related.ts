@@ -21,6 +21,7 @@ import { joined } from "../../joined.ts";
 import { lastKnownHead } from "../topics/head.ts";
 import { knownRange } from "../topics/range.ts";
 import { editsOf, listEdits, type Edit } from "./edits.ts";
+import { findSurprises } from "./surprises.ts";
 
 const onlyOne = "groups";
 const spaced = (text: string) => text.replaceAll(/\s+/g, " ").trim();
@@ -134,6 +135,7 @@ export async function sortedChanges(context: DaemonContext, topic: Topic, files:
       other,
       madeBy: made.madeBy,
       story: made.story,
+      surprises: made.surprises,
       current: madeFor(made, await topicRange(context, topic)),
     },
   };
@@ -157,7 +159,7 @@ function keep(
   topicId: string,
   range: ChangeRange,
   files: readonly FileChange[],
-  { groups, madeBy, story }: Pick<MadeGroups, "groups" | "madeBy" | "story">,
+  { groups, madeBy, story, surprises }: Omit<MadeGroups, "baseSha" | "headSha">,
 ) {
   const fitted = fitToFiles(files, groups);
   if (fitted.groups.length === 0) return undefined;
@@ -168,6 +170,7 @@ function keep(
       headSha,
       madeBy,
       story,
+      surprises,
       groups: fitted.groups,
     }),
   );
@@ -181,7 +184,8 @@ export async function setGroups(
 ) {
   const range = await topicRange(context, await lastKnownHead(context, topicId));
   const files = await changedFiles(range);
-  const kept = keep(context, topicId, range, files, { groups, madeBy: null, story: null });
+  const made = { groups, madeBy: null, story: null, surprises: null };
+  const kept = keep(context, topicId, range, files, made);
   if (!kept) throw new DaemonError("invalid_input", "Git lists none of these files as changed.");
   return kept;
 }
@@ -321,19 +325,24 @@ async function group(context: DaemonContext, topicId: string, again: boolean): P
   const nothing = fitToFiles(files, []);
   if (files.length === 0) return groupingOf(nothing);
   await requireOwnBranch(topic);
-  const edits = editsOf(files, await editedLines(range));
+  const lines = await editedLines(range);
+  const edits = editsOf(files, lines);
   const evidence = context.store.evidence.list(topicId);
-  const { checkedBy, value, problem } = await context.askChecker({
-    root: range.workspace.root,
-    prompt: await promptFor(topic, range, edits, evidence),
-    schema: answerSchema,
-  });
+  const [{ checkedBy, value, problem }, surprises] = await Promise.all([
+    context.askChecker({
+      root: range.workspace.root,
+      prompt: await promptFor(topic, range, edits, evidence),
+      schema: answerSchema,
+    }),
+    findSurprises(context, topic, range, files, lines),
+  ]);
   if (!value) return groupingOf(nothing, problem);
   const groups = readGroups(value, edits, evidence);
   const kept = keep(context, topicId, range, files, {
     groups,
     madeBy: checkedBy,
     story: storyIn(value),
+    surprises,
   });
   return kept ?? groupingOf(nothing, "checker_unavailable");
 }

@@ -543,6 +543,14 @@ export default {
   "support.setup.one": "1 config",
   "support.tests.many": "{{number}} tests",
   "support.tests.one": "1 test",
+  "surprises.added": "Not asked for",
+  "surprises.missing": "Asked for and missing",
+  "surprises.noRequest":
+    "Nobody sent what was asked for, so this compares the change with its title and commits.",
+  "surprises.none": "No surprises found.",
+  "surprises.removed": "Taken away",
+  "surprises.title": "What may surprise you",
+  "surprises.unchecked": "It didn't look for surprises.",
   "terms.checks.1":
     "Claims are checked by an AI agent, which can be wrong. Read the lines it cites. What you approve, merge and release is your decision.",
   "terms.checks.title": "A check is not a guarantee",

@@ -4,6 +4,7 @@ export interface CitedLines {
   readonly startLine: number;
   readonly endLine: number;
   readonly note: string;
+  readonly side?: "before" | undefined;
   readonly tone: "celadon" | "amber" | "ink";
 }
 
