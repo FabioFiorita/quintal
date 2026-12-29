@@ -1,6 +1,4 @@
-import type { ChangedFile, ChangeGroup, Claim } from "@porcelain/contracts";
-
-const folderOf = (path: string) => path.split("/").slice(0, -1).join("/") || "/";
+import { folderOf, type ChangedFile, type ChangeGroup, type Claim } from "@porcelain/contracts";
 
 export function groupChanges(
   files: readonly ChangedFile[],

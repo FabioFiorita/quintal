@@ -6,6 +6,7 @@ import {
   type Topic,
 } from "@porcelain/contracts";
 import { parsePatch } from "@porcelain/contracts/rules";
+import { spaced } from "@quintal/api/contracts/rules";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { fileDiff, type ChangeRange } from "../../git/changes.ts";
@@ -17,8 +18,6 @@ const roomForNames = 30_000;
 const roomForSupport = 9000;
 const roomForCode = 24_000;
 const commitsShown = 40;
-
-const spaced = (text: string) => text.replaceAll(/\s+/g, " ").trim();
 
 const nameOnly = new Set<ChangedFile["supportKind"]>(["generated", "docs", "agents"]);
 

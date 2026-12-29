@@ -66,6 +66,12 @@ function listFrom(file: string, key: string) {
 
 const path = (chosen: string | undefined) => (chosen === undefined ? undefined : resolve(chosen));
 
+async function topicNamed(named: string | undefined) {
+  const topic = needed(named, "--topic");
+  const daemon = connect();
+  return { daemon, ...(await daemon.topic(topic)) };
+}
+
 async function start(args: readonly string[]) {
   const { values } = parsed(args, { host: text, port: text, "data-dir": text });
   const { url, dataDir } = await startDaemon({
@@ -151,8 +157,7 @@ async function setExplainer(args: readonly string[]) {
     kind: { type: "string", default: explainerKinds[0] },
     by: { type: "string", default: explainerWriters[0] },
   });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const body = saveExplainerSchema.parse({
     title: values.title,
     htmlPath: path(needed(values.file, "--file")),
@@ -180,8 +185,7 @@ async function addClaim(args: readonly string[]) {
     citations: jsonIn(citations ?? "[]", "--citations"),
   };
   const body = addClaimsSchema.parse(file ? listFrom(file, "claims") : { claims: [one] });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   return daemon.call(claimsSchema, "POST", `/topics/${id}/claims`, body);
 }
 
@@ -202,8 +206,7 @@ async function addEvidence(args: readonly string[]) {
       after: from(item.after),
     })),
   };
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   return daemon.call(evidenceListSchema, "POST", `/topics/${id}/evidence`, body);
 }
 
@@ -211,23 +214,20 @@ async function setGroups(args: readonly string[]) {
   const { values } = parsed(args, { topic: text, "from-json": text });
   const file = needed(values["from-json"], "--from-json");
   const body = setChangeGroupsSchema.parse(listFrom(file, "groups"));
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   return daemon.call(groupingSchema, "PUT", `/topics/${id}/changes/groups`, body);
 }
 
 async function generateGroups(args: readonly string[]) {
   const { values } = parsed(args, { topic: text, again: { type: "boolean", default: false } });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const { again } = values;
   return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
 }
 
 async function showGroups(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const { files, related } = await daemon.call(changesSchema, "GET", `/topics/${id}/changes`);
   if (related === null) return { groups: [], other: files.map(({ path: file }) => file) };
   const supports = new Set(files.filter((file) => file.supporting).map((file) => file.path));
@@ -251,8 +251,7 @@ async function showGroups(args: readonly string[]) {
 
 async function tryBreaks(args: readonly string[]) {
   const { values } = parsed(args, { topic: text, run: text });
-  const daemon = connect();
-  const topic = await topicHere(daemon, values.topic);
+  const { daemon, ...topic } = await topicHere(values.topic);
   const command = needed(values.run, "--run");
   const runTests = await openBox(topic.worktreePath ?? process.cwd(), command);
   return breakChange(daemon, topic, command, runTests);
@@ -260,8 +259,7 @@ async function tryBreaks(args: readonly string[]) {
 
 async function resetReview(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const changes = `/topics/${id}/changes`;
   let reset = 0;
   for (const scope of changeScopes) {
@@ -277,8 +275,7 @@ async function resetReview(args: readonly string[]) {
 
 const removes = (part: "claims" | "evidence") => async (args: readonly string[]) => {
   const { values, positionals } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const removed = needed(positionals[0], "The id to remove");
   await daemon.call(z.undefined(), "DELETE", `/topics/${id}/${part}/${removed}`);
   return { removed };
@@ -286,8 +283,7 @@ const removes = (part: "claims" | "evidence") => async (args: readonly string[])
 
 async function listDecisions(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id } = await daemon.topic(needed(values.topic, "--topic"));
+  const { daemon, id } = await topicNamed(values.topic);
   const { claims } = await daemon.call(topicDetailSchema, "GET", `/topics/${id}`);
   const { deliveries } = await daemon.call(deliveriesSchema, "GET", `/topics/${id}/deliveries`);
   return {
@@ -302,23 +298,23 @@ async function listDecisions(args: readonly string[]) {
   };
 }
 
-async function topicHere(daemon: ReturnType<typeof connect>, named: string | undefined) {
-  if (named !== undefined) return daemon.topic(named);
+async function topicHere(named: string | undefined) {
+  if (named !== undefined) return topicNamed(named);
+  const daemon = connect();
   const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
   const here = `${process.cwd()}${sep}`;
   const found = topics.filter(
     ({ status, worktreePath }) =>
       status !== "closed" && worktreePath !== null && here.startsWith(`${worktreePath}${sep}`),
   );
-  if (found.length === 1 && found[0]) return found[0];
+  if (found.length === 1 && found[0]) return { daemon, ...found[0] };
   const choices = (found.length > 0 ? found : topics).map(({ id, title }) => `${id} ${title}`);
   throw new SetupError(["Say which topic with --topic:", ...choices].join("\n"));
 }
 
 async function checkComments(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id, title } = await topicHere(daemon, values.topic);
+  const { daemon, id, title } = await topicHere(values.topic);
   const review = await daemon.call(reviewTextSchema, "POST", `/topics/${id}/check`);
   return review.text || `Nothing in "${title}" waits for you.`;
 }
@@ -330,8 +326,7 @@ async function replyToComment(args: readonly string[]) {
     done: { type: "boolean", default: false },
   });
   const body = replyToCommentSchema.parse({ body: values.body, done: values.done });
-  const daemon = connect();
-  const { id } = await topicHere(daemon, values.topic);
+  const { daemon, id } = await topicHere(values.topic);
   const comment = needed(positionals[0], "The comment's id");
   return daemon.call(commentSchema, "POST", `/topics/${id}/comments/${comment}/reply`, body);
 }
@@ -348,15 +343,13 @@ async function askReviewer(args: readonly string[]) {
     choices: values.answer,
     recommended: values.recommend,
   });
-  const daemon = connect();
-  const { id } = await topicHere(daemon, values.topic);
+  const { daemon, id } = await topicHere(values.topic);
   return daemon.call(commentSchema, "POST", `/topics/${id}/questions`, body);
 }
 
 async function withdrawQuestion(args: readonly string[]) {
   const { values, positionals } = parsed(args, { topic: text });
-  const daemon = connect();
-  const { id } = await topicHere(daemon, values.topic);
+  const { daemon, id } = await topicHere(values.topic);
   const question = needed(positionals[0], "The question's id");
   await daemon.call(z.unknown(), "DELETE", `/topics/${id}/questions/${question}`);
   return { withdrawn: question };

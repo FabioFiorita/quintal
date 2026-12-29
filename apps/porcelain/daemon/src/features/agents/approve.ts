@@ -1,12 +1,11 @@
 import { type Approve, type Comment, hasArrived, waitsForPermission } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { joined } from "../../joined.ts";
 import { keepComment, standingComments } from "../comments/comments.ts";
 import { refreshHead } from "../topics/head.ts";
 import { shortSha } from "./message.ts";
 import { sendToAgent } from "./send.ts";
-
-const underway = new Map<string, Promise<Comment>>();
 
 async function deliverApproval(
   context: DaemonContext,
@@ -29,11 +28,7 @@ async function deliverApproval(
   return context.store.comments.find(topicId, approval.id) ?? approval;
 }
 
-export function approveChange(context: DaemonContext, topicId: string, { headSha }: Approve) {
-  const key = `${topicId} ${headSha}`;
-  const known = underway.get(key);
-  if (known) return known;
-  const approval = deliverApproval(context, topicId, headSha).finally(() => underway.delete(key));
-  underway.set(key, approval);
-  return approval;
-}
+export const approveChange = (context: DaemonContext, topicId: string, { headSha }: Approve) =>
+  joined(context.store, `approve ${topicId} ${headSha}`, () =>
+    deliverApproval(context, topicId, headSha),
+  );
