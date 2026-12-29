@@ -352,6 +352,37 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
   await other.getByRole("link", news).waitFor({ state: "detached" });
 });
 
+test("ten tabs stay open together, and each one catches up when somebody returns to it", async () => {
+  const { page, context } = await openPage("/start/diff");
+  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.token}` };
+  const comment = async (tab: Page, body: string) => {
+    const target = { on: "lines", path: "src/checkout/checkout.ts", startLine: 2, endLine: 2 };
+    await page.request.post(`${topic}/comments`, { headers, data: { target, body } });
+    await tab.getByRole("region", { name: `Comment: ${body}` }).waitFor();
+  };
+  const show = (tab: Page, visibility: "visible" | "hidden") =>
+    tab.evaluate((state) => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, value: state });
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    }, visibility);
+
+  const tabs = [page];
+  while (tabs.length < 10) {
+    await show(tabs.at(-1)!, "hidden");
+    const tab = await context.newPage();
+    await tab.goto("/start/diff");
+    await proofOf(tab).locator("[data-line]").first().waitFor();
+    tabs.push(tab);
+  }
+  await comment(tabs.at(-1)!, "Is this the tenth tab?");
+  await show(tabs.at(-1)!, "hidden");
+  const returned = comment(page, "Is this the first tab?");
+  await show(page, "visible");
+  await returned;
+  await page.getByRole("region", { name: "Comment: Is this the tenth tab?" }).waitFor();
+});
+
 test("a comment on a video keeps its moment and plays from there", async () => {
   const { page } = await openPage("/start/videos");
   const proof = proofOf(page);
