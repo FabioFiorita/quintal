@@ -1,5 +1,6 @@
 import { surprisesByKind } from "@porcelain/client";
 import type { Changes, Surprise, TopicDetail } from "@porcelain/contracts";
+import { Fragment } from "react";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Row } from "@/ui/row.tsx";
@@ -23,10 +24,8 @@ export function Surprises({
       aria-label={t("surprises.title")}
       className="rounded-xl border bg-raised p-1.5 shadow-key"
     >
-      <h2 className="px-3 pt-2 text-base/6 font-semibold">{t("surprises.title")}</h2>
       {surprisesByKind(t, related.surprises).map(({ kind, title, lines }) => (
-        <div key={kind}>
-          <h3 className="pt-2 pl-3 text-xs font-medium text-amber-ink">{title}</h3>
+        <Fragment key={kind}>
           {lines.map((line) => (
             <Row
               key={line.text}
@@ -34,10 +33,12 @@ export function Surprises({
               onClick={() => open(line)}
               className="py-1.5"
             >
-              <span className="text-pretty">{line.text}</span>
+              <span className="text-pretty">
+                <span className="mr-1 font-medium text-amber-ink">{title}</span> {line.text}
+              </span>
             </Row>
           ))}
-        </div>
+        </Fragment>
       ))}
       {detail.topic.asked ? null : (
         <p className="px-3 pt-1 pb-1.5 text-xs text-pretty text-muted-foreground">

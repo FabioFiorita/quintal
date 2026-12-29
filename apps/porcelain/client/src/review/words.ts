@@ -15,6 +15,8 @@ const cliAgentNames = { claude: "Claude Code", orca: "Orca" } as const;
 export const agentName = ({ kind, runsIn }: AgentTarget) =>
   runsIn ? cliAgentNames[runsIn] : agentNames[kind];
 
+export const agentSteps = ["ask", "comment", "answer"] as const;
+
 type Counted<Key = TranslationKey> = Key extends `${infer Words}.many` ? Words : never;
 
 export function countWords({ t, locale }: { t: Translate; locale: Locale }) {

@@ -131,7 +131,7 @@ test("a topic opens on its first change, with marks that open its claims and vid
   const surprises = page.getByRole("region", { name: "What may surprise you" });
   expect((await surprises.boundingBox())?.y).toBeLessThan(300);
   expect((await first.boundingBox())?.y).toBeLessThan(520);
-  await surprises.getByRole("button", { name: /^A seat isn't free/ }).click();
+  await surprises.getByRole("button", { name: /A seat isn't free/ }).click();
   await proofOf(page).getByText("Checkout used to release the seat").waitFor();
   expect(await page.getByRole("button", { name: /^(Changes|Claims|Evidence)\b/ }).count()).toBe(0);
   await first.getByRole("button", { name: "1 video" }).click();
@@ -246,7 +246,7 @@ test("a comment stays under its lines, and the agent's answer appears without a 
   await line(16).hover();
   await page.mouse.up();
   await page.getByText("Lines 13–16").waitFor();
-  const box = page.getByRole("textbox", { name: "What should the agent know?" });
+  const box = page.getByRole("textbox", { name: "Write to the chat in T3 Code" });
   await box.fill("Is two minutes enough?");
   await line(18).click({ modifiers: ["Shift"] });
   await page.getByText("Lines 13–18").waitFor();
@@ -439,7 +439,7 @@ test("a file the change doesn't touch and a commit can both be commented on", as
   const { page, problems } = await openPage("/start/find_file");
   const proof = proofOf(page);
   const comment = async (words: string) => {
-    await proof.getByRole("textbox", { name: "What should the agent know?" }).fill(words);
+    await proof.getByRole("textbox", { name: "Write to the chat in T3 Code" }).fill(words);
     await proof.getByRole("button", { name: "Send", exact: true }).click();
     await proof.getByRole("region", { name: `Comment: ${words}` }).waitFor();
   };

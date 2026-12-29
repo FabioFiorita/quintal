@@ -1,4 +1,4 @@
-import { useMachine } from "@porcelain/client";
+import { agentSteps, useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import type { ReactNode } from "react";
@@ -13,9 +13,25 @@ import { ForgetLink } from "./disconnect.tsx";
 export function SettingsScreen() {
   return (
     <FormScreen>
+      <AgentSteps />
       <Look />
       <Machine />
     </FormScreen>
+  );
+}
+
+function AgentSteps() {
+  const { t } = useLanguage();
+  return (
+    <Rows title={t("settings.agent")}>
+      {agentSteps.map((step) => (
+        <InfoRow
+          key={step}
+          label={t(`settings.agent.${step}`)}
+          detail={t(`settings.agent.${step}.body`)}
+        />
+      ))}
+    </Rows>
   );
 }
 

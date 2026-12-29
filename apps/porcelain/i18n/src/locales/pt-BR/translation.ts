@@ -91,8 +91,7 @@ export default {
   "changes.deleted": "Apagado",
   "changes.group": "Agrupar mudanças",
   "changes.group.again": "Agrupar de novo",
-  "changes.group.body":
-    "Por pasta. O Claude Code ou o Codex pode ler o diff e agrupar os arquivos por mudança.",
+  "changes.group.body": "Listado por pasta.",
   "changes.group.builder": "Agrupado pelo agente que fez a mudança",
   "changes.group.by": "Agrupado pelo {{name}}",
   "changes.group.failed":
@@ -195,6 +194,7 @@ export default {
   "comment.wholePicture": "A imagem inteira",
   "comment.wholeVideo": "O vídeo inteiro",
   "comment.write": "O que o agente precisa saber?",
+  "comment.write.to": "Escreva na conversa do {{agent}}",
   "comment.you": "Você",
   "commit.empty": "Este commit não muda nenhum arquivo",
   "commit.files": "Arquivos deste commit",
@@ -449,6 +449,17 @@ export default {
   "send.prepare": "Preparar para o meu agente",
   "send.to": "Enviar para {{agent}}",
   "settings.address": "Endereço",
+  "settings.agent": "As revisões e o seu agente",
+  "settings.agent.body": "Seu agente trabalha no app dele, como o T3 Code.",
+  "settings.agent.ask": "Peça uma revisão",
+  "settings.agent.ask.body":
+    "Diga ao seu agente “Coloque isso no Porcelain”. A revisão lembra de qual conversa veio.",
+  "settings.agent.comment": "Comente",
+  "settings.agent.comment.body":
+    "Escolha uma linha ou comente a mudança inteira. O que você escreveu chega naquela conversa.",
+  "settings.agent.answer": "Leia a resposta aqui",
+  "settings.agent.answer.body":
+    "Seu agente trabalha na conversa dele e responde no seu comentário.",
   "settings.checkAgain": "Verificar conexão",
   "settings.language": "Idioma",
   "settings.look": "Aparência e idioma",
@@ -485,8 +496,7 @@ export default {
   "support.tests.one": "1 teste",
   "surprises.added": "Ninguém pediu",
   "surprises.missing": "Pedido e não feito",
-  "surprises.noRequest":
-    "Ninguém enviou o que foi pedido, então a comparação é com o título e os commits da mudança.",
+  "surprises.noRequest": "Comparado só com o título e os commits.",
   "surprises.none": "Nenhuma surpresa encontrada.",
   "surprises.other": "Vale olhar também",
   "surprises.removed": "Deixou de existir",

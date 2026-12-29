@@ -12,6 +12,7 @@ export { storyOf } from "./review/story.ts";
 export { citedAt, surpriseAt, surprisesByKind } from "./review/surprises.ts";
 export {
   agentCalled,
+  writeToWords,
   type CommentMark,
   commentDelivery,
   commentsOnBrief,
@@ -58,7 +59,7 @@ export {
 } from "./review/related.ts";
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";
-export { countWords, dateWords, failureWords } from "./review/words.ts";
+export { agentSteps, countWords, dateWords, failureWords } from "./review/words.ts";
 export { readTopicAhead, useReadAhead } from "./read-ahead.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
 export {

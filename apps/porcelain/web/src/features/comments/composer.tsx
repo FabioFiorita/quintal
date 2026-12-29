@@ -1,4 +1,4 @@
-import { useWriting } from "@porcelain/client";
+import { useTopic, useWriting, writeToWords } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@quintal/ui/shadcn/input-group";
 import { useMediaQuery } from "@quintal/ui/web";
@@ -29,7 +29,10 @@ export function Composer({
   const { t } = useLanguage();
   const touch = useMediaQuery("(pointer: coarse)");
   const [text, setText] = useDraft(draft, start);
-  const { saving, error, send } = useWriting(usePlace().topicId);
+  const { topicId } = usePlace();
+  const { data: detail } = useTopic(topicId);
+  const { saving, error, send } = useWriting(topicId);
+  const write = writeToWords(t, detail?.topic);
   const body = text.trim();
   const ready = body !== "" && !saving;
   const submit = () =>
@@ -47,8 +50,8 @@ export function Composer({
       <InputGroup className="bg-raised">
         <InputGroupTextarea
           ref={touch ? undefined : focus}
-          aria-label={t("comment.write")}
-          placeholder={t("comment.write")}
+          aria-label={write}
+          placeholder={write}
           value={text}
           onChange={(event) => setText(event.currentTarget.value)}
           onKeyDown={(event) => {

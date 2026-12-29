@@ -88,8 +88,7 @@ export default {
   "changes.deleted": "Deleted",
   "changes.group": "Group changes",
   "changes.group.again": "Group again",
-  "changes.group.body":
-    "Listed by folder. Claude Code or Codex can read the diff and group the files by change.",
+  "changes.group.body": "Listed by folder.",
   "changes.group.builder": "Grouped by the agent that built it",
   "changes.group.by": "Grouped by {{name}}",
   "changes.group.failed":
@@ -192,6 +191,7 @@ export default {
   "comment.wholePicture": "The whole picture",
   "comment.wholeVideo": "The whole video",
   "comment.write": "What should the agent know?",
+  "comment.write.to": "Write to the chat in {{agent}}",
   "comment.you": "You",
   "commit.empty": "This commit changes no files",
   "commit.files": "Files in this commit",
@@ -441,6 +441,16 @@ export default {
   "send.prepare": "Prepare for my agent",
   "send.to": "Send to {{agent}}",
   "settings.address": "Address",
+  "settings.agent": "Reviews and your agent",
+  "settings.agent.body": "Your agent works in its own app, such as T3 Code.",
+  "settings.agent.ask": "Ask for a review",
+  "settings.agent.ask.body":
+    "Tell your agent “Put this on Porcelain”. The review remembers the chat it came from.",
+  "settings.agent.comment": "Comment on it",
+  "settings.agent.comment.body":
+    "Choose a line, or comment on the whole change. Your words arrive in that chat.",
+  "settings.agent.answer": "Read the answer here",
+  "settings.agent.answer.body": "Your agent works in its chat and answers under your comment.",
   "settings.checkAgain": "Check connection",
   "settings.language": "Language",
   "settings.look": "Appearance and language",
@@ -477,8 +487,7 @@ export default {
   "support.tests.one": "1 test",
   "surprises.added": "Not asked for",
   "surprises.missing": "Asked for and missing",
-  "surprises.noRequest":
-    "Nobody sent what was asked for, so this compares the change with its title and commits.",
+  "surprises.noRequest": "Compared only with the title and commits.",
   "surprises.none": "No surprises found.",
   "surprises.other": "Also worth a look",
   "surprises.removed": "Taken away",

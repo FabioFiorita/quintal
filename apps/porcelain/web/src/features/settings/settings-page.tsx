@@ -1,4 +1,4 @@
-import { useLiveUpdates, useMachine } from "@porcelain/client";
+import { agentSteps, useLiveUpdates, useMachine } from "@porcelain/client";
 import type { DesktopBridge, MachineStatus } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import { useQueryClient } from "@tanstack/react-query";
@@ -23,6 +23,7 @@ export function SettingsPage() {
   return (
     <SettingsFrame action={<SidebarButton />}>
       {desktop ? <ThisComputer desktop={desktop} /> : null}
+      <AgentSteps />
       <Look />
       <Machine />
     </SettingsFrame>
@@ -67,6 +68,29 @@ function SettingsFrame({ action, children }: { action: ReactNode; children: Reac
         <div className="mx-auto max-w-215 divide-y px-4 wide:px-8">{children}</div>
       </main>
     </div>
+  );
+}
+
+function AgentSteps() {
+  const { t } = useLanguage();
+  return (
+    <Section title="settings.agent" body="settings.agent.body">
+      <ol className="divide-y rounded-xl border bg-raised">
+        {agentSteps.map((step, index) => (
+          <li key={step} className="flex gap-3 px-4 py-3">
+            <span aria-hidden="true" className="w-4 text-muted-foreground tabular-nums">
+              {index + 1}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-medium">{t(`settings.agent.${step}`)}</span>
+              <span className="block text-pretty text-muted-foreground">
+                {t(`settings.agent.${step}.body`)}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Section>
   );
 }
 
