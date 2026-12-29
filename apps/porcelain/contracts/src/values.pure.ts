@@ -21,6 +21,7 @@ export type SupportKind = (typeof supportKinds)[number];
 export const moveProofs = ["same", "imports"] as const;
 export type MoveProof = (typeof moveProofs)[number];
 export const changeScopes = ["topic", "working"] as const;
+export const surpriseKinds = ["added", "missing", "removed"] as const;
 export const checkers = ["claude", "codex"] as const;
 export const checkerProblems = ["checker_unavailable", "checker_timed_out"] as const;
 export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] as const;

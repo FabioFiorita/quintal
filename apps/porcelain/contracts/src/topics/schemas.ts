@@ -47,6 +47,9 @@ export const topicSchema = z.object({
     .nullable()
     .default(null)
     .describe("Why the change exists and what it changes, from the agent that made it."),
+  asked: longTextSchema
+    .default("")
+    .describe("What the person asked for, in their own words, to compare the change with."),
   branch: refSchema.nullable().describe("Null while the worktree has no branch checked out."),
   baseRef: refSchema,
   worktreePath: z
@@ -99,6 +102,7 @@ export const saveTopicSchema = topicSchema
     projectId: z.uuid(),
     slug: keySchema,
     story: storySchema.optional(),
+    asked: longTextSchema.optional(),
     branch: refSchema.optional(),
     worktreePath: z.string().min(1).optional(),
   });

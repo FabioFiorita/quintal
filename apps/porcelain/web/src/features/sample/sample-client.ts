@@ -176,6 +176,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     title: t("sample.title"),
     summary: "",
     story: { why: t("sample.why"), now: t("sample.now") },
+    asked: "",
     branch: "refund-once",
     baseRef: "main",
     worktreePath: null,
@@ -248,6 +249,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     other: [],
     madeBy: null,
     story: null,
+    surprises: null,
     current: true,
   };
 
