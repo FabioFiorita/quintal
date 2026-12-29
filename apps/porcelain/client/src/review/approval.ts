@@ -44,7 +44,7 @@ export function useApproval(
     state,
     comment: given,
     sha: given?.approves?.slice(0, 9),
-    canApprove: !merged && (state === "open" || state === "moved"),
+    canApprove: !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
     reviewed: changes && (left > 0 ? counts.left(left) : t("changes.allReviewed")),
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),

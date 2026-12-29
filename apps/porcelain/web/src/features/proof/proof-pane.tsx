@@ -23,7 +23,6 @@ import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useEachTime } from "@/ui/hooks/use-each-time.ts";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
-import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
@@ -184,7 +183,7 @@ function ChangeProof({ detail }: { detail: TopicDetail }) {
   useEachTime(`${file?.path} ${left}`, review.readNearby);
   if (!query.data) return null;
   if (!file) {
-    if (!place.path) return <Quiet title={t("changes.none")} />;
+    if (!place.path) return null;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
   return <OpenFile file={file} detail={detail} changes={query.data} review={review} />;
@@ -231,7 +230,7 @@ function OpenFile({
     >
       <div className="flex h-full flex-col">
         <PathLine path={file.path}>
-          {file.moved === "same" ? null : (
+          {file.additions + file.deletions === 0 ? null : (
             <>
               <LineCounts {...(isSince ? since : file)} />
               <LayoutChoice />

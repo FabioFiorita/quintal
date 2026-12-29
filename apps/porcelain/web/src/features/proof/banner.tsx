@@ -2,7 +2,7 @@ import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { useTwoPanes } from "@/features/topic/panes.ts";
-import { usePlace } from "@/features/topic/place.ts";
+import { coversPage, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon } from "@/ui/icons.ts";
@@ -16,7 +16,7 @@ export function Banner({ why, title, mark, children }: Shown & { children?: Reac
   const back =
     place.briefing === "behind"
       ? { label: t("briefing.back"), onClick: () => pick({ briefing: "open", proof }) }
-      : proof && !beside && { label: t("app.back"), onClick: closeProof };
+      : coversPage(place) && !beside && { label: t("app.back"), onClick: closeProof };
   return (
     <div
       role="group"
@@ -55,6 +55,7 @@ export function PathLine({ path, children }: { path: string; children?: ReactNod
 
 export function LineCounts({ additions, deletions }: { additions: number; deletions: number }) {
   const { format } = useCounts();
+  if (additions + deletions === 0) return null;
   return (
     <span className="shrink-0 font-mono text-xs tabular-nums">
       <span className="text-added">+{format(additions)}</span>{" "}

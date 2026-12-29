@@ -10,6 +10,7 @@ import { Button } from "@/ui/button.tsx";
 import { focus } from "@/ui/focus.ts";
 import { SendIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
+import { reveal } from "@/ui/reveal.ts";
 import { useDraft } from "./drafts.ts";
 
 export function Composer({
@@ -37,7 +38,7 @@ export function Composer({
       onClose();
     });
   return (
-    <div className="flex w-full max-w-2xl flex-col gap-2">
+    <div ref={reveal} className="flex w-full max-w-2xl scroll-my-3 flex-col gap-2">
       {error ? (
         <Notice>
           <Failure error={error} />

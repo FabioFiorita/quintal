@@ -548,7 +548,7 @@ export default {
   "reply.reject.save": "Rejeitar afirmação",
   "review.files.done": "{{done}} de {{files}}",
   "review.filter": "Filtrar",
-  "review.progress.files": "{{done}} de {{files}} revisados",
+  "review.progress.files": "Revisados: {{done}} de {{files}}",
   "review.progress.many": "{{done}} de {{total}} mudanças revisadas",
   "review.progress.one": "{{done}} de 1 mudança revisada",
   "sample.explains": "Um segundo toque diz por que nada aconteceu",
