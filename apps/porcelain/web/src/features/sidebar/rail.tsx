@@ -2,35 +2,25 @@ import { inbox, useProjects, useTopics } from "@porcelain/client";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@quintal/ui/shadcn/sidebar";
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
-import { IconButton } from "@/ui/button.tsx";
-import { InboxIcon, SettingsIcon } from "@/ui/icons.ts";
+import { InboxIcon } from "@/ui/icons.ts";
 import { Logo } from "@/ui/logo.tsx";
-import { useDock, useSidebarFits } from "./dock.ts";
-import { useChosenProject } from "./listed.ts";
+import { useChosenProject, useHasRail } from "./listed.ts";
 
-export function Rail({ onLeave }: { onLeave?: (() => void) | undefined }) {
+export function Rail() {
   const { t } = useLanguage();
   const projects = useProjects().data ?? [];
   const { needsYou } = inbox(useTopics().data ?? []);
   const { chosen, choose } = useChosenProject();
-  const fits = useSidebarFits();
-  const { isOpen, toggle } = useDock();
-  const pick = (id?: string) => {
-    choose(id);
-    if (fits && !isOpen) toggle();
-  };
+  if (!useHasRail()) return null;
   return (
-    <Sidebar collapsible="none" className="w-(--rail) shrink-0">
+    <Sidebar collapsible="none" className="w-12 shrink-0">
       <div
         data-titlebar=""
         className="grid h-13 shrink-0 place-items-center border-r titlebar-inset:border-transparent"
@@ -44,37 +34,29 @@ export function Rail({ onLeave }: { onLeave?: (() => void) | undefined }) {
               label={t("sidebar.title")}
               active={!chosen}
               waits={needsYou.length > 0}
-              onPick={() => pick()}
+              onPick={() => choose(undefined)}
             >
               <InboxIcon />
             </RailItem>
-            {projects.length > 1
-              ? projects.map(({ id, name }) => (
-                  <RailItem
-                    key={id}
-                    label={name}
-                    active={chosen?.id === id}
-                    waits={needsYou.some(({ projectId }) => projectId === id)}
-                    onPick={() => pick(id)}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="grid size-5 shrink-0 place-items-center rounded-md bg-foreground/10 text-xs font-semibold uppercase"
-                    >
-                      {name.charAt(0)}
-                    </span>
-                  </RailItem>
-                ))
-              : null}
+            {projects.map(({ id, name }) => (
+              <RailItem
+                key={id}
+                label={name}
+                active={chosen?.id === id}
+                waits={needsYou.some(({ projectId }) => projectId === id)}
+                onPick={() => choose(id)}
+              >
+                <span
+                  aria-hidden="true"
+                  className="grid size-5 shrink-0 place-items-center rounded-md bg-foreground/10 text-xs font-semibold uppercase"
+                >
+                  {name.charAt(0)}
+                </span>
+              </RailItem>
+            ))}
           </SidebarMenu>
         </nav>
       </SidebarContent>
-      <SidebarFooter className="items-center border-r px-1.5">
-        <ThemeMenu />
-        <IconButton label={t("view.settings")} render={<Link to="/settings" />} onClick={onLeave}>
-          <SettingsIcon />
-        </IconButton>
-      </SidebarFooter>
     </Sidebar>
   );
 }

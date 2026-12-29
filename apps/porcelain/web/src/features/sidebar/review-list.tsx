@@ -7,21 +7,29 @@ import {
 } from "@quintal/ui/shadcn/collapsible";
 import { Kbd } from "@quintal/ui/shadcn/kbd";
 import { SidebarContent, SidebarFooter, SidebarGroupLabel } from "@quintal/ui/shadcn/sidebar";
-import { useParams } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useConnection } from "@/features/connection.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
 import { Loaded } from "@/features/loaded.tsx";
+import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
 import { useKept } from "@/ui/hooks/use-kept.ts";
-import { ArchiveIcon, ChevronRightIcon, PanelLeftIcon, SearchIcon, XIcon } from "@/ui/icons.ts";
+import {
+  ArchiveIcon,
+  ChevronRightIcon,
+  PanelLeftIcon,
+  SearchIcon,
+  SettingsIcon,
+  XIcon,
+} from "@/ui/icons.ts";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { useDock, useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
-import { useChosenProject } from "./listed.ts";
+import { useChosenProject, useHasRail } from "./listed.ts";
 import { ReviewRow } from "./review-row.tsx";
 
 type Leave = { onLeave?: (() => void) | undefined };
@@ -33,7 +41,7 @@ export function ReviewList({ onLeave }: Leave) {
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div
         data-titlebar=""
-        className="flex h-13 shrink-0 items-center gap-2 pr-2 pl-4 titlebar-inset:pl-(--after-lights)"
+        className={`flex h-13 shrink-0 items-center gap-2 pr-2 pl-4 ${useHasRail() ? "titlebar-inset:pl-11" : "titlebar-inset:pl-23"}`}
       >
         <h2 title={chosen?.repoPath} className="flex-1 truncate text-base font-semibold">
           {chosen?.name ?? t("sidebar.title")}
@@ -49,7 +57,7 @@ export function ReviewList({ onLeave }: Leave) {
           />
         )}
       </Loaded>
-      <Machine />
+      <Machine onLeave={onLeave} />
     </div>
   );
 }
@@ -195,19 +203,26 @@ function Archived({
   );
 }
 
-function Machine() {
+function Machine({ onLeave }: Leave) {
   const { t } = useLanguage();
   const { data: machine } = useMachine();
   const lost = useConnection() === "lost";
   return (
-    <SidebarFooter className="border-t px-4 py-2.5">
-      <p role="status" className="flex items-center gap-2.5 text-xs text-muted-foreground">
+    <SidebarFooter className="flex-row items-center gap-0.5 border-t py-1.5 pr-2 pl-4">
+      <p
+        role="status"
+        className="flex min-w-0 flex-1 items-center gap-2.5 text-xs text-muted-foreground"
+      >
         <StatusDot tone={lost ? "waiting" : "good"} />
         <span className="truncate">{machine?.name}</span>
         <span className={lost ? "shrink-0 text-amber-ink" : "sr-only"}>
           {t(lost ? "connection.lost" : "machine.reads")}
         </span>
       </p>
+      <ThemeMenu />
+      <IconButton label={t("view.settings")} render={<Link to="/settings" />} onClick={onLeave}>
+        <SettingsIcon />
+      </IconButton>
     </SidebarFooter>
   );
 }

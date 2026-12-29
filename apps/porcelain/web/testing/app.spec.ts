@@ -671,7 +671,7 @@ test("the list starts with what needs somebody, and a project shows only its own
   await page.keyboard.press("ControlOrMeta+b");
   await page.getByRole("button", { name: "Show reviews" }).waitFor();
   await page.reload();
-  await page.getByRole("button", { name: "Show reviews" }).waitFor();
+  await page.getByRole("button", { name: "Show reviews, Needs you" }).click();
   await projects.getByRole("button", { name: "Reviews, Needs you" }).click();
   await others.waitFor();
   expect(await titles(list)).toEqual(all);
