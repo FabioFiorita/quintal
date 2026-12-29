@@ -1,4 +1,5 @@
 export {
+  accountServer,
   changeScopes,
   decisionChoices,
   protocolVersion,

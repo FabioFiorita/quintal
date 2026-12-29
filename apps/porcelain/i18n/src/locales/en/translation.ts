@@ -329,7 +329,7 @@ export default {
   "failure.noWorktree": "This branch isn't checked out on the machine.",
   "failure.notConnected": "This device is no longer connected.",
   "failure.notFound": "It's no longer on the machine.",
-  "failure.notSignedIn": "You're signed out. Sign in again.",
+  "error.notSignedIn": "You're signed out. Sign in again.",
   "failure.nothingToSend":
     "There is no decision to send. An approval of earlier code has to be given again.",
   "failure.tooLarge": "This file is too large to show here.",

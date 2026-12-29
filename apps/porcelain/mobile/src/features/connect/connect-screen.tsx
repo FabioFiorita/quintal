@@ -2,11 +2,39 @@ import { machineAddress, readLink } from "@porcelain/contracts/rules";
 import { Stack, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
+import { useConnection } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { ActionScreen, Button, Logo, MainAction, Text, TextField } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  Button,
+  Logo,
+  MainAction,
+  SecondaryAction,
+  Text,
+  TextField,
+} from "../../ui/index.ts";
 import { ConnectProblem, useConnectMachine } from "./use-connect-machine.tsx";
 
 export function ConnectScreen() {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const [typing, setTyping] = useState(false);
+  const ended = useConnection() !== null;
+  if (typing) return <TypedConnection />;
+  return (
+    <ActionScreen>
+      <View className="gap-2">
+        <Logo />
+        <Text variant="title">{t("pair.title")}</Text>
+        <Text variant="quiet">{t(ended ? "signIn.ended" : "pair.signIn")}</Text>
+      </View>
+      <MainAction label={t("signIn.submit")} onPress={() => router.navigate("/sign-in")} />
+      <SecondaryAction label={t("pair.typed")} onPress={() => setTyping(true)} />
+    </ActionScreen>
+  );
+}
+
+function TypedConnection() {
   const { t } = useLanguage();
   const router = useRouter();
   const [pasted, setPasted] = useState("");

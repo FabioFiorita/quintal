@@ -22,6 +22,7 @@ function startMachine(token: string) {
 test("a refused link says so, and the right one opens the reviews", async () => {
   startMachine("newest");
   show(<HomeRoute />);
+  await page.getByRole("button", { name: "Use a link or token" }).click();
   const link = page.getByRole("textbox", { name: "Link or token" });
   const connect = page.getByRole("button", { name: "Connect", exact: true });
   await link.fill(`${address}/#token=old`);

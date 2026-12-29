@@ -25,6 +25,8 @@ export interface PhoneApp {
   readonly logs: Readonly<Record<string, string>>;
   /** Ports of test servers on this machine that the app talks to, reached from the emulator. */
   readonly serverPorts?: readonly number[];
+  /** Variables for Metro, such as the address of a test server that the app would otherwise find on the internet. */
+  readonly environment?: Readonly<Record<string, string>>;
 }
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -178,7 +180,7 @@ export class VerifyPhone extends VerifyCli {
         "2",
       ],
       cwd: mobileDirectory,
-      env: metroEnvironment(process.env),
+      env: metroEnvironment({ ...process.env, ...this.#app.environment }),
     };
   }
 

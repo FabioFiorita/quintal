@@ -334,7 +334,7 @@ export default {
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
   "failure.notConnected": "Este aparelho não está mais conectado.",
   "failure.notFound": "Não está mais na máquina.",
-  "failure.notSignedIn": "Você saiu da conta. Entre de novo.",
+  "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "failure.nothingToSend":
     "Não há decisão para enviar. Uma aprovação de código anterior precisa ser dada de novo.",
   "failure.tooLarge": "Este arquivo é grande demais para aparecer aqui.",

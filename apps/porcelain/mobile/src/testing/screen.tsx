@@ -1,4 +1,5 @@
 import { PorcelainClientProvider, type PorcelainClient } from "@porcelain/client";
+import { AccountClientProvider } from "@porcelain/client/account";
 import { createSampleClient, sampleTopicId } from "@porcelain/client/sample";
 import {
   protocolVersion,
@@ -13,7 +14,7 @@ import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { LanguageProvider, useChosenLocale } from "../language.ts";
-import { queries } from "../machine.ts";
+import { account, queries } from "../machine.ts";
 
 const offline = () => new TypeError("The network connection was lost.");
 
@@ -102,9 +103,11 @@ export function useTestScreen() {
     const draw = (shown: ReactNode) =>
       render(
         <ChosenLanguage>
-          <PorcelainClientProvider value={client}>
-            <QueryClientProvider client={queries}>{shown}</QueryClientProvider>
-          </PorcelainClientProvider>
+          <AccountClientProvider value={account}>
+            <PorcelainClientProvider value={client}>
+              <QueryClientProvider client={queries}>{shown}</QueryClientProvider>
+            </PorcelainClientProvider>
+          </AccountClientProvider>
         </ChosenLanguage>,
       );
     draw(screen);

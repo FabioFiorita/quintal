@@ -1,6 +1,7 @@
 import { refusedWith, useMachine, useProjects, useTopics } from "@porcelain/client";
 import { useIsFocused, useRouter } from "expo-router";
 import { View } from "react-native";
+import { useConnection } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
@@ -39,6 +40,8 @@ export function HomeScreen() {
 function Topics() {
   const { t } = useLanguage();
   const router = useRouter();
+  const connection = useConnection();
+  const away = connection != null && "computerId" in connection;
   const machine = useMachine();
   const projects = useProjects();
   const topics = useTopics();
@@ -51,9 +54,9 @@ function Topics() {
         label={t("phone.loading")}
         notSaved={t("unreachable.title")}
         problem={() => t("unreachable.title")}
-        detail={() => t("unreachable.body")}
+        detail={() => t(away ? "away.failed" : "unreachable.body")}
       >
-        <ForgetLink />
+        {away ? null : <ForgetLink />}
       </NotLoaded>
     );
   }

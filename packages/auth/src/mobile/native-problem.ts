@@ -1,8 +1,8 @@
 import { AppleSignInUnfinished } from "../native-sign-in/native-sign-in.ts";
-import { useAccountLanguage } from "./language.ts";
+import { useSignInLanguage } from "./sign-in-language.ts";
 
 export function useNativeSignInProblem() {
-  const { t, problemText } = useAccountLanguage();
+  const { t, problemText } = useSignInLanguage();
   return (error: unknown) =>
     error instanceof AppleSignInUnfinished ? t("signIn.appleUnfinished") : problemText(error);
 }

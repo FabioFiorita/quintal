@@ -1284,6 +1284,9 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n

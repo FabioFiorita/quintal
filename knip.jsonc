@@ -5,7 +5,7 @@
   "workspaces": {
     ".": {
       // The skills run these by path.
-      "entry": [".agents/skills/*/cli.ts"],
+      "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-account.ts"],
       // verify-web loads the web app's own Vite, and the widget workflow runs the phone app's Expo.
       "ignoreDependencies": ["vite"],
       "ignoreBinaries": ["expo"],

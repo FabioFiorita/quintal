@@ -28,7 +28,7 @@ import { refusedForEmail } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/screen-product.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import { useNativeSignInProblem } from "./native-problem.ts";
-import { useAccountLanguage } from "./language.ts";
+import { useSignInLanguage } from "./sign-in-language.ts";
 
 export type SignInMode = "signIn" | "signUp";
 
@@ -68,7 +68,7 @@ export interface SignInFormProps extends EmailSignInProps {
 }
 
 function useEmailField(initial = "") {
-  const { t } = useAccountLanguage();
+  const { t } = useSignInLanguage();
   const [email, setEmail] = useState(initial);
   const [emailProblem, setEmailProblem] = useState<string>();
 
@@ -123,7 +123,7 @@ function Agreement({
 }
 
 function useProviderSignIn(social: SocialSignIn | undefined, onSignedIn: () => void) {
-  const { problemText } = useAccountLanguage();
+  const { problemText } = useSignInLanguage();
   const nativeProblem = useNativeSignInProblem();
   const [working, setWorking] = useState<SocialProvider>();
   const [problem, setProblem] = useState<string>();
@@ -172,7 +172,7 @@ function ProviderButtons({
   disabled: boolean;
   onPress: (provider: SocialProvider) => void;
 }) {
-  const { t } = useAccountLanguage();
+  const { t } = useSignInLanguage();
   if (providers.length === 0) return null;
   return (
     <>
@@ -197,7 +197,7 @@ function ProviderButtons({
 }
 
 export function SignInScreen(props: EmailSignInProps) {
-  const { t } = useAccountLanguage();
+  const { t } = useSignInLanguage();
   return (
     <ActionScreen>
       <Stack.Screen options={{ title: t("signIn.title") }} />
@@ -226,7 +226,7 @@ function PasswordPart({
   keepRoom: boolean;
   onForgot: () => void;
 }) {
-  const { t } = useAccountLanguage();
+  const { t } = useSignInLanguage();
   const field = { ...input, label: t("signIn.password"), error: problem };
   return (
     <View className="gap-5">
@@ -258,7 +258,7 @@ function EmailSignIn({
 }: EmailSignInProps & { mode: SignInMode } & Partial<
     Pick<SignInFormProps, "signUp" | "onModeChange" | "agreement">
   >) {
-  const { t, problemText } = useAccountLanguage();
+  const { t, problemText } = useSignInLanguage();
   const emailInput = useRef<TextInputInstance>(null);
   const passwordInput = useRef<TextInputInstance>(null);
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } = useEmailField();
@@ -388,7 +388,7 @@ export function ForgotPasswordScreen({
   requestPasswordReset,
   email: initialEmail,
 }: ForgotPasswordScreenProps) {
-  const { t, problemText } = useAccountLanguage();
+  const { t, problemText } = useSignInLanguage();
   const { email, setEmail, emailProblem, setEmailProblem, validEmail } =
     useEmailField(initialEmail);
   const [problem, setProblem] = useState<string>();
@@ -441,7 +441,7 @@ export interface TwoStepCodeScreenProps {
 }
 
 export function TwoStepCodeScreen({ verifyTwoFactor, onSignedIn }: TwoStepCodeScreenProps) {
-  const { t, problemText } = useAccountLanguage();
+  const { t, problemText } = useSignInLanguage();
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<string>();
 

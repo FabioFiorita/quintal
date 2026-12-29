@@ -1,7 +1,7 @@
 import { languageChoices } from "@porcelain/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { changesOrder, changeLook, look } from "../../kept.ts";
+import { changesOrder, changeLook, look, session } from "../../kept.ts";
 import { forgetMachine } from "../../machine.ts";
 import { startingPoints } from "../../starting-points.ts";
 import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
@@ -35,7 +35,9 @@ function Start() {
       });
       return point.open({
         ...(await openWorld()),
-        forget: forgetMachine,
+        forget: async () => {
+          await Promise.all([session.forget(), forgetMachine()]);
+        },
         organize: changesOrder.save,
       });
     },

@@ -11,12 +11,20 @@ const keychain: DeviceStorage = {
   removeItem: (key) => SecureStore.deleteItemAsync(key),
 };
 
-const connectionSchema = z.object({ address: z.string(), token: z.string() });
+const connectionSchema = z.union([
+  z.object({ address: z.string(), token: z.string() }),
+  z.object({ address: z.string(), computerId: z.string() }),
+]);
 export type Connection = z.infer<typeof connectionSchema>;
 
 export const connection = keptOnDevice(keychain, "porcelain.connection", {
   start: null,
   read: (saved) => connectionSchema.safeParse(saved).data,
+});
+
+export const session = keptOnDevice(keychain, "porcelain.session", {
+  start: null,
+  read: (saved) => z.string().safeParse(saved).data,
 });
 
 const lookSchema = z.object({ theme: z.enum(themes), language: z.enum(languageChoices) });
@@ -71,7 +79,15 @@ export const drafts = keptOnDevice<readonly Draft[], readonly Draft[]>(
 export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
 export const useConnection = () => useKeptOnDevice(connection);
+export const useAccountSession = () => useKeptOnDevice(session);
 export const useLook = () => useKeptOnDevice(look);
 
 export const changeLook = (changes: Partial<Look>) =>
   look.save({ ...(look.current() ?? firstLook), ...changes });
+
+export function useConnected() {
+  const found = useConnection();
+  const signedIn = useAccountSession();
+  if (found === undefined || signedIn === undefined) return undefined;
+  return found && ("token" in found || signedIn) ? found : null;
+}

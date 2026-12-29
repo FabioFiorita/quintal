@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { createServer, request, type IncomingMessage } from "node:http";
+import { createServer, request, type IncomingMessage, type ServerResponse } from "node:http";
 import { createServer as createSecureServer } from "node:https";
 import type { AddressInfo, Server } from "node:net";
 import { join } from "node:path";
@@ -58,12 +58,10 @@ export async function localTunnels(folder: string) {
   const written = ["-keyout", key, "-out", cert, "-days", "30", "-subj", "/CN=example.com"];
   execFileSync("openssl", ["req", "-x509", ...kind, ...written], { stdio: "pipe" });
 
-  const front = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) });
-  front.on("request", (incoming, outgoing) => {
-    const host = incoming.headers.host ?? "";
+  function passOn(incoming: IncomingMessage, outgoing: ServerResponse, host: string) {
     if (!isUp(host)) return void outgoing.writeHead(530).end("error code: 1033");
     const { method, url: path } = incoming;
-    const headers = { ...incoming.headers, "x-forwarded-proto": "https" };
+    const headers = { ...incoming.headers, host, "x-forwarded-proto": "https" };
     const inside = request(
       { host: "127.0.0.1", port: ports.get(host), method, path, headers },
       (answered) => {
@@ -74,7 +72,13 @@ export async function localTunnels(folder: string) {
     inside.on("error", () => outgoing.destroy());
     outgoing.on("close", () => inside.destroy());
     incoming.pipe(inside);
-  });
+  }
+
+  const front = createSecureServer({ key: readFileSync(key), cert: readFileSync(cert) });
+  front.on("request", (incoming, outgoing) =>
+    passOn(incoming, outgoing, incoming.headers.host ?? ""),
+  );
+  const forDevices: (() => void)[] = [];
   const port = await listen(front, 0);
 
   return {
@@ -95,6 +99,18 @@ export async function localTunnels(folder: string) {
       `--host-resolver-rules=MAP *.example.com 127.0.0.1:${port}`,
       "--ignore-certificate-errors",
     ],
-    stop: stopper(front),
+    /** Answers for one of the names at http://localhost, for an emulator that can't resolve it. */
+    async forDevice(host: string, devicePort: number) {
+      const server = createServer((incoming, outgoing) => {
+        if (incoming.headers.origin === origin) incoming.headers.origin = `https://${host}`;
+        passOn(incoming, outgoing, host);
+      });
+      const origin = `http://localhost:${await listen(server, devicePort)}`;
+      forDevices.push(stopper(server));
+      return origin;
+    },
+    stop() {
+      for (const stop of [stopper(front), ...forDevices]) stop();
+    },
   };
 }

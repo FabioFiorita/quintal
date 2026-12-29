@@ -23,6 +23,16 @@ through the door like any other visit. The main process holds no code, cookie or
 [where the window may go](desktop/src/account-window.ts) and remembers the address of the last computer, to open it next
 time. When that address doesn't answer, the app shows its own page with "Try again", which starts from the account.
 
+## The phone app
+
+It has no window to hold cookies, so it does by hand what a browser does: it signs in on the account server, asks for a
+code, gives it to the door, and [sends the visit back with each request](mobile/src/visit.ts), with the `Origin` that
+the door asks for. The door has no rule of its own for the phone.
+
+The phone keeps the account's session in the Keychain or Android's Keystore, with the id and address of the last
+computer. The visit stays in memory only: the app asks for a new one when it starts, and once when the door says that
+the visit ended. When the account answers that the session ended, the app forgets it and asks for a new sign-in.
+
 ## Ways in, and what stops each
 
 | Someone who…                                                         | is stopped by                                                                                                              | tested in                                                                              |
@@ -42,6 +52,7 @@ time. When that address doesn't answer, the app shows its own page with "Try aga
 | writes the page of a computer the Mac app opened                     | That page is a website to the app: it gets no function of the app, and can't reach this computer's daemon or its settings  | [window.spec.ts](desktop/testing/window.spec.ts), "signs in once"                      |
 | wants the Mac app's window on a page of their own                    | The window opens only the account and the computer the account sent it to. Any other link goes to the browser              | [account-window.spec.ts](desktop/testing/account-window.spec.ts)                       |
 | copies the Mac app's files                                           | The cookies are encrypted with a key in the Keychain                                                                       | [electron-builder.json](desktop/electron-builder.json), checked by hand                |
+| copies the phone app's files                                         | The session is in the Keychain or the Keystore, and the visit is never written                                             | [kept.ts](mobile/src/kept.ts), checked by hand                                         |
 | still has a browser open after sign-out, a new password or a removal | The visit goes with the session or the computer, and every request and live event asks                                     | app.spec.ts, "signing out ends"; door.spec.ts, "live news stops"                       |
 | reads the account server's database                                  | It holds hashes of secrets and codes, and no project, path or review                                                       | app.spec.ts, "the database holds no secret"                                            |
 | writes a harmful explainer                                           | The page stays in its sandbox. The address it can see opens one topic's media, for as long as the visit lives              | door.spec.ts, "a visit reads and decides"                                              |
@@ -49,8 +60,8 @@ time. When that address doesn't answer, the app shows its own page with "Try aga
 ## What is left
 
 - **Cloudflare ends the encryption**, so it could read what passes, like for any site behind it.
-- **A signed-in browser or Mac app is the key.** Somebody with the person's unlocked phone, or their password, reads the reviews.
-  "Sign out other devices" and removing the computer end it.
+- **A signed-in browser, Mac app or phone is the key.** Somebody with the person's unlocked phone, or their password,
+  reads the reviews. "Sign out other devices" and removing the computer end it.
 - **The account server decides who enters.** Whoever controls that Worker, its database or the Cloudflare account can
   open a visit. The daemon's token doesn't help them, and neither does the database alone.
 - **The Worker's Cloudflare token can change the domain's DNS.** It is limited to that domain and to tunnels.
@@ -62,7 +73,8 @@ time. When that address doesn't answer, the app shows its own page with "Try aga
   and the command line both name the account. The cookie that opens a computer is `__Host-` and can't be replaced.
 - **Approving a stranger's link gives that stranger a name on the owner's domain** and the owner's email, but no way into
   the owner's computers. The approval page says to continue only after running the command.
-- **Videos never pass**, so nobody watches one from away. A page that embeds one as text inside itself still shows it.
+- **Videos never pass**, so nobody watches one from away, and the phone says so in its place. A page that
+  embeds one as text inside itself still shows it.
 
 ## Seeing it work
 

@@ -20,6 +20,7 @@ const { query, change } = clientHooks(useAccountClient);
 
 export const {
   sessionQueryOptions,
+  useSession,
   useSignIn,
   useSignUp,
   useVerifyTwoFactor,

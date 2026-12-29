@@ -159,16 +159,18 @@ export async function startWorld({
   port,
   fresh,
   tunnels,
+  name = "Studio",
 }: {
   folder: string;
   port: string;
   fresh?: boolean;
   tunnels?: Replacements["tunnels"];
+  name?: string;
 }) {
   const topicIds = new Map<string, string>();
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    { ...agents, page: startPage, machine: { name: "Studio" }, ...(tunnels && { tunnels }) },
+    { ...agents, page: startPage, machine: { name }, ...(tunnels && { tunnels }) },
   );
 
   async function startPage(request: Request) {

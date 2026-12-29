@@ -1,4 +1,5 @@
 import {
+  linkComputerCommand,
   useComputers,
   useRemoveComputer,
   useSignOut,
@@ -8,7 +9,6 @@ import type { Computer } from "@porcelain/contracts";
 import { Skeleton } from "@quintal/ui/shadcn/skeleton";
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { accountLinkCommand } from "@/features/pairing/link-command.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
 import { CommandLine } from "@/ui/copy-button.tsx";
@@ -57,7 +57,7 @@ function Computers({ computers }: { computers: readonly Computer[] }) {
         <p className="text-pretty text-muted-foreground">
           {t(none ? "account.computers.how" : "account.link.lead")}
         </p>
-        <CommandLine text={accountLinkCommand} copy={t("send.copy")} copied={t("send.copied")} />
+        <CommandLine text={linkComputerCommand} copy={t("send.copy")} copied={t("send.copied")} />
         <p className="text-pretty text-muted-foreground">{t("pair.run.where")}</p>
       </section>
     </>

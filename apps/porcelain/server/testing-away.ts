@@ -8,22 +8,30 @@ export async function startAway({
   folder,
   pages,
   port,
+  devicePorts = [],
 }: {
   folder: string;
   pages: (request: Request) => Promise<Response>;
   port?: number;
+  devicePorts?: readonly number[];
 }) {
   const [site, tunnels] = await Promise.all([localSite(port), localTunnels(folder)]);
   const { origin } = site;
   const cloudflare = pretendCloudflare();
   const server = await testApp(origin, cloudflare.hosting);
+  const seenByDevices = new Map<string, string>();
   site.answer(async (request) => {
     cloudflare.online.clear();
     for (const { tunnelId, host } of cloudflare.tunnels.values()) {
       if (tunnels.isUp(host)) cloudflare.online.add(tunnelId);
     }
     const isServer = /^\/(?:api\/|reset-password)/.test(new URL(request.url).pathname);
-    return isServer ? server.fetch(request) : pages(request);
+    if (!isServer) return pages(request);
+    const answered = await server.fetch(request);
+    if (seenByDevices.size === 0 || !request.url.endsWith("/visits")) return answered;
+    let text = await answered.text();
+    for (const [host, seen] of seenByDevices) text = text.replace(`https://${host}`, seen);
+    return new Response(text, answered);
   });
 
   const post = (path: string, body?: unknown, cookie = "") =>
@@ -54,6 +62,8 @@ export async function startAway({
       }
       await server.db.prepare("UPDATE computers SET linked_at = '2026-01-05T12:00:00.000Z'").run();
       const host = tunnels.hosts().find((each) => !known.has(each)) ?? "";
+      const devicePort = devicePorts[seenByDevices.size];
+      if (devicePort) seenByDevices.set(host, await tunnels.forDevice(host, devicePort));
       return {
         address: `https://${host}`,
         turn: (way: "on" | "off") => tunnels.turn(host, way),

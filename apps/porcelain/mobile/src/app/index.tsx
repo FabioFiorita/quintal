@@ -1,7 +1,10 @@
+import { ComputersScreen } from "../features/account/computers-screen.tsx";
 import { ConnectScreen } from "../features/connect/connect-screen.tsx";
 import { HomeScreen } from "../features/home/home-screen.tsx";
-import { useConnection } from "../kept.ts";
+import { useAccountSession, useConnected } from "../kept.ts";
 
 export default function Index() {
-  return useConnection() ? <HomeScreen /> : <ConnectScreen />;
+  const signedIn = useAccountSession();
+  if (useConnected()) return <HomeScreen />;
+  return signedIn ? <ComputersScreen /> : <ConnectScreen />;
 }
