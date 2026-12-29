@@ -183,6 +183,7 @@ export default {
   "claim.reject": "Reject",
   "claim.stale": "Stale",
   "claim.verdict": "Checked:",
+  "claim.verdict.title": "Checked",
   "claims.check.many": "Check {{number}} claims",
   "claims.check.one": "Check 1 claim",
   "claims.noChecker":

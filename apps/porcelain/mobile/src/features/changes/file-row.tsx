@@ -25,7 +25,7 @@ export function FileRow({ file, review }: { file: ChangedFile; review: Review })
       >
         <View className="flex-row items-center gap-3">
           <View className="flex-1">
-            <Text struck={reviewed} lines={1} cut="middle">
+            <Text dimmed={reviewed} lines={1} cut="middle">
               {nameOf(path)}
             </Text>
           </View>

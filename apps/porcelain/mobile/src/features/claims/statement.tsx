@@ -13,9 +13,9 @@ export function Statement({ claim: { statement, verdictNote, status } }: { claim
       {verdictNote ? (
         <Card>
           {tone ? (
-            <StatusText tone={tone}>{t("claim.verdict")}</StatusText>
+            <StatusText tone={tone}>{t("claim.verdict.title")}</StatusText>
           ) : (
-            <Text variant="section">{t("claim.verdict")}</Text>
+            <Text variant="section">{t("claim.verdict.title")}</Text>
           )}
           <Text>{verdictNote}</Text>
         </Card>
