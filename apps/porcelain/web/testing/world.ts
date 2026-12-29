@@ -20,6 +20,8 @@ import {
   mapsAhead,
   mapsCommits,
   mapsMain,
+  overtimeCommits,
+  overtimeFix,
   reminderCommits,
   searchCommits,
   tideCommits,
@@ -337,6 +339,26 @@ export async function startWorld({
     agentTarget: { kind: "t3", threadId: "own-crossings", label: "Ferry Works" },
   });
   await approveChange(crossing, comments.finished);
+
+  const overtimeFolder = works.worktree("night-overtime", overtimeCommits);
+  const overtime = await topic("overtime", {
+    projectId: worksId,
+    title: "Pay more for crossings that end at night",
+    baseRef: "main",
+    worktreePath: overtimeFolder,
+    agentTarget: { kind: "t3", threadId: "ferry-overtime", label: "Ferry Works" },
+  });
+  const first = changesSchema.parse(await call("GET", `${overtime}/changes`));
+  await call("PUT", `${overtime}/changes/reviewed`, {
+    scope: "topic",
+    reviewed: true,
+    files: first.files,
+  });
+  const night = { on: "lines", path: "apps/office/src/overtime.ts", startLine: 7, endLine: 7 };
+  const midnight = await say(overtime, night, comments.midnight);
+  works.commit(overtimeFolder, [overtimeFix]);
+  await call("POST", `${midnight}/reply`, { body: comments.midnightAnswer, done: true });
+  await call("PATCH", midnight, { seen: true });
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);

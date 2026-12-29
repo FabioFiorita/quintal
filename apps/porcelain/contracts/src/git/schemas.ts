@@ -6,6 +6,7 @@ import {
   checkers,
   fileStatuses,
   moveProofs,
+  readMoments,
   lineSides,
   supportKinds,
   surpriseKinds,
@@ -27,6 +28,10 @@ const changedFileSchema = fileChangeSchema.extend({
     .default("")
     .describe("Names this exact change, so a review mark ends when the file changes again."),
   reviewed: z.boolean().default(false),
+  returned: z
+    .boolean()
+    .default(false)
+    .describe("The person reviewed this file and it changed after that, so it waits again."),
   supporting: z
     .boolean()
     .default(false)
@@ -195,6 +200,19 @@ export const fileDiffSchema = z.object({
   before: z.string().nullable(),
   after: z.string().nullable(),
   tooLarge: z.boolean().describe("True when the file is too big to send, so its text is null."),
+  since: z
+    .object({
+      from: z
+        .enum(readMoments)
+        .describe("Whether the person had marked the file or written the comment."),
+      patch: z.string().describe("From the text the person read to the text now."),
+      before: z.string().describe("The text the person read."),
+    })
+    .nullable()
+    .default(null)
+    .describe(
+      "Only what changed since the person read the file. Null when they haven't, when nothing changed, and when Git no longer has that text or the base has another one.",
+    ),
 });
 
 export const treeSchema = z.object({ headSha: commitShaSchema, paths: z.array(repoFileSchema) });

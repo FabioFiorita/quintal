@@ -65,6 +65,23 @@ function linesNow({ startLine, endLine, excerpt }: LinesTarget, text: string) {
   return { startLine: Math.min(startLine, end), endLine: end, changed: true };
 }
 
+function standsNow(hunks: readonly Hunk[], beforeLine: number) {
+  const rows = hunks.flatMap((hunk) => hunk.rows);
+  const at = rows.findIndex(({ before }) => before === beforeLine);
+  const [above, below] = [rows.slice(0, at + 1).reverse(), rows.slice(at + 1)];
+  return [...below, ...above].find(({ after }) => after !== null)?.after ?? 1;
+}
+
+export function targetOn(patched: Patched, oldPath: string | null, lines: SideLines): LinesTarget {
+  const { path, hunks, whole } = patched;
+  const { side } = lines;
+  const target = { on: "lines", excerpt: excerptOf(patched[side], lines) } as const;
+  if (side === "after") return { ...target, ...lines, path };
+  if (!whole) return { ...target, ...lines, path: oldPath ?? path };
+  const line = standsNow(hunks, lines.endLine);
+  return { ...target, path, side: "after", startLine: line, endLine: line, earlier: true };
+}
+
 const removedLines = (hunks: readonly Hunk[]) =>
   hunks.flatMap(({ rows }) =>
     rows.flatMap(({ kind, before }) => (kind === "removed" && before !== null ? [before] : [])),
@@ -72,9 +89,11 @@ const removedLines = (hunks: readonly Hunk[]) =>
 
 export function placeComments(
   comments: readonly Comment[],
-  { path, hunks, before, after }: Patched,
+  patched: Patched,
   oldPath: string | null,
 ): PlacedComment[] {
+  const { path, hunks, before, after, whole } = patched;
+  if (whole) return placeSince(comments, patched, whole, oldPath);
   const paths = { before: oldPath ?? path, after: path };
   const texts = { before, after };
   const removed = removedLines(hunks);
@@ -88,6 +107,24 @@ export function placeComments(
     const startLine = Math.min(now.startLine, endLine);
     const changed = now.changed || endLine !== now.endLine;
     return [{ comment, target, side, startLine, endLine, changed }];
+  });
+}
+
+function placeSince(
+  comments: readonly Comment[],
+  { hunks, before }: Patched,
+  whole: Patched,
+  oldPath: string | null,
+): PlacedComment[] {
+  const removed = new Set(removedLines(hunks));
+  return placeComments(comments, whole, oldPath).map((placed) => {
+    const { target, side, endLine, changed } = placed;
+    if (side === "after" && !changed) return placed;
+    const read = linesNow(target, before ?? "");
+    if (!read.changed && removed.has(read.endLine)) return { ...placed, ...read, side: "before" };
+    if (side === "after") return placed;
+    const line = standsNow(whole.hunks, endLine);
+    return { ...placed, side: "after", startLine: line, endLine: line, changed: true };
   });
 }
 

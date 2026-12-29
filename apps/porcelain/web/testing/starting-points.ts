@@ -9,6 +9,7 @@ type Topic =
   | "limit"
   | "screens"
   | "crossing"
+  | "overtime"
   | "storm";
 
 export interface Ready {
@@ -104,6 +105,12 @@ export const startingPoints = {
     label: "New commits after the approval",
     look: "The bar says that commits came after the approval and offers to approve again.",
     open: async ({ at }) => at("screens", "review"),
+  },
+  changed_again: {
+    group: review,
+    label: "Changed again",
+    look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed.",
+    open: async ({ at }) => at("overtime", "review?path=apps/office/src/overtime.ts&proof=open"),
   },
   news: {
     group: review,
