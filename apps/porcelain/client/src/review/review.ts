@@ -7,7 +7,7 @@ import {
   sortedBy,
   type FileGroup,
   type Order,
-  type shownFiles,
+  type ShownFiles,
 } from "./arrange.ts";
 import { attach, type Attached } from "./attach.ts";
 import { reviewWords } from "./related.ts";
@@ -24,7 +24,7 @@ export function reviewOf(
     unfolded,
   }: {
     order: Order;
-    shown: (typeof shownFiles)[number];
+    shown: ShownFiles;
     find: string;
     open: string | undefined;
     unfolded: ReadonlySet<string>;

@@ -33,6 +33,7 @@ export function ReviewHeader({
   const { place, pick } = usePlace();
   const { words, progress } = review;
   const hasFiles = progress.total > 0;
+  const waits = review.query.isPending;
   return (
     <div className="@container shrink-0">
       <div className="flex items-center gap-2 px-3 pt-2.5 pb-2 wide:px-4">
@@ -46,7 +47,7 @@ export function ReviewHeader({
         <Filter review={review} />
         {explainers.length > 0 ? <BriefingLink /> : null}
       </div>
-      {hasFiles || claims.length > 0 ? (
+      {hasFiles || waits || claims.length > 0 ? (
         <div className="flex min-h-6 items-center gap-x-3 px-4 pb-2 tabular-nums wide:px-5">
           {hasFiles ? (
             <>
@@ -65,7 +66,7 @@ export function ReviewHeader({
           </span>
         </div>
       ) : null}
-      {hasFiles ? (
+      {hasFiles || waits ? (
         <Meter value={progress.done} most={progress.total} label={words.progress} />
       ) : (
         <div className="border-b" />

@@ -1,6 +1,6 @@
 import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
@@ -173,8 +173,10 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
   const { t } = useLanguage();
   const [writtenOn, writeOn] = useState<string>();
   const review = useReview();
-  const { query, scope, open: file, openGroup, byChange } = review;
+  const { query, scope, open: file, openGroup, byChange, left } = review;
   const { place } = usePlace();
+  const readNearby = useEffectEvent(() => review.nearby.forEach(review.readAhead));
+  useEffect(() => readNearby(), [file?.path, left]);
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return <Quiet title={t("changes.none")} />;

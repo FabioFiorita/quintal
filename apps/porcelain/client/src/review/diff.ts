@@ -19,9 +19,12 @@ export function patchedFile(
   return { patched: { path, hunks: parsePatch(patch)[0]?.hunks ?? [], before, after } };
 }
 
-export function useDiffTokens({ path, hunks, before, after }: Patched) {
-  return {
-    beforeTokens: useTokens(path, before ?? knownLines(hunks, "before")),
-    afterTokens: useTokens(path, after ?? knownLines(hunks, "after")),
-  };
+export const codeOf = ({ hunks, before, after }: Omit<Patched, "path">) => ({
+  before: before ?? knownLines(hunks, "before"),
+  after: after ?? knownLines(hunks, "after"),
+});
+
+export function useDiffTokens({ path, ...patched }: Patched) {
+  const { before, after } = codeOf(patched);
+  return { beforeTokens: useTokens(path, before), afterTokens: useTokens(path, after) };
 }

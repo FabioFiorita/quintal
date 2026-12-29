@@ -31,7 +31,7 @@ export function Loaded<Data>({
     );
   }
   return (
-    <div className="p-6">
+    <div className="animate-in p-6 delay-300 fill-mode-both fade-in">
       <Waiting />
     </div>
   );
