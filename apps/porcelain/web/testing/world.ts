@@ -5,6 +5,7 @@ import { setTimeout } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import {
   type Ask,
+  changesSchema,
   commentSchema,
   projectSchema,
   shownConversationSchema,
@@ -25,6 +26,7 @@ import {
   reminderCommits,
   searchCommits,
   tideCommits,
+  stormCommits,
   tideMain,
   seatCommits,
   seatReword,
@@ -115,6 +117,10 @@ function repository(root: string) {
     commit(folder, commits);
     return folder;
   };
+  const squash = (name: string, title: string) => {
+    git(root, "merge", "--quiet", "--squash", name);
+    git(root, "commit", "--quiet", `--message=${title}`);
+  };
   const switchAway = (folder: string, name: string) =>
     git(folder, "switch", "--quiet", "--create", name);
   const pushAhead = (folder: string, commits: readonly Commit[]) => {
@@ -126,7 +132,7 @@ function repository(root: string) {
   };
   mkdirSync(root, { recursive: true });
   git(root, "init", "--quiet", "--initial-branch=main");
-  return { root, write, commit, worktree, switchAway, pushAhead };
+  return { root, write, commit, worktree, squash, switchAway, pushAhead };
 }
 
 const keepOrder = (order: string, address: string) =>
@@ -300,6 +306,31 @@ export async function startWorld({
   await call("POST", `${search}/claims`, claims("search", searchClaims));
   await group(search);
   await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
+
+  const tide = repository(join(folder, "tide-tables"));
+  tide.commit(tide.root, tideMain);
+  const tideId = await project("Tide Tables", tide.root);
+  const gauge = await topic("gauge", {
+    projectId: tideId,
+    title: "Read the tide from the harbor's own gauge",
+    baseRef: "main",
+    worktreePath: tide.worktree("own-gauge", tideCommits),
+    prNumber: 12,
+  });
+  const storm = await topic("storm", {
+    projectId: tideId,
+    title: "Warn before a storm tide",
+    baseRef: "main",
+    worktreePath: tide.worktree("storm-warning", stormCommits),
+    prNumber: 14,
+  });
+  const { files } = changesSchema.parse(await call("GET", `${storm}/changes`));
+  const read = { scope: "topic", reviewed: true, files: files.slice(0, 1) };
+  await call("PUT", `${storm}/changes/reviewed`, read);
+  tide.squash("own-gauge", "Read the harbor's own gauge (#12)");
+  tide.squash("storm-warning", "Warn before a storm tide (#14)");
+  await call("GET", storm);
+  await call("PUT", `${gauge}/archive`, { archived: true });
 
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);

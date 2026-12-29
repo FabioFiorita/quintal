@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import {
+  archiveTopicSchema,
   explainerKinds,
   explainerSummarySchema,
   mediaTicketSchema,
@@ -12,6 +13,7 @@ import {
 import { jsonBody } from "@quintal/api/server";
 import { later, mediaPurpose, signPass } from "../../access/secrets.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
+import { setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
 import { listedTopics, saveTopic, topicDetail } from "./topics.ts";
 
@@ -50,6 +52,15 @@ const setExplainer = createRoute({
   responses: { ...answer("The page", explainerSummarySchema), ...errors(400, 401, 403, 404) },
 });
 
+const archive = createRoute({
+  method: "put",
+  path: "/topics/{topicId}/archive",
+  description:
+    "Takes the review out of the list, or brings it back. Nothing in it changes. New commits and an agent's answer bring it back too.",
+  request: { params: topicParams, body: jsonBody(archiveTopicSchema) },
+  responses: { ...answer("The topic", topicSchema), ...errors(400, 401, 404) },
+});
+
 const ticketHours = 12;
 
 const mediaTicket = createRoute({
@@ -74,6 +85,11 @@ export const topicRoutes = daemonRoutes()
     const { topicId, kind } = context.req.valid("param");
     const saved = await saveExplainer(context.env, topicId, kind, context.req.valid("json"));
     return context.json(explainerSummarySchema.parse(saved), 200);
+  })
+  .openapi(archive, (context) => {
+    const { topicId } = context.req.valid("param");
+    const { archived } = context.req.valid("json");
+    return context.json(setArchived(context.env, topicId, archived), 200);
   })
   .openapi(mediaTicket, (context) => {
     const { topicId } = context.req.valid("param");

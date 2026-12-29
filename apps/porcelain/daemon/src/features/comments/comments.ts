@@ -96,10 +96,12 @@ function changeOne(
   topicId: string,
   commentId: string,
   change: (comment: Comment) => Comment,
+  topicChange: Partial<Topic> = {},
 ) {
   let changed: Comment | undefined;
   context.store.changeTopic(topicId, () => {
     changed = rewrite(context, topicId, commentId, change);
+    return topicChange;
   });
   if (!changed) throw new DaemonError("not_found");
   return changed;
@@ -133,7 +135,7 @@ export function replyToComment(
   { body, done }: ReplyToComment,
 ) {
   const at = context.now();
-  return changeOne(context, topicId, commentId, (comment) => {
+  const answered = (comment: Comment): Comment => {
     const { messages } = received(comment, at);
     const reply = { by: "agent" as const, body, writtenAt: at };
     return {
@@ -142,7 +144,8 @@ export function replyToComment(
       unseen: true,
       messages: body === "" ? messages : [...messages, reply],
     };
-  });
+  };
+  return changeOne(context, topicId, commentId, answered, { archivedAt: null });
 }
 
 export function commentNews({ store }: DaemonContext, topicId: string): ListedTopic["news"] {

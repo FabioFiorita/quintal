@@ -1,4 +1,4 @@
-import { useProjects, useTopics } from "@porcelain/client";
+import { isArchived, useProjects, useTopics } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { Loaded } from "@/features/loaded.tsx";
@@ -40,7 +40,7 @@ function Landing({
   const [introduced] = useIntroduced();
   if (projects.length === 0 && introduced === "no") return <ToSample />;
   if (!fits) return <Sidebar />;
-  const topic = newest(topics);
+  const topic = newest(topics.filter((one) => !isArchived(one)));
   if (topic) {
     return <Navigate to="/topics/$topicId/review" params={{ topicId: topic.id }} replace />;
   }

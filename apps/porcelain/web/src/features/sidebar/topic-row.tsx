@@ -1,8 +1,9 @@
-import { newsMarks, topicMark, waitsForReview } from "@porcelain/client";
+import { isArchived, newsMarks, topicMark, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { Badge } from "@quintal/ui/shadcn/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@quintal/ui/shadcn/tooltip";
 import { Link, useParams } from "@tanstack/react-router";
+import { ArchiveButton } from "@/features/archive-button.tsx";
 import { useCounts } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
 import { CircleAlertIcon, MessageIcon } from "@/ui/icons.ts";
@@ -14,13 +15,19 @@ export function TopicRow({
   topic,
   title: { shared, own },
   onOpen,
+  justArchived: offersUndo,
+  onArchive,
 }: {
   topic: ListedTopic;
   title: { shared: string; own: string };
   onOpen: (() => void) | undefined;
+  justArchived?: boolean | undefined;
+  onArchive?: (() => void) | undefined;
 }) {
+  const { t } = useLanguage();
   const { topicId } = useParams({ strict: false });
-  const { id, title, prNumber } = topic;
+  const { id, title, prNumber, merged } = topic;
+  const justArchived = offersUndo === true && isArchived(topic);
   const open = topicId === id;
   const state = useTopicState(topic);
   const look = open
@@ -29,8 +36,13 @@ export function TopicRow({
       ? "font-medium hover:bg-hover"
       : "text-muted-foreground hover:bg-hover hover:text-foreground";
   const news = newsMarks(useLanguage(), [topic]);
+  const marks = justArchived
+    ? (["archive.done"] as const)
+    : merged && !isArchived(topic)
+      ? (["archive.merged"] as const)
+      : [];
   return (
-    <div className={`rounded-md transition-colors ${look}`}>
+    <div className={`group/row relative rounded-md transition-colors ${look}`}>
       <Tooltip delay={600}>
         <TooltipTrigger
           render={
@@ -51,11 +63,11 @@ export function TopicRow({
                 {own}
               </span>
               {state ? <span className="sr-only">{state}</span> : null}
-              {prNumber ? (
-                <span className="shrink-0 font-mono text-xs leading-5 font-normal text-muted-foreground">
-                  #{prNumber}
-                </span>
-              ) : null}
+              <span
+                className={`min-w-7 shrink-0 text-right font-mono text-xs leading-5 font-normal text-muted-foreground hover-none:pr-8 hover-ready:group-focus-within/row:invisible hover-ready:group-hover/row:invisible ${justArchived ? "invisible" : ""}`}
+              >
+                {prNumber ? `#${prNumber}` : null}
+              </span>
             </Link>
           }
         />
@@ -64,8 +76,19 @@ export function TopicRow({
           {state ? <span className="opacity-70">{state}</span> : null}
         </TooltipContent>
       </Tooltip>
-      {news.length > 0 ? (
+      <ArchiveButton
+        topic={topic}
+        words={justArchived ? "archive.undo" : undefined}
+        onArchive={onArchive}
+        className="absolute top-0.5 right-0.5 size-7 hover-none:size-9 hover-ready:opacity-0 hover-ready:group-focus-within/row:opacity-100 hover-ready:group-hover/row:opacity-100"
+      />
+      {marks.length > 0 || news.length > 0 ? (
         <p className="flex flex-wrap gap-1.5 pr-2 pb-2 pl-8">
+          {marks.map((mark) => (
+            <Badge key={mark} variant="outline" className="rounded-md font-normal">
+              {t(mark)}
+            </Badge>
+          ))}
           {news.map(({ kind, first, words }) => (
             <Badge
               key={kind}

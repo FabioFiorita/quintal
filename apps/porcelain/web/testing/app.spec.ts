@@ -73,7 +73,9 @@ test("a link's token becomes a cookie scripts can't read, and leaves the address
   await page.getByText("didn't accept this token").waitFor();
   await page.goto(`/#token=${world.token}`);
   await page.reload();
-  await page.getByRole("heading", { name: "Keep the seat while a payment retries" }).waitFor();
+  await page
+    .getByRole("heading", { name: "Keep the seat while a payment retries", level: 1 })
+    .waitFor();
   expect(page.url()).not.toContain(world.token);
   const [cookie] = await context.cookies(`${world.url}/api/`);
   expect(cookie).toMatchObject({ httpOnly: true, path: "/api" });
@@ -553,6 +555,48 @@ test("the sidebar lists each topic once, and To review filters the same list", a
   await page.getByRole("button", { name: "Show topics" }).waitFor();
   await page.reload();
   await page.getByRole("button", { name: "Show topics" }).waitFor();
+});
+
+test("a review is archived and undone in its row, and opens and comes back from the archive", async () => {
+  const { page } = await openPage("/start/review");
+  const topics = page.getByRole("navigation", { name: "Topics" });
+  const title = "Remind people the evening before";
+  const row = topics.getByRole("link", { name: title });
+  await topics.getByRole("button", { name: `Archive: ${title}` }).focus();
+  await page.keyboard.press("Enter");
+  await topics.getByRole("button", { name: `Undo: ${title}` }).waitFor();
+  await page.keyboard.press("Enter");
+  await topics.getByRole("button", { name: `Archive: ${title}` }).waitFor();
+
+  await row.click();
+  await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+  const header = page.getByRole("banner");
+  await header.getByRole("button", { name: `Archive: ${title}` }).click();
+  await topics.getByRole("button", { name: "Archived 1" }).waitFor();
+  await page.goto("/start/review");
+  await topics.getByRole("button", { name: "Archived 1" }).waitFor();
+  expect(await row.count()).toBe(0);
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox").fill("evening");
+  await page.getByRole("option", { name: title }).click();
+  await header.getByRole("button", { name: `Bring back: ${title}` }).click();
+  await topics.getByRole("button", { name: "Archived 1" }).waitFor({ state: "detached" });
+  await row.waitFor();
+});
+
+test("a merged review leaves the list only after it is read and somebody opens another", async () => {
+  const { page } = await openPage("/start/archive");
+  const topics = page.getByRole("navigation", { name: "Topics" });
+  const row = topics.getByRole("link", { name: "Warn before a storm tide" });
+  await topics.getByText("Merged", { exact: true }).waitFor();
+  await page.getByRole("button", { name: /^warning\.ts/ }).click();
+  await proofOf(page).getByText("Move your boat").waitFor();
+  await page.keyboard.press("r");
+  await page.getByText("2 of 2 files").waitFor();
+  await topics.getByRole("link", { name: "A scale bar on every page" }).click();
+  await topics.getByRole("button", { name: /^Tide Tables/ }).click();
+  await topics.getByRole("button", { name: "Archived 2" }).waitFor();
+  expect(await row.count()).toBe(0);
 });
 
 test("search finds a topic and opens it from the keyboard", async () => {

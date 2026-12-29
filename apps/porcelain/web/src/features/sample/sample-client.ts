@@ -187,6 +187,8 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
     version: 1,
     headSha,
     createdAt: at,
+    archivedAt: null,
+    broughtBack: false,
     updatedAt: at,
   };
   let claims = claimsIn(t);

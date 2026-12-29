@@ -1,4 +1,6 @@
 export {
+  ArchiveIcon,
+  ArchiveRestoreIcon,
   AppWindowIcon,
   ArrowRightIcon,
   BookOpenIcon,

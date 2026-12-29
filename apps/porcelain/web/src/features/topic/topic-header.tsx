@@ -1,4 +1,6 @@
+import { isArchived } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
+import { ArchiveButton } from "@/features/archive-button.tsx";
 import { LiveNote } from "@/features/live-note.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { ChevronRightIcon, GitBranchIcon, GitPullRequestIcon } from "@/ui/icons.ts";
@@ -41,6 +43,7 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
       <span className="flex-1 wide:hidden" />
       <LiveNote />
       <PullButton topic={topic} />
+      <ArchiveButton topic={topic} words={isArchived(topic) ? "archive.bringBack" : undefined} />
     </header>
   );
 }

@@ -1,5 +1,6 @@
 import {
   folderOf,
+  reviewSet,
   type ChangedFile,
   type Changes,
   type SupportKind,
@@ -108,16 +109,6 @@ function kindsOf(files: Files) {
 const filled = (parts: readonly FilePart[]) => parts.filter(({ files }) => files.length > 0);
 
 const waits = ({ reviewed }: ChangedFile) => !reviewed;
-
-export function reviewSet(files: Files) {
-  const code = files.filter(({ supporting }) => !supporting);
-  const inReview = code.length > 0 ? code : files;
-  return {
-    inReview,
-    isAll: inReview.length === files.length,
-    left: inReview.filter(waits).length,
-  };
-}
 
 export function groupProgress(sorted: readonly Sorted[]) {
   const sets = sorted.map(filesOf).filter(({ length }) => length > 0);

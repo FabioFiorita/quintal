@@ -10,7 +10,8 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
 import { commentNews } from "../comments/comments.ts";
-import { lastKnownHead } from "./head.ts";
+import { wasMerged } from "./archive.ts";
+import { backToList, lastKnownHead } from "./head.ts";
 import { knownRange, reopened } from "./range.ts";
 
 export function listedTopics(context: DaemonContext): ListedTopic[] {
@@ -18,7 +19,8 @@ export function listedTopics(context: DaemonContext): ListedTopic[] {
   return store.topics().map((topic) => {
     const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
     for (const { status } of store.claims.list(topic.id)) claims[status] += 1;
-    return { ...topic, claims, news: commentNews(context, topic.id) };
+    const news = commentNews(context, topic.id);
+    return { ...topic, claims, news, merged: wasMerged(context, topic.id) };
   });
 }
 
@@ -51,7 +53,10 @@ export async function saveTopic(
   const current = store.topicWithSlug(projectId, slug);
   const at = now();
   const topic = current
-    ? store.changeTopic(current.id, () => (stays ? { ...changes, baseRef } : saved))
+    ? store.changeTopic(current.id, ({ headSha }) => {
+        if (stays) return { ...changes, baseRef };
+        return headSha === standing.headSha ? saved : { ...saved, ...backToList };
+      })
     : store.addTopic({
         title: slug,
         summary: "",
@@ -60,6 +65,7 @@ export async function saveTopic(
         prTitle: null,
         status: "open",
         agentTarget: { kind: "copy" },
+        ...backToList,
         ...saved,
         id: randomUUID(),
         projectId,

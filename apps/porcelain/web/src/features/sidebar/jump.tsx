@@ -1,4 +1,4 @@
-import { useProjects, useTopics, waitsForReview } from "@porcelain/client";
+import { isArchived, useProjects, useTopics, waitsForReview } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
@@ -31,9 +31,10 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const topics = useTopics().data ?? [];
   const projects = useProjects().data ?? [];
   const names = new Map(projects.map(({ id, name }) => [id, name]));
+  const listed = topics.filter((topic) => !isArchived(topic));
   const [waiting, rest] = [
-    topics.filter(waitsForReview),
-    topics.filter((topic) => !waitsForReview(topic)),
+    listed.filter(waitsForReview),
+    listed.filter((topic) => !waitsForReview(topic)),
   ];
   const go = (topicId: string) => {
     onClose();
@@ -67,6 +68,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
       <CommandList className="max-h-[58dvh]">
         {group(t("sidebar.toReview"), waiting)}
         {group(t(waiting.length > 0 ? "search.others" : "sidebar.title"), rest)}
+        {group(t("archive.title"), topics.filter(isArchived))}
         <CommandGroup heading={t("search.more")}>
           <CommandItem
             value="settings"

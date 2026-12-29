@@ -1,7 +1,6 @@
-import { useLiveUpdates } from "@porcelain/client";
-import { useQueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, Outlet, useLocation, useParams } from "@tanstack/react-router";
 import { desktop } from "@/desktop.ts";
+import { useConnection } from "@/features/connection.ts";
 import { Gate } from "@/features/pairing/gate.tsx";
 import { PairScreen } from "@/features/pairing/pair-screen.tsx";
 import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
@@ -42,7 +41,7 @@ function Root() {
 }
 
 function Shell() {
-  useLiveUpdates(useQueryClient());
+  useConnection();
   const fits = useSidebarFits();
   const { isOpen, toggle } = useDock();
   const docked = fits && isOpen;

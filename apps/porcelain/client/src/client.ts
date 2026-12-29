@@ -18,6 +18,7 @@ import {
   pullSchema,
   shownConversationSchema,
   topicDetailSchema,
+  topicSchema,
   topicsSchema,
   treeSchema,
   type AddComment,
@@ -132,8 +133,15 @@ export function createPorcelainClient({
       read(await topic.commits[":sha"].$get({ param: { topicId, sha } }), commitDetailSchema),
     canPull: async (topicId: string) => read(await topic.pull.$get(at(topicId)), pullSchema),
     pull: async (topicId: string) => read(await topic.pull.$post(at(topicId)), gitActionSchema),
-    follow: async (signal: AbortSignal, onEvent: (event: LiveEvent) => void) => {
-      const response = await api.events.$get(undefined, { init: { signal } });
+    archive: async (topicId: string, archived: boolean) =>
+      read(await topic.archive.$put({ ...at(topicId), json: { archived } }), topicSchema),
+    follow: async (
+      signal: AbortSignal,
+      onEvent: (event: LiveEvent) => void,
+      openTopic?: string,
+    ) => {
+      const query = openTopic === undefined ? {} : { topic: openTopic };
+      const response = await api.events.$get({ query }, { init: { signal } });
       if (!response.ok) return empty(response);
       return readEvents(response, onEvent);
     },

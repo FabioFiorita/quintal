@@ -1,10 +1,9 @@
-import type { ChangedFile, Changes, TopicDetail } from "@porcelain/contracts";
+import { reviewSet, type ChangedFile, type Changes, type TopicDetail } from "@porcelain/contracts";
 import {
   arrange,
   drawn,
   groupProgress,
   nextToReview,
-  reviewSet,
   sortedBy,
   type FileGroup,
   type Order,

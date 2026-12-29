@@ -159,6 +159,7 @@
         "**/*.spec.{ts,tsx}",
         "packages/api/src/client/unreliable-network.ts",
         "packages/ui/src/ui/hooks/use-render-again-at.ts",
+        "apps/porcelain/daemon/src/scheduler.ts",
         "apps/tastik/desktop/src/update-scheduler.mjs"
       ],
       "rules": {
