@@ -335,6 +335,59 @@ function answerFor(prompt: string) {
   return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
 }
 
+const breakAt = (path: string, line: string, becomes: string, text: string, noticed = false) => ({
+  path,
+  line: lines(path, line, line, "").startLine,
+  becomes,
+  text,
+  noticed,
+});
+
+export const seatBreaks = [
+  breakAt(
+    "src/seats/hold.ts",
+    "if (held?.orderId !== orderId) return false;",
+    "  if (!held) return false;",
+    "Somebody who is paying takes a seat that another order holds.",
+  ),
+  breakAt(
+    "src/payments/retry.ts",
+    "idempotencyKey: orderId",
+    "    const result = await charge(card, cents);",
+    "People are charged twice when the bank answers late.",
+    true,
+  ),
+  breakAt(
+    "src/checkout/checkout.ts",
+    "message: messageFor(payment.reason)",
+    '    return { status: "try_again", message: messageFor("timeout") } as const;',
+    "A declined card says that the bank didn't answer, so people try the same card again.",
+  ),
+  breakAt(
+    "src/seats/hold.ts",
+    "until: minutesAfter(now, paymentMinutes)",
+    "",
+    "The seat isn't held longer, so it can go to somebody else during the payment.",
+  ),
+  breakAt(
+    "src/seats/hold.ts",
+    "return true;",
+    "  return false;",
+    "Nobody can pay, because every seat counts as taken.",
+    true,
+  ),
+];
+
+export const searchBreaks = [
+  breakAt(
+    "src/search/search.ts",
+    "routes.get(",
+    "  return [];",
+    "A search finds no ferry, whatever the route.",
+    true,
+  ),
+];
+
 export const comments = {
   answered: "Why did you replace this line?",
   answer:

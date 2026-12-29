@@ -3,8 +3,8 @@ import {
   citedAt,
   commentsOnFile,
   fileWords,
+  noteOnLine,
   stepsAround,
-  surpriseAt,
   useSince,
 } from "@porcelain/client";
 import {
@@ -206,8 +206,7 @@ function OpenFile({
   const [writtenOn, writeOn] = useState<string>();
   const { topicId, place } = usePlace();
   const { scope, openGroup, byChange } = review;
-  const surprise = surpriseAt(changes, { ...place, path: file.path });
-  const cited = citedAt(place, surprise);
+  const cited = citedAt(place, noteOnLine(t, changes, { ...place, path: file.path }));
   const since = useSince(
     { topicId, scope, path: file.path, comment: place.comment },
     cited !== undefined,

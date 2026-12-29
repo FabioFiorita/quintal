@@ -118,6 +118,12 @@ export const startingPoints = {
     look: "In the sidebar, the shared rate limit has a new answer and a comment that wasn't delivered. Each opens its comment, and an answer somebody has seen is gone from the row.",
     open: async ({ at }) => at("seat", "review"),
   },
+  breaks: {
+    group: review,
+    label: "Breaks nobody noticed",
+    look: "The first change says that 3 of 4 breaks went unnoticed. The mark opens them, and each one opens its line. The second change says that its break was noticed.",
+    open: async ({ at }) => at("seat", "review"),
+  },
   by_folder: {
     group: review,
     label: "By folder",

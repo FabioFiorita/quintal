@@ -5,6 +5,7 @@ import { keepTexts, readText, treePaths } from "../../git/files.ts";
 import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
+import { breaksOf } from "../breaks/breaks.ts";
 import { lastKnownHead, refreshHead } from "../topics/head.ts";
 import { groupChanges } from "./groups.ts";
 import { sortedChanges, topicRange } from "./related.ts";
@@ -49,7 +50,15 @@ export async function changesOf(
   });
   const { files, related } = await sortedChanges(context, topic, changed);
   const groups = groupChanges(files, context.store.claims.list(topicId));
-  return { scope, baseSha: range.baseSha, headSha: topic.headSha, files, groups, related };
+  return {
+    scope,
+    baseSha: range.baseSha,
+    headSha: topic.headSha,
+    files,
+    groups,
+    related,
+    breaks: scope === "topic" ? breaksOf(context, topic) : null,
+  };
 }
 
 export async function reviewFiles(

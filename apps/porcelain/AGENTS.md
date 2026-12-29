@@ -108,6 +108,17 @@ its history, and every Git action except Pull, are for the person's own agent.
   on a made-up change with planted mistakes and on real merged changes that had none, before it ships.
 - **New commits are grouped again by themselves**, when the files were grouped before. What the person marked stays
   marked, because a mark belongs to the file's text. The old groups stay on the screen until the new ones are ready.
+- **Break it asks whether the tests would notice.** The agent that built the change runs
+  [`porcelain break`](daemon/src/cli/break.ts) with its related tests. A fresh agent that can only read
+  [picks up to five added lines](daemon/src/features/breaks/breaks.ts), so the builder can't choose easy ones. Each one
+  is broken alone, and the group's mark counts the breaks that no test noticed. A break in a file that the tests never
+  open isn't counted: the agent is told to pass the tests that open it. The result belongs to one commit, so the next
+  commit takes the mark away until somebody runs it again.
+- **A broken line never reaches the disk.** The tests run inside [bubblewrap](daemon/src/cli/box.ts), which only Linux
+  has. There the whole disk is read-only, what a test writes in the home, the worktree or the temporary folder goes to
+  memory, the network is off, and the broken file is laid over the real one. When the command is killed, the kernel
+  drops all of it. The CLI runs the tests, never the daemon, so no request can run a command. CI can't open this box, so
+  after a change to it, run the command with tests that write files, kill it halfway and look at the files.
 - **A group is a chapter**: a small change has one to four, a large one three to eight. Its sections name each fix,
   which stays open to read, and each repeated edit, which is one folded row. So two different edits never share a row.
 - **Only Git says that a file moved without code changes.** [moves.ts](daemon/src/git/moves.ts) proves it: the same

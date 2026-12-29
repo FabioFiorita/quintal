@@ -364,6 +364,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
             })),
       groups: groups(),
       related,
+      breaks: null,
     }),
     groupChanges: async () => ({ groups: [], other: [], ignored: [], problem: null }),
     reviewFiles: async (_topicId, { files: marked, reviewed: isReviewed }) => {

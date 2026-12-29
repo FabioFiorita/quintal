@@ -64,7 +64,7 @@ export function ChangeProof({
         const group = groups.find(({ paths }) => paths.includes(path));
         const claim = claims.find(({ id }) => id === group?.claimId);
         const surprise = surpriseAt({ related }, target);
-        const cited = citedAt(target, surprise);
+        const cited = citedAt(target, surprise?.why);
         return (
           <>
             {shown?.title ? (
