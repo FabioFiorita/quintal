@@ -125,7 +125,7 @@ function MovedFrom({ file }: { file: ChangedFile }) {
   if (!from) return null;
   return (
     <Strip>
-      {proof ? <Icon name="shield" color="accent-celadon-ink" size={18} /> : null}
+      {proof ? <Icon name="shield" tone="celadon" size={18} /> : null}
       <View className="flex-1">
         {proof ? <StatusText tone="celadon">{proof}</StatusText> : null}
         <Text variant="quiet">{from}</Text>

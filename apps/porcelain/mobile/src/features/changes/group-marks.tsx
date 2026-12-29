@@ -36,7 +36,7 @@ export function GroupMarks({
       {marks.map(({ kind, asks, words, target }) => (
         <Pill
           icon={icons[kind]}
-          iconColor={asks ? "accent-amber-ink" : undefined}
+          iconTone={asks ? "amber" : undefined}
           key={kind}
           label={words}
           onPress={() => prove(target)}
@@ -45,7 +45,7 @@ export function GroupMarks({
       {said.map(({ kind, words, ids }) => (
         <Pill
           icon="comment"
-          iconColor={kind === "open" ? undefined : "accent-amber-ink"}
+          iconTone={kind === "open" ? undefined : "amber"}
           key={kind}
           label={words}
           onPress={() => read(topicId, ids)}

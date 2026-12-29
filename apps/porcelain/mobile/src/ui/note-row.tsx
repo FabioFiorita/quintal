@@ -9,14 +9,12 @@ export interface NoteWords {
   readonly tone?: "amber" | "celadon";
 }
 
-const colors = { amber: "accent-amber-ink", celadon: "accent-celadon-ink" } as const;
-
 export const noteLabel = ({ words, state }: NoteWords) => [words, state].filter(Boolean).join(", ");
 
 export function NoteLine({ words, state, icon, tone }: NoteWords) {
   return (
     <>
-      <Icon name={icon} size={18} tone="quiet" color={tone && colors[tone]} />
+      <Icon name={icon} size={18} tone={tone ?? "quiet"} />
       <View className="flex-1">
         <Text lines={1}>{words}</Text>
         {!state ? null : tone ? (

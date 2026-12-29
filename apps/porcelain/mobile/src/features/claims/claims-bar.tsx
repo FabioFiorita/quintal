@@ -75,10 +75,7 @@ function LastDelivery({ delivery: { arrived, words, createdAt, copyText } }: { d
   const [copied, setCopied] = useState(false);
   return (
     <View className="flex-row items-center gap-2">
-      <Icon
-        name={arrived ? "check" : "alert"}
-        color={arrived ? "accent-celadon-ink" : "accent-amber-ink"}
-      />
+      <Icon name={arrived ? "check" : "alert"} tone={arrived ? "celadon" : "amber"} />
       <View className="flex-1">
         <Text live>{words}</Text>
         <Text variant="quiet">{dates.moment(createdAt)}</Text>

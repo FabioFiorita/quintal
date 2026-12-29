@@ -165,7 +165,7 @@ function TopicCard({
           <Pill
             key={kind}
             icon={kind === "answered" ? "comment" : "alert"}
-            iconColor="accent-amber-ink"
+            iconTone="amber"
             label={said}
             accessibilityLabel={`${said}: ${title}`}
             onPress={() => read(topic.id, topic.news[kind])}
@@ -242,7 +242,7 @@ function ArchiveAgain({
       ) : null}
       <Pill
         icon={icon}
-        iconColor={failed ? "accent-amber-ink" : undefined}
+        iconTone={failed ? "amber" : undefined}
         label={words}
         accessibilityLabel={`${words}: ${topic.title}`}
         loading={working}
