@@ -1,6 +1,7 @@
+import { languageChoices } from "@porcelain/i18n";
 import { useMutation } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { changesOrder, languages, changeLook, look } from "../../kept.ts";
+import { changesOrder, changeLook, look } from "../../kept.ts";
 import { forgetMachine } from "../../machine.ts";
 import { startingPoints } from "../../starting-points.ts";
 import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
@@ -29,7 +30,7 @@ function Start() {
       if (!point) throw new Error(`There is no starting point ${name}.`);
       await look.saved();
       await changeLook({
-        ...find(languages, language, "language"),
+        ...find(languageChoices, language, "language"),
         ...find(themes, theme, "theme"),
       });
       return point.open({

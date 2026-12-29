@@ -4,7 +4,7 @@ import { copyFile, mkdir, readdir, rename, rm } from "node:fs/promises";
 import { dirname, extname, join, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { isDeepStrictEqual } from "node:util";
-import { explainerKinds, type MediaSide, type NewEvidence } from "@porcelain/contracts";
+import { explainerKinds, type ChangeSide, type NewEvidence } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent, realFileInside } from "../../git/paths.ts";
@@ -47,7 +47,7 @@ async function keepMedia(media: NonNullable<NewEvidence["before"]>, keep: Keep) 
   };
 }
 
-async function keepSides<Shown extends Pick<NewEvidence, MediaSide>>(
+async function keepSides<Shown extends Pick<NewEvidence, ChangeSide>>(
   evidence: Shown,
   keep: Keep,
 ): Promise<Shown> {

@@ -1,7 +1,7 @@
 import { orders } from "@porcelain/client";
 import { commentTargetSchema, themes, type Theme } from "@porcelain/contracts";
+import { languageChoices } from "@porcelain/i18n";
 import { keptOnDevice, useKeptOnDevice, type DeviceStorage } from "@quintal/api/client";
-import { locales } from "@quintal/i18n/locales";
 import * as SecureStore from "expo-secure-store";
 import { z } from "zod";
 
@@ -19,9 +19,7 @@ export const connection = keptOnDevice(keychain, "porcelain.connection", {
   read: (saved) => connectionSchema.safeParse(saved).data,
 });
 
-export const languages = ["system", ...locales] as const;
-
-const lookSchema = z.object({ theme: z.enum(themes), language: z.enum(languages) });
+const lookSchema = z.object({ theme: z.enum(themes), language: z.enum(languageChoices) });
 export type Look = z.infer<typeof lookSchema>;
 const firstLook: Look = { theme: "system" satisfies Theme, language: "system" };
 

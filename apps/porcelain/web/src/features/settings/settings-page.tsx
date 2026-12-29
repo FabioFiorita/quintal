@@ -1,5 +1,6 @@
 import { useLiveUpdates, useMachine } from "@porcelain/client";
 import type { DesktopBridge, MachineStatus } from "@porcelain/contracts";
+import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -10,7 +11,7 @@ import { SampleLink } from "@/features/sample/sample-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { useDesktopConnection } from "@/features/this-computer/queries.ts";
 import { ThisComputer } from "@/features/this-computer/this-computer.tsx";
-import { languageChoices, useLanguage, useLanguageChoice } from "@/language.tsx";
+import { useLanguage, useLanguageChoice } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon } from "@/ui/icons.ts";
 import { Segments } from "@/ui/segments.tsx";
@@ -70,9 +71,8 @@ function Look() {
   const { language, chooseLanguage } = useLanguageChoice();
   const names = {
     system: t("theme.system"),
-    en: "English",
-    "pt-BR": "Português (Brasil)",
-  } satisfies Record<(typeof languageChoices)[number], string>;
+    ...ownLanguageNames,
+  };
   return (
     <Section title="settings.look" body="settings.look.body">
       <ThemeCards />

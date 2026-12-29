@@ -9,7 +9,7 @@ import {
   isSettled,
   lineRange,
   linesOf,
-  type MediaSide,
+  type ChangeSide,
   notReceived,
   type Topic,
   waitsForPermission,
@@ -23,7 +23,7 @@ import { agentName, countWords } from "./words.ts";
 export type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
 
 export interface SideLines {
-  readonly side: MediaSide;
+  readonly side: ChangeSide;
   readonly startLine: number;
   readonly endLine: number;
 }

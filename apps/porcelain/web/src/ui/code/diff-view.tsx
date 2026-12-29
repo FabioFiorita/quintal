@@ -6,7 +6,7 @@ import {
   splitAfter,
   type DiffRow,
   type Hunk,
-  type MediaSide,
+  type ChangeSide,
   type Span,
   type SplitRow,
   type Token,
@@ -138,7 +138,7 @@ export function choiceOf(
 
 function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable }: RowsProps) {
   const citedSide = cited?.side ?? "after";
-  const line = (row: DiffRow | undefined, side: MediaSide) => {
+  const line = (row: DiffRow | undefined, side: ChangeSide) => {
     if (!row) return <CodeLine number={null} text="" tone="empty" change="same" scrolls />;
     const number = side === "before" ? row.before : row.after;
     const tokens = side === "before" ? beforeTokens : afterTokens;

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import type { Evidence, MediaSide, NewEvidence } from "@porcelain/contracts";
+import type { Evidence, ChangeSide, NewEvidence } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
@@ -58,7 +58,7 @@ export function mediaOf(
   { store }: DaemonContext,
   topicId: string,
   evidenceId: string,
-  side: MediaSide,
+  side: ChangeSide,
 ): NonNullable<Evidence["before"]> {
   const media = store.evidence.find(topicId, evidenceId)?.[side];
   if (!media) throw new DaemonError("not_found");

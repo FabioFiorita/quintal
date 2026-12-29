@@ -4,8 +4,8 @@ import {
   type CommentTarget,
   type Evidence,
   isSettled,
-  type MediaSide,
-  mediaSides,
+  type ChangeSide,
+  changeSides,
 } from "@porcelain/contracts";
 import {
   Attachment,
@@ -35,7 +35,7 @@ export function PictureProof({
   const [zoomed, setZoomed] = useState(false);
   const [writing, setWriting] = useState<Spot>();
   const names = { before: t("evidence.before"), after: t("evidence.after") };
-  const pictures = mediaSides.flatMap((side) => {
+  const pictures = changeSides.flatMap((side) => {
     const media = evidenceMedia(ticket, item, side);
     return media ? [{ side, name: names[side], look: media.look, src: media.src }] : [];
   });
@@ -121,7 +121,7 @@ export function PictureProof({
 
 export const targetOf = ({ target }: Comment) => (target.on === "evidence" ? target : undefined);
 
-function spotPressed(side: MediaSide, event: MouseEvent<HTMLElement>): Spot {
+function spotPressed(side: ChangeSide, event: MouseEvent<HTMLElement>): Spot {
   if (event.detail === 0) return { side };
   const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
   const share = (at: number, size: number) => Math.min(1, Math.max(0, at / size));

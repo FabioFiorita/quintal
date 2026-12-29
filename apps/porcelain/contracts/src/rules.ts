@@ -18,4 +18,4 @@ export {
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
 export { machineAddress, readLink } from "./link.pure.ts";
 export { matcher } from "./matcher.pure.ts";
-export { claimStatuses, mediaSides, type ClaimStatus, type MediaSide } from "./values.pure.ts";
+export { claimStatuses, changeSides, type ClaimStatus, type ChangeSide } from "./values.pure.ts";

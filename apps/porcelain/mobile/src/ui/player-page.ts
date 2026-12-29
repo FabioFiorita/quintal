@@ -1,15 +1,15 @@
-import type { MediaSide } from "@porcelain/contracts/rules";
+import type { ChangeSide } from "@porcelain/contracts/rules";
 
 export interface PlayerState {
   readonly time: number;
   readonly length: number;
   readonly playing: boolean;
   readonly ratio: number;
-  readonly failed: readonly MediaSide[];
+  readonly failed: readonly ChangeSide[];
 }
 
 export type PlayerOrder =
-  | { readonly show: MediaSide }
+  | { readonly show: ChangeSide }
   | { readonly play: boolean }
   | { readonly seek: number }
   | { readonly rate: number };
@@ -19,8 +19,8 @@ const quoted = (value: unknown) => JSON.stringify(value).replaceAll("<", "\\u003
 export const orderScript = (order: PlayerOrder) => `window.order(${quoted(order)}); true;`;
 
 export const playerPage = (
-  videos: Partial<Record<MediaSide, { src: string; poster: string | undefined }>>,
-  first: MediaSide,
+  videos: Partial<Record<ChangeSide, { src: string; poster: string | undefined }>>,
+  first: ChangeSide,
   background: string,
 ) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
