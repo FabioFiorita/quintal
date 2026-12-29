@@ -4,7 +4,7 @@ import { useState } from "react";
 import { door } from "@/connection.ts";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { Loaded } from "@/features/loaded.tsx";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Comparison } from "@/ui/comparison.tsx";

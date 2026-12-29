@@ -6,7 +6,7 @@ import { AtTheDoor, DoorUnreachable } from "@/features/pairing/door-pages.tsx";
 import { Gate } from "@/features/pairing/gate.tsx";
 import { PairScreen } from "@/features/pairing/pair-screen.tsx";
 import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { SampleRoom } from "@/features/sample/sample-room.tsx";
 import { AwaySettings } from "@/features/settings/settings-page.tsx";
 import { useDock, useSidebarFits } from "@/features/sidebar/dock.ts";

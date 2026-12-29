@@ -15,10 +15,10 @@ import { TopicPage } from "@/features/topic/topic-page.tsx";
 import { LanguageProvider } from "@/language.tsx";
 import { KeysWithin } from "@/ui/hooks/use-keys.ts";
 import { Guide } from "./guide.tsx";
-import { falseClaimId, sampleTopicId, type SampleAdditions } from "./sample-client.ts";
+import { falseClaimId, sampleTopicId, type SampleAdditions } from "@porcelain/client/sample";
 import { SampleData } from "./sample-data.tsx";
 
-export type { SampleAdditions } from "./sample-client.ts";
+export type { SampleAdditions } from "@porcelain/client/sample";
 
 interface Embed {
   readonly locale: Locale;

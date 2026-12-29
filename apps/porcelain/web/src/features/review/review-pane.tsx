@@ -7,7 +7,7 @@ import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { keepListTop } from "@/features/topic/kept-place.ts";
 import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";

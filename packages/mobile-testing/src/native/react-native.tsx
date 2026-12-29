@@ -499,6 +499,8 @@ type KeyboardEventName = "keyboardWillShow" | "keyboardDidShow" | "keyboardWillH
 
 const keyboardListeners = new Map<KeyboardEventName, Set<() => void>>();
 
+export const PixelRatio = { getFontScale: () => 1 };
+
 export const Keyboard = {
   dismiss: () => {},
   addListener: (event: KeyboardEventName, listener: () => void) => {

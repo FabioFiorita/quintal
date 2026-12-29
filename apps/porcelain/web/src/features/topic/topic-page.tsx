@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import { Loaded } from "@/features/loaded.tsx";
 import { ProofPane } from "@/features/proof/proof-pane.tsx";
 import { ReviewPane } from "@/features/review/review-pane.tsx";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
 import { BranchNotice } from "./branch-notice.tsx";

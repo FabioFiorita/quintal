@@ -9,7 +9,7 @@
     "android:build": "node ../../../tooling/verify/android.ts .",
     "dev": "expo start --dev-client",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && vitest run -c vitest.browser.config.ts"
   },
   "dependencies": {
     "@expo-google-fonts/jetbrains-mono": "catalog:",
@@ -53,8 +53,11 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@quintal/mobile-testing": "workspace:*",
+    "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "lucide-react": "catalog:",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

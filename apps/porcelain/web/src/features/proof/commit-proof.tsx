@@ -2,7 +2,7 @@ import { useCommit, useComments } from "@porcelain/client";
 import type { CommitDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { useDates } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";

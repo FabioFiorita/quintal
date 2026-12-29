@@ -1,8 +1,9 @@
 import { createPorcelainQueries, PorcelainClientProvider } from "@porcelain/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
+import { daemonAddress } from "@/connection.ts";
 import { useLanguage } from "@/language.tsx";
-import { createSampleClient, type SampleAdditions } from "./sample-client.ts";
+import { createSampleClient, type SampleAdditions } from "@porcelain/client/sample";
 
 export function SampleData({
   additions,
@@ -12,7 +13,7 @@ export function SampleData({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
-  const [client] = useState(() => createSampleClient(t, additions));
+  const [client] = useState(() => createSampleClient(t, daemonAddress, additions));
   const [queries] = useState(createPorcelainQueries);
   return (
     <PorcelainClientProvider value={client}>
