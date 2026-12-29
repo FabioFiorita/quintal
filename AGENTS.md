@@ -11,7 +11,7 @@ Quintal builds Tastik, Capshug and Porcelain. This file holds only what the code
 - **Resend is for production**, and its small daily limit counts received email too. Test sign-up, resets and invitations on a local or development server, which [keeps its emails for you to read](.agents/skills/verify-mobile/SKILL.md#email-on-the-development-servers). Use Resend only to check delivery itself.
 - **Few bugs are worth code.** The apps are small, and every special case stays forever. Fix what someone meets in ordinary use, when it gives a wrong result or leaves them stuck. If it takes one unusual thing, fix it only when it does silent harm (leaked data, a wrong dose or charge, lost data) and the fix adds no screen, table or setting. If it takes two unusual things at once, write no code or test for it. When a person sees that something failed, the general error with "Try again" is enough. Anything else waits for a support message.
 - **Social posts and videos** are made in `tooling/studio`; its `AGENTS.md` says where the files, captions and rules are.
-- **A well-known library** needs no approval: add it to the catalog in `pnpm-workspace.yaml` and give the reason in the PR. One that does the same job as a library the repo uses is an open question.
+- **Write only the code that is the product.** Everything else comes from a library: first one the repo uses, such as shadcn's components, TanStack Form and TanStack Query, then a well-known one. That one needs no approval: add it to the catalog in `pnpm-workspace.yaml` and give the reason in the PR. One that does the same job as a library the repo uses is an open question.
 
 ## Proof
 
