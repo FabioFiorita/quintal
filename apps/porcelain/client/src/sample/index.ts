@@ -1,4 +1,3 @@
-import { createPorcelainClient, type PorcelainClient } from "@porcelain/client";
 import {
   protocolVersion,
   type Changes,
@@ -11,10 +10,10 @@ import {
   type Topic,
   type TopicDetail,
 } from "@porcelain/contracts";
-import { daemonAddress } from "@/connection.ts";
-import type { useLanguage } from "@/language.tsx";
 import { filesIn, knownLines, parsePatch } from "@porcelain/contracts/rules";
-import patch from "./teahouse.patch?raw";
+import type { Translate } from "@porcelain/i18n";
+import { createPorcelainClient, type PorcelainClient } from "../client.ts";
+import { patch } from "./teahouse.ts";
 
 export const sampleTopicId = "sample";
 export const falseClaimId = "once";
@@ -24,8 +23,6 @@ export interface SampleAdditions extends Pick<TopicDetail, "explainers" | "evide
 }
 
 const nothingMore: SampleAdditions = { explainers: [], evidence: [], earlier: [] };
-
-type Translate = ReturnType<typeof useLanguage>["t"];
 
 const headSha = "4e1c0a7d52b9";
 const baseSha = "b7f20c91e6a3";
@@ -166,7 +163,11 @@ const changedIn = <Kept extends { readonly id: string }>(
   change: (item: Kept) => Partial<Kept>,
 ) => items.map((item) => (item.id === id ? { ...item, ...change(item) } : item));
 
-export function createSampleClient(t: Translate, additions = nothingMore): PorcelainClient {
+export function createSampleClient(
+  t: Translate,
+  address: string,
+  additions = nothingMore,
+): PorcelainClient {
   const { explainers, evidence } = additions;
   const commits = [change, ...additions.earlier.map(commitOf)];
   const topic: Topic = {
@@ -256,7 +257,7 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   };
 
   return {
-    ...createPorcelainClient({ address: daemonAddress }),
+    ...createPorcelainClient({ address }),
     projects: async () => ({ projects: [teahouse] }),
     topic: async () => ({
       topic,

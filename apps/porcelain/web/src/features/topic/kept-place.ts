@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
-import { sampleTopicId } from "@/features/sample/sample-client.ts";
+import { sampleTopicId } from "@porcelain/client/sample";
 import { type Place, placeSchema } from "./place.ts";
 
 const keptSchema = z.object({

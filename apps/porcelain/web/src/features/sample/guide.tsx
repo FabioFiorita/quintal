@@ -5,7 +5,7 @@ import { use, type ReactNode } from "react";
 import { Embedded } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
 import { StatusMark } from "@/ui/status-mark.tsx";
-import { falseClaimId, sampleTopicId } from "./sample-client.ts";
+import { falseClaimId, sampleTopicId } from "@porcelain/client/sample";
 
 type Moment = "read" | "doubt" | "approved" | "decided";
 

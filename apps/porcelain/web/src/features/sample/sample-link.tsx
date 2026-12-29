@@ -2,7 +2,7 @@ import { Link, Navigate } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { FlaskConicalIcon } from "@/ui/icons.ts";
 import { Way } from "@/ui/way.tsx";
-import { falseClaimId, sampleTopicId } from "./sample-client.ts";
+import { falseClaimId, sampleTopicId } from "@porcelain/client/sample";
 
 const place = {
   to: "/topics/$topicId/review",

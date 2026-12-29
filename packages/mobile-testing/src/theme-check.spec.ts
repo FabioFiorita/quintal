@@ -29,6 +29,20 @@ test("names a token the theme leaves out", () => {
   expect(phoneThemeProblems(app).missingTokens).toEqual(["--muted-foreground", "--radius-4xl"]);
 });
 
+test("leaves the mark colors to the apps that draw marks", () => {
+  const app = phoneAppWithTheme(tastikTheme.replace(/^\s*--mark-.*$/gm, ""));
+  expect(phoneThemeProblems(app).missingTokens).toEqual([]);
+});
+
+test("names a color the app reads and no theme defines", () => {
+  const app = phoneAppWithTheme(tastikTheme);
+  writeFileSync(
+    join(app, "src/ui/ring.ts"),
+    'export const ring = ["--color-border", "--color-edge"];',
+  );
+  expect(phoneThemeProblems(app).unknownColors).toEqual(["--color-edge"]);
+});
+
 test("names the shared phone files the theme doesn't scan", () => {
   const app = phoneAppWithTheme(tastikTheme.replace(/^@import .*$/m, ""));
   expect(phoneThemeProblems(app).unscannedFiles).toEqual(

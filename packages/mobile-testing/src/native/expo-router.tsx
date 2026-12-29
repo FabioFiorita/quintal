@@ -273,6 +273,10 @@ export function useLocalSearchParams() {
   return useSyncExternalStore(onStackChange, () => history.params ?? noParams);
 }
 
+export function useGlobalSearchParams() {
+  return useLocalSearchParams();
+}
+
 function setParams(changes: Record<string, string | undefined>) {
   const params = { ...history.params, ...changes };
   setRouterHistory({

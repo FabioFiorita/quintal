@@ -1,4 +1,4 @@
-diff --git a/src/orders.ts b/src/orders.ts
+export const patch = `diff --git a/src/orders.ts b/src/orders.ts
 index 98f16b3..0dce8af 100644
 --- a/src/orders.ts
 +++ b/src/orders.ts
@@ -26,7 +26,7 @@ index e355945..a5528f9 100644
  export async function onRefund(orderId: string) {
    const { sent } = await refund(orderId);
 +  if (sent === 0) return "This order was already refunded.";
-   return `Sent back: ${sent / 100}`;
+   return \`Sent back: \${sent / 100}\`;
  }
 diff --git a/src/refunds/refund.ts b/src/refunds/refund.ts
 index 85d4ae8..0383ebb 100644
@@ -59,3 +59,4 @@ index 0000000..a0d703d
 +  expect(bank.sent).toHaveLength(1);
 +});
 
+`;
