@@ -46,14 +46,15 @@ function Look() {
   };
   return (
     <>
-      <Titled title={t("theme.choose")}>
+      <View className="gap-1.5">
+        <Text variant="label">{t("theme.choose")}</Text>
         <Segments
           label={t("theme.choose")}
           value={look?.theme ?? "system"}
           onChange={(theme) => void changeLook({ theme })}
           options={themes.map((value) => ({ value, label: themeNames[value] }))}
         />
-      </Titled>
+      </View>
       <View className="gap-2">
         <PickOne
           label={t("settings.language")}

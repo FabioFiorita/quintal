@@ -1,3 +1,4 @@
+import type { Href } from "expo-router";
 import type { ReactElement, ReactNode } from "react";
 
 export interface MenuOption {
@@ -22,7 +23,7 @@ export interface MenuProps {
 }
 
 export interface HoldMenuProps {
-  readonly href: string;
+  readonly href: Href & string;
   readonly label: string;
   readonly title: string;
   readonly sections: readonly MenuSection[];

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Keyboard, ScrollView, View } from "react-native";
 import { FormSheet } from "react-native-screens/experimental";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,7 +16,11 @@ const tallest = 0.8;
 export function Sheet({ open, title, locked = false, onClose, children }: SheetProps) {
   const [card] = useThemeColors(["--color-card"]);
   const { height } = useWindowSize();
-  useWhenReady(open ? "open" : undefined, () => Keyboard.dismiss());
+  const [opened, setOpened] = useState(false);
+  useWhenReady(open ? "open" : undefined, () => {
+    Keyboard.dismiss();
+    setOpened(true);
+  });
   return (
     <FormSheet
       isOpen={open}
@@ -34,7 +39,7 @@ export function Sheet({ open, title, locked = false, onClose, children }: SheetP
             contentContainerClassName="gap-1 pb-2"
           >
             <View>
-              <OutsidePinnedAction>{children}</OutsidePinnedAction>
+              <OutsidePinnedAction>{opened ? children : null}</OutsidePinnedAction>
             </View>
           </ScrollView>
         </Page>
