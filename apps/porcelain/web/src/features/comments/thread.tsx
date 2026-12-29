@@ -221,6 +221,7 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
 function Choices({ comment, onWrite }: { comment: Comment; onWrite: () => void }) {
   const { t } = useLanguage();
   const { saving, error, send } = useWriting(usePlace().topicId);
+  const [pressed, setPressed] = useState<string>();
   const { id, target, choices, recommended } = comment;
   return (
     <>
@@ -229,8 +230,12 @@ function Choices({ comment, onWrite }: { comment: Comment; onWrite: () => void }
           <Button
             key={body}
             variant={body === recommended ? "default" : "outline"}
+            loading={saving && pressed === body}
             disabled={saving}
-            onClick={() => send({ commentId: id, target, body }, () => {})}
+            onClick={() => {
+              setPressed(body);
+              send({ commentId: id, target, body }, () => {});
+            }}
             className="h-auto min-h-8 py-1.5 text-left whitespace-normal"
           >
             {body}
