@@ -26,7 +26,13 @@ export {
   type SideLines,
   targetOn,
 } from "./review/comments.ts";
-export { type Approval, useApproval } from "./review/approval.ts";
+export {
+  type Approval,
+  approvalWords,
+  type AskedApproval,
+  askedApproval,
+  useApproval,
+} from "./review/approval.ts";
 export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export {

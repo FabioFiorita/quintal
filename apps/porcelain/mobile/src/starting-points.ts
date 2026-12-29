@@ -84,6 +84,18 @@ export const startingPoints = {
     look: "Type crossing. The changed file comes first, then the files this change doesn't touch.",
     open: async ({ topic }) => topic("crossing"),
   },
+  topic_approved: {
+    group: review,
+    label: "An approved change",
+    look: "Approved at its last commit, with the agent's answer in the bar at the bottom. Press it to read the answer and reply.",
+    open: async ({ topic }) => topic("crossing"),
+  },
+  topic_approved_earlier: {
+    group: review,
+    label: "New commits after the approval",
+    look: "The bar says that commits came after the approval and offers to approve again.",
+    open: async ({ topic }) => topic("screens"),
+  },
   topic_other_branch: {
     group: review,
     label: "On another branch",

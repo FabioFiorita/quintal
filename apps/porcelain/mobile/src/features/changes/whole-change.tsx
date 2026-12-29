@@ -1,5 +1,5 @@
 import { wholeChange } from "@porcelain/client";
-import type { TopicDetail } from "@porcelain/contracts";
+import { isApproval, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
 import { Button, View, Words } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
@@ -12,6 +12,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const { read, write } = useCommentSheet();
   const { topic } = detail;
   const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
+  const inTheBar = detail.comments.findLast(isApproval);
   return (
     <View ground="sunk" pad="all" gap="regular">
       <View gap="small">
@@ -20,7 +21,11 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
         </Words>
         <GroupMarks files={[]} attached={attached} comments={onBrief} />
       </View>
-      <CommentRows topicId={topic.id} comments={elsewhere} onOpen={(id) => read(topic.id, [id])} />
+      <CommentRows
+        topicId={topic.id}
+        comments={elsewhere.filter((comment) => comment !== inTheBar)}
+        onOpen={(id) => read(topic.id, [id])}
+      />
       <Button
         kind="secondary"
         size="compact"
