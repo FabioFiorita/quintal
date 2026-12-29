@@ -25,7 +25,7 @@ import { useSeen } from "./use-seen.ts";
 export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
   const { t } = useLanguage();
   const { place } = usePlace();
-  const { messages } = comment;
+  const { messages, approves } = comment;
   const done = isSettled(comment);
   const [folded, setFolded] = useState(done);
   const words = messages.at(-1)?.body ?? "";
@@ -40,7 +40,11 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   return (
     <section
       ref={place.comment === comment.id ? center : undefined}
-      aria-label={t("comment.thread", { words: messages[0]?.body ?? "" })}
+      aria-label={
+        approves
+          ? t("approve.said", { sha: approves.slice(0, 9) })
+          : t("comment.thread", { words: messages[0]?.body ?? "" })
+      }
     >
       {done ? (
         <Collapsible open={!folded} onOpenChange={(open) => setFolded(!open)}>
@@ -66,8 +70,8 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   );
 }
 
-function Messages({ comment }: { comment: Comment }) {
-  const { messages } = comment;
+export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswers?: boolean }) {
+  const { messages, approves } = comment;
   const latest = useSeen(comment);
   const { t } = useLanguage();
   const dates = useDates();
@@ -76,7 +80,10 @@ function Messages({ comment }: { comment: Comment }) {
   return (
     <MessageGroup className="gap-3" aria-live="polite">
       {messages.map(({ by, body, writtenAt }, index) => {
+        if (onlyAnswers && index === 0) return null;
         const isAgent = by === "agent";
+        const said =
+          approves && index === 0 ? t("approve.said", { sha: approves.slice(0, 9) }) : body;
         return (
           <Message key={writtenAt} ref={index === messages.length - 1 ? latest : undefined}>
             <MessageContent className="gap-1">
@@ -90,7 +97,7 @@ function Messages({ comment }: { comment: Comment }) {
                 <BubbleContent
                   className={`rounded-lg whitespace-pre-wrap ${isAgent ? "bg-raised!" : ""}`}
                 >
-                  {isAgent ? <WithCode text={body} /> : body}
+                  {isAgent ? <WithCode text={body} /> : said}
                 </BubbleContent>
               </Bubble>
             </MessageContent>
@@ -113,7 +120,7 @@ function WithCode({ text }: { text: string }) {
   );
 }
 
-function DeliveryState({ comment }: { comment: Comment }) {
+export function DeliveryState({ comment }: { comment: Comment }) {
   const { t } = useLanguage();
   const delivery = useDelivery(t, comment);
   if (!delivery) return null;

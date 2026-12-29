@@ -72,7 +72,9 @@ function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
   const marked = new Set(files.map(({ path }) => path));
   return {
     ...changes,
-    files: changes.files.map((file) => (marked.has(file.path) ? { ...file, reviewed } : file)),
+    files: changes.files.map((file) =>
+      marked.has(file.path) ? { ...file, reviewed, returned: false } : file,
+    ),
   };
 }
 
@@ -174,6 +176,21 @@ export function useCommentsBeingSent(topicId: string): ReadonlySet<string> {
     }),
   );
 }
+
+const approving = (topicId: string) => ["approve", topicId] as const;
+
+export const useApprove = change((client, topicId: string) => ({
+  mutationKey: approving(topicId),
+  mutationFn: (headSha: string) => client.approve(topicId, { headSha }),
+  onSettled: refresh(
+    keys.topics,
+    [...keys.topic(topicId), "detail"],
+    [...keys.topic(topicId), "deliveries"],
+  ),
+}));
+
+export const useIsApproving = (topicId: string) =>
+  useIsMutating({ mutationKey: approving(topicId) }) > 0;
 
 export const usePull = change((client, topicId: string) => ({
   mutationFn: () => client.pull(topicId),

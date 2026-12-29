@@ -1,5 +1,5 @@
 import { wholeChange } from "@porcelain/client";
-import type { Comment, TopicDetail } from "@porcelain/contracts";
+import { type Comment, isApproval, type TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { GroupMarks } from "@/features/changes/group-marks.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
@@ -11,6 +11,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const { t } = useLanguage();
   const [writing, setWriting] = useState(false);
   const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
+  const inTheBar = detail.comments.findLast(isApproval);
   return (
     <section
       aria-label={t("whole.title")}
@@ -20,7 +21,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
       <GroupMarks files={[]} attached={attached} comments={onBrief} />
       <div className="mt-3">
         <Discussion
-          comments={elsewhere}
+          comments={elsewhere.filter((comment) => comment !== inTheBar)}
           target={{ on: "topic" }}
           draft="topic"
           writing={writing}

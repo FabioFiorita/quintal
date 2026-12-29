@@ -20,6 +20,8 @@ import {
   mapsAhead,
   mapsCommits,
   mapsMain,
+  overtimeCommits,
+  overtimeFix,
   reminderCommits,
   searchCommits,
   tideCommits,
@@ -210,6 +212,13 @@ export async function startWorld({
     return `${path}/comments/${comment.id}`;
   }
 
+  async function approveChange(path: string, answered: string) {
+    const { headSha } = topicDetailSchema.parse(await call("GET", path)).topic;
+    const { id } = commentSchema.parse(await call("PUT", `${path}/approval`, { headSha }));
+    await call("POST", `${path}/comments/${id}/reply`, { body: answered });
+    await call("PATCH", `${path}/comments/${id}`, { seen: true });
+  }
+
   const group = (path: string) => call("POST", `${path}/changes/groups`, {});
 
   const claims = (key: string, given: typeof seatClaims) => ({
@@ -269,12 +278,16 @@ export async function startWorld({
   await say(limit, answerLines("after", 5), comments.fails);
 
   harbor.worktree("flat-screens", flatCommits);
+  const screenFolder = harbor.worktree("screen-folders", folderCommits.slice(0, 1), "flat-screens");
   const screens = await topic("screens", {
     projectId: harborId,
     title: "Give each screen its own folder",
     baseRef: "flat-screens",
-    worktreePath: harbor.worktree("screen-folders", folderCommits, "flat-screens"),
+    worktreePath: screenFolder,
+    agentTarget: { kind: "t3", threadId: "harbor-screens", label: "Harbor Tickets" },
   });
+  await approveChange(screens, comments.changedAfter);
+  harbor.commit(screenFolder, folderCommits.slice(1));
   await group(screens);
 
   const search = await topic("search", {
@@ -318,12 +331,34 @@ export async function startWorld({
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);
   const worksId = await project("Ferry Works", works.root);
-  await topic("crossing", {
+  const crossing = await topic("crossing", {
     projectId: worksId,
     title: "Show a crossing only to its own crew",
     baseRef: "main",
     worktreePath: works.worktree("own-crossings", worksCommits),
+    agentTarget: { kind: "t3", threadId: "own-crossings", label: "Ferry Works" },
   });
+  await approveChange(crossing, comments.finished);
+
+  const overtimeFolder = works.worktree("night-overtime", overtimeCommits);
+  const overtime = await topic("overtime", {
+    projectId: worksId,
+    title: "Pay more for crossings that end at night",
+    baseRef: "main",
+    worktreePath: overtimeFolder,
+    agentTarget: { kind: "t3", threadId: "ferry-overtime", label: "Ferry Works" },
+  });
+  const first = changesSchema.parse(await call("GET", `${overtime}/changes`));
+  await call("PUT", `${overtime}/changes/reviewed`, {
+    scope: "topic",
+    reviewed: true,
+    files: first.files,
+  });
+  const night = { on: "lines", path: "apps/office/src/overtime.ts", startLine: 7, endLine: 7 };
+  const midnight = await say(overtime, night, comments.midnight);
+  works.commit(overtimeFolder, [overtimeFix]);
+  await call("POST", `${midnight}/reply`, { body: comments.midnightAnswer, done: true });
+  await call("PATCH", midnight, { seen: true });
 
   const maps = repository(join(folder, "paper-maps"));
   maps.commit(maps.root, mapsMain);

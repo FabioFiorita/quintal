@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   commentWaitsToBeSent,
+  hasArrived,
+  isApproval,
   notReceived,
   type AddComment,
   type ChangeComment,
@@ -13,24 +15,38 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { changedFiles } from "../../git/changes.ts";
+import { keepTexts } from "../../git/files.ts";
 import { commitNamed } from "../../git/log.ts";
 import { checkCitations } from "../claims/citations.ts";
 import { claimOf } from "../claims/claims.ts";
 import { mediaOf } from "../evidence/evidence.ts";
 import { topicRange } from "../repository/related.ts";
-import { refreshHead } from "../topics/head.ts";
+import { lastKnownHead, refreshHead } from "../topics/head.ts";
 
 type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
 
 async function withExcerpt(context: DaemonContext, topic: Topic, target: LinesTarget) {
   const { workspace, baseSha } = await topicRange(context, topic);
   const read = target.side === "before" ? { ...workspace, commit: baseSha } : workspace;
+  const cited = { ...target, note: "", excerpt: target.earlier ? "" : target.excerpt };
   const {
     found: [found],
     problems,
-  } = await checkCitations(read, [{ ...target, note: "" }]);
+  } = await checkCitations(read, [cited]);
   if (!found) throw new DaemonError("file_changed", problems[0]);
-  return { ...target, excerpt: found.excerpt };
+  return target.earlier ? target : { ...target, excerpt: found.excerpt };
+}
+
+async function readNow(context: DaemonContext, topic: Topic, target: CommentTarget) {
+  const path = "path" in target ? target.path : undefined;
+  if (path === undefined) return {};
+  const range = await topicRange(context, topic);
+  const files = await changedFiles(range);
+  const file = files.find((one) => one.path === path || one.oldPath === path);
+  if (!file) return {};
+  await keepTexts(range.workspace, [file]);
+  return { fingerprint: file.fingerprint };
 }
 
 async function checkedTarget(context: DaemonContext, topic: Topic, target: CommentTarget) {
@@ -55,27 +71,47 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
   }
 }
 
-export async function addComment(
-  context: DaemonContext,
-  topicId: string,
-  { target, body }: AddComment,
-): Promise<Comment> {
-  const { store, now } = context;
-  const topic = await refreshHead(context, topicId);
+export function standingComments({ store }: Pick<DaemonContext, "store">, topicId: string) {
+  const { headSha } = store.topic(topicId);
+  return store.comments
+    .list(topicId)
+    .filter(
+      (comment) => !isApproval(comment) || comment.approves === headSha || hasArrived(comment),
+    );
+}
+
+export function keepComment(
+  { store, now }: DaemonContext,
+  { id: topicId, headSha }: Topic,
+  { target, body, approves, fingerprint }: AddComment & Pick<Comment, "approves" | "fingerprint">,
+): Comment {
   const at = now();
   const comment: Comment = {
     id: randomUUID().slice(0, 8),
     topicId,
-    target: await checkedTarget(context, topic, target),
-    headSha: topic.headSha,
+    target,
+    headSha,
+    fingerprint,
     messages: [{ by: "person", body, writtenAt: at }],
     done: false,
+    approves,
     createdAt: at,
   };
   store.changeTopic(topicId, () =>
     store.comments.save(topicId, comment.id, Date.parse(at), comment),
   );
   return comment;
+}
+
+export async function addComment(
+  context: DaemonContext,
+  topicId: string,
+  { target, body }: AddComment,
+): Promise<Comment> {
+  const topic = await refreshHead(context, topicId);
+  const checked = await checkedTarget(context, topic, target);
+  const read = await readNow(context, topic, checked);
+  return keepComment(context, topic, { target: checked, body, ...read });
 }
 
 function rewrite(
@@ -112,19 +148,25 @@ const settled = (done: boolean, by: CommentMessage["by"]) => ({
   doneBy: done ? by : undefined,
 });
 
-export function changeComment(
+export async function changeComment(
   context: DaemonContext,
   topicId: string,
   commentId: string,
   { body, done }: ChangeComment,
 ) {
+  const known = context.store.comments.find(topicId, commentId);
+  const read =
+    known && body !== undefined
+      ? await readNow(context, await lastKnownHead(context, topicId), known.target)
+      : {};
   return changeOne(context, topicId, commentId, ({ unseen: _unseen, ...comment }) => {
     if (body === undefined)
       return done === undefined ? comment : { ...comment, ...settled(done, "person") };
     const last = comment.messages.at(-1);
     const kept = last && notReceived(last) ? comment.messages.slice(0, -1) : comment.messages;
     const written = { by: "person" as const, body, writtenAt: context.now() };
-    return { ...comment, ...settled(done ?? false, "person"), messages: [...kept, written] };
+    const messages = [...kept, written];
+    return { ...comment, ...read, ...settled(done ?? false, "person"), messages };
   });
 }
 
@@ -148,8 +190,11 @@ export function replyToComment(
   return changeOne(context, topicId, commentId, answered, { archivedAt: null });
 }
 
-export function commentNews({ store }: DaemonContext, topicId: string): ListedTopic["news"] {
-  const comments = store.comments.list(topicId);
+export function commentNews(
+  { store }: DaemonContext,
+  topicId: string,
+  comments: readonly Comment[],
+): ListedTopic["news"] {
   const waiting = comments.filter(commentWaitsToBeSent);
   const failures = new Set(
     (waiting.length > 0 ? store.deliveries.list(topicId) : [])

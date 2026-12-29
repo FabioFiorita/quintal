@@ -2,6 +2,7 @@ import { type ChangedFile, type Changes, nameOf, type reviewSet } from "@porcela
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { useGroupChanges, useIsGrouping } from "../changes.ts";
+import { useNewGroups } from "../queries.ts";
 import type { FileGroup, FilePart, groupProgress } from "./arrange.ts";
 import { countWords } from "./words.ts";
 
@@ -18,6 +19,20 @@ export function useGrouping(topicId: string) {
     working,
     error,
     failed: !working && Boolean(error ?? data?.problem),
+  };
+}
+
+export function useRegrouping(
+  t: Translate,
+  topicId: string,
+  { baseSha, headSha }: Pick<Changes, "baseSha" | "headSha">,
+) {
+  const { data, error, isFetching, refetch } = useNewGroups(topicId, baseSha, headSha);
+  const failed = !isFetching && Boolean(error ?? data?.problem);
+  return {
+    failed,
+    words: t(failed ? "changes.group.stale" : "changes.group.renewing"),
+    retry: () => void refetch(),
   };
 }
 
@@ -130,15 +145,17 @@ export function describeGroup(
 export type DescribedPart = ReturnType<typeof describeGroup>["parts"][number];
 
 export function fileWords({ t }: Language, file: ChangedFile) {
-  const { path, oldPath, status, moved } = file;
+  const { path, oldPath, status, moved, returned } = file;
   const isSameName = oldPath !== null && nameOf(oldPath) === nameOf(path);
   const proof = moved ? t(moved === "same" ? "moved.file.same" : "moved.file.imports") : "";
   return {
-    status: moved
-      ? proof
-      : status === "modified"
-        ? ""
-        : t(isSameName ? "changes.moved" : `changes.${status}`),
+    status: returned
+      ? t("changes.returned")
+      : moved
+        ? proof
+        : status === "modified"
+          ? ""
+          : t(isSameName ? "changes.moved" : `changes.${status}`),
     from: oldPath === null ? "" : t("moved.from", { path: oldPath }),
     proof: moved ? t(moved === "same" ? "moved.same" : "moved.imports.only") : "",
   };

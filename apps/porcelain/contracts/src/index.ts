@@ -16,6 +16,7 @@ export {
   type SupportKind,
   type Theme,
   surpriseKinds,
+  surprisesShown,
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
@@ -75,18 +76,21 @@ export {
 } from "./evidence/schemas.ts";
 export {
   addCommentSchema,
+  approveSchema,
   changeCommentSchema,
   commentSchema,
   commentTargetSchema,
   replyToCommentSchema,
   reviewTextSchema,
   type AddComment,
+  type Approve,
   type ChangeComment,
   type Comment,
   type CommentMessage,
   type CommentTarget,
   type ReplyToComment,
 } from "./comments/schemas.ts";
+export { hasArrived, isApproval, isApproved } from "./comments/approval.pure.ts";
 export {
   commentWaitsForAgent,
   commentWaitsToBeSent,

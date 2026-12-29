@@ -256,7 +256,15 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [teahouse] }),
-    topic: async () => ({ topic, project: teahouse, explainers, claims, evidence, comments }),
+    topic: async () => ({
+      topic,
+      project: teahouse,
+      explainers,
+      claims,
+      evidence,
+      comments,
+      merged: false,
+    }),
     media: async () => "",
     machine: async () => ({
       id: "sample",
@@ -347,7 +355,11 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
       files:
         scope === "working"
           ? []
-          : files.map(({ file }) => ({ ...file, reviewed: reviewed.has(file.path) })),
+          : files.map(({ file }) => ({
+              ...file,
+              reviewed: reviewed.has(file.path),
+              returned: false,
+            })),
       groups: groups(),
       related,
     }),
@@ -358,9 +370,9 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
         else reviewed.delete(path);
       }
     },
-    fileDiff: async (_topicId, _scope, path) => {
+    fileDiff: async (_topicId, { path }) => {
       const found = files.find(({ file }) => file.path === path)!;
-      return { ...found, tooLarge: false };
+      return { ...found, tooLarge: false, since: null };
     },
     tree: async () => ({ headSha, paths: files.map(({ file }) => file.path) }),
     canPull: async () => ({ waiting: false }),

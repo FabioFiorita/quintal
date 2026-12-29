@@ -1,12 +1,12 @@
 import { placeOfComment, useChanges } from "@porcelain/client";
 import type { CommentTarget } from "@porcelain/contracts";
 import { useRouter } from "expo-router";
-import { useRoomyScreen } from "../../ui/index.ts";
+import { useWideScreen } from "../../ui/index.ts";
 import { type Target, written } from "../topic/place.ts";
 
 export function useShowPlace(topicId: string, over: "proof" | undefined) {
   const router = useRouter();
-  const beside = useRoomyScreen();
+  const beside = useWideScreen();
   const files = useChanges(topicId, "topic").data?.files;
   const targetOf = (target: CommentTarget, comment: string | undefined): Target | undefined => {
     if (target.on === "topic" && target.commit) return { commit: target.commit };

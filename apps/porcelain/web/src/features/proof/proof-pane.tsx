@@ -1,8 +1,14 @@
 import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
-import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
+import {
+  type ChangedFile,
+  type Changes,
+  type Claim,
+  stillStands,
+  type TopicDetail,
+} from "@porcelain/contracts";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
-import { useReview } from "@/features/changes/use-review.ts";
+import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { CheckProblem } from "@/features/claims/check-problem.tsx";
@@ -21,7 +27,7 @@ import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
-import { FileDiff, LayoutChoice } from "./file-diff.tsx";
+import { FileDiff, LayoutChoice, SinceChoice, useSince } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
@@ -170,11 +176,10 @@ function CitedFile({ why, title, path }: { why: string; title: string; path: str
   );
 }
 
-function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) {
+function ChangeProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
-  const [writtenOn, writeOn] = useState<string>();
   const review = useReview();
-  const { query, scope, open: file, openGroup, byChange, left } = review;
+  const { query, open: file, left } = review;
   const { place } = usePlace();
   useEachTime(`${file?.path} ${left}`, review.readNearby);
   if (!query.data) return null;
@@ -182,12 +187,32 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
     if (!place.path) return <Quiet title={t("changes.none")} />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
+  return <OpenFile file={file} detail={detail} changes={query.data} review={review} />;
+}
+
+function OpenFile({
+  file,
+  detail: { claims, comments },
+  changes,
+  review,
+}: {
+  file: ChangedFile;
+  detail: TopicDetail;
+  changes: Changes;
+  review: Review;
+}) {
+  const { t } = useLanguage();
+  const [writtenOn, writeOn] = useState<string>();
+  const { place } = usePlace();
+  const { scope, openGroup, byChange } = review;
   const cited = citedIn(place);
-  const surprise = query.data.related?.surprises?.find(
+  const since = useSince(scope, file.path, cited !== undefined);
+  const isSince = since?.look === "since";
+  const surprise = changes.related?.surprises?.find(
     ({ path, side, line }) =>
       path === file.path && line === place.from && side === (place.side ?? "after"),
   );
-  const group = query.data.groups.find(({ paths }) => paths.includes(file.path));
+  const group = changes.groups.find(({ paths }) => paths.includes(file.path));
   const claim = claims.find(({ id }) => id === group?.claimId);
   const related = byChange && openGroup?.title;
   return (
@@ -208,7 +233,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
         <PathLine path={file.path}>
           {file.moved === "same" ? null : (
             <>
-              <LineCounts {...file} />
+              <LineCounts {...(isSince ? since : file)} />
               <LayoutChoice />
             </>
           )}
@@ -217,6 +242,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
           </IconButton>
         </PathLine>
         <MovedFrom file={file} />
+        {since ? <SinceChoice {...since} /> : null}
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           {file.moved === "same" ? (
             <FileText path={file.path} cited={cited} />
@@ -225,6 +251,7 @@ function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) 
               scope={scope}
               path={file.path}
               cited={cited && surprise ? { ...cited, note: surprise.why, tone: "amber" } : cited}
+              since={isSince ? since.patched : undefined}
             />
           )}
         </div>

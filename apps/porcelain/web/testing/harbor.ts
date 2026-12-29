@@ -529,6 +529,86 @@ export async function crossingPage(person: Person, crossingId: string) {
 }
 `;
 
+const shifts = `export interface Shift {
+  readonly person: string;
+  readonly starts: Date;
+  readonly ends: Date;
+}
+
+const hour = 60 * 60 * 1000;
+
+export const hoursOf = ({ starts, ends }: Shift) =>
+  (ends.getTime() - starts.getTime()) / hour;
+`;
+
+const overtimeBefore = `import { hoursOf, type Shift } from "./shifts.ts";
+
+const usualHours = 8;
+
+export function overtime(shift: Shift) {
+  return Math.max(0, hoursOf(shift) - usualHours);
+}
+
+export function totalFor(person: string, shifts: readonly Shift[]) {
+  let total = 0;
+  for (const shift of shifts) {
+    if (shift.person === person) total += overtime(shift);
+  }
+  return total;
+}
+`;
+
+const overtimeAfter = `import { hoursOf, type Shift } from "./shifts.ts";
+
+const usualHours = 8;
+const nightStarts = 22;
+const nightRate = 1.5;
+
+const isNight = ({ ends }: Shift) => ends.getHours() >= nightStarts;
+
+export function overtime(shift: Shift) {
+  const extra = Math.max(0, hoursOf(shift) - usualHours);
+  return isNight(shift) ? extra * nightRate : extra;
+}
+
+export function totalFor(person: string, shifts: readonly Shift[]) {
+  return shifts
+    .filter((shift) => shift.person === person)
+    .reduce((total, shift) => total + overtime(shift), 0);
+}
+
+export function totals(shifts: readonly Shift[]) {
+  const people = new Set(shifts.map(({ person }) => person));
+  return [...people].map((person) => ({ person, hours: totalFor(person, shifts) }));
+}
+`;
+
+const overtimeFixed = overtimeAfter
+  .replace("const nightStarts = 22;\n", "const nightStarts = 22;\nconst nightEnds = 6;\n")
+  .replace(
+    "const isNight = ({ ends }: Shift) => ends.getHours() >= nightStarts;",
+    "const isNight = ({ ends }: Shift) =>\n  ends.getHours() >= nightStarts || ends.getHours() < nightEnds;",
+  );
+
+export const overtimeCommits: readonly Commit[] = [
+  {
+    message: "Pay more for crossings that end at night",
+    files: {
+      "apps/office/src/overtime.ts": overtimeAfter,
+      "apps/office/src/payslip.ts":
+        'import { totals } from "./overtime.ts";\n\nexport const payslips = totals;\n',
+    },
+  },
+];
+
+export const overtimeFix: Commit = {
+  message: "Count the hours after midnight as night too",
+  files: {
+    "apps/office/src/overtime.ts": overtimeFixed,
+    "apps/office/src/clock.ts": 'export const zone = "Atlantic/Azores";\n',
+  },
+};
+
 export const worksMain: readonly Commit[] = [
   {
     message: "Bring every ferry app into one repository",
@@ -546,6 +626,8 @@ export const worksMain: readonly Commit[] = [
       "packages/access/src/index.ts": 'export { ownsCrossing } from "./owns-crossing.ts";\n',
       ...many("packages/db/src", ["crossings.ts", "people.ts", "index.ts"], screen),
       ...many("packages/ui/src", ["button.ts", "table.ts", "map.ts"], screen),
+      "apps/office/src/shifts.ts": shifts,
+      "apps/office/src/overtime.ts": overtimeBefore,
       "infra/deploy.yml": "steps: []\n",
     },
   },

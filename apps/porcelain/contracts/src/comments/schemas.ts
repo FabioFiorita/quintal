@@ -28,6 +28,12 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
     excerpt: longTextSchema
       .default("")
       .describe("What the lines say. The daemon reads them when it's empty."),
+    earlier: z
+      .literal(true)
+      .optional()
+      .describe(
+        "The excerpt is from the text the person read before, and a later edit removed it. The numbers say where it stood in the file as it is now.",
+      ),
   }),
   z.object({
     on: z.literal("evidence"),
@@ -64,6 +70,10 @@ export const commentSchema = z.object({
   topicId: z.uuid(),
   target: commentTargetSchema,
   headSha: commitShaSchema.describe("The topic's head when the comment was written."),
+  fingerprint: z
+    .string()
+    .optional()
+    .describe("Names the change to its file when the person last wrote here."),
   messages: z.array(commentMessageSchema),
   done: z.boolean(),
   doneBy: z
@@ -74,7 +84,18 @@ export const commentSchema = z.object({
     .boolean()
     .optional()
     .describe("The agent answered, and the person hasn't had the answer on a screen yet."),
+  approves: commitShaSchema
+    .optional()
+    .describe(
+      "The person's yes to the whole change, as it was at this commit. Its first message says so, and the rest is the agent's answer and what follows.",
+    ),
   createdAt: timestampSchema,
+});
+
+export const approveSchema = z.object({
+  headSha: commitShaSchema.describe(
+    "The commit on the person's screen. An approval of any other than the latest is refused as change_moved.",
+  ),
 });
 
 export const addCommentSchema = z.object({
@@ -102,6 +123,7 @@ export const reviewTextSchema = z.object({
 export type CommentTarget = z.infer<typeof commentTargetSchema>;
 export type CommentMessage = z.infer<typeof commentMessageSchema>;
 export type Comment = z.infer<typeof commentSchema>;
+export type Approve = z.infer<typeof approveSchema>;
 export type AddComment = z.infer<typeof addCommentSchema>;
 export type ChangeComment = z.infer<typeof changeCommentSchema>;
 export type ReplyToComment = z.infer<typeof replyToCommentSchema>;

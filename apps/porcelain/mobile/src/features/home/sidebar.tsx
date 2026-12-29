@@ -5,7 +5,7 @@ import { IconPress, Side, Skeleton, View, Words } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
 import { TopicList } from "./topic-list.tsx";
 
-export function Sidebar() {
+export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { t } = useLanguage();
   const router = useRouter();
   const { topicId } = useGlobalSearchParams<{ topicId?: string }>();
@@ -29,7 +29,10 @@ export function Sidebar() {
           <IconPress
             glyph="settings"
             label={t("view.settings")}
-            onPress={() => router.navigate("/settings")}
+            onPress={() => {
+              onOpened();
+              router.navigate("/settings");
+            }}
           />
         </View>
       }
@@ -41,6 +44,7 @@ export function Sidebar() {
           topics={topics}
           open={topicId}
           onOpen={(id) => {
+            onOpened();
             if (router.canDismiss()) router.dismissAll();
             router.navigate({ pathname: "/topics/[topicId]", params: { topicId: id } });
           }}

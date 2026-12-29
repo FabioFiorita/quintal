@@ -136,8 +136,8 @@ export function Progress({
   if (!hasFiles && !chosen && claims.length === 0) return null;
   return (
     <View gap="small" pad="side">
-      <View layout="row" gap="regular">
-        <View fill>
+      <View layout="ends" gap="small">
+        <View>
           {hasFiles ? (
             <>
               <Words face="strong" heading live>
@@ -151,8 +151,10 @@ export function Progress({
             </>
           ) : null}
         </View>
-        <Unfinished topicId={topicId} />
-        <ClaimsPill claims={claims} />
+        <View layout="wrap" gap="small">
+          <Unfinished topicId={topicId} />
+          <ClaimsPill claims={claims} />
+        </View>
       </View>
       {hasFiles ? (
         <Meter value={progress.done} most={progress.total} label={words.progress} />

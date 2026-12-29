@@ -30,6 +30,13 @@ export const [topicQuery, useTopic] = query(
   (client, _signal, topicId) => client.topic(topicId),
 );
 
+export const [, useNewGroups] = query(
+  (topicId: string, baseSha: string, headSha: string) =>
+    ["new groups", topicId, baseSha, headSha] as const,
+  (client, _signal, topicId) => client.groupChanges(topicId, false),
+  never,
+);
+
 export const [, useMedia] = query(
   (topicId: string) => ["media", topicId] as const,
   (client, _signal, topicId) => client.media(topicId),
@@ -43,9 +50,10 @@ export const [changesQuery, useChanges] = query(
 );
 
 export const [fileDiffQuery, useFileDiff] = query(
-  (topicId: string, scope: ChangeScope, path: string) =>
-    [...keys.topic(topicId), "diff", scope, path] as const,
-  (client, signal, topicId, scope, path) => client.fileDiff(topicId, scope, path, signal),
+  (topicId: string, scope: ChangeScope, path: string, comment?: string) =>
+    [...keys.topic(topicId), "diff", scope, path, comment ?? null] as const,
+  (client, signal, topicId, scope, path, comment?) =>
+    client.fileDiff(topicId, { scope, path, comment }, signal),
   always,
 );
 

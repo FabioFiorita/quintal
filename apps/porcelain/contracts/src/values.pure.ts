@@ -14,6 +14,7 @@ export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const mediaSides = ["before", "after"] as const;
 export type MediaSide = (typeof mediaSides)[number];
 export const lineSides = ["before", "after"] as const;
+export const readMoments = ["mark", "comment"] as const;
 export const commentWriters = ["person", "agent"] as const;
 export const fileStatuses = ["added", "modified", "deleted", "renamed", "untracked"] as const;
 export const supportKinds = ["tests", "docs", "agents", "setup", "generated"] as const;
@@ -21,7 +22,8 @@ export type SupportKind = (typeof supportKinds)[number];
 export const moveProofs = ["same", "imports"] as const;
 export type MoveProof = (typeof moveProofs)[number];
 export const changeScopes = ["topic", "working"] as const;
-export const surpriseKinds = ["added", "missing", "removed"] as const;
+export const surpriseKinds = ["wrong", "missing", "added", "removed"] as const;
+export const surprisesShown = 8;
 export const checkers = ["claude", "codex"] as const;
 export const checkerProblems = ["checker_unavailable", "checker_timed_out"] as const;
 export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] as const;
@@ -41,6 +43,7 @@ export const daemonErrorCodes = [
   "binary_file",
   "file_too_large",
   "file_changed",
+  "change_moved",
   "no_worktree",
   "wrong_branch",
   "nothing_to_send",

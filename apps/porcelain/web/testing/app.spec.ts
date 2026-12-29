@@ -7,6 +7,7 @@ import { chromium, type Browser, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
+import { comments } from "./answers.ts";
 import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
@@ -275,6 +276,47 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
   await thread.getByText("T3 Code got it.").waitFor();
 });
 
+test("approving says what is unread, sends what waits with it, and tries again when it fails", async () => {
+  const { page } = await openPage("/start/comments");
+  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.token}` };
+  const unsent = { target: { on: "topic" }, body: comments.fails };
+  await page.request.post(`${topic}/comments`, { headers, data: unsent });
+  await page.getByRole("button", { name: "Comment on the whole change" }).click();
+  await page.getByRole("textbox").fill("One more thing");
+  const bar = page.getByRole("region", { name: "Approve change" });
+  await bar.getByRole("button", { name: "Approve change" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText(/files left to review$/).waitFor();
+  await dialog.getByText("1 comment you haven't sent").waitFor();
+  await dialog.getByText("One more thing").waitFor();
+  await dialog.getByRole("button", { name: "Approve change" }).click();
+  await dialog.waitFor({ state: "detached" });
+  await bar.getByText("Approval not delivered").waitFor();
+  await bar.getByText("T3 Code didn't get this.").waitFor();
+  await bar.getByRole("button", { name: "Try again" }).click();
+  await bar.getByText("Approved", { exact: false }).getByText("Commit").waitFor();
+  await bar.getByText("T3 Code got it.").waitFor();
+  expect(await bar.getByRole("button", { name: "Approve change" }).count()).toBe(0);
+});
+
+test("commits after an approval ask for a new one, and an older page can't give it", async () => {
+  const { page } = await openPage("/start/approved_earlier");
+  const bar = page.getByRole("region", { name: "Approve change" });
+  await bar.getByText("New commits since you approved").waitFor();
+  await bar.getByText(comments.changedAfter).waitFor();
+  await page.route("**/approval", (route) => route.abort(), { times: 1 });
+  await bar.getByRole("button", { name: "Approve change again" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Approve change" }).click();
+  await dialog.getByText("That didn't work.").waitFor();
+  await bar.getByText("New commits since you approved").waitFor();
+  await dialog.getByRole("button", { name: "Try again" }).click();
+  await bar.getByText("T3 Code got it.").waitFor();
+  const older = page.getByRole("region", { name: "About the whole change" });
+  await older.getByText(comments.changedAfter).waitFor();
+});
+
 test("an answer in another review shows in the sidebar until somebody sees it", async () => {
   const { page, context } = await openPage("/start/settled");
   const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
@@ -345,7 +387,8 @@ test("Pull shows only while origin has a newer commit", async () => {
   const pull = page.getByRole("button", { name: "Pull", exact: true });
   await pull.click();
   await pull.waitFor({ state: "detached" });
-  await page.getByText("There are new commits since these groups were made.").waitFor();
+  await page.getByRole("button", { name: /^1 supporting file/ }).waitFor();
+  await page.getByText(/^Grouped by/).waitFor();
 });
 
 test("Find a file also finds what the change doesn't touch, and opens it beside the review", async () => {
@@ -602,4 +645,31 @@ test("the command that prints the link copies with one press", async () => {
   await page.getByRole("button", { name: "Copy" }).click();
   await page.getByRole("button", { name: "Copied" }).waitFor();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(linkCommand);
+});
+
+test("a file that changed again opens on the fix, and a comment lands on its line in both views", async () => {
+  const { page } = await openPage("/start/changed_again");
+  const proof = proofOf(page);
+  const whole = proof.getByRole("button", { name: "Whole change" });
+  const extra = proof.getByText("return isNight(shift) ? extra * nightRate : extra;");
+  await page.getByRole("button", { name: /^overtime\.ts .*Changed again/ }).waitFor();
+  await proof.getByText("const nightEnds = 6;").waitFor();
+  expect(await extra.count()).toBe(0);
+  await page.getByRole("button", { name: "1 answer" }).click();
+  await proof.getByText("It counts as night now, until 6 in the morning.").waitFor();
+  await proof.getByRole("button", { name: "Since your comment", pressed: true }).waitFor();
+  expect(await extra.count()).toBe(0);
+
+  await proof.getByRole("button", { name: "Comment on line 7", exact: true }).last().click();
+  await proof.getByText("Removed line 7").waitFor();
+  await proof.getByRole("textbox").fill("Keep this on one line.");
+  await proof.getByRole("button", { name: "Send", exact: true }).click();
+  const thread = proof.getByRole("region", { name: "Comment: Keep this on one line." });
+  await thread.getByText("T3 Code got it.").waitFor();
+  await whole.click();
+  await extra.waitFor();
+  await thread.getByText("You commented on these lines of an earlier version:").waitFor();
+  await page.getByRole("button", { name: /^clock\.ts/ }).click();
+  await proof.getByText("Atlantic/Azores").waitFor();
+  expect(await whole.count()).toBe(0);
 });

@@ -1,7 +1,7 @@
 export * from "@quintal/ui/mobile";
 export { Badge } from "./badge.tsx";
 export { Bar } from "./bar.tsx";
-export { Beside, BesideProof } from "./beside.tsx";
+export { Beside, BesideProof, useSideFits } from "./beside.tsx";
 export { Capped } from "./capped.tsx";
 export { Card } from "./card.tsx";
 export { Chip, ChipRow } from "./chip.tsx";

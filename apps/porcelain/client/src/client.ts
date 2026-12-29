@@ -20,6 +20,7 @@ import {
   topicsSchema,
   treeSchema,
   type AddComment,
+  type Approve,
   type ChangeComment,
   type ChangeScope,
   type Decide,
@@ -96,6 +97,8 @@ export function createPorcelainClient({
       empty(await comment.$delete({ param: { topicId, commentId } })),
     send: async (topicId: string, json: SendToAgent) =>
       read(await topic.send.$post({ ...at(topicId), json }), deliverySchema),
+    approve: async (topicId: string, json: Approve) =>
+      read(await topic.approval.$put({ ...at(topicId), json }), commentSchema),
     deliveries: async (topicId: string) =>
       read(await topic.deliveries.$get(at(topicId)), deliveriesSchema),
     changes: async (topicId: string, scope: ChangeScope) =>
@@ -104,10 +107,14 @@ export function createPorcelainClient({
       empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
     groupChanges: async (topicId: string, again: boolean) =>
       read(await topic.changes.groups.$post({ ...at(topicId), json: { again } }), groupingSchema),
-    fileDiff: async (topicId: string, scope: ChangeScope, path: string, signal?: AbortSignal) =>
+    fileDiff: async (
+      topicId: string,
+      { scope, path, comment }: { scope: ChangeScope; path: string; comment?: string | undefined },
+      signal?: AbortSignal,
+    ) =>
       read(
         await topic.changes.file.$get(
-          { ...at(topicId), query: { scope, path } },
+          { ...at(topicId), query: { scope, path, comment } },
           { init: signal ? { signal } : {} },
         ),
         fileDiffSchema,

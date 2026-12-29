@@ -4,7 +4,7 @@ import type { PorcelainClient } from "./client.ts";
 import { usePorcelainClient } from "./product.ts";
 import { changesQuery, fileDiffQuery, topicQuery } from "./queries.ts";
 import { firstDrawn, type Order, type ShownFiles } from "./review/arrange.ts";
-import { codeOf, patchedFile } from "./review/diff.ts";
+import { codeOf, patchedFile, patchedSince } from "./review/diff.ts";
 import { tokensQuery } from "./review/use-tokens.ts";
 
 interface Place {
@@ -20,7 +20,7 @@ const nothing = () => undefined;
 async function readDiff({ queries, client, topicId, scope }: Place, path: string) {
   const query = fileDiffQuery(client, topicId, scope, path);
   const diff = await queries.query({ ...query, ...justRead }).catch(nothing);
-  const shown = diff && patchedFile(path, diff);
+  const shown = diff && (patchedSince(path, diff) ?? patchedFile(path, diff));
   if (!shown || !("patched" in shown)) return;
   for (const code of Object.values(codeOf(shown.patched))) {
     void queries.query(tokensQuery(path, code)).catch(nothing);
