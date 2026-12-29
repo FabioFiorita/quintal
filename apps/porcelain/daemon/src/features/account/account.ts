@@ -138,7 +138,7 @@ export function createAccount({
       if (link) throw new DaemonError("already_linked", link.email);
       await tunnels.requireInstalled();
       const { code, secret, expiresAt } = await connectTo(origin).startLink(machine.name);
-      waiting = { approveAt: `${origin}/link#code=${code}`, expiresAt };
+      waiting = { approveAt: `${origin}/link/${code}`, expiresAt };
       collect(secret, expiresAt);
       return state();
     },

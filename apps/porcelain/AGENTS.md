@@ -19,15 +19,21 @@ the code and its history. Every Git action except Pull is for the person's own a
 - **A [visit](server/src/features/visits/store.ts) is one browser on one computer.** It belongs to the sign-in that
   opened it, so signing out, a new password, deleting the account or removing the computer ends it. Removing a computer
   closes it before it asks Cloudflare to delete the tunnel, so a failure there never leaves it open.
-- **Reviews stay on the computer.** Nothing copies one anywhere. An account will reach them through a tunnel later, never
-  by keeping them on the server. Checking a claim, grouping changes and asking run the person's own Claude Code or Codex,
-  which sends what it reads to its own service, and Settings says so.
+- **Reviews stay on the computer.** Nothing copies one anywhere. Checking a claim, grouping changes and asking run the
+  person's own Claude Code or Codex, which sends what it reads to its own service, and Settings says so.
+- **`porcelain link` opens the computer to its owner's signed-in browsers**, through a
+  [tunnel the daemon runs](daemon/src/features/account/account.ts) with `cloudflared`. What comes through it meets the
+  [door](daemon/src/features/door/routes.ts), a separate listener that checks every request itself and passes on only
+  the routes on its list. [ACCESS.md](ACCESS.md) says how someone could get in and which test covers each way. Read it
+  before you add a route or touch the door.
+- **A video never goes through the tunnel.** The door refuses audio and video, and the app says that it stays on its
+  computer.
 - **A project appears with its repository's first review.** `topic upsert` finds the project by its Git folder, from any
   worktree, or [makes it](daemon/src/features/projects/projects.ts), named after the repository's folder. Nobody sets one
   up.
 - There are no subscriptions and no analytics.
-- **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough. Build it, then
-  start the daemon on the machine's own Tailscale address:
+- **The [web app](web/src/app.tsx) is served by the daemon**, so one address on Tailscale is enough, without an account.
+  Build it, then start the daemon on the machine's own Tailscale address:
 
   ```sh
   pnpm --filter @porcelain/web build
@@ -149,6 +155,10 @@ the code and its history. Every Git action except Pull is for the person's own a
 - The first Porcelain still runs from `~/.porcelain`. Never read or write there. This one keeps its data in
   `~/.porcelain-v2` and answers on port 4920; `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT` change both. Give each
   test run its own.
+- `cloudflared` reads `~/.cloudflared/config.yml` unless it is given another file, so the daemon always writes its own.
+  Its output can hold the addresses people open, so nothing keeps it.
+- A computer's name reaches DNS some seconds after its link. A browser that asks earlier remembers for half an hour that
+  the name doesn't exist, so the [list](server/src/features/computers/store.ts) shows it online only after that.
 - This repository is public, and Porcelain reviews private code. Fixtures, starting points, screenshots and
   recordings use made-up projects, never a real repository's name, path, pull request or text.
 - The token opens every file in every project, so it never goes in a query string or a log.
