@@ -22,10 +22,6 @@
       // voice.ts finds the pauses in a narration with the machine's own ffmpeg.
       "ignoreBinaries": ["ffmpeg"],
     },
-    "apps/porcelain/daemon": {
-      // box.ts runs the machine's own bubblewrap.
-      "ignoreBinaries": ["bwrap"],
-    },
     "apps/*/{client,contracts}": {
       "includeEntryExports": true,
     },
@@ -51,7 +47,7 @@
       "ignoreIssues": { "src/development.ts": ["exports"] },
     },
     "apps/*/web": {
-      // The verify skills import features.ts by path, and Porcelain's sample explainer is a page on its own.
+      // The verify skills import features.ts by path, and the explainer in Porcelain's tests is a page on its own.
       "entry": ["features.ts", "testing/explainer/*.{css,js}"],
     },
     "apps/*/site": {

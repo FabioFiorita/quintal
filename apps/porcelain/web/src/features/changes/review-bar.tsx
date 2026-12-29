@@ -1,6 +1,6 @@
 import { useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
-import { useTwoPanes } from "@/features/topic/panes.ts";
+import { useWide } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "@/ui/icons.ts";
@@ -11,7 +11,7 @@ import type { Review } from "./use-review.ts";
 export function ReviewBar({ review }: { review: Review }) {
   const { t } = useLanguage();
   const counts = useCounts();
-  const beside = useTwoPanes();
+  const beside = useWide();
   const { open, left, words, problem, previous, next, toggle, finishGroup } = review;
   if (!open) return null;
   const { reviewed } = open;

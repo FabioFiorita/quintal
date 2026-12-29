@@ -10,7 +10,7 @@ import {
 } from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
 import { useUnfolded } from "@/features/topic/kept-place.ts";
-import { useTwoPanes } from "@/features/topic/panes.ts";
+import { useWide } from "@/features/topic/panes.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { keptIn, useKept } from "@/ui/hooks/use-kept.ts";
@@ -28,7 +28,7 @@ const nothing = { claims: [], evidence: [], explainers: [] };
 
 export function useReview() {
   const { topicId, place, show, pick, closeProof } = usePlace();
-  const wide = useTwoPanes();
+  const wide = useWide();
   const scope = place.scope ?? "topic";
   const [order, setOrder] = useKept(kept.order, orders);
   const [shown, setShown] = useKept(kept.shown, shownFiles);

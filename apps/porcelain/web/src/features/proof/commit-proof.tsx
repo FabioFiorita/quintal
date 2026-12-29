@@ -2,7 +2,6 @@ import { useCommit, useComments } from "@porcelain/client";
 import type { CommitDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
-import { sampleTopicId } from "@porcelain/client/sample";
 import { useDates } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
 import { usePlace } from "@/features/topic/place.ts";
@@ -26,9 +25,7 @@ export function CommitProof({ sha }: { sha: string }) {
               onPath={(path) => show({ ...place, path })}
             />
           </div>
-          {topicId === sampleTopicId ? null : (
-            <OnCommit key={detail.commit.sha} sha={detail.commit.sha} />
-          )}
+          <OnCommit key={detail.commit.sha} sha={detail.commit.sha} />
         </div>
       )}
     </Loaded>

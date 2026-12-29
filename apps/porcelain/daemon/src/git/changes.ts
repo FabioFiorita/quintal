@@ -3,14 +3,12 @@ import {
   type ChangedFile,
   type FileChange,
   type FileDiff,
-  type MoveProof,
   type ReviewedRange,
 } from "@porcelain/contracts";
 import { filesIn } from "@porcelain/contracts/rules";
 import { DaemonError } from "../errors.ts";
 import { bytesAt, bytesIn, fingerprintOnDisk, isBinary, textNamedBy, textStored } from "./files.ts";
 import { git, nulSeparated } from "./git.ts";
-import { onlyImportsMoved, wholeFiles } from "./moves.ts";
 import { checkedPath } from "./paths.ts";
 import { supportKind } from "./supporting.ts";
 import { mergeBase, resolveRef, type Workspace } from "./workspace.ts";
@@ -35,17 +33,13 @@ const statusOf: Record<string, FileChange["status"]> = {
 interface Blobs {
   before: string;
   after: string;
-  plain: boolean;
 }
 
 function parseStatuses(output: string) {
   const fields = nulSeparated(output);
   const files: (Pick<FileChange, "path" | "oldPath" | "status"> & Blobs)[] = [];
   while (fields.length > 0) {
-    const [letters = "", after = "", before = "", mode, modeBefore] = fields
-      .shift()!
-      .split(" ")
-      .toReversed();
+    const [letters = "", after = "", before = ""] = fields.shift()!.split(" ").toReversed();
     const letter = letters.charAt(0);
     const first = fields.shift() ?? "";
     const moved = letter === "R" || letter === "C";
@@ -56,7 +50,6 @@ function parseStatuses(output: string) {
       status: statusOf[letter] ?? "modified",
       before,
       after,
-      plain: mode !== undefined && modeBefore === `:${mode}` && mode.startsWith("100"),
     });
   }
   return files;
@@ -90,19 +83,8 @@ export function joinChanges(statuses: string, counts: string): FileChange[] {
   }));
 }
 
-const unstored: Blobs = { before: "0".repeat(40), after: "0".repeat(40), plain: false };
+const unstored: Blobs = { before: "0".repeat(40), after: "0".repeat(40) };
 const notStored = /^0+$/;
-
-async function onlyImportsIn(range: ChangeRange, files: ReturnType<typeof parseStatuses>) {
-  const edited = files.some(
-    ({ status, before, after, plain }) => status === "renamed" && plain && before !== after,
-  );
-  if (!edited) return new Map<string, MoveProof>();
-  const only = ["--diff-filter=R", wholeFiles, ...diffOptions];
-  const args = ["diff", ...only, ...endsOf(range), "--"];
-  const patch = await git(range.workspace.root, args).catch(() => "");
-  return onlyImportsMoved(patch, files);
-}
 
 async function untrackedFiles(workspace: Workspace, only?: string): Promise<FileChange[]> {
   if (workspace.commit !== null) return [];
@@ -190,26 +172,20 @@ export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
     summaryOf(range, "--numstat"),
     untrackedFiles(range.workspace),
   ]);
-  const listed = parseStatuses(raw);
-  const onlyImports = await onlyImportsIn(range, listed);
-  const blobs = new Map(listed.map((file) => [file.path, file]));
+  const blobs = new Map(parseStatuses(raw).map((file) => [file.path, file]));
   const files = await Promise.all(
     [...joinChanges(raw, counts), ...untracked].map(async (file) => {
-      const { path, status } = file;
+      const { path } = file;
       const found = blobs.get(path) ?? unstored;
-      const { before, plain } = found;
       const now = await blobNow(range, path, found);
       const kind = supportKind(path);
-      const isSame = status === "renamed" && plain && before === now;
-      const moved = isSame ? "same" : (plain && onlyImports.get(path)) || null;
       return {
         ...file,
         reviewed: false,
         returned: false,
-        moved,
         supportKind: kind,
         supporting: kind !== null,
-        fingerprint: fingerprintOf(before, now),
+        fingerprint: fingerprintOf(found.before, now),
       };
     }),
   );

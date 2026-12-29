@@ -76,7 +76,7 @@ export const startingPoints = {
   topic_moves: {
     group: review,
     label: "Moves and real changes",
-    look: "A move of nine screens. What to read is open, two repeated edits have a row each, and 8 files that Git proves unchanged have their own.",
+    look: "A move of nine screens. What to read is open, and two repeated edits have a row each. A moved file says Moved, and opens with where it came from.",
     open: async ({ topic }) => topic("screens"),
   },
   topic_find_file: {

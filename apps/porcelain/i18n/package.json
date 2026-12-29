@@ -4,9 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./legal": "./src/legal.ts",
-    "./site": "./src/site.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -15,7 +13,6 @@
   "dependencies": {
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
-    "@quintal/landing": "workspace:*",
     "@quintal/ui": "workspace:*",
     "i18next": "catalog:"
   },

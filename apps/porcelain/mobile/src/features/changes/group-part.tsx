@@ -50,11 +50,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
           {number ? <Text variant="quiet">{number}</Text> : null}
           {note ? <Text variant="quiet">{note}</Text> : null}
         </View>
-        {part.kind === "moved" ? (
-          <Icon name="shield" size={18} tone="celadon" />
-        ) : (
-          <LineCounts additions={part.additions} deletions={part.deletions} />
-        )}
+        <LineCounts additions={part.additions} deletions={part.deletions} />
       </Pressable>
       <Checkbox
         checked={reviewed}

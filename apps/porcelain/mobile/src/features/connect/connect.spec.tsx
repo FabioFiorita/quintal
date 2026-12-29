@@ -1,16 +1,15 @@
-import { createSampleClient } from "@porcelain/client/sample";
-import { translator } from "@porcelain/i18n";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
 import { connection } from "../../kept.ts";
+import { createSampleClient } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
 const address = "http://teahouse.local:4900";
 
 function startMachine(token: string) {
-  const sample = createSampleClient(translator("en"), address);
+  const sample = createSampleClient(address);
   vi.stubGlobal("fetch", async (url: string, { headers }: RequestInit) =>
     url === `${address}/api/machine` &&
     new Headers(headers).get("authorization") === `Bearer ${token}`

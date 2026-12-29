@@ -7,7 +7,6 @@ import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
-import { sampleTopicId } from "@porcelain/client/sample";
 import { keepListTop } from "@/features/topic/kept-place.ts";
 import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
@@ -77,9 +76,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         </div>
       </div>
       <ClaimsBar detail={detail} desk={desk} />
-      {detail.topic.id === sampleTopicId ? null : (
-        <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
-      )}
+      <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
     </div>
   );
 }

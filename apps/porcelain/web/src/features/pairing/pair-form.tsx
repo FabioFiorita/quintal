@@ -4,7 +4,6 @@ import { useForm } from "@tanstack/react-form";
 import { keepToken, usesCookie } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
 import { Failure } from "@/features/loaded.tsx";
-import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { TextField } from "@/ui/fields.tsx";
@@ -18,14 +17,12 @@ export const PairForm = ({ linkRefused }: { linkRefused: boolean }) =>
 function BrowserPairForm({ linkRefused }: { linkRefused: boolean }) {
   const { t } = useLanguage();
   const connect = useConnect();
-  const [, setIntroduced] = useIntroduced();
   const form = useForm({
     defaultValues: { token: "" },
     onSubmit: ({ value }) => {
       const { token } = readLink(value.token);
       connect.mutate(token, {
         onSuccess: () => {
-          setIntroduced("yes");
           if (usesCookie) return;
           keepToken(token);
           window.location.reload();

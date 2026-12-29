@@ -3,8 +3,8 @@ import {
   citedAt,
   commentsOnFile,
   fileWords,
-  noteOnLine,
   stepsAround,
+  surpriseAt,
   useSince,
 } from "@porcelain/client";
 import {
@@ -31,7 +31,7 @@ import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useEachTime } from "@/ui/hooks/use-each-time.ts";
-import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon, ChevronRightIcon, MessageIcon } from "@/ui/icons.ts";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
@@ -212,7 +212,7 @@ function OpenFile({
   const [writtenOn, writeOn] = useState<string>();
   const { topicId, place } = usePlace();
   const { scope, openGroup, byChange } = review;
-  const cited = citedAt(place, noteOnLine(t, changes, { ...place, path: file.path }));
+  const cited = citedAt(place, surpriseAt(changes, { ...place, path: file.path })?.why);
   const since = useSince(
     { topicId, scope, path: file.path, comment: place.comment },
     cited !== undefined,
@@ -257,16 +257,12 @@ function OpenFile({
           }
           className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
         >
-          {file.moved === "same" ? (
-            <FileText path={file.path} cited={cited} />
-          ) : (
-            <FileDiff
-              scope={scope}
-              path={file.path}
-              cited={cited}
-              since={isSince ? since.patched : undefined}
-            />
-          )}
+          <FileDiff
+            scope={scope}
+            path={file.path}
+            cited={cited}
+            since={isSince ? since.patched : undefined}
+          />
         </div>
         <ProofDiscussion
           comments={commentsOnFile(comments, file.path)}
@@ -283,17 +279,11 @@ function OpenFile({
 }
 
 function MovedFrom({ file }: { file: ChangedFile }) {
-  const { from, proof } = fileWords(useLanguage(), file);
+  const { from } = fileWords(useLanguage(), file);
   if (!from) return null;
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-0.5 border-b bg-sunk px-4 py-1.5 text-xs text-muted-foreground">
-      <p className="min-w-0 break-all">{from}</p>
-      {proof ? (
-        <p className="flex items-center gap-1.5 text-celadon-ink">
-          <ShieldCheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          {proof}
-        </p>
-      ) : null}
-    </div>
+    <p className="shrink-0 border-b bg-sunk px-4 py-1.5 text-xs break-all text-muted-foreground">
+      {from}
+    </p>
   );
 }

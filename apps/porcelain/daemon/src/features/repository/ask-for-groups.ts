@@ -49,7 +49,7 @@ async function promptFor(
   edits: readonly Edit[],
   evidence: readonly Evidence[],
 ) {
-  const code = edits.filter(({ support, moved }) => support === null && !moved);
+  const code = edits.filter(({ support }) => support === null);
   const isSmall = code.reduce((sum, { paths }) => sum + paths.length, 0) <= smallChange;
   const commits = await commitLog(workspace.root, `${baseSha}..${headSha}`, commitsShown);
   return `Group the files of one code change by what the change does, so a person can review it one idea at a time. You can only read.
@@ -59,7 +59,7 @@ ${topic.summary.slice(0, 2000)}
 Its latest commits:
 ${commits.map(({ subject, body }) => `- ${subject.slice(0, 200)} ${spaced(body).slice(0, 300)}`).join("\n") || "none"}
 
-Every changed file is in the list below, with a number, its added and removed lines and some of them. A number can stand for many files that Git shows with the same edit. A mark such as [tests] or [setup] is a guess from the file's name. [same code] is a fact: Git proved that the file only moved.
+Every changed file is in the list below, with a number, its added and removed lines and some of them. A number can stand for many files that Git shows with the same edit. A mark such as [tests] or [setup] is a guess from the file's name.
 
 The person has little time, so only what they have to read stays open. Supporting files are folded under the group they back, and you decide which ones those are for this change:
 - Tests always are, with their fixtures, mocks and helpers, and also when they were deleted or got shorter.
@@ -90,7 +90,7 @@ Each section has a title, a summary of at most 160 characters that can be empty,
 - A fix or a change in behavior, such as "Keep the cart when the session ends". The files that make it happen go in core, and the ones that only follow from it are supporting. Give each one its own section, before the others, and never mix it with moved or renamed code.
 - One edit repeated in many files, such as "Swap the payment client" or "Import from the new folders". Its files go in repeats, and core stays empty. The title says what the edit is, so a person knows what to expect in each file. Two different edits are two sections, even when both are small.
 
-A file whose change you can't describe with a title goes in core, never in repeats. A [same code] number goes in the repeats of the group it belongs to. The app lists those files apart, so never write a section or a summary about them alone.
+A file whose change you can't describe with a title goes in core, never in repeats.
 
 Form the groups from the files that aren't supporting, then give each supporting file to the group it backs. Only the ones that back no group, such as a cleanup of old tests, get a group of their own, at the end and with everything else empty. Write core, repeats and supporting as numbers and ranges, such as "3, 8-41". Every number from the list of files goes in exactly one place, so a file in a section isn't in its group's core or repeats too. Write in the language of the change's title.`;
 }

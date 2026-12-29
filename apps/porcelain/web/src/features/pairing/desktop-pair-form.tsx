@@ -4,7 +4,6 @@ import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useIntroduced } from "@/features/sample/introduced.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { TextField } from "@/ui/fields.tsx";
@@ -21,7 +20,6 @@ const problems = {
 export function DesktopPairForm({ desktop }: { desktop: DesktopBridge }) {
   const { t } = useLanguage();
   const queries = useQueryClient();
-  const [, setIntroduced] = useIntroduced();
   const [asksWhere, setAsksWhere] = useState(false);
   const [answer, setAnswer] = useState<ConnectAnswer>();
   const form = useForm({
@@ -34,7 +32,6 @@ export function DesktopPairForm({ desktop }: { desktop: DesktopBridge }) {
       if (next === "unreachable") return;
       formApi.setFieldValue("pasted", "");
       if (next === "refused") return;
-      setIntroduced("yes");
       await queries.resetQueries();
     },
   });

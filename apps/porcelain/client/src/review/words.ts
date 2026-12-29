@@ -27,11 +27,6 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     check: counted("claims.check"),
     marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
       counted(`mark.${kind}`)(number),
-    unnoticedBreaks: (number: number, total: number) =>
-      total === 1
-        ? t("breaks.unnoticed.one")
-        : t("breaks.unnoticed.many", { number: format(number), total: format(total) }),
-    noticedBreaks: counted("breaks.noticed"),
     comments: (kind: "asked" | "answered" | "new" | "unsent" | "open", number: number) =>
       counted(`count.comments.${kind}`)(number),
     claimsWithoutAnswer: counted("approve.claims"),
@@ -51,7 +46,6 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     returned: counted("count.returned"),
     removedTests: counted("count.removedTests"),
     supporting: counted("count.supporting"),
-    moved: counted("count.moved"),
     others: (number: number) => t("changes.group.others", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
     decisions: counted("count.decisions"),

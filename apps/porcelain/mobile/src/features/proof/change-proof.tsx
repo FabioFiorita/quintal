@@ -10,17 +10,7 @@ import {
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
-import {
-  Bar,
-  Button,
-  Capped,
-  Even,
-  Icon,
-  IconButton,
-  StatusText,
-  Strip,
-  Text,
-} from "../../ui/index.ts";
+import { Bar, Button, Capped, Even, IconButton, Strip, Text } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
@@ -30,7 +20,6 @@ import { Failure, Loaded, NothingHere } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";
 import { Banner, PathLine } from "./banner.tsx";
 import { FileDiff } from "./file-diff.tsx";
-import { FileText } from "./file-text.tsx";
 import { SinceChoice } from "./since-choice.tsx";
 
 export function ChangeProof({
@@ -76,7 +65,7 @@ export function ChangeProof({
               />
             )}
             <PathLine path={path}>
-              {file.moved === "same" ? null : <LineCounts {...(isSince ? since : file)} />}
+              <LineCounts {...(isSince ? since : file)} />
               <IconButton
                 icon="comment"
                 label={t("comment.onFile")}
@@ -98,17 +87,13 @@ export function ChangeProof({
               </Capped>
             ) : null}
             <View className="flex-1">
-              {file.moved === "same" ? (
-                <FileText topicId={topicId} path={path} cited={cited} />
-              ) : (
-                <FileDiff
-                  topicId={topicId}
-                  scope={scope}
-                  path={path}
-                  cited={cited}
-                  since={isSince ? since.patched : undefined}
-                />
-              )}
+              <FileDiff
+                topicId={topicId}
+                scope={scope}
+                path={path}
+                cited={cited}
+                since={isSince ? since.patched : undefined}
+              />
             </View>
             <OrLinesBar>
               <ReviewBar review={review} file={file} group={shown} />
@@ -121,13 +106,11 @@ export function ChangeProof({
 }
 
 function MovedFrom({ file }: { file: ChangedFile }) {
-  const { from, proof } = fileWords(useLanguage(), file);
+  const { from } = fileWords(useLanguage(), file);
   if (!from) return null;
   return (
     <Strip>
-      {proof ? <Icon name="shield" tone="celadon" size={18} /> : null}
       <View className="flex-1">
-        {proof ? <StatusText tone="celadon">{proof}</StatusText> : null}
         <Text variant="quiet">{from}</Text>
       </View>
     </Strip>

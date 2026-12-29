@@ -22,15 +22,7 @@ interface Named {
 
 export interface FilePart {
   readonly key: string;
-  readonly kind:
-    | "first"
-    | "rest"
-    | "section"
-    | "similar"
-    | "others"
-    | "moved"
-    | "supporting"
-    | "reviewed";
+  readonly kind: "first" | "rest" | "section" | "similar" | "others" | "supporting" | "reviewed";
   readonly named?: Named;
   readonly inside?: SupportKind | null;
   readonly divides?: boolean;
@@ -160,8 +152,7 @@ export function arrange(
         })),
       ];
     };
-    const toRead = (some: Files) =>
-      some.filter((file) => stays(file) && !file.supporting && !file.moved);
+    const toRead = (some: Files) => some.filter((file) => stays(file) && !file.supporting);
     const sectionParts = (section: Section, index: number) => {
       const [read, alike] = [toRead(section.core), toRead(section.repeats)];
       const all = [...read, ...alike];
@@ -185,7 +176,6 @@ export function arrange(
       const folds = others.length > few;
       const leads =
         first.length > 0 && (folds || filled(named.flatMap(({ parts }) => parts)).length > 0);
-      const moved = files.filter((file) => file.moved && !file.supporting);
       const toOpen = filled([
         part(leads ? "first" : "rest", folds ? first : [...first, ...others], false),
         ...partsThat(true),
@@ -193,7 +183,6 @@ export function arrange(
       const rows = filled([
         ...partsThat(false),
         part(sections.length > 0 ? "others" : "similar", folds ? others : [], true),
-        part("moved", moved, true),
         ...supportParts(),
       ]);
       const divides = toOpen.some(({ kind }) => kind === "section");

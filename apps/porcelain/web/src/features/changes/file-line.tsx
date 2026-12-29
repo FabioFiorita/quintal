@@ -23,7 +23,7 @@ export function FileLine({
 }) {
   const language = useLanguage();
   const { t } = language;
-  const { path, reviewed, moved } = file;
+  const { path, reviewed } = file;
   const { status, from } = fileWords(language, file);
   return (
     <div className="relative flex h-full items-center">
@@ -44,14 +44,8 @@ export function FileLine({
           {nameOf(path)}
         </span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{folder}</span>
-        {status ? (
-          <span
-            className={`shrink-0 text-xs ${moved ? "text-celadon-ink" : "text-muted-foreground"}`}
-          >
-            {status}
-          </span>
-        ) : null}
-        {moved === "same" ? null : <LineCounts {...file} />}
+        {status ? <span className="shrink-0 text-xs text-muted-foreground">{status}</span> : null}
+        <LineCounts {...file} />
       </Row>
     </div>
   );

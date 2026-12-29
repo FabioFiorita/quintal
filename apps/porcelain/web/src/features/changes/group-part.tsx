@@ -3,7 +3,7 @@ import { type ChangedFile, folderOf } from "@porcelain/contracts";
 import { LineCounts } from "@/features/proof/banner.tsx";
 import { useLanguage } from "@/language.tsx";
 import { CheckMark } from "@/ui/check-mark.tsx";
-import { ChevronRightIcon, ShieldCheckIcon } from "@/ui/icons.ts";
+import { ChevronRightIcon } from "@/ui/icons.ts";
 import { reveal } from "@/ui/reveal.ts";
 import { Row } from "@/ui/row.tsx";
 import { FileLine } from "./file-line.tsx";
@@ -68,13 +68,9 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
           {number ? (
             <span className="text-xs text-muted-foreground tabular-nums">{number}</span>
           ) : null}
-          {part.kind === "moved" ? (
-            <ShieldCheckIcon aria-hidden="true" className="size-4 text-celadon-ink" />
-          ) : (
-            <span className={number ? "max-wide:hidden" : undefined}>
-              <LineCounts additions={part.additions} deletions={part.deletions} />
-            </span>
-          )}
+          <span className={number ? "max-wide:hidden" : undefined}>
+            <LineCounts additions={part.additions} deletions={part.deletions} />
+          </span>
         </span>
       </Row>
     </div>

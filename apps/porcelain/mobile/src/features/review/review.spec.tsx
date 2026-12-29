@@ -1,10 +1,10 @@
-import { falseClaimId } from "@porcelain/client/sample";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import CommentRoute from "../../app/topics/[topicId]/comment.tsx";
 import ReviewRoute from "../../app/topics/[topicId]/index.tsx";
 import ProofRoute from "../../app/topics/[topicId]/proof.tsx";
+import { falseClaimId } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();

@@ -3,13 +3,6 @@
   "private": true,
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
-  "exports": {
-    "./copy-button": "./src/ui/copy-button.tsx",
-    "./link-command": "./src/features/pairing/link-command.ts",
-    "./sample": "./src/features/sample/sample-embeds.tsx",
-    "./status-mark": "./src/ui/status-mark.tsx",
-    "./theme.css": "./src/theme.css"
-  },
   "scripts": {
     "dev": "vite",
     "start:testing": "node --disable-warning=ExperimentalWarning testing/serve.ts",

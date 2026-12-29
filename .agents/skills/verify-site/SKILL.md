@@ -1,6 +1,6 @@
 ---
 name: verify-site
-description: Verify a product's marketing site (Tastik, Capshug or Porcelain, chosen with --app) on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths.
+description: Verify a product's marketing site (Tastik or Capshug, chosen with --app) on a disposable local Worker with agent-browser, in both languages, light and dark, at desktop and phone widths.
 ---
 
 # Verify site
@@ -10,7 +10,7 @@ Run from the repository root after `pnpm install --frozen-lockfile`. If no Chrom
 
 ```sh
 cli=.agents/skills/verify-site/cli.ts
-app=tastik        # or capshug, porcelain
+app=tastik        # or capshug
 run=site-review   # a distinct ID per concurrent review
 e=".verify/evidence/$run"
 v() { node "$cli" --app "$app" "$@" --run "$run"; }
@@ -53,4 +53,4 @@ light and dark. `inspect` should show the page width equal to the viewport width
   leaving the page and prints where it leads, so `integrations` still shows the click.
 - `record <path>` / `record stop` captures a video, and `throw` raises an uncaught error.
 
-Then follow the site's page: [Tastik](tastik.md), [Capshug](capshug.md) or [Porcelain](porcelain.md).
+Then follow the site's page: [Tastik](tastik.md) or [Capshug](capshug.md).

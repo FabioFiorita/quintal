@@ -1,4 +1,4 @@
-import { createRootRouteWithContext, Outlet, useLocation, useParams } from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet, useLocation } from "@tanstack/react-router";
 import { door } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
 import { useConnection } from "@/features/connection.ts";
@@ -6,8 +6,6 @@ import { AtTheDoor, DoorUnreachable } from "@/features/pairing/door-pages.tsx";
 import { Gate } from "@/features/pairing/gate.tsx";
 import { PairScreen } from "@/features/pairing/pair-screen.tsx";
 import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
-import { sampleTopicId } from "@porcelain/client/sample";
-import { SampleRoom } from "@/features/sample/sample-room.tsx";
 import { AwaySettings } from "@/features/settings/settings-page.tsx";
 import { useDock, useSidebarFits } from "@/features/sidebar/dock.ts";
 import { Jump } from "@/features/sidebar/jump.tsx";
@@ -29,15 +27,7 @@ export const Route = createRootRouteWithContext<{
 
 function Root() {
   const { linkRefused, cameThroughDoor } = Route.useRouteContext();
-  const { topicId } = useParams({ strict: false });
   const { pathname } = useLocation();
-  if (topicId === sampleTopicId) {
-    return (
-      <SampleRoom>
-        <Outlet />
-      </SampleRoom>
-    );
-  }
   const away = desktop && pathname === "/settings" ? <AwaySettings desktop={desktop} /> : undefined;
   if (door) {
     return (

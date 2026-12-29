@@ -1,7 +1,7 @@
-import { falseClaimId } from "@porcelain/client/sample";
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ProofRoute from "../../app/topics/[topicId]/proof.tsx";
+import { falseClaimId } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
