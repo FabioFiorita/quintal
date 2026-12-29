@@ -19,7 +19,7 @@ import {
 } from "@quintal/ui/shadcn/collapsible";
 import { Kbd } from "@quintal/ui/shadcn/kbd";
 import { Link, useParams } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { useConnection } from "@/features/connection.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
@@ -160,7 +160,7 @@ function Projects({
           <li key={one.project.id}>
             <ProjectTopics
               {...one}
-              openAtFirst={
+              opensItself={
                 projects.length === 1 ||
                 [...one.topics, ...one.archived].some(
                   (topic) => topic.id === topicId || needsLook(topic),
@@ -182,7 +182,7 @@ function ProjectTopics({
   project: { id, name, repoPath },
   topics,
   archived,
-  openAtFirst,
+  opensItself,
   staysOpen,
   justArchived,
   onArchive,
@@ -191,7 +191,7 @@ function ProjectTopics({
   project: Project;
   topics: readonly ListedTopic[];
   archived: readonly ListedTopic[];
-  openAtFirst: boolean;
+  opensItself: boolean;
   staysOpen: boolean;
   justArchived: string | undefined;
   onArchive: (topicId: string) => void;
@@ -200,7 +200,9 @@ function ProjectTopics({
   const { t } = language;
   const { format } = useCounts();
   const [kept, keep] = useKept(`porcelain.project.${id}`, ["unset", "open", "closed"]);
-  const isOpen = staysOpen || (kept === "unset" ? openAtFirst : kept === "open");
+  const [hasOpened, setHasOpened] = useState(opensItself);
+  if (opensItself && !hasOpened) setHasOpened(true);
+  const isOpen = staysOpen || (kept === "unset" ? hasOpened : kept === "open");
   const titles = distinctTitles(topics);
   const folded = isOpen ? [] : newsMarks(language, topics);
   return (
