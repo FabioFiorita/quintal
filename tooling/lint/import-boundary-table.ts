@@ -426,6 +426,29 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Keep native styles in the mobile app's src/ui.",
   },
   {
+    files: `apps/*/mobile/src/**/${source}`,
+    unless: {
+      files:
+        "{**/*.spec.tsx,apps/capshug/mobile/src/ui/{date-time-fields,late-time,stock-text}.tsx,apps/porcelain/mobile/src/ui/{code/code-line,code/code-list,spot-picture,status-text}.tsx,apps/tastik/mobile/src/ui/stepper.tsx}",
+    },
+    mode: "deny",
+    modules: /^react-native$/,
+    names: ["Text", "ActivityIndicator"],
+    message:
+      "Every phone app writes words with Text and waits with Loading from @quintal/ui/mobile, so the apps look alike and a fix reaches them all. If the shared part lacks something, add it there as an option. The files let through draw what the shared text can't, such as a line of code.",
+  },
+  {
+    files: `apps/*/mobile/src/**/${source}`,
+    unless: {
+      files:
+        "{apps/capshug/mobile/src/ui/{card-mark,late-time,medicine-mark}.tsx,apps/tastik/mobile/src/ui/{answer-glyph,list-mark}.tsx}",
+    },
+    mode: "deny",
+    modules: /^lucide-react-native(?:\/|$)/,
+    message:
+      "Draw an icon with Icon from @quintal/ui/mobile and add a missing name to its list, so the phone apps share one set of icons. The files let through draw a product's own marks, such as the kind of a medicine or a list.",
+  },
+  {
     files: `apps/*/mobile/src/features/**/${source}`,
     unless: { files: "apps/*/mobile/src/features/{onboarding/**,edit-dose/screen.tsx}" },
     mode: "deny",
