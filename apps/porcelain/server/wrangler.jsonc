@@ -7,6 +7,11 @@
   "preview_urls": false,
   "placement": { "mode": "smart" },
   "observability": { "logs": { "enabled": true, "invocation_logs": false } },
+  "assets": {
+    "directory": "../web/account/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/reset-password"],
+  },
   "vars": {
     "KEEP_EMAILS": "true",
     "ORIGIN": "http://localhost:8787",

@@ -15,7 +15,7 @@ const asWritten = (value: string) => value;
 
 const router = createRouter({
   routeTree,
-  context: { linkRefused: false },
+  context: { linkRefused: false, cameThroughDoor: false },
   parseSearch: parseSearchWith(asWritten),
   stringifySearch: stringifySearchWith(String),
 });
@@ -30,10 +30,12 @@ export function PorcelainWeb({
   client,
   queries,
   linkRefused,
+  cameThroughDoor,
 }: {
   client: PorcelainClient;
   queries: QueryClient;
   linkRefused: boolean;
+  cameThroughDoor: boolean;
 }) {
   const { locale } = useLanguageChoice();
   useDocumentLanguage(locale);
@@ -41,7 +43,7 @@ export function PorcelainWeb({
     <LanguageProvider locale={locale}>
       <PorcelainClientProvider value={client}>
         <QueryClientProvider client={queries}>
-          <RouterProvider router={router} context={{ linkRefused }} />
+          <RouterProvider router={router} context={{ linkRefused, cameThroughDoor }} />
         </QueryClientProvider>
       </PorcelainClientProvider>
     </LanguageProvider>

@@ -38,6 +38,7 @@ export {
   ShieldCheckIcon,
   SunIcon,
   TimerIcon,
+  Trash2Icon as TrashIcon,
   UnplugIcon,
   XIcon,
 } from "lucide-react";

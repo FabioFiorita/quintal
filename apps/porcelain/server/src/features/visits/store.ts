@@ -1,6 +1,6 @@
 import { session } from "@quintal/auth/server";
 import { and, eq, gt, isNull, lt } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import { CloudError } from "../../errors.ts";
 import { hashOf, later, newSecret } from "../../secrets.ts";
 import { computers } from "../computers/tables.ts";
@@ -11,7 +11,7 @@ const secondsToStay = 30 * 24 * 60 * 60;
 
 export type VisitService = ReturnType<typeof visitService>;
 
-export function visitService(binding: D1Database) {
+export function visitService(binding: AnyD1Database) {
   const db = drizzle(binding);
   return {
     async start(computerId: string, sessionId: string, now: string) {

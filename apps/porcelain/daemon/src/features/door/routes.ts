@@ -9,6 +9,7 @@ import { DaemonError } from "../../errors.ts";
 import { mediaRoutes } from "../media/routes.ts";
 import type { Answer } from "../../listen.ts";
 import type { Link } from "../account/link-file.ts";
+import { sayVideosStay } from "./videos-stay.ts";
 import { whileOpen } from "./still-open.ts";
 
 export const reachable = [
@@ -121,6 +122,8 @@ async function passOn({ env, req }: DoorContext, path: string) {
     await answered.body?.cancel();
     return new Response("A video or a recording stays on its computer.", { status: 403 });
   }
+  const isPage = answered.headers.get("content-type")?.startsWith("text/html");
+  if (isPage && answered.status === 200 && method === "GET") return sayVideosStay(answered);
   return new Response(answered.body, answered);
 }
 

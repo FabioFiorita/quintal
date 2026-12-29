@@ -26,11 +26,44 @@ export default {
     "Recordings from before and after the change play together, in step. Pictures and numbers are compared the same way.",
   "about.evidence.title": "Watch both versions at once",
   "about.local.lead":
-    "Your code, the claims and your decisions stay in a folder on your computer. Porcelain keeps no copy anywhere else, and there is no account to create.",
+    "Your code, the claims and your decisions stay in a folder on your computer. Porcelain keeps no copy anywhere else, and you don't need an account.",
   "about.local.title": "Your reviews stay on your computer",
   "about.read.lead":
     "The agent that made the change writes a page that explains it, with parts you can try. When a sentence needs backing, press it and the code opens.",
   "about.read.title": "Start with a page, not a diff",
+  "account.waiting.body":
+    "It opens by itself as soon as it answers. If that takes more than a minute, check that the computer is on and that Porcelain is running there.",
+  "account.waiting.title": "Waiting for {{name}}",
+  "account.lead": "Then your computer's reviews open on any device where you sign in.",
+  "account.link.lead": "To add another computer, run this on it and open the address it shows.",
+  "account.gone.title": "This computer isn't in your account",
+  "account.approve": "Link this computer",
+  "account.approve.body":
+    "It will open on every device where you sign in as {{email}}. Continue only if you ran the link command on it just now.",
+  "account.approve.gone": "Run the link command again on your computer and open the new address.",
+  "account.approve.gone.title": "This link expired or was already used",
+  "account.approve.title": "Link {{name}}?",
+  "account.computers": "Your computers",
+  "account.computers.empty": "No computer yet",
+  "account.computers.how":
+    "Run this on the computer with your code, then open the address it shows.",
+  "account.failure.closed": "This account can't link computers yet.",
+  "account.failure.gone": "It isn't in your account any more.",
+  "account.failure.tooMany": "You already have 10 computers. Remove one first.",
+  "account.failure.tunnel": "The connection couldn't be changed. Try again.",
+  "account.offline": "Offline",
+  "account.online": "Online",
+  "account.open": "Open",
+  "account.openNamed": "Open {{name}}",
+  "account.opening": "Opening {{name}}",
+  "account.remove": "Remove",
+  "account.remove.body":
+    "Every device stops seeing it at once. Its projects and reviews stay on it, and you can link it again later.",
+  "account.remove.title": "Remove {{name}}?",
+  "account.removeNamed": "Remove {{name}}",
+  "account.signOutOthers.body":
+    "They stop seeing your computers at once. This device stays signed in.",
+  "account.signedInAs": "Signed in as {{email}}",
   "app.back": "Back",
   "archive.archive": "Archive",
   "archive.bringBack": "Bring back",
@@ -64,6 +97,10 @@ export default {
   "ask.unbacked": "No line or commit was found to back this answer.",
   "ask.working": "Reading the code. This usually takes 10 to 20 seconds.",
   "ask.write": "Ask about the code or its history",
+  "away.lost": "Check that the computer is on and that Porcelain is running there.",
+  "away.refused":
+    "This browser couldn't open the computer. Go back to your computers and open it again.",
+  "away.refused.title": "The computer didn't open",
   "branch.body":
     "This page shows the last commit of {{branch}}. Switch the worktree back to it to check claims or group changes.",
   "branch.none": "The worktree has no branch checked out right now.",
@@ -258,7 +295,10 @@ export default {
   "evidence.side": "Which version",
   "evidence.speed": "Playback speed",
   "evidence.stacked": "Stacked",
+  "evidence.staysHere": "Open this review on {{name}} to watch it.",
+  "evidence.staysHere.title": "A video stays where it was recorded",
   "evidence.video": "Video",
+  "failure.accountUnreachable": "Your sign-in couldn't be checked just now. Try again in a moment.",
   "failure.binary": "This file isn't text, so it can't be shown here.",
   "failure.fileChanged": "The file changed since you opened it. Open it again.",
   "failure.forbiddenPath": "This file is outside the repository.",
@@ -267,6 +307,7 @@ export default {
   "failure.noWorktree": "This branch isn't checked out on the machine.",
   "failure.notConnected": "This device is no longer connected.",
   "failure.notFound": "It's no longer on the machine.",
+  "failure.notSignedIn": "You're signed out. Sign in again.",
   "failure.nothingToSend":
     "There is no decision to send. An approval of earlier code has to be given again.",
   "failure.tooLarge": "This file is too large to show here.",
@@ -423,9 +464,14 @@ export default {
   "phone.scan.settings": "Open the device's settings",
   "phone.system": "System",
   "phone.topic": "Choose a topic",
+  "privacy.account.1":
+    "An account is optional. It opens your computer's reviews on your other devices, and it keeps your email, your password in a form nobody can read, where you are signed in, and your computers' names.",
+  "privacy.account.2":
+    "What you open travels from your computer to your device through Cloudflare. I don't keep it, and videos never leave your computer. When you remove a computer or sign out, that access ends.",
+  "privacy.account.title": "If you use an account",
   "privacy.description": "What Porcelain keeps, where it keeps it, and who else sees it.",
   "privacy.machine.1":
-    "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain keeps no copy anywhere else and has no account. It has no statistics and no ads, and it doesn't tell me that you use it.",
+    "Your repositories, claims, pages, evidence, comments and decisions are kept on your own computer. Porcelain keeps no copy anywhere else. It has no statistics and no ads, and it doesn't tell me that you use it.",
   "privacy.machine.2":
     "Checking a claim, grouping changes or asking a question runs the Claude Code or Codex you are signed in to, in every project. It reads your code and sends it to its own service, under the terms you accepted there.",
   "privacy.machine.title": "What stays on your computer",
@@ -514,6 +560,7 @@ export default {
   "sidebar.search": "Search",
   "sidebar.title": "Topics",
   "sidebar.toReview": "To review",
+  "signIn.ended": "You were signed out. Sign in again to see your computers.",
   "start.install": "Get it and start it",
   "start.lead":
     "Porcelain is still being built, so there's no installer yet. You can already run it from its code, with Git, Node 24 and pnpm.",

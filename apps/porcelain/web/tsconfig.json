@@ -10,5 +10,6 @@
       "@/*": ["./src/*"]
     }
   },
-  "include": ["*.ts", "src", "testing"]
+  "include": ["*.ts", "src", "testing"],
+  "exclude": ["src/account"]
 }

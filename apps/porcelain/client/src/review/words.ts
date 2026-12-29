@@ -80,6 +80,7 @@ export function dateWords(locale: Locale) {
 }
 
 const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
+  account_unreachable: "failure.accountUnreachable",
   binary_file: "failure.binary",
   file_changed: "failure.fileChanged",
   file_too_large: "failure.tooLarge",

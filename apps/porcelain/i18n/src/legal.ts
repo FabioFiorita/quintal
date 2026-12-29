@@ -14,6 +14,10 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
         title: "privacy.machine.title",
         paragraphs: ["privacy.machine.1", "privacy.machine.2"],
       },
+      {
+        title: "privacy.account.title",
+        paragraphs: ["privacy.account.1", "privacy.account.2"],
+      },
       { title: "privacy.site.title", paragraphs: ["privacy.site.1"] },
       {
         title: "privacy.services.title",

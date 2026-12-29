@@ -1,7 +1,7 @@
 import type { Computer } from "@porcelain/contracts";
 import { user } from "@quintal/auth/server";
 import { and, asc, count, eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import { CloudError } from "../../errors.ts";
 import { later, newSecret, randomLabel } from "../../secrets.ts";
 import type { Tunnels } from "../../tunnels.ts";
@@ -18,7 +18,7 @@ const secondsUntilItsNameIsKnown = 15;
 
 export type ComputerService = ReturnType<typeof computerService>;
 
-export function computerService(binding: D1Database, { tunnels, hostFor, owners }: Hosting) {
+export function computerService(binding: AnyD1Database, { tunnels, hostFor, owners }: Hosting) {
   const db = drizzle(binding);
 
   async function own(accountId: string, computerId: string) {
