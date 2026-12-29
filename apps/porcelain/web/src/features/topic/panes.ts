@@ -5,7 +5,9 @@ export const Embedded = createContext<"workspace" | "pane" | undefined>(undefine
 
 export const Covered = createContext(false);
 
+export const useWide = () => useMediaQuery("(min-width: 900px)");
+
 export function useTwoPanes() {
-  const wide = useMediaQuery("(min-width: 900px)");
+  const wide = useWide();
   return use(Embedded) !== "pane" && wide;
 }

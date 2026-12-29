@@ -229,14 +229,14 @@ export function commentMarks(
 
 export function commentDelivery(
   t: Translate,
-  { agentTarget }: Topic,
+  topic: Topic,
   comment: Comment,
   deliveries: readonly Delivery[],
   isBeingSent: boolean,
 ) {
   const last = comment.messages.at(-1);
   if (!last || isSettled(comment)) return undefined;
-  const agent = agentName(agentTarget) ?? t("send.agent");
+  const agent = agentCalled(t, topic);
   if (comment.done)
     return { state: "arrived", words: t("comment.doneByAgent", { agent }) } as const;
   if (last.by === "agent") return undefined;

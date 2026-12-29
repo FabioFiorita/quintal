@@ -15,70 +15,47 @@ const cliAgentNames = { claude: "Claude Code", orca: "Orca" } as const;
 export const agentName = ({ kind, runsIn }: AgentTarget) =>
   runsIn ? cliAgentNames[runsIn] : agentNames[kind];
 
+type Counted<Key = TranslationKey> = Key extends `${infer Words}.many` ? Words : never;
+
 export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
   const format = (number: number) => number.toLocaleString(locale);
+  const counted = (words: Counted) => (number: number) =>
+    t(`${words}.${number === 1 ? "one" : "many"}`, { number: format(number) });
   return {
     format,
-    notChecked: (number: number) =>
-      number === 1
-        ? t("count.notChecked.one")
-        : t("count.notChecked.many", { number: format(number) }),
-    check: (number: number) =>
-      number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
+    notChecked: counted("count.notChecked"),
+    check: counted("claims.check"),
     marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
-      t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
+      counted(`mark.${kind}`)(number),
     unnoticedBreaks: (number: number, total: number) =>
       total === 1
         ? t("breaks.unnoticed.one")
         : t("breaks.unnoticed.many", { number: format(number), total: format(total) }),
-    noticedBreaks: (number: number) =>
-      number === 1 ? t("breaks.noticed.one") : t("breaks.noticed.many", { number: format(number) }),
+    noticedBreaks: counted("breaks.noticed"),
     comments: (kind: "asked" | "answered" | "new" | "unsent" | "open", number: number) =>
-      t(`count.comments.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
-    claimsWithoutAnswer: (number: number) =>
-      number === 1 ? t("approve.claims.one") : t("approve.claims.many", { number: format(number) }),
+      counted(`count.comments.${kind}`)(number),
+    claimsWithoutAnswer: counted("approve.claims"),
     goesWithApproval: (kind: "comments" | "decisions", number: number) =>
-      t(`approve.with.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
-    needYou: (number: number) =>
-      number === 1 ? t("count.needYou.one") : t("count.needYou.many", { number: format(number) }),
-    files: (number: number) =>
-      number === 1 ? t("count.files.one") : t("count.files.many", { number: format(number) }),
-    codeFiles: (number: number) =>
-      number === 1
-        ? t("count.codeFiles.one")
-        : t("count.codeFiles.many", { number: format(number) }),
+      counted(`approve.with.${kind}`)(number),
+    needYou: counted("count.needYou"),
+    files: counted("count.files"),
+    codeFiles: counted("count.codeFiles"),
     changesReviewed: (done: number, total: number) =>
       total === 1
         ? t("review.progress.one", { done: format(done) })
         : t("review.progress.many", { done: format(done), total: format(total) }),
-    left: (number: number) =>
-      number === 1 ? t("count.left.one") : t("count.left.many", { number: format(number) }),
-    leftHere: (number: number) =>
-      number === 1 ? t("changes.left.one") : t("changes.left.many", { number: format(number) }),
+    left: counted("count.left"),
+    leftHere: counted("changes.left"),
     support: (kind: SupportKind | null, number: number) =>
-      t(`support.${kind ?? "other"}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
-    returned: (number: number) =>
-      number === 1 ? t("count.returned.one") : t("count.returned.many", { number: format(number) }),
-    removedTests: (number: number) =>
-      number === 1
-        ? t("count.removedTests.one")
-        : t("count.removedTests.many", { number: format(number) }),
-    supporting: (number: number) =>
-      number === 1
-        ? t("count.supporting.one")
-        : t("count.supporting.many", { number: format(number) }),
-    moved: (number: number) =>
-      number === 1 ? t("count.moved.one") : t("count.moved.many", { number: format(number) }),
+      counted(`support.${kind ?? "other"}`)(number),
+    returned: counted("count.returned"),
+    removedTests: counted("count.removedTests"),
+    supporting: counted("count.supporting"),
+    moved: counted("count.moved"),
     others: (number: number) => t("changes.group.others", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
-    decisions: (number: number) =>
-      number === 1
-        ? t("count.decisions.one")
-        : t("count.decisions.many", { number: format(number) }),
-    unmodified: (number: number) =>
-      number === 1
-        ? t("count.unmodified.one")
-        : t("count.unmodified.many", { number: format(number) }),
+    decisions: counted("count.decisions"),
+    unmodified: counted("count.unmodified"),
   };
 }
 

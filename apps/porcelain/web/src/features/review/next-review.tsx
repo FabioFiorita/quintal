@@ -14,7 +14,7 @@ export function NextReview({ leads }: { leads: boolean }) {
     <Button
       variant={leads ? "default" : "outline"}
       title={next.title}
-      render={<Link to="/topics/$topicId/$view" params={{ topicId: next.id, view: "review" }} />}
+      render={<Link to="/topics/$topicId/review" params={{ topicId: next.id }} />}
     >
       {t("review.next")}
       <ChevronRightIcon aria-hidden="true" />

@@ -9,9 +9,9 @@ import {
   AttachmentTitle,
   AttachmentTrigger,
 } from "@quintal/ui/shadcn/attachment";
-import { useMediaQuery } from "@quintal/ui/web";
 import { useRef, useState } from "react";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
+import { useWide } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import { PlayIcon } from "@/ui/icons.ts";
@@ -33,7 +33,7 @@ export function VideoProof({
   staysHome: boolean;
 }) {
   const { t } = useLanguage();
-  const wide = useMediaQuery("(min-width: 900px)");
+  const wide = useWide();
   const [layout, setLayout] = useKept("porcelain.videos", twinLayouts);
   const player = useRef<TwinControls>(null);
   const [writing, setWriting] = useState<{ seconds?: number }>();
