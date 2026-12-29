@@ -13,9 +13,9 @@ export function useWideScreen() {
   return isWideScreen(useWindowDimensions());
 }
 
-export function useRoomyScreen() {
+export function useRoomyScreen(from: number = roomyWidth) {
   const window = useWindowDimensions();
-  return isWideScreen(window) && window.width >= roomyWidth;
+  return isWideScreen(window) && window.width >= from;
 }
 
 export function useWindowSize() {

@@ -6,6 +6,7 @@ const layouts = {
   row: "flex-row items-center",
   top: "flex-row items-start",
   wrap: "flex-row flex-wrap items-center",
+  ends: "flex-row flex-wrap items-center justify-between",
 } as const;
 
 const gaps = {

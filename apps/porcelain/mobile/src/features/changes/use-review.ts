@@ -16,7 +16,7 @@ import { usePlace } from "../topic/place.ts";
 const nothing = { claims: [], evidence: [] };
 
 export function useReview(scope: ChangeScope) {
-  const { topicId, target, beside } = usePlace();
+  const { topicId, target } = usePlace();
   const [find, search] = useState("");
   const [shown, show] = useState<(typeof shownFiles)[number]>("all");
   const order = useChangesOrder() ?? "related";
@@ -28,7 +28,7 @@ export function useReview(scope: ChangeScope) {
     order,
     shown,
     find,
-    open: beside ? target.path : undefined,
+    open: target.path,
     unfolded,
   });
   const mark = (files: readonly ChangedFile[], reviewed: boolean) =>

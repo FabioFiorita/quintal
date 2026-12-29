@@ -458,7 +458,6 @@ export default {
   "phone.forgotten": "Connect again",
   "phone.loading": "Loading",
   "phone.pause": "Pause",
-  "phone.pick": "Choose something to see its proof here.",
   "phone.play": "Play",
   "phone.scan": "Scan the code",
   "phone.scan.aim": "Point the camera at the code on your machine's screen.",

@@ -122,9 +122,12 @@ function ReviewBar({
   const { t } = useLanguage();
   const { choose, back, beside } = usePlace();
   const { path, reviewed } = file;
+  const at = review.files.findIndex((one) => one.path === path);
+  const show = (next: ChangedFile | undefined) =>
+    next && choose({ scope: review.scope, path: next.path });
   const go = (marked: readonly ChangedFile[]) => {
     const next = review.nextAfter(path, marked);
-    if (next) choose({ scope: review.scope, path: next.path });
+    if (next) show(next);
     else if (!beside) back();
   };
   const mark = () => {
@@ -145,9 +148,18 @@ function ReviewBar({
             {review.words.left}
           </Words>
         </View>
-        {review.nextAfter(path) ? (
-          <IconPress glyph="next" label={t("changes.next")} onPress={() => go([])} />
-        ) : null}
+        <IconPress
+          glyph="previous"
+          label={t("changes.previous")}
+          disabled={at <= 0}
+          onPress={() => show(review.files[at - 1])}
+        />
+        <IconPress
+          glyph="next"
+          label={t("changes.next")}
+          disabled={at === review.files.length - 1}
+          onPress={() => show(review.files[at + 1])}
+        />
       </View>
       <Even>
         <Button

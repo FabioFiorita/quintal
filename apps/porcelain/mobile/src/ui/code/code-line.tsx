@@ -1,6 +1,7 @@
-import { cutTokens, type Span, type Token, type TokenKind } from "@porcelain/contracts/rules";
-import { Pressable, Text } from "react-native";
+import { cutTokens, type Token, type TokenKind } from "@porcelain/contracts/rules";
+import { Pressable, Text, View } from "react-native";
 import type { CodeItem } from "./items.ts";
+import type { Row } from "./rows.ts";
 
 export const largestScale = 1.3;
 export const longestShown = 1000;
@@ -12,16 +13,18 @@ const signColors = { same: "", added: "text-added", removed: "text-removed" } as
 
 export function CodeLine({
   item,
+  rows,
   chosen,
   hint,
   onPress,
 }: {
   item: Extract<CodeItem, { kind: "line" }>;
+  rows: readonly Row[];
   chosen: boolean;
   hint: string | undefined;
   onPress: (() => void) | undefined;
 }) {
-  const { number, change, text, cited, tokens, mark } = item;
+  const { number, change, cited } = item;
   const ground = chosen ? "bg-groove" : cited ? cites[cited] : changes[change];
   return (
     <Pressable
@@ -29,30 +32,36 @@ export function CodeLine({
       accessibilityState={{ selected: chosen }}
       disabled={!onPress}
       onPress={onPress}
-      className={`h-[var(--line)] w-full flex-row items-center active:bg-groove ${ground}`}
+      className={`w-full flex-row active:bg-groove ${ground}`}
     >
       <Text
         aria-hidden
         maxFontSizeMultiplier={largestScale}
-        className={`w-11 pr-1 text-right font-mono text-[11px] ${chosen ? "font-semibold text-foreground" : "text-muted-foreground/80"}`}
+        className={`h-[var(--line)] w-11 pr-1 text-right font-mono text-[11px] leading-[21px] ${chosen ? "font-semibold text-foreground" : "text-muted-foreground/80"}`}
       >
         {number}
       </Text>
       <Text
         aria-hidden
         maxFontSizeMultiplier={largestScale}
-        className={`w-5 text-center font-mono text-[12.5px] ${signColors[change]}`}
+        className={`h-[var(--line)] w-5 text-center font-mono text-[12.5px] leading-[21px] ${signColors[change]}`}
       >
         {signs[change]}
       </Text>
-      <Text
-        numberOfLines={1}
-        ellipsizeMode="clip"
-        maxFontSizeMultiplier={largestScale}
-        className="flex-1 font-mono text-[12.5px] text-foreground"
-      >
-        <Painted text={text} tokens={tokens} mark={mark} removed={change === "removed"} />
-      </Text>
+      <View className="flex-1">
+        {rows.map((row) => (
+          <Text
+            key={row.from}
+            numberOfLines={1}
+            ellipsizeMode="clip"
+            maxFontSizeMultiplier={largestScale}
+            className="h-[var(--line)] font-mono text-[12.5px] leading-[21px] text-foreground"
+          >
+            {" ".repeat(row.indent)}
+            <Painted row={row} item={item} />
+          </Text>
+        ))}
+      </View>
     </Pressable>
   );
 }
@@ -67,26 +76,23 @@ const colors: Record<TokenKind, string | undefined> = {
 };
 
 function Painted({
-  text,
-  tokens,
-  mark,
-  removed,
+  row: { from, to },
+  item: { text, tokens, mark, change },
 }: {
-  text: string;
-  tokens: readonly Token[] | undefined;
-  mark: Span | undefined;
-  removed: boolean;
+  row: Row;
+  item: Extract<CodeItem, { kind: "line" }>;
 }) {
   const parts = tokens ?? [{ text, kind: "plain" as const }];
-  const end = Math.min(text.length, longestShown);
-  if (!mark || mark.from >= mark.to) return cutTokens(parts, 0, end).map(paint);
+  const starts = Math.max(from, mark?.from ?? to);
+  const ends = Math.min(to, mark?.to ?? to);
+  if (starts >= ends) return cutTokens(parts, from, to).map(paint);
   return (
     <>
-      {cutTokens(parts, 0, mark.from).map(paint)}
-      <Text className={removed ? "bg-removed-mark" : "bg-added-mark"}>
-        {cutTokens(parts, mark.from, Math.min(mark.to, end)).map(paint)}
+      {cutTokens(parts, from, starts).map(paint)}
+      <Text className={change === "removed" ? "bg-removed-mark" : "bg-added-mark"}>
+        {cutTokens(parts, starts, ends).map(paint)}
       </Text>
-      {cutTokens(parts, mark.to, end).map(paint)}
+      {cutTokens(parts, ends, to).map(paint)}
     </>
   );
 }

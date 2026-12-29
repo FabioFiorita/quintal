@@ -10,7 +10,7 @@ export interface NoteWords {
 }
 
 const looks = {
-  code: "h-[var(--note)] w-[var(--screen)] border-y border-border bg-sunk pr-3 pl-4",
+  code: "h-[var(--note)] w-full border-y border-border bg-sunk pr-3 pl-4",
   card: "min-h-14 rounded-xl border border-border bg-raised py-2 pr-3 pl-3",
 } as const;
 
