@@ -14,6 +14,7 @@ import {
   stillStands,
   type TopicDetail,
 } from "@porcelain/contracts";
+import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
@@ -25,6 +26,7 @@ import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
+import { keepFileTop, wasInChange } from "@/features/topic/kept-place.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -181,19 +183,23 @@ function ChangeProof({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
   const review = useReview();
   const { query, open: file, left } = review;
-  const { place } = usePlace();
+  const { topicId, place, kept } = usePlace();
   useEachTime(`${file?.path} ${left}`, review.readNearby);
   if (!query.data) return null;
   if (!file) {
     if (!place.path) return null;
+    if (wasInChange(topicId, place.path))
+      return <Navigate to="/topics/$topicId/review" params={{ topicId }} search={kept} replace />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
-  return <OpenFile file={file} detail={detail} changes={query.data} review={review} />;
+  return (
+    <OpenFile key={topicId} file={file} detail={detail} changes={query.data} review={review} />
+  );
 }
 
 function OpenFile({
   file,
-  detail: { claims, comments },
+  detail: { topic, claims, comments },
   changes,
   review,
 }: {
@@ -243,7 +249,14 @@ function OpenFile({
         </PathLine>
         <MovedFrom file={file} />
         {since ? <SinceChoice {...since} /> : null}
-        <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div
+          key={file.path}
+          data-keeps-place
+          onScroll={({ currentTarget }) =>
+            keepFileTop(topic.id, file.path, currentTarget.scrollTop)
+          }
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+        >
           {file.moved === "same" ? (
             <FileText path={file.path} cited={cited} />
           ) : (

@@ -31,13 +31,13 @@ export async function readTopicAhead(
   queries: QueryClient,
   client: PorcelainClient,
   topicId: string,
-  view: { order: Order; shown: ShownFiles },
+  { open, ...view }: { order: Order; shown: ShownFiles; open: string | undefined },
 ) {
   const read = queries.query({ ...changesQuery(client, topicId, "topic"), ...justRead });
   void queries.query({ ...topicQuery(client, topicId), ...justRead }).catch(nothing);
   const changes = await read.catch(nothing);
-  const first = changes && firstDrawn(changes, view);
-  if (first) await readDiff({ queries, client, topicId, scope: "topic" }, first.path);
+  const path = open ?? (changes && firstDrawn(changes, view)?.path);
+  if (path) await readDiff({ queries, client, topicId, scope: "topic" }, path);
 }
 
 function skippingPassedOver(read: (place: Place, path: string) => Promise<void>) {

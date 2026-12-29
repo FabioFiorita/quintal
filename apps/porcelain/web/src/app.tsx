@@ -7,6 +7,7 @@ import {
   stringifySearchWith,
 } from "@tanstack/react-router";
 import { keptView } from "./features/changes/use-review.ts";
+import { keptPlace } from "./features/topic/kept-place.ts";
 import { LanguageProvider, useLanguageChoice } from "./language.tsx";
 import { useDocumentLanguage } from "./ui/hooks/use-document-language.ts";
 import { routeTree } from "./routeTree.gen.ts";
@@ -41,7 +42,11 @@ export function PorcelainWeb({
   cameThroughDoor: boolean;
 }) {
   const { locale } = useLanguageChoice();
-  const readAhead = (topicId: string) => void readTopicAhead(queries, client, topicId, keptView());
+  const readAhead = (topicId: string) =>
+    void readTopicAhead(queries, client, topicId, {
+      ...keptView(),
+      open: keptPlace(topicId).search.path,
+    });
   useDocumentLanguage(locale);
   return (
     <LanguageProvider locale={locale}>
