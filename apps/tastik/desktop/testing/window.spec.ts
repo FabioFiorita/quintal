@@ -12,7 +12,6 @@ let profile: string;
 beforeEach(async () => {
   profile = await newProfile();
   desktop = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
-    args: ["--lang=en-US"],
     profile,
   });
   page = await desktop.firstWindow();
@@ -78,11 +77,9 @@ test("opens a list from a tastik link while the app is running", async () => {
 test("starts on the list a tastik link names, and ignores other links", async () => {
   const id = "0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11";
   const linked = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
-    args: ["--lang=en-US"],
     link: `tastik://lists/${id}`,
   });
   const ignored = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
-    args: ["--lang=en-US"],
     link: "tastik://outside.invalid/lists",
   });
   try {

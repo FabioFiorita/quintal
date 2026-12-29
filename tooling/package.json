@@ -13,6 +13,7 @@
     "agent-browser": "catalog:",
     "jsonc-parser": "catalog:",
     "oxc-parser": "catalog:",
+    "playwright": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
