@@ -1,7 +1,8 @@
 import { briefingOf } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Quiet, Scroll, Strip, View, Words } from "../../ui/index.ts";
+import { Quiet, Scroll, Strip, useWhenReady, View, Words } from "../../ui/index.ts";
+import { useReview } from "../changes/use-review.ts";
 import { useDates } from "../counts.ts";
 import { ChoosingLines } from "../comments/chosen-lines.tsx";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
@@ -88,7 +89,16 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
       />
     );
   }
-  return <Quiet title={t("proof.title")} body={t("phone.pick")} />;
+  return beside ? <FirstFile /> : <Quiet title={t("failure.notFound")} />;
+}
+
+function FirstFile() {
+  const { t } = useLanguage();
+  const { choose } = usePlace();
+  const { files, groups, query } = useReview("topic");
+  const first = files[0] ?? groups[0]?.files[0];
+  useWhenReady(first?.path, (path) => choose({ scope: "topic", path }));
+  return query.data && !first ? <Quiet title={t("changes.none")} /> : null;
 }
 
 function BriefingAge({

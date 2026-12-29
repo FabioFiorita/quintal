@@ -41,13 +41,13 @@ export async function openWorld(): Promise<Omit<World, "forget" | "organize">> {
   };
 }
 
-export function underneath(link: string): readonly [Href, ...Href[]] {
+export function underneath(link: string, beside: boolean): readonly [Href, ...Href[]] {
   if (link === "/") return ["/"];
   if (link === "/settings") return ["/", "/settings"];
   const [path = "", words] = link.split("?");
   const params = Object.fromEntries(new URLSearchParams(words));
   const topicId = path.split("/")[2] ?? "";
-  const proof = path.endsWith("/proof");
+  const proof = path.endsWith("/proof") && !beside;
   const topic: Href = {
     pathname: "/topics/[topicId]",
     params: proof ? { topicId } : { topicId, ...params },

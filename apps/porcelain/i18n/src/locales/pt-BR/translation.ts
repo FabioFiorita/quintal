@@ -492,7 +492,6 @@ export default {
   "phone.forgotten": "Conectar de novo",
   "phone.loading": "Carregando",
   "phone.pause": "Pausar",
-  "phone.pick": "Escolha algo para ver a prova aqui.",
   "phone.play": "Tocar",
   "phone.scan": "Ler o código",
   "phone.scan.aim": "Aponte a câmera para o código na tela da sua máquina.",

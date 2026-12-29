@@ -1,6 +1,6 @@
 import type { ChangeScope } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useRoomyScreen } from "../../ui/index.ts";
+import { useWideScreen } from "../../ui/index.ts";
 
 export interface Target {
   readonly briefing?: "open" | "behind" | undefined;
@@ -57,7 +57,7 @@ export const written = (target: Target): Written =>
 
 export function usePlace() {
   const router = useRouter();
-  const beside = useRoomyScreen();
+  const beside = useWideScreen();
   const { topicId, ...params } = useLocalSearchParams<Written & { topicId: string }>();
   const choose = (next: Target) => router.setParams({ ...nothing, ...written(next) });
   return {

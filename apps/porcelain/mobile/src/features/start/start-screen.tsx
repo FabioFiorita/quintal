@@ -4,7 +4,7 @@ import { changesOrder, languages, changeLook, look } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { forgetMachine } from "../../machine.ts";
 import { startingPoints } from "../../starting-points.ts";
-import { Quiet, useWhileMounted } from "../../ui/index.ts";
+import { Quiet, useWhileMounted, useWideScreen } from "../../ui/index.ts";
 import { themes } from "@porcelain/contracts";
 import { openWorld, underneath } from "./world.ts";
 
@@ -18,6 +18,7 @@ export function StartScreen() {
 function Start() {
   const { t } = useLanguage();
   const router = useRouter();
+  const beside = useWideScreen();
   const { name, language, theme } = useLocalSearchParams<{
     name: string;
     language?: string;
@@ -39,7 +40,7 @@ function Start() {
       });
     },
     onSuccess: (link) => {
-      const [first, ...rest] = underneath(link);
+      const [first, ...rest] = underneath(link, beside);
       router.dismissTo(first);
       for (const next of rest) router.navigate(next);
     },

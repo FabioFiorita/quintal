@@ -33,12 +33,10 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
       {parts.map((part) => (
         <GroupPart key={part.key} part={part} review={review} />
       ))}
-      <View layout="row" gap="regular" pad="head">
-        <View fill>
-          <Words size="tiny" tone="quiet">
-            {state}
-          </Words>
-        </View>
+      <View layout="ends" gap="small" pad="head">
+        <Words size="tiny" tone="quiet">
+          {state}
+        </Words>
         <Button
           kind="secondary"
           size="compact"

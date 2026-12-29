@@ -42,12 +42,19 @@ The repositories, claims and code stay in English in both languages, because a p
   row marks one file.
 - **Find a file**: `topic_find_file`, then type crossing. The changed file comes first, and the ones under Other files
   open whole in the proof.
-- **Proof**: a banner says why it is open. Long lines scroll sideways, and it opens at the cited lines.
+- **Proof**: a banner says why it is open. Long lines continue under themselves, and it opens at the cited lines.
 
 ## Tablet
 
-- Sideways, topics, the topic and its proof show together, and choosing a claim, file or commit changes the proof.
-- Upright, topics stay beside the topic, and the proof opens over the topic.
+- The topic and its proof show together both ways, and choosing a claim, file or commit changes the proof. It starts on
+  the briefing, or on the first file.
+- The button in the header hides the topics when sideways, which leaves more room for code. Upright they open over the
+  page, and choosing one closes them.
+- A phone emulator can show the iPad's sizes. This is an 11-inch iPad upright. Put both back with `reset` when you finish:
+
+  ```sh
+  adb shell wm size 1668x2388 && adb shell wm density 320
+  ```
 
 ## Connecting
 

@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { FlatList, PixelRatio, Pressable, ScrollView, Text } from "react-native";
+import { FlatList, PixelRatio, Pressable, Text } from "react-native";
 import { ScopedVariables } from "uniwind";
 import { BottomRoom } from "../room.tsx";
 import { CodeLine, largestScale, longestShown } from "./code-line.tsx";
 import { NoteRow } from "../note-row.tsx";
 import { firstShown, isWithin, sideOf, type CodeItem, type CodeRange } from "./items.ts";
+import { rowsOf } from "./rows.ts";
 
 const lineHeight = 21;
 const gapHeight = 36;
 const noteHeight = 52;
 const letterWidth = 7.5;
-const besideText = 64 + 24;
+const besideText = 64 + 12;
+const fewestColumns = 20;
 const linesAbove = 4;
 
 export function CodeList({
@@ -38,87 +40,68 @@ export function CodeList({
 }) {
   const [screen, setScreen] = useState({ width: 0, height: 0 });
   const scale = Math.min(PixelRatio.getFontScale(), largestScale);
-  const heights = {
-    line: Math.round(lineHeight * scale),
-    gap: gapHeight,
-    note: Math.round(noteHeight * scale),
-  };
-  const longest = Math.min(
-    longestShown,
-    items.reduce(
-      (most, item) =>
-        item.kind === "line"
-          ? Math.max(most, item.text.length + (item.text.split("\t").length - 1) * 3)
-          : most,
-      0,
-    ),
+  const line = Math.round(lineHeight * scale);
+  const note = Math.round(noteHeight * scale);
+  const columns = Math.max(
+    fewestColumns,
+    Math.floor((screen.width - besideText) / (letterWidth * scale)),
   );
-  const width = Math.max(screen.width, Math.ceil(longest * letterWidth * scale) + besideText);
-  const offsets = placesOf(items, heights);
+  const drawn = items.map((item) =>
+    item.kind === "line"
+      ? { item, rows: rowsOf(item.text.slice(0, longestShown), columns) }
+      : { item, rows: [] },
+  );
+  const heights = drawn.map(({ item, rows }) => {
+    if (item.kind === "line") return rows.length * line;
+    return item.kind === "note" ? note : gapHeight;
+  });
+  const offsets = placesOf(heights);
   const start = startOf(offsets, firstShown(items, at) - linesAbove, screen.height);
   return (
-    <ScopedVariables
-      variables={{
-        "--code": width,
-        "--line": heights.line,
-        "--note": heights.note,
-        "--screen": screen.width,
-      }}
-    >
-      <ScrollView
-        horizontal
+    <ScopedVariables variables={{ "--line": line, "--note": note }}>
+      <FlatList
+        key={screen.width === 0 ? "measured" : "shown"}
         accessibilityLabel={label}
-        contentInsetAdjustmentBehavior="automatic"
         onLayout={({ nativeEvent: { layout } }) =>
           setScreen({ width: Math.floor(layout.width), height: Math.floor(layout.height) })
         }
         className="flex-1 bg-paper"
-      >
-        {screen.width === 0 ? null : (
-          <FlatList
-            contentInsetAdjustmentBehavior="automatic"
-            data={items}
-            extraData={chosen}
-            keyExtractor={keyOf}
-            initialScrollIndex={start === 0 ? undefined : start}
-            initialNumToRender={40}
-            windowSize={9}
-            getItemLayout={(_data, index) => ({
-              index,
-              offset: offsets[index] ?? 0,
-              length: heights[items[index]?.kind ?? "line"],
-            })}
-            renderItem={({ item }) => {
-              if (item.kind === "line") {
-                const { number } = item;
-                return (
-                  <CodeLine
-                    item={item}
-                    chosen={isWithin(chosen, item)}
-                    hint={number === null || !onLine ? undefined : lineHint?.(String(number))}
-                    onPress={
-                      onLine && number !== null ? () => onLine(sideOf(item), number) : undefined
-                    }
-                  />
-                );
-              }
-              if (item.kind === "note") {
-                const { note } = item;
-                return <NoteRow look="code" {...note} onPress={() => onNote?.(note.id)} />;
-              }
-              return (
-                <Gap
-                  label={gapLabel(item.to - item.from + 1)}
-                  onPress={onGap && (() => onGap(item))}
-                />
-              );
-            }}
-            ListFooterComponent={room ? <BottomRoom /> : undefined}
-            contentContainerClassName="pb-6"
-            className="w-[var(--code)]"
-          />
-        )}
-      </ScrollView>
+        contentInsetAdjustmentBehavior="automatic"
+        data={screen.width === 0 ? [] : drawn}
+        extraData={chosen}
+        keyExtractor={({ item }) => keyOf(item)}
+        initialScrollIndex={start === 0 ? undefined : start}
+        initialNumToRender={40}
+        windowSize={9}
+        getItemLayout={(_data, index) => ({
+          index,
+          offset: offsets[index] ?? 0,
+          length: heights[index] ?? 0,
+        })}
+        renderItem={({ item: { item, rows } }) => {
+          if (item.kind === "line") {
+            const { number } = item;
+            return (
+              <CodeLine
+                item={item}
+                rows={rows}
+                chosen={isWithin(chosen, item)}
+                hint={number === null || !onLine ? undefined : lineHint?.(String(number))}
+                onPress={onLine && number !== null ? () => onLine(sideOf(item), number) : undefined}
+              />
+            );
+          }
+          if (item.kind === "note") {
+            const { note } = item;
+            return <NoteRow look="code" {...note} onPress={() => onNote?.(note.id)} />;
+          }
+          return (
+            <Gap label={gapLabel(item.to - item.from + 1)} onPress={onGap && (() => onGap(item))} />
+          );
+        }}
+        ListFooterComponent={room ? <BottomRoom /> : undefined}
+        contentContainerClassName="pb-6"
+      />
     </ScopedVariables>
   );
 }
@@ -134,11 +117,11 @@ function keyOf(item: CodeItem) {
   return item.kind === "note" ? `note ${item.note.id}` : `${item.change} ${item.number}`;
 }
 
-function placesOf(items: readonly CodeItem[], heights: Record<CodeItem["kind"], number>) {
+function placesOf(heights: readonly number[]) {
   let next = 0;
-  return items.map((item) => {
+  return heights.map((height) => {
     const at = next;
-    next += heights[item.kind];
+    next += height;
     return at;
   });
 }
