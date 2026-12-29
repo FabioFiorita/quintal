@@ -3,10 +3,12 @@ import { FlatList, PixelRatio, Pressable, ScrollView, Text } from "react-native"
 import { ScopedVariables } from "uniwind";
 import { BottomRoom } from "../room.tsx";
 import { CodeLine, largestScale, longestShown } from "./code-line.tsx";
-import { firstCited, type CodeItem } from "./items.ts";
+import { NoteRow } from "../note-row.tsx";
+import { firstShown, isWithin, sideOf, type CodeItem, type CodeRange } from "./items.ts";
 
 const lineHeight = 21;
 const gapHeight = 36;
+const noteHeight = 52;
 const letterWidth = 7.5;
 const besideText = 64 + 24;
 const linesAbove = 4;
@@ -17,31 +19,52 @@ export function CodeList({
   gapLabel,
   onGap,
   room = false,
+  chosen,
+  at,
+  lineHint,
+  onLine,
+  onNote,
 }: {
   label: string;
   items: readonly CodeItem[];
   gapLabel: (lines: number) => string;
   onGap?: ((gap: { from: number; to: number }) => void) | undefined;
   room?: boolean;
+  chosen?: CodeRange | undefined;
+  at?: string | undefined;
+  lineHint?: (line: string) => string;
+  onLine?: ((side: CodeRange["side"], line: number) => void) | undefined;
+  onNote?: (id: string) => void;
 }) {
   const [screen, setScreen] = useState({ width: 0, height: 0 });
   const scale = Math.min(PixelRatio.getFontScale(), largestScale);
-  const line = Math.round(lineHeight * scale);
+  const heights = {
+    line: Math.round(lineHeight * scale),
+    gap: gapHeight,
+    note: Math.round(noteHeight * scale),
+  };
   const longest = Math.min(
     longestShown,
     items.reduce(
       (most, item) =>
-        item.kind === "gap"
-          ? most
-          : Math.max(most, item.text.length + (item.text.split("\t").length - 1) * 3),
+        item.kind === "line"
+          ? Math.max(most, item.text.length + (item.text.split("\t").length - 1) * 3)
+          : most,
       0,
     ),
   );
   const width = Math.max(screen.width, Math.ceil(longest * letterWidth * scale) + besideText);
-  const offsets = placesOf(items, line);
-  const start = startOf(offsets, firstCited(items) - linesAbove, screen.height);
+  const offsets = placesOf(items, heights);
+  const start = startOf(offsets, firstShown(items, at) - linesAbove, screen.height);
   return (
-    <ScopedVariables variables={{ "--code": width, "--line": line, "--screen": screen.width }}>
+    <ScopedVariables
+      variables={{
+        "--code": width,
+        "--line": heights.line,
+        "--note": heights.note,
+        "--screen": screen.width,
+      }}
+    >
       <ScrollView
         horizontal
         accessibilityLabel={label}
@@ -55,27 +78,41 @@ export function CodeList({
           <FlatList
             contentInsetAdjustmentBehavior="automatic"
             data={items}
-            keyExtractor={(item) =>
-              item.kind === "gap" ? `gap ${item.from}` : `${item.change} ${item.number}`
-            }
+            extraData={chosen}
+            keyExtractor={keyOf}
             initialScrollIndex={start === 0 ? undefined : start}
             initialNumToRender={40}
             windowSize={9}
             getItemLayout={(_data, index) => ({
               index,
               offset: offsets[index] ?? 0,
-              length: items[index]?.kind === "gap" ? gapHeight : line,
+              length: heights[items[index]?.kind ?? "line"],
             })}
-            renderItem={({ item }) =>
-              item.kind === "line" ? (
-                <CodeLine item={item} />
-              ) : (
+            renderItem={({ item }) => {
+              if (item.kind === "line") {
+                const { number } = item;
+                return (
+                  <CodeLine
+                    item={item}
+                    chosen={isWithin(chosen, item)}
+                    hint={number === null || !onLine ? undefined : lineHint?.(String(number))}
+                    onPress={
+                      onLine && number !== null ? () => onLine(sideOf(item), number) : undefined
+                    }
+                  />
+                );
+              }
+              if (item.kind === "note") {
+                const { note } = item;
+                return <NoteRow look="code" {...note} onPress={() => onNote?.(note.id)} />;
+              }
+              return (
                 <Gap
                   label={gapLabel(item.to - item.from + 1)}
                   onPress={onGap && (() => onGap(item))}
                 />
-              )
-            }
+              );
+            }}
             ListFooterComponent={room ? <BottomRoom /> : undefined}
             contentContainerClassName="pb-6"
             className="w-[var(--code)]"
@@ -92,11 +129,16 @@ function startOf(offsets: readonly number[], wanted: number, height: number) {
   return Math.max(0, Math.min(wanted, latest));
 }
 
-function placesOf(items: readonly CodeItem[], line: number) {
+function keyOf(item: CodeItem) {
+  if (item.kind === "gap") return `gap ${item.from}`;
+  return item.kind === "note" ? `note ${item.note.id}` : `${item.change} ${item.number}`;
+}
+
+function placesOf(items: readonly CodeItem[], heights: Record<CodeItem["kind"], number>) {
   let next = 0;
   return items.map((item) => {
     const at = next;
-    next += item.kind === "gap" ? gapHeight : line;
+    next += heights[item.kind];
     return at;
   });
 }

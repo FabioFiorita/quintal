@@ -2,7 +2,8 @@ export { createPorcelainClient, type PorcelainClient } from "./client.ts";
 export { PorcelainClientProvider, refusal, refusedWith } from "./product.ts";
 export * from "./changes.ts";
 export { orders, shownFiles, type FileGroup } from "./review/arrange.ts";
-export { type Attached, wholeChange } from "./review/attach.ts";
+export type { Attached } from "./review/attach.ts";
+export { wholeChange } from "./review/whole-change.ts";
 export * from "./review/marks.ts";
 export { reviewOf } from "./review/review.ts";
 export { otherFiles } from "./review/other-files.ts";
@@ -12,16 +13,18 @@ export {
   agentCalled,
   type CommentMark,
   commentDelivery,
-  commentMarks,
-  commentsElsewhere,
-  commentsIn,
   commentsOnBrief,
+  commentsOnFile,
   excerptOf,
+  lineWords,
   type LinesTarget,
+  newsOf,
   placeComments,
   type PlacedComment,
+  placeOfComment,
   type SideLines,
 } from "./review/comments.ts";
+export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
 export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
 export { type Patched, patchedFile, useDiffTokens } from "./review/diff.ts";
 export { evidenceMedia } from "./review/media.ts";

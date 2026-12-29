@@ -23,6 +23,7 @@ export interface PlayerWords {
   readonly speed: string;
   readonly failed: string;
   readonly retry: string;
+  readonly action: string;
 }
 
 const waiting: PlayerState = { time: 0, length: 0, playing: false, ratio: 0, failed: [] };
@@ -33,6 +34,8 @@ export function Player({
   shown,
   label,
   words,
+  playFrom,
+  onAction,
   onRetry,
 }: {
   address: string;
@@ -40,6 +43,8 @@ export function Player({
   shown: MediaSide;
   label: string;
   words: PlayerWords;
+  playFrom?: { readonly asked: string; readonly seconds: number } | undefined;
+  onAction: (seconds: number) => void;
   onRetry: () => void;
 }) {
   const stage = useRef<WebView>(null);
@@ -50,6 +55,10 @@ export function Player({
   const order = (given: PlayerOrder) => stage.current?.injectJavaScript(orderScript(given));
   useWhenReady(shown, (side) => order({ show: side }));
   const { time, length, playing, ratio, failed } = state;
+  useWhenReady(length > 0 ? playFrom?.asked : undefined, () => {
+    order({ seek: playFrom?.seconds ?? 0 });
+    order({ play: true });
+  });
   return (
     <View className="gap-1">
       <ScopedVariables variables={{ "--ratio": ratio || 16 / 10 }}>
@@ -109,6 +118,14 @@ export function Player({
           <Text className="font-sans text-[14px] font-semibold text-foreground">{rate}×</Text>
         </Pressable>
       </View>
+      <Button
+        kind="secondary"
+        label={words.action}
+        onPress={() => {
+          order({ play: false });
+          onAction(time);
+        }}
+      />
     </View>
   );
 }

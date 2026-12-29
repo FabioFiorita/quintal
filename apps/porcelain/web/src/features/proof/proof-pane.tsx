@@ -1,10 +1,12 @@
-import { briefingOf, fileWords, stepsAround } from "@porcelain/client";
+import { briefingOf, commentsOnFile, fileWords, stepsAround } from "@porcelain/client";
 import { type ChangedFile, type Claim, stillStands, type TopicDetail } from "@porcelain/contracts";
+import { useState } from "react";
 import { AskPane } from "@/features/ask/ask-pane.tsx";
 import { ProjectFile } from "@/features/ask/project-file.tsx";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { useReview } from "@/features/changes/use-review.ts";
 import { Discussion } from "@/features/comments/discussion.tsx";
+import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
 import { CheckProblem } from "@/features/claims/check-problem.tsx";
 import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
@@ -15,7 +17,7 @@ import { type Place, shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import type { CitedLines } from "@/ui/code/citation.tsx";
 import { IconButton } from "@/ui/button.tsx";
-import { ChevronLeftIcon, ChevronRightIcon, ShieldCheckIcon } from "@/ui/icons.ts";
+import { ChevronLeftIcon, ChevronRightIcon, MessageIcon, ShieldCheckIcon } from "@/ui/icons.ts";
 import { Quiet } from "@/ui/notice.tsx";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { ClaimProof } from "./claim-proof.tsx";
@@ -193,8 +195,9 @@ function CitedFile({ why, title, path }: { why: string; title: string; path: str
   );
 }
 
-function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
+function ChangeProof({ detail: { claims, comments } }: { detail: TopicDetail }) {
   const { t } = useLanguage();
+  const [writtenOn, writeOn] = useState<string>();
   const review = useReview();
   const { query, scope, open: file, openGroup, byChange } = review;
   const { place } = usePlace();
@@ -235,6 +238,9 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
               <LayoutChoice />
             </>
           )}
+          <IconButton label={t("comment.onFile")} onClick={() => writeOn(file.path)}>
+            <MessageIcon />
+          </IconButton>
         </PathLine>
         <MovedFrom file={file} />
         <div key={file.path} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
@@ -244,6 +250,14 @@ function ChangeProof({ detail: { claims } }: { detail: TopicDetail }) {
             <FileDiff scope={scope} path={file.path} cited={cited} />
           )}
         </div>
+        <ProofDiscussion
+          comments={commentsOnFile(comments, file.path)}
+          target={{ on: "topic", path: file.path }}
+          draft={`file ${file.path}`}
+          writing={writtenOn === file.path}
+          onWriting={(writing) => writeOn(writing ? file.path : undefined)}
+          hideStart
+        />
         <ReviewBar review={review} />
       </div>
     </Shell>

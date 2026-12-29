@@ -1,25 +1,32 @@
 import { wholeChange } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { View, Words } from "../../ui/index.ts";
+import { Button, View, Words } from "../../ui/index.ts";
+import { CommentRows } from "../comments/comment-rows.tsx";
+import { useCommentSheet } from "../comments/open-comment.ts";
 import { GroupMarks } from "./group-marks.tsx";
 import type { Review } from "./use-review.ts";
 
 export function WholeChange({ detail, review }: { detail: TopicDetail; review: Review }) {
   const { t } = useLanguage();
-  const whole = wholeChange(detail, review.attachedTo(undefined));
-  if (!whole) return null;
+  const { read, write } = useCommentSheet();
+  const { topic } = detail;
+  const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
   return (
-    <View ground="sunk" pad="all" gap="small">
-      <Words face="strong" heading>
-        {t("whole.title")}
-      </Words>
-      {whole.summary ? (
-        <Words size="small" tone="quiet">
-          {whole.summary}
+    <View ground="sunk" pad="all" gap="regular">
+      <View gap="small">
+        <Words face="strong" heading>
+          {t("whole.title")}
         </Words>
-      ) : null}
-      <GroupMarks attached={whole.attached} />
+        <GroupMarks files={[]} attached={attached} comments={onBrief} />
+      </View>
+      <CommentRows topicId={topic.id} comments={elsewhere} onOpen={(id) => read(topic.id, [id])} />
+      <Button
+        kind="secondary"
+        size="compact"
+        label={t("comment.whole")}
+        onPress={() => write(topic.id, { on: "topic" })}
+      />
     </View>
   );
 }

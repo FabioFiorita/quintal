@@ -16,6 +16,7 @@ import {
 } from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
 import { ClaimsPill } from "../claims/claims-pill.tsx";
+import { Unfinished } from "../comments/unfinished.tsx";
 import { usePlace } from "../topic/place.ts";
 
 export function ReviewHeader({
@@ -129,6 +130,7 @@ export function Progress({
   review: Review;
   claims: readonly Claim[];
 }) {
+  const { topicId } = usePlace();
   const chosen = useChosen({ order, shown, scope });
   const hasFiles = progress.total > 0;
   if (!hasFiles && !chosen && claims.length === 0) return null;
@@ -149,6 +151,7 @@ export function Progress({
             </>
           ) : null}
         </View>
+        <Unfinished topicId={topicId} />
         <ClaimsPill claims={claims} />
       </View>
       {hasFiles ? (

@@ -1,8 +1,11 @@
-import { distinctTitles, reviewFirst } from "@porcelain/client";
+import { distinctTitles, newsMarks, reviewFirst } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { claimMarks } from "./claim-marks.ts";
 import { useLanguage } from "../../language.ts";
-import { Card, Glyph, Groove, Quiet, View, Words } from "../../ui/index.ts";
+import { Badge, Card, Glyph, Groove, Quiet, View, Words } from "../../ui/index.ts";
+import { useUnfinished } from "../comments/drafts.ts";
+import { useCommentSheet } from "../comments/open-comment.ts";
+import { Unfinished } from "../comments/unfinished.tsx";
 import { useCounts } from "../counts.ts";
 import { waitingIn } from "./order.ts";
 
@@ -73,12 +76,32 @@ function TopicCard({
   const marks = claimMarks(claims);
   const notes = useNotes(topic);
   const words = notes.map(({ text }) => text);
+  const { read } = useCommentSheet();
+  const news = newsMarks(useLanguage(), [topic]);
+  const unfinished = useUnfinished(topic.id).length > 0;
   return (
     <Card
       look={compact ? (selected ? "chosen" : "plain") : "raised"}
       label={[title, ...words].join(", ")}
       selected={selected}
       onPress={onOpen}
+      foot={
+        news.length > 0 || unfinished ? (
+          <>
+            {news.map(({ kind, words: said }) => (
+              <Badge
+                key={kind}
+                glyph={kind === "answered" ? "comment" : "alert"}
+                tone="amber"
+                label={said}
+                accessibilityLabel={`${said}: ${title}`}
+                onPress={() => read(topic.id, topic.news[kind])}
+              />
+            ))}
+            <Unfinished topicId={topic.id} />
+          </>
+        ) : null
+      }
     >
       <View gap="tight">
         <Words
@@ -96,18 +119,20 @@ function TopicCard({
         {compact ? null : <Branch branch={branch} prNumber={prNumber} />}
       </View>
       {marks.length > 0 && !compact ? <Groove marks={marks} label={words.join(", ")} /> : null}
-      <View layout="wrap" gap={compact ? "small" : "regular"}>
-        {notes.map(({ text, tone }) => (
-          <Words
-            key={text}
-            size={compact ? "tiny" : "small"}
-            tone={tone}
-            face={tone === "quiet" ? "plain" : "strong"}
-          >
-            {text}
-          </Words>
-        ))}
-      </View>
+      {notes.length === 0 ? null : (
+        <View layout="wrap" gap={compact ? "small" : "regular"}>
+          {notes.map(({ text, tone }) => (
+            <Words
+              key={text}
+              size={compact ? "tiny" : "small"}
+              tone={tone}
+              face={tone === "quiet" ? "plain" : "strong"}
+            >
+              {text}
+            </Words>
+          ))}
+        </View>
+      )}
     </Card>
   );
 }

@@ -1,5 +1,5 @@
 import { cutTokens, type Span, type Token, type TokenKind } from "@porcelain/contracts/rules";
-import { Text, View } from "react-native";
+import { Pressable, Text } from "react-native";
 import type { CodeItem } from "./items.ts";
 
 export const largestScale = 1.3;
@@ -10,16 +10,31 @@ const changes = { same: "", added: "bg-added-soft", removed: "bg-removed-soft" }
 const signs = { same: " ", added: "+", removed: "-" } as const;
 const signColors = { same: "", added: "text-added", removed: "text-removed" } as const;
 
-export function CodeLine({ item }: { item: Extract<CodeItem, { kind: "line" }> }) {
+export function CodeLine({
+  item,
+  chosen,
+  hint,
+  onPress,
+}: {
+  item: Extract<CodeItem, { kind: "line" }>;
+  chosen: boolean;
+  hint: string | undefined;
+  onPress: (() => void) | undefined;
+}) {
   const { number, change, text, cited, tokens, mark } = item;
+  const ground = chosen ? "bg-groove" : cited ? cites[cited] : changes[change];
   return (
-    <View
-      className={`h-[var(--line)] w-full flex-row items-center ${cited ? cites[cited] : changes[change]}`}
+    <Pressable
+      accessibilityHint={hint}
+      accessibilityState={{ selected: chosen }}
+      disabled={!onPress}
+      onPress={onPress}
+      className={`h-[var(--line)] w-full flex-row items-center active:bg-groove ${ground}`}
     >
       <Text
         aria-hidden
         maxFontSizeMultiplier={largestScale}
-        className="w-11 pr-1 text-right font-mono text-[11px] text-muted-foreground/80"
+        className={`w-11 pr-1 text-right font-mono text-[11px] ${chosen ? "font-semibold text-foreground" : "text-muted-foreground/80"}`}
       >
         {number}
       </Text>
@@ -38,7 +53,7 @@ export function CodeLine({ item }: { item: Extract<CodeItem, { kind: "line" }> }
       >
         <Painted text={text} tokens={tokens} mark={mark} removed={change === "removed"} />
       </Text>
-    </View>
+    </Pressable>
   );
 }
 

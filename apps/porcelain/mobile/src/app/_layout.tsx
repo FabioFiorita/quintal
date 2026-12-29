@@ -13,6 +13,7 @@ import {
   AppRoot,
   Beside,
   refetchWhenAppReturns,
+  useSheets,
   useStackOptions,
   useTheme,
   useWhenReady,
@@ -52,12 +53,16 @@ function Screens({ connected }: { connected: boolean }) {
   const { t } = useLanguage();
   const wide = useWideScreen();
   const options = useStackOptions();
+  const { screenLayout, sheet } = useSheets();
   const plain = { headerLargeTitleEnabled: false } as const;
   return (
     <>
       {connected ? <LiveUpdates /> : null}
       <Beside side={connected && wide ? <Sidebar /> : null}>
-        <Stack screenOptions={{ ...options, animation: wide ? "none" : "default" }}>
+        <Stack
+          screenLayout={screenLayout}
+          screenOptions={{ ...options, animation: wide ? "none" : "default" }}
+        >
           <Stack.Screen
             name="index"
             options={
@@ -74,6 +79,13 @@ function Screens({ connected }: { connected: boolean }) {
             <Stack.Screen
               name="topics/[topicId]/proof"
               options={{ ...plain, title: t("proof.title") }}
+            />
+            <Stack.Screen
+              name="topics/[topicId]/comment"
+              options={({ route }) => ({
+                ...sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all")),
+                animation: "default",
+              })}
             />
             <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
           </Stack.Protected>

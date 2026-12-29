@@ -1,5 +1,5 @@
 import { orders } from "@porcelain/client";
-import { themes, type Theme } from "@porcelain/contracts";
+import { commentTargetSchema, themes, type Theme } from "@porcelain/contracts";
 import { keptOnDevice, useKeptOnDevice, type DeviceStorage } from "@quintal/api/client";
 import { locales } from "@quintal/i18n/locales";
 import * as SecureStore from "expo-secure-store";
@@ -37,6 +37,40 @@ export const changesOrder = keptOnDevice(keychain, "porcelain.changes", {
   read: (saved) => orderSchema.safeParse(saved).data,
 });
 
+function latestOnly(device: DeviceStorage): DeviceStorage {
+  let working = Promise.resolve();
+  let latest: (() => void | Promise<void>) | undefined;
+  const queue = (write: () => void | Promise<void>) => {
+    latest = write;
+    working = working.then(() => {
+      const next = latest;
+      latest = undefined;
+      return next?.();
+    });
+    return working;
+  };
+  return {
+    getItem: (key) => device.getItem(key),
+    setItem: (key, value) => queue(() => device.setItem(key, value)),
+    removeItem: (key) => queue(() => device.removeItem(key)),
+  };
+}
+
+const draftSchema = z.object({
+  id: z.string(),
+  topicId: z.string(),
+  target: commentTargetSchema.optional(),
+  body: z.string(),
+});
+export type Draft = z.infer<typeof draftSchema>;
+
+export const drafts = keptOnDevice<readonly Draft[], readonly Draft[]>(
+  latestOnly(keychain),
+  "porcelain.drafts",
+  { start: [], read: (saved) => z.array(draftSchema).safeParse(saved).data },
+);
+
+export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
 export const useConnection = () => useKeptOnDevice(connection);
 export const useLook = () => useKeptOnDevice(look);

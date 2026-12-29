@@ -1,0 +1,168 @@
+import { agentCalled, useSeeComment, useSettleComment, useDelivery } from "@porcelain/client";
+import { type Comment, isSettled, notReceived, type TopicDetail } from "@porcelain/contracts";
+import { useState } from "react";
+import { useLanguage } from "../../language.ts";
+import {
+  Button,
+  ChatScreen,
+  copyToPhone,
+  Even,
+  Glyph,
+  Message,
+  Note,
+  ReadFromHere,
+  Spinning,
+  useFocusOnceOpen,
+  useLooking,
+  useWhenReady,
+  View,
+  Words,
+} from "../../ui/index.ts";
+import { useDates } from "../counts.ts";
+import { Failure } from "../loaded.tsx";
+import { About } from "./about.tsx";
+import { ChangedLines } from "./changed-lines.tsx";
+import { Composer } from "./composer.tsx";
+import { useDraft } from "./drafts.ts";
+
+export function Thread({
+  comment,
+  detail,
+  onShow,
+  onDone,
+}: {
+  comment: Comment;
+  detail: TopicDetail;
+  onShow: (() => void) | undefined;
+  onDone: () => void;
+}) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  const { id, topicId, messages, unseen } = comment;
+  const see = useSeeComment(topicId);
+  useWhenReady(useLooking() && unseen ? messages.length : undefined, () => see.mutate(id));
+  const latest = messages.length - 1;
+  return (
+    <ChatScreen footer={<Answering comment={comment} onDone={onDone} />}>
+      <About
+        target={comment.target}
+        detail={detail}
+        changed={<ChangedLines comment={comment} />}
+        onShow={onShow}
+      />
+      <View gap="large">
+        {messages.map(({ by, body, writtenAt }, index) => (
+          <View key={writtenAt}>
+            {index === latest && index > 0 ? <ReadFromHere /> : null}
+            <Message
+              mine={by !== "agent"}
+              name={by === "agent" ? agentCalled(t, detail.topic) : t("comment.you")}
+              when={dates.moment(writtenAt)}
+            >
+              {body}
+            </Message>
+          </View>
+        ))}
+      </View>
+      <DeliveryState comment={comment} />
+    </ChatScreen>
+  );
+}
+
+function DeliveryState({ comment }: { comment: Comment }) {
+  const { t } = useLanguage();
+  const delivery = useDelivery(t, comment);
+  const [copied, setCopied] = useState(false);
+  if (!delivery) return null;
+  const { state, words, error } = delivery;
+  const waits = state === "waiting";
+  const copyText = waits ? delivery.copyText : undefined;
+  return (
+    <View gap="small">
+      <View layout="row" gap="small">
+        {state === "sending" ? (
+          <Spinning />
+        ) : (
+          <Glyph name={waits ? "alert" : "check"} tone={waits ? "amber" : "celadon"} />
+        )}
+        <View fill>
+          <Words size="small" tone={waits ? "amber" : "quiet"} live>
+            {words}
+          </Words>
+        </View>
+      </View>
+      {error ? (
+        <Note>
+          <Failure error={error} />
+        </Note>
+      ) : null}
+      {waits ? (
+        <Even>
+          {copyText ? (
+            <Button
+              kind="secondary"
+              size="compact"
+              label={t(copied ? "send.copied" : "send.copy")}
+              onPress={() => void copyToPhone(copyText).then(setCopied)}
+            />
+          ) : null}
+          {delivery.canSend ? (
+            <Button size="compact" label={t("app.retry")} onPress={delivery.send} />
+          ) : null}
+        </Even>
+      ) : null}
+    </View>
+  );
+}
+
+function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }) {
+  const { t } = useLanguage();
+  const { id, topicId, target, messages } = comment;
+  const settle = useSettleComment(topicId);
+  const done = isSettled(comment);
+  const last = messages.at(-1);
+  const unread = last && notReceived(last) ? last.body : undefined;
+  const { text } = useDraft({ id, topicId });
+  const [editing, setEditing] = useState<"resumed" | "asked" | false>(text !== "" && "resumed");
+  const field = useFocusOnceOpen(text !== "");
+  useWhenReady(editing === "asked" || undefined, () => field.current?.focus());
+  const writes = done ? text !== "" : unread === undefined || editing !== false;
+  return (
+    <>
+      {settle.error ? (
+        <Note>
+          <Failure error={settle.error} />
+        </Note>
+      ) : null}
+      <Even>
+        {writes || done ? null : (
+          <Button
+            kind="secondary"
+            size="compact"
+            label={t("comment.edit")}
+            onPress={() => setEditing("asked")}
+          />
+        )}
+        <Button
+          kind="secondary"
+          size="compact"
+          label={t(done ? "comment.reopen" : "comment.markDone")}
+          loading={settle.isPending}
+          onPress={() =>
+            settle.mutate({ commentId: id, done: !done }, done ? {} : { onSuccess: onDone })
+          }
+        />
+      </Even>
+      {writes ? (
+        <Composer
+          ref={field}
+          draft={id}
+          topicId={topicId}
+          about={{ commentId: id, target }}
+          start={unread}
+          onKept={() => setEditing(false)}
+        />
+      ) : null}
+    </>
+  );
+}
