@@ -15,6 +15,7 @@ import {
   previewEnvProblems,
   productionEnvProblems,
   readEasJson,
+  reportsAndSells,
   type PhoneApp,
 } from "../release/eas-profile.ts";
 import { iosEntitlementProblems } from "./ios-entitlements.ts";
@@ -26,7 +27,7 @@ export interface PhoneRelease {
   readonly includes: readonly string[];
 }
 
-const inEveryRelease = [
+const inEveryStoreRelease = [
   "node_modules/posthog-react-native/dist/posthog-rn.js",
   "apple/src/mobile/native.ts",
   "auth/src/client/adapters/http.ts",
@@ -242,7 +243,7 @@ function checkFeaturesLoadInNode(mobile: URL) {
 function phoneApp(mobile: URL): PhoneApp {
   const app = basename(fileURLToPath(new URL("../", mobile)));
   if (!phoneApps.includes(app as PhoneApp))
-    throw new Error(`${app} isn't in phoneApps in tooling/release/eas-profile.ts.`);
+    throw new Error(`${app} isn't in phoneApps in tooling/release/products.ts.`);
   return app as PhoneApp;
 }
 
@@ -289,16 +290,16 @@ export function checkPhoneRelease(release: PhoneRelease) {
         },
       },
     );
+    const includes = [
+      ...(reportsAndSells(phoneApp(release.mobile)) ? inEveryStoreRelease : []),
+      ...release.includes,
+    ];
     const problems = platforms.flatMap(({ name, label }) =>
-      releaseProblems(
-        bundledSources(output, name),
-        [...inEveryRelease, ...release.includes],
-        label,
-      ),
+      releaseProblems(bundledSources(output, name), includes, label),
     );
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(
-      `Verified that the iOS and Android release bundles include ${[...inEveryRelease, ...release.includes].join(", ")}, and no development file; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
+      `Verified that the iOS and Android release bundles include ${includes.join(", ")}, and no development file; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
     );
   } finally {
     rmSync(output, { recursive: true, force: true });

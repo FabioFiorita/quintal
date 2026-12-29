@@ -8,8 +8,9 @@ import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 export const iosUpdateMessage =
   "Each phone app ships as an update of the app already on the App Store (Capshug's checklist PLT-1), so people keep their listing, ratings and data. That holds only while the release build keeps the live App ID's bundle id, which tooling/release/apple-app-ids.ts records, and the lowest iOS the owner decided for it, which minimumIos in tooling/checks/ios-update.ts records: Capshug and Tastik need iOS 27, the version the owner chose for both apps; people still on iOS 26 keep the old app's last version, which the App Store offers them. Put the bundle id and ios.deploymentTarget in app.config.ts (and deploymentTarget in each targets/*/expo-target.config.json) back to those values. Changing either is the owner's decision; record it in both places in the same change.";
 
-const minimumIos: Partial<Record<PhoneApp, string>> = {
+const minimumIos: Record<PhoneApp, string> = {
   capshug: "27.0",
+  porcelain: "27.0",
   tastik: "27.0",
 };
 
@@ -42,15 +43,11 @@ export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
       : [
           `The ${app} ${profile} build's bundle id is ${build.bundleIdentifier ?? "unset"}, expected ${expected}.`,
         ]),
-    ...(minimum === undefined
-      ? []
-      : build.deploymentTargets.flatMap(({ where, target }) =>
-          target !== undefined && !lower(target, minimum)
-            ? []
-            : [
-                `${where} targets iOS ${target ?? "unset"}, but ${app} needs iOS ${minimum} or later.`,
-              ],
-        )),
+    ...build.deploymentTargets.flatMap(({ where, target }) =>
+      target !== undefined && !lower(target, minimum)
+        ? []
+        : [`${where} targets iOS ${target ?? "unset"}, but ${app} needs iOS ${minimum} or later.`],
+    ),
   ];
   return problems.length ? [...problems, iosUpdateMessage] : [];
 }

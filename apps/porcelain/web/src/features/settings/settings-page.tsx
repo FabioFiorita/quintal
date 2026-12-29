@@ -31,18 +31,25 @@ export function SettingsPage() {
 
 export function AwaySettings({ desktop }: { desktop: DesktopBridge }) {
   const { t } = useLanguage();
+  const cameFromAccount = useDesktopConnection(desktop)?.using === "account";
   return (
     <div className="undocked h-dvh bg-background wide:pl-2">
       <SettingsFrame
         action={
-          <IconButton label={t("app.back")} render={<Link to="/" />}>
-            <ChevronLeftIcon />
-          </IconButton>
+          cameFromAccount ? (
+            <IconButton label={t("app.back")} onClick={() => window.history.back()}>
+              <ChevronLeftIcon />
+            </IconButton>
+          ) : (
+            <IconButton label={t("app.back")} render={<Link to="/" />}>
+              <ChevronLeftIcon />
+            </IconButton>
+          )
         }
       >
         <ThisComputer desktop={desktop} />
         <LostMachine desktop={desktop} />
-        <Look />
+        {cameFromAccount ? null : <Look />}
       </SettingsFrame>
     </div>
   );
@@ -102,11 +109,13 @@ function Machine() {
             {t(lost ? "connection.lost" : "machine.reads")}
           </span>
         </Line>
-        <Line label={t("settings.address")}>
-          <code className="font-mono text-xs wrap-anywhere">
-            {connection?.address ?? daemonAddress}
-          </code>
-        </Line>
+        {door ? null : (
+          <Line label={t("settings.address")}>
+            <code className="font-mono text-xs wrap-anywhere">
+              {connection?.address ?? daemonAddress}
+            </code>
+          </Line>
+        )}
         <Line label="Claude Code">
           <Tool tool={machine.tools.claude} />
         </Line>

@@ -11,13 +11,15 @@ export const packagedAppImage = join(
   `dist/packages/Porcelain-2-${appVersion.version}.AppImage`,
 );
 
-function buildWebApp(directory: string) {
+function buildPages(script: "build" | "build:account", directory: string) {
   return promisify(execFile)(
     "pnpm",
-    ["--filter", "@porcelain/web", "build", "--outDir", directory, "--emptyOutDir"],
+    ["--filter", "@porcelain/web", script, "--outDir", directory, "--emptyOutDir"],
     { cwd: resolve(desktopDirectory, "../../.."), env: { ...process.env, NODE_ENV: "production" } },
   );
 }
+
+export const buildAccountPages = (directory: string) => buildPages("build:account", directory);
 
 function bundle(directory: string) {
   return build({
@@ -44,7 +46,7 @@ export async function buildDesktop(directory: string, version = appVersion.versi
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await Promise.all([
-    buildWebApp(join(directory, "renderer")),
+    buildPages("build", join(directory, "renderer")),
     bundle(directory),
     copyFile(join(desktopDirectory, "src/preload.cjs"), join(directory, "preload.cjs")),
     writeFile(

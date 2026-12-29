@@ -62,7 +62,7 @@ export function machineConnection({
     async read(): Promise<DesktopConnection> {
       const machine = await target();
       return {
-        using: machine && using,
+        using: machine || using === "account" ? using : null,
         address: machine?.address ?? null,
         remote: (await remote())?.address ?? null,
       };
@@ -75,6 +75,7 @@ export function machineConnection({
       return answer;
     },
     use: choose,
+    usesAccount: () => using === "account",
     async leaveLocal() {
       if (using === "local") choose((await remote()) && "remote");
     },

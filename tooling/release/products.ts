@@ -5,6 +5,9 @@
 
 export const products = ["tastik", "capshug"] as const;
 export type Product = (typeof products)[number];
+/** The products with a phone app that Expo builds and signs. */
+export const phoneApps = [...products, "porcelain"] as const;
+export type PhoneApp = (typeof phoneApps)[number];
 /** The products with a signed Mac app. */
 export const macApps = ["tastik", "porcelain"] as const;
 export type MacApp = (typeof macApps)[number];

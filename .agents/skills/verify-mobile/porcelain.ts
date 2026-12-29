@@ -6,7 +6,7 @@ const mobile = new URL("../../../apps/porcelain/mobile/", import.meta.url);
 export const porcelain: PhoneApp = {
   name: "Porcelain",
   mobileDirectory: fileURLToPath(mobile),
-  packageName: "com.fabiofiorita.Porcelain",
+  packageName: "com.fabiofiorita.porcelain",
   scheme: "porcelain",
   serialVariable: "PORCELAIN_MOBILE_SERIAL",
   features: new URL("features.ts", mobile),

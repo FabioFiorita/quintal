@@ -1205,6 +1205,9 @@ importers:
       '@porcelain/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@porcelain/server':
+        specifier: workspace:*
+        version: link:../server
       '@porcelain/web':
         specifier: workspace:*
         version: link:../web

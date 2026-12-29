@@ -31,7 +31,7 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
   const argumentsFor = (
     app: string,
     sandbox: SandboxMode,
-    { profile, link }: { profile: string; link?: string | undefined },
+    { profile, link, flags = [] }: { profile: string; link?: string; flags?: readonly string[] },
   ) => [
     "--ozone-platform=headless",
     "--disable-gpu",
@@ -39,6 +39,7 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
     "--lang=en-US",
     "--password-store=basic",
     `--user-data-dir=${profile}`,
+    ...flags,
     app,
     ...(link === undefined ? [] : [link]),
   ];
@@ -63,13 +64,22 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
   async function launchDesktop(
     app: string,
     sandbox: SandboxMode,
-    { profile, link }: { profile?: string; link?: string } = {},
+    {
+      profile,
+      env: added,
+      ...given
+    }: {
+      profile?: string;
+      link?: string;
+      flags?: readonly string[];
+      env?: Record<string, string>;
+    } = {},
   ) {
-    const running = { profile: profile ?? (await newProfile()), link };
+    const running = { profile: profile ?? (await newProfile()), ...given };
     return _electron.launch({
       executablePath: electron,
       args: argumentsFor(app, sandbox, running),
-      env,
+      env: { ...env, ...added },
     });
   }
 

@@ -8,11 +8,11 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { TextField } from "@/ui/fields.tsx";
 import { Notice } from "@/ui/notice.tsx";
-import { DesktopPairForm } from "./desktop-pair-form.tsx";
+import { DesktopWays } from "./desktop-ways.tsx";
 import { PairSteps } from "./pair-steps.tsx";
 
 export const PairForm = ({ linkRefused }: { linkRefused: boolean }) =>
-  desktop ? <DesktopPairForm desktop={desktop} /> : <BrowserPairForm linkRefused={linkRefused} />;
+  desktop ? <DesktopWays desktop={desktop} /> : <BrowserPairForm linkRefused={linkRefused} />;
 
 function BrowserPairForm({ linkRefused }: { linkRefused: boolean }) {
   const { t } = useLanguage();

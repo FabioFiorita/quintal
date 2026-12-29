@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
+import { products } from "./products.ts";
 
-export { products as phoneApps, type Product as PhoneApp } from "./products.ts";
+export { phoneApps, type PhoneApp } from "./products.ts";
 
 export interface EasProfile {
   readonly node?: string;
@@ -20,7 +21,11 @@ function integrationsVariable(app: string) {
   return `EXPO_PUBLIC_${app.toUpperCase()}_INTEGRATIONS`;
 }
 
+/** Porcelain sells nothing and has no analytics, and its phone app talks to the owner's computer. */
+export const reportsAndSells = (app: string) => products.some((product) => product === app);
+
 function requiredVariables(app: string) {
+  if (!reportsAndSells(app)) return [];
   return [
     integrationsVariable(app),
     `EXPO_PUBLIC_${app.toUpperCase()}_SERVER`,
@@ -57,7 +62,10 @@ export function productionEnvProblems(
   app: string,
   env: Readonly<Record<string, string | undefined>>,
 ): string[] {
-  const problems = [...requiredVariables(app), "EXPO_PUBLIC_POSTHOG_KEY"]
+  const problems = [
+    ...requiredVariables(app),
+    ...(reportsAndSells(app) ? ["EXPO_PUBLIC_POSTHOG_KEY"] : []),
+  ]
     .filter((name) => !env[name])
     .map((name) => `The production profile in apps/${app}/mobile/eas.json doesn't set ${name}.`);
   const integrations = env[integrationsVariable(app)];

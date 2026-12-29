@@ -61,7 +61,7 @@ export const cloudErrorCodes = [
   "tunnel_failed",
 ] as const;
 
-export const machineChoices = ["remote", "local"] as const;
+export const machineChoices = ["account", "remote", "local"] as const;
 export type MachineChoice = (typeof machineChoices)[number];
 
 export const localDaemonModes = ["off", "open", "always"] as const;

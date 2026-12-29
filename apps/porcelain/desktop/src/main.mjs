@@ -1,10 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
-import { desktopOrigin, localDaemonModes, machineChoices } from "@porcelain/contracts";
+import { desktopOrigin, localDaemonModes } from "@porcelain/contracts";
 import { webPage } from "@porcelain/daemon/web-page";
+import { accountOrigin } from "@porcelain/daemon/config";
 import { app, BrowserWindow, ipcMain, Menu, protocol, safeStorage, session, shell } from "electron";
 import { z } from "zod";
+import { accountWindow } from "./account-window.ts";
 import { machineConnection, machineSchema } from "./connection.ts";
 import { daemonPrograms } from "./daemon-program.ts";
 import { forward } from "./forward.ts";
@@ -36,8 +38,11 @@ let window;
 const linkedPathIn = (argv) => argv.map(linkedPath).find(Boolean);
 let startPath = linkedPathIn(process.argv);
 
-/** @param {BrowserWindow} shown @param {string} path */
-const show = (shown, path) => void shown.loadURL(desktopOrigin + path).catch(() => {});
+/** @type {(path: string) => string} */
+let addressOf = (path) => desktopOrigin + path;
+
+/** @param {BrowserWindow} shown @param {string} address */
+const show = (shown, address) => void shown.loadURL(address).catch(() => {});
 
 /** @param {string | undefined} path */
 function openPath(path) {
@@ -47,7 +52,7 @@ function openPath(path) {
   }
   if (window.isMinimized()) window.restore();
   window.focus();
-  if (path) show(window, path);
+  if (path) show(window, addressOf(path));
 }
 
 app.on("open-url", (event, link) => {
@@ -63,6 +68,7 @@ async function openOutside(url) {
   await appendFile(join(app.getPath("userData"), "opened-in-browser.txt"), `${url}\n`);
 }
 
+const aborted = -3;
 const outside = new Set(["http:", "https:", "mailto:"]);
 
 /** @param {string} address */
@@ -71,7 +77,8 @@ function handOver(address) {
   if (url && outside.has(url.protocol)) void openOutside(url.href);
 }
 
-function openWindow() {
+/** @param {ReturnType<typeof accountWindow>} away */
+function openWindow(away) {
   const opened = new BrowserWindow({
     ...(process.platform === "darwin"
       ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 18 } }
@@ -93,24 +100,34 @@ function openWindow() {
     },
   });
   const { webContents } = opened;
+  /** @param {string} address @param {boolean} isMainFrame */
+  const mayGo = (address, isMainFrame) =>
+    mayOpen(address, isMainFrame) || away.mayOpen(address, isMainFrame);
   webContents.setWindowOpenHandler(({ url }) => {
     handOver(url);
     return { action: "deny" };
   });
   webContents.on("will-frame-navigate", (event) => {
-    if (mayOpen(event.url, event.isMainFrame)) return;
+    if (event.isMainFrame) away.follow(webContents.getURL(), event.url);
+    if (mayGo(event.url, event.isMainFrame)) return;
     event.preventDefault();
     if (event.isMainFrame) handOver(event.url);
   });
   webContents.on("will-redirect", (event) => {
-    if (!mayOpen(event.url, event.isMainFrame)) event.preventDefault();
+    if (!mayGo(event.url, event.isMainFrame)) event.preventDefault();
+  });
+  /** @param {string} address */
+  const sayUnreachable = (address) => {
+    if (away.isOurs(address)) show(opened, `${desktopOrigin}/`);
+  };
+  webContents.on("did-fail-load", (_event, code, _reason, address, isMainFrame) => {
+    if (isMainFrame && code !== aborted) sayUnreachable(address);
+  });
+  webContents.on("did-navigate", (_event, address, status) => {
+    if (status >= 500) sayUnreachable(address);
   });
   return opened;
 }
-
-/** @param {string} permission @param {string} address */
-const mayUse = (permission, address) =>
-  permission === "clipboard-sanitized-write" && appAddress(address) !== undefined;
 
 async function start() {
   if (!primary) return;
@@ -148,6 +165,18 @@ async function start() {
     },
   });
 
+  const away = accountWindow({
+    account: accountOrigin(),
+    computer: settings.read().computer,
+    keep: (computer) => settings.keep({ computer }),
+  });
+  addressOf = (path) => (connection.usesAccount() ? away.page(path) : desktopOrigin + path);
+
+  /** @param {string} permission @param {string} address */
+  const mayUse = (permission, address) =>
+    permission === "clipboard-sanitized-write" &&
+    (appAddress(address) !== undefined || away.isOurs(address));
+
   const notConnected = () => Response.json({ error: "not_connected" }, { status: 401 });
   protocol.handle(scheme, async (request) => {
     const url = appAddress(request.url);
@@ -172,7 +201,11 @@ async function start() {
   answerPage(ipcMain, "window-key", nothing, () => windowKey);
   answerPage(ipcMain, "connection", nothing, () => connection.read());
   answerPage(ipcMain, "connect", machineSchema, (machine) => connection.connect(machine));
-  answerPage(ipcMain, "use", z.enum(machineChoices), (using) => connection.use(using));
+  answerPage(ipcMain, "open-account", nothing, () => {
+    connection.use("account");
+    if (window) show(window, away.computers);
+  });
+  answerPage(ipcMain, "use", z.enum(["local", "remote"]), (using) => connection.use(using));
   answerPage(ipcMain, "disconnect", nothing, () => connection.disconnect());
   answerPage(ipcMain, "local-daemon", nothing, () => local.read());
   answerPage(ipcMain, "run-local-daemon", z.enum(localDaemonModes), async (mode) => {
@@ -186,6 +219,9 @@ async function start() {
         platform: process.platform,
         languages: app.getPreferredSystemLanguages(),
         open: openPath,
+        openThisComputer: () => {
+          if (window) show(window, `${desktopOrigin}/settings`);
+        },
         travel: (way) => {
           const history = window?.webContents.navigationHistory;
           if (way === "back") history?.goBack();
@@ -194,9 +230,9 @@ async function start() {
       }),
     ),
   );
-  window = openWindow();
+  window = openWindow(away);
   window.once("ready-to-show", () => window?.show());
-  show(window, startPath ?? "/");
+  show(window, addressOf(startPath ?? "/"));
 }
 
 void app

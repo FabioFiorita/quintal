@@ -19,7 +19,7 @@ const preview = parseOtaArgs(["--app", "tastik", "--channel", "preview"]);
 
 test("refuses an unknown app, a missing channel and a platform or branch the script doesn't own", () => {
   expect(() => parseOtaArgs(["--app", "hello", "--channel", "preview"])).toThrow(
-    "--app tastik or capshug",
+    "--app tastik or capshug or porcelain",
   );
   expect(() => parseOtaArgs(["--app", "tastik"])).toThrow("Name the channel");
   expect(() =>

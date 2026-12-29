@@ -7,6 +7,8 @@ import { later, newSecret, randomLabel } from "../../secrets.ts";
 import type { Tunnels } from "../../tunnels.ts";
 import { computers } from "./tables.ts";
 
+export type AccountDatabase = AnyD1Database;
+
 export interface Hosting {
   tunnels: Tunnels;
   hostFor: (label: string) => string;

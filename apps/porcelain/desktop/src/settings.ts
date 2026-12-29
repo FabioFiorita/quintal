@@ -5,6 +5,7 @@ import { z } from "zod";
 const settingsSchema = z.object({
   mode: z.enum(localDaemonModes).catch("off"),
   using: z.enum(machineChoices).nullable().catch(null),
+  computer: z.url().nullable().catch(null),
 });
 type Settings = z.infer<typeof settingsSchema>;
 
@@ -12,7 +13,7 @@ function settingsIn(file: string): Settings {
   try {
     return settingsSchema.parse(JSON.parse(readFileSync(file, "utf8")));
   } catch {
-    return { mode: "off", using: null };
+    return { mode: "off", using: null, computer: null };
   }
 }
 
