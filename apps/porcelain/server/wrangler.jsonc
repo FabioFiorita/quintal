@@ -10,8 +10,11 @@
   "vars": {
     "KEEP_EMAILS": "true",
     "ORIGIN": "http://localhost:8787",
+    "CLOUDFLARE_ACCOUNT_ID": "6b906e361c18ab12296c563b462996fd",
+    "TUNNEL_ZONE_ID": "a83b1064f00688ba371f8520443bd8a5",
+    "TUNNEL_HOST": "porcelain-local-*.fabiofiorita.com",
   },
-  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "TUNNEL_API_TOKEN", "COMPUTER_OWNERS"] },
   "ratelimits": [
     { "name": "AUTH_ATTEMPTS", "namespace_id": "5001", "simple": { "limit": 10, "period": 60 } },
     { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 60, "period": 60 } },
@@ -24,4 +27,33 @@
       "migrations_dir": "migrations",
     },
   ],
+  "env": {
+    "development": {
+      "routes": [{ "pattern": "dev.porcelain.fabiofiorita.com", "custom_domain": true }],
+      "vars": {
+        "KEEP_EMAILS": "true",
+        "ORIGIN": "https://dev.porcelain.fabiofiorita.com",
+        "CLOUDFLARE_ACCOUNT_ID": "6b906e361c18ab12296c563b462996fd",
+        "TUNNEL_ZONE_ID": "a83b1064f00688ba371f8520443bd8a5",
+        "TUNNEL_HOST": "porcelain-dev-*.fabiofiorita.com",
+      },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "TUNNEL_API_TOKEN", "COMPUTER_OWNERS"] },
+      "ratelimits": [
+        {
+          "name": "AUTH_ATTEMPTS",
+          "namespace_id": "6001",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        { "name": "CHANGES", "namespace_id": "6002", "simple": { "limit": 60, "period": 60 } },
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "porcelain-development",
+          "database_id": "4db3be9f-3f8b-427f-bd94-875eb77b12bd",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+  },
 }

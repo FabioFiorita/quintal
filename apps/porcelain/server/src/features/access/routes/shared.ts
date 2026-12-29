@@ -1,0 +1,67 @@
+import { cloudErrorSchema, type CloudErrorCode } from "@porcelain/contracts";
+import { errorAnswers, guardedRoutes, validatedRoutes } from "@quintal/api/server";
+import type { AccountAppDependencies } from "@quintal/server";
+import { defineMiddleware } from "hono/handler";
+import { CloudError } from "../../../errors.ts";
+import type { ComputerService } from "../../computers/store.ts";
+import type { LinkService } from "../../links/store.ts";
+import type { VisitService } from "../../visits/store.ts";
+import { hashOf } from "../../../secrets.ts";
+
+export interface CloudDependencies extends AccountAppDependencies {
+  computers: ComputerService;
+  links: LinkService;
+  visits: VisitService;
+  allowChange: (accountId: string) => Promise<boolean>;
+  origin: string;
+  now: () => string;
+}
+
+export interface CloudEnv {
+  Bindings: CloudDependencies;
+}
+
+interface PersonEnv extends CloudEnv {
+  Variables: { accountId: string; sessionId: string };
+}
+
+interface ComputerEnv extends CloudEnv {
+  Variables: { secretHash: string };
+}
+
+const requirePerson = defineMiddleware<PersonEnv>(async (context, next) => {
+  const { auth, allowChange, origin } = context.env;
+  const changes = context.req.method !== "GET";
+  const person = await auth.signedIn(context.req.raw);
+  if (!person || (changes && context.req.header("origin") !== origin)) {
+    throw new CloudError("not_signed_in");
+  }
+  if (changes && !(await allowChange(person.accountId))) throw new CloudError("too_many_changes");
+  context.set("accountId", person.accountId);
+  context.set("sessionId", person.sessionId);
+  await next();
+});
+
+const requireSecret = defineMiddleware<ComputerEnv>(async (context, next) => {
+  const given = context.req.header("authorization") ?? "";
+  const secret = /^Bearer ([\w-]{43})$/.exec(given)?.[1];
+  if (!secret) throw new CloudError("not_linked");
+  context.set("secretHash", await hashOf(secret));
+  await next();
+});
+
+export const openRoutes = () => validatedRoutes<CloudEnv, CloudErrorCode>();
+export const personRoutes = () =>
+  guardedRoutes(validatedRoutes<PersonEnv, CloudErrorCode>(), [requirePerson]);
+export const computerRoutes = () =>
+  guardedRoutes(validatedRoutes<ComputerEnv, CloudErrorCode>(), [requireSecret]);
+
+export const errors = errorAnswers(cloudErrorSchema, {
+  400: "The input is invalid",
+  401: "Not signed in, or not from this site, or the computer isn't linked any more",
+  403: "This account can't link computers",
+  404: "It doesn't exist, belongs to another account, was used or expired",
+  409: "The account has as many computers as it can",
+  429: "Too many changes; wait a moment",
+  503: "Cloudflare didn't make, find or remove the tunnel; try again",
+});

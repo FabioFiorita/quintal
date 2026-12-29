@@ -1,31 +1,55 @@
 import { z } from "zod";
 import { nameSchema, timestampSchema } from "../shared.ts";
-import { cloudErrorCodes, languages, themes } from "../values.pure.ts";
+import { cloudErrorCodes } from "../values.pure.ts";
 
 export const cloudErrorSchema = z.object({ error: z.enum(cloudErrorCodes) });
 
-const daemonUrlSchema = z.url({ protocol: /^https?$/ }).max(500);
+const secretSchema = z
+  .string()
+  .regex(/^[\w-]{43}$/)
+  .describe("256 random bits.");
 
-export const machineSchema = z.object({
+const computerSchema = z.object({
   id: z.uuid(),
   name: nameSchema,
-  tailscaleUrl: daemonUrlSchema.nullable(),
-  lanUrl: daemonUrlSchema.nullable(),
-  protocolVersion: z.int().min(1).describe("What the machine's daemon speaks."),
-  lastSeenAt: timestampSchema,
+  linkedAt: timestampSchema,
+  online: z.boolean().describe("Its tunnel is connected now."),
 });
 
-export const saveMachineSchema = machineSchema.omit({ id: true, lastSeenAt: true });
+export const computersSchema = z.object({ computers: z.array(computerSchema) });
 
-export const machinesSchema = z.object({ machines: z.array(machineSchema) });
+export const startLinkSchema = z.object({ name: nameSchema.describe("The computer's own name.") });
 
-export const preferencesSchema = z.object({
-  theme: z.enum(themes),
-  language: z.enum(languages).nullable().describe("Null follows the device."),
-  defaultMachineId: z.uuid().nullable(),
+export const linkStartedSchema = z.object({
+  code: secretSchema.describe("Goes in the address the person opens to approve."),
+  secret: secretSchema.describe("Stays on the computer, and collects what the approval made."),
+  expiresAt: timestampSchema,
 });
 
-export type Machine = z.infer<typeof machineSchema>;
-export type SaveMachine = z.infer<typeof saveMachineSchema>;
-export type Preferences = z.infer<typeof preferencesSchema>;
+export const linkRequestSchema = z.object({ name: nameSchema, expiresAt: timestampSchema });
+
+const linkedComputerSchema = z.object({
+  computerId: z.uuid(),
+  secret: secretSchema.describe("How this computer proves itself to the account server."),
+  host: z.string().regex(/^[a-z0-9.-]+$/),
+  tunnelToken: z.string().min(1),
+  email: z.string().describe("The account that approved it."),
+});
+
+export const claimedLinkSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("waiting") }),
+  linkedComputerSchema.extend({ status: z.literal("linked") }),
+]);
+
+export const computerAccountSchema = z.object({ email: z.string() });
+
+export const openedComputerSchema = z.object({
+  address: z.url().describe("Works once, within a minute. The code is after the #."),
+});
+
+export const redeemVisitSchema = z.object({ code: secretSchema });
+
+export const visitSchema = z.object({ visitId: z.uuid() });
+
+export type Computer = z.infer<typeof computerSchema>;
 export type CloudErrorCode = (typeof cloudErrorCodes)[number];

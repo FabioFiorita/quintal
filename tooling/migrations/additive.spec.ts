@@ -1,6 +1,6 @@
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
-import { products } from "../release/products.ts";
+import { servers } from "../release/products.ts";
 import { additiveProblems, allowedChanges, schemaChanges } from "./additive.ts";
 import { readMigrations } from "./read.ts";
 
@@ -54,7 +54,7 @@ test("says what broke, why, and how to ship it, and lets only this version's lis
   ).toHaveLength(3);
 });
 
-test.each(products)(
+test.each(servers)(
   "every %s migration so far only added to the schema before it",
   async (product) => {
     const migrations = await readMigrations(

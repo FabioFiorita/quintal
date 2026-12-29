@@ -3,10 +3,17 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { parse } from "jsonc-parser";
-import { environments, products, type Environment, type Product } from "./products.ts";
+import {
+  environments,
+  products,
+  servers,
+  type Environment,
+  type Product,
+  type Server,
+} from "./products.ts";
 
 /**
- * The one way to deploy a product's server (with Tastik's web app) or site, used by the release
+ * The one way to deploy a product's server (with its web app) or site, used by the release
  * workflow and, for production only in an emergency, by hand. A server deploy records a D1 restore
  * point and the live version, applies the migrations, deploys with the commit in /api/health, and
  * proves the new code answers. When the proof fails it rolls the Worker back to the version that
@@ -17,7 +24,7 @@ import { environments, products, type Environment, type Product } from "./produc
 export type DeployOptions =
   | {
       readonly surface: "server";
-      readonly app: Product;
+      readonly app: Server;
       readonly env: Environment;
       readonly ownerApprovedEmergency: boolean;
       readonly rehearseRollback: boolean;
@@ -30,7 +37,7 @@ export type DeployOptions =
     };
 
 const usage = `Usage:
-  node tooling/release/deploy.ts server --app <tastik|capshug> --env <development|production> [--rehearse-rollback] [--owner-approved-emergency]
+  node tooling/release/deploy.ts server --app <tastik|capshug|porcelain> --env <development|production> [--rehearse-rollback] [--owner-approved-emergency]
   node tooling/release/deploy.ts site --app <tastik|capshug> [--rehearsal] [--owner-approved-emergency]`;
 
 export function parseDeployArgs(argv: readonly string[]): DeployOptions {
@@ -50,8 +57,9 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
   });
   const [surface] = positionals;
   if (positionals.length !== 1) throw new Error(`Name one thing to deploy. ${usage}`);
-  if (!products.includes(app as Product))
-    throw new Error(`Name the product with --app ${products.join(" or ")}. ${usage}`);
+  const named: readonly string[] = surface === "server" ? servers : products;
+  if (app === undefined || !named.includes(app))
+    throw new Error(`Name the product with --app ${named.join(" or ")}. ${usage}`);
   const ownerApprovedEmergency = flags["owner-approved-emergency"];
   if (surface === "server") {
     if (!environments.includes(env as Environment))
@@ -64,7 +72,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       );
     return {
       surface,
-      app: app as Product,
+      app: app as Server,
       env: env as Environment,
       ownerApprovedEmergency,
       rehearseRollback: flags["rehearse-rollback"],
@@ -126,9 +134,16 @@ export interface Release {
   readonly site: URL;
   readonly version: string;
   readonly commit: string;
-  /** The web app's built index.html, for Tastik, whose Worker serves the web app at /app/. */
+  /** The built index.html of the web app the Worker serves, when it serves one. */
   readonly webIndex?: string;
 }
+
+/** What each server proves after a deploy: an address that needs a sign-in, and its web app's. */
+const proofs = {
+  tastik: { signedIn: "/api/subscription", web: "/app/" },
+  capshug: { signedIn: "/api/subscription", web: undefined },
+  porcelain: { signedIn: "/api/computers", web: undefined },
+} as const satisfies Record<Server, { signedIn: string; web: string | undefined }>;
 
 interface WranglerEnvironment {
   vars?: { ORIGIN?: string; KEEP_EMAILS?: string };
@@ -183,8 +198,9 @@ async function settle(tools: Tools, check: () => Promise<string | undefined>) {
   return problem;
 }
 
-export async function serverSmokeProblem(
+async function serverSmokeProblem(
   tools: Tools,
+  app: Server,
   origin: string,
   expected: { version: string; commit: string },
   webIndex: string | undefined,
@@ -198,18 +214,19 @@ export async function serverSmokeProblem(
       : `${origin}/api/health answered ${response.status} ${body}, not version ${expected.version} at commit ${expected.commit}`;
   });
   if (health) return health;
-  const signedOut = await tools.fetch(`${origin}/api/subscription`);
+  const { signedIn, web } = proofs[app];
+  const signedOut = await tools.fetch(`${origin}${signedIn}`);
   if (signedOut.status !== 401)
-    return `${origin}/api/subscription without a session answered ${signedOut.status}, not 401, so the API's routes or sign-in are broken`;
-  if (webIndex !== undefined) {
+    return `${origin}${signedIn} without a session answered ${signedOut.status}, not 401, so the API's routes or sign-in are broken`;
+  if (webIndex !== undefined && web !== undefined) {
     const script = /<script[^>]+src="([^"]+)"/.exec(webIndex)?.[1];
     // The page can reach a location after the API does: Tastik's first production deploy read the previous build's page 2 s after /api/health passed.
     return settle(tools, async () => {
-      const app = await tools.fetch(`${origin}/app/`);
-      const page = await app.text();
-      return app.status === 200 && script !== undefined && page.includes(script)
+      const answered = await tools.fetch(`${origin}${web}`);
+      const page = await answered.text();
+      return answered.status === 200 && script !== undefined && page.includes(script)
         ? undefined
-        : `${origin}/app/ answered ${app.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
+        : `${origin}${web} answered ${answered.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
     });
   }
   return undefined;
@@ -366,7 +383,7 @@ export async function deployServer(
     version: release.version,
     commit: options.rehearseRollback ? `${release.commit} (rehearsed failure)` : release.commit,
   };
-  const problem = await serverSmokeProblem(tools, origin, expected, release.webIndex);
+  const problem = await serverSmokeProblem(tools, options.app, origin, expected, release.webIndex);
   const passed = `- Smoke test passed: ${origin}/api/health answers ${release.commit}.`;
   if (problem === undefined && deploy.status === 0) {
     tools.summary(passed);

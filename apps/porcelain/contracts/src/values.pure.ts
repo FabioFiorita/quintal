@@ -27,7 +27,6 @@ export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] a
 export const deliveryProblems = ["needs_approval"] as const;
 export const themes = ["system", "light", "dark"] as const;
 export type Theme = (typeof themes)[number];
-export const languages = ["en", "pt-BR"] as const;
 
 export const daemonErrorCodes = [
   "invalid_input",
@@ -47,7 +46,16 @@ export const daemonErrorCodes = [
   "git_failed",
 ] as const;
 
-export const cloudErrorCodes = ["invalid_input", "not_signed_in", "too_many_changes"] as const;
+export const cloudErrorCodes = [
+  "invalid_input",
+  "not_signed_in",
+  "not_linked",
+  "not_found",
+  "linking_closed",
+  "too_many_computers",
+  "too_many_changes",
+  "tunnel_failed",
+] as const;
 
 export const localDaemonModes = ["off", "open", "always"] as const;
 export type LocalDaemonMode = (typeof localDaemonModes)[number];

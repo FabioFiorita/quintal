@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { parseArgs } from "node:util";
-import { products, type Product } from "../release/products.ts";
+import { servers, type Server } from "../release/products.ts";
 import { readMigrations } from "./read.ts";
 
 /**
@@ -132,7 +132,7 @@ export function allowedChanges(removalsFile: string | undefined, version: string
 }
 
 export function additiveProblems(
-  product: Product,
+  product: Server,
   since: string,
   changes: readonly Change[],
   allowed: ReadonlySet<string>,
@@ -161,10 +161,10 @@ function migrationsAt(ref: string, directory: string): string[] {
 
 if (import.meta.main) {
   const { values } = parseArgs({ options: { app: { type: "string" }, since: { type: "string" } } });
-  const product = values.app as Product;
-  if (!products.includes(product) || !values.since) {
+  const product = values.app as Server;
+  if (!servers.includes(product) || !values.since) {
     console.error(
-      "Usage: node tooling/migrations/additive.ts --app <tastik|capshug> --since <live commit>",
+      "Usage: node tooling/migrations/additive.ts --app <tastik|capshug|porcelain> --since <live commit>",
     );
     process.exit(1);
   }

@@ -2,24 +2,36 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { desktopOrigin } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
-import { accountApp, type AccountAppDependencies } from "@quintal/server";
-import type { CloudDependencies } from "./features/accounts/routes/shared.ts";
-import { listMachinesRoute } from "./features/machines/routes/list-machines.ts";
-import { removeMachineRoute } from "./features/machines/routes/remove-machine.ts";
-import { saveMachineRoute } from "./features/machines/routes/save-machine.ts";
-import { readPreferencesRoute } from "./features/preferences/routes/read-preferences.ts";
-import { savePreferencesRoute } from "./features/preferences/routes/save-preferences.ts";
+import { accountApp } from "@quintal/server";
+import type { CloudEnv } from "./features/access/routes/shared.ts";
+import { listComputersRoute } from "./features/computers/routes/list-computers.ts";
+import { openComputerRoute } from "./features/computers/routes/open-computer.ts";
+import { readOwnAccountRoute } from "./features/computers/routes/read-own-account.ts";
+import { removeComputerRoute } from "./features/computers/routes/remove-computer.ts";
+import { unlinkSelfRoute } from "./features/computers/routes/unlink-self.ts";
+import { approveLinkRoute } from "./features/links/routes/approve-link.ts";
+import { collectLinkRoute } from "./features/links/routes/collect-link.ts";
+import { readLinkRoute } from "./features/links/routes/read-link.ts";
+import { startLinkRoute } from "./features/links/routes/start-link.ts";
+import { checkVisitRoute } from "./features/visits/routes/check-visit.ts";
+import { enterVisitRoute } from "./features/visits/routes/enter-visit.ts";
 import { porcelain } from "./product.ts";
 
 export function createApp() {
-  const site = new OpenAPIHono<{ Bindings: CloudDependencies & AccountAppDependencies }>().route(
+  const site = new OpenAPIHono<CloudEnv>().route(
     "/",
     resetPasswordRoute(resetPasswordPage(porcelain)),
   );
   return accountApp(site, { appVersion, origins: [desktopOrigin] })
-    .route("/", listMachinesRoute)
-    .route("/", saveMachineRoute)
-    .route("/", removeMachineRoute)
-    .route("/", readPreferencesRoute)
-    .route("/", savePreferencesRoute);
+    .route("/", startLinkRoute)
+    .route("/", collectLinkRoute)
+    .route("/", readLinkRoute)
+    .route("/", approveLinkRoute)
+    .route("/", listComputersRoute)
+    .route("/", openComputerRoute)
+    .route("/", removeComputerRoute)
+    .route("/", readOwnAccountRoute)
+    .route("/", unlinkSelfRoute)
+    .route("/", enterVisitRoute)
+    .route("/", checkVisitRoute);
 }
