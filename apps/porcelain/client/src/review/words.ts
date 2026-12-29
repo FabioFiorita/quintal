@@ -27,7 +27,7 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       number === 1 ? t("claims.check.one") : t("claims.check.many", { number: format(number) }),
     marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
       t(`mark.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
-    comments: (kind: "answered" | "new" | "unsent" | "open", number: number) =>
+    comments: (kind: "asked" | "answered" | "new" | "unsent" | "open", number: number) =>
       t(`count.comments.${kind}.${number === 1 ? "one" : "many"}`, { number: format(number) }),
     claimsWithoutAnswer: (number: number) =>
       number === 1 ? t("approve.claims.one") : t("approve.claims.many", { number: format(number) }),

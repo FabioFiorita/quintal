@@ -12,19 +12,20 @@ export const waitsForReview = (topic: ListedTopic) =>
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
-export const hasNews = ({ news }: ListedTopic) => news.answered.length + news.failed.length > 0;
+export const hasNews = ({ news }: ListedTopic) =>
+  news.asked.length + news.answered.length + news.failed.length > 0;
 
 export function newsMarks(
   language: Parameters<typeof countWords>[0],
   topics: readonly ListedTopic[],
 ) {
   const counts = countWords(language);
-  return (["answered", "failed"] as const).flatMap((kind) => {
+  return (["asked", "answered", "failed"] as const).flatMap((kind) => {
     const ids = topics.flatMap(({ news }) => news[kind]);
     const [first] = ids;
     if (first === undefined) return [];
-    const said = kind === "answered" ? "new" : "unsent";
-    return [{ kind, first, words: counts.comments(said, ids.length) }];
+    const said = { asked: "asked", answered: "new", failed: "unsent" } as const;
+    return [{ kind, first, words: counts.comments(said[kind], ids.length) }];
   });
 }
 

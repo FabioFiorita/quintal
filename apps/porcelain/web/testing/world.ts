@@ -290,6 +290,11 @@ export async function startWorld({
   await approveChange(screens, comments.changedAfter);
   harbor.commit(screenFolder, folderCommits.slice(1));
   await group(screens);
+  await call("POST", `${screens}/questions`, {
+    question: "Some people saved links to the old screens. What should those links do?",
+    choices: ["Open the new screen", "Open the start page"],
+    recommended: "Open the new screen",
+  });
 
   const search = await topic("search", {
     projectId: harborId,
