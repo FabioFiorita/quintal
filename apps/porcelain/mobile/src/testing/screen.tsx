@@ -1,12 +1,18 @@
 import { PorcelainClientProvider, type PorcelainClient } from "@porcelain/client";
 import { createSampleClient, sampleTopicId } from "@porcelain/client/sample";
-import { protocolVersion, type Comment, type LiveEvent } from "@porcelain/contracts";
+import {
+  protocolVersion,
+  type Claim,
+  type Comment,
+  type ListedTopic,
+  type LiveEvent,
+} from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { LanguageProvider } from "../language.ts";
+import { LanguageProvider, useChosenLocale } from "../language.ts";
 import { queries } from "../machine.ts";
 
 const offline = () => new TypeError("The network connection was lost.");
@@ -21,6 +27,25 @@ function createTestClient() {
     topic: async (topicId) => {
       const detail = await sample.topic(topicId);
       return { ...detail, comments: [...detail.comments, ...approvals] };
+    },
+    topics: async () => {
+      const { topic, claims } = await sample.topic(sampleTopicId);
+      const count = (status: Claim["status"]) =>
+        claims.filter((claim) => claim.status === status).length;
+      const listed: ListedTopic = {
+        ...topic,
+        claims: {
+          unchecked: count("unchecked"),
+          proven: count("proven"),
+          doubt: count("doubt"),
+          stale: count("stale"),
+        },
+        news: { answered: [], failed: [], asked: [] },
+        merged: false,
+        started: false,
+      };
+      const other = { ...listed, id: "other", slug: "tea-menu", title: "Print the menu" };
+      return { topics: [other, listed] };
     },
     approve: async (topicId, { headSha }) => {
       const at = new Date().toISOString();
@@ -62,6 +87,10 @@ function createTestClient() {
   };
 }
 
+function ChosenLanguage({ children }: { children: ReactNode }) {
+  return <LanguageProvider locale={useChosenLocale()}>{children}</LanguageProvider>;
+}
+
 export function useTestScreen() {
   const { render } = useScreenRoot();
 
@@ -71,11 +100,11 @@ export function useTestScreen() {
     const { client, ...test } = createTestClient();
     const draw = (shown: ReactNode) =>
       render(
-        <LanguageProvider locale="en">
+        <ChosenLanguage>
           <PorcelainClientProvider value={client}>
             <QueryClientProvider client={queries}>{shown}</QueryClientProvider>
           </PorcelainClientProvider>
-        </LanguageProvider>,
+        </ChosenLanguage>,
       );
     draw(screen);
     return {

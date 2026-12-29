@@ -388,8 +388,10 @@ export function FlatList<Item>({
   ListFooterComponent,
   keyboardShouldPersistTaps,
   refreshControl,
+  onLayout,
 }: {
   data: readonly Item[];
+  onLayout?: (event: LayoutEvent) => void;
   numColumns?: number;
   renderItem: (entry: { item: Item; index: number }) => ReactNode;
   keyExtractor: (item: Item, index: number) => string;
@@ -415,9 +417,11 @@ export function FlatList<Item>({
         node.scrollTop = offset;
       },
     };
+    const stop = onLayout && reportLayout(node, onLayout);
     if (typeof ref === "function") return ref(handle);
     if (ref) ref.current = handle;
     return () => {
+      stop?.();
       if (ref) ref.current = null;
     };
   };
