@@ -40,7 +40,7 @@ export async function readTopicAhead(
   if (first) await readDiff({ queries, client, topicId, scope: "topic" }, first.path);
 }
 
-function latestOnly(read: (place: Place, path: string) => Promise<void>) {
+function skippingPassedOver(read: (place: Place, path: string) => Promise<void>) {
   let latest: Parameters<typeof read> | undefined;
   let reading = false;
   return async (place: Place, path: string) => {
@@ -56,7 +56,7 @@ function latestOnly(read: (place: Place, path: string) => Promise<void>) {
   };
 }
 
-const readPointedAt = latestOnly(readDiff);
+const readPointedAt = skippingPassedOver(readDiff);
 
 export function useReadAhead(topicId: string, scope: ChangeScope) {
   const place = { queries: useQueryClient(), client: usePorcelainClient(), topicId, scope };
