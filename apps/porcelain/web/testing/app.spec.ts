@@ -635,9 +635,13 @@ test("a finished review opens the next ready one", async () => {
   await page.waitForURL(({ pathname }) => pathname === address);
 });
 
-test("an agent's question shows in the sidebar until one press answers it", async () => {
+test("an agent's question shows in the sidebar and in search until one press answers it", async () => {
   const { page } = await openPage("/start/question");
   const mark = page.getByRole("link", { name: "1 question: Give each screen its own folder" });
+  await page.keyboard.press("ControlOrMeta+k");
+  const waiting = page.getByRole("dialog").getByRole("group", { name: "Needs you" });
+  await waiting.getByRole("option", { name: /Give each screen its own folder/ }).waitFor();
+  await page.keyboard.press("Escape");
   await mark.click();
   const thread = page.getByRole("region", { name: /links to the old screens/ });
   await thread.getByRole("button", { name: "Open the new screen Recommended" }).click();
