@@ -256,7 +256,15 @@ export function createSampleClient(t: Translate, additions = nothingMore): Porce
   return {
     ...createPorcelainClient({ address: daemonAddress }),
     projects: async () => ({ projects: [teahouse] }),
-    topic: async () => ({ topic, project: teahouse, explainers, claims, evidence, comments }),
+    topic: async () => ({
+      topic,
+      project: teahouse,
+      explainers,
+      claims,
+      evidence,
+      comments,
+      merged: false,
+    }),
     media: async () => "",
     machine: async () => ({
       id: "sample",

@@ -13,6 +13,7 @@ const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503
   binary_file: 409,
   file_too_large: 413,
   file_changed: 409,
+  change_moved: 409,
   no_worktree: 409,
   wrong_branch: 409,
   nothing_to_send: 409,

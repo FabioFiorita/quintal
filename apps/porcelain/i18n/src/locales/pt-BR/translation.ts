@@ -69,6 +69,28 @@ export default {
     "Eles deixam de ver seus computadores na mesma hora. Este aparelho continua conectado.",
   "account.signedInAs": "Você entrou como {{email}}",
   "app.back": "Voltar",
+  "approve.again": "Aprovar mudança de novo",
+  "approve.approve": "Aprovar mudança",
+  "approve.approved": "Aprovada",
+  "approve.at": "Commit {{sha}}",
+  "approve.body":
+    "{{agent}} recebe o aviso de que você aprovou a mudança no commit {{sha}} e termina do jeito que o projeto faz.",
+  "approve.changed": "Há commits novos desde que você aprovou",
+  "approve.claims.many": "{{number}} afirmações sem a sua resposta",
+  "approve.claims.one": "1 afirmação sem a sua resposta",
+  "approve.draft":
+    "Você começou a escrever isto e não enviou. Não vai junto com a aprovação e continua onde você escreveu.",
+  "approve.goesWithIt": "Vai junto com a aprovação",
+  "approve.moved":
+    "Chegaram commits novos enquanto isto estava aberto, então nada foi enviado. Veja o que mudou primeiro.",
+  "approve.said": "Aprovada no commit {{sha}}",
+  "approve.title": "Aprovar esta mudança?",
+  "approve.undelivered": "Aprovação não entregue",
+  "approve.unread": "Falta ler",
+  "approve.with.comments.many": "{{number}} comentários que você não enviou",
+  "approve.with.comments.one": "1 comentário que você não enviou",
+  "approve.with.decisions.many": "{{number}} decisões que você não enviou",
+  "approve.with.decisions.one": "1 decisão que você não enviou",
   "archive.archive": "Arquivar",
   "archive.bringBack": "Trazer de volta",
   "archive.done": "Arquivado",
@@ -283,6 +305,8 @@ export default {
   "failure.accountUnreachable":
     "Não deu para conferir sua conta agora. Tente de novo daqui a pouco.",
   "failure.binary": "Este arquivo não é texto, então não aparece aqui.",
+  "failure.changeMoved":
+    "Há commits novos, então sua aprovação não foi enviada. Veja o que mudou e aprove de novo.",
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
   "failure.git": "O Git recusou.",
