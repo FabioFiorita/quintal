@@ -1,8 +1,9 @@
 import { useMachine } from "@porcelain/client";
 import { themes, type MachineStatus } from "@porcelain/contracts";
+import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { changeLook, languages, useConnection, useLook } from "../../kept.ts";
+import { changeLook, useConnection, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
@@ -20,7 +21,7 @@ export function SettingsScreen() {
 function Look() {
   const { t } = useLanguage();
   const look = useLook();
-  const names = { system: t("phone.system"), en: "English", "pt-BR": "Português (Brasil)" };
+  const names = { system: t("phone.system"), ...ownLanguageNames };
   const themeNames = {
     system: t("phone.system"),
     light: t("theme.light"),
@@ -42,7 +43,7 @@ function Look() {
           label={t("settings.language")}
           value={look?.language ?? "system"}
           onChange={(language) => void changeLook({ language })}
-          options={languages.map((value) => ({ value, label: names[value] }))}
+          options={languageChoices.map((value) => ({ value, label: names[value] }))}
         />
       </Titled>
     </>

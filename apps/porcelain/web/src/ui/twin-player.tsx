@@ -1,4 +1,4 @@
-import { clock, mediaSides, type MediaSide } from "@porcelain/contracts/rules";
+import { clock, changeSides, type ChangeSide } from "@porcelain/contracts/rules";
 import { Empty, EmptyDescription } from "@quintal/ui/shadcn/empty";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Slider } from "@quintal/ui/shadcn/slider";
@@ -55,7 +55,7 @@ export function TwinPlayer({
   words,
 }: {
   ref: Ref<TwinControls>;
-  recordings: Readonly<Partial<Record<MediaSide, Recording>>>;
+  recordings: Readonly<Partial<Record<ChangeSide, Recording>>>;
   layout: TwinLayout | "one";
   onLayout: ((layout: TwinLayout) => void) | undefined;
   onRetry: () => Promise<unknown>;
@@ -66,12 +66,12 @@ export function TwinPlayer({
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
   const [rate, setRate] = useState(1);
-  const [shown, setShown] = useState<MediaSide>("after");
-  const [failed, setFailed] = useState<readonly MediaSide[]>([]);
+  const [shown, setShown] = useState<ChangeSide>("after");
+  const [failed, setFailed] = useState<readonly ChangeSide[]>([]);
 
   const narrow = layout === "one";
 
-  const playable = mediaSides.some((side) => recordings[side] && !failed.includes(side));
+  const playable = changeSides.some((side) => recordings[side] && !failed.includes(side));
 
   const videos = () =>
     [...(stage.current?.querySelectorAll("video") ?? [])].filter(({ error }) => error === null);
@@ -81,14 +81,14 @@ export function TwinPlayer({
     if (longest) setLength(lengthOf(longest));
   };
 
-  const giveUpOn = (side: MediaSide) => {
+  const giveUpOn = (side: ChangeSide) => {
     setFailed((sides) => [...sides, side]);
     measure();
     if (videos().length === 0) setPlaying(false);
     else if (playing) startTogether();
   };
 
-  const retry = async (side: MediaSide) => {
+  const retry = async (side: ChangeSide) => {
     await onRetry();
     setFailed((sides) => sides.filter((one) => one !== side));
   };
@@ -157,7 +157,7 @@ export function TwinPlayer({
             label={words.side}
             value={shown}
             onChange={setShown}
-            options={mediaSides.map((side) => ({ value: side, label: words[side] }))}
+            options={changeSides.map((side) => ({ value: side, label: words[side] }))}
             className="w-full"
           />
         </div>
@@ -171,7 +171,7 @@ export function TwinPlayer({
           layout === "stacked" && "grid-rows-2 gap-y-3",
         )}
       >
-        {mediaSides.map((side) => {
+        {changeSides.map((side) => {
           const recording = recordings[side];
           return (
             <figure

@@ -1,4 +1,4 @@
-import type { MediaSide } from "../values.pure.ts";
+import type { ChangeSide } from "../values.pure.ts";
 
 export interface DiffRow {
   readonly kind: "same" | "added" | "removed";
@@ -203,7 +203,7 @@ export function sideBySide(rows: readonly DiffRow[]): SplitRow[] {
   return pairs;
 }
 
-export function knownLines(hunks: readonly Hunk[], side: MediaSide) {
+export function knownLines(hunks: readonly Hunk[], side: ChangeSide) {
   const lines: string[] = [];
   for (const { rows } of hunks) {
     for (const row of rows) {

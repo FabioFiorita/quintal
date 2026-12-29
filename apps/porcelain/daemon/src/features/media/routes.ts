@@ -1,4 +1,4 @@
-import { explainerKinds, mediaSides } from "@porcelain/contracts";
+import { explainerKinds, changeSides } from "@porcelain/contracts";
 import { z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import type { DaemonEnv } from "../../context.ts";
@@ -8,7 +8,7 @@ import { mediaOf } from "../evidence/evidence.ts";
 import { explainerAsset } from "../topics/explainer.ts";
 import { serveFile } from "./serve.ts";
 
-const sideSchema = z.enum(mediaSides);
+const sideSchema = z.enum(changeSides);
 const kindSchema = z.enum(explainerKinds);
 
 function named<Value>(schema: z.ZodType<Value>, value: string) {

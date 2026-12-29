@@ -1,8 +1,8 @@
-import type { DiffRow, MediaSide } from "@porcelain/contracts/rules";
+import type { DiffRow, ChangeSide } from "@porcelain/contracts/rules";
 import { useState, type MouseEvent, type PointerEvent } from "react";
 
 export interface ChosenLines {
-  readonly side: MediaSide;
+  readonly side: ChangeSide;
   readonly startLine: number;
   readonly endLine: number;
 }

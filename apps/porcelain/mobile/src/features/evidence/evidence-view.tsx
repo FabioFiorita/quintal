@@ -3,8 +3,8 @@ import {
   type Comment,
   type Evidence,
   isSettled,
-  type MediaSide,
-  mediaSides,
+  type ChangeSide,
+  changeSides,
 } from "@porcelain/contracts";
 import { useState } from "react";
 import { useConnection } from "../../kept.ts";
@@ -53,7 +53,7 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
   const { t } = useLanguage();
   const { read, write } = useProofComments();
   const ticket = useMedia(item.topicId);
-  const [shown, setShown] = useState<MediaSide>(item.after ? "after" : "before");
+  const [shown, setShown] = useState<ChangeSide>(item.after ? "after" : "before");
   const names = { before: t("evidence.before"), after: t("evidence.after") };
   const pins = comments.flatMap((comment, index) => {
     const { target, id } = comment;
@@ -69,7 +69,7 @@ function Media({ item, comments }: { item: Evidence; comments: readonly Comment[
         label={t("evidence.side")}
         value={shown}
         onChange={setShown}
-        options={mediaSides.map((value) => ({ value, label: names[value] }))}
+        options={changeSides.map((value) => ({ value, label: names[value] }))}
       />
       <Loaded query={ticket}>
         {(path) => {
@@ -110,7 +110,7 @@ function Video({
 }: {
   item: Evidence;
   ticket: string;
-  shown: MediaSide;
+  shown: ChangeSide;
   onRetry: () => Promise<unknown>;
 }) {
   const { t } = useLanguage();

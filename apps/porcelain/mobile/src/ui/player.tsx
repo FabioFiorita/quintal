@@ -1,4 +1,4 @@
-import { clock, type MediaSide } from "@porcelain/contracts/rules";
+import { clock, type ChangeSide } from "@porcelain/contracts/rules";
 import { Button, IconButton, Pill, Text, useThemeColors, useWhenReady } from "@quintal/ui/mobile";
 import { useRef, useState } from "react";
 import { View } from "react-native";
@@ -37,8 +37,8 @@ export function Player({
   onRetry,
 }: {
   address: string;
-  recordings: Partial<Record<MediaSide, Recording>>;
-  shown: MediaSide;
+  recordings: Partial<Record<ChangeSide, Recording>>;
+  shown: ChangeSide;
   label: string;
   words: PlayerWords;
   playFrom?: { readonly asked: string; readonly seconds: number } | undefined;

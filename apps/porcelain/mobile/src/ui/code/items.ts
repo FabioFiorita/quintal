@@ -3,13 +3,13 @@ import {
   linesOf,
   sectionsOf,
   type Hunk,
-  type MediaSide,
+  type ChangeSide,
   type Span,
   type Token,
 } from "@porcelain/contracts/rules";
 
 export interface CodeRange {
-  readonly side: MediaSide;
+  readonly side: ChangeSide;
   readonly startLine: number;
   readonly endLine: number;
 }
@@ -45,7 +45,7 @@ type Lines = readonly (readonly Token[])[] | null;
 
 const around = 3;
 
-const toneAt = (cited: CitedLines | undefined, line: number | null, side: MediaSide = "after") =>
+const toneAt = (cited: CitedLines | undefined, line: number | null, side: ChangeSide = "after") =>
   cited &&
   line !== null &&
   side === (cited.side ?? "after") &&

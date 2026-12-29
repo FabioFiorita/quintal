@@ -8,7 +8,7 @@ import {
   fileStatuses,
   moveProofs,
   readMoments,
-  lineSides,
+  changeSides,
   supportKinds,
   surpriseKinds,
 } from "../values.pure.ts";
@@ -109,7 +109,7 @@ const surpriseSchema = z.object({
   text: z.string().max(300).describe("One plain sentence for the person who reviews."),
   why: z.string().max(600).describe("How the agent knows."),
   path: repoFileSchema,
-  side: z.enum(lineSides).describe("before when the change removed the line."),
+  side: z.enum(changeSides).describe("before when the change removed the line."),
   line: z.int().min(1),
 });
 

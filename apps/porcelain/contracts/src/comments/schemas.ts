@@ -8,7 +8,7 @@ import {
   timestampSchema,
 } from "../shared.ts";
 import { lineRangeSchema } from "../claims/schemas.ts";
-import { commentWriters, explainerKinds, lineSides, mediaSides } from "../values.pure.ts";
+import { changeSides, commentWriters, explainerKinds } from "../values.pure.ts";
 
 const shareSchema = z.number().min(0).max(1);
 
@@ -23,7 +23,7 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
   lineRangeSchema.extend({
     on: z.literal("lines"),
     side: z
-      .enum(lineSides)
+      .enum(changeSides)
       .default("after")
       .describe("before is the base, so removed lines can be commented on under their old path."),
     excerpt: longTextSchema
@@ -39,7 +39,7 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
   z.object({
     on: z.literal("evidence"),
     evidenceId: keySchema,
-    side: z.enum(mediaSides).optional(),
+    side: z.enum(changeSides).optional(),
     point: z
       .object({ x: shareSchema, y: shareSchema })
       .optional()
