@@ -8,7 +8,7 @@ import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { sampleTopicId } from "@/features/sample/sample-client.ts";
-import { keepList } from "@/features/topic/kept-place.ts";
+import { keepListTop } from "@/features/topic/kept-place.ts";
 import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
@@ -39,7 +39,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
       <ReviewHeader review={review} detail={detail} />
       <div
         data-keeps-place
-        onScroll={({ currentTarget }) => keepList(topicId, currentTarget.scrollTop)}
+        onScroll={({ currentTarget }) => keepListTop(topicId, currentTarget.scrollTop)}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
       >
         <div className="mx-auto flex max-w-4xl flex-col gap-3 px-3 pt-3 pb-6 wide:px-4">
