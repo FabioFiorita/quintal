@@ -140,10 +140,16 @@ export interface Release {
 
 /** What each server proves after a deploy: an address that needs a sign-in, and its web app's. */
 const proofs = {
-  tastik: { signedIn: "/api/subscription", web: "/app/" },
+  tastik: { signedIn: "/api/subscription", web: { page: "/app/", built: "web/dist/index.html" } },
   capshug: { signedIn: "/api/subscription", web: undefined },
-  porcelain: { signedIn: "/api/computers", web: undefined },
-} as const satisfies Record<Server, { signedIn: string; web: string | undefined }>;
+  porcelain: {
+    signedIn: "/api/computers",
+    web: { page: "/sign-in", built: "web/account/dist/index.html" },
+  },
+} as const satisfies Record<
+  Server,
+  { signedIn: string; web: { page: string; built: string } | undefined }
+>;
 
 interface WranglerEnvironment {
   vars?: { ORIGIN?: string; KEEP_EMAILS?: string };
@@ -222,11 +228,11 @@ async function serverSmokeProblem(
     const script = /<script[^>]+src="([^"]+)"/.exec(webIndex)?.[1];
     // The page can reach a location after the API does: Tastik's first production deploy read the previous build's page 2 s after /api/health passed.
     return settle(tools, async () => {
-      const answered = await tools.fetch(`${origin}${web}`);
+      const answered = await tools.fetch(`${origin}${web.page}`);
       const page = await answered.text();
       return answered.status === 200 && script !== undefined && page.includes(script)
         ? undefined
-        : `${origin}${web} answered ${answered.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
+        : `${origin}${web.page} answered ${answered.status} without this build's ${script ?? "script"}, so the web app isn't the one just built`;
     });
   }
   return undefined;
@@ -490,6 +496,7 @@ if (import.meta.main) {
           appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${value}\n`);
       },
     };
+    const web = options.surface === "server" ? proofs[options.app].web : undefined;
     const release: Release = {
       server: new URL("server/", app),
       site: new URL("site/", app),
@@ -499,10 +506,7 @@ if (import.meta.main) {
         }
       ).version,
       commit,
-      webIndex:
-        options.app === "tastik" && options.surface === "server"
-          ? readFileSync(new URL("web/dist/index.html", app), "utf8")
-          : undefined,
+      webIndex: web && readFileSync(new URL(web.built, app), "utf8"),
     };
     process.exitCode =
       options.surface === "server"

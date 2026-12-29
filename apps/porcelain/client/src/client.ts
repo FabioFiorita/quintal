@@ -65,6 +65,14 @@ export function createPorcelainClient({
   return {
     openSession: async (given: string) =>
       empty(await api.session.$post(undefined, { headers: { authorization: `Bearer ${given}` } })),
+    enter: async (code: string) =>
+      empty(
+        await (fetch ?? globalThis.fetch)(`${address}/api/visit`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code }),
+        }),
+      ),
     closeSession: async () => empty(await api.session.$delete()),
     machine: async () => read(await api.machine.$get(), machineStatusSchema),
     projects: async () => read(await api.projects.$get(), projectsSchema),

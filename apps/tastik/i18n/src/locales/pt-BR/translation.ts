@@ -421,12 +421,6 @@ export default {
     "O Tastik apaga a conta {{email}} e todas as listas dela. Não dá para desfazer.",
   "deleteAccount.cancelsWeb":
     "Cancele primeiro a assinatura feita pela web para evitar outra cobrança. O cancelamento automático pode falhar.",
-  "signIn.inBrowser": "Continue no seu navegador.",
-  "signIn.inBrowserCancel": "Cancelar",
-  "signIn.inBrowserFailed": "Não deu para entrar. Tente de novo.",
-  "signUp.title": "Crie sua conta",
-  "forgot.back": "Voltar para entrar",
-  "reset.done": "Sua senha nova está salva. Entre com ela.",
   "verifyEmail.intro": "Confirme que este e-mail é seu e sua conta no Tastik fica pronta.",
   "invitationEmail.subject": '{{from}} compartilhou "{{list}}" com você no Tastik',
   "invitationEmail.preheader": "Entre com este e-mail para ver a lista.",

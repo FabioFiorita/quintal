@@ -4,7 +4,8 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./account": "./src/account/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -14,7 +15,9 @@
     "@porcelain/contracts": "workspace:*",
     "@porcelain/daemon": "workspace:*",
     "@porcelain/i18n": "workspace:*",
+    "@porcelain/server": "workspace:*",
     "@quintal/api": "workspace:*",
+    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "hono": "catalog:",

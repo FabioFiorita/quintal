@@ -240,6 +240,7 @@ test("a visit reads and decides, and shows pictures and pages but never a video"
   expect(front.headers.get("location")).toBe("./index.html");
   const page = await knock(`${ticket.path}/explainer/explainer/index.html`);
   expect(page.headers.get("content-security-policy")).toContain("sandbox allow-scripts");
+  expect(await page.text()).toMatch(/This video stays on the computer.*<h1>Retries<\/h1>/s);
 
   const otherTopic = poster.replace(`/topics/${id}`, `/topics/${visitId}`);
   expect((await knock(otherTopic)).status).toBe(401);

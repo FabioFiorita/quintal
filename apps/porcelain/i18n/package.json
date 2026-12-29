@@ -13,6 +13,7 @@
     "test": "i18next-cli status"
   },
   "dependencies": {
+    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/landing": "workspace:*",
     "@quintal/ui": "workspace:*",

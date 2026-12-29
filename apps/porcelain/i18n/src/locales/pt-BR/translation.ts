@@ -28,11 +28,46 @@ export default {
     "Gravações de antes e depois da mudança tocam juntas, no mesmo passo. Imagens e números são comparados do mesmo jeito.",
   "about.evidence.title": "Veja as duas versões ao mesmo tempo",
   "about.local.lead":
-    "Seu código, as afirmações e as suas decisões ficam em uma pasta no seu computador. O Porcelain não guarda cópia em nenhum outro lugar, e você não precisa criar conta.",
+    "Seu código, as afirmações e as suas decisões ficam em uma pasta no seu computador. O Porcelain não guarda cópia em nenhum outro lugar, e você não precisa de conta.",
   "about.local.title": "Suas revisões ficam no seu computador",
   "about.read.lead":
     "O agente que fez a mudança escreve uma página que a explica, com partes para experimentar. Quando uma frase precisar de prova, toque nela e o código abre.",
   "about.read.title": "Comece por uma página, não por um diff",
+  "account.waiting.body":
+    "Ele abre sozinho assim que responder. Se demorar mais de um minuto, veja se o computador está ligado e se o Porcelain está rodando nele.",
+  "account.waiting.title": "Esperando {{name}}",
+  "account.lead":
+    "Depois disso, as revisões do seu computador abrem em qualquer aparelho em que você entrar.",
+  "account.link.lead":
+    "Para adicionar outro computador, rode isto nele e abra o endereço que aparecer.",
+  "account.gone.title": "Este computador não está na sua conta",
+  "account.approve": "Vincular este computador",
+  "account.approve.body":
+    "Ele vai abrir em todo aparelho em que você entrar como {{email}}. Continue só se você acabou de rodar o comando link nele.",
+  "account.approve.gone": "Rode o comando link de novo no seu computador e abra o novo endereço.",
+  "account.approve.gone.title": "Este link expirou ou já foi usado",
+  "account.approve.title": "Vincular {{name}}?",
+  "account.computers": "Seus computadores",
+  "account.computers.empty": "Nenhum computador ainda",
+  "account.computers.how":
+    "Rode isto no computador com o seu código e abra o endereço que aparecer.",
+  "account.failure.closed": "Esta conta ainda não pode vincular computadores.",
+  "account.failure.gone": "Ele não está mais na sua conta.",
+  "account.failure.tooMany": "Você já tem 10 computadores. Remova um primeiro.",
+  "account.failure.tunnel": "Não deu para mudar a conexão. Tente de novo.",
+  "account.offline": "Desconectado",
+  "account.online": "Conectado",
+  "account.open": "Abrir",
+  "account.openNamed": "Abrir {{name}}",
+  "account.opening": "Abrindo {{name}}",
+  "account.remove": "Remover",
+  "account.remove.body":
+    "Nenhum aparelho vê mais esse computador, na mesma hora. Os projetos e as revisões continuam nele, e você pode vincular de novo depois.",
+  "account.remove.title": "Remover {{name}}?",
+  "account.removeNamed": "Remover {{name}}",
+  "account.signOutOthers.body":
+    "Eles deixam de ver seus computadores na mesma hora. Este aparelho continua conectado.",
+  "account.signedInAs": "Você entrou como {{email}}",
   "app.back": "Voltar",
   "archive.archive": "Arquivar",
   "archive.bringBack": "Trazer de volta",
@@ -66,6 +101,10 @@ export default {
   "ask.unbacked": "Nenhuma linha ou commit foi encontrado para sustentar esta resposta.",
   "ask.working": "Lendo o código. Costuma levar de 10 a 20 segundos.",
   "ask.write": "Pergunte sobre o código ou o histórico",
+  "away.lost": "Veja se o computador está ligado e se o Porcelain está rodando nele.",
+  "away.refused":
+    "Este navegador não conseguiu abrir o computador. Volte aos seus computadores e abra de novo.",
+  "away.refused.title": "O computador não abriu",
   "branch.body":
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para conferir afirmações ou agrupar mudanças.",
   "branch.none": "A worktree está sem nenhuma branch aberta agora.",
@@ -260,7 +299,11 @@ export default {
   "evidence.side": "Qual versão",
   "evidence.speed": "Velocidade",
   "evidence.stacked": "Um sobre o outro",
+  "evidence.staysHere": "Abra esta revisão em {{name}} para assistir.",
+  "evidence.staysHere.title": "O vídeo fica onde foi gravado",
   "evidence.video": "Vídeo",
+  "failure.accountUnreachable":
+    "Não deu para conferir sua conta agora. Tente de novo daqui a pouco.",
   "failure.binary": "Este arquivo não é texto, então não aparece aqui.",
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
@@ -269,6 +312,7 @@ export default {
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
   "failure.notConnected": "Este aparelho não está mais conectado.",
   "failure.notFound": "Não está mais na máquina.",
+  "failure.notSignedIn": "Você saiu da conta. Entre de novo.",
   "failure.nothingToSend":
     "Não há decisão para enviar. Uma aprovação de código anterior precisa ser dada de novo.",
   "failure.tooLarge": "Este arquivo é grande demais para aparecer aqui.",
@@ -456,9 +500,14 @@ export default {
   "phone.scan.settings": "Abrir os ajustes do aparelho",
   "phone.system": "Sistema",
   "phone.topic": "Escolha um tópico",
+  "privacy.account.1":
+    "A conta é opcional. Ela abre as revisões do seu computador nos seus outros aparelhos e guarda seu e-mail, sua senha de um jeito que ninguém consegue ler, onde você está conectado e os nomes dos seus computadores.",
+  "privacy.account.2":
+    "O que você abre viaja do seu computador até o seu aparelho pela Cloudflare. Eu não guardo nada disso, e os vídeos nunca saem do seu computador. Quando você remove um computador ou sai da conta, esse acesso acaba.",
+  "privacy.account.title": "Se você usar uma conta",
   "privacy.description": "O que o Porcelain guarda, onde guarda e quem mais vê.",
   "privacy.machine.1":
-    "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não guarda cópia em nenhum outro lugar e não tem conta. Ele não tem estatísticas nem anúncios, e não me avisa que você o usa.",
+    "Seus repositórios, afirmações, páginas, evidências, comentários e decisões ficam no seu próprio computador. O Porcelain não guarda cópia em nenhum outro lugar. Ele não tem estatísticas nem anúncios, e não me avisa que você o usa.",
   "privacy.machine.2":
     "Conferir uma afirmação, agrupar mudanças ou fazer uma pergunta usa o Claude Code ou o Codex em que você fez login, em qualquer projeto. Ele lê o seu código e o envia para o serviço dele, nos termos que você aceitou lá.",
   "privacy.machine.title": "O que fica no seu computador",
@@ -550,6 +599,7 @@ export default {
   "sidebar.search": "Buscar",
   "sidebar.title": "Tópicos",
   "sidebar.toReview": "A revisar",
+  "signIn.ended": "Você saiu da conta. Entre de novo para ver seus computadores.",
   "start.install": "Baixe e inicie",
   "start.lead":
     "O Porcelain ainda está sendo construído, então não existe instalador. Você já pode rodá-lo a partir do código, com Git, Node 24 e pnpm.",

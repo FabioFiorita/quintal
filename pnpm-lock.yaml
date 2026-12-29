@@ -1103,9 +1103,15 @@ importers:
       '@porcelain/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@porcelain/server':
+        specifier: workspace:*
+        version: link:../server
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -1232,6 +1238,9 @@ importers:
 
   apps/porcelain/i18n:
     dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -1512,6 +1521,9 @@ importers:
       '@porcelain/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../../../packages/auth
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n

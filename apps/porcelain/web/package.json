@@ -14,7 +14,8 @@
     "dev": "vite",
     "start:testing": "node --disable-warning=ExperimentalWarning testing/serve.ts",
     "build": "vite build",
-    "typecheck": "tsc",
+    "build:account": "vite build --config vite.account.config.ts",
+    "typecheck": "tsc && tsc -p src/account",
     "test": "vitest run"
   },
   "dependencies": {
@@ -22,6 +23,7 @@
     "@porcelain/client": "workspace:*",
     "@porcelain/contracts": "workspace:*",
     "@porcelain/i18n": "workspace:*",
+    "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-form": "catalog:",

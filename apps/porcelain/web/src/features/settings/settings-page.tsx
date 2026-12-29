@@ -3,8 +3,9 @@ import type { DesktopBridge, MachineStatus } from "@porcelain/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { daemonAddress } from "@/connection.ts";
+import { daemonAddress, door } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
+import { ComputersLink } from "@/features/pairing/computers-link.tsx";
 import { SampleLink } from "@/features/sample/sample-link.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { useDesktopConnection } from "@/features/this-computer/queries.ts";
@@ -118,7 +119,8 @@ function Machine() {
         <Button loading={isFetching} onClick={() => void refetch()}>
           {t("settings.checkAgain")}
         </Button>
-        {connection?.using === "local" ? null : <DisconnectButton />}
+        {door ? <ComputersLink door={door} /> : null}
+        {door || connection?.using === "local" ? null : <DisconnectButton />}
       </div>
       <p>
         <SampleLink className="font-medium underline underline-offset-4" />

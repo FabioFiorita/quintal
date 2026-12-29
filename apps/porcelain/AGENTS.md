@@ -26,6 +26,11 @@ the code and its history. Every Git action except Pull is for the person's own a
   [door](daemon/src/features/door/routes.ts), a separate listener that checks every request itself and passes on only
   the routes on its list. [ACCESS.md](ACCESS.md) says how someone could get in and which test covers each way. Read it
   before you add a route or touch the door.
+- **Two web apps share the [web package](web/package.json).** The [account pages](web/src/account/router.tsx) sign a
+  person in, list the computers and approve a link, and the server's Worker serves them (`build:account`). The review
+  app is always the daemon's own. When it comes through the door, the page carries the
+  [address that opens this computer](web/src/connection.ts), and a browser without a visit goes there and returns to
+  the page it wanted.
 - **A video never goes through the tunnel.** The door refuses audio and video, and the app says that it stays on its
   computer.
 - **A project appears with its repository's first review.** `topic upsert` finds the project by its Git folder, from any

@@ -1,5 +1,5 @@
 import { and, eq, gt, isNotNull, isNull, lt } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
+import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import { CloudError } from "../../errors.ts";
 import { hashOf, later, newSecret } from "../../secrets.ts";
 import type { ComputerService } from "../computers/store.ts";
@@ -9,7 +9,7 @@ const secondsToApprove = 10 * 60;
 
 export type LinkService = ReturnType<typeof linkService>;
 
-export function linkService(binding: D1Database, computers: ComputerService) {
+export function linkService(binding: AnyD1Database, computers: ComputerService) {
   const db = drizzle(binding);
 
   async function waiting(code: string, now: string) {

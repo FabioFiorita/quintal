@@ -5,9 +5,11 @@ import { PorcelainWeb } from "./app.tsx";
 import { startAppearance } from "./appearance.ts";
 import {
   daemonAddress,
+  door,
   keepToken,
   keptToken,
-  takeTokenFromAddress,
+  returnToPage,
+  takeFromAddress,
   usesCookie,
 } from "./connection.ts";
 import { desktop } from "./desktop.ts";
@@ -15,7 +17,8 @@ import { desktop } from "./desktop.ts";
 startAppearance();
 document.documentElement.classList.toggle("titlebar-inset", desktop?.titleBar === "inset");
 
-const given = takeTokenFromAddress();
+const code = door ? takeFromAddress("code") : undefined;
+const given = door ? undefined : takeFromAddress("token");
 if (given && !usesCookie && !desktop) keepToken(given);
 const client = createPorcelainClient({
   address: daemonAddress,
@@ -29,8 +32,15 @@ const linkRefused =
     () => true,
   ));
 
+if (code) await client.enter(code).then(returnToPage, () => undefined);
+
 const root = document.getElementById("root");
 if (!root) throw new Error("Porcelain needs a root element.");
 createRoot(root).render(
-  <PorcelainWeb client={client} queries={createPorcelainQueries()} linkRefused={linkRefused} />,
+  <PorcelainWeb
+    client={client}
+    queries={createPorcelainQueries()}
+    linkRefused={linkRefused}
+    cameThroughDoor={code !== undefined}
+  />,
 );

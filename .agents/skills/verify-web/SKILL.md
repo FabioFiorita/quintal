@@ -55,6 +55,7 @@ The browser here is Chromium. In CI the browser tests also run in WebKit, Safari
 For Porcelain, run `pnpm --filter @porcelain/web build` first and start with `v start --server`. That serves the
 built app from a real daemon with made-up repositories, and removes both when it stops. `v open /start/<name>`
 opens a starting point with the session already connected. It has no analytics, so skip `integrations`.
+[ACCESS.md](../../../apps/porcelain/ACCESS.md#seeing-it-work) says how to see its account pages and a linked computer.
 
 [Tastik's page](tastik.md) covers the first run, boards, AI and dictation, and `start --server` with main's
 server and the Test Store.

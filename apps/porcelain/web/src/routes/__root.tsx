@@ -1,6 +1,8 @@
 import { createRootRouteWithContext, Outlet, useLocation, useParams } from "@tanstack/react-router";
+import { door } from "@/connection.ts";
 import { desktop } from "@/desktop.ts";
 import { useConnection } from "@/features/connection.ts";
+import { AtTheDoor, DoorUnreachable } from "@/features/pairing/door-pages.tsx";
 import { Gate } from "@/features/pairing/gate.tsx";
 import { PairScreen } from "@/features/pairing/pair-screen.tsx";
 import { ErrorPage, NotFoundPage } from "@/features/problem-pages.tsx";
@@ -15,14 +17,17 @@ import { IconButton } from "@/ui/button.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
 import { PanelLeftIcon } from "@/ui/icons.ts";
 
-export const Route = createRootRouteWithContext<{ linkRefused: boolean }>()({
+export const Route = createRootRouteWithContext<{
+  linkRefused: boolean;
+  cameThroughDoor: boolean;
+}>()({
   component: Root,
   errorComponent: ErrorPage,
   notFoundComponent: NotFoundPage,
 });
 
 function Root() {
-  const { linkRefused } = Route.useRouteContext();
+  const { linkRefused, cameThroughDoor } = Route.useRouteContext();
   const { topicId } = useParams({ strict: false });
   const { pathname } = useLocation();
   if (topicId === sampleTopicId) {
@@ -33,6 +38,16 @@ function Root() {
     );
   }
   const away = desktop && pathname === "/settings" ? <AwaySettings desktop={desktop} /> : undefined;
+  if (door) {
+    return (
+      <Gate
+        stranger={<AtTheDoor door={door} refused={cameThroughDoor} />}
+        unreachable={<DoorUnreachable door={door} />}
+      >
+        <Shell />
+      </Gate>
+    );
+  }
   return (
     <Gate stranger={away ?? <PairScreen linkRefused={linkRefused} />} unreachable={away}>
       <Shell />

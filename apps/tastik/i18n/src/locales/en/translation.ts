@@ -414,12 +414,6 @@ export default {
   "deleteAccount.detail": "Tastik deletes {{email}} and every list in it. This can't be undone.",
   "deleteAccount.cancelsWeb":
     "Cancel your web subscription first to avoid another charge. Automatic cancellation can fail.",
-  "signIn.inBrowser": "Continue in your browser.",
-  "signIn.inBrowserCancel": "Cancel",
-  "signIn.inBrowserFailed": "Signing in didn't finish. Try again.",
-  "signUp.title": "Create your account",
-  "forgot.back": "Back to sign in",
-  "reset.done": "Your new password is saved. Sign in with it.",
   "verifyEmail.intro":
     "Confirm that this email address is yours, and your Tastik account is ready.",
   "invitationEmail.subject": '{{from}} shared "{{list}}" with you on Tastik',
