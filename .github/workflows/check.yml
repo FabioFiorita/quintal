@@ -78,7 +78,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - run: |
+      - name: Results
+        run: |
           echo "plan: $PLAN, shards: $SHARDS"
           test "$PLAN" = success && test "$SHARDS" = success
         env:
