@@ -51,7 +51,7 @@ describe("bringing the old app's medicines into the account", () => {
     ]);
   });
 
-  test("SUB-6: an old Pro buyer restores it after the import, and only then sets up reminders", async () => {
+  test("SUB-6: after the import, reminders are asked for first, then an old Pro buyer restores it", async () => {
     const { client, notifications, purchases } = await show(<ImportRoute />, {
       oldApp: oldCapshugPhones.everyday,
       before: (sandbox) => sandbox.lapse(),
@@ -59,13 +59,14 @@ describe("bringing the old app's medicines into the account", () => {
     purchases.storeHoldsPurchase();
     await button("Bring them in").click();
     await button("Continue").click();
+    await expect.element(button("Restore purchases")).toBeVisible();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
     await button("Restore purchases").click();
     await expect.element(page.getByText("Your Pro is back")).toBeVisible();
     expect((await client.subscription()).active).toBe(true);
-    expect(notifications.permissionRequests()).toBe(0);
     await button("Continue").click();
     await expect.poll(routerNavigations).toEqual(["/"]);
-    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    expect(notifications.permissionRequests()).toBe(1);
   });
 
   test.each([

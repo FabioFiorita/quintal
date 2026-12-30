@@ -100,17 +100,14 @@ export function importScreens<
       if (state) analytics.record("import_offered", { state });
     });
     const ready = found?.kind === "ready" ? found : undefined;
-    const finish = (answer: ImportAnswer) => {
-      if (ready && sending.isSuccess) onContinue?.(ready.payload);
-      leave(answer);
-    };
-    if (last) return <last.Step onDone={() => finish(last.answer)} />;
+    if (last) return <last.Step onDone={() => leave(last.answer)} />;
     if (checking) return <Loading label={t("import.offerTitle")} />;
     if (state === null) return leaving ? null : <Redirect href="/" />;
     const summary = found && found.kind !== "none" ? found.summary : null;
     const answered = (answer: ImportAnswer) => {
+      if (ready && sending.isSuccess) onContinue?.(ready.payload);
       if (LastStep && offer.opens !== null) setLast({ Step: LastStep, answer });
-      else finish(answer);
+      else leave(answer);
     };
     const bringIn = () => {
       if (!ready) return Promise.reject(new Error("There is nothing on this phone to bring in."));
