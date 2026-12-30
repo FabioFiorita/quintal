@@ -8,7 +8,9 @@
     "./address": "./src/address.pure.ts",
     "./client": "./src/client.ts",
     "./middleware": "./src/middleware.ts",
+    "./on-thread": "./src/on-thread.ts",
     "./phone": "./src/phone.ts",
+    "./serve": "./src/serve.ts",
     "./vite": "./src/vite.ts",
     "./vitest": "./src/vitest.ts"
   },

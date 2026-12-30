@@ -61,7 +61,7 @@ export async function startIntegrations({
   checkout,
 }: {
   locale: Locale;
-  onLocalPurchase?: () => void;
+  onLocalPurchase?: () => unknown;
   checkout?: string;
 }): Promise<Integrations> {
   const integrations = {
@@ -84,7 +84,7 @@ async function integrationsFor({
   onLocalPurchase,
 }: {
   locale: Locale;
-  onLocalPurchase?: () => void;
+  onLocalPurchase?: () => unknown;
 }): Promise<Omit<Integrations, "aiChoice">> {
   const key = import.meta.env.VITE_POSTHOG_KEY?.trim() ?? "";
   const revenueCatKey = import.meta.env.VITE_REVENUECAT_KEY?.trim() ?? "";

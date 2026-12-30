@@ -3,6 +3,7 @@ import {
   joinSandbox,
   openSandbox,
   socketInSandbox,
+  type Beginning,
   type Reach,
   type SandboxOptions,
 } from "@quintal/sandbox/client";
@@ -52,13 +53,14 @@ function tastikControls<Sandbox extends Connected>({ client, ask, ...controls }:
     const { origin, pathname, searchParams } = new URL(address);
     const answer = await send(`${host}/api/oauth/token`, {
       method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code: searchParams.get("code") ?? "",
         client_id: assistantId,
         redirect_uri: origin + pathname,
         code_verifier: verifierOfTheAssistant,
-      }),
+      }).toString(),
     });
     if (!answer.ok) throw new Error(`The assistant didn't connect: ${await answer.text()}`);
   }
@@ -86,10 +88,8 @@ function tastikControls<Sandbox extends Connected>({ client, ask, ...controls }:
   };
 }
 
-export type ConnectedTastikSandbox = ReturnType<typeof connectTastikSandbox>;
-
-function connectTastikSandbox(
-  options: Reach & {
+export function connectTastikSandbox(
+  options: Partial<Reach> & {
     readonly host: string;
     readonly connect: (reach: Reach) => TastikClient;
   },
@@ -97,56 +97,55 @@ function connectTastikSandbox(
   return tastikControls(connectSandbox<TastikClient, TastikCommands>(options));
 }
 
-export async function anotherPerson(
-  { place }: Pick<ConnectedTastikSandbox, "place">,
-  beginning: Parameters<typeof joinSandbox>[1],
-) {
-  return tastikControls(await joinSandbox<TastikClient, TastikCommands>(place, beginning));
-}
+export type TastikSandbox = ReturnType<typeof connectTastikSandbox>;
 
-async function addLists(client: TastikClient, lists: readonly ListSeed[]) {
-  for (const { items = [], ...list } of lists.toReversed()) {
-    const { id } = await client.createList({ id: client.newId(), ...list });
-    for (const item of items) await client.createItem(id, { id: client.newId(), ...item });
-  }
-}
-
-export interface TastikSandboxOptions extends Omit<SandboxOptions<TastikClient>, "connect"> {
-  readonly newId: () => string;
+interface Seeds {
   readonly lists?: readonly ListSeed[];
-  readonly world?: Pick<ConnectedTastikSandbox, "place">;
+  readonly signedIn?: boolean;
 }
 
-export async function openTastikSandbox({
-  lists = [],
-  world,
-  signedIn = true,
-  host,
-  newId,
-  now,
-  ...person
-}: TastikSandboxOptions) {
+export type TastikPerson = Beginning & Seeds;
+
+async function beginWith<Sandbox extends TastikSandbox>(
+  { lists = [], signedIn = true, ...person }: TastikPerson,
+  begin: (beginning: Beginning) => Promise<Sandbox>,
+) {
   const seedsThenLapses = lists.length > 0 && person.subscribed === false;
-  const beginning = seedsThenLapses ? { ...person, subscribed: true } : person;
-  const sandbox = world
-    ? await anotherPerson(world, beginning)
-    : tastikControls(
-        await openSandbox<TastikClient, TastikCommands>({
-          ...beginning,
-          host,
-          now,
-          connect: (reach) =>
-            createTastikClient(host, {
-              ...reach,
-              newId,
-              openLiveSocket: (url, events) => openWebSocket(socketInSandbox(url, reach), events),
-            }),
-        }),
-      );
-  await addLists(sandbox, lists);
+  const sandbox = await begin(seedsThenLapses ? { ...person, subscribed: true } : person);
+  for (const { items = [], ...list } of lists.toReversed()) {
+    const { id } = await sandbox.createList({ id: sandbox.newId(), ...list });
+    for (const item of items) await sandbox.createItem(id, { id: sandbox.newId(), ...item });
+  }
   if (seedsThenLapses) await sandbox.lapse({ hadPlan: false });
   if (!signedIn) await sandbox.signOut();
   return sandbox;
 }
 
-export type TastikSandbox = Awaited<ReturnType<typeof openTastikSandbox>>;
+export function anotherPerson({ place }: Pick<TastikSandbox, "place">, person: TastikPerson) {
+  return beginWith(person, async (beginning) =>
+    tastikControls(await joinSandbox<TastikClient, TastikCommands>(place, beginning)),
+  );
+}
+
+export function openTastikSandbox({
+  host,
+  newId,
+  now,
+  ...person
+}: TastikPerson & Pick<SandboxOptions<TastikClient>, "host" | "now"> & { newId: () => string }) {
+  return beginWith(person, async (beginning) =>
+    tastikControls(
+      await openSandbox<TastikClient, TastikCommands>({
+        ...beginning,
+        host,
+        now,
+        connect: (reach) =>
+          createTastikClient(host, {
+            ...reach,
+            newId,
+            openLiveSocket: (url, events) => openWebSocket(socketInSandbox(url, reach), events),
+          }),
+      }),
+    ),
+  );
+}

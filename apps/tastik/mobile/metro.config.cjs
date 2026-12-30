@@ -1,1 +1,4 @@
-module.exports = require("../../../tooling/release/phone-metro.cjs")(__dirname);
+module.exports = require("../../../tooling/release/phone-metro.cjs")(
+  __dirname,
+  () => import("@tastik/client/development"),
+);

@@ -27,7 +27,11 @@ async function start() {
       privateKey,
     },
   };
-  return { socialSignIn, idToken: providers.idToken };
+  return {
+    socialSignIn,
+    idToken: providers.idToken,
+    authorizationCode: providers.authorizationCode,
+  };
 }
 
 export function sandboxIdentities() {

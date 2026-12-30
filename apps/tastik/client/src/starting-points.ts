@@ -1,12 +1,17 @@
 import type { AiChoiceOnDevice } from "@quintal/ai/client";
 import type { StartingPoints } from "@quintal/api/client/local";
 import { accountStartingPoints } from "@quintal/subscriptions/client/starting-points";
-import type { ListSeed, LocalTastikClient } from "./features/lists/adapters/local.ts";
 import type { FirstRunOnDevice } from "./index.ts";
 import { TastikContractError } from "./product.ts";
+import {
+  anotherPerson,
+  proofOfTheAssistant,
+  type TastikSandbox,
+  type ListSeed,
+} from "./sandbox.ts";
 
 interface Setup {
-  readonly client: LocalTastikClient;
+  readonly client: TastikSandbox;
   readonly firstRun: FirstRunOnDevice;
   readonly ai: AiChoiceOnDevice;
   readonly signOut: () => Promise<void>;
@@ -77,7 +82,7 @@ export const sampleLists: readonly ListSeed[] = [
 
 const screen = (path: string) => async () => path;
 
-async function listNamed(client: LocalTastikClient, name: string) {
+async function listNamed(client: TastikSandbox, name: string) {
   const found = (await client.listLists()).find((list) => list.name === name);
   if (!found) throw new Error(`The sample data has no ${name}.`);
   return client.getList(found.id);
@@ -88,7 +93,7 @@ const listOf =
   async ({ client }: Setup) =>
     `/lists/${(await listNamed(client, name)).id}${sheet}`;
 
-async function itemNamed(client: LocalTastikClient, listName: string, name: string) {
+async function itemNamed(client: TastikSandbox, listName: string, name: string) {
   const list = await listNamed(client, listName);
   const item = list.items.find((one) => one.name === name);
   if (!item) throw new Error(`${listName} has no ${name}.`);
@@ -119,16 +124,14 @@ export async function forgetFirstRun({ onboarding, starterList }: FirstRunOnDevi
 
 async function newAccount(setup: Setup) {
   await deleteLists(setup);
-  setup.client.lapse();
+  await setup.client.lapse({ hadPlan: false });
 }
 
-async function bia(client: LocalTastikClient) {
-  const friend = client.anotherPerson("bia@example.com");
-  await friend.changeName({ name: "Bia" });
-  return friend;
+function bia(client: TastikSandbox) {
+  return anotherPerson(client, { account: "bia@example.com", name: "Bia" });
 }
 
-async function invitedByBia(client: LocalTastikClient) {
+async function invitedByBia(client: TastikSandbox) {
   const friend = await bia(client);
   const list = await friend.createList({
     id: client.newId(),
@@ -216,7 +219,7 @@ export const startingPoints = {
     label: "The subscription ended",
     look: "Lists still read, sort and show completed. Adding or ticking opens the paywall.",
     async open({ client }) {
-      client.lapse();
+      await client.lapse();
     },
   },
   lists: {
@@ -247,7 +250,7 @@ export const startingPoints = {
         icon: "luggage",
         items: [draft("Sunscreen"), draft("Swimsuit"), draft("Towels"), draft("Hat")],
       };
-      client.ai.answer(
+      await client.ai.answer(
         { list, reply: "How many days?", suggestions: ["Two days", "A week"] },
         {
           list: { ...list, items: [...list.items, draft("Pajamas")] },
@@ -372,7 +375,7 @@ export const startingPoints = {
     label: "Organize what you typed",
     look: "In Groceries, write a sentence and tap Organize. It always finds milk, eggs and coffee.",
     async open(setup) {
-      setup.client.ai.answer({
+      await setup.client.ai.answer({
         items: [
           draft("Milk", { notes: "For the weekend" }),
           draft("Eggs", { count: 12 }),
@@ -401,7 +404,7 @@ export const startingPoints = {
       ]) {
         await client.createItem(id, { id: client.newId(), name });
       }
-      client.ai.answer({
+      await client.ai.answer({
         items: [
           { item: 1, title: "Call Maria", tag: null },
           { item: 2, title: "Change the kitchen lamp", tag: null },
@@ -433,7 +436,7 @@ export const startingPoints = {
     label: "The AI doesn't answer",
     look: "In New list, the message says so and keeps what was written. Name it still works.",
     async open({ client }) {
-      client.ai.unreachable = true;
+      await client.ai.breakDown(true);
       return "/new-list";
     },
   },
@@ -442,7 +445,7 @@ export const startingPoints = {
     label: "The month's AI limit is used",
     look: "In New list, sending a message says when the limit renews.",
     async open({ client }) {
-      client.useUpAi();
+      await client.limitAiTo(0);
       return "/new-list";
     },
   },
@@ -494,7 +497,7 @@ export const startingPoints = {
   security: {
     group: "Settings",
     label: "Sign-in and security",
-    look: "Password, two steps (code 123456), devices, and Delete account, which asks first.",
+    look: "Password, two steps (`ask authenticatorCode` prints the code), devices, and Delete account, which asks first.",
     open: screen("/account/security"),
   },
   assistants: {
@@ -502,7 +505,7 @@ export const startingPoints = {
     label: "Connected AI assistants",
     look: "In Settings, one assistant can read and change lists. Disconnect it.",
     async open({ client }) {
-      await client.approveOAuthConsent(assistantAsking(client), "read write");
+      await client.connectAssistant("Home assistant", "read write");
       return "/account/assistants";
     },
   },
@@ -517,14 +520,13 @@ export const startingPoints = {
   },
 } satisfies StartingPoints<Setup>;
 
-function assistantAsking(client: LocalTastikClient) {
+async function assistantAsking(client: TastikSandbox) {
   const redirectUri = "https://assistant.example/callback";
   return {
     response_type: "code",
-    client_id: client.registerAssistant({ clientName: "Home assistant", redirectUri }),
+    client_id: await client.registerAssistant({ clientName: "Home assistant", redirectUri }),
     redirect_uri: redirectUri,
-    code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-    code_challenge_method: "S256",
+    ...proofOfTheAssistant,
     scope: "read write",
     state: "starting-point",
     resource: client.mcpUrl,
@@ -538,7 +540,7 @@ export const webStartingPoints: StartingPoints<Setup> = {
     label: "An AI assistant asks to connect",
     look: "Only read, or read and change. Allow and Cancel both leave for assistant.example.",
     async open({ client }) {
-      return `/connect?${new URLSearchParams(assistantAsking(client))}`;
+      return `/connect?${new URLSearchParams(await assistantAsking(client))}`;
     },
   },
 };

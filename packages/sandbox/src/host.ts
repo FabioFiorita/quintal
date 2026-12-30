@@ -36,9 +36,11 @@ export interface HostCommands<About = unknown> {
 
 const sandboxesKept = 64;
 
-const answerWith = (result: unknown) => Response.json({ result: result ?? null });
+const headers = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
 
-const problem = (status: number, error: string) => Response.json({ error }, { status });
+const answerWith = (result: unknown) => Response.json({ result: result ?? null }, { headers });
+
+const problem = (status: number, error: string) => Response.json({ error }, { status, headers });
 
 export function sandboxHost<About>(open: OpenSandbox, openSamples?: OpenSamples<About>) {
   const sandboxes = new Map<string, { sandbox: Sandbox; clock: { now: string | null } }>();
@@ -93,6 +95,9 @@ export function sandboxHost<About>(open: OpenSandbox, openSamples?: OpenSamples<
 
   async function answer(request: Request): Promise<Response | undefined> {
     const { origin, pathname } = new URL(request.url);
+    if (pathname === sandboxPath && request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers });
+    }
     const asked =
       pathname === sandboxPath ? ((await request.json()) as Asked | undefined) : undefined;
     const named = request.headers.get(sandboxHeader);

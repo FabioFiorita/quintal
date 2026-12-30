@@ -24,7 +24,11 @@ export const server: PhoneServer<TastikClient> = {
       ...phone,
       files: createExpoFileTransport(),
     }),
-  developmentClient: __DEV__
-    ? () => (require("./development.ts") as typeof import("./development.ts")).developmentClient()
+  development: __DEV__
+    ? (language, session) =>
+        (require("./development.ts") as typeof import("./development.ts")).developmentServer(
+          language,
+          session,
+        )
     : undefined,
 };

@@ -1,4 +1,3 @@
-import { socialProviders } from "@quintal/auth/contracts";
 import { pickLocale } from "@quintal/i18n/locales";
 import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import { translator } from "@tastik/i18n";
@@ -19,17 +18,16 @@ document.documentElement.classList.toggle(
 onlineManager.setOnline(navigator.onLine);
 
 const locale = pickLocale(navigator.languages);
-const { client, subscribe, keepsData, checkout, versionGate } = await startClient();
+const { client, subscribe, checkout, versionGate } = await startClient();
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);
 const askedToUpdate = versionGate ? [versionGate.whenRequired] : [];
-if (keepsData) await Promise.race([keepOffline(queryClient, localStorage), ...askedToUpdate]);
+await Promise.race([keepOffline(queryClient, localStorage), ...askedToUpdate]);
 const router = createTastikRouter(integrations, locale, {
   client,
   queryClient,
   ...firstRunOnDevice(localStorage),
   leave: (address) => window.location.assign(address),
-  signInProviders: window.tastikDesktop && !window.tastikDesktop.signIn ? [] : socialProviders,
   signInInBrowser: window.tastikDesktop?.signIn,
   appUpdates: window.tastikDesktop && appUpdateStore(window.tastikDesktop.updates),
 });

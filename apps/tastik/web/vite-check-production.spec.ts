@@ -7,8 +7,7 @@ const localErrors = fileURLToPath(
   import.meta.resolve("@quintal/integrations/error-reporting/local"),
 );
 const postHog = fileURLToPath(import.meta.resolve("@quintal/integrations/web/posthog"));
-const localClient = fileURLToPath(import.meta.resolve("@tastik/client/local"));
-const localAccount = fileURLToPath(import.meta.resolve("@quintal/auth/client/local"));
+const sampleData = fileURLToPath(import.meta.resolve("@tastik/client/sandbox"));
 const localSpeech = fileURLToPath(import.meta.resolve("@quintal/integrations/speech/local"));
 
 function chunk(...modules: string[]) {
@@ -99,9 +98,8 @@ describe("the release build check", () => {
     expect(misplacedModulesIn(bundle, {})).toEqual([]);
   });
 
-  it("finds the in-memory client in a release bundle unless it was asked for", () => {
-    expect(misplacedModulesIn(chunk(localClient), {})).toEqual([localClient]);
-    expect(misplacedModulesIn(chunk(localClient), { VITE_TASTIK_API: "local" })).toEqual([]);
-    expect(misplacedModulesIn(chunk(localAccount), {})).toEqual([localAccount]);
+  it("finds the sample data in a release bundle unless it was asked for", () => {
+    expect(misplacedModulesIn(chunk(sampleData), {})).toEqual([sampleData]);
+    expect(misplacedModulesIn(chunk(sampleData), { VITE_TASTIK_SAMPLES: "yes" })).toEqual([]);
   });
 });

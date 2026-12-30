@@ -36,7 +36,7 @@ v stop
 `features` prints the starting points, each screen with its address and heading in each language, the
 analytics events and the error report fields. `v open '/app/?start=<name>'` opens a starting point: the page
 loads with the data that flow needs, on the screen it starts from or the nearest page with an address. Walk
-the flow by hand from there. Reloading the page brings back its usual state. Open the affected screens in both languages at 1280 px and at 390 or 320 px, in light
+the flow by hand from there. Open the affected screens in both languages at 1280 px and at 390 or 320 px, in light
 and dark. `inspect` should show the page width equal to the viewport width. Check `console` and `errors`
 before `stop`, which removes the run's state. `status` and `logs` diagnose a failed start.
 
@@ -57,5 +57,4 @@ built app from a real daemon with made-up repositories, and removes both when it
 opens a starting point with the session already connected. It has no analytics, so skip `integrations`.
 [ACCESS.md](../../../apps/porcelain/ACCESS.md#seeing-it-work) says how to see its account pages and a linked computer.
 
-[Tastik's page](tastik.md) covers the first run, boards, AI and dictation, and `start --server` with main's
-server and the Test Store.
+[Tastik's page](tastik.md) covers its server, the first run, boards, AI and dictation, and the Test Store.

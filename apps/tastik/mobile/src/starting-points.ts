@@ -1,7 +1,7 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 import type { PhoneSetup } from "@quintal/phone/development";
 import { TastikContractError, type FirstRunOnDevice } from "@tastik/client";
-import type { LocalTastikClient } from "@tastik/client/local";
+import type { TastikSandbox } from "@tastik/client/sandbox";
 import {
   deleteLists,
   signedOut,
@@ -9,7 +9,7 @@ import {
 } from "@tastik/client/starting-points";
 import type { oldTastikPhones } from "./features/import/fixtures.ts";
 
-type Setup = PhoneSetup<LocalTastikClient, FirstRunOnDevice, keyof typeof oldTastikPhones>;
+type Setup = PhoneSetup<TastikSandbox, FirstRunOnDevice, keyof typeof oldTastikPhones>;
 
 async function withOldLists(setup: Setup, phone: keyof typeof oldTastikPhones) {
   await deleteLists(setup);

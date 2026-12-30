@@ -8,7 +8,6 @@ import {
   type FirstRunOnDevice,
   type TastikClient,
 } from "@tastik/client";
-import type { SocialProvider } from "@quintal/auth/contracts";
 import type { BrowserSignIn } from "@quintal/auth/web";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import type { Locale } from "@tastik/i18n";
@@ -60,7 +59,6 @@ export interface TastikServices extends FirstRunOnDevice {
   client: TastikClient;
   queryClient: QueryClient;
   leave: (address: string) => void;
-  signInProviders: readonly SocialProvider[];
   signInInBrowser?: BrowserSignIn;
   appUpdates?: AppUpdateStore;
 }

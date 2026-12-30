@@ -3,13 +3,19 @@
 Use `--app tastik` with the [verify-desktop skill](SKILL.md). `open /lists/<id>` reopens a list, and
 `deep-link tastik://lists/<id>` hands one over as a second launch. The desktop app has no mic button.
 
+A development run has the real server, sample lists, starting points (`open '/?start=<name>'`) and `ask`, as
+[on the web](../verify-web/tastik.md). Subscribe records the checkout's address for `opened`. `v ask subscribe` and
+**I already subscribed** then stand for a finished checkout.
+
 ## Sign in with Apple or Google
 
 The app opens the server's start address in the person's browser, and the server's last page hands back
 `tastik://sign-in?code=…&state=…`. Check it with agent-browser as the browser:
 
 ```sh
-v start --server
+v start
+v open /account
+v click button 'Sign out'
 v click button 'I already have an account'
 v click button 'Continue with Google'
 v wait 'Continue in your browser.'
@@ -17,7 +23,7 @@ v opened                                   # the start address the app recorded
 s=desktop-browser
 agent-browser --session "$s" open "<the recorded address>"
 agent-browser --session "$s" snapshot      # the stand-in Google page
-agent-browser --session "$s" click "<Continue>"
+agent-browser --session "$s" click text=Continue
 agent-browser --session "$s" screenshot "$e/browser-signed-in.png"
 agent-browser --session "$s" get attr a.button href      # tastik://sign-in?code=…&state=…
 v deep-link '<that tastik://sign-in link>'
@@ -28,7 +34,7 @@ v stop
 
 Cancel on the stand-in page shows the app "Signing in didn't finish. Try again." once its link is handed
 over, and Cancel in the app ends the wait at any time. The app ignores a sign-in link it didn't start. Pass
-`deep-link` only links from this run's browser. The test server counts every account as subscribed.
+`deep-link` only links from this run's browser.
 
 ## Packaged builds
 

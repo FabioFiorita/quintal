@@ -1,6 +1,6 @@
 import { aiChoices } from "@quintal/ai/client";
 import { firstRunOnDevice } from "@tastik/client";
-import type { LocalTastikClient } from "@tastik/client/local";
+import type { TastikSandbox } from "@tastik/client/sandbox";
 import { forgetFirstRun, webStartingPoints } from "@tastik/client/starting-points";
 
 function pageOf(path: string) {
@@ -9,9 +9,7 @@ function pageOf(path: string) {
   return /^\/lists\/[^/]+/.exec(path)?.[0] ?? path;
 }
 
-export { sampleLists } from "@tastik/client/starting-points";
-
-export async function openStartingPoint(client: LocalTastikClient, name: string) {
+export async function openStartingPoint(client: TastikSandbox, name: string) {
   const point = webStartingPoints[name];
   if (!point) throw new Error(`No starting point is called ${name}.`);
   const firstRun = firstRunOnDevice(localStorage);
@@ -20,5 +18,5 @@ export async function openStartingPoint(client: LocalTastikClient, name: string)
   await ai.allow();
   const path =
     (await point.open?.({ client, firstRun, ai, signOut: () => client.signOut() })) ?? "/";
-  history.replaceState(null, "", `/app${pageOf(path)}`);
+  history.replaceState(null, "", `${import.meta.env.BASE_URL}${pageOf(path).slice(1)}`);
 }

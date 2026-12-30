@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import type { WebApp } from "../../../tooling/verify/web.ts";
 
 const web = new URL("../../../apps/tastik/web/", import.meta.url);
-const testStoreKey = "test_XBakuIvlETSdgBuLJmKPMcWLUkQ";
 const sandboxKeyPrefixes = ["test_", "rcb_sb_"];
 
 function refuseLiveRevenueCatKey(key: string | undefined) {
@@ -25,13 +24,7 @@ export const tastik: WebApp = {
       VITE_POSTHOG_KEY: "",
     };
   },
-  server: {
-    script: new URL("./tastik-server.ts", import.meta.url),
-    env: {
-      VITE_TASTIK_API: "http",
-      VITE_REVENUECAT_KEY: testStoreKey,
-    },
-  },
+  sampleServer: true,
   commands: (browser, readRun) => {
     const command = browser.commandFor(readRun);
     return {
@@ -39,59 +32,6 @@ export const tastik: WebApp = {
         "eval",
         `({ analytics: window.__tastik?.analytics() ?? null, errors: window.__tastik?.errors() ?? null })`,
       ]),
-      "email-link": command(
-        "email-link <email> <verify_email|reset_password>",
-        2,
-        ([email, kind]) => {
-          if (kind !== "verify_email" && kind !== "reset_password") {
-            throw new Error("Use email-link <email> <verify_email|reset_password>.");
-          }
-          const query = `"?email=" + encodeURIComponent(${JSON.stringify(email)}) + "&kind=${kind}"`;
-          return [
-            "eval",
-            `window.__tastikLastEmail?.(${JSON.stringify(email)}, "${kind}") ?? fetch("/__verify/email" + ${query}).then((answer) => answer.json())`,
-          ];
-        },
-      ),
-      "confirm-email": command("confirm-email <email>", 1, ([email]) => [
-        "eval",
-        `window.__tastikConfirmEmail?.(${JSON.stringify(email)}).then(() => "confirmed") ?? "Start without --server to confirm with the local client, or open the email-link with --server."`,
-      ]),
-      "authenticator-code": command("authenticator-code", 0, () => [
-        "eval",
-        `fetch("/__verify/authenticator-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a code, or use 123456 with the local client.")`,
-      ]),
-      "backup-code": command("backup-code", 0, () => [
-        "eval",
-        `fetch("/__verify/backup-code").then((answer) => answer.ok ? answer.json() : "Start with --server to read a backup code, or use local-backup-1 with the local client.")`,
-      ]),
-      subscription: {
-        usage:
-          "subscription <on|off|unreachable> | subscription <app-store|web> <email> [yearly|monthly|free-week]",
-        run: async (args: string[], id: string) => {
-          const [mode, email, plan] = args;
-          const everyone = ["on", "off", "unreachable"].includes(mode ?? "") && args.length === 1;
-          const store =
-            ["app-store", "web"].includes(mode ?? "") &&
-            (args.length === 2 ||
-              (args.length === 3 && ["yearly", "monthly", "free-week"].includes(plan ?? "")));
-          if (!everyone && !store)
-            throw new Error(
-              "Use subscription <on|off|unreachable>, or subscription <app-store|web> <email> [yearly|monthly|free-week].",
-            );
-          const run = await readRun(id);
-          if (!run) throw new Error(`Run start --run ${id} before switching the subscription.`);
-          const answer = await fetch(new URL("/__verify/subscription", run.url), {
-            method: "POST",
-            body: JSON.stringify({ mode, email, plan }),
-          });
-          if (!answer.headers.get("content-type")?.includes("json"))
-            throw new Error("Start with --server to switch the subscription.");
-          const result = (await answer.json()) as { error?: string };
-          if (result.error) throw new Error(result.error);
-          return result;
-        },
-      },
       drag: {
         usage: "drag <card> <column>",
         run: async (args: string[], id: string) => {
@@ -158,13 +98,6 @@ export const tastik: WebApp = {
           (column) => [column.dataset.column, Array.from(column.querySelectorAll('[data-slot="board-card"]'),
             (card) => card.querySelector("span")?.textContent)]))`,
       ]),
-      "ai-answer": command("ai-answer <json>", 1, ([json]) => {
-        JSON.parse(json ?? "");
-        return [
-          "eval",
-          `window.__tastikAi ? (window.__tastikAi(${json}), "The model's next answer is queued.") : "Only the local client takes model answers; start without --server."`,
-        ];
-      }),
       speech: command("speech <transcript>", 1, ([transcript]) => [
         "eval",
         `window.__tastik?.nextSpeech ? (window.__tastik.nextSpeech({ transcript: ${JSON.stringify(transcript)} }), "Dictation hears the transcript next.") : "Only the local integrations script dictation."`,

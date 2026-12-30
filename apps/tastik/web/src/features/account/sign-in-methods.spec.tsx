@@ -42,7 +42,7 @@ describe("ways to sign in", () => {
     expect(document.documentElement.scrollWidth).toBe(320);
     await button("Connect Google").click();
     await expect.poll(() => state.left).toHaveLength(1);
-    expect(new URL(state.left[0] ?? "").hostname).toBe("accounts.google.com");
+    expect(state.left[0]).toContain("accounts.google.com");
     expect(asked).toEqual([
       {
         provider: "google",
@@ -69,19 +69,17 @@ describe("ways to sign in", () => {
     expect(await client.session()).not.toBeNull();
   });
 
-  test.each([
-    ["without", undefined],
-    ["with", { start: () => new Promise<never>(() => undefined), cancel: () => undefined }],
-  ] as const)(
-    "the Mac app %s browser sign-in shows the ways the account has and offers only a password",
-    async (_with, signInInBrowser) => {
-      await open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
-      const ways = page.getByRole("region", { name: "Ways to sign in" });
-      await expect.element(ways.getByText("Google")).toBeVisible();
-      await expect.element(waysButton("Create a password")).toBeVisible();
-      expect(ways.getByText("Apple").elements()).toHaveLength(0);
-    },
-  );
+  test("the Mac app shows the ways the account has and offers only a password", async () => {
+    const signInInBrowser = {
+      start: () => new Promise<never>(() => undefined),
+      cancel: () => undefined,
+    };
+    await open(security, { signInInBrowser, before: signsInWith(["google"]) });
+    const ways = page.getByRole("region", { name: "Ways to sign in" });
+    await expect.element(ways.getByText("Google")).toBeVisible();
+    await expect.element(waysButton("Create a password")).toBeVisible();
+    expect(ways.getByText("Apple").elements()).toHaveLength(0);
+  });
 
   test("changes the password after checking the current one", async () => {
     const client = await open(security);

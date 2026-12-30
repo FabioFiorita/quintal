@@ -45,10 +45,10 @@ Only `start --packaged` opens the real browser. On a machine someone uses, don't
 or Google, Subscribe, or a web link there. Every other run records the address instead, and `opened` prints
 them; open one in agent-browser when the flow continues there.
 
-## With the product's test server
+## The product's server
 
-`start --server` runs the product's test server beside the window, with accounts that exist only on this
-run and a stand-in for Apple's and Google's pages. [Tastik's page](tastik.md) walks a sign-in.
+Each Tastik run has the real server beside the window, with accounts that exist only on this run and a stand-in for
+Apple's and Google's pages. [Tastik's page](tastik.md) walks a sign-in. Porcelain's needs `start --server`.
 [Porcelain's page](porcelain.md) connects to a made-up machine and says how to check this computer's daemon.
 
 ## Packaged builds

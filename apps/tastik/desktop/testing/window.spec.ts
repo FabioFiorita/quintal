@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
-import { refuseInMemoryClient } from "../scripts/build.ts";
+import { askSandbox } from "@quintal/sandbox/client";
+import { refuseSampleData } from "../scripts/build.ts";
 import { launchDesktop, handOverLink, newProfile } from "./launch.ts";
 
 let desktop: ElectronApplication;
@@ -10,6 +11,9 @@ let page: Page;
 let profile: string;
 
 beforeEach(async () => {
+  const server = inject("sampleServer");
+  await askSandbox(server, fetch, "startOver", []);
+  await askSandbox(server, fetch, "samples", [{ userAgent: "Tastik for Linux" }]);
   profile = await newProfile();
   desktop = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
     profile,
@@ -17,6 +21,7 @@ beforeEach(async () => {
   page = await desktop.firstWindow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1100, height: 760 });
+  await page.getByRole("heading", { level: 1, name: "Lisbon trip" }).waitFor();
 });
 
 afterEach(() => desktop.close());
@@ -38,7 +43,7 @@ async function newList(name: string) {
 }
 
 test("keeps the window inside the app and hands web and email links to the system", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
+  const listUrl = page.url();
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Account" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Privacy" }).click();
@@ -48,7 +53,7 @@ test("keeps the window inside the app and hands web and email links to the syste
     .click({ noWaitAfter: true });
   await page.evaluate(() => location.assign("https://outside.invalid/"));
   await page.evaluate(() => window.open("https://outside.invalid/"));
-  expect(page.url()).toBe("tastik://app/");
+  expect(page.url()).toBe(listUrl);
   expect(desktop.windows()).toHaveLength(1);
   await expect
     .poll(() => openedInBrowser())
@@ -61,7 +66,6 @@ test("keeps the window inside the app and hands web and email links to the syste
 });
 
 test("opens a list from a tastik link while the app is running", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
   await newList("Groceries");
   const id = page.url().split("/").at(-1);
   await newList("Packing");
@@ -91,7 +95,6 @@ test("starts on the list a tastik link names, and ignores other links", async ()
 });
 
 test("lets the app keep a sign-in token through the desktop bridge only", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
   const kept = await page.evaluate(async () => {
     const bridge = (
       window as {
@@ -113,7 +116,6 @@ test("shows an attached image and saves an attached file with the same bytes", a
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
     "base64",
   );
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
   await newList("Side project");
   await page.getByRole("textbox", { name: "New item" }).fill("Landing page");
   await page.getByRole("textbox", { name: "New item" }).press("Enter");
@@ -145,7 +147,6 @@ test("shows an attached image and saves an attached file with the same bytes", a
 });
 
 test("drags the Mac window by its top bars and leaves every control on them clickable", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Your lists");
   await page.evaluate(() => document.documentElement.classList.add("titlebar-inset"));
   const regions = () =>
     page.evaluate(() => {
@@ -195,6 +196,6 @@ test("drags the Mac window by its top bars and leaves every control on them clic
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
 });
 
-test("packaging refuses a renderer that keeps lists in memory", async () => {
-  await expect(refuseInMemoryClient(inject("desktopApp"))).rejects.toThrow("keeps lists in memory");
+test("packaging refuses a renderer that starts with sample data", async () => {
+  await expect(refuseSampleData(inject("desktopApp"))).rejects.toThrow("starts with sample data");
 });

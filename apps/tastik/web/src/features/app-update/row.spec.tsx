@@ -9,7 +9,7 @@ describe("the app update row", () => {
 
   test("shows the background download and offers an optional restart", async () => {
     const updates = desktopUpdates({ status: "downloading", version: "5.0.1" });
-    await open("/account", { desktop: true, appUpdates: updates.bridge });
+    await open("/account", { appUpdates: updates.bridge });
     await expect.element(row()).toHaveTextContent("Downloading version 5.0.1…");
     expect(page.getByRole("button", { name: "Restart now" }).query()).toBeNull();
     updates.send({ status: "ready", version: "5.0.1" });
@@ -25,7 +25,7 @@ describe("the app update row", () => {
 
   test("offers Try again after a failed check or download", async () => {
     const updates = desktopUpdates({ status: "failed", step: "check" });
-    await open("/account", { desktop: true, appUpdates: updates.bridge });
+    await open("/account", { appUpdates: updates.bridge });
     await expect.element(row()).toHaveTextContent("Tastik couldn't check for updates.");
     await page.getByRole("button", { name: "Try again" }).click();
     expect(updates.calls.checks).toBe(1);

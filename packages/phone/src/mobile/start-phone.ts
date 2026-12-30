@@ -33,7 +33,7 @@ export function startPhone<
   reportUncaughtErrors(reporting);
   refetchWhenAppReturns();
   followNetwork();
-  const { client, server, keepsData, versionGate } = startPhoneClient(
+  const { client, server, versionGate } = startPhoneClient(
     screens.product.name,
     locale,
     phoneServer,
@@ -41,7 +41,7 @@ export function startPhone<
   );
   const queryClient = createQueryClient(client);
   integrations.forgetOnSignOut(queryClient, screens.product.sessionKey);
-  const ready = restoreOffline(queryClient, keepsData ? keepOffline : undefined);
+  const ready = restoreOffline(queryClient, keepOffline);
   const phone = { locale, integrations, reporting, client, server, queryClient, ready };
   return {
     ...phone,

@@ -6,8 +6,6 @@
     ".": {
       // The skills run these by path.
       "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-world.ts"],
-      // verify-web loads the web app's own Vite.
-      "ignoreDependencies": ["vite"],
     },
     "tooling": {
       // server.ts spawns run-server.ts by path.

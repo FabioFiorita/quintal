@@ -23,6 +23,7 @@ import type { EventSchemas } from "@quintal/integrations/analytics";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
+import type { Reach } from "@quintal/sandbox/client";
 import { sandboxOnPhone } from "@quintal/sandbox/phone";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import {
@@ -98,7 +99,6 @@ export function developmentPhone<
   const { name, prefix } = product;
   const tag = name.toUpperCase();
   let client: Client | undefined;
-  let samplesReady: Promise<unknown> = Promise.resolve();
   let store: ReturnType<typeof createLocalPurchases> | undefined;
   let startOver: (() => Promise<void>) | undefined;
   const subscribe = () => client?.subscribe();
@@ -120,12 +120,12 @@ export function developmentPhone<
   return {
     server<Plain>(
       session: SessionStore,
-      about: { language: Locale; timeZone: string },
+      about: { language: Locale; timeZone?: string },
       withControls: (options: {
         host: string;
         fetch: PhoneConnection["fetch"];
         session: SessionStore;
-        connect: (reach: Pick<PhoneConnection, "fetch" | "session">) => Plain;
+        connect: (reach: Reach) => Plain;
       }) => Client & Plain,
     ): DevelopmentServer<Plain> {
       const address = `http://${Constants.expoConfig?.hostUri}`;
@@ -144,17 +144,12 @@ export function developmentPhone<
             host: address,
             fetch: sandbox.fetch,
             session: sandbox.session,
-            connect,
+            connect: (reach) => connect({ session: sandbox.session, ...reach }),
           });
           client = connected;
           return connected;
         },
       };
-    },
-    use<Next extends Client>(next: Next, samples: Promise<unknown> = Promise.resolve()) {
-      client = next;
-      samplesReady = samples;
-      return next;
     },
     subscribe,
     purchases(locale: Locale) {
@@ -181,7 +176,6 @@ export function developmentPhone<
       async function prepare(refresh: () => Promise<void>) {
         const local = client;
         if (!local) throw new Error("Starting points need the local data, not a server.");
-        await samplesReady;
         const accountId = (await local.session())?.account.id;
         const ai = phone.aiChoice(accountId);
         await Promise.all([
