@@ -1,4 +1,5 @@
 import { doorName, mediaTicketSchema, oneUseCodeSchema } from "@porcelain/contracts";
+import { askedOfComputer } from "@porcelain/contracts/rules";
 import { answerErrors } from "@quintal/api/server";
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
@@ -15,32 +16,9 @@ import { whileOpen } from "./still-open.ts";
 export const reachable = [
   "GET /machine",
   "GET /projects",
-  "GET /projects/:projectId/samples",
-  "POST /projects/:projectId/samples",
-  "GET /projects/:projectId/samples/file",
   "GET /topics",
   "GET /topics/:topicId",
-  "GET /topics/:topicId/deliveries",
-  "GET /topics/:topicId/changes",
-  "GET /topics/:topicId/changes/file",
-  "GET /topics/:topicId/tree",
-  "GET /topics/:topicId/file",
-  "GET /topics/:topicId/commits/:sha",
-  "GET /topics/:topicId/pull",
-  "POST /topics/:topicId/pull",
-  "PUT /topics/:topicId/archive",
-  "PUT /topics/:topicId/labels",
-  "POST /topics/:topicId/send",
-  "PUT /topics/:topicId/approval",
-  "POST /topics/:topicId/claims/recheck",
-  "PUT /topics/:topicId/claims/:claimId/decision",
-  "DELETE /topics/:topicId/claims/:claimId/decision",
-  "POST /topics/:topicId/comments",
-  "PATCH /topics/:topicId/comments/:commentId",
-  "PUT /topics/:topicId/changes/reviewed",
-  "POST /topics/:topicId/changes/groups",
-  "GET /topics/:topicId/samples",
-  "POST /topics/:topicId/samples",
+  ...askedOfComputer,
 ];
 
 const visitCookie = "__Host-porcelain_visit";

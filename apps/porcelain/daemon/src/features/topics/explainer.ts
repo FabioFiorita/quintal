@@ -1,6 +1,12 @@
 import { readFile, realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, sep } from "node:path";
-import { explainerKinds, type Explainer, type SaveExplainer } from "@porcelain/contracts";
+import {
+  explainerKinds,
+  explainerPage,
+  explainerSandbox,
+  type Explainer,
+  type SaveExplainer,
+} from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { checkedPath, isAbsent, realFileInside } from "../../git/paths.ts";
@@ -67,44 +73,6 @@ export async function saveExplainer(
   return explainer;
 }
 
-const sandbox = {
-  "content-security-policy": [
-    "default-src 'self' 'unsafe-inline' data: blob:",
-    "connect-src 'none'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-    "sandbox allow-scripts",
-  ].join("; "),
-  "referrer-policy": "no-referrer",
-};
-
-const pageScript = `
-<script>
-  {
-    const show = (theme) => (document.documentElement.dataset.theme = theme);
-    const chosen = new URLSearchParams(location.search).get("theme");
-    if (chosen) show(chosen);
-    addEventListener("message", ({ source, data }) => {
-      if (source === parent && data?.porcelain === "theme") show(data.theme);
-    });
-  }
-  document.addEventListener("selectionchange", () =>
-    parent.postMessage({ porcelain: "selected", words: String(getSelection()) }, "*"),
-  );
-</script>
-`;
-
-const pageAnswer = (html: string) =>
-  new Response(html + pageScript, {
-    headers: {
-      ...sandbox,
-      "cache-control": "private, no-cache",
-      "content-type": "text/html; charset=utf-8",
-      "x-content-type-options": "nosniff",
-    },
-  });
-
 export async function explainerAsset(
   { store }: DaemonContext,
   request: Request,
@@ -116,11 +84,14 @@ export async function explainerAsset(
   if (!explainer) throw new DaemonError("not_found");
   const { entry, assetDir, html } = explainer;
   if (asset === "") {
-    return new Response(null, { status: 302, headers: { ...sandbox, location: `./${entry}` } });
+    return new Response(null, {
+      status: 302,
+      headers: { ...explainerSandbox, location: `./${entry}` },
+    });
   }
-  if (html !== null && asset === entry) return pageAnswer(html);
+  if (html !== null && asset === entry) return explainerPage(html);
   if (assetDir === null) throw new DaemonError("not_found");
   const file = await realFileInside(assetDir, checkedPath(asset));
-  if (asset === entry) return pageAnswer(await readFile(file, "utf8"));
-  return serveFile(request, file, sandbox);
+  if (asset === entry) return explainerPage(await readFile(file, "utf8"));
+  return serveFile(request, file, explainerSandbox);
 }

@@ -1,5 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { clipParams, playedClipSchema } from "@porcelain/contracts";
+import { sendFile } from "../../../bucket.ts";
 import { errors, openRoutes } from "../../access/routes/shared.ts";
 
 const play = createRoute({
@@ -19,17 +20,9 @@ export const playClipRoute = openRoutes().openapi(play, async (context) => {
   const { visit, key } = context.req.valid("query");
   const computerId = await visits.computerOf(visit, now());
   const name = `${computerId}/${context.req.valid("param").clip}`;
-  const { body, type, size, part } = await clips.play(name, context.req.raw.headers, key, now());
-  const { offset, length } = part;
-  const headers = {
-    "accept-ranges": "bytes",
+  const asked = context.req.raw.headers;
+  return sendFile(asked, await clips.play(name, asked, key, now()), {
     "cache-control": "private, no-store",
-    "content-length": String(length),
     "content-security-policy": "default-src 'none'; sandbox",
-    "content-type": type,
-    "x-content-type-options": "nosniff",
-  };
-  if (!context.req.header("range")) return context.body(body, 200, headers);
-  const range = `bytes ${offset}-${offset + length - 1}/${size}`;
-  return context.body(body, 206, { ...headers, "content-range": range });
+  });
 });

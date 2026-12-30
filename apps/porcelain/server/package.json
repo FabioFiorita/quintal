@@ -26,6 +26,7 @@
     "@quintal/server": "workspace:*",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
+    "jose": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

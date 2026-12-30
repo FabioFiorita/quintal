@@ -15,7 +15,7 @@ export interface Hosting {
   owners: ReadonlySet<string> | "everyone";
 }
 
-const computersPerAccount = 10;
+const computersPerAccount = 2;
 const secondsUntilItsNameIsKnown = 15;
 
 export type ComputerService = ReturnType<typeof computerService>;
@@ -47,9 +47,10 @@ export function computerService(binding: AnyD1Database, { tunnels, hostFor, owne
         .where(eq(computers.accountId, accountId))
         .orderBy(asc(computers.name), asc(computers.linkedAt));
       return Promise.all(
-        rows.map(async ({ id, name, linkedAt, tunnelId, secretHash }) => {
+        rows.map(async ({ id, machineId, name, linkedAt, tunnelId, secretHash }) => {
           const canOpen = secretHash !== null && later(linkedAt, secondsUntilItsNameIsKnown) < now;
-          return { id, name, linkedAt, online: canOpen && (await tunnels.isOnline(tunnelId)) };
+          const online = canOpen && (await tunnels.isOnline(tunnelId));
+          return { id, machineId, name, linkedAt, online };
         }),
       );
     },
@@ -101,6 +102,13 @@ export function computerService(binding: AnyD1Database, { tunnels, hostFor, owne
         .where(eq(computers.secretHash, secretHash));
       if (!found) throw new CloudError("not_linked");
       return found;
+    },
+    async introduce({ id, accountId }: typeof computers.$inferSelect, machineId: string) {
+      const same = and(eq(computers.accountId, accountId), eq(computers.machineId, machineId));
+      await db.batch([
+        db.update(computers).set({ machineId: null }).where(same),
+        db.update(computers).set({ machineId }).where(eq(computers.id, id)),
+      ]);
     },
     remove,
     async removeAll(accountId: string) {

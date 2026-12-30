@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { commitShaSchema, timestampSchema } from "../shared.ts";
+import { timestampSchema } from "../shared.ts";
+import { topicVersionSchema } from "../topics/schemas.ts";
 import { daemonErrorCodes, protocolVersion } from "../values.pure.ts";
 
 export const daemonErrorSchema = z.object({
@@ -29,12 +30,6 @@ export const mediaTicketSchema = z.object({
       "Add /explainer/<kind>/<entry> or /evidence/<id>/media/<side> for a player or frame.",
     ),
   expiresAt: timestampSchema,
-});
-
-const topicVersionSchema = z.object({
-  topicId: z.uuid(),
-  version: z.int().min(1),
-  headSha: commitShaSchema,
 });
 
 export const liveEventSchema = z.discriminatedUnion("type", [

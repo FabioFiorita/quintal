@@ -58,6 +58,13 @@ the visit ended. When the account answers that the session ended, the app forget
 | has the address of a video                                           | It plays only while the visit in it is open, on that visit's computer, with the right key                                  | app.spec.ts, "a video plays"; door.spec.ts, "a visit reads and decides"                |
 | writes a harmful explainer                                           | The page stays in its sandbox. The address it can see opens one topic's media, for as long as the visit lives              | door.spec.ts, "a visit reads and decides"                                              |
 
+## Reviews on the account server
+
+The server can keep a computer's reviews, with their pictures and videos, until the review is deleted. What needs Git or
+an agent it passes on to the computer, with a [key for that one computer](server/src/keys.ts) that lasts a minute. No
+daemon sends a review yet, so the visits above stay the only way in. [reviews.spec.ts](server/src/reviews.spec.ts) tests
+that another account or computer can't read, change or delete one, and that files stop playing after sign-out.
+
 ## The bucket for videos
 
 It needs one rule, set when it is made:

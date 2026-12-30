@@ -16,6 +16,11 @@ const read = createRoute({
 });
 
 export const readOwnAccountRoute = computerRoutes().openapi(read, async (context) => {
-  const { email } = await context.env.computers.withSecret(context.var.secretHash);
-  return context.json({ email }, 200);
+  const { computers, settings, keys } = context.env;
+  const { computer, email } = await computers.withSecret(context.var.secretHash);
+  const [chosen, doorKey] = await Promise.all([
+    settings.read(computer.accountId),
+    keys.doorKey(computer.id),
+  ]);
+  return context.json({ email, settings: chosen, doorKey }, 200);
 });

@@ -5,8 +5,9 @@ code. Decisions and comments go back to that agent. Questions about the code, an
 the person's own agent.
 
 - **The [daemon](daemon/src/start.ts) holds everything** on the person's machine, and serves the review app. The
-  [server](server/src/app.ts) has only accounts, their computers and tunnels. It never gets a project's name, a path, a
-  review or the daemon's token, not even in a log.
+  [server](server/src/app.ts) has accounts, their computers and tunnels. The whole review is moving there: its
+  [reviews](server/src/features/reviews/store.ts) can already be kept and read, and no daemon sends one yet. Nothing of
+  a review, and never the daemon's token, goes in a log.
 - **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
   project, so it never goes in a query string, a log or what `daemon start` prints.
 - **The first Porcelain runs beside this one.** Never touch `~/.porcelain` or `refs/porcelain/`. This one is in use too,

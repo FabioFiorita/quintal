@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { nameSchema, timestampSchema } from "../shared.ts";
+import { reviewSettingsSchema } from "./reviews.ts";
 import { clipTypes, cloudErrorCodes } from "../values.pure.ts";
 
 export const cloudErrorSchema = z.object({ error: z.enum(cloudErrorCodes) });
@@ -13,6 +14,11 @@ const computerSchema = z.object({
   id: z.uuid(),
   name: nameSchema,
   linkedAt: timestampSchema,
+  machineId: z
+    .uuid()
+    .nullable()
+    .default(null)
+    .describe("The machine its projects name. Null until it said so."),
   online: z.boolean().describe("Its tunnel is connected now."),
 });
 
@@ -41,7 +47,11 @@ export const claimedLinkSchema = z.discriminatedUnion("status", [
   linkedComputerSchema.extend({ status: z.literal("linked") }),
 ]);
 
-export const computerAccountSchema = z.object({ email: z.string() });
+export const computerAccountSchema = z.object({
+  email: z.string(),
+  settings: reviewSettingsSchema.optional().describe("What the person chose for old reviews."),
+  doorKey: z.string().optional().describe("Proves that a request at the door is the server's."),
+});
 
 export const openedComputerSchema = z.object({
   address: z.url().describe("Works once, within a minute. The code is after the #."),

@@ -94,6 +94,7 @@ catalog:
   fast-check: 5.0.1
   fflate: 0.8.4
   jsonc-parser: 3.3.1
+  jose: 6.2.19
   knip: 6.57.0
   react-native: 0.88.2
   react-native-purchases: 11.1.1

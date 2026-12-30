@@ -1,12 +1,7 @@
 import { URL } from "node:url";
-import {
-  claimedLinkSchema,
-  linkStartedSchema,
-  openedComputerSchema,
-  visitSchema,
-  type CloudErrorCode,
-} from "@porcelain/contracts";
+import { openedComputerSchema, visitSchema } from "@porcelain/contracts";
 import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test, vi } from "vitest";
+import { password, testPeople, type Call } from "../testing-people.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
@@ -24,52 +19,15 @@ beforeEach(async () => {
   cloudflare.isDown = false;
 });
 
-const json = { "content-type": "application/json" };
-const password = "correct horse battery";
-type Call = (method: string, path: string, body?: unknown, from?: string) => Promise<Response>;
-
-const call = (headers: Record<string, string>): Call => {
-  return async (method, path, body, from = origin) =>
-    server.fetch(`${origin}/api${path}`, {
-      method,
-      headers: { ...json, origin: from, ...headers },
-      body: body === undefined ? null : JSON.stringify(body),
-    });
-};
-
-async function enterAccount(path: "sign-up" | "sign-in", email: string) {
-  const answered = await call({})("POST", `/auth/${path}/email`, { email, password, name: "" });
-  expect(answered.status).toBe(200);
-  const cookie = answered.headers.getSetCookie().map((written) => written.split(";")[0]);
-  return call({ cookie: cookie.join("; ") });
-}
-
-const signUp = (email: string) => enterAccount("sign-up", email);
-const withSecret = (secret: string) => call({ authorization: `Bearer ${secret}` });
-
-async function ask(name = "Workshop") {
-  const started = await call({})("POST", "/links", { name });
-  const { code, secret } = linkStartedSchema.parse(await started.json());
-  return { code, collect: () => withSecret(secret)("POST", "/links/collect") };
-}
-
-async function collected(answered: Promise<Response>) {
-  const link = claimedLinkSchema.parse(await (await answered).json());
-  if (link.status !== "linked") throw new Error("The link is still waiting.");
-  return link;
-}
+const { call, signUp, signIn, withSecret, ask, collected, link, expectRefusal } = testPeople(
+  origin,
+  (...asked) => server.fetch(...asked),
+);
 
 async function open(person: Call, computerId: string) {
   const opened = await person("POST", `/computers/${computerId}/visits`);
   const { address } = openedComputerSchema.parse(await opened.json());
   return { address, code: new URL(address).hash.replace("#code=", "") };
-}
-
-async function link(person: Call, name?: string) {
-  const { code, collect } = await ask(name);
-  expect((await person("POST", `/links/${code}/approve`)).status).toBe(204);
-  const linked = await collected(collect());
-  return { ...linked, computer: withSecret(linked.secret) };
 }
 
 async function enter(
@@ -82,12 +40,6 @@ async function enter(
   return { address, code, visitId, check: () => computer("GET", `/computer/visits/${visitId}`) };
 }
 
-async function expectRefusal(answered: Promise<Response>, status: number, error: CloudErrorCode) {
-  const refused = await answered;
-  expect(refused.status).toBe(status);
-  expect(await refused.json()).toEqual({ error });
-}
-
 test("a computer is linked, opened and removed", async () => {
   const ana = await signUp("ana@example.com");
   const { code, collect } = await ask();
@@ -98,7 +50,12 @@ test("a computer is linked, opened and removed", async () => {
   expect(linked).toMatchObject({ status: "linked", email: "ana@example.com" });
   expect(linked.host).toMatch(/^porcelain-[a-z2-7]{26}\.example\.com$/);
 
-  const listed = { id: linked.computerId, name: "Workshop", linkedAt: expect.any(String) };
+  const listed = {
+    id: linked.computerId,
+    machineId: null,
+    name: "Workshop",
+    linkedAt: expect.any(String),
+  };
   expect(await (await ana("GET", "/computers")).json()).toEqual({
     computers: [{ ...listed, online: false }],
   });
@@ -191,7 +148,7 @@ test("a visit's code works once, and only on the computer it was made for", asyn
 
 test("signing out ends that browser's visit and leaves the others", async () => {
   const ana = await signUp("ana@example.com");
-  const phone = await enterAccount("sign-in", "ana@example.com");
+  const phone = await signIn("ana@example.com");
   const workshop = await link(ana);
   const [here, onPhone] = [await enter(ana, workshop), await enter(phone, workshop)];
   await ana("POST", "/auth/sign-out", {});

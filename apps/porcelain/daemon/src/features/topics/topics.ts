@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
-  explainerSummarySchema,
-  isApproved,
   stillStands,
-  type Comment,
+  topicDetailOf,
+  withApproval,
   type ListedTopic,
   type SaveTopic,
   type Topic,
@@ -17,11 +16,6 @@ import { wasMerged } from "./archive.ts";
 import { backToList, lastKnownHead } from "./head.ts";
 import { forgetOtherAnswer } from "./pull-request.ts";
 import { knownRange, reopened } from "./range.ts";
-
-const withApproval = (topic: Topic, comments: readonly Comment[]): Topic =>
-  topic.status === "open" && isApproved(comments, topic.headSha)
-    ? { ...topic, status: "approved" }
-    : topic;
 
 export function listedTopics(context: DaemonContext): ListedTopic[] {
   const { store } = context;
@@ -107,16 +101,13 @@ export async function saveTopic(
 export async function topicDetail(context: DaemonContext, topicId: string): Promise<TopicDetail> {
   const { store } = context;
   const topic = await lastKnownHead(context, topicId);
-  const comments = standingComments(context, topicId);
-  return {
-    topic: withApproval(topic, comments),
+  return topicDetailOf({
+    topic,
     project: store.project(topic.projectId),
-    explainers: store.explainers
-      .list(topicId)
-      .map((explainer) => explainerSummarySchema.parse(explainer)),
+    explainers: store.explainers.list(topicId),
     claims: store.claims.list(topicId),
     evidence: store.evidence.list(topicId),
-    comments,
+    comments: store.comments.list(topicId),
     merged: wasMerged(context, topicId),
-  };
+  });
 }
