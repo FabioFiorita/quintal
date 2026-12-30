@@ -1,8 +1,8 @@
 import { legacyImportStatusSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { legacyImportReceipt } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { importsContext } from "./shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { importsContext } from "../../../http/contexts.ts";
 
 const route = createRoute({
   method: "get",
@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const getLegacyImportRoute = medicineRoutes("read").openapi(route, async (context) =>
+export const getLegacyImportRoute = capshugRoutes("read").openapi(route, async (context) =>
   context.json({ receipt: await legacyImportReceipt(importsContext(context)) }, 200),
 );

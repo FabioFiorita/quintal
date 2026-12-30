@@ -2,11 +2,12 @@ import { takeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { awardAchievements } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../achievements/routes/shared.ts";
+import { achievementsContext } from "../../../http/contexts.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeDoses } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { clearResolvedReminders, doseChangesResponse } from "./shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { clearResolvedReminders } from "../../../http/alarms.ts";
+import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -20,7 +21,7 @@ const route = createRoute({
   },
 });
 
-export const takeDosesRoute = medicineRoutes("track").openapi(route, async (context) => {
+export const takeDosesRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { doses, takenAt } = context.req.valid("json");
   const doseContext = context.var.medicines;
   const changes = await takeDoses(doseContext, doses, takenAt);

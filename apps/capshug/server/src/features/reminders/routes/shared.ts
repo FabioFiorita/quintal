@@ -1,17 +1,17 @@
 import type { Context } from "hono";
 import type { DevicesContext, PreferencesContext } from "../domain.ts";
-import type { MedicinesEnv } from "../../medicines/routes/shared.ts";
+import type { CapshugEnv } from "../../../http/routes.ts";
 
 export function devicesContext({
   env: { reminders, now },
   var: { accountId },
-}: Context<MedicinesEnv>): DevicesContext {
+}: Context<CapshugEnv>): DevicesContext {
   return { reminders, accountId, now };
 }
 
 export function preferencesContext({
   env: { reminders, medicines, now },
   var: { accountId },
-}: Context<MedicinesEnv>): PreferencesContext {
+}: Context<CapshugEnv>): PreferencesContext {
   return { reminders, store: medicines, accountId, now, newId: () => crypto.randomUUID() };
 }

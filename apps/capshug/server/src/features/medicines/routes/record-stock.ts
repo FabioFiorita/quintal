@@ -2,7 +2,8 @@ import { stockMovementInputSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { recordStock } from "../domain.ts";
-import { errors, medicineParams, medicineResponse, medicineRoutes } from "./shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { medicineParams, medicineResponse } from "./shared.ts";
 
 const route = createRoute({
   method: "post",
@@ -16,7 +17,7 @@ const route = createRoute({
   },
 });
 
-export const recordStockRoute = medicineRoutes("change").openapi(route, async (context) => {
+export const recordStockRoute = capshugRoutes("change").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
   return context.json(await recordStock(context.var.medicines, medicineId, input), 200);

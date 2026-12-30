@@ -278,12 +278,12 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `{${server},packages/*}/**/${source}`,
     unless: {
-      files: `{${server}/src/features/*/routes/*,${server}/src/app,${server}/src/worker,${sharedServer}/routes/*,packages/server/src/app{,.spec}}.ts`,
+      files: `{${server}/src/features/*/routes/*,${server}/src/http/*,${server}/src/app,${server}/src/worker,${sharedServer}/routes/*,packages/server/src/app{,.spec}}.ts`,
     },
     mode: "deny",
     modules: hono,
     message:
-      "Only route files, app.ts and worker.ts import Hono. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts (src/server/routes/<endpoint>.ts in a shared package), named for what it does, like routes/join.ts.",
+      "Only route files, src/http, app.ts and worker.ts import Hono. src/http holds what every route starts from: the environment, who may call and the error answers. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts (src/server/routes/<endpoint>.ts in a shared package), named for what it does, like routes/join.ts.",
   },
   {
     files: `${besideServers}/**/${source}`,

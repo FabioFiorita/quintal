@@ -5,8 +5,8 @@ import {
   hasImportedMedicines,
 } from "@capshug/contracts/rules";
 import { SubscriptionsError } from "@quintal/subscriptions/contracts/rules";
-import type { ImportStore } from "../imports/domain.ts";
-import type { MedicineStore } from "./domain.ts";
+import type { ImportStore } from "../features/imports/domain.ts";
+import type { MedicineStore } from "../features/medicines/domain.ts";
 
 export type MedicinesAccess = "read" | "change" | "track" | "archive" | "add" | "generate";
 

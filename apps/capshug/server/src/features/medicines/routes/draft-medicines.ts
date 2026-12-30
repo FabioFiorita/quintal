@@ -10,7 +10,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { generateForAccount, type AiContext } from "@quintal/ai/server";
 import { describeErrors, jsonBody } from "@quintal/api/server";
 import { matchCatalog } from "../domain.ts";
-import { medicineRoutes } from "./shared.ts";
+import { capshugRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",
@@ -41,7 +41,7 @@ function readWithAi(ai: AiContext, accountId: string, input: Read) {
     : generateForAccount(ai, accountId, messageReadingRequest(input));
 }
 
-export const draftMedicinesRoute = medicineRoutes("change").openapi(route, async (context) => {
+export const draftMedicinesRoute = capshugRoutes("change").openapi(route, async (context) => {
   const input = context.req.valid("json");
   const reading = await readWithAi(context.env.ai, context.var.accountId, input);
   const soFar = "soFar" in input ? input.soFar?.length : 0;

@@ -1,8 +1,8 @@
 import { achievementsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { readAchievements } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { achievementsContext } from "./shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { achievementsContext } from "../../../http/contexts.ts";
 
 const route = createRoute({
   method: "get",
@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const listAchievementsRoute = medicineRoutes("read").openapi(route, async (context) =>
+export const listAchievementsRoute = capshugRoutes("read").openapi(route, async (context) =>
   context.json(await readAchievements(achievementsContext(context, context.var.medicines)), 200),
 );

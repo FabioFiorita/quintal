@@ -1,7 +1,7 @@
 import { createPersonSchema, personSchema, timeZoneHeader } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { errors, medicineRoutes, phoneTimeZone } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes, phoneTimeZone } from "../../../http/routes.ts";
 import { createPerson } from "../domain.ts";
 
 const route = createRoute({
@@ -20,7 +20,7 @@ const route = createRoute({
   },
 });
 
-export const createPersonRoute = medicineRoutes("track").openapi(route, async (context) =>
+export const createPersonRoute = capshugRoutes("track").openapi(route, async (context) =>
   context.json(
     await createPerson(
       context.var.medicines,

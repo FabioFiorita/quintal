@@ -7,7 +7,7 @@ import {
 import { createRoute } from "@hono/zod-openapi";
 import { describeErrors, validatedRoutes } from "@quintal/api/server";
 import { MedicinesError, suggestCatalogMedicines } from "../domain.ts";
-import type { MedicinesDependencies } from "./shared.ts";
+import type { CapshugDependencies } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",
@@ -29,7 +29,7 @@ const route = createRoute({
 });
 
 export const suggestCatalogMedicinesRoute = validatedRoutes<
-  { Bindings: MedicinesDependencies },
+  { Bindings: CapshugDependencies },
   ApiErrorCode
 >().openapi(route, async (context) => {
   if (!(await context.env.allowSearch(context.req.raw))) {

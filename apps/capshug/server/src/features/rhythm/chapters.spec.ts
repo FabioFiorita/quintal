@@ -208,6 +208,45 @@ test("RHY-3: the 50th dose taken from two sessions at once opens one chapter and
   ]);
 });
 
+test("RHY-3: the 50th dose opens its chapter when it is corrected to taken", async () => {
+  const ana = await signUp();
+  const { fiftieth } = await upToFortyNine(ana);
+
+  await json(
+    await call(ana, "PATCH", `/doses/${fiftieth[0]?.id}`, {
+      version: fiftieth[0]?.version,
+      status: "taken",
+      takenAt: `${today}T08:05:00-03:00`,
+    }),
+  );
+
+  expect((await profile(ana)).chapters.map(({ milestone }) => milestone)).toEqual([50]);
+});
+
+test("RHY-3: the 50th dose opens its chapter when it is an as-needed one", async () => {
+  const ana = await signUp();
+  await upToFortyNine(ana);
+  const asNeeded = await json<Medicine>(
+    await call(ana, "POST", "/medicines", {
+      id: crypto.randomUUID(),
+      name: "Dipirona",
+      form: "pill",
+      schedules: [{ id: crypto.randomUUID(), kind: "as_needed", startsOn: today }],
+    } satisfies CreateMedicine),
+    201,
+  );
+
+  await json(
+    await call(ana, "POST", `/medicines/${asNeeded.id}/doses`, {
+      id: crypto.randomUUID(),
+      amount: 1,
+    }),
+    201,
+  );
+
+  expect((await profile(ana)).chapters.map(({ milestone }) => milestone)).toEqual([50]);
+});
+
 test("RHY-5: with Progress notifications off, the 50th dose opens the chapter without a push", async () => {
   const ana = await signUp();
   await register(ana, "en", "ExponentPushToken[phone]");

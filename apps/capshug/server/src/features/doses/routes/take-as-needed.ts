@@ -2,10 +2,11 @@ import { takeAsNeededSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { awardAchievements } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../achievements/routes/shared.ts";
+import { achievementsContext } from "../../../http/contexts.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
 import { takeAsNeeded } from "../domain.ts";
-import { errors, medicineParams, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { medicineParams } from "../../medicines/routes/shared.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -20,7 +21,7 @@ const route = createRoute({
   },
 });
 
-export const takeAsNeededRoute = medicineRoutes("track").openapi(route, async (context) => {
+export const takeAsNeededRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
   const doseContext = context.var.medicines;
