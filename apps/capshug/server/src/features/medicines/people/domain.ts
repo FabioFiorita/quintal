@@ -1,7 +1,6 @@
-import type { CreatePerson, Person, UpdatePerson } from "@capshug/contracts";
+import type { CreatePerson, Person } from "@capshug/contracts";
 import type { DosesContext } from "../doses/domain.ts";
 import { MedicinesError, personOf, selfPerson, type NamedPerson } from "../domain.ts";
-import { moveToTimeZone } from "../../time-zone/domain.ts";
 
 function shown({ id, name, isSelf, timeZone }: NamedPerson): Person {
   return { id, name, isSelf, timeZone };
@@ -11,7 +10,7 @@ export async function listPeople({ store, accountId }: DosesContext): Promise<Pe
   return (await store.people(accountId)).map(shown);
 }
 
-async function readPerson(context: DosesContext, personId: string) {
+export async function readPerson(context: DosesContext, personId: string) {
   return shown(await personOf(context, personId));
 }
 
@@ -39,23 +38,10 @@ export async function createPerson(
   return readPerson(context, input.id);
 }
 
-async function someoneElse(context: DosesContext, personId: string) {
+export async function someoneElse(context: DosesContext, personId: string) {
   const person = await personOf(context, personId);
   if (person.isSelf) throw new MedicinesError("invalid_input");
   return person;
-}
-
-export async function updatePerson(
-  context: DosesContext,
-  personId: string,
-  changes: UpdatePerson,
-): Promise<Person> {
-  const person = await someoneElse(context, personId);
-  if (changes.name !== undefined) {
-    await context.store.renamePerson(personId, changes.name, context.now());
-  }
-  if (changes.timeZone !== undefined) await moveToTimeZone(context, person, changes.timeZone);
-  return readPerson(context, personId);
 }
 
 export async function deletePerson(context: DosesContext, personId: string) {
