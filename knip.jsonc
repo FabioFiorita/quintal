@@ -15,6 +15,7 @@
       // verify/browser.ts and checks/old-apps.ts run these from node_modules/.bin.
       "ignoreDependencies": ["@oasdiff/oasdiff", "agent-browser"],
       // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.
+      // testflight.ts runs on macOS, which supplies plutil.
       // asc, App Store Connect's command line, is installed on the machine like the other vendor CLIs.
       "ignoreBinaries": [
         "asc",
@@ -23,6 +24,7 @@
         "expo-modules-autolinking",
         "expo-updates",
         "openssl",
+        "plutil",
         "shadcn",
         "systemd-run",
       ],

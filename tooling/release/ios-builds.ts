@@ -14,6 +14,11 @@ export interface IosBuild {
   readonly fingerprint: string;
 }
 
+export const iosBuildTag = (
+  product: Product,
+  { version, build }: Pick<IosBuild, "version" | "build">,
+) => `ios/${product}/${version}-${build}`;
+
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
 
 export function parseBuilds(product: Product, tags: string): IosBuild[] {

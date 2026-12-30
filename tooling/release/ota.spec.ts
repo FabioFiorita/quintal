@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { readEasJson, type EasJson } from "./eas-profile.ts";
+import type { EasJson } from "./eas-profile.ts";
 import { parseOtaArgs, publishUpdate, updateEnv, type Run } from "./ota.ts";
 
 const eas: EasJson = {
@@ -152,57 +152,28 @@ test("publishes nothing when the fingerprint moved, unless told to skip the chec
   expect(skipped.calls.map(({ args }) => args[0])).toEqual(["update"]);
 });
 
-const artifact = [
-  "--local-ipa",
-  "release.ipa",
-  "--build-number",
-  "17",
-  "--ipa-sha256",
-  "a".repeat(64),
-];
-test("keeps local proof out of EAS and refuses incomplete or unchecked proof", () => {
-  const parse = (...args: string[]) =>
-    parseOtaArgs([
-      "--app",
-      "capshug",
-      "--channel",
-      "production",
-      "--owner-approved-production",
-      ...args,
-    ]);
-  expect(parse(...artifact).easArgs).toEqual([]);
-  expect(() => parse(...artifact.slice(0, 4))).toThrow("ipa-sha256");
-  expect(() => parse(...artifact, "--skip-fingerprint-check")).toThrow("skip");
-  expect(() => parse(...artifact, "--input-dir", "other")).toThrow("message");
-});
-
-test("a file that differs from the upload cannot publish or fall back to a cloud build", () => {
-  const options = parseOtaArgs([
-    "--app",
-    "capshug",
-    "--channel",
-    "production",
-    "--owner-approved-production",
-    ...artifact,
-  ]);
-  const app = new URL("../../apps/capshug/mobile/", import.meta.url);
-  const calls: string[] = [];
-  const run: Run = (command, args) => {
-    calls.push(command);
-    return {
-      status: 0,
-      stdout: JSON.stringify(
-        args.includes("runtimeversion:resolve")
-          ? { runtimeVersion: "abc" }
-          : { ios: { appleTeamId: "ABCDEFGHIJ" } },
-      ),
-    };
-  };
+test("publishes to production only when a recorded store build has the same fingerprint", () => {
+  const live = withProduction(productionEnv);
+  const build = { tag: "ios/tastik/5.0.0-24", version: "5.0.0", build: 24 };
+  const moved = recorder("unused");
   expect(() =>
-    publishUpdate(
-      { ...options, localIpa: { path: import.meta.filename, build: "17", sha256: "a".repeat(64) } },
-      { mobile: app, eas: readEasJson(app), shell: {}, run },
-    ),
-  ).toThrow("SHA-256");
-  expect(calls).toEqual(["pnpm", "pnpm"]);
+    publishUpdate(production, {
+      mobile,
+      eas: live,
+      shell: {},
+      run: moved.run,
+      storeBuilds: () => [{ ...build, fingerprint: "old" }],
+    }),
+  ).toThrow("ios/tastik/5.0.0-24 (old)");
+  expect(moved.calls.some(({ args }) => args[0] === "update")).toBe(false);
+
+  const same = recorder("unused");
+  publishUpdate(production, {
+    mobile,
+    eas: live,
+    shell: {},
+    run: same.run,
+    storeBuilds: () => [{ ...build, fingerprint: "abc" }],
+  });
+  expect(same.calls.map(({ args }) => args[0])).toEqual(["exec", "update"]);
 });

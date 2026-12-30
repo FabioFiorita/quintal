@@ -1,6 +1,7 @@
 # Deploy the selected product from a main commit that passed Check, which already ran the
 # server's and site's tests and built the web app. The deploy job builds what it ships, and only it
-# sees the Cloudflare token. See .agents/skills/release/SKILL.md.
+# sees the Cloudflare token. The iPhone app follows the server and site: an update over the air, or a
+# build for TestFlight when its native code changed. See .agents/skills/release/SKILL.md.
 name: Release
 run-name: Deploy ${{ inputs.product }} to ${{ inputs.environment }}
 
@@ -17,6 +18,12 @@ on:
         description: Product to deploy
         type: choice
         options: [tastik, capshug]
+        required: true
+      phone:
+        description: "iPhone app: auto updates it, or builds for TestFlight when native code changed. In development, build makes one and sends it nowhere"
+        type: choice
+        options: [auto, build, none]
+        default: auto
         required: true
       rehearse_rollback:
         description: Fail the server's smoke test on purpose, so development rolls back for real
@@ -56,8 +63,35 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
-  deploy:
+  # Before the deploy, so a version Apple would refuse stops the release while nothing is live yet.
+  phone:
     needs: plan
+    if: inputs.phone == 'build' || (inputs.phone == 'auto' && inputs.environment == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    environment: production
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - id: plan
+        run: node tooling/release/phone-plan.ts
+        env:
+          PRODUCT: ${{ needs.plan.outputs.product }}
+          PHONE: ${{ inputs.phone }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+
+  deploy:
+    needs: [plan, phone]
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -91,3 +125,61 @@ jobs:
         env:
           SITE_REHEARSAL: ${{ needs.plan.outputs.environment == 'development' && '--rehearsal' || '' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  phone-update:
+    needs: [plan, phone, deploy]
+    if: ${{ !cancelled() && !failure() && needs.phone.outputs.action == 'update' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - run: |
+          node tooling/release/ota.ts --app "$PRODUCT" --channel production \
+            --owner-approved-production --message "$(git log -1 --format=%s)"
+        env:
+          PRODUCT: ${{ needs.plan.outputs.product }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  # Only Xcode 27 builds these apps, and GitHub often has no such Mac free. It then gives up after
+  # 15 minutes, with the server and site already live: run this job again, or build on our own Mac.
+  phone-build:
+    needs: [plan, phone, deploy]
+    if: ${{ !cancelled() && !failure() && needs.phone.outputs.action == 'build' }}
+    runs-on: xcode-27
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    environment: production
+    env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - run: |
+          node tooling/release/build.ts --app "$PRODUCT" --profile production --local \
+            --non-interactive --output "$RUNNER_TEMP/app.ipa"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # The signed app stays off the run's artifacts, which anyone can download.
+      - name: Send it to TestFlight and tag the commit
+        run: |
+          gh auth setup-git
+          node tooling/release/testflight.ts --app "$PRODUCT" --ipa "$RUNNER_TEMP/app.ipa" $REHEARSE
+        env:
+          REHEARSE: ${{ needs.plan.outputs.environment == 'development' && '--rehearse' || '' }}
+          GH_TOKEN: ${{ github.token }}
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

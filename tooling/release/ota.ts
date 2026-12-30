@@ -1,4 +1,3 @@
-import { verifyLocalIpa, type LocalIpa } from "./local-ipa.ts";
 import { spawnSync } from "node:child_process";
 import {
   phoneApps,
@@ -8,9 +7,10 @@ import {
   type EasJson,
   type PhoneApp,
 } from "./eas-profile.ts";
+import { supportedBuilds, type IosBuild } from "./ios-builds.ts";
+import { products } from "./products.ts";
 
 export interface OtaOptions {
-  readonly localIpa?: LocalIpa;
   readonly app: PhoneApp;
   readonly channel: string;
   readonly skipFingerprintCheck: boolean;
@@ -18,12 +18,11 @@ export interface OtaOptions {
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check | --local-ipa <path> --build-number <number> --ipa-sha256 <digest>] [--owner-approved-production] [eas update options, such as --message]`;
+const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [--owner-approved-production] [eas update options, such as --message]`;
 
 const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 
 export function parseOtaArgs(argv: readonly string[]): OtaOptions {
-  let path, build, sha256;
   let app: string | undefined;
   let channel: string | undefined;
   let skipFingerprintCheck = false;
@@ -33,10 +32,7 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     const argument = argv[index] ?? "";
     const [flag = "", inline] = argument.split(/=(.*)/s);
     const value = () => inline ?? argv[++index];
-    if (flag === "--local-ipa") path = value() ?? "";
-    else if (flag === "--build-number") build = value() ?? "";
-    else if (flag === "--ipa-sha256") sha256 = value() ?? "";
-    else if (flag === "--app") app = value();
+    if (flag === "--app") app = value();
     else if (flag === "--channel") channel = value();
     else if (argument === "--skip-fingerprint-check") skipFingerprintCheck = true;
     else if (argument === "--owner-approved-production") ownerApprovedProduction = true;
@@ -49,25 +45,7 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   if (!phoneApps.includes(app as PhoneApp))
     throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
   if (!channel) throw new Error(`Name the channel with --channel. ${usage}`);
-  let localIpa;
-  if (path !== undefined || build !== undefined || sha256 !== undefined) {
-    if (!path || !build || !/^\d+$/.test(build) || !sha256 || !/^[a-f0-9]{64}$/.test(sha256))
-      throw new Error(
-        "Supply --local-ipa, --build-number and --ipa-sha256 from the upload record.",
-      );
-    if (skipFingerprintCheck || channel !== "production")
-      throw new Error(
-        "Local IPA verification requires production and cannot skip the fingerprint check.",
-      );
-    if (
-      easArgs.length &&
-      (easArgs.length !== 2 || easArgs[0] !== "--message" || easArgs[1]?.startsWith("-"))
-    )
-      throw new Error("Only --message is supported with a local IPA.");
-    localIpa = { path, build, sha256 };
-  }
   return {
-    ...(localIpa ? { localIpa } : {}),
     app: app as PhoneApp,
     channel,
     skipFingerprintCheck,
@@ -128,6 +106,17 @@ export function fingerprintProblem(
   return `This code's native fingerprint is ${local}, but the latest iOS build on the ${options.channel} channel was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
 }
 
+/** Store builds are made on a Mac, so EAS doesn't list them; their tags do. */
+export function storeFingerprintProblem(
+  app: string,
+  local: string,
+  builds: readonly IosBuild[],
+): string | undefined {
+  if (builds.some(({ fingerprint }) => fingerprint === local)) return undefined;
+  const made = builds.map(({ tag, fingerprint }) => `${tag} (${fingerprint})`).join(", ");
+  return `This code's native fingerprint is ${local}, and no ${app} build people can still use has it: ${made || "none is recorded"}. An update would reach no phone, so send a new build.`;
+}
+
 export interface Run {
   (
     command: string,
@@ -159,6 +148,16 @@ function output(
   return result.stdout;
 }
 
+export function nativeFingerprint(
+  mobile: URL,
+  env: Record<string, string | undefined>,
+  run: Run = runCommand,
+): string {
+  const resolve = ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios"];
+  return (JSON.parse(output(run, "pnpm", resolve, mobile, env)) as { runtimeVersion: string })
+    .runtimeVersion;
+}
+
 export function publishUpdate(
   options: OtaOptions,
   {
@@ -166,27 +165,23 @@ export function publishUpdate(
     eas,
     shell,
     run = runCommand,
-  }: { mobile: URL; eas: EasJson; shell: Readonly<Record<string, string | undefined>>; run?: Run },
+    storeBuilds = supportedBuilds,
+  }: {
+    mobile: URL;
+    eas: EasJson;
+    shell: Readonly<Record<string, string | undefined>>;
+    run?: Run;
+    storeBuilds?: typeof supportedBuilds;
+  },
 ): number {
   const { env, problems } = updateEnv(options, eas, shell);
   if (problems.length) throw new Error(problems.join("\n"));
   if (!options.skipFingerprintCheck) {
-    const local = (
-      JSON.parse(
-        output(
-          run,
-          "pnpm",
-          ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios"],
-          mobile,
-          env,
-        ),
-      ) as { runtimeVersion: string }
-    ).runtimeVersion;
-    if (options.localIpa) {
-      const config = JSON.parse(
-        output(run, "pnpm", ["exec", "expo", "config", "--type", "public", "--json"], mobile, env),
-      );
-      verifyLocalIpa(options.localIpa, config, local, options.channel);
+    const local = nativeFingerprint(mobile, env, run);
+    const product = products.find((name) => name === options.app);
+    if (product && options.channel === "production") {
+      const problem = storeFingerprintProblem(product, local, storeBuilds(product));
+      if (problem) throw new Error(problem);
     } else {
       const builds = JSON.parse(
         output(
