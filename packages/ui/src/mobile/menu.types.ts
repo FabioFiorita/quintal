@@ -24,9 +24,14 @@ export interface MenuProps {
 
 export interface HoldMenuProps {
   readonly href: Href & string;
-  readonly label: string;
   readonly title: string;
   readonly sections: readonly MenuSection[];
+  readonly className?: string;
+  readonly children: ReactNode;
+}
+
+export interface HoldMenuLinkProps {
+  readonly label: string;
   readonly className?: string;
   readonly children: ReactNode;
 }

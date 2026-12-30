@@ -1,12 +1,4 @@
-import {
-  cloneElement,
-  createContext,
-  use,
-  useState,
-  useSyncExternalStore,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import { createContext, use, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRegistered } from "../ui/hooks/use-registered.ts";
 import { useSetOptions } from "../ui/hooks/use-set-options.ts";
 
@@ -203,23 +195,16 @@ export const Stack = {
 
 const noOpening: (open: boolean) => void = () => {};
 
-const LinkMenu = createContext({ href: "", open: false, setOpen: noOpening });
+const LinkMenu = createContext({ open: false, setOpen: noOpening });
 
-function LinkRoot({ href, children }: { href: string; children?: ReactNode }) {
+function LinkRoot({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState(false);
-  return <LinkMenu value={{ href, open, setOpen }}>{children}</LinkMenu>;
+  return <LinkMenu value={{ open, setOpen }}>{children}</LinkMenu>;
 }
 
-function LinkTrigger({
-  children,
-}: {
-  children: ReactElement<{ onPress?: () => void; onLongPress?: () => void }>;
-}) {
-  const { href, setOpen } = use(LinkMenu);
-  return cloneElement(children, {
-    onPress: () => router.navigate(href),
-    onLongPress: () => setOpen(true),
-  });
+function LinkTrigger({ children }: { children?: ReactNode }) {
+  const { setOpen } = use(LinkMenu);
+  return <div onContextMenu={() => setOpen(true)}>{children}</div>;
 }
 
 function LinkContextMenu({

@@ -57,7 +57,7 @@ export { ErrorState } from "./error-state.tsx";
 export { ColorPicker, Mark, markFills, type MarkColor } from "./mark.tsx";
 export { HeaderActions } from "./header-actions";
 export type { HeaderAction } from "./header-actions.types.ts";
-export { HoldMenu } from "./hold-menu";
+export { HoldMenu, HoldMenuLink } from "./hold-menu";
 export { Menu } from "./menu";
 export type { MenuOption, MenuSection } from "./menu.types.ts";
 export { ScrollEndRoom } from "./scroll-end-room";

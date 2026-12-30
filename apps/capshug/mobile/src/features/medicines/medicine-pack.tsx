@@ -7,6 +7,7 @@ import {
   Button,
   Level,
   HoldMenu,
+  HoldMenuLink,
   IconButton,
   Menu,
   StockText,
@@ -131,18 +132,18 @@ export function MedicinePack({
   const optionsLabel = t("app.optionsFor", { name: medicine.name });
 
   const pack = (
-    <View
+    <HoldMenu
+      href={`/medicines/${medicine.id}`}
+      title={medicine.name}
+      sections={sections}
       className={`${inGrid ? "flex-1 justify-between" : ""} gap-3 rounded-2xl border border-border bg-card px-4 py-3.5`}
     >
       <View className="flex-row items-start gap-2">
-        <HoldMenu
-          href={`/medicines/${medicine.id}`}
-          title={medicine.name}
-          sections={sections}
+        <HoldMenuLink
           label={[medicine.name, medicine.strength, stock.amount, ...stock.notes, status]
             .filter(Boolean)
             .join(", ")}
-          className="-m-3 flex-1 gap-3 rounded-2xl bg-card p-3 active:opacity-70"
+          className="-m-3 flex-1 gap-3 p-3 active:opacity-70"
         >
           <View className={`gap-0.5 ${inGrid ? "pr-11" : ""}`}>
             <Text variant="name">{medicine.name}</Text>
@@ -155,7 +156,7 @@ export function MedicinePack({
             quiet={paused || medicine.finished}
             small={inGrid}
           />
-        </HoldMenu>
+        </HoldMenuLink>
         <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
           <Menu label={optionsLabel} title={medicine.name} sections={sections}>
             {(open) => <IconButton icon="more" label={optionsLabel} onPress={open} />}
@@ -169,7 +170,7 @@ export function MedicinePack({
           onPress={() => actions.refill(medicine)}
         />
       ) : null}
-    </View>
+    </HoldMenu>
   );
   return inGrid ? pack : <SwipeRow actions={swipe}>{pack}</SwipeRow>;
 }

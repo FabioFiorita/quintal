@@ -1,23 +1,19 @@
 import { useRouter } from "expo-router";
-import { useState } from "react";
-import { Pressable } from "react-native";
+import { createContext, use, useState } from "react";
+import { Pressable, View } from "react-native";
 import { MenuSheet } from "./menu-sheet.tsx";
-import type { HoldMenuProps } from "./menu.types.ts";
+import type { HoldMenuLinkProps, HoldMenuProps } from "./menu.types.ts";
 
-export function HoldMenu({ href, label, title, sections, className, children }: HoldMenuProps) {
+const Held = createContext({ press: () => {}, hold: () => {} });
+
+export function HoldMenu({ href, title, sections, className, children }: HoldMenuProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={() => router.navigate(href)}
-        onLongPress={() => setOpen(true)}
-        className={className}
-      >
-        {children}
-      </Pressable>
+      <Held value={{ press: () => router.navigate(href), hold: () => setOpen(true) }}>
+        <View className={className}>{children}</View>
+      </Held>
       <MenuSheet
         title={title}
         titleVariant="name"
@@ -26,5 +22,20 @@ export function HoldMenu({ href, label, title, sections, className, children }: 
         onClose={() => setOpen(false)}
       />
     </>
+  );
+}
+
+export function HoldMenuLink({ label, className, children }: HoldMenuLinkProps) {
+  const { press, hold } = use(Held);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={press}
+      onLongPress={hold}
+      className={className}
+    >
+      {children}
+    </Pressable>
   );
 }

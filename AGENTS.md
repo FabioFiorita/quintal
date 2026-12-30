@@ -4,7 +4,7 @@ Quintal builds Tastik, Capshug and Porcelain. This file holds only what the code
 
 - **The code is public**, under the PolyForm Strict License. Secrets, credentials and private notes stay out of it.
 - **The owner approves** each production release once, store publication, domain changes and anything destructive.
-- **Questions only the owner can answer** go in the PR's "Open questions" with a recommendation. That includes a new tool, vendor, style or structure shared by both products.
+- **Questions only the owner can answer** go in the PR's "Open questions" with a recommendation. Add them once, when the work is finished: every push and edit after that emails the owner a failed check. That includes a new tool, vendor, style or structure shared by both products.
 - **Other agents are working here.** Use your own worktree, ports and data, and give each simulator or emulator to one run at a time.
 - **A change reaches every surface it affects**: web, mobile, desktop, server and marketing site, in English and Brazilian Portuguese.
 - **Code moves to `packages/`** only when a second product needs it. It holds the words every product shows, with the app's name as an option, and takes a product's own words and settings as options, as in `packages/auth/`.
