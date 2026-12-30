@@ -14,6 +14,7 @@ export const computers = sqliteTable(
     dnsRecordId: text("dns_record_id").notNull(),
     secretHash: text("secret_hash").unique(),
     linkedAt: text("linked_at").notNull(),
+    machineId: text("machine_id"),
   },
   (table) => [index("computers_account").on(table.accountId)],
 );

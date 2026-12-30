@@ -1,17 +1,10 @@
+import type { StoredFile } from "../../bucket.ts";
 import { CloudError } from "../../errors.ts";
 import { later } from "../../secrets.ts";
 
-interface PlayedClip {
-  body: ReadableStream;
-  type: string;
-  size: number;
-  part: { offset: number; length: number };
-  keptAt: string;
-}
-
 export interface ClipFiles {
   put: (name: string, video: ReadableStream, type: string, key: string) => Promise<void>;
-  get: (name: string, asked: Headers, key: string) => Promise<PlayedClip | undefined>;
+  get: (name: string, asked: Headers, key: string) => Promise<StoredFile | undefined>;
 }
 
 const secondsKept = 24 * 60 * 60;

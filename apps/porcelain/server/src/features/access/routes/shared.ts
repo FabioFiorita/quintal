@@ -6,7 +6,10 @@ import { CloudError } from "../../../errors.ts";
 import type { ClipService } from "../../clips/store.ts";
 import type { ComputerService } from "../../computers/store.ts";
 import type { LinkService } from "../../links/store.ts";
+import type { ReviewService } from "../../reviews/store.ts";
+import type { SettingsService } from "../../settings/store.ts";
 import type { VisitService } from "../../visits/store.ts";
+import type { ServerKeys } from "../../../keys.ts";
 import { hashOf } from "../../../secrets.ts";
 
 export interface CloudDependencies extends AccountAppDependencies {
@@ -14,6 +17,10 @@ export interface CloudDependencies extends AccountAppDependencies {
   links: LinkService;
   visits: VisitService;
   clips: ClipService;
+  reviews: ReviewService;
+  settings: SettingsService;
+  keys: ServerKeys;
+  askComputer: typeof fetch;
   allowChange: (accountId: string) => Promise<boolean>;
   origin: string;
   now: () => string;
@@ -23,7 +30,7 @@ export interface CloudEnv {
   Bindings: CloudDependencies;
 }
 
-interface PersonEnv extends CloudEnv {
+export interface PersonEnv extends CloudEnv {
   Variables: { accountId: string; sessionId: string };
 }
 
@@ -31,7 +38,7 @@ interface ComputerEnv extends CloudEnv {
   Variables: { secretHash: string };
 }
 
-const requirePerson = defineMiddleware<PersonEnv>(async (context, next) => {
+export const requirePerson = defineMiddleware<PersonEnv>(async (context, next) => {
   const { auth, allowChange, origin } = context.env;
   const changes = context.req.method !== "GET";
   const person = await auth.signedIn(context.req.raw);
@@ -63,7 +70,8 @@ export const errors = errorAnswers(cloudErrorSchema, {
   401: "Not signed in, or not from this site, or the computer isn't linked any more",
   403: "This account can't link computers",
   404: "It doesn't exist, belongs to another account, was used or expired",
-  409: "The account has as many computers as it can",
+  409: "The account has as many computers or files as it can",
+  413: "The file is too big to keep",
   429: "Too many changes; wait a moment",
-  503: "Cloudflare didn't make, find or remove the tunnel; try again",
+  503: "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
 });

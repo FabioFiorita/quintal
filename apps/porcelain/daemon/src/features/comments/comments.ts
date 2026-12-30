@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import {
   asksPerson,
+  commentsThatCount,
   commentWaitsToBeSent,
-  hasArrived,
-  isApproval,
   notReceived,
   type AddComment,
   type AskReviewer,
@@ -75,11 +74,7 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
 
 export function standingComments({ store }: Pick<DaemonContext, "store">, topicId: string) {
   const { headSha } = store.topic(topicId);
-  return store.comments
-    .list(topicId)
-    .filter(
-      (comment) => !isApproval(comment) || comment.approves === headSha || hasArrived(comment),
-    );
+  return commentsThatCount(store.comments.list(topicId), headSha);
 }
 
 export function keepComment(

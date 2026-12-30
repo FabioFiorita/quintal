@@ -9,6 +9,18 @@ export const agentKinds = ["t3", "codex", "cli", "copy"] as const;
 export const cliAgents = ["claude", "orca"] as const;
 export const explainerKinds = ["explainer", "walkthrough"] as const;
 export const explainerWriters = ["builder", "reader"] as const;
+export const reviewParts = [
+  "explainer",
+  "claim",
+  "comment",
+  "evidence",
+  "delivery",
+  "groups",
+  "samples",
+  "range",
+  "reviewed",
+] as const;
+export type ReviewPartName = (typeof reviewParts)[number];
 export const claimStatuses = ["proven", "doubt", "stale", "unchecked"] as const;
 export type ClaimStatus = (typeof claimStatuses)[number];
 export const decisionChoices = ["approve", "reject", "comment"] as const;
@@ -62,6 +74,9 @@ export const cloudErrorCodes = [
   "too_many_computers",
   "too_many_changes",
   "tunnel_failed",
+  "computer_off",
+  "file_too_large",
+  "storage_full",
 ] as const;
 
 export const machineChoices = ["account", "remote", "local"] as const;
@@ -74,4 +89,31 @@ export const localDaemonProblems = [
   "not_installed",
   "not_started",
   "not_stopped",
+] as const;
+
+export const askedOfComputer = [
+  "GET /projects/:projectId/samples",
+  "POST /projects/:projectId/samples",
+  "GET /projects/:projectId/samples/file",
+  "GET /topics/:topicId/deliveries",
+  "GET /topics/:topicId/changes",
+  "GET /topics/:topicId/changes/file",
+  "GET /topics/:topicId/tree",
+  "GET /topics/:topicId/file",
+  "GET /topics/:topicId/commits/:sha",
+  "GET /topics/:topicId/pull",
+  "POST /topics/:topicId/pull",
+  "PUT /topics/:topicId/archive",
+  "PUT /topics/:topicId/labels",
+  "POST /topics/:topicId/send",
+  "PUT /topics/:topicId/approval",
+  "POST /topics/:topicId/claims/recheck",
+  "PUT /topics/:topicId/claims/:claimId/decision",
+  "DELETE /topics/:topicId/claims/:claimId/decision",
+  "POST /topics/:topicId/comments",
+  "PATCH /topics/:topicId/comments/:commentId",
+  "PUT /topics/:topicId/changes/reviewed",
+  "POST /topics/:topicId/changes/groups",
+  "GET /topics/:topicId/samples",
+  "POST /topics/:topicId/samples",
 ] as const;

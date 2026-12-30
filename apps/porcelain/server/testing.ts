@@ -1,8 +1,8 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
-import { testAccountServer } from "@quintal/server/testing";
+import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";
-import { r2Clips, type ClipBucket } from "./src/features/clips/files.ts";
+import type { Bucket } from "./src/bucket.ts";
 import type { AccountDatabase, Hosting } from "./src/features/computers/store.ts";
 import { porcelain } from "./src/product.ts";
 import { cloudServices } from "./src/services.ts";
@@ -35,15 +35,21 @@ export function pretendCloudflare() {
   return { cloudflare, hosting, online, tunnels };
 }
 
-export async function testApp(origin: string, hosting: Hosting) {
+export async function testApp(origin: string, hosting: Hosting, askComputer: typeof fetch = fetch) {
   const [database, worker] = await Promise.all([
     testDatabase<AccountDatabase>(import.meta.url),
-    testWorkerBindings<{ CLIPS: ClipBucket }>(import.meta.url),
+    testWorkerBindings<{ CLIPS: Bucket; MEDIA: Bucket }>(import.meta.url),
   ]);
-  const own = cloudServices(database.db, r2Clips(bucketInNode(worker.env.CLIPS)), hosting);
+  const { CLIPS, MEDIA } = worker.env;
+  const buckets = { clips: bucketInNode(CLIPS), media: bucketInNode(MEDIA) };
+  const own = cloudServices(database.db, buckets, hosting, testSecret, askComputer);
   const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
   return {
     ...server,
+    async storedFiles() {
+      const { objects } = await buckets.media.list({ prefix: "" });
+      return objects.map(({ key }) => key);
+    },
     async dispose() {
       await Promise.all([server.dispose(), worker.dispose()]);
     },
