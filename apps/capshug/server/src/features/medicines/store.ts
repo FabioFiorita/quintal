@@ -1,47 +1,13 @@
 import { and, eq, exists, gt, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { doses } from "../doses/tables.ts";
-import { MedicinesError, type MedicineStore, type ScheduleRevision } from "./domain.ts";
+import { doses } from "./doses/tables.ts";
+import { MedicinesError, type MedicineStore } from "./domain.ts";
 import type { CourseEndValues } from "./medicine.pure.ts";
 import { peopleStore } from "./people/store.ts";
 import { insertWhen, moveDose, ofPerson, ownedBy } from "./statements/store.ts";
 import { loadStates } from "./states/store.ts";
 import { stockStore } from "./stock/store.ts";
-import { medicines, pauses, people, schedules, stockMovements } from "./tables.ts";
-
-type ScheduleValues = typeof schedules.$inferInsert;
-
-export function scheduleValues(medicineId: string, revision: ScheduleRevision): ScheduleValues {
-  const { rule } = revision;
-  const base = {
-    id: revision.id,
-    seriesId: revision.seriesId,
-    medicineId,
-    kind: rule.kind,
-    startsOn: rule.startsOn,
-    label: revision.label,
-    effectiveFrom: revision.effectiveFrom,
-    effectiveUntil: revision.effectiveUntil,
-    createdAt: revision.effectiveFrom,
-  };
-  switch (rule.kind) {
-    case "times":
-      return {
-        ...base,
-        times: rule.times,
-        everyN: rule.every,
-        everyUnit: rule.unit,
-        weekdays: rule.weekdays,
-        cycleOn: rule.cycle?.onDays ?? null,
-        cycleOff: rule.cycle?.offDays ?? null,
-      };
-    case "interval":
-    case "after_last":
-      return { ...base, times: [rule.first], everyN: rule.everyHours, everyUnit: "hour" };
-    case "as_needed":
-      return { ...base, times: [] };
-  }
-}
+import { medicines, pauses, people, schedules, scheduleValues, stockMovements } from "./tables.ts";
 
 function currentCourse(medicineId: string, expected?: CourseEndValues) {
   return and(

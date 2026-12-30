@@ -10,7 +10,7 @@ import {
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { doseStore } from "./store.ts";
-import { createTestApp, testOrigin } from "../../../testing.ts";
+import { createTestApp, testOrigin } from "../../../../testing.ts";
 
 const clock = { now: "2026-12-04T10:00:00.000Z" };
 const server = await createTestApp({ now: () => clock.now });

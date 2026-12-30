@@ -1,7 +1,7 @@
 import { todayQuerySchema, todaySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { subscriptionsContext } from "@quintal/subscriptions/server";
-import { readToday } from "../domain.ts";
+import { readToday } from "../doses/domain.ts";
 import { remindersStopFor } from "../../reminders/plan-ended.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 

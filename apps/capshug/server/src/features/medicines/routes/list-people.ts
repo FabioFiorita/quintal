@@ -1,7 +1,7 @@
 import { peopleSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { listPeople } from "../domain.ts";
+import { listPeople } from "../people/domain.ts";
 
 const route = createRoute({
   method: "get",

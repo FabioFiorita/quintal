@@ -21,7 +21,7 @@ import { user } from "@quintal/auth/server";
 import { chunks } from "../../integrations/chunks.pure.ts";
 import { boundParametersPerQuery, runBatch } from "../../integrations/d1/store.ts";
 import { legacyImports } from "../imports/tables.ts";
-import { doses } from "../doses/tables.ts";
+import { doses } from "../medicines/doses/tables.ts";
 import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
 import type { ReminderStore } from "./domain.ts";
 import { deliveryId } from "./notices.pure.ts";

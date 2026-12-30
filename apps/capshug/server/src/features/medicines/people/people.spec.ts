@@ -16,7 +16,7 @@ import {
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { extractText, getDocumentProxy } from "unpdf";
 import { afterAll, beforeEach, expect, test } from "vitest";
-import { createTestApp, testOrigin } from "../../../testing.ts";
+import { createTestApp, testOrigin } from "../../../../testing.ts";
 
 const today = "2026-12-04";
 const morning = "2026-12-04T10:00:00.000Z";

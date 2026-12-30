@@ -1,5 +1,5 @@
 import { achievementStore } from "./features/achievements/store.ts";
-import { doseStore } from "./features/doses/store.ts";
+import { doseStore } from "./features/medicines/doses/store.ts";
 import { importStore } from "./features/imports/store.ts";
 import { medicineStore } from "./features/medicines/store.ts";
 import { reminderStore } from "./features/reminders/store.ts";

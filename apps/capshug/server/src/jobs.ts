@@ -1,6 +1,6 @@
 import type { JobServices, ServerJob } from "@quintal/server";
 import { subscriptionStore } from "@quintal/subscriptions/server";
-import { doseJobName, runDoseJob } from "./features/doses/job.ts";
+import { doseJobName, runDoseJob } from "./features/medicines/doses/job.ts";
 import { reminderJobName, runReminderJob } from "./features/reminders/job.ts";
 import { monthJobName, sendMonthSummaries } from "./features/rhythm/month-job.ts";
 import { syncAnvisaCatalog } from "./integrations/catalog/anvisa-sync.ts";

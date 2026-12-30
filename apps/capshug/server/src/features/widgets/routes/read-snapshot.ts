@@ -1,7 +1,7 @@
 import { hasBasicTracking, widgetSnapshotSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { confirmedLapsed, subscriptionsContext } from "@quintal/subscriptions/server";
-import { readUpcoming } from "../../doses/domain.ts";
+import { readUpcoming } from "../../medicines/doses/domain.ts";
 import { readWidgetMedicines } from "../domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 

@@ -9,7 +9,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { doseSources, doseStatuses } from "@capshug/contracts";
-import { medicines, schedules } from "../medicines/tables.ts";
+import { medicines, schedules } from "../tables.ts";
 
 export const doses = sqliteTable(
   "doses",

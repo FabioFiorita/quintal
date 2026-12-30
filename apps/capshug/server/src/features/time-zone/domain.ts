@@ -1,4 +1,4 @@
-import { planAhead, type DosesContext } from "../doses/domain.ts";
+import { planAhead, type DosesContext } from "../medicines/doses/domain.ts";
 import {
   courseEndIn,
   doseMoves,

@@ -20,6 +20,7 @@ import {
   stockMovementKinds,
 } from "@capshug/contracts";
 import { user } from "@quintal/auth/server";
+import type { ScheduleRevision } from "./domain.ts";
 
 const planNow = "1970-01-01T00:00:00.000Z";
 
@@ -190,3 +191,37 @@ export const medicineColumns = {
   createdAt: medicines.createdAt,
   updatedAt: medicines.updatedAt,
 };
+
+type ScheduleValues = typeof schedules.$inferInsert;
+
+export function scheduleValues(medicineId: string, revision: ScheduleRevision): ScheduleValues {
+  const { rule } = revision;
+  const base = {
+    id: revision.id,
+    seriesId: revision.seriesId,
+    medicineId,
+    kind: rule.kind,
+    startsOn: rule.startsOn,
+    label: revision.label,
+    effectiveFrom: revision.effectiveFrom,
+    effectiveUntil: revision.effectiveUntil,
+    createdAt: revision.effectiveFrom,
+  };
+  switch (rule.kind) {
+    case "times":
+      return {
+        ...base,
+        times: rule.times,
+        everyN: rule.every,
+        everyUnit: rule.unit,
+        weekdays: rule.weekdays,
+        cycleOn: rule.cycle?.onDays ?? null,
+        cycleOff: rule.cycle?.offDays ?? null,
+      };
+    case "interval":
+    case "after_last":
+      return { ...base, times: [rule.first], everyN: rule.everyHours, everyUnit: "hour" };
+    case "as_needed":
+      return { ...base, times: [] };
+  }
+}

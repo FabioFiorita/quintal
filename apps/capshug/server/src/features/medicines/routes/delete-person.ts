@@ -1,7 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { changeAlarmsOf } from "../../../http/alarms.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { deletePerson } from "../domain.ts";
+import { deletePerson } from "../people/domain.ts";
 
 const route = createRoute({
   method: "delete",

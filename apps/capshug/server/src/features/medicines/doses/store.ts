@@ -1,12 +1,12 @@
 import { and, asc, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
-import { chunks } from "../../integrations/chunks.pure.ts";
-import { boundParametersPerQuery, runBatch } from "../../integrations/d1/store.ts";
-import { legacyImports } from "../imports/tables.ts";
-import { ofPerson, ownedBy } from "../medicines/statements/store.ts";
-import { medicines, pauses, people, schedules, stockMovements } from "../medicines/tables.ts";
-import { nextNotifyAfterUndo } from "../reminders/notices.pure.ts";
+import { chunks } from "../../../integrations/chunks.pure.ts";
+import { boundParametersPerQuery, runBatch } from "../../../integrations/d1/store.ts";
+import { legacyImports } from "../../imports/tables.ts";
+import { ofPerson, ownedBy } from "../statements/store.ts";
+import { medicines, pauses, people, schedules, stockMovements } from "../tables.ts";
+import { nextNotifyAfterUndo } from "./notify.pure.ts";
 import type { DoseStore } from "./domain.ts";
 import type { DoseRecord, PlannedDose } from "./plan.pure.ts";
 import { doses } from "./tables.ts";

@@ -3,7 +3,7 @@ import { localDateOf } from "@capshug/contracts/rules";
 import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
-import type { DoseStore } from "../doses/domain.ts";
+import { followUpAt, type DoseStore } from "../medicines/doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
@@ -12,7 +12,6 @@ import { readReceipts, sendPushes, type PushContext } from "./push.ts";
 import {
   deliveryId,
   endsTomorrow,
-  followUpAt,
   inDailyNoticeHour,
   nextDailyNoticeAt,
   nextDoseTooClose,

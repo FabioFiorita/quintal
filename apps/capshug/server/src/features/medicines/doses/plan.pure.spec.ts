@@ -1,6 +1,6 @@
 import { doseTiming } from "@capshug/contracts";
 import { expect, test } from "vitest";
-import type { ScheduleRule } from "../medicines/occurrences.pure.ts";
+import type { ScheduleRule } from "../occurrences.pure.ts";
 import {
   missedAfter,
   planDoses,

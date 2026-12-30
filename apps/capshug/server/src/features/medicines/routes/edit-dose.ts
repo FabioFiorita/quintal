@@ -4,7 +4,7 @@ import { jsonBody } from "@quintal/api/server";
 import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../../http/contexts.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
-import { editDose } from "../domain.ts";
+import { editDose } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { doseChangesResponse } from "./shared.ts";
 

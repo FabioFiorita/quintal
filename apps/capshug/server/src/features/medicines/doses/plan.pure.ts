@@ -11,7 +11,7 @@ import {
   occurrencesBetween,
   type Occurrence,
   type ScheduleRule,
-} from "../medicines/occurrences.pure.ts";
+} from "../occurrences.pure.ts";
 
 export interface DoseRecord {
   id: string;

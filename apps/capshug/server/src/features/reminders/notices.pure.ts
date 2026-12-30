@@ -13,8 +13,8 @@ import {
   localDueOf,
   wallTimeOn,
 } from "@capshug/contracts/rules";
+import { followUpAt } from "../medicines/doses/domain.ts";
 
-const followUpAfterMinutes = 30;
 const staleAfterMinutes = 10;
 const dailyNoticeTime = "10:00";
 
@@ -65,17 +65,9 @@ export interface ReminderDevice extends Device {
   pushToken: string;
 }
 
-function later(instant: string, minutes: number) {
-  return new Date(Date.parse(instant) + minutes * minute).toISOString();
-}
-
 function noticeKind(notice: DueNotice): NoticeKind {
   if (notice.snoozedUntil !== null && notice.nextNotifyAt === notice.snoozedUntil) return "snoozed";
   return notice.nextNotifyAt === notice.dueAt ? "due" : "follow_up";
-}
-
-export function followUpAt(dueAt: string) {
-  return later(dueAt, followUpAfterMinutes);
 }
 
 function isStale(notice: DueNotice, now: string) {
@@ -125,14 +117,8 @@ export function noticeGroups(notices: readonly DueNotice[], now: string): Notice
 
 export function nextDoseTooClose(group: NoticeGroup, upcomingDueAts: readonly string[]) {
   const from = followUpAt(group.dueAt);
-  const until = later(from, followUpAfterMinutes);
+  const until = followUpAt(from);
   return upcomingDueAts.some((dueAt) => dueAt >= from && dueAt < until);
-}
-
-export function nextNotifyAfterUndo(dueAt: string, now: string) {
-  if (dueAt > now) return dueAt;
-  const followUp = followUpAt(dueAt);
-  return followUp > now ? followUp : null;
 }
 
 export function interruptionLevel(

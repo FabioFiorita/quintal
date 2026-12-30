@@ -1,6 +1,6 @@
 import type { Achievements, Badge, DoseChanges, EarnedBadge } from "@capshug/contracts";
 import { localDateOf } from "@capshug/contracts/rules";
-import type { DosesContext } from "../doses/domain.ts";
+import type { DosesContext } from "../medicines/doses/domain.ts";
 import { doseScope, streakDays, takenOutcome, withImportedDays } from "../reports/domain.ts";
 import { achievementsOf, badgesReached, type AchievementCounts } from "./achievements.pure.ts";
 
