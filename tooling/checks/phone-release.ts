@@ -93,6 +93,29 @@ export function releaseProblems(
   ];
 }
 
+export function appVersionProblems(
+  sources: readonly string[],
+  linked: readonly string[],
+  mobile: string,
+  platform: Platform["label"],
+) {
+  const sendsPostHog = sources.some((path) => path.includes("node_modules/posthog-react-native/"));
+  if (!sendsPostHog || linked.includes("expo-application")) return [];
+  return [
+    `${mobile} sends PostHog events, but its ${platform} build doesn't link expo-application, so every event and error report arrives with $app_version and $app_build empty. Expo skips posthog-react-native's optional peers when it links native modules: add expo-application to the dependencies in ${mobile}/package.json.`,
+  ];
+}
+
+function linkedModules(mobile: URL, platform: Platform["name"]) {
+  const output = execFileSync(
+    "pnpm",
+    ["exec", "expo-modules-autolinking", "resolve", "--platform", platform, "--json"],
+    { cwd: mobile, encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const { modules } = JSON.parse(output) as { modules: { packageName: string }[] };
+  return modules.map(({ packageName }) => packageName);
+}
+
 function buildProfileProblems(mobile: URL) {
   const app = basename(fileURLToPath(new URL("../", mobile)));
   const { preview, production } = readEasJson(mobile).build;
@@ -294,12 +317,17 @@ export function checkPhoneRelease(release: PhoneRelease) {
       ...(reportsAndSells(phoneApp(release.mobile)) ? inEveryStoreRelease : []),
       ...release.includes,
     ];
-    const problems = platforms.flatMap(({ name, label }) =>
-      releaseProblems(bundledSources(output, name), includes, label),
-    );
+    const problems = platforms.flatMap(({ name, label }) => {
+      const sources = bundledSources(output, name);
+      const app = `apps/${phoneApp(release.mobile)}/mobile`;
+      return [
+        ...releaseProblems(sources, includes, label),
+        ...appVersionProblems(sources, linkedModules(release.mobile, name), app, label),
+      ];
+    });
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(
-      `Verified that the iOS and Android release bundles include ${includes.join(", ")}, and no development file; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
+      `Verified that the iOS and Android release bundles include ${includes.join(", ")}, and no development file; that an app sending PostHog events links expo-application; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
     );
   } finally {
     rmSync(output, { recursive: true, force: true });

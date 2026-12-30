@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { posix } from "node:path";
 import { expect, test } from "vitest";
 import {
+  appVersionProblems,
   appleTargetSources,
   developmentFiles,
   fingerprintProblems,
@@ -25,6 +26,19 @@ test("names a missing server client and a bundled local adapter for the platform
     "The iOS release bundle is missing client/src/features/lists/adapters/http.ts.",
     "The iOS release bundle includes development code from ../../apps/tastik/client/src/features/lists/adapters/local.ts.",
   ]);
+});
+
+test("names a phone app that sends PostHog events without the module that reads its version", () => {
+  const postHog = ["../../../node_modules/.pnpm/p/node_modules/posthog-react-native/dist/index.js"];
+  const problems = (sources: string[], linked: string[]) =>
+    appVersionProblems(sources, linked, "apps/tastik/mobile", "iOS");
+  expect(problems(postHog, ["expo-updates"])).toEqual([
+    expect.stringMatching(
+      /^apps\/tastik\/mobile sends PostHog events, but its iOS build doesn't link expo-application,/,
+    ),
+  ]);
+  expect(problems(postHog, ["expo-updates", "expo-application"])).toEqual([]);
+  expect(problems(["src/app/index.tsx"], ["expo-updates"])).toEqual([]);
 });
 
 test("every name kept out of a release is a file's name, so a rename can't switch a guard off", () => {
