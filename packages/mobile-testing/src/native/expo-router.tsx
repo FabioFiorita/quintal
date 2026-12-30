@@ -399,6 +399,7 @@ const navigation = {
   addListener: () => noCleanup,
   goBack: () => remove("navigation.goBack"),
   isFocused: () => history.focused ?? true,
+  setOptions: () => undefined,
   getState: () => {
     const routes = stackRoutes();
     return { index: routes.length - 1, routes };
