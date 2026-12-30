@@ -48,7 +48,7 @@ const rejected = {
     'export { FormSheet } from "react-native-screens/experimental";',
     "What stays on the screen is ours",
   ],
-  "mobile/src/ui/pop-up.tsx": ['export { Modal } from "react-native";', "Show it in Sheet, Menu"],
+  "mobile/src/ui/pop-up.tsx": ['export { Modal } from "react-native";', "Show it in Sheet or Menu"],
   "mobile/src/features/header.tsx": [
     'import { Stack } from "expo-router";\nexport const Header = () => <Stack.Toolbar placement="right" />;',
     "Use HeaderActions",
