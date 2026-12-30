@@ -1,10 +1,14 @@
-import type { SessionStore } from "@quintal/auth/client";
 import { askSandbox, type SignedInSandbox } from "./client.ts";
 
 interface PhoneStorage {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
   clear(): Promise<void>;
+}
+
+interface PhoneSession {
+  get(): string | null | Promise<string | null>;
+  set(token: string | null): void | Promise<void>;
 }
 
 const sandboxKey = "development.sandbox";
@@ -19,7 +23,7 @@ export function sandboxOnPhone<About>({
   host: string;
   about: About;
   storage: PhoneStorage;
-  session: SessionStore;
+  session: PhoneSession;
   restart: () => Promise<void>;
 }) {
   async function forgetEverything() {
@@ -49,7 +53,7 @@ export function sandboxOnPhone<About>({
     session: {
       get: () => met.then(() => session.get()),
       set: (token) => session.set(token),
-    } satisfies SessionStore,
+    } satisfies PhoneSession,
     startOver: async () => {
       await askSandbox(host, fetch, "startOver", []);
       await forgetEverything();

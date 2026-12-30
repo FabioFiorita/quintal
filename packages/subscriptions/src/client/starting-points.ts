@@ -1,10 +1,16 @@
 import type { StartingPoints } from "@quintal/api/client/local";
 import type { AccountClient } from "@quintal/auth/client";
-import type { LocalPlan } from "./local.ts";
+import type { PlanPeriod } from "../contracts/codes.pure.ts";
+
+export interface SamplePlan {
+  readonly plan?: PlanPeriod | null;
+  readonly trial?: boolean;
+  readonly until?: string | null;
+}
 
 interface Setup {
   readonly client: Pick<AccountClient, "signUp" | "setUpTwoFactor" | "confirmTwoFactor"> & {
-    subscribe(plan?: LocalPlan): unknown;
+    subscribe(plan?: SamplePlan): unknown;
     authenticatorCode(): Promise<string>;
   };
   readonly signOut: () => Promise<void>;

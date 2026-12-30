@@ -1,4 +1,4 @@
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { tastikOnboarding } from "@tastik/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -201,7 +201,7 @@ describe("onboarding", () => {
     expect(document.documentElement.scrollWidth).toBe(320);
     expect(state.purchases.read()).toEqual([]);
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByLabelText("Password").fill(sandboxPassword);
     await button(words.create).click();
 
     await expect.element(heading()).toHaveTextContent(words.checkEmail);
@@ -322,7 +322,7 @@ describe("onboarding", () => {
       await button("I already have an account").click();
       await expect.element(heading()).toHaveTextContent("Sign in");
       await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-      await page.getByLabelText("Password").fill(localPassword);
+      await page.getByLabelText("Password").fill(sandboxPassword);
       await page.getByRole("button", { name: "Sign in", exact: true }).click();
       await expect.element(heading()).toHaveTextContent(landing);
       expect(onboardingEvents().map((entry) => entry.event)).toEqual([
@@ -334,13 +334,13 @@ describe("onboarding", () => {
 
   test("signing in during the first run asks an account with two-step sign-in for its code", async () => {
     const client = await open("/welcome", { signedOut: true, onboardingLeftAt: atAccount });
-    await client.signIn({ email: "you@example.com", password: localPassword });
-    await client.setUpTwoFactor({ password: localPassword });
+    await client.signIn({ email: "you@example.com", password: sandboxPassword });
+    await client.setUpTwoFactor({ password: sandboxPassword });
     await client.confirmTwoFactor({ code: await client.authenticatorCode() });
     await client.signOut();
     await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByLabelText("Password").fill(sandboxPassword);
     await button("Sign in").click();
     await page.getByRole("textbox", { name: "Code" }).fill(await client.authenticatorCode());
     await button("Continue").click();

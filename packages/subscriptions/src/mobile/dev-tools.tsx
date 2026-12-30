@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ComponentType } from "react";
 import { DevSettings, View } from "react-native";
 import { ActionRow, Choice, Row, Rows } from "@quintal/ui/mobile";
-import type { LocalPlan } from "../client/local.ts";
+import type { SamplePlan } from "../client/starting-points.ts";
 import type { Subscription, SubscriptionManagement } from "../contracts/schemas.ts";
 
 type DevSubscriptionState =
@@ -14,7 +14,7 @@ type DevSubscriptionState =
   | "new-account";
 
 export interface LocalAccount {
-  subscribe(plan?: LocalPlan): unknown;
+  subscribe(plan?: SamplePlan): unknown;
   lapse(): unknown;
   deleteEverything(): Promise<void>;
   forgetOnboarding(): Promise<void>;
@@ -41,7 +41,7 @@ const plans = {
   yearly: () => ({ plan: "yearly", until: days(365) }),
   monthly: () => ({ plan: "monthly", until: days(30) }),
   "no-end-date": () => ({ plan: null, until: null }),
-} satisfies Partial<Record<DevSubscriptionState, () => LocalPlan>>;
+} satisfies Partial<Record<DevSubscriptionState, () => SamplePlan>>;
 
 export interface DevAccountState {
   subscription: Subscription | undefined;

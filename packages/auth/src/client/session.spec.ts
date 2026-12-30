@@ -1,9 +1,11 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
+import { sandboxesInProcess } from "@quintal/api/sandbox/in-process";
 import { changeCachedQuery, offlineClient, restoreCachedQuery } from "@quintal/api/client";
 import { QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { z } from "zod";
-import { exampleAccount } from "../testing/example-product.ts";
-import { localAccount, localPassword } from "./adapters/local.ts";
+import { openSandbox } from "../sandbox/open.ts";
+import { exampleSandbox } from "../testing/example-sandbox.ts";
 import { deleteAccountMutationOptions } from "./delete-account.ts";
 import { endSession, sessionKey, sessionQueryOptions } from "./session.ts";
 import { signInMutationOptions } from "./sign-in.ts";
@@ -27,11 +29,14 @@ const { createQueryClient } = offlineClient({
   offlineError: () => new Error("offline"),
 });
 
-function signedIn({ offline = false } = {}) {
+const sandboxes = sandboxesInProcess(openSandbox);
+
+async function signedIn() {
   const queryClient = createQueryClient(undefined);
-  const client = localAccount({ account: "ana@example.com" }, exampleAccount, async (operation) => {
-    if (offline && operation === "signOut") throw new TypeError("Failed to fetch");
-  }).methods;
+  const { client, failNext } = await exampleSandbox({
+    ...sandboxes,
+    account: "ana@example.com",
+  });
   queryClient.setQueryData(listsKey, ["Packing"]);
   queryClient.setQueryData(devicesKey, []);
   queryClient.setQueryData(["other", "lists"], ["Kept"]);
@@ -39,10 +44,10 @@ function signedIn({ offline = false } = {}) {
     queryClient.getMutationCache().build(queryClient, options).execute(variables);
   queryClient.getMutationCache().build(queryClient, listChange);
   const changes = () => queryClient.getMutationCache().findAll({ mutationKey: ["example"] });
-  return { queryClient, changes, client, run };
+  return { queryClient, changes, client, failNext, run };
 }
 
-function forgot({ queryClient, changes }: ReturnType<typeof signedIn>) {
+function forgot({ queryClient, changes }: Awaited<ReturnType<typeof signedIn>>) {
   expect(changes()).toEqual([]);
   expect(queryClient.getQueryData(listsKey)).toBeUndefined();
   expect(queryClient.getQueryData(devicesKey)).toBeUndefined();
@@ -51,7 +56,8 @@ function forgot({ queryClient, changes }: ReturnType<typeof signedIn>) {
 }
 
 test("signing out forgets the account's data, even when the server can't be reached", async () => {
-  const device = signedIn({ offline: true });
+  const device = await signedIn();
+  device.failNext("signOut", new TypeError("Failed to fetch"));
   await expect(device.run(signOutMutationOptions(device.client, "example"))).rejects.toBeInstanceOf(
     TypeError,
   );
@@ -59,19 +65,19 @@ test("signing out forgets the account's data, even when the server can't be reac
 });
 
 test("deleting the account forgets the account's data", async () => {
-  const deleted = signedIn();
+  const deleted = await signedIn();
   await deleted.run(deleteAccountMutationOptions(deleted.client, "example"));
   forgot(deleted);
 });
 
-test("ending the session, as the product does on a not-signed-in answer, forgets the account's data", () => {
-  const device = signedIn();
+test("ending the session, as the product does on a not-signed-in answer, forgets the account's data", async () => {
+  const device = await signedIn();
   endSession(device.queryClient, "example");
   forgot(device);
 });
 
 test("a change that fails after the session ended doesn't put the account's data back", async () => {
-  const device = signedIn();
+  const device = await signedIn();
   const change = await changeCachedQuery<string[]>(device.queryClient, listsKey, (lists) => [
     ...lists,
     "Trip",
@@ -82,7 +88,7 @@ test("a change that fails after the session ended doesn't put the account's data
 });
 
 test("a session that ended elsewhere, or belongs to someone else, forgets the account's data", async () => {
-  const device = signedIn();
+  const device = await signedIn();
   const observer = new QueryObserver(
     device.queryClient,
     sessionQueryOptions(device.client, "example"),
@@ -97,11 +103,11 @@ test("a session that ended elsewhere, or belongs to someone else, forgets the ac
 });
 
 test("signing in to an account forgets what the device held before", async () => {
-  const device = signedIn();
+  const device = await signedIn();
   await device.client.signOut();
   await device.run(signInMutationOptions(device.client, "example"), {
     email: "ana@example.com",
-    password: localPassword,
+    password: sandboxPassword,
   });
   expect(device.changes()).toEqual([]);
   expect(device.queryClient.getQueryData(listsKey)).toBeUndefined();

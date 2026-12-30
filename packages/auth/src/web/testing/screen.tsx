@@ -2,8 +2,7 @@ import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tansta
 import { useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
-import type { AccountOperation } from "../../client/account.ts";
-import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
+import type { AccountClient } from "../../client/account.ts";
 import {
   requestPasswordResetMutationOptions,
   resendVerificationMutationOptions,
@@ -16,11 +15,13 @@ import {
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
 import type { SocialProvider } from "../../contracts/schemas.ts";
+import type { SandboxPerson } from "../../sandbox/client.ts";
+import { exampleProduct, type ExampleLocale } from "../../testing/example-product.ts";
 import {
-  exampleAccount,
-  exampleProduct,
-  type ExampleLocale,
-} from "../../testing/example-product.ts";
+  exampleSandbox,
+  type ExampleSandbox,
+  type PrepareExample,
+} from "../../testing/example-sandbox.ts";
 import { exampleUserAgents } from "../../testing/user-agents.ts";
 import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
@@ -35,8 +36,6 @@ export type ExamplePlace =
   | "signedIn"
   | "verifyEmail"
   | "accountStep";
-
-type LocalClient = ReturnType<typeof localAccount>["methods"];
 
 const prefix = "example";
 
@@ -66,7 +65,7 @@ function ExampleAccountPages({
   options,
   recorded,
 }: {
-  client: LocalClient;
+  client: AccountClient;
   start: ExamplePlace;
   options: ExampleOptions;
   recorded: Recorded;
@@ -180,14 +179,9 @@ function ExampleAccountPages({
   );
 }
 
-type LocalAccount = ReturnType<typeof localAccount>;
-
-interface ShowOptions
-  extends
-    Omit<LocalAccountOptions, "signedIn">,
-    Partial<Omit<ExampleOptions, "token" | "userAgent">> {
-  before?: (client: LocalClient) => Promise<void>;
-  token?: string | ((account: LocalAccount) => string);
+interface ShowOptions extends SandboxPerson, Partial<Omit<ExampleOptions, "token" | "userAgent">> {
+  before?: PrepareExample;
+  token?: (account: ExampleSandbox) => Promise<string>;
 }
 
 export function useAccountPagesTest() {
@@ -218,28 +212,21 @@ export function useAccountPagesTest() {
       ...options
     }: ShowOptions = {},
   ) {
-    const failures = new Map<AccountOperation, Error>();
-    const account = localAccount(
-      { ...options, userAgent, signedIn: true },
-      exampleAccount,
-      async (op) => {
-        const failure = failures.get(op);
-        failures.delete(op);
-        if (failure) throw failure;
-      },
-    );
-    await before?.(account.methods);
-    if (start !== "verifyEmail") await account.methods.signOut();
+    const account = await exampleSandbox({ ...options, userAgent, host: location.origin });
+    const { client } = account;
+    await before?.(client, account);
+    if (start !== "verifyEmail") await client.signOut();
+    const emailedToken = await token?.(account);
     const recorded: Recorded = { places: [], opened: [], started: [] };
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     root.render(
       <QueryClientProvider client={queryClient}>
         <ExampleAccountPages
-          client={account.methods}
+          client={client}
           start={start}
           options={{
             locale,
-            token: typeof token === "function" ? token(account) : token,
+            token: emailedToken,
             ended,
             social,
             inBrowser,
@@ -249,12 +236,7 @@ export function useAccountPagesTest() {
         />
       </QueryClientProvider>,
     );
-    return {
-      account,
-      client: account.methods,
-      ...recorded,
-      failNext: (operation: AccountOperation, error: Error) => failures.set(operation, error),
-    };
+    return { account, client, ...recorded };
   }
 
   return { show };

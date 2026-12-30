@@ -1,5 +1,7 @@
 import { memoryOfflineStorage } from "@quintal/api/client/testing";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
+import { sandboxesInProcess } from "@quintal/api/sandbox/in-process";
+import { openSandbox } from "@quintal/auth/sandbox/open";
 import {
   mutationOptions,
   onlineManager,
@@ -8,8 +10,8 @@ import {
 } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import { z } from "zod";
-import { localSession } from "./local.ts";
 import { productClient, type ProductClient } from "./product.ts";
+import { testSession } from "./testing-session.ts";
 
 interface NotesClient extends ProductClient {
   notes(): Promise<string[]>;
@@ -52,27 +54,25 @@ function addNoteMutationOptions(client: NotesClient) {
   });
 }
 
-function signedIn() {
+const sandboxes = sandboxesInProcess(openSandbox);
+
+async function signedIn() {
   const stored = ["Passport"];
-  const { account, methods, controls, runNext } = localSession<"notes" | "addNote">(notesProduct, {
-    account: "ana@example.com",
-    subscribed: false,
+  const { client: signedInClient, subscribe } = await testSession({
+    ...sandboxes,
+    product: notesProduct.accountProduct,
   });
   const client: NotesClient = {
-    ...methods,
-    newId: () => crypto.randomUUID(),
-    notes: async () => {
-      await runNext("notes");
-      account.requireAccount();
-      return [...stored];
-    },
+    ...signedInClient,
+    notes: async () => [...stored],
     addNote: async (note) => {
-      await runNext("addNote");
       stored.push(note);
       return [...stored];
     },
   };
-  return { client, stored, ...controls };
+  const failNext = (operation: "notes" | "addNote" | "session", error: Error) =>
+    vi.spyOn(client, operation).mockRejectedValueOnce(error);
+  return { client, stored, subscribe, failNext };
 }
 
 const notesKey = ["notes", "notes"] as const;
@@ -108,7 +108,7 @@ async function reopened(client: NotesClient, storage: ReturnType<typeof memoryOf
 afterEach(() => onlineManager.setOnline(true));
 
 test("a change that may wait stays on the phone offline and is sent later; any other is refused", async () => {
-  const { client, stored } = signedIn();
+  const { client, stored } = await signedIn();
   const { storage, device, stop } = await savedNotes(client);
   onlineManager.setOnline(false);
   await expect(
@@ -126,7 +126,7 @@ test("a change that may wait stays on the phone offline and is sent later; any o
 });
 
 test("restores only what the product keeps and what still matches its shape", async () => {
-  const { client } = signedIn();
+  const { client } = await signedIn();
   const { storage, stop } = await savedNotes(client);
   stop();
   const saved = storage.saved()!;
@@ -167,7 +167,7 @@ test("restores only what the product keeps and what still matches its shape", as
 });
 
 test("signing out wipes the copy on the device at once and drops the changes still waiting", async () => {
-  const { client, stored } = signedIn();
+  const { client, stored } = await signedIn();
   const { storage, device, stop } = await savedNotes(client, 1000);
   onlineManager.setOnline(false);
   void run(device, addNoteMutationOptions(client), "Visa").catch(() => undefined);
@@ -184,7 +184,7 @@ test("signing out wipes the copy on the device at once and drops the changes sti
 test.each(["notes", "addNote"] as const)(
   "when the server refuses %s because nobody is signed in, the notes and the copy on the device go",
   async (operation) => {
-    const { client, failNext } = signedIn();
+    const { client, failNext } = await signedIn();
     const { storage, device, stop } = await savedNotes(client);
     failNext(operation, failures.refused(401, { error: "not_signed_in" }));
     await expect(
@@ -203,7 +203,7 @@ test.each([
   ["a server error", 503, "not_signed_in"],
   ["any other refusal", 429, "too_many_requests"],
 ])("%s is not taken for being signed out", async (_name, status, error) => {
-  const { client, failNext } = signedIn();
+  const { client, failNext } = await signedIn();
   const { device, stop } = await savedNotes(client);
   failNext("notes", failures.refused(status, { error }));
   await expect(
@@ -215,7 +215,7 @@ test.each([
 });
 
 test("a copy saved for someone the server no longer has signed in opens no notes", async () => {
-  const { client } = signedIn();
+  const { client } = await signedIn();
   const { storage, stop } = await savedNotes(client);
   stop();
   await client.signOut();
@@ -225,7 +225,7 @@ test("a copy saved for someone the server no longer has signed in opens no notes
 });
 
 test("a copy saved with nobody signed in restores no notes, and picks up a session made elsewhere", async () => {
-  const { client } = signedIn();
+  const { client } = await signedIn();
   const { storage, stop } = await savedNotes(client);
   stop();
   const saved = storage.saved()!;
@@ -244,13 +244,13 @@ test("a copy saved with nobody signed in restores no notes, and picks up a sessi
   expect(offlineDevice.getQueryData(notesKey)).toBeUndefined();
 
   onlineManager.setOnline(true);
-  await client.signIn({ email: "ana@example.com", password: localPassword });
+  await client.signIn({ email: "you@example.com", password: sandboxPassword });
   const device = await reopened(client, storage);
-  expect(device.getQueryData(sessionKey)).toMatchObject({ account: { email: "ana@example.com" } });
+  expect(device.getQueryData(sessionKey)).toMatchObject({ account: { email: "you@example.com" } });
 });
 
 test("a session check that fails to connect keeps the notes for the next launch", async () => {
-  const { client, failNext } = signedIn();
+  const { client, failNext } = await signedIn();
   const { storage, stop } = await savedNotes(client);
   stop();
   failNext("session", new TypeError("Failed to fetch"));
@@ -261,7 +261,7 @@ test("a session check that fails to connect keeps the notes for the next launch"
 });
 
 test("after a purchase, refreshing the subscription marks the account subscribed and loads the screen again", async () => {
-  const { client, subscribe } = signedIn();
+  const { client, subscribe } = await signedIn();
   const device = createQueryClient(client);
   const screen = new QueryObserver(device, notesQueryOptions(client));
   const stop = screen.subscribe(() => {});

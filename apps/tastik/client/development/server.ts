@@ -1,5 +1,5 @@
 import { openSandbox as openWith } from "@tastik/server/sandbox";
-import type { SandboxSettings, SignedInSandbox } from "@quintal/sandbox";
+import type { SandboxSettings, SignedInSandbox } from "@quintal/api/sandbox/host";
 import { openTastikSandbox } from "../src/sandbox.ts";
 import { sampleLists } from "../src/starting-points.ts";
 

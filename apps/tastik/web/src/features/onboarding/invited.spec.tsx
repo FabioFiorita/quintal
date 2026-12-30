@@ -1,4 +1,4 @@
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { invitedQuery } from "@tastik/contracts";
 import { openTastikSandbox } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
@@ -29,7 +29,7 @@ describe("someone invited to a list", () => {
 
   async function fill(email: string) {
     await page.getByRole("textbox", { name: "Email" }).fill(email);
-    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByLabelText("Password").fill(sandboxPassword);
   }
 
   test("creates an account from the email and opens the invitation, without the first run", async () => {

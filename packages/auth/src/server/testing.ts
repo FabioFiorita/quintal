@@ -4,6 +4,7 @@ import { emptyTestDatabase, testRateLimits } from "@quintal/api/testing";
 import type { Locale } from "@quintal/i18n/locales";
 import { accountWording } from "../locales/index.ts";
 import { testAccountEmails } from "../testing/account-emails.ts";
+import { testAppleKey } from "../testing/apple-key.ts";
 import { createAuth, type OnDevicesSignedOut, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
 import { desktopSignInPage, type DesktopSignInWording } from "./desktop-sign-in.ts";
@@ -17,20 +18,16 @@ export const testOrigin = "http://auth.test";
 export const testPhoneOrigin = "quintal-test://";
 export const testDesktopReturn = "quintal-test://sign-in";
 
-const appleKeys = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
-  "sign",
-  "verify",
-]);
-const pkcs8 = new Uint8Array(await crypto.subtle.exportKey("pkcs8", appleKeys.privateKey));
+const appleKey = await testAppleKey();
 
-export const testAppleSigningKey = appleKeys.publicKey;
+export const testAppleSigningKey = appleKey.publicKey;
 
 export const testSocialProviders = {
   apple: {
     clientId: "test.quintal.web",
     teamId: "QUINTAL123",
     keyId: "TESTKEY123",
-    privateKey: `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCodePoint(...pkcs8))}\n-----END PRIVATE KEY-----`,
+    privateKey: appleKey.privateKey,
     appBundleIdentifier: "test.quintal.app",
   },
   google: {
@@ -66,11 +63,18 @@ export const exampleWording: Record<
   },
 };
 
+let tables: string[] | undefined;
+
 function authTables() {
-  const tables = fileURLToPath(new URL("./tables.ts", import.meta.url));
   const schema = execFileSync(
-    "drizzle-kit",
-    ["export", "--dialect", "sqlite", "--schema", tables],
+    fileURLToPath(new URL("../../node_modules/.bin/drizzle-kit", import.meta.url)),
+    [
+      "export",
+      "--dialect",
+      "sqlite",
+      "--schema",
+      fileURLToPath(new URL("./tables.ts", import.meta.url)),
+    ],
     {
       encoding: "utf8",
     },
@@ -83,22 +87,25 @@ export async function createAuthTestServer({
   socialSignIn = testSocialProviders,
   onDevicesSignedOut,
   waitUntil,
+  origin = testOrigin,
 }: {
   onAccountEmail?: (message: AccountEmail) => void;
   socialSignIn?: SocialSignInOptions;
   onDevicesSignedOut?: OnDevicesSignedOut;
   waitUntil?: (work: Promise<unknown>) => void;
+  origin?: string;
 } = {}) {
   const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
-  await database.migrate(authTables());
+  tables ??= authTables();
+  await database.migrate(tables);
   const emails = testAccountEmails(onAccountEmail);
   const rateLimits = testRateLimits();
   const auth = createAuth({
     issuer: "Example",
     database: accountStore(database.db),
     secret: "a-test-secret-that-is-long-enough-for-better-auth",
-    baseURL: testOrigin,
-    trustedOrigins: [testOrigin, testPhoneOrigin],
+    baseURL: origin,
+    trustedOrigins: [origin, testPhoneOrigin],
     sendAccountEmail: emails.send,
     emailConfirmedPage: emailConfirmedPage({
       wording: exampleWording,
@@ -120,6 +127,8 @@ export async function createAuthTestServer({
   const app = authTestApp();
   const dependencies: AuthDependencies = { auth, allowAuthAttempt: rateLimits.allowAuthAttempt };
   return {
+    origin,
+    db: database.db,
     blocked: rateLimits.blocked,
     lastEmail: emails.last,
     accountId: auth.accountId,

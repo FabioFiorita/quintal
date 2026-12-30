@@ -1,6 +1,6 @@
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { tokenSessionHeader, twoFactorCookieHeader } from "../contracts/schemas.ts";
-import { authenticatorCode } from "../testing/index.ts";
+import { authenticatorCode } from "../testing/authenticator-code.ts";
 import { createAuthTestServer, testOrigin } from "./testing.ts";
 
 const server = await createAuthTestServer();

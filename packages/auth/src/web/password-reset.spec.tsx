@@ -1,9 +1,14 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { localPassword } from "../client/adapters/local.ts";
 import { resetToken } from "../testing/account-client.ts";
+import type { ExampleSandbox } from "../testing/example-sandbox.ts";
 import { exampleUserAgents } from "../testing/user-agents.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
+
+async function emailedToken({ lastEmail }: ExampleSandbox) {
+  return resetToken((await lastEmail("you@example.com", "reset_password"))!.link);
+}
 
 describe("resetting the password on the web", () => {
   const { show } = useAccountPagesTest();
@@ -21,7 +26,7 @@ describe("resetting the password on the web", () => {
       .toHaveTextContent(
         "If you@example.com has a Example account, a link is on its way. It works for 1 hour.",
       );
-    expect(account.lastEmail("you@example.com", "reset_password")).toBeDefined();
+    expect(await account.lastEmail("you@example.com", "reset_password")).not.toBeNull();
     await page.getByRole("textbox", { name: "Email" }).fill("someone@example.com");
     await expect.element(page.getByRole("status")).not.toBeInTheDocument();
     await page.getByRole("link", { name: "Back to sign in" }).click();
@@ -32,7 +37,7 @@ describe("resetting the password on the web", () => {
   test("saves a new password from the emailed link, and only the new one signs in", async () => {
     const { client, places } = await show("resetPassword", {
       before: (client) => client.requestPasswordReset({ email: "you@example.com" }),
-      token: (account) => resetToken(account.lastEmail("you@example.com", "reset_password")!.link),
+      token: emailedToken,
     });
     await expect.element(heading()).toHaveTextContent("Set a new password");
     await expect.element(page.getByText("At least 8 characters.")).toBeVisible();
@@ -49,7 +54,7 @@ describe("resetting the password on the web", () => {
     await page.getByRole("link", { name: "Sign in" }).click();
     expect(places).toEqual(["signIn"]);
     await expect(
-      client.signIn({ email: "you@example.com", password: localPassword }),
+      client.signIn({ email: "you@example.com", password: sandboxPassword }),
     ).rejects.toThrow("Example API returned HTTP 401: wrong_email_or_password");
     expect(
       await client.signIn({ email: "you@example.com", password: "a brand new password" }),
@@ -59,7 +64,7 @@ describe("resetting the password on the web", () => {
   async function saveNewPassword(options: Parameters<typeof show>[1] = {}) {
     const shown = await show("resetPassword", {
       before: (client) => client.requestPasswordReset({ email: "you@example.com" }),
-      token: (account) => resetToken(account.lastEmail("you@example.com", "reset_password")!.link),
+      token: emailedToken,
       ...options,
     });
     await page.getByLabelText(/^(New password|Senha nova)$/).fill("a brand new password");

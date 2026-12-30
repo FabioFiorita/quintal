@@ -1,5 +1,5 @@
 import { TastikApiError } from "@tastik/client";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import type { SocialSignInLink } from "@quintal/auth/contracts";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -21,7 +21,7 @@ describe("signing in", () => {
   test("signs in with email and password, then opens the list that was asked for", async () => {
     const client = await open("/lists/kitchen", { signedOut: true });
     await expect.element(heading()).toHaveTextContent("Sign in");
-    await signInAs("you@example.com", localPassword);
+    await signInAs("you@example.com", sandboxPassword);
     await expect
       .element(page.getByRole("button", { name: "Show or hide your lists" }))
       .toBeVisible();

@@ -1,3 +1,4 @@
+import { serveSandboxes } from "@quintal/api/sandbox/vite";
 import babel from "@rolldown/plugin-babel";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
@@ -8,6 +9,7 @@ export default mergeConfig(
   shared,
   defineConfig({
     plugins: [
+      serveSandboxes(import.meta.resolve("./src/sandbox/open.ts")),
       react(),
       babel({
         include: /\/src\/web\/.*\.[jt]sx?$/,

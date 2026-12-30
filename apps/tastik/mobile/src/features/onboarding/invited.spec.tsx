@@ -3,7 +3,7 @@ import {
   routerNavigations,
   setRouterHistory,
 } from "@quintal/mobile-testing/expo-router";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { useSession } from "@tastik/client";
 import { openTastikSandbox } from "@tastik/client/sandbox";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -74,7 +74,7 @@ describe("someone invited to a list", () => {
     });
     await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("bea@example.com");
-    await page.getByRole("textbox", { name: "Password" }).fill(localPassword);
+    await page.getByRole("textbox", { name: "Password" }).fill(sandboxPassword);
     await button("Sign in").click();
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await expect.poll(routerNavigations).toEqual([`/lists/${list.id}`]);

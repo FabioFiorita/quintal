@@ -1,5 +1,5 @@
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
-import type {} from "@quintal/sandbox/vitest";
+import type {} from "@quintal/api/sandbox/vitest";
 import { inject, test } from "vitest";
 import { openCapshugSandbox, type CapshugSandboxOptions } from "./sandbox.ts";
 

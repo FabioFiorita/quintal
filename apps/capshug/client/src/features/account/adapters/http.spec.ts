@@ -17,7 +17,7 @@ const sessions = new WeakMap<CapshugClient, SessionStore>();
 
 beforeAll(async () => {
   server = await createTestApp({
-    onAccountEmail: ({ kind, email, link }) => mailbox?.deliver({ kind, email, link }),
+    onAccountEmail: (email) => mailbox?.deliver(email),
   });
 });
 

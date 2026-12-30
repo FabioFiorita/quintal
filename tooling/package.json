@@ -10,7 +10,7 @@
   "devDependencies": {
     "@oasdiff/oasdiff": "catalog:",
     "@quintal/ai": "workspace:*",
-    "@quintal/sandbox": "workspace:*",
+    "@quintal/api": "workspace:*",
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "agent-browser": "catalog:",

@@ -1,5 +1,5 @@
-import { localIdToken, type SocialIdentity } from "../client/adapters/local.ts";
 import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
+import type { SocialIdentity } from "../testing/identity-providers.ts";
 import type { NativeSignIn, SocialCredential } from "./native-sign-in.ts";
 
 export interface LocalNativeSignInOptions {
@@ -22,7 +22,7 @@ const people: Record<SocialProvider, SocialIdentity> = {
 
 export function createLocalNativeSignIn({
   providers = socialProviders,
-  sign = localIdToken,
+  sign = async (provider) => `unsigned-${provider}-token`,
 }: LocalNativeSignInOptions = {}) {
   const cancelling = new Set<SocialProvider>();
   const nativeSignIn: NativeSignIn = {

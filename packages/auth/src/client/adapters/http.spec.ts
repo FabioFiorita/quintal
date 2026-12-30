@@ -6,7 +6,7 @@ import { exampleAccount as product } from "../../testing/example-product.ts";
 test("signing out offline still removes the session from the device", async () => {
   const session = memorySessionStore("token");
   const account = httpAccount({
-    baseUrl: product.origin,
+    baseUrl: "https://example.test",
     fetch: async () => {
       throw new TypeError("offline");
     },

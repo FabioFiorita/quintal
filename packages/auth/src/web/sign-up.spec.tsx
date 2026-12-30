@@ -21,7 +21,7 @@ describe("creating an account in the first run on the web", () => {
       email: "ana@example.com",
       emailVerified: false,
     });
-    expect(account.lastEmail("ana@example.com", "verify_email")).toBeDefined();
+    expect(await account.lastEmail("ana@example.com", "verify_email")).not.toBeNull();
   });
 
   test("marks the email when it already has an account", async () => {

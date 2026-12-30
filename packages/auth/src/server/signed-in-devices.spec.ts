@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import { accountFetch, httpAccount } from "../client/adapters/http.ts";
 import { exampleAccount } from "../testing/example-product.ts";
 import { memorySessionStore } from "../client/session-store.ts";
-import { authenticatorCode } from "../testing/index.ts";
+import { authenticatorCode } from "../testing/authenticator-code.ts";
 import type { SignedOutDevices } from "./signed-in-devices.ts";
 import { createAuthTestServer, testOrigin, testPhoneOrigin } from "./testing.ts";
 

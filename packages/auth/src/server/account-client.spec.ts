@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, vi } from "vitest";
 import { testAccountClient, type AccountMailbox } from "../testing/account-client.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
-import { authenticatorCode } from "../testing/index.ts";
+import { authenticatorCode } from "../testing/authenticator-code.ts";
 import { testSocialSignIn } from "../testing/social-sign-in.ts";
 import {
   createAuthTestServer,
@@ -26,7 +26,7 @@ const providers = await testIdentityProviders({
 beforeAll(async () => {
   vi.stubGlobal("fetch", providers.fetch(globalThis.fetch));
   server = await createAuthTestServer({
-    onAccountEmail: ({ kind, email, link }) => mailbox?.deliver({ kind, email, link }),
+    onAccountEmail: (email) => mailbox?.deliver(email),
   });
 });
 

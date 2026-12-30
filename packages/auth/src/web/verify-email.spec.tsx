@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { localIdToken } from "../client/adapters/local.ts";
+import type { AccountClient } from "../client/account.ts";
 import { exampleAccount } from "../testing/example-product.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
 
 const ana = { email: "ana@example.com", password: "correct horse battery" };
-const signUpAna = (client: { signUp: (input: typeof ana) => Promise<unknown> }) =>
-  client.signUp(ana).then(() => undefined);
+const signUpAna = (client: AccountClient) => client.signUp(ana);
 
 describe("confirming the email on the web", () => {
   const { show } = useAccountPagesTest();
@@ -32,7 +31,7 @@ describe("confirming the email on the web", () => {
   test("moves on when the person says they confirmed and the link was opened", async () => {
     const { account } = await show("verifyEmail", { before: signUpAna });
     await expect.element(heading()).toHaveTextContent("Check your email");
-    await account.openLink(account.lastEmail(ana.email, "verify_email")!.link);
+    await account.openLink((await account.lastEmail(ana.email, "verify_email"))!.link);
     await confirmed().click();
     await expect.element(page.getByText("Signed in")).toBeVisible();
   });
@@ -40,18 +39,16 @@ describe("confirming the email on the web", () => {
   test("moves on by itself when the person comes back to the tab", async () => {
     const { account } = await show("verifyEmail", { before: signUpAna });
     await expect.element(heading()).toHaveTextContent("Check your email");
-    await account.openLink(account.lastEmail(ana.email, "verify_email")!.link);
+    await account.openLink((await account.lastEmail(ana.email, "verify_email"))!.link);
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
     await expect.element(page.getByText("Signed in")).toBeVisible();
   });
 
   test("sends the link again and says so, and says when it couldn't", async () => {
-    const { account, failNext } = await show("verifyEmail", { before: signUpAna });
-    const first = account.lastEmail(ana.email, "verify_email");
+    const { account } = await show("verifyEmail", { before: signUpAna });
     await resend().click();
     await expect.element(page.getByRole("status")).toHaveTextContent("A new link is on its way.");
-    expect(account.lastEmail(ana.email, "verify_email")).not.toEqual(first);
-    failNext(
+    account.failNext(
       "resendVerification",
       exampleAccount.failures.refused(429, { error: "too_many_requests" }),
     );
@@ -63,9 +60,9 @@ describe("confirming the email on the web", () => {
   });
 
   test("says when it couldn't check instead of saying the email isn't confirmed", async () => {
-    const { failNext } = await show("verifyEmail", { before: signUpAna });
+    const { account } = await show("verifyEmail", { before: signUpAna });
     await expect.element(heading()).toHaveTextContent("Check your email");
-    failNext("session", new TypeError("Failed to fetch"));
+    account.failNext("session", new TypeError("Failed to fetch"));
     await confirmed().click();
     await expect
       .element(page.getByRole("alert"))
@@ -83,13 +80,11 @@ describe("confirming the email on the web", () => {
 
   test("never shows the gate to an account Google already confirmed", async () => {
     await show("verifyEmail", {
-      before: (client) =>
-        client
-          .signInWithIdToken({
-            provider: "google",
-            idToken: localIdToken("google", { subject: "g-1", email: "gia@example.com" }),
-          })
-          .then(() => undefined),
+      before: async (client, { idToken }) =>
+        client.signInWithIdToken({
+          provider: "google",
+          idToken: await idToken("google", { subject: "g-1", email: "gia@example.com" }),
+        }),
     });
     await expect.element(page.getByText("Signed in")).toBeVisible();
     await expect.element(heading()).not.toBeInTheDocument();

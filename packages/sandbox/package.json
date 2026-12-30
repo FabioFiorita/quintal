@@ -5,28 +5,19 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./address": "./src/address.pure.ts",
-    "./client": "./src/client.ts",
-    "./middleware": "./src/middleware.ts",
-    "./on-thread": "./src/on-thread.ts",
-    "./phone": "./src/phone.ts",
-    "./serve": "./src/serve.ts",
-    "./vite": "./src/vite.ts",
-    "./vitest": "./src/vitest.ts"
+    "./client": "./src/client.ts"
   },
   "scripts": {
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/server": "workspace:*",
-    "@quintal/subscriptions": "workspace:*",
-    "ws": "catalog:"
+    "@quintal/subscriptions": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "@types/ws": "catalog:",
-    "typescript": "catalog:",
-    "vitest": "catalog:"
+    "typescript": "catalog:"
   }
 }

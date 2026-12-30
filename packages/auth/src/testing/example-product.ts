@@ -62,9 +62,8 @@ const somethingWentWrong: Record<Locale, string> = {
 const { ApiError, ContractError, refusal } =
   productErrors<Parameters<AccountFailures["refused"]>[1]>("Example");
 
-export const exampleAccount: AccountProduct & { origin: string } = {
+export const exampleAccount: AccountProduct = {
   name: "Example",
-  origin: "http://example.local",
   resetPasswordPath: "/reset-password",
   afterVerificationPath: "/",
   failures: {

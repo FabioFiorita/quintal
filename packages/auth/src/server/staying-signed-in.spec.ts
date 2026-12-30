@@ -6,7 +6,7 @@ import {
 } from "../contracts/schemas.ts";
 import { resetToken } from "../testing/account-client.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
-import { authenticatorCode } from "../testing/index.ts";
+import { authenticatorCode } from "../testing/authenticator-code.ts";
 import {
   createAuthTestServer,
   testOrigin,

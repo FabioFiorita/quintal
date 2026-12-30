@@ -1,5 +1,6 @@
-import { sandboxPassword } from "@quintal/sandbox/address";
-import { askSandbox, type Reach, type SignedInSandbox } from "@quintal/sandbox/client";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
+import { askSandbox, type SignedInSandbox } from "@quintal/api/sandbox/client";
+import type { Reach } from "@quintal/auth/sandbox/client";
 import type { TastikClient } from "@tastik/client";
 import { connectTastikSandbox } from "@tastik/client/sandbox";
 import { openStartingPoint } from "./starting-points.ts";

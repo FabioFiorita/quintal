@@ -1,6 +1,6 @@
-import { generateKeyPairSync } from "node:crypto";
-import type { SocialSignInOptions } from "@quintal/auth/server";
-import { testIdentityProviders } from "@quintal/auth/testing";
+import type { SocialSignInOptions } from "../server/auth.ts";
+import { testAppleKey } from "../testing/apple-key.ts";
+import { testIdentityProviders } from "../testing/identity-providers.ts";
 
 type Identities = Awaited<ReturnType<typeof start>>;
 
@@ -13,11 +13,7 @@ async function start() {
     audiences: { apple: apple.appBundleIdentifier, google: google.clientId },
   });
   globalThis.fetch = providers.fetch(globalThis.fetch);
-  const { privateKey } = generateKeyPairSync("ec", {
-    namedCurve: "P-256",
-    privateKeyEncoding: { type: "pkcs8", format: "pem" },
-    publicKeyEncoding: { type: "spki", format: "pem" },
-  });
+  const { privateKey } = await testAppleKey();
   const socialSignIn: SocialSignInOptions = {
     google,
     apple: {

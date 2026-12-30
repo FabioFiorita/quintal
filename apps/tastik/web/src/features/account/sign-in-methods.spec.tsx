@@ -1,5 +1,5 @@
 import type { SignInMethod, SocialSignInLink } from "@quintal/auth/contracts";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -91,7 +91,7 @@ describe("ways to sign in", () => {
     await expect
       .element(form.getByLabelText("Current password"))
       .toHaveAccessibleDescription("That password isn't right.");
-    await form.getByLabelText("Current password").fill(localPassword);
+    await form.getByLabelText("Current password").fill(sandboxPassword);
     await form.getByLabelText("New password").fill("short");
     await form.getByRole("button", { name: "Change password" }).click();
     await expect.element(form.getByRole("alert")).toHaveTextContent("At least 8 characters.");

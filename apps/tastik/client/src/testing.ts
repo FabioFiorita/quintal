@@ -1,4 +1,4 @@
-import type {} from "@quintal/sandbox/vitest";
+import type {} from "@quintal/api/sandbox/vitest";
 import { inject } from "vitest";
 import { openTastikSandbox, type TastikPerson } from "./sandbox.ts";
 

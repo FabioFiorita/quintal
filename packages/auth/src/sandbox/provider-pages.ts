@@ -1,5 +1,5 @@
-import { socialProviders, type SocialProvider } from "@quintal/auth/contracts";
-import { sandboxPath } from "./address.pure.ts";
+import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
+import { sandboxPath } from "@quintal/api/sandbox/address";
 import { sandboxIdentities } from "./identities.ts";
 
 const hosts: Record<SocialProvider, string> = {
