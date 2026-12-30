@@ -348,6 +348,9 @@ catalogs:
     expo-apple-authentication:
       specifier: 58.0.3
       version: 58.0.3
+    expo-application:
+      specifier: 58.1.2
+      version: 58.1.2
     expo-build-properties:
       specifier: 58.0.12
       version: 58.0.12
@@ -1794,6 +1797,9 @@ importers:
       expo-apple-authentication:
         specifier: 'catalog:'
         version: 58.0.3(84752e12116a1dadbbaa344bedaf97bb)
+      expo-application:
+        specifier: 'catalog:'
+        version: 58.1.2(5cc1f2715b3c287d8a56238c1186413c)
       expo-clipboard:
         specifier: 'catalog:'
         version: 58.0.4(84752e12116a1dadbbaa344bedaf97bb)

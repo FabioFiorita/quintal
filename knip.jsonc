@@ -15,7 +15,15 @@
       // verify/browser.ts runs agent-browser from node_modules/.bin.
       "ignoreDependencies": ["agent-browser"],
       // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.
-      "ignoreBinaries": ["drizzle-kit", "expo", "expo-updates", "openssl", "shadcn", "systemd-run"],
+      "ignoreBinaries": [
+        "drizzle-kit",
+        "expo",
+        "expo-modules-autolinking",
+        "expo-updates",
+        "openssl",
+        "shadcn",
+        "systemd-run",
+      ],
     },
     "tooling/studio": {
       // voice.ts finds the pauses in a narration with the machine's own ffmpeg.
