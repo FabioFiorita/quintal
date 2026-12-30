@@ -1,0 +1,74 @@
+# Build an iPhone preview from main, which runs against the development server, and give its install
+# link in the run's summary. See .agents/skills/release/SKILL.md.
+name: iPhone preview
+run-name: Preview of ${{ inputs.product }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: App to build
+        type: choice
+        options: [tastik, capshug, porcelain]
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  PRODUCT: ${{ inputs.product }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    outputs:
+      builder: ${{ steps.builder.outputs.builder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - uses: ./.github/actions/phone-tools
+      - id: builder
+        run: node tooling/release/builder.ts
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  # As in release.yml: running a failed build again always builds on GitHub's Mac.
+  build:
+    needs: plan
+    runs-on: ${{ needs.plan.outputs.builder == 'expo' && github.run_attempt == 1 && 'ubuntu-latest' || 'xcode-27' }}
+    timeout-minutes: 90
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - name: Build on Expo
+        if: runner.os == 'Linux'
+        run: |
+          node tooling/release/build.ts --app "$PRODUCT" --profile preview --non-interactive \
+            --json > "$RUNNER_TEMP/build.json"
+          id="$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")"
+          echo "Install it from https://expo.dev/accounts/fabiofiorita/projects/$PRODUCT/builds/$id" \
+            >> "$GITHUB_STEP_SUMMARY"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      # Expo only stores this one and gives its link, which uses none of the month's builds.
+      - name: Build on this Mac
+        if: runner.os == 'macOS'
+        run: |
+          node tooling/release/build.ts --app "$PRODUCT" --profile preview --local \
+            --non-interactive --output "$RUNNER_TEMP/app.ipa"
+          cd "apps/$PRODUCT/mobile"
+          eas upload --platform ios --build-path "$RUNNER_TEMP/app.ipa" --json --non-interactive \
+            > "$RUNNER_TEMP/upload.json"
+          echo "Install it from $(jq -er .url "$RUNNER_TEMP/upload.json")" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

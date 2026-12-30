@@ -6,8 +6,8 @@ import { products } from "./products.ts";
 
 /**
  * Sends a store build to TestFlight, then records it as a tag on this commit, so later releases
- * know which native code people have. Runs on the Mac that made the build. Running it again is
- * safe: App Store Connect keeps one upload of each build number.
+ * know which native code people have. Running it again is safe: App Store Connect keeps one upload
+ * of each build number.
  */
 
 const usage = `Usage: node tooling/release/testflight.ts --app <${products.join("|")}> --ipa <file> [--rehearse]`;
@@ -15,11 +15,15 @@ const usage = `Usage: node tooling/release/testflight.ts --app <${products.join(
 const run = (command: string, args: readonly string[], input?: Buffer) =>
   execFileSync(command, args, { input, stdio: ["pipe", "pipe", "inherit"] });
 
+/** Reads both kinds of Info.plist, text and binary, on Linux too. */
+const plistToJson =
+  "import json, plistlib, sys; json.dump(plistlib.loads(sys.stdin.buffer.read()), sys.stdout)";
+
 function readIpa(ipa: string) {
   const info = JSON.parse(
     run(
-      "plutil",
-      ["-convert", "json", "-o", "-", "-"],
+      "python3",
+      ["-c", plistToJson],
       run("unzip", ["-p", ipa, "Payload/*.app/Info.plist"]),
     ).toString(),
   ) as { CFBundleIdentifier: string; CFBundleShortVersionString: string; CFBundleVersion: string };

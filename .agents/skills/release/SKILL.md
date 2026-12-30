@@ -109,9 +109,12 @@ the fingerprint; native modules and `app.config.ts` are in it.
 
 - **After a rejection** that needs a new build, add `-f phone=build`: an update would leave Apple with the
   same build. A rejected text or picture needs no build.
-- **No Mac on GitHub**: only the `xcode-27` runners build these apps, and often none is free. After about
-  15 minutes `phone-build` fails, with the server and site already live. Run `gh run rerun <run> --failed`
-  once, then build on the owner's Mac, from a clean checkout of the released commit:
+- **Where it builds**: on Expo while the free plan has iPhone builds left, 15 a month for all the apps
+  together, then on GitHub's `xcode-27` Mac. `secret expo -- node tooling/release/builder.ts` says which.
+- **`phone-build` failed**, with the server and site already live: an Expo build broke or waited too
+  long, or GitHub had no Mac free, which it says after about 15 minutes. `gh run rerun <run> --failed`
+  always builds on GitHub's Mac. If that finds none either, build on the owner's Mac, from a clean
+  checkout of the released commit:
 
   ```sh
   secret appstore,expo -- node tooling/release/build.ts --app <product> --profile production --local --output <file.ipa>
@@ -129,16 +132,17 @@ the fingerprint; native modules and `app.config.ts` are in it.
 
 ### Preview
 
-The iPhone preview is an EAS internal build. Tastik's has the store app's bundle ID, and Capshug's and
-Porcelain's have their own. From `apps/<product>/mobile`:
+A preview is for testing with data that isn't production's, such as a migration. Make one when it is needed:
+`gh workflow run preview.yml --ref main -f product=<product>`. It builds on Expo or GitHub's Mac, as a
+release does, and the run's summary has the install link. Tastik's has the store app's bundle ID, so it
+replaces that app on the phone. Capshug's and Porcelain's install beside theirs.
 
-```sh
-secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait
-secret expo -- pnpm update:preview --message "What changed"
-```
+From `apps/<product>/mobile`, `secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait`
+builds a branch on Expo, and `secret expo -- pnpm update:preview --message "What changed"` updates the
+latest preview Expo built. It refuses when the fingerprint differs from that build, and doesn't see the
+ones GitHub built.
 
-`update:preview` refuses to publish when the fingerprint differs from the latest preview build, so make a
-new build first. `build:ios` refuses to start when the entitlements differ from
+`build:ios` refuses to start when the entitlements differ from
 `tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
 
