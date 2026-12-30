@@ -11,7 +11,9 @@ let page: Page;
 let profile: string;
 
 beforeEach(async () => {
-  await askSandbox(inject("sampleServer"), fetch, "startOver", []);
+  const server = inject("sampleServer");
+  await askSandbox(server, fetch, "startOver", []);
+  await askSandbox(server, fetch, "samples", [{ userAgent: "Tastik for Linux" }]);
   profile = await newProfile();
   desktop = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
     profile,
@@ -19,6 +21,7 @@ beforeEach(async () => {
   page = await desktop.firstWindow();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1100, height: 760 });
+  await page.getByRole("heading", { level: 1, name: "Lisbon trip" }).waitFor();
 });
 
 afterEach(() => desktop.close());
@@ -40,7 +43,6 @@ async function newList(name: string) {
 }
 
 test("keeps the window inside the app and hands web and email links to the system", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Lisbon trip");
   const listUrl = page.url();
   await page.getByRole("button", { name: /^Your account:/ }).click();
   await page.getByRole("menuitem", { name: "Account" }).click();
@@ -64,7 +66,6 @@ test("keeps the window inside the app and hands web and email links to the syste
 });
 
 test("opens a list from a tastik link while the app is running", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Lisbon trip");
   await newList("Groceries");
   const id = page.url().split("/").at(-1);
   await newList("Packing");
@@ -94,7 +95,6 @@ test("starts on the list a tastik link names, and ignores other links", async ()
 });
 
 test("lets the app keep a sign-in token through the desktop bridge only", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Lisbon trip");
   const kept = await page.evaluate(async () => {
     const bridge = (
       window as {
@@ -116,7 +116,6 @@ test("shows an attached image and saves an attached file with the same bytes", a
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
     "base64",
   );
-  await expect.poll(() => heading().textContent()).toBe("Lisbon trip");
   await newList("Side project");
   await page.getByRole("textbox", { name: "New item" }).fill("Landing page");
   await page.getByRole("textbox", { name: "New item" }).press("Enter");
@@ -148,7 +147,6 @@ test("shows an attached image and saves an attached file with the same bytes", a
 });
 
 test("drags the Mac window by its top bars and leaves every control on them clickable", async () => {
-  await expect.poll(() => heading().textContent()).toBe("Lisbon trip");
   await page.evaluate(() => document.documentElement.classList.add("titlebar-inset"));
   const regions = () =>
     page.evaluate(() => {
