@@ -84,6 +84,10 @@ function migrate(db: DatabaseSync) {
   }
 }
 
+export function nextPosition(items: readonly { sortOrder: number }[]) {
+  return Math.max(-1, ...items.map(({ sortOrder }) => sortOrder)) + 1;
+}
+
 export interface Part<Value> {
   list(topicId: string): Value[];
   find(topicId: string, id: string): Value | undefined;

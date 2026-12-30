@@ -12,7 +12,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { workspaceOf } from "../../git/workspace.ts";
 import { markReceived, markSent, standingComments } from "../comments/comments.ts";
-import { refreshHead } from "../topics/head.ts";
+import { refreshHead } from "../heads/head.ts";
 import { reviewText, type Decided } from "./message.ts";
 
 function chosenToSend(context: DaemonContext, topicId: string, { commentIds }: SendToAgent) {

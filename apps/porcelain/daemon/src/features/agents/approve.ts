@@ -3,7 +3,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { joined } from "../../joined.ts";
 import { keepComment, standingComments } from "../comments/comments.ts";
-import { refreshHead } from "../topics/head.ts";
+import { refreshHead } from "../heads/head.ts";
 import { shortSha } from "./message.ts";
 import { sendToAgent } from "./send.ts";
 

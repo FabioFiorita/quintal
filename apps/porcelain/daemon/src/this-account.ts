@@ -1,12 +1,12 @@
 import { join } from "node:path";
-import { accountOrigin } from "../../config.ts";
-import type { DaemonContext } from "../../context.ts";
-import { listen, type Answer } from "../../listen.ts";
-import { createAccount } from "./account.ts";
-import { cloudAt } from "./cloud.ts";
-import { cloudflared, type Tunnels } from "./cloudflared.ts";
-import { createDoor } from "../door/routes.ts";
-import { linkFile } from "./link-file.ts";
+import { accountOrigin } from "./config.ts";
+import type { DaemonContext } from "./context.ts";
+import { listen, type Answer } from "./listen.ts";
+import { createAccount } from "./features/account/account.ts";
+import { cloudAt } from "./features/account/cloud.ts";
+import { cloudflared, type Tunnels } from "./features/account/cloudflared.ts";
+import { createDoor } from "./features/door/routes.ts";
+import { linkFile } from "./features/account/link-file.ts";
 
 const secondsBetweenBeats = 25;
 

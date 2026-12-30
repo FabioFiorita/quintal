@@ -5,9 +5,9 @@ import { dirname, extname, join, sep } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { isDeepStrictEqual } from "node:util";
 import { explainerKinds, type ChangeSide, type NewEvidence } from "@porcelain/contracts";
-import type { DaemonContext } from "../../context.ts";
-import { DaemonError } from "../../errors.ts";
-import { isAbsent, realFileInside } from "../../git/paths.ts";
+import type { DaemonContext } from "../context.ts";
+import { DaemonError } from "../errors.ts";
+import { isAbsent, realFileInside } from "../git/paths.ts";
 import { mediaTypeOf } from "./serve.ts";
 
 const folderFor = ({ mediaDir }: DaemonContext, topicId: string) => join(mediaDir, topicId);

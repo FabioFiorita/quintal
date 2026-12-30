@@ -1,9 +1,10 @@
 import type { Project, ReviewedRange, Topic } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { rangeOf } from "../../git/changes.ts";
 import { commitOf } from "../../git/git.ts";
 import { endsBeforeMerge, holdCommit } from "../../git/landed.ts";
-import { mergeBase } from "../../git/workspace.ts";
+import { mergeBase, workspaceOf } from "../../git/workspace.ts";
 
 export const knownRange = ({ store }: Pick<DaemonContext, "store">, topicId: string) =>
   store.ranges.list(topicId)[0];
@@ -25,6 +26,11 @@ export async function reopened(
   await holdCommit(repoPath, id, headSha);
   saveRange(context, id, { baseSha, headSha, merged: false });
   return true;
+}
+
+export async function topicRange(context: DaemonContext, topic: Topic) {
+  const workspace = workspaceOf(context.store.project(topic.projectId), topic);
+  return rangeOf(workspace, topic, knownRange(context, topic.id));
 }
 
 async function rangeNow(

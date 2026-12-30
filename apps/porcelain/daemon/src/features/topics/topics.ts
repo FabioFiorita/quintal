@@ -13,9 +13,9 @@ import { DaemonError } from "../../errors.ts";
 import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
 import { commentNews, standingComments } from "../comments/comments.ts";
 import { wasMerged } from "./archive.ts";
-import { backToList, lastKnownHead } from "./head.ts";
+import { backToList, lastKnownHead } from "../heads/head.ts";
 import { forgetOtherAnswer } from "./pull-request.ts";
-import { knownRange, reopened } from "./range.ts";
+import { knownRange, reopened } from "../heads/range.ts";
 
 export function listedTopics(context: DaemonContext): ListedTopic[] {
   const { store } = context;

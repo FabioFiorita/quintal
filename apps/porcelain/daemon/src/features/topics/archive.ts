@@ -10,8 +10,8 @@ import type { DaemonContext } from "../../context.ts";
 import { createScheduler } from "../../scheduler.ts";
 import { standingComments } from "../comments/comments.ts";
 import { changesOf } from "../repository/repository.ts";
-import { lastKnownHead } from "./head.ts";
-import { knownRange } from "./range.ts";
+import { lastKnownHead } from "../heads/head.ts";
+import { knownRange } from "../heads/range.ts";
 
 export const wasMerged = (context: Pick<DaemonContext, "store">, topicId: string) =>
   knownRange(context, topicId)?.merged === true;

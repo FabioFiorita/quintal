@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { extname, join } from "node:path";
 import { DaemonError } from "../../errors.ts";
 import { checkedPath, realFileInside } from "../../git/paths.ts";
-import { serveFile } from "../media/serve.ts";
+import { serveFile } from "../../media/serve.ts";
 
 const headersFor = (frames: string) => ({
   "content-security-policy": [

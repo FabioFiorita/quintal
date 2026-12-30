@@ -10,9 +10,9 @@ import {
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { checkedPath, isAbsent, realFileInside } from "../../git/paths.ts";
-import { dropFolder, keepFolder } from "../media/keep.ts";
-import { mediaTypeOf, serveFile } from "../media/serve.ts";
-import { lastKnownHead } from "./head.ts";
+import { dropFolder, keepFolder } from "../../media/keep.ts";
+import { mediaTypeOf, serveFile } from "../../media/serve.ts";
+import { lastKnownHead } from "../heads/head.ts";
 
 type Kind = Explainer["kind"];
 

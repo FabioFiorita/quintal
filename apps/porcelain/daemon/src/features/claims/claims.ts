@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Claim, Decide, NewClaim } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { nextPosition } from "../../store.ts";
 
 export function claimOf({ store }: DaemonContext, topicId: string, claimId: string) {
   const claim = store.claims.find(topicId, claimId);
@@ -21,10 +22,6 @@ export function changeClaim(
     store.claims.save(topicId, claimId, claim.sortOrder, claim);
   });
   return claimOf(context, topicId, claimId);
-}
-
-export function nextPosition(items: readonly { sortOrder: number }[]) {
-  return Math.max(-1, ...items.map(({ sortOrder }) => sortOrder)) + 1;
 }
 
 export function addClaims({ store }: DaemonContext, topicId: string, added: readonly NewClaim[]) {

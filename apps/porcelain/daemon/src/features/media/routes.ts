@@ -6,7 +6,7 @@ import { DaemonError } from "../../errors.ts";
 import { daemonRoutes } from "../../routes.ts";
 import { mediaOf } from "../evidence/evidence.ts";
 import { explainerAsset } from "../topics/explainer.ts";
-import { serveFile } from "./serve.ts";
+import { serveFile } from "../../media/serve.ts";
 
 const sideSchema = z.enum(changeSides);
 const kindSchema = z.enum(explainerKinds);
