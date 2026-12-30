@@ -8,7 +8,6 @@ export const capshug: PhoneApp = {
   mobileDirectory: fileURLToPath(mobile),
   packageName: "com.fabiofiorita.meuMedicamento",
   scheme: "capshug",
-  serialVariable: "CAPSHUG_MOBILE_SERIAL",
   features: new URL("features.ts", mobile),
   logs: {
     analytics: "CAPSHUG_ANALYTICS ",

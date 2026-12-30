@@ -97,6 +97,11 @@ export abstract class VerifyCli {
     return "start";
   }
 
+  /** How long a target may take to pass its health check. */
+  protected get healthyWithin() {
+    return 15_000;
+  }
+
   protected async cleanup(_directory: string): Promise<void> {
     return;
   }
@@ -222,7 +227,7 @@ export abstract class VerifyCli {
             throw new Error("The target exited during startup.");
           }
           return this.healthy(run);
-        }, 15_000);
+        }, this.healthyWithin);
         if (!healthy) throw new Error("The target did not pass its health check.");
       } finally {
         await log.close();

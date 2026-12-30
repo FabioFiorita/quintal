@@ -45,6 +45,7 @@ function Start() {
       const [first, ...rest] = underneath(link, beside);
       router.dismissTo(first);
       for (const next of rest) router.navigate(next);
+      console.info(`STARTING_POINT ${name}`);
     },
   });
   useWhileMounted(() => {

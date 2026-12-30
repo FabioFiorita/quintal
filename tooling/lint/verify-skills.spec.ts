@@ -12,7 +12,7 @@ test("a verify skill for one product fails and says where its setup goes", () =>
     ]),
   ).toEqual([
     expect.stringMatching(
-      /^\.agents\/skills\/verify-demo-web isn't a surface's verify skill\. .+one skill per surface \(verify-web, verify-site, verify-desktop, verify-mobile\).+--app.+verify-<surface>\/<product>\.ts/,
+      /^\.agents\/skills\/verify-demo-web isn't a surface's verify skill\. .+one skill per surface \(verify-web, verify-site, verify-desktop, verify-mobile, verify-server\).+--app.+verify-<surface>\/<product>\.ts/,
     ),
   ]);
 });

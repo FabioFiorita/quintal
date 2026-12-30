@@ -34,30 +34,38 @@ v features
 events and the error report fields. Check the affected screens in English and Brazilian Portuguese, light and dark, then the
 app's page: [Tastik](tastik.md), [Capshug](capshug.md) or [Porcelain](porcelain.md).
 
-## Local Android emulator
+## Start
 
-For a remote device, follow [remote.md](remote.md) instead. With several emulators visible to ADB, set
-`TASTIK_MOBILE_SERIAL`, `CAPSHUG_MOBILE_SERIAL` or `PORCELAIN_MOBILE_SERIAL`. `v doctor`, then `v start`, installs a compatible
-development client, forwards the port and starts Metro with local fixtures.
-
-Cold-start the client with the package name and launch URL it returns (`v status` repeats them): the
-client crashes when a running app receives its launch link. Dismiss Expo's development menu if it
-shows. `v language pt-BR` (or `en`) needs a reopen. `v integrations` prints the events, error reports and
-review prompts recorded so far. Save evidence outside the run directory, then `v stop` and release only
-your device.
-
-To use the CLI's UI shortcuts, bind a JSON array with the agent-device executable and its arguments for
-this device, kept outside version control:
+Open an Android device with your device tool, then pass the `agent-device` command it returned:
 
 ```sh
-v bind "$driver_file"
-v open
+v start --device "$agent_device"
+```
+
+That installs the development client CI built for these native inputs, clears what an earlier run left in the
+app, starts Metro with local fixtures,
+turns off what Expo puts over the app, opens it and prints the screen. Then drive it with `v`, or with the
+`agent-device` command itself:
+
+```sh
+v open                                       # cold start again
+v tap "Settings"
 v snapshot
 v screenshot ".verify/evidence/$run/home.png"
 v scheme dark
-v scheme light
-v close
+v language pt-BR                             # or en; reopens the app
+v integrations                               # events, error reports and review prompts so far
+v logs                                       # Metro
+v stop
 ```
+
+`v start` and `v open` answer only when the screen shows its content, so they need no `sleep`. If a screen
+doesn't open, they print what is there instead. After `v stop`, release your device.
+
+`v start` stops when CI has no client for these native inputs and says how to get one. `--build` builds it
+here, which takes minutes and 6 GB of memory. An APK stays in `~/.cache/quintal/android` for every worktree.
+
+A phone on another machine, or an iOS Simulator: [remote.md](remote.md).
 
 ## Starting points
 
@@ -66,18 +74,14 @@ medicine's page right before archiving it. It does nothing past that: walk the f
 `features` lists them all with what to look at.
 
 ```sh
-v open start/archive-medicine   # by name, with the app already open
+v open start/archive-medicine   # by name
 v open start                    # the list, to choose on the phone
 ```
 
 A person opens the same list from Settings, Starting points, or from Expo's development menu, which also
-works signed out. Each one takes about eight seconds, and a link sent before the app finishes opening
-is lost. On an emulator with little memory, relaunch the app every few points, or they get slower. A
+works signed out. Each one takes five to ten seconds. On an emulator with little memory, relaunch the app every few points, or they get slower. A
 starting point resets this phone's sample data, first run and old app choice, and restarting the app
 brings the usual samples back. They need the local client, so a build pointed at a server has none.
-
-Expo's floating tools button covers the top right corner, where pages keep ⋯. Its menu hides it, under
-Tools button.
 
 They are in `mobile/src/starting-points.ts` for Capshug and Porcelain, and for Tastik in
 `apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.
