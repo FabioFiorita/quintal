@@ -497,7 +497,7 @@ export const startingPoints = {
   security: {
     group: "Settings",
     label: "Sign-in and security",
-    look: "Password, two steps (code 123456), devices, and Delete account, which asks first.",
+    look: "Password, two steps (`ask authenticatorCode` prints the code), devices, and Delete account, which asks first.",
     open: screen("/account/security"),
   },
   assistants: {

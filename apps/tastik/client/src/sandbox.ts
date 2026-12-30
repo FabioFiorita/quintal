@@ -53,13 +53,14 @@ function tastikControls<Sandbox extends Connected>({ client, ask, ...controls }:
     const { origin, pathname, searchParams } = new URL(address);
     const answer = await send(`${host}/api/oauth/token`, {
       method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({
         grant_type: "authorization_code",
         code: searchParams.get("code") ?? "",
         client_id: assistantId,
         redirect_uri: origin + pathname,
         code_verifier: verifierOfTheAssistant,
-      }),
+      }).toString(),
     });
     if (!answer.ok) throw new Error(`The assistant didn't connect: ${await answer.text()}`);
   }

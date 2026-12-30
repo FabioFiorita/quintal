@@ -107,9 +107,21 @@ export class VerifyWeb extends VerifyCli {
 
   protected override targetCommands() {
     const readRun = (id: string) => this.readRun(id);
+    const driving = browser.commands(readRun);
+    const heading = browser.commandFor(readRun)("heading", 0, () => ["wait", "h1"]);
     return {
       features: featuresCommand(this.#app.features),
-      ...browser.commands(readRun),
+      ...driving,
+      ...(this.#app.sampleServer && {
+        open: {
+          usage: driving.open.usage,
+          run: async (args: string[], id: string) => {
+            const opened = await driving.open.run(args, id);
+            await heading.run([], id);
+            return opened;
+          },
+        },
+      }),
       inspect: browser.commandFor(readRun)("inspect", 0, () => [
         "eval",
         `({

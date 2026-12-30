@@ -1,7 +1,24 @@
 # Verify Tastik web
 
 Use `--app tastik` with the [verify-web skill](SKILL.md). The app lives under `/app/`. The run starts signed in as
-`you@example.com` (password `a-local-password`) with no lists, kept in memory until the page reloads.
+`you@example.com` (password `a-local-password`) with a list of each kind.
+
+Tastik has no pretend version of its own server. The run has the real one, with a database in memory, so what the
+page shows is what the server answers, and it stays when the page reloads. `v open '/app/?start=<name>'` starts
+over with new data. Only what the server calls outside is pretend: Apple's and Google's pages, the store, the model
+and email. `ask` tells it something while the page is open, and a wrong name lists every command:
+
+```sh
+v ask answerAfter 4000                       # each answer takes 4 seconds; 0 ends it
+v ask breakDown true                         # each answer fails; false ends it
+v ask authenticatorCode                      # the two-step code
+v ask lastEmail you@example.com reset_password   # the link in the last one
+v ask openLink <link>                        # what opening an email's link does
+v ask lapse                                  # or subscribe '{"plan":"yearly"}', for every account
+v ask limitAiTo 0                            # the AI requests are used up
+```
+
+After editing server code, `v stop` and `v start` again.
 
 The starting points are in `apps/tastik/client/src/starting-points.ts`, shared with the phone. A change that
 adds a flow adds its own there. On the web, New list, Search, an item and sharing have no address, so those
@@ -32,7 +49,7 @@ v fill-label Password 'correct horse battery'
 v click button 'Create account'     # Check your email, until the address is confirmed
 v click button "I've confirmed"
 v wait 'Not confirmed yet'
-v confirm-email ana@example.com
+v ask openLink "$(v ask lastEmail ana@example.com verify_email | jq -r .link)"
 v click button "I've confirmed"
 v wait Habits                       # the saved first list opens
 v click button 'Your account: ana@example.com'
@@ -43,8 +60,7 @@ v fill-label Password a-local-password
 v click button 'Sign in'
 ```
 
-`email-link <email> <verify_email|reset_password>` prints the link the adapter "emailed". No test sends a
-real email. Without a RevenueCat key the paywall is a stand-in with a Subscribe button per plan.
+Continue with Apple and Google open a stand-in page that asks for the email to sign in with. Without a RevenueCat key the paywall is a stand-in with a Subscribe button per plan.
 
 ## Lists and boards
 
@@ -81,8 +97,9 @@ v integrations
 
 ## AI and dictation
 
-The local model has no answer until the run queues one: Smart Add (the sparkles toggle in quick add) then keeps the
-note as one item, and Describe a list says AI features aren't available. `ai-answer <json>` queues the next answer:
+The model has no answer until the run queues one: Smart Add (the sparkles toggle in quick add) then keeps the
+note as one item, and Describe a list says AI features aren't available. `ask aiAnswer <json>` queues the next answer,
+and `ask aiBreakDown true` makes the model unreachable:
 
 - Smart Add: `{"items":[{"name":"Milk","kind":null,"count":null,"amount":null,"stage":null,"notes":null,"url":null,"tag":null}]}`
 - Describe a list, one answer per message: `{"list":{"name":"Beach weekend","kind":"simple","icon":"luggage","items":[…]},"reply":"How many days?","suggestions":["Two days"]}`,
@@ -93,52 +110,47 @@ The mic listens until you press Stop dictating. `speech <transcript>` sets what 
 
 ## Account
 
-The Security tab changes the password and lists the devices: this browser and, with the local client, an iPhone 16.
-Sign out on the iPhone asks first; Sign out of other devices keeps this browser signed in. The two-step code is
-`123456`, and the backup codes are `local-backup-1` to `local-backup-10`. With `--server`, use
-`authenticator-code` and `backup-code`, which prints the first backup code and works once.
+The Security tab changes the password and lists the devices: this browser and two phones. Sign out on a phone asks
+first; Sign out of other devices keeps this browser signed in. Turning on two-step sign-in shows the backup codes,
+each of which works once, and `ask authenticatorCode` prints the code an authenticator app would show.
 
-## With main's server and the Test Store
+## Another person
 
-`start --server` puts the server's test app (`@tastik/server/testing`) behind `/api` on the same origin: real
-sign-in, lists in a local D1, and a subscription the run switches. The paywall is RevenueCat's own, from the Test
-Store's current offering. Set `VITE_REVENUECAT_PREVIEW_OFFERING` before `start` to show another, such as
-`paywall_a_preview`. `start` refuses any key but a Test Store (`test_`) or Web Billing sandbox (`rcb_sb_`) one.
+Changes to a shared list reach the other people's open pages. Open `/app/?start=shared-list`, then sign in as
+`bia@example.com` (password `a-local-password`) at the run's address from a second `agent-browser --session`.
 
-Walk the first run above from `v open /app/welcome` with `ana@tastik.test`, up to Create account, then:
+## RevenueCat's Test Store
+
+`VITE_REVENUECAT_KEY=<test key> v start` shows RevenueCat's own paywall, from the Test Store's current offering. Add
+`VITE_REVENUECAT_PREVIEW_OFFERING` to show another, such as `paywall_a_preview`. `start` refuses any key but a Test
+Store (`test_`) or Web Billing sandbox (`rcb_sb_`) one.
 
 ```sh
-v email-link ana@tastik.test verify_email
-v open '/api/auth/verify-email?…'     # the printed link's path; the first run goes on to the paywall
+v open '/app/?start=paywall'
 v click button 'Subscribe'            # yearly comes selected; a paywall with steps shows Continue first
 v click button 'Test valid purchase'
-v subscription on                     # what RevenueCat would now tell the server
-v click button 'I already subscribed' # the saved first list opens
+v ask subscribe                       # what RevenueCat would now tell the server
+v click button 'I already subscribed'
 ```
 
-- `subscription <on|off|unreachable>` sets what the server hears about every account; `unreachable` answers
-  `503 subscription_check_failed`. This isn't a store purchase, so Account has nothing to manage.
-- `subscription <app-store|web> <email> [yearly|monthly|free-week]` gives an account that exists on this server a
-  renewing one. `/app/account` then shows the plan, its date and Manage, and Delete account warns that it keeps
-  renewing. `off` removes it.
-- The server remembers an active answer, so use a new address to see the paywall again.
-- A phone build with `EXPO_PUBLIC_TASTIK_SERVER` set to the run's address uses this server too.
+`ask subscribe '{"account":"you@example.com","store":"app_store","plan":"monthly","trial":true,"until":"2027-01-06T12:00:00.000Z"}'`
+gives one account a renewing plan. Account then shows the plan, its date and Manage, and Delete account warns that
+it keeps renewing.
 
-Not covered here: the free-week paywall, since the Test Store has no trials; the step from the server to
-RevenueCat, checked only in production; and live updates (SHR-13), since Vite doesn't open the list's WebSocket.
-Check those with two browsers on the development deployment.
+Not covered here: the free-week paywall, since the Test Store has no trials, and the step from the server to
+RevenueCat, checked only in production.
 
-### AI assistants
+## AI assistants
 
 The consent screen at `/app/connect` and Account's Assistants tab need a registered assistant:
 
 ```sh
 curl -X POST <run url>/api/oauth/register -H 'content-type: application/json' \
   -d '{"redirect_uris":["http://127.0.0.1:<port>/callback"],"client_name":"Claude"}'
-v open '/app/connect?response_type=code&client_id=<id>&redirect_uri=<encoded callback>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=<any>&resource=http%3A%2F%2Ftastik.test%2Fapi%2Fmcp'
+v open '/app/connect?response_type=code&client_id=<id>&redirect_uri=<encoded callback>&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&state=<any>&resource=<encoded run url>%2Fapi%2Fmcp'
 ```
 
-The test app answers as `http://tastik.test`, so `resource` names that origin. Allow sends the browser to the
+`v status` prints the run's URL. Allow sends the browser to the
 callback; listen on that port for the `code` and exchange it at `<run url>/api/oauth/token`
 (`grant_type=authorization_code`, `code_verifier=dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`, and the same
 `redirect_uri`, `client_id` and `resource`). The assistant is listed only after that, and its token answers on

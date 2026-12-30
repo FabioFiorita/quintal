@@ -66,9 +66,9 @@ here, which takes minutes and 6 GB of memory. An APK stays in `~/.cache/quintal/
 
 A phone on another machine, or an iOS Simulator: [remote.md](remote.md).
 
-## Capshug's server
+## The product's server
 
-Capshug has no pretend version of its own server. Metro runs the real one, with a database in memory and
+Tastik and Capshug have no pretend version of their own server. Metro runs the real one, with a database in memory and
 sample data, so what you see on the phone is what the server answers. Only what it calls outside is
 pretend: the store, the model, push and email. `ask` tells it something while the app runs:
 
@@ -80,7 +80,7 @@ v ask lastEmail you@example.com reset_password   # the link in the last one
 v ask openLink <link>
 v ask lapse                                  # or subscribe '{"plan":"yearly"}'
 v ask limitAiTo 0                            # today's AI requests are used up
-v ask runJobs                                # what the schedule runs
+v ask runJobs                                # what the schedule runs, in Capshug
 ```
 
 A wrong name lists them all. After editing server code, `v stop` and `v start` again.
@@ -98,9 +98,8 @@ v open start                    # the list, to choose on the phone
 
 A person opens the same list from Settings, Starting points, or from Expo's development menu, which also
 works signed out. Each one takes five to ten seconds. On an emulator with little memory, relaunch the app every few points, or they get slower. A
-starting point brings new sample data and forgets the first run and the old app choice. In Capshug the data then
-stays when the app restarts; in Tastik a restart brings the usual samples back. A build pointed at another server
-has no starting points.
+starting point brings new sample data and forgets the first run and the old app choice. The data then stays when
+the app restarts. A build pointed at another server has no starting points.
 
 They are in `mobile/src/starting-points.ts` for Capshug and Porcelain, and for Tastik in
 `apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.

@@ -75,7 +75,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Does: New customers see the paywall. An account with a successful import of at least one medicine keeps basic tracking on every device, including earlier imports. Up to two non-archived medicines, it can manage medicines, record and correct doses and keep dose reminders. Paused and finished medicines count. Above two it keeps existing reads and reminder grace and can choose what to archive or subscribe. Nothing is selected or deleted automatically. Stock management, new PDFs and new AI text or drafts still require a subscription for these accounts. Existing reports and saved text remain readable.
 - Surfaces: ios, server
 - Check: server: no entitlement → `GET /api/medicines` succeeds, and `POST /api/medicines` returns 402.
-  - phone: the local client with `subscribed: false` → the paywall; `subscribe()` → Today opens.
+  - phone: a server where the account isn't subscribed → the paywall; it subscribes → Today opens.
   - phone and server: skip or fail the import → no benefit. Retry successfully with three medicines → archive one by hand → Take, Skip and Undo work. Adding or restoring a third, changing stock and generating a PDF still open the paywall. Sign in on another phone → the same benefit.
 
 ### SUB-2 Yearly plan with the first week free
@@ -116,7 +116,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 - Does: Asks the server again, for someone who paid on their other device or while the server was failing. Restore purchases does it when the store holds nothing or fails. The paywall has no button of its own until something goes wrong: then a message and a compact Try again show under it. While the server is asked, a loading state covers the plans.
 - Surfaces: ios
-- Check: phone: the local client turns subscribed while the paywall is open → Restore purchases → Today opens, with no `purchases_restored`. A purchase the server can't see yet → the message and Try again → Today opens once it can. On the first run's paywall, with the medicines still reloading as Today opens, Restore purchases still sends `subscription_checked` and `onboarding_completed` and forgets the first run. The normal paywall shows no message and no Try again.
+- Check: phone: the server hears of a subscription while the paywall is open → Restore purchases → Today opens, with no `purchases_restored`. A purchase the server can't see yet → the message and Try again → Today opens once it can. On the first run's paywall, with the medicines still reloading as Today opens, Restore purchases still sends `subscription_checked` and `onboarding_completed` and forgets the first run. The normal paywall shows no message and no Try again.
 
 ### SUB-8 The server owns "subscribed"
 

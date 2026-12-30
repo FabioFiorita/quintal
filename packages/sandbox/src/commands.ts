@@ -44,7 +44,12 @@ function accountCommands(server: SandboxServer, authenticatorLink: () => string 
     const { results }: { results: { id: string; email: string }[] } = await db
       .prepare("SELECT id, email FROM user")
       .all();
-    return results.filter((one) => email === undefined || one.email === email).map(({ id }) => id);
+    const chosen = results.filter((one) => email === undefined || one.email === email);
+    if (email !== undefined && chosen.length === 0) {
+      const emails = results.map((one) => one.email).join(", ");
+      throw new Error(`There is no account ${email}. Use ${emails}.`);
+    }
+    return chosen.map(({ id }) => id);
   }
 
   async function enter(way: "sign-up" | "sign-in", email: string, name = "", userAgent = "") {
