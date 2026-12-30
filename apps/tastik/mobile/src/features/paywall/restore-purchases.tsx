@@ -1,10 +1,5 @@
-import {
-  purchasesUserId,
-  useRefreshSubscription,
-  useSession,
-  type PurchasesUserId,
-} from "@tastik/client";
-import { useMutation } from "@tanstack/react-query";
+import { useRestorePurchases } from "@quintal/subscriptions/mobile";
+import { useRefreshSubscription, useSession } from "@tastik/client";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
@@ -16,14 +11,7 @@ export function RestorePurchases({ children }: { children?: ReactNode }) {
   const { analytics, purchases } = useIntegrations();
   const session = useSession().data;
   const check = useRefreshSubscription();
-  const restore = useMutation({
-    networkMode: "always",
-    mutationFn: async (user: PurchasesUserId) => {
-      if (!(await purchases.restore(user))) return false;
-      analytics.record("purchases_restored", {});
-      return (await check.mutateAsync(undefined)).active;
-    },
-  });
+  const restore = useRestorePurchases({ session, purchases, analytics, check });
   const problem = restore.isError
     ? restore.error === check.error
       ? problemMessage(t, restore.error)
@@ -41,9 +29,7 @@ export function RestorePurchases({ children }: { children?: ReactNode }) {
           label={t("paywall.restore")}
           loading={restore.isPending}
           disabled={!session}
-          onPress={() => {
-            if (session) restore.mutate(purchasesUserId(session));
-          }}
+          onPress={() => restore.mutate()}
         />
       </View>
       {problem ? <Text variant="error">{problem}</Text> : null}

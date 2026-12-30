@@ -12,6 +12,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "welcomeBack.createAccount": "Ir para a conta",
     "welcomeBack.noteHeading": "Um recado do Fábio",
     "welcomeBack.noteRebuild": `A versão antiga chegou a limites que dificultavam corrigir falhas de sincronização e lançar novidades. Recriei o ${name} do zero com tudo o que aprendi desde então, para ele ficar mais confiável e evoluir muito mais rápido.`,
+    "welcomeBack.proNote":
+      "Já comprou o Pro? Ele continua valendo. Você restaura logo depois de entrar na sua conta.",
     "welcomeBack.signature": `Fábio, criador do ${name}`,
     "welcomeBack.title": "Que bom ter você de volta",
     "welcomeBack.whatsNewTitle": "Por que uma conta, e o que há de novo",

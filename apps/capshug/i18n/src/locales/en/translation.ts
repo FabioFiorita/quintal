@@ -1218,8 +1218,6 @@ export default {
     "Sign in or create an account to bring over your medicines. Check your schedule until reminders are set up.",
   "welcomeBack.leadWaiting":
     "Your medicines are still on this device. This version can't import them yet. Check your schedule and set up reminders manually.",
-  "welcomeBack.proNote":
-    "Already bought Pro? Sign in first. If Pro is missing, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteOrigin":
     "I built the first version of Capshug in college to help my dad keep track of his medicines after heart surgery. Seeing it help so many other people along the way has meant the world to me.",
   "welcomeBack.whatsNewLead":

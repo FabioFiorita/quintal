@@ -3,8 +3,8 @@ import type { EventAnalytics } from "@quintal/integrations/analytics";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { Loading, useWhenReady } from "@quintal/ui/mobile";
 import { useMutation } from "@tanstack/react-query";
-import { Redirect, useNavigation, useRouter } from "expo-router";
-import { useState } from "react";
+import { Redirect, useRouter } from "expo-router";
+import { useState, type ComponentType } from "react";
 import type { ImportOnDevice } from "../client/device.ts";
 import type { ImportAnswer } from "../client/offer.ts";
 import type { importEventSchemas } from "../contracts/events.ts";
@@ -14,6 +14,7 @@ import { ImportScreen } from "./import-screen.tsx";
 import { useImportLanguage } from "./language.ts";
 import type { AfterSending, ImportReceipt, OldApp } from "./old-app.ts";
 import { useImportOffer } from "./use-import-offer.ts";
+import { useLeaveImport } from "./use-leave-import.ts";
 import { WelcomeBackFlow, type WelcomeBackProps } from "./welcome-back.tsx";
 
 export interface ImportScreensOptions<
@@ -37,6 +38,10 @@ export interface ImportScreensOptions<
   };
   useOldApp: () => OldApp<Payload, Summary, Receipt, Key>;
   useAfterSending?: () => AfterSending<Payload, Summary, Receipt>;
+}
+
+interface LastStepProps {
+  onDone: () => void;
 }
 
 export function importScreens<
@@ -77,7 +82,7 @@ export function importScreens<
     });
   }
 
-  function ImportView() {
+  function ImportView({ LastStep }: { LastStep?: ComponentType<LastStepProps> | undefined }) {
     const { t } = useImportLanguage();
     const { analytics } = useIntegrations();
     const { offer, found, receipt, checking, remember } = useImport({ enabled: true });
@@ -85,27 +90,27 @@ export function importScreens<
     const { onSent, onContinue } = useAfterSending();
     const receiptView = useReceiptView();
     const sending = useMutation({ ...send, networkMode: "always" });
-    const router = useRouter();
-    const navigation = useNavigation();
-    const [leaving, setLeaving] = useState(false);
+    const { leaving, leave } = useLeaveImport({ offered: offer.opens !== null, remember });
+    const [last, setLast] = useState<{
+      Step: ComponentType<LastStepProps>;
+      answer: ImportAnswer;
+    }>();
     const state = offer.screen;
     useWhenReady(state === null ? undefined : "shown", () => {
       if (state) analytics.record("import_offered", { state });
     });
-    useWhenReady(leaving && offer.opens === null ? "left" : undefined, () => {
-      const stack = navigation.getState();
-      const importUnder = stack?.routes[stack.index - 1]?.name === "import";
-      if (router.canGoBack() && !importUnder) return router.back();
-      if (importUnder) router.dismissAll();
-      router.replace("/");
-    });
+    const ready = found?.kind === "ready" ? found : undefined;
+    const finish = (answer: ImportAnswer) => {
+      if (ready && sending.isSuccess) onContinue?.(ready.payload);
+      leave(answer);
+    };
+    if (last) return <last.Step onDone={() => finish(last.answer)} />;
     if (checking) return <Loading label={t("import.offerTitle")} />;
     if (state === null) return leaving ? null : <Redirect href="/" />;
-    const ready = found?.kind === "ready" ? found : undefined;
     const summary = found && found.kind !== "none" ? found.summary : null;
-    const leave = (answer: ImportAnswer) => {
-      setLeaving(true);
-      void remember(answer);
+    const answered = (answer: ImportAnswer) => {
+      if (LastStep && offer.opens !== null) setLast({ Step: LastStep, answer });
+      else finish(answer);
     };
     const bringIn = () => {
       if (!ready) return Promise.reject(new Error("There is nothing on this phone to bring in."));
@@ -140,12 +145,9 @@ export function importScreens<
         send={bringIn}
         onNotNow={() => {
           analytics.record("import_declined", {});
-          leave("not-now");
+          answered("not-now");
         }}
-        onDone={() => {
-          if (ready && sending.isSuccess) onContinue?.(ready.payload);
-          leave(state === "waiting" ? "not-now" : "seen");
-        }}
+        onDone={() => answered(state === "waiting" ? "not-now" : "seen")}
       />
     );
   }

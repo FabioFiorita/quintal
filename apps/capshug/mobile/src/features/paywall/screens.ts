@@ -4,6 +4,7 @@ import { subscriptionScreens } from "@quintal/subscriptions/mobile";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { useFirstMedicineKept } from "../onboarding/first-medicine.ts";
+import { HeartScene } from "../onboarding/scenes.tsx";
 import { useNoteFirstPlanBought } from "./entry-gate.tsx";
 import { useTrackingAccess } from "./gate.ts";
 
@@ -17,26 +18,32 @@ function usePaywallMedicine() {
   return active?.name ?? t("paywall.yourMedicines");
 }
 
-export const { PaywallScreen, SubscribeScreen, SubscriptionSection, useDeleteChoices } =
-  subscriptionScreens({
-    product: capshug,
-    useNeedsNoPaywall: () => useEntry().reads,
-    usePaywall: () => {
-      const { analytics, purchases } = useIntegrations();
-      const medicine = usePaywallMedicine();
-      return {
-        analytics,
-        purchases,
-        variables: medicine === undefined ? undefined : { medicine },
-        onPurchased: useNoteFirstPlanBought(),
-      };
-    },
-    usePlanWords: () => {
-      const { t } = useLanguage();
-      const { imported } = useTrackingAccess();
-      return {
-        subscribe: t("paywall.subscribeOrRestore"),
-        none: t(imported ? "paywall.basic" : "subscription.none"),
-      };
-    },
-  });
+export const {
+  PaywallScreen,
+  SubscribeScreen,
+  SubscriptionSection,
+  useDeleteChoices,
+  useProQuestion,
+} = subscriptionScreens({
+  product: capshug,
+  ProScene: HeartScene,
+  useNeedsNoPaywall: () => useEntry().reads,
+  usePaywall: () => {
+    const { analytics, purchases } = useIntegrations();
+    const medicine = usePaywallMedicine();
+    return {
+      analytics,
+      purchases,
+      variables: medicine === undefined ? undefined : { medicine },
+      onPurchased: useNoteFirstPlanBought(),
+    };
+  },
+  usePlanWords: () => {
+    const { t } = useLanguage();
+    const { imported } = useTrackingAccess();
+    return {
+      subscribe: t("paywall.subscribeOrRestore"),
+      none: t(imported ? "paywall.basic" : "subscription.none"),
+    };
+  },
+});

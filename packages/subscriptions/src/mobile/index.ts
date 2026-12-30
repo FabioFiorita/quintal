@@ -6,4 +6,5 @@ export type {
   PlanChoice,
   Purchases,
 } from "./purchases/purchases.ts";
+export { useRestorePurchases } from "./restore-purchases.ts";
 export { subscriptionScreens } from "./subscription-screens.tsx";

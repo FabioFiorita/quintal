@@ -35,7 +35,6 @@ interface WordsOfEachApp {
   "welcomeBack.new3Detail": string;
   "welcomeBack.new3Title": string;
   "welcomeBack.noteOrigin": string;
-  "welcomeBack.proNote": string;
   "welcomeBack.whatsNewLead": string;
 }
 

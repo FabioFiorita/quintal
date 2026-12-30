@@ -1234,8 +1234,6 @@ export default {
     "Entre ou crie uma conta para trazer seus remédios. Confira seus horários até configurar os lembretes.",
   "welcomeBack.leadWaiting":
     "Seus remédios continuam neste aparelho. Esta versão ainda não consegue importá-los. Confira seus horários e configure os lembretes manualmente.",
-  "welcomeBack.proNote":
-    "Já comprou o Pro? Entre na sua conta. Se o Pro não aparecer, toque em Restaurar compras com a Conta Apple usada na compra.",
   "welcomeBack.noteOrigin":
     "Criei a primeira versão do Capshug na faculdade para ajudar meu pai a controlar os remédios depois de uma cirurgia cardíaca. Ver o app ajudar tantas outras pessoas ao longo desse tempo significa muito para mim.",
   "welcomeBack.whatsNewLead":

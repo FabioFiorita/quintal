@@ -10,6 +10,8 @@ export function en<const Name extends string>(name: Name) {
     "welcomeBack.createAccount": "Continue to account",
     "welcomeBack.noteHeading": "A note from Fábio",
     "welcomeBack.noteRebuild": `The old version reached limits that made sync bugs and new features hard to fix. I rebuilt ${name} from the ground up with everything I have learned since, so it can stay reliable and keep getting better.`,
+    "welcomeBack.proNote":
+      "Bought Pro before? It still counts. You can restore it right after you sign in.",
     "welcomeBack.signature": `Fábio, creator of ${name}`,
     "welcomeBack.title": `Welcome back to ${name}`,
     "welcomeBack.whatsNewTitle": "Why an account, and what is new",

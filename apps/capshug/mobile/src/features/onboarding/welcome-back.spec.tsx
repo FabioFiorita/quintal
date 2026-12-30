@@ -48,7 +48,7 @@ describe("Capshug welcome back for returning users", () => {
     await expect
       .element(
         page.getByText(
-          "Already bought Pro? Sign in first. If Pro is missing, tap Restore purchases with the Apple Account you used to buy it.",
+          "Bought Pro before? It still counts. You can restore it right after you sign in.",
         ),
       )
       .toBeVisible();

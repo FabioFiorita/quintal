@@ -147,6 +147,16 @@ export const startingPoints: StartingPoints<Setup> = {
       await keepOldApp("everyday");
     },
   },
+  "import-old-pro": {
+    group: "Old app's medicines",
+    label: "Bring in the old medicines, with an old Pro",
+    look: "After the import or Not now, it asks about Pro. Restore purchases finds it, then the reminders are set up.",
+    async open({ client, keepOldApp, holdOldPurchase }) {
+      await noMedicines(client);
+      await keepOldApp("everyday");
+      await holdOldPurchase();
+    },
+  },
   "import-untidy": {
     group: "Old app's medicines",
     label: "Bring in untidy medicines",

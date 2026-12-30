@@ -37,6 +37,7 @@ async function open(
   const Screen = subscriptionScreens({
     product: example,
     useNeedsNoPaywall: () => needsNoPaywall,
+    ProScene: () => null,
     usePaywall: () => ({
       purchases,
       variables: {},

@@ -152,6 +152,7 @@ describe("SUB-5: coming back from the old app", () => {
     });
     await expect.element(page.getByText("Under the import: /import")).toBeVisible();
     await page.getByRole("button", { name: "Not now", exact: true }).click();
+    await page.getByRole("button", { name: "I didn't have Pro", exact: true }).click();
     await expect.element(page.getByText("Under the import: /import")).not.toBeInTheDocument();
     expect((await client.subscription()).active).toBe(false);
     await expect.element(page.getByText("Under the import: /subscribe")).toBeVisible();

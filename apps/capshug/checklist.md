@@ -100,7 +100,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### SUB-5 Recognize linked purchases without claiming store receipts
 
-- Does: After email verification, the account's active entitlement opens Today after any import offer. Settings shows lifetime access only for active access with no expiry. An unlinked purchase requires Restore purchases on the paywall. Settings → Subscribe or restore purchases opens it even with basic tracking.
+- Does: After email verification, the account's active entitlement opens Today after any import offer. Settings shows lifetime access only for active access with no expiry. An unlinked purchase requires Restore purchases, on the paywall or right after the import offer. Settings → Subscribe or restore purchases opens it even with basic tracking.
 - Surfaces: ios, server
 - Check: server: a RevenueCat stub returning a lifetime entitlement → active with no expiry.
   - mobile: on the same phone, switch from paid A to inactive B and back, with old medicines and on a clean device. Signing in, importing, skipping, retrying and reopening never claim a store purchase. Basic tracking follows SUB-1.
@@ -108,7 +108,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### SUB-6 Restore purchases
 
-- Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription or the restore fails, the server is asked before anything is said, so a subscription bought elsewhere opens Today (SUB-7). If the server sees none either, the paywall says "Capshug doesn't see a subscription on this account yet." or that the restore failed, with Try again, and nothing counts as restored; on the first run's paywall, the first run goes on.
+- Does: Brings back a purchase made on another device or before reinstalling. When the store holds no subscription or the restore fails, the server is asked before anything is said, so a subscription bought elsewhere opens Today (SUB-7). If the server sees none either, the paywall says "Capshug doesn't see a subscription on this account yet." or that the restore failed, with Try again, and nothing counts as restored; on the first run's paywall, the first run goes on. The first time someone without a plan leaves the import offer, imported or not, one screen asks "Did you already have Pro?", with Restore purchases and "I didn't have Pro"; reminders are set up after it.
 - Surfaces: ios
 - Check: phone: Restore with the local adapter holding a purchase → Today opens; with none → the message, no `purchases_restored`, and on the first run's paywall no `onboarding_completed`; a restore the store fails while the server sees no subscription → "Capshug couldn't restore your purchases. Try again." with Try again under it.
 
