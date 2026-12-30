@@ -19,13 +19,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  apps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.list.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - id: list
+        run: node tooling/verify/development-apk.ts list >> "$GITHUB_OUTPUT"
+
   apk:
+    needs: apps
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        app: [tastik, capshug]
+        app: ${{ fromJSON(needs.apps.outputs.apps) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,7 +90,7 @@ jobs:
         run: |
           shopt -s nullglob
           for apk in *.apk; do
-            [[ "$apk" =~ ^(tastik|capshug)-x86_64-[a-f0-9]{40}\.apk$ ]] || exit 1
+            [[ "$apk" =~ ^[a-z]+-x86_64-[a-f0-9]{40}\.apk$ ]] || exit 1
             sha256sum "$apk" > "$apk.sha256"
             gh release upload android-development "$apk" "$apk.sha256" --clobber
           done

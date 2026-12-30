@@ -1,14 +1,21 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
+import { createReadStream, globSync } from "node:fs";
 import { constants, copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { products } from "../release/products.ts";
+import { join, sep } from "node:path";
 import { nativeFingerprint } from "./android.ts";
 
 const repository = "FabioFiorita/quintal";
 const tag = "android-development";
+const apps = join(import.meta.dirname, "../../apps");
+
+/** Every product with a phone app. It reads the folders, so a new product's app is built without joining a list. */
+export function phoneApps(folder = apps) {
+  return globSync("*/mobile/app.config.ts", { cwd: folder })
+    .map((path) => path.split(sep)[0]!)
+    .sort();
+}
 
 export function hasBuild(name: string, assets: string[]) {
   return assets.includes(name + ".apk") && assets.includes(name + ".apk.sha256");
@@ -76,14 +83,18 @@ async function download(name: string, destination: string) {
 }
 
 if (import.meta.main) {
-  const [command, name, destination] = process.argv.slice(2);
-  const app = products.find((product) => product === name);
-  if (!app || (command !== "plan" && command !== "download")) {
+  const [command, app, destination] = process.argv.slice(2);
+  const known = phoneApps();
+  if (command === "list") {
+    console.log(`apps=${JSON.stringify(known)}`);
+    process.exit();
+  }
+  if (!app || !known.includes(app) || (command !== "plan" && command !== "download")) {
     throw new Error(
-      `Usage: node tooling/verify/development-apk.ts plan|download ${products.join("|")} [output.apk]`,
+      `Usage: node tooling/verify/development-apk.ts list | plan|download ${known.join("|")} [output.apk]`,
     );
   }
-  const mobile = join(import.meta.dirname, "../../apps", app, "mobile");
+  const mobile = join(apps, app, "mobile");
   const fingerprint = nativeFingerprint(mobile);
   if (!/^[a-f0-9]{40}$/.test(fingerprint)) throw new Error("Invalid Expo native fingerprint.");
   const build = `${app}-x86_64-${fingerprint}`;
