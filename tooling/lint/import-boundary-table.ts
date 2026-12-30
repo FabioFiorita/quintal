@@ -520,7 +520,7 @@ export const importBoundaries: readonly Boundary[] = [
     modules: /^react-native$/,
     names: ["Modal", "ActionSheetIOS"],
     message:
-      "Show it in Sheet, Menu or SelectField from @quintal/ui/mobile, which use the iPhone's own sheets and menus and ours on Android.",
+      "Show it in Sheet or Menu from @quintal/ui/mobile, which use the iPhone's own sheets and menus and ours on Android.",
   },
   {
     files: "**/*",
