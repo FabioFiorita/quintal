@@ -9,6 +9,7 @@ const today = "2026-12-04";
 function read(overrides: Partial<MedicineDraft> = {}): MedicineDraft {
   return {
     ...losartana(),
+    times: ["08:00", "20:00"],
     form: "pill",
     unit: "count",
     repeats: null,

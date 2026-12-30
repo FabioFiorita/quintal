@@ -41,9 +41,18 @@ const medicineReadSchema = z.object({
     .nullable()
     .describe("How many units one dose takes, such as 1 tablet or 10 mL. Null if not given."),
   times: z
-    .array(z.string())
+    .array(
+      z.object({
+        written: z
+          .string()
+          .describe(
+            'The words that state the hour, copied, such as "às 8h", "10pm" or "meio-dia".',
+          ),
+        time: z.string().describe("That hour as HH:MM on a 24-hour clock."),
+      }),
+    )
     .describe(
-      'The hours written for the doses, as HH:MM on a 24-hour clock. Empty when no hour is written, as in "pela manhã" or "after breakfast".',
+      'The hours stated for the doses. Empty when no hour is stated, as in "pela manhã" or "after breakfast".',
     ),
   asNeeded: z
     .boolean()
@@ -271,9 +280,14 @@ function wholeUpTo(value: number | null, max: number) {
   return value !== null && Number.isInteger(value) && value >= 1 && value <= max ? value : null;
 }
 
-function clockTime(value: string) {
-  const match = /^(\d{1,2})[:h](\d{2})$/i.exec(value.trim());
-  if (!match) return null;
+const statesAnHour =
+  /\d|meio[- ]dia|meia[- ]noite|noon|midnight|\b(?:uma|duas|tr[êe]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i;
+
+const howOften = /\d+\s*(?:\/|em)\s*\d+|\b(?:cada|every)\s+\S+/gi;
+
+function clockTime({ written, time }: MedicineRead["times"][number]) {
+  const match = /^(\d{1,2})[:h](\d{2})$/i.exec(time.trim());
+  if (!match || !statesAnHour.test(written.replace(howOften, ""))) return null;
   const hours = Number(match[1]);
   return hours < 24 && Number(match[2]) < 60
     ? `${String(hours).padStart(2, "0")}:${match[2]}`
@@ -334,8 +348,10 @@ const readAnything = (draft: MedicineDraft) =>
 
 export function draftsFromReading(reading: MedicineReading | MessageReading, soFar = 0) {
   const known = (number: number) => wholeUpTo(number, soFar) !== null;
+  const cutShort = ({ strength }: MedicineRead) =>
+    !("removed" in reading) && /^\d+$/.test(strength?.trim() ?? "");
   const drafts = reading.medicines
-    .map(draftOf)
+    .map((read) => draftOf(cutShort(read) ? { ...read, strength: null } : read))
     .map((draft) =>
       draft.changes !== null && known(draft.changes) ? draft : { ...draft, changes: null },
     )

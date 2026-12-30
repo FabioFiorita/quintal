@@ -2,14 +2,17 @@ import type { MedicineReading, MessageReading } from "./schemas.ts";
 
 export type MedicineRead = MedicineReading["medicines"][number];
 
-export function read(overrides: Partial<MedicineRead> = {}): MedicineRead {
+export function read({
+  times = ["08:00", "20:00"],
+  ...overrides
+}: Partial<Omit<MedicineRead, "times">> & { times?: readonly string[] } = {}): MedicineRead {
   return {
     name: "Losartana",
     strength: "50 mg",
     form: "pill",
     unit: "count",
     amount: 1,
-    times: ["08:00", "20:00"],
+    times: times.map((time) => ({ written: time, time })),
     asNeeded: false,
     repeats: null,
     everyHours: null,

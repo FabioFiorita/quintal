@@ -8,6 +8,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@quintal/ai": "workspace:*",
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "agent-browser": "catalog:",

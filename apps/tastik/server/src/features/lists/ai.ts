@@ -74,7 +74,7 @@ Answer only with the items where title or tag isn't null, by their number. Leave
 Examples, for a list with the tags ["Calls", "Casa", "Compras"]:
 1. "call Maria about the vet, she's at the new clinic on Main Street" → title "call Maria", tag "Calls"
 2. "trocar a lâmpada do corredor, é de rosca fina e fica na gaveta da cozinha" → title "trocar a lâmpada do corredor", tag "Casa"
-3. "Arroz integral" → title null, tag "Compras"
+3. "Arroz" → title null, tag "Compras"
 4. [tagged] "book the hotel near the station, ask for a quiet room" → title "book the hotel near the station", tag null
 5. "for the trip on Friday we still need a phone charger" → title "phone charger", tag null
 6. "Passport" → left out`,
@@ -119,6 +119,7 @@ export function listChatRequest({
 The list:
 - Answer with the whole list as it should be now: a short name, the kind that fits it best, the icon that fits it best, and every item.
 - For a new list, start with ${limits.describedItems.min} to ${limits.describedItems.max} items the person would really want. When they name the items themselves, use exactly those, and set a count or an amount only where they gave one: "eggs and 2 coffees" is Eggs with count null and Coffees with count 2.
+- Never estimate a price: leave amount null unless the person gave it.
 - When there is a list so far, keep its name, kind, icon, items, values and order, and change only what the message asks for or clearly implies. "Three days" may raise how many shirts to pack; it doesn't start the list over.
 - When they already have or did something, take it off the list, or set its stage to done in a kanban list. Never add it.
 - Write each item's name the way the person would, in their language, starting with a capital letter. Never add dates.

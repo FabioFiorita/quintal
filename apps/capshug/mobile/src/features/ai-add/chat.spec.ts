@@ -27,6 +27,7 @@ function reading() {
 function draft(overrides: Partial<MedicineDraft> = {}): MedicineDraft {
   return {
     ...losartana(),
+    times: ["08:00", "20:00"],
     form: "pill",
     unit: "count",
     repeats: null,
