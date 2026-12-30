@@ -1,5 +1,13 @@
 export { appVersionGate, useUpdateRequired, type AppVersionGate } from "./app-version.ts";
 export {
+  changeOptions,
+  inNoLine,
+  refreshesNothing,
+  sendChange,
+  useChange,
+  type Change,
+} from "./change.ts";
+export {
   changeCachedQuery,
   changesSending,
   refreshAfterLastChange,

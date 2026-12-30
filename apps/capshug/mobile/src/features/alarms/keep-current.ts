@@ -8,10 +8,10 @@ import {
 import type { DoseVerb, Person } from "@capshug/contracts";
 import { addDays } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
-import { keepCurrent } from "@quintal/api/client";
+import { keepCurrent, sendChange } from "@quintal/api/client";
 import type { AlarmClock, PhoneAlarm } from "@quintal/apple";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
-import { matchQuery, MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { matchQuery, type QueryClient } from "@tanstack/react-query";
 import { localDate } from "../../ui/dates.ts";
 import { oldRemindersKey } from "../reminders/old-reminders.ts";
 import { requiresSubscription } from "@quintal/subscriptions/client";
@@ -125,13 +125,11 @@ export function keepAlarmsCurrent({
     const onAlarm = (await client.listMedicines()).filter(({ alert }) => alert === "alarm");
     for (const { id, version } of onAlarm) {
       try {
-        await new MutationObserver(queryClient, {
-          ...updateMedicineMutationOptions(client),
-          meta: fallback,
-        }).mutate({
-          medicineId: id,
-          changes: { version, alert: "notification" },
-        });
+        await sendChange(
+          queryClient,
+          { ...updateMedicineMutationOptions(client), meta: fallback },
+          { medicineId: id, changes: { version, alert: "notification" } },
+        );
       } catch (error) {
         if (requiresSubscription(error) || error instanceof CapshugOfflineError) return;
         throw error;

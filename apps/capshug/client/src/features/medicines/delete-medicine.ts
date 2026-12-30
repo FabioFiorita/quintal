@@ -1,6 +1,5 @@
 import type { Medicines } from "@capshug/contracts";
-import { changeCachedQuery } from "@quintal/api/client";
-import { mutationOptions } from "@tanstack/react-query";
+import { changeCachedQuery, changeOptions } from "@quintal/api/client";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { doseChange } from "../doses/keys.ts";
@@ -14,7 +13,7 @@ import {
 } from "./keys.ts";
 
 export function deleteMedicineMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
     ...deleteMedicineChange,
     ...reloadsWhenSettled,
     scope: doseChange.scope,

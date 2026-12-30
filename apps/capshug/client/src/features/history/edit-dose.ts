@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { EditDose } from "@capshug/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { doseChange } from "../doses/keys.ts";
@@ -11,7 +11,7 @@ export interface EditDoseVariables {
 }
 
 export function editDoseMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
     ...doseChange,
     mutationKey: [...doseChange.mutationKey, "edit"],
     ...reloadsWhenSettled,

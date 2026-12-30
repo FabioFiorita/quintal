@@ -1,5 +1,4 @@
-import { mutationOptions } from "@tanstack/react-query";
-import { changeCachedQuery, settleCachedQuery } from "@quintal/api/client";
+import { changeCachedQuery, settleCachedQuery, changeOptions } from "@quintal/api/client";
 import type { ListDetail, UpdateListPreferences } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -11,7 +10,7 @@ export interface UpdateListPreferencesVariables {
 }
 
 function updateListPreferencesMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...listChange,
     scope: { id: "tastik-list-preferences" },
     mutationFn: ({ listId, changes }: UpdateListPreferencesVariables) =>

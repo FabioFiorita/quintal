@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import { removesItsRow } from "../lists/change-failure.ts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { keepCachedPeople, restoreCachedPeople, sharingChange } from "./keys.ts";
@@ -10,7 +10,7 @@ export interface CancelInvitationVariables {
 }
 
 export function cancelInvitationMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...sharingChange,
     ...removesItsRow,
     mutationFn: ({ listId, invitationId }: CancelInvitationVariables) =>

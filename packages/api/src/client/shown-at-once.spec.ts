@@ -1,3 +1,4 @@
+import { inNoLine } from "./change.ts";
 import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { removesRows, savesPreferences } from "./shown-at-once.ts";
@@ -31,7 +32,7 @@ test("a row leaves at once, comes back when the change fails, and the rows reloa
   const { send: signOut, waiting } = answers<void>();
   const options = removesRows({
     key,
-    change: { mutationKey: ["product", "devices-change"] },
+    change: { mutationKey: ["product", "devices-change"], ...inNoLine },
     send: signOut,
     stays: ({ id }: { id: string }, removed: string) => id !== removed,
   });

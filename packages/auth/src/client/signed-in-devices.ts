@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { removesRows } from "@quintal/api/client";
+import { removesRows, inNoLine } from "@quintal/api/client";
 import type { SignedInDevice, SignOutDevice } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 
@@ -24,7 +24,7 @@ function endsDevices<Variables = void>(
 ) {
   return removesRows({
     key: signedInDevicesKey(prefix),
-    change: { mutationKey: [prefix, "signed-in-devices-change"] },
+    change: { mutationKey: [prefix, "signed-in-devices-change"], ...inNoLine },
     send,
     stays,
   });

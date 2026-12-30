@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { DoseVersions } from "@capshug/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug, CapshugApiError } from "../../product.ts";
 import { undoDosesChange } from "./keys.ts";
@@ -11,7 +11,7 @@ export interface UndoDosesVariables extends DoseVersions {
 }
 
 export function undoDosesMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
     ...undoDosesChange,
     ...undoneWhenItFails,
     mutationFn: async ({ doses }: UndoDosesVariables, { client: queryClient }) => {

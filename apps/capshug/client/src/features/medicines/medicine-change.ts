@@ -1,7 +1,6 @@
 import { doseChange } from "../doses/keys.ts";
 import type { Medicine } from "@capshug/contracts";
-import { startCachedChange } from "@quintal/api/client";
-import { mutationOptions } from "@tanstack/react-query";
+import { startCachedChange, changeOptions } from "@quintal/api/client";
 import {
   changeCachedMedicine,
   medicineChange,
@@ -20,7 +19,7 @@ export function medicineChangeOptions<Variables>(
   foresee?: (variables: Variables) => ForeseenChange,
   change: { readonly mutationKey: readonly unknown[] } = medicineChange,
 ) {
-  return mutationOptions({
+  return changeOptions({
     mutationKey: change.mutationKey,
     scope: doseChange.scope,
     ...reloadsWhenSettled,

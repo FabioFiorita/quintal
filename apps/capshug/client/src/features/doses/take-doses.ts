@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { DoseVersions } from "@capshug/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { takeDosesChange } from "./keys.ts";
@@ -10,7 +10,7 @@ export interface TakeDosesVariables extends DoseVersions {
 }
 
 export function takeDosesMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
     ...takeDosesChange,
     ...undoneWhenItFails,
     mutationFn: (input: TakeDosesVariables) => client.takeDoses(input),

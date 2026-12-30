@@ -1,10 +1,5 @@
-import { forgetAccountChanges } from "@quintal/api/client";
-import {
-  mutationOptions,
-  queryOptions,
-  type QueryClient,
-  type QueryFilters,
-} from "@tanstack/react-query";
+import { forgetAccountChanges, changeOptions, inNoLine } from "@quintal/api/client";
+import { queryOptions, type QueryClient, type QueryFilters } from "@tanstack/react-query";
 import type { Session, SignInResult } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 
@@ -34,7 +29,8 @@ export function signInWith<Input, Result extends SignInResult>(
   prefix: string,
   mutationFn: (input: Input) => Promise<Result>,
 ) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn,
     onSuccess: async (result, _input, _result, { client: queryClient }) => {
       if ("account" in result) startSession(queryClient, prefix, result);

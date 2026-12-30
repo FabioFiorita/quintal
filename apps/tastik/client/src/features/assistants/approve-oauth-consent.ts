@@ -1,4 +1,4 @@
-import { mutationOptions } from "@tanstack/react-query";
+import { changeOptions, inNoLine } from "@quintal/api/client";
 import type { AssistantScope, OAuthAuthorizeRequest } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -10,7 +10,8 @@ export interface ApproveOAuthConsentVariables {
 }
 
 function approveOAuthConsentMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn: ({ request, scope }: ApproveOAuthConsentVariables) =>
       client.approveOAuthConsent(request, scope),
     onSuccess: (_decision, _variables, _result, { client: queryClient }) =>

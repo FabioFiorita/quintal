@@ -1,12 +1,13 @@
+import { changeOptions, inNoLine } from "@quintal/api/client";
 import { v4ActiveListsKey } from "./active-lists.ts";
 import type { V4ImportPayload } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { refreshLists } from "../lists/keys.ts";
 import { v4ImportKey } from "./v4-import-receipt.ts";
 
 export function importV4DataMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn: (input: V4ImportPayload) => client.importV4Data(input),
     onSuccess: async (_result, _input, _context, { client: queryClient }) => {
       await Promise.all([

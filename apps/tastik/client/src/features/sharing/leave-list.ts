@@ -1,4 +1,4 @@
-import { mutationOptions } from "@tanstack/react-query";
+import { changeOptions } from "@quintal/api/client";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
@@ -6,7 +6,7 @@ import { hideCachedList, listKey, restoreHiddenList } from "../lists/keys.ts";
 import { sharingChange } from "./keys.ts";
 
 export function leaveListMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...sharingChange,
     ...removesItsRow,
     mutationFn: (listId: string) => client.leaveList(listId),

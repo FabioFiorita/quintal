@@ -3,6 +3,7 @@ import {
   refreshAfterLastChange,
   restoreCachedQuery,
   type CachedChange,
+  inNoLine,
 } from "@quintal/api/client";
 import type { Invitation, ListDetail, Member } from "@tastik/contracts";
 import type { QueryClient } from "@tanstack/react-query";
@@ -31,6 +32,7 @@ const mutationKey = ["tastik", "sharing-change"] as const;
 
 export const sharingChange = {
   mutationKey,
+  ...inNoLine,
   onSettled: (
     _data: unknown,
     _error: unknown,

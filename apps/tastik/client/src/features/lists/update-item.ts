@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { Item, UpdateItem } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
@@ -18,7 +18,7 @@ export interface UpdateItemVariables {
 }
 
 export function updateItemMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...updateItemChange,
     mutationFn: ({ listId, itemId, changes }: UpdateItemVariables) =>
       client.updateItem(listId, itemId, changes),

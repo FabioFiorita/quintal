@@ -1,4 +1,5 @@
-import { MutationObserver, mutationOptions, useQueryClient } from "@tanstack/react-query";
+import { changeOptions } from "@quintal/api/client";
+import { MutationObserver, useQueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
 import { v4ActiveListsKey } from "../imports/active-lists.ts";
@@ -14,7 +15,7 @@ import {
 } from "./keys.ts";
 
 export function deleteListMutationOptions(client: TastikClient, onHidden?: () => void) {
-  return mutationOptions({
+  return changeOptions({
     ...listChange,
     ...removesItsRow,
     mutationFn: (listId: string) => client.deleteList(listId),

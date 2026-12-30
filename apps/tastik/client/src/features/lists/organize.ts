@@ -1,5 +1,6 @@
+import { useChange } from "@quintal/api/client";
 import type { AiPermission } from "@quintal/ai/client";
-import { useMutation, useMutationState } from "@tanstack/react-query";
+import { useMutationState } from "@tanstack/react-query";
 import {
   editsNotSaved,
   isDone,
@@ -72,14 +73,14 @@ export function useOrganizing(detail: ListDetail, itemId?: string) {
   const client = useTastikClient();
   const [run] = useState(() => organizeRun(detail, itemId));
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
-  const reading = useMutation({
+  const reading = useChange({
     ...aiReading.organize,
     mutationFn: (permission: AiPermission) =>
       client.organizeItems(detail.id, chosenItems(), permission),
     retry: false,
     networkMode: "always",
   });
-  const accepting = useMutation({ ...bulkItemsMutationOptions(client), ...organizedChange });
+  const accepting = useChange({ ...bulkItemsMutationOptions(client), ...organizedChange });
   const changes = reading.data?.changes ?? [];
   const unread = reading.data?.unread ?? 0;
   const accepted = changes.filter(({ edit }) => !left.has(edit.id));
@@ -153,7 +154,7 @@ export function useLastOrganized(listId: string) {
 
 export function useUndoOrganized(listId: string) {
   const client = useTastikClient();
-  const undoing = useMutation({ ...bulkItemsMutationOptions(client), ...showsItsOwnFailure });
+  const undoing = useChange({ ...bulkItemsMutationOptions(client), ...showsItsOwnFailure });
   async function undo(saved: OrganizedChange[]) {
     const edits = undoingEdits(saved);
     const detail = await undoing.mutateAsync({ listId, change: { action: "edit", edits } });

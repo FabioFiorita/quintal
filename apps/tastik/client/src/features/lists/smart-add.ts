@@ -1,6 +1,10 @@
 import type { AiPermission } from "@quintal/ai/client";
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, useMutation } from "@tanstack/react-query";
+import {
+  settleCachedQuery,
+  startCachedChange,
+  changeOptions,
+  useChange,
+} from "@quintal/api/client";
 import type { ListDetail, SmartAdd } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
@@ -16,7 +20,7 @@ export interface SmartAddVariables extends AllowedNote {
 }
 
 export function smartAddMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...smartAddChange,
     mutationFn: ({ listId, note, tagId, permission }: SmartAddVariables) =>
       client.smartAddItems(listId, { note, tagId }, permission),
@@ -41,7 +45,7 @@ export const useSmartAddItems = tastik.change(smartAddMutationOptions);
 
 export function usePreviewItems(listId: string) {
   const client = useTastikClient();
-  return useMutation({
+  return useChange({
     ...aiReading.previewItems,
     mutationFn: ({ note, tagId, permission }: AllowedNote) =>
       client.previewItems(listId, { note, tagId }, permission),
