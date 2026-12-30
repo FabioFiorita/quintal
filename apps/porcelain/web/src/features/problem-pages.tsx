@@ -1,26 +1,27 @@
-import { Link, type ErrorComponentProps } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { Lonely } from "./pairing/lonely.tsx";
+import { Frame } from "./frame.tsx";
 
-export function ErrorPage({ reset }: ErrorComponentProps) {
+export function ErrorPage() {
   const { t } = useLanguage();
+  const router = useRouter();
   return (
-    <Lonely title={t("error.title")} body={t("error.body")}>
-      <Button variant="default" onClick={reset}>
+    <Frame title={t("error.title")} body={t("error.body")}>
+      <Button variant="default" className="self-start" onClick={() => void router.invalidate()}>
         {t("app.retry")}
       </Button>
-    </Lonely>
+    </Frame>
   );
 }
 
 export function NotFoundPage() {
   const { t } = useLanguage();
   return (
-    <Lonely title={t("lost.title")} body={t("lost.body")}>
-      <Button variant="default" render={<Link to="/" />}>
+    <Frame title={t("lost.title")} body={t("lost.body")}>
+      <Button variant="default" className="self-start" render={<Link to="/" />}>
         {t("lost.back")}
       </Button>
-    </Lonely>
+    </Frame>
   );
 }

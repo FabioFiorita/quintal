@@ -7,5 +7,4 @@ export const reviewSettings = sqliteTable("review_settings", {
     .references(() => user.id, { onDelete: "cascade" }),
   archiveAfterDays: integer("archive_after_days"),
   deleteAfterDays: integer("delete_after_days"),
-  archiveMerged: integer("archive_merged", { mode: "boolean" }).notNull(),
 });

@@ -6,7 +6,6 @@ import { reviewSettings } from "./tables.ts";
 const untilChosen: ReviewSettings = {
   archiveAfterDays: 7,
   deleteAfterDays: null,
-  archiveMerged: true,
 };
 
 export type SettingsService = ReturnType<typeof settingsService>;
@@ -19,7 +18,6 @@ export function settingsService(binding: AnyD1Database) {
         .select({
           archiveAfterDays: reviewSettings.archiveAfterDays,
           deleteAfterDays: reviewSettings.deleteAfterDays,
-          archiveMerged: reviewSettings.archiveMerged,
         })
         .from(reviewSettings)
         .where(eq(reviewSettings.accountId, accountId));

@@ -8,9 +8,8 @@ import {
   topicSchema,
   treeSchema,
 } from "@porcelain/contracts";
-import { expect, test, vi } from "vitest";
+import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
-import { keepShown } from "../../media/keep.ts";
 
 const chapter = { title: "Lower the retry limit", core: ["src/retry.ts"], evidence: ["clip"] };
 
@@ -54,7 +53,6 @@ async function handedOver() {
   const marks = files.map(({ path, fingerprint }) => ({ path, fingerprint }));
   await change("PUT", "/changes/reviewed", { scope: "topic", reviewed: true, files: marks });
 
-  const text = async (path: string) => (await daemon.call("GET", `/topics/${id}${path}`)).text();
   const everything = async () => {
     const { claims, evidence, explainers } = topicDetailSchema.parse(await read(""));
     return {
@@ -63,10 +61,6 @@ async function handedOver() {
       file: fileSchema.parse(await read("/file?path=src/retry.ts")),
       tree: treeSchema.parse(await read("/tree")),
       shown: { claims, evidence, explainers },
-      video: await text("/evidence/clip/media/after"),
-      poster: await text("/evidence/clip/media/after/poster"),
-      page: await text("/explainer/explainer/index.html"),
-      style: await text("/explainer/explainer/css/style.css"),
     };
   };
   const cleanUp = () => {
@@ -96,7 +90,7 @@ async function handedOver() {
 }
 
 test.for(["merge", "squash"] as const)(
-  "a review merged with a %s opens complete once its branch, folder and media are gone",
+  "a review merged with a %s opens complete once its branch and folder are gone",
   async (way) => {
     const review = await handedOver();
     const before = await review.everything();
@@ -104,10 +98,6 @@ test.for(["merge", "squash"] as const)(
     expect(before.changes.files.every(({ reviewed }) => reviewed)).toBe(true);
     expect(before.changes.related).toMatchObject({ current: true, groups: [chapter] });
     expect(before.shown.claims).toMatchObject([{ decision: { note: "Good", outdated: false } }]);
-    expect([before.video, before.page]).toEqual([
-      "a video",
-      expect.stringContaining("<h1>Retries</h1>"),
-    ]);
     review[way]();
     review.cleanUp();
     expect(await review.everything()).toEqual(before);
@@ -134,34 +124,6 @@ test.for(["merge", "squash"] as const)(
     expect(files.map(({ path }) => path)).toEqual(["src/next.ts"]);
   },
 );
-
-test("a review merged before Porcelain kept anything gets its code and media back", async () => {
-  const review = await handedOver();
-  const before = await review.everything();
-  const { store, context, id } = review;
-  review.merge();
-  store.ranges.remove(id, "range");
-  const clip = store.evidence.find(id, "clip")!;
-  const media = { path: review.at("worktree/proof/clip.mp4"), posterPath: review.at("gone.png") };
-  store.evidence.save(id, "clip", clip.sortOrder, { ...clip, after: media });
-  const page = store.explainers.find(id, "explainer")!;
-  const assetDir = review.at("worktree/proof/page");
-  store.explainers.save(id, "explainer", 0, { ...page, assetDir });
-  const missing = vi.spyOn(console, "error").mockImplementation(() => {});
-
-  await keepShown(context, id);
-  expect(missing).toHaveBeenCalledOnce();
-  const { changes } = await review.everything();
-  review.cleanUp();
-  const after = await review.everything();
-  expect(changes).toEqual(before.changes);
-  expect(after).toMatchObject({
-    changes,
-    video: before.video,
-    page: before.page,
-    style: before.style,
-  });
-});
 
 test("a stacked review keeps its own files when the branch under it is merged and deleted", async () => {
   const review = await handedOver();

@@ -40,14 +40,28 @@ export const fileNameSchema = z
   .max(700)
   .describe("Its place in the review, such as a page's folder and the file in it.");
 
-export const removeFilesSchema = z.object({ names: z.array(fileNameSchema).min(1).max(1000) });
+export const removeFilesSchema = z.object({
+  names: z
+    .array(fileNameSchema)
+    .min(1)
+    .max(1000)
+    .describe("One that ends with a slash is a folder, and goes with everything in it."),
+});
 
-const daysSchema = z.int().min(1).max(365).nullable().describe("Null for never.");
+export const passedOnSchema = z.object({
+  status: z.int().min(200).max(599),
+  body: z.unknown(),
+});
+
+const daysSchema = z.int().min(0).max(365).nullable();
 
 export const reviewSettingsSchema = z.object({
-  archiveAfterDays: daysSchema.describe("Days without a change before a review is archived."),
-  deleteAfterDays: daysSchema.describe("Days in the archive before a review is deleted."),
-  archiveMerged: z.boolean().describe("Archive a review once its change is merged."),
+  archiveAfterDays: daysSchema.describe(
+    "Days without a change before a merged review is archived. Null for never.",
+  ),
+  deleteAfterDays: daysSchema.describe(
+    "Days in the archive before a merged review is deleted. Null for never.",
+  ),
 });
 
 export const newsSchema = z.object({

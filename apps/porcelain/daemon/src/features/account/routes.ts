@@ -1,6 +1,5 @@
 import { createRoute } from "@hono/zod-openapi";
 import { accountLinkSchema } from "@porcelain/contracts";
-import { requireToken } from "../../access/guard.ts";
 import { answer, daemonRoutes, errors } from "../../routes.ts";
 
 const path = "/account";
@@ -30,10 +29,7 @@ const unlink = createRoute({
   },
 });
 
-const routes = daemonRoutes();
-routes.use(path, requireToken);
-
-export const accountRoutes = routes
+export const accountRoutes = daemonRoutes()
   .openapi(read, async (context) => context.json(await context.env.account.state(), 200))
   .openapi(link, async (context) => context.json(await context.env.account.link(), 200))
   .openapi(unlink, async (context) => {

@@ -3,20 +3,16 @@ import { errorAnswers, guardedRoutes, validatedRoutes } from "@quintal/api/serve
 import type { AccountAppDependencies } from "@quintal/server";
 import { defineMiddleware } from "hono/handler";
 import { CloudError } from "../../../errors.ts";
-import type { ClipService } from "../../clips/store.ts";
 import type { ComputerService } from "../../computers/store.ts";
 import type { LinkService } from "../../links/store.ts";
 import type { ReviewService } from "../../reviews/store.ts";
 import type { SettingsService } from "../../settings/store.ts";
-import type { VisitService } from "../../visits/store.ts";
 import type { ServerKeys } from "../../../keys.ts";
 import { hashOf } from "../../../secrets.ts";
 
 export interface CloudDependencies extends AccountAppDependencies {
   computers: ComputerService;
   links: LinkService;
-  visits: VisitService;
-  clips: ClipService;
   reviews: ReviewService;
   settings: SettingsService;
   keys: ServerKeys;

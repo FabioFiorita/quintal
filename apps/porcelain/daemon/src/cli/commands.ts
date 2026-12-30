@@ -30,7 +30,7 @@ import {
 import qrcode from "qrcode";
 import { z } from "zod";
 import { agentNamed, callingAgent } from "./calling-agent.ts";
-import { cliCommand, connectUrl, openDataDir, SetupError } from "../config.ts";
+import { cliCommand, openDataDir, SetupError } from "../config.ts";
 import { pause } from "../scheduler.ts";
 import { startDaemon } from "../start.ts";
 import { connect } from "./client.ts";
@@ -345,21 +345,6 @@ async function withdrawQuestion(args: readonly string[]) {
   return { withdrawn: question };
 }
 
-function showToken() {
-  const { url, token } = connect();
-  return { token, url, connectUrl: connectUrl(url, token) };
-}
-
-async function showCode() {
-  const { url, token } = connect();
-  const code = await qrcode.toString(connectUrl(url, token), { type: "terminal", small: true });
-  const { hostname } = new URL(url);
-  const reach = ["127.0.0.1", "localhost"].includes(hostname)
-    ? "Only this machine can open this address. To use another device, run the link command and sign in there."
-    : "Scan it in Porcelain on a phone or tablet that can reach this address.";
-  return `${code}\n${url}\n${reach}`;
-}
-
 const everyTwoSeconds = 2000;
 
 async function linkComputer() {
@@ -374,7 +359,7 @@ async function linkComputer() {
   for (;;) {
     const link = await daemon.call(accountLinkSchema, "GET", "/account");
     if (link.status === "linked") {
-      return `Linked to ${link.email}. If that isn't your account, run the unlink command now.\nSign in at ${link.openAt} on any device to open this computer.`;
+      return `Linked to ${link.email}. If that isn't your account, run the unlink command now.\nSign in at ${link.openAt} on any device to read its reviews.`;
     }
     if (link.status === "off") throw new SetupError("Nobody approved it in time. Run it again.");
     await pause(everyTwoSeconds);
@@ -383,7 +368,7 @@ async function linkComputer() {
 
 async function unlinkComputer() {
   await connect().call(z.undefined(), "DELETE", "/account");
-  return "Unlinked. Nobody reaches this computer through the account now.";
+  return "Unlinked. Its reviews stay in the account, and nobody reaches this computer now.";
 }
 
 const showLink = () => connect().call(accountLinkSchema, "GET", "/account");
@@ -436,6 +421,4 @@ export const commands: Readonly<Record<string, Command>> = {
   link: { usage: "", run: linkComputer },
   unlink: { usage: "", run: unlinkComputer },
   account: { usage: "", run: showLink },
-  phone: { usage: "", run: showCode },
-  token: { usage: "", run: showToken },
 };

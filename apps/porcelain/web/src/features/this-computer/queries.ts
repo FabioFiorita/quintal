@@ -1,15 +1,7 @@
 import type { DesktopBridge, LocalDaemonMode } from "@porcelain/contracts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-const connectionKey = ["desktop", "connection"];
 const daemonKey = ["desktop", "daemon"];
-
-export const useDesktopConnection = (desktop: DesktopBridge | undefined) =>
-  useQuery({
-    queryKey: connectionKey,
-    queryFn: () => desktop?.connection() ?? null,
-    enabled: desktop !== undefined,
-  }).data;
 
 export const useLocalDaemon = (desktop: DesktopBridge) =>
   useQuery({
@@ -21,11 +13,10 @@ export const useLocalDaemon = (desktop: DesktopBridge) =>
 export function useRunLocalDaemon(desktop: DesktopBridge) {
   const queries = useQueryClient();
   return useMutation({
-    mutationFn: async (mode: LocalDaemonMode) => {
-      const { using } = await desktop.connection();
-      await desktop.runLocalDaemon(mode);
-      if (using !== (await desktop.connection()).using) window.location.reload();
-    },
+    mutationFn: (mode: LocalDaemonMode) => desktop.runLocalDaemon(mode),
     onSettled: () => queries.invalidateQueries({ queryKey: daemonKey }),
   });
 }
+
+export const useLinkThisComputer = (desktop: DesktopBridge) =>
+  useMutation({ mutationFn: () => desktop.linkComputer() });

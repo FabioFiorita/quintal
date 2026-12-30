@@ -27,7 +27,6 @@ export const decisionChoices = ["approve", "reject", "comment"] as const;
 export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const changeSides = ["before", "after"] as const;
 export type ChangeSide = (typeof changeSides)[number];
-export const clipTypes = ["video/mp4", "video/quicktime", "video/webm"] as const;
 export const readMoments = ["mark", "comment"] as const;
 export const commentWriters = ["person", "agent"] as const;
 export const fileStatuses = ["added", "modified", "deleted", "renamed", "untracked"] as const;
@@ -63,6 +62,8 @@ export const daemonErrorCodes = [
   "already_linked",
   "no_cloudflared",
   "account_unreachable",
+  "not_linked",
+  "storage_full",
 ] as const;
 
 export const cloudErrorCodes = [
@@ -78,9 +79,6 @@ export const cloudErrorCodes = [
   "file_too_large",
   "storage_full",
 ] as const;
-
-export const machineChoices = ["account", "remote", "local"] as const;
-export type MachineChoice = (typeof machineChoices)[number];
 
 export const localDaemonModes = ["off", "open", "always"] as const;
 export type LocalDaemonMode = (typeof localDaemonModes)[number];

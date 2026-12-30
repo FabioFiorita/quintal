@@ -11,7 +11,8 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
 } from "@/ui/context-menu.tsx";
-import { ArchiveIcon, ArchiveRestoreIcon, PlusIcon, TagIcon } from "@/ui/icons.ts";
+import { ArchiveIcon, ArchiveRestoreIcon, PlusIcon, TagIcon, TrashIcon } from "@/ui/icons.ts";
+import { DeleteDialog } from "./delete-dialog.tsx";
 import { LabelDialog } from "./label-dialog.tsx";
 
 export function ReviewMenu({
@@ -25,6 +26,7 @@ export function ReviewMenu({
 }) {
   const { t } = useLanguage();
   const [naming, setNaming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { labels } = topic;
   const known = labelsIn(useTopics().data ?? []);
   const archived = isArchived(topic);
@@ -65,12 +67,19 @@ export function ReviewMenu({
           <Icon aria-hidden="true" />
           {t(archived ? "archive.bringBack" : "archive.archive")}
         </ContextMenuItem>
+        {archived ? (
+          <ContextMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+            <TrashIcon aria-hidden="true" />
+            {t("delete.open")}
+          </ContextMenuItem>
+        ) : null}
       </ContextMenuContent>
       <LabelDialog
         open={naming}
         onOpen={setNaming}
         onAdd={(label) => onLabel([...labels, label])}
       />
+      <DeleteDialog topic={topic} open={deleting} onOpen={setDeleting} />
     </>
   );
 }

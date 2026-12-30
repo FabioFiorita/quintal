@@ -3,7 +3,12 @@ import { keySchema, longTextSchema, nameSchema } from "../shared.ts";
 import { evidenceKinds } from "../values.pure.ts";
 
 const evidenceMediaSchema = z.object({
-  path: z.string().min(1).describe("Absolute path of the file on the daemon's machine."),
+  path: z
+    .string()
+    .min(1)
+    .describe(
+      "The file on the computer when it is added, and its name among the review's files after.",
+    ),
   posterPath: z.string().min(1).optional(),
   look: z.string().max(100).optional().describe("Such as phone, desktop or dark."),
   label: z.string().max(200).optional(),

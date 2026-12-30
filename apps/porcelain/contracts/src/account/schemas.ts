@@ -15,6 +15,4 @@ export const accountLinkSchema = z.discriminatedUnion("status", [
   }),
 ]);
 
-export const doorName = "porcelain-door";
-
 export type AccountLink = z.infer<typeof accountLinkSchema>;

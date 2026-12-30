@@ -1,78 +1,70 @@
-import { accountLinkSchema } from "@porcelain/contracts";
-import { localSite, localTunnels } from "../../../tooling/verify/local-sites.ts";
+import { accountLinkSchema, type LinkedComputer } from "@porcelain/contracts";
+import { localSite } from "../../../tooling/verify/local-sites.ts";
+import { password, testPeople } from "./testing-people.ts";
 import { pretendCloudflare, testApp } from "./testing.ts";
 
-export const person = { email: "ana@example.com", password: "correct horse battery" };
+export const person = { email: "ana@example.com", password };
+
+const noPage = async () => new Response(null, { status: 404 });
 
 export async function startAway({
-  folder,
-  pages,
+  pages = noPage,
   port,
-  devicePorts = [],
-}: {
-  folder: string;
-  pages: (request: Request) => Promise<Response>;
-  port?: number;
-  devicePorts?: readonly number[];
-}) {
-  const [site, tunnels] = await Promise.all([localSite(port), localTunnels(folder)]);
+}: { pages?: (request: Request) => Promise<Response>; port?: number } = {}) {
+  const site = await localSite(port);
   const { origin } = site;
   const cloudflare = pretendCloudflare();
-  const server = await testApp(origin, cloudflare.hosting);
-  const seenByDevices = new Map<string, string>();
-  site.answer(async (request) => {
+  const ports = new Map<string, number>();
+  const off = new Set<string>();
+  const isUp = (host: string) => ports.has(host) && !off.has(host);
+  const server = await testApp(origin, cloudflare.hosting, async (asked, init) => {
+    const { host, pathname, search } = new URL(new Request(asked).url);
+    if (!isUp(host)) return new Response("error code: 1033", { status: 530 });
+    return fetch(`http://127.0.0.1:${ports.get(host)}${pathname}${search}`, init);
+  });
+  site.answer((request) => {
     cloudflare.online.clear();
     for (const { tunnelId, host } of cloudflare.tunnels.values()) {
-      if (tunnels.isUp(host)) cloudflare.online.add(tunnelId);
+      if (isUp(host)) cloudflare.online.add(tunnelId);
     }
     const isServer = /^\/(?:api\/|reset-password)/.test(new URL(request.url).pathname);
-    if (!isServer) return pages(request);
-    const answered = await server.fetch(request);
-    if (seenByDevices.size === 0 || !request.url.endsWith("/visits")) return answered;
-    let text = await answered.text();
-    for (const [host, seen] of seenByDevices) text = text.replace(`https://${host}`, seen);
-    return new Response(text, answered);
+    return isServer ? server.fetch(request) : pages(request);
   });
-
-  const post = (path: string, body?: unknown, cookie = "") =>
-    server.fetch(`${origin}/api${path}`, {
-      method: "POST",
-      headers: { origin, "content-type": "application/json", cookie },
-      body: body === undefined ? null : JSON.stringify(body),
-    });
-  const signedUp = await post("/auth/sign-up/email", { ...person, name: "" });
-  const [cookie] = signedUp.headers.getSetCookie().map((written) => written.split(";")[0]);
+  const { signUp } = testPeople(origin, (...asked) => server.fetch(...asked));
+  const ana = await signUp(person.email);
 
   return {
     origin,
-    tunnels: tunnels.tunnels,
-    chromiumArguments: tunnels.chromiumArguments,
+    server,
+    ana,
+    tunnels: {
+      requireInstalled: async () => {},
+      open({ host }: Pick<LinkedComputer, "host">, door: number) {
+        ports.set(host, door);
+        return { stop: () => void ports.delete(host) };
+      },
+    },
+    turn: (way: "on" | "off") => {
+      for (const host of ports.keys()) {
+        if (way === "off") off.add(host);
+        else off.delete(host);
+      }
+    },
     async link({ url, token }: { url: string; token: string }) {
-      const known = new Set(tunnels.hosts());
       const headers = { authorization: `Bearer ${token}` };
-      const ask = async (method: string) =>
-        accountLinkSchema.parse(
-          await (await fetch(`${url}/api/account`, { method, headers })).json(),
-        );
+      const ask = async (method: string) => {
+        const answered = await fetch(`${url}/api/account`, { method, headers });
+        return accountLinkSchema.parse(await answered.json());
+      };
       const asked = await ask("POST");
       if (asked.status !== "waiting") throw new Error(`The link is ${asked.status}.`);
-      await post(`/links/${asked.approveAt.split("/link/")[1]}/approve`, undefined, cookie);
+      await ana("POST", `/links/${asked.approveAt.split("/link/")[1]}/approve`);
       while ((await ask("GET")).status !== "linked") {
         await new Promise((resolve) => setTimeout(resolve, 200));
       }
-      await server.db.prepare("UPDATE computers SET linked_at = '2026-01-05T12:00:00.000Z'").run();
-      const host = tunnels.hosts().find((each) => !known.has(each)) ?? "";
-      const devicePort = devicePorts[seenByDevices.size];
-      if (devicePort) seenByDevices.set(host, await tunnels.forDevice(host, devicePort));
-      return {
-        address: `https://${host}`,
-        turn: (way: "on" | "off") => tunnels.turn(host, way),
-      };
     },
-    endVisits: () => server.db.prepare("DELETE FROM visits").run(),
     async stop() {
       site.stop();
-      tunnels.stop();
       await server.dispose();
     },
   };

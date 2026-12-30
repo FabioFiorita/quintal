@@ -11,7 +11,7 @@ export interface OpenFile {
   readonly path: string;
 }
 
-const route = getRouteApi("/projects/$projectId/samples");
+const route = getRouteApi("/_signedIn/_shell/projects/$projectId/samples");
 
 export function useSamplesPlace() {
   const { projectId } = route.useParams();

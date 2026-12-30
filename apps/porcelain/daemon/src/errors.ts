@@ -21,6 +21,8 @@ const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503
   already_linked: 409,
   no_cloudflared: 409,
   account_unreachable: 503,
+  not_linked: 409,
+  storage_full: 409,
 };
 
 export class DaemonError extends CodedError<DaemonErrorCode> {

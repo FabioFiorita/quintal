@@ -33,7 +33,7 @@ v stop
 The commands work as in the [verify-web skill](../verify-web/SKILL.md), except `download`, which the
 debugging port doesn't support; the desktop tests check that a download saves the same bytes.
 
-- `open /<path>` opens a screen at `<scheme>://app/<path>`; Porcelain's scheme is `porcelain-v2`.
+- `open /<path>` opens a screen of the app.
 - `attempt-outside-navigation` tries to leave the app and open a window, and should print the address it
   stayed on.
 - `deep-link <scheme>://<path>` launches the app a second time with the link, as Linux does. macOS
@@ -48,8 +48,8 @@ them; open one in agent-browser when the flow continues there.
 ## The product's server
 
 Each Tastik run has the real server beside the window, with accounts that exist only on this run and a stand-in for
-Apple's and Google's pages. [Tastik's page](tastik.md) walks a sign-in. Porcelain's needs `start --server`.
-[Porcelain's page](porcelain.md) connects to a made-up machine and says how to check this computer's daemon.
+Apple's and Google's pages. [Tastik's page](tastik.md) walks a sign-in. [Porcelain's
+page](porcelain.md) opens its made-up projects and says how to check this computer's daemon.
 
 ## Packaged builds
 

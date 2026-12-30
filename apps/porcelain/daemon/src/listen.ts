@@ -10,8 +10,8 @@ export async function listen(answer: Answer, hostname: string, port: number) {
   server.on("error", listening.reject);
   return {
     port: await listening.promise,
-    close(then?: () => void) {
-      server.close(then);
+    close() {
+      server.close();
       if ("closeAllConnections" in server) server.closeAllConnections();
     },
   };

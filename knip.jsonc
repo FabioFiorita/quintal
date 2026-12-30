@@ -5,7 +5,7 @@
   "workspaces": {
     ".": {
       // The skills run these by path.
-      "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-world.ts"],
+      "entry": [".agents/skills/*/cli.ts"],
     },
     "tooling": {
       // server.ts spawns run-server.ts by path.
@@ -21,7 +21,6 @@
         "expo",
         "expo-modules-autolinking",
         "expo-updates",
-        "openssl",
         "shadcn",
         "systemd-run",
       ],
@@ -67,7 +66,7 @@
       // The build bundles main.mjs and Porcelain's daemon.mjs, and copies the preload script, by path.
       "entry": ["src/main.mjs", "src/daemon.mjs", "src/preload.cjs"],
       // The build runs both by name, outside the package scripts.
-      "ignoreDependencies": ["@porcelain/web", "@tastik/web", "electron-builder"],
+      "ignoreDependencies": ["@tastik/web", "electron-builder"],
     },
     "packages/*": {
       "includeEntryExports": true,

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { dropConnection, useTestApp } from "../testing.tsx";
 
@@ -8,6 +8,8 @@ const home = () => page.getByRole("link", { name: "Tastik, your lists" });
 
 describe("warming a screen before it opens", () => {
   const { state, open } = useTestApp(1280);
+  const pointAwayFromTheLists = () => heading().hover();
+  afterEach(pointAwayFromTheLists);
   const lists = [
     { name: "Groceries", kind: "simple" as const, items: [{ name: "Milk" }] },
     { name: "Packing", kind: "simple" as const, items: [{ name: "Passport" }] },

@@ -7,35 +7,33 @@ import SamplesRoute from "../../app/projects/[projectId]/samples.tsx";
 import { sampleComments } from "../../kept.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
-const { show } = useTestScreen();
+const { show, open } = useTestScreen();
 const button = (name: string | RegExp) => page.getByRole("button", { name });
 
+const area = "The pages in every app";
+const projectIn = ({ samples }: { samples: () => string }) => ({
+  projectId: samples().split("/")[2] ?? "",
+  area,
+});
+
 test("a comment on a sample counts for every file like it, until it is removed", async () => {
-  const place = { projectId: "teahouse", area: "The refunds" };
-  const { open } = show(<SamplesRoute />, place);
-  await button("2 more files like this").click();
-  await expect.element(page.getByText("Saves without asking")).toBeVisible();
-  await button("Refund step, refund.ts").click();
+  await show(<SamplesRoute />, projectIn);
+  await button("11 more files like this").click();
+  await expect.element(page.getByText(/^Answers with fixed/)).toBeVisible();
+  await button(/^Page, /).click();
   await expect.poll(routerNavigations).toHaveLength(1);
   open(<FileRoute />);
-  await page.getByText(/bank\.send/).click();
+  await page.getByText(/crossings\.find/).click();
   await button("Comment").click();
   await expect.poll(routerNavigations).toHaveLength(2);
   open(<CommentRoute />);
-  await page.getByRole("textbox").fill("Lock the order first.");
+  await page.getByRole("textbox").fill("Name the page first.");
   await button("Add comment").click();
-  await expect.poll(sampleComments.current).toMatchObject([
-    {
-      path: "src/refunds/refund.ts",
-      startLine: 7,
-      endLine: 7,
-      body: "Lock the order first.",
-      alike: ["src/refunds/refund-button.ts", "src/orders.ts"],
-    },
-  ]);
-  show(<SamplesRoute />, place);
-  await expect.element(page.getByText("refund.ts:7, All 3 like it")).toBeVisible();
+  await expect.poll(sampleComments.current).toMatchObject([{ body: "Name the page first." }]);
+  expect(sampleComments.current()?.[0]?.alike).toHaveLength(11);
+  await show(<SamplesRoute />, projectIn);
+  await expect.element(page.getByText(/All 12 like it$/)).toBeVisible();
   await expect.element(button("Copy for your agent")).toBeVisible();
-  await button("Remove comment: Lock the order first.").click();
+  await button("Remove comment: Name the page first.").click();
   await expect.element(button("Copy for your agent")).not.toBeInTheDocument();
 });

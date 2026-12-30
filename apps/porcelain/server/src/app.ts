@@ -4,11 +4,8 @@ import appVersion from "@porcelain/contracts/app-version.json" with { type: "jso
 import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
 import type { CloudEnv } from "./features/access/routes/shared.ts";
-import { keepClipRoute } from "./features/clips/routes/keep-clip.ts";
-import { playClipRoute } from "./features/clips/routes/play-clip.ts";
 import { introduceSelfRoute } from "./features/computers/routes/introduce-self.ts";
 import { listComputersRoute } from "./features/computers/routes/list-computers.ts";
-import { openComputerRoute } from "./features/computers/routes/open-computer.ts";
 import { readOwnAccountRoute } from "./features/computers/routes/read-own-account.ts";
 import { removeComputerRoute } from "./features/computers/routes/remove-computer.ts";
 import { unlinkSelfRoute } from "./features/computers/routes/unlink-self.ts";
@@ -22,8 +19,6 @@ import { passOnRoutes } from "./features/reviews/routes/pass-on.ts";
 import { readReviewsRoutes } from "./features/reviews/routes/read-reviews.ts";
 import { showMediaRoutes } from "./features/reviews/routes/show-media.ts";
 import { settingsRoutes } from "./features/settings/routes/choose-settings.ts";
-import { checkVisitRoute } from "./features/visits/routes/check-visit.ts";
-import { enterVisitRoute } from "./features/visits/routes/enter-visit.ts";
 import { porcelain } from "./product.ts";
 
 export function createApp() {
@@ -37,7 +32,6 @@ export function createApp() {
     .route("/", readLinkRoute)
     .route("/", approveLinkRoute)
     .route("/", listComputersRoute)
-    .route("/", openComputerRoute)
     .route("/", removeComputerRoute)
     .route("/", readOwnAccountRoute)
     .route("/", introduceSelfRoute)
@@ -47,11 +41,7 @@ export function createApp() {
     .route("/", readReviewsRoutes)
     .route("/", showMediaRoutes)
     .route("/", passOnRoutes)
-    .route("/", settingsRoutes)
-    .route("/", enterVisitRoute)
-    .route("/", checkVisitRoute)
-    .route("/", keepClipRoute)
-    .route("/", playClipRoute);
+    .route("/", settingsRoutes);
 }
 
 export const openApiDocument = () => apiDocument(createApp(), "Porcelain API");

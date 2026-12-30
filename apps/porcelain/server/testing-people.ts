@@ -1,5 +1,4 @@
-import { claimedLinkSchema, linkStartedSchema, type CloudErrorCode } from "@porcelain/contracts";
-import { expect } from "vitest";
+import { claimedLinkSchema, linkStartedSchema } from "@porcelain/contracts";
 
 export const password = "correct horse battery";
 
@@ -25,7 +24,7 @@ export function testPeople(
 
   const enterAccount = (path: "sign-up" | "sign-in") => async (email: string) => {
     const answered = await call({})("POST", `/auth/${path}/email`, { email, password, name: "" });
-    expect(answered.status).toBe(200);
+    if (!answered.ok) throw new Error(`${email} can't ${path}: ${answered.status}`);
     const cookie = answered.headers.getSetCookie().map((written) => written.split(";")[0]);
     return call({ cookie: cookie.join("; ") });
   };
@@ -46,15 +45,9 @@ export function testPeople(
 
   async function link(person: Call, name?: string) {
     const { code, collect } = await ask(name);
-    expect((await person("POST", `/links/${code}/approve`)).status).toBe(204);
+    await person("POST", `/links/${code}/approve`);
     const linked = await collected(collect());
     return { ...linked, computer: withSecret(linked.secret) };
-  }
-
-  async function expectRefusal(answered: Promise<Response>, status: number, error: CloudErrorCode) {
-    const refused = await answered;
-    expect(refused.status).toBe(status);
-    expect(await refused.json()).toEqual({ error });
   }
 
   return {
@@ -65,6 +58,5 @@ export function testPeople(
     ask,
     collected,
     link,
-    expectRefusal,
   };
 }

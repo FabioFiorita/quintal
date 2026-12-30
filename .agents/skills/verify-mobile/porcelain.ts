@@ -11,10 +11,7 @@ export const porcelain: PhoneApp = {
   features: new URL("features.ts", mobile),
   logs: {},
   server: {
-    script: new URL("./porcelain-world.ts", import.meta.url),
-    appPort: 4940,
-    options: ["--account", "--two"],
-    ports: [4941, 4942, 4943],
+    script: new URL("../../../apps/porcelain/web/testing/serve.ts", import.meta.url),
+    addressIn: "EXPO_PUBLIC_PORCELAIN_ACCOUNT",
   },
-  environment: { EXPO_PUBLIC_PORCELAIN_ACCOUNT: "http://localhost:4941" },
 };

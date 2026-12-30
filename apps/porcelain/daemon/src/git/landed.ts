@@ -66,6 +66,12 @@ export async function endsBeforeMerge(
   return { ends: { baseSha, headSha }, landed: baseSha !== headSha && (landed || !!before) };
 }
 
-export async function holdCommit(root: string, name: string, commit: string) {
-  await git(root, ["update-ref", `refs/porcelain-v2/${name}`, commit]);
+const refFor = (topicId: string) => `refs/porcelain-v2/${topicId}`;
+
+export async function holdCommit(root: string, topicId: string, commit: string) {
+  await git(root, ["update-ref", refFor(topicId), commit]);
+}
+
+export async function releaseCommit(root: string, topicId: string) {
+  await git(root, ["update-ref", "-d", refFor(topicId)]);
 }

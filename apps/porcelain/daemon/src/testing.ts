@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import type { LiveEvent, Topic } from "@porcelain/contracts";
+import type { Topic } from "@porcelain/contracts";
 import { projectSchema, topicSchema } from "@porcelain/contracts";
 import { onTestFinished } from "vitest";
 import { createDaemonApp } from "./app.ts";
@@ -10,7 +11,6 @@ import type { DaemonContext } from "./context.ts";
 import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./features/claims/checker.ts";
 import { DaemonError } from "./errors.ts";
-import { createEventHub } from "./features/live/events.ts";
 import { openStore } from "./store.ts";
 
 const author = {
@@ -73,13 +73,20 @@ export const noAccount: Account = {
   state: async () => ({ status: "off" }),
   link: async () => ({ status: "off" }),
   unlink: async () => {},
-  enter: async () => {
-    throw new DaemonError("not_connected");
+  ask: async () => {
+    throw new DaemonError("not_linked");
   },
-  isVisitOpen: async () => false,
-  keepClip: async () => {},
+  settings: async () => undefined,
+  doorKey: async () => undefined,
   resume: async () => {},
   close() {},
+};
+
+const keepsNothing: DaemonContext["kept"] = {
+  ready: async () => {},
+  send: async () => {},
+  keepFile: async () => {},
+  removeFiles: async () => {},
 };
 
 const started = Date.parse("2026-01-05T12:00:00.000Z");
@@ -87,23 +94,18 @@ const started = Date.parse("2026-01-05T12:00:00.000Z");
 export function testDaemon(changes: Partial<DaemonContext> = {}) {
   let seconds = 0;
   const now = () => new Date(started + seconds++ * 1000).toISOString();
-  const events = createEventHub();
-  const published: LiveEvent[] = [];
-  events.subscribe((event) => void published.push(event));
-  const store = openStore(":memory:", { now, publish: events.publish });
-  onTestFinished(() => store.close());
+  const store = openStore({ machineId: randomUUID(), now });
   const context: DaemonContext = {
     store,
-    events,
     heads: { follow: async () => {}, close() {} },
     askChecker: nobody,
     askPullRequest: async () => undefined,
     deliver: async () => ({ status: "copy_only" }),
     command: "porcelain",
     token: "a-test-token",
-    mediaDir: temporaryFolder(),
     machine: { name: "Studio" },
     account: noAccount,
+    kept: keepsNothing,
     now,
     ...changes,
   };
@@ -128,7 +130,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     return topicSchema.parse(await (await call("POST", "/topics", topic)).json());
   }
 
-  return { app, context, store, published, send, call, review };
+  return { app, context, store, send, call, review };
 }
 
 export const limitClaim = {

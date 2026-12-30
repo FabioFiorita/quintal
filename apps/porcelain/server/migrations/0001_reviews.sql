@@ -54,7 +54,6 @@ CREATE TABLE `review_settings` (
 	`account_id` text PRIMARY KEY NOT NULL,
 	`archive_after_days` integer,
 	`delete_after_days` integer,
-	`archive_merged` integer NOT NULL,
 	FOREIGN KEY (`account_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint

@@ -24,7 +24,6 @@ export const nativeStandIns = {
   "expo-glass-effect": native("expo-glass-effect.tsx"),
   "expo-status-bar": native("expo-status-bar.tsx"),
   "expo-system-ui": native("expo-system-ui.ts"),
-  "expo-camera": native("expo-camera.tsx"),
   "expo-secure-store": native("expo-secure-store.ts"),
   "expo-video": native("expo-video.tsx"),
   "expo/fetch": native("expo-fetch.ts"),

@@ -38,7 +38,7 @@ export function shownIn({ briefing, commit, path, evidence, claim }: Place) {
 export const coversPage = (place: Place) =>
   place.proof !== undefined || ["claim", "evidence"].includes(shownIn(place) ?? "");
 
-const route = getRouteApi("/topics/$topicId/review");
+const route = getRouteApi("/_signedIn/_shell/topics/$topicId/review");
 
 export function usePlace() {
   const { topicId } = route.useParams();

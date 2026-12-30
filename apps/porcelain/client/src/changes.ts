@@ -5,6 +5,7 @@ import type {
   ClaimCheck,
   Decide,
   ReviewFiles,
+  ReviewSettings,
 } from "@porcelain/contracts";
 import {
   changeCachedQuery,
@@ -150,7 +151,7 @@ export const useSend = change((client, topicId: string) => ({
 }));
 
 const refreshComments = (topicId: string) =>
-  refresh([...keys.topic(topicId), "detail"], [...keys.topic(topicId), "deliveries"]);
+  refresh(keys.detail(topicId), [...keys.topic(topicId), "deliveries"]);
 
 export interface WrittenComment extends AddComment {
   readonly commentId?: string | undefined;
@@ -197,11 +198,7 @@ const approving = (topicId: string) => ["approve", topicId] as const;
 export const useApprove = change((client, topicId: string) => ({
   mutationKey: approving(topicId),
   mutationFn: (headSha: string) => client.approve(topicId, { headSha }),
-  onSettled: refresh(
-    keys.topics,
-    [...keys.topic(topicId), "detail"],
-    [...keys.topic(topicId), "deliveries"],
-  ),
+  onSettled: refresh(keys.topics, keys.detail(topicId), [...keys.topic(topicId), "deliveries"]),
 }));
 
 export const useIsApproving = (topicId: string) =>
@@ -222,15 +219,20 @@ export const useLabel = change((client, topicId: string) => ({
   onSettled: refresh(keys.topics, keys.topic(topicId)),
 }));
 
-export const useConnect = change((client) => ({
-  gcTime: 0,
-  mutationFn: (token: string) => client.openSession(token),
-  onSettled: async (_data, error, _token, _made, context) => {
-    if (!error) await context.client.invalidateQueries({ queryKey: keys.machine });
-  },
+export const useRemoveReview = change((client, topicId: string) => ({
+  mutationFn: () => client.remove(topicId),
+  onSettled: refresh(keys.topics),
 }));
 
-export const useDisconnect = change((client) => ({
-  mutationFn: () => client.closeSession(),
-  onSettled: refresh(keys.machine),
+export const useSaveSettings = change((client) => ({
+  mutationFn: (settings: ReviewSettings) => client.saveSettings(settings),
+  onMutate: (settings: ReviewSettings, context: Refreshing) =>
+    changeCachedQuery<ReviewSettings>(context.client, keys.settings, () => settings),
+  onError: (
+    _error: unknown,
+    _settings: ReviewSettings,
+    made: CachedChange<ReviewSettings> | undefined,
+    context: Refreshing,
+  ) => restoreCachedQuery(context.client, keys.settings, made),
+  onSettled: refresh(keys.settings),
 }));

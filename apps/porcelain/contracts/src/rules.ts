@@ -16,7 +16,6 @@ export {
   type SplitRow,
 } from "./git/patch.pure.ts";
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
-export { machineAddress, readLink } from "./link.pure.ts";
 export { matcher } from "./matcher.pure.ts";
 export {
   askedOfComputer,
@@ -25,4 +24,5 @@ export {
   reviewParts,
   type ClaimStatus,
   type ChangeSide,
+  type ReviewPartName,
 } from "./values.pure.ts";

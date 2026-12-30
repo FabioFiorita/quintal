@@ -1,15 +1,23 @@
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import { defineConfig, mergeConfig } from "vite";
-import { shared } from "./vite.shared.ts";
+import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
 
-const daemon = process.env.PORCELAIN_URL ?? "http://127.0.0.1:4920";
+const server = process.env.PORCELAIN_URL ?? "http://localhost:8787";
+const proxied = { target: server, headers: { origin: server } };
 
-export default mergeConfig(
-  defineConfig({ plugins: [tanstackRouter({ target: "react" })] }),
-  mergeConfig(
-    shared,
-    defineConfig({
-      server: { host: "127.0.0.1", port: 4930, proxy: { "/api": daemon, "/start": daemon } },
+export default defineConfig({
+  plugins: [
+    tanstackRouter({ target: "react" }),
+    react(),
+    babel({
+      include: /\/src\/.*\.[jt]sx?$/,
+      exclude: /\/src\/ui\/shadcn\//,
+      presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
     }),
-  ),
-);
+    tailwindcss(),
+  ],
+  resolve: { tsconfigPaths: true },
+  server: { host: "127.0.0.1", port: 4930, proxy: { "/api": proxied, "/start": proxied } },
+});

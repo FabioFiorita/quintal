@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { dataDirFor } from "@porcelain/daemon/config";
 import { run } from "@porcelain/daemon/run";
 import { companion } from "./companion.ts";
-import { asksFor } from "./connection.ts";
 import { daemonHome } from "./daemon-home.ts";
 import { LocalDaemonError } from "./local-daemon.ts";
 import { backgroundService, type RunCommand } from "./service.ts";
@@ -56,7 +55,6 @@ export function daemonPrograms({
     PORCELAIN_APP_VERSION: version,
     PORCELAIN_DATA_DIR: dataDir,
     PORCELAIN_PORT: port,
-    PORCELAIN_WEB_DIR: join(appFolder, "renderer"),
   });
 
   const open = companion({
@@ -78,10 +76,10 @@ export function daemonPrograms({
   async function define() {
     if (notHere.test(process.execPath)) throw new LocalDaemonError("not_installed");
     const { APPIMAGE, APPIMAGE_EXTRACT_AND_RUN } = process.env;
-    const { PORCELAIN_WEB_DIR, ...lasting } = await environment();
+    const lasting = await environment();
     if (!APPIMAGE) {
       const program = [process.execPath, quietly, entry];
-      return { program, environment: { ...lasting, PORCELAIN_WEB_DIR }, log: home.log };
+      return { program, environment: lasting, log: home.log };
     }
     return {
       program: [APPIMAGE, quietly, "-e", fromAppImage, "--", "--no-sandbox"],
@@ -103,12 +101,9 @@ export function daemonPrograms({
 
   return {
     runners: { open, always },
-    address: home.address,
-    machine: () => home.machine(),
-    async answers() {
-      const machine = home.machine();
-      return machine !== null && (await asksFor(machine)) === "connected";
-    },
+    address: () => home.address(),
+    account: () => home.account(),
+    startLink: () => home.startLink(),
   };
 }
 

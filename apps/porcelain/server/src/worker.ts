@@ -7,11 +7,7 @@ import { cloudServices } from "./services.ts";
 export default accountWorker(porcelain, {
   app: createApp(),
   dependencies: (env: Env) =>
-    cloudServices(
-      env.DB,
-      { clips: env.CLIPS, media: env.MEDIA },
-      hostingFrom(env),
-      env.BETTER_AUTH_SECRET,
-      (...asked) => fetch(...asked),
+    cloudServices(env.DB, env.MEDIA, hostingFrom(env), env.BETTER_AUTH_SECRET, (...asked) =>
+      fetch(...asked),
     ),
 }) satisfies ExportedHandler<Env>;

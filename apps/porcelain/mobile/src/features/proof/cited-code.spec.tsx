@@ -1,21 +1,16 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import ProofRoute from "../../app/topics/[topicId]/proof.tsx";
-import { falseClaimId } from "../../testing/sample.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
 
 test("a citation opens its lines with the note, as a diff and as the file", async () => {
-  show(<ProofRoute />, { claim: falseClaimId });
-  await expect.element(page.getByText("if (order.refundedAt) return { sent: 0 };")).toBeVisible();
-  await page.getByRole("button", { name: "refund.test.ts:6–7" }).click();
-  await expect
-    .element(
-      page.getByText("The test waits for the first refund to end before it starts the second."),
-    )
-    .toBeVisible();
-  const cited = page.getByText('await refund("tea-204");');
+  await show(<ProofRoute />, ({ topics }) => ({ topicId: topics.seat, claim: "seat-2" }));
+  await expect.element(page.getByText("The key is the order, not the attempt.")).toBeVisible();
+  await page.getByRole("button", { name: /^checkout\.test\.ts/ }).click();
+  await expect.element(page.getByText("The test ends with a single charge.")).toBeVisible();
+  const cited = page.getByText(/a second attempt never charges twice/);
   const added = page.getByText("+", { exact: true });
   await expect.element(cited.first()).toBeVisible();
   await expect.element(added.first()).toBeVisible();

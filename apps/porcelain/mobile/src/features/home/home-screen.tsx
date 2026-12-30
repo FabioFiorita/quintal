@@ -1,7 +1,6 @@
-import { refusedWith, useMachine, useProjects, useTopics } from "@porcelain/client";
+import { failureWords, useComputers, useProjects, useTopics } from "@porcelain/client";
 import { useIsFocused, useRouter } from "expo-router";
 import { View } from "react-native";
-import { useConnection } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
@@ -11,9 +10,9 @@ import {
   useWhenReady,
   useWideScreen,
 } from "../../ui/index.ts";
+import { LinkFirst } from "../account/link-first.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded } from "../loaded.tsx";
-import { ConnectAgain, ForgetLink } from "../settings/disconnect.tsx";
 import { SamplesRow } from "../samples/samples-row.tsx";
 import { newest } from "./order.ts";
 import { TopicList } from "./topic-list.tsx";
@@ -41,24 +40,25 @@ export function HomeScreen() {
 function Topics() {
   const { t } = useLanguage();
   const router = useRouter();
-  const connection = useConnection();
-  const away = connection != null && "computerId" in connection;
-  const machine = useMachine();
+  const computers = useComputers();
   const projects = useProjects();
   const topics = useTopics();
-  const refresh = () => Promise.all([machine.refetch(), projects.refetch(), topics.refetch()]);
-  if (refusedWith(machine.error, "not_connected")) return <ConnectAgain />;
+  const refresh = () => Promise.all([computers.refetch(), projects.refetch(), topics.refetch()]);
   if (projects.data === undefined || topics.data === undefined) {
     return (
       <NotLoaded
-        loads={[machine, projects, topics]}
+        loads={[projects, topics]}
         label={t("phone.loading")}
         notSaved={t("unreachable.title")}
-        problem={() => t("unreachable.title")}
-        detail={() => t(away ? "away.failed" : "unreachable.body")}
-      >
-        {away ? null : <ForgetLink />}
-      </NotLoaded>
+        problem={(error) => t(failureWords(error).word)}
+      />
+    );
+  }
+  if (topics.data.length === 0 && computers.data?.length === 0) {
+    return (
+      <Scroll refresh={refresh}>
+        <LinkFirst />
+      </Scroll>
     );
   }
   return (

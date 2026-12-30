@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { nameSchema, timestampSchema } from "../shared.ts";
 import { reviewSettingsSchema } from "./reviews.ts";
-import { clipTypes, cloudErrorCodes } from "../values.pure.ts";
+import { cloudErrorCodes } from "../values.pure.ts";
 
 export const cloudErrorSchema = z.object({ error: z.enum(cloudErrorCodes) });
 
@@ -53,26 +53,7 @@ export const computerAccountSchema = z.object({
   doorKey: z.string().optional().describe("Proves that a request at the door is the server's."),
 });
 
-export const openedComputerSchema = z.object({
-  address: z.url().describe("Works once, within a minute. The code is after the #."),
-});
-
 export const oneUseCodeSchema = z.object({ code: secretSchema });
-
-export const visitSchema = z.object({ visitId: z.uuid() });
-
-const clipPartSchema = z.string().regex(/^[a-f0-9]{64}$/);
-
-export const clipParams = z.object({ clip: clipPartSchema.describe("Made from the video.") });
-
-const clipKeySchema = clipPartSchema.describe("Locks the video. Only the computer can make it.");
-
-export const keptClipHeaders = z.object({
-  "content-type": z.enum(clipTypes),
-  "clip-key": clipKeySchema,
-});
-
-export const playedClipSchema = z.object({ visit: z.uuid(), key: clipKeySchema });
 
 export type Computer = z.infer<typeof computerSchema>;
 export type LinkedComputer = z.infer<typeof linkedComputerSchema>;

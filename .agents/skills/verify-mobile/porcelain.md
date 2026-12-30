@@ -1,12 +1,12 @@
 # Verify Porcelain mobile
 
-Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to a real daemon with made-up
-repositories, which `v start` runs on this run's own port and folder. Starting again brings its data back. The
-app has no analytics, so `v integrations` prints nothing.
+Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to Porcelain's real server,
+which `v start` runs with a linked computer and made-up repositories on this run's own port and folder. Starting again
+brings its data back. The app has no analytics, so `v integrations` prints nothing.
 
 ## Starting points
 
-Each one connects to the test world first, so it also works on a device that was never paired. Add a
+Each one signs in first, so it also works on a fresh install. Add a
 language or a theme to the link:
 
 ```sh
@@ -29,16 +29,16 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and
   another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Type, stop the
   app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where
-  the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the daemon's
-  API at `/api/topics/<id>/comments/<id>/reply`. The Android emulator's own keyboard shows the field above it.
+  the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the
+  linked computer's `porcelain` command, with `PORCELAIN_DATA_DIR` as its folder in the run. The Android emulator's own keyboard shows the field above it.
 - **Approve**: `topic_repeats`. Approve change opens a sheet with what is unread and what goes along. The first try isn't
   delivered, so the bar offers Try again. `topic_approved` opens the agent's answer from the bar, and
   `topic_approved_earlier` asks for a new approval after new commits.
 - **Changed again**: `proof_changed_again`. The file opens on Since your review with only what is new, and Whole change is
   beside it. Open the answer, then its file: the first choice says Since your comment.
 - **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its row for eight seconds. The box at the top of
-  a review does the same, and an archived review says so with Bring back. Mark the last file of the merged one and go
-  back: it leaves the list by itself after a few seconds, but never while it's open.
+  a review does the same, and an archived review says so with Bring back. The merged one stays a week after
+  its last change. With At once in Settings and its last file marked, it leaves by itself within five minutes.
 - **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
   buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width, in the system's own player. Switching between Before and After while it plays keeps
@@ -66,26 +66,13 @@ The repositories, claims and code stay in English in both languages, because a p
   adb shell wm size 1668x2388 && adb shell wm density 320
   ```
 
-## Connecting
+## Account
 
-- `pairing` forgets the machine. Press Use a link or token, then paste the link that the daemon's `token` command prints. A token alone asks for
-  the address. Leave screenshots for after connecting, because the link opens every file on that machine.
-- The emulator's camera is black, so check scanning on a phone, with the daemon's `phone` command.
-- Pause the test world with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Your machine isn't answering" after a restart.
-
-## With an account
-
-This links the computer to a local account server, with its door:
-
-```sh
-v start --device "$agent_device" --account # and --two for a second computer
-```
-
-`v logs` has the person to sign in with and the process. Open the app without a starting point, because those connect
-with the token. One run at a time can have an account, because its ports are fixed.
-
-- **Sign in**: the only computer opens by itself, and with two there is a list. Settings switches between them.
-- **Stop the app and open it**: the reviews come back without a sign-in.
-- **Turn the computer off** with `kill -USR1 <process>`: a restart says "Your machine isn't answering". Signing in then
-  waits for it. `kill -USR2 <process>` turns it on and ends every visit, and the app comes back by itself.
-- **Recordings** play from the account server, which gets each one from the computer the first time.
+- `signed_out` starts at the sign-in. Use `ana@example.com` with the password `correct horse battery`. Stop the app and
+  open it: the reviews come back without a sign-in.
+- `computer_off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
+  starting point turns it on again.
+- `settings` opens as a sheet, with what happens to merged reviews, the computers and the account. Remove asks first.
+- Swipe an archived review to delete it. It asks first, and the review is gone from the web app too.
+- Pause the server with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Porcelain
+  isn't answering" after a restart.

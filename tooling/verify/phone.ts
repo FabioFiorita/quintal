@@ -31,15 +31,9 @@ export interface PhoneApp {
   readonly server?: {
     /** A script that takes --port and, after "--", the command it runs once the server answers. */
     readonly script: URL;
-    /** The port the app calls, which leads to this run's own. */
-    readonly appPort: number;
-    /** Options of `start` that go to the script. */
-    readonly options: readonly string[];
-    /** Ports the script opens itself, the same on the phone. */
-    readonly ports: readonly number[];
+    /** The variable that tells the app the server's address, which is the same on the phone and here. */
+    readonly addressIn: string;
   };
-  /** Variables for Metro, such as the address of a test server that the app would otherwise find on the internet. */
-  readonly environment?: Readonly<Record<string, string>>;
 }
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -130,17 +124,16 @@ export class VerifyPhone extends VerifyCli {
   }
 
   static async cli(app: PhoneApp, argv: string[]) {
-    const { args, ...options } = phoneOptions(argv, app.server?.options);
+    const { args, ...options } = phoneOptions(argv);
     if (args[0] !== "start") return new VerifyPhone(app, options).run(argv);
     return new VerifyPhone(app, options).run(args);
   }
 
   protected override get startUsage() {
-    const own = (this.#app.server?.options ?? []).map((option) => ` [${option}]`).join("");
-    return `start --device <agent-device command> [--build]${own}`;
+    return "start --device <agent-device command> [--build]";
   }
 
-  /** Metro waits for the product's test server, and an account's takes the longest. */
+  /** Metro waits for the product's test server, which can take a while. */
   protected override get healthyWithin() {
     return 60_000;
   }
@@ -151,7 +144,7 @@ export class VerifyPhone extends VerifyCli {
 
   protected async launch(run: VerifyRun) {
     const { mobileDirectory, name, server } = this.#app;
-    const { build, device, server: asked } = this.#options;
+    const { build, device } = this.#options;
     if (!device) throw new Error(`Pass the phone to use: ${this.startUsage}.`);
     const [phone, apk] = await Promise.all([
       findPhone(device),
@@ -164,24 +157,23 @@ export class VerifyPhone extends VerifyCli {
     await writeFile(phoneFile(run.directory), JSON.stringify(phone), { mode: 0o600 });
     await adb(phone, "install", "-r", apk);
     await adb(phone, "shell", "pm", "clear", this.#app.packageName);
-    const reach = (onPhone: number, here = onPhone) =>
+    const reach = (onPhone: number, here: number) =>
       adb(phone, "reverse", `tcp:${onPhone}`, `tcp:${here}`);
-    await reach(run.port);
+    await reach(run.port, run.port);
     const metro = ["start", "--dev-client", "--localhost", "--port", String(run.port)];
     const expo = [join(mobileDirectory, "node_modules/.bin/expo"), ...metro, "--max-workers", "2"];
-    const env = metroEnvironment({ ...process.env, ...this.#app.environment });
+    const env = metroEnvironment(process.env);
     const [file, ...args] = expo as [string, ...string[]];
     if (!server) return { file, args, cwd: mobileDirectory, env };
     const { port, release } = await reservePort();
     await release();
-    await reach(server.appPort, port);
-    for (const own of server.ports) await reach(own);
-    const script = [fileURLToPath(server.script), "--port", String(port), ...asked];
+    await reach(port, port);
+    const script = [fileURLToPath(server.script), "--port", String(port)];
     return {
       file: process.execPath,
       args: [...script, "--", ...expo],
       cwd: mobileDirectory,
-      env,
+      env: { ...env, [server.addressIn]: `http://localhost:${port}` },
     };
   }
 
@@ -336,21 +328,18 @@ export class VerifyPhone extends VerifyCli {
 interface PhoneOptions {
   readonly device?: string | undefined;
   readonly build: boolean;
-  readonly server: readonly string[];
 }
 
 /** Takes `start`'s own options out of the arguments every verify command shares. */
-export function phoneOptions(argv: readonly string[], ofServer: readonly string[] = []) {
+export function phoneOptions(argv: readonly string[]) {
   const args: string[] = [];
-  const server: string[] = [];
   let device: string | undefined;
   let build = process.arch === "arm64";
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]!;
     if (arg === "--device") device = argv[(index += 1)];
     else if (arg === "--build") build = true;
-    else if (ofServer.includes(arg)) server.push(arg);
     else args.push(arg);
   }
-  return { args, device, build, server };
+  return { args, device, build };
 }

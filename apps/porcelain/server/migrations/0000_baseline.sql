@@ -22,20 +22,6 @@ CREATE TABLE `computer_links` (
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `computer_links_secret_hash_unique` ON `computer_links` (`secret_hash`);--> statement-breakpoint
-CREATE TABLE `visits` (
-	`id` text PRIMARY KEY NOT NULL,
-	`computer_id` text NOT NULL,
-	`session_id` text NOT NULL,
-	`code_hash` text,
-	`code_expires_at` text NOT NULL,
-	`expires_at` text NOT NULL,
-	FOREIGN KEY (`computer_id`) REFERENCES `computers`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`session_id`) REFERENCES `session`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE UNIQUE INDEX `visits_code_hash_unique` ON `visits` (`code_hash`);--> statement-breakpoint
-CREATE INDEX `visits_computer` ON `visits` (`computer_id`);--> statement-breakpoint
-CREATE INDEX `visits_session` ON `visits` (`session_id`);--> statement-breakpoint
 CREATE TABLE `account` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,

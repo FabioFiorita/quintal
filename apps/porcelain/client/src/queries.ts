@@ -1,20 +1,32 @@
 import type { ChangeScope } from "@porcelain/contracts";
-import { query } from "./product.ts";
+import { prefix, query } from "./product.ts";
 
 export const keys = {
-  machine: ["machine"],
-  projects: ["projects"],
-  samples: (projectId: string) => ["samples", projectId] as const,
-  topics: ["topics"],
-  canPull: (topicId: string) => ["can pull", topicId] as const,
-  topic: (topicId: string) => ["topic", topicId] as const,
-  changes: (topicId: string, scope: ChangeScope) => ["topic", topicId, "changes", scope] as const,
+  news: [prefix, "news"],
+  settings: [prefix, "settings"],
+  computers: [prefix, "computers"],
+  projects: [prefix, "projects"],
+  samples: (projectId: string) => [prefix, "samples", projectId] as const,
+  topics: [prefix, "topics"],
+  everyCanPull: [prefix, "can pull"],
+  canPull: (topicId: string) => [prefix, "can pull", topicId] as const,
+  everyTopic: [prefix, "topic"],
+  topic: (topicId: string) => [prefix, "topic", topicId] as const,
+  detail: (topicId: string) => [prefix, "topic", topicId, "detail"] as const,
+  changes: (topicId: string, scope: ChangeScope) =>
+    [prefix, "topic", topicId, "changes", scope] as const,
 } as const;
 
 const never = { staleTime: Infinity } as const;
 const always = { staleTime: 0 } as const;
 
-export const [, useMachine] = query(keys.machine, (client) => client.machine());
+export const [, useMachine] = query(
+  (computerId: string) => [prefix, "machine", computerId] as const,
+  (client, _signal, computerId) => client.machine(computerId),
+  { retry: false },
+);
+
+export const [, useReviewSettings] = query(keys.settings, (client) => client.settings());
 
 export const [, useProjects] = query(keys.projects, async (client) => {
   const { projects } = await client.projects();
@@ -38,20 +50,19 @@ export const [, useTopics] = query(keys.topics, async (client) => {
   return topics;
 });
 
-export const [topicQuery, useTopic] = query(
-  (topicId: string) => [...keys.topic(topicId), "detail"] as const,
-  (client, _signal, topicId) => client.topic(topicId),
+export const [topicQuery, useTopic] = query(keys.detail, (client, _signal, topicId) =>
+  client.topic(topicId),
 );
 
 export const [, useNewGroups] = query(
   (topicId: string, baseSha: string, headSha: string) =>
-    ["new groups", topicId, baseSha, headSha] as const,
+    [prefix, "new groups", topicId, baseSha, headSha] as const,
   (client, _signal, topicId) => client.groupChanges(topicId, false),
   never,
 );
 
 export const [, useMedia] = query(
-  (topicId: string) => ["media", topicId] as const,
+  (topicId: string) => [prefix, "media", topicId] as const,
   (client, _signal, topicId) => client.media(topicId),
   { staleTime: 6 * 60 * 60 * 1000 },
 );
@@ -91,7 +102,7 @@ export const [, useFile] = query(
 );
 
 export const [, useCommit] = query(
-  (topicId: string, sha: string) => ["commit", topicId, sha] as const,
+  (topicId: string, sha: string) => [prefix, "commit", topicId, sha] as const,
   (client, _signal, topicId, sha) => client.commitDetail(topicId, sha),
   never,
 );

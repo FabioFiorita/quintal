@@ -40,12 +40,10 @@ function evidencePlace(
   { evidenceId, side, point, seconds }: Extract<CommentTarget, { on: "evidence" }>,
 ) {
   const evidence = store.evidence.find(topicId, evidenceId);
-  const media = side ? evidence?.[side] : (evidence?.after ?? evidence?.before);
   const details = [
     side,
     seconds === undefined ? undefined : `at ${seconds.toFixed(1)}s`,
     point && `${percent(point.x)} from the left and ${percent(point.y)} from the top`,
-    media && `file ${media.path}`,
   ].filter((detail) => detail !== undefined);
   const named = `the ${evidence?.kind ?? "evidence"} "${evidence?.title ?? evidenceId}"`;
   return details.length > 0 ? `${named} (${details.join(", ")})` : named;

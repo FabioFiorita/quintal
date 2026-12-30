@@ -1,9 +1,14 @@
-import { useMachine, useProjects, useTopics } from "@porcelain/client";
+import {
+  failureWords,
+  useLiveUpdates,
+  useProjects,
+  useSession,
+  useTopics,
+} from "@porcelain/client";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { IconButton, NotLoaded, Side, StatusText, Text } from "../../ui/index.ts";
-import { useLive } from "../live.ts";
 import { SamplesRow } from "../samples/samples-row.tsx";
 import { TopicList } from "./topic-list.tsx";
 
@@ -13,12 +18,12 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { topicId, projectId } = useGlobalSearchParams<{ topicId?: string; projectId?: string }>();
   const projects = useProjects();
   const topics = useTopics();
-  const { data: machine } = useMachine();
+  const email = useSession().data?.account.email;
   const leave = () => {
     onOpened();
     if (router.canDismiss()) router.dismissAll();
   };
-  const lost = useLive() === "lost";
+  const lost = useLiveUpdates() === "lost";
   return (
     <Side
       title={t("sidebar.title")}
@@ -26,13 +31,9 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
         <View className="flex-row items-center gap-2">
           <View className="flex-1">
             <Text variant="label" lines={1}>
-              {machine?.name ?? "Porcelain"}
+              {email ?? "Porcelain"}
             </Text>
-            {lost ? (
-              <StatusText tone="amber">{t("connection.lost")}</StatusText>
-            ) : (
-              <Text variant="quiet">{t("machine.reads")}</Text>
-            )}
+            {lost ? <StatusText tone="amber">{t("connection.lost")}</StatusText> : null}
           </View>
           <IconButton
             icon="account"
@@ -73,7 +74,7 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
           loads={[projects, topics]}
           label={t("phone.loading")}
           notSaved={t("unreachable.title")}
-          problem={() => t("unreachable.title")}
+          problem={(error) => t(failureWords(error).word)}
         />
       )}
     </Side>

@@ -231,12 +231,20 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
     },
     async removeFiles(owner: Owner, topicId: string, names: string[]) {
       await requireTopic(owner, topicId);
-      const folder = folderOf(owner.accountId, topicId);
-      await bucket.delete(names.map((name) => folder + name));
-      const listed = sql`(select value from json_each(${JSON.stringify(names)}))`;
+      const kept = folderOf(owner.accountId, topicId);
+      const folders = names.filter((name) => name.endsWith("/"));
+      const files = names.filter((name) => !name.endsWith("/"));
+      for (const folder of folders) await emptyFolder(bucket, kept + folder);
+      if (files.length > 0) await bucket.delete(files.map((name) => kept + name));
+      const inFolders = folders.map(
+        (folder) => sql`substr(${topicFiles.name}, 1, ${folder.length}) = ${folder}`,
+      );
+      const listed = sql`(select value from json_each(${JSON.stringify(files)}))`;
       await db
         .delete(topicFiles)
-        .where(and(eq(topicFiles.topicId, topicId), inArray(topicFiles.name, listed)));
+        .where(
+          and(eq(topicFiles.topicId, topicId), or(inArray(topicFiles.name, listed), ...inFolders)),
+        );
     },
 
     async projects(accountId: string) {

@@ -4,8 +4,7 @@
   "license": "PolyForm-Strict-1.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./account": "./src/account/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

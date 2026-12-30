@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { isAbsolute } from "node:path";
-import type { Evidence, ChangeSide, NewEvidence } from "@porcelain/contracts";
+import type { ChangeSide, Evidence, NewEvidence } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { nextPosition } from "../../store.ts";
-import { keepEvidence } from "../../media/keep.ts";
-import { mediaTypeOf } from "../../media/serve.ts";
+import { dropFiles, keepEvidence } from "../../media/keep.ts";
+import { mediaTypeOf } from "../../media/types.ts";
 
 const played = /^(?:image|video)\//;
 
@@ -28,6 +28,15 @@ const pathsOf = ({ before, after }: NewEvidence) =>
     .flatMap((media) => [media?.path, media?.posterPath])
     .filter((path) => path !== undefined);
 
+async function changeEvidence(context: DaemonContext, topicId: string, change: () => void) {
+  const { store } = context;
+  const before = store.evidence.list(topicId).flatMap(pathsOf);
+  store.changeTopic(topicId, change);
+  const shown = new Set(store.evidence.list(topicId).flatMap(pathsOf));
+  const unused = [...new Set(before)].filter((name) => !shown.has(name));
+  await dropFiles(context, topicId, unused);
+}
+
 export async function addEvidence(
   context: DaemonContext,
   topicId: string,
@@ -38,7 +47,7 @@ export async function addEvidence(
   for (const path of added.flatMap(pathsOf)) await checkMedia(path);
   const kept: NewEvidence[] = [];
   for (const item of added) kept.push(await keepEvidence(context, topicId, item));
-  store.changeTopic(topicId, () => {
+  await changeEvidence(context, topicId, () => {
     let position = nextPosition(store.evidence.list(topicId));
     for (const { id = randomUUID(), sortOrder, ...evidence } of kept) {
       const order = sortOrder ?? store.evidence.find(topicId, id)?.sortOrder ?? position++;
@@ -48,8 +57,9 @@ export async function addEvidence(
   return store.evidence.list(topicId);
 }
 
-export function removeEvidence({ store }: DaemonContext, topicId: string, evidenceId: string) {
-  store.changeTopic(topicId, () => {
+export async function removeEvidence(context: DaemonContext, topicId: string, evidenceId: string) {
+  const { store } = context;
+  await changeEvidence(context, topicId, () => {
     if (!store.evidence.remove(topicId, evidenceId)) throw new DaemonError("not_found");
   });
 }

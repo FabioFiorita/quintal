@@ -1,10 +1,12 @@
 import {
   localDaemonModes,
   type DesktopBridge,
+  type LinkStart,
   type LocalDaemon,
   type LocalDaemonMode,
 } from "@porcelain/contracts";
 import type { TranslationKey } from "@porcelain/i18n";
+import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Line, Panel, Section } from "@/features/settings/section.tsx";
 import { useLanguage } from "@/language.tsx";
@@ -13,7 +15,7 @@ import { ChoiceCards } from "@/ui/choice-cards.tsx";
 import { AppWindowIcon, EyeIcon, PowerIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { StatusDot, type Tone } from "@/ui/status-dot.tsx";
-import { useDesktopConnection, useLocalDaemon, useRunLocalDaemon } from "./queries.ts";
+import { useLinkThisComputer, useLocalDaemon, useRunLocalDaemon } from "./queries.ts";
 
 const icons: Record<LocalDaemonMode, ReactNode> = {
   off: <EyeIcon aria-hidden="true" />,
@@ -78,48 +80,41 @@ export function ThisComputer({ desktop }: { desktop: DesktopBridge }) {
             {t(words[state])}
           </span>
         </Line>
-        {state === "running" && daemon.address ? (
-          <Line label={t("settings.address")}>
-            <code className="font-mono text-xs wrap-anywhere">{daemon.address}</code>
+        {state === "running" && daemon.linkedTo ? (
+          <Line label={t("settings.account")}>
+            <span className="wrap-anywhere">{daemon.linkedTo}</span>
           </Line>
         ) : null}
       </Panel>
-      <Switches desktop={desktop} running={state === "running"} />
+      {state === "running" && !daemon.linkedTo ? <LinkThis desktop={desktop} /> : null}
     </Section>
+  );
+}
+
+function LinkThis({ desktop }: { desktop: DesktopBridge }) {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+  const link = useLinkThisComputer(desktop);
+  const problem = link.data && "problem" in link.data ? link.data.problem : undefined;
+  const approve = (started: LinkStart) => {
+    if ("code" in started) void navigate({ to: "/link/$code", params: { code: started.code } });
+  };
+  return (
+    <>
+      {problem ? <Notice>{t(`local.link.${problem}`)}</Notice> : null}
+      <Button
+        variant="default"
+        className="self-start"
+        loading={link.isPending}
+        onClick={() => link.mutate(undefined, { onSuccess: approve })}
+      >
+        {t("account.approve")}
+      </Button>
+    </>
   );
 }
 
 function stateOf({ state }: LocalDaemon, asked: LocalDaemonMode | undefined): State {
   if (asked) return asked === "off" ? "stopping" : "starting";
   return state === "failed" ? "stopped" : state;
-}
-
-function Switches({ desktop, running }: { desktop: DesktopBridge; running: boolean }) {
-  const { t } = useLanguage();
-  const connection = useDesktopConnection(desktop);
-  const leaveFor = async (changing: Promise<void>) => {
-    await changing;
-    window.location.assign("/");
-  };
-  if (connection?.using === "local") {
-    const { remote } = connection;
-    return (
-      <Button
-        className="self-start"
-        onClick={() => void leaveFor(remote ? desktop.use("remote") : desktop.disconnect())}
-      >
-        {remote ? t("local.back", { machine: new URL(remote).host }) : t("local.other")}
-      </Button>
-    );
-  }
-  if (!running) return null;
-  return (
-    <Button
-      variant="default"
-      className="self-start"
-      onClick={() => void leaveFor(desktop.use("local"))}
-    >
-      {t("local.use")}
-    </Button>
-  );
 }

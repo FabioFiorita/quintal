@@ -9,139 +9,304 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ProjectsProjectIdSamplesRouteImport } from './routes/projects.$projectId.samples'
-import { Route as TopicsTopicIdViewRouteImport } from './routes/topics.$topicId.$view'
-import { Route as TopicsTopicIdReviewRouteImport } from './routes/topics.$topicId.review'
+import { Route as SignedInRouteImport } from './routes/_signedIn'
+import { Route as SignedOutRouteImport } from './routes/_signedOut'
+import { Route as SignedInShellRouteImport } from './routes/_signedIn/_shell'
+import { Route as SignedOutForgotPasswordRouteImport } from './routes/_signedOut/forgot-password'
+import { Route as SignedOutSignInRouteImport } from './routes/_signedOut/sign-in'
+import { Route as SignedOutSignUpRouteImport } from './routes/_signedOut/sign-up'
+import { Route as SignedInShellIndexRouteImport } from './routes/_signedIn/_shell/index'
+import { Route as SignedInShellSettingsRouteImport } from './routes/_signedIn/_shell/settings'
+import { Route as SignedInLinkCodeRouteImport } from './routes/_signedIn/link.$code'
+import { Route as SignedInShellProjectsProjectIdSamplesRouteImport } from './routes/_signedIn/_shell/projects.$projectId.samples'
+import { Route as SignedInShellTopicsTopicIdViewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.$view'
+import { Route as SignedInShellTopicsTopicIdReviewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.review'
 
-const IndexRoute = IndexRouteImport.update({
+const SignedInRoute = SignedInRouteImport.update({
+  id: '/_signedIn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignedOutRoute = SignedOutRouteImport.update({
+  id: '/_signedOut',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignedInShellRoute = SignedInShellRouteImport.update({
+  id: '/_shell',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedOutForgotPasswordRoute = SignedOutForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => SignedOutRoute,
+} as any)
+const SignedOutSignInRoute = SignedOutSignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => SignedOutRoute,
+} as any)
+const SignedOutSignUpRoute = SignedOutSignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => SignedOutRoute,
+} as any)
+const SignedInShellIndexRoute = SignedInShellIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInShellRoute,
 } as any)
-const SettingsRoute = SettingsRouteImport.update({
+const SignedInShellSettingsRoute = SignedInShellSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => SignedInShellRoute,
 } as any)
-const ProjectsProjectIdSamplesRoute =
-  ProjectsProjectIdSamplesRouteImport.update({
+const SignedInLinkCodeRoute = SignedInLinkCodeRouteImport.update({
+  id: '/link/$code',
+  path: '/link/$code',
+  getParentRoute: () => SignedInRoute,
+} as any)
+const SignedInShellProjectsProjectIdSamplesRoute =
+  SignedInShellProjectsProjectIdSamplesRouteImport.update({
     id: '/projects/$projectId/samples',
     path: '/projects/$projectId/samples',
-    getParentRoute: () => rootRouteImport,
+    getParentRoute: () => SignedInShellRoute,
   } as any)
-const TopicsTopicIdViewRoute = TopicsTopicIdViewRouteImport.update({
-  id: '/topics/$topicId/$view',
-  path: '/topics/$topicId/$view',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TopicsTopicIdReviewRoute = TopicsTopicIdReviewRouteImport.update({
-  id: '/topics/$topicId/review',
-  path: '/topics/$topicId/review',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const SignedInShellTopicsTopicIdViewRoute =
+  SignedInShellTopicsTopicIdViewRouteImport.update({
+    id: '/topics/$topicId/$view',
+    path: '/topics/$topicId/$view',
+    getParentRoute: () => SignedInShellRoute,
+  } as any)
+const SignedInShellTopicsTopicIdReviewRoute =
+  SignedInShellTopicsTopicIdReviewRouteImport.update({
+    id: '/topics/$topicId/review',
+    path: '/topics/$topicId/review',
+    getParentRoute: () => SignedInShellRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/settings': typeof SettingsRoute
-  '/projects/$projectId/samples': typeof ProjectsProjectIdSamplesRoute
-  '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
-  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
+  '/': typeof SignedInShellIndexRoute
+  '/forgot-password': typeof SignedOutForgotPasswordRoute
+  '/sign-in': typeof SignedOutSignInRoute
+  '/sign-up': typeof SignedOutSignUpRoute
+  '/settings': typeof SignedInShellSettingsRoute
+  '/link/$code': typeof SignedInLinkCodeRoute
+  '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
+  '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/settings': typeof SettingsRoute
-  '/projects/$projectId/samples': typeof ProjectsProjectIdSamplesRoute
-  '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
-  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
+  '/': typeof SignedInShellIndexRoute
+  '/forgot-password': typeof SignedOutForgotPasswordRoute
+  '/sign-in': typeof SignedOutSignInRoute
+  '/sign-up': typeof SignedOutSignUpRoute
+  '/settings': typeof SignedInShellSettingsRoute
+  '/link/$code': typeof SignedInLinkCodeRoute
+  '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
+  '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/settings': typeof SettingsRoute
-  '/projects/$projectId/samples': typeof ProjectsProjectIdSamplesRoute
-  '/topics/$topicId/$view': typeof TopicsTopicIdViewRoute
-  '/topics/$topicId/review': typeof TopicsTopicIdReviewRoute
+  '/_signedIn': typeof SignedInRouteWithChildren
+  '/_signedOut': typeof SignedOutRouteWithChildren
+  '/_signedIn/_shell': typeof SignedInShellRouteWithChildren
+  '/_signedOut/forgot-password': typeof SignedOutForgotPasswordRoute
+  '/_signedOut/sign-in': typeof SignedOutSignInRoute
+  '/_signedOut/sign-up': typeof SignedOutSignUpRoute
+  '/_signedIn/_shell/settings': typeof SignedInShellSettingsRoute
+  '/_signedIn/link/$code': typeof SignedInLinkCodeRoute
+  '/_signedIn/_shell/': typeof SignedInShellIndexRoute
+  '/_signedIn/_shell/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/_signedIn/_shell/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
+  '/_signedIn/_shell/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
+    | '/sign-in'
+    | '/sign-up'
     | '/settings'
+    | '/link/$code'
     | '/projects/$projectId/samples'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
+    | '/sign-in'
+    | '/sign-up'
     | '/settings'
+    | '/link/$code'
     | '/projects/$projectId/samples'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
   id:
     | '__root__'
-    | '/'
-    | '/settings'
-    | '/projects/$projectId/samples'
-    | '/topics/$topicId/$view'
-    | '/topics/$topicId/review'
+    | '/_signedIn'
+    | '/_signedOut'
+    | '/_signedIn/_shell'
+    | '/_signedOut/forgot-password'
+    | '/_signedOut/sign-in'
+    | '/_signedOut/sign-up'
+    | '/_signedIn/_shell/settings'
+    | '/_signedIn/link/$code'
+    | '/_signedIn/_shell/'
+    | '/_signedIn/_shell/projects/$projectId/samples'
+    | '/_signedIn/_shell/topics/$topicId/$view'
+    | '/_signedIn/_shell/topics/$topicId/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  SettingsRoute: typeof SettingsRoute
-  ProjectsProjectIdSamplesRoute: typeof ProjectsProjectIdSamplesRoute
-  TopicsTopicIdViewRoute: typeof TopicsTopicIdViewRoute
-  TopicsTopicIdReviewRoute: typeof TopicsTopicIdReviewRoute
+  SignedInRoute: typeof SignedInRouteWithChildren
+  SignedOutRoute: typeof SignedOutRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_signedIn': {
+      id: '/_signedIn'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_signedOut': {
+      id: '/_signedOut'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_signedIn/_shell': {
+      id: '/_signedIn/_shell'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof SignedInShellRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedOut/forgot-password': {
+      id: '/_signedOut/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof SignedOutForgotPasswordRouteImport
+      parentRoute: typeof SignedOutRoute
+    }
+    '/_signedOut/sign-in': {
+      id: '/_signedOut/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignedOutSignInRouteImport
+      parentRoute: typeof SignedOutRoute
+    }
+    '/_signedOut/sign-up': {
+      id: '/_signedOut/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignedOutSignUpRouteImport
+      parentRoute: typeof SignedOutRoute
+    }
+    '/_signedIn/_shell/': {
+      id: '/_signedIn/_shell/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInShellIndexRouteImport
+      parentRoute: typeof SignedInShellRoute
     }
-    '/settings': {
-      id: '/settings'
+    '/_signedIn/_shell/settings': {
+      id: '/_signedIn/_shell/settings'
       path: '/settings'
       fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInShellSettingsRouteImport
+      parentRoute: typeof SignedInShellRoute
     }
-    '/projects/$projectId/samples': {
-      id: '/projects/$projectId/samples'
+    '/_signedIn/link/$code': {
+      id: '/_signedIn/link/$code'
+      path: '/link/$code'
+      fullPath: '/link/$code'
+      preLoaderRoute: typeof SignedInLinkCodeRouteImport
+      parentRoute: typeof SignedInRoute
+    }
+    '/_signedIn/_shell/projects/$projectId/samples': {
+      id: '/_signedIn/_shell/projects/$projectId/samples'
       path: '/projects/$projectId/samples'
       fullPath: '/projects/$projectId/samples'
-      preLoaderRoute: typeof ProjectsProjectIdSamplesRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInShellProjectsProjectIdSamplesRouteImport
+      parentRoute: typeof SignedInShellRoute
     }
-    '/topics/$topicId/$view': {
-      id: '/topics/$topicId/$view'
+    '/_signedIn/_shell/topics/$topicId/$view': {
+      id: '/_signedIn/_shell/topics/$topicId/$view'
       path: '/topics/$topicId/$view'
       fullPath: '/topics/$topicId/$view'
-      preLoaderRoute: typeof TopicsTopicIdViewRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInShellTopicsTopicIdViewRouteImport
+      parentRoute: typeof SignedInShellRoute
     }
-    '/topics/$topicId/review': {
-      id: '/topics/$topicId/review'
+    '/_signedIn/_shell/topics/$topicId/review': {
+      id: '/_signedIn/_shell/topics/$topicId/review'
       path: '/topics/$topicId/review'
       fullPath: '/topics/$topicId/review'
-      preLoaderRoute: typeof TopicsTopicIdReviewRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof SignedInShellTopicsTopicIdReviewRouteImport
+      parentRoute: typeof SignedInShellRoute
     }
   }
 }
 
+interface SignedInShellRouteChildren {
+  SignedInShellSettingsRoute: typeof SignedInShellSettingsRoute
+  SignedInShellIndexRoute: typeof SignedInShellIndexRoute
+  SignedInShellProjectsProjectIdSamplesRoute: typeof SignedInShellProjectsProjectIdSamplesRoute
+  SignedInShellTopicsTopicIdViewRoute: typeof SignedInShellTopicsTopicIdViewRoute
+  SignedInShellTopicsTopicIdReviewRoute: typeof SignedInShellTopicsTopicIdReviewRoute
+}
+
+const SignedInShellRouteChildren: SignedInShellRouteChildren = {
+  SignedInShellSettingsRoute: SignedInShellSettingsRoute,
+  SignedInShellIndexRoute: SignedInShellIndexRoute,
+  SignedInShellProjectsProjectIdSamplesRoute:
+    SignedInShellProjectsProjectIdSamplesRoute,
+  SignedInShellTopicsTopicIdViewRoute: SignedInShellTopicsTopicIdViewRoute,
+  SignedInShellTopicsTopicIdReviewRoute: SignedInShellTopicsTopicIdReviewRoute,
+}
+
+const SignedInShellRouteWithChildren = SignedInShellRoute._addFileChildren(
+  SignedInShellRouteChildren,
+)
+
+interface SignedInRouteChildren {
+  SignedInShellRoute: typeof SignedInShellRouteWithChildren
+  SignedInLinkCodeRoute: typeof SignedInLinkCodeRoute
+}
+
+const SignedInRouteChildren: SignedInRouteChildren = {
+  SignedInShellRoute: SignedInShellRouteWithChildren,
+  SignedInLinkCodeRoute: SignedInLinkCodeRoute,
+}
+
+const SignedInRouteWithChildren = SignedInRoute._addFileChildren(
+  SignedInRouteChildren,
+)
+
+interface SignedOutRouteChildren {
+  SignedOutForgotPasswordRoute: typeof SignedOutForgotPasswordRoute
+  SignedOutSignInRoute: typeof SignedOutSignInRoute
+  SignedOutSignUpRoute: typeof SignedOutSignUpRoute
+}
+
+const SignedOutRouteChildren: SignedOutRouteChildren = {
+  SignedOutForgotPasswordRoute: SignedOutForgotPasswordRoute,
+  SignedOutSignInRoute: SignedOutSignInRoute,
+  SignedOutSignUpRoute: SignedOutSignUpRoute,
+}
+
+const SignedOutRouteWithChildren = SignedOutRoute._addFileChildren(
+  SignedOutRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  SettingsRoute: SettingsRoute,
-  ProjectsProjectIdSamplesRoute: ProjectsProjectIdSamplesRoute,
-  TopicsTopicIdViewRoute: TopicsTopicIdViewRoute,
-  TopicsTopicIdReviewRoute: TopicsTopicIdReviewRoute,
+  SignedInRoute: SignedInRouteWithChildren,
+  SignedOutRoute: SignedOutRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

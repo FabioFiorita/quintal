@@ -1,14 +1,7 @@
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@quintal/ui/shadcn/input-group";
-import { TextField as SharedTextField } from "@quintal/ui/web";
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 import { SearchIcon } from "./icons.ts";
-
-export const TextField = (props: ComponentProps<typeof SharedTextField>) => (
-  <div className="[&_input]:bg-raised">
-    <SharedTextField {...props} />
-  </div>
-);
 
 export function SearchField({
   label,

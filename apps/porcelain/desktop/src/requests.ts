@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { appAddress } from "./window-rules.ts";
 
 interface Frame {
   readonly url: string;
@@ -16,16 +15,12 @@ interface Channels {
 
 export const nothing = z.undefined();
 
-export function answerPage<Input>(
-  channels: Channels,
-  channel: string,
-  input: z.ZodType<Input>,
-  answer: (input: Input) => unknown,
-) {
-  channels.handle(channel, ({ sender, senderFrame }, given) => {
-    if (!senderFrame || senderFrame !== sender.mainFrame || !appAddress(senderFrame.url)) {
-      throw new Error("Refused.");
-    }
-    return answer(input.parse(given));
-  });
+export function answersFor(channels: Channels, isPage: (address: string) => boolean) {
+  return <Input>(channel: string, input: z.ZodType<Input>, answer: (input: Input) => unknown) =>
+    channels.handle(channel, ({ sender, senderFrame }, given) => {
+      if (!senderFrame || senderFrame !== sender.mainFrame || !isPage(senderFrame.url)) {
+        throw new Error("Refused.");
+      }
+      return answer(input.parse(given));
+    });
 }

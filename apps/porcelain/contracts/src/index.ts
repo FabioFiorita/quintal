@@ -7,14 +7,11 @@ export {
   explainerKinds,
   explainerWriters,
   localDaemonModes,
-  machineChoices,
   changeSides,
-  clipTypes,
   supportKinds,
   themes,
   type ClaimStatus,
   type LocalDaemonMode,
-  type MachineChoice,
   type ChangeSide,
   type SupportKind,
   type Theme,
@@ -172,15 +169,13 @@ export { folderOf, lineRange, linesOf, nameOf } from "./git/lines.pure.ts";
 export {
   daemonErrorSchema,
   daemonHealthSchema,
-  liveEventSchema,
   machineStatusSchema,
   mediaTicketSchema,
   type DaemonErrorCode,
-  type LiveEvent,
   type MachineStatus,
   type MediaTicket,
 } from "./daemon/schemas.ts";
-export { accountLinkSchema, doorName, type AccountLink } from "./account/schemas.ts";
+export { accountLinkSchema, type AccountLink } from "./account/schemas.ts";
 export {
   claimedLinkSchema,
   cloudErrorSchema,
@@ -190,12 +185,7 @@ export {
   linkRequestSchema,
   linkStartedSchema,
   oneUseCodeSchema,
-  openedComputerSchema,
   startLinkSchema,
-  visitSchema,
-  clipParams,
-  keptClipHeaders,
-  playedClipSchema,
   type CloudErrorCode,
   type Computer,
   type LinkedComputer,
@@ -206,6 +196,7 @@ export {
   keepTopicSchema,
   keptReviewsSchema,
   newsSchema,
+  passedOnSchema,
   removeFilesSchema,
   reviewSettingsSchema,
   topicPartsSchema,
@@ -216,9 +207,8 @@ export {
   type ReviewSettings,
 } from "./cloud/reviews.ts";
 export type {
-  ConnectAnswer,
   DesktopBridge,
-  DesktopConnection,
+  LinkStart,
   LocalDaemon,
   LocalDaemonProblem,
   TitleBar,

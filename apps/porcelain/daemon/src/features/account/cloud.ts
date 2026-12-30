@@ -2,9 +2,13 @@ import {
   claimedLinkSchema,
   cloudErrorSchema,
   computerAccountSchema,
+  keptReviewsSchema,
   linkStartedSchema,
-  visitSchema,
+  topicPartsSchema,
   type CloudErrorCode,
+  type KeepTopic,
+  type Project,
+  type ProjectSamples,
 } from "@porcelain/contracts";
 import { z } from "zod";
 import { DaemonError } from "../../errors.ts";
@@ -21,11 +25,10 @@ class CloudRefusal extends Error {
 export const isRefused = (error: unknown, reason: CloudErrorCode) =>
   error instanceof CloudRefusal && error.reason === reason;
 
-export interface Clip {
-  clip: string;
-  key: string;
+export interface KeptFile {
+  name: string;
   type: string;
-  video: ArrayBuffer;
+  file: Blob;
 }
 
 export type Cloud = ReturnType<typeof cloudAt>;
@@ -67,22 +70,40 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
     }
   }
 
+  const none = z.undefined();
+  const json = (secret: string, value: unknown) => ({
+    secret,
+    body: JSON.stringify(value),
+    seconds: 30,
+  });
+
   return {
     startLink: (name: string) =>
       call(linkStartedSchema, "POST", "/links", { body: JSON.stringify({ name }) }),
     collectLink: (secret: string) => call(claimedLinkSchema, "POST", "/links/collect", { secret }),
     account: (secret: string) => call(computerAccountSchema, "GET", "/computer", { secret }),
-    unlink: (secret: string) => call(z.undefined(), "DELETE", "/computer", { secret }),
-    enter: (secret: string, code: string) =>
-      call(visitSchema, "POST", "/computer/visits", { secret, body: JSON.stringify({ code }) }),
-    checkVisit: (secret: string, visitId: string) =>
-      call(z.undefined(), "GET", `/computer/visits/${visitId}`, { secret }),
-    keepClip: (secret: string, { clip, key, type, video }: Clip) =>
-      call(z.undefined(), "PUT", `/computer/clips/${clip}`, {
+    unlink: (secret: string) => call(none, "DELETE", "/computer", { secret }),
+    introduce: (secret: string, machineId: string) =>
+      call(none, "PUT", "/computer", json(secret, { machineId })),
+    reviews: (secret: string) => call(keptReviewsSchema, "GET", "/computer/reviews", { secret }),
+    parts: (secret: string, topicId: string) =>
+      call(topicPartsSchema, "GET", `/computer/topics/${topicId}/parts`, { secret }),
+    keepProject: (secret: string, project: Project) =>
+      call(none, "PUT", "/computer/projects", json(secret, project)),
+    keepSamples: (secret: string, projectId: string, look: ProjectSamples) =>
+      call(none, "PUT", `/computer/projects/${projectId}/samples`, json(secret, look)),
+    keepTopic: (secret: string, kept: KeepTopic) =>
+      call(none, "PUT", "/computer/topics", json(secret, kept)),
+    removeTopic: (secret: string, topicId: string) =>
+      call(none, "DELETE", `/computer/topics/${topicId}`, { secret }),
+    keepFile: (secret: string, topicId: string, { name, type, file }: KeptFile) =>
+      call(none, "PUT", `/computer/topics/${topicId}/files?${new URLSearchParams({ name })}`, {
         secret,
-        body: video,
-        headers: { "content-type": type, "clip-key": key },
-        seconds: 120,
+        body: file,
+        headers: { "content-type": type },
+        seconds: 10 * 60,
       }),
+    removeFiles: (secret: string, topicId: string, names: readonly string[]) =>
+      call(none, "POST", `/computer/topics/${topicId}/files/remove`, json(secret, { names })),
   };
 }

@@ -54,13 +54,12 @@ test("open starts the app cold on this run's Metro, with flags every agent-devic
   ]);
 });
 
-test("start takes the phone, a native build and the test server's own options, and leaves the rest", () => {
-  const asked = ["start", "--device", "agent-device --session a", "--account", "--run", "review"];
-  const { build, ...options } = phoneOptions(asked, ["--account", "--two"]);
+test("start takes the phone and a native build, and leaves the rest", () => {
+  const asked = ["start", "--device", "agent-device --session a", "--run", "review"];
+  const { build, ...options } = phoneOptions(asked);
   expect(options).toEqual({
     args: ["start", "--run", "review"],
     device: "agent-device --session a",
-    server: ["--account"],
   });
   expect(build).toBe(process.arch === "arm64");
   expect(phoneOptions(["start", "--build"]).build).toBe(true);

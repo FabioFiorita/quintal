@@ -1,5 +1,10 @@
 import { forgetAccountChanges } from "@quintal/api/client";
-import { mutationOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
+import {
+  mutationOptions,
+  queryOptions,
+  type QueryClient,
+  type QueryFilters,
+} from "@tanstack/react-query";
 import type { Session, SignInResult } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 
@@ -7,18 +12,22 @@ export function sessionKey<Prefix extends string>(prefix: Prefix) {
   return [prefix, "session"] as const;
 }
 
-function forgetAccountData(queryClient: QueryClient, prefix: string) {
-  forgetAccountChanges(queryClient);
+function accountData(prefix: string): QueryFilters {
   const [, session] = sessionKey(prefix);
-  queryClient.removeQueries({
-    queryKey: [prefix],
-    predicate: ({ queryKey }) => queryKey[1] !== session,
-  });
+  return { queryKey: [prefix], predicate: ({ queryKey }) => queryKey[1] !== session };
 }
 
-function switchAccount(queryClient: QueryClient, prefix: string, session: Session | null) {
+function forgetAccountData(queryClient: QueryClient, prefix: string) {
+  forgetAccountChanges(queryClient);
+  queryClient.removeQueries(accountData(prefix));
+}
+
+function startSession(queryClient: QueryClient, prefix: string, session: Session) {
   queryClient.setQueryData(sessionKey(prefix), session);
-  forgetAccountData(queryClient, prefix);
+  forgetAccountChanges(queryClient);
+  const data = accountData(prefix);
+  queryClient.removeQueries({ ...data, type: "inactive" });
+  void queryClient.resetQueries({ ...data, type: "active" });
 }
 
 export function signInWith<Input, Result extends SignInResult>(
@@ -28,13 +37,14 @@ export function signInWith<Input, Result extends SignInResult>(
   return mutationOptions({
     mutationFn,
     onSuccess: async (result, _input, _result, { client: queryClient }) => {
-      if ("account" in result) switchAccount(queryClient, prefix, result);
+      if ("account" in result) startSession(queryClient, prefix, result);
     },
   });
 }
 
 export function endSession(queryClient: QueryClient, prefix: string) {
-  switchAccount(queryClient, prefix, null);
+  queryClient.setQueryData(sessionKey(prefix), null);
+  forgetAccountData(queryClient, prefix);
 }
 
 export function sessionQueryOptions<Prefix extends string>(

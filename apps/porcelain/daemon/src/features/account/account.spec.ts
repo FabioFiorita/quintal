@@ -9,7 +9,6 @@ import { linkFile } from "./link-file.ts";
 
 const origin = "https://account.example.com";
 const [code, linkSecret, computerSecret] = ["c", "l", "s"].map((letter) => letter.repeat(43));
-const visitId = "5b0c1e0a-7a55-4c0e-9d0e-0a4f3a1c2b3d";
 const linked = {
   computerId: "0f7e8d3c-1b2a-4c5d-8e9f-a0b1c2d3e4f5",
   secret: computerSecret,
@@ -19,7 +18,9 @@ const linked = {
 };
 
 function world(folder = temporaryFolder()) {
-  const cloud = { approved: false, removed: false, isDown: false, visits: new Set<string>() };
+  const cloud = { approved: false, removed: false, isDown: false };
+  const onLinked = vi.fn<() => void>();
+  const onUnlinked = vi.fn<() => void>();
   const tunnels = { open: 0, doors: 0, end: () => {} };
   const asked: string[] = [];
   const refuse = (error: CloudErrorCode, status: number) => Response.json({ error }, { status });
@@ -40,9 +41,7 @@ function world(folder = temporaryFolder()) {
       cloud.removed = true;
       return new Response(null, { status: 204 });
     }
-    if (route === "GET /api/computer") return Response.json({ email: linked.email });
-    const isOpen = cloud.visits.has(route.split("/").at(-1) ?? "");
-    return isOpen ? new Response(null, { status: 204 }) : refuse("not_found", 404);
+    return Response.json({ email: linked.email, doorKey: "a key" });
   }
 
   const account = createAccount({
@@ -70,10 +69,12 @@ function world(folder = temporaryFolder()) {
       tunnels.doors += 1;
       return { port: 1, close: () => void (tunnels.doors -= 1) };
     },
+    onLinked,
+    onUnlinked,
     pauses: { collect: 5, reopen: 5, confirm: 10_000 },
   });
   onTestFinished(() => account.close());
-  return { folder, cloud, tunnels, asked, account };
+  return { folder, cloud, tunnels, asked, account, onLinked, onUnlinked };
 }
 
 async function linkedWorld() {
@@ -85,13 +86,14 @@ async function linkedWorld() {
 }
 
 test("linking waits for the person, then opens the tunnel and keeps the link", async () => {
-  const { account, cloud, tunnels, folder } = world();
+  const { account, cloud, tunnels, folder, onLinked } = world();
   const asked = await account.link();
   expect(asked).toMatchObject({ status: "waiting", approveAt: `${origin}/link/${code}` });
   expect(JSON.stringify(asked)).not.toContain(linkSecret);
   expect(tunnels).toMatchObject({ open: 0, doors: 0 });
   cloud.approved = true;
-  await vi.waitFor(() => expect(tunnels).toMatchObject({ open: 1, doors: 1 }));
+  await vi.waitFor(() => expect(onLinked).toHaveBeenCalledOnce());
+  expect(tunnels).toMatchObject({ open: 1, doors: 1 });
   expect(await account.state()).toEqual({
     status: "linked",
     email: linked.email,
@@ -107,11 +109,11 @@ test("linking waits for the person, then opens the tunnel and keeps the link", a
 });
 
 test("a computer removed from the account closes its door at the next question", async () => {
-  const { account, cloud, tunnels, folder } = await linkedWorld();
-  cloud.visits.add(visitId);
-  expect(await account.isVisitOpen(visitId)).toBe(true);
+  const { account, cloud, tunnels, folder, onUnlinked } = await linkedWorld();
+  expect(await account.doorKey()).toBe("a key");
   cloud.removed = true;
-  expect(await account.isVisitOpen(visitId)).toBe(false);
+  await expect(account.settings()).rejects.toMatchObject({ code: "not_linked" });
+  expect(onUnlinked).toHaveBeenCalledOnce();
   expect(tunnels).toMatchObject({ open: 0, doors: 0 });
   expect(await account.state()).toEqual({ status: "off" });
   expect(linkFile(join(folder, "account.json")).read()).toBeUndefined();
@@ -119,12 +121,11 @@ test("a computer removed from the account closes its door at the next question",
 
 test("an account server that doesn't answer opens nothing and forgets nothing", async () => {
   const { account, cloud } = await linkedWorld();
-  cloud.visits.add(visitId);
   cloud.isDown = true;
-  await expect(account.isVisitOpen(visitId)).rejects.toMatchObject({ code: "account_unreachable" });
+  await expect(account.doorKey()).rejects.toMatchObject({ code: "account_unreachable" });
   expect(await account.state()).toMatchObject({ status: "linked" });
   cloud.isDown = false;
-  expect(await account.isVisitOpen(visitId)).toBe(true);
+  expect(await account.doorKey()).toBe("a key");
 });
 
 test("a tunnel that ends opens again", async () => {
@@ -141,5 +142,5 @@ test("unlinking here closes the door even when the account server is down", asyn
   cloud.isDown = true;
   await expect(account.unlink()).rejects.toMatchObject({ code: "account_unreachable" });
   expect(tunnels).toMatchObject({ open: 0, doors: 0 });
-  expect(await account.isVisitOpen(visitId)).toBe(false);
+  await expect(account.doorKey()).rejects.toMatchObject({ code: "not_linked" });
 });

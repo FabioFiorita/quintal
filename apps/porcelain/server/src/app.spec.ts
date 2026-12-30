@@ -1,7 +1,6 @@
-import { URL } from "node:url";
-import { openedComputerSchema, visitSchema } from "@porcelain/contracts";
-import { afterAll, beforeAll, beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import { password, testPeople, type Call } from "../testing-people.ts";
+import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
+import { password, testPeople } from "../testing-people.ts";
+import { expectRefusal } from "../testing-refusal.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
@@ -19,28 +18,11 @@ beforeEach(async () => {
   cloudflare.isDown = false;
 });
 
-const { call, signUp, signIn, withSecret, ask, collected, link, expectRefusal } = testPeople(
-  origin,
-  (...asked) => server.fetch(...asked),
+const { call, signUp, withSecret, ask, collected, link } = testPeople(origin, (...asked) =>
+  server.fetch(...asked),
 );
 
-async function open(person: Call, computerId: string) {
-  const opened = await person("POST", `/computers/${computerId}/visits`);
-  const { address } = openedComputerSchema.parse(await opened.json());
-  return { address, code: new URL(address).hash.replace("#code=", "") };
-}
-
-async function enter(
-  person: Call,
-  { computerId, computer }: { computerId: string; computer: Call },
-) {
-  const { address, code } = await open(person, computerId);
-  const entered = await computer("POST", "/computer/visits", { code });
-  const { visitId } = visitSchema.parse(await entered.json());
-  return { address, code, visitId, check: () => computer("GET", `/computer/visits/${visitId}`) };
-}
-
-test("a computer is linked, opened and removed", async () => {
+test("a computer is linked, comes online and is removed", async () => {
   const ana = await signUp("ana@example.com");
   const { code, collect } = await ask();
   expect(await (await collect()).json()).toEqual({ status: "waiting" });
@@ -60,24 +42,15 @@ test("a computer is linked, opened and removed", async () => {
     computers: [{ ...listed, online: false }],
   });
   online.add(`tunnel-${linked.computerId}`);
-  expect(await (await ana("GET", "/computers")).json()).toMatchObject({
-    computers: [{ online: false }],
-  });
-  await server.db.prepare("update computers set linked_at = '2026-01-01T00:00:00.000Z'").run();
   expect(await (await ana("GET", "/computers")).json()).toEqual({
     computers: [{ ...listed, online: true }],
   });
 
   const computer = withSecret(linked.secret);
-  const visit = await enter(ana, { computerId: linked.computerId, computer });
-  expect(visit.address).toBe(`https://${linked.host}/#code=${visit.code}`);
-  expect((await visit.check()).status).toBe(204);
-
+  expect((await computer("GET", "/computer")).status).toBe(200);
   expect((await ana("DELETE", `/computers/${linked.computerId}`)).status).toBe(204);
-  await expectRefusal(visit.check(), 401, "not_linked");
   await expectRefusal(computer("GET", "/computer"), 401, "not_linked");
   expect(tunnels.size).toBe(0);
-  expect(await server.rowsIn("visits")).toBe(0);
 });
 
 test("nothing of an account answers without its sign-in", async () => {
@@ -87,7 +60,6 @@ test("nothing of an account answers without its sign-in", async () => {
   for (const stranger of [call({}), withSecret(secret), call({ cookie: "session=made-up" })]) {
     await expectRefusal(stranger("GET", "/computers"), 401, "not_signed_in");
     await expectRefusal(stranger("DELETE", `/computers/${computerId}`), 401, "not_signed_in");
-    await expectRefusal(stranger("POST", `/computers/${computerId}/visits`), 401, "not_signed_in");
     await expectRefusal(stranger("GET", `/links/${code}`), 401, "not_signed_in");
     await expectRefusal(stranger("POST", `/links/${code}/approve`), 401, "not_signed_in");
   }
@@ -97,19 +69,19 @@ test("another site can't change anything with the person's cookie", async () => 
   const ana = await signUp("ana@example.com");
   const { computerId } = await link(ana);
   const { code } = await ask();
-  for (const path of [`/links/${code}/approve`, `/computers/${computerId}/visits`]) {
-    const refused = ana("POST", path, undefined, "https://porcelain-other.example.com");
-    await expectRefusal(refused, 401, "not_signed_in");
+  const evil = "https://evil.example.com";
+  for (const [method, path] of [
+    ["POST", `/links/${code}/approve`],
+    ["DELETE", `/computers/${computerId}`],
+  ] as const) {
+    await expectRefusal(ana(method, path, undefined, evil), 401, "not_signed_in");
   }
-  const refused = ana("DELETE", `/computers/${computerId}`, undefined, "https://evil.example.com");
-  await expectRefusal(refused, 401, "not_signed_in");
 });
 
-test("an account can't see, open or remove another's computer", async () => {
+test("an account can't see or remove another's computer", async () => {
   const [ana, bia] = [await signUp("ana@example.com"), await signUp("bia@example.com")];
   const { computerId } = await link(ana);
   expect(await (await bia("GET", "/computers")).json()).toEqual({ computers: [] });
-  await expectRefusal(bia("POST", `/computers/${computerId}/visits`), 404, "not_found");
   await expectRefusal(bia("DELETE", `/computers/${computerId}`), 404, "not_found");
   expect(tunnels.size).toBe(1);
 });
@@ -132,38 +104,13 @@ test("a link is approved once and collected once", async () => {
   await expectRefusal(withSecret(code)("POST", "/links/collect"), 404, "not_found");
 });
 
-test("a visit's code works once, and only on the computer it was made for", async () => {
-  const ana = await signUp("ana@example.com");
-  const [workshop, attic] = [await link(ana), await link(ana, "Attic")];
-  const visit = await enter(ana, workshop);
-  const { code } = visit;
-  await expectRefusal(workshop.computer("POST", "/computer/visits", { code }), 404, "not_found");
-  const other = attic.computer("GET", `/computer/visits/${visit.visitId}`);
-  await expectRefusal(other, 404, "not_found");
-
-  const { code: unused } = await open(ana, workshop.computerId);
-  const stolen = attic.computer("POST", "/computer/visits", { code: unused });
-  await expectRefusal(stolen, 404, "not_found");
-});
-
-test("signing out ends that browser's visit and leaves the others", async () => {
-  const ana = await signUp("ana@example.com");
-  const phone = await signIn("ana@example.com");
-  const workshop = await link(ana);
-  const [here, onPhone] = [await enter(ana, workshop), await enter(phone, workshop)];
-  await ana("POST", "/auth/sign-out", {});
-  await expectRefusal(here.check(), 404, "not_found");
-  expect((await onPhone.check()).status).toBe(204);
-});
-
 test("a computer that Cloudflare can't remove yet is already closed", async () => {
   const ana = await signUp("ana@example.com");
   const workshop = await link(ana);
-  const visit = await enter(ana, workshop);
   cloudflare.isDown = true;
   const remove = () => ana("DELETE", `/computers/${workshop.computerId}`);
   await expectRefusal(remove(), 503, "tunnel_failed");
-  await expectRefusal(visit.check(), 401, "not_linked");
+  await expectRefusal(workshop.computer("GET", "/computer"), 401, "not_linked");
   cloudflare.isDown = false;
   expect((await remove()).status).toBe(204);
   expect(tunnels.size).toBe(0);
@@ -189,69 +136,16 @@ test("the computer unlinks itself, and deleting the account closes its tunnels",
   expect(await server.rowsIn("computers")).toBe(0);
 });
 
-const [clip, key] = ["c".repeat(64), "d".repeat(64)];
-
-const keepClip = (secret: string, type = "video/mp4") =>
-  server.fetch(`${origin}/api/computer/clips/${clip}`, {
-    method: "PUT",
-    headers: { authorization: `Bearer ${secret}`, "content-type": type, "clip-key": key },
-    body: "0123456789",
-  });
-
-const playClip = (visit: string, headers: Record<string, string> = {}) =>
-  server.fetch(`${origin}/api/clips/${clip}?${new URLSearchParams({ visit, key })}`, { headers });
-
-test("a video plays for a day, only for an open visit of the computer that sent it", async () => {
-  const ana = await signUp("ana@example.com");
-  const bia = await signUp("bia@example.com");
-  const [workshop, other] = [await link(ana), await link(bia)];
-  const { visitId } = await enter(ana, workshop);
-  const { visitId: stranger } = await enter(bia, other);
-  expect((await keepClip(workshop.secret)).status).toBe(204);
-
-  const whole = await playClip(visitId);
-  expect(whole.status).toBe(200);
-  expect(whole.headers.get("content-type")).toBe("video/mp4");
-  expect(whole.headers.get("cache-control")).toContain("no-store");
-  expect(await whole.text()).toBe("0123456789");
-  for (const [range, contentRange, text] of [
-    ["bytes=0-1", "bytes 0-1/10", "01"],
-    ["bytes=4-", "bytes 4-9/10", "456789"],
-    ["bytes=-3", "bytes 7-9/10", "789"],
-  ] as const) {
-    const part = await playClip(visitId, { range });
-    expect(part.status, range).toBe(206);
-    expect(part.headers.get("content-range"), range).toBe(contentRange);
-    expect(await part.text(), range).toBe(text);
-  }
-
-  await expectRefusal(playClip(stranger), 404, "not_found");
-  vi.useFakeTimers({ toFake: ["Date"], now: vi.getRealSystemTime() + 25 * 60 * 60 * 1000 });
-  onTestFinished(() => void vi.useRealTimers());
-  await expectRefusal(playClip(visitId), 404, "not_found");
-  vi.useRealTimers();
-  expect((await playClip(visitId)).status).toBe(200);
-  await ana("POST", "/auth/sign-out", {});
-  await expectRefusal(playClip(visitId), 404, "not_found");
-});
-
-test("only a linked computer keeps a video, and nothing but a video", async () => {
-  const { secret } = await link(await signUp("ana@example.com"));
-  await expectRefusal(keepClip("s".repeat(43)), 401, "not_linked");
-  await expectRefusal(keepClip(secret, "text/html"), 400, "invalid_input");
-});
-
 test("the database holds no secret, code or tunnel token", async () => {
   const ana = await signUp("ana@example.com");
   const workshop = await link(ana);
-  const visit = await enter(ana, workshop);
   const waiting = await ask();
-  const tables = ["computers", "computer_links", "visits"];
+  const tables = ["computers", "computer_links"];
   const rows = await Promise.all(
     tables.map((table) => server.db.prepare(`select * from ${table}`).all()),
   );
   const held = JSON.stringify(rows);
-  for (const secret of [workshop.secret, workshop.tunnelToken, visit.code, waiting.code]) {
+  for (const secret of [workshop.secret, workshop.tunnelToken, waiting.code]) {
     expect(held).not.toContain(secret);
   }
 });

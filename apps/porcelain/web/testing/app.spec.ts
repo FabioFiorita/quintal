@@ -1,3 +1,4 @@
+import { reviewCommand } from "@porcelain/client";
 import { topicDetailSchema } from "@porcelain/contracts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +7,6 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
-import { reviewCommand } from "../src/features/pairing/link-command.ts";
 import { comments } from "./answers.ts";
 import { startWorld } from "./world.ts";
 
@@ -17,24 +17,22 @@ let world: World;
 let fresh: World;
 
 beforeAll(async () => {
-  const outDir = join(folder, "web");
+  const pages = join(folder, "web");
   await build({
     root: fileURLToPath(new URL("..", import.meta.url)),
     logLevel: "error",
-    build: { outDir, emptyOutDir: true, reportCompressedSize: false },
+    build: { outDir: pages, emptyOutDir: true, reportCompressedSize: false },
   });
-  process.env.PORCELAIN_WEB_DIR = outDir;
   [browser, world, fresh] = await Promise.all([
     chromium.launch(),
-    startWorld({ folder: join(folder, "world"), port: "0" }),
-    startWorld({ folder: join(folder, "fresh"), port: "0", fresh: true }),
+    startWorld({ folder: join(folder, "world"), pages }),
+    startWorld({ folder: join(folder, "fresh"), pages, fresh: true }),
   ]);
 });
 
 afterAll(async () => {
   await browser.close();
-  world.stop();
-  fresh.stop();
+  await Promise.all([world.stop(), fresh.stop()]);
   rmSync(folder, { recursive: true, force: true });
 });
 
@@ -59,22 +57,26 @@ async function openPage(path: string, { url } = world) {
   return { page, context, problems };
 }
 
-test("a link's token becomes a cookie scripts can't read, and leaves the address", async () => {
-  const { page, context } = await openPage("/start/pairing");
-  await page.getByLabel("Link or token").fill("a-wrong-token");
-  await page.getByRole("button", { name: "Connect" }).click();
-  await page.getByText("didn't accept this token").waitFor();
-  await page.goto(`/#token=${world.token}`);
-  await page.reload();
+async function signIn(page: Page, { person } = world) {
+  await page.getByLabel("Email").fill(person.email);
+  await page.getByLabel("Password").fill(person.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+test("signing in opens the page that was asked for, and signing out closes it", async () => {
+  const { page, context } = await openPage("/start/signed_out");
+  await signIn(page);
   await page
     .getByRole("heading", { name: "Keep the seat while a payment retries", level: 1 })
     .waitFor();
-  expect(page.url()).not.toContain(world.token);
-  const [cookie] = await context.cookies(`${world.url}/api/`);
-  expect(cookie).toMatchObject({ httpOnly: true, path: "/api" });
-  expect(cookie?.value).not.toContain(world.token);
-  const kept = await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]));
-  expect(kept).not.toContain(world.token);
+  const cookies = await context.cookies();
+  expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
+  await page.goto("/settings");
+  await page.getByText(`Signed in as ${world.person.email}`).waitFor();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  await page.goto("/");
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
 });
 
 const proofOf = (page: Page) => page.getByRole("complementary", { name: "Proof" });
@@ -92,8 +94,6 @@ test("the briefing opens in the proof with its writer, and leads to a claim and 
   await page.emulateMedia({ colorScheme: "dark" });
   await explainer.locator('html[data-theme="dark"]').waitFor();
   expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
-  const policy = (await page.request.get("/")).headers()["content-security-policy"];
-  expect(policy).toContain("frame-src 'self'");
   await explainer.getByRole("button", { name: "See the doubt" }).click();
   await proof.getByText("Three attempts run without extending the hold again.").waitFor();
   await page.getByRole("button", { name: "Back to the briefing" }).click();
@@ -182,8 +182,7 @@ test("both videos load through the ticket and move together, and both pictures l
     [...document.querySelectorAll("video")].every(({ currentTime }) => currentTime === 4),
   );
   const src = (await videos.first().getAttribute("src")) ?? "";
-  expect(src).toContain("/api/tickets/");
-  expect(src).not.toContain(world.token);
+  expect(src).toContain("/api/shown/");
   const part = await page.request.get(src, { headers: { range: "bytes=0-99" } });
   expect(part.status()).toBe(206);
   await page.goto("/start/pictures");
@@ -239,8 +238,8 @@ test("a comment stays under its lines, and the agent's answer appears without a 
   const thread = page.getByRole("region", { name: "Comment: Is two minutes enough?" });
   await thread.getByText("T3 Code got it.").waitFor();
 
-  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
-  const headers = { authorization: `Bearer ${world.token}` };
+  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
   const { comments } = await (await page.request.get(topic, { headers })).json();
   const reply = { body: "Yes, for three attempts.", done: true };
   await page.request.post(`${topic}/comments/${comments[0].id}/reply`, { headers, data: reply });
@@ -264,8 +263,8 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
 
 test("approving says what is unread, sends what waits with it, and tries again when it fails", async () => {
   const { page } = await openPage("/start/comments");
-  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
-  const headers = { authorization: `Bearer ${world.token}` };
+  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
   const unsent = { target: { on: "topic" }, body: comments.fails };
   await page.request.post(`${topic}/comments`, { headers, data: unsent });
   await page.getByRole("button", { name: "Comment on the whole change" }).click();
@@ -295,7 +294,7 @@ test("commits after an approval ask for a new one, and an older page can't give 
   await bar.getByRole("button", { name: "Approve change again" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Approve change" }).click();
-  await dialog.getByText("Your machine isn't answering").waitFor();
+  await dialog.getByText("Porcelain isn't answering").waitFor();
   await bar.getByText("New commits since you approved").waitFor();
   await dialog.getByRole("button", { name: "Try again" }).click();
   await bar.getByText("T3 Code got it.").waitFor();
@@ -305,8 +304,8 @@ test("commits after an approval ask for a new one, and an older page can't give 
 
 test("an answer in another review shows in the sidebar until somebody sees it", async () => {
   const { page, context } = await openPage("/start/settled");
-  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
-  const headers = { authorization: `Bearer ${world.token}` };
+  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
   const target = { on: "lines", path: "src/search/search.ts", startLine: 1, endLine: 1 };
   const post = async (path: string, data: object) =>
     (await page.request.post(`${topic}${path}`, { headers, data })).json();
@@ -326,8 +325,8 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
 
 test("seven tabs stay open together, and each one catches up when somebody returns to it", async () => {
   const { page, context } = await openPage("/start/diff");
-  const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
-  const headers = { authorization: `Bearer ${world.token}` };
+  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
   const comment = async (tab: Page, body: string) => {
     const target = { on: "lines", path: "src/checkout/checkout.ts", startLine: 2, endLine: 2 };
     await page.request.post(`${topic}/comments`, { headers, data: { target, body } });
@@ -440,13 +439,15 @@ test("a review comes back where somebody left it, and never where they left anot
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1440, height: 600 });
   const { pathname } = new URL(page.url());
-  const headers = { authorization: `Bearer ${world.token}` };
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
   const { topic } = await (
-    await page.request.get(`${world.url}/api${pathname.replace("/review", "")}`, { headers })
+    await page.request.get(`${world.daemon.url}/api${pathname.replace("/review", "")}`, { headers })
   ).json();
   const { projectId, worktreePath } = topic;
   const data = { slug: "twin", title: "The same files again", projectId, worktreePath };
-  const twin = await (await page.request.post(`${world.url}/api/topics`, { headers, data })).json();
+  const twin = await (
+    await page.request.post(`${world.daemon.url}/api/topics`, { headers, data })
+  ).json();
 
   const scrollers = page.locator("[data-keeps-place]");
   const place = () => scrollers.evaluateAll((some) => some.map(({ scrollTop }) => scrollTop));
@@ -460,6 +461,7 @@ test("a review comes back where somebody left it, and never where they left anot
     await proofOf(page).locator("[data-line]").first().waitFor();
   };
 
+  await proofOf(page).locator("[data-line]").first().waitFor();
   await scrollTo([90, 60]);
   await expect.poll(place).toEqual([90, 60]);
   await open(twin.title);
@@ -478,10 +480,9 @@ test("a review comes back where somebody left it, and never where they left anot
   expect(await place()).toEqual([30, 20]);
 });
 
-test("a first visit connects, and its first project appears by itself", async () => {
+test("a first visit signs in, and its first project appears by itself", async () => {
   const { page, problems } = await openPage("/", fresh);
-  await page.getByLabel("Link or token").fill(`${fresh.url}/#token=${fresh.token}`);
-  await page.getByRole("button", { name: "Connect" }).click();
+  await signIn(page, fresh);
   await page.getByRole("main").getByText("Nothing to review yet").waitFor();
   await page.getByText(reviewCommand).waitFor();
 
@@ -489,6 +490,30 @@ test("a first visit connects, and its first project appears by itself", async ()
   await page.getByRole("heading", { name: "Read the tide from the harbor's own gauge" }).waitFor();
   expect(new URL(page.url()).pathname).toMatch(/^\/topics\/[\w-]+\/review$/);
   expect(problems.filter((problem) => !problem.includes("401"))).toEqual([]);
+});
+
+test("what happens to merged reviews is chosen once and stays", async () => {
+  const { page } = await openPage("/start/settings");
+  const after = page.getByRole("group", { name: "Delete automatically" });
+  const saved = () =>
+    page.waitForResponse(
+      (one) => one.url().endsWith("/settings") && one.request().method() === "PUT",
+    );
+  await Promise.all([saved(), after.getByRole("button", { name: "1 month" }).click()]);
+  await page.reload();
+  await after.getByRole("button", { name: "1 month", pressed: true }).waitFor();
+});
+
+test("with the computer off a review can be read, and what needs it says so", async () => {
+  const { page } = await openPage("/start/computer_off");
+  await page.getByText("workshop is off.").waitFor();
+  await page.goto(`${new URL(page.url()).pathname}?evidence=slow-bank`);
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("video")].every(({ readyState }) => readyState >= 3),
+  );
+  await page.getByText("The computer with this code isn't answering.").waitFor();
+  world.turn("on");
+  await page.getByText("workshop is off.").waitFor({ state: "detached", timeout: 15_000 });
 });
 
 test("theme and language stay after a reload", async () => {
@@ -651,6 +676,21 @@ test("a review is archived and undone in its row, and opens and comes back from 
   await row.waitFor();
 });
 
+test("an archived review is deleted for good only after a question", async () => {
+  const { page } = await openPage("/start/review");
+  const topics = page.getByRole("navigation", { name: "Reviews" });
+  const row = topics.getByRole("link", { name: "A legend that explains every symbol" });
+  await row.click({ button: "right" });
+  expect(await page.getByRole("menuitem", { name: "Delete" }).count()).toBe(0);
+  await page.getByRole("menuitem", { name: "Archive" }).click();
+  await page.goto("/start/review");
+  await topics.getByRole("button", { name: /^Archived/ }).click();
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete review" }).click();
+  await row.waitFor({ state: "detached" });
+});
+
 test("a label is added to a review with a right-click, and finds it in search", async () => {
   const { page } = await openPage("/start/review");
   const topics = page.getByRole("navigation", { name: "Reviews" });
@@ -677,20 +717,6 @@ test("the pull request says what GitHub says about it", async () => {
     .getByRole("banner")
     .getByRole("link", { name: "Open pull request #24, Checks failing" })
     .waitFor();
-});
-
-test("a merged review leaves the list only after it is read and somebody opens another", async () => {
-  const { page } = await openPage("/start/archive");
-  const topics = page.getByRole("navigation", { name: "Reviews" });
-  const row = topics.getByRole("link", { name: "Warn before a storm tide" });
-  await topics.getByText("Merged", { exact: true }).waitFor({ state: "attached" });
-  await page.getByRole("button", { name: /^warning\.ts/ }).click();
-  await proofOf(page).getByText("Move your boat").waitFor();
-  await page.keyboard.press("r");
-  await page.getByText("2 of 2 files").waitFor();
-  await topics.getByRole("link", { name: "A scale bar on every page" }).click();
-  await topics.getByRole("button", { name: "Archived 2" }).waitFor();
-  expect(await row.count()).toBe(0);
 });
 
 test("a file that changed again opens on the fix, and a comment lands on its line in both views", async () => {

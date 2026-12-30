@@ -17,7 +17,11 @@ const asWritten = (value: string) => value;
 
 const router = createRouter({
   routeTree,
-  context: { linkRefused: false, cameThroughDoor: false, readAhead: () => undefined },
+  context: {
+    client: undefined as never,
+    queries: undefined as never,
+    readAhead: () => undefined,
+  },
   defaultPreload: "intent",
   defaultPreloadStaleTime: 0,
   parseSearch: parseSearchWith(asWritten),
@@ -33,13 +37,9 @@ declare module "@tanstack/react-router" {
 export function PorcelainWeb({
   client,
   queries,
-  linkRefused,
-  cameThroughDoor,
 }: {
   client: PorcelainClient;
   queries: QueryClient;
-  linkRefused: boolean;
-  cameThroughDoor: boolean;
 }) {
   const { locale } = useLanguageChoice();
   const readAhead = (topicId: string) =>
@@ -52,7 +52,7 @@ export function PorcelainWeb({
     <LanguageProvider locale={locale}>
       <PorcelainClientProvider value={client}>
         <QueryClientProvider client={queries}>
-          <RouterProvider router={router} context={{ linkRefused, cameThroughDoor, readAhead }} />
+          <RouterProvider router={router} context={{ client, queries, readAhead }} />
         </QueryClientProvider>
       </PorcelainClientProvider>
     </LanguageProvider>

@@ -115,3 +115,22 @@ test("signing in to an account forgets what the device held before", async () =>
     account: { email: "ana@example.com" },
   });
 });
+
+test("what a screen already shows is read again for the account that signed in", async () => {
+  const device = await signedIn();
+  await device.client.signOut();
+  let read = "somebody else's";
+  const observer = new QueryObserver(device.queryClient, {
+    queryKey: ["example", "shown"],
+    queryFn: async () => read,
+  });
+  const stop = observer.subscribe(() => {});
+  await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("somebody else's"));
+  read = "Ana's";
+  await device.run(signInMutationOptions(device.client, "example"), {
+    email: "ana@example.com",
+    password: sandboxPassword,
+  });
+  await vi.waitFor(() => expect(observer.getCurrentResult().data).toBe("Ana's"));
+  stop();
+});
