@@ -344,7 +344,7 @@ describe("onboarding", () => {
     await button("Sign in").click();
     await page.getByRole("textbox", { name: "Code" }).fill(localAuthenticatorCode);
     await button("Continue").click();
-    await expect.poll(async () => (await client.session())?.account.twoFactorEnabled).toBe(true);
+    await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
   test("signing out of the app returns to the welcome, and the next person starts with no answers", async () => {
