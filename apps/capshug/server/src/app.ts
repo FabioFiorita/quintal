@@ -33,7 +33,7 @@ import { restoreMedicineRoute } from "./features/medicines/routes/restore-medici
 import { resumeMedicineRoute } from "./features/medicines/routes/resume-medicine.ts";
 import { setCourseEndRoute } from "./features/medicines/routes/set-course-end.ts";
 import { suggestCatalogMedicinesRoute } from "./features/medicines/routes/suggest-catalog-medicines.ts";
-import type { MedicinesDependencies } from "./features/medicines/routes/shared.ts";
+import type { CapshugDependencies } from "./http/routes.ts";
 import { updateMedicineRoute } from "./features/medicines/routes/update-medicine.ts";
 import { createPersonRoute } from "./features/people/routes/create-person.ts";
 import { deletePersonRoute } from "./features/people/routes/delete-person.ts";
@@ -58,7 +58,7 @@ import { capshug } from "./product.ts";
 export function createApp({
   appVersion = capshugAppVersion,
 }: { appVersion?: AppVersionFile } = {}) {
-  const site = new OpenAPIHono<{ Bindings: MedicinesDependencies & AuthDependencies }>().route(
+  const site = new OpenAPIHono<{ Bindings: CapshugDependencies & AuthDependencies }>().route(
     "/",
     resetPasswordRoute(resetPasswordPage({ ...capshug, wording })),
   );

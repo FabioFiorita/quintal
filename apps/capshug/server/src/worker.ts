@@ -9,13 +9,13 @@ import { capshugJobs } from "./jobs.ts";
 import { capshug } from "./product.ts";
 import { capshugStores } from "./stores.ts";
 
-type CapshugEnv = Env & { EXPO_PUSH_ACCESS_TOKEN?: string };
+type WorkerEnv = Env & { EXPO_PUSH_ACCESS_TOKEN?: string };
 
-const push = (env: CapshugEnv) => expoPush({ accessToken: env.EXPO_PUSH_ACCESS_TOKEN });
+const push = (env: WorkerEnv) => expoPush({ accessToken: env.EXPO_PUSH_ACCESS_TOKEN });
 
 export default productWorker(capshug, {
   app: createApp(),
-  dependencies(env: CapshugEnv, { revenueCat }) {
+  dependencies(env: WorkerEnv, { revenueCat }) {
     const stores = capshugStores(env.DB);
     return {
       ...stores,
@@ -27,4 +27,4 @@ export default productWorker(capshug, {
     };
   },
   jobs: (env, services) => capshugJobs({ ...services, db: env.DB, push: push(env) }),
-}) satisfies ExportedHandler<CapshugEnv>;
+}) satisfies ExportedHandler<WorkerEnv>;

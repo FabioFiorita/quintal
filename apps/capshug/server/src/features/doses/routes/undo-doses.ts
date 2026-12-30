@@ -2,7 +2,7 @@ import { doseVersionsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { undoDoses } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { doseChangesResponse } from "./shared.ts";
 
 const route = createRoute({
@@ -17,7 +17,7 @@ const route = createRoute({
   },
 });
 
-export const undoDosesRoute = medicineRoutes("track").openapi(route, async (context) => {
+export const undoDosesRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { doses } = context.req.valid("json");
   return context.json(await undoDoses(context.var.medicines, doses), 200);
 });

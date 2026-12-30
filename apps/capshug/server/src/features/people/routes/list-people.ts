@@ -1,6 +1,6 @@
 import { peopleSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { listPeople } from "../domain.ts";
 
 const route = createRoute({
@@ -15,6 +15,6 @@ const route = createRoute({
   },
 });
 
-export const listPeopleRoute = medicineRoutes("read").openapi(route, async (context) =>
+export const listPeopleRoute = capshugRoutes("read").openapi(route, async (context) =>
   context.json(await listPeople(context.var.medicines), 200),
 );

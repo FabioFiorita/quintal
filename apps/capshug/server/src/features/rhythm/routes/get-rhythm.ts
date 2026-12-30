@@ -1,6 +1,6 @@
 import { personQuerySchema, rhythmSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { readRhythm } from "../domain.ts";
 
 const route = createRoute({
@@ -17,7 +17,7 @@ const route = createRoute({
   },
 });
 
-export const getRhythmRoute = medicineRoutes("read").openapi(route, async (context) => {
+export const getRhythmRoute = capshugRoutes("read").openapi(route, async (context) => {
   const { personId } = context.req.valid("query");
   return context.json(await readRhythm(context.var.medicines, personId), 200);
 });

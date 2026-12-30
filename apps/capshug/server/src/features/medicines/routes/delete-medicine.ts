@@ -1,6 +1,8 @@
 import { createRoute } from "@hono/zod-openapi";
 import { deleteMedicine } from "../domain.ts";
-import { changeAlarms, errors, medicineParams, medicineRoutes } from "./shared.ts";
+import { changeAlarms } from "../../../http/alarms.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { medicineParams } from "./shared.ts";
 
 const route = createRoute({
   method: "delete",
@@ -12,7 +14,7 @@ const route = createRoute({
   },
 });
 
-export const deleteMedicineRoute = medicineRoutes("track").openapi(route, async (context) => {
+export const deleteMedicineRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   await changeAlarms(context, medicineId, async (medicines) =>
     deleteMedicine(medicines, medicineId),

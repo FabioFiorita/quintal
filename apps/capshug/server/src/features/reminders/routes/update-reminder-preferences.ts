@@ -6,7 +6,7 @@ import {
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateReminderPreferences } from "../domain.ts";
-import { errors, medicineRoutes, phoneTimeZone } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes, phoneTimeZone } from "../../../http/routes.ts";
 import { preferencesContext } from "./shared.ts";
 
 const route = createRoute({
@@ -26,7 +26,7 @@ const route = createRoute({
   },
 });
 
-export const updateReminderPreferencesRoute = medicineRoutes("read").openapi(
+export const updateReminderPreferencesRoute = capshugRoutes("read").openapi(
   route,
   async (context) => {
     const timeZone = context.req.valid("header")[timeZoneHeader];

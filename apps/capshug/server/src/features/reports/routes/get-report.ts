@@ -1,7 +1,7 @@
 import { reportQuerySchema, reportSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { readReport } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",
@@ -17,7 +17,7 @@ const route = createRoute({
   },
 });
 
-export const getReportRoute = medicineRoutes("read").openapi(route, async (context) => {
+export const getReportRoute = capshugRoutes("read").openapi(route, async (context) => {
   const query = context.req.valid("query");
   return context.json(await readReport(context.var.medicines, query), 200);
 });

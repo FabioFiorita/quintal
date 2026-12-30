@@ -10,27 +10,20 @@ import { AiError } from "@quintal/ai/server";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
 import type { Context } from "hono";
 import { requestTask } from "@quintal/api/server";
+import { rhythmContext } from "../../../http/contexts.ts";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
 import type { DosesContext } from "../../doses/domain.ts";
-import { medicineLimitFor } from "../../medicines/plans.pure.ts";
-import { planContext, type MedicinesEnv } from "../../medicines/routes/shared.ts";
+import { medicineLimitFor } from "../../../http/plans.pure.ts";
+import { planContext, type CapshugEnv } from "../../../http/routes.ts";
 import type { ReminderDevice } from "../../reminders/notices.pure.ts";
 import { sendPushes } from "../../reminders/push.ts";
-import { unlockChapters, type RhythmContext } from "../domain.ts";
+import { unlockChapters } from "../domain.ts";
 
-export function rhythmContext(context: Context<MedicinesEnv>, doses: DosesContext): RhythmContext {
-  return { ...doses, rhythm: context.env.rhythm };
-}
-
-export function chapterLanguage(context: Context<MedicinesEnv>) {
+export function chapterLanguage(context: Context<CapshugEnv>) {
   return localeFrom(context.req.header("accept-language"));
 }
 
-export function sentencesWriter(
-  accountId: string,
-  context: Context<MedicinesEnv>,
-  language: Locale,
-) {
+export function sentencesWriter(accountId: string, context: Context<CapshugEnv>, language: Locale) {
   return async (facts: ChapterFact[]) => {
     await medicineLimitFor(planContext(context.env, accountId), "generate");
     const written = await context.env.ai.model.generate(chapterWritingRequest(facts, language));
@@ -58,7 +51,7 @@ function chapterNotice(milestone: ChapterMilestone, device: ReminderDevice): Pus
 }
 
 export async function openChapters(
-  context: Context<MedicinesEnv>,
+  context: Context<CapshugEnv>,
   doses: DosesContext,
   changes: DoseChanges,
 ) {

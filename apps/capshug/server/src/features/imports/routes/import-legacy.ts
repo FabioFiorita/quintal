@@ -6,12 +6,12 @@ import {
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { awardReachedBadges } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../achievements/routes/shared.ts";
+import { achievementsContext } from "../../../http/contexts.ts";
 import { unlockReachedChapters } from "../../rhythm/domain.ts";
-import { rhythmContext } from "../../rhythm/routes/shared.ts";
+import { rhythmContext } from "../../../http/contexts.ts";
 import { importLegacy } from "../domain.ts";
-import { errors, medicineRoutes } from "../../medicines/routes/shared.ts";
-import { importsContext } from "./shared.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { importsContext } from "../../../http/contexts.ts";
 
 const route = createRoute({
   method: "post",
@@ -31,7 +31,7 @@ const route = createRoute({
   },
 });
 
-export const importLegacyRoute = medicineRoutes("read").openapi(route, async (context) => {
+export const importLegacyRoute = capshugRoutes("read").openapi(route, async (context) => {
   const plan = normalizeLegacyImport(context.req.valid("json"));
   const imports = importsContext(context);
   const result = await importLegacy(imports, plan);

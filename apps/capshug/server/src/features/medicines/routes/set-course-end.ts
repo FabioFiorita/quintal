@@ -2,13 +2,9 @@ import { courseEndSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { setCourseEnd } from "../domain.ts";
-import {
-  changeAlarms,
-  errors,
-  medicineParams,
-  medicineResponse,
-  medicineRoutes,
-} from "./shared.ts";
+import { changeAlarms } from "../../../http/alarms.ts";
+import { errors, capshugRoutes } from "../../../http/routes.ts";
+import { medicineParams, medicineResponse } from "./shared.ts";
 
 const route = createRoute({
   method: "put",
@@ -20,7 +16,7 @@ const route = createRoute({
   },
 });
 
-export const setCourseEndRoute = medicineRoutes("track").openapi(route, async (context) => {
+export const setCourseEndRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const end = context.req.valid("json");
   return context.json(

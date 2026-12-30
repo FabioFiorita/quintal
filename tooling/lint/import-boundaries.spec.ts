@@ -183,7 +183,7 @@ const rejected = {
   "web/src/ui/contract.ts": ['import "@example/contracts";', "Keep src/ui generic"],
   "web/src/ui/feature.ts": ['import "../features/greetings";', "Keep src/ui generic"],
   "server/drizzle/routes.ts": ['import "drizzle-orm/d1";', "tables.ts and store.ts"],
-  "server/hono/store.ts": ['import "hono/http-exception";', "Only route files, app.ts"],
+  "server/hono/store.ts": ['import "hono/http-exception";', "Only route files, src/http, app.ts"],
   "server/src/features/waitlist/routes.ts": ['import "hono";', "routes/<endpoint>.ts"],
   "server/src/features/waitlist/routes/join.ts": ['import "hono/client";', "apps/*/client"],
   "server/impure/domain.ts": [
