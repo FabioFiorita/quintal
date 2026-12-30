@@ -136,7 +136,7 @@ export function MedicinePack({
       href={`/medicines/${medicine.id}`}
       title={medicine.name}
       sections={sections}
-      className={`${inGrid ? "flex-1 justify-between" : ""} gap-3 rounded-2xl border border-border bg-card px-4 py-3.5`}
+      className={`${inGrid ? "grow justify-between" : ""} gap-3 rounded-2xl border border-border bg-card px-4 py-3.5`}
     >
       <View className="flex-row items-start gap-2">
         <HoldMenuLink

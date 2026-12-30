@@ -10,7 +10,9 @@ export function HoldMenu({ href, sections, className, children }: HoldMenuProps)
     <Destination value={href}>
       <Link href={href} asChild>
         <Link.Trigger>
-          <View className={className}>{children}</View>
+          <View className="grow">
+            <View className={className}>{children}</View>
+          </View>
         </Link.Trigger>
         <Link.Menu>
           {shownSections(sections).map(({ key, title, options }) => (
