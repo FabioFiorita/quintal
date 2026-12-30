@@ -4,9 +4,11 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changesSchema, projectsSchema, topicSchema } from "@porcelain/contracts";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { startAway } from "@porcelain/server/testing/away";
+import { afterAll, afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { commands } from "./cli/commands.ts";
 import { tokenIn } from "./config.ts";
+import { startDaemon } from "./start.ts";
 import { temporaryFolder, testRepository } from "./testing.ts";
 
 const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
@@ -24,13 +26,27 @@ function porcelain(dataDir: string, ...args: string[]) {
   return { child, printed };
 }
 
+let away: Awaited<ReturnType<typeof startAway>>;
+beforeAll(async () => {
+  away = await startAway();
+});
+afterAll(() => away.stop());
+afterEach(() => void vi.unstubAllEnvs());
+
 async function savedTopic(root: string) {
   const dataDir = temporaryFolder();
-  const daemon = porcelain(dataDir, "daemon", "start", "--port", "0");
-  await once(daemon.child.stdout, "data");
-  const { url } = JSON.parse(daemon.printed.text) as { url: string };
+  vi.stubEnv("PORCELAIN_ACCOUNT_URL", away.origin);
+  const daemon = await startDaemon({ port: "0", dataDir }, { tunnels: away.tunnels });
+  await away.link(daemon);
+  const { url } = daemon;
+  onTestFinished(async () => {
+    await fetch(`${url}/api/account`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${daemon.token}` },
+    });
+    await daemon.stop();
+  });
   vi.stubEnv("PORCELAIN_DATA_DIR", dataDir);
-  onTestFinished(() => void vi.unstubAllEnvs());
   const run = async (line: string) => {
     const [group, action, ...args] = line.split(" ");
     return commands[`${group} ${action}`]?.run(args);
@@ -41,7 +57,7 @@ async function savedTopic(root: string) {
   return { dataDir, url, run, id: saved.id, projectId: saved.projectId };
 }
 
-test("starting prints where it answers, and only the token command writes the token out", async () => {
+test("starting prints where it answers, and never the token", async () => {
   const dataDir = temporaryFolder();
   const token = tokenIn(dataDir);
   const daemon = porcelain(dataDir, "daemon", "start", "--port", "0");
@@ -53,16 +69,9 @@ test("starting prints where it answers, and only the token command writes the to
     port: Number(new URL(url).port),
     dataDir,
   });
-  const headers = { authorization: `Bearer ${token}` };
-  expect((await fetch(`${url}/api/projects`, { headers })).status).toBe(200);
-  const asked = porcelain(dataDir, "token");
-  await once(asked.child, "close");
-  expect(asked.printed.text).toContain(`${url}/#token=${token}`);
-  const phone = porcelain(dataDir, "phone");
-  await once(phone.child, "close");
-  expect(phone.printed.text).toContain("▄");
-  expect(phone.printed.text).toContain("Only this machine can open this address");
-  expect(phone.printed.text).not.toContain(token);
+  const refused = porcelain(dataDir, "topic", "upsert", "--slug", "limit", "--worktree", dataDir);
+  await once(refused.child, "close");
+  expect(refused.printed.text).toContain("Run the link command");
   daemon.child.kill();
   await once(daemon.child, "close");
   expect(daemon.printed.text).not.toContain(token);

@@ -1,17 +1,11 @@
-import { readFile, realpath, stat } from "node:fs/promises";
+import { realpath, stat } from "node:fs/promises";
 import { dirname, isAbsolute, relative, sep } from "node:path";
-import {
-  explainerKinds,
-  explainerPage,
-  explainerSandbox,
-  type Explainer,
-  type SaveExplainer,
-} from "@porcelain/contracts";
+import { explainerKinds, type Explainer, type SaveExplainer } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
-import { checkedPath, isAbsent, realFileInside } from "../../git/paths.ts";
+import { isAbsent, realFileInside } from "../../git/paths.ts";
 import { dropFolder, keepFolder } from "../../media/keep.ts";
-import { mediaTypeOf, serveFile } from "../../media/serve.ts";
+import { mediaTypeOf } from "../../media/types.ts";
 import { lastKnownHead } from "../heads/head.ts";
 
 type Kind = Explainer["kind"];
@@ -69,29 +63,6 @@ export async function saveExplainer(
   store.changeTopic(topicId, () =>
     store.explainers.save(topicId, kind, explainerKinds.indexOf(kind), explainer),
   );
-  if (replaced !== explainer.assetDir) await dropFolder(context, topicId, replaced);
+  if (replaced) await dropFolder(context, topicId, replaced);
   return explainer;
-}
-
-export async function explainerAsset(
-  { store }: DaemonContext,
-  request: Request,
-  topicId: string,
-  kind: Kind,
-  asset: string,
-) {
-  const explainer = store.explainers.find(topicId, kind);
-  if (!explainer) throw new DaemonError("not_found");
-  const { entry, assetDir, html } = explainer;
-  if (asset === "") {
-    return new Response(null, {
-      status: 302,
-      headers: { ...explainerSandbox, location: `./${entry}` },
-    });
-  }
-  if (html !== null && asset === entry) return explainerPage(html);
-  if (assetDir === null) throw new DaemonError("not_found");
-  const file = await realFileInside(assetDir, checkedPath(asset));
-  if (asset === entry) return explainerPage(await readFile(file, "utf8"));
-  return serveFile(request, file, explainerSandbox);
 }

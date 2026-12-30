@@ -58,9 +58,7 @@ export function actionsInWidget(swift: string, siri: readonly string[]) {
 export function phonePermissionTests(mobile: URL) {
   test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
     const introspected = introspectExpoConfig(mobile);
-    expect(Object.keys(permissionReasons(introspected.ios?.infoPlist))).toContain(
-      "NSCameraUsageDescription",
-    );
+    expect(permissionReasons(introspected.ios?.infoPlist)).not.toEqual({});
     expect(untranslatedPermissionReasons(introspected, "pt-BR")).toEqual([]);
     expect(introspected.ios?.infoPlist).toMatchObject({
       CFBundleAllowMixedLocalizations: true,

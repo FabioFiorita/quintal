@@ -44,7 +44,7 @@ const noWork = async () => {};
 const limitLine = { on: "lines", path: "src/retry.ts", startLine: 1, endLine: 1 } as const;
 
 test("the agent is told exactly what each comment is about", async () => {
-  const { post, add, send, call, id, store } = await reviewed("delivered");
+  const { post, add, send, call, id } = await reviewed("delivered");
   const picture = join(temporaryFolder(), "after.png");
   writeFileSync(picture, "");
   await post("/claims", { claims: [limitClaim] });
@@ -59,13 +59,12 @@ test("the agent is told exactly what each comment is about", async () => {
   await add({ on: "topic" }, "Split this in two.");
   await add({ on: "topic", path: "src/retry.ts" }, "Rename this file.");
   const text = await send();
-  const kept = store.evidence.find(id, "shot")?.after?.path;
   expect(text).toContain(
     `Comment ${lines.id} on src/retry.ts:1-1\n  > export const limit = 3;\n  Why 3?`,
   );
   expect(text).toContain("before the change\n  > export const limit = 5;\n  This was fine.");
   expect(text).toContain(
-    `the picture "The banner" (after, 40% from the left and 25% from the top, file ${kept})`,
+    `the picture "The banner" (after, 40% from the left and 25% from the top)`,
   );
   expect(text).toContain('these words in the explainer "The brief"\n  > It retries less.');
   expect(text).toContain('the claim "Retries stop at 3"\n  > The limit went from 5 to 3.');

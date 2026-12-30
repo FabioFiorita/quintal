@@ -15,8 +15,5 @@ const list = createRoute({
 });
 
 export const listComputersRoute = personRoutes().openapi(list, async (context) =>
-  context.json(
-    { computers: await context.env.computers.list(context.var.accountId, context.env.now()) },
-    200,
-  ),
+  context.json({ computers: await context.env.computers.list(context.var.accountId) }, 200),
 );

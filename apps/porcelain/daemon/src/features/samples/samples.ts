@@ -108,7 +108,7 @@ export async function lookAtProject(context: DaemonContext, projectId: string, a
       look(context, projectId, area),
     );
   } finally {
-    context.events.publish({ type: "project.updated", projectId });
+    context.store.touchProject(projectId);
   }
 }
 

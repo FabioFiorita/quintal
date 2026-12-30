@@ -1,4 +1,9 @@
-import type { LocalDaemon, LocalDaemonMode, LocalDaemonProblem } from "@porcelain/contracts";
+import type {
+  AccountLink,
+  LocalDaemon,
+  LocalDaemonMode,
+  LocalDaemonProblem,
+} from "@porcelain/contracts";
 
 export interface Runner {
   start(): Promise<void>;
@@ -27,19 +32,21 @@ export function localDaemon({
   mode: kept,
   runners,
   keep,
-  answers,
+  account,
   address,
 }: {
   mode: LocalDaemonMode;
   runners: Readonly<Record<RunningMode, Runner>>;
   keep: (mode: LocalDaemonMode) => void;
-  answers: () => Promise<boolean>;
+  account: () => Promise<AccountLink | null>;
   address: () => string | null;
 }) {
-  let now: LocalDaemon = { mode: kept, state: "stopped", address: null };
+  let now: LocalDaemon = { mode: kept, state: "stopped", linkedTo: null };
   let work: Promise<unknown> = Promise.resolve();
 
-  const isUp = async (mode: RunningMode) => (await runners[mode].isRunning()) && (await answers());
+  const linkedTo = (link: AccountLink) => (link.status === "linked" ? link.email : null);
+  const linkOf = async (mode: RunningMode) =>
+    (await runners[mode].isRunning()) ? account() : null;
 
   async function stop(runner: Runner) {
     await runner.stop().catch((error: unknown) => {
@@ -49,7 +56,7 @@ export function localDaemon({
 
   async function start(runner: Runner) {
     await stop(runner);
-    if (await answers()) throw new LocalDaemonError("already_running", address() ?? undefined);
+    if (await account()) throw new LocalDaemonError("already_running", address() ?? undefined);
     await runner.start().catch(async (error: unknown) => {
       await stop(runner);
       throw error;
@@ -59,18 +66,19 @@ export function localDaemon({
   async function apply(mode: LocalDaemonMode): Promise<LocalDaemon> {
     if (mode !== "open") await stop(runners.open);
     if (mode !== "always") await stop(runners.always);
-    if (mode === "off") return { mode, state: "stopped", address: null };
-    if (!(await isUp(mode))) await start(runners[mode]);
-    return { mode, state: "running", address: address() };
+    if (mode === "off") return { mode, state: "stopped", linkedTo: null };
+    if (!(await linkOf(mode))) await start(runners[mode]);
+    const link = await account();
+    return { mode, state: "running", linkedTo: link && linkedTo(link) };
   }
 
   function run(mode: LocalDaemonMode) {
     const next = work.then(async () => {
-      now = { mode, state: "starting", address: null };
+      now = { mode, state: "starting", linkedTo: null };
       now = await apply(mode).catch((error: unknown): LocalDaemon => ({
         mode,
         state: "failed",
-        address: null,
+        linkedTo: null,
         ...problemWith(error),
       }));
       return now;
@@ -90,11 +98,11 @@ export function localDaemon({
       const seen = now;
       if (seen.mode === "off" || seen.state === "starting") return now;
       const { mode } = seen;
-      const up = await isUp(mode);
-      if (now === seen && up !== (seen.state === "running")) {
-        now = up
-          ? { mode, state: "running", address: address() }
-          : { mode, state: "failed", address: null, problem: "not_started" };
+      const link = await linkOf(mode);
+      if (now !== seen) return now;
+      if (link) now = { mode, state: "running", linkedTo: linkedTo(link) };
+      else if (seen.state === "running") {
+        now = { mode, state: "failed", linkedTo: null, problem: "not_started" };
       }
       return now;
     },

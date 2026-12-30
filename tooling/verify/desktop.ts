@@ -27,13 +27,13 @@ export interface DesktopApp {
   /** The features.ts of the web app inside the window; see `featuresCommand`. */
   readonly features: URL;
   ensureElectron(): Promise<void>;
-  /** Builds a development bundle with the local integrations into the folder, talking to `server` when given. */
-  build(directory: string, server?: `http://127.0.0.1:${number}`): Promise<void>;
-  /** A script that takes --port, serves the product's test server there, and runs the command after `--`. */
+  /** Builds a development bundle with the local integrations into the folder, talking to `server`. */
+  build(directory: string, server: `http://127.0.0.1:${number}`): Promise<void>;
+  /** A script that takes --port, serves the product and its pages there, and runs the command after `--`. */
   readonly server?: URL;
   /**
-   * The module with the product's real server and its sample data. Development builds always talk to it,
-   * and `ask` commands it.
+   * The module with the product's real server and its sample data, which `ask` commands. A development
+   * build always talks to one of the two.
    */
   readonly samples?: string;
   sandboxMode(app: string): Promise<{ mode: "sandboxed" | "unsandboxed" }>;
@@ -42,6 +42,8 @@ export interface DesktopApp {
   /** Commands only this app needs, such as reading its local integrations. */
   commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
 }
+
+const isLocal = /^http:\/\/localhost:\d+\//;
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const browser = new BrowserDriver({ connectOverCdp: true });
@@ -56,7 +58,7 @@ async function freePort() {
   return port;
 }
 
-type DesktopBuild = "development" | "packaged" | "server";
+type DesktopBuild = "development" | "packaged";
 
 /** A development build of the web app plus Electron's main and preload bundles. */
 const desktopBuildMemoryMiB = 3072;
@@ -73,27 +75,22 @@ export class VerifyDesktop extends VerifyCli {
 
   static async cli(name: string, app: DesktopApp, args: string[]) {
     const isPackaged = args.includes("--packaged");
-    const withServer = args.includes("--server");
-    if ((isPackaged || withServer) && args[0] !== "start") {
-      console.error("Use --packaged or --server only with start.");
+    if (isPackaged && args[0] !== "start") {
+      console.error("Use --packaged only with start.");
       return 1;
     }
-    if (withServer && (isPackaged || !app.server)) {
-      console.error(app.server ? "Use --server without --packaged." : `${name} has no --server.`);
-      return 1;
-    }
-    const build = isPackaged ? "packaged" : withServer ? "server" : "development";
-    return new VerifyDesktop(name, app, build).run(
-      args.filter((arg) => arg !== "--packaged" && arg !== "--server"),
+    return new VerifyDesktop(name, app, isPackaged ? "packaged" : "development").run(
+      args.filter((arg) => arg !== "--packaged"),
     );
   }
 
   protected override get startUsage() {
-    return this.#app.server ? "start [--packaged | --server]" : "start [--packaged]";
+    return "start [--packaged]";
   }
 
   protected override get healthyWithin() {
-    return process.platform === "darwin" ? 60_000 : super.healthyWithin;
+    const isSlow = process.platform === "darwin" || this.#app.server !== undefined;
+    return isSlow ? 60_000 : super.healthyWithin;
   }
 
   protected async checkDependencies() {
@@ -125,30 +122,26 @@ export class VerifyDesktop extends VerifyCli {
     }
     const app = join(run.directory, "app");
     const { samples, server: script } = this.#app;
-    const serverPort = this.#build === "server" || samples ? await freePort() : undefined;
-    const server =
-      serverPort === undefined ? undefined : (`http://127.0.0.1:${serverPort}` as const);
+    const serverPort = await freePort();
+    const server = `http://127.0.0.1:${serverPort}` as const;
     await heavyStep("the desktop build", { memoryMiB: desktopBuildMemoryMiB }, () =>
       this.#app.build(app, server),
     );
     const { mode } = await this.#app.sandboxMode(app);
     await writeFile(
       join(run.directory, "desktop.json"),
-      JSON.stringify({ build: "development", sandbox: mode, ...(server && { server }) }),
+      JSON.stringify({ build: "development", sandbox: mode, server }),
     );
     const electron = electronIn(this.#app.directory);
     const electronArgs = [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app];
-    if (serverPort !== undefined) {
-      const serves = samples
-        ? [fileURLToPath(new URL("./run-samples.ts", import.meta.url)), "--module", samples]
-        : [fileURLToPath(script!)];
-      return {
-        file: process.execPath,
-        args: [...serves, "--port", String(serverPort), "--", electron, ...electronArgs],
-        cwd: run.directory,
-      };
-    }
-    return { file: electron, args: electronArgs, cwd: run.directory };
+    const serves = samples
+      ? [fileURLToPath(new URL("./run-samples.ts", import.meta.url)), "--module", samples]
+      : [fileURLToPath(script!)];
+    return {
+      file: process.execPath,
+      args: [...serves, "--port", String(serverPort), "--", electron, ...electronArgs],
+      cwd: run.directory,
+    };
   }
 
   protected override async runDetails(directory: string) {
@@ -164,7 +157,8 @@ export class VerifyDesktop extends VerifyCli {
       if (!response.ok) return false;
       const targets = (await response.json()) as { type: string; url: string }[];
       return targets.some(
-        (target) => target.type === "page" && target.url.startsWith(`${this.#app.scheme}://app/`),
+        ({ type, url }) =>
+          type === "page" && (url.startsWith(`${this.#app.scheme}://app/`) || isLocal.test(url)),
       );
     } catch {
       return false;
@@ -208,7 +202,7 @@ export class VerifyDesktop extends VerifyCli {
       ...browser.pageCommands(readRun),
       open: command("open <path>", 1, ([path]) => {
         if (!path?.startsWith("/")) throw new Error("Open an app path starting with /.");
-        return ["eval", `(location.assign(${JSON.stringify(`${scheme}://app${path}`)}), "opened")`];
+        return ["eval", `(location.assign(${JSON.stringify(path)}), "opened")`];
       }),
       "attempt-outside-navigation": command("attempt-outside-navigation", 0, () => [
         "eval",

@@ -20,7 +20,6 @@ export {
   GitPullRequestIcon,
   ImageIcon,
   InboxIcon,
-  LaptopIcon,
   ListFilterIcon,
   MenuIcon,
   MessageSquareIcon as MessageIcon,

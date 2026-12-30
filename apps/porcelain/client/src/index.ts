@@ -1,5 +1,7 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
-export { PorcelainClientProvider, refusal, refusedWith } from "./product.ts";
+export { PorcelainClientProvider, refusedWith } from "./product.ts";
+export * from "./account.ts";
+export { accountFailureWord, linkComputerCommand, reviewCommand } from "./account-words.ts";
 export * from "./changes.ts";
 export {
   filesLike,
@@ -78,6 +80,13 @@ export {
 export { useUnfolded } from "./review/unfolded.ts";
 export { useTokens } from "./review/use-tokens.ts";
 export { agentSteps, countWords, dateWords, failureWords } from "./review/words.ts";
+export {
+  archiveChoices,
+  daysOf,
+  daysWords,
+  deleteChoices,
+  type DaysChoice,
+} from "./old-reviews.ts";
 export { readTopicAhead, useReadAhead } from "./read-ahead.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
 export {
@@ -90,6 +99,7 @@ export {
   useMachine,
   useMedia,
   useProjects,
+  useReviewSettings,
   useSampledFile,
   useSamples,
   useTopic,

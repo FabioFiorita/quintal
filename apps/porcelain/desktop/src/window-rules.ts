@@ -1,20 +1,15 @@
-import { desktopOrigin } from "@porcelain/contracts";
+const shown = "/api/shown/";
 
-const tickets = "/api/tickets/";
-export const ticketAddress = `${desktopOrigin}${tickets}`;
-
-export function appAddress(address: string) {
-  const url = URL.parse(address);
-  const isOurs = url?.href.startsWith(`${desktopOrigin}/`) && !url.username && !url.password;
-  return isOurs ? url : undefined;
-}
-
-export const isTicket = ({ pathname }: URL) => pathname.startsWith(tickets);
-
-export function mayOpen(address: string, isMainFrame: boolean) {
-  const url = appAddress(address);
-  if (!url) return false;
-  return isMainFrame ? !url.pathname.startsWith("/api/") : isTicket(url);
+export function windowRules(site: string) {
+  const isSite = (address: string) => URL.parse(address)?.origin === site;
+  return {
+    isSite,
+    mayOpen: (address: string, isMainFrame: boolean) => {
+      if (!isSite(address)) return false;
+      const { pathname } = new URL(address);
+      return isMainFrame ? !pathname.startsWith("/api/") : pathname.startsWith(shown);
+    },
+  };
 }
 
 const topicLink =

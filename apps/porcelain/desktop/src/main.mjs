@@ -1,32 +1,23 @@
-import { randomBytes } from "node:crypto";
 import { appendFile } from "node:fs/promises";
 import { join } from "node:path";
 import { desktopOrigin, localDaemonModes } from "@porcelain/contracts";
-import { webPage } from "@porcelain/daemon/web-page";
 import { accountOrigin } from "@porcelain/daemon/config";
-import { app, BrowserWindow, ipcMain, Menu, protocol, safeStorage, session, shell } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, protocol, session, shell } from "electron";
 import { z } from "zod";
-import { accountWindow } from "./account-window.ts";
-import { machineConnection, machineSchema } from "./connection.ts";
 import { daemonPrograms } from "./daemon-program.ts";
-import { forward } from "./forward.ts";
 import { localDaemon } from "./local-daemon.ts";
 import { menuTemplate } from "./menu.ts";
-import { answerPage, nothing } from "./requests.ts";
-import { sealedFile } from "./sealed.ts";
-import { keptSettings } from "./settings.ts";
-import { appAddress, isTicket, linkedPath, mayOpen, ticketAddress } from "./window-rules.ts";
+import { answersFor, nothing } from "./requests.ts";
+import { keptMode } from "./settings.ts";
+import { unreachablePage } from "./unreachable.ts";
+import { linkedPath, windowRules } from "./window-rules.ts";
 
 const { protocol: schemeWithColon } = new URL(desktopOrigin);
 const scheme = schemeWithColon.slice(0, -1);
-const windowKey = randomBytes(32).toString("base64url");
+const site = accountOrigin();
+const { isSite, mayOpen } = windowRules(site);
 
-protocol.registerSchemesAsPrivileged([
-  {
-    scheme,
-    privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true },
-  },
-]);
+protocol.registerSchemesAsPrivileged([{ scheme, privileges: { standard: true, secure: true } }]);
 
 const primary = app.requestSingleInstanceLock();
 if (!primary) app.quit();
@@ -37,9 +28,6 @@ let window;
 /** @param {readonly string[]} argv */
 const linkedPathIn = (argv) => argv.map(linkedPath).find(Boolean);
 let startPath = linkedPathIn(process.argv);
-
-/** @type {(path: string) => string} */
-let addressOf = (path) => desktopOrigin + path;
 
 /** @param {BrowserWindow} shown @param {string} address */
 const show = (shown, address) => void shown.loadURL(address).catch(() => {});
@@ -52,7 +40,7 @@ function openPath(path) {
   }
   if (window.isMinimized()) window.restore();
   window.focus();
-  if (path) show(window, addressOf(path));
+  if (path) show(window, site + path);
 }
 
 app.on("open-url", (event, link) => {
@@ -77,8 +65,7 @@ function handOver(address) {
   if (url && outside.has(url.protocol)) void openOutside(url.href);
 }
 
-/** @param {ReturnType<typeof accountWindow>} away */
-function openWindow(away) {
+function openWindow() {
   const opened = new BrowserWindow({
     ...(process.platform === "darwin"
       ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 16, y: 18 } }
@@ -97,28 +84,26 @@ function openWindow(away) {
       sandbox: true,
       webviewTag: false,
       preload: join(import.meta.dirname, "preload.cjs"),
+      additionalArguments: [`--porcelain-site=${site}`],
     },
   });
   const { webContents } = opened;
-  /** @param {string} address @param {boolean} isMainFrame */
-  const mayGo = (address, isMainFrame) =>
-    mayOpen(address, isMainFrame) || away.mayOpen(address, isMainFrame);
   webContents.setWindowOpenHandler(({ url }) => {
     handOver(url);
     return { action: "deny" };
   });
   webContents.on("will-frame-navigate", (event) => {
-    if (event.isMainFrame) away.follow(webContents.getURL(), event.url);
-    if (mayGo(event.url, event.isMainFrame)) return;
+    if (mayOpen(event.url, event.isMainFrame)) return;
     event.preventDefault();
     if (event.isMainFrame) handOver(event.url);
   });
   webContents.on("will-redirect", (event) => {
-    if (!mayGo(event.url, event.isMainFrame)) event.preventDefault();
+    if (!mayOpen(event.url, event.isMainFrame)) event.preventDefault();
   });
   /** @param {string} address */
   const sayUnreachable = (address) => {
-    if (away.isOurs(address)) show(opened, `${desktopOrigin}/`);
+    if (!isSite(address)) return;
+    show(opened, `${desktopOrigin}/?retry=${encodeURIComponent(address)}`);
   };
   webContents.on("did-fail-load", (_event, code, _reason, address, isMainFrame) => {
     if (isMainFrame && code !== aborted) sayUnreachable(address);
@@ -134,7 +119,7 @@ async function start() {
   if (app.isPackaged) app.setAsDefaultProtocolClient(scheme);
   const appFolder = app.getAppPath();
   const userData = app.getPath("userData");
-  const settings = keptSettings(join(userData, "settings.json"));
+  const kept = keptMode(join(userData, "settings.json"));
 
   const { PORCELAIN_DATA_DIR, PORCELAIN_PORT } = process.env;
   const programs = daemonPrograms({
@@ -144,10 +129,10 @@ async function start() {
     port: PORCELAIN_PORT || (app.isPackaged ? "4920" : "0"),
   });
   const local = localDaemon({
-    mode: settings.read().mode,
-    keep: (mode) => settings.keep({ mode }),
+    mode: kept.read(),
+    keep: kept.keep,
     runners: programs.runners,
-    answers: () => programs.answers(),
+    account: programs.account,
     address: programs.address,
   });
   app.on("will-quit", (event) => {
@@ -155,41 +140,14 @@ async function start() {
     void local.quit().finally(() => app.exit(0));
   });
 
-  const connection = machineConnection({
-    sealed: sealedFile(join(userData, "machine"), safeStorage, process.platform),
-    using: settings.read().using,
-    keep: (using) => settings.keep({ using }),
-    async local() {
-      await local.settled();
-      return programs.machine();
-    },
+  protocol.handle(scheme, (request) => {
+    const retry = new URL(request.url).searchParams.get("retry") ?? "";
+    return unreachablePage(isSite(retry) ? retry : site, app.getPreferredSystemLanguages());
   });
-
-  const away = accountWindow({
-    account: accountOrigin(),
-    computer: settings.read().computer,
-    keep: (computer) => settings.keep({ computer }),
-  });
-  addressOf = (path) => (connection.usesAccount() ? away.page(path) : desktopOrigin + path);
 
   /** @param {string} permission @param {string} address */
   const mayUse = (permission, address) =>
-    permission === "clipboard-sanitized-write" &&
-    (appAddress(address) !== undefined || away.isOurs(address));
-
-  const notConnected = () => Response.json({ error: "not_connected" }, { status: 401 });
-  protocol.handle(scheme, async (request) => {
-    const url = appAddress(request.url);
-    if (!url) return new Response(null, { status: 403 });
-    if (!url.pathname.startsWith("/api/")) {
-      return webPage(request, join(appFolder, "renderer"), ticketAddress);
-    }
-    const hasKey = request.headers.get("authorization") === `Bearer ${windowKey}`;
-    if (!hasKey && !(isTicket(url) && request.method === "GET")) return notConnected();
-    const machine = await connection.target();
-    if (!machine) return notConnected();
-    return forward(request, machine).catch(() => Response.error());
-  });
+    permission === "clipboard-sanitized-write" && isSite(address);
 
   session.defaultSession.setPermissionRequestHandler((contents, permission, respond) =>
     respond(mayUse(permission, contents.getURL())),
@@ -198,20 +156,10 @@ async function start() {
     mayUse(permission, `${origin}/`),
   );
 
-  answerPage(ipcMain, "window-key", nothing, () => windowKey);
-  answerPage(ipcMain, "connection", nothing, () => connection.read());
-  answerPage(ipcMain, "connect", machineSchema, (machine) => connection.connect(machine));
-  answerPage(ipcMain, "open-account", nothing, () => {
-    connection.use("account");
-    if (window) show(window, away.computers);
-  });
-  answerPage(ipcMain, "use", z.enum(["local", "remote"]), (using) => connection.use(using));
-  answerPage(ipcMain, "disconnect", nothing, () => connection.disconnect());
-  answerPage(ipcMain, "local-daemon", nothing, () => local.read());
-  answerPage(ipcMain, "run-local-daemon", z.enum(localDaemonModes), async (mode) => {
-    if (mode === "off") await connection.leaveLocal();
-    return local.run(mode);
-  });
+  const answer = answersFor(ipcMain, isSite);
+  answer("local-daemon", nothing, () => local.read());
+  answer("run-local-daemon", z.enum(localDaemonModes), (mode) => local.run(mode));
+  answer("link-computer", nothing, programs.startLink);
 
   Menu.setApplicationMenu(
     Menu.buildFromTemplate(
@@ -219,9 +167,6 @@ async function start() {
         platform: process.platform,
         languages: app.getPreferredSystemLanguages(),
         open: openPath,
-        openThisComputer: () => {
-          if (window) show(window, `${desktopOrigin}/settings`);
-        },
         travel: (way) => {
           const history = window?.webContents.navigationHistory;
           if (way === "back") history?.goBack();
@@ -230,9 +175,9 @@ async function start() {
       }),
     ),
   );
-  window = openWindow(away);
+  window = openWindow();
   window.once("ready-to-show", () => window?.show());
-  show(window, addressOf(startPath ?? "/"));
+  show(window, site + (startPath ?? "/"));
 }
 
 void app

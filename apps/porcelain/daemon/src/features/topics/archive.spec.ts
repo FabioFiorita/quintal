@@ -1,7 +1,15 @@
-import { changesSchema, commentSchema, topicSchema, topicsSchema } from "@porcelain/contracts";
+import {
+  changesSchema,
+  commentSchema,
+  topicSchema,
+  topicsSchema,
+  type ReviewSettings,
+} from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
-import { archiveIfDone } from "./archive.ts";
+import { tidyReview } from "./archive.ts";
+
+const atOnce = { archiveAfterDays: 0, deleteAfterDays: null };
 
 async function reviewed() {
   const repository = testRepository();
@@ -22,8 +30,8 @@ async function reviewed() {
     repository.git("switch", "--quiet", "feature");
     await read();
   };
-  const settle = async () => {
-    await archiveIfDone(daemon.context, id);
+  const settle = async (settings: ReviewSettings = atOnce) => {
+    await tidyReview(daemon.context, id, settings);
     return (await read()).archivedAt !== null;
   };
   const mark = async (paths: readonly string[]) => {
@@ -71,7 +79,7 @@ test("a merged review is archived by itself, unless the person brought it back",
   expect(await review.settle()).toBe(false);
 });
 
-test("a merged review stays while somebody has it open, and while a doubt waits", async () => {
+test("a merged review stays while a doubt waits", async () => {
   const review = await reviewed();
   await review.call("POST", `${review.at}/claims`, { claims: [limitClaim] });
   const claim = review.store.claims.find(review.id, "limit")!;
@@ -82,9 +90,6 @@ test("a merged review stays while somebody has it open, and while a doubt waits"
   const { headSha } = await review.read();
   await review.call("PUT", `${review.at}/claims/limit/decision`, { choice: "approve", headSha });
   expect(await review.listed()).toMatchObject({ claims: { doubt: 0 }, answeredDoubts: 1 });
-  const leave = review.context.events.subscribe(() => {}, review.id);
-  expect(await review.settle()).toBe(false);
-  leave();
   expect(await review.settle()).toBe(true);
 });
 
@@ -115,4 +120,38 @@ test("a comment keeps a merged review listed until it arrives, and its answer br
   expect(await review.settle()).toBe(false);
   await review.call("PATCH", `${comments}/${id}`, { seen: true });
   expect(await review.settle()).toBe(true);
+});
+
+test("only merged reviews are archived and deleted with time, when the person chose so", async () => {
+  const review = await reviewed();
+  const later = (days: number) => {
+    const at = new Date(Date.parse("2026-01-05T12:00:00.000Z") + days * 24 * 60 * 60 * 1000);
+    review.context.now = () => at.toISOString();
+  };
+  const never = { archiveAfterDays: null, deleteAfterDays: null };
+  const weekThenMonth = { archiveAfterDays: 7, deleteAfterDays: 30 };
+  later(100);
+  expect(await review.settle(weekThenMonth)).toBe(false);
+  await review.archive(true);
+  later(200);
+  expect(await review.settle(weekThenMonth)).toBe(true);
+
+  await review.merge();
+  await review.archive(false);
+  review.store.changeTopic(review.id, () => ({
+    broughtBack: false,
+    updatedAt: review.context.now(),
+  }));
+  later(206);
+  expect(await review.settle(weekThenMonth)).toBe(false);
+  later(208);
+  expect(await review.settle(never)).toBe(false);
+  expect(await review.settle(weekThenMonth)).toBe(true);
+  later(237);
+  expect(await review.settle(weekThenMonth)).toBe(true);
+  expect(review.git("for-each-ref", "refs/porcelain-v2")).toContain(review.id);
+  later(239);
+  await tidyReview(review.context, review.id, weekThenMonth);
+  expect((await review.call("GET", review.at)).status).toBe(404);
+  expect(review.git("for-each-ref", "refs/porcelain-v2")).toBe("");
 });

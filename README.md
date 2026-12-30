@@ -20,7 +20,7 @@ Reminds people to take their medicines, keeps track of what they took and says w
 
 ### Porcelain
 
-A workspace for reviewing what coding agents write: each claim about a change is checked against the code, next to the evidence and the diff. It is being built now, and runs on your own computer.
+A workspace for reviewing what coding agents write: each claim about a change is checked against the code, next to the evidence and the diff. It is being built now. The code stays on your own computer, and the reviews open on any device.
 
 ## Where to start reading
 

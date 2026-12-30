@@ -13,6 +13,7 @@ import {
 import { jwtVerify } from "jose";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { password, testPeople, type Call } from "../testing-people.ts";
+import { expectRefusal } from "../testing-refusal.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
@@ -31,9 +32,7 @@ beforeEach(async () => {
   answerAtHome = computerOff;
 });
 
-const { signUp, call, link, expectRefusal } = testPeople(origin, (...asked) =>
-  server.fetch(...asked),
-);
+const { signUp, call, link } = testPeople(origin, (...asked) => server.fetch(...asked));
 
 const at = "2026-12-30T12:00:00.000Z";
 const headSha = "a".repeat(40);
@@ -220,6 +219,10 @@ test("files play by ticket until the person signs out, and go with the review", 
   const page = await show("explainer/explainer/index.html");
   expect(page.headers.get("content-security-policy")).toContain("sandbox");
   expect(await page.text()).toContain("<p>Oven</p>");
+  const names = { names: ["pages/explainer/"] };
+  await computer("POST", `/computer/topics/${topic.id}/files/remove`, names);
+  await expectRefusal(show("explainer/explainer/index.html"), 404, "not_found");
+  expect((await show("evidence/one/media/after")).status).toBe(200);
   const { topic: second } = await keepReview(workshop);
   const elsewhere = await shownFrom(ana, second.id);
   await expectRefusal(elsewhere("evidence/one/media/after"), 404, "not_found");
@@ -244,9 +247,12 @@ test("what needs Git or an agent goes to the computer, with a key only the two k
   answerAtHome = async (request) => {
     const knock = request.headers.get("authorization")?.replace("Bearer ", "") ?? "";
     const { payload } = await jwtVerify(knock, new TextEncoder().encode(doorKey));
-    return Response.json({ aud: payload.aud, asked: request.url, body: await request.json() });
+    const body = { aud: payload.aud, asked: request.url, body: await request.json() };
+    return new Response(`  ${JSON.stringify({ status: 409, body })}`);
   };
-  expect(await (await ana("PUT", labels, { labels: ["bread"] })).json()).toEqual({
+  const answered = await ana("PUT", labels, { labels: ["bread"] });
+  expect(answered.status).toBe(409);
+  expect(await answered.json()).toEqual({
     aud: workshop.host,
     asked: `https://${workshop.host}/api${labels}`,
     body: { labels: ["bread"] },
@@ -275,7 +281,7 @@ test("a review of a computer that is gone can be deleted, and the account takes 
 test("the person's choices about old reviews reach the computer", async () => {
   const ana = await signUp("ana@example.com");
   const { computer } = await linkMachine(ana);
-  const chosen = { archiveAfterDays: 30, deleteAfterDays: 90, archiveMerged: false };
+  const chosen = { archiveAfterDays: 30, deleteAfterDays: 90 };
   expect(await (await ana("PUT", "/settings", chosen)).json()).toEqual(chosen);
   expect(await (await computer("GET", "/computer")).json()).toMatchObject({ settings: chosen });
 });

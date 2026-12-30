@@ -16,6 +16,7 @@ import {
   Text,
 } from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
+import { useDeleting } from "../delete-review.ts";
 import { useUnfinished } from "../comments/drafts.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { Unfinished } from "../comments/unfinished.tsx";
@@ -125,6 +126,7 @@ function TopicRow({
   const unfinished = useUnfinished(topic.id).length > 0;
   const archiving = useArchiving(topic);
   const { archived, working, failed, does } = archiving;
+  const remove = useDeleting(topic);
   const archive = () => {
     if (!archived) onArchive();
     archiving.change();
@@ -143,6 +145,7 @@ function TopicRow({
             }),
         },
         { label: does, onPress: archive },
+        ...(archived ? [{ label: t("delete.open"), danger: true, onPress: remove }] : []),
       ]}
     >
       <View className="border-b border-border bg-card">

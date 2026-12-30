@@ -1,4 +1,11 @@
-import { inbox, useJustArchived, useMachine, useProjects, useTopics } from "@porcelain/client";
+import {
+  inbox,
+  useComputers,
+  useJustArchived,
+  useLiveUpdates,
+  useProjects,
+  useTopics,
+} from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import {
   Collapsible,
@@ -9,7 +16,6 @@ import { Kbd } from "@quintal/ui/shadcn/kbd";
 import { SidebarContent, SidebarFooter, SidebarGroupLabel } from "@quintal/ui/shadcn/sidebar";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useConnection } from "@/features/connection.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
 import { Loaded } from "@/features/loaded.tsx";
@@ -61,7 +67,7 @@ export function ReviewList({ onLeave }: Leave) {
           />
         )}
       </Loaded>
-      <Machine onLeave={onLeave} />
+      <Footer onLeave={onLeave} />
     </div>
   );
 }
@@ -222,22 +228,31 @@ function Archived({
   );
 }
 
-function Machine({ onLeave }: Leave) {
+function Footer({ onLeave }: Leave) {
   const { t } = useLanguage();
-  const { data: machine } = useMachine();
-  const lost = useConnection() === "lost";
+  const lost = useLiveUpdates() === "lost";
+  const { data: computers } = useComputers();
   return (
     <SidebarFooter className="flex-row items-center gap-0.5 border-t py-1.5 pr-2 pl-4">
-      <p
+      <div
         role="status"
-        className="flex min-w-0 flex-1 items-center gap-2.5 text-xs text-muted-foreground"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-xs text-muted-foreground"
       >
-        <StatusDot tone={lost ? "waiting" : "good"} />
-        <span className="truncate">{machine?.name}</span>
-        <span className={lost ? "shrink-0 text-amber-ink" : "sr-only"}>
-          {t(lost ? "connection.lost" : "machine.reads")}
-        </span>
-      </p>
+        {lost ? (
+          <p className="flex items-center gap-2 text-amber-ink">
+            <StatusDot tone="waiting" />
+            {t("connection.lost")}
+          </p>
+        ) : (
+          computers?.map(({ id, name, online }) => (
+            <p key={id} className="flex min-w-0 items-center gap-2">
+              <StatusDot tone={online ? "good" : "quiet"} />
+              <span className="truncate">{name}</span>
+              <span className="sr-only">{t(online ? "account.online" : "account.offline")}</span>
+            </p>
+          ))
+        )}
+      </div>
       <ThemeMenu />
       <IconButton label={t("view.settings")} render={<Link to="/settings" />} onClick={onLeave}>
         <SettingsIcon />

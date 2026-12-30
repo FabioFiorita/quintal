@@ -8,7 +8,7 @@ import { companion } from "../src/companion.ts";
 import { daemonPrograms } from "../src/daemon-program.ts";
 import { localDaemon, type Runner } from "../src/local-daemon.ts";
 
-const address = "http://127.0.0.1:4920";
+const link = { status: "linked", email: "ana@example.com", openAt: "" } as const;
 
 function computer(
   mode: LocalDaemonMode = "off",
@@ -33,8 +33,8 @@ function computer(
     mode,
     runners: { open: open ?? runner("open"), always: runner("always") },
     keep: () => {},
-    answers: async () => stranger || running.size > 0,
-    address: () => address,
+    account: async () => (stranger || running.size > 0 ? link : null),
+    address: () => "http://127.0.0.1:4920",
   });
   return { daemon, running, happened, failing };
 }
@@ -42,10 +42,14 @@ function computer(
 test("runs nothing when it's off, and one daemon at a time in the other modes", async () => {
   const { daemon, happened } = computer();
   await daemon.settled();
-  expect(await daemon.read()).toEqual({ mode: "off", state: "stopped", address: null });
+  expect(await daemon.read()).toEqual({ mode: "off", state: "stopped", linkedTo: null });
   expect(happened).toEqual([]);
 
-  expect(await daemon.run("open")).toEqual({ mode: "open", state: "running", address });
+  expect(await daemon.run("open")).toEqual({
+    mode: "open",
+    state: "running",
+    linkedTo: link.email,
+  });
   await daemon.run("always");
   await daemon.run("off");
   expect(happened).toEqual(["start open", "stop open", "start always", "stop always"]);
@@ -78,7 +82,7 @@ test("says why a daemon didn't start, and starts it on the next try", async () =
   expect(await daemon.run("open")).toEqual({
     mode: "open",
     state: "failed",
-    address: null,
+    linkedTo: null,
     problem: "not_started",
     detail: "address already in use",
   });
@@ -98,7 +102,7 @@ test("notices a daemon that stopped or came back by itself", async () => {
   running.clear();
   expect(await daemon.read()).toMatchObject({ mode: "always", state: "failed" });
   running.add("always");
-  expect(await daemon.read()).toEqual({ mode: "always", state: "running", address });
+  expect(await daemon.read()).toEqual({ mode: "always", state: "running", linkedTo: link.email });
 });
 
 test("refuses the first Porcelain's folder", () => {

@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import { useLanguage } from "@/language.tsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/ui/dialog.tsx";
+
+export function Ask({
+  title,
+  body,
+  problem,
+  children,
+  ...dialog
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  body: string;
+  problem: ReactNode;
+  children: ReactNode;
+}) {
+  const { t } = useLanguage();
+  return (
+    <Dialog {...dialog}>
+      <DialogContent closeLabel={t("app.close")}>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{body}</DialogDescription>
+        </DialogHeader>
+        {problem}
+        <DialogFooter>{children}</DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

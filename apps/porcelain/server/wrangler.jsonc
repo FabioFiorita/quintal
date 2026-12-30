@@ -8,7 +8,7 @@
   "placement": { "mode": "smart" },
   "observability": { "logs": { "enabled": true, "invocation_logs": false } },
   "assets": {
-    "directory": "../web/account/dist",
+    "directory": "../web/dist",
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*", "/reset-password"],
   },
@@ -22,12 +22,9 @@
   "secrets": { "required": ["BETTER_AUTH_SECRET", "TUNNEL_API_TOKEN", "COMPUTER_OWNERS"] },
   "ratelimits": [
     { "name": "AUTH_ATTEMPTS", "namespace_id": "5001", "simple": { "limit": 10, "period": 60 } },
-    { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 60, "period": 60 } },
+    { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 300, "period": 60 } },
   ],
-  "r2_buckets": [
-    { "binding": "CLIPS", "bucket_name": "porcelain-local-clips" },
-    { "binding": "MEDIA", "bucket_name": "porcelain-local-media" },
-  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "porcelain-local-media" }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -53,12 +50,9 @@
           "namespace_id": "6001",
           "simple": { "limit": 10, "period": 60 },
         },
-        { "name": "CHANGES", "namespace_id": "6002", "simple": { "limit": 60, "period": 60 } },
+        { "name": "CHANGES", "namespace_id": "6002", "simple": { "limit": 300, "period": 60 } },
       ],
-      "r2_buckets": [
-        { "binding": "CLIPS", "bucket_name": "porcelain-development-clips" },
-        { "binding": "MEDIA", "bucket_name": "porcelain-development-media" },
-      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "porcelain-development-media" }],
       "d1_databases": [
         {
           "binding": "DB",

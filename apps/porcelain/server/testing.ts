@@ -38,16 +38,15 @@ export function pretendCloudflare() {
 export async function testApp(origin: string, hosting: Hosting, askComputer: typeof fetch = fetch) {
   const [database, worker] = await Promise.all([
     testDatabase<AccountDatabase>(import.meta.url),
-    testWorkerBindings<{ CLIPS: Bucket; MEDIA: Bucket }>(import.meta.url),
+    testWorkerBindings<{ MEDIA: Bucket }>(import.meta.url),
   ]);
-  const { CLIPS, MEDIA } = worker.env;
-  const buckets = { clips: bucketInNode(CLIPS), media: bucketInNode(MEDIA) };
-  const own = cloudServices(database.db, buckets, hosting, testSecret, askComputer);
+  const media = bucketInNode(worker.env.MEDIA);
+  const own = cloudServices(database.db, media, hosting, testSecret, askComputer);
   const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
   return {
     ...server,
     async storedFiles() {
-      const { objects } = await buckets.media.list({ prefix: "" });
+      const { objects } = await media.list({ prefix: "" });
       return objects.map(({ key }) => key);
     },
     async dispose() {

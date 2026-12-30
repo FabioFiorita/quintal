@@ -50,13 +50,13 @@ async function project(samples: readonly object[]) {
   const daemon = testDaemon({ askChecker });
   const { projectId } = await daemon.review(root);
   const at = `/projects/${projectId}/samples`;
-  const { call, published } = daemon;
+  const { call, store } = daemon;
   const look = async (area: string) =>
     lookedSchema.parse(await (await call("POST", at, { area })).json());
   const read = async () => samplesOfProjectSchema.parse(await (await call("GET", at)).json());
   const file = (path: string, area = "forms") =>
     call("GET", `${at}/file?${new URLSearchParams({ area, path })}`);
-  return { ...repository, look, read, file, published, letItFail };
+  return { ...repository, look, read, file, projectId, store, letItFail };
 }
 
 test("a sample's lines and the files like it come from Git, whatever the agent says", async () => {
@@ -101,14 +101,14 @@ test("a file opens as it was read, and only when a sample names it", async () =>
 });
 
 test("a part says it is being read until it fails, and keeps the samples that were there", async () => {
-  const { look, read, published, letItFail } = await project([sample]);
+  const { look, read, projectId, store, letItFail } = await project([sample]);
   await look("forms");
   const failing = look("boats");
   await expect.poll(async () => (await read()).reading).toEqual(["boats"]);
-  published.length = 0;
+  store.unsent();
   letItFail();
   expect(await failing).toEqual({ problem: "checker_timed_out" });
-  expect(published.map(({ type }) => type)).toEqual(["project.updated"]);
+  expect(store.unsent()).toEqual([{ of: "project", projectId }]);
   const { looks, reading } = await read();
   expect(looks.map(({ area }) => area)).toEqual(["forms"]);
   expect(reading).toEqual([]);

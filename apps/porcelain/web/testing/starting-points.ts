@@ -16,6 +16,8 @@ export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
   readonly samples: (search: string) => string;
+  readonly turnOff: () => void;
+  readonly linkAnother: () => Promise<string>;
   readonly organize: (order: "related" | "folders") => void;
 }
 
@@ -25,7 +27,7 @@ export const startingPoints = {
   settings: {
     group: "Settings",
     label: "Settings",
-    look: "Appearance, language and the machine.",
+    look: "Merged reviews, appearance, language, the computers with what is installed on them, and the account.",
     open: async ({ page }) => page("/settings"),
   },
   review: {
@@ -160,7 +162,7 @@ export const startingPoints = {
   archive: {
     group: review,
     label: "Merged and archived",
-    look: "A merged review that is half read stays in the list with a purple number. Read its last file and open another review, and it goes to Archived by itself. The one already there opens as it was left.",
+    look: "A merged review that is half read stays in the list with a purple number. Read its last file, and it goes to Archived by itself within five minutes. The one already there opens as it was left.",
     open: async ({ at }) => at("storm", "review"),
   },
   pull: {
@@ -187,9 +189,24 @@ export const startingPoints = {
     look: "A question, and cards for what was seen before and the largest folders, each with how much code it has. A part that nobody read yet fails here, with Try again.",
     open: async ({ samples }) => samples(""),
   },
-  pairing: {
-    group: "Connection",
-    label: "Pairing",
-    look: "A browser the machine doesn't know yet.",
+  computer_off: {
+    group: "Account",
+    label: "The computer is off",
+    look: "The review and its proof still open. A note says what needs the computer.",
+    open: async ({ at, turnOff }) => {
+      turnOff();
+      return at("seat", "review");
+    },
+  },
+  link: {
+    group: "Account",
+    label: "Link a computer",
+    look: "Asks whether a computer called attic belongs in the account.",
+    open: async ({ page, linkAnother }) => page(`/link/${await linkAnother()}`),
+  },
+  signed_out: {
+    group: "Account",
+    label: "Signed out",
+    look: "Sign in, with the way to a new account. Afterwards the review it was opened for appears.",
   },
 } as const satisfies StartingPoints<Ready>;

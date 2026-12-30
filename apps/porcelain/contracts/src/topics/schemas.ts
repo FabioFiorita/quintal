@@ -93,7 +93,7 @@ export const topicSchema = z.object({
   broughtBack: z
     .boolean()
     .default(false)
-    .describe("The person took it out of the archive after its merge, so only they archive it."),
+    .describe("The person took it out of the archive, so it stays until new commits or its merge."),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
@@ -128,8 +128,8 @@ export const saveTopicSchema = topicSchema
 export const explainerSchema = z.object({
   kind: z.enum(explainerKinds),
   title: nameSchema,
-  entry: z.string().describe("Path of the page inside its asset directory."),
-  assetDir: z.string().nullable(),
+  entry: z.string().describe("Path of the page inside its folder."),
+  assetDir: z.string().nullable().describe("The folder of its files, among the review's."),
   html: z.string().nullable().describe("The page itself when it has no file."),
   writtenBy: z
     .enum(explainerWriters)

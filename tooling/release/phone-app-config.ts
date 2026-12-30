@@ -26,9 +26,9 @@ interface PhoneAppSettings {
   readonly nativeSignIn?: boolean;
   /** What the app's own site does on an iPhone: offer saved passwords, open links in the app. */
   readonly siteServices?: readonly ("webcredentials" | "applinks")[];
-  readonly reasons: {
-    readonly camera: Reason;
-    /** Only for an app that takes and chooses photos. */
+  readonly reasons?: {
+    /** Both only for an app that takes and chooses photos. */
+    readonly camera?: Reason;
     readonly photos?: Reason;
     /** Both only for an app that turns speech into text. */
     readonly microphone?: Reason;
@@ -49,7 +49,7 @@ interface PhoneAppSettings {
   /** What the app is allowed beyond its App Group. */
   readonly entitlements?: Readonly<Record<string, unknown>>;
   /** What only this app uses. */
-  readonly plugins: (string | [string, unknown])[];
+  readonly plugins?: (string | [string, unknown])[];
 }
 
 const weights = ["400Regular", "500Medium", "600SemiBold", "700Bold"];
@@ -72,13 +72,13 @@ export function phoneAppConfig({
   appStoreId,
   nativeSignIn = false,
   siteServices,
-  reasons,
+  reasons = {},
   font,
   iconBackground,
   darkSplash,
   infoPlist,
   entitlements,
-  plugins,
+  plugins = [],
 }: PhoneAppSettings) {
   const backgrounds = backgroundColors(
     mobileTokens(readFileSync(new URL("src/ui/theme.css", mobile), "utf8")),
@@ -161,7 +161,7 @@ export function phoneAppConfig({
               "expo-image-picker",
               {
                 photosPermission: reasons.photos.en,
-                cameraPermission: reasons.camera.en,
+                cameraPermission: reasons.camera?.en,
                 // `false` here would take the microphone away from dictation on both phones.
                 microphonePermission: reasons.microphone?.en,
               },

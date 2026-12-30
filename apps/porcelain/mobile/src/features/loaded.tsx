@@ -1,10 +1,9 @@
-import { failureWords, refusedWith } from "@porcelain/client";
+import { failureWords } from "@porcelain/client";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../language.ts";
 import { EmptyState, NotLoaded, Text } from "../ui/index.ts";
-import { ConnectAgain } from "./settings/disconnect.tsx";
 
 export function Loaded<Data>({
   query,
@@ -15,7 +14,6 @@ export function Loaded<Data>({
 }) {
   const { t } = useLanguage();
   if (query.data !== undefined) return children(query.data);
-  if (refusedWith(query.error, "not_connected")) return <ConnectAgain />;
   return (
     <NotLoaded
       loads={[query]}

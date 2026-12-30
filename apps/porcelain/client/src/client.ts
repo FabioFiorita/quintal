@@ -2,8 +2,10 @@ import {
   changesSchema,
   claimChecksSchema,
   claimSchema,
+  cloudErrorSchema,
   commentSchema,
   commitDetailSchema,
+  computersSchema,
   daemonErrorSchema,
   deliveriesSchema,
   deliverySchema,
@@ -11,11 +13,14 @@ import {
   fileSchema,
   gitActionSchema,
   groupingSchema,
+  linkRequestSchema,
   lookedSchema,
   machineStatusSchema,
   mediaTicketSchema,
+  newsSchema,
   projectsSchema,
   pullSchema,
+  reviewSettingsSchema,
   samplesOfChangeSchema,
   samplesOfProjectSchema,
   topicDetailSchema,
@@ -27,35 +32,54 @@ import {
   type ChangeComment,
   type ChangeScope,
   type Decide,
-  type LiveEvent,
   type ReviewFiles,
+  type ReviewSettings,
   type SendToAgent,
 } from "@porcelain/contracts";
 import type { PorcelainDaemon } from "@porcelain/daemon";
+import type { PorcelainApp } from "@porcelain/server";
 import { responseReader } from "@quintal/api/client";
+import { httpAccount, type AccountClient, type AccountFetchOptions } from "@quintal/auth/client";
 import { hc } from "hono/client";
+import { z } from "zod";
 import { ApiError, ContractError } from "./product.ts";
-import { readEvents } from "./read-events.ts";
+
+const failures = {
+  refused: (status: number, body: ConstructorParameters<typeof ApiError>[1]) =>
+    new ApiError(status, body),
+  malformed: (status: number, cause: unknown) => new ContractError(status, cause),
+};
 
 const { read, empty } = responseReader({
-  errorSchema: daemonErrorSchema,
-  refused: (status, body) => new ApiError(status, body),
-  malformed: (status, cause) => new ContractError(status, cause),
+  errorSchema: z.union([daemonErrorSchema, cloudErrorSchema]),
+  ...failures,
 });
 
 export type PorcelainClient = ReturnType<typeof createPorcelainClient>;
 
-export function createPorcelainClient({
-  address,
-  token,
-  fetch,
-}: {
-  address: string;
-  token?: string;
-  fetch?: typeof globalThis.fetch;
-}) {
-  const headers: Record<string, string> = token ? { authorization: `Bearer ${token}` } : {};
-  const api = hc<PorcelainDaemon>(address, { headers, ...(fetch ? { fetch } : {}) }).api;
+export function createPorcelainClient(
+  address: string,
+  {
+    fetch: send = (input, init) => fetch(input, init),
+    ...kept
+  }: Pick<AccountFetchOptions, "fetch" | "session"> = {},
+) {
+  const account: AccountClient = httpAccount({
+    baseUrl: address,
+    fetch: send,
+    ...kept,
+    product: {
+      name: "Porcelain",
+      failures,
+      resetPasswordPath: "/reset-password",
+      afterVerificationPath: "/",
+    },
+  });
+  const cloud = hc<PorcelainApp>(address, { fetch: send }).api;
+  const computer = cloud.computers[":computerId"];
+  const link = cloud.links[":code"];
+  const review = cloud.topics[":topicId"];
+  const { api } = hc<PorcelainDaemon>(address, { fetch: send });
   const samples = api.projects[":projectId"].samples;
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
@@ -63,29 +87,31 @@ export function createPorcelainClient({
   const at = (topicId: string) => ({ param: { topicId } });
 
   return {
-    openSession: async (given: string) =>
-      empty(await api.session.$post(undefined, { headers: { authorization: `Bearer ${given}` } })),
-    enter: async (code: string) =>
-      empty(
-        await (fetch ?? globalThis.fetch)(`${address}/api/visit`, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ code }),
-        }),
-      ),
-    closeSession: async () => empty(await api.session.$delete()),
-    machine: async () => read(await api.machine.$get(), machineStatusSchema),
-    projects: async () => read(await api.projects.$get(), projectsSchema),
+    ...account,
+    computers: async () => (await read(await cloud.computers.$get(), computersSchema)).computers,
+    removeComputer: async (computerId: string) =>
+      empty(await computer.$delete({ param: { computerId } })),
+    machine: async (computerId: string) =>
+      read(await send(`${address}/api/computers/${computerId}/machine`), machineStatusSchema),
+    linkRequest: async (code: string) =>
+      read(await link.$get({ param: { code } }), linkRequestSchema),
+    approveLink: async (code: string) => empty(await link.approve.$post({ param: { code } })),
+    settings: async () => read(await cloud.settings.$get(), reviewSettingsSchema),
+    saveSettings: async (json: ReviewSettings) =>
+      read(await cloud.settings.$put({ json }), reviewSettingsSchema),
+    news: async (signal: AbortSignal) =>
+      read(await cloud.news.$get(undefined, { init: { signal } }), newsSchema),
+    projects: async () => read(await cloud.projects.$get(), projectsSchema),
     samples: async (projectId: string) =>
       read(await samples.$get({ param: { projectId } }), samplesOfProjectSchema),
     lookAt: async (projectId: string, area: string) =>
       read(await samples.$post({ param: { projectId }, json: { area } }), lookedSchema),
     sampledFile: async (projectId: string, area: string, path: string) =>
       read(await samples.file.$get({ param: { projectId }, query: { area, path } }), fileSchema),
-    topics: async () => read(await api.topics.$get(), topicsSchema),
-    topic: async (topicId: string) => read(await topic.$get(at(topicId)), topicDetailSchema),
+    topics: async () => read(await cloud.topics.$get(), topicsSchema),
+    topic: async (topicId: string) => read(await review.$get(at(topicId)), topicDetailSchema),
     media: async (topicId: string) => {
-      const ticket = await read(await topic["media-ticket"].$post(at(topicId)), mediaTicketSchema);
+      const ticket = await read(await review["media-ticket"].$post(at(topicId)), mediaTicketSchema);
       return `${address}${ticket.path}`;
     },
     recheck: async (topicId: string, claimIds: string[] | undefined) =>
@@ -140,15 +166,6 @@ export function createPorcelainClient({
       read(await topic.labels.$put({ ...at(topicId), json: { labels } }), topicSchema),
     archive: async (topicId: string, archived: boolean) =>
       read(await topic.archive.$put({ ...at(topicId), json: { archived } }), topicSchema),
-    follow: async (
-      signal: AbortSignal,
-      onEvent: (event: LiveEvent) => void,
-      openTopic?: string,
-    ) => {
-      const query = openTopic === undefined ? {} : { topic: openTopic };
-      const response = await api.events.$get({ query }, { init: { signal } });
-      if (!response.ok) return empty(response);
-      return readEvents(response, onEvent);
-    },
+    remove: async (topicId: string) => empty(await topic.$delete(at(topicId))),
   };
 }

@@ -1,8 +1,13 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { watch } from "node:fs/promises";
 import { join } from "node:path";
+import {
+  accountLinkSchema,
+  daemonErrorSchema,
+  type AccountLink,
+  type LinkStart,
+} from "@porcelain/contracts";
 import { addressFile, addressIn, openDataDir, tokenIn } from "@porcelain/daemon/config";
-import type { Machine } from "./connection.ts";
 
 const patience = 20_000;
 
@@ -18,14 +23,29 @@ export function daemonHome(dataDir: string) {
     rmSync(written, { force: true });
   }
 
+  const askAccount = async (method: "GET" | "POST") =>
+    fetch(`${addressIn(dataDir)}/api/account`, {
+      method,
+      headers: { authorization: `Bearer ${tokenIn(dataDir)}` },
+      signal: AbortSignal.timeout(patience),
+    });
+
   return {
     log,
     clear,
     lastWords,
     address: () => addressIn(dataDir) ?? null,
-    machine(): Machine | null {
-      const address = addressIn(dataDir);
-      return address === undefined ? null : { address, token: tokenIn(dataDir) };
+    async account(): Promise<AccountLink | null> {
+      const answered = await askAccount("GET").catch(() => null);
+      return answered?.ok ? accountLinkSchema.parse(await answered.json()) : null;
+    },
+    async startLink(): Promise<LinkStart> {
+      const answered = await askAccount("POST").catch(() => null);
+      const said = await answered?.json();
+      const { data: link } = accountLinkSchema.safeParse(said);
+      if (link?.status === "waiting") return { code: link.approveAt.split("/link/")[1]! };
+      const isMissing = daemonErrorSchema.safeParse(said).data?.error === "no_cloudflared";
+      return { problem: isMissing ? "no_cloudflared" : "not_started" };
     },
     async listening(begin: () => Promise<unknown>) {
       clear();

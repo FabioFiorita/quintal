@@ -314,6 +314,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `${daemon}/**/${source}`,
+    unless: { files: "**/*.spec.ts" },
     mode: "deny",
     modules:
       /^@quintal\/(?!api\/(?:contracts(?:\/|$)|server$))|^@[^/]+\/server(?:\/|$)|drizzle-orm|^cloudflare:/,
@@ -514,7 +515,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,
     unless: {
       files:
-        "{**/*.{ios,android}.{ts,tsx},apps/*/mobile/src/{integrations/**,development.ts,machine.ts},apps/capshug/mobile/src/features/reminders/device.ts,packages/apple/src/mobile/{menu-tap-guard,native}.ts,packages/auth/src/mobile/start-client.ts,packages/import/src/device/mobile.ts,packages/phone/src/mobile/{development,start-integrations}.ts}",
+        "{**/*.{ios,android}.{ts,tsx},apps/*/mobile/src/{integrations/**,development.ts,porcelain.ts},apps/capshug/mobile/src/features/reminders/device.ts,packages/apple/src/mobile/{menu-tap-guard,native}.ts,packages/auth/src/mobile/start-client.ts,packages/import/src/device/mobile.ts,packages/phone/src/mobile/{development,start-integrations}.ts}",
     },
     mode: "deny",
     modules: /^react-native$/,
@@ -598,6 +599,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `apps/*/desktop/**/${source}`,
+    unless: { files: "apps/*/desktop/testing/**" },
     mode: "deny",
     modules: /^@[^/]+\/web(?:\/|$)/,
     workspace: /^apps\/[^/]+\/web$/,

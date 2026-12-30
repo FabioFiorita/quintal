@@ -10,7 +10,7 @@ const add = createRoute({
   request: { params: topicParams, body: jsonBody(addEvidenceSchema) },
   responses: {
     ...answer("All of the topic's evidence", evidenceListSchema),
-    ...errors(400, 401, 404),
+    ...errors(400, 401, 404, 409, 413),
   },
 });
 
@@ -27,8 +27,8 @@ export const evidenceRoutes = daemonRoutes()
     const { evidence } = context.req.valid("json");
     return context.json({ evidence: await addEvidence(context.env, topicId, evidence) }, 200);
   })
-  .openapi(remove, (context) => {
+  .openapi(remove, async (context) => {
     const { topicId, evidenceId } = context.req.valid("param");
-    removeEvidence(context.env, topicId, evidenceId);
+    await removeEvidence(context.env, topicId, evidenceId);
     return context.body(null, 204);
   });

@@ -82,6 +82,7 @@ export async function refreshHead(context: DaemonContext, topicId: string): Prom
         store.claims.save(topicId, id, claim.sortOrder, marked);
       }
     }
+    if (range?.merged) return { ...standing, broughtBack: false };
     const hasNewCommits = range !== undefined && standing.headSha !== headSha;
     return hasNewCommits ? { ...standing, ...backToList } : standing;
   });

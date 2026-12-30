@@ -4,9 +4,11 @@ import {
   reviewSet,
   stillStands,
   waitsToBeSent,
+  type ReviewSettings,
   type Topic,
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
+import { releaseCommit } from "../../git/landed.ts";
 import { createScheduler } from "../../scheduler.ts";
 import { standingComments } from "../comments/comments.ts";
 import { changesOf } from "../repository/repository.ts";
@@ -20,7 +22,7 @@ export function setArchived(context: DaemonContext, topicId: string, archived: b
   const { store, now } = context;
   return store.changeTopic(topicId, ({ archivedAt, updatedAt }) => ({
     archivedAt: archived ? (archivedAt ?? now()) : null,
-    broughtBack: !archived && wasMerged(context, topicId),
+    broughtBack: !archived,
     updatedAt,
   }));
 }
@@ -47,49 +49,61 @@ async function isHalfRead(context: DaemonContext, topicId: string) {
   return reviewSet(files).left > 0;
 }
 
-export async function archiveIfDone(context: DaemonContext, topicId: string) {
-  const { store, events } = context;
-  const stays = () => {
-    const { archivedAt, broughtBack } = store.topic(topicId);
-    return (
-      archivedAt !== null ||
-      broughtBack ||
-      !wasMerged(context, topicId) ||
-      events.isOpen(topicId) ||
-      waitsForPerson(context, topicId)
-    );
-  };
-  if (stays() || (await isHalfRead(context, topicId)) || stays()) return;
-  setArchived(context, topicId, true);
+const day = 24 * 60 * 60 * 1000;
+
+const isOlder = (at: string, days: number | null, now: string) =>
+  days !== null && Date.parse(now) - Date.parse(at) >= days * day;
+
+export async function removeReview(context: DaemonContext, topicId: string) {
+  const { store, heads } = context;
+  const { repoPath } = store.project(store.topic(topicId).projectId);
+  await heads.follow(topicId, null);
+  store.removeTopic(topicId);
+  await releaseCommit(repoPath, topicId).catch((error: unknown) =>
+    console.error("Its commits stay in Git", error),
+  );
 }
 
-const seconds = 1000;
-const afterStart = 15 * seconds;
-const afterLeaving = 5 * seconds;
-const between = 5 * 60 * seconds;
+export async function tidyReview(
+  context: DaemonContext,
+  topicId: string,
+  { archiveAfterDays, deleteAfterDays }: ReviewSettings,
+) {
+  const { store, now } = context;
+  const topic = await lastKnownHead(context, topicId);
+  if (!wasMerged(context, topicId)) return;
+  if (topic.archivedAt !== null) {
+    if (isOlder(topic.archivedAt, deleteAfterDays, now())) await removeReview(context, topicId);
+    return;
+  }
+  const isDone =
+    !topic.broughtBack &&
+    isOlder(topic.updatedAt, archiveAfterDays, now()) &&
+    !waitsForPerson(context, topicId) &&
+    !(await isHalfRead(context, topicId));
+  if (isDone && store.topic(topicId).version === topic.version) {
+    setArchived(context, topicId, true);
+  }
+}
 
-export function keepArchiving(context: DaemonContext) {
+const afterStart = 15 * 1000;
+const between = 5 * 60 * 1000;
+
+export function keepTidy(context: DaemonContext) {
+  const { store, account } = context;
   const scheduler = createScheduler();
-  const archive = async (topicIds: readonly string[]) => {
-    for (const topicId of topicIds) {
+  async function tidyAll() {
+    scheduler.later(between, tidyAll);
+    const settings = await account.settings().catch(() => undefined);
+    if (!settings) return;
+    for (const { id } of store.topics()) {
       try {
-        await lastKnownHead(context, topicId);
-        await archiveIfDone(context, topicId);
+        await tidyReview(context, id, settings);
       } catch (error) {
-        console.error(`Couldn't tell whether ${topicId} belongs in the archive`, error);
+        console.error(`Couldn't tell whether ${id} belongs in the archive`, error);
       }
     }
-  };
-  async function archiveAll() {
-    await archive(context.store.topics().map(({ id }) => id));
-    scheduler.later(between, archiveAll);
   }
-  scheduler.later(afterStart, archiveAll);
-  const unsubscribe = context.events.whenLeft((topicId) =>
-    scheduler.later(afterLeaving, () => archive([topicId])),
-  );
-  return () => {
-    unsubscribe();
-    scheduler.stop();
-  };
+  scheduler.later(afterStart, tidyAll);
+  return () => scheduler.stop();
 }

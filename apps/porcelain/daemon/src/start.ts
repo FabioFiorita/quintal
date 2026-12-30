@@ -1,34 +1,31 @@
 import { hostname as machineName } from "node:os";
-import { join } from "node:path";
 import { createDaemonApp } from "./app.ts";
 import {
   cliCommand,
   listenOptions,
+  machineIdIn,
   openDataDir,
   rememberAddress,
   tokenIn,
-  webAppFolder,
 } from "./config.ts";
 import type { DaemonContext } from "./context.ts";
 import type { Tunnels } from "./features/account/cloudflared.ts";
 import { thisAccount } from "./this-account.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
-import { keepShown } from "./media/keep.ts";
-import { createEventHub } from "./features/live/events.ts";
+import { keepWithAccount } from "./features/kept/kept.ts";
 import { followCommits } from "./features/repository/related.ts";
-import { keepArchiving } from "./features/topics/archive.ts";
+import { keepTidy } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/heads/head-watcher.ts";
 import { lastKnownHead } from "./features/heads/head.ts";
 import { askGitHub, followPullRequests } from "./features/topics/pull-request.ts";
-import { webPage } from "./features/web/web-page.ts";
+import { listedTopic } from "./features/topics/topics.ts";
 import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
 export interface Replacements extends Partial<
   Pick<DaemonContext, "askChecker" | "askPullRequest" | "deliver" | "machine">
 > {
-  page?: (request: Request) => Promise<Response | undefined>;
   tunnels?: Tunnels;
 }
 
@@ -36,64 +33,80 @@ const everyAddress = new Set(["0.0.0.0", "::"]);
 
 export async function startDaemon(
   options: { host?: string; port?: string; dataDir?: string },
-  { page, tunnels, ...replaced }: Replacements = {},
+  { tunnels, ...replaced }: Replacements = {},
 ) {
   const { hostname, port } = listenOptions(options);
   const dataDir = openDataDir(options.dataDir ?? process.env.PORCELAIN_DATA_DIR);
   const token = tokenIn(dataDir);
   const now = () => new Date().toISOString();
-  const events = createEventHub();
-  const store = openStore(join(dataDir, "porcelain.db"), { now, publish: events.publish });
+  const store = openStore({
+    machineId: machineIdIn(dataDir),
+    now,
+    onChange: () => kept.sendSoon(),
+  });
   const heads = createHeadWatcher((topicId) => followCommits(context, topicId));
   const machine = replaced.machine ?? { name: machineName() };
   const app = createDaemonApp();
-  const webApp = webAppFolder();
-  const inside = (request: Request) => app.fetch(request, context);
-  const account = thisAccount(dataDir, { machine, now }, tunnels, () => ({
-    daemon: context,
-    inside,
-    page: (request) => webPage(request, webApp),
-  }));
+  const answer = async (request: Request) => app.fetch(request, context);
+  const account = thisAccount(dataDir, {
+    machine,
+    now,
+    tunnels,
+    token,
+    inside: answer,
+    onLinked: () => kept.start(),
+    onUnlinked: () => {
+      heads.close();
+      kept.forget();
+    },
+  });
+  const kept = keepWithAccount({
+    store,
+    account,
+    listed: (topicId) => listedTopic(context, topicId),
+    async onLoaded() {
+      for (const { id, status } of store.topics()) {
+        const { worktreePath } = await lastKnownHead(context, id);
+        if (status !== "closed") await heads.follow(id, worktreePath);
+      }
+    },
+  });
   const context: DaemonContext = {
     store,
-    events,
     heads,
     askChecker: askInstalledChecker,
     askPullRequest: askGitHub,
     deliver: deliverToAgent,
     command: cliCommand(dataDir),
     token,
-    mediaDir: join(dataDir, "media"),
     now,
     ...replaced,
     machine,
     account,
+    kept,
   };
-  for (const { id } of store.topics()) await keepShown(context, id);
-  const answer = async (request: Request) =>
-    new URL(request.url).pathname.startsWith("/api/")
-      ? inside(request)
-      : ((await page?.(request)) ?? webPage(request, webApp));
   const server = await listen(answer, hostname, port);
   const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${server.port}`;
   rememberAddress(dataDir, url);
-  for (const { id, status } of store.topics()) {
-    const { worktreePath } = await lastKnownHead(context, id);
-    if (status !== "closed") await heads.follow(id, worktreePath);
-  }
-
-  const stopArchiving = keepArchiving(context);
+  const stopTidying = keepTidy(context);
   const stopAskingGitHub = followPullRequests(context);
   await account.resume();
 
-  function stop() {
-    stopArchiving();
+  let stopped: Promise<void> | undefined;
+  const stop = () => (stopped ??= close());
+  const onSignal = () => void stop();
+  async function close() {
+    process.off("SIGINT", onSignal);
+    process.off("SIGTERM", onSignal);
+    stopTidying();
     stopAskingGitHub();
-    account.close();
     heads.close();
-    server.close(() => store.close());
+    await kept.send();
+    account.close();
+    kept.close();
+    server.close();
   }
-  process.once("SIGINT", stop);
-  process.once("SIGTERM", stop);
+  process.once("SIGINT", onSignal);
+  process.once("SIGTERM", onSignal);
   return { url, token, dataDir, answer, stop };
 }

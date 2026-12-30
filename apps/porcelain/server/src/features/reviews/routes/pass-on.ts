@@ -1,10 +1,8 @@
+import { passedOnSchema } from "@porcelain/contracts";
 import { askedOfComputer } from "@porcelain/contracts/rules";
 import { Hono, type Context } from "hono";
 import { CloudError } from "../../../errors.ts";
 import { requirePerson, type PersonEnv } from "../../access/routes/shared.ts";
-
-const isAnswer = ({ status, headers }: Response) =>
-  status === 204 || headers.get("content-type")?.startsWith("application/json");
 
 async function askComputer(
   { env, req }: Context<PersonEnv>,
@@ -19,14 +17,21 @@ async function askComputer(
   if (type !== undefined) headers["content-type"] = type;
   const body = method === "GET" ? null : await req.arrayBuffer();
   const address = `https://${computer.host}/api${path}${new URL(req.url).search}`;
-  const answered = await env
-    .askComputer(address, { method, headers, body, signal, redirect: "manual" })
-    .catch(() => undefined);
-  if (!answered || !isAnswer(answered)) throw new CloudError("computer_off");
-  return new Response(answered.body, {
-    status: answered.status,
-    headers: { "cache-control": "private, no-store", "content-type": "application/json" },
-  });
+  try {
+    const init = { method, headers, body, signal, redirect: "manual" } as const;
+    const answered = await env.askComputer(address, init);
+    const { status, body: said } = passedOnSchema.parse(await answered.json());
+    const isEmpty = status === 204;
+    return new Response(isEmpty ? null : JSON.stringify(said), {
+      status,
+      headers: {
+        "cache-control": "private, no-store",
+        ...(isEmpty ? {} : { "content-type": "application/json" }),
+      },
+    });
+  } catch {
+    throw new CloudError("computer_off");
+  }
 }
 
 const inner = ({ req }: Context) => req.path.slice("/api".length);

@@ -27,8 +27,6 @@
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "expo": "catalog:",
-    "expo-build-properties": "catalog:",
-    "expo-camera": "catalog:",
     "expo-clipboard": "catalog:",
     "expo-constants": "catalog:",
     "expo-dev-client": "catalog:",
@@ -59,6 +57,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@porcelain/web": "workspace:*",
     "@quintal/mobile-testing": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",

@@ -17,24 +17,25 @@ import { backToList, lastKnownHead } from "../heads/head.ts";
 import { forgetOtherAnswer } from "./pull-request.ts";
 import { knownRange, reopened } from "../heads/range.ts";
 
-export function listedTopics(context: DaemonContext): ListedTopic[] {
+export function listedTopic(context: DaemonContext, topicId: string): ListedTopic {
   const { store } = context;
-  return store.topics().map((topic) => {
-    const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
-    const all = store.claims.list(topic.id);
-    const answered = all.filter((claim) => claim.status === "doubt" && stillStands(claim));
-    for (const claim of all) if (!answered.includes(claim)) claims[claim.status] += 1;
-    const comments = standingComments(context, topic.id);
-    return {
-      ...withApproval(topic, comments),
-      claims,
-      answeredDoubts: answered.length,
-      news: commentNews(context, topic.id, comments),
-      merged: wasMerged(context, topic.id),
-      started: store.reviewed.list(topic.id).some(({ scope }) => scope === "topic"),
-    };
-  });
+  const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
+  const all = store.claims.list(topicId);
+  const answered = all.filter((claim) => claim.status === "doubt" && stillStands(claim));
+  for (const claim of all) if (!answered.includes(claim)) claims[claim.status] += 1;
+  const comments = standingComments(context, topicId);
+  return {
+    ...withApproval(store.topic(topicId), comments),
+    claims,
+    answeredDoubts: answered.length,
+    news: commentNews(context, topicId, comments),
+    merged: wasMerged(context, topicId),
+    started: store.reviewed.list(topicId).some(({ scope }) => scope === "topic"),
+  };
 }
+
+export const listedTopics = (context: DaemonContext) =>
+  context.store.topics().map(({ id }) => listedTopic(context, id));
 
 export async function saveTopic(
   context: DaemonContext,

@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve, sep } from "node:path";
@@ -35,16 +35,20 @@ function readIfPresent(file: string) {
   }
 }
 
-export function tokenIn(dataDir: string) {
-  const file = join(dataDir, "daemon.token");
+function secretIn(file: string, make: () => string) {
   if (readIfPresent(file) === undefined) {
-    writeFileSync(file, `${randomBytes(32).toString("base64url")}\n`, { flag: "wx", mode: 0o600 });
+    writeFileSync(file, `${make()}\n`, { flag: "wx", mode: 0o600 });
   }
   chmodSync(file, 0o600);
-  const token = readIfPresent(file);
-  if (!token) throw new SetupError(`${file} is empty. Delete it to get a new token.`);
-  return token;
+  const kept = readIfPresent(file);
+  if (!kept) throw new SetupError(`${file} is empty. Delete it to get a new one.`);
+  return kept;
 }
+
+export const tokenIn = (dataDir: string) =>
+  secretIn(join(dataDir, "daemon.token"), () => randomBytes(32).toString("base64url"));
+
+export const machineIdIn = (dataDir: string) => secretIn(join(dataDir, "machine.id"), randomUUID);
 
 export const addressFile = (dataDir: string) => join(dataDir, "daemon.url");
 
@@ -62,17 +66,11 @@ export function addressOf(dataDir: string) {
   );
 }
 
-export const connectUrl = (url: string, token: string) => `${url}/#token=${token}`;
-
 export function listenOptions({ host, port }: { host?: string; port?: string }) {
   const chosen = port ?? process.env.PORCELAIN_PORT ?? defaultPort;
   if (!/^\d{1,5}$/.test(chosen)) throw new SetupError(`${chosen} isn't a port.`);
   return { hostname: host ?? process.env.PORCELAIN_HOST ?? "127.0.0.1", port: Number(chosen) };
 }
-
-const builtWebApp = new URL("../../web/dist", import.meta.url);
-
-export const webAppFolder = () => process.env.PORCELAIN_WEB_DIR ?? fileURLToPath(builtWebApp);
 
 export const accountOrigin = () =>
   new URL(process.env.PORCELAIN_ACCOUNT_URL ?? accountServer).origin;

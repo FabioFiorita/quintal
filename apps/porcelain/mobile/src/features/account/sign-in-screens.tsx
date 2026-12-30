@@ -1,20 +1,19 @@
-import { useRequestPasswordReset, useSignIn, useVerifyTwoFactor } from "@porcelain/client/account";
+import { useRequestPasswordReset, useSignIn, useVerifyTwoFactor } from "@porcelain/client";
 import {
   ForgotPasswordScreen,
   SignInScreen,
   TwoStepCodeScreen,
 } from "@quintal/auth/mobile/sign-in";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { keepSession } from "../../machine.ts";
 
-const goOn = () => void keepSession();
+const opensByItself = () => {};
 
 export function SignIn() {
   const router = useRouter();
   return (
     <SignInScreen
       signIn={useSignIn()}
-      onSignedIn={goOn}
+      onSignedIn={opensByItself}
       onForgotPassword={(email) =>
         router.navigate({ pathname: "/forgot-password", params: { email } })
       }
@@ -24,7 +23,7 @@ export function SignIn() {
 }
 
 export const TwoStepCode = () => (
-  <TwoStepCodeScreen verifyTwoFactor={useVerifyTwoFactor()} onSignedIn={goOn} />
+  <TwoStepCodeScreen verifyTwoFactor={useVerifyTwoFactor()} onSignedIn={opensByItself} />
 );
 
 export function ForgotPassword() {

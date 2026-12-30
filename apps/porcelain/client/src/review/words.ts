@@ -1,4 +1,4 @@
-import type { AgentTarget, DaemonErrorCode, Evidence, SupportKind } from "@porcelain/contracts";
+import type { AgentTarget, Evidence, SupportKind } from "@porcelain/contracts";
 import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "../product.ts";
@@ -72,9 +72,12 @@ export function dateWords(locale: Locale) {
   };
 }
 
-const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
+type Code = NonNullable<ReturnType<typeof refusal>>["error"];
+
+const refusals: Partial<Record<Code, TranslationKey>> = {
   account_unreachable: "failure.accountUnreachable",
   binary_file: "failure.binary",
+  computer_off: "failure.computerOff",
   change_moved: "failure.changeMoved",
   file_changed: "failure.fileChanged",
   file_too_large: "failure.tooLarge",
@@ -82,9 +85,12 @@ const refusals: Partial<Record<DaemonErrorCode, TranslationKey>> = {
   git_failed: "failure.git",
   missing_ref: "failure.missingRef",
   no_worktree: "failure.noWorktree",
-  not_connected: "failure.notConnected",
+  not_signed_in: "error.notSignedIn",
   not_found: "failure.notFound",
+  not_linked: "failure.notLinked",
   nothing_to_send: "failure.nothingToSend",
+  storage_full: "failure.storageFull",
+  too_many_changes: "failure.tooManyChanges",
   wrong_branch: "failure.wrongBranch",
 };
 
@@ -94,6 +100,6 @@ export function failureWords(error: unknown): { word: TranslationKey; detail?: s
     word:
       (refused && refusals[refused.error]) ??
       (error instanceof TypeError ? "unreachable.title" : "failure.unknown"),
-    ...(refused?.detail ? { detail: refused.detail } : {}),
+    ...(refused && "detail" in refused && refused.detail ? { detail: refused.detail } : {}),
   };
 }

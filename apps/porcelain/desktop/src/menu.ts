@@ -7,13 +7,11 @@ export function menuTemplate({
   platform,
   languages,
   open,
-  openThisComputer,
   travel,
 }: {
   platform: NodeJS.Platform;
   languages: readonly string[];
   open: (path: string) => void;
-  openThisComputer: () => void;
   travel: (way: "back" | "forward") => void;
 }): Item[] {
   const t = translator(pickLocale(languages));
@@ -23,7 +21,6 @@ export function menuTemplate({
     accelerator: "CmdOrCtrl+,",
     click: () => open("/settings"),
   };
-  const thisComputer: Item = { label: t("local.status"), click: openThisComputer };
   const quit: Item = { role: "quit", label: t("menu.quit") };
   const close: Item = { role: "close", label: t("menu.close") };
   const isMac = platform === "darwin";
@@ -33,7 +30,6 @@ export function menuTemplate({
       { role: "about", label: t("menu.about") },
       line,
       settings,
-      thisComputer,
       line,
       { role: "hide", label: t("menu.hide") },
       { role: "hideOthers", label: t("menu.hideOthers") },
@@ -46,7 +42,7 @@ export function menuTemplate({
     ...(isMac ? [ours] : []),
     {
       label: t("menu.file"),
-      submenu: isMac ? [close] : [settings, thisComputer, line, close, quit],
+      submenu: isMac ? [close] : [settings, line, close, quit],
     },
     {
       label: t("menu.edit"),

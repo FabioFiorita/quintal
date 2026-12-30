@@ -1,21 +1,47 @@
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
 import SettingsRoute from "../../app/settings.tsx";
-import { connection } from "../../kept.ts";
+import SignInRoute from "../../app/sign-in.tsx";
+import { look, session } from "../../kept.ts";
+import { porcelain, queries } from "../../porcelain.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 
-const { show } = useTestScreen();
+const { show, draw } = useTestScreen();
 
-test("speaks the language chosen, and forgets the machine after asking", async () => {
-  await connection.save({ address: "http://teahouse.local:4900", token: "teahouse" });
-  show(<SettingsRoute />);
-  await expect.element(page.getByText("http://teahouse.local:4900")).toBeVisible();
+beforeEach(async () => {
+  await Promise.all([look.forget(), session.forget()]);
+});
+
+test("speaks the language chosen, and signing out asks for the account again", async () => {
+  await show(<SettingsRoute />);
+  await expect.element(page.getByText("Signed in as ana@example.com")).toBeVisible();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
-  await page.getByRole("button", { name: "Desconectar este aparelho" }).click();
-  const asked = page.getByRole("alertdialog", { name: "Desconectar este aparelho?" });
-  await asked.getByRole("button", { name: "Desconectar" }).click();
-  await expect.poll(connection.current).toBeNull();
-  show(<HomeRoute />);
-  await expect.element(page.getByText("Conecte à sua máquina")).toBeVisible();
+  await page.getByRole("button", { name: "Sair", exact: true }).click();
+  await expect.poll(session.current).toBeNull();
+  draw(<SignInRoute />);
+  await expect.element(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
+});
+
+test("a wrong password says so, the right one opens the reviews, and an ended session closes them", async () => {
+  draw(<SignInRoute />);
+  await page.getByLabelText("Email").fill("ana@example.com");
+  await page.getByLabelText("Password").fill("not her password");
+  const signIn = page.getByRole("button", { name: "Sign in", exact: true });
+  await signIn.click();
+  await expect.element(page.getByText(/password/i).nth(1)).toBeVisible();
+  await page.getByLabelText("Password").fill("correct horse battery");
+  await signIn.click();
+  await expect.poll(session.current).toEqual(expect.any(String));
+  draw(<HomeRoute />);
+  await expect.element(page.getByText("Needs you")).toBeVisible();
+  await session.save("ended-somewhere-else");
+  void queries.invalidateQueries();
+  await expect.poll(session.current).toBeNull();
+});
+
+test("what happens to merged reviews is saved for every device", async () => {
+  await show(<SettingsRoute />);
+  await page.getByRole("button", { name: "3 months" }).click();
+  await expect.poll(async () => (await porcelain.settings()).deleteAfterDays).toBe(90);
 });

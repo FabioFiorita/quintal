@@ -3,14 +3,10 @@ import { sharedWording } from "../../shared-wording.ts";
 
 export default {
   ...sharedWording["pt-BR"],
-  "account.waiting.body":
-    "Ele abre sozinho assim que responder. Se demorar mais de um minuto, veja se o computador está ligado e se o Porcelain está rodando nele.",
-  "account.waiting.title": "Esperando {{name}}",
   "account.lead":
     "Depois disso, as revisões do seu computador abrem em qualquer aparelho em que você entrar.",
   "account.link.lead":
     "Para adicionar outro computador, rode isto nele e abra o endereço que aparecer.",
-  "account.gone.title": "Este computador não está na sua conta",
   "account.approve": "Vincular este computador",
   "account.approve.body":
     "Ele vai abrir em todo aparelho em que você entrar como {{email}}. Continue só se você acabou de rodar o comando link nele.",
@@ -23,13 +19,10 @@ export default {
     "Rode isto no computador com o seu código e abra o endereço que aparecer.",
   "account.failure.closed": "Esta conta ainda não pode vincular computadores.",
   "account.failure.gone": "Ele não está mais na sua conta.",
-  "account.failure.tooMany": "Você já tem 10 computadores. Remova um primeiro.",
+  "account.failure.tooMany": "Você já tem dois computadores. Remova um primeiro.",
   "account.failure.tunnel": "Não deu para mudar a conexão. Tente de novo.",
   "account.offline": "Desconectado",
   "account.online": "Conectado",
-  "account.open": "Abrir",
-  "account.openNamed": "Abrir {{name}}",
-  "account.opening": "Abrindo {{name}}",
   "account.remove": "Remover",
   "account.remove.body":
     "Nenhum aparelho vê mais esse computador, na mesma hora. Os projetos e as revisões continuam nele, e você pode vincular de novo depois.",
@@ -67,12 +60,6 @@ export default {
   "archive.done": "Arquivado",
   "archive.title": "Arquivados",
   "archive.undo": "Desfazer",
-  "away.failed":
-    "Veja se a sua internet funciona, se o computador está ligado e se o Porcelain está rodando nele.",
-  "away.lost": "Veja se o computador está ligado e se o Porcelain está rodando nele.",
-  "away.refused":
-    "Este aparelho não conseguiu abrir o computador. Volte aos seus computadores e abra de novo.",
-  "away.refused.title": "O computador não abriu",
   "branch.body":
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para conferir afirmações ou agrupar mudanças.",
   "branch.none": "A worktree está sem nenhuma branch aberta agora.",
@@ -198,6 +185,9 @@ export default {
   "comment.you": "Você",
   "commit.empty": "Este commit não muda nenhum arquivo",
   "commit.files": "Arquivos deste commit",
+  "computer.off": "{{name}} está desligado.",
+  "computer.off.body":
+    "Você ainda pode ler esta revisão. O código, seus comentários e sua aprovação precisam desse computador ligado e com o Porcelain rodando.",
   "connection.lost": "Reconectando",
   "count.codeFiles.many": "{{number}} arquivos de código",
   "count.codeFiles.one": "1 arquivo de código",
@@ -238,22 +228,20 @@ export default {
   "decision.reject": "Você rejeitou",
   "decision.sent": "Enviada em {{when}}",
   "decision.undo": "Desfazer",
+  "delete.body":
+    "Os comentários, as imagens e os vídeos são apagados para sempre. O código no Git continua.",
+  "delete.confirm": "Apagar revisão",
+  "delete.open": "Apagar",
+  "delete.title": "Apagar “{{title}}”?",
   "delivery.copy_only": "Suas decisões estão prontas para copiar.",
   "delivery.delivered": "{{agent}} recebeu suas decisões.",
   "delivery.failed": "{{agent}} não recebeu suas decisões. Copie e cole por lá.",
   "delivery.queued": "{{agent}} recebe suas decisões quando terminar o que está fazendo.",
-  "device.disconnect": "Desconectar este aparelho",
-  "device.disconnect.body": "Este aparelho esquece a máquina. Nada muda na máquina.",
-  "device.disconnect.title": "Desconectar este aparelho?",
   "diff.layout": "Formato do diff",
   "diff.nothing": "Nenhuma linha mudou",
   "diff.split": "Lado a lado",
   "diff.unified": "Unificado",
-  "disconnect.body": "Este navegador esquece a máquina. Nada muda na máquina.",
-  "disconnect.confirm": "Desconectar",
-  "disconnect.open": "Desconectar este navegador",
-  "disconnect.title": "Desconectar este navegador?",
-  "error.body": "Seu trabalho está salvo na máquina.",
+  "error.body": "Suas revisões estão salvas. Tente de novo em instantes.",
   "error.title": "Algo deu errado",
   "evidence.after": "Depois",
   "evidence.before": "Antes",
@@ -276,17 +264,21 @@ export default {
   "failure.binary": "Este arquivo não é texto, então não aparece aqui.",
   "failure.changeMoved":
     "Há commits novos, então sua aprovação não foi enviada. Veja o que mudou e aprove de novo.",
+  "failure.computerOff":
+    "O computador com este código não responde. Veja se ele está ligado e com o Porcelain rodando.",
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
   "failure.git": "O Git recusou.",
   "failure.missingRef": "A branch ou o commit não existe mais.",
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
-  "failure.notConnected": "Este aparelho não está mais conectado.",
-  "failure.notFound": "Não está mais na máquina.",
+  "failure.notFound": "Não está mais lá.",
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
+  "failure.notLinked": "Este computador não está mais na sua conta.",
   "failure.nothingToSend":
     "Não há decisão para enviar. Uma aprovação de código anterior precisa ser dada de novo.",
+  "failure.storageFull": "Não há mais espaço para arquivos. Apague algumas revisões primeiro.",
   "failure.tooLarge": "Este arquivo é grande demais para aparecer aqui.",
+  "failure.tooManyChanges": "Foram mudanças demais de uma vez. Espere um minuto e tente de novo.",
   "failure.unknown": "Não deu certo.",
   "failure.wrongBranch":
     "A worktree está com outra branch aberta, então nada foi feito. Volte para a branch deste tópico primeiro.",
@@ -309,17 +301,17 @@ export default {
   "local.always": "Sempre ligado",
   "local.always.body":
     "Continua rodando depois que você sai do app e liga de novo quando você entra no computador.",
-  "local.back": "Voltar para {{machine}}",
   "local.body":
-    "O Porcelain também pode ler o código deste computador. Escolha quando ele roda aqui.",
-  "local.here": "Para quando o código está neste computador.",
-  "local.here.link": "Rodar o Porcelain aqui",
+    "Para revisar o código deste computador, o Porcelain precisa rodar aqui. Escolha quando.",
+  "local.link.no_cloudflared":
+    "Para vincular, falta o cloudflared, um pequeno programa da Cloudflare. Instale-o neste computador e tente de novo.",
+  "local.link.not_started":
+    "O vínculo não começou. Veja se você está com internet e tente de novo.",
   "local.mode": "Quando o Porcelain roda neste computador",
   "local.off": "Desligado",
-  "local.off.body": "O app só abre outras máquinas. Nada roda aqui.",
+  "local.off.body": "Você lê as revisões dos seus outros computadores. Nada roda aqui.",
   "local.open": "Enquanto o app está aberto",
   "local.open.body": "Liga junto com o app e para quando você sai dele.",
-  "local.other": "Conectar a outra máquina",
   "local.problem.already_running":
     "Outro Porcelain já está rodando aqui com a mesma pasta. Pare esse outro e tente de novo.",
   "local.problem.not_installed":
@@ -332,11 +324,9 @@ export default {
   "local.stopped": "Parado",
   "local.stopping": "Parando",
   "local.title": "Este computador",
-  "local.use": "Revisar o código deste computador",
   "lost.back": "Voltar às revisões",
   "lost.body": "O endereço está errado ou a revisão foi removida.",
   "lost.title": "Não há nada aqui",
-  "machine.reads": "Conectada",
   "mark.claims.many": "{{number}} afirmações",
   "mark.claims.one": "1 afirmação",
   "mark.doubt.many": "{{number}} dúvidas",
@@ -377,21 +367,7 @@ export default {
   "menu.zoomOut": "Diminuir Zoom",
   "menu.zoomReset": "Tamanho Real",
   "moved.from": "Movido de {{path}}",
-  "pair.address": "Endereço da máquina",
-  "pair.address.missing":
-    "Só o token não diz onde a máquina está. O endereço dela é parecido com http://meu-computador:4920.",
-  "pair.body": "O Porcelain lê o seu código onde ele já está.",
-  "pair.connect": "Conectar",
-  "pair.example": "http://meu-computador:4920",
-  "pair.open": "Abrir esse link neste navegador também conecta.",
-  "pair.paste": "Cole o link ou token que aparecer",
-  "pair.refused": "A máquina não aceitou este token. Copie o mais novo e tente de novo.",
-  "pair.run": "Rode isto na máquina onde está o seu código",
   "pair.run.where": "Rode na pasta quintal, onde fica o código do Porcelain.",
-  "pair.signIn": "Entre na sua conta, e as revisões do seu computador abrem aqui.",
-  "pair.title": "Conecte à sua máquina",
-  "pair.token": "Link ou token",
-  "pair.typed": "Usar um link ou token",
   "phone.connect.where":
     "Na máquina onde está o seu código, o comando phone do Porcelain mostra um código para ler, e o comando token mostra um link para colar.",
   "phone.decided": "{{done}} de {{total}} decididas",
@@ -495,7 +471,13 @@ export default {
   "send.copy": "Copiar",
   "send.prepare": "Preparar para o meu agente",
   "send.to": "Enviar para {{agent}}",
-  "settings.address": "Endereço",
+  "settings.account": "Conta",
+  "settings.account.body": "A mesma em todo aparelho em que você entrar.",
+  "settings.after.atOnce": "Na hora",
+  "settings.after.month": "1 mês",
+  "settings.after.never": "Nunca",
+  "settings.after.threeMonths": "3 meses",
+  "settings.after.week": "1 semana",
   "settings.agent": "As revisões e o seu agente",
   "settings.agent.body": "Seu agente trabalha no app dele, como o T3 Code.",
   "settings.agent.ask": "Peça uma revisão",
@@ -507,13 +489,19 @@ export default {
   "settings.agent.answer": "Leia a resposta aqui",
   "settings.agent.answer.body":
     "Seu agente trabalha na conversa dele e responde no seu comentário.",
-  "settings.checkAgain": "Verificar conexão",
+  "settings.archiveAfter": "Arquivar automaticamente",
+  "settings.archiveAfter.body":
+    "Uma revisão com merge vai para o arquivo depois deste tempo sem mudanças, a menos que espere por você.",
+  "settings.computers.body": "Onde está o seu código. Cada um manda as revisões para a sua conta.",
+  "settings.deleteAfter": "Apagar automaticamente",
+  "settings.deleteAfter.body":
+    "Uma revisão com merge é apagada depois deste tempo no arquivo, com os comentários, as imagens e os vídeos.",
   "settings.language": "Idioma",
   "settings.look": "Aparência e idioma",
   "settings.look.body": "Fica neste aparelho.",
-  "settings.machine": "Máquina",
-  "settings.machine.body":
-    "Seu código e suas revisões ficam nesta máquina. Conferir uma afirmação, agrupar mudanças ou escolher amostras do código usa o Claude Code ou o Codex dela, que envia o código que lê para o serviço dele.",
+  "settings.old": "Revisões com merge",
+  "settings.old.body":
+    "Vale para todos os projetos e aparelhos. As outras, só você arquiva ou apaga.",
   "settings.tool.missing": "Não instalado",
   "settings.tool.ready": "Conectado",
   "settings.tool.signedOut": "Sem conta",
@@ -556,9 +544,7 @@ export default {
   "theme.system": "Igual ao do aparelho",
   "topic.openPullRequest": "Abrir pull request",
   "topic.resize": "Largura da página",
-  "unreachable.body": "Veja se ela está ligada, conectada à internet e com o Porcelain rodando.",
-  "unreachable.short": "Sem resposta",
-  "unreachable.title": "Sua máquina não responde",
+  "unreachable.title": "O Porcelain não responde. Veja se você está com internet.",
   "view.settings": "Ajustes",
   "whole.title": "Sobre a mudança inteira",
 } satisfies Record<keyof typeof en, string>;

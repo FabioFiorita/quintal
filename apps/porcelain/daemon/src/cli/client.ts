@@ -8,6 +8,9 @@ import type { z } from "zod";
 import { addressOf, openDataDir, SetupError, tokenIn } from "../config.ts";
 
 const explained: Partial<Record<DaemonErrorCode, string>> = {
+  not_linked: "Reviews are kept in an account. Run the link command and approve this computer",
+  storage_full: "The account has no room left for pictures and videos. Delete an old review",
+  file_too_large: "The file is too big to keep",
   already_linked: "This computer is already linked. Run the unlink command first. The account",
   no_cloudflared:
     "Cloudflare's cloudflared carries the connection, and it isn't installed. Get it at https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/downloads/ and run this again.",

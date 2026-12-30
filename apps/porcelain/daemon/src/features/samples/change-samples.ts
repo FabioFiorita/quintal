@@ -40,7 +40,7 @@ export async function lookAtChange(context: DaemonContext, topicId: string) {
   try {
     return await joined(context.store, reading(topicId), () => look(context, topicId));
   } finally {
-    context.events.publish({ type: "project.updated", projectId });
+    context.store.touchProject(projectId);
   }
 }
 

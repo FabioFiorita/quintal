@@ -5,12 +5,15 @@ import { fileURLToPath } from "node:url";
 import {
   changesSchema,
   commentSchema,
+  linkStartedSchema,
+  newsSchema,
   projectSchema,
   topicDetailSchema,
   topicSchema,
+  topicsSchema,
 } from "@porcelain/contracts";
 import { startDaemon, type Replacements } from "@porcelain/daemon/start";
-import { webPage } from "@porcelain/daemon/web-page";
+import { person, startAway } from "@porcelain/server/testing/away";
 import type { StartingPoint } from "@quintal/api/client/local";
 import { agents, comments, mapsClaims, sampledArea, searchClaims, seatClaims } from "./answers.ts";
 import {
@@ -36,9 +39,8 @@ import {
   type Commit,
 } from "./harbor.ts";
 import { flatCommits, folderCommits } from "./screens.ts";
+import { pagesIn } from "./pages.ts";
 import { startingPoints, type Ready } from "./starting-points.ts";
-
-export const pagesIn = (folder: string) => (request: Request) => webPage(request, folder);
 
 const file = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 const media = (name: string) => file(`media/${name}`);
@@ -140,47 +142,69 @@ function repository(root: string) {
   return { root, write, commit, worktree, squash, switchAway, pushAhead };
 }
 
-const keepOrder = (order: string, address: string) =>
+const setCookie = (cookie: string): [string, string] => ["set-cookie", cookie];
+
+const openedWith = (order: string, address: string, cookies: readonly string[]) =>
   new Response(
     `<script>
       localStorage.setItem("porcelain.changes", ${JSON.stringify(order)});
       location.replace(${JSON.stringify(address)});
     </script>`,
-    { headers: { "content-type": "text/html" } },
+    { headers: [["content-type", "text/html"], ...cookies.map(setCookie)] },
   );
 
 export async function startWorld({
   folder,
+  pages,
   port,
-  fresh,
-  tunnels,
-  name = "Studio",
+  fresh = false,
+  name = "workshop",
 }: {
   folder: string;
-  port: string;
+  pages: string;
+  port?: number;
   fresh?: boolean;
-  tunnels?: Replacements["tunnels"];
   name?: string;
 }) {
   const topicIds = new Map<string, string>();
   let samplesPath = "";
-  const { url, token, answer, stop } = await startDaemon(
-    { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    {
-      ...agents,
-      askPullRequest: askPretendGitHub,
-      page: startPage,
-      machine: { name },
-      ...(tunnels && { tunnels }),
-    },
+  const page = pagesIn(pages);
+  const ready = Promise.withResolvers<void>();
+  const away = await startAway({
+    port,
+    pages: async (request) => (await startPage(request)) ?? page(request),
+  });
+  process.env.PORCELAIN_ACCOUNT_URL = away.origin;
+  const daemon = await startDaemon(
+    { host: "127.0.0.1", port: "0", dataDir: join(folder, "data") },
+    { ...agents, askPullRequest: askPretendGitHub, machine: { name }, tunnels: away.tunnels },
   );
+  const { url, token, answer } = daemon;
+  await away.link(daemon);
+
+  const askServer = async (path: string, body: object) =>
+    away.server.fetch(
+      new Request(`${away.origin}/api${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: away.origin },
+        body: JSON.stringify(body),
+      }),
+    );
+  const cookies = (await askServer("/auth/sign-in/email", person)).headers.getSetCookie();
+
+  async function linkAnother() {
+    const started = await askServer("/links", { name: "attic" });
+    return linkStartedSchema.parse(await started.json()).code;
+  }
 
   async function startPage(request: Request) {
     const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
+    await ready.promise;
+    away.turn("on");
     if (name === "world") {
       return Response.json({
-        token,
+        ...person,
         topics: Object.fromEntries(topicIds),
         samples: samplesPath,
       });
@@ -192,14 +216,40 @@ export async function startWorld({
       organize: (next) => {
         order = next;
       },
-      at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}#token=${token}`,
-      page: (path) => `${path}#token=${token}`,
-      samples: (search) => `${samplesPath}${search}#token=${token}`,
+      turnOff: () => away.turn("off"),
+      linkAnother,
+      at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}`,
+      page: (path) => path,
+      samples: (search) => `${samplesPath}${search}`,
     });
-    const forget = { "set-cookie": "porcelain_session=; Path=/api; Max-Age=0" };
-    if (address) return keepOrder(order, address);
-    const location = `/topics/${topicIds.get("seat")}/review`;
-    return new Response(null, { status: 302, headers: { location, ...forget } });
+    if (address) return openedWith(order, address, cookies);
+    const forget = cookies.map((one) => `${one.split(";")[0]}; Path=/; Max-Age=0`);
+    return openedWith(order, `/topics/${topicIds.get("seat")}/review`, forget);
+  }
+
+  async function everythingSent() {
+    const { topics } = topicsSchema.parse(await call("GET", "/topics"));
+    const isSent = async () => {
+      const news = newsSchema.parse(await (await away.ana("GET", "/news")).json());
+      const versions = new Map(news.topics.map((one) => [one.topicId, one.version]));
+      return topics.every(({ id, version }) => (versions.get(id) ?? 0) >= version);
+    };
+    while (!(await isSent())) await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+
+  function made(firstReview: () => Promise<void>) {
+    ready.resolve();
+    return {
+      url: away.origin,
+      daemon: { url, token },
+      person,
+      turn: away.turn,
+      firstReview,
+      async stop() {
+        await daemon.stop();
+        await away.stop();
+      },
+    };
   }
 
   async function call(method: string, path: string, body?: unknown): Promise<unknown> {
@@ -263,7 +313,7 @@ export async function startWorld({
       worktreePath: tide.worktree("own-gauge", tideCommits),
     });
   }
-  if (fresh) return { url, token, stop, firstReview };
+  if (fresh) return made(firstReview);
 
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);
@@ -451,5 +501,6 @@ export async function startWorld({
   for (const path of [search, reminder]) {
     await call("PUT", `${path}/labels`, { labels: ["routine"] });
   }
-  return { url, token, stop, firstReview };
+  await everythingSent();
+  return made(firstReview);
 }

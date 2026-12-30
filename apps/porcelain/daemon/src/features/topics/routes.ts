@@ -4,7 +4,6 @@ import {
   explainerKinds,
   explainerSummarySchema,
   labelTopicSchema,
-  mediaTicketSchema,
   saveExplainerSchema,
   saveTopicSchema,
   topicDetailSchema,
@@ -12,10 +11,9 @@ import {
   topicsSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
-import { later, mediaPurpose, signPass } from "../../access/secrets.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import { groupInBackground } from "../repository/related.ts";
-import { setArchived } from "./archive.ts";
+import { removeReview, setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
 import { setLabels } from "./labels.ts";
 import { refreshInBackground } from "./pull-request.ts";
@@ -53,7 +51,10 @@ const setExplainer = createRoute({
     params: topicParams.extend({ kind: z.enum(explainerKinds) }),
     body: jsonBody(saveExplainerSchema),
   },
-  responses: { ...answer("The page", explainerSummarySchema), ...errors(400, 401, 403, 404) },
+  responses: {
+    ...answer("The page", explainerSummarySchema),
+    ...errors(400, 401, 403, 404, 409, 413),
+  },
 });
 
 const archive = createRoute({
@@ -73,15 +74,12 @@ const label = createRoute({
   responses: { ...answer("The topic", topicSchema), ...errors(400, 401, 404) },
 });
 
-const ticketHours = 12;
-
-const mediaTicket = createRoute({
-  method: "post",
-  path: "/topics/{topicId}/media-ticket",
-  description:
-    "Lets a player or a sandboxed frame, which send no token, read this one topic's media for a while.",
+const remove = createRoute({
+  method: "delete",
+  path: "/topics/{topicId}",
+  description: "Deletes the review with its comments, pictures and videos. The code stays.",
   request: { params: topicParams },
-  responses: { ...answer("Where the media is", mediaTicketSchema), ...errors(400, 401, 404) },
+  responses: { 204: { description: "Gone" }, ...errors(400, 401, 404) },
 });
 
 export const topicRoutes = daemonRoutes()
@@ -113,11 +111,7 @@ export const topicRoutes = daemonRoutes()
     const { labels } = context.req.valid("json");
     return context.json(setLabels(context.env, topicId, labels), 200);
   })
-  .openapi(mediaTicket, (context) => {
-    const { topicId } = context.req.valid("param");
-    const { store, token, now } = context.env;
-    store.topic(topicId);
-    const expiresAt = later(now(), ticketHours);
-    const ticket = signPass(token, mediaPurpose(topicId), expiresAt);
-    return context.json({ path: `/api/tickets/${ticket}/topics/${topicId}`, expiresAt }, 200);
+  .openapi(remove, async (context) => {
+    await removeReview(context.env, context.req.valid("param").topicId);
+    return context.body(null, 204);
   });

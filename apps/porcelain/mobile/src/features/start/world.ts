@@ -1,15 +1,15 @@
 import type { Href } from "expo-router";
 import { fetch } from "expo/fetch";
 import { z } from "zod";
-import { connectTo, queries } from "../../machine.ts";
+import { address, porcelain, queries } from "../../porcelain.ts";
+import { session } from "../../kept.ts";
 import type { World } from "../../starting-points.ts";
 import type { Target } from "../topic/place.ts";
 
-const address = "http://localhost:4940";
-
 const id = z.uuid();
 const worldSchema = z.object({
-  token: z.string(),
+  email: z.string(),
+  password: z.string(),
   samples: z.string(),
   topics: z.object({
     seat: id,
@@ -32,13 +32,17 @@ const linkTo = (path: string, target: Target | { area: string }) => {
   return words.length > 0 ? `${path}?${words.join("&")}` : path;
 };
 
-export async function openWorld(): Promise<Omit<World, "forget" | "organize">> {
+export async function openWorld(): Promise<Omit<World, "organize">> {
   const answer = await fetch(`${address}/start/world`);
-  const { token, topics, samples } = worldSchema.parse(await answer.json());
-  await connectTo({ address, token });
+  const { topics, samples, ...person } = worldSchema.parse(await answer.json());
+  if (!(await session.saved())) await porcelain.signIn(person);
   void queries.invalidateQueries();
   return {
     topics,
+    forget: () => porcelain.signOut(),
+    turnOff: async () => {
+      await fetch(`${address}/start/computer_off`);
+    },
     samples: (area) => linkTo(samples, area ? { area } : {}),
     topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
     proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),

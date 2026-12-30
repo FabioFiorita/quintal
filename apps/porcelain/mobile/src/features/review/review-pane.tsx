@@ -13,6 +13,7 @@ import { ClaimsBar } from "../claims/claims-bar.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { ArchivedNote } from "../topic/archived-note.tsx";
+import { ComputerNote } from "../topic/computer-note.tsx";
 import { BranchNote } from "../topic/branch-note.tsx";
 import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
@@ -40,6 +41,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         </View>
         <FindFile detail={detail} review={review} />
         <LiveNote />
+        <ComputerNote projectId={project.id} />
         <ArchivedNote topic={topic} />
         <BranchNote topic={topic} />
         <Progress review={review} claims={detail.claims} />

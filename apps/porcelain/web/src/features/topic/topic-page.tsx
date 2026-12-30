@@ -7,6 +7,7 @@ import { ReviewPane } from "@/features/review/review-pane.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Split } from "@/ui/split.tsx";
 import { BranchNotice } from "./branch-notice.tsx";
+import { ComputerNotice } from "./computer-notice.tsx";
 import { Covered, useWide } from "./panes.ts";
 import { coversPage, usePlace } from "./place.ts";
 import { TopicHeader } from "./topic-header.tsx";
@@ -36,6 +37,7 @@ function Workspace({ detail }: { detail: TopicDetail }) {
   const under = (
     <div className="flex h-full flex-col">
       <TopicHeader detail={detail} />
+      <ComputerNotice projectId={detail.topic.projectId} />
       <BranchNotice topic={detail.topic} />
       <div className="min-h-0 flex-1">
         {wide ? (

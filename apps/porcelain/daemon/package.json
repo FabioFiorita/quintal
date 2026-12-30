@@ -11,8 +11,7 @@
     "./config": "./src/config.ts",
     "./run": "./src/run.ts",
     "./start": "./src/start.ts",
-    "./testing": "./src/testing.ts",
-    "./web-page": "./src/features/web/web-page.ts"
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/cli.ts daemon start",
@@ -25,10 +24,12 @@
     "@porcelain/contracts": "workspace:*",
     "@quintal/api": "workspace:*",
     "hono": "catalog:",
+    "jose": "catalog:",
     "qrcode": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@porcelain/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/qrcode": "catalog:",
     "typescript": "catalog:",

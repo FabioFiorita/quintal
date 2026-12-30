@@ -1,21 +1,22 @@
-import { agentSteps, useMachine } from "@porcelain/client";
-import { themes, type MachineStatus } from "@porcelain/contracts";
+import { agentSteps } from "@porcelain/client";
+import { themes } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
-import type { ReactNode } from "react";
-import { View } from "react-native";
-import { changeLook, useConnection, useLook } from "../../kept.ts";
+import { changeLook, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { Button, Choice, FormScreen, InfoRow, Rows, Text } from "../../ui/index.ts";
-import { SignedIn } from "../account/signed-in.tsx";
-import { useLive } from "../live.ts";
-import { ForgetLink } from "./disconnect.tsx";
+import { Choice, FormScreen, InfoRow, Rows } from "../../ui/index.ts";
+import { Account } from "./account.tsx";
+import { Computers } from "./computers.tsx";
+import { OldReviews } from "./old-reviews.tsx";
+import { Titled } from "./titled.tsx";
 
 export function SettingsScreen() {
   return (
     <FormScreen>
-      <AgentSteps />
+      <OldReviews />
       <Look />
-      <Machine />
+      <Computers />
+      <AgentSteps />
+      <Account />
     </FormScreen>
   );
 }
@@ -63,63 +64,6 @@ function Look() {
           options={languageChoices.map((value) => ({ value, label: names[value] }))}
         />
       </Titled>
-    </>
-  );
-}
-
-function Titled({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <View className="gap-2">
-      <View className="px-3">
-        <Text variant="section">{title}</Text>
-      </View>
-      {children}
-      {note ? <Note text={note} /> : null}
-    </View>
-  );
-}
-
-function Note({ text }: { text: string }) {
-  return (
-    <View className="px-3">
-      <Text variant="quiet">{text}</Text>
-    </View>
-  );
-}
-
-function Machine() {
-  const { t } = useLanguage();
-  const connection = useConnection();
-  const typed = connection && "token" in connection ? connection : undefined;
-  const { data: machine, isFetching, refetch } = useMachine();
-  const lost = useLive() === "lost";
-  const tool = ({ version, signedIn }: MachineStatus["tools"]["claude"]) => {
-    if (version === null) return t("settings.tool.missing");
-    return t(signedIn ? "settings.tool.ready" : "settings.tool.signedOut");
-  };
-  return (
-    <>
-      <Rows title={t("settings.machine")}>
-        <InfoRow
-          label={machine?.name ?? "Porcelain"}
-          value={t(lost ? "connection.lost" : "machine.reads")}
-        />
-        {typed ? <InfoRow label={t("settings.address")} detail={typed.address} /> : null}
-        {machine ? (
-          <>
-            <InfoRow label="Claude Code" value={tool(machine.tools.claude)} />
-            <InfoRow label="Codex" value={tool(machine.tools.codex)} />
-          </>
-        ) : null}
-      </Rows>
-      <Note text={t("settings.machine.body")} />
-      <Button
-        kind="secondary"
-        label={t("settings.checkAgain")}
-        loading={isFetching}
-        onPress={() => void refetch()}
-      />
-      {typed ? <ForgetLink /> : <SignedIn />}
     </>
   );
 }

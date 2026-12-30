@@ -19,7 +19,8 @@ export interface World {
   readonly proof: (topic: Topic, target: Target) => string;
   readonly samples: (area?: string) => string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
-  readonly forget: () => Promise<void>;
+  readonly forget: () => Promise<unknown>;
+  readonly turnOff: () => Promise<void>;
 }
 
 const home = "Home";
@@ -27,7 +28,7 @@ const review = "Review";
 const proof = "Proof";
 const comments = "Comments";
 const samples = "Code samples";
-const machine = "Machine";
+const account = "Account";
 
 export const startingPoints = {
   home: {
@@ -191,19 +192,28 @@ export const startingPoints = {
     look: "The question first, then cards for the part seen before and for the largest folders, each with how much code it has. Any other words find no agent here, so they show what a failed reading says.",
     open: async ({ samples: open }) => open(),
   },
-  pairing: {
-    group: machine,
-    label: "Pairing",
-    look: "A device that no machine knows yet. Sign in, or press Use a link or token to paste one.",
+  computer_off: {
+    group: account,
+    label: "The computer is off",
+    look: "The review, its pictures and its comments still open. A note says what needs the computer.",
+    open: async ({ topic, turnOff }) => {
+      await turnOff();
+      return topic("seat");
+    },
+  },
+  signed_out: {
+    group: account,
+    label: "Signed out",
+    look: "Sign in with the email and password that the logs show.",
     open: async ({ forget }) => {
       await forget();
       return "/";
     },
   },
   settings: {
-    group: machine,
+    group: account,
     label: "Settings",
-    look: "Appearance, language and the machine.",
+    look: "Old reviews, appearance, language, the computers with what is installed on them, and the account.",
     open: async () => "/settings",
   },
 } as const satisfies StartingPoints<World>;
