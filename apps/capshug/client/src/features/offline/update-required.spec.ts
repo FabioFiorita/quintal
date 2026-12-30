@@ -9,7 +9,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { capshug } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
-import { createCapshugClient } from "../medicines/adapters/http.ts";
+import { createCapshugClient } from "../../adapters/http.ts";
 import { createCapshugQueryClient, keepOffline } from "./query-client.ts";
 import { daily } from "../../testing.ts";
 

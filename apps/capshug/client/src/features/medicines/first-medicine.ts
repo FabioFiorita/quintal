@@ -12,8 +12,9 @@ import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { spaced } from "@quintal/api/contracts/rules";
 import type { CapshugClient } from "../../client.ts";
 import { refusedWith } from "../../product.ts";
-import { peopleKey } from "../people/keys.ts";
-import { placeMedicines, refreshMedicinesAndDays } from "./keys.ts";
+import { peopleKey } from "../../keys.ts";
+import { placeMedicines } from "./cached.ts";
+import { refreshMedicinesAndDays } from "../../refresh.ts";
 
 export const firstMedicineSchema = createMedicineSchema.safeExtend({
   person: createPersonSchema.optional(),

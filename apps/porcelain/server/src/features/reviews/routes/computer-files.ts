@@ -2,7 +2,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { fileNameSchema, removeFilesSchema } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { CloudError } from "../../../errors.ts";
-import { computerRoutes, errors } from "../../access/routes/shared.ts";
+import { computerRoutes, errors } from "../../../http/routes.ts";
 import { ownerWith } from "./shared.ts";
 
 const params = z.object({ topicId: z.uuid() });

@@ -19,11 +19,11 @@ test("names a missing server client and a bundled local adapter for the platform
         "../../packages/i18n/src/locales.ts",
         "../../node_modules/a-library/src/local.ts",
       ],
-      ["client/src/features/lists/adapters/http.ts"],
+      ["client/src/adapters/http.ts"],
       "iOS",
     ),
   ).toEqual([
-    "The iOS release bundle is missing client/src/features/lists/adapters/http.ts.",
+    "The iOS release bundle is missing client/src/adapters/http.ts.",
     "The iOS release bundle includes development code from ../../apps/tastik/client/src/features/lists/adapters/local.ts.",
   ]);
 });

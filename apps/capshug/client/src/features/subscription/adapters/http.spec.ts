@@ -7,7 +7,7 @@ import {
 import type { CreateMedicine } from "@capshug/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { createCapshugClient } from "../../medicines/adapters/http.ts";
+import { createCapshugClient } from "../../../adapters/http.ts";
 import type { CapshugClient } from "../../../client.ts";
 import { asNeeded, daily } from "../../../testing.ts";
 import { rejectsWith } from "../../account/adapters/testing.ts";

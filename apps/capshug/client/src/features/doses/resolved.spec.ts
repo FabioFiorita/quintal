@@ -1,8 +1,7 @@
 import type { Dose, Medicines, Today } from "@capshug/contracts";
 import { QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
-import { medicinesKey } from "../medicines/keys.ts";
-import { dayKey } from "./keys.ts";
+import { medicinesKey, dayKey } from "../../keys.ts";
 import { resolveCachedDoses, undoCachedDoses } from "./resolved.ts";
 
 const losartana = "00000000-0000-4000-8000-000000000001";

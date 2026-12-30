@@ -3,8 +3,8 @@ import type { CreatePerson, UpdatePerson } from "@capshug/contracts";
 import { type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { refreshMedicinesAndDays } from "../medicines/keys.ts";
-import { peopleKey, personChange } from "./keys.ts";
+import { refreshMedicinesAndDays } from "../../refresh.ts";
+import { peopleKey, personChange } from "../../keys.ts";
 
 export { personChange };
 

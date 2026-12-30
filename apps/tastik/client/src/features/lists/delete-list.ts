@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import { MutationObserver, useQueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
-import { v4ActiveListsKey } from "../imports/active-lists.ts";
+import { v4ActiveListsKey } from "./active-lists.ts";
 import { removesItsRow } from "./change-failure.ts";
 import {
   hideCachedList,

@@ -1,5 +1,5 @@
 import { changeOptions, inNoLine } from "@quintal/api/client";
-import { v4ActiveListsKey } from "./active-lists.ts";
+import { v4ActiveListsKey } from "../lists/active-lists.ts";
 import type { V4ImportPayload } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { refreshLists } from "../lists/keys.ts";

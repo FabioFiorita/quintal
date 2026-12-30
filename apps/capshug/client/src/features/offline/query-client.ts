@@ -14,13 +14,13 @@ import {
   takeAsNeededChange,
   takeDosesChange,
   undoDosesChange,
-} from "../doses/keys.ts";
+} from "../../keys.ts";
 import { skipDosesMutationOptions } from "../doses/skip-doses.ts";
 import { snoozeDosesMutationOptions } from "../doses/snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "../doses/take-as-needed.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
-import { reloadUnlessChanging } from "../medicines/keys.ts";
+import { reloadUnlessChanging } from "../../refresh.ts";
 
 const { createQueryClient, keepOffline } = capshug.offline([
   {

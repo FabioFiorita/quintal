@@ -1,6 +1,6 @@
 import type { DoseChanges, DoseVersions } from "@capshug/contracts";
 import type { MutationState, QueryClient } from "@tanstack/react-query";
-import { skipDosesChange, takeDosesChange } from "./keys.ts";
+import { skipDosesChange, takeDosesChange } from "../../keys.ts";
 import type { ResolvedDoses } from "./resolved.ts";
 
 type Recording = MutationState<DoseChanges, Error, DoseVersions, ResolvedDoses | undefined>;

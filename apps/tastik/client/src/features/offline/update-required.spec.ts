@@ -6,7 +6,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { createTestApp } from "@tastik/server/testing";
 import { afterEach, expect, test, vi } from "vitest";
 import { tastik } from "../../product.ts";
-import { createTastikClient } from "../lists/adapters/http.ts";
+import { createTastikClient } from "../../adapters/http.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { createTastikQueryClient, keepOffline } from "./query-client.ts";
 

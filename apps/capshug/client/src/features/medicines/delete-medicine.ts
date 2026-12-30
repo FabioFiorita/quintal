@@ -2,15 +2,10 @@ import type { Medicines } from "@capshug/contracts";
 import { changeCachedQuery, changeOptions } from "@quintal/api/client";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { doseChange } from "../doses/keys.ts";
+import { doseChange, deleteMedicineChange, medicinesKey } from "../../keys.ts";
 import { changeCachedDays, restoreCachedDays, withDosesKept } from "../doses/resolved.ts";
-import {
-  deleteMedicineChange,
-  forgetMedicine,
-  medicinesKey,
-  reloadsWhenSettled,
-  restoreMedicines,
-} from "./keys.ts";
+import { forgetMedicine } from "./cached.ts";
+import { reloadsWhenSettled, restoreMedicines } from "../../refresh.ts";
 
 export function deleteMedicineMutationOptions(client: CapshugClient) {
   return changeOptions({

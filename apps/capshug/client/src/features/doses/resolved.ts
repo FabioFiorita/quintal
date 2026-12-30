@@ -11,8 +11,8 @@ import {
 } from "@capshug/contracts";
 import { changeCachedQuery, restoreCachedQuery, type CachedChange } from "@quintal/api/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
-import { medicinesKey, reloadsWhenSettled, restoreMedicines } from "../medicines/keys.ts";
-import { daysKey, doseChange } from "./keys.ts";
+import { medicinesKey, daysKey, doseChange } from "../../keys.ts";
+import { reloadsWhenSettled, restoreMedicines } from "../../refresh.ts";
 
 export type Resolution = { status: "taken"; takenAt: string } | { status: "skipped" };
 

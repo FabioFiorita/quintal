@@ -35,7 +35,7 @@ export {
   keepOffline,
   onMutationFailure,
 } from "./features/offline/query-client.ts";
-export { createTastikClient } from "./features/lists/adapters/http.ts";
+export { createTastikClient } from "./adapters/http.ts";
 export type { FileTransport } from "./features/lists/adapters/file-transport.ts";
 export {
   onUnseenRemovalFailure,
@@ -206,7 +206,7 @@ export {
   v4ListChoices,
   v4Editing,
   v4TooManyItems,
-} from "./features/imports/active-lists.ts";
+} from "./features/lists/active-lists.ts";
 export { importV4DataMutationOptions } from "./features/imports/import-v4-data.ts";
 export { v4ImportReceiptQueryOptions } from "./features/imports/v4-import-receipt.ts";
 export {

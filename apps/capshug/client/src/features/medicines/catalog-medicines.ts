@@ -1,7 +1,7 @@
 import { queryOptions, skipToken, useQuery } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { refusedWith, useCapshugClient } from "../../product.ts";
-import { catalogMedicinesKey } from "./keys.ts";
+import { catalogMedicinesKey } from "../../keys.ts";
 
 const oneHour = 60 * 60 * 1000;
 

@@ -6,7 +6,7 @@ import {
   type SandboxOptions,
 } from "@quintal/sandbox/client";
 import type { CapshugClient } from "./client.ts";
-import { createCapshugClient } from "./features/medicines/adapters/http.ts";
+import { createCapshugClient } from "./adapters/http.ts";
 
 type Connected = ReturnType<typeof connectSandbox<CapshugClient, CapshugCommands>>;
 

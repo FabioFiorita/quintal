@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import type { SnoozeDoses } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { snoozeDosesChange } from "./keys.ts";
+import { snoozeDosesChange } from "../../keys.ts";
 import { changeCachedDays, undoneWhenItFails, withDosesSnoozed } from "./resolved.ts";
 
 export interface SnoozeDosesVariables extends SnoozeDoses {

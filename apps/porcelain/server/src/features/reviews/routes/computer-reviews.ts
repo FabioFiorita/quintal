@@ -7,7 +7,7 @@ import {
   topicPartsSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
-import { computerRoutes, errors } from "../../access/routes/shared.ts";
+import { computerRoutes, errors } from "../../../http/routes.ts";
 import { ownerWith } from "./shared.ts";
 
 const projectParams = z.object({ projectId: z.uuid() });

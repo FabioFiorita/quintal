@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { claimedLinkSchema } from "@porcelain/contracts";
-import { errors, openRoutes } from "../../access/routes/shared.ts";
+import { errors, openRoutes } from "../../../http/routes.ts";
 
 const collect = createRoute({
   method: "post",

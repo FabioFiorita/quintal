@@ -3,7 +3,7 @@ import { desktopOrigin } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
-import type { CloudEnv } from "./features/access/routes/shared.ts";
+import type { CloudEnv } from "./http/routes.ts";
 import { introduceSelfRoute } from "./features/computers/routes/introduce-self.ts";
 import { listComputersRoute } from "./features/computers/routes/list-computers.ts";
 import { readOwnAccountRoute } from "./features/computers/routes/read-own-account.ts";

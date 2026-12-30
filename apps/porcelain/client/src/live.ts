@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-query";
 import type { PorcelainClient } from "./client.ts";
 import { prefix, refusedWith, usePorcelainClient } from "./product.ts";
-import { keys } from "./queries.ts";
+import { keys } from "./keys.ts";
 
 const betweenLooks = 3000;
 

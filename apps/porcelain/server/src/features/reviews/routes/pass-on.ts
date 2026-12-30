@@ -2,7 +2,7 @@ import { passedOnSchema } from "@porcelain/contracts";
 import { askedOfComputer } from "@porcelain/contracts/rules";
 import { Hono, type Context } from "hono";
 import { CloudError } from "../../../errors.ts";
-import { requirePerson, type PersonEnv } from "../../access/routes/shared.ts";
+import { requirePerson, type PersonEnv } from "../../../http/routes.ts";
 
 async function askComputer(
   { env, req }: Context<PersonEnv>,

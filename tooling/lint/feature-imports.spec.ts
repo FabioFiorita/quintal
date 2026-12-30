@@ -16,12 +16,20 @@ test("a feature uses only the features it is listed with, through their domain.t
   expect(problem("medicines/doses/domain.ts", "medicines/domain.ts")).toBeUndefined();
 });
 
-test("a daemon's features use any file of the features they are listed with", () => {
+test("without a domain.ts, features use any file of the features they are listed with", () => {
   const daemon = (path: string) => `apps/porcelain/daemon/src/features/${path}`;
   const heads = daemon("heads/head.ts");
   const comments = daemon("comments/comments.ts");
   expect(featureImportProblem(comments, heads)).toBeUndefined();
   expect(featureImportProblem(heads, comments)).toContain("src/actions");
+});
+
+test("a client's features go one way too, and share their keys beside them", () => {
+  const client = (path: string) => `apps/capshug/client/src/features/${path}`;
+  const removal = client("medicines/delete-medicine.ts");
+  const days = client("doses/resolved.ts");
+  expect(featureImportProblem(removal, days)).toBeUndefined();
+  expect(featureImportProblem(days, removal)).toContain("src/keys.ts");
 });
 
 test("a store reads any feature's tables, and the stores of the features it is listed with", () => {
@@ -37,12 +45,10 @@ test("no pair leads back to its start, and every feature listed exists", () => {
     "sharing",
     "live",
   ]);
-  for (const [server, table] of Object.entries(featureImports)) {
+  for (const [app, table] of Object.entries(featureImports)) {
     expect(pairsInCircles(table)).toEqual([]);
     for (const name of new Set([...Object.keys(table), ...Object.values(table).flat()])) {
-      expect(existsSync(resolve(root, server, "src/features", name)), `${server} ${name}`).toBe(
-        true,
-      );
+      expect(existsSync(resolve(root, app, "src/features", name)), `${app} ${name}`).toBe(true);
     }
   }
 });

@@ -2,7 +2,7 @@ import type { Medicines } from "@capshug/contracts";
 import type { CachedChange } from "@quintal/api/client";
 import { useMutationState, useQuery } from "@tanstack/react-query";
 import { capshug, useCapshugClient } from "../../product.ts";
-import { deleteMedicineChange, medicinesKey } from "./keys.ts";
+import { deleteMedicineChange, medicinesKey } from "../../keys.ts";
 
 export const [medicinesQueryOptions, useMedicines] = capshug.query(medicinesKey, (client, signal) =>
   client.listMedicines(signal),

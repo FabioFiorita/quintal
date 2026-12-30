@@ -2,10 +2,11 @@ import type { ChangeScope } from "@porcelain/contracts";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import type { PorcelainClient } from "./client.ts";
 import { usePorcelainClient } from "./product.ts";
-import { changesQuery, fileDiffQuery, topicQuery } from "./queries.ts";
-import { firstDrawn, type Order, type ShownFiles } from "./review/arrange.ts";
-import { codeOf, patchedFile, patchedSince } from "./review/diff.ts";
-import { tokensQuery } from "./review/use-tokens.ts";
+import { changesQuery, fileDiffQuery } from "./features/changes/files.ts";
+import { topicQuery } from "./features/topics/topics.ts";
+import { firstDrawn, type Order, type ShownFiles } from "./features/changes/arrange.ts";
+import { codeOf, patchedFile, patchedSince } from "./features/changes/diff.ts";
+import { tokensQuery } from "./features/code/use-tokens.ts";
 
 interface Place {
   readonly queries: QueryClient;

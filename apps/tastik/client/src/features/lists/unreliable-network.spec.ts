@@ -16,7 +16,7 @@ import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { tastik } from "../../product.ts";
 import { createTastikQueryClient, keepOffline } from "../offline/query-client.ts";
-import { createTastikClient } from "./adapters/http.ts";
+import { createTastikClient } from "../../adapters/http.ts";
 import { bulkItemsMutationOptions } from "./bulk-items.ts";
 import { createItemMutationOptions } from "./create-item.ts";
 import { deleteItemMutationOptions } from "./delete-item.ts";

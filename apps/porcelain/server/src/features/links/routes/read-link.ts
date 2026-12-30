@@ -1,6 +1,6 @@
 import { createRoute } from "@hono/zod-openapi";
 import { linkRequestSchema, oneUseCodeSchema } from "@porcelain/contracts";
-import { errors, personRoutes } from "../../access/routes/shared.ts";
+import { errors, personRoutes } from "../../../http/routes.ts";
 
 const read = createRoute({
   method: "get",

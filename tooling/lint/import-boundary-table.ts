@@ -386,6 +386,16 @@ export const importBoundaries: readonly Boundary[] = [
       "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, src/server-testing.ts, vitest.sandboxes.ts and development/, which run in Node. Tests and development builds use the real server from server/sandbox, never a pretend one written in the client.",
   },
   {
+    files: `${client}/src/*.ts`,
+    unless: {
+      files: `${client}/src/{*.spec,index,read-ahead,sandbox,server-testing,starting-points,testing}.ts`,
+    },
+    mode: "deny",
+    modules: /^\.\/features\//,
+    message:
+      "The files beside src/features, such as keys.ts and refresh.ts, are what every feature starts from, so they import none: a feature that used one would reach the others behind the table in tooling/lint/feature-imports.ts. Only the files that put the whole client together do, like index.ts and read-ahead.ts.",
+  },
+  {
     files: app,
     unless: {
       files:
