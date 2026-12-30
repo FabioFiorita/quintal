@@ -24,6 +24,7 @@
     "@quintal/import": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
@@ -36,6 +37,7 @@
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",
+    "expo-constants": "catalog:",
     "expo-crypto": "catalog:",
     "expo-dev-client": "catalog:",
     "expo-localization": "catalog:",
@@ -49,6 +51,7 @@
   },
   "peerDependencies": {
     "@react-native-async-storage/async-storage": "catalog:",
+    "expo-constants": "catalog:",
     "expo-crypto": "catalog:",
     "expo-dev-client": "catalog:",
     "expo-localization": "catalog:",

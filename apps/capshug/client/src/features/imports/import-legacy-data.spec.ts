@@ -1,20 +1,14 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
-import { achievementsQueryOptions } from "../../achievements/achievements.ts";
-import { createLocalCapshugClient } from "../../medicines/adapters/local.ts";
-import { medicinesQueryOptions } from "../../medicines/medicines.ts";
-import { importLegacyDataMutationOptions } from "../import-legacy-data.ts";
-import { legacyImportReceiptQueryOptions } from "../legacy-import-receipt.ts";
-import { legacySeed, testLegacyImport } from "./testing.ts";
-
-testLegacyImport("in-memory legacy import", async (sources) => {
-  const client = createLocalCapshugClient({ ...sources, subscribed: false });
-  return { client, subscribe: client.subscribe };
-});
+import { achievementsQueryOptions } from "../achievements/achievements.ts";
+import { medicinesQueryOptions } from "../medicines/medicines.ts";
+import { importLegacyDataMutationOptions } from "./import-legacy-data.ts";
+import { legacyImportReceiptQueryOptions } from "./legacy-import-receipt.ts";
+import { legacySeed } from "./adapters/testing.ts";
+import { testCapshug } from "../../testing.ts";
 
 test("importing refreshes the cached receipt, medicines and badges", async () => {
-  const client = createLocalCapshugClient({
-    newId: () => crypto.randomUUID(),
+  const client = await testCapshug({
     now: () => "2026-12-04T22:00:00.000Z",
     subscribed: false,
   });

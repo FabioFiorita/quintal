@@ -30,11 +30,13 @@ const shownPath = (screen: string) => screen.split("?")[0]?.replaceAll(/\/\([^)]
 export function createStartingPoints<Setup>({
   points,
   prepare,
+  startOver,
   storage,
   prefix,
 }: {
   points: StartingPoints<Setup>;
   prepare: (refresh: () => Promise<void>) => Promise<Setup>;
+  startOver: () => Promise<void>;
   storage: DeviceStorage;
   prefix: string;
 }): StartingPointTools {
@@ -50,6 +52,7 @@ export function createStartingPoints<Setup>({
   const asked = takeAsked();
 
   async function restartAt(name: string) {
+    await startOver();
     await storage.setItem(key, name);
     await reloadAppAsync("Starting points");
   }

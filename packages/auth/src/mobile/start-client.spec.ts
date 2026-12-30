@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { memorySessionStore } from "../client/session-store.ts";
 import { startPhoneClient, type PhoneServer } from "./start-client.ts";
 
 vi.mock("react-native", () => ({
@@ -11,8 +12,8 @@ const example: PhoneServer<object, string> = {
   address: " https://example.test ",
   version: "1.0.0",
   openToOldVersions: ["/api/devices/*"],
+  session: memorySessionStore(),
   connect: (address, phone, integrations) => ({ address, phone, integrations }),
-  development: undefined,
 };
 const start = () => startPhoneClient("Example", "en", example, "integrations");
 
@@ -23,6 +24,7 @@ test("connects to the product's server as this phone, and keeps data for later",
     integrations: "integrations",
     phone: {
       fetch: started.versionGate?.fetch,
+      session: example.session,
       appOrigin: "example://",
       userAgent: expect.stringContaining("Example"),
       newId: expect.any(Function),

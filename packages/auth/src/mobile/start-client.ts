@@ -3,23 +3,36 @@ import type { Locale } from "@quintal/i18n/locales";
 import { randomUUID } from "expo-crypto";
 import { createURL } from "expo-linking";
 import { Platform } from "react-native";
+import type { SessionStore } from "../client/session-store.ts";
 import { phoneUserAgent } from "../client/phone-user-agent.ts";
 import { accountRecoveryPaths } from "../contracts/schemas.ts";
 
 export interface PhoneConnection {
   readonly fetch: AppVersionGate["fetch"];
+  readonly session: SessionStore;
   readonly appOrigin: string;
   readonly userAgent: string;
   readonly newId: () => string;
   readonly language: Locale;
 }
 
+type PhoneReach = Pick<PhoneConnection, "fetch" | "session">;
+
+export interface DevelopmentServer<Client> {
+  readonly address: string;
+  readonly client: (connect: (reach: PhoneReach) => Client) => Client;
+}
+
 export interface PhoneServer<Client, Integrations = unknown> {
   readonly address: string | undefined;
   readonly version: string;
   readonly openToOldVersions: readonly string[];
+  readonly session: SessionStore;
   readonly connect: (address: string, phone: PhoneConnection, integrations: Integrations) => Client;
-  readonly development: ((language: Locale) => Client) | undefined;
+  readonly development?:
+    | ((language: Locale, session: SessionStore) => DevelopmentServer<Client>)
+    | undefined;
+  readonly developmentClient?: (() => Client) | undefined;
 }
 
 export interface StartedPhoneClient<Client> {
@@ -35,11 +48,13 @@ export function startPhoneClient<Client, Integrations>(
   server: PhoneServer<Client, Integrations>,
   integrations: Integrations,
 ): StartedPhoneClient<Client> {
-  const address = server.address?.trim();
+  const given = server.address?.trim();
+  if (!given && server.developmentClient) {
+    return { client: server.developmentClient(), server: null, keepsData: false };
+  }
+  const development = given ? undefined : server.development?.(language, server.session);
+  const address = given || development?.address;
   if (!address) {
-    if (server.development) {
-      return { client: server.development(language), server: null, keepsData: false };
-    }
     throw new Error(
       `Set EXPO_PUBLIC_${name.toUpperCase()}_SERVER when building the ${name} app for release.`,
     );
@@ -48,14 +63,16 @@ export function startPhoneClient<Client, Integrations>(
     open: [...accountRecoveryPaths, ...server.openToOldVersions],
   });
   const phone = {
-    fetch: versionGate.fetch,
     appOrigin: createURL(""),
     userAgent: phoneUserAgent(name, Platform),
     newId: randomUUID,
     language,
   };
+  const connect = (reach: PhoneReach) =>
+    server.connect(address, { ...phone, ...reach }, integrations);
+  const reach = { fetch: versionGate.fetch, session: server.session };
   return {
-    client: server.connect(address, phone, integrations),
+    client: development ? development.client(connect) : connect(reach),
     server: address,
     keepsData: true,
     versionGate,

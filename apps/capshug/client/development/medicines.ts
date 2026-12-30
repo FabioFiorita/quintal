@@ -1,70 +1,66 @@
-import type { ChapterFact, CreateMedicine, ScheduleInput } from "@capshug/contracts";
-import { localeFrom, type Locale } from "@quintal/i18n/locales";
-import type { LocalCapshugClient } from "@capshug/client/local";
-import { localDate } from "./ui/dates.ts";
+import type { CapshugSandbox } from "../src/sandbox.ts";
+import {
+  chapterWritingRequest,
+  type ChapterFact,
+  type CreateMedicine,
+  type ScheduleInput,
+} from "@capshug/contracts";
+import { localDateOf, localDueOf, wallTimeOn } from "@capshug/contracts/rules";
+import { permissionGiven } from "@quintal/ai/client";
+import type { Locale } from "@quintal/i18n/locales";
 
-const day = 86_400_000;
 const minute = 60_000;
-
-const localDay = (offset: number) => localDate(Date.now() + offset * day);
-
-function minutesFromNow(minutes: number) {
-  const date = new Date(Date.now() + minutes * minute);
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return {
-    date: localDate(date.getTime()),
-    time: `${pad(date.getHours())}:${pad(Math.floor(date.getMinutes() / 5) * 5)}`,
-  };
-}
-
-function startOfLocalDay(offset: number) {
-  const date = new Date(Date.now() + offset * day);
-  date.setHours(0, 0, 0, 0);
-  return date.toISOString();
-}
-
+const hour = 60 * minute;
+const day = 24 * hour;
 const historyDays = 84;
-const hour = 3_600_000;
-
-function hoursAgo(instant: string) {
-  return (Date.now() - Date.parse(instant)) / hour;
-}
-
-function atLocal(offset: number, time: string) {
-  const [hours = 0, minutes = 0] = time.split(":").map(Number);
-  const date = new Date(Date.now() + offset * day);
-  date.setHours(hours, minutes, 0, 0);
-  return date.toISOString();
-}
 
 export interface SampleClock {
   hoursBack: number;
 }
 
-async function takeSampleHistory(
-  client: LocalCapshugClient,
-  medicineId: string,
-  clock: SampleClock,
-) {
+function calendarIn(timeZone: string) {
+  const fromNow = (length: number) => new Date(Date.now() + length).toISOString();
+  const localDay = (offset: number) => localDateOf(fromNow(offset * day), timeZone);
+  return {
+    localDay,
+    at: (offset: number, time: string) => wallTimeOn(localDay(offset), time, timeZone),
+    minutesFromNow: (minutes: number) => {
+      const [date = "", time = ""] = localDueOf(fromNow(minutes * minute), timeZone).split("T");
+      const [hours, past] = time.split(":");
+      const toFive = String(Math.floor(Number(past) / 5) * 5).padStart(2, "0");
+      return { date, time: `${hours}:${toFive}` };
+    },
+  };
+}
+
+const hoursAgo = (instant: string) => (Date.now() - Date.parse(instant)) / hour;
+
+async function takeSampleHistory(client: CapshugSandbox, medicineId: string, clock: SampleClock) {
+  const { at, localDay } = calendarIn(client.timeZone());
   const samplesHoursBack = clock.hoursBack;
   for (let offset = 1 - historyDays; offset < 0; offset += 1) {
-    clock.hoursBack = hoursAgo(atLocal(offset, "22:00"));
-    const date = localDay(offset);
+    clock.hoursBack = hoursAgo(at(offset, "22:00"));
     await client.widgetSnapshot();
+    if (localDay(offset).endsWith("-01")) await client.runJobs();
     if (Math.abs(offset) % 11 === 0) continue;
-    const { doses } = await client.history(date);
+    const { doses } = await client.history(localDay(offset));
     const dose = doses.find((found) => found.medicineId === medicineId);
     if (!dose) continue;
     await client.editDose(dose.id, {
       version: dose.version,
       status: "taken",
-      takenAt: atLocal(offset, Math.abs(offset) % 7 === 3 ? "10:30" : "08:05"),
+      takenAt: at(offset, Math.abs(offset) % 7 === 3 ? "10:30" : "08:05"),
     });
   }
   clock.hoursBack = samplesHoursBack;
 }
 
-export async function addSampleMedicines(client: LocalCapshugClient, clock: SampleClock) {
+export async function addSampleMedicines(
+  client: CapshugSandbox,
+  language: Locale,
+  clock: SampleClock,
+) {
+  const { at, localDay, minutesFromNow } = calendarIn(client.timeZone());
   const daily = (times: string[], amount = 1, startsOn = localDay(0)): ScheduleInput => ({
     id: client.newId(),
     kind: "times",
@@ -84,7 +80,14 @@ export async function addSampleMedicines(client: LocalCapshugClient, clock: Samp
     client.recordStock(medicineId, { id: client.newId(), kind: "adjust", count });
 
   const samplesHoursBack = clock.hoursBack;
-  clock.hoursBack = hoursAgo(atLocal(1 - historyDays, "07:00"));
+  clock.hoursBack = hoursAgo(at(1 - historyDays, "07:00"));
+  await client.registerDevice({
+    id: client.newId(),
+    platform: "ios",
+    pushToken: "ExponentPushToken[ipad]",
+    language,
+    criticalAlertsEnabled: false,
+  });
   const losartana = await add({
     name: "Losartana",
     strength: "50 mg",
@@ -111,7 +114,7 @@ export async function addSampleMedicines(client: LocalCapshugClient, clock: Samp
     form: "capsule",
     color: "orange",
     stock: 21,
-    courseEndsAt: startOfLocalDay(7),
+    courseEndsAt: at(7, "00:00"),
     schedules: [daily(["08:00", "16:00", "23:00"])],
   });
   const syrup = await add({
@@ -175,7 +178,7 @@ export async function addSampleMedicines(client: LocalCapshugClient, clock: Samp
     form: "pill",
     color: "red",
     stock: 4,
-    courseEndsAt: startOfLocalDay(0),
+    courseEndsAt: at(0, "00:00"),
     schedules: [daily(["08:00"], 1, localDay(-5))],
   });
   await add({
@@ -271,21 +274,22 @@ function sampleSentence(language: Locale, fact: ChapterFact) {
   }
 }
 
-export async function writeSampleChapters(client: LocalCapshugClient, language: string) {
-  const writing = localeFrom(language);
+export async function writeSampleRhythm(
+  client: CapshugSandbox,
+  language: Locale,
+  write: (prompt: string, sentences: string[]) => void,
+) {
+  const answer = (facts: ChapterFact[]) =>
+    write(
+      chapterWritingRequest(facts, language).prompt,
+      facts.map((fact) => sampleSentence(language, fact)),
+    );
+  const { localDay } = calendarIn(client.timeZone());
+  const lastMonth = localDay(-Number(localDay(0).slice(8))).slice(0, 7);
+  const { facts } = await client.rhythmMonth(lastMonth);
+  answer(facts);
+  const permission = permissionGiven({ enabled: true, consented: true });
+  if (permission) await client.writeMonth(lastMonth, permission);
   const { chapters } = await client.rhythmProfile();
-  for (const { facts } of chapters) {
-    client.chapterModel.answer({ sentences: facts.map((fact) => sampleSentence(writing, fact)) });
-  }
-}
-
-export async function writeSampleMonth(client: LocalCapshugClient, language: string) {
-  const writing = localeFrom(language);
-  const lastMonth = localDay(-new Date().getDate()).slice(0, 7);
-  const summary = await client.summarizeMonth(lastMonth);
-  if (summary === null) return;
-  client.chapterModel.answer({
-    sentences: summary.facts.map((fact) => sampleSentence(writing, fact)),
-  });
-  await client.writeMonth(lastMonth);
+  for (const chapter of chapters) answer(chapter.facts);
 }

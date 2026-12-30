@@ -2,19 +2,16 @@ import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { dayKey } from "../doses/keys.ts";
 import { historiesKey } from "../history/keys.ts";
-import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
-import { daily, saoPaulo } from "../medicines/adapters/testing.ts";
 import { medicinesKey } from "../medicines/keys.ts";
 import { reportsKey } from "../reports/keys.ts";
 import { followTimeZoneMutationOptions } from "./follow-time-zone.ts";
+import { daily, saoPaulo, testCapshug } from "../../testing.ts";
 
 const lisbon = "Europe/Lisbon";
 
 async function travelling() {
   const phone = { timeZone: saoPaulo };
-  const client = createLocalCapshugClient({
-    newId: () => crypto.randomUUID(),
-    now: () => "2026-12-04T10:00:00.000Z",
+  const client = await testCapshug({
     timeZone: () => phone.timeZone,
   });
   await client.createMedicine({

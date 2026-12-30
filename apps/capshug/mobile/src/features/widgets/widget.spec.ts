@@ -3,7 +3,7 @@ import {
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
-import { createLocalCapshugClient } from "@capshug/client/local";
+import { testCapshug } from "@capshug/client/testing";
 import type { WidgetSnapshot } from "@capshug/contracts";
 import { keepWidgetsCurrent } from "@quintal/apple";
 import { createLocalWidgetShelf } from "@quintal/apple/local";
@@ -15,9 +15,9 @@ import { onScheduleChange } from "../reminders/schedule-changes.ts";
 
 const server = "https://capshug.example";
 
-function setUp() {
+async function setUp() {
   let made = 0;
-  const client = createLocalCapshugClient({
+  const client = await testCapshug({
     now: () => "2026-12-04T10:00:00.000Z",
     timeZone: () => "America/Sao_Paulo",
     newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
@@ -60,7 +60,7 @@ function savedDoses(widgets: ReturnType<typeof createLocalWidgetShelf>) {
 }
 
 test("SYS-1: the widget gets the server and the doses at launch, again when the app returns, and after each change", async () => {
-  const { client, queryClient, widgets, errors, keeping } = setUp();
+  const { client, queryClient, widgets, errors, keeping } = await setUp();
   await vi.waitFor(() => expect(widgets.reloads()).toBe(1));
   expect(widgets.saved()).toEqual({
     server,
@@ -86,7 +86,7 @@ test("SYS-1: the widget gets the server and the doses at launch, again when the 
 });
 
 test("SYS-1: signing out takes the doses off the widget", async () => {
-  const { client, queryClient, widgets, keeping } = setUp();
+  const { client, queryClient, widgets, keeping } = await setUp();
   await addMedicine(client);
   await keeping.refresh();
   expect(savedDoses(widgets)).toHaveLength(2);

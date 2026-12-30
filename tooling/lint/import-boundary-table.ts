@@ -236,12 +236,12 @@ export const importBoundaries: readonly Boundary[] = [
     files: "**/*",
     unless: {
       files:
-        "{packages/{api/src/mobile/offline,phone/src/mobile/start-integrations}{,.spec},apps/*/mobile/src/integrations/startup}.ts",
+        "{packages/{api/src/mobile/offline,phone/src/mobile/{start-integrations,development}}{,.spec},apps/*/mobile/src/integrations/startup}.ts",
     },
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only packages/api/src/mobile/offline.ts, packages/phone/src/mobile/start-integrations.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and the others hand the storage to what remembers something between launches, such as PostHog's anonymous ID, the first run and the ID of the device for reminders. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts, packages/phone/src/mobile/start-integrations.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and the others hand the storage to what remembers something between launches, such as PostHog's anonymous ID, the first run and the ID of the device for reminders. In a development build, packages/phone/src/mobile/development.ts empties it when the sample data starts over. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",
@@ -356,11 +356,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `${client}/**/${source}`,
-    unless: { files: `${client}/**/*.spec.{ts,tsx}`, modules: /^@[^/]+\/server\/testing$/i },
+    unless: {
+      files: `${client}/{**/*.spec.{ts,tsx},vitest.sandboxes.ts,development/*.ts}`,
+      modules: /^@[^/]+\/server\/(?:testing|sandbox)$/i,
+    },
     mode: "types-only",
     modules: /^@[^/]+\/server(?:$|\/(?!domain$))|^(?:\.\.\/)+server(?:\/|$)/i,
     message:
-      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing entry is for specs.",
+      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, vitest.sandboxes.ts and development/, which run in Node.",
   },
   {
     files: `${client}/**/${source}`,
@@ -373,12 +376,13 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: app,
     unless: {
-      files: "{**/{*.spec.{ts,tsx},testing.ts,*-testing.ts},packages/sandbox/src/*.ts}",
+      files:
+        "{**/{*.spec.{ts,tsx},testing.ts,*-testing.ts},apps/*/server/sandbox.ts,packages/sandbox/src/*.ts}",
     },
     mode: "deny",
     modules: /^@quintal\/.+\/testing$/,
     message:
-      "A shared package's testing entry, like @quintal/auth/testing, is for specs and the testing files they share. Product code never generates test values such as two-step codes.",
+      "A shared package's testing entry, like @quintal/auth/testing, is for specs, the testing files they share and the sandboxes, which run the real server for tests and development. Product code never generates test values such as two-step codes.",
   },
   {
     files: `${frontend}/**/${source}`,
@@ -597,7 +601,7 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: `{apps/*/*,packages/*}/src/**/${source}`,
-    unless: { files: "**/*.spec.{ts,tsx}" },
+    unless: { files: "{**/*.spec.{ts,tsx},packages/sandbox/src/commands.ts}" },
     mode: "deny",
     modules: /^(?:node:)?timers(?:\/promises)?$/,
     message:

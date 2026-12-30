@@ -5,6 +5,6 @@ import { mergeConfig } from "vitest/config";
 import shared from "../../../tooling/vitest.shared.ts";
 
 export default mergeConfig(mergeConfig(shared, phoneScreenTests({ babel })), {
-  plugins: [serveSandboxes(async () => (await import("@capshug/server/sandbox")).openSandbox)],
+  plugins: [serveSandboxes(() => import("@capshug/server/sandbox"))],
   define: { "process.env.EXPO_PUBLIC_CAPSHUG_VARIANT": "undefined" },
 });

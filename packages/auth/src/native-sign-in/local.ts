@@ -49,10 +49,14 @@ function storeProviders(platform: string): readonly SocialProvider[] {
 
 export function developmentNativeSignIn(
   real: NativeSignIn,
-  { platform, server }: { platform: string; server?: string },
+  {
+    platform,
+    server,
+    sign,
+  }: { platform: string; server?: string; sign?: LocalNativeSignInOptions["sign"] },
 ): NativeSignIn {
   if (server) return real;
   const offered = storeProviders(platform);
   if (offered.every((provider) => real.providers.includes(provider))) return real;
-  return createLocalNativeSignIn({ providers: offered }).nativeSignIn;
+  return createLocalNativeSignIn({ providers: offered, sign }).nativeSignIn;
 }

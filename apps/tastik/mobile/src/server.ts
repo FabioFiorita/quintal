@@ -18,13 +18,13 @@ export const server: PhoneServer<TastikClient> = {
   address: process.env.EXPO_PUBLIC_TASTIK_SERVER,
   version: appVersion.version,
   openToOldVersions: [],
+  session: sessionStore,
   connect: (address, phone) =>
     createTastikClient(address, {
       ...phone,
       files: createExpoFileTransport(),
-      session: sessionStore,
     }),
-  development: __DEV__
+  developmentClient: __DEV__
     ? () => (require("./development.ts") as typeof import("./development.ts")).developmentClient()
     : undefined,
 };

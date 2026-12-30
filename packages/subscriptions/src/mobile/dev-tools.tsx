@@ -14,8 +14,8 @@ type DevSubscriptionState =
   | "new-account";
 
 export interface LocalAccount {
-  subscribe(plan?: LocalPlan): void;
-  lapse(): void;
+  subscribe(plan?: LocalPlan): unknown;
+  lapse(): unknown;
   deleteEverything(): Promise<void>;
   forgetOnboarding(): Promise<void>;
   holdOldPurchase?(): Promise<void>;
@@ -63,10 +63,13 @@ function subscriptionState({
 }
 
 async function becomes(account: LocalAccount, state: DevSubscriptionState) {
-  if (state !== "lapsed" && state !== "new-account") return account.subscribe(plans[state]());
-  account.subscribe();
+  if (state !== "lapsed" && state !== "new-account") {
+    await account.subscribe(plans[state]());
+    return;
+  }
+  await account.subscribe();
   if (state === "new-account") await account.deleteEverything();
-  account.lapse();
+  await account.lapse();
 }
 
 export function createDevTools({

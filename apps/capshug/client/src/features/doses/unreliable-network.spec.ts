@@ -16,7 +16,6 @@ import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { capshug } from "../../product.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
-import { asNeeded, daily } from "../medicines/adapters/testing.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient, keepOffline } from "../offline/query-client.ts";
 import { dayQueryOptions } from "./day.ts";
@@ -25,6 +24,7 @@ import { snoozeDosesMutationOptions } from "./snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "./take-as-needed.ts";
 import { takeDosesMutationOptions } from "./take-doses.ts";
 import { undoDosesMutationOptions } from "./undo-doses.ts";
+import { asNeeded, daily } from "../../testing.ts";
 
 const today = "2026-12-04";
 const start = new Date("2026-12-04T11:05:00.000Z");

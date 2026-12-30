@@ -1,4 +1,4 @@
-import { createLocalCapshugClient } from "@capshug/client/local";
+import { testCapshug } from "@capshug/client/testing";
 import { limits, personNameProblem, type ScheduleInput } from "@capshug/contracts";
 import { describe, expect, test } from "vitest";
 import {
@@ -19,14 +19,8 @@ import {
 const today = "2026-12-04";
 const id = "00000000-0000-4000-8000-0000000000aa";
 
-function localClient() {
-  let made = 0;
-  let ticks = 0;
-  return createLocalCapshugClient({
-    now: () => new Date(Date.UTC(2026, 11, 4, 12, (ticks += 1))).toISOString(),
-    newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
-  });
-}
+const capshug = () =>
+  testCapshug({ now: () => "2026-12-04T12:00:00.000Z", newId: () => crypto.randomUUID() });
 
 function draft(changes: Partial<NewMedicineDraft> = {}): NewMedicineDraft {
   return { ...newMedicineDraft("s1", "t1", today, "en"), name: "Losartana", ...changes };
@@ -178,7 +172,9 @@ describe("PPL-2: the last day of someone in another time zone", () => {
       expect(added).toMatchObject({ personId: id, courseEndsAt: endsAt });
       expect(courseEndDraftOf(added, "en", timeZone).lastDay).toBe("2026-12-10");
 
-      const medicine = await localClient().createMedicine({
+      const medicine = await (
+        await capshug()
+      ).createMedicine({
         ...checked.input,
         schedules: [{ id, kind: "as_needed", startsOn: today }],
       });
@@ -350,7 +346,7 @@ describe("editing a medicine", () => {
   ];
 
   test("ADD-10: a rename leaves every kind of schedule as it was, so none restarts", async () => {
-    const client = localClient();
+    const client = await capshug();
     const made = await client.createMedicine({
       id,
       name: "Losartana",
@@ -377,7 +373,7 @@ describe("editing a medicine", () => {
   });
 
   test("the treatment limit reads back as the last day and the amount", async () => {
-    const client = localClient();
+    const client = await capshug();
     const made = await client.createMedicine({
       id,
       name: "Amoxicilina",

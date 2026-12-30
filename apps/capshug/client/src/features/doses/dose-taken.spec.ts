@@ -3,15 +3,15 @@ import { expect, test } from "vitest";
 import { deleteDosesMutationOptions } from "../history/delete-doses.ts";
 import { editDoseMutationOptions } from "../history/edit-dose.ts";
 import { editRefillMutationOptions } from "../history/edit-refill.ts";
-import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
 import { isDoseTaken, takenDoseTimings } from "./dose-taken.ts";
 import { skipDosesMutationOptions } from "./skip-doses.ts";
 import { snoozeDosesMutationOptions } from "./snooze-doses.ts";
 import { takeAsNeededMutationOptions } from "./take-as-needed.ts";
 import { takeDosesMutationOptions } from "./take-doses.ts";
 import { undoDosesMutationOptions } from "./undo-doses.ts";
+import { testCapshug } from "../../testing.ts";
 
-const client = createLocalCapshugClient({ newId: randomUUID });
+const client = await testCapshug();
 
 test("skipping, snoozing, undoing, editing and deleting don't", () => {
   const other = [

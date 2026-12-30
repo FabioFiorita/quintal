@@ -29,17 +29,18 @@ export const server: PhoneServer<CapshugClient, Pick<Integrations, "notification
   address: process.env.EXPO_PUBLIC_CAPSHUG_SERVER,
   version: appVersion.version,
   openToOldVersions,
+  session: sessionStore,
   connect: (address, phone, { notifications }) =>
     createCapshugClient(address, {
       ...phone,
-      session: sessionStore,
       deviceId: () => notifications.deviceId(),
       timeZone: deviceTimeZone,
     }),
   development: __DEV__
-    ? (language) =>
-        (require("./development.ts") as typeof import("./development.ts")).developmentClient(
+    ? (language, session) =>
+        (require("./development.ts") as typeof import("./development.ts")).developmentServer(
           language,
+          session,
         )
     : undefined,
 };

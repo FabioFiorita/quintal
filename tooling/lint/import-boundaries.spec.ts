@@ -208,7 +208,7 @@ const rejected = {
   "client/server-test.spec.ts": ['import "@example/server";', "only types from the server package"],
   "client/server-testing.ts": [
     'import "@example/server/testing";',
-    "server/testing entry is for specs",
+    "server/testing and server/sandbox entries are for specs",
   ],
   "client/src/features/doses/resolved.ts": [
     'import { doseTiming } from "@example/server/domain";',
@@ -220,7 +220,7 @@ const rejected = {
   ],
   "client/src/features/doses/adapters/local.ts": [
     'import "@example/server/testing";',
-    "server/testing entry is for specs",
+    "server/testing and server/sandbox entries are for specs",
   ],
   "client/src/features/account/adapters/local.ts": [
     'import { createTestApp } from "../../../../../server/testing.ts";',
@@ -232,7 +232,7 @@ const rejected = {
   ],
   "server/src/features/accounts/codes.ts": [
     'import { authenticatorCode } from "@quintal/auth/testing";',
-    "is for specs and the testing files they share",
+    "is for specs, the testing files they share and the sandboxes",
   ],
   "jobs/rpc.ts": ['export * from "hono/client";', "apps/*/client"],
   "web/routes/transport.ts": ['import "hono";', "@<product>/client"],

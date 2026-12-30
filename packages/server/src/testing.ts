@@ -1,4 +1,9 @@
-import { aiUsageStore, createLocalAiModel, type AiContext } from "@quintal/ai/server";
+import {
+  aiUsageStore,
+  createLocalAiModel,
+  type AiContext,
+  type LocalAnswer,
+} from "@quintal/ai/server";
 import type { AppVersionFile } from "@quintal/api/contracts";
 import { testRateLimits, type testDatabase } from "@quintal/api/testing";
 import {
@@ -24,6 +29,7 @@ export interface TestServerOverrides {
   onAccountEmail?: (message: AccountEmail) => void;
   socialSignIn?: SocialSignInOptions;
   appVersion?: AppVersionFile;
+  answerAi?: LocalAnswer;
 }
 
 type TestDatabase<Database> = Awaited<ReturnType<typeof testDatabase<Database>>>;
@@ -162,7 +168,7 @@ export function testServer<Database extends JobServices["db"], Own extends Accou
   const { rateLimits, server } = accounts;
   const store = createLocalRevenueCat();
   store.subscribeEveryone = true;
-  const ai = createLocalAiModel();
+  const ai = createLocalAiModel(overrides.answerAi);
   const services: ServerServices = { ...accounts.services, revenueCat: store.revenueCat };
   const own = dependencies({ ...services, rateLimits });
   const signedIn = accounts.signIn(own);

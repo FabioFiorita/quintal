@@ -153,6 +153,11 @@ allowBuilds:
   electron-winstaller: false # Its postinstall only stages Squirrel.Windows installer tools, which no app builds.
 
 patchedDependencies:
+  # A browser test that clicks the moment its file starts could reach the previous file's page and fail with
+  # "Frame was detached", because Vitest finds a test's frame by a name every file shares. The patch
+  # finds it from the page itself. Upstream: vitest-dev/vitest#11876 and #11928, not in 5.2.0-beta.3.
+  # Drop it once a release fixes both.
+  "@vitest/browser-playwright@5.1.2": patches/@vitest__browser-playwright@5.1.2.patch
   # On iPad the library got the keyboard wrong twice. In a window smaller than the screen it counted the
   # whole keyboard, even the part outside the window, so the add box flew to the top. After a turn it
   # reported an open keyboard of height 0, so the pinned bottom slid under the screen's edge. The patch

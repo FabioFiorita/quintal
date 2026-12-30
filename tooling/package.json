@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@quintal/ai": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "agent-browser": "catalog:",
