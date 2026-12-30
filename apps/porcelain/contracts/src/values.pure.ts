@@ -4,6 +4,7 @@ export const desktopOrigin = "porcelain-v2://app";
 export const accountServer = "https://dev.porcelain.fabiofiorita.com";
 
 export const topicStatuses = ["open", "approved", "changes_requested", "closed"] as const;
+export const pullRequestStates = ["open", "failing", "merged", "closed"] as const;
 export const agentKinds = ["t3", "codex", "cli", "copy"] as const;
 export const cliAgents = ["claude", "orca"] as const;
 export const explainerKinds = ["explainer", "walkthrough"] as const;

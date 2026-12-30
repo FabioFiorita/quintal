@@ -47,7 +47,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
               key={topic.id}
               value={topic.id}
               label={topic.title}
-              keywords={[project, pullRequest, topic.branch ?? ""].filter(Boolean)}
+              keywords={[project, pullRequest, topic.branch ?? "", ...topic.labels].filter(Boolean)}
               onSelect={() => go(topic.id)}
             >
               <TopicMark topic={topic} />

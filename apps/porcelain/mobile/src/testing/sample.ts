@@ -77,6 +77,7 @@ const samples: ProjectSamples = {
       path: "src/refunds/refund.ts",
       startLine: 4,
       endLine: 10,
+      opening: "export async function refund(order: Order) {",
       alike: [
         { path: "src/refunds/refund-button.ts", differs: null },
         { path: "src/orders.ts", differs: "Saves without asking" },
@@ -204,6 +205,8 @@ export function createSampleClient(address: string): PorcelainClient {
     prNumber: null,
     prUrl: null,
     prTitle: null,
+    prState: null,
+    labels: [],
     status: "open",
     agentTarget: { kind: "copy" },
     version: 1,
@@ -400,7 +403,13 @@ export function createSampleClient(address: string): PorcelainClient {
     tree: async () => ({ headSha, paths: files.map(({ file }) => file.path) }),
     canPull: async () => ({ waiting: false }),
     changeSamples: async () => ({ look: null, reading: false }),
-    samples: async () => ({ headSha, folders: ["src/refunds"], looks: [samples], reading: [] }),
+    samples: async () => ({
+      headSha,
+      folders: ["src/refunds"],
+      sizes: { "src/refunds": 2 },
+      looks: [samples],
+      reading: [],
+    }),
     sampledFile: async (_projectId, _area, path) => ({ path, content: contentOf(path) }),
     file: async (_topicId, path) => ({ path, content: contentOf(path) }),
   };

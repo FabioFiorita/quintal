@@ -39,6 +39,7 @@ export default {
     "Eles deixam de ver seus computadores na mesma hora. Este aparelho continua conectado.",
   "account.signedInAs": "Você entrou como {{email}}",
   "app.back": "Voltar",
+  "app.notSaved": "Isso não foi salvo.",
   "approve.again": "Aprovar mudança de novo",
   "approve.approve": "Aprovar mudança",
   "approve.approved": "Aprovada",
@@ -64,7 +65,6 @@ export default {
   "archive.archive": "Arquivar",
   "archive.bringBack": "Trazer de volta",
   "archive.done": "Arquivado",
-  "archive.merged": "Mesclado",
   "archive.title": "Arquivados",
   "archive.undo": "Desfazer",
   "away.failed":
@@ -301,6 +301,11 @@ export default {
     "Um projeto aparece aqui quando um agente envia uma revisão do repositório dele. Seu agente, ou você, pode enviar uma com este comando:",
   "home.none.phone":
     "Um projeto aparece aqui quando um agente envia uma revisão do repositório dele.",
+  "labels.add": "Adicionar",
+  "labels.body": "Uma palavra sua para diferenciar as revisões, como rotina.",
+  "labels.name": "Nova etiqueta",
+  "labels.new": "Nova etiqueta…",
+  "labels.title": "Etiquetas",
   "local.always": "Sempre ligado",
   "local.always.body":
     "Continua rodando depois que você sai do app e liga de novo quando você entra no computador.",
@@ -422,6 +427,9 @@ export default {
   "proof.step": "{{at}} de {{total}}",
   "proof.title": "Prova",
   "proof.why": "Por que isto aparece",
+  "pullRequest.closed": "Fechado",
+  "pullRequest.failing": "Verificações falhando",
+  "pullRequest.merged": "Mesclado",
   "question.other": "Outra resposta",
   "question.recommended": "Recomendada",
   "reply.comment": "O que o agente precisa saber?",
@@ -457,6 +465,8 @@ export default {
   "samples.comments.remove": "Remover comentário",
   "samples.comments.title": "Seus comentários",
   "samples.comments.write": "O que deve mudar?",
+  "samples.differ.many": "{{number}} feitos de outro jeito",
+  "samples.differ.one": "1 feito de outro jeito",
   "samples.earlier": "Vistos antes",
   "samples.empty": "Nada no código combina com essas palavras. Tente outras.",
   "samples.failed":

@@ -5,6 +5,7 @@ const tones = {
   amber: "font-sans text-amber-ink",
   added: "font-mono text-added",
   removed: "font-mono text-removed",
+  merged: "font-mono text-merged",
 } as const;
 
 export type StatusTone = keyof typeof tones;

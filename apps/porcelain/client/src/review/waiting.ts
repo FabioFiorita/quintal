@@ -13,6 +13,15 @@ export const waitsForReview = (topic: ListedTopic) =>
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
+export const labelsIn = (topics: readonly Pick<ListedTopic, "labels">[]) =>
+  [...new Set(topics.flatMap(({ labels }) => labels))].sort((a, b) => a.localeCompare(b));
+
+export const toggled = (labels: readonly string[], label: string) =>
+  labels.includes(label) ? labels.filter((one) => one !== label) : [...labels, label];
+
+export const pullRequestState = ({ prState }: Pick<ListedTopic, "prState">, merged: boolean) =>
+  merged ? "merged" : prState;
+
 const hasNews = ({ news }: ListedTopic) =>
   news.asked.length + news.answered.length + news.failed.length > 0;
 

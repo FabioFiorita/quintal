@@ -18,6 +18,7 @@ import {
   claimStatuses,
   explainerKinds,
   explainerWriters,
+  pullRequestStates,
   topicStatuses,
 } from "../values.pure.ts";
 
@@ -34,6 +35,8 @@ const agentTargetSchema = z.object({
     .optional(),
   label: z.string().max(200).optional(),
 });
+
+const labelsSchema = z.array(z.string().trim().min(1).max(40)).max(20);
 
 const pullRequestUrlSchema = z.url({ protocol: /^https?$/ });
 
@@ -70,6 +73,12 @@ export const topicSchema = z.object({
   prNumber: z.int().positive().nullable(),
   prUrl: pullRequestUrlSchema.nullable(),
   prTitle: z.string().max(500).nullable(),
+  prState: z
+    .enum(pullRequestStates)
+    .nullable()
+    .default(null)
+    .describe("What GitHub said last. Null when nobody could ask it."),
+  labels: labelsSchema.default([]).describe("The person's own words, to sort by."),
   status: z.enum(topicStatuses),
   agentTarget: agentTargetSchema,
   version: z
@@ -90,6 +99,8 @@ export const topicSchema = z.object({
 });
 
 export const archiveTopicSchema = z.object({ archived: z.boolean() });
+
+export const labelTopicSchema = z.object({ labels: labelsSchema });
 
 export const saveTopicSchema = topicSchema
   .pick({
@@ -191,6 +202,7 @@ export const topicDetailSchema = z.object({
   merged: z.boolean().default(false).describe("True once the change is in its base."),
 });
 
+export type PullRequestState = NonNullable<Topic["prState"]>;
 export type AgentTarget = z.infer<typeof agentTargetSchema>;
 export type Topic = z.infer<typeof topicSchema>;
 export type ListedTopic = z.infer<typeof topicsSchema>["topics"][number];

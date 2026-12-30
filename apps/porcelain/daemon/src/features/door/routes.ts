@@ -29,6 +29,7 @@ export const reachable = [
   "GET /topics/:topicId/pull",
   "POST /topics/:topicId/pull",
   "PUT /topics/:topicId/archive",
+  "PUT /topics/:topicId/labels",
   "POST /topics/:topicId/send",
   "PUT /topics/:topicId/approval",
   "POST /topics/:topicId/claims/recheck",

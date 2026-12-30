@@ -97,6 +97,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     events,
     heads: { follow: async () => {}, close() {} },
     askChecker: nobody,
+    askPullRequest: async () => undefined,
     deliver: async () => ({ status: "copy_only" }),
     command: "porcelain",
     token: "a-test-token",

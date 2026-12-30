@@ -1,25 +1,36 @@
-import { sampleShowing, useLooking, useProjects, useSamples } from "@porcelain/client";
-import type { SamplesOfProject } from "@porcelain/contracts";
-import { useState } from "react";
+import {
+  foldersBySize,
+  type ShownAreas,
+  type SizedFolder,
+  sampleShowing,
+  useLooking,
+  useProjects,
+  useSamples,
+} from "@porcelain/client";
+import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
+import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   BelowHeader,
+  Icon,
   IconButton,
-  LinkRow,
   Menu,
+  Meter,
   Pill,
-  Rows,
   Scroll,
   Text,
   TextField,
+  Tile,
+  Tiles,
 } from "../../ui/index.ts";
 import { SidebarButton } from "../home/with-sidebar.tsx";
+import { useCounts, useDates } from "../counts.ts";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded, NothingHere } from "../loaded.tsx";
 import { useSamplesPlace } from "./place.ts";
 import { ReadAt, Reading } from "./reading.tsx";
-import { SampleCard } from "./sample-card.tsx";
+import { SampleCard, SampleFlow } from "./sample-card.tsx";
 import { SampledFile } from "./sampled-file.tsx";
 import { CopyComments, YourComments } from "./your-comments.tsx";
 
@@ -74,7 +85,7 @@ function FileBeside({ found }: { found: SamplesOfProject }) {
 function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => Promise<unknown> }) {
   const { t } = useLanguage();
   const { projectId, area, openArea, openFile } = useSamplesPlace();
-  const { headSha, folders } = found;
+  const { headSha } = found;
   const { look, sample: shown, path } = useShown(found);
   const looking = useLooking(projectId, area, found, openArea);
   const { choose, earlier } = looking;
@@ -103,14 +114,18 @@ function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => P
                 <Text variant="quiet">{t("samples.empty")}</Text>
               </View>
             ) : null}
-            {look?.samples.map((sample) => (
-              <SampleCard
-                key={`${sample.part} ${sample.path}`}
-                sample={sample}
-                open={shown?.part === sample.part ? path : undefined}
-                onOpen={(next) => openFile({ area, part: sample.part, path: next })}
+            {look ? (
+              <SampleFlow
+                samples={look.samples}
+                cardOf={(sample) => (
+                  <SampleCard
+                    sample={sample}
+                    open={shown?.part === sample.part ? path : undefined}
+                    onOpen={(next) => openFile({ area, part: sample.part, path: next })}
+                  />
+                )}
               />
-            ))}
+            ) : null}
             {look && !looking.working ? (
               <ReadAt
                 look={look}
@@ -121,9 +136,9 @@ function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => P
           </View>
         ) : null}
         <YourComments />
-        <Areas title={t("samples.next")} areas={look?.areas ?? []} onChoose={choose} />
-        <Areas title={t("samples.earlier")} areas={earlier} onChoose={choose} />
-        {area ? null : <Areas title={t("samples.folders")} areas={folders} onChoose={choose} />}
+        <Next areas={look?.areas ?? []} onChoose={choose} />
+        <Earlier areas={earlier} onChoose={choose} />
+        {area ? null : <Folders areas={foldersBySize(found)} onChoose={choose} />}
       </Scroll>
       <CopyComments />
     </>
@@ -200,21 +215,85 @@ function AreaField({ leads, onChoose }: { leads: boolean; onChoose: (area: strin
   );
 }
 
-function Areas({
-  title,
-  areas,
-  onChoose,
-}: {
-  title: string;
-  areas: readonly string[];
-  onChoose: (area: string) => void;
-}) {
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View className="gap-2">
+      <View className="px-3">
+        <Text variant="section">{title}</Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function Next({ areas, onChoose }: ShownAreas<string>) {
+  const { t } = useLanguage();
   if (areas.length === 0) return null;
   return (
-    <Rows title={title}>
-      {areas.map((area) => (
-        <LinkRow key={area} label={area} onPress={() => onChoose(area)} />
-      ))}
-    </Rows>
+    <Part title={t("samples.next")}>
+      <View className="flex-row flex-wrap gap-2">
+        {areas.map((area) => (
+          <Pill key={area} label={area} onPress={() => onChoose(area)} />
+        ))}
+      </View>
+    </Part>
+  );
+}
+
+function Earlier({ areas, onChoose }: ShownAreas<ProjectSamples>) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  if (areas.length === 0) return null;
+  return (
+    <Part title={t("samples.earlier")}>
+      <Tiles>
+        {areas.map(({ area, samples, lookedAt }) => (
+          <Tile key={area} label={area} onPress={() => onChoose(area)}>
+            <Text variant="label">{area}</Text>
+            <View className="flex-row flex-wrap items-center gap-1">
+              {samples.map(({ part, path }, index) => (
+                <View key={`${part} ${path}`} className="flex-row items-center gap-1">
+                  {index > 0 ? <Icon name="next" size={14} tone="quiet" /> : null}
+                  <Text variant="quiet">{part}</Text>
+                </View>
+              ))}
+            </View>
+            <Text variant="quiet">{dates.day(lookedAt)}</Text>
+          </Tile>
+        ))}
+      </Tiles>
+    </Part>
+  );
+}
+
+function Folders({ areas, onChoose }: ShownAreas<SizedFolder>) {
+  const { t } = useLanguage();
+  const counts = useCounts();
+  if (areas.length === 0) return null;
+  return (
+    <Part title={t("samples.folders")}>
+      <Tiles>
+        {areas.map(({ path, name, inside, files, largest }) => (
+          <Tile key={path} label={path} onPress={() => onChoose(path)}>
+            <View>
+              <Text variant="label" lines={1}>
+                {name}
+              </Text>
+              {inside ? (
+                <Text variant="quiet" lines={1} cut="head">
+                  {inside}
+                </Text>
+              ) : null}
+            </View>
+            {files === undefined ? null : (
+              <View className="gap-1.5">
+                <Text variant="quiet">{counts.files(files)}</Text>
+                <Meter size value={files} most={largest} label={counts.files(files)} />
+              </View>
+            )}
+          </Tile>
+        ))}
+      </Tiles>
+    </Part>
   );
 }

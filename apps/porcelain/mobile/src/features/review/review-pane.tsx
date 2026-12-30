@@ -3,6 +3,7 @@ import { useApproval } from "@porcelain/client";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { useLanguage } from "../../language.ts";
+import { usePullRequestLook } from "../pull-request.ts";
 import { EmptyState, Pill, Revealed, Scroll, Text } from "../../ui/index.ts";
 import { GroupTray } from "../changes/group-tray.tsx";
 import { Maker, NewCommits, NotGrouped } from "../changes/grouping.tsx";
@@ -35,7 +36,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
       <Scroll refresh={review.query.refetch}>
         <View className="flex-row flex-wrap items-center gap-3">
           <Text variant="quiet">{project.name}</Text>
-          <PullRequest topic={topic} />
+          <PullRequest topic={topic} merged={detail.merged} />
         </View>
         <FindFile detail={detail} review={review} />
         <LiveNote />
@@ -94,16 +95,21 @@ function Groups({ review }: { review: Review }) {
   ));
 }
 
-function PullRequest({ topic: { prNumber, prUrl } }: { topic: Topic }) {
+function PullRequest({ topic, merged }: { topic: Topic; merged: boolean }) {
   const { t } = useLanguage();
+  const { prNumber, prUrl } = topic;
+  const { tone, icon, says } = usePullRequestLook(topic, merged);
   if (!prNumber) return null;
   const number = `#${prNumber}`;
   if (!prUrl) return <Text variant="quiet">{number}</Text>;
   return (
     <Pill
-      icon="branch"
+      icon={icon}
+      iconTone={tone}
       label={number}
-      accessibilityLabel={`${t("topic.openPullRequest")} ${number}`}
+      accessibilityLabel={[`${t("topic.openPullRequest")} ${number}`, says]
+        .filter(Boolean)
+        .join(", ")}
       onPress={() => void Linking.openURL(prUrl).catch(() => undefined)}
     />
   );

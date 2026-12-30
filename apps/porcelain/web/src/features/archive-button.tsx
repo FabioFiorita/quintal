@@ -7,13 +7,9 @@ import { ArchiveIcon, ArchiveRestoreIcon, CircleAlertIcon } from "@/ui/icons.ts"
 export function ArchiveButton({
   topic,
   words,
-  className,
-  onArchive,
 }: {
   topic: Pick<Topic, "id" | "title" | "archivedAt">;
-  words?: "archive.undo" | "archive.bringBack" | undefined;
-  className?: string;
-  onArchive?: (() => void) | undefined;
+  words: "archive.bringBack" | undefined;
 }) {
   const { t } = useLanguage();
   const { mutate, isPending, isError } = useArchive(topic.id);
@@ -26,11 +22,8 @@ export function ArchiveButton({
       label={`${does}: ${topic.title}`}
       tooltip={isError ? t("app.unexpectedError") : does}
       loading={isPending}
-      onClick={() => {
-        if (!archived) onArchive?.();
-        mutate(!archived);
-      }}
-      className={`shrink-0 ${className ?? ""} ${shown ? "h-7 w-auto gap-1.5 bg-raised px-2 text-foreground opacity-100!" : ""}`}
+      onClick={() => mutate(!archived)}
+      className={`shrink-0 ${shown ? "h-7 w-auto gap-1.5 bg-raised px-2 text-foreground opacity-100!" : ""}`}
     >
       <Icon className={isError ? "text-amber-ink" : ""} />
       {shown ? does : null}

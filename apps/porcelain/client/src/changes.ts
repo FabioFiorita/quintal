@@ -217,6 +217,11 @@ export const useArchive = change((client, topicId: string) => ({
   onSettled: refresh(keys.topics, keys.topic(topicId)),
 }));
 
+export const useLabel = change((client, topicId: string) => ({
+  mutationFn: (labels: readonly string[]) => client.label(topicId, [...labels]),
+  onSettled: refresh(keys.topics, keys.topic(topicId)),
+}));
+
 export const useConnect = change((client) => ({
   gcTime: 0,
   mutationFn: (token: string) => client.openSession(token),

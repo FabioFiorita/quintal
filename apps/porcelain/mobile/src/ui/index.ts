@@ -4,6 +4,7 @@ export { Beside, useSideFits } from "./beside.tsx";
 export { BelowHeader } from "./below-header.tsx";
 export { Capped } from "./capped.tsx";
 export { copyToPhone } from "./clipboard.ts";
+export { CodePeek } from "./code/code-line.tsx";
 export { CodeList } from "./code/code-list.tsx";
 export {
   diffItems,
@@ -31,5 +32,6 @@ export { SpotPicture, type Pin, type Spot } from "./spot-picture.tsx";
 export { StatusText, type StatusTone } from "./status-text.tsx";
 export { StatusMark } from "./status-mark.tsx";
 export { Strip } from "./strip.tsx";
+export { Tile, Tiles } from "./tile.tsx";
 export { useLooking } from "./use-looking.ts";
 export { useDark, useTheme } from "./theme.ts";

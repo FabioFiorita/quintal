@@ -66,6 +66,29 @@ export function CodeLine({
   );
 }
 
+export function CodePeek({
+  code,
+  tokens,
+}: {
+  code: string;
+  tokens: readonly (readonly Token[])[] | null;
+}) {
+  return (
+    <View aria-hidden className="overflow-hidden rounded-lg border border-border bg-background p-3">
+      {code.split("\n").map((text, index) => (
+        <Text
+          key={index}
+          numberOfLines={1}
+          maxFontSizeMultiplier={largestScale}
+          className="font-mono text-[12.5px] leading-[20px] text-foreground"
+        >
+          {(tokens?.[index] ?? [{ text, kind: "plain" as const }]).map(paint)}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 const colors: Record<TokenKind, string | undefined> = {
   plain: undefined,
   keyword: "text-syntax-keyword",

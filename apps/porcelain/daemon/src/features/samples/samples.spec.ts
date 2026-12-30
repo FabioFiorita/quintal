@@ -76,6 +76,7 @@ test("a sample's lines and the files like it come from Git, whatever the agent s
       path: "src/forms/pier.ts",
       startLine: 3,
       endLine: 5,
+      opening: 'export function pierForm() {\n  return save("pier");\n}',
       alike: [
         { path: "src/forms/boat.ts", differs: null },
         { path: "src/forms/old.ts", differs: "Saves by itself" },

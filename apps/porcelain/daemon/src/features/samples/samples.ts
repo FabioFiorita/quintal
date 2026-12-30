@@ -12,6 +12,7 @@ import { answerSchema, promptFor, type Answered } from "./prompt.ts";
 
 const samplesShown = 6;
 const areasShown = 8;
+const linesShown = 8;
 
 const codeIn = async (workspace: Workspace) =>
   (await treePaths(workspace)).filter((path) => supportKind(path) === null);
@@ -25,7 +26,9 @@ async function linesQuoted(workspace: Workspace, { path, first, last, opening }:
       .flatMap((line, index) => (spaced(line) === said ? [index + 1] : []))
       .sort((a, b) => Math.abs(a - first) - Math.abs(b - first));
     if (startLine === undefined) return undefined;
-    return { startLine, endLine: Math.min(lines.length, startLine + last - first) };
+    const endLine = Math.min(lines.length, startLine + last - first);
+    const shown = lines.slice(startLine - 1, Math.min(endLine, startLine - 1 + linesShown));
+    return { startLine, endLine, opening: shown.join("\n") };
   } catch (error) {
     if (error instanceof DaemonError) return undefined;
     throw error;
@@ -115,9 +118,11 @@ export async function samplesOf(
 ): Promise<SamplesOfProject> {
   const { repoPath: root } = store.project(projectId);
   const headSha = await resolveRef(root, "HEAD");
+  const folders = mainFolders(await codeIn({ root, commit: headSha }));
   return {
     headSha,
-    folders: mainFolders(await codeIn({ root, commit: headSha })),
+    folders: folders.map(({ path }) => path),
+    sizes: Object.fromEntries(folders.map(({ path, files }) => [path, files])),
     looks: store.samples(projectId),
     reading: runningNow(store)
       .filter((key) => key.startsWith(readingIn(projectId)))
