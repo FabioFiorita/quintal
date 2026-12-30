@@ -17,7 +17,7 @@ module.exports = function phoneMetro(mobile, loadServer) {
 
   if (loadServer) {
     config.server.enhanceMiddleware = (metro) => {
-      const { sandboxMiddleware } = fromApp("@quintal/sandbox/middleware");
+      const { sandboxMiddleware } = fromApp("@quintal/api/sandbox/middleware");
       const serve = sandboxMiddleware(loadServer);
       return (request, response, next) =>
         serve(request, response, (error) => (error ? next(error) : metro(request, response, next)));

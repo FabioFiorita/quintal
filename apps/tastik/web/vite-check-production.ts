@@ -16,7 +16,7 @@ const localPurchases = [
 ];
 const localSpeech = resolveEntries(["@quintal/integrations/speech/local"]);
 const postHog = resolveEntries(["@quintal/integrations/web/posthog"]);
-const sampleData = resolveEntries(["@tastik/client/sandbox", "@quintal/sandbox/client"]);
+const sampleData = resolveEntries(["@tastik/client/sandbox", "@quintal/api/sandbox/client"]);
 
 const integrationsIn = (env: Record<string, string | undefined>) =>
   env["VITE_TASTIK_INTEGRATIONS"]?.trim() || undefined;

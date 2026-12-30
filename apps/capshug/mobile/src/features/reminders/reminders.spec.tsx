@@ -2,7 +2,7 @@ import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldCapshug } from "../import/find.ts";
 import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { AlertKind, PushData, ScheduleInput, Today } from "@capshug/contracts";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { focusManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -304,7 +304,7 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
       .getByRole("button", { name: "Sign out", exact: true })
       .click();
     await expect.poll(() => client.session()).toBeNull();
-    await client.signIn({ email: "you@example.com", password: localPassword });
+    await client.signIn({ email: "you@example.com", password: sandboxPassword });
     expect(await client.listDevices()).toEqual([]);
   });
 });

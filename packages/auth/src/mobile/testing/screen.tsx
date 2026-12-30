@@ -5,28 +5,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { Text } from "react-native";
 import { accountHooks } from "../../client/account-hooks.ts";
-import type { AccountOperation } from "../../client/account.ts";
-import { localAccount, type LocalAccountOptions } from "../../client/adapters/local.ts";
 import { createLocalNativeSignIn } from "../../native-sign-in/local.ts";
-import {
-  exampleAccount,
-  exampleWording,
-  type ExampleLocale,
-} from "../../testing/example-product.ts";
+import type { SandboxPerson } from "../../sandbox/client.ts";
+import { exampleWording, type ExampleLocale } from "../../testing/example-product.ts";
+import { exampleSandbox, type PrepareExample } from "../../testing/example-sandbox.ts";
 import type { DeleteChoices } from "../account-exit.tsx";
 import { accountScreens, type AccountApp } from "../account-screens.tsx";
 import type { SignInMode, SignInStart } from "../sign-in.tsx";
 
-type LocalClient = ReturnType<typeof localAccount>["methods"];
-
 interface ShowOptions
   extends
-    Omit<LocalAccountOptions, "signedIn">,
+    SandboxPerson,
     DeleteChoices,
     Partial<Pick<AccountApp, "nativeSignIn" | "agreement" | "nameDetail" | "systemSettings">> {
   locale?: ExampleLocale;
   signedOut?: boolean;
-  before?: (client: LocalClient) => Promise<void>;
+  before?: PrepareExample;
 }
 
 const settingsScreens = {
@@ -45,7 +39,7 @@ export function useAccountTestScreen() {
     locale = "en",
     signedOut = false,
     before,
-    nativeSignIn = createLocalNativeSignIn().nativeSignIn,
+    nativeSignIn,
     agreement,
     nameDetail,
     systemSettings,
@@ -53,15 +47,12 @@ export function useAccountTestScreen() {
     deleteAlternative,
     ...options
   }: ShowOptions) {
-    const failures = new Map<AccountOperation, Error>();
-    const account = localAccount({ ...options, signedIn: true }, exampleAccount, async (op) => {
-      const failure = failures.get(op);
-      failures.delete(op);
-      if (failure) throw failure;
-    });
-    const client = account.methods;
-    await before?.(client);
+    const account = await exampleSandbox({ ...options, host: location.origin });
+    const { client } = account;
+    await before?.(client, account);
     if (signedOut) await client.signOut();
+    const phoneSignIn =
+      nativeSignIn ?? createLocalNativeSignIn({ sign: account.idToken }).nativeSignIn;
     const signedIn: string[] = [];
     const opened: string[] = [];
     const hooks = accountHooks(() => client, "example");
@@ -70,7 +61,7 @@ export function useAccountTestScreen() {
       appStoreUrl: "https://apps.apple.com/app/example",
       supportEmail: "help@example.com",
       useAccountApp: () => ({
-        nativeSignIn,
+        nativeSignIn: phoneSignIn,
         onSignedIn: () => signedIn.push("signed_in"),
         privacy: () => opened.push("privacy"),
         terms: () => opened.push("terms"),
@@ -82,10 +73,10 @@ export function useAccountTestScreen() {
       useDeleteChoices: () => ({ deleteNotice, deleteAlternative }),
     });
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    if (!signedOut) await queryClient.query(hooks.sessionQueryOptions(client));
     const show = (screen: ReactNode) =>
       render(<QueryClientProvider client={queryClient}>{screen}</QueryClientProvider>, locale);
-    const failNext = (operation: AccountOperation, error: Error) => failures.set(operation, error);
-    return { account, client, hooks, screens, show, failNext, signedIn, opened };
+    return { account, client, hooks, screens, show, signedIn, opened };
   }
 
   async function showSignIn({
@@ -93,7 +84,7 @@ export function useAccountTestScreen() {
     nativeSignIn = createLocalNativeSignIn({ providers: [] }).nativeSignIn,
     ...options
   }: ShowOptions & { startIn?: SignInMode } = {}) {
-    const { client, screens, show, signedIn } = await start({
+    const { account, client, screens, show, signedIn } = await start({
       ...options,
       nativeSignIn,
       signedOut: true,
@@ -113,6 +104,7 @@ export function useAccountTestScreen() {
     }
     show(startIn ? <CreateAccount first={startIn} /> : <screens.SignInScreen />);
     return {
+      account,
       client,
       signedIn,
       started,
@@ -148,7 +140,7 @@ export function useAccountTestScreen() {
   }
 
   async function showVerifyEmail(options: ShowOptions = {}) {
-    const { account, client, hooks, screens, show, failNext } = await start(options);
+    const { account, client, hooks, screens, show } = await start(options);
     function UntilConfirmed() {
       const session = hooks.useSession().data;
       if (session === null) return <Text>Signed out</Text>;
@@ -156,7 +148,7 @@ export function useAccountTestScreen() {
       return <screens.VerifyEmailScreen />;
     }
     show(<UntilConfirmed />);
-    return { account, client, failNext };
+    return { account, client };
   }
 
   async function showUpdateRequired(

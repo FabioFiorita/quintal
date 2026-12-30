@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { AccountClient } from "../client/account.ts";
-import type { AccountMail, SocialIdentity } from "../client/adapters/local.ts";
+import type { AccountEmail } from "../server/email.ts";
+import type { SocialIdentity } from "./identity-providers.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
 import {
   resetToken,
@@ -21,7 +22,7 @@ export function testSocialSignIn<Client extends AccountClient>(
 ) {
   describe(name, () => {
     async function signedOut() {
-      const inbox: AccountMail[] = [];
+      const inbox: AccountEmail[] = [];
       const harness = await fresh({ deliver: (mail) => inbox.push(mail) });
       await harness.client.signOut();
       return { ...harness, inbox };

@@ -10,6 +10,7 @@
     "src/web",
     "src/**/*.spec.ts",
     "src/server/testing.ts",
+    "src/sandbox/open.ts",
     "src/native-sign-in/mobile*.ts"
   ]
 }

@@ -1,6 +1,6 @@
 import { useSavedOnboarding } from "@quintal/phone";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import {
   TastikApiError,
@@ -101,7 +101,7 @@ function WelcomeOrElsewhere() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Sign in as you"
-              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+              onPress={() => signIn.mutate({ email: "you@example.com", password: sandboxPassword })}
             />
           </>
         ) : (
@@ -248,7 +248,7 @@ describe("onboarding on the phone", () => {
       },
     });
     await page.getByRole("textbox", { name: words.email }).fill("ana@example.com");
-    await page.getByLabelText(words.password).fill(localPassword);
+    await page.getByLabelText(words.password).fill(sandboxPassword);
     await button(words.create).click();
 
     await expect.element(heading()).toHaveTextContent(words.checkEmail);

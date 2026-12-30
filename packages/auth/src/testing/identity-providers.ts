@@ -1,6 +1,47 @@
-import { idTokenClaims, type SocialIdentity } from "../client/adapters/local.ts";
 import type { SocialProvider } from "../contracts/schemas.ts";
 import { toBase64Url } from "../contracts/base64-url.pure.ts";
+
+export interface SocialIdentity {
+  subject: string;
+  email: string;
+  emailVerified?: boolean;
+  privateEmail?: boolean;
+  name?: string;
+}
+
+const issuers: Record<SocialProvider, string> = {
+  apple: "https://appleid.apple.com",
+  google: "https://accounts.google.com",
+};
+
+function idTokenClaims(
+  provider: SocialProvider,
+  { subject, email, emailVerified = true, privateEmail = false, name }: SocialIdentity,
+  audience: string,
+) {
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const times = { iat: issuedAt, exp: issuedAt + 600 };
+  if (provider === "apple") {
+    return {
+      iss: issuers.apple,
+      aud: audience,
+      sub: subject,
+      email,
+      email_verified: String(emailVerified),
+      ...(privateEmail ? { is_private_email: "true" } : {}),
+      ...times,
+    };
+  }
+  return {
+    iss: issuers.google,
+    aud: audience,
+    sub: subject,
+    email,
+    email_verified: emailVerified,
+    ...(name === undefined ? {} : { name }),
+    ...times,
+  };
+}
 
 const keyUrls: Record<SocialProvider, string> = {
   apple: "https://appleid.apple.com/auth/keys",

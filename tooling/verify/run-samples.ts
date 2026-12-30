@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { parseArgs } from "node:util";
-import { serveOnPort } from "@quintal/sandbox/serve";
+import { serveOnPort } from "@quintal/api/sandbox/serve";
 
 const { values, positionals } = parseArgs({
   options: { module: { type: "string" }, port: { type: "string" } },

@@ -1,4 +1,4 @@
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import type { TastikSandbox } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -14,7 +14,7 @@ describe("two-step sign-in", () => {
 
   async function turnOn(client: TastikSandbox) {
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
-    await section().getByLabelText("Your password").fill(localPassword);
+    await section().getByLabelText("Your password").fill(sandboxPassword);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect.element(page.getByRole("img", { name: "Two-step sign-in" })).toBeVisible();
     await expect.element(page.getByText(/^Or type this key: [A-Z2-7]+$/)).toBeVisible();
@@ -73,7 +73,7 @@ describe("two-step sign-in", () => {
     await turnOn(client);
     await page.getByRole("button", { name: "Done" }).click();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await section().getByLabelText("Your password").fill(localPassword);
+    await section().getByLabelText("Your password").fill(sandboxPassword);
     await section().getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await expect.element(page.getByText(/It's off\./)).toBeVisible();
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);

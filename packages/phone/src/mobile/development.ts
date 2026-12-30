@@ -5,7 +5,6 @@ import type { StartingPoints } from "@quintal/api/client/local";
 import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
 import type { DevelopmentServer, PhoneConnection } from "@quintal/auth/mobile/start-client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
-import { localIdToken } from "@quintal/auth/client/local";
 import {
   developmentNativeSignIn,
   type LocalNativeSignInOptions,
@@ -23,8 +22,8 @@ import type { EventSchemas } from "@quintal/integrations/analytics";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
-import type { Reach } from "@quintal/sandbox/client";
-import { sandboxOnPhone } from "@quintal/sandbox/phone";
+import type { Reach } from "@quintal/auth/sandbox/client";
+import { sandboxOnPhone } from "@quintal/api/sandbox/phone";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import {
   createDevTools,
@@ -39,7 +38,7 @@ import { createStartingPoints } from "./starting-points.tsx";
 
 type LocalClient = ProductClient &
   Pick<LocalAccount, "subscribe" | "lapse"> & {
-    idToken?: LocalNativeSignInOptions["sign"];
+    idToken: NonNullable<LocalNativeSignInOptions["sign"]>;
   };
 
 interface Product {
@@ -211,8 +210,10 @@ export function developmentPhone<
         nativeSignIn: developmentNativeSignIn(phone.nativeSignIn, {
           platform: Platform.OS,
           server: server?.trim(),
-          sign: async (provider, identity) =>
-            (await client?.idToken?.(provider, identity)) ?? localIdToken(provider, identity),
+          sign: (...identity) => {
+            if (!client) throw new Error("The sample server isn't ready.");
+            return client.idToken(...identity);
+          },
         }),
         oldAppData: oldAppData.data,
         startingPoints: createStartingPoints({

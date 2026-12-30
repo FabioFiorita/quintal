@@ -1,5 +1,5 @@
 import { proofOfTheAssistant, type TastikSandbox } from "@tastik/client/sandbox";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { onlineManager } from "@tanstack/react-query";
 import { assistantConsentRoute, type AssistantScope } from "@tastik/contracts";
 import { afterEach, describe, expect, test } from "vitest";
@@ -99,7 +99,7 @@ describe("connecting an assistant", () => {
     });
     await expect.element(heading()).toHaveTextContent("Sign in");
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByLabelText("Password").fill(sandboxPassword);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect.element(heading()).toHaveTextContent("Connect Tastik");
     await allow().click();

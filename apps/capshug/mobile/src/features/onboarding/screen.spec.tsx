@@ -1,6 +1,6 @@
 import { useSession, useSignIn } from "@capshug/client";
 import type { CreateMedicine } from "@capshug/contracts";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { Pressable, Text } from "react-native";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
@@ -69,7 +69,7 @@ function OnboardingOrElsewhere() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Sign in as you"
-              onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+              onPress={() => signIn.mutate({ email: "you@example.com", password: sandboxPassword })}
             />
           </>
         ) : (
@@ -188,7 +188,7 @@ describe("Capshug's first run on the phone", () => {
     });
     expect(purchases.read()).toEqual([]);
     await page.getByRole("textbox", { name: "Email" }).fill("ana@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
+    await page.getByLabelText("Password").fill(sandboxPassword);
     await button("Create account").click();
     await expect
       .element(page.getByRole("alert"))

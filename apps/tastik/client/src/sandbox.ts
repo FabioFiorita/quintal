@@ -1,8 +1,8 @@
+import { socketInSandbox } from "@quintal/api/sandbox/client";
 import {
   connectSandbox,
   joinSandbox,
   openSandbox,
-  socketInSandbox,
   type Beginning,
   type Reach,
   type SandboxOptions,

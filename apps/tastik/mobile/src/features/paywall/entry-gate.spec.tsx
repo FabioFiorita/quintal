@@ -7,7 +7,7 @@ import {
   useSignIn,
   useSubscription,
 } from "@tastik/client";
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { openTastikSandbox, type TastikSandbox } from "@tastik/client/sandbox";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
@@ -83,7 +83,7 @@ function SignInButton() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Sign in"
-      onPress={() => signIn.mutate({ email: "you@example.com", password: localPassword })}
+      onPress={() => signIn.mutate({ email: "you@example.com", password: sandboxPassword })}
     />
   );
 }

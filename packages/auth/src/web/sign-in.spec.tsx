@@ -1,15 +1,10 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
 import type { BrowserSignIn, BrowserSignInOutcome } from "./social.tsx";
 import { page } from "vitest/browser";
-import type { AccountClient } from "../client/account.ts";
-import { localAuthenticatorCode, localPassword } from "../client/adapters/local.ts";
 import { exampleAccount } from "../testing/example-product.ts";
+import { turnOnTwoStep } from "../testing/example-sandbox.ts";
 import { useAccountPagesTest } from "./testing/screen.tsx";
-
-async function turnOnTwoStep(client: AccountClient) {
-  await client.setUpTwoFactor({ password: localPassword });
-  await client.confirmTwoFactor({ code: localAuthenticatorCode });
-}
 
 describe("signing in on the web", () => {
   const { show } = useAccountPagesTest();
@@ -39,7 +34,7 @@ describe("signing in on the web", () => {
   test("signs in with email and password and reports it once", async () => {
     const { client, places } = await show("signIn");
     await expect.element(heading()).toHaveTextContent("Sign in");
-    await signInAs("you@example.com", localPassword);
+    await signInAs("you@example.com", sandboxPassword);
     await expect.element(page.getByText("Signed in")).toBeVisible();
     expect(places).toEqual(["signedIn"]);
     expect((await client.session())?.account.email).toBe("you@example.com");
@@ -47,7 +42,7 @@ describe("signing in on the web", () => {
 
   test("marks the email, not the password, when the email doesn't look right", async () => {
     await show("signIn");
-    await signInAs("you@", localPassword);
+    await signInAs("you@", sandboxPassword);
     const problem = page.getByRole("alert");
     await expect.element(problem).toHaveTextContent("That email address doesn't look right.");
     await expect.element(email()).toHaveAttribute("aria-invalid", "true");
@@ -56,8 +51,8 @@ describe("signing in on the web", () => {
   });
 
   test("asks for the authenticator code after the password when two-step is on", async () => {
-    const { client, places } = await show("signIn", { before: turnOnTwoStep });
-    await signInAs("you@example.com", localPassword);
+    const { account, client, places } = await show("signIn", { before: turnOnTwoStep });
+    await signInAs("you@example.com", sandboxPassword);
     await expect.element(heading()).toHaveTextContent("Two-step sign-in");
     expect(await client.session()).toBeNull();
     await enterCode("000000");
@@ -68,15 +63,20 @@ describe("signing in on the web", () => {
       .element(page.getByRole("textbox", { name: "Code" }))
       .toHaveAttribute("aria-invalid", "true");
     expect(places).toEqual([]);
-    await enterCode(localAuthenticatorCode);
+    await enterCode(await account.authenticatorCode());
     await expect.poll(() => places).toEqual(["signedIn"]);
     expect((await client.session())?.account.email).toBe("you@example.com");
   });
 
   test("accepts a backup code instead of the authenticator code", async () => {
-    const { client } = await show("signIn", { before: turnOnTwoStep });
-    await signInAs("you@example.com", localPassword);
-    await enterCode("local-backup-3");
+    let backupCodes: string[] = [];
+    const { client } = await show("signIn", {
+      before: async (...example) => {
+        backupCodes = await turnOnTwoStep(...example);
+      },
+    });
+    await signInAs("you@example.com", sandboxPassword);
+    await enterCode(backupCodes[2] ?? "");
     await expect.poll(() => client.session()).not.toBeNull();
   });
 
@@ -86,9 +86,10 @@ describe("signing in on the web", () => {
       await page.getByRole("button", { name: "Continue with Google" }).click();
       await expect.poll(() => opened).toHaveLength(1);
       const link = new URL(opened[0] ?? "");
-      expect(link.pathname).toBe("/local-sign-in/google");
-      expect(link.searchParams.get("redirect_uri")).toBe(
-        "http://example.local/api/auth/callback/google",
+      const google = new URL(link.searchParams.get("to") ?? "");
+      expect(google.host).toBe("accounts.google.com");
+      expect(google.searchParams.get("redirect_uri")).toBe(
+        `${location.origin}/api/auth/callback/google`,
       );
       expect(places).toEqual([]);
     });
@@ -107,8 +108,8 @@ describe("signing in on the web", () => {
     });
 
     test("says when the provider's page can't be opened, and lets the person try again", async () => {
-      const { failNext, opened } = await show("signIn", { social: ["apple"] });
-      failNext(
+      const { account, opened } = await show("signIn", { social: ["apple"] });
+      account.failNext(
         "socialSignInLink",
         exampleAccount.failures.refused(429, { error: "too_many_requests" }),
       );

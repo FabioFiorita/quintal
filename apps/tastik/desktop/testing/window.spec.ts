@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
-import { askSandbox } from "@quintal/sandbox/client";
+import { askSandbox } from "@quintal/api/sandbox/client";
 import { refuseSampleData } from "../scripts/build.ts";
 import { launchDesktop, handOverLink, newProfile } from "./launch.ts";
 

@@ -1,4 +1,6 @@
-import { sandboxIdentities, sandboxOf, type SandboxSettings } from "@quintal/sandbox";
+import type { SandboxSettings } from "@quintal/api/sandbox/host";
+import { sandboxIdentities } from "@quintal/auth/sandbox";
+import { sandboxOf } from "@quintal/sandbox";
 import type { TestServerOverrides } from "@quintal/server/testing";
 import type { CapshugCommands } from "./sandbox-commands.ts";
 import { catalogSample } from "./src/integrations/catalog/local.pure.ts";

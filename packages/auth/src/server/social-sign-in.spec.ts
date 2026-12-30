@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import type { SocialIdentity } from "../client/adapters/local.ts";
+import type { SocialIdentity } from "../testing/identity-providers.ts";
 import { appOriginHeader, tokenSessionHeader, type SocialProvider } from "../contracts/schemas.ts";
 import { fromBase64Url } from "../contracts/base64-url.pure.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";

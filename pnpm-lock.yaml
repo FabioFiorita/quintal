@@ -949,9 +949,6 @@ importers:
       '@quintal/mobile-testing':
         specifier: workspace:*
         version: link:../../../packages/mobile-testing
-      '@quintal/sandbox':
-        specifier: workspace:*
-        version: link:../../../packages/sandbox
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@7.29.16(supports-color@10.2.2))(@babel/plugin-transform-runtime@7.29.7(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -1665,12 +1662,12 @@ importers:
 
   apps/tastik/desktop:
     devDependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
-      '@quintal/sandbox':
-        specifier: workspace:*
-        version: link:../../../packages/sandbox
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts
@@ -1952,9 +1949,6 @@ importers:
       '@quintal/mobile-testing':
         specifier: workspace:*
         version: link:../../../packages/mobile-testing
-      '@quintal/sandbox':
-        specifier: workspace:*
-        version: link:../../../packages/sandbox
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@7.29.16(supports-color@10.2.2))(@babel/plugin-transform-runtime@7.29.7(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -2207,9 +2201,6 @@ importers:
       '@babel/core':
         specifier: 'catalog:'
         version: 8.1.9
-      '@quintal/sandbox':
-        specifier: workspace:*
-        version: link:../../../packages/sandbox
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -2322,6 +2313,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 5.0.3
+      ws:
+        specifier: 'catalog:'
+        version: 8.23.4
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -2335,6 +2329,9 @@ importers:
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
+      '@types/ws':
+        specifier: 'catalog:'
+        version: 8.18.2
       expo:
         specifier: 'catalog:'
         version: 58.1.4(6443b2fe8a9aaf6a6038d215b97c6aab)
@@ -2865,9 +2862,6 @@ importers:
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../onboarding
-      '@quintal/sandbox':
-        specifier: workspace:*
-        version: link:../sandbox
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../subscriptions
@@ -2938,6 +2932,9 @@ importers:
 
   packages/sandbox:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../auth
@@ -2947,22 +2944,13 @@ importers:
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../subscriptions
-      ws:
-        specifier: 'catalog:'
-        version: 8.23.4
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
-      '@types/ws':
-        specifier: 'catalog:'
-        version: 8.18.2
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/server:
     dependencies:
@@ -3179,9 +3167,9 @@ importers:
       '@quintal/ai':
         specifier: workspace:*
         version: link:../packages/ai
-      '@quintal/sandbox':
+      '@quintal/api':
         specifier: workspace:*
-        version: link:../packages/sandbox
+        version: link:../packages/api
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4

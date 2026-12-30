@@ -1,5 +1,5 @@
 import babel from "@rolldown/plugin-babel";
-import { serveSandboxes } from "@quintal/sandbox/vite";
+import { serveSandboxes } from "@quintal/api/sandbox/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";

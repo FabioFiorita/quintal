@@ -1,8 +1,8 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { routerNavigations, systemBack } from "@quintal/mobile-testing/expo-router";
 import { Linking } from "react-native";
 import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { localAuthenticatorCode, localIdToken, localPassword } from "../client/adapters/local.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
 describe("settings on the phone", () => {
@@ -44,7 +44,7 @@ describe("settings on the phone", () => {
       .filter((label) => label !== "Sign out of other devices");
 
   test("Devices names this device and the others, and signs one out after asking", async () => {
-    const { account } = await showSettings("devices", {
+    const { client } = await showSettings("devices", {
       userAgent: "Example (Pixel 8; Android 15)",
       otherDevices,
     });
@@ -67,25 +67,19 @@ describe("settings on the phone", () => {
     await page.getByRole("button", { name: "Sign out of iPad" }).click();
     await alert("Sign out of iPad?").getByRole("button", { name: "Sign out" }).click();
     await expect.poll(devicesShown).toEqual(["Sign out of Chrome on macOS"]);
-    expect(await account.methods.session()).not.toBeNull();
+    expect(await client.session()).not.toBeNull();
   });
 
   test("signing out of the other devices keeps this one signed in", async () => {
-    const answered = Promise.withResolvers<void>();
-    const { client } = await showSettings("devices", {
-      otherDevices,
-      before: async (local) => {
-        const send = local.signOutOtherDevices.bind(local);
-        local.signOutOtherDevices = () => answered.promise.then(send);
-      },
-    });
+    const { account, client } = await showSettings("devices", { otherDevices });
+    const answer = account.holdNext("signOutOtherDevices");
     await page.getByRole("button", { name: "Sign out of other devices" }).click();
     const asked = alert("Sign out of the other devices?");
     await expect.element(asked.getByText("This device stays signed in.")).toBeVisible();
     await asked.getByRole("button", { name: "Sign out of other devices" }).click();
     await expect.poll(devicesShown).toEqual([]);
     await expect.element(page.getByText("This device", { exact: true })).toBeVisible();
-    answered.resolve();
+    answer();
     await expect
       .element(page.getByRole("button", { name: "Sign out of other devices" }))
       .not.toBeInTheDocument();
@@ -114,7 +108,7 @@ describe("settings on the phone", () => {
     await page.getByRole("button", { name: "Delete for good" }).click();
     await expect.poll(() => client.session()).toBeNull();
     await expect(
-      client.signIn({ email: "you@example.com", password: localPassword }),
+      client.signIn({ email: "you@example.com", password: sandboxPassword }),
     ).rejects.toThrow();
   });
 
@@ -152,12 +146,8 @@ describe("settings on the phone", () => {
   });
 
   test("ACC-6: the last question stays open while the account is being deleted, and says when it failed", async () => {
-    const answered = Promise.withResolvers<void>();
-    await showAccount({
-      before: async (local) => {
-        local.deleteAccount = () => answered.promise;
-      },
-    });
+    const { account } = await showAccount();
+    const answer = account.holdNext("deleteAccount");
     await page.getByRole("button", { name: "Delete account" }).click();
     await alert("Delete your account?").getByRole("button", { name: "Delete account" }).click();
     const finalStep = page.getByRole("dialog");
@@ -167,7 +157,7 @@ describe("settings on the phone", () => {
     await close.click();
     await expect.element(finalStep).toBeVisible();
 
-    answered.reject(new Error("The network dropped."));
+    answer(new Error("The network dropped."));
     await expect.element(finalStep.getByRole("alert")).toBeVisible();
     await close.click();
     await expect.element(finalStep).not.toBeInTheDocument();
@@ -210,7 +200,7 @@ describe("settings on the phone", () => {
     await next.fill("a brand new password");
     await page.getByRole("button", { name: "Change password" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("That password isn't right.");
-    await current.fill(localPassword);
+    await current.fill(sandboxPassword);
     await next.fill("short");
     await page.getByRole("button", { name: "Change password" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("At least 8 characters.");
@@ -227,11 +217,11 @@ describe("settings on the phone", () => {
   test("an account without a password is asked to create one before two-step sign-in", async () => {
     const google = { subject: "100000000000000000001", email: "local.person@gmail.com" };
     const { account } = await showTwoStep({
-      before: async (local) => {
+      before: async (local, { idToken }) => {
         await local.signOut();
         await local.signInWithIdToken({
           provider: "google",
-          idToken: localIdToken("google", google),
+          idToken: await idToken("google", google),
         });
       },
     });
@@ -245,21 +235,21 @@ describe("settings on the phone", () => {
       .getByRole("button", { name: "Send the link" })
       .click();
     await expect.element(page.getByText(`We sent the link to ${google.email}.`)).toBeVisible();
-    expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
+    expect(await account.lastEmail(google.email, "reset_password")).not.toBeNull();
   });
 
   test("turns two-step sign-in on and off with the password", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
-    const { client, showAgain } = await showTwoStep();
+    const { account, client, showAgain } = await showTwoStep();
     await expect.element(page.getByRole("heading")).toHaveTextContent("Two-step sign-in");
     await expect.element(page.getByText(/^It's off\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
     await page.getByLabelText("Your password").fill("not the password");
     await page.getByRole("button", { name: "Continue" }).click();
     await expect.element(page.getByRole("alert")).toHaveTextContent("That password isn't right.");
-    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByLabelText("Your password").fill(sandboxPassword);
     await page.getByRole("button", { name: "Continue" }).click();
-    await expect.element(page.getByText("Or type this key: LOCALSECRET")).toBeVisible();
+    await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
     await page.getByRole("button", { name: "Open in authenticator app" }).click();
     expect(openURL).toHaveBeenCalledWith(expect.stringMatching(/^otpauth:\/\//));
     await page.getByRole("textbox", { name: "Code" }).fill("000000");
@@ -267,11 +257,11 @@ describe("settings on the phone", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("That code isn't right. Check the app and try again.");
-    await page.getByRole("textbox", { name: "Code" }).fill(localAuthenticatorCode);
+    await page.getByRole("textbox", { name: "Code" }).fill(await account.authenticatorCode());
     await page.getByRole("button", { name: "Turn on" }).click();
     await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     systemBack();
-    await expect.element(page.getByText(/local-backup-1/)).toBeVisible();
+    await expect.element(page.getByText("Save your backup codes")).toBeVisible();
     expect(done()).toEqual([]);
     await page.getByRole("button", { name: "Done" }).click();
     expect(done()).toEqual(["back"]);
@@ -280,7 +270,7 @@ describe("settings on the phone", () => {
     showAgain();
     await expect.element(page.getByText(/^It's on\./)).toBeVisible();
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
-    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByLabelText("Your password").fill(sandboxPassword);
     await page.getByRole("button", { name: "Turn off two-step sign-in" }).click();
     await expect.poll(done).toEqual(["back", "back"]);
     expect((await client.session())?.account.twoFactorEnabled).toBe(false);
@@ -289,7 +279,7 @@ describe("settings on the phone", () => {
   test("leaving two-step sign-in partway leaves it off and starts over next time", async () => {
     const { client, showAgain } = await showTwoStep();
     await page.getByRole("button", { name: "Turn on two-step sign-in" }).click();
-    await page.getByLabelText("Your password").fill(localPassword);
+    await page.getByLabelText("Your password").fill(sandboxPassword);
     await page.getByRole("button", { name: "Continue" }).click();
     await expect.element(page.getByText(/^Or type this key: \S+$/)).toBeVisible();
     showAgain();

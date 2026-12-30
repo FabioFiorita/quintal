@@ -3,6 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src/**/*.spec.ts", "src/server/testing.ts"],
+  "include": ["src/**/*.spec.ts", "src/server/testing.ts", "src/sandbox/open.ts"],
   "exclude": ["src/mobile", "src/web", "src/native-sign-in/mobile*.ts"]
 }

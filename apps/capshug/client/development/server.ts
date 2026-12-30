@@ -6,7 +6,7 @@ import {
 } from "@capshug/contracts";
 import { openSandbox as openWith, type SandboxOverrides } from "@capshug/server/sandbox";
 import type { Locale } from "@quintal/i18n/locales";
-import type { SandboxSettings, SignedInSandbox } from "@quintal/sandbox";
+import type { SandboxSettings, SignedInSandbox } from "@quintal/api/sandbox/host";
 import { sampleReadings, sampleReply } from "./drafts.ts";
 import { addSampleMedicines, writeSampleRhythm } from "./medicines.ts";
 

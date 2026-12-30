@@ -1,4 +1,4 @@
-import { localPassword } from "@quintal/auth/client/local";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { useSession } from "@tastik/client";
 import { Text } from "react-native";
 import { describe, expect, test } from "vitest";
@@ -67,7 +67,7 @@ describe("Tastik welcome back for returning users", () => {
     await expect.element(title("Sign in to your account")).toBeVisible();
 
     await textbox("Email").fill("you@example.com");
-    await textbox("Password").fill(localPassword);
+    await textbox("Password").fill(sandboxPassword);
     await button("Sign in").click();
 
     await expect.element(page.getByText("Opened /import")).toBeVisible();

@@ -1,4 +1,4 @@
-import { sandboxesOnThread } from "@quintal/sandbox/on-thread";
+import { sandboxesOnThread } from "@quintal/api/sandbox/on-thread";
 import { buildDesktop } from "../scripts/build.ts";
 import { testSetup } from "./launch.ts";
 

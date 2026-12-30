@@ -1,4 +1,4 @@
-import { sandboxPath } from "@quintal/sandbox/address";
+import { sandboxPath } from "@quintal/api/sandbox/address";
 
 /** What someone typed as a value: JSON where it is, and text where it isn't, such as an email. */
 function valueOf(typed: string): unknown {

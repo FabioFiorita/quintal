@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { AccountClient, AccountFailureCode } from "../client/account.ts";
-import type { AccountEmailKind, AccountMail } from "../client/adapters/local.ts";
+import type { AccountEmail, AccountEmailKind } from "../server/email.ts";
 
 export interface AccountHarness<Client extends AccountClient> {
   client: Client;
@@ -11,7 +11,7 @@ export interface AccountHarness<Client extends AccountClient> {
 }
 
 export interface AccountMailbox {
-  deliver: (mail: AccountMail) => void;
+  deliver: (mail: AccountEmail) => void;
 }
 
 export type RejectsWith = (
@@ -31,7 +31,7 @@ export function testAccountClient<Client extends AccountClient>(
 ) {
   describe(name, () => {
     async function signedOut() {
-      const inbox: AccountMail[] = [];
+      const inbox: AccountEmail[] = [];
       const harness = await fresh({ deliver: (mail) => inbox.push(mail) });
       await harness.client.signOut();
       const lastMail = (email: string, kind: AccountEmailKind) =>

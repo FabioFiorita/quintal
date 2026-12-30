@@ -1,6 +1,6 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { localIdToken, localPassword } from "../client/adapters/local.ts";
 import { createLocalNativeSignIn } from "../native-sign-in/local.ts";
 import { useAccountTestScreen } from "./testing/screen.tsx";
 
@@ -44,9 +44,12 @@ describe("ways to sign in on the phone", () => {
     const android = createLocalNativeSignIn({ providers: ["google"] });
     await showAccount({
       nativeSignIn: android.nativeSignIn,
-      before: async (local) => {
+      before: async (local, { idToken }) => {
         await local.signOut();
-        await local.signInWithIdToken({ provider: "apple", idToken: localIdToken("apple", apple) });
+        await local.signInWithIdToken({
+          provider: "apple",
+          idToken: await idToken("apple", apple),
+        });
       },
     });
     await expect.element(page.getByText("Apple")).toBeVisible();
@@ -55,14 +58,14 @@ describe("ways to sign in on the phone", () => {
 
   test("says to keep the current sign-in method when the Google account already has its own account", async () => {
     const { client } = await showAccount({
-      before: async (local) => {
+      before: async (local, { idToken }) => {
         await local.signOut();
         await local.signInWithIdToken({
           provider: "google",
-          idToken: localIdToken("google", google),
+          idToken: await idToken("google", google),
         });
         await local.signOut();
-        await local.signIn({ email: "you@example.com", password: localPassword });
+        await local.signIn({ email: "you@example.com", password: sandboxPassword });
       },
     });
     await button("Connect Google").click();
@@ -78,11 +81,11 @@ describe("ways to sign in on the phone", () => {
 
   test("creates a password through the reset email, after saying what happens", async () => {
     const { account } = await showAccount({
-      before: async (local) => {
+      before: async (local, { idToken }) => {
         await local.signOut();
         await local.signInWithIdToken({
           provider: "google",
-          idToken: localIdToken("google", google),
+          idToken: await idToken("google", google),
         });
       },
     });
@@ -97,14 +100,17 @@ describe("ways to sign in on the phone", () => {
       .toBeVisible();
     await asked.getByRole("button", { name: "Send the link" }).click();
     await expect.element(page.getByText(`We sent the link to ${google.email}.`)).toBeVisible();
-    expect(account.lastEmail(google.email, "reset_password")).toBeDefined();
+    expect(await account.lastEmail(google.email, "reset_password")).not.toBeNull();
   });
 
   test("creates a password for a Hide My Email account without printing Apple's address", async () => {
     const { account } = await showAccount({
-      before: async (local) => {
+      before: async (local, { idToken }) => {
         await local.signOut();
-        await local.signInWithIdToken({ provider: "apple", idToken: localIdToken("apple", apple) });
+        await local.signInWithIdToken({
+          provider: "apple",
+          idToken: await idToken("apple", apple),
+        });
       },
     });
     await button("Create a password").click();
@@ -120,6 +126,6 @@ describe("ways to sign in on the phone", () => {
     await expect
       .element(page.getByText("We sent the link to the address you use with Apple."))
       .toBeVisible();
-    expect(account.lastEmail(apple.email, "reset_password")).toBeDefined();
+    expect(await account.lastEmail(apple.email, "reset_password")).not.toBeNull();
   });
 });
