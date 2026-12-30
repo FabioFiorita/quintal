@@ -206,6 +206,15 @@ test("HIS-1: a missed dose shows as missed, and an as-needed dose sits on the da
   ]);
 });
 
+test("STK-1: a dose bigger than what's left stops the stock at 0, whatever other medicines hold", async () => {
+  const token = await signUp();
+  const short = await create(token, { stock: 0.5 });
+  await create(token, { name: "Full", stock: 30 });
+  const taken = await take(token, await openDoses(token));
+  const shortDose = taken.find(({ medicineId }) => medicineId === short.id)!;
+  expect(await server.doseMovements(short.id)).toEqual([{ doseId: shortDose.id, quantity: -0.5 }]);
+});
+
 test("HIS-2: an amount past what's left stops the stock at 0; an uncounted one records 0", async () => {
   const token = await signUp();
   const short = await create(token, { stock: 1 });
