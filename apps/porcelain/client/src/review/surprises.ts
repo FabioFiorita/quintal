@@ -26,5 +26,5 @@ export function citedAt({ from, to, side }: Lines, note?: string) {
   if (from === undefined) return;
   const lines = { startLine: from, endLine: to ?? from, side };
   if (note) return { ...lines, note, tone: "amber" as const };
-  return { ...lines, note: "", tone: "celadon" as const };
+  return { ...lines, note: "", tone: "ink" as const };
 }

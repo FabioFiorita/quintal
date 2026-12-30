@@ -69,7 +69,7 @@ export function CitedFile({
           topicId={topicId}
           citation={{ path, startLine: from, endLine: to ?? from }}
           note=""
-          tone="celadon"
+          tone="ink"
         />
         <OrLinesBar>
           <HomeIndicatorRoom />

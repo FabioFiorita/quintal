@@ -154,7 +154,7 @@ function ProjectChoice() {
     >
       {(open) => (
         <View className="self-start">
-          <Pill icon="sort" label={name} accessibilityLabel={label} onPress={open} />
+          <Pill icon="down" label={name} accessibilityLabel={label} onPress={open} />
         </View>
       )}
     </Menu>
