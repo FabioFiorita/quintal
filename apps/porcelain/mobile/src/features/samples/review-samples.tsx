@@ -6,7 +6,7 @@ import { useLanguage } from "../../language.ts";
 import { FoldRow, Rows, Text } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 import { ReadAt, Reading } from "./reading.tsx";
-import { SampleCard } from "./sample-card.tsx";
+import { SampleCard, SampleFlow } from "./sample-card.tsx";
 
 export function ReviewSamples({
   detail: { topic },
@@ -55,14 +55,16 @@ export function ReviewSamples({
               <Text variant="quiet">{t("samples.change.empty")}</Text>
             </View>
           ) : null}
-          {found.samples.map((sample) => (
-            <SampleCard
-              key={`${sample.part} ${sample.path}`}
-              sample={sample}
-              open={beside ? target.path : undefined}
-              onOpen={(path) => prove(placeOf(sample, path))}
-            />
-          ))}
+          <SampleFlow
+            samples={found.samples}
+            cardOf={(sample) => (
+              <SampleCard
+                sample={sample}
+                open={beside ? target.path : undefined}
+                onOpen={(path) => prove(placeOf(sample, path))}
+              />
+            )}
+          />
           <ReadAt
             look={found}
             moved={isCurrent ? undefined : t("samples.change.moved")}

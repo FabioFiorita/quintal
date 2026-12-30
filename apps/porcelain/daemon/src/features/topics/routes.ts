@@ -3,6 +3,7 @@ import {
   archiveTopicSchema,
   explainerKinds,
   explainerSummarySchema,
+  labelTopicSchema,
   mediaTicketSchema,
   saveExplainerSchema,
   saveTopicSchema,
@@ -16,6 +17,8 @@ import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import { groupInBackground } from "../repository/related.ts";
 import { setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
+import { setLabels } from "./labels.ts";
+import { refreshInBackground } from "./pull-request.ts";
 import { listedTopics, saveTopic, topicDetail } from "./topics.ts";
 
 const list = createRoute({
@@ -62,6 +65,14 @@ const archive = createRoute({
   responses: { ...answer("The topic", topicSchema), ...errors(400, 401, 404) },
 });
 
+const label = createRoute({
+  method: "put",
+  path: "/topics/{topicId}/labels",
+  description: "Replaces the review's labels. One that another review has keeps its spelling.",
+  request: { params: topicParams, body: jsonBody(labelTopicSchema) },
+  responses: { ...answer("The topic", topicSchema), ...errors(400, 401, 404) },
+});
+
 const ticketHours = 12;
 
 const mediaTicket = createRoute({
@@ -79,6 +90,7 @@ export const topicRoutes = daemonRoutes()
     const sent = context.req.valid("json");
     const before = context.env.store.topicWithSlug(sent.projectId, sent.slug);
     const topic = await saveTopic(context.env, sent);
+    refreshInBackground(context.env, topic.id);
     if (before?.draft && !topic.draft) groupInBackground(context.env, topic.id);
     return context.json(topic, 200);
   })
@@ -95,6 +107,11 @@ export const topicRoutes = daemonRoutes()
     const { topicId } = context.req.valid("param");
     const { archived } = context.req.valid("json");
     return context.json(setArchived(context.env, topicId, archived), 200);
+  })
+  .openapi(label, (context) => {
+    const { topicId } = context.req.valid("param");
+    const { labels } = context.req.valid("json");
+    return context.json(setLabels(context.env, topicId, labels), 200);
   })
   .openapi(mediaTicket, (context) => {
     const { topicId } = context.req.valid("param");

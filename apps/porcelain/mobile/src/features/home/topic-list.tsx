@@ -1,13 +1,7 @@
-import {
-  inbox,
-  isArchived,
-  newsMarks,
-  topicMark,
-  topicTitle,
-  useJustArchived,
-} from "@porcelain/client";
+import { inbox, newsMarks, topicMark, topicTitle, useJustArchived } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
+import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
@@ -26,6 +20,7 @@ import { useUnfinished } from "../comments/drafts.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { Unfinished } from "../comments/unfinished.tsx";
 import { useCounts } from "../counts.ts";
+import { usePullRequestLook } from "../pull-request.ts";
 import { waitingIn } from "./order.ts";
 
 export function TopicList({
@@ -119,7 +114,10 @@ function TopicRow({
   onArchive: () => void;
   onOpen: () => void;
 }) {
-  const { title, branch, prNumber } = topic;
+  const { t } = useLanguage();
+  const router = useRouter();
+  const { title, branch, prNumber, labels } = topic;
+  const { tone, says } = usePullRequestLook(topic, topic.merged);
   const mark = topicMark(topic);
   const notes = useNotes(topic);
   const { read } = useCommentSheet();
@@ -134,12 +132,24 @@ function TopicRow({
   const asks = working || failed || (archived && justArchived);
   const reference = prNumber ? `#${prNumber}` : branch;
   return (
-    <SwipeRow actions={[{ label: does, onPress: archive }]}>
+    <SwipeRow
+      actions={[
+        {
+          label: t("labels.title"),
+          onPress: () =>
+            router.navigate({
+              pathname: "/topics/[topicId]/labels",
+              params: { topicId: topic.id },
+            }),
+        },
+        { label: does, onPress: archive },
+      ]}
+    >
       <View className="border-b border-border bg-card">
         <View className={selected ? "bg-selected/10 dark:bg-selected/15" : ""}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={[title, project, ...notes.map(({ text }) => text)]
+            accessibilityLabel={[title, project, says, ...notes.map(({ text }) => text), ...labels]
               .filter(Boolean)
               .join(", ")}
             accessibilityState={{ selected }}
@@ -158,14 +168,21 @@ function TopicRow({
                 ) : null}
                 {reference ? (
                   <View className="shrink">
-                    <Text variant="code" lines={1} cut="middle">
-                      {reference}
-                    </Text>
+                    {tone ? (
+                      <StatusText tone={tone} lines={1}>
+                        {reference}
+                      </StatusText>
+                    ) : (
+                      <Text variant="code" lines={1} cut="middle">
+                        {reference}
+                      </Text>
+                    )}
                   </View>
                 ) : null}
               </View>
               <Text lines={3}>{topicTitle(topic)}</Text>
               <Notes notes={notes} />
+              <Labels labels={labels} />
             </View>
           </Pressable>
           {news.length > 0 || unfinished || asks ? (
@@ -209,6 +226,21 @@ function Notes({ notes }: { notes: readonly Note[] }) {
   );
 }
 
+function Labels({ labels }: { labels: readonly string[] }) {
+  if (labels.length === 0) return null;
+  return (
+    <View className="flex-row flex-wrap gap-1.5 pt-1">
+      {labels.map((label) => (
+        <View key={label} className="max-w-full rounded-md bg-pick px-2 py-0.5">
+          <Text variant="label" lines={1}>
+            {label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function ArchiveAgain({
   topic,
   archiving: { archived, working, failed, icon, does },
@@ -244,15 +276,13 @@ function useNotes(topic: ListedTopic): readonly Note[] {
   const counts = useCounts();
   const doubts = topic.claims.doubt;
   const waiting = waitingIn(topic);
-  const merged = topic.merged && !isArchived(topic) ? [{ text: t("archive.merged") }] : [];
-  if (!topicMark(topic)) return merged;
+  if (!topicMark(topic)) return [];
   if (doubts + waiting === 0) {
-    return [{ text: t("sidebar.allProven"), tone: "celadon" }, ...merged];
+    return [{ text: t("sidebar.allProven"), tone: "celadon" }];
   }
   return [
     ...(doubts > 0 ? [{ text: counts.marks("doubt", doubts), tone: "amber" } as const] : []),
     ...(waiting > 0 ? [{ text: counts.notChecked(waiting) }] : []),
-    ...merged,
   ];
 }
 

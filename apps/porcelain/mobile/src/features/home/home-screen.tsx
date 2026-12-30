@@ -27,7 +27,7 @@ export function HomeScreen() {
       <HeaderActions
         actions={[
           {
-            icon: "settings",
+            icon: "account",
             label: t("view.settings"),
             onPress: () => router.navigate("/settings"),
           },

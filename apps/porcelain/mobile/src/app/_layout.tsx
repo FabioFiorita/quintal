@@ -114,7 +114,14 @@ function Screens({ connected }: { connected: boolean }) {
               name="projects/[projectId]/comment"
               options={{ ...sheet(t("claim.comment")), animation: "default" }}
             />
-            <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
+            <Stack.Screen
+              name="topics/[topicId]/labels"
+              options={{ ...sheet(t("labels.title")), animation: "default" }}
+            />
+            <Stack.Screen
+              name="settings"
+              options={{ ...sheet(t("view.settings")), animation: "default" }}
+            />
           </Stack.Protected>
           <Stack.Protected guard={!connected}>
             <Stack.Screen name="scan" options={{ ...plain, title: t("phone.scan") }} />

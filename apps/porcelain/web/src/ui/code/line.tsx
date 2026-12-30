@@ -127,7 +127,7 @@ const colors: Record<TokenKind, string | undefined> = {
   comment: "text-syntax-comment",
 };
 
-function LineText({
+export function LineText({
   text,
   tokens,
   mark,
@@ -136,7 +136,7 @@ function LineText({
   text: string;
   tokens?: readonly Token[] | undefined;
   mark?: Span | undefined;
-  removed: boolean;
+  removed?: boolean;
 }): ReactNode {
   const parts = tokens ?? [{ text, kind: "plain" as const }];
   if (!mark || mark.from >= mark.to) return parts.map(paint);

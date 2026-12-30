@@ -7,7 +7,7 @@ import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { ChevronRightIcon, GitBranchIcon } from "@/ui/icons.ts";
 import { PullButton } from "./pull-button.tsx";
 
-export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetail }) {
+export function TopicHeader({ detail: { topic, project, merged } }: { detail: TopicDetail }) {
   return (
     <header className="flex h-13 shrink-0 items-center gap-1.5 border-b pr-3 pl-4 undocked:pl-3 wide:gap-2 titlebar-inset:undocked:pl-21">
       <SidebarButton />
@@ -28,7 +28,11 @@ export function TopicHeader({ detail: { topic, project } }: { detail: TopicDetai
             <span className="max-w-64 truncate font-mono text-xs">{topic.branch}</span>
           </span>
         ) : null}
-        <PullRequestLink topic={topic} className="h-7 border border-edge bg-raised px-2" />
+        <PullRequestLink
+          topic={topic}
+          merged={merged}
+          className="h-7 border border-edge bg-raised px-2"
+        />
       </div>
       <span className="flex-1 wide:hidden" />
       <LiveNote />

@@ -629,11 +629,11 @@ test("a review is archived and undone in its row, and opens and comes back from 
   const topics = page.getByRole("navigation", { name: "Reviews" });
   const title = "Remind people the evening before";
   const row = topics.getByRole("link", { name: title });
-  await topics.getByRole("button", { name: `Archive: ${title}` }).focus();
-  await page.keyboard.press("Enter");
-  await topics.getByRole("button", { name: `Undo: ${title}` }).waitFor();
-  await page.keyboard.press("Enter");
-  await topics.getByRole("button", { name: `Archive: ${title}` }).waitFor();
+  await row.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Archive" }).click();
+  const undo = topics.getByRole("button", { name: `Undo: ${title}` });
+  await undo.click();
+  await undo.waitFor({ state: "detached" });
 
   await row.click();
   await page.getByRole("heading", { name: title, level: 1 }).waitFor();
@@ -651,11 +651,39 @@ test("a review is archived and undone in its row, and opens and comes back from 
   await row.waitFor();
 });
 
+test("a label is added to a review with a right-click, and finds it in search", async () => {
+  const { page } = await openPage("/start/review");
+  const topics = page.getByRole("navigation", { name: "Reviews" });
+  const row = topics.getByRole("listitem").filter({ hasText: "A scale bar on every page" });
+  await row.click({ button: "right" });
+  const labels = page.getByRole("menuitem", { name: "Labels" });
+  await labels.click();
+  await page.getByRole("menuitemcheckbox", { name: "routine", checked: false }).click();
+  await row.getByText("routine", { exact: true }).waitFor();
+  await row.click({ button: "right" });
+  await labels.click();
+  await page.getByRole("menuitem", { name: "New label…" }).click();
+  await page.getByRole("textbox", { name: "New label" }).fill("print");
+  await page.keyboard.press("Enter");
+  await row.getByText("print", { exact: true }).waitFor();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.getByRole("combobox").fill("print");
+  await page.getByRole("option", { name: "A scale bar on every page" }).waitFor();
+});
+
+test("the pull request says what GitHub says about it", async () => {
+  const { page } = await openPage("/start/pull");
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Open pull request #24, Checks failing" })
+    .waitFor();
+});
+
 test("a merged review leaves the list only after it is read and somebody opens another", async () => {
   const { page } = await openPage("/start/archive");
   const topics = page.getByRole("navigation", { name: "Reviews" });
   const row = topics.getByRole("link", { name: "Warn before a storm tide" });
-  await topics.getByText("Merged", { exact: true }).waitFor();
+  await topics.getByText("Merged", { exact: true }).waitFor({ state: "attached" });
   await page.getByRole("button", { name: /^warning\.ts/ }).click();
   await proofOf(page).getByText("Move your boat").waitFor();
   await page.keyboard.press("r");
@@ -729,7 +757,7 @@ test("a part that couldn't be read says so and can be tried again", async () => 
   await page.keyboard.press("Enter");
   await page.getByText("No samples came back.").waitFor();
   await page.getByRole("button", { name: "Try again" }).waitFor();
-  await page.getByRole("button", { name: "The pages in every app" }).click();
+  await page.getByRole("button", { name: /^The pages in every app/ }).click();
   await page.getByRole("region", { name: "Page", exact: true }).waitFor();
 });
 

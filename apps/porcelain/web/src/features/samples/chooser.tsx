@@ -1,18 +1,20 @@
-import { useLooking } from "@porcelain/client";
+import { foldersBySize, type ShownAreas, type SizedFolder, useLooking } from "@porcelain/client";
 import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@quintal/ui/shadcn/input-group";
 import { Spinner } from "@quintal/ui/shadcn/spinner";
 import { useForm } from "@tanstack/react-form";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
+import { useCounts, useDates } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChevronRightIcon } from "@/ui/icons.ts";
+import { Meter } from "@/ui/meter.tsx";
 import { Notice } from "@/ui/notice.tsx";
-import { Row } from "@/ui/row.tsx";
+import { Tile, Tiles } from "@/ui/tile.tsx";
 import { type OpenFile, useSamplesPlace } from "./place.ts";
 import { ReadAt } from "./read-at.tsx";
-import { SampleCard } from "./sample-card.tsx";
+import { SampleCard, SampleFlow } from "./sample-card.tsx";
 import { YourComments } from "./your-comments.tsx";
 
 export function Chooser({
@@ -26,7 +28,7 @@ export function Chooser({
 }) {
   const { t } = useLanguage();
   const { projectId, area, openArea } = useSamplesPlace();
-  const { headSha, folders } = found;
+  const { headSha } = found;
   const looking = useLooking(projectId, area, found, openArea);
   const { choose, earlier } = looking;
   return (
@@ -66,9 +68,9 @@ export function Chooser({
               {look ? <Samples look={look} open={open} /> : null}
             </section>
           ) : null}
-          <Areas title={t("samples.next")} areas={look?.areas ?? []} onChoose={choose} />
-          <Areas title={t("samples.earlier")} areas={earlier} onChoose={choose} />
-          {area ? null : <Areas title={t("samples.folders")} areas={folders} onChoose={choose} />}
+          <Next areas={look?.areas ?? []} onChoose={choose} />
+          <Earlier areas={earlier} onChoose={choose} />
+          {area ? null : <Folders areas={foldersBySize(found)} onChoose={choose} />}
         </div>
       </div>
       <YourComments />
@@ -142,50 +144,92 @@ function Samples({
     return <p className="text-pretty text-muted-foreground">{t("samples.empty")}</p>;
   }
   return (
-    <ol className="flex flex-col gap-3">
-      {look.samples.map((sample) => (
-        <li key={`${sample.part} ${sample.path}`}>
-          <SampleCard
-            sample={sample}
-            open={open?.part === sample.part ? open.path : undefined}
-            onOpen={(path) => openFile({ area: look.area, part: sample.part, path })}
-          />
-        </li>
-      ))}
-    </ol>
+    <SampleFlow
+      samples={look.samples}
+      cardOf={(sample) => (
+        <SampleCard
+          sample={sample}
+          open={open?.part === sample.part ? open.path : undefined}
+          onOpen={(path) => openFile({ area: look.area, part: sample.part, path })}
+        />
+      )}
+    />
   );
 }
 
-function Areas({
-  title,
-  areas,
-  onChoose,
-}: {
-  title: string;
-  areas: readonly string[];
-  onChoose: (area: string) => void;
-}): ReactNode {
-  if (areas.length === 0) return null;
+function Part({ title, parts, children }: { title: string; parts: number; children: ReactNode }) {
+  if (parts === 0) return null;
   return (
-    <section aria-label={title}>
-      <h2 className="px-3 pb-1 font-sans text-xs font-medium text-muted-foreground">{title}</h2>
-      <ul>
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="font-sans text-xs font-medium text-muted-foreground">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function Next({ areas, onChoose }: ShownAreas<string>) {
+  const { t } = useLanguage();
+  return (
+    <Part title={t("samples.next")} parts={areas.length}>
+      <ul className="flex flex-wrap gap-2">
         {areas.map((area) => (
           <li key={area}>
-            <Row
-              selected={false}
-              onClick={() => onChoose(area)}
-              className="items-center gap-2 py-2"
-            >
-              <span className="min-w-0 flex-1 text-pretty wrap-anywhere">{area}</span>
-              <ChevronRightIcon
-                aria-hidden="true"
-                className="size-4 shrink-0 text-muted-foreground"
-              />
-            </Row>
+            <Button onClick={() => onChoose(area)}>{area}</Button>
           </li>
         ))}
       </ul>
-    </section>
+    </Part>
+  );
+}
+
+function Earlier({ areas, onChoose }: ShownAreas<ProjectSamples>) {
+  const { t } = useLanguage();
+  const dates = useDates();
+  return (
+    <Part title={t("samples.earlier")} parts={areas.length}>
+      <Tiles>
+        {areas.map(({ area, samples, lookedAt }) => (
+          <Tile key={area} onClick={() => onChoose(area)}>
+            <span className="font-medium text-pretty wrap-anywhere">{area}</span>
+            <span className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+              {samples.map(({ part, path }, index) => (
+                <Fragment key={`${part} ${path}`}>
+                  {index > 0 ? <ChevronRightIcon aria-hidden="true" className="size-3" /> : null}
+                  <span className="rounded-md bg-pick px-1.5 py-0.5">{part}</span>
+                </Fragment>
+              ))}
+            </span>
+            <span className="text-xs text-muted-foreground">{dates.day(lookedAt)}</span>
+          </Tile>
+        ))}
+      </Tiles>
+    </Part>
+  );
+}
+
+function Folders({ areas, onChoose }: ShownAreas<SizedFolder>) {
+  const { t } = useLanguage();
+  const counts = useCounts();
+  return (
+    <Part title={t("samples.folders")} parts={areas.length}>
+      <Tiles>
+        {areas.map(({ path, name, inside, files, largest }) => (
+          <Tile key={path} title={path} onClick={() => onChoose(path)}>
+            <span className="flex flex-col">
+              <span className="truncate font-medium">{name}</span>
+              <span className="truncate text-xs text-muted-foreground">{inside}</span>
+            </span>
+            {files === undefined ? null : (
+              <span className="flex flex-col gap-1.5 text-xs text-muted-foreground tabular-nums">
+                {counts.files(files)}
+                <span aria-hidden="true" className="overflow-hidden rounded-full">
+                  <Meter size value={files} most={largest} label={counts.files(files)} />
+                </span>
+              </span>
+            )}
+          </Tile>
+        ))}
+      </Tiles>
+    </Part>
   );
 }

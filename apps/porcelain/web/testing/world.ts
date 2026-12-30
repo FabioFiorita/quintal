@@ -72,6 +72,9 @@ const evidence = [
   },
 ];
 
+const askPretendGitHub: Replacements["askPullRequest"] = async (_root, url) =>
+  url.includes("paper-maps") ? "failing" : "open";
+
 const people = [
   ["Ana Duarte", "ana@example.com"],
   ["Theo Park", "theo@example.com"],
@@ -163,7 +166,13 @@ export async function startWorld({
   let samplesPath = "";
   const { url, token, answer, stop } = await startDaemon(
     { host: "127.0.0.1", port, dataDir: join(folder, "data") },
-    { ...agents, page: startPage, machine: { name }, ...(tunnels && { tunnels }) },
+    {
+      ...agents,
+      askPullRequest: askPretendGitHub,
+      page: startPage,
+      machine: { name },
+      ...(tunnels && { tunnels }),
+    },
   );
 
   async function startPage(request: Request) {
@@ -262,7 +271,7 @@ export async function startWorld({
   const harborId = await project("Harbor Tickets", harbor.root);
 
   const reminders = harbor.worktree("evening-reminders", reminderCommits);
-  await topic("reminders", {
+  const reminder = await topic("reminders", {
     projectId: harborId,
     title: "Remind people the evening before",
     draft: true,
@@ -439,5 +448,8 @@ export async function startWorld({
   await group(seat);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
+  for (const path of [search, reminder]) {
+    await call("PUT", `${path}/labels`, { labels: ["routine"] });
+  }
   return { url, token, stop, firstReview };
 }

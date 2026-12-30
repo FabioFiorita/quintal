@@ -8,6 +8,7 @@ const sampleSchema = z.object({
   path: repoFileSchema,
   startLine: z.int().min(1),
   endLine: z.int().min(1),
+  opening: z.string().default("").describe("Its first lines, to show before the file is open."),
   alike: z
     .array(
       z.object({
@@ -40,6 +41,7 @@ export const projectSamplesSchema = changeSamplesSchema.extend({
 export const samplesOfProjectSchema = z.object({
   headSha: commitShaSchema.describe("Where the main checkout is now."),
   folders: z.array(repoFileSchema).describe("Where most of the code is, the largest first."),
+  sizes: z.record(z.string(), z.int()).default({}).describe("How many code files each folder has."),
   looks: z.array(projectSamplesSchema).describe("The newest first."),
   reading: z.array(areaSchema).describe("The parts that an agent is reading now."),
 });

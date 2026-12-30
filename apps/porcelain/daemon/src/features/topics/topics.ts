@@ -15,6 +15,7 @@ import { findWorkspace, resolveRef, standingOf } from "../../git/workspace.ts";
 import { commentNews, standingComments } from "../comments/comments.ts";
 import { wasMerged } from "./archive.ts";
 import { backToList, lastKnownHead } from "./head.ts";
+import { forgetOtherAnswer } from "./pull-request.ts";
 import { knownRange, reopened } from "./range.ts";
 
 const withApproval = (topic: Topic, comments: readonly Comment[]): Topic =>
@@ -43,11 +44,12 @@ export function listedTopics(context: DaemonContext): ListedTopic[] {
 
 export async function saveTopic(
   context: DaemonContext,
-  { projectId, slug, worktreePath, branch, ...changes }: SaveTopic,
+  { projectId, slug, worktreePath, branch, ...given }: SaveTopic,
 ): Promise<Topic> {
   const { store, heads, now } = context;
   const project = store.project(projectId);
   const known = store.topicWithSlug(projectId, slug);
+  const changes = forgetOtherAnswer(given, known);
   if (!known && changes.title === undefined) {
     throw new DaemonError("invalid_input", "A new topic needs a title.");
   }
@@ -84,6 +86,8 @@ export async function saveTopic(
         prNumber: null,
         prUrl: null,
         prTitle: null,
+        prState: null,
+        labels: [],
         status: "open",
         agentTarget: { kind: "copy" },
         ...backToList,

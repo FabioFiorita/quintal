@@ -36,6 +36,7 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       counted(`approve.with.${kind}`)(number),
     needYou: counted("count.needYou"),
     alike: counted("samples.alike"),
+    differ: counted("samples.differ"),
     sampleComments: counted("samples.comments"),
     files: counted("count.files"),
     codeFiles: counted("count.codeFiles"),

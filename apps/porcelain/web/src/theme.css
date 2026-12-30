@@ -38,6 +38,7 @@
   --color-removed: var(--removed);
   --color-removed-soft: var(--removed-soft);
   --color-removed-mark: var(--removed-mark);
+  --color-merged: var(--merged);
   --color-syntax-keyword: var(--syntax-keyword);
   --color-syntax-string: var(--syntax-string);
   --color-syntax-function: var(--syntax-function);
@@ -114,6 +115,7 @@
   --removed: #c10007;
   --removed-soft: #fef2f2;
   --removed-mark: #ffc9c9;
+  --merged: #7934bb;
   --syntax-keyword: #7934bb;
   --syntax-string: #00694f;
   --syntax-function: #2057c4;
@@ -168,6 +170,7 @@
   --removed: #f98e8b;
   --removed-soft: #341818;
   --removed-mark: #6c2a27;
+  --merged: #c08cf8;
   --syntax-keyword: #cfabf6;
   --syntax-string: #89dbbe;
   --syntax-function: #97c1f7;

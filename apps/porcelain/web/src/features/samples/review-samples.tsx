@@ -13,7 +13,7 @@ import { Button } from "@/ui/button.tsx";
 import { ChevronRightIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 import { ReadAt } from "./read-at.tsx";
-import { SampleCard } from "./sample-card.tsx";
+import { SampleCard, SampleFlow } from "./sample-card.tsx";
 
 const foldKey = "samples";
 
@@ -51,14 +51,16 @@ export function ReviewSamples({
             {found.samples.length === 0 ? (
               <p className="px-3 text-muted-foreground">{t("samples.change.empty")}</p>
             ) : null}
-            {found.samples.map((sample) => (
-              <SampleCard
-                key={`${sample.part} ${sample.path}`}
-                sample={sample}
-                open={place.path}
-                onOpen={(path) => show(placeOf(sample, path))}
-              />
-            ))}
+            <SampleFlow
+              samples={found.samples}
+              cardOf={(sample) => (
+                <SampleCard
+                  sample={sample}
+                  open={place.path}
+                  onOpen={(path) => show(placeOf(sample, path))}
+                />
+              )}
+            />
             <ReadAt
               look={found}
               moved={isCurrent ? undefined : t("samples.change.moved")}

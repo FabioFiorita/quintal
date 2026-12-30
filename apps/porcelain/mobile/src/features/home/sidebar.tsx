@@ -35,7 +35,7 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
             )}
           </View>
           <IconButton
-            icon="settings"
+            icon="account"
             label={t("view.settings")}
             onPress={() => {
               onOpened();

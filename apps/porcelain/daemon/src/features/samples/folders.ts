@@ -25,5 +25,5 @@ export function mainFolders(code: readonly string[]) {
     .filter(([folder]) => folder !== "")
     .sort(([, a], [, b]) => b.length - a.length)
     .slice(0, mostFolders)
-    .map(([folder]) => folder.slice(0, -1));
+    .map(([folder, held]) => ({ path: folder.slice(0, -1), files: held.length }));
 }

@@ -20,12 +20,13 @@ import { followCommits } from "./features/repository/related.ts";
 import { keepArchiving } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/topics/head-watcher.ts";
 import { lastKnownHead } from "./features/topics/head.ts";
+import { askGitHub, followPullRequests } from "./features/topics/pull-request.ts";
 import { webPage } from "./features/web/web-page.ts";
 import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
 export interface Replacements extends Partial<
-  Pick<DaemonContext, "askChecker" | "deliver" | "machine">
+  Pick<DaemonContext, "askChecker" | "askPullRequest" | "deliver" | "machine">
 > {
   page?: (request: Request) => Promise<Response | undefined>;
   tunnels?: Tunnels;
@@ -58,6 +59,7 @@ export async function startDaemon(
     events,
     heads,
     askChecker: askInstalledChecker,
+    askPullRequest: askGitHub,
     deliver: deliverToAgent,
     command: cliCommand(dataDir),
     token,
@@ -81,10 +83,12 @@ export async function startDaemon(
   }
 
   const stopArchiving = keepArchiving(context);
+  const stopAskingGitHub = followPullRequests(context);
   await account.resume();
 
   function stop() {
     stopArchiving();
+    stopAskingGitHub();
     account.close();
     heads.close();
     server.close(() => store.close());

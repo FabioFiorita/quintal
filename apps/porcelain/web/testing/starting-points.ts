@@ -160,7 +160,7 @@ export const startingPoints = {
   archive: {
     group: review,
     label: "Merged and archived",
-    look: "A merged review that is half read stays in the list and says Merged. Read its last file and open another review, and it goes to Archived by itself. The one already there opens as it was left.",
+    look: "A merged review that is half read stays in the list with a purple number. Read its last file and open another review, and it goes to Archived by itself. The one already there opens as it was left.",
     open: async ({ at }) => at("storm", "review"),
   },
   pull: {
@@ -178,13 +178,13 @@ export const startingPoints = {
   samples: {
     group: "Code samples",
     label: "Samples of one part",
-    look: "Two kinds of parts from three apps. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
+    look: "Two kinds of parts from three apps, as cards in the order they work. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
     open: async ({ samples }) => samples("?area=The+pages+in+every+app"),
   },
   samples_start: {
     group: "Code samples",
     label: "Choosing what to see",
-    look: "A question, what was seen before and the largest folders. A part that nobody read yet fails here, with Try again.",
+    look: "A question, and cards for what was seen before and the largest folders, each with how much code it has. A part that nobody read yet fails here, with Try again.",
     open: async ({ samples }) => samples(""),
   },
   pairing: {

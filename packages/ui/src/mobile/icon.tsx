@@ -19,6 +19,9 @@ import {
   File,
   Flame,
   GitBranch,
+  GitMerge,
+  GitPullRequest,
+  GitPullRequestClosed,
   GripVertical,
   Image,
   ListFilter,
@@ -86,6 +89,9 @@ const icons = {
   checked: withUniwind(CircleCheck),
   comment: withUniwind(MessageSquare),
   edit: withUniwind(Pencil),
+  closedPullRequest: withUniwind(GitPullRequestClosed),
+  mergedPullRequest: withUniwind(GitMerge),
+  pullRequest: withUniwind(GitPullRequest),
   filter: withUniwind(ListFilter),
   pause: withUniwind(Pause),
   play: withUniwind(Play),
@@ -106,6 +112,9 @@ const tones = {
   onAction: "accent-primary-foreground",
   amber: "accent-amber-ink",
   celadon: "accent-celadon-ink",
+  added: "accent-added",
+  removed: "accent-removed",
+  merged: "accent-merged",
 } as const;
 
 export type IconTone = keyof typeof tones;

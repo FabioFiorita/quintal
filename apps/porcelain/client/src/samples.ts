@@ -1,18 +1,21 @@
-import type {
-  ChangedFile,
-  ChangeSamples,
-  Looked,
-  ProjectSamples,
-  Sample,
-  SampleComment,
-  SamplesOfProject,
-  Topic,
+import {
+  folderOf,
+  nameOf,
+  type ChangedFile,
+  type ChangeSamples,
+  type Looked,
+  type ProjectSamples,
+  type Sample,
+  type SampleComment,
+  type SamplesOfProject,
+  type Topic,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { type MutationState, useMutationState } from "@tanstack/react-query";
 import { useState } from "react";
 import { looking, lookingAtChange, useLookAt, useLookAtChange } from "./changes.ts";
 import { useChangeSamples } from "./queries.ts";
+import { useTokens } from "./review/use-tokens.ts";
 
 function lookingNow(
   look: ChangeSamples | null | undefined,
@@ -49,7 +52,7 @@ export function useLooking(
       openArea(wanted);
       if (!looks.some((one) => one.area === wanted)) mutate(wanted);
     },
-    earlier: looks.filter((one) => one !== look).map((one) => one.area),
+    earlier: looks.filter((one) => one !== look),
     ...lookingNow(
       look,
       last,
@@ -94,8 +97,29 @@ export function useFilesLike(topicId: string, path: string) {
   return sample ? filesLike(sample, path) : [];
 }
 
+export function foldersBySize({ folders, sizes }: SamplesOfProject) {
+  const largest = Math.max(1, ...Object.values(sizes));
+  return folders.map((path) => {
+    const named = path.replace(/\/src$/, "");
+    return {
+      path,
+      name: nameOf(named),
+      inside: named.includes("/") ? folderOf(named) : undefined,
+      files: sizes[path],
+      largest,
+    };
+  });
+}
+
 export const sampleShowing = ({ samples }: ProjectSamples, part: string | undefined) =>
   part === undefined ? samples[0] : samples.find((sample) => sample.part === part);
+
+export type SizedFolder = ReturnType<typeof foldersBySize>[number];
+
+export interface ShownAreas<Area> {
+  readonly areas: readonly Area[];
+  readonly onChoose: (area: string) => void;
+}
 
 export interface ShownSample {
   readonly sample: Sample;
@@ -103,10 +127,13 @@ export interface ShownSample {
   readonly onOpen: (path: string) => void;
 }
 
-export function useFilesAlike({ sample: { alike }, open }: Omit<ShownSample, "onOpen">) {
+export function useSampleCard({ sample, open }: Omit<ShownSample, "onOpen">) {
+  const { alike, path, opening } = sample;
+  const tokens = useTokens(path, opening);
   const [unfolded, unfold] = useState(() => alike.some((other) => other.path === open));
   const others = [...alike].sort((a, b) => Number(b.differs !== null) - Number(a.differs !== null));
-  return { others, unfolded, unfold };
+  const differ = others.filter(({ differs }) => differs !== null).length;
+  return { ...sample, tokens, others, differ, unfolded, unfold };
 }
 
 export const filesLike = ({ path, alike }: Sample, open: string) =>

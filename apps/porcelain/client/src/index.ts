@@ -5,11 +5,14 @@ export {
   filesLike,
   linesAt,
   requestFor,
+  foldersBySize,
   sampleShowing,
+  type ShownAreas,
+  type SizedFolder,
   type ShownSample,
   useLooking,
   useSamplesInReview,
-  useFilesAlike,
+  useSampleCard,
   useFilesLike,
   forEvery,
 } from "./samples.ts";
@@ -56,8 +59,11 @@ export { topicTitle } from "./review/titles.ts";
 export {
   inbox,
   isArchived,
+  labelsIn,
   newsMarks,
   nextToReview,
+  pullRequestState,
+  toggled,
   topicMark,
   waitsForReview,
 } from "./review/waiting.ts";

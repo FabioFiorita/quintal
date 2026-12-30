@@ -39,7 +39,7 @@ export const startingPoints = {
   archive: {
     group: home,
     label: "Merged and archived",
-    look: "Warn before a storm tide is merged and half read, so it stays and says Merged. Swipe a review to archive it, and undo it on its row. Archived opens the one already there.",
+    look: "Warn before a storm tide is merged and half read, so it stays and its number is purple. Swipe a review to label or archive it, and undo it on its row. Archived opens the one already there.",
     open: async () => "/",
   },
   topic_review: {
@@ -182,13 +182,13 @@ export const startingPoints = {
   samples: {
     group: samples,
     label: "Samples of one part",
-    look: "Two kinds of parts with one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
+    look: "Two kinds of parts as cards in the order they work, with the first lines of one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
     open: async ({ samples: open }) => open("The pages in every app"),
   },
   samples_start: {
     group: samples,
     label: "Before any sample",
-    look: "The question first, then the part seen before and the largest folders. Any other words find no agent here, so they show what a failed reading says.",
+    look: "The question first, then cards for the part seen before and for the largest folders, each with how much code it has. Any other words find no agent here, so they show what a failed reading says.",
     open: async ({ samples: open }) => open(),
   },
   pairing: {

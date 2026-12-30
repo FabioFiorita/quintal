@@ -21,7 +21,8 @@ the person's own agent.
 - **We draw code and diffs ourselves**, in [web/src/ui](web/src/ui). shadcn's Code Block can't open a comment under a
   line, mark words or split the view, and another viewer would bring its own styles.
 - **Only Git's word counts** for what changed, moved or was merged, whatever an agent answers. Git can't show a rebase
-  merge, so that review stays complete only while nobody adds commits to its branch.
+  merge, so that review stays complete only while nobody adds commits to its branch. GitHub's answer, which the daemon
+  asks of the person's own `gh`, only colours the pull request's number.
 - **[Code samples](daemon/src/features/samples/samples.ts) aren't a file explorer.** They show the main checkout's last
   commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
   because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
