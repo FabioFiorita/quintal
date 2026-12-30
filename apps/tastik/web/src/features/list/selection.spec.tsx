@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed, TastikSandbox } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -15,9 +15,9 @@ describe("acting on several items", () => {
 
   async function openList(
     lists: ListSeed[],
-    prepare?: (client: ReturnType<typeof open>, listId: string) => Promise<unknown>,
+    prepare?: (client: TastikSandbox, listId: string) => Promise<unknown>,
   ) {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     await prepare?.(client, listId);

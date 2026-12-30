@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed } from "@tastik/client/sandbox";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -15,7 +15,7 @@ describe("the item editor", () => {
   const save = () => dialog().getByRole("button", { name: "Save" }).click();
 
   async function openList(lists: ListSeed[]) {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });

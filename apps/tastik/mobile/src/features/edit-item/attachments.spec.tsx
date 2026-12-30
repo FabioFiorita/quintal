@@ -130,7 +130,7 @@ describe("files on an item on the phone", () => {
       name: "old.png",
       file: png(),
     });
-    client.lapse();
+    await client.lapse();
     await page.getByRole("button", { name: "Delete old.png" }).click();
     await page
       .getByRole("alertdialog", { name: "Delete old.png?" })

@@ -21,7 +21,7 @@ describe("ways to sign in", () => {
 
   test("shows how the account signs in and opens Google to add it", async () => {
     const asked: SocialSignInLink[] = [];
-    open(security, {
+    await open(security, {
       before: (client) => {
         const link = client.addSignInMethodLink.bind(client);
         client.addSignInMethodLink = async (input) => {
@@ -42,7 +42,7 @@ describe("ways to sign in", () => {
     expect(document.documentElement.scrollWidth).toBe(320);
     await button("Connect Google").click();
     await expect.poll(() => state.left).toHaveLength(1);
-    expect(new URL(state.left[0] ?? "").pathname).toBe("/local-sign-in/google");
+    expect(new URL(state.left[0] ?? "").hostname).toBe("accounts.google.com");
     expect(asked).toEqual([
       {
         provider: "google",
@@ -53,7 +53,7 @@ describe("ways to sign in", () => {
   });
 
   test("adds a password through the reset email, after saying what happens", async () => {
-    const client = open(security, { before: signsInWith(["google"]) });
+    const client = await open(security, { before: signsInWith(["google"]) });
     await waysButton("Create a password").click();
     const asked = page.getByRole("alertdialog", { name: "Create a password?" });
     await expect
@@ -75,7 +75,7 @@ describe("ways to sign in", () => {
   ] as const)(
     "the Mac app %s browser sign-in shows the ways the account has and offers only a password",
     async (_with, signInInBrowser) => {
-      open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
+      await open(security, { desktop: true, signInInBrowser, before: signsInWith(["google"]) });
       const ways = page.getByRole("region", { name: "Ways to sign in" });
       await expect.element(ways.getByText("Google")).toBeVisible();
       await expect.element(waysButton("Create a password")).toBeVisible();
@@ -84,7 +84,7 @@ describe("ways to sign in", () => {
   );
 
   test("changes the password after checking the current one", async () => {
-    const client = open(security);
+    const client = await open(security);
     await button("Change password").click();
     const form = page.getByRole("form", { name: "Change password" });
     await form.getByLabelText("Current password").fill("not the password");
@@ -100,7 +100,7 @@ describe("ways to sign in", () => {
     expect(form.getByText(/8 characters/).elements()).toHaveLength(1);
     await form.getByLabelText("New password").fill("a brand new password");
     await form.getByRole("button", { name: "Change password" }).click();
-    await expect.element(button("Change password")).toBeVisible();
+    await expect.element(form).not.toBeInTheDocument();
     expect(document.documentElement.scrollWidth).toBe(320);
     await client.signOut();
     expect(

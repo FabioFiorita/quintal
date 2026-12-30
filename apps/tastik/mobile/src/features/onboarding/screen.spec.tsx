@@ -264,7 +264,7 @@ describe("onboarding on the phone", () => {
     await button(words.confirmed).click();
     await expect.element(page.getByText(words.notYet)).toBeVisible();
 
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     await button(words.confirmed).click();
     const yearly = button("$14.99 a year, first week free");
     await expect.element(yearly).toBeVisible();
@@ -433,7 +433,7 @@ describe("onboarding on the phone", () => {
       way: "restoring after subscribing elsewhere, while the lists reload",
       before: "subscription_checked" as const,
       subscribe: async (screen: Shown) => {
-        screen.client.subscribe();
+        await screen.client.subscribe();
         const release = screen.client.holdNext("listLists");
         await button("Restore purchases").click();
         await expect.element(page.getByText("Opened /")).toBeVisible();

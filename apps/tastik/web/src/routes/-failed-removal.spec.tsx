@@ -6,7 +6,7 @@ describe("a list that can't be deleted", () => {
   const { open } = useTestApp(390);
 
   test("leaves at once, then comes back and says why", async () => {
-    const client = open("/", {
+    const client = await open("/", {
       lists: [{ name: "Old list", kind: "simple" }],
     });
     const answer = Promise.withResolvers<void>();

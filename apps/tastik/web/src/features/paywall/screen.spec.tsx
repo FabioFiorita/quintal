@@ -16,7 +16,7 @@ describe("the paywall", () => {
   const yearly = () => plan("a year");
 
   test("a new account sees the paywall in the page, and opens the lists after buying", async () => {
-    open("/", { subscribed: false });
+    const client = await open("/", { subscribed: false });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect.element(page.getByText("$14.99 a year, first week free")).toBeVisible();
     await expect.element(page.getByText("$2.99 a month")).toBeVisible();
@@ -25,7 +25,8 @@ describe("the paywall", () => {
     await yearly().click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     await expect.element(page.getByText("No lists yet")).toBeVisible();
-    expect(state.purchases.read()).toEqual([{ user: "local-1", planId: "$rc_annual" }]);
+    const user = (await client.session())?.account.id;
+    expect(state.purchases.read()).toEqual([{ user, planId: "$rc_annual" }]);
     expect(state.analytics.read()).toEqual([
       { event: "screen_viewed", properties: { screen: "paywall", locale: "en" } },
       { event: "purchase_started", properties: { period: "yearly" } },
@@ -35,12 +36,12 @@ describe("the paywall", () => {
   });
 
   test("when the subscription can't be checked, the lists open instead of the paywall", async () => {
-    open("/", { before: (client) => client.failNext("subscription", checkFailed()) });
+    await open("/", { before: (client) => client.failNext("subscription", checkFailed()) });
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
   test("without a subscription, lists read but a change opens the paywall", async () => {
-    open("/", {
+    await open("/", {
       subscribed: false,
       lists: [{ name: "Packing", kind: "simple", items: [{ name: "Socks" }] }],
     });
@@ -67,7 +68,7 @@ describe("the paywall", () => {
   });
 
   test("says when a purchase doesn't go through, and buys on the next try", async () => {
-    open("/", { subscribed: false });
+    await open("/", { subscribed: false });
     state.purchases.failNextPurchase();
     await yearly().click();
     await expect
@@ -84,7 +85,7 @@ describe("the paywall", () => {
   });
 
   test("says when the paywall doesn't load, and loads it again", async () => {
-    open("/", { subscribed: false });
+    await open("/", { subscribed: false });
     state.purchases.failNextPaywall();
     await expect.element(page.getByText("The plans didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
@@ -93,7 +94,7 @@ describe("the paywall", () => {
   });
 
   test("checks again for a subscription bought elsewhere", async () => {
-    const client = open("/", { subscribed: false });
+    const client = await open("/", { subscribed: false });
     const checkAgain = page.getByRole("button", { name: "I already subscribed" });
     await checkAgain.click();
     await expect
@@ -106,7 +107,7 @@ describe("the paywall", () => {
     await expect
       .element(page.getByRole("alert"))
       .toHaveTextContent("Tastik couldn't check your subscription just now. Try again.");
-    client.subscribe();
+    await client.subscribe();
     await checkAgain.click();
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(
@@ -119,7 +120,7 @@ describe("the paywall", () => {
 
   test("on the desktop, subscribes in the browser and opens the lists after checking again", async () => {
     const checkout = "https://dev.tastik.fabiofiorita.com/app/subscribe";
-    const client = open("/", { subscribed: false, checkout });
+    const client = await open("/", { subscribed: false, checkout });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect.element(page.getByText("a year")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Subscribe", exact: true }).click();
@@ -132,7 +133,7 @@ describe("the paywall", () => {
       expect.objectContaining({ event: "purchase_completed" }),
     );
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-    client.subscribe();
+    await client.subscribe();
     await page.getByRole("button", { name: "I already subscribed" }).click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });

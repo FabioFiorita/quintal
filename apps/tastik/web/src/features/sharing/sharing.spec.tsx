@@ -1,9 +1,9 @@
 import { isDone } from "@tastik/contracts";
 import { listQueryOptions, listsQueryOptions } from "@tastik/client";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { anotherPerson, openTastikSandbox, type TastikSandbox } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { thisPage, useTestApp } from "../../testing.tsx";
 
 describe("sharing a list on a phone", () => {
   const { state, open } = useTestApp(320);
@@ -13,22 +13,25 @@ describe("sharing a list on a phone", () => {
     page.getByRole("alertdialog").getByRole("button", { name, exact: true }).click();
 
   async function sharedByAna() {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
     const invitation = await ana.invite(list.id, { email: "bea@example.com" });
-    return { world, ana, list, invitation };
+    return { ana, list, invitation };
   }
 
-  async function openAsBea(world: ReturnType<typeof createLocalTastikWorld>) {
-    open("/", { world, account: "bea@example.com", name: "Bea" });
+  async function openAsBea(ana: TastikSandbox) {
+    await open("/", { world: ana, account: "bea@example.com", name: "Bea" });
     await expect.element(page.getByRole("heading", { name: "Invitations" })).toBeVisible();
   }
 
   test("the invited person accepts, and the list opens with the owner's items", async () => {
-    const { world, ana, list } = await sharedByAna();
-    await openAsBea(world);
+    const { ana, list } = await sharedByAna();
+    await openAsBea(ana);
     await expect.element(page.getByText("From Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Accept Groceries" }).click();
 
@@ -63,9 +66,9 @@ describe("sharing a list on a phone", () => {
   });
 
   test("an invited person with no subscription and no lists of their own opens Lists, accepts and adds items for free", async () => {
-    const { world, ana, list } = await sharedByAna();
-    open("/", {
-      world,
+    const { ana, list } = await sharedByAna();
+    await open("/", {
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       subscribed: false,
@@ -85,9 +88,9 @@ describe("sharing a list on a phone", () => {
   });
 
   test("Shared with me and Shared by me show the right lists", async () => {
-    const { world } = await sharedByAna();
-    const client = open("/", {
-      world,
+    const { ana } = await sharedByAna();
+    const client = await open("/", {
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       lists: [
@@ -114,10 +117,10 @@ describe("sharing a list on a phone", () => {
   });
 
   test("a lapsed owner's invitation stays pending", async () => {
-    const { world, ana } = await sharedByAna();
-    ana.lapse();
-    const bea = open("/", {
-      world,
+    const { ana } = await sharedByAna();
+    await ana.lapse();
+    const bea = await open("/", {
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       locale: "en",
@@ -131,8 +134,8 @@ describe("sharing a list on a phone", () => {
   });
 
   test("declining an invitation removes it without adding the list", async () => {
-    const { world } = await sharedByAna();
-    await openAsBea(world);
+    const { ana } = await sharedByAna();
+    await openAsBea(ana);
     await page.getByRole("button", { name: "Decline Groceries" }).click();
     await expect
       .element(page.getByRole("heading", { name: "Invitations" }))
@@ -141,8 +144,8 @@ describe("sharing a list on a phone", () => {
   });
 
   test("an editor leaves a list from its menu after asking, and the owner keeps it", async () => {
-    const { world, ana, list } = await sharedByAna();
-    await openAsBea(world);
+    const { ana, list } = await sharedByAna();
+    await openAsBea(ana);
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await expect.element(page.getByText("Lemons")).toBeVisible();
     await state.router.router.navigate({ to: "/" });
@@ -157,10 +160,7 @@ describe("sharing a list on a phone", () => {
   });
 
   test("the owner gives their name once, invites, sees the invitation, and cancels it", async () => {
-    const world = createLocalTastikWorld();
-    createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
-    const client = open("/", {
-      world,
+    const client = await open("/", {
       account: "ana@example.com",
       lists: [{ name: "Groceries", kind: "simple" }],
     });
@@ -210,11 +210,11 @@ describe("sharing a list on a phone", () => {
   });
 
   test("the owner removes an editor after asking, then stops sharing", async () => {
-    const { world, invitation } = await sharedByAna();
-    const bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+    const { ana, invitation } = await sharedByAna();
+    const bea = await anotherPerson(ana, { account: "bea@example.com", name: "Bea" });
     await bea.acceptInvitation(invitation.id);
-    const cy = createLocalTastikClient({ world, account: "cy@example.com", name: "Cy" });
-    const client = open("/", { world, account: "dee@example.com", name: "Dee" });
+    const cy = await anotherPerson(ana, { account: "cy@example.com", name: "Cy" });
+    const client = await open("/", { world: ana, account: "dee@example.com", name: "Dee" });
     const own = await client.createList({ id: client.newId(), name: "Camping", kind: "simple" });
     await client.invite(own.id, { email: "cy@example.com" });
     await cy.acceptInvitation((await cy.receivedInvitations())[0]!.id);
@@ -237,10 +237,10 @@ describe("sharing a list on a phone", () => {
   });
 
   test("a removed guest opens Tastik on their lists and new invitations, not on the list they lost", async () => {
-    const { world, ana, list, invitation } = await sharedByAna();
+    const { ana, list, invitation } = await sharedByAna();
     let release = () => {};
-    const bea = open("/", {
-      world,
+    const bea = await open("/", {
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       before: (client) => (release = client.holdNext("preferences")),
@@ -263,10 +263,10 @@ describe("sharing a list on a phone", () => {
   });
 
   test("a lapsed subscriber reads their own and shared lists, and sees new invitations, without the paywall or an error", async () => {
-    const { world, ana, invitation } = await sharedByAna();
+    const { ana, invitation } = await sharedByAna();
     let releaseSubscription = () => {};
-    const bea = open("/", {
-      world,
+    const bea = await open("/", {
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       before: (client) => {
@@ -278,7 +278,7 @@ describe("sharing a list on a phone", () => {
     await bea.invite(camping.id, { email: "cy@example.com" });
     const party = await ana.createList({ id: ana.newId(), name: "Party", kind: "simple" });
     await ana.invite(party.id, { email: "bea@example.com" });
-    bea.lapse();
+    await bea.lapse();
     releaseSubscription();
 
     const heading = page.getByRole("heading", { level: 1 });
@@ -314,10 +314,15 @@ describe("sharing a list on a phone", () => {
   });
 
   test("an editor's change to a list whose owner lapsed says the list is read-only, without the paywall", async () => {
-    const { world, ana, list, invitation } = await sharedByAna();
-    const bea = open("/", { world, account: "bea@example.com", name: "Bea", locale: "en" });
+    const { ana, list, invitation } = await sharedByAna();
+    const bea = await open("/", {
+      world: ana,
+      account: "bea@example.com",
+      name: "Bea",
+      locale: "en",
+    });
     await bea.acceptInvitation(invitation.id);
-    ana.lapse();
+    await ana.lapse();
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
     await expect.element(page.getByText("Lemons")).toBeVisible();
 
@@ -341,14 +346,13 @@ describe("sharing a list on a phone", () => {
   });
 
   test("the owner's own change to a shared list after their subscription lapsed opens the paywall", async () => {
-    const world = createLocalTastikWorld();
-    const ana = open("/", { world, account: "ana@example.com", name: "Ana" });
+    const ana = await open("/", { account: "ana@example.com", name: "Ana" });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
     const invitation = await ana.invite(list.id, { email: "bea@example.com" });
-    const bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+    const bea = await anotherPerson(ana, { account: "bea@example.com", name: "Bea" });
     await bea.acceptInvitation(invitation.id);
-    ana.lapse();
+    await ana.lapse();
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId: list.id } });
     await expect.element(page.getByText("Lemons")).toBeVisible();
     await page.getByRole("checkbox", { name: "Lemons" }).click();

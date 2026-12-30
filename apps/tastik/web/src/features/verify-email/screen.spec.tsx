@@ -1,4 +1,3 @@
-import { localIdToken } from "@quintal/auth/client/local";
 import { sessionQueryOptions } from "@tastik/client";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -32,12 +31,12 @@ describe("confirming a new account's email", () => {
       signedOut: true,
       subscribed,
       before: (client) =>
-        void client.signUp({ email: "ana@example.com", password: "correct horse battery" }),
+        client.signUp({ email: "ana@example.com", password: "correct horse battery" }),
     });
   }
 
   test("an account whose browser never reached the first run's account step confirms on its own page, with no step bar, then goes on to the paywall", async () => {
-    const client = signedUpElsewhere("/");
+    const client = await signedUpElsewhere("/");
     await expect.element(heading()).toHaveTextContent("Check your email");
     expect(state.router.router.state.location.pathname).toBe("/verify-email");
     expect(page.getByRole("progressbar").elements()).toEqual([]);
@@ -46,13 +45,17 @@ describe("confirming a new account's email", () => {
     await state.router.router.navigate({ to: "/welcome" });
     await expect.element(heading()).toHaveTextContent("Check your email");
     expect(state.router.router.state.location.pathname).toBe("/verify-email");
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     await confirmed().click();
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
   test("keeps the paywall, the account and the lists closed until the email is confirmed, inside the first run", async () => {
-    const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
+    const client = await open("/", {
+      signedOut: true,
+      subscribed: false,
+      onboardingLeftAt: atAccount,
+    });
     await createAccount();
     for (const to of ["/account", "/subscribe", "/welcome", "/verify-email", "/"] as const) {
       await state.router.router.navigate({ to });
@@ -64,16 +67,16 @@ describe("confirming a new account's email", () => {
       .element(page.getByRole("status"))
       .toHaveTextContent("Not confirmed yet. Check your spam folder or resend the link.");
     await expect.element(heading()).toHaveTextContent("Check your email");
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
   });
 
   test("opens the list asked for once the email is confirmed on its own page", async () => {
-    const client = signedUpElsewhere("/lists/kitchen", { subscribed: true });
+    const client = await signedUpElsewhere("/lists/kitchen", { subscribed: true });
     await expect.element(heading()).toHaveTextContent("Check your email");
     expect(state.router.router.state.location.pathname).toBe("/verify-email");
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     await confirmed().click();
     await expect
       .element(page.getByRole("button", { name: "Show or hide your lists" }))
@@ -82,7 +85,7 @@ describe("confirming a new account's email", () => {
   });
 
   test("never stops an account Google already confirmed, and resumes the first run on its paywall step", async () => {
-    const client = open("/sign-in", {
+    const client = await open("/sign-in", {
       signedOut: true,
       subscribed: false,
       onboardingLeftAt: atAccount,
@@ -90,7 +93,7 @@ describe("confirming a new account's email", () => {
     await expect.element(heading()).toHaveTextContent("Sign in");
     await client.signInWithIdToken({
       provider: "google",
-      idToken: localIdToken("google", { subject: "g-1", email: "gia@example.com" }),
+      idToken: await client.idToken("google", { subject: "g-1", email: "gia@example.com" }),
     });
     await state.router.router.options.context.queryClient.refetchQueries({
       queryKey: sessionQueryOptions(client).queryKey,

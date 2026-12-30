@@ -8,15 +8,13 @@ import {
   useSubscription,
 } from "@tastik/client";
 import { localPassword } from "@quintal/auth/client/local";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { openTastikSandbox, type TastikSandbox } from "@tastik/client/sandbox";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestScreen } from "../../testing/screen.tsx";
+import { thisPage, useTestScreen } from "../../testing/screen.tsx";
 import { EntryGate } from "./entry-gate.tsx";
-
-type LocalTastikClient = ReturnType<typeof createLocalTastikClient>;
 
 let listsMounts = 0;
 
@@ -108,7 +106,7 @@ function SigningInApp() {
   );
 }
 
-function outage(client: LocalTastikClient, operation: "subscription" | "listLists") {
+function outage(client: TastikSandbox, operation: "subscription" | "listLists") {
   const calls = { count: 0 };
   let answerFirst = () => {};
   const firstAnswered = new Promise<void>((done) => {
@@ -153,11 +151,14 @@ describe("opening the app with an invitation and no subscription", () => {
   const { show } = useTestScreen();
 
   test("SHR-14: accepting the only invitation keeps Lists open while the lists reload", async () => {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.invite(groceries.id, { email: "you@example.com" });
-    const { client } = await show(<InvitedApp />, { world, subscribed: false });
+    const { client } = await show(<InvitedApp />, { world: ana, subscribed: false });
     await expect.element(page.getByText("Lists: ")).toBeVisible();
     const releaseLists = client.holdNext("listLists");
     await page.getByRole("button", { name: "Accept Groceries" }).click();

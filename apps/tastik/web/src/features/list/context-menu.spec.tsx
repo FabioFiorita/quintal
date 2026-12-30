@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed } from "@tastik/client/sandbox";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -16,7 +16,7 @@ describe("right-clicking an item", () => {
     list: ListSeed,
     options: { locale?: "en" | "pt-BR"; subscribed?: boolean } = {},
   ) {
-    const client = open("/", { lists: [list], ...options });
+    const client = await open("/", { lists: [list], ...options });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });

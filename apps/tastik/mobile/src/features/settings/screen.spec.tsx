@@ -1,5 +1,3 @@
-import type { createLocalTastikClient } from "@tastik/client/local";
-import type { AssistantScope } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { Linking } from "react-native";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -9,26 +7,7 @@ import AccountRoute from "../../app/account/index.tsx";
 import SecurityRoute from "../../app/account/security.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
-const callback = "https://assistant.example/callback";
 const now = () => "2026-12-05T12:00:00.000Z";
-
-async function connect(
-  client: ReturnType<typeof createLocalTastikClient>,
-  clientName: string | null,
-  scope: AssistantScope,
-) {
-  const clientId = client.registerAssistant({ clientName, redirectUri: callback });
-  await client.approveOAuthConsent(
-    {
-      response_type: "code",
-      client_id: clientId,
-      redirect_uri: callback,
-      code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-      code_challenge_method: "S256",
-    },
-    scope,
-  );
-}
 
 describe("Tastik's Settings", () => {
   const { show } = useTestScreen();
@@ -39,7 +18,15 @@ describe("Tastik's Settings", () => {
 
   test("offers Manage subscription and warns that an App Store subscription keeps renewing", async () => {
     const openURL = vi.spyOn(Linking, "openURL");
-    const { client } = await show(<SecurityRoute />, { subscribedThrough: "app_store" });
+    const { client } = await show(
+      <>
+        <AccountRoute />
+        <SecurityRoute />
+      </>,
+      { subscribedThrough: "app_store", subscribedUntil: "2027-01-04T15:00:00.000Z" },
+    );
+    const manage = page.getByRole("button", { name: "Manage subscription" });
+    await expect.element(manage).toBeVisible();
     await page.getByRole("button", { name: "Delete account" }).click();
     const asked = page.getByRole("alertdialog", { name: "Delete your account?" });
     await expect
@@ -50,8 +37,7 @@ describe("Tastik's Settings", () => {
     await asked.getByRole("button", { name: "Manage subscription" }).click();
     expect(openURL).toHaveBeenCalledWith("https://apps.apple.com/account/subscriptions");
     expect(await client.session()).not.toBeNull();
-    await show(<AccountRoute />, { subscribedThrough: "app_store" });
-    await page.getByRole("button", { name: "Manage subscription" }).click();
+    await manage.click();
     expect(openURL).toHaveBeenCalledTimes(2);
   });
 
@@ -60,8 +46,8 @@ describe("Tastik's Settings", () => {
       subscribed: false,
       now,
       before: async (local) => {
-        await connect(local, "Claude", "read");
-        await connect(local, "Cursor", "read write");
+        await local.connectAssistant("Claude", "read");
+        await local.connectAssistant("Cursor", "read write");
       },
     });
     await expect.element(page.getByText("Read and change", { exact: true })).toBeVisible();

@@ -9,7 +9,7 @@ describe.each([1280, 320])("the account window at %i pixels", (width) => {
   const sidebar = width >= 768;
 
   test("opens from the account menu and deletes the account and its lists after confirming", async () => {
-    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    const client = await open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     await expect.element(heading()).toHaveTextContent(sidebar ? "Packing" : "Your lists");
     expect(document.documentElement.scrollWidth).toBe(width);
     await openAccountMenu();
@@ -53,7 +53,7 @@ describe("the account page", () => {
   const tab = (name: string) => page.getByRole("tab", { name });
 
   test("lists the signed-in devices and signs out one after confirming", async () => {
-    const client = open("/account", {
+    const client = await open("/account", {
       otherDevices: [
         { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
         { userAgent: "Tastik (iPad; iOS 18.2)", lastActiveAt: "2026-11-02T09:00:00.000Z" },
@@ -74,7 +74,7 @@ describe("the account page", () => {
   });
 
   test("says so when a device couldn't be signed out, and keeps listing it", async () => {
-    const client = open("/account", {
+    const client = await open("/account", {
       otherDevices: [
         { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
       ],
@@ -91,7 +91,7 @@ describe("the account page", () => {
   });
 
   test("adds the name people see when you share, and refuses a blank one", async () => {
-    const client = open("/account");
+    const client = await open("/account");
     await expect
       .element(page.getByText("No name yet. People you share lists with see your email instead."))
       .toBeVisible();
@@ -122,7 +122,7 @@ describe("the account page", () => {
   });
 
   test("ACC-12: the second confirmation keeps the account when asked to", async () => {
-    const client = open("/account");
+    const client = await open("/account");
     await deleteAccount().click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
     const final = page.getByRole("alertdialog", { name: "Delete everything for good?" });
@@ -133,7 +133,7 @@ describe("the account page", () => {
   });
 
   test("says when deleting didn't work, and stays signed in", async () => {
-    const client = open("/account");
+    const client = await open("/account");
     client.failNext("deleteAccount", new Error("The network dropped."));
     await deleteAccount().click();
     await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
@@ -144,9 +144,11 @@ describe("the account page", () => {
   });
 
   test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
-    open("/account");
+    await open("/account", { subscribedUntil: "2027-01-04T15:00:00.000Z" });
     await tab("Subscription").click();
-    await expect.element(page.getByText("Your subscription has no end date.")).toBeVisible();
+    await expect
+      .element(page.getByText("Your subscription renews on January 4, 2027."))
+      .toBeVisible();
     const manage = page.getByRole("main").getByRole("link", { name: "Manage subscription" });
     await expect
       .element(manage)
@@ -163,11 +165,14 @@ describe("the account page", () => {
   });
 
   test("a web subscriber can manage billing and sees the risk of another charge before deletion", async () => {
-    open("/account", { subscribedThrough: "web" });
+    await open("/account", {
+      subscribedThrough: "web",
+      subscribedUntil: "2027-01-04T15:00:00.000Z",
+    });
     await tab("Subscription").click();
     await expect
       .element(page.getByRole("main").getByRole("link", { name: "Manage subscription" }))
-      .toHaveAttribute("href", "https://portal.revenuecat.local/subscription");
+      .toHaveAttribute("href", expect.stringMatching(/^https:\/\/portal\.revenuecat\.local\//));
     await tab("Profile").click();
     await deleteAccount().click();
     const dialog = page.getByRole("alertdialog");
@@ -184,7 +189,7 @@ describe("the account page", () => {
   });
 
   test("a subscription with no page to manage it is never sold again", async () => {
-    open("/account", {
+    await open("/account", {
       before: (client) =>
         vi.spyOn(client, "subscriptionManagement").mockResolvedValue({
           store: null,
@@ -201,7 +206,7 @@ describe("the account page", () => {
   });
 
   test("keeps Sign out out of Profile and signs out from any section of the page", async () => {
-    const client = open("/account");
+    const client = await open("/account");
     const signOut = page.getByRole("main").getByRole("button", { name: "Sign out", exact: true });
     await expect.element(tab("Profile")).toHaveAttribute("aria-selected", "true");
     await expect.element(signOut).toBeVisible();

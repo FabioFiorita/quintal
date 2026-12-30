@@ -1,11 +1,18 @@
-import { sandboxHeader, sandboxNowHeader, sandboxPath } from "./address.pure.ts";
+import { sandboxHeader, sandboxNowHeader, sandboxParameter, sandboxPath } from "./address.pure.ts";
 
 export interface SandboxSettings {
   readonly origin: string;
   readonly now: () => string;
 }
 
+export interface SocketEvents {
+  open(): void;
+  message(data: unknown): void;
+  close(): void;
+}
+
 export interface Sandbox {
+  readonly openSocket?: (url: string, events: SocketEvents) => { close(): void };
   readonly fetch: (request: Request) => Promise<Response>;
   readonly commands: Readonly<Record<string, (...args: never[]) => unknown>>;
   readonly dispose: () => Promise<unknown>;
@@ -84,7 +91,7 @@ export function sandboxHost<About>(open: OpenSandbox, openSamples?: OpenSamples<
     }
   }
 
-  return async function answer(request: Request): Promise<Response | undefined> {
+  async function answer(request: Request): Promise<Response | undefined> {
     const { origin, pathname } = new URL(request.url);
     const asked =
       pathname === sandboxPath ? ((await request.json()) as Asked | undefined) : undefined;
@@ -102,6 +109,15 @@ export function sandboxHost<About>(open: OpenSandbox, openSamples?: OpenSamples<
     sandboxes.set(id, found);
     found.clock.now = request.headers.get(sandboxNowHeader);
     return asked ? run(found.sandbox.commands, asked) : found.sandbox.fetch(request);
+  }
+
+  return {
+    answer,
+    openSocket(url: string, events: SocketEvents) {
+      const id = new URL(url).searchParams.get(sandboxParameter) ?? samplesId;
+      const found = id === undefined ? undefined : sandboxes.get(id);
+      return found?.sandbox.openSocket?.(url, events);
+    },
   };
 }
 

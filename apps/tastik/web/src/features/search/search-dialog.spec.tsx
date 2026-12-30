@@ -8,7 +8,7 @@ describe("search and keyboard shortcuts", () => {
   const editor = () => page.getByRole("complementary", { name: "Edit item" });
 
   test("finds an item and opens it even when completed items are hidden", async () => {
-    const client = open("/", {
+    const client = await open("/", {
       lists: [
         { name: "Groceries", kind: "simple", items: [{ name: "Oat milk", done: true }] },
         { name: "Chores", kind: "simple", items: [{ name: "Mop" }] },
@@ -31,7 +31,7 @@ describe("search and keyboard shortcuts", () => {
   });
 
   test("N starts a new list or a new item, and Ctrl+S saves the item editor", async () => {
-    const client = open("/", { aiChoice: { enabled: true, consented: false } });
+    const client = await open("/", { aiChoice: { enabled: true, consented: false } });
     await expect.element(page.getByRole("heading", { level: 1 })).toHaveTextContent("Your lists");
     await userEvent.keyboard("n");
     const message = page.getByRole("textbox", { name: "Message" });

@@ -12,7 +12,7 @@ describe("offline", () => {
   });
 
   test("says it's offline, and waits calmly for a list this device never opened", async () => {
-    open("/", { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
+    await open("/", { lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }] });
     await expect.element(page.getByRole("link", { name: "Trip" })).toBeVisible();
     onlineManager.setOnline(false);
     await expect
@@ -37,7 +37,7 @@ describe("offline", () => {
 
   test("opens the last list from this device when its reload fails", async () => {
     let release = () => {};
-    const client = open("/", {
+    const client = await open("/", {
       lists: [{ name: "Trip", kind: "simple", items: [{ name: "Passport" }] }],
       before: (local) => (release = local.holdNext("preferences")),
     });

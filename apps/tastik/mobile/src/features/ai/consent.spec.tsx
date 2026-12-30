@@ -1,5 +1,5 @@
+import type { ListSeed, TastikSandbox } from "@tastik/client/sandbox";
 import { forgetRouterNavigations } from "@quintal/mobile-testing/expo-router";
-import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import type { ItemDraft, SmartAddDraft } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { Linking } from "react-native";
@@ -9,7 +9,7 @@ import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { NewListScreen } from "../new-list/screen.tsx";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 function draft(name: string): ItemDraft {
   return { name, kind: null, count: null, amount: null, stage: null };
@@ -67,7 +67,7 @@ describe("asking before Tastik's AI features send anything", () => {
       aiChoice: notAllowed,
       before: async (local) => {
         countAiRequests(local, sent);
-        local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
+        await local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
       },
     });
     expect(t("aiConsent.detailOnPhone")).toContain("a third-party AI service");
@@ -113,7 +113,7 @@ describe("asking before Tastik's AI features send anything", () => {
       aiChoice: notAllowed,
       before: async (local) => {
         countAiRequests(local, sent);
-        local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
+        await local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
       },
     });
     await button(t("lists.describeIt")).click();

@@ -13,6 +13,7 @@ import { sandboxIdentities } from "./identities.ts";
 const sandboxPassword = "a-local-password";
 
 export interface Plan {
+  readonly account?: string;
   readonly plan?: PlanPeriod | null;
   readonly trial?: boolean;
   readonly until?: string | null;
@@ -39,11 +40,11 @@ function accountCommands(server: SandboxServer, authenticatorLink: () => string 
   const { origin, now, revenueCat } = services;
   const subscriptions = { store: subscriptionStore(db), revenueCat, now };
 
-  async function accountIds() {
-    const { results }: { results: { id: string }[] } = await db
-      .prepare("SELECT id FROM user")
+  async function accountIds(email?: string) {
+    const { results }: { results: { id: string; email: string }[] } = await db
+      .prepare("SELECT id, email FROM user")
       .all();
-    return results.map(({ id }) => id);
+    return results.filter((one) => email === undefined || one.email === email).map(({ id }) => id);
   }
 
   async function enter(way: "sign-up" | "sign-in", email: string, name = "", userAgent = "") {
@@ -62,9 +63,9 @@ function accountCommands(server: SandboxServer, authenticatorLink: () => string 
     return { token, session: response.headers.get("set-auth-token") };
   }
 
-  async function subscribe({ plan, trial = false, until = null, store: from }: Plan = {}) {
-    store.subscribeEveryone = true;
-    for (const id of await accountIds()) {
+  async function subscribe({ account, plan, trial = false, until = null, store: from }: Plan = {}) {
+    if (account === undefined) store.subscribeEveryone = true;
+    for (const id of await accountIds(account)) {
       store.subscribe(id, until, from, trial, plan ?? undefined);
       await freshSubscription(subscriptions, id);
     }
@@ -82,9 +83,10 @@ function accountCommands(server: SandboxServer, authenticatorLink: () => string 
           .bind(Date.parse(other.lastActiveAt), device.token)
           .run();
       }
-      if (plan.subscribed === false) store.subscribeEveryone = false;
-      else {
+      store.subscribeEveryone = plan.subscribed !== false;
+      if (email !== null && plan.subscribed !== false) {
         await subscribe({
+          account: email,
           store: plan.subscribedThrough,
           until: plan.subscribedUntil,
           trial: plan.inFreeTrial,
@@ -93,10 +95,13 @@ function accountCommands(server: SandboxServer, authenticatorLink: () => string 
       return own?.session ?? null;
     },
     subscribe,
-    async lapse({ hadPlan = true }: { hadPlan?: boolean } = {}) {
+    async lapse({ account, hadPlan = true }: { account?: string; hadPlan?: boolean } = {}) {
       store.subscribeEveryone = false;
-      for (const id of await accountIds()) {
-        if (!hadPlan) await db.prepare("DELETE FROM subscriptions").run();
+      for (const id of await accountIds(account)) {
+        if (!hadPlan) {
+          await db.prepare("DELETE FROM subscriptions WHERE account_id = ?").bind(id).run();
+          store.subscribers.delete(id);
+        }
         store.end(id);
         await freshSubscription(subscriptions, id);
       }

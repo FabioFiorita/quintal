@@ -9,12 +9,12 @@ describe("resetting the password", () => {
   const save = () => page.getByRole("button", { name: "Save", exact: true });
 
   test("the emailed link's token reaches the page, which saves a new password that signs in", async () => {
-    const client = open("/sign-in", {
+    const client = await open("/sign-in", {
       signedOut: true,
-      before: (client) => void client.requestPasswordReset({ email: "you@example.com" }),
+      before: (client) => client.requestPasswordReset({ email: "you@example.com" }),
     });
     await expect.element(heading()).toHaveTextContent("Sign in");
-    const link = client.lastEmail("you@example.com", "reset_password")?.link ?? "";
+    const link = (await client.lastEmail("you@example.com", "reset_password"))?.link ?? "";
     const token = new URL(link).pathname.split("/").at(-1);
 
     await state.router.router.navigate({ to: "/reset-password", search: { token } });

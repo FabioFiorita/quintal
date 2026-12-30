@@ -1,9 +1,9 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { anotherPerson, openTastikSandbox, type TastikSandbox } from "@tastik/client/sandbox";
 import type React from "react";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestScreen } from "../../testing/screen.tsx";
+import { thisPage, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
 import { MembersScreen } from "./members.tsx";
@@ -14,19 +14,22 @@ describe("sharing a list on the phone", () => {
     page.getByRole("alertdialog").getByRole("button", { name, exact: true }).click();
 
   async function sharedByAna(invite = "bea@example.com") {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.createItem(list.id, { id: ana.newId(), name: "Lemons" });
     await ana.invite(list.id, { email: invite });
-    return { world, ana, list };
+    return { ana, list };
   }
 
   test("explains a pending invitation after lapse", async () => {
-    const { world, ana } = await sharedByAna();
-    ana.lapse();
+    const { ana } = await sharedByAna();
+    await ana.lapse();
     const { client } = await show(<ListsScreen />, {
-      world,
+      world: ana,
       locale: "en",
       account: "bea@example.com",
       name: "Bea",
@@ -44,8 +47,8 @@ describe("sharing a list on the phone", () => {
   });
 
   test("the invited person accepts from their lists, and the list opens and shows as shared", async () => {
-    const { world, ana, list } = await sharedByAna();
-    await show(<ListsScreen />, { world, account: "bea@example.com", name: "Bea" });
+    const { ana, list } = await sharedByAna();
+    await show(<ListsScreen />, { world: ana, account: "bea@example.com", name: "Bea" });
     await expect.element(page.getByText("From Ana", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await expect.element(page.getByRole("img", { name: "Shared", exact: true })).toBeVisible();
@@ -59,8 +62,8 @@ describe("sharing a list on the phone", () => {
   });
 
   test("asks for a name once before accepting, then accepts", async () => {
-    const { world, ana, list } = await sharedByAna();
-    await show(<ListsScreen />, { world, account: "bea@example.com" });
+    const { ana, list } = await sharedByAna();
+    await show(<ListsScreen />, { world: ana, account: "bea@example.com" });
     await page.getByRole("button", { name: "Accept Groceries" }).click();
     await page.getByRole("textbox", { name: "Name" }).fill("Bea");
     await page.getByRole("button", { name: "Save and continue" }).click();
@@ -69,8 +72,7 @@ describe("sharing a list on the phone", () => {
       .toEqual(["Ana", "Bea"]);
   });
 
-  type Client = ReturnType<typeof createLocalTastikClient>;
-  type World = ReturnType<typeof createLocalTastikWorld>;
+  type Client = TastikSandbox;
 
   async function shareGroceries(ana: Client, ...emails: string[]) {
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
@@ -85,9 +87,9 @@ describe("sharing a list on the phone", () => {
   }
 
   test("an editor can duplicate the list, but not change its settings or delete it", async () => {
-    const { world, list } = await sharedByAna();
+    const { ana, list } = await sharedByAna();
     await show(<ListDetailScreen listId={list.id} />, {
-      world,
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       before: join,
@@ -100,18 +102,16 @@ describe("sharing a list on the phone", () => {
   });
 
   async function asAna(screen: (listId: string) => React.ReactNode) {
-    const world: World = createLocalTastikWorld();
     const shown = { listId: "" };
     function Screen() {
       return screen(shown.listId);
     }
     const { analytics, client } = await show(<Screen />, {
-      world,
       account: "ana@example.com",
       name: "Ana",
       before: async (ana) => {
         const list = await shareGroceries(ana, "cleo@example.com", "bea@example.com");
-        await join(createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" }));
+        await join(await anotherPerson(ana, { account: "bea@example.com", name: "Bea" }));
         shown.listId = list.id;
       },
     });

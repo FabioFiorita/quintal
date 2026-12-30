@@ -60,6 +60,7 @@ describe("editing an item on the phone", () => {
         const getList = local.getList.bind(local);
         local.getList = (id) =>
           loads ? getList(id) : Promise.reject(new TastikContractError(404, "Not found"));
+        local.watchList = () => () => undefined;
       },
     });
     const tryAgain = page.getByRole("button", { name: "Try again" });

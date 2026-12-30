@@ -1,5 +1,5 @@
+import type { ListSeed } from "@tastik/client/sandbox";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { ListSeed } from "@tastik/client/local";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { FirstList, useTestScreen } from "../../testing/screen.tsx";
@@ -38,7 +38,7 @@ describe("the list menu on the phone", () => {
           name: "brief.txt",
           file: new Blob(["Hero copy"], { type: "text/plain" }),
         });
-        if (lapsed) local.lapse();
+        if (lapsed) await local.lapse();
       },
     });
     const names = async () => (await shown.client.listLists()).map(({ name }) => name).sort();

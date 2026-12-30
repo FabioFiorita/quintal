@@ -26,10 +26,10 @@ describe("warming a screen before it opens", () => {
   }
 
   test("pointing at a list loads it, so it opens with its items even without a connection", async () => {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const closed = await closedList();
     const read: string[] = [];
-    const { getList } = client;
+    const getList = client.getList.bind(client);
     client.getList = async (listId, signal) => {
       const detail = await getList(listId, signal);
       read.push(detail.name);
@@ -46,7 +46,7 @@ describe("warming a screen before it opens", () => {
   });
 
   test("pointing at a list that can't load leaves you where you are, and it loads when opened", async () => {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const closed = await closedList();
     const connection = dropConnection(client, ["getList"]);
     await closed.link.hover();
@@ -59,7 +59,7 @@ describe("warming a screen before it opens", () => {
   });
 
   test("pointing at your lists doesn't make the starter list, and opening them does", async () => {
-    const client = open("/account", { lists });
+    const client = await open("/account", { lists });
     await expect.element(heading()).toBeVisible();
     await state.firstRun.starterList.save({
       id: crypto.randomUUID(),

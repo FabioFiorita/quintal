@@ -15,7 +15,7 @@ describe("the lists screen on a phone", () => {
   const row = (name: string) => page.getByRole("link", { name, exact: true });
 
   async function openListWithFile() {
-    const client = open("/", {
+    const client = await open("/", {
       lists: [{ name: "Side project", kind: "simple", items: [{ name: "Landing page" }] }],
     });
     const [list] = await client.listLists();
@@ -48,7 +48,7 @@ describe("the lists screen on a phone", () => {
   });
 
   test("sorts the lists by name in the direction chosen, and the account remembers it", async () => {
-    const client = open("/", {
+    const client = await open("/", {
       lists: ["Bakery", "Camping", "Apples"].map((name) => ({ name, kind: "simple" as const })),
     });
     const shown = () =>
@@ -77,7 +77,7 @@ describe("the lists screen on a phone", () => {
   });
 
   test("deletes a list from its menu after asking", async () => {
-    const client = open("/", { lists: [{ name: "Old list", kind: "simple" }] });
+    const client = await open("/", { lists: [{ name: "Old list", kind: "simple" }] });
     await page.getByRole("button", { name: "More for Old list" }).click();
     await page.getByRole("menuitem", { name: "Delete list" }).click();
     await expect.element(page.getByRole("alertdialog", { name: "Delete Old list?" })).toBeVisible();
@@ -88,7 +88,7 @@ describe("the lists screen on a phone", () => {
 
   test("reopens the list that was open last, and lets you go back to your lists", async () => {
     let release = () => {};
-    const client = open("/", {
+    const client = await open("/", {
       lists: [{ name: "Packing", kind: "simple" }],
       before: (local) => (release = local.holdNext("preferences")),
     });
@@ -101,14 +101,14 @@ describe("the lists screen on a phone", () => {
   });
 
   test("shows a load failure that recovers when retried", async () => {
-    open("/", { before: (client) => client.failNext("listLists", new Error("Offline")) });
+    await open("/", { before: (client) => client.failNext("listLists", new Error("Offline")) });
     await expect.element(page.getByText("Your lists didn't load.")).toBeVisible();
     await page.getByRole("button", { name: "Try again" }).click();
     await expect.element(page.getByText("No lists yet")).toBeVisible();
   });
 
   test("keeps the lists on screen when the connection drops while they refresh", async () => {
-    const client = open("/", { lists: [{ name: "Packing", kind: "simple" }] });
+    const client = await open("/", { lists: [{ name: "Packing", kind: "simple" }] });
     await page.getByRole("link", { name: /Packing/ }).click();
     await expect.element(heading()).toHaveTextContent("Packing");
     const connection = dropConnection(client, ["listLists"]);
@@ -120,7 +120,7 @@ describe("the lists screen on a phone", () => {
   });
 
   test("creates a list of the chosen kind and opens it", async () => {
-    open("/");
+    await open("/");
     await newList().click();
     await page.getByRole("button", { name: "Name it" }).click();
     await name().fill("Kitchen");
