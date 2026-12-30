@@ -45,7 +45,7 @@ function phrasesInSwift(swift: string) {
     .sort();
 }
 
-const onlyInTheApp = /^#if canImport\(ExpoModulesCore\) \|\| CHECK_APP_SWIFT$.*?^#endif$/gms;
+const onlyInTheApp = /^#if canImport\(ExpoModulesCore\)$.*?^#endif$/gms;
 
 /** The actions a Swift file gives the widget that open the app or that Siri offers. */
 export function actionsInWidget(swift: string, siri: readonly string[]) {
