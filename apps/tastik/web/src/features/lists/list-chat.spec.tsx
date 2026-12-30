@@ -1,5 +1,5 @@
+import type { TastikSandbox } from "@tastik/client/sandbox";
 import { TastikApiError } from "@tastik/client";
-import type { createLocalTastikClient } from "@tastik/client/local";
 import type { ItemDraft, ListMessage, ListReply } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -34,7 +34,7 @@ const limitReached = new TastikApiError(429, {
   resetsAt: "2027-01-01T00:00:00.000Z",
 });
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 function record(local: LocalClient, sent: ListMessage[]) {
   const chatList = local.chatList.bind(local);
@@ -64,9 +64,9 @@ describe("putting a list together in a chat", () => {
 
   test("shows the list, changes it with an answer that was tapped, and saves it once asked", async () => {
     const sent: ListMessage[] = [];
-    const client = open("/", {
-      before: (local) => {
-        local.ai.answer(beach, longer);
+    const client = await open("/", {
+      before: async (local) => {
+        await local.ai.answer(beach, longer);
         record(local, sent);
       },
     });
@@ -99,7 +99,7 @@ describe("putting a list together in a chat", () => {
   });
 
   test("Close asks before losing the list made so far, then starts over", async () => {
-    open("/", { before: (local) => local.ai.answer(beach, longer) });
+    await open("/", { before: (local) => local.ai.answer(beach, longer) });
     await openChat();
     await say("Packing for a beach weekend");
     await expect.element(listCard("Beach weekend")).toBeVisible();
@@ -119,9 +119,9 @@ describe("putting a list together in a chat", () => {
   test("shows what it is doing while it thinks, and takes no other message until then", async () => {
     const sent: ListMessage[] = [];
     let release: () => void = () => undefined;
-    open("/", {
-      before: (local) => {
-        local.ai.answer(beach);
+    await open("/", {
+      before: async (local) => {
+        await local.ai.answer(beach);
         release = local.holdNext("chatList");
         record(local, sent);
       },
@@ -143,7 +143,7 @@ describe("when the list chat can't go on", () => {
   const { state, open } = useTestApp(320);
 
   test("tries the same message again, and keeps the list when a later message fails", async () => {
-    const client = open("/");
+    const client = await open("/");
     await openChat();
     await say("Packing for a beach weekend");
     await expect
@@ -153,7 +153,7 @@ describe("when the list chat can't go on", () => {
         ),
       )
       .toBeVisible();
-    client.ai.answer(beach);
+    await client.ai.answer(beach);
     await button("Try again").click();
     await expect.element(listCard("Beach weekend")).toBeVisible();
     await say("A week");
@@ -164,7 +164,7 @@ describe("when the list chat can't go on", () => {
   });
 
   test("names the day the monthly limit resets, and goes on by name", async () => {
-    open("/", { before: (local) => local.failNext("chatList", limitReached) });
+    await open("/", { before: (local) => local.failNext("chatList", limitReached) });
     await openChat();
     await say("Packing for a beach weekend");
     await expect
@@ -176,9 +176,9 @@ describe("when the list chat can't go on", () => {
 
   test("puts what was said in the field to check, and sends it only when asked", async () => {
     const sent: ListMessage[] = [];
-    open("/", {
-      before: (local) => {
-        local.ai.answer(beach);
+    await open("/", {
+      before: async (local) => {
+        await local.ai.answer(beach);
         record(local, sent);
       },
       speech: { reply: { transcript: "for a beach weekend" } },
@@ -193,7 +193,7 @@ describe("when the list chat can't go on", () => {
   });
 
   test("stops listening on Name it and when the dialog closes", async () => {
-    open("/");
+    await open("/");
     const heard = () => state.speech.read().map(({ call }) => call);
     await openChat();
     await button("Dictate").click();
@@ -209,7 +209,7 @@ describe("when the list chat can't go on", () => {
   });
 
   test("says plainly when the microphone isn't allowed", async () => {
-    open("/", { speech: { reply: { error: "permission_denied" } } });
+    await open("/", { speech: { reply: { error: "permission_denied" } } });
     await openChat();
     await button("Dictate").click();
     await expect

@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
@@ -17,7 +17,7 @@ describe("tags", () => {
   };
 
   async function openList(lists: ListSeed[], tagged: Record<string, string> = {}) {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     const { items } = await client.getList(listId);

@@ -7,7 +7,7 @@ describe("dictation in quick add", () => {
   const field = (name: string) => page.getByRole("textbox", { name });
 
   async function openTrip(options: Omit<NonNullable<Parameters<typeof open>[1]>, "lists"> = {}) {
-    const client = open("/", { ...options, lists: [{ name: "Trip", kind: "simple" }] });
+    const client = await open("/", { ...options, lists: [{ name: "Trip", kind: "simple" }] });
     const [summary] = await client.listLists();
     await state.router.router.navigate({
       to: "/lists/$listId",

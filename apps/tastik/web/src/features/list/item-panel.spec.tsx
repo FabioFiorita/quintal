@@ -11,7 +11,7 @@ describe("the item panel beside the list", () => {
   const answer = (name: string) => question().getByRole("button", { name }).click();
 
   async function openGroceries(locale: "en" | "pt-BR" = "en") {
-    const client = open("/", {
+    const client = await open("/", {
       locale,
       lists: [
         { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },

@@ -27,7 +27,11 @@ import {
   RecordAiUsed,
   useSession,
 } from "@tastik/client";
-import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
+import {
+  openTastikSandbox,
+  type TastikSandbox,
+  type TastikSandboxOptions,
+} from "@tastik/client/sandbox";
 import type { CreateStarterList } from "@tastik/contracts";
 import { pricing, type Locale } from "@tastik/i18n";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -41,13 +45,18 @@ import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/lo
 import { reviewRule } from "../integrations/review.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
-
 function DecidedEntry({ children }: { children: ReactNode }) {
   const session = useSession();
   if (session.isPending) return session.fetchStatus === "paused" ? children : null;
   return <EntryGate account={session.data?.account}>{() => children}</EntryGate>;
 }
+
+let made = 0;
+
+export const thisPage = {
+  host: location.origin,
+  newId: () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
+};
 
 export function useTestScreen() {
   const { render } = useScreenRoot();
@@ -65,7 +74,7 @@ export function useTestScreen() {
       onboardingLeftAt,
       starterListLeft,
       ...options
-    }: Omit<LocalTastikClientOptions, "signedIn"> & {
+    }: Omit<TastikSandboxOptions, "signedIn" | "host" | "newId"> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
       starterListLeft?: CreateStarterList;
@@ -74,10 +83,10 @@ export function useTestScreen() {
       oldApp?: OldAppFixture;
       signedOut?: boolean;
       speech?: LocalSpeechOptions;
-      before?: (client: LocalClient) => Promise<void>;
+      before?: (client: TastikSandbox) => Promise<unknown>;
     } = {},
   ) {
-    const client = createLocalTastikClient({ ...options, signedIn: true });
+    const client = await openTastikSandbox({ ...options, ...thisPage });
     await before?.(client);
     if (signedOut) await client.signOut();
     const analytics = screenAnalytics(createLocalAnalytics(eventSchemas), unpromptedImportEvents);
@@ -104,7 +113,10 @@ export function useTestScreen() {
       now: () => clock.today,
     });
     const review = { actions: 0, recorded: Promise.resolve() };
-    const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
+    const nativeSignIn = createLocalNativeSignIn({
+      sign: client.idToken,
+      ...nativeSignInOptions,
+    });
     const errors = createLocalErrorReporting(errorContextSchema);
     const oldAppData = createLocalOldAppData(oldApp);
     const importDevice = importOnDevice(memoryStorage(), "tastik");

@@ -6,7 +6,11 @@ import { memoryStorage } from "@quintal/api/client/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { createTastikQueryClient, firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { CreateStarterList } from "@tastik/contracts";
-import { createLocalTastikClient, type LocalTastikClientOptions } from "@tastik/client/local";
+import {
+  openTastikSandbox,
+  type TastikSandbox,
+  type TastikSandboxOptions,
+} from "@tastik/client/sandbox";
 import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
@@ -24,13 +28,18 @@ import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
 import { checkoutInBrowser } from "./integrations/purchases/checkout-in-browser.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
 
+export const thisPage = {
+  host: location.origin,
+  newId: () => crypto.randomUUID(),
+};
+
 export function useTestApp(width: number) {
   const state = {} as {
     root: Root;
     container: HTMLDivElement;
     analytics: ReturnType<typeof createLocalAnalytics<typeof eventSchemas>>;
     errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
-    client: ReturnType<typeof createLocalTastikClient>;
+    client: TastikSandbox;
     purchases: ReturnType<typeof createLocalPurchases>;
     speech: ReturnType<typeof createLocalSpeech>;
     router: ReturnType<typeof createTastikRouter>;
@@ -55,47 +64,30 @@ export function useTestApp(width: number) {
     state.container.remove();
   });
 
-  function open(
-    path: string | ((client: ReturnType<typeof createLocalTastikClient>) => string),
+  async function open(
+    path: string | ((client: TastikSandbox) => string | Promise<string>),
     {
       locale = "en",
-      lists,
       signedOut = false,
-      subscribed = true,
-      subscribedThrough,
       checkout,
       before,
-      world,
-      account,
-      name,
-      now,
-      otherDevices,
       speech = {},
       onboardingLeftAt,
       starterListLeft,
-      inFreeTrial,
       desktop = false,
       signInInBrowser,
       versionGate,
       appUpdates,
       aiChoice = { enabled: true, consented: true },
-    }: {
+      ...options
+    }: Omit<TastikSandboxOptions, "signedIn" | "host" | "newId"> & {
       locale?: Locale;
-      lists?: LocalTastikClientOptions["lists"];
-      world?: LocalTastikClientOptions["world"];
-      account?: LocalTastikClientOptions["account"];
-      name?: LocalTastikClientOptions["name"];
-      now?: LocalTastikClientOptions["now"];
-      otherDevices?: LocalTastikClientOptions["otherDevices"];
       signedOut?: boolean;
-      subscribed?: boolean;
-      subscribedThrough?: LocalTastikClientOptions["subscribedThrough"];
       checkout?: string;
       speech?: LocalSpeechOptions | SpeechRecognition;
-      before?: (client: ReturnType<typeof createLocalTastikClient>) => void;
+      before?: (client: TastikSandbox) => unknown;
       onboardingLeftAt?: SavedJourney;
       starterListLeft?: CreateStarterList;
-      inFreeTrial?: boolean;
       desktop?: boolean;
       signInInBrowser?: BrowserSignIn;
       versionGate?: AppVersionGate;
@@ -103,25 +95,18 @@ export function useTestApp(width: number) {
       aiChoice?: AiChoice;
     } = {},
   ) {
-    if (onboardingLeftAt) void state.firstRun.onboarding.save(onboardingLeftAt);
-    if (starterListLeft) void state.firstRun.starterList.save(starterListLeft);
+    if (onboardingLeftAt) await state.firstRun.onboarding.save(onboardingLeftAt);
+    if (starterListLeft) await state.firstRun.starterList.save(starterListLeft);
     state.root.unmount();
     state.root = createRoot(state.container);
-    state.client = createLocalTastikClient({
-      lists,
-      signedIn: !signedOut,
-      subscribed,
-      subscribedThrough,
-      inFreeTrial,
-      world,
-      account,
-      name,
-      now,
+    state.client = await openTastikSandbox({
       userAgent:
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      otherDevices,
+      ...options,
+      signedIn: !signedOut,
+      ...thisPage,
     });
-    before?.(state.client);
+    await before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     state.opened = [];
     state.left = [];
@@ -166,7 +151,7 @@ export function useTestApp(width: number) {
         appUpdates: appUpdates && appUpdateStore(appUpdates),
       },
       createMemoryHistory({
-        initialEntries: [typeof path === "string" ? path : path(state.client)],
+        initialEntries: [typeof path === "string" ? path : await path(state.client)],
       }),
     );
     state.root.render(

@@ -1,5 +1,5 @@
+import type { ListSeed } from "@tastik/client/sandbox";
 import { TastikContractError } from "@tastik/client";
-import type { ListSeed } from "@tastik/client/local";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -41,7 +41,7 @@ describe("a list", () => {
   const didntSave = "That didn't save. Try again.";
 
   async function openList(lists: ListSeed[], locale?: "en" | "pt-BR") {
-    const client = open("/", { lists, locale });
+    const client = await open("/", { lists, locale });
     const [summary] = await client.listLists();
     await state.router.router.navigate({
       to: "/lists/$listId",

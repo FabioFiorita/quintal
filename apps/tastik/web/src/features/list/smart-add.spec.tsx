@@ -1,5 +1,5 @@
+import type { ListSeed } from "@tastik/client/sandbox";
 import { TastikApiError } from "@tastik/client";
-import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -30,7 +30,7 @@ describe("Smart Add", () => {
     locale: "en" | "pt-BR" = "en",
     before?: NonNullable<Parameters<typeof open>[1]>["before"],
   ) {
-    const client = open("/", { lists: [groceries], locale, before });
+    const client = await open("/", { lists: [groceries], locale, before });
     const [summary] = await client.listLists();
     await state.router.router.navigate({
       to: "/lists/$listId",

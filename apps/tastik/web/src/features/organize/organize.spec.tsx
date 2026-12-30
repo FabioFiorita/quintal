@@ -1,11 +1,11 @@
+import type { ListSeed, TastikSandbox } from "@tastik/client/sandbox";
 import { TastikApiError } from "@tastik/client";
-import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import { translator } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 const maria = "call Maria about the vet, she's at the new clinic on Main Street";
 const lamp = "change the kitchen lamp, it's the small screw one";
@@ -33,10 +33,10 @@ describe("Organize", () => {
 
   async function openList(
     list: ListSeed,
-    before?: (local: LocalClient) => void,
+    before?: (local: LocalClient) => unknown,
     aiChoice = { enabled: true, consented: true },
   ) {
-    const client = open("/", { lists: [list], locale: "en", before, aiChoice });
+    const client = await open("/", { lists: [list], locale: "en", before, aiChoice });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
@@ -131,7 +131,7 @@ describe("Organize", () => {
     let sent = 0;
     await openList(
       chores,
-      (local) => {
+      async (local) => {
         local.organizeItems = async () => {
           sent += 1;
           throw limitReached;
@@ -181,7 +181,7 @@ describe("Organize", () => {
 
     await chooseInMenu(t("bulk.menu"), t("organize.items"));
     await expect.element(dialog().getByText(t("organize.failed"))).toBeVisible();
-    client.ai.answer(answer);
+    await client.ai.answer(answer);
     await button(t("app.retry")).click();
     await expect.element(dialog().getByText("Call Maria", { exact: true })).toBeVisible();
   });

@@ -1,6 +1,6 @@
+import type { ListSeed, TastikSandbox } from "@tastik/client/sandbox";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError } from "@tastik/client";
-import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
 import { translator } from "@tastik/i18n";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -8,7 +8,7 @@ import { FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { ListDetailScreen } from "../list/screen.tsx";
 import { OrganizeScreen } from "./screen.tsx";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 const maria = "call Maria about the vet, she's at the new clinic on Main Street";
 const lamp = "change the kitchen lamp, it's the small screw one";
@@ -119,7 +119,7 @@ describe("organizing on the phone", () => {
   test("a whole list shows what would change, leaves what is unticked, and Undo brings it back", async () => {
     const { client } = await show(organizing, {
       lists: [chores],
-      before: async (local) => local.ai.answer(answer),
+      before: async (local) => await local.ai.answer(answer),
     });
     await expect.element(page.getByText("Tap an item to leave it as it is.")).toBeVisible();
     await expect
@@ -150,7 +150,7 @@ describe("organizing on the phone", () => {
   test("an item someone changed meanwhile keeps their change, and the note says so", async () => {
     const { client } = await show(organizing, {
       lists: [chores],
-      before: async (local) => local.ai.answer(answer),
+      before: async (local) => await local.ai.answer(answer),
     });
     await expect.element(button("Organize 2 items")).toBeVisible();
     const { id, items } = await opened(client);

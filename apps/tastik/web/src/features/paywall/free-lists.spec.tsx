@@ -11,7 +11,7 @@ describe("choosing free lists after importing Tastik 4", () => {
 
   async function returningUser(lists: typeof v4Seed.lists, existing: string[] = []) {
     let release = () => {};
-    const client = open("/", {
+    const client = await open("/", {
       subscribed: false,
       lists: existing.map((name) => ({ name, kind: "simple" })),
       before: (local) => {

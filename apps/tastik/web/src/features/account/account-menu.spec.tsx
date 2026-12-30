@@ -15,7 +15,7 @@ describe("the account menu in the page header", () => {
   const heading = () => page.getByRole("heading", { level: 1 });
 
   test("shows the account as one avatar button that opens Account and signs out to the welcome", async () => {
-    open("/", { subscribed: false, locale: "en" });
+    await open("/", { subscribed: false, locale: "en" });
     await expect.element(heading()).toHaveTextContent(words.paywall);
     const header = page.getByRole("banner");
     await expect
@@ -29,7 +29,7 @@ describe("the account menu in the page header", () => {
     await page.getByRole("menuitem", { name: words.account }).click();
     await expect.element(heading()).toHaveTextContent(words.account);
 
-    const client = open("/", { subscribed: false, locale: "en" });
+    const client = await open("/", { subscribed: false, locale: "en" });
     await page.getByRole("banner").getByRole("button", { name: words.menu }).click();
     await page.getByRole("menuitem", { name: words.signOut }).click();
     await expect.element(heading()).toHaveTextContent(words.welcome);

@@ -18,7 +18,7 @@ describe("the Mac app asked to update", () => {
 
   test("PLT-17: covers the app with one button that opens the download page, and keeps what was typed underneath", async () => {
     const gate = askingToUpdate();
-    open("/", { desktop: true, versionGate: gate });
+    await open("/", { desktop: true, versionGate: gate });
     await page.getByRole("button", { name: "New list" }).first().click();
     await page.getByRole("button", { name: "Name it" }).click();
     await page.getByRole("textbox", { name: "Name", exact: true }).fill("Groceries");
@@ -46,7 +46,7 @@ describe("the way out of the Mac app asked to update", () => {
 
   test("PLT-17: signing out still works, and the screen stays for the old build", async () => {
     const gate = askingToUpdate();
-    open("/", { desktop: true, versionGate: gate });
+    await open("/", { desktop: true, versionGate: gate });
     await expect.element(page.getByRole("button", { name: "New list" }).first()).toBeVisible();
     askToUpdate(gate);
     const screen = page.getByRole("alertdialog", { name: "Update Tastik" });
@@ -58,7 +58,7 @@ describe("the way out of the Mac app asked to update", () => {
 
   test("PLT-17: deleting the account still works through both confirmations, in Portuguese", async () => {
     const gate = askingToUpdate();
-    open("/", { desktop: true, versionGate: gate, locale: "pt-BR" });
+    await open("/", { desktop: true, versionGate: gate, locale: "pt-BR" });
     await expect.element(page.getByRole("button", { name: "Nova lista" }).first()).toBeVisible();
     askToUpdate(gate);
     const screen = page.getByRole("alertdialog", { name: "Atualize o Tastik" });

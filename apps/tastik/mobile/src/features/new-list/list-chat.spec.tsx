@@ -1,5 +1,5 @@
+import type { TastikSandbox } from "@tastik/client/sandbox";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { createLocalTastikClient } from "@tastik/client/local";
 import type { ItemDraft, ListMessage, ListReply } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -31,7 +31,7 @@ const longer: ListReply = {
   suggestions: [],
 };
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 function record(local: LocalClient, sent: ListMessage[]) {
   const chatList = local.chatList.bind(local);
@@ -58,7 +58,7 @@ describe("putting a list together in a chat on the phone", () => {
     const sent: ListMessage[] = [];
     const { client, analytics } = await show(<NewListScreen />, {
       before: async (local) => {
-        local.ai.answer(beach, longer);
+        await local.ai.answer(beach, longer);
         record(local, sent);
       },
     });
@@ -94,7 +94,7 @@ describe("putting a list together in a chat on the phone", () => {
     let release: () => void = () => undefined;
     await show(<NewListScreen />, {
       before: async (local) => {
-        local.ai.answer(beach);
+        await local.ai.answer(beach);
         release = local.holdNext("chatList");
       },
     });
@@ -114,7 +114,11 @@ describe("putting a list together in a chat on the phone", () => {
   test("answers without a list when the message holds none, and keeps the list there was", async () => {
     await show(<NewListScreen />, {
       before: async (local) =>
-        local.ai.answer(beach, { list: null, reply: "I only help with lists.", suggestions: [] }),
+        await local.ai.answer(beach, {
+          list: null,
+          reply: "I only help with lists.",
+          suggestions: [],
+        }),
     });
     await say("Packing for a beach weekend");
     await expect.element(button("Create list")).toBeVisible();
@@ -134,7 +138,7 @@ describe("putting a list together in a chat on the phone", () => {
         ),
       )
       .toBeVisible();
-    client.ai.answer(beach);
+    await client.ai.answer(beach);
     await button("Try again").click();
     await expect.element(page.getByLabelText("Swimsuits, 2")).toBeVisible();
 
@@ -149,7 +153,7 @@ describe("putting a list together in a chat on the phone", () => {
   test("a list that couldn't be saved stays, with the reason and another try", async () => {
     const { client } = await show(<NewListScreen />, {
       before: async (local) => {
-        local.ai.answer(beach);
+        await local.ai.answer(beach);
         local.failNext("createDraftedList", new TypeError("offline"));
       },
     });

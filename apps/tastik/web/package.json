@@ -62,9 +62,11 @@
   },
   "devDependencies": {
     "@babel/core": "catalog:",
+    "@quintal/sandbox": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
+    "@tastik/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/qrcode": "catalog:",
     "@types/react": "catalog:",

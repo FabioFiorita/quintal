@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed } from "@tastik/client/sandbox";
 import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
@@ -26,7 +26,7 @@ describe("attachments in the item editor", () => {
       { name: "Side project", kind: "simple", items: [{ name: "Landing page" }] },
     ],
   ) {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     const [item] = (await client.getList(listId)).items;

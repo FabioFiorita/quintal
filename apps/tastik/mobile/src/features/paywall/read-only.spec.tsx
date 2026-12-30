@@ -5,15 +5,11 @@ import {
 } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError, useLists, useSubscription } from "@tastik/client";
 import { isDone } from "@tastik/contracts";
-import {
-  createLocalTastikClient,
-  createLocalTastikWorld,
-  type ListSeed,
-} from "@tastik/client/local";
+import { openTastikSandbox, type ListSeed, type TastikSandbox } from "@tastik/client/sandbox";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { createLocalOldAppData } from "@quintal/import/device/local";
-import { FirstList, useTestScreen } from "../../testing/screen.tsx";
+import { thisPage, FirstList, useTestScreen } from "../../testing/screen.tsx";
 import { findOldTastik } from "../import/find.ts";
 import { oldTastikPhones } from "../import/fixtures.ts";
 import { ListDetailScreen } from "../list/screen.tsx";
@@ -84,13 +80,16 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
   });
 
   test("an invited person without a subscription edits a shared list with no note and no paywall", async () => {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.createItem(groceries.id, { id: ana.newId(), name: "Lemons" });
     await ana.invite(groceries.id, { email: "you@example.com" });
     await show(list, {
-      world,
+      world: ana,
       subscribed: false,
       before: async (local) => {
         const [invitation] = await local.receivedInvitations();
@@ -111,8 +110,11 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
   });
 
   test("an editor's change to a list whose owner lapsed says the list is read-only, without the paywall", async () => {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const groceries = await ana.createList({
       id: ana.newId(),
       name: "Groceries",
@@ -121,14 +123,14 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     await ana.createItem(groceries.id, { id: ana.newId(), name: "Lemons" });
     await ana.invite(groceries.id, { email: "you@example.com" });
     await show(list, {
-      world,
+      world: ana,
       locale: "en",
       before: async (local) => {
         const [invitation] = await local.receivedInvitations();
         await local.acceptInvitation(invitation!.id);
       },
     });
-    ana.lapse();
+    await ana.lapse();
     await expect.element(page.getByText("Lemons")).toBeVisible();
 
     await page.getByLabelText("Lemons", { exact: true }).click();
@@ -179,7 +181,7 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     const { client } = await show(list, { lists: [packing] });
     await expect.element(page.getByText("Socks")).toBeVisible();
     expect(page.getByText(wording.readOnly).elements()).toEqual([]);
-    client.lapse();
+    await client.lapse();
     await page.getByLabelText("Socks", { exact: true }).click();
     await expect.poll(paywallOpened).toEqual(["/subscribe"]);
     await expect.element(page.getByText(wording.readOnly)).toBeVisible();
@@ -210,7 +212,7 @@ describe("PAY-1: a lapsed subscriber on the phone", () => {
     expect(alerts()).toEqual([]);
   });
 
-  async function bringsInOldLists(client: ReturnType<typeof createLocalTastikClient>) {
+  async function bringsInOldLists(client: TastikSandbox) {
     const found = await findOldTastik(createLocalOldAppData(oldTastikPhones.everyday).data, {
       now: new Date("2026-01-01T00:00:00Z"),
       untitled: { list: "Untitled list", item: "Untitled item" },

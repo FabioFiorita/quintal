@@ -5,10 +5,10 @@ import {
 } from "@quintal/mobile-testing/expo-router";
 import { localPassword } from "@quintal/auth/client/local";
 import { useSession } from "@tastik/client";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { openTastikSandbox } from "@tastik/client/sandbox";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { useTestScreen } from "../../testing/screen.tsx";
+import { thisPage, useTestScreen } from "../../testing/screen.tsx";
 import { ListsScreen } from "../lists/screen.tsx";
 import { EntryGate } from "../paywall/entry-gate.tsx";
 import { OnboardingScreen } from "./screen.tsx";
@@ -39,11 +39,14 @@ describe("someone invited to a list", () => {
   });
 
   async function groceriesFor(email: string) {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.invite(list.id, { email });
-    return { world, list };
+    return { ana, list };
   }
 
   test("opens the email signed out on creating the account, not on the first run", async () => {
@@ -61,9 +64,9 @@ describe("someone invited to a list", () => {
 
   test("signs in from the invitation, opens the shared list, and New list starts the first run", async () => {
     setRouterHistory({ canGoBack: false, params: { invited: "1" } });
-    const { world, list } = await groceriesFor("bea@example.com");
+    const { ana, list } = await groceriesFor("bea@example.com");
     await show(<WelcomeOrLists />, {
-      world,
+      world: ana,
       account: "bea@example.com",
       name: "Bea",
       subscribed: false,

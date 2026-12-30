@@ -1,3 +1,6 @@
+import { createRequire } from "node:module";
 import { testSandboxes } from "@quintal/sandbox/vitest";
 
-export default testSandboxes(() => import("@capshug/server/sandbox"));
+const require = createRequire(import.meta.url);
+
+export default testSandboxes(require.resolve("@capshug/server/sandbox"));

@@ -1,4 +1,4 @@
-import type { ListSeed } from "@tastik/client/local";
+import type { ListSeed } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
@@ -7,7 +7,7 @@ describe("putting items in your own order", () => {
   const { state, open } = useTestApp(320);
 
   async function openList(lists: ListSeed[], sort?: { by: "manual" | "name"; ascending: boolean }) {
-    const client = open("/", { lists });
+    const client = await open("/", { lists });
     const [summary] = await client.listLists();
     const listId = summary?.id ?? "";
     if (sort) await client.updateListPreferences(listId, { itemSort: sort });

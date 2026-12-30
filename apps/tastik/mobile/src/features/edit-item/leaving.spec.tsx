@@ -113,7 +113,7 @@ describe("leaving a phone screen with changes in it", () => {
   });
 
   test("the chat asks with a conversation in it, and not after the list is created", async () => {
-    await show(<NewListScreen />, { before: async (local) => local.ai.answer(party) });
+    await show(<NewListScreen />, { before: async (local) => await local.ai.answer(party) });
     await field("Message").fill("A party");
     await button("Send message").click();
     await expect.element(page.getByText("Here is a start.")).toBeVisible();

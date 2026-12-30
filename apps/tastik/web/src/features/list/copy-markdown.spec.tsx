@@ -24,7 +24,7 @@ describe("copying a list as Markdown", () => {
   test("a lapsed subscriber copies a list, and it follows Show completed", async () => {
     const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     let releaseSubscription = () => {};
-    const client = open("/", {
+    const client = await open("/", {
       locale: "en",
       lists: [
         {
@@ -52,7 +52,7 @@ describe("copying a list as Markdown", () => {
     await client.createTag(listId, { id: tagId, name: "Lodging" });
     const [flat] = (await client.getList(listId)).items;
     await client.bulkItems(listId, { action: "tag", itemIds: [flat?.id ?? ""], tagId });
-    client.lapse();
+    await client.lapse();
     releaseSubscription();
     await state.router.router.navigate({ to: "/lists/$listId", params: { listId } });
     await expect.element(page.getByText(wording.readOnly)).toBeVisible();

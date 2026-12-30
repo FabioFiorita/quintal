@@ -51,7 +51,7 @@ describe("copying a list as Markdown on the phone", () => {
           await local.createTag(listId, { id: tagId, name: "Lodging" });
           const [flat] = (await local.getList(listId)).items;
           await local.bulkItems(listId, { action: "tag", itemIds: [flat?.id ?? ""], tagId });
-          local.lapse();
+          await local.lapse();
         },
       },
     );

@@ -22,7 +22,7 @@ describe("the first list, after the purchase, on the web", () => {
   ] as const)(
     "free week %s: the edited list is made once and opens with what comes next",
     async (inFreeTrial, note) => {
-      const client = open("/", {
+      const client = await open("/", {
         lists: [],
         subscribed: true,
         inFreeTrial,
@@ -46,7 +46,7 @@ describe("the first list, after the purchase, on the web", () => {
   );
 
   test("leaving at the starter list and coming back keeps the edits", async () => {
-    open("/", {
+    await open("/", {
       signedOut: true,
       subscribed: false,
       onboardingLeftAt: {
@@ -68,7 +68,7 @@ describe("the first list, after the purchase, on the web", () => {
   });
 
   test("when the list doesn't reach the account, Lists says so and Try again makes it", async () => {
-    open("/", {
+    await open("/", {
       lists: [],
       subscribed: true,
       starterListLeft: edited,

@@ -1,5 +1,5 @@
+import type { TastikSandbox } from "@tastik/client/sandbox";
 import { TastikApiError } from "@tastik/client";
-import type { LocalTastikClient } from "@tastik/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { describe, expect, onTestFinished, test } from "vitest";
@@ -48,7 +48,7 @@ describe("a list on the phone", () => {
     await expect.element(page.getByText("Total")).toBeVisible();
   });
 
-  async function changedElsewhere(change: (client: LocalTastikClient, listId: string) => unknown) {
+  async function changedElsewhere(change: (client: TastikSandbox, listId: string) => unknown) {
     const { client } = await show(
       <FirstList screen={(listId) => <ListDetailScreen listId={listId} />} />,
       {

@@ -1,4 +1,4 @@
-import { localAuthenticatorCode, localPassword } from "@quintal/auth/client/local";
+import { localPassword } from "@quintal/auth/client/local";
 import { tastikOnboarding } from "@tastik/client";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -103,7 +103,7 @@ describe("onboarding", () => {
   });
 
   test("someone new walks from the welcome to the account, confirms the email, then buys signed in, and the funnel sees only how they found Tastik, never another answer or the email", async () => {
-    const client = open("/", { signedOut: true, subscribed: false, locale: "en" });
+    const client = await open("/", { signedOut: true, subscribed: false, locale: "en" });
 
     await expect.element(heading()).toHaveTextContent(words.promise);
     await expect.element(page.getByRole("progressbar")).not.toBeInTheDocument();
@@ -214,7 +214,7 @@ describe("onboarding", () => {
       method: "email",
     });
     expect(document.documentElement.scrollWidth).toBe(320);
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
     await expect.element(heading()).toHaveTextContent(words.paywall);
     await expect
@@ -285,7 +285,7 @@ describe("onboarding", () => {
   ])(
     "at the paywall step, the plans carry the full step bar, and a subscription found by checking again %s finishes the first run and opens the lists",
     async (_, checkout) => {
-      const client = open("/", {
+      const client = await open("/", {
         subscribed: false,
         checkout,
         onboardingLeftAt: { ...atAccount, step: "paywall" },
@@ -298,7 +298,7 @@ describe("onboarding", () => {
         bar.element().getBoundingClientRect().width,
         "the bar spans the plans",
       ).toBeGreaterThan(plans.element().getBoundingClientRect().width / 2);
-      client.subscribe();
+      await client.subscribe();
       await button("I already subscribed").click();
       await expect.element(heading()).toHaveTextContent("Your lists");
       expect(await state.firstRun.onboarding.saved()).toBeNull();
@@ -317,7 +317,7 @@ describe("onboarding", () => {
   ])(
     "signing in from the welcome's second button %s, without a question",
     async (_, subscribed, landing) => {
-      open("/", { signedOut: true, subscribed });
+      await open("/", { signedOut: true, subscribed });
       await expect.element(heading()).toHaveTextContent("Every list in one place");
       await button("I already have an account").click();
       await expect.element(heading()).toHaveTextContent("Sign in");
@@ -333,22 +333,22 @@ describe("onboarding", () => {
   );
 
   test("signing in during the first run asks an account with two-step sign-in for its code", async () => {
-    const client = open("/welcome", { signedOut: true, onboardingLeftAt: atAccount });
+    const client = await open("/welcome", { signedOut: true, onboardingLeftAt: atAccount });
     await client.signIn({ email: "you@example.com", password: localPassword });
     await client.setUpTwoFactor({ password: localPassword });
-    await client.confirmTwoFactor({ code: localAuthenticatorCode });
+    await client.confirmTwoFactor({ code: await client.authenticatorCode() });
     await client.signOut();
     await button("I already have an account").click();
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill(localPassword);
     await button("Sign in").click();
-    await page.getByRole("textbox", { name: "Code" }).fill(localAuthenticatorCode);
+    await page.getByRole("textbox", { name: "Code" }).fill(await client.authenticatorCode());
     await button("Continue").click();
     await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
   test("signing out of the app returns to the welcome, and the next person starts with no answers", async () => {
-    const client = open("/", { onboardingLeftAt: atAccount });
+    const client = await open("/", { onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Your lists");
     await openAccountMenu();
     await page.getByRole("menuitem", { name: "Sign out" }).click();
@@ -361,13 +361,13 @@ describe("onboarding", () => {
   });
 
   test("an account with lists or a subscription never sees it", async () => {
-    open("/", {
+    await open("/", {
       subscribed: false,
       onboardingLeftAt: atAccount,
       lists: [{ name: "Packing", kind: "simple" }],
     });
     await expect.element(heading()).toHaveTextContent("Your lists");
-    open("/welcome", { onboardingLeftAt: atAccount });
+    await open("/welcome", { onboardingLeftAt: atAccount });
     await expect.element(heading()).toHaveTextContent("Your lists");
     expect(state.analytics.read()).not.toContainEqual(
       expect.objectContaining({ event: "onboarding_started" }),

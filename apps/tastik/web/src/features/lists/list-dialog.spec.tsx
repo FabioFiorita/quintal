@@ -30,7 +30,7 @@ describe("one list form for New list and Edit list", () => {
   const { open } = useTestApp(1280);
 
   test("creates a list with its kind, icon and colour, then edits them in the same form", async () => {
-    const client = open("/", { locale: "en" });
+    const client = await open("/", { locale: "en" });
     await page.getByRole("button", { name: words.newList }).first().click();
     const creating = page.getByRole("dialog", { name: words.newList });
     await expect.element(creating.getByRole("textbox", { name: words.description })).toHaveFocus();
@@ -96,7 +96,7 @@ describe("the list settings in New list match Edit list", () => {
   const { open } = useTestApp(1280);
 
   test("offers each setting only for the kinds it means something for, and keeps it", async () => {
-    const client = open("/", { locale: "en" });
+    const client = await open("/", { locale: "en" });
     await page.getByRole("button", { name: words.newList }).first().click();
     const creating = page.getByRole("dialog", { name: words.newList });
     await creating.getByRole("button", { name: words.byName }).click();
@@ -137,7 +137,7 @@ describe("the list form's checks", () => {
   const invalidName = "Give it a name, up to 120 characters." as const;
 
   test("refuses a blank name, clears the reason once typed, and creates the list", async () => {
-    const client = open("/", { locale: "en" });
+    const client = await open("/", { locale: "en" });
     await page.getByRole("button", { name: words.newList }).first().click();
     const creating = page.getByRole("dialog", { name: words.newList });
     await creating.getByRole("button", { name: words.byName }).click();
@@ -158,7 +158,7 @@ describe("the list form's checks", () => {
   });
 
   test("Close asks before losing a typed name or an edit", async () => {
-    const client = open("/", { lists: [{ name: "Trip", kind: "simple" }] });
+    const client = await open("/", { lists: [{ name: "Trip", kind: "simple" }] });
     const answer = (name: string) => page.getByRole("button", { name, exact: true }).click();
     const trip = (await client.listLists())[0]?.id ?? "";
     await page.getByRole("button", { name: "New list" }).first().click();

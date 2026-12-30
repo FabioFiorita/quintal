@@ -1,28 +1,10 @@
-import type { createLocalTastikClient } from "@tastik/client/local";
 import type { AssistantScope } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { useTestApp } from "../../testing.tsx";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
-
-const callback = "https://assistant.example/callback";
 const now = () => "2026-12-05T12:00:00.000Z";
-
-async function connect(client: LocalClient, clientName: string | null, scope: AssistantScope) {
-  const clientId = client.registerAssistant({ clientName, redirectUri: callback });
-  await client.approveOAuthConsent(
-    {
-      response_type: "code",
-      client_id: clientId,
-      redirect_uri: callback,
-      code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
-      code_challenge_method: "S256",
-    },
-    scope,
-  );
-}
 
 describe("connected assistants in Account", () => {
   const { state, open } = useTestApp(320);
@@ -37,12 +19,12 @@ describe("connected assistants in Account", () => {
     assistants: [string | null, AssistantScope][],
     options: Parameters<typeof open>[1] = {},
   ) {
-    const client = open("/connect", { now, ...options });
+    const client = await open("/connect", { now, ...options });
     const portuguese = options.locale === "pt-BR";
     await expect
       .element(heading())
       .toHaveTextContent(portuguese ? "Conectar o Tastik" : "Connect Tastik");
-    for (const [name, scope] of assistants) await connect(client, name, scope);
+    for (const [name, scope] of assistants) await client.connectAssistant(name, scope);
     await state.router.router.navigate({ to: "/account" });
     await expect.element(heading()).toHaveTextContent(portuguese ? "Conta" : "Account");
     await page.getByRole("tab", { name: portuguese ? "Assistentes" : "Assistants" }).click();
@@ -105,7 +87,7 @@ describe("connected assistants in Account", () => {
   });
 
   test("says when there are none, and when they didn't load", async () => {
-    open("/account", {
+    await open("/account", {
       before: (client) => client.failNext("listAssistants", new Error("The network dropped.")),
     });
     await page.getByRole("tab", { name: "Assistants" }).click();
@@ -117,14 +99,14 @@ describe("connected assistants in Account", () => {
   test("shows the address to add to an assistant, copies it and links the guide", async () => {
     const copied = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
     await openAccountWith([]);
-    await expect.element(page.getByText("http://tastik.local/api/mcp")).toBeVisible();
+    await expect.element(page.getByText(`${location.origin}/api/mcp`)).toBeVisible();
     const copy = page.getByRole("button", { name: "Copy", exact: true });
     await expect.element(copy).toBeVisible();
     const button = copy.element();
     const before = button.getBoundingClientRect().width;
     await copy.click();
     await expect.element(page.getByRole("button", { name: "Copied", exact: true })).toBeVisible();
-    expect(copied).toHaveBeenCalledWith("http://tastik.local/api/mcp");
+    expect(copied).toHaveBeenCalledWith(`${location.origin}/api/mcp`);
     expect(button.getBoundingClientRect().width).toBe(before);
     await expect
       .element(page.getByRole("link", { name: "How to connect", exact: true }))

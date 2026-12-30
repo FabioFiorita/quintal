@@ -1,6 +1,6 @@
+import type { ListSeed } from "@tastik/client/sandbox";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { TastikApiError } from "@tastik/client";
-import type { ListSeed } from "@tastik/client/local";
 import type { SmartAddDraft } from "@tastik/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -217,7 +217,8 @@ describe("quick add on the phone", () => {
     );
     await button("Add 53 items").click();
     await expect.element(field("Add an item")).toHaveValue("Thing 51, Thing 52, Thing 53");
-    await expect.poll(() => itemNames(client)).toHaveLength(50);
+    await expect.element(page.getByText("50 items added")).toBeVisible();
+    expect(await itemNames(client)).toHaveLength(50);
   });
 
   test("WGT-1: the widget's plus opens the list ready to type, once", async () => {
@@ -251,7 +252,7 @@ describe("quick add on the phone", () => {
       const { client } = await show(list, {
         lists: [groceries],
         before: async (local) =>
-          local.ai.answer({
+          await local.ai.answer({
             items: [
               draft({ name: "Milk", notes: "For the weekend" }),
               draft({ name: "Eggs", count: 12 }),
@@ -280,7 +281,8 @@ describe("quick add on the phone", () => {
     test("can go back to the person's own words", async () => {
       await show(list, {
         lists: [groceries],
-        before: async (local) => local.ai.answer({ items: [draft({ name: "Milk and more" })] }),
+        before: async (local) =>
+          await local.ai.answer({ items: [draft({ name: "Milk and more" })] }),
       });
       const entry = field("Add an item");
       await entry.fill(messy);
@@ -329,7 +331,7 @@ describe("quick add on the phone", () => {
         aiChoice: { enabled: true, consented },
         speech: { reply: { transcript: "I need milk twelve eggs please" } },
         before: async (local) =>
-          local.ai.answer({
+          await local.ai.answer({
             items: [draft({ name: "Milk" }), draft({ name: "Eggs", count: 12 })],
           }),
       });

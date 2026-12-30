@@ -1,9 +1,9 @@
 import { localPassword } from "@quintal/auth/client/local";
 import { invitedQuery } from "@tastik/contracts";
-import { createLocalTastikClient, createLocalTastikWorld } from "@tastik/client/local";
+import { openTastikSandbox } from "@tastik/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
-import { useTestApp } from "../../testing.tsx";
+import { thisPage, useTestApp } from "../../testing.tsx";
 
 const fromTheEmail = `/?${invitedQuery}`;
 
@@ -17,11 +17,14 @@ describe("someone invited to a list", () => {
     );
 
   async function groceriesFor(email: string) {
-    const world = createLocalTastikWorld();
-    const ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
+    const ana = await openTastikSandbox({
+      ...thisPage,
+      account: "ana@example.com",
+      name: "Ana",
+    });
     const list = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
     await ana.invite(list.id, { email });
-    return world;
+    return ana;
   }
 
   async function fill(email: string) {
@@ -30,7 +33,7 @@ describe("someone invited to a list", () => {
   }
 
   test("creates an account from the email and opens the invitation, without the first run", async () => {
-    const client = open(fromTheEmail, {
+    const client = await open(fromTheEmail, {
       world: await groceriesFor("cleo@example.com"),
       signedOut: true,
       subscribed: false,
@@ -41,7 +44,7 @@ describe("someone invited to a list", () => {
     await fill("cleo@example.com");
     await button("Create account").click();
     await expect.element(heading()).toHaveTextContent("Check your email");
-    await client.openLink(client.lastEmail("cleo@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("cleo@example.com", "verify_email"))!.link);
     await button("I've confirmed").click();
     await expect.element(button("Accept Groceries")).toBeVisible();
     expect(state.analytics.read().filter((entry) => entry.event.startsWith("onboarding"))).toEqual(
@@ -53,7 +56,7 @@ describe("someone invited to a list", () => {
   });
 
   test("a mistyped email goes back to the invitation, not to the first run", async () => {
-    open(fromTheEmail, {
+    await open(fromTheEmail, {
       world: await groceriesFor("cleo@example.com"),
       signedOut: true,
       subscribed: false,
@@ -66,7 +69,7 @@ describe("someone invited to a list", () => {
   });
 
   test("signs in from the email and opens the invitation", async () => {
-    open(fromTheEmail, {
+    await open(fromTheEmail, {
       world: await groceriesFor("bea@example.com"),
       account: "bea@example.com",
       signedOut: true,
@@ -82,7 +85,7 @@ describe("someone invited to a list", () => {
 
   test("already signed in, the email opens the invitations and not the last list", async () => {
     let release = () => {};
-    const bea = open(fromTheEmail, {
+    const bea = await open(fromTheEmail, {
       world: await groceriesFor("bea@example.com"),
       account: "bea@example.com",
       before: (client) => (release = client.holdNext("subscription")),

@@ -1,11 +1,11 @@
-import type { createLocalTastikClient, ListSeed } from "@tastik/client/local";
+import type { ListSeed, TastikSandbox } from "@tastik/client/sandbox";
 import type { ItemDraft, SmartAddDraft } from "@tastik/contracts";
 import { translator } from "@tastik/i18n";
 import { describe, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
-type LocalClient = ReturnType<typeof createLocalTastikClient>;
+type LocalClient = TastikSandbox;
 
 function draft(name: string): ItemDraft {
   return { name, kind: null, count: null, amount: null, stage: null };
@@ -44,8 +44,8 @@ describe("asking before AI features send anything", () => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const quickAdd = () => page.getByRole("textbox", { name: t("try.newItem") });
 
-  async function openGroceries(before: (local: LocalClient) => void, choice = notAllowed) {
-    const client = open("/", { lists: [groceries], locale: "en", before, aiChoice: choice });
+  async function openGroceries(before: (local: LocalClient) => unknown, choice = notAllowed) {
+    const client = await open("/", { lists: [groceries], locale: "en", before, aiChoice: choice });
     const [summary] = await client.listLists();
     await state.router.router.navigate({
       to: "/lists/$listId",
@@ -56,9 +56,9 @@ describe("asking before AI features send anything", () => {
 
   test("Smart Add says a third-party AI service gets the data, sends nothing on Not now, goes ahead on Allow and doesn't ask again", async () => {
     const sent: string[] = [];
-    const { client, listId } = await openGroceries((local) => {
+    const { client, listId } = await openGroceries(async (local) => {
       countAiRequests(local, sent);
-      local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
+      await local.ai.answer({ items: [smartDraft("Milk")] }, { items: [smartDraft("Eggs")] });
     });
     const names = async () => (await client.getList(listId)).items.map(({ name }) => name);
     await quickAdd().fill("milk");
@@ -96,12 +96,12 @@ describe("asking before AI features send anything", () => {
 
   test("Describe it asks first, links to the Privacy Policy and goes ahead on Allow", async () => {
     const sent: string[] = [];
-    open("/", {
+    await open("/", {
       locale: "en",
       aiChoice: notAllowed,
-      before: (local) => {
+      before: async (local) => {
         countAiRequests(local, sent);
-        local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
+        await local.ai.answer({ list: beachWeekend, reply: "Here it is.", suggestions: [] });
       },
     });
     await page
@@ -131,7 +131,7 @@ describe("AI features in Account,", () => {
 
   test("turned off, hides Smart Add and Describe it, and turned on again brings them back and asks first", async () => {
     const sent: string[] = [];
-    const client = open("/account", {
+    const client = await open("/account", {
       locale: "en",
       lists: [groceries],
       before: (local) => countAiRequests(local, sent),
@@ -173,7 +173,7 @@ describe("sharing a browser", () => {
 
   test("asks the next account before sending a description", async () => {
     const sent: string[] = [];
-    const client = open("/", { before: (local) => countAiRequests(local, sent) });
+    const client = await open("/", { before: (local) => countAiRequests(local, sent) });
     await openAccountMenu();
     expect(state.aiChoice.current()?.consented).toBe(true);
     await page.getByRole("menuitem", { name: "Sign out" }).click();
@@ -182,7 +182,7 @@ describe("sharing a browser", () => {
     const email = "ana@example.com";
     const password = "correct horse battery";
     await client.signUp({ email, password });
-    await client.openLink(client.lastEmail(email, "verify_email")!.link);
+    await client.openLink((await client.lastEmail(email, "verify_email"))!.link);
     await client.signOut();
     await page.getByRole("textbox", { name: "Email" }).fill(email);
     await page.getByLabelText("Password").fill(password);

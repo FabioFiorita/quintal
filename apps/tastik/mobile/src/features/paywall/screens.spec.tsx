@@ -10,7 +10,8 @@ describe("the paywall on the phone", () => {
     const { client, analytics, purchases } = await show(<PaywallScreen />, { subscribed: false });
     await page.getByRole("button", { name: "$14.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
-    expect(purchases.read()).toEqual([{ user: "local-1", period: "yearly" }]);
+    const user = (await client.session())?.account.id;
+    expect(purchases.read()).toEqual([{ user, period: "yearly" }]);
     await expect
       .poll(() => analytics.read().filter(({ event }) => event !== "screen_viewed"))
       .toEqual([

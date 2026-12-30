@@ -10,6 +10,7 @@ import { customerDeletionStore } from "./src/features/accounts/store.ts";
 import { removeExpiredAccess } from "./src/features/assistants/job.ts";
 import { assistantStore } from "./src/features/assistants/store.ts";
 import { r2Files } from "./src/features/attachments/files.ts";
+import type { FileStore, Thumbnailer } from "./src/features/attachments/domain.ts";
 import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { cloudflareThumbnails } from "./src/features/attachments/thumbnails.ts";
@@ -32,26 +33,45 @@ function withContentLength(init: RequestInit | undefined): RequestInit | undefin
   return { ...init, headers };
 }
 
+export interface TestStorage {
+  readonly files: FileStore;
+  readonly thumbnails: Thumbnailer;
+  keys(): Promise<string[]>;
+  dispose(): Promise<unknown>;
+}
+
+async function workerStorage(): Promise<TestStorage> {
+  const { env, dispose } = await testWorkerBindings<Env>(import.meta.url);
+  return {
+    files: r2Files(bucketInNode(env.FILES)),
+    thumbnails: cloudflareThumbnails(env.IMAGES),
+    keys: async () => (await env.FILES.list()).objects.map(({ key }) => key),
+    dispose,
+  };
+}
+
 type AllowedLimits = ListsDependencies["limits"] & { aiRequestsPerMonth: number };
 
 export async function createTestApp({
   limits: changedLimits,
   now = () => new Date().toISOString(),
   origin = testOrigin,
+  storage: openStorage = workerStorage,
   ...overrides
 }: TestServerOverrides & {
+  storage?: () => Promise<TestStorage>;
   limits?: () => Partial<AllowedLimits> | undefined;
 } = {}) {
-  const [database, worker] = await Promise.all([
+  const [database, storage] = await Promise.all([
     testDatabase<D1Database>(import.meta.url),
-    testWorkerBindings<Env>(import.meta.url),
+    openStorage(),
   ]);
   const { db } = database;
   const lists = listStore(db);
   const imports = importStore(db);
   const attachments = attachmentStore(db);
   const assistants = assistantStore(db);
-  const files = r2Files(bucketInNode(worker.env.FILES));
+  const { files, thumbnails } = storage;
   const live = localListRooms({ store: lists, liveSecret: testSecret, now });
   const allowed = (): AllowedLimits => ({ ...limits, ...changedLimits?.() });
   const server = testServer(tastik, {
@@ -67,7 +87,7 @@ export async function createTestApp({
       sharing: sharingStore(db),
       sendInvitation: invitationEmails(sendEmail, origin),
       attachments,
-      thumbnails: cloudflareThumbnails(worker.env.IMAGES),
+      thumbnails,
       files,
       rooms: live.rooms,
       liveSecret: testSecret,
@@ -83,10 +103,7 @@ export async function createTestApp({
     openLiveSocket: live.open,
     fetch: (input: RequestInfo | URL, init?: RequestInit) =>
       server.fetchWith({ limits: allowed() }, input, withContentLength(init)),
-    async storedFiles() {
-      const listed = await worker.env.FILES.list();
-      return listed.objects.map((object) => object.key).sort();
-    },
+    storedFiles: async () => (await storage.keys()).sort(),
     retryCustomerDeletions: () =>
       retryCustomerDeletions(customerDeletionStore(db), server.services.revenueCat),
     removeDeletedFiles: (options: { perRound?: number } = {}) =>
@@ -95,13 +112,12 @@ export async function createTestApp({
     storageUsed: (accountId: string) => attachments.storageUsed(accountId),
     async reset() {
       await server.reset();
-      const stored = await worker.env.FILES.list();
-      await worker.env.FILES.delete(stored.objects.map((object) => object.key));
+      await files.delete(await storage.keys());
       live.events.length = 0;
       live.clear();
     },
     async dispose() {
-      await Promise.all([server.dispose(), worker.dispose()]);
+      await Promise.all([server.dispose(), storage.dispose()]);
     },
   };
 }
