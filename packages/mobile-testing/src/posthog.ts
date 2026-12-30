@@ -1,7 +1,7 @@
 import { registerHooks } from "node:module";
 import { vi } from "vitest";
 
-const reactNativeStub = `export const Platform = { OS: "android", select: (choices) => choices.android ?? choices.default };
+const reactNativeStub = `export const Platform = { OS: "android", Version: 36, constants: { Release: "16" }, select: (choices) => choices.android ?? choices.default };
 export const AppState = { currentState: "active", addEventListener: () => ({ remove() {} }) };
 export const Dimensions = { get: () => ({ width: 320, height: 640 }) };`;
 const applicationStub = `export const nativeApplicationVersion = "6.0.0";

@@ -82,6 +82,20 @@ test("mobile crash reports keep stack frames without messages or URL queries", a
   expect(JSON.stringify(batches)).not.toMatch(/Losartana|ana@example.com|private/);
 });
 
+test("mobile crash reports name the phone's system, its version and the app's version", async () => {
+  vi.stubGlobal("__DEV__", true);
+  const { batches } = recordPostHogBatches();
+  const { createPostHogErrorReporting } = await import("./posthog.ts");
+  createPostHogErrorReporting(project).report(new Error("crash"), phoneContexts[1]);
+  await expect.poll(() => batches.length).toBe(1);
+  expect(batches[0]?.properties).toMatchObject({
+    $os_name: "Android",
+    $os_version: "16",
+    $app_version: "6.0.0",
+    $app_build: "24",
+  });
+});
+
 test("PostHog analytics sends only the properties an event declares, even from a loose schema", async () => {
   vi.stubGlobal("__DEV__", true);
   const { batches } = recordPostHogBatches();
