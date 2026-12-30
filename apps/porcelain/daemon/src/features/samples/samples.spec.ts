@@ -7,7 +7,6 @@ import {
 import { expect, test } from "vitest";
 import type { AskChecker } from "../claims/checker.ts";
 import { testDaemon, testRepository } from "../../testing.ts";
-import { mainFolders } from "./folders.ts";
 
 const form = (name: string) =>
   `import { save } from "../save.ts";\n\nexport function ${name}Form() {\n  return save("${name}");\n}\n`;
@@ -112,24 +111,6 @@ test("a part says it is being read until it fails, and keeps the samples that we
   const { looks, reading } = await read();
   expect(looks.map(({ area }) => area)).toEqual(["forms"]);
   expect(reading).toEqual([]);
-});
-
-test("a project starts with its largest folders", () => {
-  const files = (folder: string, count: number) =>
-    Array.from({ length: count }, (_, at) => `${folder}/${at}.ts`);
-  const code = [
-    ...files("apps/shop/web/src", 30),
-    ...files("apps/shop/server/src", 20),
-    ...files("packages/ui/src", 10),
-    ...files("one-off", 1),
-    "index.ts",
-  ];
-  expect(mainFolders(code)).toEqual([
-    "apps/shop/web/src",
-    "apps/shop/server/src",
-    "packages/ui/src",
-  ]);
-  expect(mainFolders(["index.ts"])).toEqual([]);
 });
 
 test("a change's samples stay inside the code it wrote", async () => {

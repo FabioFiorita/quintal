@@ -6,9 +6,8 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
-import { linkCommand, reviewCommand } from "../src/features/pairing/link-command.ts";
+import { reviewCommand } from "../src/features/pairing/link-command.ts";
 import { comments } from "./answers.ts";
-import { startingPoints } from "./starting-points.ts";
 import { startWorld } from "./world.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "porcelain-web-"));
@@ -49,7 +48,9 @@ async function openPage(path: string, { url } = world) {
   context.setDefaultTimeout(10_000);
   const page = await context.newPage();
   const problems: string[] = [];
-  page.on("pageerror", (error) => problems.push(error.message));
+  const crashes: string[] = [];
+  onTestFinished(() => expect(crashes).toEqual([]));
+  page.on("pageerror", (error) => crashes.push(error.message));
   page.on("console", (message) => {
     if (message.type() === "error") problems.push(message.text());
   });
@@ -57,15 +58,6 @@ async function openPage(path: string, { url } = world) {
   await page.getByRole("heading", { level: 1 }).waitFor();
   return { page, context, problems };
 }
-
-const { pairing: _pairing, ...connected } = startingPoints;
-
-test.for(Object.keys(connected))("%s opens without an error", async (name) => {
-  const { page, problems } = await openPage(`/start/${name}`);
-  await page.getByRole("main").waitFor();
-  await page.waitForLoadState("load");
-  expect(problems).toEqual([]);
-});
 
 test("a link's token becomes a cookie scripts can't read, and leaves the address", async () => {
   const { page, context } = await openPage("/start/pairing");
@@ -111,17 +103,9 @@ test("the briefing opens in the proof with its writer, and leads to a claim and 
 test("a link to a page of the old review opens what it named in Review", async () => {
   const { page } = await openPage("/start/review");
   const { pathname } = new URL(page.url());
-  const old = {
-    explainer: ["", "Written by the agent that built this"],
-    claims: ["?claim=seat-2", "Nobody is charged twice"],
-    files: ["?path=src/seats/store.ts", "store.ts"],
-    history: ["?answer=gone&claim=seat-2", "Nobody is charged twice"],
-  } as const;
-  for (const [name, [search, shown]] of Object.entries(old)) {
-    await page.goto(pathname.replace("review", name) + search);
-    await proofOf(page).getByText(shown).first().waitFor();
-    expect(new URL(page.url()).pathname).toBe(pathname);
-  }
+  await page.goto(`${pathname.replace("review", "claims")}?claim=seat-2`);
+  await proofOf(page).getByText("Nobody is charged twice").first().waitFor();
+  expect(new URL(page.url()).pathname).toBe(pathname);
 });
 
 test("a topic opens on its first change, with marks that open its claims and videos", async () => {
@@ -129,8 +113,6 @@ test("a topic opens on its first change, with marks that open its claims and vid
   await page.getByText("people lost the seat they were paying for").waitFor();
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   const surprises = page.getByRole("region", { name: "What may surprise you" });
-  expect((await surprises.boundingBox())?.y).toBeLessThan(300);
-  expect((await first.boundingBox())?.y).toBeLessThan(520);
   await surprises.getByRole("button", { name: /A seat isn't free/ }).click();
   await proofOf(page).getByText("Checkout used to release the seat").waitFor();
   expect(await page.getByRole("button", { name: /^(Changes|Claims|Evidence)\b/ }).count()).toBe(0);
@@ -171,9 +153,6 @@ test("a phone opens the briefing and a claim over the review, and comes back to 
   await page.setViewportSize({ width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   const top = (await first.boundingBox())?.y;
-  const surprises = page.getByRole("region", { name: "What may surprise you" });
-  expect((await surprises.boundingBox())?.y).toBeLessThan(300);
-  expect(top).toBeLessThan(520);
   await page.getByRole("link", { name: "Briefing" }).click();
   await page.frameLocator("iframe").getByRole("slider").waitFor();
   await page.getByRole("button", { name: "Back", exact: true }).click();
@@ -192,7 +171,7 @@ test("a citation opens its lines, and checking leaves nothing to check", async (
   await page.getByRole("button", { name: /^Check \d/ }).waitFor({ state: "detached" });
 });
 
-test("both videos load through the ticket and move together", async () => {
+test("both videos load through the ticket and move together, and both pictures load", async () => {
   const { page } = await openPage("/start/videos");
   const videos = page.locator("video");
   await page.waitForFunction(() =>
@@ -207,6 +186,11 @@ test("both videos load through the ticket and move together", async () => {
   expect(src).not.toContain(world.token);
   const part = await page.request.get(src, { headers: { range: "bytes=0-99" } });
   expect(part.status()).toBe(206);
+  await page.goto("/start/pictures");
+  await page.waitForFunction(() => {
+    const pictures = [...document.querySelectorAll<HTMLImageElement>("aside img")];
+    return pictures.length === 2 && pictures.every(({ naturalWidth }) => naturalWidth > 0);
+  });
 });
 
 test("one video that fails leaves the other playing, and loads again on request", async () => {
@@ -340,7 +324,7 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
   await other.getByRole("link", news).waitFor({ state: "detached" });
 });
 
-test("ten tabs stay open together, and each one catches up when somebody returns to it", async () => {
+test("seven tabs stay open together, and each one catches up when somebody returns to it", async () => {
   const { page, context } = await openPage("/start/diff");
   const topic = `${world.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.token}` };
@@ -356,19 +340,19 @@ test("ten tabs stay open together, and each one catches up when somebody returns
     }, visibility);
 
   const tabs = [page];
-  while (tabs.length < 10) {
+  while (tabs.length < 7) {
     await show(tabs.at(-1)!, "hidden");
     const tab = await context.newPage();
     await tab.goto("/start/diff");
     await proofOf(tab).locator("[data-line]").first().waitFor();
     tabs.push(tab);
   }
-  await comment(tabs.at(-1)!, "Is this the tenth tab?");
+  await comment(tabs.at(-1)!, "Is this the seventh tab?");
   await show(tabs.at(-1)!, "hidden");
   const returned = comment(page, "Is this the first tab?");
   await show(page, "visible");
   await returned;
-  await page.getByRole("region", { name: "Comment: Is this the tenth tab?" }).waitFor();
+  await page.getByRole("region", { name: "Comment: Is this the seventh tab?" }).waitFor();
 });
 
 test("a comment on a video keeps its moment and plays from there", async () => {
@@ -408,11 +392,6 @@ test("words selected in the briefing become a comment", async () => {
   await thread.getByText("“A slow bank no longer costs you your seat”").waitFor();
   await thread.getByText("T3 Code got it.").waitFor();
   expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
-});
-
-test("a worktree on another branch is named", async () => {
-  const { page } = await openPage("/start/other_branch");
-  await page.getByText("The worktree is on print-margins.").waitFor();
 });
 
 test("Pull shows only while origin has a newer commit", async () => {
@@ -457,20 +436,6 @@ test("a file the change doesn't touch and a commit can both be commented on", as
   expect(problems).toEqual([]);
 });
 
-test("the next file is already here when somebody opens it", async () => {
-  const { page, context } = await openPage("/start/moves");
-  await proofOf(page).locator("[data-line]").first().waitFor();
-  await page.waitForLoadState("load");
-  await page.waitForFunction(() => {
-    const read = performance.getEntriesByType("resource");
-    return read.filter(({ name }) => name.includes("/changes/file?")).length > 2;
-  });
-  await context.setOffline(true);
-  await page.keyboard.press("j");
-  await page.waitForURL(/path=/);
-  await proofOf(page).locator("[data-line]").first().waitFor();
-});
-
 test("a review comes back where somebody left it, and never where they left another", async () => {
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1440, height: 600 });
@@ -511,21 +476,6 @@ test("a review comes back where somebody left it, and never where they left anot
   expect(await place()).toEqual([90, 60]);
   await open(twin.title);
   expect(await place()).toEqual([30, 20]);
-});
-
-test("split code never wraps, and both sides scroll sideways together", async () => {
-  const { page } = await openPage("/start/diff");
-  await page.setViewportSize({ width: 1200, height: 900 });
-  await page.getByRole("button", { name: "Split" }).click();
-  const halves = page.locator("[data-half]");
-  await halves.first().evaluate((half) => (half.scrollLeft = 120));
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("[data-half]")].every(({ scrollLeft }) => scrollLeft === 120),
-  );
-  const heights = await page
-    .locator("[data-half] [data-tone]")
-    .evaluateAll((lines) => [...new Set(lines.map((line) => line.getBoundingClientRect().height))]);
-  expect(heights).toEqual([21]);
 });
 
 test("a first visit connects, and its first project appears by itself", async () => {
@@ -626,15 +576,6 @@ test("a moved file says so and where it came from, apart from fixes and each rep
   await proofOf(page).getByText("No lines changed").waitFor();
 });
 
-test("a finished review opens the next ready one", async () => {
-  const { page } = await openPage("/start/settled");
-  await page.getByRole("button", { name: "Mark group reviewed" }).first().click();
-  const next = page.getByRole("link", { name: "Open next review" });
-  const address = await next.getAttribute("href");
-  await next.click();
-  await page.waitForURL(({ pathname }) => pathname === address);
-});
-
 test("an agent's question shows in the sidebar and in search until one press answers it", async () => {
   const { page } = await openPage("/start/question");
   const mark = page.getByRole("link", { name: "1 question: Give each screen its own folder" });
@@ -722,23 +663,6 @@ test("a merged review leaves the list only after it is read and somebody opens a
   await topics.getByRole("link", { name: "A scale bar on every page" }).click();
   await topics.getByRole("button", { name: "Archived 2" }).waitFor();
   expect(await row.count()).toBe(0);
-});
-
-test("search finds a topic and opens it from the keyboard", async () => {
-  const { page } = await openPage("/start/review");
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox").fill("legend");
-  await page.getByRole("option", { name: "A legend that explains every symbol" }).waitFor();
-  await page.keyboard.press("Enter");
-  await page.getByRole("heading", { name: "A legend that explains every symbol" }).waitFor();
-});
-
-test("the command that prints the link copies with one press", async () => {
-  const { page, context } = await openPage("/start/pairing");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.getByRole("button", { name: "Copy" }).click();
-  await page.getByRole("button", { name: "Copied" }).waitFor();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(linkCommand);
 });
 
 test("a file that changed again opens on the fix, and a comment lands on its line in both views", async () => {

@@ -1,4 +1,4 @@
-export function chooseApp<App>(
+function chooseApp<App>(
   skill: string,
   argv: readonly string[],
   apps: Readonly<Record<string, App>>,

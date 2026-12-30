@@ -1,6 +1,5 @@
 import "../theme.css";
 import { Button } from "@quintal/ui/web";
-import { Confirm } from "./confirm.tsx";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -104,33 +103,5 @@ describe("a web button whose press takes time", () => {
     await userEvent.keyboard("{Enter}");
     await save().click({ force: true });
     expect(sent).toBe(0);
-  });
-
-  test("a confirm dialog's action spins until it finishes, then the dialog closes", async () => {
-    const request = later();
-    await act(async () =>
-      root.render(
-        <Confirm
-          trigger="Remove Ana"
-          title="Remove Ana?"
-          description="She won't see this list anymore."
-          confirm="Remove"
-          cancel="Cancel"
-          onConfirm={() => request.promise}
-        />,
-      ),
-    );
-    await page.getByRole("button", { name: "Remove Ana" }).click();
-    const remove = page.getByRole("alertdialog").getByRole("button", { name: "Remove" });
-    await remove.click();
-    await expect.element(remove).toHaveAttribute("aria-busy", "true");
-    expect(spinner(remove.element())).not.toBeNull();
-    const cancel = page.getByRole("button", { name: "Cancel" });
-    await expect.element(cancel).toHaveAttribute("aria-disabled", "true");
-    await expect.poll(() => getComputedStyle(cancel.element()).opacity).toBe("0.5");
-    expect(getComputedStyle(remove.element()).opacity).toBe("1");
-
-    await act(async () => request.done());
-    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
   });
 });

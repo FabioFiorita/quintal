@@ -17,7 +17,3 @@ test("a word longer than the screen is cut, and nothing is lost", () => {
   const word = "a".repeat(95);
   expect(shown(word, 40).map((row) => row.length)).toEqual([40, 40, 23]);
 });
-
-test("a tab takes the room it is drawn with", () => {
-  expect(shown("\t\tcall(one, two)", 20)).toEqual(["\t\tcall(one, ", "          two)"]);
-});

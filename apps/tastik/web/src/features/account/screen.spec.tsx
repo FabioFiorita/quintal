@@ -2,11 +2,10 @@ import { describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
-describe.each([1280, 320])("the account page at %i pixels", (width) => {
+const heading = () => page.getByRole("heading", { level: 1 });
+
+describe.each([1280, 320])("the account window at %i pixels", (width) => {
   const { state, open } = useTestApp(width);
-  const heading = () => page.getByRole("heading", { level: 1 });
-  const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
-  const tab = (name: string) => page.getByRole("tab", { name });
   const sidebar = width >= 768;
 
   test("opens from the account menu and deletes the account and its lists after confirming", async () => {
@@ -46,6 +45,12 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
       { screen: "onboarding", locale: "en" },
     ]);
   });
+});
+
+describe("the account page", () => {
+  const { open } = useTestApp(320);
+  const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
+  const tab = (name: string) => page.getByRole("tab", { name });
 
   test("lists the signed-in devices and signs out one after confirming", async () => {
     const client = open("/account", {
@@ -106,7 +111,7 @@ describe.each([1280, 320])("the account page at %i pixels", (width) => {
     await expect
       .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
       .toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(320);
     expect((await client.session())?.account.name).toBe("Ana Souza");
     await page.getByRole("button", { name: "Change name" }).click();
     await expect.element(name).toHaveValue("Ana Souza");
