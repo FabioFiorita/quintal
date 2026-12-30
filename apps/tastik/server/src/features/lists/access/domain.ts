@@ -1,8 +1,7 @@
 import { SubscriptionsError } from "@quintal/subscriptions/contracts/rules";
 import type { BulkItems, ListDetail, ListKind, UpdateList } from "@tastik/contracts";
 import { isDone, isV4FreeKind, newListPreferences, summaryOf } from "@tastik/contracts/rules";
-import { attachmentOf } from "../../attachments/domain.ts";
-import { ListsError, type ListsContext } from "../model.pure.ts";
+import { attachmentOf, ListsError, type ListsContext } from "../model.pure.ts";
 
 export async function accessibleList({ store, accountId }: ListsContext, listId: string) {
   const list = await store.list(accountId, listId);

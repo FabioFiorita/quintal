@@ -4,7 +4,7 @@ import { jsonBody } from "@quintal/api/server";
 import { generateForAccount } from "@quintal/ai/server";
 import { describeListRequest } from "../ai.ts";
 import { createListWithItems, ensureRoomForList, existingListFrom } from "../domain.ts";
-import { aiErrors, errors, listRoutes, requireSubscribed } from "./shared.ts";
+import { aiErrors, errors, listRoutes, requireSubscribed } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

@@ -2,7 +2,7 @@ import { itemCreatedHeader, createItemSchema, itemSchema } from "@tastik/contrac
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createItem } from "../domain.ts";
-import { errors, listParams, listRoutes, requireListChange } from "./shared.ts";
+import { errors, listParams, listRoutes, requireListChange } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

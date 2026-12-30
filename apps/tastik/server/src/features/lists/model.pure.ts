@@ -1,5 +1,6 @@
 import type {
   AccountPreferences,
+  Attachment,
   BulkItems,
   Item,
   ItemEdit,
@@ -11,7 +12,21 @@ import type {
   Tag,
 } from "@tastik/contracts";
 import { CodedError } from "@quintal/api/contracts/rules";
-import type { AttachmentRecord } from "../attachments/domain.ts";
+
+export interface AttachmentRecord extends Attachment {
+  listId: string;
+  ownerId: string;
+  fileKey: string;
+}
+
+export function attachmentOf({
+  listId: _listId,
+  ownerId: _ownerId,
+  fileKey: _fileKey,
+  ...attachment
+}: AttachmentRecord): Attachment {
+  return attachment;
+}
 
 export type ListRecord = Omit<List, "role" | "shared" | "itemCount" | "doneCount">;
 

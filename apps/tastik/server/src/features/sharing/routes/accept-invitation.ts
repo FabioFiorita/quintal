@@ -1,7 +1,8 @@
 import { listSchema } from "@tastik/contracts";
 import { createRoute, z } from "@hono/zod-openapi";
 import { acceptInvitation } from "../domain.ts";
-import { errors, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
+import { sharingContext } from "../../../http/contexts.ts";
+import { errors, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

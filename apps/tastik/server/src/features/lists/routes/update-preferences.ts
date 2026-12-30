@@ -2,7 +2,7 @@ import { accountPreferencesSchema, updateAccountPreferencesSchema } from "@tasti
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateAccountPreferences } from "../domain.ts";
-import { errors, listRoutes } from "./shared.ts";
+import { errors, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "patch",

@@ -1,11 +1,5 @@
 import type { Attachment } from "@tastik/contracts";
-import { ListsError } from "../lists/model.pure.ts";
-
-export interface AttachmentRecord extends Attachment {
-  listId: string;
-  ownerId: string;
-  fileKey: string;
-}
+import { attachmentOf, ListsError, type AttachmentRecord } from "../lists/domain.ts";
 
 export interface ItemAccess {
   storageOwnerId: string;
@@ -95,15 +89,6 @@ async function liveAttachment(
     throw new ListsError("attachment_not_found");
   }
   return record;
-}
-
-export function attachmentOf({
-  listId: _listId,
-  ownerId: _ownerId,
-  fileKey: _fileKey,
-  ...attachment
-}: AttachmentRecord): Attachment {
-  return attachment;
 }
 
 function fileKeyFor(attachmentId: string) {

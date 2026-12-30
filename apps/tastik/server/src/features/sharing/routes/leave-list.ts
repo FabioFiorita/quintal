@@ -1,6 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 import { leaveList } from "../domain.ts";
-import { errors, listParams, listRoutes, sharingContext } from "../../lists/routes/shared.ts";
+import { sharingContext } from "../../../http/contexts.ts";
+import { errors, listParams, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

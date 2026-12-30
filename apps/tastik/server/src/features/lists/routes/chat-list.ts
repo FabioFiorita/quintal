@@ -4,7 +4,7 @@ import { generateForAccount } from "@quintal/ai/server";
 import { jsonBody } from "@quintal/api/server";
 import { listChatRequest } from "../ai.ts";
 import { ensureRoomForList } from "../domain.ts";
-import { aiErrors, errors, listRoutes, requireSubscribed } from "./shared.ts";
+import { aiErrors, errors, listRoutes, requireSubscribed } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

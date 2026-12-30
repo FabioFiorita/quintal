@@ -1,7 +1,7 @@
 import { listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { getList } from "../domain.ts";
-import { errors, listParams, listRoutes } from "./shared.ts";
+import { errors, listParams, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",

@@ -1,8 +1,8 @@
 import { v4ImportStatusSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { v4ImportReceipt } from "../domain.ts";
-import { accountRoutes, errors } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsBindings } from "./shared.ts";
+import { importsContext } from "../../../http/contexts.ts";
+import { accountRoutes, errors } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",
@@ -17,6 +17,6 @@ const route = createRoute({
   },
 });
 
-export const getV4ImportRoute = accountRoutes<ImportsBindings>().openapi(route, async (context) =>
+export const getV4ImportRoute = accountRoutes().openapi(route, async (context) =>
   context.json({ receipt: await v4ImportReceipt(importsContext(context)) }, 200),
 );

@@ -1,3 +1,11 @@
+import { z } from "@hono/zod-openapi";
+
+export const attachmentParams = z.object({
+  listId: z.string(),
+  itemId: z.string(),
+  attachmentId: z.string(),
+});
+
 export function fileHeaders(type: string, size: number) {
   return {
     "content-type": type,

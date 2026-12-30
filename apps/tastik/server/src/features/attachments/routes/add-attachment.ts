@@ -8,15 +8,15 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { defineMiddleware } from "hono/handler";
 import { deviceIdSchema } from "@quintal/api/contracts";
 import { guardedRoutes, validatedRoutes } from "@quintal/api/server";
+import { attachmentParams } from "./shared.ts";
+import { attachmentsContext } from "../../../http/contexts.ts";
 import {
-  attachmentParams,
-  attachmentsContext,
+  type TastikEnv,
   declaredSize,
   errors,
   listGuards,
   requireListChange,
-  type ListsEnv,
-} from "../../lists/routes/shared.ts";
+} from "../../../http/routes.ts";
 import { addAttachment } from "../domain.ts";
 
 const route = createRoute({
@@ -45,12 +45,12 @@ const route = createRoute({
   },
 });
 
-const requireDeclaredSize = defineMiddleware<ListsEnv>(async (context, next) => {
+const requireDeclaredSize = defineMiddleware<TastikEnv>(async (context, next) => {
   declaredSize(context.req.header("content-length"));
   await next();
 });
 
-export const addAttachmentRoute = guardedRoutes(validatedRoutes<ListsEnv, ApiErrorCode>(), [
+export const addAttachmentRoute = guardedRoutes(validatedRoutes<TastikEnv, ApiErrorCode>(), [
   requireDeclaredSize,
   ...listGuards,
   requireListChange("paid"),

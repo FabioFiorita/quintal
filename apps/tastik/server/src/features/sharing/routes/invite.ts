@@ -2,13 +2,8 @@ import { invitationSchema, inviteSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { invite } from "../domain.ts";
-import {
-  errors,
-  listParams,
-  listRoutes,
-  requireSubscribed,
-  sharingContext,
-} from "../../lists/routes/shared.ts";
+import { sharingContext } from "../../../http/contexts.ts";
+import { errors, listParams, listRoutes, requireSubscribed } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

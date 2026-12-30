@@ -1,7 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { disconnectAssistant } from "../domain.ts";
 import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
-import { accountRoutes } from "../../lists/routes/shared.ts";
+import { accountRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "delete",
