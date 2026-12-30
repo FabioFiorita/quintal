@@ -8,7 +8,8 @@ import {
 import { doseVerb } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
-import { MutationObserver, type QueryClient } from "@tanstack/react-query";
+import { sendChange } from "@quintal/api/client";
+import type { QueryClient } from "@tanstack/react-query";
 import type {
   ActionResponse,
   Notice,
@@ -69,13 +70,14 @@ export function listenForReminders({
         });
         return;
       }
-      await new MutationObserver(queryClient, {
-        ...takeDosesMutationOptions(client),
-        meta: takenFromNotification,
-      }).mutate({ doses, takenAt: at });
+      await sendChange(
+        queryClient,
+        { ...takeDosesMutationOptions(client), meta: takenFromNotification },
+        { doses, takenAt: at },
+      );
       return;
     }
-    await new MutationObserver(queryClient, snoozeDosesMutationOptions(client)).mutate({
+    await sendChange(queryClient, snoozeDosesMutationOptions(client), {
       doses,
       minutes: action.minutes,
       snoozedAt: new Date().toISOString(),

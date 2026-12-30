@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import { cutBetweenCharacters } from "@quintal/api/contracts/rules";
-import { mutationOptions } from "@tanstack/react-query";
 import { limits, type DuplicateList, type List } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import type { TastikClient } from "../../client.ts";
@@ -23,7 +23,7 @@ function copied(source: List, { id, name }: DuplicateList): List {
 }
 
 export function duplicateListMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...listChange,
     mutationFn: ({ listId, copy }: DuplicateListVariables) => client.duplicateList(listId, copy),
     onMutate: ({ listId, copy }, { client: queryClient }) =>

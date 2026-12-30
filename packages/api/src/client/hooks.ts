@@ -1,10 +1,5 @@
-import {
-  queryOptions,
-  useMutation,
-  useQuery,
-  type QueryKey,
-  type UseMutationOptions,
-} from "@tanstack/react-query";
+import { queryOptions, useQuery, type QueryKey } from "@tanstack/react-query";
+import { useChange, type Change } from "./change.ts";
 
 export interface QuerySettings {
   readonly staleTime?: number;
@@ -31,10 +26,10 @@ export function clientHooks<Client, Key extends QueryKey = QueryKey>(useClient: 
   }
 
   function change<Data, Variables, Context, Args extends readonly unknown[] = []>(
-    options: (client: Client, ...args: Args) => UseMutationOptions<Data, Error, Variables, Context>,
+    options: (client: Client, ...args: Args) => Change<Data, Variables, Context>,
   ) {
-    return function useChange(...args: Args) {
-      return useMutation(options(useClient(), ...args));
+    return function useProductChange(...args: Args) {
+      return useChange(options(useClient(), ...args));
     };
   }
 

@@ -1,5 +1,5 @@
+import { useChange } from "@quintal/api/client";
 import type { AiPermission } from "@quintal/ai/client";
-import { useMutation } from "@tanstack/react-query";
 import type { ListDetail, ListDraft, ListMessage, ListReply } from "@tastik/contracts";
 import type { Translate } from "@tastik/i18n";
 import { useRef, useState } from "react";
@@ -68,7 +68,7 @@ export function useListChat() {
   const client = useTastikClient();
   const newId = tastik.useNewId();
   const [turns, setTurns] = useState<readonly Turn[]>([]);
-  const reading = useMutation({
+  const reading = useChange({
     ...aiReading.listChat,
     mutationFn: ({ permission, ...message }: AllowedMessage) =>
       client.chatList(message, permission),

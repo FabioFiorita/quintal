@@ -1,13 +1,12 @@
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
+import { settleCachedQuery, startCachedChange, changeOptions } from "@quintal/api/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { settleCachedLists, withListAdded } from "../lists/keys.ts";
 import { receivedInvitationsKey, sharingChange } from "./keys.ts";
 
 function acceptInvitationMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...sharingChange,
     mutationFn: (invitationId: string) => client.acceptInvitation(invitationId),
     onMutate: (_invitationId, { client: queryClient }) => startCachedChange(queryClient),

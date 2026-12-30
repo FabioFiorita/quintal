@@ -1,10 +1,10 @@
+import { changeOptions } from "@quintal/api/client";
 import {
   withListChanges,
   type ListDetail,
   type ListKind,
   type UpdateList,
 } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { counted, withKind } from "./items.ts";
@@ -34,7 +34,7 @@ function kindBefore(listId: string, before: CachedListChange | undefined) {
 }
 
 export function updateListMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...listChange,
     scope: { id: "tastik-update-list" },
     mutationFn: ({ listId, changes }: UpdateListVariables) => client.updateList(listId, changes),

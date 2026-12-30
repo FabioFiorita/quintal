@@ -208,7 +208,7 @@ export abstract class VerifyCli {
     try {
       await this.checkDependencies();
       const { port, release } = await reservePort();
-      const run = { directory, port, url: `http://127.0.0.1:${port}` };
+      const run = { directory, port, url: `http://localhost:${port}` };
       const { file, args, cwd, env } = await this.launch(run).finally(release);
       const log = await open(join(directory, "output.log"), "a");
       try {

@@ -613,6 +613,27 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Talk to the desktop process through the platform interface and preload bridge.",
   },
   {
+    files: `{apps/*/client/src,packages/*/src/client}/**/${source}`,
+    unless: { files: "{**/*.spec.{ts,tsx},packages/api/src/client/change.ts}" },
+    mode: "deny",
+    modules: /^@tanstack\/react-query$/,
+    names: ["useMutation", "mutationOptions"],
+    message:
+      "Write a change with changeOptions or useChange from @quintal/api/client. They don't compile until the change says which line it waits in (scope, or inNoLine) and what it does with the answer (onSuccess or onSettled, or refreshesNothing), so neither is forgotten.",
+  },
+  {
+    files: `{apps/*/{web,mobile,desktop}/src,packages/*/src/{web,mobile}}/**/${source}`,
+    unless: {
+      files:
+        "{**/*.spec.{ts,tsx},**/testing/**,**/dev-tools.tsx,apps/capshug/mobile/src/features/reminders/{device.ts,handoff.tsx},apps/porcelain/mobile/src/features/start/start-screen.tsx,apps/porcelain/web/src/features/this-computer/queries.ts,packages/import/src/mobile/{import-screens.tsx,use-import-offer.ts},packages/phone/src/mobile/starting-points.tsx,packages/subscriptions/src/mobile/restore-purchases.ts}",
+    },
+    mode: "deny",
+    modules: /^@(?:tanstack\/react-query|quintal\/api\/client)$/,
+    names: ["useMutation", "mutationOptions", "MutationObserver", "useChange", "changeOptions"],
+    message:
+      "A screen doesn't make its own change. Write it once in apps/<product>/client, or in the package's src/client, so the web, the phone and the desktop send it, undo it and refresh the same lists, and call its hook here, or send it with sendChange outside a component. The files let through change something only this device has, such as its reminders.",
+  },
+  {
     files: `{apps/*/*,packages/*}/src/**/${source}`,
     unless: { files: "{**/*.spec.{ts,tsx},packages/sandbox/src/commands.ts}" },
     mode: "deny",

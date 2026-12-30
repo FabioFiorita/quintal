@@ -292,6 +292,18 @@ const rejected = {
     'import { Button } from "@quintal/ui/mobile";',
     "re-exports the shared parts from @quintal/ui/mobile",
   ],
+  "web/src/features/lists/rename.ts": [
+    'import { useMutation } from "@tanstack/react-query";',
+    "A screen doesn't make its own change",
+  ],
+  "mobile/src/features/lists/rename.ts": [
+    'import { useChange } from "@quintal/api/client";',
+    "A screen doesn't make its own change",
+  ],
+  "client/src/features/lists/rename.ts": [
+    'import { mutationOptions } from "@tanstack/react-query";',
+    "Write a change with changeOptions",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const rejectedImports = lint.apps(

@@ -1,6 +1,7 @@
+import { changeOptions } from "./change.ts";
 import {
-  mutationOptions,
   type MutationKey,
+  type MutationScope,
   type QueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
@@ -20,12 +21,16 @@ export function removesRows<Row, Variables = void>({
   reload = (queryClient) => queryClient.invalidateQueries({ queryKey: key }),
 }: {
   readonly key: QueryKey;
-  readonly change: { readonly mutationKey: MutationKey; readonly meta?: Record<string, unknown> };
+  readonly change: {
+    readonly mutationKey: MutationKey;
+    readonly scope: MutationScope | undefined;
+    readonly meta?: Record<string, unknown>;
+  };
   readonly send: (variables: Variables) => Promise<void>;
   readonly stays: (row: Row, variables: Variables) => boolean;
   readonly reload?: (queryClient: QueryClient) => Promise<unknown>;
 }) {
-  return mutationOptions({
+  return changeOptions({
     ...change,
     mutationFn: send,
     onMutate: (variables: Variables, { client }) =>
@@ -44,7 +49,7 @@ export function savesPreferences<Preferences extends object, Changes extends Par
 ) {
   const mutationKey = [...key, "change"];
   const isLast = (queryClient: QueryClient) => changesSending(queryClient, mutationKey) <= 1;
-  return mutationOptions({
+  return changeOptions({
     mutationKey,
     scope: { id: mutationKey.join("-") },
     mutationFn: save,

@@ -1,5 +1,6 @@
+import { changeOptions, useChange } from "@quintal/api/client";
 import type { CreateItem } from "@tastik/contracts";
-import { mutationOptions, useMutation, useMutationState } from "@tanstack/react-query";
+import { useMutationState } from "@tanstack/react-query";
 import { useState } from "react";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../product.ts";
@@ -40,7 +41,7 @@ export function deleteItemMutationOptions(
   client: TastikClient,
   onDeleted?: (item: CreateItem) => void,
 ) {
-  return mutationOptions({
+  return changeOptions({
     ...deleteItemChange,
     mutationFn: ({ listId, itemId }: DeleteItemVariables) => client.deleteItem(listId, itemId),
     onMutate: ({ listId, itemId }, { client: queryClient }) =>
@@ -55,7 +56,7 @@ export function deleteItemMutationOptions(
 }
 
 export function useDeleteItem(onDeleted?: (item: CreateItem) => void) {
-  return useMutation(deleteItemMutationOptions(useTastikClient(), onDeleted));
+  return useChange(deleteItemMutationOptions(useTastikClient(), onDeleted));
 }
 
 export function useLastDeletedItem(listId: string, offeredFor: number) {

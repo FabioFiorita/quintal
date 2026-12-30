@@ -12,6 +12,8 @@ import {
   refreshAfterLastChange,
   restoreCachedQuery,
   type CachedChange,
+  inNoLine,
+  savesPreferences,
 } from "@quintal/api/client";
 import {
   useIsMutating,
@@ -19,7 +21,7 @@ import {
   type QueryClient,
   type QueryKey,
 } from "@tanstack/react-query";
-import { change } from "./product.ts";
+import { change, prefix } from "./product.ts";
 import { keys } from "./queries.ts";
 
 const refresh =
@@ -34,9 +36,14 @@ interface Refreshing {
   readonly client: QueryClient;
 }
 
+const inLine = (things: "files" | "decisions" | "comments" | "review", topicId: string) => ({
+  scope: { id: [prefix, things, topicId].join("-") },
+});
+
 const checking = (topicId: string) => ["check", topicId] as const;
 
 export const useRecheck = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationKey: checking(topicId),
   mutationFn: async (claimIds: readonly string[]) => {
     const { results } = await client.recheck(topicId, [...claimIds]);
@@ -79,6 +86,7 @@ function withReview(changes: Changes, { files, reviewed }: Reviewed): Changes {
 }
 
 export const useReviewFiles = change((client, topicId: string, scope: ChangeScope) => ({
+  ...inLine("files", topicId),
   mutationKey: reviewing(topicId, scope),
   mutationFn: ({ files, reviewed }: Reviewed) =>
     client.reviewFiles(topicId, {
@@ -111,6 +119,7 @@ export const useReviewFiles = change((client, topicId: string, scope: ChangeScop
 const grouping = (topicId: string) => ["group", topicId] as const;
 
 export const useGroupChanges = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationKey: grouping(topicId),
   mutationFn: (again: boolean) => client.groupChanges(topicId, again),
   onSettled: refresh([...keys.topic(topicId), "changes"]),
@@ -122,6 +131,7 @@ export const useIsGrouping = (topicId: string) =>
 export const looking = (projectId: string) => ["look", projectId] as const;
 
 export const useLookAt = change((client, projectId: string) => ({
+  ...inNoLine,
   mutationKey: looking(projectId),
   mutationFn: (area: string) => client.lookAt(projectId, area),
   onSettled: refresh(keys.samples(projectId)),
@@ -130,6 +140,7 @@ export const useLookAt = change((client, projectId: string) => ({
 export const lookingAtChange = (topicId: string) => ["look at change", topicId] as const;
 
 export const useLookAtChange = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationKey: lookingAtChange(topicId),
   mutationFn: () => client.lookAtChange(topicId),
   onSettled: refresh([...keys.topic(topicId), "samples"]),
@@ -138,6 +149,7 @@ export const useLookAtChange = change((client, topicId: string) => ({
 export type Verdict = Omit<Decide, "headSha">;
 
 export const useDecide = change((client, topicId: string, headSha: string) => ({
+  ...inLine("decisions", topicId),
   mutationFn: ({ claimId, decision }: { claimId: string; decision: Verdict | null }) =>
     decision
       ? client.decide(topicId, claimId, { ...decision, headSha })
@@ -146,6 +158,7 @@ export const useDecide = change((client, topicId: string, headSha: string) => ({
 }));
 
 export const useSend = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationFn: () => client.send(topicId, {}),
   onSettled: refresh(keys.topic(topicId)),
 }));
@@ -158,6 +171,7 @@ export interface WrittenComment extends AddComment {
 }
 
 export const useWriteComment = change((client, topicId: string) => ({
+  ...inLine("comments", topicId),
   mutationFn: ({ commentId, target, body }: WrittenComment) =>
     commentId === undefined
       ? client.addComment(topicId, { target, body })
@@ -166,12 +180,14 @@ export const useWriteComment = change((client, topicId: string) => ({
 }));
 
 export const useSettleComment = change((client, topicId: string) => ({
+  ...inLine("comments", topicId),
   mutationFn: ({ commentId, done }: { commentId: string; done: boolean }) =>
     client.changeComment(topicId, commentId, { done }),
   onSettled: refreshComments(topicId),
 }));
 
 export const useSeeComment = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationFn: (commentId: string) => client.changeComment(topicId, commentId, { seen: true }),
   onSettled: refreshComments(topicId),
 }));
@@ -179,6 +195,7 @@ export const useSeeComment = change((client, topicId: string) => ({
 const sendingComment = (topicId: string) => ["send comment", topicId] as const;
 
 export const useSendComment = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationKey: sendingComment(topicId),
   mutationFn: (commentId: string) => client.send(topicId, { commentIds: [commentId] }),
   onSettled: refreshComments(topicId),
@@ -196,6 +213,7 @@ export function useCommentsBeingSent(topicId: string): ReadonlySet<string> {
 const approving = (topicId: string) => ["approve", topicId] as const;
 
 export const useApprove = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationKey: approving(topicId),
   mutationFn: (headSha: string) => client.approve(topicId, { headSha }),
   onSettled: refresh(keys.topics, keys.detail(topicId), [...keys.topic(topicId), "deliveries"]),
@@ -205,34 +223,29 @@ export const useIsApproving = (topicId: string) =>
   useIsMutating({ mutationKey: approving(topicId) }) > 0;
 
 export const usePull = change((client, topicId: string) => ({
+  ...inNoLine,
   mutationFn: () => client.pull(topicId),
   onSettled: refresh(keys.topic(topicId), keys.canPull(topicId)),
 }));
 
 export const useArchive = change((client, topicId: string) => ({
+  ...inLine("review", topicId),
   mutationFn: (archived: boolean) => client.archive(topicId, archived),
   onSettled: refresh(keys.topics, keys.topic(topicId)),
 }));
 
 export const useLabel = change((client, topicId: string) => ({
+  ...inLine("review", topicId),
   mutationFn: (labels: readonly string[]) => client.label(topicId, [...labels]),
   onSettled: refresh(keys.topics, keys.topic(topicId)),
 }));
 
 export const useRemoveReview = change((client, topicId: string) => ({
+  ...inLine("review", topicId),
   mutationFn: () => client.remove(topicId),
   onSettled: refresh(keys.topics),
 }));
 
-export const useSaveSettings = change((client) => ({
-  mutationFn: (settings: ReviewSettings) => client.saveSettings(settings),
-  onMutate: (settings: ReviewSettings, context: Refreshing) =>
-    changeCachedQuery<ReviewSettings>(context.client, keys.settings, () => settings),
-  onError: (
-    _error: unknown,
-    _settings: ReviewSettings,
-    made: CachedChange<ReviewSettings> | undefined,
-    context: Refreshing,
-  ) => restoreCachedQuery(context.client, keys.settings, made),
-  onSettled: refresh(keys.settings),
-}));
+export const useSaveSettings = change((client) =>
+  savesPreferences(keys.settings, (settings: ReviewSettings) => client.saveSettings(settings)),
+);

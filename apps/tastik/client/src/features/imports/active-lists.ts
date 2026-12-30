@@ -1,4 +1,4 @@
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
+import { settleCachedQuery, startCachedChange, useChange, inNoLine } from "@quintal/api/client";
 import {
   isV4FreeKind,
   v4FreeLimits,
@@ -6,13 +6,7 @@ import {
   type Lists,
   type V4ActiveLists,
 } from "@tastik/contracts";
-import {
-  onlineManager,
-  type QueryClient,
-  queryOptions,
-  useMutation,
-  useQuery,
-} from "@tanstack/react-query";
+import { onlineManager, type QueryClient, queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { TastikClient } from "../../client.ts";
 import { tastik, TastikApiError, useTastikClient } from "../../product.ts";
@@ -90,7 +84,8 @@ export function useCanCustomize(list?: ListDetail) {
 
 function useSetV4ActiveLists() {
   const client = useTastikClient();
-  return useMutation({
+  return useChange({
+    ...inNoLine,
     mutationFn: (input: V4ActiveLists) => client.setV4ActiveLists(input),
     onMutate: (_input, { client: cache }) => startCachedChange(cache),
     onSuccess: (result, _input, started, { client: cache }) => {

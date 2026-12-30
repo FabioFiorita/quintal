@@ -1,6 +1,5 @@
-import { removesRows } from "@quintal/api/client";
+import { removesRows, useChange } from "@quintal/api/client";
 import type { ConnectedAssistant } from "@tastik/contracts";
-import { useMutation } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { useTastikClient } from "../../product.ts";
 import { removesItsRow } from "../lists/change-failure.ts";
@@ -16,7 +15,7 @@ function disconnectAssistantMutationOptions(client: TastikClient) {
 }
 
 export function useDisconnectAssistant() {
-  const disconnection = useMutation(disconnectAssistantMutationOptions(useTastikClient()));
+  const disconnection = useChange(disconnectAssistantMutationOptions(useTastikClient()));
   return {
     ...disconnection,
     mutate: (assistantId: string, { onSuccess }: { onSuccess?: () => void } = {}) =>

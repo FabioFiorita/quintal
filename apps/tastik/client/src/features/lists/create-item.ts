@@ -1,11 +1,7 @@
+import { changeOptions, useChange } from "@quintal/api/client";
 import type { Session } from "@quintal/auth/contracts";
 import { newItem, newItemKind, type CreateItem, type Item } from "@tastik/contracts";
-import {
-  mutationOptions,
-  useMutation,
-  useMutationState,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutationState, useQueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
 import { checkOfflineV4Change } from "../imports/active-lists.ts";
@@ -28,7 +24,7 @@ export interface CreateItemVariables {
 type AdditionReceipt = (inserted: Item | undefined, submitted: CreateItem) => void;
 
 export function createItemMutationOptions(client: TastikClient, onReceipt?: AdditionReceipt) {
-  return mutationOptions({
+  return changeOptions({
     ...addItemChange,
     mutationFn: async ({ listId, item }: CreateItemVariables) => {
       let inserted = false;
@@ -79,7 +75,7 @@ export const useCreateItem = tastik.change(createItemMutationOptions);
 
 export function useQuickAdd(listId: string, onAdded?: AdditionReceipt) {
   const cache = useQueryClient().getMutationCache();
-  const { mutate } = useMutation({
+  const { mutate } = useChange({
     ...createItemMutationOptions(useTastikClient(), onAdded),
     meta: { quickAdd: true },
   });

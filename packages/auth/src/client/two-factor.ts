@@ -1,5 +1,10 @@
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions } from "@tanstack/react-query";
+import {
+  settleCachedQuery,
+  startCachedChange,
+  changeOptions,
+  inNoLine,
+  refreshesNothing,
+} from "@quintal/api/client";
 import type { PasswordCheck, TwoFactorCode } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import { sessionKey, signInWith } from "./session.ts";
@@ -13,13 +18,16 @@ export function verifyTwoFactorMutationOptions(account: AccountClient, prefix: s
 }
 
 export function setUpTwoFactorMutationOptions(account: AccountClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
+    ...refreshesNothing,
     mutationFn: (input: PasswordCheck) => account.setUpTwoFactor(input),
   });
 }
 
 export function confirmTwoFactorMutationOptions(account: AccountClient, prefix: string) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn: (input: TwoFactorCode) => account.confirmTwoFactor(input),
     onMutate: (_input, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: (session, _input, change, { client: queryClient }) => {
@@ -29,7 +37,8 @@ export function confirmTwoFactorMutationOptions(account: AccountClient, prefix: 
 }
 
 export function turnOffTwoFactorMutationOptions(account: AccountClient, prefix: string) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn: (input: PasswordCheck) => account.turnOffTwoFactor(input),
     onSuccess: async (_nothing, _input, _result, { client: queryClient }) => {
       await queryClient.invalidateQueries({ queryKey: sessionKey(prefix) });

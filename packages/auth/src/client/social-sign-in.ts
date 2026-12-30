@@ -1,4 +1,4 @@
-import { mutationOptions } from "@tanstack/react-query";
+import { changeOptions, inNoLine, refreshesNothing } from "@quintal/api/client";
 import type { IdTokenSignIn, SocialSignInLink } from "../contracts/schemas.ts";
 import type { AccountClient } from "./account.ts";
 import { signInWith } from "./session.ts";
@@ -8,7 +8,9 @@ export function signInWithIdTokenMutationOptions(account: AccountClient, prefix:
 }
 
 export function socialSignInLinkMutationOptions(account: AccountClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
+    ...refreshesNothing,
     mutationFn: (input: SocialSignInLink) => account.socialSignInLink(input),
   });
 }

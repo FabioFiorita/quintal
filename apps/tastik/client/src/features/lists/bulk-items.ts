@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import { isDone, type BulkItems, type Item } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { bulkChangedItems, counted } from "./items.ts";
@@ -34,7 +34,7 @@ export interface BulkItemsVariables {
 }
 
 export function bulkItemsMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...itemChange,
     mutationFn: ({ listId, change }: BulkItemsVariables) => client.bulkItems(listId, change),
     onMutate: ({ listId, change }, { client: queryClient }) =>

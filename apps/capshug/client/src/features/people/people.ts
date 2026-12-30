@@ -1,5 +1,6 @@
+import { changeOptions } from "@quintal/api/client";
 import type { CreatePerson, UpdatePerson } from "@capshug/contracts";
-import { mutationOptions, type QueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { refreshMedicinesAndDays } from "../medicines/keys.ts";
@@ -22,7 +23,7 @@ async function refreshPeople(queryClient: QueryClient) {
 }
 
 function personMutationOptions<Variables, Result>(send: (variables: Variables) => Promise<Result>) {
-  return mutationOptions({
+  return changeOptions({
     ...personChange,
     mutationFn: send,
     onSettled: (_result, _error, _variables: Variables, _before, { client: queryClient }) =>

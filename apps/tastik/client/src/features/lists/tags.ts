@@ -1,5 +1,6 @@
+import { changeOptions } from "@quintal/api/client";
 import type { CreateTag, ListDetail, Tag } from "@tastik/contracts";
-import { mutationOptions, type QueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { showsItsOwnFailure } from "./change-failure.ts";
@@ -51,7 +52,7 @@ function settleTag(
 }
 
 function createTagMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...itemChange,
     ...showsItsOwnFailure,
     mutationFn: ({ listId, tag }: CreateTagVariables) => client.createTag(listId, tag),
@@ -65,7 +66,7 @@ function createTagMutationOptions(client: TastikClient) {
 }
 
 function renameTagMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...itemChange,
     ...showsItsOwnFailure,
     mutationFn: ({ listId, tagId, name }: RenameTagVariables) =>
@@ -83,7 +84,7 @@ function renameTagMutationOptions(client: TastikClient) {
 }
 
 export function deleteTagMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...itemChange,
     mutationFn: ({ listId, tagId }: DeleteTagVariables) => client.deleteTag(listId, tagId),
     onMutate: ({ listId, tagId }, { client: queryClient }) =>

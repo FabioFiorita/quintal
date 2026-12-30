@@ -1,6 +1,6 @@
+import { changeOptions } from "@quintal/api/client";
 import type { Session } from "@quintal/auth/contracts";
 import { duplicatedItem, type DuplicateItem } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { withAddedItem } from "./items.ts";
@@ -13,7 +13,7 @@ export interface DuplicateItemVariables {
 }
 
 function duplicateItemMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...itemChange,
     mutationFn: ({ listId, itemId, copy }: DuplicateItemVariables) =>
       client.duplicateItem(listId, itemId, copy),

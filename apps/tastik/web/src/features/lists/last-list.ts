@@ -6,15 +6,16 @@ import {
   preferencesQueryOptions,
   updatePreferencesMutationOptions,
 } from "@tastik/client";
-import { MutationObserver, onlineManager } from "@tanstack/react-query";
+import { sendChange } from "@quintal/api/client";
+import { onlineManager } from "@tanstack/react-query";
 import type { TastikServices } from "../../app.tsx";
 
 type Services = Pick<TastikServices, "client" | "queryClient">;
 
 function saveLastList({ client, queryClient }: Services, lastListId: string | null) {
-  void new MutationObserver(queryClient, updatePreferencesMutationOptions(client))
-    .mutate({ lastListId })
-    .catch(() => undefined);
+  void sendChange(queryClient, updatePreferencesMutationOptions(client), { lastListId }).catch(
+    () => undefined,
+  );
 }
 
 async function canReopen({ client, queryClient }: Services, listId: string) {

@@ -1,5 +1,6 @@
+import { changeOptions, inNoLine } from "@quintal/api/client";
 import { accountHooks } from "@quintal/auth/client";
-import { mutationOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { change, prefix, query, usePorcelainClient } from "./product.ts";
 import { keys, useProjects } from "./queries.ts";
 
@@ -33,7 +34,8 @@ export const [, useLinkRequest] = query(
 );
 
 export const useApproveLink = change((client) =>
-  mutationOptions({
+  changeOptions({
+    ...inNoLine,
     mutationFn: (code: string) => client.approveLink(code),
     onSuccess: async (_nothing, _code, _result, { client: queries }) =>
       queries.invalidateQueries({ queryKey: keys.computers }),
@@ -41,7 +43,8 @@ export const useApproveLink = change((client) =>
 );
 
 export const useRemoveComputer = change((client) =>
-  mutationOptions({
+  changeOptions({
+    ...inNoLine,
     mutationFn: (computerId: string) => client.removeComputer(computerId),
     onSettled: async (_nothing, _error, _id, _result, { client: queries }) =>
       queries.invalidateQueries({ queryKey: keys.computers }),

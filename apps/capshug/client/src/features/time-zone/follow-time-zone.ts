@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { PersonTimeZone, Today } from "@capshug/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 import { refreshMedicinesAndDays } from "../medicines/keys.ts";
@@ -15,7 +15,7 @@ export function phoneTimeZoneToFollow(client: CapshugClient, day: Pick<Today, "t
 }
 
 export function followTimeZoneMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
     ...timeZoneChange,
     mutationFn: (input: PersonTimeZone) => client.followTimeZone(input),
     onSuccess: async (_followed, _input, _context, { client: queryClient }) =>

@@ -1,12 +1,7 @@
+import { changeOptions, useChange, inNoLine } from "@quintal/api/client";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import { hasThumbnail, limits, type Attachment } from "@tastik/contracts";
-import {
-  mutationOptions,
-  queryOptions,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { NewAttachment, TastikClient } from "../../client.ts";
 import { refusal, tastik, TastikOfflineError, useTastikClient } from "../../product.ts";
@@ -16,7 +11,7 @@ export function attachmentsOf(attachments: readonly Attachment[], itemId: string
   return attachments.filter((attachment) => attachment.itemId === itemId);
 }
 
-const attachmentChange = { mutationKey: ["tastik", "attachment-change"] } as const;
+const attachmentChange = { mutationKey: ["tastik", "attachment-change"], ...inNoLine } as const;
 
 export interface AddAttachmentVariables {
   readonly listId: string;
@@ -25,7 +20,7 @@ export interface AddAttachmentVariables {
 }
 
 function addAttachmentMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...attachmentChange,
     mutationFn: ({ listId, itemId, attachment }: AddAttachmentVariables) =>
       client.addAttachment(listId, itemId, attachment),
@@ -43,7 +38,7 @@ function addAttachmentMutationOptions(client: TastikClient) {
 }
 
 function useAddAttachment() {
-  return useMutation(addAttachmentMutationOptions(useTastikClient()));
+  return useChange(addAttachmentMutationOptions(useTastikClient()));
 }
 
 export interface FileToAttach {
@@ -114,7 +109,7 @@ interface DeleteAttachmentVariables {
 }
 
 function deleteAttachmentMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...attachmentChange,
     mutationFn: ({ listId, itemId, attachmentId }: DeleteAttachmentVariables) =>
       client.deleteAttachment(listId, itemId, attachmentId),

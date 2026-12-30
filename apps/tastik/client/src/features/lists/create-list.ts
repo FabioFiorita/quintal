@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import { newListRecord, type CreateList, type List } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { v4ActiveListsKey } from "../imports/active-lists.ts";
@@ -17,7 +17,7 @@ function created(input: CreateList): List {
 }
 
 export function createListMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...newListChange,
     mutationFn: (input: CreateList) => client.createList(input),
     onMutate: (input, { client: queryClient }) => showNewList(queryClient, () => created(input)),

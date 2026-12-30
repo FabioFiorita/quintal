@@ -6,6 +6,8 @@ import {
   retryTransient,
   settleCachedQuery,
   startCachedChange,
+  inNoLine,
+  refreshesNothing,
 } from "@quintal/api/client";
 import type { List, ListDetail, Lists } from "@tastik/contracts";
 import type { Query, QueryClient, QueryKey } from "@tanstack/react-query";
@@ -216,21 +218,26 @@ export const moveItemChange = {
 
 export const smartAddChange = {
   mutationKey: ["tastik", "smart-add"],
+  ...inNoLine,
 } as const;
 
+const onlyReads = { ...inNoLine, ...refreshesNothing } as const;
+
 export const aiReading = {
-  previewItems: { mutationKey: ["tastik", "preview-items"] },
-  organize: { mutationKey: ["tastik", "organize"] },
-  listChat: { mutationKey: ["tastik", "list-chat"] },
+  previewItems: { mutationKey: ["tastik", "preview-items"], ...onlyReads },
+  organize: { mutationKey: ["tastik", "organize"], ...onlyReads },
+  listChat: { mutationKey: ["tastik", "list-chat"], ...onlyReads },
 } as const;
 
 export const listChange = {
   mutationKey: ["tastik", "list-change"],
+  ...inNoLine,
   ...undoneWhenItFails,
 } as const;
 
 export const newListChange = {
   mutationKey: ["tastik", "new-list"],
+  ...inNoLine,
 } as const;
 
 export function changedListId(variables: unknown) {

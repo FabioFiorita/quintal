@@ -1,6 +1,12 @@
 import type { TranslateWords } from "@quintal/i18n";
-import { settleCachedQuery, startCachedChange } from "@quintal/api/client";
-import { mutationOptions, queryOptions } from "@tanstack/react-query";
+import {
+  settleCachedQuery,
+  startCachedChange,
+  changeOptions,
+  inNoLine,
+  refreshesNothing,
+} from "@quintal/api/client";
+import { queryOptions } from "@tanstack/react-query";
 import {
   isAppleRelayEmail,
   type IdTokenSignIn,
@@ -48,7 +54,8 @@ export function signInMethodsQueryOptions(
 }
 
 export function addSignInMethodMutationOptions(account: AccountClient, prefix: string) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
     mutationFn: (input: IdTokenSignIn) => account.addSignInMethod(input),
     onMutate: (_input, { client: queryClient }) => startCachedChange(queryClient),
     onSuccess: (methods, _input, change, { client: queryClient }) => {
@@ -58,7 +65,9 @@ export function addSignInMethodMutationOptions(account: AccountClient, prefix: s
 }
 
 export function addSignInMethodLinkMutationOptions(account: AccountClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
+    ...refreshesNothing,
     mutationFn: (input: SocialSignInLink) => account.addSignInMethodLink(input),
   });
 }

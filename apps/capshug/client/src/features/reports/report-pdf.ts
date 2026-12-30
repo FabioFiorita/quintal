@@ -1,10 +1,12 @@
+import { changeOptions, inNoLine, refreshesNothing } from "@quintal/api/client";
 import type { ReportPdfQuery } from "@capshug/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
 
 function reportPdfMutationOptions(client: CapshugClient) {
-  return mutationOptions({
+  return changeOptions({
+    ...inNoLine,
+    ...refreshesNothing,
     mutationFn: (query: ReportPdfQuery) => client.reportPdf(query),
   });
 }

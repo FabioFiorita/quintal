@@ -1,5 +1,5 @@
+import { changeOptions } from "@quintal/api/client";
 import type { MoveItem } from "@tastik/contracts";
-import { mutationOptions } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
 import { counted, moved } from "./items.ts";
@@ -12,7 +12,7 @@ export interface MoveItemVariables {
 }
 
 export function moveItemMutationOptions(client: TastikClient) {
-  return mutationOptions({
+  return changeOptions({
     ...moveItemChange,
     mutationFn: ({ listId, itemId, move }: MoveItemVariables) =>
       client.moveItem(listId, itemId, move),
