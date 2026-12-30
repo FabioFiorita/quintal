@@ -208,8 +208,8 @@ describe("adding a medicine with AI on the phone", () => {
     await expect
       .poll(async () => (await client.listMedicines()).map(({ name }) => name))
       .toEqual(["Insulina"]);
+    await expect.element(page.getByRole("heading", { name: "Insulina" })).not.toBeInTheDocument();
     await expect.element(page.getByRole("heading", { name: "Losartana" })).toBeVisible();
-    expect(page.getByRole("heading", { name: "Insulina" }).elements()).toHaveLength(0);
     expect(routerNavigations()).toEqual(["/medicines/add/review"]);
     await confirmAndClose();
     expect((await client.listMedicines()).map(({ name }) => name).sort()).toEqual([

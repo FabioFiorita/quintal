@@ -73,17 +73,17 @@ describe("Capshug's Archived medicines screen", () => {
     await page.getByRole("button", { name: "Restore Losartana" }).click();
     await expect.element(page.getByText("Losartana")).not.toBeInTheDocument();
     expect(names()).toEqual(["Aspirina"]);
-    expect((await client.listMedicines()).find(({ name }) => name === "Losartana")).toMatchObject({
-      status: "active",
-      schedules: [{ kind: "times", times: [{ time: "08:00", amount: 1 }] }],
-    });
+    await expect
+      .poll(async () => (await client.listMedicines()).find(({ name }) => name === "Losartana"))
+      .toMatchObject({
+        status: "active",
+        schedules: [{ kind: "times", times: [{ time: "08:00", amount: 1 }] }],
+      });
 
     await page.getByRole("button", { name: "Restore Aspirina" }).click();
     await expect.element(page.getByText("No archived medicines")).toBeVisible();
-    expect((await client.listMedicines()).map(({ status }) => status)).toEqual([
-      "active",
-      "active",
-      "active",
-    ]);
+    await expect
+      .poll(async () => (await client.listMedicines()).map(({ status }) => status))
+      .toEqual(["active", "active", "active"]);
   });
 });

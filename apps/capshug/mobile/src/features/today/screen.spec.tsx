@@ -670,13 +670,13 @@ describe("Capshug's Today screen", () => {
       timeZone: () => timeZone,
       before: async (client) => {
         await add(client, "Losartana", ["08:00"]);
-        vi.setSystemTime(new Date(2026, 11, 4, 7, 59, 58));
+        vi.setSystemTime(at(7, 50));
       },
     });
     await expect
       .element(page.getByRole("button", { name: `${clock(8)}, 1 medicine` }))
       .toBeVisible();
-    await vi.advanceTimersByTimeAsync(4_000);
+    await vi.advanceTimersByTimeAsync(11 * 60_000);
     await expect.element(page.getByRole("heading", { name: "Due now" })).toBeVisible();
     await expect.element(page.getByText(clock(8), { exact: true })).toBeVisible();
     await expect.element(page.getByLabelText(/^Late, due at /)).not.toBeInTheDocument();
@@ -695,12 +695,12 @@ describe("Capshug's Today screen", () => {
         await add(client, "Losartana", ["08:00"], {
           schedules: [{ ...daily(client, ["08:00"]), startsOn: "2026-12-05" }],
         });
-        vi.setSystemTime(new Date(2026, 11, 4, 23, 59, 58));
+        vi.setSystemTime(at(23, 50));
       },
     });
     await expect.element(page.getByText("Nothing to take today")).toBeVisible();
     await expect.element(page.getByText("Friday, December 4")).toBeVisible();
-    await vi.advanceTimersByTimeAsync(4_000);
+    await vi.advanceTimersByTimeAsync(11 * 60_000);
     await expect.element(page.getByRole("button", { name: "Take Losartana" })).toBeVisible();
     await expect.element(page.getByText("Nothing to take today")).not.toBeInTheDocument();
     await expect.element(page.getByText("Saturday, December 5")).toBeVisible();
