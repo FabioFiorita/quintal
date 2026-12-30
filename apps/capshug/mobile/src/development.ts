@@ -1,23 +1,13 @@
 import type { AlarmClock } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
-import { phoneUserAgent } from "@quintal/auth/client";
+import type { SessionStore } from "@quintal/auth/client";
+import type { DevelopmentServer } from "@quintal/auth/mobile/start-client";
 import { developmentPhone } from "@quintal/phone/development";
 import { capshug, useMedicines, type CapshugClient, type FirstRunOnDevice } from "@capshug/client";
-import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
-import { pricing } from "@capshug/i18n";
-import { randomUUID } from "expo-crypto";
+import { connectCapshugSandbox, type ConnectedCapshugSandbox } from "@capshug/client/sandbox";
+import { pricing, type Locale } from "@capshug/i18n";
 import { Platform } from "react-native";
-import {
-  sampleBoxPhoto,
-  sampleReadings,
-  sampleReply,
-  sampleSentence,
-} from "./development-drafts.ts";
-import {
-  addSampleMedicines,
-  writeSampleChapters,
-  writeSampleMonth,
-} from "./development-medicines.ts";
+import { sampleBoxPhoto, sampleSentence } from "./development-photo.ts";
 import { oldCapshugPhones } from "./features/import/fixtures.ts";
 import { eventSchemas } from "./integrations/analytics/events.ts";
 import { createLocalNotifications } from "./integrations/notifications/local.ts";
@@ -39,7 +29,8 @@ export const phone = developmentPhone({
     fourOnly: "Updated from 4.x, never opened 5.0",
     none: "No old app",
   },
-  failNextImport: (client: LocalCapshugClient, error) => client.failNext("importLegacyData", error),
+  failNextImport: (client: ConnectedCapshugSandbox, error) =>
+    client.failNext("importLegacyData", error),
   useCount: () => useMedicines().data?.length,
   async deleteEverything(client) {
     for (const { id } of await client.listMedicines()) await client.deleteMedicine(id);
@@ -61,36 +52,10 @@ export function localDevice(alarms: AlarmClock) {
   };
 }
 
-const samplesStartedHoursAgo = 12;
-
-export function developmentClient(language: string): CapshugClient {
-  const clock = { hoursBack: samplesStartedHoursAgo };
-  const client = createLocalCapshugClient({
-    newId: randomUUID,
-    timeZone: deviceTimeZone,
-    userAgent: phoneUserAgent("Capshug", Platform),
-    otherDevices: [
-      {
-        userAgent: "Capshug (iPad; iOS 18.2)",
-        lastActiveAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-      },
-    ],
-    now: () => new Date(Date.now() - clock.hoursBack * 3_600_000).toISOString(),
-    deliverEmail: (mail) => console.info(`CAPSHUG_ACCOUNT_EMAIL ${JSON.stringify(mail)}`),
-    language: () => language,
-  });
-  client.ai.answer(...Array.from({ length: 10 }, () => sampleReadings).flat());
-  client.ai.answerMessagesWith(sampleReply);
-  const listAfterSamples = client.holdNext("listMedicines");
-  const dayAfterSamples = client.holdNext("day");
-  const samples = addSampleMedicines(client, clock)
-    .then(() => writeSampleMonth(client, language))
-    .then(() => writeSampleChapters(client, language))
-    .catch((error: unknown) => console.error("CAPSHUG_SAMPLES", error))
-    .finally(() => {
-      clock.hoursBack = 0;
-      listAfterSamples();
-      dayAfterSamples();
-    });
-  return phone.use(client, samples);
+export function developmentServer(
+  language: Locale,
+  session: SessionStore,
+): DevelopmentServer<CapshugClient> {
+  const about = { language, timeZone: deviceTimeZone() };
+  return phone.server(session, about, connectCapshugSandbox);
 }

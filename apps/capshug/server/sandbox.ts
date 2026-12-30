@@ -1,26 +1,24 @@
-import { sandboxCommands, sandboxIdentities, type SandboxSettings } from "@quintal/sandbox";
-import { createTestApp } from "./testing.ts";
-import { catalogSample } from "./src/integrations/catalog/local.pure.ts";
+import { sandboxIdentities, sandboxOf, type SandboxSettings } from "@quintal/sandbox";
+import type { TestServerOverrides } from "@quintal/server/testing";
 import type { CapshugCommands } from "./sandbox-commands.ts";
+import { catalogSample } from "./src/integrations/catalog/local.pure.ts";
+import { createTestApp } from "./testing.ts";
 
-export async function openSandbox({ origin, now }: SandboxSettings) {
+export type SandboxOverrides = Pick<TestServerOverrides, "answerAi" | "onAccountEmail">;
+
+export async function openSandbox(settings: SandboxSettings, overrides: SandboxOverrides = {}) {
   const { socialSignIn } = await sandboxIdentities();
-  const server = await createTestApp({ origin, now, socialSignIn });
+  const server = await createTestApp({ ...settings, ...overrides, socialSignIn });
   server.catalog.entries = [...catalogSample];
-  return {
-    fetch: server.fetch,
-    dispose: () => server.dispose(),
-    commands: {
-      ...sandboxCommands(server),
-      async alarmsOf(deviceId: string) {
-        const { results } = await server.db
-          .prepare("SELECT dose_id AS doseId FROM alarm_coverage WHERE device_id = ?")
-          .bind(deviceId)
-          .all<{ doseId: string }>();
-        return results.map(({ doseId }) => doseId);
-      },
-      runJobs: () => server.runJob(),
-      limitAiTo: (limit) => server.limitAiTo(limit),
-    } satisfies CapshugCommands & Record<string, unknown>,
-  };
+  return sandboxOf(server, {
+    async alarmsOf(deviceId: string) {
+      const { results } = await server.db
+        .prepare("SELECT dose_id AS doseId FROM alarm_coverage WHERE device_id = ?")
+        .bind(deviceId)
+        .all<{ doseId: string }>();
+      return results.map(({ doseId }) => doseId);
+    },
+    runJobs: () => server.runJob(),
+    limitAiTo: (limit: number) => server.limitAiTo(limit),
+  } satisfies CapshugCommands);
 }

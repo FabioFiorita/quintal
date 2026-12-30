@@ -1,18 +1,13 @@
 import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test } from "vitest";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
-import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
-import { daily, saoPaulo, start } from "../medicines/adapters/testing.ts";
 import { recordStockMutationOptions } from "../medicines/record-stock.ts";
 import { reportKey } from "./keys.ts";
 import { reportQueryOptions } from "./report.ts";
+import { daily, start, testCapshug } from "../../testing.ts";
 
 test("taking a dose or adding a refill refreshes every cached report", async () => {
-  const client = createLocalCapshugClient({
-    newId: () => crypto.randomUUID(),
-    now: () => start,
-    timeZone: () => saoPaulo,
-  });
+  const client = await testCapshug();
   const queryClient = new QueryClient();
   const run = <Data, Variables, Context>(
     options: MutationOptions<Data, Error, Variables, Context>,

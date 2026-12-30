@@ -7,24 +7,23 @@ pickers, sheets, the keyboard, swipes, notifications and the two languages in li
 ## Sample data
 
 The app starts signed in as `you@example.com` (password `a-local-password`) with the medicines in
-`apps/capshug/mobile/src/development-medicines.ts`, one per state. Whatever time the check runs:
+`apps/capshug/client/development/medicines.ts`, one per state. Whatever time the check runs:
 
 - **Atenolol** is due 3 hours ago (missed), 1 hour ago (late) and in 2 hours (early).
 - **Paracetamol**, every 8 hours, has a dose about 7 h 30 min late.
 - **Losartana** has 12 weeks of history, so Progress and Your rhythm show real numbers.
 - **Aerolin, Dipirona and Pomada de calêndula** are taken when needed.
 
-The samples and the subscription live in memory and are shared by every local account, so a new
-account also sees them, already subscribed; use Developer → New account instead. Restarting the app
-brings them back. Account emails, such as the reset link, are in the log under `CAPSHUG_ACCOUNT_EMAIL`.
+They live in Capshug's real server, which Metro runs with a database in memory. What you change stays
+when the app restarts, as on a person's phone. A starting point, or `v stop` and `v start`, brings new
+samples. An account you sign up starts empty.
 Verbs follow the medicine's form, so a cream says Use and an injection says Inject where a pill says Take.
 
 ## First run, sign-in and paywall
 
-- **First run**: Developer → New account, then Settings → Sign out opens the welcome. Get started
-  leads to Create your account. A new email stops on Check your email, whose link a development build
-  can't open, so go back through I already have an account and sign in as `you@example.com`. Buying a
-  plan then opens Today with the first run's medicine from its next dose time. If today's times have
+- **First run**: `v open start/first-run`. Get started leads to Create your account. A new email stops on
+  Check your email: open its link with `v ask openLink "$(v ask lastEmail ana@example.com verify_email)"`, then
+  sign in. Buying a plan then opens Today with the first run's medicine from its next dose time. If today's times have
   passed, it shows only on Medicines. Restore purchases also opens Today.
 - **Create your account**: without the box ticked, Apple, Google and email all refuse with one
   sentence under the box. The Privacy Policy opens and comes back.
@@ -34,8 +33,9 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
   `integrations` shows `purchase_started` then `purchase_completed`.
 - **Lapsed after an import**: up to two medicines keep tracking for free; with more, Today says to
   archive down to two.
-- **Two-step sign-in**: turn it on under Settings → your name. The code is `123456`.
-- **Forgot password?** logs the link only; the local link has no server behind it.
+- **Two-step sign-in**: turn it on under Settings → your name. `v ask authenticatorCode` prints the code.
+- **Forgot password?** sends the link, which `v logs` shows as `EMAIL`. It opens the web page, which this server
+  doesn't have.
 
 ## Today
 
@@ -79,7 +79,7 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
 - **+** opens three ways, Photo first, with Continue pinned at the bottom. Each way is its own screen
   with swipe back.
 - **Describe or dictate** is a chat. Say it fills in "Losartana 50 mg, 1 comprimido às 8h e às 20h".
-  The local answers in `src/development-drafts.ts` know Losartana, Metformina and Vitamina D, times like
+  The pretend answers in `apps/capshug/client/development/drafts.ts` know Losartana, Metformina and Vitamina D, times like
   "8h" and amounts like "1 comprimido" or "1 de cada". Leave the times or the amount out to be asked for
   them. With a medicine on its card, "às 9h" changes the first one, "tira a metformina" removes one, and
   any message ending in "?" is answered as a question about health.
@@ -88,7 +88,7 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
 - **Photo** answers in turn: one medicine, a prescription with three, then Dipirona with no dose or
   time, which opens without errors. Confirm marks both and saves nothing until they are set.
 - **While it reads**, the photo stays on screen over a progress bar, and the chat shows one in its
-  answer. The local answer arrives almost at once, so hold `draftMedicines` in `src/development.ts` for a few seconds to see it.
+  answer. The pretend answer arrives almost at once, so run `v ask answerAfter 4000` first to see it.
 - **Enter by hand**: the form changes the unit (mL, puffs, g). Try set times, every N days, weeks,
   months or years, breaks (21 on, 7 off), every few hours, after the last dose, as needed, and a
   second schedule. A missing name, a dose that isn't a number and a repeated time each show under

@@ -1,10 +1,13 @@
+import { setTimeout } from "node:timers/promises";
 import { tokenSessionHeader, type SocialProvider } from "@quintal/auth/contracts";
 import type { AccountEmail } from "@quintal/auth/server";
 import type { PlanPeriod, Store } from "@quintal/subscriptions/contracts";
 import type { SocialIdentity } from "@quintal/auth/client/local";
+import { authenticatorCode } from "@quintal/auth/testing";
 import { freshSubscription, subscriptionStore } from "@quintal/subscriptions/server";
 import type { JobServices } from "@quintal/server";
 import type { testServer } from "@quintal/server/testing";
+import type { Sandbox } from "./host.ts";
 import { sandboxIdentities } from "./identities.ts";
 
 const sandboxPassword = "a-local-password";
@@ -29,9 +32,9 @@ export interface Beginning {
 
 type Server = ReturnType<typeof testServer<JobServices["db"], never>>;
 
-export function sandboxCommands(
-  server: Pick<Server, "fetch" | "db" | "services" | "store" | "ai" | "lastEmail">,
-) {
+type SandboxServer = Pick<Server, "fetch" | "db" | "services" | "store" | "ai" | "lastEmail">;
+
+function accountCommands(server: SandboxServer, authenticatorLink: () => string | undefined) {
   const { db, services, store, ai } = server;
   const { origin, now, revenueCat } = services;
   const subscriptions = { store: subscriptionStore(db), revenueCat, now };
@@ -105,9 +108,48 @@ export function sandboxCommands(
     async idToken(provider: SocialProvider, identity: SocialIdentity) {
       return (await sandboxIdentities()).idToken(provider, identity);
     },
+    async authenticatorCode() {
+      const link = authenticatorLink();
+      if (!link) throw new Error("Nobody has turned on two-step sign-in here.");
+      return authenticatorCode(link);
+    },
     aiAnswer: (...answers: unknown[]) => ai.answer(...answers),
     aiBreakDown(broken: boolean) {
       ai.unreachable = broken;
     },
   };
+}
+
+export type SandboxCommands = ReturnType<typeof accountCommands>;
+
+export function sandboxOf<Own extends Sandbox["commands"]>(
+  server: SandboxServer & Pick<Server, "dispose">,
+  own: Own,
+) {
+  let authenticatorLink: string | undefined;
+  let milliseconds = 0;
+  let broken = false;
+  return {
+    async fetch(request: Request) {
+      if (milliseconds > 0) await setTimeout(milliseconds);
+      if (broken) return new Response("Internal Server Error", { status: 500 });
+      const response = await server.fetch(request);
+      if (response.ok && new URL(request.url).pathname === "/api/auth/two-factor/enable") {
+        const { totpURI } = (await response.clone().json()) as { totpURI?: string };
+        authenticatorLink = totpURI;
+      }
+      return response;
+    },
+    dispose: () => server.dispose(),
+    commands: {
+      ...accountCommands(server, () => authenticatorLink),
+      answerAfter(wait: number) {
+        milliseconds = wait;
+      },
+      breakDown(down: boolean) {
+        broken = down;
+      },
+      ...own,
+    },
+  } satisfies Sandbox;
 }

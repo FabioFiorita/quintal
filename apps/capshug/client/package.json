@@ -5,8 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./local": "./src/features/medicines/adapters/local.ts",
-    "./sandbox": "./src/sandbox.ts"
+    "./development": "./development/server.ts",
+    "./sandbox": "./src/sandbox.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "typecheck": "pnpm --filter @capshug/server prepare:types && tsc && tsc -p tsconfig.node.json",
@@ -14,7 +15,6 @@
   },
   "dependencies": {
     "@capshug/contracts": "workspace:*",
-    "@capshug/i18n": "workspace:*",
     "@capshug/server": "workspace:*",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",

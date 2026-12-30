@@ -1,6 +1,6 @@
 ---
 name: verify-mobile
-description: Prepare and verify Tastik, Capshug or Porcelain on mobile with local fixtures, feature maps, English and Brazilian Portuguese, light and dark.
+description: Prepare and verify Tastik, Capshug or Porcelain on mobile with sample data, feature maps, English and Brazilian Portuguese, light and dark.
 ---
 
 # Verify mobile
@@ -43,8 +43,7 @@ v start --device "$agent_device"
 ```
 
 That installs the development client CI built for these native inputs, clears what an earlier run left in the
-app, starts Metro with local fixtures,
-turns off what Expo puts over the app, opens it and prints the screen. Then drive it with `v`, or with the
+app, starts Metro with sample data, turns off what Expo puts over the app, opens it and prints the screen. Then drive it with `v`, or with the
 `agent-device` command itself:
 
 ```sh
@@ -67,6 +66,25 @@ here, which takes minutes and 6 GB of memory. An APK stays in `~/.cache/quintal/
 
 A phone on another machine, or an iOS Simulator: [remote.md](remote.md).
 
+## Capshug's server
+
+Capshug has no pretend version of its own server. Metro runs the real one, with a database in memory and
+sample data, so what you see on the phone is what the server answers. Only what it calls outside is
+pretend: the store, the model, push and email. `ask` tells it something while the app runs:
+
+```sh
+v ask answerAfter 4000                       # each answer takes 4 seconds; 0 ends it
+v ask breakDown true                         # each answer fails; false ends it
+v ask authenticatorCode                      # the two-step code
+v ask lastEmail you@example.com reset_password   # the link in the last one
+v ask openLink <link>
+v ask lapse                                  # or subscribe '{"plan":"yearly"}'
+v ask limitAiTo 0                            # today's AI requests are used up
+v ask runJobs                                # what the schedule runs
+```
+
+A wrong name lists them all. After editing server code, `v stop` and `v start` again.
+
 ## Starting points
 
 A starting point restarts the app with the data a flow needs and opens its first screen, such as a
@@ -80,8 +98,9 @@ v open start                    # the list, to choose on the phone
 
 A person opens the same list from Settings, Starting points, or from Expo's development menu, which also
 works signed out. Each one takes five to ten seconds. On an emulator with little memory, relaunch the app every few points, or they get slower. A
-starting point resets this phone's sample data, first run and old app choice, and restarting the app
-brings the usual samples back. They need the local client, so a build pointed at a server has none.
+starting point brings new sample data and forgets the first run and the old app choice. In Capshug the data then
+stays when the app restarts; in Tastik a restart brings the usual samples back. A build pointed at another server
+has no starting points.
 
 They are in `mobile/src/starting-points.ts` for Capshug and Porcelain, and for Tastik in
 `apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.
@@ -90,17 +109,17 @@ and checks out of them: those belong in tests.
 
 ## Developer section
 
-Tastik's and Capshug's development builds use the local client and end Settings (`v open account`) with a Developer section.
+Tastik's and Capshug's development builds end Settings (`v open account`) with a Developer section.
 It switches state in place, for a change in the middle of a flow:
 
 - **Subscription**: Free week, Yearly and Monthly show the plan, its date and Manage subscription in
   Settings. No end date is where the app starts, like an old Pro purchase. Lapsed keeps the data and
   ends the subscription. New account deletes the data too and opens the paywall, or the first run
-  where this device left it. The local paywall charges nothing.
+  where this device left it. The development paywall charges nothing.
 - **Old Pro purchase in the store**: ends the subscription and leaves a purchase for Restore purchases
   to find.
-- **Reset onboarding**: forgets where this device left the first run and restarts the app, which brings
-  back the samples and the subscription. To walk the first run, sign out.
+- **Reset onboarding**: forgets where this device left the first run and restarts the app. To walk the
+  first run, sign out.
 - **Old app data**: what the old app left on the phone. This phone reads the device, which holds nothing
   on Android. Picking a fixture forgets this phone's answer and restarts on the import offer. Fail the
   next import drops the connection once, so Try again sends it. Forget this phone's answer brings the

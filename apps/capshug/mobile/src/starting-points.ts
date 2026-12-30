@@ -1,22 +1,22 @@
 import { CapshugApiError, type FirstMedicine, type FirstRunOnDevice } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { ConnectedCapshugSandbox } from "@capshug/client/sandbox";
 import { localDateOf, type CreateMedicine } from "@capshug/contracts";
 import type { StartingPoints } from "@quintal/api/client/local";
 import type { PhoneSetup } from "@quintal/phone/development";
 import { accountStartingPoints } from "@quintal/subscriptions/client/starting-points";
 import type { oldCapshugPhones } from "./features/import/fixtures.ts";
 
-type Setup = PhoneSetup<LocalCapshugClient, FirstRunOnDevice, keyof typeof oldCapshugPhones>;
+type Setup = PhoneSetup<ConnectedCapshugSandbox, FirstRunOnDevice, keyof typeof oldCapshugPhones>;
 type FirstRunStep = Parameters<FirstRunOnDevice["onboarding"]["save"]>[0]["step"];
 
 const minute = 60_000;
 const day = 86_400_000;
 
 const instant = (fromNow: number) => new Date(Date.now() + fromNow).toISOString();
-const dateOf = (client: LocalCapshugClient, fromNow = 0) =>
+const dateOf = (client: ConnectedCapshugSandbox, fromNow = 0) =>
   localDateOf(instant(fromNow), client.timeZone());
 
-async function medicineNamed(client: LocalCapshugClient, name: string) {
+async function medicineNamed(client: ConnectedCapshugSandbox, name: string) {
   const found = (await client.listMedicines()).find((medicine) => medicine.name === name);
   if (!found) throw new Error(`The sample data has no ${name}.`);
   return found;
@@ -36,11 +36,11 @@ const sheetOf =
 
 const screen = (path: string) => async () => path;
 
-async function noMedicines(client: LocalCapshugClient) {
+async function noMedicines(client: ConnectedCapshugSandbox) {
   for (const { id } of await client.listMedicines()) await client.deleteMedicine(id);
 }
 
-function oneAt(client: LocalCapshugClient, at: number, startsIn = 0): CreateMedicine {
+function oneAt(client: ConnectedCapshugSandbox, at: number, startsIn = 0): CreateMedicine {
   const time = new Date(at);
   const twoDigits = (value: number) => String(value).padStart(2, "0");
   return {
@@ -79,7 +79,7 @@ async function atFirstRunStep({ client, firstRun }: Setup, step: FirstRunStep) {
 
 async function newAccount({ client }: Setup) {
   await noMedicines(client);
-  client.lapse({ hadPlan: false });
+  await client.lapse({ hadPlan: false });
 }
 
 async function caringForMother({ client }: Setup) {
@@ -177,7 +177,7 @@ export const startingPoints: StartingPoints<Setup> = {
     label: "The subscription ended",
     look: "Everything still reads. Take, Skip, adding and editing open the paywall.",
     async open({ client }) {
-      client.lapse();
+      await client.lapse();
     },
   },
   "restore-purchase": {
@@ -357,7 +357,7 @@ export const startingPoints: StartingPoints<Setup> = {
     label: "The AI doesn't answer",
     look: "The message says so and keeps what was written. By hand still works.",
     async open({ client }) {
-      client.ai.breakDown(true);
+      await client.ai.breakDown(true);
       return "/medicines/add/describe";
     },
   },
@@ -366,7 +366,7 @@ export const startingPoints: StartingPoints<Setup> = {
     label: "The month's AI limit is used",
     look: "It says when the limit renews. By hand still works.",
     async open({ client }) {
-      client.ai.limitTo(0);
+      await client.limitAiTo(0);
       return "/medicines/add/describe";
     },
   },
@@ -458,7 +458,7 @@ export const startingPoints: StartingPoints<Setup> = {
   security: {
     group: "Settings",
     label: "Sign-in and security",
-    look: "Password, two steps (code 123456), devices, and Delete account, which asks twice.",
+    look: "Password, two steps (authenticator-code prints the code), devices, and Delete account, which asks twice.",
     open: screen("/account/security"),
   },
   "history-doesnt-load": {

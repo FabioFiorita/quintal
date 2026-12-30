@@ -14,9 +14,9 @@ import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import { legacySeed } from "../imports/adapters/testing.ts";
 import { legacyImportReceiptQueryOptions } from "../imports/legacy-import-receipt.ts";
 import { createCapshugClient } from "../medicines/adapters/http.ts";
-import { daily } from "../medicines/adapters/testing.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient, keepOffline } from "./query-client.ts";
+import { daily } from "../../testing.ts";
 
 const today = "2026-12-04";
 const clock = { now: "2026-12-04T10:00:00.000Z" };

@@ -1,8 +1,15 @@
 import type { AiChoiceOnDevice, AiChoices } from "@quintal/ai/client";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { DeviceStorage } from "@quintal/api/client";
 import type { StartingPoints } from "@quintal/api/client/local";
+import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
+import type { DevelopmentServer, PhoneConnection } from "@quintal/auth/mobile/start-client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
-import { developmentNativeSignIn } from "@quintal/auth/native-sign-in/local";
+import { localIdToken } from "@quintal/auth/client/local";
+import {
+  developmentNativeSignIn,
+  type LocalNativeSignInOptions,
+} from "@quintal/auth/native-sign-in/local";
 import type { ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import {
@@ -16,6 +23,7 @@ import type { EventSchemas } from "@quintal/integrations/analytics";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
+import { sandboxOnPhone } from "@quintal/sandbox/phone";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import {
   createDevTools,
@@ -23,10 +31,15 @@ import {
   type LocalAccount,
 } from "@quintal/subscriptions/mobile/dev-tools";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
+import { reloadAppAsync } from "expo";
+import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { createStartingPoints } from "./starting-points.tsx";
 
-type LocalClient = ProductClient & Pick<LocalAccount, "subscribe" | "lapse">;
+type LocalClient = ProductClient &
+  Pick<LocalAccount, "subscribe" | "lapse"> & {
+    idToken?: LocalNativeSignInOptions["sign"];
+  };
 
 interface Product {
   readonly name: string;
@@ -87,12 +100,13 @@ export function developmentPhone<
   let client: Client | undefined;
   let samplesReady: Promise<unknown> = Promise.resolve();
   let store: ReturnType<typeof createLocalPurchases> | undefined;
+  let startOver: (() => Promise<void>) | undefined;
   const subscribe = () => client?.subscribe();
 
   async function holdOldPurchase() {
     if (!(await client?.session())) return;
     store?.storeHoldsPurchase();
-    client?.lapse();
+    await client?.lapse();
   }
 
   function useAccountState() {
@@ -104,6 +118,39 @@ export function developmentPhone<
   }
 
   return {
+    server<Plain>(
+      session: SessionStore,
+      about: { language: Locale; timeZone: string },
+      withControls: (options: {
+        host: string;
+        fetch: PhoneConnection["fetch"];
+        session: SessionStore;
+        connect: (reach: Pick<PhoneConnection, "fetch" | "session">) => Plain;
+      }) => Client & Plain,
+    ): DevelopmentServer<Plain> {
+      const address = `http://${Constants.expoConfig?.hostUri}`;
+      const sandbox = sandboxOnPhone({
+        host: address,
+        about: { ...about, userAgent: phoneUserAgent(name, Platform) },
+        storage: AsyncStorage,
+        session,
+        restart: () => reloadAppAsync("New sample data"),
+      });
+      startOver = sandbox.startOver;
+      return {
+        address,
+        client(connect) {
+          const connected = withControls({
+            host: address,
+            fetch: sandbox.fetch,
+            session: sandbox.session,
+            connect,
+          });
+          client = connected;
+          return connected;
+        },
+      };
+    },
     use<Next extends Client>(next: Next, samples: Promise<unknown> = Promise.resolve()) {
       client = next;
       samplesReady = samples;
@@ -170,9 +217,17 @@ export function developmentPhone<
         nativeSignIn: developmentNativeSignIn(phone.nativeSignIn, {
           platform: Platform.OS,
           server: server?.trim(),
+          sign: async (provider, identity) =>
+            (await client?.idToken?.(provider, identity)) ?? localIdToken(provider, identity),
         }),
         oldAppData: oldAppData.data,
-        startingPoints: createStartingPoints({ points: startingPoints, prepare, storage, prefix }),
+        startingPoints: createStartingPoints({
+          points: startingPoints,
+          prepare,
+          startOver: async () => startOver?.(),
+          storage,
+          prefix,
+        }),
         importDevTools: createImportDevTools({
           oldAppData,
           labels: oldPhoneLabels,

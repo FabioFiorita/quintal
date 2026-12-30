@@ -2,17 +2,12 @@ import { messageRead, read } from "@capshug/contracts/testing";
 import { aiAllowed } from "@quintal/ai/client/testing";
 import { MutationObserver, QueryClient } from "@tanstack/react-query";
 import { expect, test } from "vitest";
-import { createLocalCapshugClient } from "../medicines/adapters/local.ts";
-import { saoPaulo, sequentialIds, start } from "../medicines/adapters/testing.ts";
 import { draftMedicinesMutationOptions } from "./draft-medicines.ts";
+import { testCapshug } from "../../testing.ts";
 
 test("reading a medicine uses the catalog of the device's region, and none left is a stock of zero", async () => {
-  const client = createLocalCapshugClient({
-    now: () => start,
-    newId: sequentialIds(),
-    timeZone: () => saoPaulo,
-  });
-  client.ai.answer(messageRead([read({ name: "Tylenol", strength: "500 mg", stock: 0 })]));
+  const client = await testCapshug();
+  await client.ai.answer(messageRead([read({ name: "Tylenol", strength: "500 mg", stock: 0 })]));
   const mutation = new MutationObserver(
     new QueryClient(),
     draftMedicinesMutationOptions(client, "US"),

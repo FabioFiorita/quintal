@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout } from "node:timers/promises";
 import { machineLock, moveLock, releaseLock, tryLock } from "../checks/machine-lock.ts";
+import { sandboxPath } from "@quintal/sandbox/address";
 import { androidTool, buildAndroid, buildDependencies, metroEnvironment } from "./android.ts";
 import { readyApk } from "./development-apk.ts";
 import { findPhone, isReady, screenIn, type Phone } from "./phone-screen.ts";
@@ -24,6 +25,8 @@ export interface PhoneApp {
   readonly features: URL;
   /** Log line prefixes the local integrations write, by the name `integrations` prints. */
   readonly logs: Readonly<Record<string, string>>;
+  /** True when Metro also runs the product's real server with sample data, which `ask` commands. */
+  readonly sampleServer?: true;
   /** The test server the app talks to, which starts and stops with the run. */
   readonly server?: {
     /** A script that takes --port and, after "--", the command it runs once the server answers. */
@@ -256,7 +259,7 @@ export class VerifyPhone extends VerifyCli {
   }
 
   protected override targetCommands() {
-    const { name, packageName, features, logs } = this.#app;
+    const { name, packageName, features, logs, sampleServer } = this.#app;
     const command = (
       usage: string,
       execute: (args: string[], phone: Phone, run: VerifyRun) => Promise<unknown>,
@@ -303,6 +306,11 @@ export class VerifyPhone extends VerifyCli {
           ]),
         );
       }),
+      ...(sampleServer && {
+        ask: command("ask <command> [value…]", ([asked, ...values], _phone, run) =>
+          askServer(run.url, asked!, values.map(valueOf)),
+        ),
+      }),
       snapshot: command("snapshot", (_args, phone) => drive(phone, "snapshot", "-i")),
       tap: command("tap <label>", ([label], phone) =>
         drive(phone, "press", `label=${JSON.stringify(label)}`, "--settle"),
@@ -325,6 +333,26 @@ export class VerifyPhone extends VerifyCli {
       }),
     };
   }
+}
+
+/** What someone typed as a value: JSON where it is, and text where it isn't, such as an email. */
+function valueOf(typed: string): unknown {
+  try {
+    return JSON.parse(typed);
+  } catch {
+    return typed;
+  }
+}
+
+async function askServer(url: string, command: string, args: unknown[]) {
+  const response = await fetch(`${url}${sandboxPath}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ command, args }),
+  });
+  const { result, error } = (await response.json()) as { result?: unknown; error?: string };
+  if (error !== undefined) throw new Error(error);
+  return result ?? "done";
 }
 
 interface PhoneOptions {

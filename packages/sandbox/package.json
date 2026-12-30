@@ -5,8 +5,12 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./address": "./src/address.pure.ts",
     "./client": "./src/client.ts",
-    "./vite": "./src/vite.ts"
+    "./middleware": "./src/middleware.ts",
+    "./phone": "./src/phone.ts",
+    "./vite": "./src/vite.ts",
+    "./vitest": "./src/vitest.ts"
   },
   "scripts": {
     "typecheck": "tsc"
@@ -18,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

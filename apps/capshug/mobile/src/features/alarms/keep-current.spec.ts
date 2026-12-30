@@ -9,7 +9,7 @@ import {
   takeDosesMutationOptions,
   type CapshugClient,
 } from "@capshug/client";
-import { createLocalCapshugClient, type LocalCapshugClient } from "@capshug/client/local";
+import { testCapshug } from "@capshug/client/testing";
 import type { AlarmAccess } from "@quintal/apple";
 import { createLocalAlarmClock } from "@quintal/apple/local";
 import { translator } from "@capshug/i18n";
@@ -21,9 +21,9 @@ import { alarmAccessKey, keepAlarmsCurrent } from "./keep-current.ts";
 
 const phoneId = "00000000-0000-4000-8000-00000000f001";
 
-function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false) {
+async function setUp(access: AlarmAccess = "allowed", preserveOld = async () => false) {
   let made = 0;
-  const client = createLocalCapshugClient({
+  const client = await testCapshug({
     now: () => "2026-12-04T10:00:00.000Z",
     timeZone: () => "America/Sao_Paulo",
     newId: () => `a0000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`,
@@ -118,7 +118,7 @@ const times = (alarms: ReturnType<typeof createLocalAlarmClock>) =>
 
 test("REM-17: alarm replacement waits for the handoff, including on a return to the app", async () => {
   let preserving = true;
-  const { client, alarms, keeping, queryClient } = setUp("allowed", async () => preserving);
+  const { client, alarms, keeping, queryClient } = await setUp("allowed", async () => preserving);
   const replace = vi.spyOn(alarms.clock, "replace");
   await addMedicines(client);
   await register(client);
@@ -132,7 +132,7 @@ test("REM-17: alarm replacement waits for the handoff, including on a return to 
 });
 
 test("REM-9: the next three days of Alarm doses ring on this phone, which tells the server they're covered", async () => {
-  const { client, queryClient, alarms, errors, keeping, reports } = setUp();
+  const { client, queryClient, alarms, errors, keeping, reports } = await setUp();
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
 
@@ -140,6 +140,7 @@ test("REM-9: the next three days of Alarm doses ring on this phone, which tells 
   await register(client);
   returnToApp();
   await vi.waitFor(() => expect(times(alarms)).toEqual(threeDays));
+  await vi.waitFor(() => expect(reports.at(-1)).toHaveLength(threeDays.length));
   const [first] = alarms.scheduled();
   expect(first).toEqual({
     id: expect.any(String),
@@ -157,13 +158,13 @@ test("REM-9: the next three days of Alarm doses ring on this phone, which tells 
     takenAt: "2026-12-04T10:00:00.000Z",
   });
   await vi.waitFor(() => expect(times(alarms)).toEqual(threeDays.slice(1)));
-  expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id));
+  await vi.waitFor(() => expect(reports.at(-1)).toEqual(alarms.scheduled().map(({ id }) => id)));
   expect(errors.read()).toEqual([]);
   keeping.stop();
 });
 
 test("REM-9: only doses whose alarm iOS scheduled are reported as covered, though it answers in capitals", async () => {
-  const { client, alarms, keeping, reports } = setUp();
+  const { client, alarms, keeping, reports } = await setUp();
   const replace = alarms.clock.replace.bind(alarms.clock);
   alarms.clock.replace = async (planned) =>
     (await replace(planned.slice(1))).map((id) => id.toUpperCase());
@@ -176,7 +177,7 @@ test("REM-9: only doses whose alarm iOS scheduled are reported as covered, thoug
 });
 
 test("REM-9: when alarm access is refused, Alarm medicines remind with a notification instead, and the person is told", async () => {
-  const { client, alarms, errors, keeping, reports, switched } = setUp("denied");
+  const { client, alarms, errors, keeping, reports, switched } = await setUp("denied");
   await addMedicines(client);
   await register(client);
   await keeping.refresh();
@@ -194,7 +195,7 @@ test("REM-9: when alarm access is refused, Alarm medicines remind with a notific
 });
 
 test("REM-9: alarms turned off in the device settings switch to notifications on the next open", async () => {
-  const { client, alarms, keeping, reports, switched } = setUp();
+  const { client, alarms, keeping, reports, switched } = await setUp();
   await addMedicines(client);
   await register(client);
   await keeping.refresh();
@@ -208,7 +209,7 @@ test("REM-9: alarms turned off in the device settings switch to notifications on
 });
 
 test("REM-9: before alarm access is asked, an Alarm medicine stays on Alarm", async () => {
-  const { client, keeping, switched } = setUp("not_asked");
+  const { client, keeping, switched } = await setUp("not_asked");
   await addMedicines(client);
   await keeping.refresh();
   expect(switched).toEqual([]);
@@ -217,7 +218,7 @@ test("REM-9: before alarm access is asked, an Alarm medicine stays on Alarm", as
 });
 
 test("REM-9: a dose taken on another device stops its alarm here", async () => {
-  const { client, alarms, keeping } = setUp();
+  const { client, alarms, keeping } = await setUp();
   await addMedicines(client);
   await keeping.refresh();
   const [first, ...others] = alarms.scheduled();
@@ -231,7 +232,7 @@ test("REM-9: a dose taken on another device stops its alarm here", async () => {
 });
 
 test("REM-9: a dose taken while the alarms are being written loses its alarm too", async () => {
-  const { client, alarms, keeping } = setUp();
+  const { client, alarms, keeping } = await setUp();
   await addMedicines(client);
   await keeping.refresh();
   const [first, ...others] = alarms.scheduled();
@@ -252,7 +253,7 @@ test("REM-9: a dose taken while the alarms are being written loses its alarm too
 });
 
 test("REM-9: signing out takes the alarms off this phone", async () => {
-  const { client, queryClient, alarms, keeping } = setUp();
+  const { client, queryClient, alarms, keeping } = await setUp();
   await addMedicines(client);
   await keeping.refresh();
   expect(alarms.scheduled()).toHaveLength(threeDays.length);
@@ -262,7 +263,7 @@ test("REM-9: signing out takes the alarms off this phone", async () => {
 });
 
 test("REM-9: a phone without AlarmKit leaves Alarm doses to the server's pushes", async () => {
-  const { client, alarms, keeping, reports } = setUp("unsupported");
+  const { client, alarms, keeping, reports } = await setUp("unsupported");
   await addMedicines(client);
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
@@ -271,7 +272,7 @@ test("REM-9: a phone without AlarmKit leaves Alarm doses to the server's pushes"
 });
 
 test("REM-9: a phone a day ahead of the account's time zone still rings from that morning on", async () => {
-  const { client, alarms, keeping } = setUp();
+  const { client, alarms, keeping } = await setUp();
   await addMedicines(client);
   vi.stubEnv("TZ", "Pacific/Kiritimati");
   await keeping.refresh();
@@ -281,7 +282,7 @@ test("REM-9: a phone a day ahead of the account's time zone still rings from tha
 });
 
 test("REM-9: once alarms are allowed, the doses ring without leaving the app", async () => {
-  const { client, queryClient, alarms, keeping } = setUp("not_asked");
+  const { client, queryClient, alarms, keeping } = await setUp("not_asked");
   await addMedicines(client);
   await keeping.refresh();
   expect(alarms.scheduled()).toEqual([]);
@@ -292,7 +293,7 @@ test("REM-9: once alarms are allowed, the doses ring without leaving the app", a
 });
 
 test("REM-9: profile and preference changes skip listMedicines, but a medicine edit refreshes it", async () => {
-  const { client, queryClient, keeping } = setUp();
+  const { client, queryClient, keeping } = await setUp();
   await addMedicines(client);
   await queryClient.query(sessionQueryOptions(client));
   await keeping.refresh();
@@ -314,7 +315,7 @@ test("REM-9: profile and preference changes skip listMedicines, but a medicine e
   keeping.stop();
 });
 
-async function addMothers(client: LocalCapshugClient, times: string[]) {
+async function addMothers(client: CapshugClient, times: string[]) {
   const mother = await client.createPerson({ id: client.newId(), name: "Mãe" });
   await client.createMedicine({
     id: client.newId(),
@@ -336,7 +337,7 @@ async function addMothers(client: LocalCapshugClient, times: string[]) {
 }
 
 test("PPL-2: a dose of a shared alarm taken elsewhere leaves the alarm for the other person", async () => {
-  const { client, alarms, keeping } = setUp();
+  const { client, alarms, keeping } = await setUp();
   await addMedicines(client);
   await addMothers(client, ["08:00"]);
   await register(client);
@@ -352,7 +353,7 @@ test("PPL-2: a dose of a shared alarm taken elsewhere leaves the alarm for the o
 });
 
 test("PPL-2: another person's alarm starts with their name, and one that rings for two people names both and has only Stop", async () => {
-  const { client, alarms, keeping } = setUp();
+  const { client, alarms, keeping } = await setUp();
   await addMedicines(client);
   await register(client);
   await addMothers(client, ["08:00", "12:00"]);

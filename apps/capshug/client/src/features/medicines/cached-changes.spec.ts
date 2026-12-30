@@ -3,11 +3,10 @@ import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import type { Medicines, Today } from "@capshug/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
+import type { CapshugClient } from "../../client.ts";
 import { CapshugApiError } from "../../product.ts";
 import { dayQueryOptions } from "../doses/day.ts";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
-import { createLocalCapshugClient, type LocalCapshugClient } from "./adapters/local.ts";
-import { daily, saoPaulo } from "./adapters/testing.ts";
 import { setCourseEndMutationOptions } from "./course-end.ts";
 import { createMedicineMutationOptions } from "./create-medicine.ts";
 import { deleteMedicineMutationOptions } from "./delete-medicine.ts";
@@ -15,6 +14,7 @@ import { medicinesQueryOptions } from "./medicines.ts";
 import { pauseMedicineMutationOptions, resumeMedicineMutationOptions } from "./pause-medicine.ts";
 import { recordStockMutationOptions } from "./record-stock.ts";
 import { updateMedicineMutationOptions } from "./update-medicine.ts";
+import { daily, testCapshug } from "../../testing.ts";
 
 const today = "2026-12-04";
 const cleanups: (() => void)[] = [];
@@ -24,11 +24,7 @@ afterEach(() => {
 });
 
 async function openToday(stock = 30) {
-  const client = createLocalCapshugClient({
-    newId: () => crypto.randomUUID(),
-    now: () => "2026-12-04T10:00:00.000Z",
-    timeZone: () => saoPaulo,
-  });
+  const client = await testCapshug();
   const losartana = await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -84,7 +80,7 @@ async function settled(queryClient: QueryClient) {
   });
 }
 
-async function serverCopy(client: LocalCapshugClient) {
+async function serverCopy(client: CapshugClient) {
   const [medicines, day] = await Promise.all([client.listMedicines(), client.day(today)]);
   return { medicines, day };
 }
@@ -121,7 +117,7 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
       takenAt: "2026-12-04T10:00:00.000Z",
     });
 
-  client.lapse();
+  await client.lapse();
   const answer = client.holdNext("takeDoses");
   const refused = take();
   await vi.waitFor(() => expect(day().done).toHaveLength(1));
@@ -138,10 +134,9 @@ test("a take refused for a lapsed subscription or a conflict puts Today and the 
     },
   });
 
-  client.subscribe();
-  const conflict = new CapshugApiError(409, { error: "dose_changed" });
-  client.failNext("takeDoses", conflict);
-  await expect(take()).rejects.toBe(conflict);
+  await client.subscribe();
+  client.failNext("takeDoses", new CapshugApiError(409, { error: "dose_changed" }));
+  await expect(take()).rejects.toMatchObject({ status: 409 });
   await settled(queryClient);
   expect({ medicines: medicines(), day: day() }).toEqual(before);
 });
@@ -327,8 +322,10 @@ test("undoing a dose taken from the last half pill gives back only that half", a
   const undo = send(queryClient, undoDosesMutationOptions(client), {
     doses: [{ id: dose.id, version: dose.version + 1 }],
   });
-  await vi.waitFor(() => expect(day().done).toEqual([]));
-  expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(0.5);
+  await vi.waitFor(() => {
+    expect(day().done).toEqual([]);
+    expect(medicines().find(({ id }) => id === losartana.id)?.stock).toBe(0.5);
+  });
   release();
   await undo;
 });
@@ -374,7 +371,7 @@ test.each([
     const { client, queryClient, vitamin, medicines } = await openToday();
     const before = medicines();
     const answer = client.holdNext("recordStock");
-    client.lapse();
+    await client.lapse();
     const saving = send(queryClient, recordStockMutationOptions(client), {
       medicineId: vitamin.id,
       movement: { id: client.newId(), ...movement },

@@ -2,12 +2,12 @@ import { memorySessionStore, type AccountClient, type SessionStore } from "@quin
 import type { SocialIdentity } from "@quintal/auth/client/local";
 import type { SocialProvider } from "@quintal/auth/contracts";
 import type { AccountEmail } from "@quintal/auth/server";
-import { sandboxHeader, sandboxNowHeader, sandboxesPath } from "./address.pure.ts";
-import type { Beginning, Plan, sandboxCommands } from "./commands.ts";
+import { sandboxHeader, sandboxNowHeader, sandboxPath } from "./address.pure.ts";
+import type { Beginning, Plan, SandboxCommands } from "./commands.ts";
+import type { SignedInSandbox } from "./host.ts";
 
 export type { Beginning, Plan } from "./commands.ts";
-
-type Commands = ReturnType<typeof sandboxCommands>;
+export type { SignedInSandbox } from "./host.ts";
 
 type Ask<Known> = <Name extends keyof Known & string>(
   command: Name,
@@ -17,12 +17,6 @@ type Ask<Known> = <Name extends keyof Known & string>(
 export interface Reach {
   readonly fetch: typeof fetch;
   readonly session: SessionStore;
-}
-
-export interface SandboxOptions<Client> extends Beginning {
-  readonly host: string;
-  readonly signedIn?: boolean;
-  readonly connect: (reach: Reach) => Client;
 }
 
 type Fault = (send: () => Promise<Response>) => Promise<Response>;
@@ -57,60 +51,45 @@ function faults() {
   };
 }
 
-export async function openSandbox<Client extends AccountClient, Product>({
+export async function askSandbox(host: string, reach: typeof fetch, name: string, args: unknown[]) {
+  const response = await reach(`${host}${sandboxPath}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ command: name, args: args.filter((arg) => arg !== undefined) }),
+  });
+  const { result, error } = (await response.json()) as { result?: unknown; error?: string };
+  if (error !== undefined) throw new Error(error);
+  return result;
+}
+
+export function connectSandbox<Client extends AccountClient, Product>({
   host,
-  signedIn = true,
+  fetch: reach,
+  session,
   connect,
-  ...beginning
-}: SandboxOptions<Client>) {
-  const send = (headers: Record<string, string>) =>
-    (async (input, init) => {
-      const request = new Request(input, { ...init, cache: "no-store" });
-      for (const [name, value] of Object.entries(headers)) request.headers.set(name, value);
-      request.headers.set(sandboxNowHeader, new Date().toISOString());
-      return fetch(request);
-    }) satisfies typeof fetch;
-
-  async function asked(reach: typeof fetch, body?: unknown) {
-    const response = await reach(`${host}${sandboxesPath}`, {
-      method: "POST",
-      ...(body !== undefined && { body: JSON.stringify(body) }),
-    });
-    const { result, error } = (await response.json()) as { result?: unknown; error?: string };
-    if (error !== undefined) throw new Error(error);
-    return result;
-  }
-
-  const reach = send({ [sandboxHeader]: (await asked(send({}))) as string });
-  const command = (name: string, ...args: unknown[]) =>
-    asked(reach, { command: name, args: args.filter((arg) => arg !== undefined) });
-  const ask = command as Ask<Commands>;
-  const token = await ask("begin", beginning);
+}: Reach & { readonly host: string; readonly connect: (reach: Reach) => Client }) {
+  const command = (name: string, ...args: unknown[]) => askSandbox(host, reach, name, args);
+  const ask = command as Ask<SandboxCommands>;
   const controls = faults();
-
-  function device(session: SessionStore) {
-    const client = connect({ fetch: reach, session });
-    return new Proxy(client, {
-      get(target, operation) {
-        const value: unknown = Reflect.get(target, operation);
-        if (typeof value !== "function") return value;
-        return (...args: unknown[]) => {
-          const fault = controls.take(operation);
-          if (!fault) return value.apply(target, args) as unknown;
-          const faulty = connect({
-            fetch: (input, init) => fault(() => reach(input, init)),
-            session,
-          });
-          const call = Reflect.get(faulty, operation) as (...given: unknown[]) => unknown;
-          return call.apply(faulty, args);
-        };
-      },
-    });
-  }
-
+  const client = new Proxy(connect({ fetch: reach, session }), {
+    get(target, operation) {
+      const value: unknown = Reflect.get(target, operation);
+      if (typeof value !== "function") return value;
+      return (...args: unknown[]) => {
+        const fault = controls.take(operation);
+        if (!fault) return value.apply(target, args) as unknown;
+        const faulty = connect({
+          fetch: (input, init) => fault(() => reach(input, init)),
+          session,
+        });
+        const call = Reflect.get(faulty, operation) as (...given: unknown[]) => unknown;
+        return call.apply(faulty, args);
+      };
+    },
+  });
   return {
     ask: command as Ask<Product>,
-    client: device(memorySessionStore(signedIn ? token : null)),
+    client,
     anotherDevice: () => connect({ fetch: reach, session: memorySessionStore() }),
     holdNext: (operation: keyof Client) => controls.hold(operation),
     failNext: (operation: keyof Client, error: Error) => controls.fail(operation, error),
@@ -119,10 +98,41 @@ export async function openSandbox<Client extends AccountClient, Product>({
     lastEmail: (email: string, kind: AccountEmail["kind"]) => ask("lastEmail", email, kind),
     idToken: (provider: SocialProvider, identity: SocialIdentity) =>
       ask("idToken", provider, identity),
+    authenticatorCode: () => ask("authenticatorCode"),
     openLink: (link: string) => ask("openLink", link),
     ai: {
       answer: (...answers: unknown[]) => ask("aiAnswer", ...answers),
       breakDown: (broken: boolean) => ask("aiBreakDown", broken),
     },
   };
+}
+
+export interface SandboxOptions<Client> extends Beginning {
+  readonly host: string;
+  readonly fetch?: typeof fetch;
+  readonly now?: () => string;
+  readonly signedIn?: boolean;
+  readonly connect: (reach: Reach) => Client;
+}
+
+export async function openSandbox<Client extends AccountClient, Product>({
+  host,
+  fetch: send = fetch,
+  now = () => new Date().toISOString(),
+  signedIn = true,
+  connect,
+  ...beginning
+}: SandboxOptions<Client>) {
+  const id = (await askSandbox(host, send, "open", [])) as string;
+  const reach = (async (input, init) => {
+    const request = new Request(input, { ...init, cache: "no-store" });
+    request.headers.set(sandboxHeader, id);
+    request.headers.set(sandboxNowHeader, now());
+    return send(request);
+  }) satisfies typeof fetch;
+  const session = memorySessionStore();
+  const sandbox = connectSandbox<Client, Product>({ host, fetch: reach, session, connect });
+  const token = (await askSandbox(host, reach, "begin", [beginning])) as string | null;
+  if (signedIn) await session.set(token);
+  return { ...sandbox, opened: { id, session: token } satisfies SignedInSandbox };
 }

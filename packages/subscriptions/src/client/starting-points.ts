@@ -4,7 +4,8 @@ import type { LocalPlan } from "./local.ts";
 
 interface Setup {
   readonly client: Pick<AccountClient, "signUp" | "setUpTwoFactor" | "confirmTwoFactor"> & {
-    subscribe(plan?: LocalPlan): void;
+    subscribe(plan?: LocalPlan): unknown;
+    authenticatorCode?(): Promise<string>;
   };
   readonly signOut: () => Promise<void>;
 }
@@ -34,10 +35,12 @@ export const accountStartingPoints = {
   "sign-in-two-step": {
     group: "First run and sign-in",
     label: "Sign in with two steps",
-    look: "you@example.com with a-local-password, then the code 123456. Try a wrong code first.",
+    look: "you@example.com with a-local-password, then the code `ask authenticatorCode` prints. Try a wrong one first.",
     async open({ client, signOut }) {
       await client.setUpTwoFactor({ password });
-      await client.confirmTwoFactor({ code: "123456" });
+      await client.confirmTwoFactor({
+        code: (await client.authenticatorCode?.()) ?? "123456",
+      });
       await signOut();
       return "/sign-in";
     },
@@ -56,7 +59,7 @@ export const accountStartingPoints = {
     label: "Manage a free week",
     look: "Settings shows the plan, when the free week ends, and a way to manage it.",
     async open({ client }) {
-      client.subscribe({
+      await client.subscribe({
         plan: "yearly",
         trial: true,
         until: new Date(Date.now() + week).toISOString(),
