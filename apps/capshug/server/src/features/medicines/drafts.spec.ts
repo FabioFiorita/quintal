@@ -139,10 +139,11 @@ test("ADD-12: drafting still answers while the catalog is unreachable, without a
   });
 });
 
-test("ADD-1: a photo of the box answers a draft that passes the contract", async () => {
+test("ADD-1: a photo answers drafts, and a strength cut short at its edge is left out", async () => {
   const token = await signUp();
-  server.ai.answer(messageRead([read({ times: [] })]));
-  const [only] = await draftsOf(await draft(token, { photo: boxPhoto }));
+  server.ai.answer(messageRead([read({ times: [] }), read({ name: "Atenolol", strength: "2" })]));
+  const [only, cut] = await draftsOf(await draft(token, { photo: boxPhoto }));
+  expect(cut).toMatchObject({ name: "Atenolol", strength: null });
   expect(only).toMatchObject({ name: "Losartana", strength: "50 mg", form: "pill", times: [] });
   expect(server.ai.requests).toMatchObject([{ prompt: draftPhotoPrompt, images: [boxPhoto] }]);
 });
@@ -179,18 +180,25 @@ test("ADD-5: fields the AI couldn't read come back empty, and nothing is saved",
   expect(await server.rowsIn("people")).toBe(0);
 });
 
-test("ADD-8: a unit the form doesn't allow becomes the form's unit, and insulin keeps its units", async () => {
+test("ADD-8: a unit the form doesn't allow becomes the form's unit, and an hour nobody stated is left out", async () => {
   const token = await signUp();
   server.ai.answer(
     messageRead([
       read({ name: "Ozempic", form: "injection", unit: "ml", amount: 1 }),
       read({ name: "Lantus", form: "Injection", unit: "IU", amount: 10, times: ["22:00"] }),
-      read({
-        name: "Novalgina",
-        form: "tablet",
-        unit: "ml",
-        times: ["8h00", "08:00", "25:00", "noon"],
-      }),
+      {
+        ...read({ name: "Novalgina", form: "tablet", unit: "ml" }),
+        times: [
+          { written: "às oito", time: "8h00" },
+          { written: "8h", time: "08:00" },
+          { written: "25h", time: "25:00" },
+          { written: "meio-dia", time: "noon" },
+          { written: "pela manhã, após o café", time: "07:00" },
+          { written: "8/8h", time: "16:00" },
+          { written: "de 6 em 6 horas", time: "18:00" },
+          { written: "every 12 hours", time: "21:00" },
+        ],
+      },
     ]),
   );
   const drafts = await draftsOf(await draft(token, { text: "Ozempic, Lantus e Novalgina" }));
@@ -210,7 +218,7 @@ test("a correction sends the medicines so far and what was asked, and answers on
   );
   const response = await draft(token, {
     text: "é às 9h, tira o segundo e põe vitamina D",
-    soFar: [read(), read({ name: "Metformina" })],
+    soFar: ["Losartana", "Metformina"].map((name) => ({ ...read({ name }), times: ["08:00"] })),
     asked: { medicine: 1, about: "times" },
   });
   expect(medicineDraftsSchema.parse(await response.json())).toMatchObject({

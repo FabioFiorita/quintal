@@ -1,12 +1,15 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import type { AiCase } from "./ai-cases.ts";
 import type { ServerCommand } from "./run-server.ts";
 import { VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
 export interface ServerApp {
   /** The product's verify.ts, imported by URL so each app's own tsconfig typechecks it. */
   readonly server: URL;
+  /** The product's real-ai.ts with the cases for the real model, when it uses AI. */
+  readonly realAi?: URL;
 }
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -44,10 +47,12 @@ async function shown(response: Response, took: number) {
 }
 
 export class VerifyServer extends VerifyCli {
+  readonly #name: string;
   readonly #app: ServerApp;
 
   constructor(name: string, app: ServerApp) {
     super(join(root, ".verify", `${name}-server`));
+    this.#name = name;
     this.#app = app;
   }
 
@@ -131,6 +136,15 @@ export class VerifyServer extends VerifyCli {
       ),
       "ai-answer": asks("ai-answer", "ai-answer <json>"),
       reset: asks("reset", "reset"),
+      "real-ai": {
+        usage: "real-ai [the start of a case's name]...",
+        run: async (chosen: string[]) => {
+          if (!this.#app.realAi) throw new Error(`${this.#name} has no AI.`);
+          const { cases } = (await import(this.#app.realAi.href)) as { cases: readonly AiCase[] };
+          const { realAi } = await import("./real-ai.ts");
+          return realAi(this.#name, cases, chosen);
+        },
+      },
     };
   }
 }
