@@ -11,7 +11,7 @@ import {
 import { devicePlatforms, pushKinds, type DoseVerb } from "@capshug/contracts";
 import { locales } from "@quintal/i18n/locales";
 import { user } from "@quintal/auth/server";
-import { doses } from "../doses/tables.ts";
+import { doses } from "../medicines/doses/tables.ts";
 
 export const devices = sqliteTable(
   "devices",

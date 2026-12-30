@@ -1,4 +1,4 @@
-import { nextPlanAt } from "../medicines/domain.ts";
+import { nextPlanAt } from "../domain.ts";
 import { reportJobError, type ServerErrorReporting } from "@quintal/integrations/server";
 import { planAhead, type DosesContext } from "./domain.ts";
 

@@ -1,6 +1,6 @@
 import type { Dose } from "@capshug/contracts";
 import { doseTiming } from "@capshug/contracts/rules";
-import { isFinished, pauseInForce, type MedicineState } from "../medicines/domain.ts";
+import { isFinished, pauseInForce, type MedicineState } from "../domain.ts";
 import type { DoseRecord } from "./plan.pure.ts";
 import { doseState } from "./status.pure.ts";
 

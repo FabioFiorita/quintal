@@ -27,7 +27,11 @@ import type { MedicineCatalog } from "../integrations/catalog/catalog.pure.ts";
 import type { PushSender } from "../integrations/push/messages.ts";
 import type { AchievementStore } from "../features/achievements/domain.ts";
 import type { ImportStore } from "../features/imports/domain.ts";
-import { createDosesContext, type DoseStore, type DosesContext } from "../features/doses/domain.ts";
+import {
+  createDosesContext,
+  type DoseStore,
+  type DosesContext,
+} from "../features/medicines/doses/domain.ts";
 import type { ReminderStore } from "../features/reminders/domain.ts";
 import type { RhythmStore } from "../features/rhythm/domain.ts";
 import type { MedicineStore } from "../features/medicines/domain.ts";

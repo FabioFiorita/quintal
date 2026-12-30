@@ -1,6 +1,6 @@
 import type { Context } from "hono";
 import type { AchievementsContext } from "../features/achievements/domain.ts";
-import type { DosesContext } from "../features/doses/domain.ts";
+import type { DosesContext } from "../features/medicines/doses/domain.ts";
 import type { ImportsContext } from "../features/imports/domain.ts";
 import type { RhythmContext } from "../features/rhythm/domain.ts";
 import type { CapshugEnv } from "./routes.ts";

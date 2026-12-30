@@ -10,7 +10,7 @@ import type {
 } from "@capshug/contracts";
 import { addDays, localDateOf, monthBefore } from "@capshug/contracts/rules";
 import type { Locale } from "@quintal/i18n/locales";
-import type { DosesContext } from "../doses/domain.ts";
+import type { DosesContext } from "../medicines/doses/domain.ts";
 import { dosesSince, MedicinesError, personAsked, type OwnedPerson } from "../medicines/domain.ts";
 import {
   countedDoses,

@@ -13,8 +13,8 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { doseColumns, doseRecordOf } from "../../doses/store.ts";
-import { doses } from "../../doses/tables.ts";
+import { doseColumns, doseRecordOf } from "../doses/store.ts";
+import { doses } from "../doses/tables.ts";
 import type { MedicineRecord, MedicineState, ScheduleRevision } from "../domain.ts";
 import { ownedBy } from "../statements/store.ts";
 import {

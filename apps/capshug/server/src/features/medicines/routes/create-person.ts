@@ -2,7 +2,7 @@ import { createPersonSchema, personSchema, timeZoneHeader } from "@capshug/contr
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { errors, capshugRoutes, phoneTimeZone } from "../../../http/routes.ts";
-import { createPerson } from "../domain.ts";
+import { createPerson } from "../people/domain.ts";
 
 const route = createRoute({
   method: "post",

@@ -5,7 +5,7 @@ import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
 import type { PushMessage } from "../../integrations/push/messages.ts";
 import type { AchievementStore } from "../achievements/domain.ts";
-import { createDosesContext, type DoseStore } from "../doses/domain.ts";
+import { createDosesContext, type DoseStore } from "../medicines/doses/domain.ts";
 import type { MedicineStore } from "../medicines/domain.ts";
 import type { PersonForMonthSummary, ReminderStore } from "../reminders/domain.ts";
 import { claimAndSend, type DeliveryContext, type Outgoing } from "../reminders/job.ts";

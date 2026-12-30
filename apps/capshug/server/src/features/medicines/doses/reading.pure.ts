@@ -7,7 +7,7 @@ import {
   startOfDay,
   takeWindow,
 } from "@capshug/contracts/rules";
-import { dosesSince, MedicinesError, otherNames, personAsked } from "../medicines/domain.ts";
+import { dosesSince, MedicinesError, otherNames, personAsked } from "../domain.ts";
 import type { DosesContext } from "./domain.ts";
 import { settledStates } from "./planning.pure.ts";
 import { doseOf, takingRefused } from "./view.pure.ts";

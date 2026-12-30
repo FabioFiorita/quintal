@@ -4,10 +4,9 @@ import { jsonBody } from "@quintal/api/server";
 import { awardAchievements } from "../../achievements/domain.ts";
 import { achievementsContext } from "../../../http/contexts.ts";
 import { openChapters } from "../../rhythm/routes/shared.ts";
-import { takeAsNeeded } from "../domain.ts";
+import { takeAsNeeded } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { medicineParams } from "../../medicines/routes/shared.ts";
-import { doseChangesResponse } from "./shared.ts";
+import { doseChangesResponse, medicineParams } from "./shared.ts";
 
 const route = createRoute({
   method: "post",

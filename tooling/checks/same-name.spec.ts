@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { messages, sameNameProblems } from "./same-name.ts";
 
 const phone = "apps/capshug/mobile/src/features/today/plan.ts";
-const server = "apps/capshug/server/src/features/doses/status.pure.ts";
+const server = "apps/capshug/server/src/features/medicines/doses/status.pure.ts";
 const isMissed = "export const isMissedBy = (dueAt: string, now: string) => dueAt < now;\n";
 
 const problems = (files: Record<string, string>) =>

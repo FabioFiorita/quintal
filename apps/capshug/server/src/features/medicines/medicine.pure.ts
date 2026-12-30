@@ -17,7 +17,7 @@ import {
   planDoses,
   type DoseRecord,
   type PlanInput,
-} from "../doses/plan.pure.ts";
+} from "./doses/plan.pure.ts";
 import { nextOccurrence, type ScheduleRule } from "./occurrences.pure.ts";
 
 export interface OwnedPerson extends Pick<Person, "id" | "timeZone"> {

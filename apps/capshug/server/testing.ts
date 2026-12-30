@@ -2,7 +2,7 @@ import { testDatabase } from "@quintal/api/testing";
 import { testServer, type TestServerOverrides } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { deleteAccountData } from "./src/features/accounts/delete-account-data.ts";
-import { doseStore } from "./src/features/doses/store.ts";
+import { doseStore } from "./src/features/medicines/doses/store.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
 import { createLocalPush } from "./src/integrations/push/local.ts";

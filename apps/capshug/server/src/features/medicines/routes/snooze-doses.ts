@@ -1,7 +1,7 @@
 import { snoozeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { snoozeDoses } from "../domain.ts";
+import { snoozeDoses } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { doseChangesResponse } from "./shared.ts";
 

@@ -1,9 +1,4 @@
-import {
-  dosesSince,
-  planInput,
-  planMedicineDoses,
-  type MedicineState,
-} from "../medicines/domain.ts";
+import { dosesSince, planInput, planMedicineDoses, type MedicineState } from "../domain.ts";
 import { todaysMove } from "./plan.pure.ts";
 import { isMissedBy } from "./status.pure.ts";
 

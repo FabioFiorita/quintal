@@ -1,7 +1,7 @@
 import { doseVersionsSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { skipDoses } from "../domain.ts";
+import { skipDoses } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { clearResolvedReminders } from "../../../http/alarms.ts";
 import { doseChangesResponse } from "./shared.ts";

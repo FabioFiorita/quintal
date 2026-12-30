@@ -1,7 +1,7 @@
 import { limits, type DoseChanges } from "@capshug/contracts";
 import { requestTask } from "@quintal/api/server";
 import type { Context } from "hono";
-import type { DosesContext } from "../features/doses/domain.ts";
+import type { DosesContext } from "../features/medicines/doses/domain.ts";
 import type { MedicineState } from "../features/medicines/domain.ts";
 import { clearReminders } from "../features/reminders/push.ts";
 import type { CapshugEnv } from "./routes.ts";

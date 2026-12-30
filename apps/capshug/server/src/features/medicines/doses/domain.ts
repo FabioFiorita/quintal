@@ -1,5 +1,5 @@
 import type { MedicineActivity } from "@capshug/contracts";
-import type { MedicinesContext } from "../medicines/domain.ts";
+import type { MedicinesContext } from "../domain.ts";
 import type { DoseRecord, PlannedDose, TodaysMove } from "./plan.pure.ts";
 
 export {
@@ -12,8 +12,11 @@ export {
   takeDoses,
   undoDoses,
 } from "./actions.pure.ts";
+export { followUpAt } from "./notify.pure.ts";
+export { missedAfter, type DoseRecord } from "./plan.pure.ts";
 export { createDosesContext, planAhead } from "./planning.pure.ts";
 export { readHistory, readMedicineActivity, readToday, readUpcoming } from "./reading.pure.ts";
+export { doseState } from "./status.pure.ts";
 
 export type DoseWrite =
   | { kind: "take"; dose: DoseRecord; takenAt: string; movementId: string; quantity: number }

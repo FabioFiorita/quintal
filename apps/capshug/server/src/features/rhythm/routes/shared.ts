@@ -12,7 +12,7 @@ import type { Context } from "hono";
 import { requestTask } from "@quintal/api/server";
 import { rhythmContext } from "../../../http/contexts.ts";
 import type { PushMessage } from "../../../integrations/push/messages.ts";
-import type { DosesContext } from "../../doses/domain.ts";
+import type { DosesContext } from "../../medicines/doses/domain.ts";
 import { medicineLimitFor } from "../../../http/plans.pure.ts";
 import { planContext, type CapshugEnv } from "../../../http/routes.ts";
 import type { ReminderDevice } from "../../reminders/notices.pure.ts";

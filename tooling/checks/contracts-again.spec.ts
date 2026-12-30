@@ -49,12 +49,12 @@ test("refuses a server type with a contract type's name, but not one with its ow
       [contract]: "export interface Person {\n  id: string;\n}\n",
       [server]:
         'import type { Person } from "@capshug/contracts";\ninterface OwnedPerson extends Person {\n  accountId: string;\n}\n',
-      "apps/capshug/server/src/features/people/domain.ts":
+      "apps/capshug/server/src/features/medicines/people/domain.ts":
         "export interface Person {\n  id: string;\n}\n",
       [phone]: "interface Person {\n  shown: boolean;\n}\n",
     }),
   ).toEqual([
-    `apps/capshug/server/src/features/people/domain.ts:1: ${messages.type("Person", contract)}`,
+    `apps/capshug/server/src/features/medicines/people/domain.ts:1: ${messages.type("Person", contract)}`,
   ]);
 });
 

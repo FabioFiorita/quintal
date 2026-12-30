@@ -1,7 +1,7 @@
 import type { CreatePerson, Person, UpdatePerson } from "@capshug/contracts";
 import type { DosesContext } from "../doses/domain.ts";
-import { MedicinesError, personOf, selfPerson, type NamedPerson } from "../medicines/domain.ts";
-import { moveToTimeZone } from "../time-zone/domain.ts";
+import { MedicinesError, personOf, selfPerson, type NamedPerson } from "../domain.ts";
+import { moveToTimeZone } from "../../time-zone/domain.ts";
 
 function shown({ id, name, isSelf, timeZone }: NamedPerson): Person {
   return { id, name, isSelf, timeZone };

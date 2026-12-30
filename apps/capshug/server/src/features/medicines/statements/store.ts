@@ -1,7 +1,7 @@
 import { and, eq, getTableColumns, sql, type SQL } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
-import { doses } from "../../doses/tables.ts";
+import { doses } from "../doses/tables.ts";
 import type { DoseMove } from "../domain.ts";
 import { medicines, people } from "../tables.ts";
 

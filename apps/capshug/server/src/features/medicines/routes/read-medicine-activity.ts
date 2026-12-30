@@ -1,6 +1,6 @@
 import { medicineActivitySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { readMedicineActivity } from "../../doses/domain.ts";
+import { readMedicineActivity } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { medicineParams } from "./shared.ts";
 

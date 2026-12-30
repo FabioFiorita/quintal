@@ -5,9 +5,14 @@ import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { achievements } from "../achievements/tables.ts";
 import { chunks } from "../../integrations/chunks.pure.ts";
 import { boundParametersPerQuery } from "../../integrations/d1/store.ts";
-import { doses } from "../doses/tables.ts";
-import { scheduleValues } from "../medicines/store.ts";
-import { medicines, pauses, schedules, stockMovements } from "../medicines/tables.ts";
+import { doses } from "../medicines/doses/tables.ts";
+import {
+  medicines,
+  pauses,
+  schedules,
+  scheduleValues,
+  stockMovements,
+} from "../medicines/tables.ts";
 import type { ImportStore } from "./domain.ts";
 import { legacyImports } from "./tables.ts";
 

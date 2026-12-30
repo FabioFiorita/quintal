@@ -1,6 +1,6 @@
 import { historyQuerySchema, historySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
-import { readHistory } from "../domain.ts";
+import { readHistory } from "../doses/domain.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
