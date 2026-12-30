@@ -10,12 +10,12 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
-import { changedFiles, editedLines, rangeOf, type ChangeRange } from "../../git/changes.ts";
+import { changedFiles, editedLines, type ChangeRange } from "../../git/changes.ts";
 import { supportKind } from "../../git/supporting.ts";
-import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
+import { requireOwnBranch } from "../../git/workspace.ts";
 import { joined } from "../../joined.ts";
-import { lastKnownHead } from "../topics/head.ts";
-import { knownRange } from "../topics/range.ts";
+import { lastKnownHead } from "../heads/head.ts";
+import { topicRange } from "../heads/range.ts";
 import { askForGroups } from "./ask-for-groups.ts";
 import { editsOf } from "./edits.ts";
 import { findSurprises } from "./surprises.ts";
@@ -103,11 +103,6 @@ function fitToFiles(
     .filter((group) => codeIn(group) + group.supporting.length > 0)
     .sort((a, b) => Number(codeIn(a) === 0) - Number(codeIn(b) === 0));
   return { groups: fitted, other: [...waiting], ignored: [...ignored] };
-}
-
-export async function topicRange(context: DaemonContext, topic: Topic) {
-  const workspace = workspaceOf(context.store.project(topic.projectId), topic);
-  return rangeOf(workspace, topic, knownRange(context, topic.id));
 }
 
 const madeFor = ({ baseSha, headSha }: MadeGroups, range: ChangeRange) =>

@@ -10,7 +10,7 @@ import {
 } from "@porcelain/contracts";
 import { expect, test, vi } from "vitest";
 import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
-import { keepShown } from "../media/keep.ts";
+import { keepShown } from "../../media/keep.ts";
 
 const chapter = { title: "Lower the retry limit", core: ["src/retry.ts"], evidence: ["clip"] };
 

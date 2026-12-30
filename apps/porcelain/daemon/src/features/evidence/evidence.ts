@@ -5,9 +5,9 @@ import type { Evidence, ChangeSide, NewEvidence } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
-import { nextPosition } from "../claims/claims.ts";
-import { keepEvidence } from "../media/keep.ts";
-import { mediaTypeOf } from "../media/serve.ts";
+import { nextPosition } from "../../store.ts";
+import { keepEvidence } from "../../media/keep.ts";
+import { mediaTypeOf } from "../../media/serve.ts";
 
 const played = /^(?:image|video)\//;
 

@@ -3,8 +3,8 @@ import type { DaemonContext } from "../../context.ts";
 import { changedFiles } from "../../git/changes.ts";
 import { requireOwnBranch } from "../../git/workspace.ts";
 import { joined, runningNow } from "../../joined.ts";
-import { topicRange } from "../repository/related.ts";
-import { lastKnownHead } from "../topics/head.ts";
+import { lastKnownHead } from "../heads/head.ts";
+import { topicRange } from "../heads/range.ts";
 import { changeAnswerSchema, promptForChange } from "./prompt.ts";
 import { confirmedIn } from "./samples.ts";
 

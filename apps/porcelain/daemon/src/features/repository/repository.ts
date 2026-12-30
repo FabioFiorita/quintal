@@ -5,9 +5,10 @@ import { keepTexts, readText, treePaths } from "../../git/files.ts";
 import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
-import { lastKnownHead, refreshHead } from "../topics/head.ts";
+import { lastKnownHead, refreshHead } from "../heads/head.ts";
 import { groupChanges } from "./groups.ts";
-import { sortedChanges, topicRange } from "./related.ts";
+import { topicRange } from "../heads/range.ts";
+import { sortedChanges } from "./related.ts";
 
 async function rangeIn(context: DaemonContext, topicId: string, scope: ChangeScope) {
   const { topic, workspace } = await placeOf(context, topicId);

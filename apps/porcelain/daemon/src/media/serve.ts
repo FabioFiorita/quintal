@@ -2,8 +2,8 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { extname } from "node:path";
 import { Readable } from "node:stream";
-import { DaemonError } from "../../errors.ts";
-import { isAbsent } from "../../git/paths.ts";
+import { DaemonError } from "../errors.ts";
+import { isAbsent } from "../git/paths.ts";
 
 const mediaTypes: Record<string, string> = {
   ".avif": "image/avif",

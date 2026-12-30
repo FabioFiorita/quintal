@@ -23,8 +23,8 @@ import { commitNamed } from "../../git/log.ts";
 import { checkCitations } from "../claims/citations.ts";
 import { claimOf } from "../claims/claims.ts";
 import { mediaOf } from "../evidence/evidence.ts";
-import { topicRange } from "../repository/related.ts";
-import { lastKnownHead, refreshHead } from "../topics/head.ts";
+import { lastKnownHead, refreshHead } from "../heads/head.ts";
+import { topicRange } from "../heads/range.ts";
 
 type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
 

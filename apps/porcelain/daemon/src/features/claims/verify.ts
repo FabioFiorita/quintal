@@ -4,7 +4,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { requireOwnBranch, workspaceOf } from "../../git/workspace.ts";
 import { joined } from "../../joined.ts";
-import { refreshHead } from "../topics/head.ts";
+import { refreshHead } from "../heads/head.ts";
 import type { Checked } from "./checker.ts";
 import { checkCitations, type CheckedCitations } from "./citations.ts";
 import { changeClaim, claimOf } from "./claims.ts";
