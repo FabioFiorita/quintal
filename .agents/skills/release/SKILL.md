@@ -133,14 +133,10 @@ the fingerprint; native modules and `app.config.ts` are in it.
 ### Preview
 
 A preview is for testing with data that isn't production's, such as a migration. Make one when it is needed:
-`gh workflow run preview.yml --ref main -f product=<product>`. It builds on Expo or GitHub's Mac, as a
-release does, and the run's summary has the install link. Tastik's has the store app's bundle ID, so it
-replaces that app on the phone. Capshug's and Porcelain's install beside theirs.
-
-From `apps/<product>/mobile`, `secret expo -- pnpm build:ios --profile preview --non-interactive --no-wait`
-builds a branch on Expo, and `secret expo -- pnpm update:preview --message "What changed"` updates the
-latest preview Expo built. It refuses when the fingerprint differs from that build, and doesn't see the
-ones GitHub built.
+`gh workflow run preview.yml --ref main -f product=<product>`. The run's summary has the install link. It
+builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so never start a preview
+on Expo. When no Mac is free, run it again. Tastik's has the store app's bundle ID, so it replaces that app
+on the phone. Capshug's and Porcelain's install beside theirs.
 
 `build:ios` refuses to start when the entitlements differ from
 `tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
