@@ -198,6 +198,19 @@
       }
     },
     {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/**/*.{ts,tsx}"],
+      "rules": {
+        "platform-rules/pairs": "error"
+      }
+    },
+    {
+      "files": ["apps/*/mobile/src/**/*.{ts,tsx}", "packages/*/src/mobile/**/*.{ts,tsx}"],
+      "excludeFiles": ["**/*.spec.{ts,tsx}"],
+      "rules": {
+        "platform-rules/shared-parts": "error"
+      }
+    },
+    {
       "files": ["apps/*/mobile/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
@@ -728,6 +741,7 @@
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
   "jsPlugins": [
     "./tooling/lint/import-boundaries.ts",
+    "./tooling/lint/platform-rules.ts",
     "./tooling/lint/product-rules.ts",
     "./tooling/lint/structure-rules.ts",
     "./tooling/lint/ui-rules.ts"

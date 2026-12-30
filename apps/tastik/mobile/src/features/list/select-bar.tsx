@@ -1,8 +1,7 @@
 import { useBulkItems, useDuplicateItem, useNewId } from "@tastik/client";
 import type { BulkItems, ListDetail } from "@tastik/contracts";
-import { useState } from "react";
 import { View } from "react-native";
-import { Pill, Sheet, SheetOption, Text, useLanguage, useAskFirst } from "../../ui/index.ts";
+import { Menu, Pill, Text, useLanguage, useAskFirst } from "../../ui/index.ts";
 
 export function SelectBar({
   detail,
@@ -18,7 +17,6 @@ export function SelectBar({
   const bulkItems = useBulkItems();
   const duplicateItem = useDuplicateItem();
   const newId = useNewId();
-  const [tagging, setTagging] = useState(false);
   const chosen = [...itemIds];
 
   function apply(change: BulkItems) {
@@ -66,31 +64,28 @@ export function SelectBar({
             onPress={() => apply({ action: "reopen", itemIds: chosen })}
           />
           {detail.tags.length > 0 ? (
-            <Pill label={t("editItem.tag")} onPress={() => setTagging(true)} />
+            <Menu
+              label={t("editItem.tag")}
+              title={t("editItem.tag")}
+              sections={[
+                {
+                  key: "tags",
+                  options: [{ id: null, name: t("tags.none") }, ...detail.tags].map(
+                    ({ id, name }) => ({
+                      label: name,
+                      onPress: () => apply({ action: "tag", itemIds: chosen, tagId: id }),
+                    }),
+                  ),
+                },
+              ]}
+            >
+              {(open) => <Pill label={t("editItem.tag")} onPress={open} />}
+            </Menu>
           ) : null}
           <Pill label={t("item.duplicate")} onPress={duplicate} />
           <Pill label={t("item.delete")} onPress={remove} />
         </View>
       ) : null}
-      <Sheet menu open={tagging} title={t("editItem.tag")} onClose={() => setTagging(false)}>
-        <SheetOption
-          label={t("tags.none")}
-          onPress={() => {
-            setTagging(false);
-            apply({ action: "tag", itemIds: chosen, tagId: null });
-          }}
-        />
-        {detail.tags.map((tag) => (
-          <SheetOption
-            key={tag.id}
-            label={tag.name}
-            onPress={() => {
-              setTagging(false);
-              apply({ action: "tag", itemIds: chosen, tagId: tag.id });
-            }}
-          />
-        ))}
-      </Sheet>
     </View>
   );
 }

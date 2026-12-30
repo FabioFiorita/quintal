@@ -56,19 +56,20 @@ export function useAccountExit({
     );
   }
 
-  function keepAccount() {
-    if (!deleteAccount.isPending) setDeleting(false);
-  }
-
   const finalStep = (
-    <Sheet open={deleting} title={t("deleteAccount.finalTitle")} onClose={keepAccount}>
+    <Sheet
+      open={deleting}
+      title={t("deleteAccount.finalTitle")}
+      locked={deleteAccount.isPending}
+      onClose={() => setDeleting(false)}
+    >
       <View className="gap-5 px-2">
         <Text center>{t("deleteAccount.finalDetail", { email })}</Text>
         <View className="gap-3">
           <Button
             label={t("deleteAccount.keep")}
             disabled={deleteAccount.isPending}
-            onPress={keepAccount}
+            onPress={() => setDeleting(false)}
           />
           <Button
             kind="danger"

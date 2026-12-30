@@ -17,9 +17,10 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-
 import { ScopedVariables, withUniwind } from "uniwind";
 import type { FormSizes } from "../ui/hooks/use-reveal-problems.ts";
 import { useRoomUnderSheet } from "../ui/hooks/use-room-under-sheet.ts";
+import { currentDevice } from "./device";
 import { KeyboardRoomContext, useKeyboardRooms } from "./keyboard-room.ts";
 import { headerOverlap, keyboardOffset } from "./navigation.ts";
-import { currentDevice, useInsideSheet } from "./stack-options.tsx";
+import { useInsideSheet } from "./stack-options.tsx";
 import { readableWidth, useWindowSize } from "./wide-screen.ts";
 
 const KeyboardArea = withUniwind(KeyboardAvoidingView);

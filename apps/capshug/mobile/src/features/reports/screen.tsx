@@ -19,10 +19,9 @@ import {
   Donut,
   EmptyState,
   Icon,
+  Menu,
   NotLoaded,
   OfflineNote,
-  Sheet,
-  SheetOption,
   StackedBar,
   Swatch,
   Text,
@@ -154,41 +153,45 @@ function MedicineFilter({
   onChange: (medicineId: string | null) => void;
 }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
   const shown = chosen ? nameWithStrength(chosen) : t("reports.allMedicines");
-  function choose(medicineId: string | null) {
-    setOpen(false);
-    onChange(medicineId);
-  }
+  const label = `${t("reports.medicine")}, ${shown}`;
   return (
-    <>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t("reports.medicine")}, ${shown}`}
-        onPress={() => setOpen(true)}
-        className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
-      >
-        <View className="flex-1 py-2">
-          <Text variant="label">{shown}</Text>
-        </View>
-        <Icon name="next" tone="quiet" />
-      </Pressable>
-      <Sheet menu open={open} title={t("reports.medicine")} onClose={() => setOpen(false)}>
-        <SheetOption
-          label={t("reports.allMedicines")}
-          selected={chosen === null}
-          onPress={() => choose(null)}
-        />
-        {choices.map((choice) => (
-          <SheetOption
-            key={choice.id}
-            label={nameWithStrength(choice)}
-            selected={chosen?.id === choice.id}
-            onPress={() => choose(choice.id)}
-          />
-        ))}
-      </Sheet>
-    </>
+    <Menu
+      fill
+      label={label}
+      title={t("reports.medicine")}
+      sections={[
+        {
+          key: "medicines",
+          options: [
+            {
+              label: t("reports.allMedicines"),
+              selected: chosen === null,
+              onPress: () => onChange(null),
+            },
+            ...choices.map((choice) => ({
+              label: nameWithStrength(choice),
+              selected: chosen?.id === choice.id,
+              onPress: () => onChange(choice.id),
+            })),
+          ],
+        },
+      ]}
+    >
+      {(open) => (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          onPress={open}
+          className="min-h-12 flex-row items-center gap-3 rounded-2xl border border-border bg-input/30 px-4 active:bg-muted"
+        >
+          <View className="flex-1 py-2">
+            <Text variant="label">{shown}</Text>
+          </View>
+          <Icon name="next" tone="quiet" />
+        </Pressable>
+      )}
+    </Menu>
   );
 }
 

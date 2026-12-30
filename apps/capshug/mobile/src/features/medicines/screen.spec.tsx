@@ -1,6 +1,5 @@
 import type { LocalCapshugClient } from "@capshug/client/local";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -39,7 +38,6 @@ function card(name: string) {
 }
 
 afterEach(() => {
-  setPlatform("ios");
   onlineManager.setOnline(true);
   vi.useRealTimers();
 });
@@ -69,53 +67,38 @@ describe("Capshug's Medicines screen", () => {
       .toBeInTheDocument();
   });
 
-  test.each([
-    { platform: "ios", opens: "menu" },
-    { platform: "android", opens: "dialog" },
-  ] as const)(
-    "MED-6: pauses and resumes from the pack's actions, and archive takes it off the list, on $platform",
-    async ({ platform, opens }) => {
-      setPlatform(platform);
-      const { client } = await show(<MedicinesRoute />, {
-        before: (client) => add(client, { name: "Clonazepam", form: "pill", stock: 20 }),
-      });
-      await card("Clonazepam").click();
-      const sheet = page.getByRole(opens);
-      expect(
-        sheet
-          .getByRole("button")
-          .elements()
-          .map((button) => button.textContent)
-          .filter(Boolean),
-      ).toEqual([
-        "Edit",
-        "Refill",
-        "Correct stock",
-        "Treatment limit",
-        "Pause",
-        "Archive",
-        "Delete",
-      ]);
-      await sheet.getByRole("button", { name: "Pause" }).click();
-      await page
-        .getByRole("alertdialog", { name: "Pause Clonazepam?" })
-        .getByRole("button", { name: "Until I resume" })
-        .click();
-      await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
-      await expect.element(page.getByText("20 of 20 pills left", { exact: true })).toBeVisible();
+  test("MED-6: pauses and resumes from the pack's actions, and archive takes it off the list", async () => {
+    const { client } = await show(<MedicinesRoute />, {
+      before: (client) => add(client, { name: "Clonazepam", form: "pill", stock: 20 }),
+    });
+    await card("Clonazepam").click();
+    const sheet = page.getByRole("menu");
+    expect(
+      sheet
+        .getByRole("button")
+        .elements()
+        .map((button) => button.textContent)
+        .filter(Boolean),
+    ).toEqual(["Edit", "Refill", "Correct stock", "Treatment limit", "Pause", "Archive", "Delete"]);
+    await sheet.getByRole("button", { name: "Pause" }).click();
+    await page
+      .getByRole("alertdialog", { name: "Pause Clonazepam?" })
+      .getByRole("button", { name: "Until I resume" })
+      .click();
+    await expect.element(page.getByText("Paused", { exact: true })).toBeVisible();
+    await expect.element(page.getByText("20 of 20 pills left", { exact: true })).toBeVisible();
 
-      await card("Clonazepam").click();
-      await page.getByRole(opens).getByRole("button", { name: "Resume" }).click();
-      await expect.element(page.getByText("Stock runs out in 20 days")).toBeVisible();
+    await card("Clonazepam").click();
+    await page.getByRole("menu").getByRole("button", { name: "Resume" }).click();
+    await expect.element(page.getByText("Stock runs out in 20 days")).toBeVisible();
 
-      await card("Clonazepam").click();
-      await page.getByRole(opens).getByRole("button", { name: "Archive" }).click();
-      await expect.element(page.getByText("No medicines yet")).toBeVisible();
-      expect(await client.listMedicines()).toMatchObject([
-        { name: "Clonazepam", status: "archived" },
-      ]);
-    },
-  );
+    await card("Clonazepam").click();
+    await page.getByRole("menu").getByRole("button", { name: "Archive" }).click();
+    await expect.element(page.getByText("No medicines yet")).toBeVisible();
+    expect(await client.listMedicines()).toMatchObject([
+      { name: "Clonazepam", status: "archived" },
+    ]);
+  });
 
   test("MED-1: with a box put away, the pack counts both boxes and says there's one more", async () => {
     await show(<MedicinesRoute />, {

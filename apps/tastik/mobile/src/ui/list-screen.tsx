@@ -335,6 +335,14 @@ function listHeader(header: ReactNode) {
   return header ? <View className="gap-4 pb-3">{header}</View> : undefined;
 }
 
+export function Grip() {
+  return (
+    <View className="size-11 items-center justify-center">
+      <Icon name="grip" size={20} tone="quiet" />
+    </View>
+  );
+}
+
 export function DragHandle({ label }: { label: string }) {
   const drag = useReorderableDrag();
   return (
@@ -344,9 +352,7 @@ export function DragHandle({ label }: { label: string }) {
       hitSlop={6}
       onLongPress={drag}
       delayLongPress={dragDelay}
-      className="size-11 items-center justify-center"
-    >
-      <Icon name="grip" size={20} tone="quiet" />
-    </Pressable>
+      className="size-11"
+    />
   );
 }

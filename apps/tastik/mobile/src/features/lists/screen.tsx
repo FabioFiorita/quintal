@@ -1,4 +1,4 @@
-import { AccountButton } from "@quintal/auth/mobile";
+import { useAccountAction } from "@quintal/auth/mobile";
 import {
   sortedLists,
   useIsOffline,
@@ -144,15 +144,16 @@ function ListsPage({ children }: { children: ReactNode }) {
   const router = useRouter();
   const newList = useNewList();
   const sort = useListSortMenu();
+  const account = useAccountAction();
   return (
     <>
       <Stack.Screen
         options={{
           title: t("lists.title"),
           headerLargeTitleEnabled: true,
-          headerLeft: () => <AccountButton />,
         }}
       />
+      <HeaderActions side="left" actions={[account]} />
       <HeaderActions
         actions={[
           { icon: "search", label: t("search.title"), onPress: () => router.navigate("/search") },

@@ -1,8 +1,8 @@
 import type { SearchResult } from "@tastik/contracts";
 import { searchResultKey, searchResultWords } from "@tastik/client";
-import { Stack, useNavigation, useRouter, type NativeStackNavigationProp } from "expo-router";
-import { useRef, useState } from "react";
-import { Platform, View } from "react-native";
+import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
+import { View } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
 import {
   Card,
@@ -10,16 +10,16 @@ import {
   ListMark,
   ListScreen,
   Text,
+  useFocusOnceOpen,
   useGoBack,
   useLanguage,
-  useWhileMounted,
 } from "../../ui/index.ts";
 import { useSearchResults } from "./results.ts";
 
 export function SearchScreen() {
   const { t } = useLanguage();
   const leave = useGoBack();
-  const field = useFocusOnceOpen();
+  const field = useFocusOnceOpen<SearchBarCommands>(true);
   const [text, setText] = useState("");
   const { results, more, message } = useSearchResults(text);
 
@@ -85,17 +85,4 @@ function ResultCard({ result }: { result: SearchResult }) {
       </View>
     </Card>
   );
-}
-
-function useFocusOnceOpen() {
-  const navigation = useNavigation<NativeStackNavigationProp<Record<string, undefined>>>();
-  const field = useRef<SearchBarCommands>(null);
-  useWhileMounted(() => {
-    const stop = navigation.addListener("transitionEnd", () => {
-      stop();
-      if (Platform.OS === "ios") field.current?.focus();
-    });
-    return stop;
-  });
-  return field;
 }

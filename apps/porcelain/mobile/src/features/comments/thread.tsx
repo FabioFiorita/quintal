@@ -14,7 +14,7 @@ import {
   type TopicDetail,
 } from "@porcelain/contracts";
 import { useState } from "react";
-import { View } from "react-native";
+import { View, type TextInputInstance } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   AppBubble,
@@ -171,7 +171,7 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
   const unread = last && notReceived(last) ? last.body : undefined;
   const { text } = useDraft({ id, topicId });
   const [editing, setEditing] = useState<"resumed" | "asked" | false>(text !== "" && "resumed");
-  const field = useFocusOnceOpen(text !== "");
+  const field = useFocusOnceOpen<TextInputInstance>(text !== "");
   useWhenReady(editing === "asked" || undefined, () => field.current?.focus());
   const writes = done ? text !== "" : unread === undefined || editing !== false;
   return (

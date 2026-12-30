@@ -1,11 +1,8 @@
 import { useIsOffline } from "@capshug/client";
 import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import { FlatList, View } from "react-native";
 import {
-  IconButton,
-  MenuSheet,
   NotLoaded,
   OfflineNote,
   useLanguage,
@@ -35,18 +32,14 @@ export function MedicinesScreen() {
   const actions = useMedicineActions();
   const columns = perRow(useWideScreen(), useRoomyScreen());
   const width = usePageWidth();
-  const [actingOn, setActingOn] = useState<string>();
   const listed = medicines.data && listedFor(medicines.data, person);
-  const acting = listed?.find(({ id }) => id === actingOn);
   const addMedicine = useTrackingAccess().add(() => router.navigate("/medicines/add"));
   const optionsOf = (medicine: Medicine) =>
     medicineOptions(t, medicine, actions, { offersRefill: true });
 
   return (
     <>
-      <TabHeader
-        actions={<IconButton icon="plus" label={t("medicines.add")} onPress={addMedicine} />}
-      />
+      <TabHeader actions={[{ icon: "plus", label: t("medicines.add"), onPress: addMedicine }]} />
       {listed === undefined ? (
         <NotLoaded
           loads={[medicines]}
@@ -69,8 +62,6 @@ export function MedicinesScreen() {
                   inGrid={columns > 1}
                   actions={actions}
                   options={optionsOf(item)}
-                  onOpen={() => router.navigate(`/medicines/${item.id}`)}
-                  onActions={() => setActingOn(item.id)}
                 />
               )}
             </View>
@@ -90,15 +81,6 @@ export function MedicinesScreen() {
           className="flex-1 bg-background"
         />
       )}
-      {acting ? (
-        <MenuSheet
-          open
-          title={acting.name}
-          titleVariant="name"
-          sections={[{ key: "medicine", options: optionsOf(acting) }]}
-          onClose={() => setActingOn(undefined)}
-        />
-      ) : null}
     </>
   );
 }

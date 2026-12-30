@@ -163,9 +163,9 @@ export function SettingsStack({
   screens: readonly SettingsStackScreen[];
 }) {
   const { t } = useAccountLanguage();
-  const { sheet } = useSheets();
+  const { sheet, withoutClose } = useSheets();
   const first = { ...sheet(t("settings.title")), presentation: "card" as const };
-  const pushed = (title: string) => ({ ...first, title, headerLeft: undefined });
+  const pushed = (title: string) => ({ ...first, title, ...withoutClose });
   const all: SettingsStackScreen[] = [
     { name: "security", title: t("settings.signInSecurity") },
     { name: "name", title: t("displayName.title") },

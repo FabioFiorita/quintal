@@ -1,4 +1,5 @@
-import { Platform, Switch, View } from "react-native";
+import { Switch, View } from "react-native";
+import { paintsThumb } from "./switch-thumb";
 import { Text } from "./text.tsx";
 import { useThemeColors } from "./theme-colors.ts";
 
@@ -13,13 +14,12 @@ export function SwitchRow({
   disabled?: boolean;
   onChange: (value: boolean) => void;
 }) {
-  const [primary, primaryForeground, input, mutedForeground] = useThemeColors([
+  const [primary, input, thumbOn, thumbOff] = useThemeColors([
     "--color-primary",
-    "--color-primary-foreground",
     "--color-input",
+    "--color-primary-foreground",
     "--color-muted-foreground",
   ]);
-  const androidThumb = value ? primaryForeground : mutedForeground;
   return (
     <View className="min-h-12 flex-row items-center justify-between gap-3">
       <View className="flex-1">
@@ -33,7 +33,7 @@ export function SwitchRow({
           onValueChange={onChange}
           trackColor={{ true: primary, false: input }}
           ios_backgroundColor={input}
-          thumbColor={Platform.OS === "android" ? androidThumb : undefined}
+          thumbColor={paintsThumb ? (value ? thumbOn : thumbOff) : undefined}
         />
       </View>
     </View>

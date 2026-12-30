@@ -1,7 +1,6 @@
 import {
   Archive,
   ArchiveRestore,
-  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   Award,
@@ -45,14 +44,14 @@ import {
   Users,
   X,
 } from "lucide-react-native";
-import { Platform } from "react-native";
 import { withUniwind } from "uniwind";
+import { BackGlyph } from "./back-glyph";
 
 const icons = {
   account: withUniwind(CircleUser),
   award: withUniwind(Award),
   attachment: withUniwind(Paperclip),
-  back: withUniwind(Platform.OS === "android" ? ArrowLeft : ChevronLeft),
+  back: withUniwind(BackGlyph),
   camera: withUniwind(Camera),
   check: withUniwind(Check),
   close: withUniwind(X),

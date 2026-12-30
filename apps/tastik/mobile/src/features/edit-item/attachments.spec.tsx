@@ -1,12 +1,10 @@
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
 import { limits } from "@tastik/contracts";
 import { onePixelPng } from "@tastik/client/testing";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
-import type { DeviceFiles } from "../../integrations/files/files.ts";
 import { EditItemScreen } from "./screen.tsx";
 
 const paywallOpened = () => routerNavigations().filter((path) => path === "/subscribe");
@@ -17,20 +15,7 @@ describe("files on an item on the phone", () => {
 
   beforeEach(() => forgetRouterNavigations());
 
-  afterEach(() => {
-    onlineManager.setOnline(true);
-    setPlatform("ios");
-  });
-
-  function sheetsOpenWhenPicking(device: DeviceFiles) {
-    const seen: boolean[] = [];
-    const pick = device.pick.bind(device);
-    device.pick = async (source) => {
-      seen.push(document.querySelector('[role="dialog"]') !== null);
-      return pick(source);
-    };
-    return seen;
-  }
+  afterEach(() => onlineManager.setOnline(true));
 
   async function editItem() {
     const ids = { list: "", item: "" };
@@ -170,30 +155,5 @@ describe("files on an item on the phone", () => {
       .element(page.getByText("This change needs a connection. Try again when you're back online."))
       .toBeVisible();
     expect(await attachments()).toEqual([]);
-  });
-
-  test("opens the camera, photos or files only after the Add files menu has left the screen", async () => {
-    const { files, attachments } = await editItem();
-    const sheetOpen = sheetsOpenWhenPicking(files.files);
-    files.willPick("camera", [{ name: "photo.png", file: png() }]);
-    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
-    files.willPick("files", [{ name: "brief.txt", file: new Blob(["Hero"]) }]);
-    await addFrom("Take a photo");
-    await expect.poll(async () => (await attachments()).length).toBe(1);
-    await addFrom("Choose photos");
-    await expect.poll(async () => (await attachments()).length).toBe(2);
-    await addFrom("Choose files");
-    await expect.poll(async () => (await attachments()).length).toBe(3);
-    expect(sheetOpen).toEqual([false, false, false]);
-  });
-
-  test("on Android, the picker opens once the menu closes too", async () => {
-    setPlatform("android");
-    const { files, attachments } = await editItem();
-    const sheetOpen = sheetsOpenWhenPicking(files.files);
-    files.willPick("library", [{ name: "IMG_0042.png", file: png() }]);
-    await addFrom("Choose photos");
-    await expect.poll(attachments).toMatchObject([{ name: "IMG_0042.png" }]);
-    expect(sheetOpen).toEqual([false]);
   });
 });

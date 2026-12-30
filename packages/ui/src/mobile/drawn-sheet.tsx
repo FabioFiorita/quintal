@@ -1,52 +1,29 @@
 import { useState, type ReactNode } from "react";
-import {
-  Keyboard,
-  Modal,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text as NativeText,
-  View,
-} from "react-native";
+import { Keyboard, Modal, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScopedVariables, withUniwind } from "uniwind";
-import { useAfterClosing } from "../ui/hooks/use-after-closing.ts";
 import { useWhenReady } from "../ui/hooks/use-when-ready.ts";
-import { Icon } from "./icon.tsx";
 import { KeyboardSheetArea } from "./keyboard-screen.tsx";
 import { useScreenLanguage } from "./language.ts";
 import { lastTouch } from "./last-touch.ts";
 import { menuPlace, type MenuPlace } from "./menu-place.ts";
 import { OutsidePinnedAction } from "./pinned-action.tsx";
 import { SheetTitle } from "./sheet-title.tsx";
-import { Text } from "./text.tsx";
+import type { SheetProps } from "./sheet.types.ts";
 import { useWideScreen, useWindowSize } from "./wide-screen.ts";
 
 const Panel = withUniwind(SafeAreaView);
 
-export function Sheet({
+export function DrawnSheet({
   open,
   title,
   titleVariant = "heading",
   menu = false,
   onClose,
-  onClosed,
   children,
-}: {
-  open: boolean;
-  title: string;
-  titleVariant?: "heading" | "name";
-  menu?: boolean;
-  onClose: () => void;
-  onClosed?: () => void;
-  children: ReactNode;
-}) {
+}: SheetProps & { titleVariant?: "heading" | "name"; menu?: boolean }) {
   const { t } = useScreenLanguage();
-  const dismissReported = Platform.OS === "ios";
   useWhenReady(open ? "open" : undefined, () => Keyboard.dismiss());
-  useAfterClosing(open, () => {
-    if (!dismissReported) onClosed?.();
-  });
   const wide = useWideScreen();
   const backdrop = (
     <Pressable
@@ -74,7 +51,6 @@ export function Sheet({
       navigationBarTranslucent
       animationType="fade"
       onRequestClose={onClose}
-      onDismiss={dismissReported ? onClosed : undefined}
     >
       {wide && menu ? (
         <>
@@ -131,42 +107,5 @@ function Menu({ children }: { children: ReactNode }) {
         {children}
       </View>
     </ScopedVariables>
-  );
-}
-
-export function SheetHeading({ children }: { children: string }) {
-  return (
-    <View className="px-2 pt-3 pb-1">
-      <Text variant="quiet">{children}</Text>
-    </View>
-  );
-}
-
-export function SheetOption({
-  label,
-  selected,
-  danger = false,
-  onPress,
-}: {
-  label: string;
-  selected?: boolean;
-  danger?: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole={selected === undefined ? "button" : "radio"}
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      className="min-h-12 flex-row items-center justify-between gap-3 rounded-2xl px-3 active:bg-muted"
-    >
-      <NativeText
-        className={`font-sans text-[17px] ${danger ? "text-destructive" : "text-foreground"} ${selected ? "font-semibold" : ""}`}
-      >
-        {label}
-      </NativeText>
-      {selected ? <Icon name="check" size={20} /> : null}
-    </Pressable>
   );
 }

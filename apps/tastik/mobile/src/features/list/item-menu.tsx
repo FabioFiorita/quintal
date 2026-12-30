@@ -8,7 +8,6 @@ import {
 } from "@tastik/client";
 import type { Item } from "@tastik/contracts";
 import {
-  MenuSheet,
   copyText,
   useLanguage,
   type MenuOption,
@@ -17,31 +16,14 @@ import {
 } from "../../ui/index.ts";
 import { useOpenOrganize } from "../organize/open.ts";
 
-export function ItemMenu({
-  item,
-  open,
-  onClose,
-}: {
-  item: Item;
-  open: boolean;
-  onClose: () => void;
-}) {
+export function useRowMenu(item: Item) {
   const { t } = useLanguage();
   const openOrganize = useOpenOrganize(useList(item.listId).data);
-  const sections = useItemMenu(item, {
+  return useItemMenu(item, {
     first: openOrganize
       ? [{ label: t("capture.organize"), onPress: () => openOrganize(item.id) }]
       : [],
   });
-  return (
-    <MenuSheet
-      title={item.name}
-      titleVariant="name"
-      sections={sections}
-      open={open}
-      onClose={onClose}
-    />
-  );
 }
 
 export function useItemMenu(

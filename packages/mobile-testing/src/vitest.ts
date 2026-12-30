@@ -15,6 +15,7 @@ export const nativeStandIns = {
   "react-native-keyboard-controller": native("react-native-keyboard-controller.tsx"),
   "react-native-reorderable-list": native("react-native-reorderable-list.tsx"),
   "react-native-safe-area-context": native("react-native-safe-area-context.tsx"),
+  "react-native-screens/experimental": native("react-native-screens.tsx"),
   "@expo/ui/swift-ui/modifiers": native("expo-ui.tsx"),
   "@expo/ui/swift-ui": native("expo-ui.tsx"),
   "expo-router/native-tabs": native("expo-router-native-tabs.tsx"),
@@ -38,7 +39,26 @@ export const nativeStandIns = {
   "lucide-react-native": "lucide-react",
 };
 
-export function phoneScreenTests({ babel }: { babel: typeof appBabel }) {
+const extensions = [".ts", ".tsx", ".js", ".mjs", ".jsx", ".json"];
+
+const phone = (system: "ios" | "android", include: string, exclude?: string) => ({
+  extends: true as const,
+  resolve: {
+    extensions: [
+      ...extensions.slice(0, 2).map((extension) => `.${system}${extension}`),
+      ...extensions,
+    ],
+  },
+  test: { name: system, include: [include], exclude: exclude ? [exclude] : [] },
+});
+
+export function phoneScreenTests({
+  babel,
+  folder = "src",
+}: {
+  babel: typeof appBabel;
+  folder?: "src" | "src/mobile";
+}) {
   return defineConfig({
     plugins: [
       react(),
@@ -50,7 +70,6 @@ export function phoneScreenTests({ babel }: { babel: typeof appBabel }) {
     ],
     resolve: { alias: nativeStandIns },
     test: {
-      include: ["src/**/*.spec.tsx"],
       globalSetup: [themeCheck],
       browser: {
         enabled: true,
@@ -58,6 +77,10 @@ export function phoneScreenTests({ babel }: { babel: typeof appBabel }) {
         provider: playwright(),
         instances: [{ browser: "chromium" }],
       },
+      projects: [
+        phone("ios", `${folder}/**/*.spec.tsx`, "**/*.android.spec.tsx"),
+        phone("android", `${folder}/**/*.android.spec.tsx`),
+      ],
     },
   });
 }

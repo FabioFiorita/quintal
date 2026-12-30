@@ -2,9 +2,9 @@ import { useState, type ReactNode } from "react";
 import { Pressable, Text as NativeText, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import { SwipeActions } from "./motion.tsx";
+import { currentDevice } from "./device";
 import { useFirstInStack } from "./first-screen-under.tsx";
 import { fullScreenBackSwipe } from "./navigation.ts";
-import { currentDevice } from "./stack-options.tsx";
 
 export interface SwipeAction {
   readonly label: string;

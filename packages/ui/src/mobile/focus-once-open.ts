@@ -1,10 +1,9 @@
 import { useNavigation } from "expo-router";
 import { useRef } from "react";
-import type { TextInputInstance } from "react-native";
-import { useWhileMounted } from "@quintal/ui/mobile";
+import { useWhileMounted } from "../ui/hooks/use-while-mounted.ts";
 
-export function useFocusOnceOpen(on: boolean) {
-  const field = useRef<TextInputInstance>(null);
+export function useFocusOnceOpen<Field extends { focus: () => void }>(on: boolean) {
+  const field = useRef<Field>(null);
   const navigation = useNavigation();
   useWhileMounted(() => {
     const stop = navigation.addListener("transitionEnd" as never, () => {

@@ -1,5 +1,5 @@
 import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
-import { setPlatform } from "@quintal/mobile-testing/react-native";
+import { setSystemVersion } from "@quintal/mobile-testing/react-native";
 import { setReducedMotion } from "@quintal/mobile-testing/react-native-reanimated";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -42,12 +42,12 @@ describe("a row with swipe actions", () => {
   });
 
   test.each([
-    { platform: "ios", version: "26.1", canGoBack: true, fromLeft: outOfReach },
-    { platform: "ios", version: "26.1", canGoBack: false, fromLeft: libraryDefault },
+    { version: "26.1", canGoBack: true, fromLeft: outOfReach },
+    { version: "26.1", canGoBack: false, fromLeft: libraryDefault },
   ] as const)(
-    "on $platform $version with a screen under it ($canGoBack), a rightward drag on a closed row starts at $fromLeft",
-    async ({ platform, version, canGoBack, fromLeft }) => {
-      setPlatform(platform, version);
+    "on iOS $version with a screen under it ($canGoBack), a rightward drag on a closed row starts at $fromLeft",
+    async ({ version, canGoBack, fromLeft }) => {
+      setSystemVersion(version);
       setRouterHistory({ canGoBack });
       showRow();
       await expect.element(row()).toHaveAttribute("data-drag-from-left", fromLeft);

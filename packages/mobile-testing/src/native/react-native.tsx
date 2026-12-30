@@ -1,5 +1,5 @@
 import { useSyncExternalStore, type KeyboardEvent, type ReactNode, type Ref } from "react";
-import { useAfterHiding } from "../ui/hooks/use-after-hiding.ts";
+import { phoneSystem } from "./phone-system";
 
 type AccessibilityRole =
   | "button"
@@ -356,18 +356,13 @@ export function Image({
 
 export function Modal({
   visible = true,
-  onDismiss,
   children,
 }: {
   visible?: boolean;
   statusBarTranslucent?: boolean;
   navigationBarTranslucent?: boolean;
-  onDismiss?: () => void;
   children?: ReactNode;
 }) {
-  useAfterHiding(visible, () => {
-    if (Platform.OS === "ios") onDismiss?.();
-  });
   return visible ? <div role="dialog">{children}</div> : null;
 }
 
@@ -481,28 +476,15 @@ export function useWindowDimensions() {
   return { width: width ?? 0, height: height ?? 0, scale: 1, fontScale: 1 };
 }
 
-type PlatformName = "ios" | "android";
-
 export const Platform: {
-  OS: PlatformName;
+  OS: "ios" | "android";
   Version: string | number;
   isPad: boolean;
   constants: { osVersion: string };
-} = {
-  OS: "ios",
-  Version: "26.0",
-  isPad: false,
-  constants: { osVersion: "26.0" },
-};
+} = { ...phoneSystem, isPad: false, constants: { osVersion: "26.0" } };
 
-export function setPlatform(
-  os: PlatformName,
-  version: string | number = os === "ios" ? "26.0" : 36,
-  { pad = false }: { pad?: boolean } = {},
-) {
-  Platform.OS = os;
+export function setSystemVersion(version: string | number = phoneSystem.Version) {
   Platform.Version = version;
-  Platform.isPad = os === "ios" && pad;
 }
 
 type KeyboardEventName = "keyboardWillShow" | "keyboardDidShow" | "keyboardWillHide";
