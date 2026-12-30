@@ -95,7 +95,7 @@ function openWindow() {
   webContents.on("will-frame-navigate", (event) => {
     if (mayOpen(event.url, event.isMainFrame)) return;
     event.preventDefault();
-    if (event.isMainFrame) handOver(event.url);
+    if (event.isMainFrame && !isSite(event.url)) handOver(event.url);
   });
   webContents.on("will-redirect", (event) => {
     if (!mayOpen(event.url, event.isMainFrame)) event.preventDefault();
