@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { Linking } from "react-native";
@@ -16,7 +16,7 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 const heading = (name: string) => page.getByRole("heading", { name, exact: true });
 
 function add(
-  client: CapshugWorld,
+  client: CapshugSandbox,
   name: string,
   times: string[],
   medicine: Partial<CreateMedicine> = {},
@@ -40,7 +40,7 @@ function add(
   });
 }
 
-async function household(client: CapshugWorld) {
+async function household(client: CapshugSandbox) {
   await add(client, "Omeprazol", ["08:00"]);
   const mother = await client.createPerson({ id: client.newId(), name: "Mãe" });
   await client.createPerson({ id: client.newId(), name: "Pedro" });
@@ -48,7 +48,7 @@ async function household(client: CapshugWorld) {
   await add(client, "Metformina", ["08:00", "20:00"], { personId: mother.id });
 }
 
-async function stocks(client: CapshugWorld) {
+async function stocks(client: CapshugSandbox) {
   const medicines = await client.listMedicines();
   return Object.fromEntries(medicines.map(({ name, stock }) => [name, stock]));
 }
@@ -64,7 +64,7 @@ describe("PPL-2: the tabs with several people in one account", () => {
     vi.useRealTimers();
   });
 
-  async function morning(client: CapshugWorld) {
+  async function morning(client: CapshugSandbox) {
     await household(client);
     vi.setSystemTime(at(8, 4));
   }

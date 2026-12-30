@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { messageRead, read } from "@capshug/contracts/testing";
 import { translator } from "@capshug/i18n";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
@@ -36,7 +36,7 @@ async function say(text: string) {
   await button(t("medicineChat.send")).click();
 }
 
-function record(local: CapshugWorld, sent: unknown[]) {
+function record(local: CapshugSandbox, sent: unknown[]) {
   const draftMedicines = local.draftMedicines.bind(local);
   local.draftMedicines = (input, permission) => {
     sent.push(input);

@@ -3,11 +3,11 @@ import type { AccountEmail } from "@quintal/auth/server";
 import type { PlanPeriod, Store } from "@quintal/subscriptions/contracts";
 import type { SocialIdentity } from "@quintal/auth/client/local";
 import { freshSubscription, subscriptionStore } from "@quintal/subscriptions/server";
-import type { JobServices } from "../jobs.ts";
-import type { testServer } from "../testing.ts";
-import { worldIdentities } from "./identities.ts";
+import type { JobServices } from "@quintal/server";
+import type { testServer } from "@quintal/server/testing";
+import { sandboxIdentities } from "./identities.ts";
 
-export const worldPassword = "a-local-password";
+const sandboxPassword = "a-local-password";
 
 export interface Plan {
   readonly plan?: PlanPeriod | null;
@@ -29,7 +29,7 @@ export interface Beginning {
 
 type Server = ReturnType<typeof testServer<JobServices["db"], never>>;
 
-export function worldCommands(
+export function sandboxCommands(
   server: Pick<Server, "fetch" | "db" | "services" | "store" | "ai" | "lastEmail">,
 ) {
   const { db, services, store, ai } = server;
@@ -52,7 +52,7 @@ export function worldCommands(
         "user-agent": userAgent,
         [tokenSessionHeader]: "true",
       },
-      body: JSON.stringify({ email, password: worldPassword, name }),
+      body: JSON.stringify({ email, password: sandboxPassword, name }),
     });
     if (!response.ok) throw new Error(`${email} can't ${way}: ${await response.text()}`);
     const { token } = (await response.json()) as { token: string };
@@ -103,7 +103,7 @@ export function worldCommands(
       await server.fetch(link, { redirect: "manual" });
     },
     async idToken(provider: SocialProvider, identity: SocialIdentity) {
-      return (await worldIdentities()).idToken(provider, identity);
+      return (await sandboxIdentities()).idToken(provider, identity);
     },
     aiAnswer: (...answers: unknown[]) => ai.answer(...answers),
     aiBreakDown(broken: boolean) {

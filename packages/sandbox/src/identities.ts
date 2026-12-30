@@ -7,8 +7,8 @@ type Identities = Awaited<ReturnType<typeof start>>;
 let started: Promise<Identities> | undefined;
 
 async function start() {
-  const apple = { clientId: "world.quintal.web", appBundleIdentifier: "world.quintal.app" };
-  const google = { clientId: "world.apps.googleusercontent.com", clientSecret: "world" };
+  const apple = { clientId: "sandbox.quintal.web", appBundleIdentifier: "sandbox.quintal.app" };
+  const google = { clientId: "sandbox.apps.googleusercontent.com", clientSecret: "sandbox" };
   const providers = await testIdentityProviders({
     audiences: { apple: apple.appBundleIdentifier, google: google.clientId },
   });
@@ -22,15 +22,15 @@ async function start() {
     google,
     apple: {
       ...apple,
-      teamId: "WORLD12345",
-      keyId: "WORLDKEY12",
+      teamId: "SANDBOX123",
+      keyId: "SANDBOXKEY",
       privateKey,
     },
   };
   return { socialSignIn, idToken: providers.idToken };
 }
 
-export function worldIdentities() {
+export function sandboxIdentities() {
   started ??= start();
   return started;
 }

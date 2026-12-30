@@ -1,7 +1,7 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { CapshugApiError } from "@capshug/client";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -24,7 +24,7 @@ let missedId = "";
 const TookIt = () => <TookItScreen doseId={missedId} />;
 
 async function missLosartana(
-  client: CapshugWorld,
+  client: CapshugSandbox,
   medicine: Partial<CreateMedicine> = {},
   times = ["08:00", "09:00"],
 ) {
@@ -50,7 +50,7 @@ async function missLosartana(
   missedId = (await missedDose(client))?.id ?? "";
 }
 
-async function missedDose(client: CapshugWorld) {
+async function missedDose(client: CapshugSandbox) {
   const day = await client.day(today);
   return [...day.missed, ...day.done].find(({ localDue }) => localDue.endsWith("08:00"));
 }

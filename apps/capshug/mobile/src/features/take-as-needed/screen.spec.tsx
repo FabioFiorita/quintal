@@ -1,5 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -17,7 +17,7 @@ function at(hours: number, minutes = 0) {
 
 const minuteOf = (instant: Date) => expect.stringMatching(instant.toISOString().slice(0, 16));
 
-function dipirona(client: CapshugWorld, medicine: Partial<CreateMedicine> = {}) {
+function dipirona(client: CapshugSandbox, medicine: Partial<CreateMedicine> = {}) {
   return client.createMedicine({
     id: medicineId,
     name: "Dipirona",
@@ -28,7 +28,7 @@ function dipirona(client: CapshugWorld, medicine: Partial<CreateMedicine> = {}) 
   });
 }
 
-async function stock(client: CapshugWorld) {
+async function stock(client: CapshugSandbox) {
   return (await client.listMedicines()).find(({ id }) => id === medicineId)?.stock;
 }
 

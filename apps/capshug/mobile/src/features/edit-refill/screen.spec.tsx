@@ -1,6 +1,6 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { CapshugApiError } from "@capshug/client";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -16,7 +16,7 @@ function at(date: number, hours: number, minutes = 0) {
   return new Date(2026, 11, date, hours, minutes);
 }
 
-async function refilled(client: CapshugWorld) {
+async function refilled(client: CapshugSandbox) {
   const medicine = await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -34,7 +34,7 @@ async function refilled(client: CapshugWorld) {
   vi.setSystemTime(at(5, 10));
 }
 
-async function stock(client: CapshugWorld) {
+async function stock(client: CapshugSandbox) {
   return (await client.listMedicines())[0]?.stock;
 }
 
@@ -84,6 +84,25 @@ describe("Capshug's Edit refill screen", () => {
     await expect.poll(() => routerNavigations().at(-1)).toBe("back");
     expect(await stock(client)).toBe(5);
     expect((await client.history(day)).refills).toEqual([]);
+  });
+
+  test("a refill deleted here closes the screen, even when its day reloads before the medicines", async () => {
+    const { client } = await show(<EditRefillScreen date={day} refillId={refillId} />, {
+      timeZone: () => timeZone,
+      before: refilled,
+    });
+    await expect.element(button("Delete")).toBeVisible();
+    const medicinesArrive = client.holdNext("listMedicines");
+    const history = vi.spyOn(client, "history");
+    await button("Delete").click();
+    await page
+      .getByRole("alertdialog", { name: "Delete this refill of Losartana?" })
+      .getByRole("button", { name: "Delete" })
+      .click();
+    await expect.poll(async () => (await history.mock.results.at(-1)?.value)?.refills).toEqual([]);
+    await expect.element(page.getByText("Losartana")).toBeVisible();
+    medicinesArrive();
+    await expect.poll(() => routerNavigations().at(-1)).toBe("back");
   });
 
   test("HIS-4: a refill already deleted on another device says so and stays open", async () => {

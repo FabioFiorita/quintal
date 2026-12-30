@@ -1,5 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { useTestScreen } from "../../testing/screen.tsx";
@@ -7,7 +7,7 @@ import { CorrectStockScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
 
-function add(client: CapshugWorld, stock: number | null) {
+function add(client: CapshugSandbox, stock: number | null) {
   return client.createMedicine({
     id: medicineId,
     name: "Losartana",

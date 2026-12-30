@@ -4,7 +4,7 @@ import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import AccountRoute from "../../app/account/index.tsx";
 import ChooseRoute from "../../app/medicines/add/index.tsx";
 import DescribeRoute from "../../app/medicines/add/describe.tsx";
@@ -285,7 +285,7 @@ describe("asking before the first AI use", () => {
   const notice = () => page.getByRole("alertdialog", { name: t("aiConsent.title") });
   const notAllowed = { enabled: true, consented: false };
 
-  function countDrafts(local: CapshugWorld, sent: unknown[]) {
+  function countDrafts(local: CapshugSandbox, sent: unknown[]) {
     const draftMedicines = local.draftMedicines.bind(local);
     local.draftMedicines = (input, permission) => {
       sent.push(input);

@@ -1,5 +1,5 @@
 import { CapshugApiError } from "@capshug/client";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import {
   routerNavigations,
   routerReplacements,
@@ -18,7 +18,7 @@ import { AddMedicineFlow } from "../ai-add/flow.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
-async function addLosartana(client: CapshugWorld) {
+async function addLosartana(client: CapshugSandbox) {
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -38,12 +38,12 @@ async function addLosartana(client: CapshugWorld) {
   vi.setSystemTime(new Date(2026, 11, 4, 8, 5));
 }
 
-async function lapsedWithLosartana(client: CapshugWorld) {
+async function lapsedWithLosartana(client: CapshugSandbox) {
   await addLosartana(client);
   await client.lapse();
 }
 
-async function stock(client: CapshugWorld) {
+async function stock(client: CapshugSandbox) {
   return (await client.listMedicines())[0]?.stock;
 }
 
@@ -56,7 +56,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function returning(client: CapshugWorld, names: string[], stock = 10) {
+async function returning(client: CapshugSandbox, names: string[], stock = 10) {
   await client.importLegacyData({
     sourceVersion: "5.x",
     timeZone,

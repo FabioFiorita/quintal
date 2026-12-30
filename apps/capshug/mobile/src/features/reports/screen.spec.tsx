@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -16,7 +16,7 @@ function price(locale: string, cents: number, currency = "BRL") {
   return new Intl.NumberFormat(locale, { style: "currency", currency }).format(cents / 100);
 }
 
-function daily(client: CapshugWorld, time: string, startsOn: string) {
+function daily(client: CapshugSandbox, time: string, startsOn: string) {
   return {
     id: client.newId(),
     kind: "times" as const,
@@ -27,7 +27,7 @@ function daily(client: CapshugWorld, time: string, startsOn: string) {
   };
 }
 
-async function medicine(client: CapshugWorld, input: Omit<CreateMedicine, "id" | "form">) {
+async function medicine(client: CapshugSandbox, input: Omit<CreateMedicine, "id" | "form">) {
   return client.createMedicine({ id: client.newId(), form: "pill", stock: 60, ...input });
 }
 
@@ -36,7 +36,7 @@ function localDay(instant: Date) {
   return `${instant.getFullYear()}-${pad(instant.getMonth() + 1)}-${pad(instant.getDate())}`;
 }
 
-async function take(client: CapshugWorld, medicineId: string, taken: Date) {
+async function take(client: CapshugSandbox, medicineId: string, taken: Date) {
   const { doses } = await client.history(localDay(taken));
   const dose = doses.find((found) => found.medicineId === medicineId);
   await client.editDose(dose!.id, {
@@ -46,7 +46,7 @@ async function take(client: CapshugWorld, medicineId: string, taken: Date) {
   });
 }
 
-async function seededDoses(client: CapshugWorld) {
+async function seededDoses(client: CapshugSandbox) {
   vi.setSystemTime(on(11, 26, 7));
   const losartana = await medicine(client, {
     name: "Losartana",

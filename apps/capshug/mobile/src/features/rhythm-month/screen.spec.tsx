@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { ChapterFact } from "@capshug/contracts";
 import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import RhythmMonthRoute from "../../app/(tabs)/(reports)/rhythm/months/[month].tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
-type MonthSummary = Awaited<ReturnType<CapshugWorld["rhythmMonth"]>>;
+type MonthSummary = Awaited<ReturnType<CapshugSandbox["rhythmMonth"]>>;
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const deviceClock = { timeZone: () => timeZone };
@@ -23,7 +23,7 @@ const days = [
   { date: new Date(2026, 10, 30), taken: 10 },
 ];
 
-async function liveTwoMonths(client: CapshugWorld) {
+async function liveTwoMonths(client: CapshugSandbox) {
   const times = Array.from({ length: 10 }, (_, index) => ({
     time: `08:${String(index * 5).padStart(2, "0")}`,
     amount: 1,

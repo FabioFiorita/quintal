@@ -31,6 +31,9 @@ export function WithRecord<Recorded extends { readonly medicineId: string }>({
   const history = useFreshAnswer(useHistory(date));
   const medicines = useNamedMedicines();
   const [closing, setClosing] = useState(false);
+  const found = history.data && find(history.data);
+  const [opened, setOpened] = useState(found);
+  if (found && found !== opened) setOpened(found);
   if (closing || !history.data || !medicines.data) {
     return (
       <NotLoaded
@@ -42,7 +45,7 @@ export function WithRecord<Recorded extends { readonly medicineId: string }>({
       />
     );
   }
-  const record = find(history.data);
+  const record = found ?? opened;
   const medicine = medicines.data.find(({ id }) => id === record?.medicineId);
   if (!record || !medicine) {
     return (

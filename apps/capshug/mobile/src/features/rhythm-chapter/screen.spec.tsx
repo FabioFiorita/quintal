@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { ChapterFact } from "@capshug/contracts";
 import {
   forgetRouterNavigations,
@@ -24,7 +24,7 @@ function localDay(instant: Date) {
   return `${instant.getFullYear()}-${pad(instant.getMonth() + 1)}-${pad(instant.getDate())}`;
 }
 
-async function takeDoses(client: CapshugWorld, count: number) {
+async function takeDoses(client: CapshugSandbox, count: number) {
   vi.setSystemTime(on(30, 7));
   const times = Array.from({ length: 10 }, (_, index) => ({
     time: `08:${String(index * 5).padStart(2, "0")}`,

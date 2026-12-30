@@ -7,8 +7,8 @@
     ".": "./index.ts",
     "./domain": "./domain.ts",
     "./testing": "./testing.ts",
-    "./world": "./world.ts",
-    "./world/commands": "./world-commands.ts"
+    "./sandbox": "./sandbox.ts",
+    "./sandbox/commands": "./sandbox-commands.ts"
   },
   "scripts": {
     "deploy:development": "node ../../../tooling/release/deploy.ts server --app capshug --env development",
@@ -30,6 +30,7 @@
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@quintal/server": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "drizzle-orm": "catalog:",

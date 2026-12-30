@@ -638,9 +638,9 @@ importers:
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
-      '@quintal/server':
+      '@quintal/sandbox':
         specifier: workspace:*
-        version: link:../../../packages/server
+        version: link:../../../packages/sandbox
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -942,9 +942,9 @@ importers:
       '@quintal/mobile-testing':
         specifier: workspace:*
         version: link:../../../packages/mobile-testing
-      '@quintal/server':
+      '@quintal/sandbox':
         specifier: workspace:*
-        version: link:../../../packages/server
+        version: link:../../../packages/sandbox
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@7.29.16(supports-color@10.2.2))(@babel/plugin-transform-runtime@7.29.7(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -990,6 +990,9 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
+      '@quintal/sandbox':
+        specifier: workspace:*
+        version: link:../../../packages/sandbox
       '@quintal/server':
         specifier: workspace:*
         version: link:../../../packages/server
@@ -2901,6 +2904,25 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/sandbox:
+    dependencies:
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@quintal/server':
+        specifier: workspace:*
+        version: link:../server
+      '@quintal/subscriptions':
+        specifier: workspace:*
+        version: link:../subscriptions
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
 
   packages/server:
     dependencies:

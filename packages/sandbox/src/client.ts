@@ -2,12 +2,12 @@ import { memorySessionStore, type AccountClient, type SessionStore } from "@quin
 import type { SocialIdentity } from "@quintal/auth/client/local";
 import type { SocialProvider } from "@quintal/auth/contracts";
 import type { AccountEmail } from "@quintal/auth/server";
-import { worldHeader, worldNowHeader, worldsPath } from "./address.pure.ts";
-import type { Beginning, Plan, worldCommands } from "./commands.ts";
+import { sandboxHeader, sandboxNowHeader, sandboxesPath } from "./address.pure.ts";
+import type { Beginning, Plan, sandboxCommands } from "./commands.ts";
 
 export type { Beginning, Plan } from "./commands.ts";
 
-type Commands = ReturnType<typeof worldCommands>;
+type Commands = ReturnType<typeof sandboxCommands>;
 
 type Ask<Known> = <Name extends keyof Known & string>(
   command: Name,
@@ -19,7 +19,7 @@ export interface Reach {
   readonly session: SessionStore;
 }
 
-export interface WorldOptions<Client> extends Beginning {
+export interface SandboxOptions<Client> extends Beginning {
   readonly host: string;
   readonly signedIn?: boolean;
   readonly connect: (reach: Reach) => Client;
@@ -57,22 +57,22 @@ function faults() {
   };
 }
 
-export async function openWorld<Client extends AccountClient, Product>({
+export async function openSandbox<Client extends AccountClient, Product>({
   host,
   signedIn = true,
   connect,
   ...beginning
-}: WorldOptions<Client>) {
+}: SandboxOptions<Client>) {
   const send = (headers: Record<string, string>) =>
     (async (input, init) => {
       const request = new Request(input, { ...init, cache: "no-store" });
       for (const [name, value] of Object.entries(headers)) request.headers.set(name, value);
-      request.headers.set(worldNowHeader, new Date().toISOString());
+      request.headers.set(sandboxNowHeader, new Date().toISOString());
       return fetch(request);
     }) satisfies typeof fetch;
 
   async function asked(reach: typeof fetch, body?: unknown) {
-    const response = await reach(`${host}${worldsPath}`, {
+    const response = await reach(`${host}${sandboxesPath}`, {
       method: "POST",
       ...(body !== undefined && { body: JSON.stringify(body) }),
     });
@@ -81,7 +81,7 @@ export async function openWorld<Client extends AccountClient, Product>({
     return result;
   }
 
-  const reach = send({ [worldHeader]: (await asked(send({}))) as string });
+  const reach = send({ [sandboxHeader]: (await asked(send({}))) as string });
   const command = (name: string, ...args: unknown[]) =>
     asked(reach, { command: name, args: args.filter((arg) => arg !== undefined) });
   const ask = command as Ask<Commands>;

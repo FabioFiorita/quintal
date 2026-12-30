@@ -1,5 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -24,7 +24,7 @@ function price(locale: string, cents: number) {
   return new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(cents / 100);
 }
 
-async function yesterdayTaken(client: CapshugWorld, overrides: Partial<CreateMedicine> = {}) {
+async function yesterdayTaken(client: CapshugSandbox, overrides: Partial<CreateMedicine> = {}) {
   vi.setSystemTime(at(3, 7));
   const medicine = await client.createMedicine({
     id: client.newId(),

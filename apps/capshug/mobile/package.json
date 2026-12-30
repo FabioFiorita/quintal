@@ -84,7 +84,7 @@
   "devDependencies": {
     "@capshug/server": "workspace:*",
     "@quintal/mobile-testing": "workspace:*",
-    "@quintal/server": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

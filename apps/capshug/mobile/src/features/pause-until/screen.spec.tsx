@@ -1,4 +1,4 @@
-import type { CapshugWorld } from "@capshug/client/world";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -8,7 +8,7 @@ import { PauseUntilScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
 
-function addClonazepam(local: CapshugWorld) {
+function addClonazepam(local: CapshugSandbox) {
   return local.createMedicine({
     id: medicineId,
     name: "Clonazepam",

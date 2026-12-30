@@ -22,10 +22,10 @@ import {
   firstRunOnDevice,
 } from "@capshug/client";
 import {
-  openCapshugWorld,
-  type CapshugWorld,
-  type CapshugWorldOptions,
-} from "@capshug/client/world";
+  openCapshugSandbox,
+  type CapshugSandbox,
+  type CapshugSandboxOptions,
+} from "@capshug/client/sandbox";
 import { pricing, translator, type Locale } from "@capshug/i18n";
 import {
   createLocalNativeSignIn,
@@ -80,7 +80,7 @@ export function useTestScreen() {
       storeHoldsPurchase = false,
       phone = memoryStorage(),
       ...options
-    }: Partial<CapshugWorldOptions> & {
+    }: Partial<CapshugSandboxOptions> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
       firstMedicineKept?: FirstMedicine;
@@ -91,13 +91,13 @@ export function useTestScreen() {
       oldApp?: OldAppFixture;
       storeHoldsPurchase?: boolean;
       phone?: DeviceStorage;
-      before?: (client: CapshugWorld) => Promise<unknown>;
+      before?: (client: CapshugSandbox) => Promise<unknown>;
       speech?: LocalSpeechOptions;
     } = {},
   ) {
     let made = 0;
     const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
-    const client = await openCapshugWorld({
+    const client = await openCapshugSandbox({
       host: location.origin,
       newId,
       language: locale,

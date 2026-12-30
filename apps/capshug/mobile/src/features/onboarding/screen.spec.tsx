@@ -214,7 +214,7 @@ describe("Capshug's first run on the phone", () => {
     await expect.element(button("Settings")).toBeVisible();
     await page.getByRole("button", { name: "$19.99 a year, first week free" }).click();
     await expect.poll(async () => (await client.subscription()).active).toBe(true);
-    expect(await onboarding.saved()).toBeNull();
+    await expect.poll(() => onboarding.saved()).toBeNull();
 
     await expect
       .poll(() => analytics.read().filter((entry) => entry.event !== "signed_in"))
