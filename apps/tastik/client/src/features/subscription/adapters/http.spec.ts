@@ -38,10 +38,10 @@ test("an account without a subscription reads its lists but can't change them", 
 
 test("after a subscription lapses, the lists still read and every change asks for a subscription", async () => {
   const { client, subscribe, lapse } = await account();
-  await subscribe();
+  subscribe();
   const list = await client.createList({ id: client.newId(), name: "Packing", kind: "simple" });
   const item = await client.createItem(list.id, { id: client.newId(), name: "Socks" });
-  await lapse();
+  lapse();
   expect(await client.subscription()).toEqual({ active: false, expiresAt: null });
 
   expect((await client.listLists()).map(({ name }) => name)).toEqual(["Packing"]);
@@ -72,30 +72,18 @@ test("after a subscription lapses, the lists still read and every change asks fo
 
 test("after a subscription lapses, attachments and their previews still download but can't be added or deleted", async () => {
   const { client, subscribe, lapse } = await account();
-  await subscribe();
+  subscribe();
   const list = await client.createList({ id: client.newId(), name: "Trip", kind: "simple" });
   const item = await client.createItem(list.id, { id: client.newId(), name: "Tickets" });
-  const ticket = await client.addAttachment(list.id, item.id, {
-    id: client.newId(),
-    name: "ticket.png",
-    file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
-  });
-  const photo = await client.addAttachment(list.id, item.id, {
-    id: client.newId(),
-    name: "photo.png",
-    file: new Blob([onePixelPng], { type: "image/png" }),
-  });
-  await lapse();
+  const ticket = await attach(client, item, "ticket.png", new Uint8Array([1, 2, 3]));
+  const photo = await attach(client, item, "photo.png", onePixelPng);
+  lapse();
 
   const file = await client.attachmentFile(list.id, item.id, ticket.id);
   expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
   expect((await client.attachmentThumbnail(list.id, item.id, photo.id)).size).toBeGreaterThan(0);
   await rejectsWith(
-    client.addAttachment(list.id, item.id, {
-      id: client.newId(),
-      name: "receipt.png",
-      file: new Blob([new Uint8Array([4])], { type: "image/png" }),
-    }),
+    attach(client, item, "receipt.png", new Uint8Array([4])),
     402,
     "subscription_required",
   );

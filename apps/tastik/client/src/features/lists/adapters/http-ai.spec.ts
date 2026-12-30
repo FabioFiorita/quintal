@@ -4,7 +4,6 @@ import { beforeEach, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import {
   aListOf,
-  idOf,
   missing,
   start,
   tastikServer,

@@ -23,7 +23,6 @@ export const testLimits = {
   collaboratorsPerList: 2,
 };
 
-/** One real server for a spec file, emptied before each test. */
 export function tastikServer(limits: Limits = testLimits) {
   let app: TestApp;
   let ids = 0;

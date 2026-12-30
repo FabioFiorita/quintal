@@ -356,13 +356,13 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${client}/**/${source}`,
     unless: {
-      files: `${client}/{**/*.spec.{ts,tsx},vitest.sandboxes.ts,development/*.ts}`,
+      files: `${client}/{**/*.spec.{ts,tsx},src/server-testing.ts,vitest.sandboxes.ts,development/*.ts}`,
       modules: /^@[^/]+\/server\/(?:testing|sandbox)$/i,
     },
     mode: "types-only",
     modules: /^@[^/]+\/server(?:\/|$)|^(?:\.\.\/)+server(?:\/|$)/i,
     message:
-      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, vitest.sandboxes.ts and development/, which run in Node. Tests and development builds use the real server from server/sandbox, never a pretend one written in the client.",
+      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, src/server-testing.ts, vitest.sandboxes.ts and development/, which run in Node. Tests and development builds use the real server from server/sandbox, never a pretend one written in the client.",
   },
   {
     files: app,

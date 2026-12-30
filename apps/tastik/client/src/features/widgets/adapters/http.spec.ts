@@ -1,7 +1,7 @@
 import type { WidgetSnapshot } from "@tastik/contracts";
 import { beforeEach, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { aListOf, later, tastikServer, testLimits } from "../../../server-testing.ts";
+import { later, tastikServer, testLimits } from "../../../server-testing.ts";
 import { item, list } from "../../imports/adapters/fixtures.ts";
 
 const server = tastikServer({ ...testLimits, listsPerAccount: 10, itemsPerList: 50 });

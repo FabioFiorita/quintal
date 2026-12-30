@@ -2,7 +2,7 @@ import { aiAllowed } from "@quintal/ai/client/testing";
 import { limits, savedChanges, undoingEdits, type CreateItem } from "@tastik/contracts";
 import { beforeEach, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import { aListOf, tastikServer, testLimits } from "../../../server-testing.ts";
+import { tastikServer, testLimits } from "../../../server-testing.ts";
 import { rejectsWith } from "../../account/adapters/testing.ts";
 
 const longName = "call Maria about the vet, she's at the new clinic on Main Street";

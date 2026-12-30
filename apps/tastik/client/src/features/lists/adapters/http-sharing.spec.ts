@@ -1,7 +1,6 @@
 import { beforeEach, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import {
-  aListOf,
   attach,
   idOf,
   missing,
@@ -177,20 +176,12 @@ test("an editor attaches a file to a shared item, and the owner sees and downloa
   const { list, invitation } = await sharedList();
   await bea.acceptInvitation(invitation.id);
   const [lemons] = (await bea.getList(list.id)).items;
-  const receipt = await bea.addAttachment(list.id, lemons!.id, {
-    id: bea.newId(),
-    name: "receipt.png",
-    file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
-  });
+  const receipt = await attach(bea, lemons!, "receipt.png", new Uint8Array([1, 2, 3]));
   expect(receipt.addedBy).toBe(await idOf(bea));
   expect((await ana.getList(list.id)).attachments).toEqual([receipt]);
   const file = await ana.attachmentFile(list.id, lemons!.id, receipt.id);
   expect([...new Uint8Array(await file.arrayBuffer())]).toEqual([1, 2, 3]);
-  const photo = await ana.addAttachment(list.id, lemons!.id, {
-    id: ana.newId(),
-    name: "lemons.png",
-    file: new Blob([onePixelPng], { type: "image/png" }),
-  });
+  const photo = await attach(ana, lemons!, "lemons.png", onePixelPng);
   expect((await bea.attachmentThumbnail(list.id, lemons!.id, photo.id)).size).toBeGreaterThan(0);
   await ana.removeCollaborator(list.id, await idOf(bea));
   await rejectsWith(bea.attachmentFile(list.id, lemons!.id, receipt.id), 404, "list_not_found");
@@ -214,11 +205,7 @@ test("an invited person without a subscription accepts and edits a subscribed ow
   await bea.bulkItems(list.id, { action: "tag", itemIds: [lemons!.id], tagId: tag.id });
   await bea.bulkItems(list.id, { action: "reopen" });
   await bea.updateListPreferences(list.id, { showCompleted: false });
-  const receipt = await bea.addAttachment(list.id, lemons!.id, {
-    id: bea.newId(),
-    name: "receipt.png",
-    file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
-  });
+  const receipt = await attach(bea, lemons!, "receipt.png", new Uint8Array([1, 2, 3]));
   await bea.deleteAttachment(list.id, lemons!.id, receipt.id);
   await bea.deleteTag(list.id, tag.id);
   const seen = await ana.getList(list.id);
@@ -256,12 +243,7 @@ test("when the owner's subscription lapses, the shared list is read-only for eve
     () => bea.createItem(list.id, { id: bea.newId(), name: "Eggs" }),
     () => bea.updateItem(list.id, lemons!.id, { done: true }),
     () => bea.createTag(list.id, { id: bea.newId(), name: "Fruit" }),
-    () =>
-      bea.addAttachment(list.id, lemons!.id, {
-        id: bea.newId(),
-        name: "receipt.png",
-        file: new Blob([new Uint8Array([1, 2, 3])], { type: "image/png" }),
-      }),
+    () => attach(bea, lemons!, "receipt.png", new Uint8Array([1, 2, 3])),
   ]) {
     await rejectsWith(change(), 402, "owner_subscription_required");
   }
