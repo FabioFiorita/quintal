@@ -1,12 +1,13 @@
 ---
 name: verify-desktop
-description: Verify a product's desktop app (Tastik or Porcelain, chosen with --app; Electron with the web app inside) on Linux with agent-browser over the window's debugging port, as a development build or as the packaged AppImage with PostHog blocked.
+description: Verify a product's desktop app (Tastik or Porcelain, chosen with --app; Electron with the web app inside) with agent-browser over the window's debugging port, as a development build or as the packaged AppImage with PostHog blocked. On a Mac it also reads and uses the app's menu bar.
 ---
 
 # Verify desktop
 
 Run from the repository root after `pnpm install --frozen-lockfile`. The window runs headless, so no display
-is needed, and the first run downloads the pinned Electron.
+is needed, and the first run downloads the pinned Electron. Check on Linux, and use a [Mac](#on-a-mac) only for
+what exists only there.
 
 ```sh
 cli=.agents/skills/verify-desktop/cli.ts
@@ -58,3 +59,26 @@ which integrations the build carries, and `posthog` lists the requests it tried,
 The Electron profile outlives `stop`: `start` with the same `--run` reopens it, and a new run ID starts
 clean. On Ubuntu 23.10 and later, AppArmor blocks Electron's sandbox for the unpacked binary. The AppImage
 works around it; the `tar.gz` needs `chrome-sandbox` owned by root with mode 4755.
+
+## On a Mac
+
+The same commands run a development copy there, with its own profile and a stand-in for the Keychain. It is
+called Electron, so it can't be mistaken for the installed app. Its window opens on the person's screen behind what they
+use. `--packaged` is for Linux.
+
+```sh
+v menu
+v menu "Settings…"
+```
+
+`menu` prints the app's menus in the Mac's language, and `menu <item>` chooses one. It needs
+`npm install -g agent-desktop`, and Accessibility allowed for the program that runs it.
+
+For the rest of the system, such as an alert or the window's size, use agent-desktop itself with `--app Electron`. Run
+`agent-desktop skills get desktop` first.
+
+- **Don't read the menu bar with agent-desktop itself.** Its answer includes the Apple menu, with the names of the
+  person's recent files.
+- **It never takes the focus.** An item that opens a window, a shortcut and restoring a minimized window need it,
+  so they are refused. Ask the person before you add `--headed`.
+- **An "ok" isn't proof.** Zoom answers it and changes nothing while the window is in the back. Check with `inspect`.

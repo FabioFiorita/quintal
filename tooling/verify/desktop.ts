@@ -9,6 +9,8 @@ import {
   type VerifyCommand,
   type VerifyRun,
 } from "./verify-cli.ts";
+import { electronIn, windowFlags } from "./desktop-launcher.ts";
+import { chooseFromMenu, readMenu } from "./mac-menu.ts";
 import { heavyStep } from "./machine.ts";
 import { offlinePostHog } from "./offline-posthog.ts";
 
@@ -84,6 +86,10 @@ export class VerifyDesktop extends VerifyCli {
     return this.#app.server ? "start [--packaged | --server]" : "start [--packaged]";
   }
 
+  protected override get healthyWithin() {
+    return process.platform === "darwin" ? 60_000 : super.healthyWithin;
+  }
+
   protected async checkDependencies() {
     await this.#app.ensureElectron();
     await browser.check();
@@ -96,9 +102,7 @@ export class VerifyDesktop extends VerifyCli {
 
   protected async launch(run: VerifyRun) {
     const debugging = [
-      "--ozone-platform=headless",
-      // Without a display the GPU process can restart, and a video that was loading fails.
-      "--disable-gpu",
+      ...windowFlags,
       `--remote-debugging-port=${run.port}`,
       "--remote-debugging-address=127.0.0.1",
       `--user-data-dir=${profileOf(run.directory)}`,
@@ -125,7 +129,7 @@ export class VerifyDesktop extends VerifyCli {
       join(run.directory, "desktop.json"),
       JSON.stringify({ build: "development", sandbox: mode, ...(server && { server }) }),
     );
-    const electron = join(this.#app.directory, "node_modules/electron/dist/electron");
+    const electron = electronIn(this.#app.directory);
     const electronArgs = [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app];
     if (this.#app.server && serverPort !== undefined) {
       return {
@@ -188,6 +192,13 @@ export class VerifyDesktop extends VerifyCli {
             link,
           });
           return `Delivered ${link} as a second launch.`;
+        },
+      },
+      menu: {
+        usage: "menu [item]",
+        run: async ([item]: string[], id: string) => {
+          if (!(await readRun(id))) throw new Error("Start a run first.");
+          return item ? chooseFromMenu(item) : readMenu();
         },
       },
       ...browser.commands(readRun),

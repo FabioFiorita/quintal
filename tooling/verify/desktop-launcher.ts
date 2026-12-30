@@ -17,13 +17,28 @@ declare module "vitest" {
   }
 }
 
+const isMac = process.platform === "darwin";
+
+export const electronIn = (directory: string) =>
+  join(
+    directory,
+    "node_modules/electron/dist",
+    isMac ? "Electron.app/Contents/MacOS/Electron" : "electron",
+  );
+
+/** Linux needs no display. A Mac shows the window, and its real Keychain would ask the person. */
+export const windowFlags = isMac
+  ? ["--use-mock-keychain"]
+  : // Without a display the GPU process can restart, and a video that was loading fails.
+    ["--ozone-platform=headless", "--disable-gpu"];
+
 async function newProfile() {
   await mkdir(stateRoot, { recursive: true });
   return mkdtemp(join(stateRoot, "desktop-profile-"));
 }
 
 export function desktopLauncher(directory: string, own: Record<string, string> = {}) {
-  const electron = join(directory, "node_modules/electron/dist/electron");
+  const electron = electronIn(directory);
   const dropped = new Set(["ELECTRON_RUN_AS_NODE", "ELECTRON_DISABLE_SANDBOX"]);
   const kept = Object.entries(process.env).filter(([name]) => !dropped.has(name));
   const env = { ...Object.fromEntries(kept), ...own } as Record<string, string>;
@@ -33,8 +48,7 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
     sandbox: SandboxMode,
     { profile, link, flags = [] }: { profile: string; link?: string; flags?: readonly string[] },
   ) => [
-    "--ozone-platform=headless",
-    "--disable-gpu",
+    ...windowFlags,
     ...(sandbox === "unsandboxed" ? ["--no-sandbox"] : []),
     "--lang=en-US",
     "--password-store=basic",
@@ -45,7 +59,8 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
   ];
 
   async function ensureElectron() {
-    if (process.platform !== "linux") throw new Error("Desktop verification is Linux-only.");
+    if (process.platform !== "linux" && !isMac)
+      throw new Error("Desktop verification runs on Linux and macOS.");
     try {
       await access(electron);
     } catch {
@@ -88,6 +103,7 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
   }
 
   async function sandboxMode(app: string): Promise<{ mode: SandboxMode; reason?: string }> {
+    if (isMac) return { mode: "sandboxed" };
     try {
       const desktop = await launchDesktop(app, "sandboxed");
       const page = await desktop.firstWindow();
