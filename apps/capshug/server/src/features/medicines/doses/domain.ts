@@ -11,7 +11,7 @@ export {
   takeAsNeeded,
   takeDoses,
   undoDoses,
-} from "./actions.pure.ts";
+} from "./record.pure.ts";
 export { followUpAt } from "./notify.pure.ts";
 export { missedAfter, type DoseRecord } from "./plan.pure.ts";
 export { createDosesContext, planAhead } from "./planning.pure.ts";

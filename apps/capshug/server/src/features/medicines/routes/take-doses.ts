@@ -1,10 +1,8 @@
 import { takeDosesSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { awardAchievements } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../../http/contexts.ts";
-import { openChapters } from "../../rhythm/routes/shared.ts";
-import { takeDoses } from "../doses/domain.ts";
+import { recordTakenDoses } from "../../../actions/record-doses.ts";
+import { recordDosesContext } from "../../../http/contexts.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { clearResolvedReminders } from "../../../http/alarms.ts";
 import { doseChangesResponse } from "./shared.ts";
@@ -22,11 +20,7 @@ const route = createRoute({
 });
 
 export const takeDosesRoute = capshugRoutes("track").openapi(route, async (context) => {
-  const { doses, takenAt } = context.req.valid("json");
-  const doseContext = context.var.medicines;
-  const changes = await takeDoses(doseContext, doses, takenAt);
-  await awardAchievements(achievementsContext(context, doseContext), changes);
-  await openChapters(context, doseContext, changes);
-  clearResolvedReminders(context, doseContext.accountId, changes);
+  const changes = await recordTakenDoses(recordDosesContext(context), context.req.valid("json"));
+  clearResolvedReminders(context, context.var.medicines.accountId, changes);
   return context.json(changes, 200);
 });

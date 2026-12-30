@@ -5,13 +5,9 @@ import {
 } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { awardReachedBadges } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../../http/contexts.ts";
-import { unlockReachedChapters } from "../../rhythm/domain.ts";
-import { rhythmContext } from "../../../http/contexts.ts";
-import { importLegacy } from "../domain.ts";
+import { importHistory } from "../../../actions/import-history.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { importsContext } from "../../../http/contexts.ts";
+import { importHistoryContext } from "../../../http/contexts.ts";
 
 const route = createRoute({
   method: "post",
@@ -33,10 +29,6 @@ const route = createRoute({
 
 export const importLegacyRoute = capshugRoutes("read").openapi(route, async (context) => {
   const plan = normalizeLegacyImport(context.req.valid("json"));
-  const imports = importsContext(context);
-  const result = await importLegacy(imports, plan);
-  if (result.alreadyImported) return context.json(result, 200);
-  await awardReachedBadges(achievementsContext(context, imports), true);
-  await unlockReachedChapters(rhythmContext(context, imports));
-  return context.json(result, 201);
+  const result = await importHistory(importHistoryContext(context), plan);
+  return result.alreadyImported ? context.json(result, 200) : context.json(result, 201);
 });

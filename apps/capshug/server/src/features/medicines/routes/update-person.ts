@@ -3,7 +3,7 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { changeAlarmsOf } from "../../../http/alarms.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { updatePerson } from "../people/domain.ts";
+import { updatePerson } from "../../../actions/move-time-zone.ts";
 
 const route = createRoute({
   method: "patch",

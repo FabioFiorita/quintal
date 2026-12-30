@@ -1,8 +1,7 @@
 import { todayQuerySchema, todaySchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { subscriptionsContext } from "@quintal/subscriptions/server";
-import { readToday } from "../doses/domain.ts";
-import { remindersStopFor } from "../../reminders/plan-ended.ts";
+import { readTodayAndStop } from "../../../actions/read-today.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
@@ -21,19 +20,14 @@ const route = createRoute({
 
 export const readTodayRoute = capshugRoutes("read").openapi(route, async (context) => {
   const { date, personId } = context.req.valid("query");
-  const doses = context.var.medicines;
-  const stop = await remindersStopFor(
-    { subscriptions: subscriptionsContext(context.env), reminders: context.env.reminders },
-    doses.accountId,
-    context.env.now(),
-  );
-  return context.json(
+  const today = await readTodayAndStop(
     {
-      ...(await readToday(doses, date, personId)),
-      remindersStopOn: stop?.on ?? null,
-      remindersStopAt: stop?.at ?? null,
-      remindersStopReason: stop?.reason ?? null,
+      ...context.var.medicines,
+      subscriptions: subscriptionsContext(context.env),
+      reminders: context.env.reminders,
     },
-    200,
+    date,
+    personId,
   );
+  return context.json(today, 200);
 });

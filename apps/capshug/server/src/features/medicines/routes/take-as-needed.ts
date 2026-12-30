@@ -1,10 +1,8 @@
 import { takeAsNeededSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
-import { awardAchievements } from "../../achievements/domain.ts";
-import { achievementsContext } from "../../../http/contexts.ts";
-import { openChapters } from "../../rhythm/routes/shared.ts";
-import { takeAsNeeded } from "../doses/domain.ts";
+import { recordAsNeededDose } from "../../../actions/record-doses.ts";
+import { recordDosesContext } from "../../../http/contexts.ts";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
 import { doseChangesResponse, medicineParams } from "./shared.ts";
 
@@ -23,9 +21,6 @@ const route = createRoute({
 export const takeAsNeededRoute = capshugRoutes("track").openapi(route, async (context) => {
   const { medicineId } = context.req.valid("param");
   const input = context.req.valid("json");
-  const doseContext = context.var.medicines;
-  const changes = await takeAsNeeded(doseContext, medicineId, input);
-  await awardAchievements(achievementsContext(context, doseContext), changes);
-  await openChapters(context, doseContext, changes);
+  const changes = await recordAsNeededDose(recordDosesContext(context), medicineId, input);
   return context.json(changes, 201);
 });

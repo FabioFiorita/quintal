@@ -45,7 +45,7 @@ import { registerDeviceRoute } from "./features/reminders/routes/register-device
 import { removeDeviceRoute } from "./features/reminders/routes/remove-device.ts";
 import { reportAlarmsRoute } from "./features/reminders/routes/report-alarms.ts";
 import { updateReminderPreferencesRoute } from "./features/reminders/routes/update-reminder-preferences.ts";
-import { followTimeZoneRoute } from "./features/time-zone/routes/follow-time-zone.ts";
+import { followTimeZoneRoute } from "./features/medicines/routes/follow-time-zone.ts";
 import { getReportPdfRoute } from "./features/reports/routes/get-report-pdf.ts";
 import { getReportRoute } from "./features/reports/routes/get-report.ts";
 import { getRhythmRoute } from "./features/rhythm/routes/get-rhythm.ts";

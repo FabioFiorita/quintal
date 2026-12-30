@@ -2,7 +2,7 @@ import { personTimeZoneSchema } from "@capshug/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { errors, capshugRoutes } from "../../../http/routes.ts";
-import { followTimeZone } from "../domain.ts";
+import { followTimeZone } from "../../../actions/move-time-zone.ts";
 
 const route = createRoute({
   method: "put",

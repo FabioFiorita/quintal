@@ -286,6 +286,26 @@ export const importBoundaries: readonly Boundary[] = [
       "Only route files, src/http, app.ts and worker.ts import Hono. src/http holds what every route starts from: the environment, who may call and the error answers. Put each endpoint in its own file at src/features/<feature>/routes/<endpoint>.ts (src/server/routes/<endpoint>.ts in a shared package), named for what it does, like routes/join.ts.",
   },
   {
+    files: `${server}/src/**/${source}`,
+    unless: {
+      files: `${server}/src/{actions/**,features/medicines/doses/domain.ts}`,
+    },
+    mode: "deny",
+    modules: /(?:^|\/)(?:domain|record\.pure)\.ts$/,
+    names: [
+      "takeDoses",
+      "editDose",
+      "takeAsNeeded",
+      "importLegacy",
+      "awardAchievements",
+      "awardReachedBadges",
+      "unlockChapters",
+      "unlockReachedChapters",
+    ],
+    message:
+      "This does one part of a change that touches several features, so calling it alone leaves the badges or rhythm chapters behind. Call the whole change from src/actions, like recordTakenDoses.",
+  },
+  {
     files: `${besideServers}/**/${source}`,
     mode: "deny",
     modules: /^@quintal\/(?:[^/]+\/)?server(?:\/|$)/,
