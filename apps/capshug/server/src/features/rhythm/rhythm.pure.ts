@@ -1,10 +1,6 @@
 import type { DayCompleteness, Rhythm, RhythmDay, RhythmMedicine } from "@capshug/contracts";
 import { addDays, compareNames, firstDayMonthsAway } from "@capshug/contracts/rules";
-import {
-  onTimePercent,
-  type ReportMedicineFacts,
-  type SettledDose,
-} from "../reports/report.pure.ts";
+import { onTimePercent, type ReportMedicineFacts, type SettledDose } from "../reports/domain.ts";
 
 export const rhythmCalendarDays = 84;
 export const monthComparisonMinimumDoses = 10;

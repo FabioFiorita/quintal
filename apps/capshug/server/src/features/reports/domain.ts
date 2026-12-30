@@ -29,6 +29,15 @@ import {
 
 const utc = "UTC";
 
+export {
+  longestStreak,
+  longestStreakRun,
+  onTimePercent,
+  streakLookbackDays,
+  type ReportMedicineFacts,
+  type SettledDose,
+} from "./report.pure.ts";
+
 export function takenOutcome(dose: TakenDose) {
   if (dose.source === "as_needed") return "asNeeded";
   return doseTiming(dose, dose.takenAt) === "late" ? "late" : "onTime";

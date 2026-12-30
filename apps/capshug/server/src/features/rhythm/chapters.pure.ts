@@ -1,6 +1,6 @@
 import type { ChapterFact, ChapterMilestone, PartOfDay } from "@capshug/contracts";
 import { chapterMilestones, partsOfDay } from "@capshug/contracts/rules";
-import { longestStreakRun, onTimePercent, type SettledDose } from "../reports/report.pure.ts";
+import { longestStreakRun, onTimePercent, type SettledDose } from "../reports/domain.ts";
 
 const factsPerChapter = { fewest: 3, most: 5 } as const;
 export const daysPerFact = 60;
