@@ -26,13 +26,9 @@ export function Chooser({
 }) {
   const { t } = useLanguage();
   const { projectId, area, openArea } = useSamplesPlace();
-  const { headSha, folders, looks } = found;
-  const looking = useLooking(projectId, area, found);
-  const choose = (wanted: string) => {
-    openArea(wanted);
-    if (!looks.some((one) => one.area === wanted)) looking.look(wanted);
-  };
-  const earlier = looks.filter((one) => one !== look).map((one) => one.area);
+  const { headSha, folders } = found;
+  const looking = useLooking(projectId, area, found, openArea);
+  const { choose, earlier } = looking;
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">

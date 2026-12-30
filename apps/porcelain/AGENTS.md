@@ -23,7 +23,7 @@ the person's own agent.
 - **Only Git's word counts** for what changed, moved or was merged, whatever an agent answers. Git can't show a rebase
   merge, so that review stays complete only while nobody adds commits to its branch.
 - **[Code samples](daemon/src/features/samples/samples.ts) aren't a file explorer.** They show the main checkout's last
-  commit, and open only files that a sample names. Their comments stay in the browser until the person copies them,
+  commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
   because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
   read only when the person asks, because the groups already use the person's agent.
 - **Measure a change to an agent's prompt**, such as the [surprises](daemon/src/features/repository/surprises.ts), on a

@@ -105,6 +105,15 @@ function Screens({ connected }: { connected: boolean }) {
                 animation: "default",
               })}
             />
+            <Stack.Screen
+              name="projects/[projectId]/samples"
+              options={{ ...plain, title: t("samples.title"), headerBackVisible: !wide }}
+            />
+            <Stack.Screen name="projects/[projectId]/file" options={{ ...plain, title: "" }} />
+            <Stack.Screen
+              name="projects/[projectId]/comment"
+              options={{ ...sheet(t("claim.comment")), animation: "default" }}
+            />
             <Stack.Screen name="settings" options={{ title: t("view.settings") }} />
           </Stack.Protected>
           <Stack.Protected guard={!connected}>

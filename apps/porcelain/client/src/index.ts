@@ -5,10 +5,11 @@ export {
   filesLike,
   linesAt,
   requestFor,
-  type SampleComment,
   sampleShowing,
+  type ShownSample,
   useLooking,
   useSamplesInReview,
+  useFilesAlike,
   useFilesLike,
   forEvery,
 } from "./samples.ts";

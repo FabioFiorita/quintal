@@ -1,5 +1,5 @@
-import { linesAt, requestFor, type SampleComment, useProjects } from "@porcelain/client";
-import { nameOf } from "@porcelain/contracts";
+import { linesAt, requestFor, useProjects } from "@porcelain/client";
+import { nameOf, type SampleComment } from "@porcelain/contracts";
 import { useCounts } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button, IconButton } from "@/ui/button.tsx";

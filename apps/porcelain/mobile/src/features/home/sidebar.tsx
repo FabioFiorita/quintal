@@ -4,15 +4,20 @@ import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { IconButton, NotLoaded, Side, StatusText, Text } from "../../ui/index.ts";
 import { useLive } from "../live.ts";
+import { SamplesRow } from "../samples/samples-row.tsx";
 import { TopicList } from "./topic-list.tsx";
 
 export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { t } = useLanguage();
   const router = useRouter();
-  const { topicId } = useGlobalSearchParams<{ topicId?: string }>();
+  const { topicId, projectId } = useGlobalSearchParams<{ topicId?: string; projectId?: string }>();
   const projects = useProjects();
   const topics = useTopics();
   const { data: machine } = useMachine();
+  const leave = () => {
+    onOpened();
+    if (router.canDismiss()) router.dismissAll();
+  };
   const lost = useLive() === "lost";
   return (
     <Side
@@ -41,16 +46,28 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
       }
     >
       {projects.data && topics.data ? (
-        <TopicList
-          projects={projects.data}
-          topics={topics.data}
-          open={topicId}
-          onOpen={(id) => {
-            onOpened();
-            if (router.canDismiss()) router.dismissAll();
-            router.navigate({ pathname: "/topics/[topicId]", params: { topicId: id } });
-          }}
-        />
+        <>
+          <SamplesRow
+            topicId={topicId}
+            projectId={projectId}
+            onOpen={(id) => {
+              leave();
+              router.navigate({
+                pathname: "/projects/[projectId]/samples",
+                params: { projectId: id },
+              });
+            }}
+          />
+          <TopicList
+            projects={projects.data}
+            topics={topics.data}
+            open={topicId}
+            onOpen={(id) => {
+              leave();
+              router.navigate({ pathname: "/topics/[topicId]", params: { topicId: id } });
+            }}
+          />
+        </>
       ) : (
         <NotLoaded
           loads={[projects, topics]}

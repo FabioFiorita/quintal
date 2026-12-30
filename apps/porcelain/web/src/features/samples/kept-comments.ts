@@ -1,22 +1,8 @@
-import type { SampleComment } from "@porcelain/client";
+import { type SampleComment, sampleCommentSchema } from "@porcelain/contracts";
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 
-const keptSchema = z
-  .array(
-    z.object({
-      id: z.string(),
-      area: z.string(),
-      part: z.string(),
-      headSha: z.string(),
-      path: z.string(),
-      startLine: z.number(),
-      endLine: z.number(),
-      body: z.string(),
-      alike: z.array(z.string()),
-    }),
-  )
-  .catch([]);
+const keptSchema = z.array(sampleCommentSchema).catch([]);
 
 const listeners = new Set<() => void>();
 

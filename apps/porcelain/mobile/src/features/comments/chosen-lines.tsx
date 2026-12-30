@@ -1,15 +1,12 @@
-import { lineWords, type LinesTarget, type Patched, targetOn } from "@porcelain/client";
+import { type LinesTarget, type Patched, targetOn } from "@porcelain/client";
 import { createContext, use, useState, type ReactNode } from "react";
-import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Button, type CodeRange, IconButton, Text } from "../../ui/index.ts";
+import { type ChosenLines, type CodeRange, withLine } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
+import { LinesBar } from "./lines-bar.tsx";
 import { useProofComments } from "./open-comment.ts";
 
-interface Chosen {
+interface Chosen extends ChosenLines {
   readonly at: string;
-  readonly anchor: number;
-  readonly range: CodeRange;
   readonly target: LinesTarget;
 }
 
@@ -33,13 +30,8 @@ export function useChosenLines(patched: Patched, oldPath: string | null) {
   const at = useAt();
   const shown = chosen?.at === at ? chosen.range : undefined;
   const press = (side: CodeRange["side"], line: number) => {
-    const again = shown?.side === side ? chosen : undefined;
-    if (again && shown?.startLine === shown?.endLine && line === again.anchor) {
-      return choose(undefined);
-    }
-    const anchor = again?.anchor ?? line;
-    const range = { side, startLine: Math.min(anchor, line), endLine: Math.max(anchor, line) };
-    choose({ at, anchor, range, target: targetOn(patched, oldPath, range) });
+    const next = withLine(shown && chosen, side, line);
+    choose(next && { at, ...next, target: targetOn(patched, oldPath, next.range) });
   };
   return { chosen: shown, press };
 }
@@ -50,30 +42,19 @@ export function useForgetLines() {
 }
 
 export function OrLinesBar({ children }: { children?: ReactNode }) {
-  const { t } = useLanguage();
   const { chosen, choose } = use(Choosing);
   const { write } = useProofComments();
   const at = useAt();
   if (chosen?.at !== at) return children;
   const { range, target } = chosen;
   return (
-    <Bar>
-      <View className="flex-row items-center gap-2">
-        <View className="flex-1">
-          <Text variant="label" live>
-            {lineWords(t, range)}
-          </Text>
-          <Text variant="quiet">{t("comment.moreLines.phone")}</Text>
-        </View>
-        <IconButton icon="close" label={t("comment.cancel")} onPress={() => choose(undefined)} />
-      </View>
-      <Button
-        label={t("claim.comment")}
-        onPress={() => {
-          choose(undefined);
-          write(target);
-        }}
-      />
-    </Bar>
+    <LinesBar
+      range={range}
+      onCancel={() => choose(undefined)}
+      onComment={() => {
+        choose(undefined);
+        write(target);
+      }}
+    />
   );
 }

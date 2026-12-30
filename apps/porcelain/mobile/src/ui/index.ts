@@ -11,9 +11,12 @@ export {
   type CitedLines,
   type CodeNote,
   type CodeRange,
+  type ChosenLines,
+  withLine,
 } from "./code/items.ts";
 export { Comparison } from "./comparison.tsx";
 export { Even } from "./even.tsx";
+export { FoldRow } from "./fold-row.tsx";
 export { LivePage } from "./live-page.tsx";
 export { Logo } from "./logo.tsx";
 export { Meter } from "./meter.tsx";

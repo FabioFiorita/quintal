@@ -14,6 +14,7 @@ import {
 import { LiveNote } from "../live-note.tsx";
 import { Loaded } from "../loaded.tsx";
 import { ConnectAgain, ForgetLink } from "../settings/disconnect.tsx";
+import { SamplesRow } from "../samples/samples-row.tsx";
 import { newest } from "./order.ts";
 import { TopicList } from "./topic-list.tsx";
 
@@ -63,6 +64,11 @@ function Topics() {
   return (
     <Scroll refresh={refresh}>
       <LiveNote />
+      <SamplesRow
+        onOpen={(projectId) =>
+          router.navigate({ pathname: "/projects/[projectId]/samples", params: { projectId } })
+        }
+      />
       <TopicList
         projects={projects.data}
         topics={topics.data}

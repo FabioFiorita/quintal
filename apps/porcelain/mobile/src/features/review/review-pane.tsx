@@ -13,6 +13,7 @@ import { LiveNote } from "../live-note.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { ArchivedNote } from "../topic/archived-note.tsx";
 import { BranchNote } from "../topic/branch-note.tsx";
+import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
 import { ApprovalBar, hasApprovalBar } from "./approval-bar.tsx";
 import { OtherFiles } from "./other-files.tsx";
@@ -58,6 +59,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                   <>
                     {related || find ? null : <NotGrouped />}
                     {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
+                    {find ? null : <ReviewSamples detail={detail} files={files} />}
                     <Groups review={review} />
                   </>
                 )}
