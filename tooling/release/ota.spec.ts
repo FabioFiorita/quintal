@@ -28,6 +28,9 @@ test("refuses an unknown app, a missing channel and a platform or branch the scr
   expect(() =>
     parseOtaArgs(["--app", "tastik", "--channel", "preview", "--branch", "main"]),
   ).toThrow("--branch is set by this script");
+  expect(() =>
+    parseOtaArgs(["--app", "tastik", "--channel", "production", "--skip-fingerprint-check"]),
+  ).toThrow("the check stays on");
 });
 
 test("builds the update from the profile's variables in production mode", () => {
@@ -152,28 +155,37 @@ test("publishes nothing when the fingerprint moved, unless told to skip the chec
   expect(skipped.calls.map(({ args }) => args[0])).toEqual(["update"]);
 });
 
-test("publishes to production only when a recorded store build has the same fingerprint", () => {
+test("publishes to production only for a store build with the same fingerprint, and records it first", () => {
   const live = withProduction(productionEnv);
-  const build = { tag: "ios/tastik/5.0.0-24", version: "5.0.0", build: 24 };
-  const moved = recorder("unused");
-  expect(() =>
-    publishUpdate(production, {
+  const build = { tag: "ios/tastik/5.0.0-24", version: "5.0.0", build: 24, update: 0 };
+  const publish = (...fingerprints: string[]) => {
+    const { calls, run } = recorder("unused");
+    const steps: string[] = [];
+    const options = {
       mobile,
       eas: live,
       shell: {},
-      run: moved.run,
-      storeBuilds: () => [{ ...build, fingerprint: "old" }],
-    }),
-  ).toThrow("ios/tastik/5.0.0-24 (old)");
-  expect(moved.calls.some(({ args }) => args[0] === "update")).toBe(false);
+      run: (...call: Parameters<Run>) => {
+        steps.push(call[1][0] ?? "");
+        return run(...call);
+      },
+      storeBuilds: () =>
+        fingerprints.map((fingerprint, update) => ({
+          ...build,
+          build: 24 + update,
+          update,
+          fingerprint,
+        })),
+      record: (tag: string, fingerprint: string) => steps.push(`${tag} ${fingerprint}`),
+    };
+    return { calls, steps, publish: () => publishUpdate(production, options) };
+  };
 
-  const same = recorder("unused");
-  publishUpdate(production, {
-    mobile,
-    eas: live,
-    shell: {},
-    run: same.run,
-    storeBuilds: () => [{ ...build, fingerprint: "abc" }],
-  });
-  expect(same.calls.map(({ args }) => args[0])).toEqual(["exec", "update"]);
+  const moved = publish("old");
+  expect(moved.publish).toThrow("ios/tastik/5.0.0-24 (old)");
+  expect(moved.steps).toEqual(["exec"]);
+
+  const same = publish("old", "abc");
+  same.publish();
+  expect(same.steps).toEqual(["exec", "ios/tastik/5.0.0-25-update.2 abc", "update"]);
 });

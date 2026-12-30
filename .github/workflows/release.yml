@@ -132,7 +132,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: read
+      contents: write
     environment: production
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -140,12 +140,17 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/phone-tools
-      - run: |
+      - name: Tag the commit and publish the update
+        run: |
+          gh auth setup-git
           node tooling/release/ota.ts --app "$PRODUCT" --channel production \
             --owner-approved-production --message "$(git log -1 --format=%s)"
         env:
           PRODUCT: ${{ needs.plan.outputs.product }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
   # Only Xcode 27 builds these apps, and GitHub often has no such Mac free. It then gives up after
   # 15 minutes, with the server and site already live: run this job again, or build on our own Mac.

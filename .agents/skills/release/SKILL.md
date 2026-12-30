@@ -28,7 +28,8 @@ Run vendor CLIs through the `secret` skill for the product's account.
   `apps/<product>/contracts/src/app-version.json` when it has to, with no question to the owner. Merge
   it before the build. A bigger step, such as 5.1, is the owner's choice.
 - Each iPhone build sent to TestFlight has a tag on its commit, `ios/<product>/<version>-<build>`, whose
-  message is the build's native fingerprint.
+  message is the build's native fingerprint. Each production update adds one to the build it reaches,
+  ending in `-update.<number>`. The tools push both.
 - Before dispatch, check that the tip of `main` contains only the agreed changes for the product.
   Identify a deployment by its commit, since the version often doesn't change.
 - `<product>-v<version>` tags are for public releases. Never move a tag or replace a published binary; a
@@ -58,8 +59,9 @@ live and what to do next.
   rollback. Remove something only once no deployed code reads it: list it under that version in
   `removals.json` beside the product's migrations and name it in the release PR.
 - **The API only adds** too. `pnpm lint:old-apps` compares it with the newest iPhone build of each version
-  from `minimum` up, and says what to do about a break. It can't see the sign-in addresses, which are
-  Better Auth's: when that library is updated, sign in with an older app on the new server.
+  from `minimum` up, as its last update left it, and with the public Mac releases, and says what to do
+  about a break. It can't see the sign-in addresses, which are Better Auth's: when that library is
+  updated, sign in with an older app on the new server.
 - **A Durable Object migration ships alone.** `wrangler rollback` can't go back past one, so fix forward.
 - **A Worker's first deploy** needs every name in that environment's `secrets.required` in
   `apps/<product>/server/wrangler.jsonc` set first, and has nothing to roll back to.
