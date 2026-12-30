@@ -1,6 +1,8 @@
 # Compiles each phone app's widget for the iOS Simulator, so a Swift error shows on the pull
 # request instead of on the Mac. It needs no signing and no secrets, so it runs the same on a
 # fork's pull request. It is not a required check: the owner decides whether it becomes one.
+# Only Xcode 27 builds these widgets, and GitHub often has no such Mac free, so it runs only when
+# their own code changes. The release build on the Mac compiles them with everything else.
 name: Widget
 
 on:
@@ -8,12 +10,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - "apps/*/mobile/targets/**"
-      - "apps/*/mobile/app.config.ts"
-      - "apps/*/mobile/identity.json"
-      - "apps/*/mobile/package.json"
       - "packages/apple/**"
-      - "pnpm-lock.yaml"
-      - ".github/actions/setup/action.yml"
       - ".github/workflows/widget.yml"
 
 permissions:
