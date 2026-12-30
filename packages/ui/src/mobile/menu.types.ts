@@ -17,6 +17,7 @@ export interface MenuSection {
 export interface MenuProps {
   readonly label: string;
   readonly title: string;
+  readonly titleVariant?: "heading" | "name";
   readonly sections: readonly MenuSection[];
   readonly fill?: boolean;
   readonly children: (open: () => void) => ReactElement;

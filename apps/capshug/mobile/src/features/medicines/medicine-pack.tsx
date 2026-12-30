@@ -158,7 +158,7 @@ export function MedicinePack({
           />
         </HoldMenuLink>
         <View className={inGrid ? "absolute -top-1 -right-2" : ""}>
-          <Menu label={optionsLabel} title={medicine.name} sections={sections}>
+          <Menu label={optionsLabel} title={medicine.name} titleVariant="name" sections={sections}>
             {(open) => <IconButton icon="more" label={optionsLabel} onPress={open} />}
           </Menu>
         </View>
