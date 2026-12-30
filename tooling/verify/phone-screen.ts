@@ -24,27 +24,37 @@ async function adbPorts() {
   return [Number(process.env["ANDROID_ADB_SERVER_PORT"]) || undefined, pool, 5037];
 }
 
-/** Finds the one booted Android phone an agent-device command drives, and the adb server that sees it. */
+/** The serial in the answer to agent-device's `open --json`, when it drives one Android phone and no other fits. */
+export function serialIn(json: string) {
+  const { data } = JSON.parse(json) as {
+    data: { platform?: string; serial?: string; selection?: { candidateCount?: number } };
+  };
+  const others = (data.selection?.candidateCount ?? 1) > 1;
+  return data.platform === "android" && !others ? data.serial : undefined;
+}
+
+/**
+ * Finds the Android phone an agent-device command drives, and the adb server that sees it. It opens
+ * Settings to ask, because `devices` lists the phones of every agent that shares the device tool.
+ */
 export async function findPhone(device: string): Promise<Phone> {
   const command = device.trim().split(/\s+/) as [string, ...string[]];
   const [file, ...prefix] = command;
-  const listed = await exec(file, [...prefix, "devices", "--json"], { timeout: 30_000 });
-  const { data } = JSON.parse(listed.stdout) as {
-    data: { devices: { platform: string; id: string; booted: boolean }[] };
-  };
-  const booted = data.devices.filter(({ booted, platform }) => booted && platform === "android");
-  const [phone] = booted;
-  if (!phone || booted.length > 1)
+  const opened = await exec(file, [...prefix, "open", "com.android.settings", "--json"], {
+    timeout: 60_000,
+  });
+  const serial = serialIn(opened.stdout);
+  if (!serial)
     throw new Error(
-      `"${device}" sees ${booted.length} booted Android phones. Pass a command bound to one, such as the one your device tool returned.`,
+      `"${device}" isn't bound to one Android phone. Pass a command that is, such as the one your device tool returned.`,
     );
   for (const adbPort of await adbPorts()) {
     if (!adbPort) continue;
     const { stdout } = await exec(androidTool("adb"), ["-P", String(adbPort), "devices"]);
-    if (stdout.includes(`${phone.id}\tdevice`)) return { command, serial: phone.id, adbPort };
+    if (stdout.includes(`${serial}\tdevice`)) return { command, serial, adbPort };
   }
   throw new Error(
-    `No adb server on this machine sees ${phone.id}. Set ANDROID_ADB_SERVER_PORT to the one that does.`,
+    `No adb server on this machine sees ${serial}. Set ANDROID_ADB_SERVER_PORT to the one that does.`,
   );
 }
 

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test } from "vitest";
 import { readLock } from "../checks/machine-lock.ts";
-import { isReady, screenIn } from "./phone-screen.ts";
+import { isReady, screenIn, serialIn } from "./phone-screen.ts";
 import {
   claimEmulator,
   emulatorLock,
@@ -77,4 +77,12 @@ test("a screen is ready once the app shows words and nothing spins", () => {
   const words = { ...mine, type: "android.widget.TextView", label: "Today" };
   expect(read(words, { ...mine, type: "android.widget.ProgressBar" })).toBe(false);
   expect(read(words)).toBe(true);
+});
+
+test("start takes the phone its command is bound to, and refuses an iPhone or a guess between two", () => {
+  const opened = (data: object) => serialIn(JSON.stringify({ data }));
+  const pixel = { platform: "android", serial: "emulator-5586" };
+  expect(opened({ ...pixel, selection: { candidateCount: 1 } })).toBe("emulator-5586");
+  expect(opened({ ...pixel, selection: { candidateCount: 2 } })).toBeUndefined();
+  expect(opened({ platform: "ios", id: "C98C59E6" })).toBeUndefined();
 });
