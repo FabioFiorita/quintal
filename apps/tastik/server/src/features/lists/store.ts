@@ -1,7 +1,6 @@
 import { and, asc, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { attachmentColumns, itemOfAttachment } from "../attachments/store.ts";
-import { attachments } from "../attachments/tables.ts";
+import { attachmentColumns, attachments, itemOfAttachment } from "../attachments/tables.ts";
 import { listInvitations, listMembers } from "../sharing/tables.ts";
 import {
   accessColumns,

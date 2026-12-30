@@ -2,7 +2,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { connectedAssistantsSchema } from "@tastik/contracts";
 import { connectedAssistants } from "../domain.ts";
 import { assistantErrors, type AssistantsDependencies, assistantsContext } from "./shared.ts";
-import { accountRoutes } from "../../lists/routes/shared.ts";
+import { accountRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",

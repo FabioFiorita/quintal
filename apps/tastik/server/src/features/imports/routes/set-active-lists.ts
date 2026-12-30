@@ -3,8 +3,8 @@ import { jsonBody } from "@quintal/api/server";
 import { SubscriptionsError } from "@quintal/subscriptions/server";
 import { eligibleV4Import, v4ActiveListsSchema } from "@tastik/contracts";
 import { ListsError } from "../../lists/domain.ts";
-import { accountRoutes, errors } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsBindings } from "./shared.ts";
+import { importsContext } from "../../../http/contexts.ts";
+import { accountRoutes, errors } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "put",
@@ -19,15 +19,12 @@ const route = createRoute({
   },
 });
 
-export const setActiveListsRoute = accountRoutes<ImportsBindings>().openapi(
-  route,
-  async (context) => {
-    const { store, accountId } = importsContext(context);
-    const { listIds } = context.req.valid("json");
-    if (!eligibleV4Import(await store.receipt(accountId))) {
-      throw new SubscriptionsError("subscription_required");
-    }
-    if (!(await store.setActiveLists(accountId, listIds))) throw new ListsError("invalid_input");
-    return context.json({ listIds }, 200);
-  },
-);
+export const setActiveListsRoute = accountRoutes().openapi(route, async (context) => {
+  const { store, accountId } = importsContext(context);
+  const { listIds } = context.req.valid("json");
+  if (!eligibleV4Import(await store.receipt(accountId))) {
+    throw new SubscriptionsError("subscription_required");
+  }
+  if (!(await store.setActiveLists(accountId, listIds))) throw new ListsError("invalid_input");
+  return context.json({ listIds }, 200);
+});

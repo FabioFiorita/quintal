@@ -2,7 +2,7 @@ import { createTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createTag } from "../domain.ts";
-import { errors, listParams, listRoutes, requireListChange } from "./shared.ts";
+import { errors, listParams, listRoutes, requireListChange } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

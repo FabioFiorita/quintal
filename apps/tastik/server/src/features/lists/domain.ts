@@ -44,7 +44,9 @@ export {
   updateItem,
 } from "./items/domain.ts";
 export {
+  attachmentOf,
   ListsError,
+  type AttachmentRecord,
   type ListAccess,
   type ListLimits,
   type ListRecord,

@@ -7,12 +7,13 @@ import { requireSubscription, subscriptionsContext } from "@quintal/subscription
 import { apiErrorSchema, type ApiErrorCode } from "@tastik/contracts";
 
 import { requireListPlan } from "../../lists/domain.ts";
-import { accountListsContext, type ListsDependencies } from "../../lists/routes/shared.ts";
+import { accountListsContext } from "../../../http/contexts.ts";
+import type { TastikDependencies } from "../../../http/routes.ts";
 import type { AssistantsContext, AssistantStore, OAuthErrorCode } from "../domain.ts";
 import { webCryptoSecrets } from "../secrets.ts";
 
 export interface AssistantsDependencies
-  extends ListsDependencies, Pick<AuthDependencies, "allowAuthAttempt"> {
+  extends TastikDependencies, Pick<AuthDependencies, "allowAuthAttempt"> {
   assistants: AssistantStore;
   origin: string;
 }

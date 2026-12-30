@@ -2,7 +2,7 @@ import { listPreferencesSchema, updateListPreferencesSchema } from "@tastik/cont
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { updateListPreferences } from "../domain.ts";
-import { errors, listParams, listRoutes } from "./shared.ts";
+import { errors, listParams, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "patch",

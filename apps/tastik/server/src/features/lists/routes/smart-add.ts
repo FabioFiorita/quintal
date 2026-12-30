@@ -14,14 +14,14 @@ import { reportRequestError } from "@quintal/integrations/server";
 import { smartAddRequest } from "../ai.ts";
 import { addItems, listWithRoomForItems, tagIdNamed } from "../domain.ts";
 import {
-  type ListsEnv,
+  type TastikEnv,
   aiErrors,
   errors,
   listParams,
   listRoutes,
   requireListChange,
   requireSubscribed,
-} from "./shared.ts";
+} from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",
@@ -52,7 +52,7 @@ const previewRoute = createRoute({
   },
 });
 
-async function propose(context: Context<ListsEnv>, listId: string, input: SmartAdd) {
+async function propose(context: Context<TastikEnv>, listId: string, input: SmartAdd) {
   const { lists } = context.var;
   const { list, tags } = await listWithRoomForItems(lists, listId, input.tagId);
   const answer = await generateForAccount(

@@ -1,11 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { limits } from "@tastik/contracts";
-import {
-  attachmentParams,
-  attachmentsContext,
-  errors,
-  listRoutes,
-} from "../../lists/routes/shared.ts";
+import { attachmentParams } from "./shared.ts";
+import { attachmentsContext } from "../../../http/contexts.ts";
+import { errors, listRoutes } from "../../../http/routes.ts";
 import { attachmentThumbnail, thumbnailSide, thumbnailType } from "../domain.ts";
 import { fileHeaders } from "./shared.ts";
 

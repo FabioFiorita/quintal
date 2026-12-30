@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { accountAttachmentsContext, accountListsContext } from "../../lists/routes/shared.ts";
+import { accountAttachmentsContext, accountListsContext } from "../../../http/contexts.ts";
 import { assistantWithToken, mcpPath, protectedResourceMetadataPath } from "../domain.ts";
 import { answerMcp } from "../mcp.ts";
 import { assistantsContext, requireAssistantChange, type AssistantsEnv } from "./shared.ts";

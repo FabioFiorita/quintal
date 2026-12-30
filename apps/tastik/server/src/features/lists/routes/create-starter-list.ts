@@ -2,7 +2,7 @@ import { createStarterListSchema, listDetailSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { createStarterList } from "../domain.ts";
-import { errors, listRoutes, requireSubscribed } from "./shared.ts";
+import { errors, listRoutes, requireSubscribed } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

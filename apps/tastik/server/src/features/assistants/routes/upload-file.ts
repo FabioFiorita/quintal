@@ -1,7 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { attachmentSchema, attachmentTypeSchema } from "@tastik/contracts";
 import { addAttachment } from "../../attachments/domain.ts";
-import { accountAttachmentsContext, declaredSize } from "../../lists/routes/shared.ts";
+import { accountAttachmentsContext } from "../../../http/contexts.ts";
+import { declaredSize } from "../../../http/routes.ts";
 import { takeUploadLink, withoutAttribution } from "../domain.ts";
 import {
   assistantErrors,

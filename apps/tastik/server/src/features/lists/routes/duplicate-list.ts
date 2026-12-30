@@ -2,7 +2,7 @@ import { duplicateListSchema, listSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { duplicateList } from "../domain.ts";
-import { errors, listParams, listRoutes, requireSubscribed } from "./shared.ts";
+import { errors, listParams, listRoutes, requireSubscribed } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

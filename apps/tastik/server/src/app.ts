@@ -24,7 +24,6 @@ import { getActiveListsRoute } from "./features/imports/routes/get-active-lists.
 import { setActiveListsRoute } from "./features/imports/routes/set-active-lists.ts";
 import { getV4ImportRoute } from "./features/imports/routes/get-v4-import.ts";
 import { importV4Route } from "./features/imports/routes/import-v4.ts";
-import type { ImportsDependencies } from "./features/imports/routes/shared.ts";
 import { liveTicketRoute } from "./features/live/routes/live-ticket.ts";
 import { createItemRoute } from "./features/lists/routes/create-item.ts";
 import { createListRoute } from "./features/lists/routes/create-list.ts";
@@ -49,7 +48,6 @@ import { updatePreferencesRoute } from "./features/lists/routes/update-preferenc
 import { getListRoute } from "./features/lists/routes/get-list.ts";
 import { listListsRoute } from "./features/lists/routes/list-lists.ts";
 import { moveItemRoute } from "./features/lists/routes/move-item.ts";
-import type { ListsDependencies } from "./features/lists/routes/shared.ts";
 import { updateItemRoute } from "./features/lists/routes/update-item.ts";
 import { updateListRoute } from "./features/lists/routes/update-list.ts";
 import { acceptInvitationRoute } from "./features/sharing/routes/accept-invitation.ts";
@@ -62,15 +60,13 @@ import { receivedInvitationsRoute } from "./features/sharing/routes/received-inv
 import { removeCollaboratorRoute } from "./features/sharing/routes/remove-collaborator.ts";
 import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
 import { readWidgetListsRoute } from "./features/widgets/routes/read-lists.ts";
+import type { TastikDependencies } from "./http/routes.ts";
 import { desktopOrigin } from "./product.ts";
 
 const listIdSchema = z.uuid();
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-type TastikBindings = ListsDependencies &
-  ImportsDependencies &
-  AuthDependencies &
-  AssistantsDependencies;
+type TastikBindings = TastikDependencies & AuthDependencies & AssistantsDependencies;
 
 export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppVersionFile } = {}) {
   const site = new OpenAPIHono<{ Bindings: TastikBindings }>()

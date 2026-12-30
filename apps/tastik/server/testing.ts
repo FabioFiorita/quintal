@@ -15,7 +15,7 @@ import { removeDeletedFiles } from "./src/features/attachments/job.ts";
 import { attachmentStore } from "./src/features/attachments/store.ts";
 import { cloudflareThumbnails } from "./src/features/attachments/thumbnails.ts";
 import { importStore } from "./src/features/imports/store.ts";
-import type { ListsDependencies } from "./src/features/lists/routes/shared.ts";
+import type { TastikDependencies } from "./src/http/routes.ts";
 import { listStore } from "./src/features/lists/store.ts";
 import { localListRooms } from "./src/features/live/local-rooms.ts";
 import { invitationEmails } from "./src/features/sharing/email.ts";
@@ -50,7 +50,7 @@ async function workerStorage(): Promise<TestStorage> {
   };
 }
 
-type AllowedLimits = ListsDependencies["limits"] & { aiRequestsPerMonth: number };
+type AllowedLimits = TastikDependencies["limits"] & { aiRequestsPerMonth: number };
 
 export async function createTestApp({
   limits: changedLimits,

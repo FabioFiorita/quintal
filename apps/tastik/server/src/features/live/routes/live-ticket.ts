@@ -2,7 +2,7 @@ import { liveTicketSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { liveTicket } from "../domain.ts";
 import { liveTickets } from "../ticket.ts";
-import { errors, listParams, listRoutes } from "../../lists/routes/shared.ts";
+import { errors, listParams, listRoutes } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "get",

@@ -2,8 +2,8 @@ import { normalizeV4Import, v4ImportPayloadSchema, v4ImportResultSchema } from "
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { importV4 } from "../domain.ts";
-import { accountRoutes, errors } from "../../lists/routes/shared.ts";
-import { importsContext, type ImportsBindings } from "./shared.ts";
+import { importsContext } from "../../../http/contexts.ts";
+import { accountRoutes, errors } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",
@@ -23,7 +23,7 @@ const route = createRoute({
   },
 });
 
-export const importV4Route = accountRoutes<ImportsBindings>().openapi(route, async (context) => {
+export const importV4Route = accountRoutes().openapi(route, async (context) => {
   const plan = normalizeV4Import(context.req.valid("json"));
   const result = await importV4(importsContext(context), plan);
   if (result.alreadyImported) return context.json(result, 200);

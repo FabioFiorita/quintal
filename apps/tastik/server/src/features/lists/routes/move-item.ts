@@ -2,7 +2,8 @@ import { listDetailSchema, moveItemSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { moveItem } from "../domain.ts";
-import { errors, itemParams, listRoutes, requireListChange } from "./shared.ts";
+import { itemParams } from "./shared.ts";
+import { errors, listRoutes, requireListChange } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

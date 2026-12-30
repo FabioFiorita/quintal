@@ -3,22 +3,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { accessibleBy } from "../lists/access/store.ts";
 import { items, lists } from "../lists/tables.ts";
 import type { AttachmentCleanupStore, AttachmentStore } from "./domain.ts";
-import { attachments } from "./tables.ts";
-
-export const attachmentColumns = {
-  id: attachments.id,
-  itemId: attachments.itemId,
-  name: attachments.name,
-  type: attachments.type,
-  size: attachments.size,
-  addedBy: attachments.addedBy,
-  createdAt: attachments.createdAt,
-};
-
-export const itemOfAttachment = and(
-  eq(items.id, attachments.itemId),
-  eq(items.listId, attachments.listId),
-);
+import { attachmentColumns, attachments, itemOfAttachment } from "./tables.ts";
 
 export function attachmentStore(binding: D1Database): AttachmentStore & AttachmentCleanupStore {
   const db = drizzle(binding);

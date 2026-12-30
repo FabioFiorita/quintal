@@ -2,7 +2,8 @@ import { renameTagSchema, tagSchema } from "@tastik/contracts";
 import { createRoute } from "@hono/zod-openapi";
 import { jsonBody } from "@quintal/api/server";
 import { renameTag } from "../domain.ts";
-import { errors, listRoutes, requireListChange, tagParams } from "./shared.ts";
+import { tagParams } from "./shared.ts";
+import { errors, listRoutes, requireListChange } from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "patch",

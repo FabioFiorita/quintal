@@ -10,9 +10,10 @@ import {
   widgetList,
   widgetSnapshotSchema,
 } from "@tastik/contracts";
-import { importsContext, type ImportsBindings } from "../../imports/routes/shared.ts";
+import { importsContext } from "../../../http/contexts.ts";
+import { accountRoutes, errors } from "../../../http/routes.ts";
 import type { ListStore } from "../../lists/domain.ts";
-import { accountRoutes, errors } from "../../lists/routes/shared.ts";
+
 import { readWidgetLists } from "../domain.ts";
 
 const route = createRoute({
@@ -38,29 +39,24 @@ async function editableForFree(store: ListStore, accountId: string, listId: stri
   }
 }
 
-export const readWidgetListsRoute = accountRoutes<ImportsBindings>().openapi(
-  route,
-  async (context) => {
-    const { store: imports, accountId } = importsContext(context);
-    const store = context.env.lists;
-    const lists = await readWidgetLists({
-      accountId,
-      recentLists: () => store.recentLists(accountId, widgetLimits.lists),
-      planEnded: (id) => confirmedLapsed(subscriptionsContext(context.env), id),
-      freeLists: async () => {
-        const active = await imports.activeLists(accountId);
-        return (
-          await Promise.all(active.map((id) => editableForFree(store, accountId, id)))
-        ).flat();
-      },
-    });
-    return context.json(
-      {
-        lists: lists.map(({ list, items, preferences, readOnly }) =>
-          widgetList(list, items, preferences ?? newListPreferences, readOnly),
-        ),
-      },
-      200,
-    );
-  },
-);
+export const readWidgetListsRoute = accountRoutes().openapi(route, async (context) => {
+  const { store: imports, accountId } = importsContext(context);
+  const store = context.env.lists;
+  const lists = await readWidgetLists({
+    accountId,
+    recentLists: () => store.recentLists(accountId, widgetLimits.lists),
+    planEnded: (id) => confirmedLapsed(subscriptionsContext(context.env), id),
+    freeLists: async () => {
+      const active = await imports.activeLists(accountId);
+      return (await Promise.all(active.map((id) => editableForFree(store, accountId, id)))).flat();
+    },
+  });
+  return context.json(
+    {
+      lists: lists.map(({ list, items, preferences, readOnly }) =>
+        widgetList(list, items, preferences ?? newListPreferences, readOnly),
+      ),
+    },
+    200,
+  );
+});

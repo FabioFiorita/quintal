@@ -1,4 +1,6 @@
+import { and, eq } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { items } from "../lists/tables.ts";
 
 export const attachments = sqliteTable(
   "attachments",
@@ -21,4 +23,19 @@ export const attachments = sqliteTable(
     index("attachments_owner").on(table.ownerId),
     index("attachments_file").on(table.fileKey),
   ],
+);
+
+export const attachmentColumns = {
+  id: attachments.id,
+  itemId: attachments.itemId,
+  name: attachments.name,
+  type: attachments.type,
+  size: attachments.size,
+  addedBy: attachments.addedBy,
+  createdAt: attachments.createdAt,
+};
+
+export const itemOfAttachment = and(
+  eq(items.id, attachments.itemId),
+  eq(items.listId, attachments.listId),
 );

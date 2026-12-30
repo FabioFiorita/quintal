@@ -19,7 +19,7 @@ import {
   listRoutes,
   requireListChange,
   requireSubscribed,
-} from "./shared.ts";
+} from "../../../http/routes.ts";
 
 const route = createRoute({
   method: "post",

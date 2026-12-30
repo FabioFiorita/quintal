@@ -1,11 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
-import {
-  attachmentParams,
-  attachmentsContext,
-  errors,
-  listRoutes,
-  requireListChange,
-} from "../../lists/routes/shared.ts";
+import { attachmentParams } from "./shared.ts";
+import { attachmentsContext } from "../../../http/contexts.ts";
+import { errors, listRoutes, requireListChange } from "../../../http/routes.ts";
 import { deleteAttachment } from "../domain.ts";
 
 const route = createRoute({
