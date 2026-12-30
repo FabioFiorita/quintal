@@ -19,6 +19,7 @@
       }
     ],
     "eslint/no-empty": "error",
+    "feature-imports/features": "error",
     "import-boundaries/imports": "error"
   },
   "overrides": [
@@ -739,6 +740,7 @@
   ],
   "ignorePatterns": ["apps/*/web/src/routeTree.gen.ts"],
   "jsPlugins": [
+    "./tooling/lint/feature-imports.ts",
     "./tooling/lint/import-boundaries.ts",
     "./tooling/lint/platform-rules.ts",
     "./tooling/lint/product-rules.ts",

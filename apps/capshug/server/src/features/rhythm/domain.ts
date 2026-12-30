@@ -19,8 +19,9 @@ import {
   startsAfter,
   streakDays,
   withImportedDays,
+  longestStreak,
+  streakLookbackDays,
 } from "../reports/domain.ts";
-import { longestStreak, streakLookbackDays } from "../reports/report.pure.ts";
 import { chapterFacts, milestonesReached, nextMilestone } from "./chapters.pure.ts";
 import { monthDays, monthSummary, type MonthSummary } from "./months.pure.ts";
 import {

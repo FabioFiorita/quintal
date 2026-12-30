@@ -7,7 +7,7 @@ import {
   localDueOf,
   wallTimeOn,
 } from "@capshug/contracts/rules";
-import { longestStreak, onTimePercent, type SettledDose } from "../reports/report.pure.ts";
+import { longestStreak, onTimePercent, type SettledDose } from "../reports/domain.ts";
 import { chapterFacts, type NamedMedicine } from "./chapters.pure.ts";
 import { monthComparisonMinimumDoses, type DateSpan } from "./rhythm.pure.ts";
 
