@@ -14,8 +14,8 @@ migration outside the agreed release needs its own approval.
 
 - **Server, web app, site**: the scoped production deployment.
 - **Mac app**: pushing the `tastik-v<version>` (or `-beta.N`) tag builds, signs, notarizes and publishes the GitHub Release automatically.
-- **Phone update**: each update, passed as `--owner-approved-production`.
-- **Phone binary**: the TestFlight upload. Submitting to App Review is the owner's own step.
+- **Phone app**: the over-the-air update or the TestFlight upload that follows the server and site in the
+  same workflow, under the same yes. Submitting to App Review is the owner's own step.
 
 Run vendor CLIs through the `secret` skill for the product's account.
 
@@ -43,13 +43,14 @@ Skip a surface the release doesn't change, and say so in the report. Stop at the
 2. **Site**, in the same workflow. Capshug's server claims its routes on the site's domain first.
 3. **Mac app** (Tastik). It may use what the new server added, so push its tag after the release
    workflow passes. The download page and in-app updater read the newest published release automatically.
-4. **Phone app**, by hand: an update, or a TestFlight build and the owner's review submission.
+4. **Phone app**, in the same workflow, after the site.
 
 ## Server, web app and site
 
 For an approved production deployment:
 `gh workflow run release.yml --ref main -f product=<product> -f environment=production`. Dispatching
-deploys, with no second approval on GitHub. `tooling/release/deploy.ts` checks the migrations, records a
+deploys, with no second approval on GitHub. It releases the phone app too: add `-f phone=none` to leave
+that out. `tooling/release/deploy.ts` checks the migrations, records a
 D1 restore point, deploys, smoke-tests and rolls back a version that fails. Its run summary says what is
 live and what to do next.
 
@@ -99,16 +100,27 @@ App Store under the same Expo project, so a production build or update waits for
 
 ## Phone app
 
-When the commit's native fingerprint equals the build on the App Store, ship an over-the-air update.
-Otherwise build a new binary. Contracts, wording, the version number and app code stay out of the
-fingerprint; native modules and `app.config.ts` are in it.
+Before it deploys anything, the release workflow compares the commit's native fingerprint with the newest
+iPhone build of each version from `minimum` up. The same fingerprint gets an over-the-air update, and
+another one gets a build for TestFlight. Contracts, wording, the version number and app code stay out of
+the fingerprint; native modules and `app.config.ts` are in it.
 
-- **Update**: `node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`
-  checks the latest finished cloud build and reaches every compatible install. For a production build made
-  locally, confirm the processed build in App Store Connect and add
-  `--local-ipa <file> --build-number <number> --ipa-sha256 <digest-from-upload>`, on macOS.
-- **Binary**: `pnpm build:ios --profile production` from `apps/<product>/mobile`. Never run the EAS build
-  command directly, because it would reset the App IDs' capabilities.
+- **After a rejection** that needs a new build, add `-f phone=build`: an update would leave Apple with the
+  same build. A rejected text or picture needs no build.
+- **No Mac on GitHub**: only the `xcode-27` runners build these apps, and often none is free. After about
+  15 minutes `phone-build` fails, with the server and site already live. Run `gh run rerun <run> --failed`
+  once, then build on the owner's Mac, from a clean checkout of the released commit:
+
+  ```sh
+  secret appstore,expo -- node tooling/release/build.ts --app <product> --profile production --local --output <file.ipa>
+  secret appstore -- node tooling/release/testflight.ts --app <product> --ipa <file.ipa>
+  ```
+
+  Never run the EAS build command directly, because it would reset the App IDs' capabilities.
+
+- **Rehearse** a build with `-f environment=development -f phone=build`, which sends it nowhere.
+- **By hand**, an update is
+  `secret expo -- node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`.
 - **Roll back** an update with `eas update:rollback` from `apps/<product>/mobile`, or publish the previous
   one again. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
   build with an expedited review.
