@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -8,7 +8,7 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const today = "2026-12-04";
 
-function daily(client: LocalCapshugClient, amount = 1): ScheduleInput {
+function daily(client: CapshugWorld, amount = 1): ScheduleInput {
   return {
     id: client.newId(),
     kind: "times",
@@ -20,7 +20,7 @@ function daily(client: LocalCapshugClient, amount = 1): ScheduleInput {
 }
 
 function add(
-  client: LocalCapshugClient,
+  client: CapshugWorld,
   medicine: Omit<CreateMedicine, "id" | "schedules"> & {
     id?: string;
     schedules?: CreateMedicine["schedules"];

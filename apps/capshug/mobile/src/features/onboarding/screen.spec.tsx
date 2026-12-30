@@ -205,7 +205,7 @@ describe("Capshug's first run on the phone", () => {
     await expect
       .element(page.getByText("Not confirmed yet. Check your spam folder or resend the link."))
       .toBeVisible();
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
+    await client.openLink((await client.lastEmail("ana@example.com", "verify_email"))!.link);
     await button("I've confirmed").click();
 
     await expect
@@ -348,7 +348,7 @@ describe("Capshug's first run on the phone", () => {
       firstMedicineKept: keptOmeprazol,
     });
     await expect.element(page.getByRole("button", { name: "$3.99 a month" })).toBeVisible();
-    client.subscribe();
+    await client.subscribe();
     const release = client.holdNext("listMedicines");
     await button("Restore purchases").click();
     await expect.element(page.getByText("Opened /")).toBeVisible();

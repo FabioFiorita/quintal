@@ -6,7 +6,9 @@
   "exports": {
     ".": "./index.ts",
     "./domain": "./domain.ts",
-    "./testing": "./testing.ts"
+    "./testing": "./testing.ts",
+    "./world": "./world.ts",
+    "./world/commands": "./world-commands.ts"
   },
   "scripts": {
     "deploy:development": "node ../../../tooling/release/deploy.ts server --app capshug --env development",

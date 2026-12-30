@@ -7,6 +7,8 @@
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts",
     "./testing": "./src/testing.ts",
+    "./worlds": "./src/worlds/index.ts",
+    "./worlds/client": "./src/worlds/client.ts",
     "./rules/testing": "./src/rules/testing.ts"
   },
   "scripts": {

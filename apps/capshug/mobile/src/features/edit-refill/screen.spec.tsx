@@ -1,6 +1,6 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { CapshugApiError } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -16,7 +16,7 @@ function at(date: number, hours: number, minutes = 0) {
   return new Date(2026, 11, date, hours, minutes);
 }
 
-async function refilled(client: LocalCapshugClient) {
+async function refilled(client: CapshugWorld) {
   const medicine = await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
@@ -34,7 +34,7 @@ async function refilled(client: LocalCapshugClient) {
   vi.setSystemTime(at(5, 10));
 }
 
-async function stock(client: LocalCapshugClient) {
+async function stock(client: CapshugWorld) {
   return (await client.listMedicines())[0]?.stock;
 }
 

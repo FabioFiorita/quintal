@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { CreateMedicine } from "@capshug/contracts";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -11,7 +11,7 @@ const medicineId = "00000000-0000-4000-8000-0000000000aa";
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 const save = () => page.getByRole("button", { name: "Save" }).click();
 
-function addAmoxicilina(client: LocalCapshugClient, changes: Partial<CreateMedicine> = {}) {
+function addAmoxicilina(client: CapshugWorld, changes: Partial<CreateMedicine> = {}) {
   return client.createMedicine({
     id: medicineId,
     name: "Amoxicilina",

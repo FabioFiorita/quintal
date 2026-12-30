@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { ChapterFact } from "@capshug/contracts";
 import { setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -6,7 +6,7 @@ import { page } from "vitest/browser";
 import RhythmMonthRoute from "../../app/(tabs)/(reports)/rhythm/months/[month].tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 
-type MonthSummary = NonNullable<Awaited<ReturnType<LocalCapshugClient["summarizeMonth"]>>>;
+type MonthSummary = Awaited<ReturnType<CapshugWorld["rhythmMonth"]>>;
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const deviceClock = { timeZone: () => timeZone };
@@ -23,7 +23,7 @@ const days = [
   { date: new Date(2026, 10, 30), taken: 10 },
 ];
 
-async function liveTwoMonths(client: LocalCapshugClient) {
+async function liveTwoMonths(client: CapshugWorld) {
   const times = Array.from({ length: 10 }, (_, index) => ({
     time: `08:${String(index * 5).padStart(2, "0")}`,
     amount: 1,
@@ -51,9 +51,15 @@ async function liveTwoMonths(client: LocalCapshugClient) {
     });
   }
   vi.setSystemTime(new Date(2026, 11, 1, 9, 30));
-  const summary = await client.summarizeMonth("2026-11");
-  if (summary === null) throw new Error("November made no summary");
-  return summary;
+  await client.registerDevice({
+    id: client.newId(),
+    platform: "ios",
+    pushToken: "ExponentPushToken[phone]",
+    language: "en",
+    criticalAlertsEnabled: false,
+  });
+  await client.runJobs();
+  return client.rhythmMonth("2026-11");
 }
 
 function written(facts: readonly ChapterFact[]) {
@@ -80,7 +86,7 @@ describe("RHY-5: the month's summary", () => {
       ...deviceClock,
       before: async (client) => {
         summary = await liveTwoMonths(client);
-        client.chapterModel.answer({ sentences: written(summary.facts) });
+        await client.ai.answer({ sentences: written(summary.facts) });
       },
     });
     const { onTime, due, onTimePercent, bestStreak, difference, facts } = summary!;
@@ -124,7 +130,7 @@ describe("RHY-5: the month's summary", () => {
       locale: "pt-BR",
       before: async (client) => {
         summary = await liveTwoMonths(client);
-        client.chapterModel.breakDown(true);
+        await client.ai.breakDown(true);
       },
     });
     const { onTime, due, difference } = summary!;

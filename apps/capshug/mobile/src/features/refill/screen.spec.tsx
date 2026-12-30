@@ -1,5 +1,5 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -7,7 +7,7 @@ import { pick, pickerField } from "../../testing/pickers.ts";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { RefillScreen } from "./screen.tsx";
 
-function addMetformina(client: LocalCapshugClient, id: string) {
+function addMetformina(client: CapshugWorld, id: string) {
   return client.createMedicine({
     id,
     name: "Metformina",

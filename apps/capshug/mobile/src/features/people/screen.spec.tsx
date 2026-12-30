@@ -1,5 +1,5 @@
 import { messageRead, read } from "@capshug/contracts/testing";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { CreateMedicine } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
@@ -24,7 +24,7 @@ const button = (name: string) => page.getByRole("button", { name, exact: true })
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 const said = (text: string) => page.getByText(text, { exact: true });
 
-function add(client: LocalCapshugClient, name: string, medicine: Partial<CreateMedicine> = {}) {
+function add(client: CapshugWorld, name: string, medicine: Partial<CreateMedicine> = {}) {
   return client.createMedicine({
     id: client.newId(),
     name,
@@ -35,10 +35,9 @@ function add(client: LocalCapshugClient, name: string, medicine: Partial<CreateM
   });
 }
 
-const addMother = (client: LocalCapshugClient) =>
-  client.createPerson({ id: motherId, name: "Mãe" });
+const addMother = (client: CapshugWorld) => client.createPerson({ id: motherId, name: "Mãe" });
 
-async function owners(client: LocalCapshugClient) {
+async function owners(client: CapshugWorld) {
   const names = new Map((await client.people()).map(({ id, name }) => [id, name || "me"]));
   const medicines = await client.listMedicines();
   return Object.fromEntries(medicines.map(({ name, personId }) => [name, names.get(personId)]));
@@ -156,7 +155,7 @@ describe("PPL-2: whose medicine it is", () => {
         ...here,
         before: async (local) => {
           await addMother(local);
-          local.ai.answer(messageRead([read()]));
+          await local.ai.answer(messageRead([read()]));
         },
       },
     );

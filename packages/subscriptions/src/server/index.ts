@@ -3,6 +3,7 @@ export {
   confirmedLapsed,
   entitled,
   forgetCustomer,
+  freshSubscription,
   inFreeTrial,
   isSubscribed,
   requireSubscription,

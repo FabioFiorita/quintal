@@ -1,5 +1,5 @@
 import { useSession, useSubscription } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { CreateMedicine } from "@capshug/contracts";
 import { Alert, Pressable, Text } from "react-native";
 import { describe, expect, test, vi } from "vitest";
@@ -50,15 +50,15 @@ function FirstRunApp() {
   );
 }
 
-async function addLosartana(client: LocalCapshugClient) {
-  client.subscribe();
+async function addLosartana(client: CapshugWorld) {
+  await client.subscribe();
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
     form: "pill",
     schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
   });
-  client.lapse();
+  await client.lapse();
 }
 
 const keptLosartana: CreateMedicine = {

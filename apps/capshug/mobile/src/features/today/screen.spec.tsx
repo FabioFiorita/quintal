@@ -1,7 +1,7 @@
 import AccountRoute from "../../app/account/index.tsx";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { useCapshugClient, useCreateMedicine, useTakeAsNeeded } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import type { CreateMedicine, ScheduleInput } from "@capshug/contracts";
 import { focusManager, onlineManager } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -20,7 +20,7 @@ function clock(hours: number, minutes = 0) {
   return new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(at(hours, minutes));
 }
 
-function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
+function daily(client: CapshugWorld, times: string[]): ScheduleInput {
   return {
     id: client.newId(),
     kind: "times",
@@ -32,7 +32,7 @@ function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
 }
 
 function add(
-  client: LocalCapshugClient,
+  client: CapshugWorld,
   name: string,
   times: string[],
   medicine: Partial<CreateMedicine> = {},
@@ -47,7 +47,7 @@ function add(
   });
 }
 
-function asNeeded(client: LocalCapshugClient, name: string) {
+function asNeeded(client: CapshugWorld, name: string) {
   return client.createMedicine({
     id: client.newId(),
     name,
@@ -85,11 +85,11 @@ function appReturns(time?: Date) {
   focusManager.setFocused(true);
 }
 
-async function stockOf(client: LocalCapshugClient, name: string) {
+async function stockOf(client: CapshugWorld, name: string) {
   return (await client.listMedicines()).find((medicine) => medicine.name === name)?.stock;
 }
 
-async function takeLosartanaAndSkipMetformina(client: LocalCapshugClient) {
+async function takeLosartanaAndSkipMetformina(client: CapshugWorld) {
   await add(client, "Losartana", ["08:00"]);
   await add(client, "Metformina", ["08:00"]);
   vi.setSystemTime(at(8));
@@ -474,7 +474,7 @@ describe("Capshug's Today screen", () => {
       timeZone: () => timeZone,
       before: async (client) => {
         await takeLosartanaAndSkipMetformina(client);
-        client.lapse();
+        await client.lapse();
       },
     });
     await expect.element(page.getByRole("heading", { name: "Done" })).toBeVisible();
@@ -532,7 +532,7 @@ describe("Capshug's Today screen", () => {
       before: async (client) => {
         await add(client, "Losartana", ["08:00"]);
         vi.setSystemTime(at(8, 10));
-        client.lapse();
+        await client.lapse();
       },
     });
     forgetRouterNavigations();

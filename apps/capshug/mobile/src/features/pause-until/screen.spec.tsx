@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -8,7 +8,7 @@ import { PauseUntilScreen } from "./screen.tsx";
 
 const medicineId = "00000000-0000-4000-8000-0000000000aa";
 
-function addClonazepam(local: LocalCapshugClient) {
+function addClonazepam(local: CapshugWorld) {
   return local.createMedicine({
     id: medicineId,
     name: "Clonazepam",
@@ -49,7 +49,6 @@ describe("pausing a medicine until a date", () => {
 
   test("LIF-1: pauses until tomorrow at 08:00 to begin with, then closes", async () => {
     const { client } = await show(<PauseUntilScreen medicineId={medicineId} />, {
-      now: () => "2026-12-04T15:00:00.000Z",
       before: addClonazepam,
     });
     await expect.element(pickerField("Resume on")).toHaveValue("2026-12-05");

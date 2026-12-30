@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugWorld } from "@capshug/client/world";
 import { messageRead, read } from "@capshug/contracts/testing";
 import { translator } from "@capshug/i18n";
 import { setRegionCode } from "@quintal/mobile-testing/expo-localization";
@@ -36,11 +36,11 @@ async function say(text: string) {
   await button(t("medicineChat.send")).click();
 }
 
-function record(local: LocalCapshugClient, sent: unknown[]) {
+function record(local: CapshugWorld, sent: unknown[]) {
   const draftMedicines = local.draftMedicines.bind(local);
-  local.draftMedicines = (input) => {
+  local.draftMedicines = (input, permission) => {
     sent.push(input);
-    return draftMedicines(input);
+    return draftMedicines(input, permission);
   };
 }
 
@@ -111,7 +111,9 @@ describe("the chat that adds a medicine", () => {
     const { client } = await show(chatStep, {
       before: async (local) => {
         record(local, sent);
-        local.ai.answer(messageRead([read({ times: [], amount: null, form: null, unit: null })]));
+        await local.ai.answer(
+          messageRead([read({ times: [], amount: null, form: null, unit: null })]),
+        );
       },
     });
     await say("Losartana 50 mg de manhã e de noite");
@@ -147,7 +149,7 @@ describe("the chat that adds a medicine", () => {
   test("a medicine every few hours takes one first time, the last one tapped", async () => {
     const { client } = await show(chatStep, {
       before: async (local) =>
-        local.ai.answer(messageRead([read({ times: [], everyHours: 8, stock: 30 })])),
+        await local.ai.answer(messageRead([read({ times: [], everyHours: 8, stock: 30 })])),
     });
     await say("Losartana 50 mg de 8 em 8 horas, tenho 30");
     await expect.element(said("Losartana 50 mg. What time is the first dose?")).toBeVisible();
@@ -180,7 +182,7 @@ describe("the chat that adds a medicine", () => {
     const { client } = await show(chatStep, {
       before: async (local) => {
         record(local, sent);
-        local.ai.answer(
+        await local.ai.answer(
           messageRead([read()]),
           messageRead([{ ...read({ stock: 40 }), changes: 1 }]),
           messageRead([{ ...read({ stock: 40, times: ["09:00"] }), changes: 1 }]),
@@ -209,7 +211,7 @@ describe("the chat that adds a medicine", () => {
   test("ADD-4: several medicines get a card each, one can be removed, and one button confirms the rest", async () => {
     const { client } = await show(chatStep, {
       before: async (local) =>
-        local.ai.answer(
+        await local.ai.answer(
           messageRead([read(), read({ name: "Metformina" }), read({ name: "Vitamina D" })]),
         ),
     });
@@ -242,7 +244,7 @@ describe("the chat that adds a medicine", () => {
   test("when saving stops halfway, confirming again saves only what was left", async () => {
     const { client } = await show(chatStep, {
       before: async (local) => {
-        local.ai.answer(messageRead([read(), read({ name: "Metformina" })]));
+        await local.ai.answer(messageRead([read(), read({ name: "Metformina" })]));
         const create = local.createMedicine.bind(local);
         vi.spyOn(local, "createMedicine")
           .mockImplementationOnce(create)
@@ -261,7 +263,7 @@ describe("the chat that adds a medicine", () => {
   test("ADD-5: Edit opens every field, and what was edited is what is saved", async () => {
     const { client } = await show(chatAndEdit, {
       before: async (local) =>
-        local.ai.answer(messageRead([read({ name: "Losartana Potássica", stock: 30 })])),
+        await local.ai.answer(messageRead([read({ name: "Losartana Potássica", stock: 30 })])),
     });
     await say(sentence);
     await button(t("aiAdd.edit", { name: "Losartana Potássica" })).click();
@@ -282,11 +284,11 @@ describe("the chat that adds a medicine", () => {
     const { promise, resolve } = Promise.withResolvers<void>();
     await show(chatStep, {
       before: async (local) => {
-        local.ai.answer(messageRead([read()]));
+        await local.ai.answer(messageRead([read()]));
         const draftMedicines = local.draftMedicines.bind(local);
-        local.draftMedicines = async (input) => {
+        local.draftMedicines = async (input, permission) => {
           await promise;
-          return draftMedicines(input);
+          return draftMedicines(input, permission);
         };
       },
     });
@@ -308,8 +310,8 @@ describe("the chat that adds a medicine", () => {
     await say(sentence);
     await expect.element(said(t("aiAdd.failed"))).toBeVisible();
     await expect.element(button(t("aiAdd.addManually"))).toBeVisible();
-    client.ai.breakDown(false);
-    client.ai.answer(messageRead([read()]));
+    await client.ai.breakDown(false);
+    await client.ai.answer(messageRead([read()]));
     await button(t("app.retry")).click();
     await expect.element(button(t("medicineChat.dontCount"))).toBeVisible();
     expect(said(sentence).elements()).toHaveLength(1);
@@ -317,7 +319,7 @@ describe("the chat that adds a medicine", () => {
   });
 
   test("ADD-6: past the monthly limit it says when it resets, and Enter by hand opens the form", async () => {
-    await show(chatStep, { before: async (local) => local.ai.limitTo(0) });
+    await show(chatStep, { before: async (local) => local.limitAiTo(0) });
     await say(sentence);
     await expect
       .element(said("You've reached this month's message limit. It resets on January 1."))
@@ -330,8 +332,8 @@ describe("the chat that adds a medicine", () => {
   test("ADD-6: a medicine already read can still be confirmed after the limit", async () => {
     const { client } = await show(chatStep, {
       before: async (local) => {
-        local.ai.limitTo(1);
-        local.ai.answer(messageRead([read({ stock: 5 })]));
+        await local.limitAiTo(1);
+        await local.ai.answer(messageRead([read({ stock: 5 })]));
       },
     });
     await say(sentence);
@@ -345,7 +347,7 @@ describe("the chat that adds a medicine", () => {
   test("a save that fails keeps the card and says why, and leaving adds nothing", async () => {
     const { client } = await show(chatStep, {
       before: async (local) => {
-        local.ai.answer(messageRead([read({ stock: 5 })]));
+        await local.ai.answer(messageRead([read({ stock: 5 })]));
         local.failNext("createMedicine", new TypeError("Network request failed"));
       },
     });
@@ -364,7 +366,7 @@ describe("the chat that adds a medicine", () => {
       locale: "pt-BR",
       before: async (local) => {
         record(local, sent);
-        local.ai.answer(messageRead([read({ stock: 5 })]));
+        await local.ai.answer(messageRead([read({ stock: 5 })]));
       },
     });
     await button(pt("aiAdd.speak")).click();
@@ -390,7 +392,7 @@ describe("the chat that adds a medicine", () => {
       aiChoice: notAllowed,
       before: async (local) => {
         record(local, sent);
-        local.ai.answer(messageRead([]), messageRead([read()]));
+        await local.ai.answer(messageRead([]), messageRead([read()]));
       },
     });
     const notice = page.getByRole("alertdialog", { name: t("aiConsent.title") });
