@@ -8,7 +8,7 @@ const sandboxKey = "development.sandbox";
 
 export async function openSampleData(
   host: string,
-  reach: Reach,
+  reach: Partial<Reach>,
   connect: (reach: Reach) => TastikClient,
 ) {
   const ask = (command: string, ...args: unknown[]) => askSandbox(host, reach.fetch, command, args);

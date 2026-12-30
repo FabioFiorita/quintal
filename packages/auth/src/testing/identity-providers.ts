@@ -88,7 +88,7 @@ export async function testIdentityProviders({ audiences }: TestIdentityProviders
   }
 
   return {
-    authorizationCode(identity: SocialIdentity, provider: SocialProvider = "apple") {
+    authorizationCode: (identity: SocialIdentity, provider: SocialProvider = "apple") => {
       const codes = provider === "apple" ? appleCodes : googleCodes;
       const code = `${provider}-code-${codes.size + 1}-${identity.subject}`;
       codes.set(code, identity);

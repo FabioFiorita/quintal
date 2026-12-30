@@ -61,8 +61,13 @@ function faults() {
   };
 }
 
-export async function askSandbox(host: string, reach: typeof fetch, name: string, args: unknown[]) {
-  const response = await reach(`${host}${sandboxPath}`, {
+export async function askSandbox(
+  host: string,
+  send: typeof fetch = fetch,
+  name: string,
+  args: unknown[],
+) {
+  const response = await send(`${host}${sandboxPath}`, {
     method: "POST",
     body: JSON.stringify({ command: name, args: args.filter((arg) => arg !== undefined) }),
   });
@@ -73,11 +78,11 @@ export async function askSandbox(host: string, reach: typeof fetch, name: string
 
 export function connectSandbox<Client extends AccountClient, Product>({
   host,
-  fetch: reach,
+  fetch: reach = fetch,
   session,
   sandbox,
   connect,
-}: Reach & { readonly host: string; readonly connect: (reach: Reach) => Client }) {
+}: Partial<Reach> & { readonly host: string; readonly connect: (reach: Reach) => Client }) {
   const command = (name: string, ...args: unknown[]) => askSandbox(host, reach, name, args);
   const ask = command as Ask<SandboxCommands>;
   const controls = faults();

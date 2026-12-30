@@ -89,7 +89,7 @@ function tastikControls<Sandbox extends Connected>({ client, ask, ...controls }:
 }
 
 export function connectTastikSandbox(
-  options: Reach & {
+  options: Partial<Reach> & {
     readonly host: string;
     readonly connect: (reach: Reach) => TastikClient;
   },

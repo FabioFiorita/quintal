@@ -28,12 +28,9 @@ export async function startClient(): Promise<{
   const server = import.meta.env.VITE_TASTIK_API ?? window.location.origin;
   const versionGate = desktop && appVersionGate(appVersion.version, { open: accountRecoveryPaths });
   const shell = desktop && { checkout: new URL("/app/subscribe", server).href, versionGate };
-  const connect = (reach: { fetch?: typeof fetch; session?: SessionStore }) =>
-    createTastikClient(server, { newId: () => crypto.randomUUID(), ...reach });
-  const reach = {
-    fetch: versionGate?.fetch ?? ((input, init) => fetch(input, init)),
-    session: desktop?.session,
-  } satisfies Parameters<typeof connect>[0];
+  const reach = { fetch: versionGate?.fetch, session: desktop?.session };
+  const connect = (reached: Partial<typeof reach>) =>
+    createTastikClient(server, { newId: () => crypto.randomUUID(), ...reached });
   if (import.meta.env.DEV || import.meta.env.VITE_TASTIK_SAMPLES) {
     const { openSampleData } = await import("./development.ts");
     const client = await openSampleData(server, reach, connect);
