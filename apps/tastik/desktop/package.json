@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@quintal/auth": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@tastik/contracts": "workspace:*",
     "@tastik/server": "workspace:*",
     "@tastik/web": "workspace:*",

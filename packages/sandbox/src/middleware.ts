@@ -62,7 +62,9 @@ export function sandboxMiddleware<About>(load: () => Promise<Served<About>>) {
   return (incoming: IncomingMessage, outgoing: ServerResponse, next: Next) => {
     const { url = "/", headers } = incoming;
     const served =
-      url === sandboxPath || url.startsWith("/api/") || headers[sandboxHeader] !== undefined;
+      url.startsWith(sandboxPath) ||
+      url.startsWith("/api/") ||
+      headers[sandboxHeader] !== undefined;
     if (!served) return next();
     host ??= load().then(({ openSandbox, openSamples }) => sandboxHost(openSandbox, openSamples));
     const { server } = incoming.socket as { server?: Server };

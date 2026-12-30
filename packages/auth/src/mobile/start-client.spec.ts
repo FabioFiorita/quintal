@@ -23,7 +23,7 @@ test("connects to the product's server as this phone, and keeps data for later",
     address: "https://example.test",
     integrations: "integrations",
     phone: {
-      fetch: started.versionGate?.fetch,
+      fetch: started.versionGate.fetch,
       session: example.session,
       appOrigin: "example://",
       userAgent: expect.stringContaining("Example"),
@@ -31,7 +31,7 @@ test("connects to the product's server as this phone, and keeps data for later",
       language: "en",
     },
   });
-  expect(started).toMatchObject({ server: "https://example.test", keepsData: true });
+  expect(started).toMatchObject({ server: "https://example.test" });
 });
 
 test("an app too old for the server can still sign out, delete the account and use the product's own paths", async () => {
@@ -41,9 +41,9 @@ test("an app too old for the server can still sign out, delete the account and u
     return Response.json({ error: "app_update_required" }, { status: 426 });
   });
   const { versionGate } = start();
-  const ask = (path: string) => versionGate!.fetch(`https://example.test${path}`);
+  const ask = (path: string) => versionGate.fetch(`https://example.test${path}`);
   void ask("/api/notes");
-  await versionGate!.whenRequired;
+  await versionGate.whenRequired;
   void ask("/api/notes");
   const open = ["/api/auth/sign-out", "/api/auth/delete-user", "/api/devices/phone-1"];
   await Promise.all(open.map(ask));

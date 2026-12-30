@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { access, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { buildDesktop, desktopDirectory, refuseInMemoryClient, type ReleaseFeed } from "./build.ts";
+import { buildDesktop, desktopDirectory, refuseSampleData, type ReleaseFeed } from "./build.ts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { type Env, withNotarization } from "../../../../tooling/release/mac-signing.ts";
 import { appContentsProblem } from "./contents.ts";
@@ -126,7 +126,7 @@ async function packageDesktop() {
     releases: releaseFeed(server, values.releases),
   });
   await rm(join(desktopDirectory, "dist/packages", macUpdateFile), { force: true });
-  await refuseInMemoryClient(join(desktopDirectory, "dist/app"));
+  await refuseSampleData(join(desktopDirectory, "dist/app"));
 
   const run = async (signing: { args: string[]; env: Env }) => {
     const { stdout, stderr } = await exec(

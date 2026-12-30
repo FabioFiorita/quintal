@@ -1,4 +1,5 @@
 import babel from "@rolldown/plugin-babel";
+import { serveSandboxes } from "@quintal/sandbox/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
@@ -21,6 +22,7 @@ export default defineConfig({
     tailwindcss(),
     checkProductionBuild(),
     installableApp(),
+    serveSandboxes(import.meta.resolve("@tastik/client/development")),
   ],
   resolve: { tsconfigPaths: true },
   server: { host: "127.0.0.1", port: 5220 },

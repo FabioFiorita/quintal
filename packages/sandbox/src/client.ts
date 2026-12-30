@@ -16,7 +16,7 @@ type Ask<Known> = <Name extends keyof Known & string>(
 
 export interface Reach {
   readonly fetch: typeof fetch;
-  readonly session: SessionStore;
+  readonly session?: SessionStore;
   readonly sandbox?: string;
 }
 
@@ -25,6 +25,9 @@ export function socketInSandbox(address: string, { sandbox }: Reach) {
   if (sandbox !== undefined) url.searchParams.set(sandboxParameter, sandbox);
   return url.toString();
 }
+
+const withoutCookies = (reach: typeof fetch) =>
+  ((input, init) => reach(input, { ...init, credentials: "omit" })) satisfies typeof fetch;
 
 type Fault = (send: () => Promise<Response>) => Promise<Response>;
 
@@ -61,7 +64,6 @@ function faults() {
 export async function askSandbox(host: string, reach: typeof fetch, name: string, args: unknown[]) {
   const response = await reach(`${host}${sandboxPath}`, {
     method: "POST",
-    headers: { "content-type": "application/json" },
     body: JSON.stringify({ command: name, args: args.filter((arg) => arg !== undefined) }),
   });
   const { result, error } = (await response.json()) as { result?: unknown; error?: string };
@@ -102,7 +104,8 @@ export function connectSandbox<Client extends AccountClient, Product>({
     ask: command as Ask<Product>,
     client,
     place: { host, fetch: reach, sandbox, connect },
-    anotherDevice: () => connect({ fetch: reach, session: memorySessionStore(), sandbox }),
+    anotherDevice: () =>
+      connect({ fetch: withoutCookies(reach), session: memorySessionStore(), sandbox }),
     holdNext: (operation: keyof Client) => controls.hold(operation),
     failNext: (operation: keyof Client, error: Error) => controls.fail(operation, error),
     subscribe: async (plan?: Plan) => ask("subscribe", { account: await account(), ...plan }),
@@ -126,7 +129,7 @@ export async function joinSandbox<Client extends AccountClient, Product>(
 ) {
   const token = await askSandbox(place.host, place.fetch, "begin", [beginning]);
   const session = memorySessionStore(token as string | null);
-  return connectSandbox<Client, Product>({ ...place, session });
+  return connectSandbox<Client, Product>({ ...place, fetch: withoutCookies(place.fetch), session });
 }
 
 export interface SandboxOptions<Client> extends Beginning {

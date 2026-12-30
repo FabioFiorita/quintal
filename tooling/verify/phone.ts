@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { setTimeout } from "node:timers/promises";
 import { machineLock, moveLock, releaseLock, tryLock } from "../checks/machine-lock.ts";
-import { sandboxPath } from "@quintal/sandbox/address";
+import { askCommand } from "./ask.ts";
 import { androidTool, buildAndroid, buildDependencies, metroEnvironment } from "./android.ts";
 import { readyApk } from "./development-apk.ts";
 import { findPhone, isReady, screenIn, type Phone } from "./phone-screen.ts";
@@ -307,9 +307,7 @@ export class VerifyPhone extends VerifyCli {
         );
       }),
       ...(sampleServer && {
-        ask: command("ask <command> [value…]", ([asked, ...values], _phone, run) =>
-          askServer(run.url, asked!, values.map(valueOf)),
-        ),
+        ask: askCommand(async (id) => (await this.readRun(id))?.url),
       }),
       snapshot: command("snapshot", (_args, phone) => drive(phone, "snapshot", "-i")),
       tap: command("tap <label>", ([label], phone) =>
@@ -333,26 +331,6 @@ export class VerifyPhone extends VerifyCli {
       }),
     };
   }
-}
-
-/** What someone typed as a value: JSON where it is, and text where it isn't, such as an email. */
-function valueOf(typed: string): unknown {
-  try {
-    return JSON.parse(typed);
-  } catch {
-    return typed;
-  }
-}
-
-async function askServer(url: string, command: string, args: unknown[]) {
-  const response = await fetch(`${url}${sandboxPath}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ command, args }),
-  });
-  const { result, error } = (await response.json()) as { result?: unknown; error?: string };
-  if (error !== undefined) throw new Error(error);
-  return result ?? "done";
 }
 
 interface PhoneOptions {

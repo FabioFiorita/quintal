@@ -36,9 +36,11 @@ export interface HostCommands<About = unknown> {
 
 const sandboxesKept = 64;
 
-const answerWith = (result: unknown) => Response.json({ result: result ?? null });
+const headers = { "access-control-allow-origin": "*" };
 
-const problem = (status: number, error: string) => Response.json({ error }, { status });
+const answerWith = (result: unknown) => Response.json({ result: result ?? null }, { headers });
+
+const problem = (status: number, error: string) => Response.json({ error }, { status, headers });
 
 export function sandboxHost<About>(open: OpenSandbox, openSamples?: OpenSamples<About>) {
   const sandboxes = new Map<string, { sandbox: Sandbox; clock: { now: string | null } }>();

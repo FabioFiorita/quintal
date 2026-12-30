@@ -32,14 +32,12 @@ export interface PhoneServer<Client, Integrations = unknown> {
   readonly development?:
     | ((language: Locale, session: SessionStore) => DevelopmentServer<Client>)
     | undefined;
-  readonly developmentClient?: (() => Client) | undefined;
 }
 
 export interface StartedPhoneClient<Client> {
   readonly client: Client;
-  readonly server: string | null;
-  readonly keepsData: boolean;
-  readonly versionGate?: AppVersionGate;
+  readonly server: string;
+  readonly versionGate: AppVersionGate;
 }
 
 export function startPhoneClient<Client, Integrations>(
@@ -49,9 +47,6 @@ export function startPhoneClient<Client, Integrations>(
   integrations: Integrations,
 ): StartedPhoneClient<Client> {
   const given = server.address?.trim();
-  if (!given && server.developmentClient) {
-    return { client: server.developmentClient(), server: null, keepsData: false };
-  }
   const development = given ? undefined : server.development?.(language, server.session);
   const address = given || development?.address;
   if (!address) {
@@ -74,7 +69,6 @@ export function startPhoneClient<Client, Integrations>(
   return {
     client: development ? development.client(connect) : connect(reach),
     server: address,
-    keepsData: true,
     versionGate,
   };
 }

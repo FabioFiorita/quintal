@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
-import { refuseInMemoryClient } from "../scripts/build.ts";
+import { askSandbox } from "@quintal/sandbox/client";
+import { refuseSampleData } from "../scripts/build.ts";
 import { launchDesktop, handOverLink, newProfile } from "./launch.ts";
 
 let desktop: ElectronApplication;
@@ -10,6 +11,7 @@ let page: Page;
 let profile: string;
 
 beforeEach(async () => {
+  await askSandbox(inject("sampleServer"), fetch, "startOver", []);
   profile = await newProfile();
   desktop = await launchDesktop(inject("desktopApp"), inject("electronSandboxMode"), {
     profile,
@@ -195,6 +197,6 @@ test("drags the Mac window by its top bars and leaves every control on them clic
   expect(await regions()).toEqual({ strips: ["div", "header"], dragging: [], cutOut: [] });
 });
 
-test("packaging refuses a renderer that keeps lists in memory", async () => {
-  await expect(refuseInMemoryClient(inject("desktopApp"))).rejects.toThrow("keeps lists in memory");
+test("packaging refuses a renderer that starts with sample data", async () => {
+  await expect(refuseSampleData(inject("desktopApp"))).rejects.toThrow("starts with sample data");
 });

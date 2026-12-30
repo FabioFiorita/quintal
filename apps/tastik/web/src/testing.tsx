@@ -1,15 +1,15 @@
 import type { BrowserSignIn } from "@quintal/auth/web";
 import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoices, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
-import { socialProviders } from "@quintal/auth/contracts";
 import { memoryStorage } from "@quintal/api/client/local";
 import type { SavedJourney } from "@quintal/onboarding/contracts";
 import { createTastikQueryClient, firstRunOnDevice, type FirstRunOnDevice } from "@tastik/client";
 import type { CreateStarterList } from "@tastik/contracts";
 import {
+  anotherPerson,
   openTastikSandbox,
+  type TastikPerson,
   type TastikSandbox,
-  type TastikSandboxOptions,
 } from "@tastik/client/sandbox";
 import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
@@ -74,13 +74,16 @@ export function useTestApp(width: number) {
       speech = {},
       onboardingLeftAt,
       starterListLeft,
-      desktop = false,
       signInInBrowser,
       versionGate,
       appUpdates,
       aiChoice = { enabled: true, consented: true },
+      world,
+      now,
       ...options
-    }: Omit<TastikSandboxOptions, "signedIn" | "host" | "newId"> & {
+    }: Omit<TastikPerson, "signedIn"> & {
+      world?: TastikSandbox;
+      now?: () => string;
       locale?: Locale;
       signedOut?: boolean;
       checkout?: string;
@@ -88,7 +91,6 @@ export function useTestApp(width: number) {
       before?: (client: TastikSandbox) => unknown;
       onboardingLeftAt?: SavedJourney;
       starterListLeft?: CreateStarterList;
-      desktop?: boolean;
       signInInBrowser?: BrowserSignIn;
       versionGate?: AppVersionGate;
       appUpdates?: DesktopAppUpdates;
@@ -99,13 +101,15 @@ export function useTestApp(width: number) {
     if (starterListLeft) await state.firstRun.starterList.save(starterListLeft);
     state.root.unmount();
     state.root = createRoot(state.container);
-    state.client = await openTastikSandbox({
+    const person = {
       userAgent:
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       ...options,
       signedIn: !signedOut,
-      ...thisPage,
-    });
+    };
+    state.client = world
+      ? await anotherPerson(world, person)
+      : await openTastikSandbox({ ...thisPage, ...person, now });
     await before?.(state.client);
     state.purchases = createLocalPurchases({ locale, onBought: state.client.subscribe });
     state.opened = [];
@@ -146,7 +150,6 @@ export function useTestApp(width: number) {
         queryClient,
         ...state.firstRun,
         leave: (address) => state.left.push(address),
-        signInProviders: desktop && !signInInBrowser ? [] : socialProviders,
         signInInBrowser,
         appUpdates: appUpdates && appUpdateStore(appUpdates),
       },

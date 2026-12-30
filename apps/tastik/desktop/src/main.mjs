@@ -12,8 +12,6 @@ import { titleBarArgument, titleBarFor } from "./title-bar.mjs";
 import { startUpdateChecks } from "./update-scheduler.mjs";
 import { appUpdates, updateFileFor, versionArgument } from "./updates.mjs";
 
-const signInArgument = "--tastik-sign-in-in-browser";
-
 const scheme = "tastik";
 const appUrl = `${scheme}://app/`;
 const csp = contentPolicy(server);
@@ -123,14 +121,12 @@ void app
       encryptor: safeStorage,
       platform: process.platform,
     });
-    if (server) {
-      signIn = desktopSignIn({
-        server,
-        openInBrowser,
-        send: (input, init) => net.fetch(input, init),
-        keep: (token) => stored.set(token),
-      });
-    }
+    signIn = desktopSignIn({
+      server,
+      openInBrowser,
+      send: (input, init) => net.fetch(input, init),
+      keep: (token) => stored.set(token),
+    });
     /** @param {Electron.IpcMainInvokeEvent} event */
     const fromApp = (event) => {
       const url = URL.parse(event.senderFrame?.url ?? "");
@@ -194,7 +190,6 @@ void app
         preload: join(import.meta.dirname, "preload.cjs"),
         additionalArguments: [
           `${titleBarArgument}${titleBar.titleBar}`,
-          ...(signIn ? [signInArgument] : []),
           `${versionArgument}${app.getVersion()}`,
         ],
       },

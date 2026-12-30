@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { parseArgs, promisify } from "node:util";
+import { promisify } from "node:util";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { build } from "vite";
 
@@ -18,10 +18,9 @@ export const servers = {
   production: "https://tastik.fabiofiorita.com",
 } as const;
 
-export type DesktopServer = keyof typeof servers | "local" | `http://127.0.0.1:${number}`;
+export type DesktopServer = keyof typeof servers | `http://127.0.0.1:${number}`;
 
 function serverOrigin(server: DesktopServer) {
-  if (server === "local") return null;
   if (server === "development" || server === "production") return servers[server];
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
     throw new Error(
@@ -78,7 +77,8 @@ export async function buildDesktop(
         NODE_ENV: "production",
         TASTIK_WEB_BASE: "/",
         VITE_TASTIK_INTEGRATIONS: integrations,
-        VITE_TASTIK_API: origin ?? "local",
+        VITE_TASTIK_API: origin,
+        VITE_TASTIK_SAMPLES: integrations === "local" ? "yes" : "",
       },
     },
   );
@@ -103,25 +103,21 @@ export async function buildDesktop(
   );
 }
 
-const inMemoryClientHook = "__tastikLastEmail";
+const sampleDataMark = "development.sandbox";
 
-export async function refuseInMemoryClient(directory: string) {
+export async function refuseSampleData(directory: string) {
   const assets = join(directory, "renderer", "assets");
   for (const file of await readdir(assets)) {
     if (!file.endsWith(".js")) continue;
-    if ((await readFile(join(assets, file), "utf8")).includes(inMemoryClientHook)) {
+    if ((await readFile(join(assets, file), "utf8")).includes(sampleDataMark)) {
       throw new Error(
-        `The desktop renderer in ${directory} keeps lists in memory. Release builds sign in and keep lists on the server; package only a build made without --development.`,
+        `The desktop renderer in ${directory} starts with sample data. Package only a build that talks to the development or production server.`,
       );
     }
   }
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { development: { type: "boolean" } } });
-  await buildDesktop(
-    join(desktopDirectory, "dist/app"),
-    values.development ? "local" : "development",
-  );
+  await buildDesktop(join(desktopDirectory, "dist/app"), "development");
   console.log("Built Tastik desktop in dist/app.");
 }

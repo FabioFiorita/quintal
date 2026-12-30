@@ -1668,6 +1668,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/sandbox':
+        specifier: workspace:*
+        version: link:../../../packages/sandbox
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts

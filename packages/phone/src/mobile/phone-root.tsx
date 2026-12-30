@@ -38,7 +38,7 @@ interface Started<Client> {
     "reporting" | "errorDetail" | "startingPoints"
   >;
   readonly ready: Promise<unknown>;
-  readonly versionGate: AppVersionGate | undefined;
+  readonly versionGate: AppVersionGate;
 }
 
 export function phoneRoot<Client, Translate>(

@@ -1,7 +1,6 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 const titleBarArgument = "--tastik-title-bar=";
-const signInArgument = "--tastik-sign-in-in-browser";
 const versionArgument = "--tastik-version=";
 
 /** @param {string} prefix */
@@ -16,13 +15,11 @@ contextBridge.exposeInMainWorld("tastikDesktop", {
     /** @param {string | null} token */
     set: (token) => ipcRenderer.invoke("session:set", token),
   },
-  signIn: process.argv.includes(signInArgument)
-    ? {
-        /** @param {string} provider */
-        start: (provider) => ipcRenderer.invoke("sign-in:start", provider),
-        cancel: () => ipcRenderer.invoke("sign-in:cancel"),
-      }
-    : undefined,
+  signIn: {
+    /** @param {string} provider */
+    start: (provider) => ipcRenderer.invoke("sign-in:start", provider),
+    cancel: () => ipcRenderer.invoke("sign-in:cancel"),
+  },
   updates: {
     running: argument(versionArgument) ?? "",
     read: () => ipcRenderer.invoke("updates:read"),

@@ -12,7 +12,7 @@ describe("the sidebar's restart-to-update button", () => {
 
   test("appears once the update is downloaded, restarts on a click, then spins", async () => {
     const updates = desktopUpdates({ status: "downloading", version: "5.0.1" });
-    await open("/", { lists, desktop: true, appUpdates: updates.bridge });
+    await open("/", { lists, appUpdates: updates.bridge });
     await expect.element(account()).toBeVisible();
     expect(restart().query()).toBeNull();
     updates.send({ status: "ready", version: "5.0.1" });
@@ -30,7 +30,7 @@ describe("the sidebar's restart-to-update button", () => {
 
   test("checks for an update when the workspace opens", async () => {
     const updates = desktopUpdates({ status: "idle" });
-    await open("/", { lists, desktop: true, appUpdates: updates.bridge });
+    await open("/", { lists, appUpdates: updates.bridge });
     await expect.poll(() => updates.calls.checks).toBe(1);
   });
 });

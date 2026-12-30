@@ -1,6 +1,7 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { askCommand } from "./ask.ts";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
 import {
   featuresCommand,
@@ -30,6 +31,11 @@ export interface DesktopApp {
   build(directory: string, server?: `http://127.0.0.1:${number}`): Promise<void>;
   /** A script that takes --port, serves the product's test server there, and runs the command after `--`. */
   readonly server?: URL;
+  /**
+   * The module with the product's real server and its sample data. Development builds always talk to it,
+   * and `ask` commands it.
+   */
+  readonly samples?: string;
   sandboxMode(app: string): Promise<{ mode: "sandboxed" | "unsandboxed" }>;
   /** Launches the app a second time with a link, the way the operating system hands one over. */
   handOverLink(app: string, options: { profile: string; link: string }): Promise<void>;
@@ -118,7 +124,8 @@ export class VerifyDesktop extends VerifyCli {
       };
     }
     const app = join(run.directory, "app");
-    const serverPort = this.#build === "server" ? await freePort() : undefined;
+    const { samples, server: script } = this.#app;
+    const serverPort = this.#build === "server" || samples ? await freePort() : undefined;
     const server =
       serverPort === undefined ? undefined : (`http://127.0.0.1:${serverPort}` as const);
     await heavyStep("the desktop build", { memoryMiB: desktopBuildMemoryMiB }, () =>
@@ -131,17 +138,13 @@ export class VerifyDesktop extends VerifyCli {
     );
     const electron = electronIn(this.#app.directory);
     const electronArgs = [...debugging, ...(mode === "unsandboxed" ? ["--no-sandbox"] : []), app];
-    if (this.#app.server && serverPort !== undefined) {
+    if (serverPort !== undefined) {
+      const serves = samples
+        ? [fileURLToPath(new URL("./run-samples.ts", import.meta.url)), "--module", samples]
+        : [fileURLToPath(script!)];
       return {
         file: process.execPath,
-        args: [
-          fileURLToPath(this.#app.server),
-          "--port",
-          String(serverPort),
-          "--",
-          electron,
-          ...electronArgs,
-        ],
+        args: [...serves, "--port", String(serverPort), "--", electron, ...electronArgs],
         cwd: run.directory,
       };
     }
@@ -227,6 +230,12 @@ export class VerifyDesktop extends VerifyCli {
         "eval",
         `performance.getEntriesByType("resource").filter((entry) => entry.name.includes("posthog")).map((entry) => ({ url: entry.name.split("?")[0], status: entry.responseStatus }))`,
       ]),
+      ...(this.#app.samples && {
+        ask: askCommand(async (id) => {
+          const run = await readRun(id);
+          return run && ((await this.runDetails(run.directory))["server"] as string | undefined);
+        }),
+      }),
       ...this.#app.commands(browser, readRun),
     };
   }

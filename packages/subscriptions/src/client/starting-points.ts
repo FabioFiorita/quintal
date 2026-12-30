@@ -5,7 +5,7 @@ import type { LocalPlan } from "./local.ts";
 interface Setup {
   readonly client: Pick<AccountClient, "signUp" | "setUpTwoFactor" | "confirmTwoFactor"> & {
     subscribe(plan?: LocalPlan): unknown;
-    authenticatorCode?(): Promise<string>;
+    authenticatorCode(): Promise<string>;
   };
   readonly signOut: () => Promise<void>;
 }
@@ -39,7 +39,7 @@ export const accountStartingPoints = {
     async open({ client, signOut }) {
       await client.setUpTwoFactor({ password });
       await client.confirmTwoFactor({
-        code: (await client.authenticatorCode?.()) ?? "123456",
+        code: await client.authenticatorCode(),
       });
       await signOut();
       return "/sign-in";

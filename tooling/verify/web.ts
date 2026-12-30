@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { askCommand } from "./ask.ts";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
@@ -20,6 +21,8 @@ export interface WebApp {
     readonly script: URL;
     readonly env: NodeJS.ProcessEnv;
   };
+  /** True when Vite also runs the product's real server with sample data, which `ask` commands. */
+  readonly sampleServer?: true;
   /** Commands only this app needs, such as reading its local integrations. */
   commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
 }
@@ -122,6 +125,9 @@ export class VerifyWeb extends VerifyCli {
       offline: browser.commandFor(readRun)("offline <on|off>", 1, ([state]) => {
         if (state !== "on" && state !== "off") throw new Error("Use offline on or offline off.");
         return ["set", "offline", state];
+      }),
+      ...(this.#app.sampleServer && {
+        ask: askCommand(async (id) => (await readRun(id))?.url),
       }),
       ...this.#app.commands(browser, readRun),
     };

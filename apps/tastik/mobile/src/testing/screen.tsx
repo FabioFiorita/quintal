@@ -28,9 +28,10 @@ import {
   useSession,
 } from "@tastik/client";
 import {
+  anotherPerson,
   openTastikSandbox,
+  type TastikPerson,
   type TastikSandbox,
-  type TastikSandboxOptions,
 } from "@tastik/client/sandbox";
 import type { CreateStarterList } from "@tastik/contracts";
 import { pricing, type Locale } from "@tastik/i18n";
@@ -73,8 +74,12 @@ export function useTestScreen() {
       oldApp = noOldApp,
       onboardingLeftAt,
       starterListLeft,
-      ...options
-    }: Omit<TastikSandboxOptions, "signedIn" | "host" | "newId"> & {
+      world,
+      now,
+      ...person
+    }: Omit<TastikPerson, "signedIn"> & {
+      world?: TastikSandbox;
+      now?: () => string;
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
       starterListLeft?: CreateStarterList;
@@ -86,7 +91,9 @@ export function useTestScreen() {
       before?: (client: TastikSandbox) => Promise<unknown>;
     } = {},
   ) {
-    const client = await openTastikSandbox({ ...options, ...thisPage });
+    const client = world
+      ? await anotherPerson(world, person)
+      : await openTastikSandbox({ ...thisPage, ...person, now });
     await before?.(client);
     if (signedOut) await client.signOut();
     const analytics = screenAnalytics(createLocalAnalytics(eventSchemas), unpromptedImportEvents);

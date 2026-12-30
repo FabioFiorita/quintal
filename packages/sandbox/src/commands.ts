@@ -7,10 +7,10 @@ import { authenticatorCode } from "@quintal/auth/testing";
 import { freshSubscription, subscriptionStore } from "@quintal/subscriptions/server";
 import type { JobServices } from "@quintal/server";
 import type { testServer } from "@quintal/server/testing";
+import { sandboxPassword } from "./address.pure.ts";
 import type { Sandbox } from "./host.ts";
+import { atProviderPages, providerPage } from "./provider-pages.ts";
 import { sandboxIdentities } from "./identities.ts";
-
-const sandboxPassword = "a-local-password";
 
 export interface Plan {
   readonly account?: string;
@@ -138,7 +138,9 @@ export function sandboxOf<Own extends Sandbox["commands"]>(
     async fetch(request: Request) {
       if (milliseconds > 0) await setTimeout(milliseconds);
       if (broken) return new Response("Internal Server Error", { status: 500 });
-      const response = await server.fetch(request);
+      const response =
+        (await providerPage(request)) ??
+        (await atProviderPages(request, await server.fetch(request)));
       if (response.ok && new URL(request.url).pathname === "/api/auth/two-factor/enable") {
         const { totpURI } = (await response.clone().json()) as { totpURI?: string };
         authenticatorLink = totpURI;
