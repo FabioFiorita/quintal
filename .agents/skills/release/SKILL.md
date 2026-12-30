@@ -21,8 +21,12 @@ Run vendor CLIs through the `secret` skill for the product's account.
 
 ## Versions and commits
 
-- Keep `apps/<product>/contracts/src/app-version.json` unchanged until the owner chooses a new public
-  version. EAS increments build numbers remotely.
+- A phone version keeps its number until it is on the App Store, however many builds it needs, a
+  rejection included. EAS increments build numbers remotely. Apple takes no new build of a version
+  that is out, so a store build asks App Store Connect first and refuses to start.
+- `secret appstore -- node tooling/release/store-version.ts --app <product>` raises the last number in
+  `apps/<product>/contracts/src/app-version.json` when it has to, with no question to the owner. Merge
+  it before the build. A bigger step, such as 5.1, is the owner's choice.
 - Before dispatch, check that the tip of `main` contains only the agreed changes for the product.
   Identify a deployment by its commit, since the version often doesn't change.
 - `<product>-v<version>` tags are for public releases. Never move a tag or replace a published binary; a

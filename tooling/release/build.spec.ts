@@ -91,3 +91,20 @@ test("starts no build that would stop being an update of the live app", () => {
   ).toThrow("targets iOS 26.0");
   expect(calls).toEqual([]);
 });
+
+test("starts no store build of a version that is already on the App Store", () => {
+  const { calls, run } = recorder();
+  const options = parseBuildArgs(["--app", "tastik", "--profile", "production", "--local"]);
+  expect(() =>
+    startBuild(options, {
+      mobile,
+      eas: { build: { production: { channel: "production" } } },
+      shell: {},
+      entitlementMismatches: () => [],
+      updateProblems: () => [],
+      storeProblems: () => ["tastik 5.0.0 is on the App Store."],
+      run,
+    }),
+  ).toThrow("is on the App Store");
+  expect(calls).toEqual([]);
+});

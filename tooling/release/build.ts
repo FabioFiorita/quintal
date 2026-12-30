@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import { iosEntitlementMismatches, withDecision } from "../checks/ios-entitlements.ts";
 import { iosReleaseBuild, iosUpdateProblems } from "../checks/ios-update.ts";
 import { phoneApps, readEasJson, type EasJson, type PhoneApp } from "./eas-profile.ts";
+import { products } from "./products.ts";
+import { storeVersionProblems } from "./store-version.ts";
 
 /**
  * The one way to start an iOS build; credentials.ts does the same for iOS credentials. eas-cli
@@ -55,6 +57,12 @@ export const runCommand: Run = (command, args, { cwd, env }) => ({
   status: spawnSync(command, args, { cwd, env, stdio: "inherit" }).status,
 });
 
+/** Only a store build carries a version Apple can refuse, and Porcelain has none in a store. */
+function versionProblems({ app, profile }: BuildOptions) {
+  const product = products.find((name) => name === app);
+  return product && profile === "production" ? storeVersionProblems(product) : [];
+}
+
 export function startBuild(
   options: BuildOptions,
   {
@@ -64,6 +72,7 @@ export function startBuild(
     entitlementMismatches = () => iosEntitlementMismatches(options.app, mobile, options.profile),
     updateProblems = () =>
       iosUpdateProblems(options.app, iosReleaseBuild(options.app, mobile, options.profile)),
+    storeProblems = () => versionProblems(options),
     run = runCommand,
   }: {
     mobile: URL;
@@ -71,6 +80,7 @@ export function startBuild(
     shell: Readonly<Record<string, string | undefined>>;
     entitlementMismatches?: () => string[];
     updateProblems?: () => string[];
+    storeProblems?: () => string[];
     run?: Run;
   },
 ): number {
@@ -78,7 +88,11 @@ export function startBuild(
     throw new Error(
       `apps/${options.app}/mobile/eas.json has no ${options.profile} build profile. ${usage}`,
     );
-  const problems = [...withDecision(entitlementMismatches()), ...updateProblems()];
+  const problems = [
+    ...withDecision(entitlementMismatches()),
+    ...updateProblems(),
+    ...storeProblems(),
+  ];
   if (problems.length) throw new Error(problems.join("\n"));
   return (
     run("eas", ["build", "--platform", "ios", "--profile", options.profile, ...options.easArgs], {
