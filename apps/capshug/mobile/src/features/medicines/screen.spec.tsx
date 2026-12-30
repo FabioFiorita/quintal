@@ -95,9 +95,9 @@ describe("Capshug's Medicines screen", () => {
     await card("Clonazepam").click();
     await page.getByRole("menu").getByRole("button", { name: "Archive" }).click();
     await expect.element(page.getByText("No medicines yet")).toBeVisible();
-    expect(await client.listMedicines()).toMatchObject([
-      { name: "Clonazepam", status: "archived" },
-    ]);
+    await expect
+      .poll(() => client.listMedicines())
+      .toMatchObject([{ name: "Clonazepam", status: "archived" }]);
   });
 
   test("MED-1: with a box put away, the pack counts both boxes and says there's one more", async () => {

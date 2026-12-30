@@ -402,7 +402,8 @@ describe("Capshug's first run on the phone", () => {
       .getByRole("alertdialog")
       .getByRole("button", { name: "Sign out", exact: true })
       .click();
-    await expect.poll(() => client.session()).toBeNull();
+    await expect.element(button("Get started")).toBeVisible();
+    expect(await client.session()).toBeNull();
     expect(await onboarding.saved()).toBeNull();
     expect(await firstMedicine.saved()).toBeNull();
     await button("Get started").click();
