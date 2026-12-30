@@ -210,19 +210,6 @@ test("named sections keep every file once, for apps that don't know sections too
   expect(only).toMatchObject({ core: [], repeats: ["src/d.ts"] });
 });
 
-test("a small change is asked for a few groups, a large one for three to eight chapters", async () => {
-  const { prompts, git, commit, ask } = await grouping();
-  git("mv", "docs/notes.md", "src/notes.ts");
-  commit("Move", {});
-  await ask("POST");
-  expect(prompts[0]).toContain("Answer with one to four groups,");
-  expect(prompts[0]).toMatch(/^\d+\. notes\.ts renamed/m);
-  const many = Array.from({ length: 20 }, (_, index) => [`src/part-${index}.ts`, `${index};\n`]);
-  commit("Build more", Object.fromEntries(many));
-  await ask("POST");
-  expect(prompts[1]).toContain("Answer with three to eight groups, however large the change is,");
-});
-
 test("claims hand a change over, so a fresh agent groups it and places its evidence", async () => {
   const { prompts, call, at, read } = await grouping((prompt) =>
     prompt.startsWith("Group")

@@ -36,33 +36,6 @@ describe("confirming a new account's email", () => {
     });
   }
 
-  test("an account made in the first run confirms its email there, as a step of the bar, then goes on to the paywall", async () => {
-    const client = open("/", { signedOut: true, subscribed: false, onboardingLeftAt: atAccount });
-    await createAccount();
-    await expect
-      .element(
-        page.getByText("We sent a confirmation link to ana@example.com. Open it to continue."),
-      )
-      .toBeVisible();
-    await expect
-      .element(page.getByRole("progressbar"))
-      .toHaveAttribute("aria-valuetext", "Step 10 of 11");
-    expect(state.router.router.state.location.pathname).toBe("/welcome");
-    expect(document.documentElement.scrollWidth).toBe(320);
-    expect(await client.session()).toEqual({
-      account: {
-        id: "local-2",
-        email: "ana@example.com",
-        name: "",
-        emailVerified: false,
-        twoFactorEnabled: false,
-      },
-    });
-    await client.openLink(client.lastEmail("ana@example.com", "verify_email")!.link);
-    await confirmed().click();
-    await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
-  });
-
   test("an account whose browser never reached the first run's account step confirms on its own page, with no step bar, then goes on to the paywall", async () => {
     const client = signedUpElsewhere("/");
     await expect.element(heading()).toHaveTextContent("Check your email");

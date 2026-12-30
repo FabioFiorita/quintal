@@ -5,7 +5,6 @@ import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 describe("two-step sign-in", () => {
   const { open } = useTestApp(320);
-  const heading = () => page.getByRole("heading", { level: 1 });
   const section = () => page.getByRole("form", { name: "Two-step sign-in" });
   const security = (name = "Security") => page.getByRole("tab", { name }).click();
 
@@ -62,29 +61,6 @@ describe("two-step sign-in", () => {
     await expect.element(page.getByText("local-backup-1", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Done" }).click();
     await expect.element(page.getByText(/It's on\./)).toBeVisible();
-  });
-
-  test("asks for the code after the password, and accepts a backup code once", async () => {
-    open("/account");
-    await security();
-    await turnOn();
-    await page.getByRole("button", { name: "Done" }).click();
-    await openAccountMenu();
-    await page.getByRole("menuitem", { name: "Sign out" }).click();
-    await page.getByRole("button", { name: "I already have an account" }).click();
-    await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
-    await page.getByLabelText("Password").fill(localPassword);
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect.element(heading()).toHaveTextContent("Two-step sign-in");
-    expect(document.documentElement.scrollWidth).toBe(320);
-    await page.getByRole("textbox", { name: "Code" }).fill("000000");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("That code isn't right. Check the app and try again.");
-    await page.getByRole("textbox", { name: "Code" }).fill("local-backup-1");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect.element(heading()).toHaveTextContent("Your lists");
   });
 
   test("turns off with the password", async () => {

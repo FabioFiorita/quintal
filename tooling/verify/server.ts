@@ -14,7 +14,7 @@ const script = fileURLToPath(new URL("./run-server.ts", import.meta.url));
 const signedOut = "nobody";
 
 /** Splits what follows a path: headers as name:value, then JSON or @file for the body. */
-export async function requestParts(rest: readonly string[]) {
+async function requestParts(rest: readonly string[]) {
   const headers: Record<string, string> = {};
   let body: string | Buffer<ArrayBuffer> | undefined;
   for (const part of rest) {

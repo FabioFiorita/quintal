@@ -7,13 +7,26 @@ import { macReleases } from "../../integrations/startup.ts";
 import { useLoaded } from "../../ui/hooks/use-loaded.ts";
 import type { MacDownload as Found } from "./release.ts";
 
-export type MacDownloadState =
+type MacDownloadState =
   | { status: "checking" }
   | { status: "found"; download: Found }
   | { status: "none" }
   | { status: "failed" };
 
-export function MacDownloadView({
+export function MacDownload({ locale }: { locale: Locale }) {
+  const { loaded, retry } = useLoaded(macReleases.newest);
+  const state: MacDownloadState =
+    loaded.status === "loading"
+      ? { status: "checking" }
+      : loaded.status === "failed"
+        ? { status: "failed" }
+        : loaded.value
+          ? { status: "found", download: loaded.value }
+          : { status: "none" };
+  return <MacDownloadView locale={locale} state={state} retry={retry} />;
+}
+
+function MacDownloadView({
   locale,
   state,
   retry,
@@ -62,17 +75,4 @@ export function MacDownloadView({
       <p className="mt-3 text-muted-foreground">{t("download.install")}</p>
     </div>
   );
-}
-
-export function MacDownload({ locale }: { locale: Locale }) {
-  const { loaded, retry } = useLoaded(macReleases.newest);
-  const state: MacDownloadState =
-    loaded.status === "loading"
-      ? { status: "checking" }
-      : loaded.status === "failed"
-        ? { status: "failed" }
-        : loaded.value
-          ? { status: "found", download: loaded.value }
-          : { status: "none" };
-  return <MacDownloadView locale={locale} state={state} retry={retry} />;
 }

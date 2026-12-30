@@ -8,11 +8,7 @@ export interface FormSizes {
   readonly viewport: number;
 }
 
-export function revealOffset(
-  problemTop: number,
-  { content, viewport }: FormSizes,
-  keyboardHeight = 0,
-) {
+function revealOffset(problemTop: number, { content, viewport }: FormSizes, keyboardHeight = 0) {
   const end = content - viewport + keyboardHeight;
   if (end <= 0) return undefined;
   return Math.min(Math.max(problemTop - roomAboveProblem, 0), end);
