@@ -745,7 +745,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Does: Pick a list, or leave it on the one changed last. The widget shows its rows by size, in the person's order. Tick, step ± and advance a Kanban card from the widget (To do to Doing, Doing to Done; a Done card has none); "+" opens quick add. On the Lock Screen it shows how far along the list is. Signed out, with no lists, with the list gone or read-only, one sentence says so and nothing can be changed. A change made offline shows at once and is sent before the widget next reads the lists.
 - Surfaces: ios, server
 - Check: server: `widgetSnapshot` in the client's widget suite: order, hidden items, the total, the limits, shared lists and a lapsed plan.
-  - phone: `app.config.spec.ts` ties the widget to the app's App Group, session, colours and routes; `add-item.spec.tsx`: the link behind "+" focuses quick add. CI compiles the widget (`.github/workflows/widget.yml`).
+  - phone: `app.config.spec.ts` ties the widget to the app's App Group, session, colours and routes; `add-item.spec.tsx`: the link behind "+" focuses quick add. The app's build on the Mac compiles the widget.
   - iOS simulator: add the widget for a seeded list → it shows the rows; tick one → the server has it ticked. Tick one with no connection → it stays ticked; back online, reload → the server has it. Sign out → "Open Tastik to sign in".
 
 ### SIRI-1 Add an item by voice (site promises this)

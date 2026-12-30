@@ -1,7 +1,6 @@
 // Only in the app. iOS runs an action that the widget also has inside the widget while the app is
-// closed, and there it finds no App Shortcuts and refuses. CI compiles only the widget, so it sets
-// CHECK_APP_SWIFT to check this file too.
-#if canImport(ExpoModulesCore) || CHECK_APP_SWIFT
+// closed, and there it finds no App Shortcuts and refuses.
+#if canImport(ExpoModulesCore)
 import AppIntents
 import Foundation
 import QuintalAppleKit
