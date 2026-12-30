@@ -4,6 +4,7 @@ import {
   Loading,
   MainAction,
   Rows,
+  ScreenMessage,
   SecondaryAction,
   Text,
   WaitingBar,
@@ -60,7 +61,7 @@ export function ImportScreen({
   if (step.kind === "sending") {
     return (
       <ActionScreen>
-        <Message title={t("import.bringing")} body={t("import.bringingBody")} />
+        <ScreenMessage title={t("import.bringing")} body={t("import.bringingBody")} />
         <WaitingBar label={t("import.bringing")} expected={expectedSend} />
         <Counts counts={summary} />
       </ActionScreen>
@@ -72,12 +73,12 @@ export function ImportScreen({
     return (
       <ActionScreen>
         {sent.alreadyImported ? (
-          <Message
+          <ScreenMessage
             title={t("import.receiptTitle")}
             body={t("import.receiptBody", { date: sent.importedOn })}
           />
         ) : (
-          <Message title={t("import.doneTitle")} body={t("import.doneBody")} />
+          <ScreenMessage title={t("import.doneTitle")} body={t("import.doneBody")} />
         )}
         <Counts counts={sent.counts} />
         {sent.alreadyImported ? null : <Notes sent report={report} note={note} older={older} />}
@@ -89,7 +90,7 @@ export function ImportScreen({
   if (step.kind === "failed") {
     return (
       <ActionScreen>
-        <Message title={t("import.failedTitle")} body={t("import.failedBody")} />
+        <ScreenMessage title={t("import.failedTitle")} body={t("import.failedBody")} />
         <MainAction label={t("import.tryAgain")} onPress={bringIn} />
         <SecondaryAction label={t("import.notNow")} onPress={onNotNow} />
       </ActionScreen>
@@ -100,7 +101,7 @@ export function ImportScreen({
     if (!receipt) return <Loading label={t("import.receiptTitle")} />;
     return (
       <ActionScreen>
-        <Message
+        <ScreenMessage
           title={t("import.receiptTitle")}
           body={t("import.receiptBody", { date: receipt.importedOn })}
         />
@@ -115,7 +116,7 @@ export function ImportScreen({
     if (!later) throw new Error("Old data that waits needs the app's words for later.");
     return (
       <ActionScreen>
-        <Message title={later.title} body={later.body} />
+        <ScreenMessage title={later.title} body={later.body} />
         <Counts counts={summary} />
         <MainAction label={t("import.continue")} onPress={onDone} />
       </ActionScreen>
@@ -124,7 +125,7 @@ export function ImportScreen({
 
   return (
     <ActionScreen>
-      <Message title={t("import.offerTitle")} body={t("import.offerBody")} />
+      <ScreenMessage title={t("import.offerTitle")} body={t("import.offerBody")} />
       <Counts counts={summary} />
       <Notes report={report} note={note} older={older} />
       <MainAction label={t("import.bringIn")} onPress={bringIn} />
@@ -178,15 +179,6 @@ function Notes({
       {leftBehind > 0 ? <Text variant="quiet">{leftBehindText()}</Text> : null}
       {note ? <Text variant="quiet">{note}</Text> : null}
       {older ? <Text variant="quiet">{older}</Text> : null}
-    </View>
-  );
-}
-
-function Message({ title, body }: { title: string; body: string }) {
-  return (
-    <View className="gap-2">
-      <Text variant="title">{title}</Text>
-      <Text>{body}</Text>
     </View>
   );
 }

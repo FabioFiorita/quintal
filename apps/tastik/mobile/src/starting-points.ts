@@ -42,6 +42,15 @@ export const startingPoints: StartingPoints<Setup> = {
     look: "Bring them in, or choose Not now and find it again in Settings.",
     open: (setup) => withOldLists(setup, "everyday"),
   },
+  "import-old-pro": {
+    group: "Old app's lists",
+    label: "Bring in the old lists, with an old Pro",
+    look: "After the import or Not now, it asks about Pro. Restore purchases finds it.",
+    async open(setup) {
+      await withOldLists(setup, "everyday");
+      await setup.holdOldPurchase();
+    },
+  },
   "import-untidy": {
     group: "Old app's lists",
     label: "Bring in untidy lists",

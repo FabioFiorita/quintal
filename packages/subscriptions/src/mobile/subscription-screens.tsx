@@ -7,10 +7,12 @@ import {
   useFirstInStack,
 } from "@quintal/ui/mobile";
 import { useRouter } from "expo-router";
+import type { ComponentType } from "react";
 import { Linking } from "react-native";
 import type { subscriptionHooks } from "../client/hooks.ts";
 import { renewalAfterDeleting, subscriptionSummary } from "../client/summary.ts";
 import { useSubscriptionLanguage } from "./language.ts";
+import { ProQuestion } from "./pro-question.tsx";
 import { StorePaywall, type StorePaywallProps } from "./store-paywall.tsx";
 
 interface PlanWords {
@@ -30,6 +32,7 @@ export interface SubscriptionScreensOptions {
   >;
   usePlanWords: () => PlanWords;
   useNeedsNoPaywall?: () => boolean;
+  ProScene: ComponentType;
 }
 
 export function subscriptionScreens({
@@ -37,6 +40,7 @@ export function subscriptionScreens({
   usePaywall,
   usePlanWords,
   useNeedsNoPaywall = () => false,
+  ProScene,
 }: SubscriptionScreensOptions) {
   function useDeleteChoices() {
     const { t } = useSubscriptionLanguage();
@@ -98,10 +102,29 @@ export function subscriptionScreens({
     return <PaywallView />;
   }
 
+  function ProQuestionView({ onDone }: { onDone: () => void }) {
+    const { purchases, analytics } = usePaywall();
+    return (
+      <ProQuestion
+        session={product.useSession().data}
+        check={product.useRefreshSubscription()}
+        purchases={purchases}
+        analytics={analytics}
+        scene={<ProScene />}
+        onDone={onDone}
+      />
+    );
+  }
+
+  function useProQuestion() {
+    return product.useSubscription().data?.active === false ? ProQuestionView : undefined;
+  }
+
   return {
     PaywallScreen: PaywallView,
     SubscribeScreen: SubscribeView,
     SubscriptionSection: SectionView,
+    useProQuestion,
     useDeleteChoices,
   };
 }

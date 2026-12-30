@@ -85,6 +85,7 @@ export { Loading, LoadingWhile } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";
+export { ScreenMessage } from "./screen-message.tsx";
 export {
   BottomBar,
   FloatingHeader,

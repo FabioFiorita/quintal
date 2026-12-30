@@ -45,7 +45,6 @@ const ofEachApp = {
   "welcomeBack.new3Detail": "Everything in one file.",
   "welcomeBack.new3Title": "Export",
   "welcomeBack.noteOrigin": "I wrote the first version for myself.",
-  "welcomeBack.proNote": "Pro still counts.",
   "welcomeBack.whatsNewLead": "An account keeps your notes in sync.",
 };
 const wording = importWording("Example");

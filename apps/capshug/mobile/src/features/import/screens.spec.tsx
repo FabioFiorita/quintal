@@ -51,6 +51,24 @@ describe("bringing the old app's medicines into the account", () => {
     ]);
   });
 
+  test("SUB-6: after the import, reminders are asked for first, then an old Pro buyer restores it", async () => {
+    const { client, notifications, purchases } = await show(<ImportRoute />, {
+      oldApp: oldCapshugPhones.everyday,
+      before: (sandbox) => sandbox.lapse(),
+    });
+    purchases.storeHoldsPurchase();
+    await button("Bring them in").click();
+    await button("Continue").click();
+    await expect.element(button("Restore purchases")).toBeVisible();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    await button("Restore purchases").click();
+    await expect.element(page.getByText("Your Pro is back")).toBeVisible();
+    expect((await client.subscription()).active).toBe(true);
+    await button("Continue").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect(notifications.permissionRequests()).toBe(1);
+  });
+
   test.each([
     { medicines: 500, handedOver: true },
     { medicines: 501, handedOver: false },

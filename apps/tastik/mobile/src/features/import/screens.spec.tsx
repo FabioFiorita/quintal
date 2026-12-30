@@ -55,4 +55,44 @@ describe("bringing Tastik 4's lists into the account", () => {
       "import_completed",
     ]);
   });
+
+  test("PAY-6: someone without a plan is asked about their old Pro after the import, and restores it there", async () => {
+    const { client, analytics, purchases } = await show(<ImportRoute />, {
+      oldApp: oldTastikPhones.everyday,
+      subscribed: false,
+    });
+    await button("Bring them in").click();
+    await button("Continue").click();
+    await expect.element(page.getByText("Did you already have Pro?")).toBeVisible();
+
+    purchases.nextRestore("failed");
+    await button("Restore purchases").click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("Tastik couldn't restore your purchases. Try again.");
+    await button("Restore purchases").click();
+    await expect.element(page.getByText("No Pro on this Apple Account")).toBeVisible();
+    expect(analytics.read()).not.toContainEqual({ event: "purchases_restored", properties: {} });
+
+    purchases.storeHoldsPurchase();
+    await button("Try again").click();
+    await expect.element(page.getByText("Your Pro is back")).toBeVisible();
+    expect((await client.subscription()).active).toBe(true);
+    expect(analytics.read()).toContainEqual({ event: "purchases_restored", properties: {} });
+    expect(routerNavigations()).toEqual([]);
+    await button("Continue").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+  });
+
+  test("PAY-6: Not now asks about the old Pro too, and leaving never touches the store's purchases", async () => {
+    const { client, purchases } = await show(<ImportRoute />, {
+      oldApp: oldTastikPhones.everyday,
+      subscribed: false,
+    });
+    purchases.storeHoldsPurchase();
+    await button("Not now").click();
+    await button("I didn't have Pro").click();
+    await expect.poll(routerNavigations).toEqual(["/"]);
+    expect((await client.subscription()).active).toBe(false);
+  });
 });

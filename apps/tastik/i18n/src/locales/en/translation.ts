@@ -839,8 +839,6 @@ export default {
   "import.rowImported": "Lists brought in",
   "welcomeBack.lead":
     "After you sign in, you can choose whether to add these lists to your account.",
-  "welcomeBack.proNote":
-    "Bought Pro before? It still counts. After you sign in, tap Restore purchases with the Apple Account you used to buy it.",
   "welcomeBack.noteOrigin":
     "I built the first version of Tastik in college to keep my own lists organized. Seeing it help so many people along the way has meant the world to me.",
   "welcomeBack.whatsNewLead": "Your account keeps your lists in sync across devices.",
