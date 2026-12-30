@@ -72,7 +72,7 @@ export function createPostHogAnalytics<Schemas extends EventSchemas>(
 const keptErrorProperties = new Set([
   "$exception_list",
   "$exception_level",
-  "$os",
+  "$os_name",
   "$os_version",
   "$app_version",
   "$app_build",
