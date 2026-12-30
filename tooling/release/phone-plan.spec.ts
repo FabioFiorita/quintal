@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { phoneAction } from "./phone-plan.ts";
 
 const builds = [
-  { tag: "ios/tastik/5.0.1-25", version: "5.0.1", build: 25, fingerprint: "new" },
-  { tag: "ios/tastik/5.0.0-24", version: "5.0.0", build: 24, fingerprint: "store" },
+  { tag: "ios/tastik/5.0.1-25", version: "5.0.1", build: 25, update: 0, fingerprint: "new" },
+  { tag: "ios/tastik/5.0.0-24", version: "5.0.0", build: 24, update: 0, fingerprint: "store" },
 ];
 
 test("updates over the air when a build people have holds the same native code", () => {

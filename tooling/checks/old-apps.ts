@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { supportedBuilds } from "../release/ios-builds.ts";
+import { supportedBuilds, supportedMacReleases } from "../release/app-tags.ts";
 import { products } from "../release/products.ts";
 
 const oldAppsMessage =
-  "People keep an iPhone app for weeks after a newer one is out, and the server answers all of them, so it changes only by adding. Take the first of these that works: make the change optional; keep the old address and add a new version of that one address, as Tastik's chat-v1 does; or, with the owner's yes, raise `minimum` in the product's app-version.json, which stops the older apps until people update.";
+  "People keep an app for weeks after a newer one is out, and the server answers all of them, so it changes only by adding. Take the first of these that works: make the change optional; keep the old address and add a new version of that one address, as Tastik's chat-v1 does; or, with the owner's yes, raise `minimum` in the product's app-version.json, which stops the older apps until people update.";
 
 interface Change {
   readonly id: string;
@@ -44,10 +44,8 @@ if (import.meta.main) {
     const builds = supportedBuilds(product);
     if (!builds.length)
       return [`No tag records an iPhone build of ${product} people can still use.`];
-    return builds.flatMap(({ tag, version }) =>
-      breakingChanges(`${tag}:${file}`, file).map(
-        (change) => `${product} ${version} would break: ${change}`,
-      ),
+    return [...builds.map(({ tag }) => tag), ...supportedMacReleases(product)].flatMap((tag) =>
+      breakingChanges(`${tag}:${file}`, file).map((change) => `${tag} would break: ${change}`),
     );
   });
   if (problems.length) {

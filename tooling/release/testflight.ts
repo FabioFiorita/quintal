@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { parseArgs } from "node:util";
 import { appleAppIdFor } from "./apple-app-ids.ts";
-import { iosBuildTag } from "./ios-builds.ts";
+import { iosTag, recordIosTag } from "./app-tags.ts";
 import { products } from "./products.ts";
 
 /**
@@ -46,14 +46,13 @@ try {
   const expected = appleAppIdFor(product, "production").bundleIdentifier;
   if (built.bundleIdentifier !== expected)
     throw new Error(`${values.ipa} is ${built.bundleIdentifier}, not ${product}'s ${expected}.`);
-  const tag = iosBuildTag(product, built);
+  const tag = iosTag(product, { ...built, update: 0 });
   if (values.rehearse) {
     console.log(`Rehearsal: ${tag} with fingerprint ${built.fingerprint} wasn't sent.`);
   } else {
     const upload = ["--app", expected, "--ipa", values.ipa, "--if-exists", "skip"];
     execFileSync("asc", ["builds", "upload", ...upload], { stdio: "inherit" });
-    run("git", ["tag", "--annotate", tag, "--message", built.fingerprint]);
-    run("git", ["push", "--no-verify", "origin", `refs/tags/${tag}`]);
+    recordIosTag(tag, built.fingerprint);
     console.log(`Sent to TestFlight and recorded as ${tag}.`);
   }
 } catch (error) {

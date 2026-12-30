@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { iosTag, recordIosTag, supportedBuilds, type IosBuild } from "./app-tags.ts";
 import {
   phoneApps,
   previewEnvProblems,
@@ -7,7 +8,6 @@ import {
   type EasJson,
   type PhoneApp,
 } from "./eas-profile.ts";
-import { supportedBuilds, type IosBuild } from "./ios-builds.ts";
 import { products } from "./products.ts";
 
 export interface OtaOptions {
@@ -45,6 +45,10 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   if (!phoneApps.includes(app as PhoneApp))
     throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
   if (!channel) throw new Error(`Name the channel with --channel. ${usage}`);
+  if (skipFingerprintCheck && channel === "production")
+    throw new Error(
+      "A production update is recorded on the build it reaches, so the check stays on.",
+    );
   return {
     app: app as PhoneApp,
     channel,
@@ -166,12 +170,14 @@ export function publishUpdate(
     shell,
     run = runCommand,
     storeBuilds = supportedBuilds,
+    record = recordIosTag,
   }: {
     mobile: URL;
     eas: EasJson;
     shell: Readonly<Record<string, string | undefined>>;
     run?: Run;
     storeBuilds?: typeof supportedBuilds;
+    record?: typeof recordIosTag;
   },
 ): number {
   const { env, problems } = updateEnv(options, eas, shell);
@@ -180,8 +186,12 @@ export function publishUpdate(
     const local = nativeFingerprint(mobile, env, run);
     const product = products.find((name) => name === options.app);
     if (product && options.channel === "production") {
-      const problem = storeFingerprintProblem(product, local, storeBuilds(product));
+      const builds = storeBuilds(product);
+      const problem = storeFingerprintProblem(product, local, builds);
       if (problem) throw new Error(problem);
+      // Before it's published, so the old app check never misses an update people have.
+      for (const build of builds.filter(({ fingerprint }) => fingerprint === local))
+        record(iosTag(product, { ...build, update: build.update + 1 }), local);
     } else {
       const builds = JSON.parse(
         output(

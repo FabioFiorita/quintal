@@ -1,6 +1,6 @@
 import { appendFileSync } from "node:fs";
 import { readEasJson } from "./eas-profile.ts";
-import { supportedBuilds, type IosBuild } from "./ios-builds.ts";
+import { supportedBuilds, type IosBuild } from "./app-tags.ts";
 import { nativeFingerprint } from "./ota.ts";
 import { products } from "./products.ts";
 import { storeVersionProblems } from "./store-version.ts";
