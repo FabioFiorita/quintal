@@ -372,7 +372,9 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: app,
-    unless: { files: "**/{*.spec.{ts,tsx},testing.ts,*-testing.ts}" },
+    unless: {
+      files: "{**/{*.spec.{ts,tsx},testing.ts,*-testing.ts},packages/sandbox/src/*.ts}",
+    },
     mode: "deny",
     modules: /^@quintal\/.+\/testing$/,
     message:

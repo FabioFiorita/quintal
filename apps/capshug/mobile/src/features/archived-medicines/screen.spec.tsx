@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
@@ -7,7 +7,7 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const today = "2026-12-04";
 
-async function add(client: LocalCapshugClient, name: string, strength?: string) {
+async function add(client: CapshugSandbox, name: string, strength?: string) {
   return client.createMedicine({
     id: client.newId(),
     name,
@@ -27,7 +27,7 @@ async function add(client: LocalCapshugClient, name: string, strength?: string) 
   });
 }
 
-async function archive(client: LocalCapshugClient, name: string, strength?: string) {
+async function archive(client: CapshugSandbox, name: string, strength?: string) {
   const made = await add(client, name, strength);
   return client.archiveMedicine(made.id);
 }

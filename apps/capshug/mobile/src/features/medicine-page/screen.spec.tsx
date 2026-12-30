@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { forgetRouterNavigations, routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
@@ -24,7 +24,7 @@ function price(locale: string, cents: number) {
   return new Intl.NumberFormat(locale, { style: "currency", currency: "BRL" }).format(cents / 100);
 }
 
-async function take(client: LocalCapshugClient, taken: Date) {
+async function take(client: CapshugSandbox, taken: Date) {
   const { doses } = await client.history(localDay(taken));
   const dose = doses.find((found) => found.medicineId === losartanaId);
   await client.editDose(dose!.id, {
@@ -35,7 +35,7 @@ async function take(client: LocalCapshugClient, taken: Date) {
 }
 
 function losartana(
-  client: LocalCapshugClient,
+  client: CapshugSandbox,
   medicine: Partial<Omit<CreateMedicine, "id" | "schedules">> = {},
 ) {
   return client.createMedicine({
@@ -60,7 +60,7 @@ function losartana(
   });
 }
 
-async function seeded(client: LocalCapshugClient) {
+async function seeded(client: CapshugSandbox) {
   vi.setSystemTime(on(11, 26, 7));
   await losartana(client);
   for (let day = on(11, 26, 7); day <= on(12, 4, 7); day = new Date(day.getTime() + 86_400_000)) {
@@ -89,7 +89,7 @@ const rowsIn = (name: string) =>
     row.getAttribute("aria-label"),
   );
 
-async function recordOn(client: LocalCapshugClient, date: string, kind: "doses" | "refills") {
+async function recordOn(client: CapshugSandbox, date: string, kind: "doses" | "refills") {
   const history = await client.history(date);
   return history[kind].filter(({ medicineId }) => medicineId === losartanaId).map(({ id }) => id);
 }
@@ -159,7 +159,7 @@ describe("Capshug's medicine page", () => {
       timeZone: () => timeZone,
       before: async (client) => {
         await seeded(client);
-        client.lapse();
+        await client.lapse();
       },
     });
     await expect.element(page.getByText("Keep away from heat")).toBeVisible();
@@ -225,7 +225,7 @@ describe("Capshug's medicine page", () => {
       timeZone: () => timeZone,
       before: async (client) => {
         await seeded(client);
-        client.lapse();
+        await client.lapse();
       },
     });
     forgetRouterNavigations();

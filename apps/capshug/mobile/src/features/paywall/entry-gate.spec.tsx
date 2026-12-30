@@ -3,7 +3,7 @@ import { importOnDevice } from "@quintal/import/client";
 import type { DeviceStorage } from "@quintal/api/client";
 import { memoryStorage } from "@quintal/api/client/local";
 import { forgetRouterNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { useState } from "react";
 import { Text } from "react-native";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -39,7 +39,7 @@ function App() {
   );
 }
 
-function outage(client: LocalCapshugClient, operation: "subscription" | "listMedicines") {
+function outage(client: CapshugSandbox, operation: "subscription" | "listMedicines") {
   const calls = { count: 0 };
   let answerFirst = () => {};
   const firstAnswered = new Promise<void>((done) => {
@@ -66,7 +66,7 @@ describe("opening the app while the server can't answer", () => {
       let request = { calls: { count: 0 }, answerFirst: () => {} };
       await show(<App />, {
         before: async (client) => {
-          if (operation === "listMedicines") client.lapse();
+          if (operation === "listMedicines") await client.lapse();
           request = outage(client, operation);
         },
       });
@@ -89,7 +89,7 @@ describe("opening the app while the server can't answer", () => {
           form: "pill",
           schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
         });
-        client.lapse();
+        await client.lapse();
       },
     });
     await expect.element(page.getByText("Today, mount 1, 0 failed reads")).toBeVisible();
@@ -98,7 +98,7 @@ describe("opening the app while the server can't answer", () => {
   test("a failed receipt lookup offers another check before asking someone to subscribe", async () => {
     await show(<App />, {
       before: async (client) => {
-        client.lapse();
+        await client.lapse();
         client.failNext(
           "legacyImportReceipt",
           new CapshugApiError(503, { error: "subscription_check_failed" }),
@@ -158,8 +158,8 @@ describe("SUB-5: coming back from the old app", () => {
   });
 });
 
-async function afterTheImport(client: LocalCapshugClient, phone: DeviceStorage) {
-  client.lapse();
+async function afterTheImport(client: CapshugSandbox, phone: DeviceStorage) {
+  await client.lapse();
   const account = (await client.session())?.account.id ?? "";
   await importOnDevice(phone, "capshug").remember(account, "seen");
 }

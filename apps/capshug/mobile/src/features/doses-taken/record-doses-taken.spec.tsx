@@ -1,5 +1,5 @@
 import { CapshugApiError, takeDosesMutationOptions } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { DoseVersions } from "@capshug/contracts";
 import { useQueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -15,7 +15,7 @@ function at(hours: number, minutes = 0) {
   return new Date(2026, 11, 4, hours, minutes);
 }
 
-function add(client: LocalCapshugClient, name: string, time: string) {
+function add(client: CapshugSandbox, name: string, time: string) {
   return client.createMedicine({
     id: client.newId(),
     name,
@@ -47,7 +47,7 @@ function SendKeptDose({ dose }: { dose: () => DoseVersions["doses"][number] }) {
   const queryClient = useQueryClient();
   function send() {
     const mutations = queryClient.getMutationCache();
-    const { mutationKey } = takeDosesMutationOptions({} as LocalCapshugClient);
+    const { mutationKey } = takeDosesMutationOptions({} as CapshugSandbox);
     const kept = mutations.build(
       queryClient,
       { mutationKey },

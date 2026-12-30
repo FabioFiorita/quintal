@@ -2,7 +2,7 @@ import { useState } from "react";
 import TodayRoute from "../../app/(tabs)/(today)/index.tsx";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { historyQueryOptions, useCapshugClient } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine, Dose } from "@capshug/contracts";
 import { focusManager, useQueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -23,7 +23,7 @@ function clock(hours: number, minutes = 0) {
 }
 
 async function addLosartana(
-  client: LocalCapshugClient,
+  client: CapshugSandbox,
   schedule: "daily" | "as_needed" = "daily",
   medicine: Partial<CreateMedicine> = {},
 ) {
@@ -52,15 +52,15 @@ async function addLosartana(
   });
 }
 
-async function morningOf(client: LocalCapshugClient) {
+async function morningOf(client: CapshugSandbox) {
   return (await client.history(day)).doses.find(({ localDue }) => localDue.endsWith("08:00"));
 }
 
-async function stock(client: LocalCapshugClient) {
+async function stock(client: CapshugSandbox) {
   return (await client.listMedicines())[0]?.stock;
 }
 
-async function takenAtEight(client: LocalCapshugClient) {
+async function takenAtEight(client: CapshugSandbox) {
   await addLosartana(client);
   vi.setSystemTime(at(4, 8));
   const morning = await morningOf(client);
@@ -72,7 +72,7 @@ async function takenAtEight(client: LocalCapshugClient) {
   return morning!;
 }
 
-async function missedYesterday(client: LocalCapshugClient) {
+async function missedYesterday(client: CapshugSandbox) {
   await addLosartana(client);
   vi.setSystemTime(at(5, 10));
   return (await morningOf(client))!;
@@ -146,7 +146,7 @@ describe("Capshug's Edit dose screen", () => {
   });
 
   async function showDose(
-    seed: (client: LocalCapshugClient) => Promise<Dose>,
+    seed: (client: CapshugSandbox) => Promise<Dose>,
     locale: "en" | "pt-BR" = "en",
   ) {
     let doseId = "";

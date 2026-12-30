@@ -1,5 +1,5 @@
 import { useSession, useSubscription } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { Alert, Pressable, Text } from "react-native";
 import { describe, expect, test, vi } from "vitest";
@@ -50,15 +50,15 @@ function FirstRunApp() {
   );
 }
 
-async function addLosartana(client: LocalCapshugClient) {
-  client.subscribe();
+async function addLosartana(client: CapshugSandbox) {
+  await client.subscribe();
   await client.createMedicine({
     id: client.newId(),
     name: "Losartana",
     form: "pill",
     schedules: [{ id: client.newId(), kind: "as_needed", startsOn: "2026-12-04" }],
   });
-  client.lapse();
+  await client.lapse();
 }
 
 const keptLosartana: CreateMedicine = {
@@ -139,7 +139,7 @@ describe("ONB-3: after subscribing", () => {
       },
       before: async (account) => {
         await addLosartana(account);
-        account.subscribe();
+        await account.subscribe();
         for (const name of ["Dad", "Bia", "Leo", "Rui"]) {
           await account.createPerson({ id: account.newId(), name });
         }

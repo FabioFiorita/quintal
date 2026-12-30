@@ -4,7 +4,7 @@ import { translator } from "@capshug/i18n";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import AccountRoute from "../../app/account/index.tsx";
 import ChooseRoute from "../../app/medicines/add/index.tsx";
 import DescribeRoute from "../../app/medicines/add/describe.tsx";
@@ -165,7 +165,7 @@ describe("adding a medicine with AI on the phone", () => {
   test("ADD-4: a closed card says the days, the breaks, the amount and the last day it read", async () => {
     const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer(
+        await local.ai.answer(
           messageRead([
             read({
               name: "Alendronato",
@@ -222,7 +222,7 @@ describe("adding a medicine with AI on the phone", () => {
     const shown = await show(photoStep, {
       timeZone: () => Intl.DateTimeFormat().resolvedOptions().timeZone,
       before: async (local) =>
-        local.ai.answer(
+        await local.ai.answer(
           messageRead([read({ times: ["23:00"] }), read({ name: "Metformina", times: ["00:01"] })]),
         ),
     });
@@ -256,7 +256,7 @@ describe("adding a medicine with AI on the phone", () => {
   test("ADD-5: Confirm all saves none while one is unfinished, and marks only what was confirmed", async () => {
     const shown = await show(photoStep, {
       before: async (local) =>
-        local.ai.answer(
+        await local.ai.answer(
           messageRead([
             read(),
             read({ name: "Metformina", times: [] }),
@@ -285,11 +285,11 @@ describe("asking before the first AI use", () => {
   const notice = () => page.getByRole("alertdialog", { name: t("aiConsent.title") });
   const notAllowed = { enabled: true, consented: false };
 
-  function countDrafts(local: LocalCapshugClient, sent: unknown[]) {
+  function countDrafts(local: CapshugSandbox, sent: unknown[]) {
     const draftMedicines = local.draftMedicines.bind(local);
-    local.draftMedicines = (input) => {
+    local.draftMedicines = (input, permission) => {
       sent.push(input);
-      return draftMedicines(input);
+      return draftMedicines(input, permission);
     };
   }
 

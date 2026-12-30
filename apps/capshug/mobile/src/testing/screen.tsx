@@ -22,10 +22,10 @@ import {
   firstRunOnDevice,
 } from "@capshug/client";
 import {
-  createLocalCapshugClient,
-  type LocalCapshugClient,
-  type LocalCapshugClientOptions,
-} from "@capshug/client/local";
+  openCapshugSandbox,
+  type CapshugSandbox,
+  type CapshugSandboxOptions,
+} from "@capshug/client/sandbox";
 import { pricing, translator, type Locale } from "@capshug/i18n";
 import {
   createLocalNativeSignIn,
@@ -80,7 +80,7 @@ export function useTestScreen() {
       storeHoldsPurchase = false,
       phone = memoryStorage(),
       ...options
-    }: Partial<LocalCapshugClientOptions> & {
+    }: Partial<CapshugSandboxOptions> & {
       locale?: Locale;
       onboardingLeftAt?: SavedJourney;
       firstMedicineKept?: FirstMedicine;
@@ -91,13 +91,18 @@ export function useTestScreen() {
       oldApp?: OldAppFixture;
       storeHoldsPurchase?: boolean;
       phone?: DeviceStorage;
-      before?: (client: LocalCapshugClient) => Promise<unknown>;
+      before?: (client: CapshugSandbox) => Promise<unknown>;
       speech?: LocalSpeechOptions;
     } = {},
   ) {
     let made = 0;
     const newId = () => `00000000-0000-4000-8000-${String((made += 1)).padStart(12, "0")}`;
-    const client = createLocalCapshugClient({ newId, ...options });
+    const client = await openCapshugSandbox({
+      host: location.origin,
+      newId,
+      language: locale,
+      ...options,
+    });
     await before?.(client);
     const analytics = screenAnalytics(createLocalAnalytics(eventSchemas), unpromptedImportEvents);
     const haptics = createLocalHaptics();
@@ -136,7 +141,10 @@ export function useTestScreen() {
       now: () => clock.today,
     });
     const review = { actions: 0, recorded: Promise.resolve() };
-    const nativeSignIn = createLocalNativeSignIn(nativeSignInOptions);
+    const nativeSignIn = createLocalNativeSignIn({
+      sign: client.idToken,
+      ...nativeSignInOptions,
+    });
     const integrations = {
       nativeSignIn: nativeSignIn.nativeSignIn,
       analytics: analytics.analytics,

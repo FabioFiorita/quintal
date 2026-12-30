@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { onlineManager } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -11,7 +11,7 @@ const medicineId = "00000000-0000-4000-8000-0000000000aa";
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 
-function addLosartana(client: LocalCapshugClient) {
+function addLosartana(client: CapshugSandbox) {
   return client.createMedicine({
     id: medicineId,
     name: "Losartana",

@@ -1,7 +1,7 @@
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { setUses24hourClock } from "@quintal/mobile-testing/expo-localization";
 import { CapshugApiError } from "@capshug/client";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { CreateMedicine } from "@capshug/contracts";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -11,7 +11,6 @@ import { TookItScreen } from "./screen.tsx";
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = "2026-12-04";
-const missedId = "00000000-0000-4000-8000-000000000006";
 
 function at(hours: number, minutes = 0) {
   return new Date(2026, 11, 4, hours, minutes);
@@ -21,8 +20,11 @@ function clock(locale: string, hours: number, minutes = 0) {
   return new Intl.DateTimeFormat(locale, { timeStyle: "short" }).format(at(hours, minutes));
 }
 
+let missedId = "";
+const TookIt = () => <TookItScreen doseId={missedId} />;
+
 async function missLosartana(
-  client: LocalCapshugClient,
+  client: CapshugSandbox,
   medicine: Partial<CreateMedicine> = {},
   times = ["08:00", "09:00"],
 ) {
@@ -45,9 +47,10 @@ async function missLosartana(
     ...medicine,
   });
   vi.setSystemTime(at(9, 15));
+  missedId = (await missedDose(client))?.id ?? "";
 }
 
-async function missedDose(client: LocalCapshugClient) {
+async function missedDose(client: CapshugSandbox) {
   const day = await client.day(today);
   return [...day.missed, ...day.done].find(({ localDue }) => localDue.endsWith("08:00"));
 }
@@ -65,11 +68,10 @@ describe("Capshug's Took it screen", () => {
   const { show, leave } = useTestScreen();
 
   test("TOD-3: a missed dose is taken at the time picked, and the screen closes", async () => {
-    const { client } = await show(<TookItScreen doseId={missedId} />, {
+    const { client } = await show(<TookIt />, {
       timeZone: () => timeZone,
       before: missLosartana,
     });
-    expect((await missedDose(client))?.id).toBe(missedId);
     const field = pickerField("What time did you take it?");
     await expect.element(field).toHaveValue("09:15");
     await expect
@@ -92,8 +94,6 @@ describe("Capshug's Took it screen", () => {
 
   test("another person's dose is taken at the time on their own clock", async () => {
     vi.setSystemTime(new Date("2026-12-04T10:00:00.000Z"));
-    let doseId = "";
-    const TookIt = () => <TookItScreen doseId={doseId} />;
     const { client } = await show(<TookIt />, {
       timeZone: () => "America/Sao_Paulo",
       before: async (local) => {
@@ -105,19 +105,19 @@ describe("Capshug's Took it screen", () => {
         await missLosartana(local, { personId: mother.id }, ["09:00"]);
         vi.setSystemTime(new Date("2026-12-04T15:00:00.000Z"));
         const { missed, groups } = await local.day(today);
-        doseId = [...missed, ...groups.flatMap(({ doses }) => doses)][0]!.id;
+        missedId = [...missed, ...groups.flatMap(({ doses }) => doses)][0]!.id;
       },
     });
     await pick(pickerField("What time did Mãe take it?"), "09:30");
     await page.getByRole("button", { name: /Took it at/ }).click();
     await expect
       .poll(async () => (await client.day(today)).done)
-      .toMatchObject([{ id: doseId, takenAt: "2026-12-04T14:30:00.000Z" }]);
+      .toMatchObject([{ id: missedId, takenAt: "2026-12-04T14:30:00.000Z" }]);
   });
 
   test("a time later than now says to choose an earlier one, in Portuguese on a 24-hour phone", async () => {
     setUses24hourClock(true);
-    const { client } = await show(<TookItScreen doseId={missedId} />, {
+    const { client } = await show(<TookIt />, {
       locale: "pt-BR",
       timeZone: () => timeZone,
       before: missLosartana,
@@ -136,7 +136,7 @@ describe("Capshug's Took it screen", () => {
   });
 
   test("a refused save alerts after the screen closes", async () => {
-    const { client } = await show(<TookItScreen doseId={missedId} />, {
+    const { client } = await show(<TookIt />, {
       timeZone: () => timeZone,
       before: async (client) => {
         await missLosartana(client);

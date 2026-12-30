@@ -1,4 +1,4 @@
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { ChapterFact } from "@capshug/contracts";
 import {
   forgetRouterNavigations,
@@ -24,7 +24,7 @@ function localDay(instant: Date) {
   return `${instant.getFullYear()}-${pad(instant.getMonth() + 1)}-${pad(instant.getDate())}`;
 }
 
-async function takeDoses(client: LocalCapshugClient, count: number) {
+async function takeDoses(client: CapshugSandbox, count: number) {
   vi.setSystemTime(on(30, 7));
   const times = Array.from({ length: 10 }, (_, index) => ({
     time: `08:${String(index * 5).padStart(2, "0")}`,
@@ -119,7 +119,7 @@ describe("Your rhythm chapters", () => {
       before: async (client) => {
         await takeDoses(client, 50);
         facts = (await client.rhythmProfile()).chapters[0]!.facts;
-        client.chapterModel.answer({ sentences: written(facts) });
+        await client.ai.answer({ sentences: written(facts) });
       },
     });
     await expect.element(page.getByRole("heading", { name: "50 doses" })).toBeVisible();
@@ -141,7 +141,7 @@ describe("Your rhythm chapters", () => {
       ...deviceClock,
       before: async (client) => {
         await takeDoses(client, 50);
-        client.chapterModel.breakDown(true);
+        await client.ai.breakDown(true);
         writeChapter = vi.spyOn(client, "writeChapter");
       },
     });

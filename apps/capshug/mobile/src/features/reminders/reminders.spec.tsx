@@ -1,6 +1,6 @@
 import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldCapshug } from "../import/find.ts";
-import type { LocalCapshugClient } from "@capshug/client/local";
+import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { AlertKind, PushData, ScheduleInput, Today } from "@capshug/contracts";
 import { localPassword } from "@quintal/auth/client/local";
 import { routerNavigations } from "@quintal/mobile-testing/expo-router";
@@ -31,7 +31,7 @@ function at(hours: number, minutes = 0) {
   return new Date(2026, 11, 4, hours, minutes);
 }
 
-function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
+function daily(client: CapshugSandbox, times: string[]): ScheduleInput {
   return {
     id: client.newId(),
     kind: "times",
@@ -43,7 +43,7 @@ function daily(client: LocalCapshugClient, times: string[]): ScheduleInput {
 }
 
 function add(
-  client: LocalCapshugClient,
+  client: CapshugSandbox,
   name: string,
   schedules = [daily(client, ["08:00"])],
   alert: AlertKind = "notification",
@@ -69,7 +69,7 @@ function reminderFor(day: Today, medicineId: string): PushData {
   };
 }
 
-async function doseOf(client: LocalCapshugClient, medicineId: string) {
+async function doseOf(client: CapshugSandbox, medicineId: string) {
   const day = await client.day(today);
   return [...day.groups.flatMap(({ doses }) => doses), ...day.done].find(
     (dose) => dose.medicineId === medicineId,
@@ -247,7 +247,7 @@ describe("ONB-6: Today explains blocked reminders", () => {
       notifications: { permission: "denied" },
       before: async (client) => {
         await add(client, "Losartana");
-        client.lapse();
+        await client.lapse();
       },
     });
     await expect.element(page.getByText("Your subscription ended")).toBeVisible();
@@ -567,7 +567,7 @@ describe("REM-5 and REM-6: acting on a reminder", () => {
 
   test("SUB-12: Snooze after the subscription ended says it wasn't snoozed", async () => {
     const { client, notifications, reminder, ids } = await dueAtEight();
-    client.lapse();
+    await client.lapse();
     await notifications.respond("snooze-5", reminder);
     await expect
       .poll(() => notifications.notices())

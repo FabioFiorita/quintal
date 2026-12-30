@@ -4,6 +4,7 @@ import type { NativeSignIn, SocialCredential } from "./native-sign-in.ts";
 
 export interface LocalNativeSignInOptions {
   providers?: readonly SocialProvider[];
+  sign?: (provider: SocialProvider, identity: SocialIdentity) => string | Promise<string>;
 }
 
 const people: Record<SocialProvider, SocialIdentity> = {
@@ -21,6 +22,7 @@ const people: Record<SocialProvider, SocialIdentity> = {
 
 export function createLocalNativeSignIn({
   providers = socialProviders,
+  sign = localIdToken,
 }: LocalNativeSignInOptions = {}) {
   const cancelling = new Set<SocialProvider>();
   const nativeSignIn: NativeSignIn = {
@@ -30,7 +32,7 @@ export function createLocalNativeSignIn({
         throw new Error(`Sign in with ${provider} isn't offered on this phone.`);
       }
       if (cancelling.delete(provider)) return null;
-      return { idToken: localIdToken(provider, people[provider]) };
+      return { idToken: await sign(provider, people[provider]) };
     },
   };
   return {

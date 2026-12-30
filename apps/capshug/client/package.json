@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./local": "./src/features/medicines/adapters/local.ts"
+    "./local": "./src/features/medicines/adapters/local.ts",
+    "./sandbox": "./src/sandbox.ts"
   },
   "scripts": {
     "typecheck": "pnpm --filter @capshug/server prepare:types && tsc && tsc -p tsconfig.node.json",
@@ -20,6 +21,7 @@
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/onboarding": "workspace:*",
+    "@quintal/sandbox": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "hono": "catalog:",

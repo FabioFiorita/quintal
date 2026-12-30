@@ -12,7 +12,7 @@ export function createLocalPurchases({
   onBought,
 }: {
   prices: Readonly<Record<PlanPeriod, string>>;
-  onBought?: () => void;
+  onBought?: () => unknown;
 }) {
   const bought: { user: PurchasesUserId; period: PlanChoice["period"] }[] = [];
   let user: PurchasesUserId | undefined;
@@ -25,14 +25,14 @@ export function createLocalPurchases({
     { period: "monthly", freeTrial: false, label: "paywall.monthly" },
   ] as const;
 
-  function buy(plan: PlanChoice, events: PaywallEvents) {
+  async function buy(plan: PlanChoice, events: PaywallEvents) {
     events.onPurchaseStarted(plan);
     const outcome = next ?? "bought";
     next = undefined;
     if (outcome === "failed") return events.onPurchaseFailed();
     if (outcome === "cancelled" || !user) return events.onPurchaseCancelled();
     bought.push({ user, period: plan.period });
-    onBought?.();
+    await onBought?.();
     events.onPurchaseCompleted(plan);
   }
 
@@ -41,17 +41,17 @@ export function createLocalPurchases({
     const outcome = nextRestore;
     nextRestore = undefined;
     if (outcome === "failed") throw new Error("The store didn't answer.");
-    if (restorable) onBought?.();
+    if (restorable) await onBought?.();
     return restorable;
   }
 
-  function restoreFromPaywall(events: PaywallEvents) {
+  async function restoreFromPaywall(events: PaywallEvents) {
     events.onRestoreStarted();
     const outcome = nextRestore;
     nextRestore = undefined;
     if (outcome === "failed") return events.onRestoreFailed();
     if (!restorable) return events.onNothingRestored();
-    onBought?.();
+    await onBought?.();
     events.onRestoreCompleted();
   }
 
@@ -69,7 +69,7 @@ export function createLocalPurchases({
             key={plan.period}
             accessibilityRole="button"
             accessibilityLabel={t(label, { price: prices[plan.period] })}
-            onPress={() => buy(plan, events)}
+            onPress={() => void buy(plan, events)}
             className="min-h-12 justify-center rounded-4xl border border-border px-5"
           >
             <Text className="font-sans text-foreground">
@@ -80,7 +80,7 @@ export function createLocalPurchases({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t("paywall.restore")}
-          onPress={() => restoreFromPaywall(events)}
+          onPress={() => void restoreFromPaywall(events)}
           className="min-h-11 items-center justify-center"
         >
           <Text className="font-sans text-muted-foreground">{t("paywall.restore")}</Text>

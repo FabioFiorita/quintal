@@ -7,7 +7,7 @@ export function createLocalPurchases({
   onBought,
 }: {
   locale: Locale;
-  onBought?: () => void;
+  onBought?: () => unknown;
 }) {
   const t = translator(locale);
   const { yearly, monthly } = pricing(locale);
@@ -69,8 +69,7 @@ export function createLocalPurchases({
                 return;
               }
               bought.push({ user, planId });
-              onBought?.();
-              resolve(choice);
+              resolve(Promise.resolve(onBought?.()).then(() => choice));
             }),
           ),
         );
