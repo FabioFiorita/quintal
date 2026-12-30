@@ -11,6 +11,6 @@ struct AddItemIntent: AppIntent {
     "OpenListIntent",
     "AddItemIntent",
   ]);
-  const guarded = `#if canImport(ExpoModulesCore) || CHECK_APP_SWIFT\n${actions}\n#endif\n${quickAdd}`;
+  const guarded = `#if canImport(ExpoModulesCore)\n${actions}\n#endif\n${quickAdd}`;
   expect(actionsInWidget(guarded, ["AddItemIntent"])).toEqual([]);
 });
