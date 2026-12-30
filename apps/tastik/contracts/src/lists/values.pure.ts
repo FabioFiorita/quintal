@@ -147,14 +147,14 @@ export const newListDefaults = {
   hideCheckboxes: false,
 } as const satisfies { icon: ListIcon; color: ListColor; hideCheckboxes: boolean };
 
-export function changesListAppearance(
-  input: { icon?: ListIcon | undefined; color?: ListColor | undefined },
-  original: { icon: ListIcon; color: ListColor } = newListDefaults,
-) {
-  return (
-    (input.icon !== undefined && input.icon !== original.icon) ||
-    (input.color !== undefined && input.color !== original.color)
-  );
+export function changesListAppearance({
+  icon = newListDefaults.icon,
+  color = newListDefaults.color,
+}: {
+  icon?: ListIcon | undefined;
+  color?: ListColor | undefined;
+}) {
+  return icon !== newListDefaults.icon || color !== newListDefaults.color;
 }
 
 export function listSettingsFor(kind: ListKind) {

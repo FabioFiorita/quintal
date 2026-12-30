@@ -141,21 +141,9 @@ test("the Hermes rule covers every workspace package the mobile apps bundle", ()
           )
           .map(([, target]) => join(directory, dirname(target), "sample.ts"));
       });
-    const clientManifest = join(root, "apps", product, "client/package.json");
-    const client = (
-      existsSync(clientManifest) ? JSON.parse(readFileSync(clientManifest, "utf8")) : {}
-    ) as { dependencies?: Record<string, string> };
-    const serverRules = Object.hasOwn(client.dependencies ?? {}, `@${product}/server`)
-      ? [
-          `apps/${product}/server/domain.ts`,
-          `apps/${product}/server/src/features/sample/domain.ts`,
-          `apps/${product}/server/src/features/sample/rules.pure.ts`,
-        ]
-      : [];
     return [
       ...["mobile", ...parts].map((part) => `apps/${product}/${part}/src/sample.ts`),
       ...shared,
-      ...serverRules,
     ];
   });
   expect(mobileApps.length).toBeGreaterThan(0);

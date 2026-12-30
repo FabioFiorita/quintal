@@ -1028,7 +1028,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: Every request and response is a Zod contract that the app and the server both use.
 - Surfaces: ios, server
-- Check: server: a malformed request → 400 with a stable code; the client suite passes on its HTTP and local adapters.
+- Check: server: a malformed request → 400 with a stable code; the client suite passes against the real server.
 
 ### PLT-8 Analytics
 

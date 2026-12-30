@@ -1,6 +1,6 @@
 import { AiError } from "../models/error.pure.ts";
 import { aiLimitReachedCode } from "../contracts/codes.pure.ts";
-import { monthlyResetAt, usageMonth } from "../contracts/month.pure.ts";
+import { monthlyResetAt, usageMonth } from "./month.pure.ts";
 
 class AiLimitReached extends AiError {
   override name = "AiLimitReached";

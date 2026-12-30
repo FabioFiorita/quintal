@@ -7,9 +7,7 @@ export const rejectsWith = rejectionsAs(TastikApiError);
 
 export function testTastikAccount(
   name: string,
-  fresh: (
-    mailbox: AccountMailbox,
-  ) => Promise<Omit<AccountHarness<TastikClient>, "signedInOnly">>,
+  fresh: (mailbox: AccountMailbox) => Promise<Omit<AccountHarness<TastikClient>, "signedInOnly">>,
 ) {
   testAccountClient<TastikClient>(
     name,

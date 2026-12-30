@@ -573,7 +573,6 @@
     {
       "files": [
         "apps/*/{mobile,client,contracts,i18n}/src/**/*.{ts,tsx}",
-        "apps/*/server/**/{domain,*.pure}.ts",
         "packages/i18n/src/**/*.{ts,tsx}",
         "packages/*/src/locales/**/*.ts",
         "packages/*/src/contracts/**/*.{ts,tsx}",
