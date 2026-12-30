@@ -8,6 +8,7 @@ import {
   type CommitDetail,
   type Delivery,
   type Project,
+  type ProjectSamples,
   type Topic,
 } from "@porcelain/contracts";
 import { filesIn, knownLines, parsePatch } from "@porcelain/contracts/rules";
@@ -60,6 +61,29 @@ const files = filesOf(patch).map(({ file, ...rest }) => ({
     supportKind: file.path.startsWith("test/") ? ("tests" as const) : null,
   },
 }));
+
+const contentOf = (path: string) => files.find(({ file }) => file.path === path)?.after ?? "";
+
+const samples: ProjectSamples = {
+  area: "The refunds",
+  areas: [],
+  headSha,
+  madeBy: "claude",
+  lookedAt: at,
+  samples: [
+    {
+      part: "Refund step",
+      text: "Asks the bank, then saves what it answered.",
+      path: "src/refunds/refund.ts",
+      startLine: 4,
+      endLine: 10,
+      alike: [
+        { path: "src/refunds/refund-button.ts", differs: null },
+        { path: "src/orders.ts", differs: "Saves without asking" },
+      ],
+    },
+  ],
+};
 
 const change: CommitDetail = {
   commit: {
@@ -375,9 +399,9 @@ export function createSampleClient(address: string): PorcelainClient {
     },
     tree: async () => ({ headSha, paths: files.map(({ file }) => file.path) }),
     canPull: async () => ({ waiting: false }),
-    file: async (_topicId, path) => {
-      const content = files.find(({ file }) => file.path === path)?.after ?? "";
-      return { path, content };
-    },
+    changeSamples: async () => ({ look: null, reading: false }),
+    samples: async () => ({ headSha, folders: ["src/refunds"], looks: [samples], reading: [] }),
+    sampledFile: async (_projectId, _area, path) => ({ path, content: contentOf(path) }),
+    file: async (_topicId, path) => ({ path, content: contentOf(path) }),
   };
 }

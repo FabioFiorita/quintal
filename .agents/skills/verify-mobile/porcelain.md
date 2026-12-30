@@ -22,7 +22,7 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Phone
 
-- **One stack**: Home, a topic, its proof. Back returns to the review, scrolled where it was.
+- **One stack**: Home, a topic, its proof, or Code samples and one of its files. Back returns to the review, scrolled where it was.
 - **Review**: one list of groups. The pill beside the progress opens the claims in the proof, doubts first, and the
   arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
   group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
@@ -51,6 +51,10 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
+- **Code samples**: `samples`. Open the 11 files like the first, press a line in one, and the sheet offers All 12 like it. The
+  comment shows under its line and in the list, and the bar at the bottom copies them all. `samples_start` asks the question first,
+  and any words but The pages in every app fail there. In a review, `change_samples` has them folded above the changes, and
+  `topic_moves` offers Show samples, which fails.
 - **Find a file**: `topic_find_file`, then type crossing. The changed file comes first, and the ones under Other files
   open whole in the proof.
 - **Proof**: a banner says why it is open. Long lines continue under themselves, and it opens at the cited lines.

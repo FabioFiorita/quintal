@@ -122,11 +122,13 @@ export {
   samplesOfProjectSchema,
   changeSamplesSchema,
   samplesOfChangeSchema,
+  sampleCommentSchema,
   type ChangeSamples,
   type SamplesOfChange,
   type Looked,
   type ProjectSamples,
   type Sample,
+  type SampleComment,
   type SamplesOfProject,
 } from "./samples/schemas.ts";
 export {

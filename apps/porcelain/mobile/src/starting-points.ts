@@ -17,6 +17,7 @@ export interface World {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
+  readonly samples: (area?: string) => string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly forget: () => Promise<void>;
 }
@@ -25,6 +26,7 @@ const home = "Home";
 const review = "Review";
 const proof = "Proof";
 const comments = "Comments";
+const samples = "Code samples";
 const machine = "Machine";
 
 export const startingPoints = {
@@ -103,6 +105,12 @@ export const startingPoints = {
     look: "Somebody switched the worktree, so the page says so.",
     open: async ({ topic }) => topic("legend"),
   },
+  change_samples: {
+    group: review,
+    label: "Code samples of a change",
+    look: "One folded row above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
+    open: async ({ topic }) => topic("limit"),
+  },
   proof: {
     group: proof,
     label: "Proof of a claim",
@@ -170,6 +178,18 @@ export const startingPoints = {
     label: "Words of the briefing",
     look: "Hold a word to select it. Comment appears under the page.",
     open: async ({ proof: open }) => open("seat", { briefing: "open" }),
+  },
+  samples: {
+    group: samples,
+    label: "Samples of one part",
+    look: "Two kinds of parts with one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
+    open: async ({ samples: open }) => open("The pages in every app"),
+  },
+  samples_start: {
+    group: samples,
+    label: "Before any sample",
+    look: "The question first, then the part seen before and the largest folders. Any other words find no agent here, so they show what a failed reading says.",
+    open: async ({ samples: open }) => open(),
   },
   pairing: {
     group: machine,

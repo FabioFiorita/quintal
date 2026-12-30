@@ -1,26 +1,18 @@
-import { type Sample, folderOf, nameOf } from "@porcelain/contracts";
+import { type ShownSample, useFilesAlike } from "@porcelain/client";
+import { folderOf, nameOf } from "@porcelain/contracts";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@quintal/ui/shadcn/collapsible";
-import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { ChevronRightIcon, FileCodeIcon } from "@/ui/icons.ts";
 import { Row } from "@/ui/row.tsx";
 
-export function SampleCard({
-  sample: { part, text, path, alike },
-  open,
-  onOpen,
-}: {
-  sample: Sample;
-  open: string | undefined;
-  onOpen: (path: string) => void;
-}) {
+export function SampleCard({ sample, open, onOpen }: ShownSample) {
   const counts = useCounts();
-  const [unfolded, setUnfolded] = useState(() => alike.some((other) => other.path === open));
-  const others = [...alike].sort((a, b) => Number(b.differs !== null) - Number(a.differs !== null));
+  const { part, text, path } = sample;
+  const { others, unfolded, unfold } = useFilesAlike({ sample, open });
   return (
     <section aria-label={part} className="rounded-xl border bg-raised p-1.5 shadow-key">
       <Row selected={open === path} onClick={() => onOpen(path)} className="flex-col gap-1">
@@ -29,7 +21,7 @@ export function SampleCard({
         <FileName path={path} />
       </Row>
       {others.length > 0 ? (
-        <Collapsible open={unfolded} onOpenChange={setUnfolded}>
+        <Collapsible open={unfolded} onOpenChange={unfold}>
           <CollapsibleTrigger className="group flex h-9 w-full items-center gap-1 rounded-lg px-3 text-left text-muted-foreground transition-colors hover:bg-hover hover:text-foreground">
             <span>{counts.alike(others.length)}</span>
             <ChevronRightIcon

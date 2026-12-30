@@ -1,5 +1,11 @@
 import { orders } from "@porcelain/client";
-import { commentTargetSchema, themes, type Theme } from "@porcelain/contracts";
+import {
+  commentTargetSchema,
+  type SampleComment,
+  sampleCommentSchema,
+  themes,
+  type Theme,
+} from "@porcelain/contracts";
 import { languageChoices } from "@porcelain/i18n";
 import { keptOnDevice, useKeptOnDevice, type DeviceStorage } from "@quintal/api/client";
 import * as SecureStore from "expo-secure-store";
@@ -76,6 +82,18 @@ export const drafts = keptOnDevice<readonly Draft[], readonly Draft[]>(
   { start: [], read: (saved) => z.array(draftSchema).safeParse(saved).data },
 );
 
+const keptSampleCommentSchema = sampleCommentSchema.extend({ projectId: z.string() });
+export type KeptSampleComment = SampleComment & { readonly projectId: string };
+
+export const sampleComments = keptOnDevice<
+  readonly KeptSampleComment[],
+  readonly KeptSampleComment[]
+>(latestOnly(keychain), "porcelain.samples", {
+  start: [],
+  read: (saved) => z.array(keptSampleCommentSchema).safeParse(saved).data,
+});
+
+export const useKeptSampleComments = () => useKeptOnDevice(sampleComments);
 export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
 export const useConnection = () => useKeptOnDevice(connection);

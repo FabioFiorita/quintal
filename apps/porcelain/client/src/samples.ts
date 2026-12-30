@@ -4,10 +4,13 @@ import type {
   Looked,
   ProjectSamples,
   Sample,
+  SampleComment,
   SamplesOfProject,
+  Topic,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { type MutationState, useMutationState } from "@tanstack/react-query";
+import { useState } from "react";
 import { looking, lookingAtChange, useLookAt, useLookAtChange } from "./changes.ts";
 import { useChangeSamples } from "./queries.ts";
 
@@ -35,12 +38,18 @@ export function useLooking(
   projectId: string,
   area: string | undefined,
   { looks, reading }: SamplesOfProject,
+  openArea: (area: string) => void,
 ) {
   const { mutate } = useLookAt(projectId);
   const last = useRuns(looking(projectId)).findLast(({ variables }) => variables === area);
   const look = looks.find((one) => one.area === area);
   return {
     look: (wanted: string) => mutate(wanted),
+    choose: (wanted: string) => {
+      openArea(wanted);
+      if (!looks.some((one) => one.area === wanted)) mutate(wanted);
+    },
+    earlier: looks.filter((one) => one !== look).map((one) => one.area),
     ...lookingNow(
       look,
       last,
@@ -51,7 +60,10 @@ export function useLooking(
 
 const enoughToSample = 6;
 
-export function useSamplesInReview(topicId: string, files: readonly ChangedFile[]) {
+export function useSamplesInReview(
+  { id: topicId, headSha }: Pick<Topic, "id" | "headSha">,
+  files: readonly ChangedFile[],
+) {
   const { mutate } = useLookAtChange(topicId);
   const last = useRuns(lookingAtChange(topicId)).at(-1);
   const { data } = useChangeSamples(topicId);
@@ -61,7 +73,18 @@ export function useSamplesInReview(topicId: string, files: readonly ChangedFile[
     ({ supporting, status, binary }) => !supporting && status !== "deleted" && !binary,
   );
   if (!look && toRead.length < enoughToSample) return undefined;
-  return { found: look, look: () => mutate(), ...lookingNow(look, last, reading) };
+  const isCurrent = look?.headSha === headSha;
+  return {
+    found: look,
+    isCurrent,
+    parts: look?.samples.map(({ part }) => part).join(", "),
+    placeOf: ({ path, startLine, endLine }: Sample, wanted: string) => ({
+      path: wanted,
+      ...(wanted === path && isCurrent ? { from: startLine, to: endLine } : {}),
+    }),
+    look: () => mutate(),
+    ...lookingNow(look, last, reading),
+  };
 }
 
 export function useFilesLike(topicId: string, path: string) {
@@ -74,20 +97,20 @@ export function useFilesLike(topicId: string, path: string) {
 export const sampleShowing = ({ samples }: ProjectSamples, part: string | undefined) =>
   part === undefined ? samples[0] : samples.find((sample) => sample.part === part);
 
+export interface ShownSample {
+  readonly sample: Sample;
+  readonly open: string | undefined;
+  readonly onOpen: (path: string) => void;
+}
+
+export function useFilesAlike({ sample: { alike }, open }: Omit<ShownSample, "onOpen">) {
+  const [unfolded, unfold] = useState(() => alike.some((other) => other.path === open));
+  const others = [...alike].sort((a, b) => Number(b.differs !== null) - Number(a.differs !== null));
+  return { others, unfolded, unfold };
+}
+
 export const filesLike = ({ path, alike }: Sample, open: string) =>
   [path, ...alike.map((other) => other.path)].filter((one) => one !== open);
-
-export interface SampleComment {
-  readonly id: string;
-  readonly area: string;
-  readonly part: string;
-  readonly headSha: string;
-  readonly path: string;
-  readonly startLine: number;
-  readonly endLine: number;
-  readonly body: string;
-  readonly alike: readonly string[];
-}
 
 export const linesAt = ({
   path,

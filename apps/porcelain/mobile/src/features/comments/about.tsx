@@ -27,7 +27,8 @@ export function About({
   onShow: (() => void) | undefined;
 }) {
   const { t } = useLanguage();
-  if (target.on === "lines") return <Lines target={target} changed={changed} onShow={onShow} />;
+  if (target.on === "lines")
+    return <AboutLines target={target} changed={changed} onShow={onShow} />;
   if (target.on === "evidence") {
     const item = detail.evidence.find(({ id }) => id === target.evidenceId);
     return item ? <Shown item={item} target={target} onShow={onShow} /> : null;
@@ -81,7 +82,7 @@ function Place({
   );
 }
 
-function Lines({
+export function AboutLines({
   target,
   changed,
   onShow,

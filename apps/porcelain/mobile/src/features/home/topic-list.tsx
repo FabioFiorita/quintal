@@ -12,6 +12,7 @@ import { Pressable, View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
+  FoldRow,
   Icon,
   Pill,
   Rows,
@@ -87,20 +88,17 @@ function Archived({
   const count = format(topics.length);
   return (
     <Rows>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${t("archive.title")}, ${count}`}
-        accessibilityState={{ expanded: shown }}
+      <FoldRow
+        label={`${t("archive.title")}, ${count}`}
+        open={shown}
         onPress={() => setShown(!shown)}
-        className="min-h-14 flex-row items-center gap-2.5 border-b border-border px-3 active:bg-muted"
       >
         <Icon name="archive" size={18} tone="quiet" />
         <View className="flex-1">
           <Text variant="quiet">{t("archive.title")}</Text>
         </View>
         <Text variant="quiet">{count}</Text>
-        <Icon name={shown ? "down" : "next"} size={18} tone="quiet" />
-      </Pressable>
+      </FoldRow>
       {rows(shown ? topics : topics.filter(({ id }) => id === open))}
     </Rows>
   );

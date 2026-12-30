@@ -1,5 +1,5 @@
 import { useSamplesInReview } from "@porcelain/client";
-import type { ChangedFile, Sample, TopicDetail } from "@porcelain/contracts";
+import type { ChangedFile, TopicDetail } from "@porcelain/contracts";
 import {
   Collapsible,
   CollapsibleContent,
@@ -27,29 +27,21 @@ export function ReviewSamples({
   const { t } = useLanguage();
   const { unfolded, fold } = useUnfolded(topic.id);
   const { place, show } = usePlace();
-  const samples = useSamplesInReview(topic.id, files);
+  const samples = useSamplesInReview(topic, files);
   if (!samples) return null;
-  const { found, look, working, failed, error } = samples;
+  const { found, isCurrent, parts, placeOf, look, working, failed, error } = samples;
   const isOpen = unfolded.has(foldKey);
   const lookNow = () => {
     if (!isOpen) fold(foldKey);
     look();
   };
-  const isCurrent = found?.headSha === topic.headSha;
-  const open = ({ path, startLine, endLine }: Sample, wanted: string) =>
-    show({
-      path: wanted,
-      ...(wanted === path && isCurrent ? { from: startLine, to: endLine } : {}),
-    });
   return (
     <section aria-label={t("samples.title")} className="flex flex-col gap-2">
       {found && !working ? (
         <Collapsible open={isOpen} onOpenChange={() => fold(foldKey)}>
           <CollapsibleTrigger className="group flex w-full items-center gap-2 rounded-lg bg-sunk py-2 pr-3 pl-3 text-left transition-colors hover:bg-hover">
             <span className="shrink-0 font-medium">{t("samples.title")}</span>
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {found.samples.map(({ part }) => part).join(", ")}
-            </span>
+            <span className="min-w-0 flex-1 truncate text-muted-foreground">{parts}</span>
             <ChevronRightIcon
               aria-hidden="true"
               className="size-4 shrink-0 text-muted-foreground transition-transform group-aria-expanded:rotate-90"
@@ -64,7 +56,7 @@ export function ReviewSamples({
                 key={`${sample.part} ${sample.path}`}
                 sample={sample}
                 open={place.path}
-                onOpen={(path) => open(sample, path)}
+                onOpen={(path) => show(placeOf(sample, path))}
               />
             ))}
             <ReadAt

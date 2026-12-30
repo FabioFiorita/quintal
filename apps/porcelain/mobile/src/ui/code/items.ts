@@ -14,6 +14,25 @@ export interface CodeRange {
   readonly endLine: number;
 }
 
+export interface ChosenLines {
+  readonly anchor: number;
+  readonly range: CodeRange;
+}
+
+export function withLine(
+  chosen: ChosenLines | undefined,
+  side: ChangeSide,
+  line: number,
+): ChosenLines | undefined {
+  const again = chosen?.range.side === side ? chosen : undefined;
+  if (again && again.range.startLine === again.range.endLine && line === again.anchor) return;
+  const anchor = again?.anchor ?? line;
+  return {
+    anchor,
+    range: { side, startLine: Math.min(anchor, line), endLine: Math.max(anchor, line) },
+  };
+}
+
 export interface CodeNote extends CodeRange, NoteWords {
   readonly id: string;
 }

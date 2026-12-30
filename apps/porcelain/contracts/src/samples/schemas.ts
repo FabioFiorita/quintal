@@ -48,6 +48,19 @@ export const lookSchema = z.object({ area: areaSchema });
 
 export const lookedSchema = z.object({ problem: z.enum(checkerProblems).nullable() });
 
+export const sampleCommentSchema = z.object({
+  id: z.string(),
+  area: z.string(),
+  part: z.string(),
+  headSha: z.string(),
+  path: z.string(),
+  startLine: z.number(),
+  endLine: z.number(),
+  body: z.string(),
+  alike: z.array(z.string()),
+});
+
+export type SampleComment = Readonly<z.infer<typeof sampleCommentSchema>>;
 export type Sample = z.infer<typeof sampleSchema>;
 export type ChangeSamples = z.infer<typeof changeSamplesSchema>;
 export type SamplesOfChange = z.infer<typeof samplesOfChangeSchema>;
