@@ -57,6 +57,17 @@ function asNeeded(client: CapshugSandbox, name: string) {
   });
 }
 
+function savedTimeZone(client: CapshugSandbox) {
+  const saved = Promise.withResolvers<string>();
+  const follow = client.followTimeZone.bind(client);
+  client.followTimeZone = async (input) => {
+    const answer = await follow(input);
+    saved.resolve(answer.timeZone);
+    return answer;
+  };
+  return saved.promise;
+}
+
 function letTimersRun() {
   vi.useFakeTimers({
     toFake: ["Date", "setTimeout", "clearTimeout", "setInterval", "clearInterval"],
@@ -199,15 +210,17 @@ describe("Capshug's Today screen", () => {
 
   test("SCH-15: when Today opens after the phone's zone changed, it tells the server and a 20:00 dose comes due at 20:00 on the phone's clock", async () => {
     const phone = { timeZone: away };
-    const { client } = await show(<TodayRoute />, {
+    let saved: Promise<string> | undefined;
+    await show(<TodayRoute />, {
       timeZone: () => phone.timeZone,
       before: async (client) => {
         await add(client, "Losartana", ["20:00"]);
         vi.setSystemTime(at(7));
         phone.timeZone = timeZone;
+        saved = savedTimeZone(client);
       },
     });
-    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    expect(await saved).toBe(timeZone);
 
     appReturns(at(20, 1));
 
@@ -226,9 +239,10 @@ describe("Capshug's Today screen", () => {
     });
     await expect.element(page.getByText("Losartana").first()).toBeVisible();
 
+    const saved = savedTimeZone(client);
     phone.timeZone = timeZone;
     appReturns(at(7, 1));
-    await expect.poll(async () => (await client.day(today)).timeZone).toBe(timeZone);
+    expect(await saved).toBe(timeZone);
     appReturns(at(20, 1));
 
     await expect.element(dueNow()).toBeVisible();
