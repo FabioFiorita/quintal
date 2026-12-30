@@ -15,6 +15,6 @@ if (import.meta.main) {
       console.log([port, ...openArguments(app, port)].join("\n"));
       return 0;
     }
-    return new VerifyPhone(app).run(args);
+    return VerifyPhone.cli(app, args);
   });
 }

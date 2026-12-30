@@ -87,6 +87,7 @@ Coding agents verify changes with the skills in `.agents/skills/`. The verify sk
 
 - [verify-web](.agents/skills/verify-web/SKILL.md): the web app on a local Vite server.
 - [verify-mobile](.agents/skills/verify-mobile/SKILL.md): the phone app on an Android emulator.
+- [verify-server](.agents/skills/verify-server/SKILL.md): the API, as made-up people, with a clock that moves.
 - [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.
 - [verify-site](.agents/skills/verify-site/SKILL.md): the marketing site on a local Worker.
 - [ui-review](.agents/skills/ui-review/SKILL.md): the final pass on each changed screen before a UI pull request.

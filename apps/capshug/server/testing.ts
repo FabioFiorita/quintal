@@ -70,7 +70,10 @@ export function recordStatements(db: D1Database) {
   };
 }
 
-export async function createTestApp(overrides: TestServerOverrides = {}) {
+export async function createTestApp({
+  origin = testOrigin,
+  ...overrides
+}: TestServerOverrides = {}) {
   const database = await testDatabase<D1Database>(import.meta.url);
   const { db } = database;
   const push = createLocalPush();
@@ -79,7 +82,7 @@ export async function createTestApp(overrides: TestServerOverrides = {}) {
   let monthlyLimit = capshug.aiRequestsPerMonth;
   const server = testServer(capshug, {
     database,
-    origin: testOrigin,
+    origin,
     overrides,
     createApp,
     aiRequestsPerMonth: () => monthlyLimit,

@@ -4,8 +4,15 @@ import { ActionRow, LinkRow, Loading, Rows, Sheet, Text, useWhenReady } from "@q
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { reloadAppAsync } from "expo";
 import { registerDevMenuItems } from "expo-dev-client";
-import { useRouter, type Href } from "expo-router";
-import { Suspense, use, useState, type ComponentType, type ReactNode } from "react";
+import { usePathname, useRouter, type Href } from "expo-router";
+import {
+  Suspense,
+  use,
+  useDeferredValue,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { Linking } from "react-native";
 
 export interface StartingPointTools {
@@ -17,6 +24,8 @@ export interface StartingPointTools {
 const choosing = "?";
 
 const isScreen = (path: string): path is Href & string => path.startsWith("/");
+
+const shownPath = (screen: string) => screen.split("?")[0]?.replaceAll(/\/\([^)]+\)/g, "");
 
 export function createStartingPoints<Setup>({
   points,
@@ -31,7 +40,7 @@ export function createStartingPoints<Setup>({
 }): StartingPointTools {
   const key = `${prefix}.development.starting-point`;
   const link = new RegExp(`^${prefix}://start(?:/([a-z0-9-]+))?/?$`);
-  let screen: string | undefined;
+  let ready: { name: string; screen: string | undefined } | undefined;
 
   async function takeAsked() {
     const asked = await storage.getItem(key);
@@ -63,7 +72,7 @@ export function createStartingPoints<Setup>({
         const point = points[chosen];
         if (!point) throw new Error(`No starting point is called ${chosen}.`);
         const setup = await prepare(() => queryClient.invalidateQueries());
-        screen = (await point.open?.(setup)) ?? undefined;
+        ready = { name: chosen, screen: (await point.open?.(setup)) ?? undefined };
         queryClient.removeQueries({ type: "inactive" });
         await queryClient.invalidateQueries();
       },
@@ -92,9 +101,16 @@ export function createStartingPoints<Setup>({
     ),
     OpenScreen() {
       const router = useRouter();
+      const pathname = usePathname();
+      const { name, screen } = ready ?? {};
+      const isThere = screen === undefined || pathname === shownPath(screen);
       useWhenReady(screen, (path) => {
-        screen = undefined;
         if (isScreen(path)) router.navigate(path, { withAnchor: true });
+      });
+      const drawn = useDeferredValue(isThere ? name : undefined);
+      useWhenReady(drawn, (opened) => {
+        ready = undefined;
+        console.info(`STARTING_POINT ${opened}`);
       });
       return null;
     },

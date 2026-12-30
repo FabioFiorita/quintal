@@ -37,6 +37,7 @@ type AllowedLimits = ListsDependencies["limits"] & { aiRequestsPerMonth: number 
 export async function createTestApp({
   limits: changedLimits,
   now = () => new Date().toISOString(),
+  origin = testOrigin,
   ...overrides
 }: TestServerOverrides & {
   limits?: () => Partial<AllowedLimits> | undefined;
@@ -55,7 +56,7 @@ export async function createTestApp({
   const allowed = (): AllowedLimits => ({ ...limits, ...changedLimits?.() });
   const server = testServer(tastik, {
     database,
-    origin: testOrigin,
+    origin,
     overrides: { ...overrides, now },
     createApp,
     aiRequestsPerMonth: () => allowed().aiRequestsPerMonth,
@@ -64,7 +65,7 @@ export async function createTestApp({
       lists,
       imports,
       sharing: sharingStore(db),
-      sendInvitation: invitationEmails(sendEmail, testOrigin),
+      sendInvitation: invitationEmails(sendEmail, origin),
       attachments,
       thumbnails: cloudflareThumbnails(worker.env.IMAGES),
       files,

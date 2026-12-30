@@ -19,6 +19,7 @@ import type { AccountServices, ServerServices } from "./worker.ts";
 export const testSecret = "a-test-secret-that-is-long-enough-for-better-auth";
 
 export interface TestServerOverrides {
+  origin?: string;
   now?: () => string;
   onAccountEmail?: (message: AccountEmail) => void;
   socialSignIn?: SocialSignInOptions;
@@ -36,7 +37,11 @@ function testAccounts<Database extends JobServices["db"]>(
   overrides: TestServerOverrides,
 ) {
   const { db } = database;
-  const accountEmails = testAccountEmails(overrides.onAccountEmail);
+  const accountMail: AccountEmail[] = [];
+  const accountEmails = testAccountEmails((message) => {
+    accountMail.push(message);
+    overrides.onAccountEmail?.(message);
+  });
   const sent: Email[] = [];
   const rateLimits = testRateLimits();
   const errors = createLocalServerErrorReporting(() => {});
@@ -77,11 +82,13 @@ function testAccounts<Database extends JobServices["db"]>(
       errorReports: errors.read,
       lastEmail: accountEmails.last,
       emailsTo: (address: string) => sent.filter((email) => email.to === address),
+      sent: () => ({ accountEmails: accountMail, emails: sent, errorReports: errors.read() }),
       rowsIn: (table: string) => database.rowsIn(table),
       flushBackground,
       async reset() {
         await flushBackground();
         accountEmails.clear();
+        accountMail.length = 0;
         sent.length = 0;
         rateLimits.reset();
         await database.clear();

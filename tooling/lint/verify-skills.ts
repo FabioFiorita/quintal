@@ -6,6 +6,7 @@ export const verifySurfaces = [
   "site",
   "desktop",
   "mobile",
+  "server",
 ] as const satisfies readonly AppPart[];
 
 const skills = ".agents/skills";

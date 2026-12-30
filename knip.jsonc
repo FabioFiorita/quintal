@@ -5,13 +5,13 @@
   "workspaces": {
     ".": {
       // The skills run these by path.
-      "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-account.ts"],
+      "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-world.ts"],
       // verify-web loads the web app's own Vite.
       "ignoreDependencies": ["vite"],
     },
     "tooling": {
-      // verify-cli.spec.ts spawns the fake target by path.
-      "entry": ["verify/fake-target.ts"],
+      // verify-cli.spec.ts spawns the fake target by path, and server.ts spawns run-server.ts.
+      "entry": ["verify/fake-target.ts", "verify/run-server.ts"],
       // verify/browser.ts runs agent-browser from node_modules/.bin.
       "ignoreDependencies": ["agent-browser"],
       // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.

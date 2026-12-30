@@ -2,7 +2,7 @@ import { OpenAPIHono } from "@hono/zod-openapi";
 import { desktopOrigin } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
-import { accountApp } from "@quintal/server";
+import { accountApp, apiDocument } from "@quintal/server";
 import type { CloudEnv } from "./features/access/routes/shared.ts";
 import { keepClipRoute } from "./features/clips/routes/keep-clip.ts";
 import { playClipRoute } from "./features/clips/routes/play-clip.ts";
@@ -39,3 +39,5 @@ export function createApp() {
     .route("/", keepClipRoute)
     .route("/", playClipRoute);
 }
+
+export const openApiDocument = () => apiDocument(createApp(), "Porcelain API");

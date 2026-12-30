@@ -1,13 +1,8 @@
 # Verify Porcelain mobile
 
-Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to a real daemon, so keep the
-test world running beside Metro. It uses made-up repositories and its own folder:
-
-```sh
-pnpm --filter @porcelain/web start:testing # answers on port 4940, which v start forwards
-```
-
-Restarting it brings its data back. The app has no analytics, so `v integrations` prints nothing.
+Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to a real daemon with made-up
+repositories, which `v start` runs on this run's own port and folder. Starting again brings its data back. The
+app has no analytics, so `v integrations` prints nothing.
 
 ## Starting points
 
@@ -76,18 +71,18 @@ The repositories, claims and code stay in English in both languages, because a p
 - `pairing` forgets the machine. Press Use a link or token, then paste the link that the daemon's `token` command prints. A token alone asks for
   the address. Leave screenshots for after connecting, because the link opens every file on that machine.
 - The emulator's camera is black, so check scanning on a phone, with the daemon's `phone` command.
-- Stop the test world to see Reconnecting on a topic, and "Your machine isn't answering" after a restart.
+- Pause the test world with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Your machine isn't answering" after a restart.
 
 ## With an account
 
-This runs the test world as a computer linked to a local account server, with its door, in place of `start:testing`:
+This links the computer to a local account server, with its door:
 
 ```sh
-node .agents/skills/verify-mobile/porcelain-account.ts # --two adds a second computer
+v start --device "$agent_device" --account # and --two for a second computer
 ```
 
-It prints the person to sign in with and its process. Open the app without a starting point, because those connect with
-the token.
+`v logs` has the person to sign in with and the process. Open the app without a starting point, because those connect
+with the token. One run at a time can have an account, because its ports are fixed.
 
 - **Sign in**: the only computer opens by itself, and with two there is a list. Settings switches between them.
 - **Stop the app and open it**: the reviews come back without a sign-in.

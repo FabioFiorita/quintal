@@ -23,12 +23,8 @@ export function androidTool(name: "adb" | "emulator") {
   return join(sdk, name === "adb" ? "platform-tools" : "emulator", name);
 }
 
-export async function androidDependencies() {
-  for (const name of ["adb", "emulator"] as const) {
-    await access(androidTool(name)).catch(() => {
-      throw new Error(`Missing Android SDK ${name}. Install it in the user's SDK cache first.`);
-    });
-  }
+/** What a native build on this machine needs. */
+export async function buildDependencies() {
   for (const command of ["java", "nice"]) {
     const result = spawnSync(command, [command === "java" ? "-version" : "--version"]);
     if (result.error || result.status !== 0)

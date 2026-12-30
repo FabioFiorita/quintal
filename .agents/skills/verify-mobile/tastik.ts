@@ -8,7 +8,6 @@ export const tastik: PhoneApp = {
   mobileDirectory: fileURLToPath(mobile),
   packageName: "com.fabiofiorita.Tastik",
   scheme: "tastik",
-  serialVariable: "TASTIK_MOBILE_SERIAL",
   features: new URL("features.ts", mobile),
   logs: {
     analytics: "TASTIK_ANALYTICS ",

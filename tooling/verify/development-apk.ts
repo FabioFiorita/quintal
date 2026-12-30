@@ -1,9 +1,20 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createReadStream, globSync } from "node:fs";
-import { constants, copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join, sep } from "node:path";
+import {
+  constants,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  stat,
+  utimes,
+} from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import { nativeFingerprint } from "./android.ts";
 
 const repository = "FabioFiorita/quintal";
@@ -40,7 +51,7 @@ function releaseAssets() {
 }
 
 function fetchAsset(name: string, destination: string) {
-  execFileSync("curl", [
+  const options = [
     "--disable",
     "--proto",
     "=https",
@@ -51,7 +62,8 @@ function fetchAsset(name: string, destination: string) {
     "--output",
     destination,
     `https://github.com/${repository}/releases/download/${tag}/${name}`,
-  ]);
+  ];
+  execFileSync("curl", options, { stdio: "pipe" });
 }
 
 export async function verifyApk(
@@ -69,6 +81,13 @@ export async function verifyApk(
   return digest;
 }
 
+/** Names an app's APK after its native inputs, so an APK fits every commit that didn't change them. */
+function buildName(mobile: string) {
+  const fingerprint = nativeFingerprint(mobile);
+  if (!/^[a-f0-9]{40}$/.test(fingerprint)) throw new Error("Invalid Expo native fingerprint.");
+  return `${basename(dirname(mobile))}-x86_64-${fingerprint}`;
+}
+
 async function download(name: string, destination: string) {
   const dir = await mkdtemp(join(tmpdir(), "android-build-"));
   try {
@@ -80,6 +99,51 @@ async function download(name: string, destination: string) {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}
+
+/** The APK of a branch whose native inputs aren't on main yet, which only its own workflow run holds for a day. */
+async function downloadFromRun(name: string, destination: string) {
+  const dir = await mkdtemp(join(tmpdir(), "android-build-"));
+  try {
+    const from = ["--repo", repository, "--name", name, "--dir", dir];
+    execFileSync("gh", ["run", "download", ...from], { stdio: "pipe" });
+    await copyFile(join(dir, `${name}.apk`), destination, constants.COPYFILE_EXCL);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+const keptFor = 14 * 24 * 60 * 60_000;
+
+/** CI's APK for the app as it is in this checkout, kept once for every worktree on this machine. */
+export async function readyApk(mobileDirectory: string) {
+  const folder = join(homedir(), ".cache/quintal/android");
+  const name = buildName(resolve(mobileDirectory));
+  const apk = join(folder, `${name}.apk`);
+  const now = new Date();
+  const kept = await utimes(apk, now, now).then(
+    () => true,
+    () => false,
+  );
+  if (kept) return apk;
+  await mkdir(folder, { recursive: true });
+  for (const file of await readdir(folder)) {
+    const path = join(folder, file);
+    const used = await stat(path).catch(() => undefined);
+    if (used && now.getTime() - used.mtimeMs > keptFor) await rm(path, { force: true });
+  }
+  const pending = `${apk}.${process.pid}`;
+  try {
+    await download(name, pending).catch(() => downloadFromRun(name, pending));
+    await rename(pending, apk);
+  } catch (cause) {
+    await rm(pending, { force: true });
+    throw new Error(
+      `CI has no APK for this checkout's native inputs (${name}). Merge the latest main if they come from there. If this branch changes them, push it, run "gh workflow run android.yml --ref <branch>" and start again when it finishes, or pass --build to build here, which takes minutes and 6 GB of memory.`,
+      { cause },
+    );
+  }
+  return apk;
 }
 
 if (import.meta.main) {
@@ -95,9 +159,7 @@ if (import.meta.main) {
     );
   }
   const mobile = join(apps, app, "mobile");
-  const fingerprint = nativeFingerprint(mobile);
-  if (!/^[a-f0-9]{40}$/.test(fingerprint)) throw new Error("Invalid Expo native fingerprint.");
-  const build = `${app}-x86_64-${fingerprint}`;
+  const build = buildName(mobile);
   if (command === "plan") {
     console.log(`name=${build}\nbuild=${!hasBuild(build, releaseAssets())}`);
   } else {
