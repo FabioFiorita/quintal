@@ -6,9 +6,8 @@
     ".": {
       // The skills run these by path.
       "entry": [".agents/skills/*/cli.ts", ".agents/skills/verify-mobile/porcelain-account.ts"],
-      // verify-web loads the web app's own Vite, and the widget workflow runs the phone app's Expo.
+      // verify-web loads the web app's own Vite.
       "ignoreDependencies": ["vite"],
-      "ignoreBinaries": ["expo"],
     },
     "tooling": {
       // verify-cli.spec.ts spawns the fake target by path.
