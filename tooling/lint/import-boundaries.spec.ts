@@ -210,25 +210,9 @@ const rejected = {
     'import "@example/server/testing";',
     "server/testing and server/sandbox entries are for specs",
   ],
-  "client/src/features/doses/resolved.ts": [
-    'import { doseTiming } from "@example/server/domain";',
-    "Only a client's local adapter",
-  ],
-  "client/src/features/medicines/adapters/local.ts": [
-    'import { createApp } from "@example/server";',
-    "only types from the server package",
-  ],
-  "client/src/features/doses/adapters/local.ts": [
-    'import "@example/server/testing";',
-    "server/testing and server/sandbox entries are for specs",
-  ],
-  "client/src/features/account/adapters/local.ts": [
+  "client/src/features/account/server-value.ts": [
     'import { createTestApp } from "../../../../../server/testing.ts";',
     "only types from the server package",
-  ],
-  "server/domain.ts": [
-    'export { medicineStore } from "./src/features/medicines/store.ts";',
-    "other domain.ts files and .pure.ts helpers",
   ],
   "server/src/features/accounts/codes.ts": [
     'import { authenticatorCode } from "@quintal/auth/testing";',

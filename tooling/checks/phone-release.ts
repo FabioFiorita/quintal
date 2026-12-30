@@ -42,7 +42,7 @@ const inEveryStoreRelease = [
   "subscriptions/src/mobile/purchases/revenuecat.ts",
 ];
 
-/** The local adapters, samples and developer pages, and the server's rules the local adapters run. */
+/** The local adapters, samples and developer pages, and the server's own rules. */
 export const developmentFiles = [
   "development*.ts",
   "dev-tools.tsx",

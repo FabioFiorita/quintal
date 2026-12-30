@@ -89,7 +89,7 @@ export const v4ImportPayloadSchema = z
   )
   .describe(`At most ${limits.importedItems} items in all.`);
 
-export const v4ImportReceiptSchema = z.object({
+const v4ImportReceiptSchema = z.object({
   importedAt: timestamp,
   listsCount: z.int().min(0),
   itemsCount: z.int().min(0),

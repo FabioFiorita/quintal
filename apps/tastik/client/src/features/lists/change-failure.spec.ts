@@ -1,7 +1,7 @@
 import { MutationObserver, QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { TastikApiError } from "../../product.ts";
-import { createLocalTastikClient } from "./adapters/local.ts";
+import { testTastik } from "../../testing.ts";
 import { latestChangeFailure, onUnseenRemovalFailure } from "./change-failure.ts";
 import { deleteItemMutationOptions } from "./delete-item.ts";
 import { deleteListMutationOptions } from "./delete-list.ts";
@@ -11,7 +11,7 @@ import { updateListMutationOptions } from "./update-list.ts";
 
 async function setUp() {
   const queryClient = new QueryClient();
-  const client = createLocalTastikClient({
+  const client = await testTastik({
     lists: [
       { name: "Groceries", kind: "simple", items: [{ name: "Eggs" }, { name: "Milk" }] },
       { name: "Kitchen", kind: "kanban", items: [{ name: "Order the sink" }] },
@@ -53,7 +53,7 @@ test("an item change that failed is the list's failure until the next change sav
     itemId: eggs!.id,
     changes: { done: true },
   });
-  expect(failure(itemChange.mutationKey, listId)).toBe(missing);
+  expect(failure(itemChange.mutationKey, listId)).toEqual(missing);
   expect(failure(itemChange.mutationKey, lists.kitchen.id)).toBeUndefined();
 
   await run(updateItemMutationOptions(client), {
@@ -81,7 +81,7 @@ test("a failed rename or delete is the list's failure, apart from item changes",
   const refused = new TastikApiError(429, { error: "too_many_changes" });
   client.failNext("deleteList", refused);
   await run(deleteListMutationOptions(client), listId);
-  expect(failure(listChange.mutationKey, listId)).toBe(refused);
+  expect(failure(listChange.mutationKey, listId)).toEqual(refused);
   expect((await client.getList(listId)).name).toBe("Groceries");
 
   await run(updateListMutationOptions(client), { listId, changes: { name: "Food" } });

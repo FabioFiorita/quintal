@@ -3,7 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import type { CreateStarterList } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { TastikApiError } from "../../product.ts";
-import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import { testTastik } from "../../testing.ts";
 import {
   madeStarterListQueryOptions,
   makeSavedStarterList,
@@ -22,14 +22,14 @@ const groceries: CreateStarterList = {
   ],
 };
 
-function setup() {
-  const client = createLocalTastikClient({ subscribed: false });
+async function setup() {
+  const client = await testTastik({ subscribed: false });
   const device = firstRunOnDevice(memoryStorage()).starterList;
   return { client, device };
 }
 
 test("before the purchase, the edited list stays on the device and nothing reaches the account", async () => {
-  const { client, device } = setup();
+  const { client, device } = await setup();
   await device.save(groceries);
   await expect(makeSavedStarterList(client, device)).rejects.toThrow();
   expect(await device.saved()).toEqual(groceries);
@@ -37,8 +37,8 @@ test("before the purchase, the edited list stays on the device and nothing reach
 });
 
 test("a starter list the account made and then deleted is forgotten, not made again", async () => {
-  const { client, device } = setup();
-  client.subscribe();
+  const { client, device } = await setup();
+  await client.subscribe();
   const first = await client.createStarterList(groceries);
   await client.deleteList(first.id);
   await device.save({ ...groceries, id: "00000000-0000-4000-8000-0000000000a2" });
@@ -54,10 +54,10 @@ test("a saved list that no longer reads is dropped", async () => {
 });
 
 test("a list the account can never make is forgotten instead of tried on every open", async () => {
-  const { client, device } = setup();
+  const { client, device } = await setup();
   const queryClient = new QueryClient();
   await device.save(groceries);
-  client.subscribe();
+  await client.subscribe();
   client.failNext("createStarterList", new TastikApiError(400, { error: "invalid_input" }));
   const options = madeStarterListQueryOptions(client, queryClient, device, "account");
   await expect(queryClient.query(options)).rejects.toThrow("invalid_input");

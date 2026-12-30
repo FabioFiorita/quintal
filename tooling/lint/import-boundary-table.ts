@@ -20,7 +20,6 @@ const servers = `{${server},${sharedServer}}`;
 const besideServers = partsGlob(appParts.filter((part) => part !== "server" && part !== "daemon"));
 const daemon = "apps/*/daemon";
 const client = "apps/*/client";
-const localAdapter = `${client}/src/features/*/adapters/local.ts`;
 const frontend = partsGlob(frontendParts);
 const browser = partsGlob(browserParts);
 const app = `{apps/*/*,packages/*}/**/${source}`;
@@ -266,7 +265,7 @@ export const importBoundaries: readonly Boundary[] = [
     modules: /^\.\.?\/(?:.*\/)?[^/]*\.pure\.ts$|^@quintal\/api\/contracts\/rules$/,
     types: /^\.\.?\//,
     message:
-      "The contracts' src/rules.ts and .pure.ts files hold the lists, limits and rules a server's domain.ts runs, also inside the phone's local client, so they may import values only from other .pure.ts files and @quintal/api/contracts/rules. That keeps Zod out. Take types from anywhere in the contracts, and keep schemas in the feature's schemas.ts.",
+      "The contracts' src/rules.ts and .pure.ts files hold the lists, limits and rules a server's domain.ts runs, so they may import values only from other .pure.ts files and @quintal/api/contracts/rules. That keeps Zod out. Take types from anywhere in the contracts, and keep schemas in the feature's schemas.ts.",
   },
   {
     files: `{${server},packages/*}/**/${source}`,
@@ -357,21 +356,13 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${client}/**/${source}`,
     unless: {
-      files: `${client}/{**/*.spec.{ts,tsx},vitest.sandboxes.ts,development/*.ts}`,
+      files: `${client}/{**/*.spec.{ts,tsx},src/server-testing.ts,vitest.sandboxes.ts,development/*.ts}`,
       modules: /^@[^/]+\/server\/(?:testing|sandbox)$/i,
     },
     mode: "types-only",
-    modules: /^@[^/]+\/server(?:$|\/(?!domain$))|^(?:\.\.\/)+server(?:\/|$)/i,
+    modules: /^@[^/]+\/server(?:\/|$)|^(?:\.\.\/)+server(?:\/|$)/i,
     message:
-      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, vitest.sandboxes.ts and development/, which run in Node.",
-  },
-  {
-    files: `${client}/**/${source}`,
-    unless: { files: localAdapter },
-    mode: "types-only",
-    modules: /^@[^/]+\/server\/domain$/i,
-    message:
-      "Only a client's local adapter (src/features/<feature>/adapters/local.ts) may import values from @<product>/server/domain. The owner decided on 2026-12-04 that the in-memory client runs the server's own plain-TypeScript rules so the two can't drift, and release builds refuse local adapters, so this code never ships to phones or browsers. Elsewhere, import types only and take shared values and rules from the product's contracts.",
+      "Client code may import only types from the server package, by its name (@<product>/server). Use the product's contracts for values. The server/testing and server/sandbox entries are for specs, src/server-testing.ts, vitest.sandboxes.ts and development/, which run in Node. Tests and development builds use the real server from server/sandbox, never a pretend one written in the client.",
   },
   {
     files: app,
