@@ -1,7 +1,22 @@
 import type { ListKind } from "@tastik/contracts";
 import { test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import type { TastikClientSources } from "./local.ts";
+
+export interface TastikClientSources {
+  now(): string;
+  newId(): string;
+  limits?: {
+    listsPerAccount: number;
+    itemsPerList: number;
+    tagsPerList: number;
+    searchResults: number;
+    collaboratorsPerList?: number;
+    attachmentBytes?: number;
+    storageBytes?: number;
+    trialStorageBytes?: number;
+    aiRequestsPerMonth?: number;
+  };
+}
 
 export const start = "2026-01-01T00:00:00.000Z";
 export const later = "2026-01-01T00:00:05.000Z";

@@ -3,7 +3,7 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { createTastikClient } from "./http.ts";
-import type { TastikClientSources } from "./local.ts";
+import type { TastikClientSources } from "./client-testing.ts";
 import { testTastikSharing } from "./sharing-testing.ts";
 import { testAttachments } from "./attachments-testing.ts";
 import { testTastikClient } from "./testing.ts";

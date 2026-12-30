@@ -2,7 +2,7 @@ import { aiAllowed } from "@quintal/ai/client/testing";
 import type { V4ImportPayload } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import type { TastikClientSources } from "../../lists/adapters/local.ts";
+import type { TastikClientSources } from "../../lists/adapters/client-testing.ts";
 import { rejectsWith } from "../../account/adapters/testing.ts";
 import { testLimits } from "../../lists/adapters/testing.ts";
 

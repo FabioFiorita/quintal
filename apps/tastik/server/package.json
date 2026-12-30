@@ -5,7 +5,6 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
-    "./domain": "./domain.ts",
     "./testing": "./testing.ts",
     "./sandbox": "./sandbox.ts",
     "./sandbox/commands": "./sandbox-commands.ts"

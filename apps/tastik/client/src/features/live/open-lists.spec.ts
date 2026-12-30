@@ -8,23 +8,22 @@ import {
 import { createTestApp } from "@tastik/server/testing";
 import type { ListDetail } from "@tastik/contracts";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { anotherPerson, type TastikSandbox } from "../../sandbox.ts";
+import { testTastik } from "../../testing.ts";
 import { createTastikClient } from "../lists/adapters/http.ts";
-import { createLocalTastikClient, createLocalTastikWorld } from "../lists/adapters/local.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
 
-let world: ReturnType<typeof createLocalTastikWorld>;
-let ana: ReturnType<typeof createLocalTastikClient>;
-let bea: ReturnType<typeof createLocalTastikClient>;
+let ana: TastikSandbox;
+let bea: TastikSandbox;
 let listId: string;
 let lemonsId: string;
 let queryClient: QueryClient;
 
 beforeEach(async () => {
-  world = createLocalTastikWorld();
-  ana = createLocalTastikClient({ world, account: "ana@example.com", name: "Ana" });
-  bea = createLocalTastikClient({ world, account: "bea@example.com", name: "Bea" });
+  ana = await testTastik({ account: "ana@example.com", name: "Ana" });
+  bea = await anotherPerson(ana, { account: "bea@example.com", name: "Bea" });
   listId = (await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" })).id;
   lemonsId = (await ana.createItem(listId, { id: ana.newId(), name: "Lemons" })).id;
   await bea.acceptInvitation((await ana.invite(listId, { email: "bea@example.com" })).id);

@@ -3,7 +3,7 @@ import { limits, savedChanges, undoingEdits, type CreateItem } from "@tastik/con
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import type { SmartListsSetup } from "./ai-testing.ts";
-import type { TastikClientSources } from "./local.ts";
+import type { TastikClientSources } from "./client-testing.ts";
 import { rejectsWith } from "../../account/adapters/testing.ts";
 import { testLimits } from "./testing.ts";
 

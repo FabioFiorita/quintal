@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
-import type { TastikClientSources } from "./local.ts";
+import type { TastikClientSources } from "./client-testing.ts";
 import { rejectsWith } from "../../account/adapters/testing.ts";
 import { onePixelPng, testLimits } from "./testing.ts";
 

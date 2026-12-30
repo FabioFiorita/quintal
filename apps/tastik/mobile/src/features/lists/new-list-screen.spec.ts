@@ -1,12 +1,26 @@
-import { createLocalTastikClient } from "@tastik/client/local";
+import type { Lists } from "@tastik/contracts";
 import { describe, expect, test } from "vitest";
 import { newListScreen } from "./new-list-screen.ts";
 
 const lapsed = { active: false, expiresAt: null };
 const active = { active: true, expiresAt: "2027-01-04T10:00:00.000Z" };
-const packing = await createLocalTastikClient({
-  lists: [{ name: "Packing", kind: "simple" }],
-}).listLists();
+const packing: Lists = [
+  {
+    id: "00000000-0000-4000-8000-000000000001",
+    name: "Packing",
+    kind: "simple",
+    icon: "list",
+    color: "stone",
+    hideCheckboxes: false,
+    showTotal: false,
+    createdAt: "2026-01-01T00:00:00.000Z",
+    updatedAt: "2026-01-01T00:00:00.000Z",
+    role: "owner",
+    shared: false,
+    itemCount: 0,
+    doneCount: 0,
+  },
+];
 
 describe("what New list opens", () => {
   const shared = packing.map((list) => ({ ...list, role: "editor" as const }));

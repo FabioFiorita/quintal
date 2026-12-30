@@ -2,19 +2,20 @@ import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { tastik, TastikOfflineError } from "../../product.ts";
-import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import type { TastikSandbox } from "../../sandbox.ts";
+import { testTastik } from "../../testing.ts";
 import { deleteItemMutationOptions } from "../lists/delete-item.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { createTastikQueryClient, keepOffline } from "./query-client.ts";
 
-let client: ReturnType<typeof createLocalTastikClient>;
+let client: TastikSandbox;
 let queryClient: QueryClient;
 let listId: string;
 let itemId: string;
 
 beforeEach(async () => {
-  client = createLocalTastikClient({
+  client = await testTastik({
     lists: [{ name: "Packing", kind: "simple", items: [{ name: "Passport" }] }],
   });
   queryClient = createTastikQueryClient(client);

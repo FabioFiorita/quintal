@@ -1,19 +1,20 @@
 import { MutationObserver, type QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { tastik } from "../../product.ts";
-import { createLocalTastikClient } from "../lists/adapters/local.ts";
+import type { TastikSandbox } from "../../sandbox.ts";
+import { testTastik } from "../../testing.ts";
 import { createListMutationOptions } from "../lists/create-list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
 import { onListsChange } from "./lists-change.ts";
 
-let client: ReturnType<typeof createLocalTastikClient>;
+let client: TastikSandbox;
 let queryClient: QueryClient;
 const refresh = vi.fn<() => void>();
 
 beforeEach(async () => {
-  client = createLocalTastikClient({
+  client = await testTastik({
     lists: [{ name: "Groceries", kind: "simple", items: [{ name: "Milk" }] }],
   });
   queryClient = createTastikQueryClient(client);

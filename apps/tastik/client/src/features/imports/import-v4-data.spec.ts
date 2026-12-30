@@ -1,19 +1,14 @@
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
-import { listsQueryOptions } from "../../lists/lists.ts";
-import { createLocalTastikClient } from "../../lists/adapters/local.ts";
-import { v4ActiveListsQueryOptions } from "../active-lists.ts";
-import { importV4DataMutationOptions } from "../import-v4-data.ts";
-import { v4ImportReceiptQueryOptions } from "../v4-import-receipt.ts";
-import { testV4Import, v4Seed } from "./testing.ts";
-
-testV4Import("in-memory v4 import", async (sources) => {
-  const client = createLocalTastikClient({ ...sources, subscribed: false });
-  return { client, subscribe: client.subscribe };
-});
+import { testTastik } from "../../testing.ts";
+import { listsQueryOptions } from "../lists/lists.ts";
+import { v4ActiveListsQueryOptions } from "./active-lists.ts";
+import { v4Seed } from "./adapters/fixtures.ts";
+import { importV4DataMutationOptions } from "./import-v4-data.ts";
+import { v4ImportReceiptQueryOptions } from "./v4-import-receipt.ts";
 
 test("importing refreshes the cached receipt, lists and free selection", async () => {
-  const client = createLocalTastikClient({ subscribed: false });
+  const client = await testTastik({ subscribed: false });
   const queryClient = new QueryClient();
   const receipt = v4ImportReceiptQueryOptions(client);
   const lists = listsQueryOptions(client);

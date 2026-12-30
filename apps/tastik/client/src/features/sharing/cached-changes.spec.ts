@@ -1,8 +1,8 @@
 import type { Invitation, ListDetail, Lists, ReceivedInvitation } from "@tastik/contracts";
 import { QueryClient, QueryObserver, type MutationOptions } from "@tanstack/react-query";
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { createLocalTastikClient, type LocalTastikClient } from "../lists/adapters/local.ts";
-import { createLocalTastikWorld } from "../lists/adapters/local-world.ts";
+import { anotherPerson, type TastikSandbox } from "../../sandbox.ts";
+import { testTastik } from "../../testing.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
 import { cancelInvitationMutationOptions } from "./cancel-invitation.ts";
@@ -20,11 +20,8 @@ afterEach(() => {
 });
 
 async function sharedGroceries() {
-  const world = createLocalTastikWorld();
-  const person = (account: string, name: string) =>
-    createLocalTastikClient({ world, account, name });
-  const ana = person("ana@example.com", "Ana");
-  const bea = person("bea@example.com", "Bea");
+  const ana = await testTastik({ account: "ana@example.com", name: "Ana" });
+  const bea = await anotherPerson(ana, { account: "bea@example.com", name: "Bea" });
   const groceries = await ana.createList({ id: ana.newId(), name: "Groceries", kind: "simple" });
   const trip = await ana.createList({ id: ana.newId(), name: "Trip", kind: "simple" });
   const joined = await ana.invite(groceries.id, { email: "bea@example.com" });
@@ -35,7 +32,7 @@ async function sharedGroceries() {
   return { ana, bea, beaId, groceries, trip, asked, received };
 }
 
-async function watching(client: LocalTastikClient, listId: string, owner: boolean) {
+async function watching(client: TastikSandbox, listId: string, owner: boolean) {
   const queryClient = new QueryClient();
   const queries = {
     lists: listsQueryOptions(client),

@@ -5,12 +5,11 @@ import { TastikApiError } from "../../../product.ts";
 
 export const rejectsWith = rejectionsAs(TastikApiError);
 
-type TastikAccountHarness = Omit<AccountHarness<TastikClient>, "signedInOnly"> &
-  Partial<Pick<AccountHarness<TastikClient>, "signedInOnly">>;
-
 export function testTastikAccount(
   name: string,
-  fresh: (mailbox: AccountMailbox) => TastikAccountHarness | Promise<TastikAccountHarness>,
+  fresh: (
+    mailbox: AccountMailbox,
+  ) => Promise<Omit<AccountHarness<TastikClient>, "signedInOnly">>,
 ) {
   testAccountClient<TastikClient>(
     name,

@@ -7,8 +7,9 @@ import {
 import type { ListDetail, Lists } from "@tastik/contracts";
 import { afterEach, expect, test, vi } from "vitest";
 import { TastikApiError } from "../../product.ts";
+import type { TastikSandbox } from "../../sandbox.ts";
+import { testTastik } from "../../testing.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";
-import { createLocalTastikClient, type LocalTastikClient } from "./adapters/local.ts";
 import { bulkItemsMutationOptions } from "./bulk-items.ts";
 import { createItemMutationOptions } from "./create-item.ts";
 import { createListMutationOptions } from "./create-list.ts";
@@ -29,7 +30,7 @@ afterEach(() => {
 });
 
 async function openGroceries({ live = false } = {}) {
-  const client = createLocalTastikClient({
+  const client = await testTastik({
     lists: [
       {
         name: "Groceries",
@@ -73,7 +74,7 @@ function send<Data, Variables, Context>(
   return queryClient.getMutationCache().build(queryClient, options).execute(variables);
 }
 
-async function serverCopy(client: LocalTastikClient, listId: string) {
+async function serverCopy(client: TastikSandbox, listId: string) {
   const [detail, lists] = await Promise.all([client.getList(listId), client.listLists()]);
   return { detail, summary: lists.find(({ id }) => id === listId) };
 }
@@ -147,7 +148,7 @@ test("a list change refused for a lapsed subscription or a failure puts the list
   const { client, queryClient, listId, detail, summary } = await openGroceries();
   const before = { detail: detail(), summary: summary() };
 
-  client.lapse();
+  await client.lapse();
   const answer = client.holdNext("updateList");
   const refused = send(queryClient, updateListMutationOptions(client), {
     listId,
@@ -158,7 +159,7 @@ test("a list change refused for a lapsed subscription or a failure puts the list
   await expect(refused).rejects.toMatchObject({ status: 402 });
   expect({ detail: detail(), summary: summary() }).toEqual(before);
 
-  client.subscribe();
+  await client.subscribe();
   client.failNext("updateList", new Error("The connection dropped."));
   await expect(
     send(queryClient, updateListMutationOptions(client), { listId, changes: { kind: "stepper" } }),
@@ -254,7 +255,7 @@ test("an edit made on an older version goes back and shows the newer one", async
 test("a lapsed subscription's tick or bulk change goes back", async () => {
   const { client, queryClient, listId, detail, summary } = await openGroceries();
   const before = { detail: detail(), summary: summary() };
-  client.lapse();
+  await client.lapse();
   await expect(
     send(queryClient, updateItemMutationOptions(client), {
       listId,
@@ -382,4 +383,36 @@ test("an added item stays on screen when another view of the list opens before t
   await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
   expect(loads.list).toHaveBeenCalledOnce();
   expect(detail()).toEqual((await serverCopy(client, listId)).detail);
+});
+
+test("sends a tick again after a dropped connection", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  client.failNext("updateItem", new TypeError("Failed to fetch"));
+  await send(
+    queryClient,
+    { ...updateItemMutationOptions(client), retryDelay: 0 },
+    { listId, itemId: detail().items[0]!.id, changes: { done: true } },
+  );
+  expect((await client.getList(listId)).items[0]).toMatchObject({ done: true });
+});
+
+test("applies quick changes to an item in the order they were made", async () => {
+  const { client, queryClient, listId, detail } = await openGroceries();
+  await client.updateList(listId, { kind: "stepper" });
+  await queryClient.refetchQueries({ queryKey: listKey(listId), exact: true });
+  const release = client.holdNext("updateItem");
+  const count = (to: number) =>
+    send(queryClient, updateItemMutationOptions(client), {
+      listId,
+      itemId: detail().items[0]!.id,
+      changes: { count: to },
+    });
+  const first = count(2);
+  const second = count(3);
+  await vi.waitFor(() => expect(detail().items[0]).toMatchObject({ count: 3 }));
+  release();
+  await Promise.all([first, second]);
+  expect((await client.getList(listId)).items[0]).toMatchObject({ count: 3 });
+  await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  expect(detail().items[0]).toMatchObject({ count: 3 });
 });

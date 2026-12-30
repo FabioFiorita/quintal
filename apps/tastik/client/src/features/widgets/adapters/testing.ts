@@ -2,7 +2,7 @@ import type { WidgetSnapshot } from "@tastik/contracts";
 import { beforeEach, describe, expect, test } from "vitest";
 import type { TastikClient } from "../../../client.ts";
 import { item, list } from "../../imports/adapters/fixtures.ts";
-import type { TastikClientSources } from "../../lists/adapters/local.ts";
+import type { TastikClientSources } from "../../lists/adapters/client-testing.ts";
 import type { SharingPeople } from "../../lists/adapters/sharing-testing.ts";
 import { testLimits } from "../../lists/adapters/testing.ts";
 

@@ -2,7 +2,7 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll } from "vitest";
 import { createTastikClient } from "../../lists/adapters/http.ts";
-import type { TastikClientSources } from "../../lists/adapters/local.ts";
+import type { TastikClientSources } from "../../lists/adapters/client-testing.ts";
 import { testWidgetSnapshot } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createTestApp>>;
