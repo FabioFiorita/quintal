@@ -1,0 +1,57 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { supportedBuilds } from "../release/ios-builds.ts";
+import { products } from "../release/products.ts";
+
+const oldAppsMessage =
+  "People keep an iPhone app for weeks after a newer one is out, and the server answers all of them, so it changes only by adding. Take the first of these that works: make the change optional; keep the old address and add a new version of that one address, as Tastik's chat-v1 does; or, with the owner's yes, raise `minimum` in the product's app-version.json, which stops the older apps until people update.";
+
+interface Change {
+  readonly id: string;
+  readonly text: string;
+  readonly operation?: string;
+  readonly path?: string;
+}
+
+/** An error code an old app doesn't know gives the general error with "Try again", which is enough. */
+function newErrorCode({ id, text }: Change) {
+  return (
+    id === "response-property-enum-value-added" &&
+    /to the `error` response property for the response status `[45]\d\d`/.test(text)
+  );
+}
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+
+/** Each side is a file, or `<tag>:<file>` for the file as it was at that tag. */
+export function breakingChanges(before: string, after: string): string[] {
+  const changes = JSON.parse(
+    execFileSync(
+      join(root, "tooling/node_modules/.bin/oasdiff"),
+      ["breaking", before, after, "--format", "json"],
+      { cwd: root, encoding: "utf8" },
+    ),
+  ) as Change[];
+  return changes
+    .filter((change) => !newErrorCode(change))
+    .map(({ operation, path, text }) => `${operation} ${path} ${text}`);
+}
+
+if (import.meta.main) {
+  const problems = products.flatMap((product) => {
+    const file = `apps/${product}/server/openapi.json`;
+    const builds = supportedBuilds(product);
+    if (!builds.length)
+      return [`No tag records an iPhone build of ${product} people can still use.`];
+    return builds.flatMap(({ tag, version }) =>
+      breakingChanges(`${tag}:${file}`, file).map(
+        (change) => `${product} ${version} would break: ${change}`,
+      ),
+    );
+  });
+  if (problems.length) {
+    console.error([...problems, oldAppsMessage].join("\n"));
+    process.exitCode = 1;
+  }
+}

@@ -8,6 +8,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@oasdiff/oasdiff": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/sandbox": "workspace:*",
     "@types/node": "catalog:",
