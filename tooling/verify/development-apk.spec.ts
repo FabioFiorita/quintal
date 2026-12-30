@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { verifyApk } from "./development-apk.ts";
+import { phoneApps, verifyApk } from "./development-apk.ts";
 
 const name = "tastik-x86_64-native";
 const file = name + ".apk";
@@ -26,5 +26,18 @@ test("only verified bytes reach a new destination", async () => {
     await expect(verifyApk(apk, file, checksum, output)).rejects.toMatchObject({ code: "EEXIST" });
   } finally {
     await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("a product gets its APK by having a phone app, and one without a phone app doesn't", async () => {
+  const folder = await mkdtemp(join(tmpdir(), "phone-apps-"));
+  try {
+    for (const part of ["porcelain/mobile", "newcomer/mobile", "sites/web"]) {
+      await mkdir(join(folder, part), { recursive: true });
+      await writeFile(join(folder, part, "app.config.ts"), "");
+    }
+    expect(phoneApps(folder)).toEqual(["newcomer", "porcelain"]);
+  } finally {
+    await rm(folder, { recursive: true, force: true });
   }
 });
