@@ -68,7 +68,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          filter: "@${{ needs.plan.outputs.product }}/desktop..."
+          filter: "@${{ needs.plan.outputs.product }}/desktop... @quintal/tooling..."
       - name: Developer ID certificate into a keychain that lives only for this job
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
