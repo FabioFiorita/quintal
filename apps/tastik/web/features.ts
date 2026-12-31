@@ -2,8 +2,8 @@ import { startingPointMap } from "@quintal/api/client/local";
 import { webStartingPoints } from "@tastik/client/starting-points";
 import { translator, type TranslationKey } from "@tastik/i18n";
 import { locales } from "@quintal/i18n/locales";
+import { pageErrorSchema } from "@quintal/integrations/web/error-context";
 import { eventSchemas } from "./src/integrations/analytics/events.ts";
-import { errorContextSchema } from "./src/integrations/error-reporting/reports.ts";
 import { screens } from "./src/screens.ts";
 
 const pages = {
@@ -38,8 +38,6 @@ export function features() {
     analytics: Object.fromEntries(
       Object.entries(eventSchemas).map(([event, schema]) => [event, Object.keys(schema.shape)]),
     ),
-    errorReports: Object.fromEntries(
-      Object.entries(errorContextSchema.shape).map(([field, schema]) => [field, schema.options]),
-    ),
+    errorReports: pageErrorSchema(screens).toJSONSchema().properties,
   };
 }

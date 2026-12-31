@@ -1,10 +1,9 @@
-import { porcelain, type PorcelainClient } from "@porcelain/client";
-import type { QueryClient } from "@tanstack/react-query";
+import { porcelain } from "@porcelain/client";
+import { currentSession as sessionOf } from "@quintal/web";
+import type { PorcelainRouterContext } from "@/app.tsx";
 
-export const currentSession = async ({
+export const currentSession = ({
   client,
   queries,
-}: {
-  client: PorcelainClient;
-  queries: QueryClient;
-}) => queries.query({ ...porcelain.sessionQueryOptions(client), staleTime: "static" });
+}: Pick<PorcelainRouterContext, "client" | "queries">) =>
+  sessionOf(queries, porcelain.sessionQueryOptions(client));

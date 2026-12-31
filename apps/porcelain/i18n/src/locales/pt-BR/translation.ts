@@ -539,7 +539,7 @@ export default {
   "sidebar.resize": "Largura das revisões",
   "sidebar.search": "Buscar",
   "sidebar.title": "Revisões",
-  "signIn.ended": "Você saiu da conta. Entre de novo para ver seus computadores.",
+  "signIn.ended": "Você saiu da conta. Entre de novo para ver suas revisões.",
   "story.title": "Por que esta mudança existe",
   "support.agents.many": "{{number}} de agentes",
   "support.agents.one": "1 de agentes",

@@ -79,6 +79,26 @@ test("signing in opens the page that was asked for, and signing out closes it", 
   await page.getByRole("heading", { name: "Sign in" }).waitFor();
 });
 
+test("a session that ended asks for a sign-in, says why, and returns to the review", async () => {
+  const { page, context } = await openPage("/start/review");
+  const title = page.getByRole("heading", {
+    name: "Keep the seat while a payment retries",
+    level: 1,
+  });
+  await title.waitFor();
+  await context.clearCookies();
+  await page.getByText("You were signed out. Sign in again to see your reviews.").waitFor();
+  await signIn(page);
+  await title.waitFor();
+  const seen = await page.evaluate("window.__porcelain.analytics()");
+  expect(seen).toEqual(
+    ["review", "sign_in", "review"].map((screen) => ({
+      event: "screen_viewed",
+      properties: { screen, locale: "en" },
+    })),
+  );
+});
+
 test("a new account confirms its email before anything opens", async () => {
   const email = "nova@example.com";
   const { page } = await openPage("/start/signed_out");

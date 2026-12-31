@@ -27,7 +27,7 @@ daemon ── its own secret ──▶ account server: every change, picture and
 | runs another site                                   | `SameSite` cookies, no cross-origin answers, and `Origin` on every change                                      | app.spec.ts, "another site can't change anything"                                                              |
 | creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                        | app.spec.ts, "only the accounts on the list"                                                                   |
 | approves someone else's link first                  | Approval works once, and the command line prints which account has the computer                                | app.spec.ts, "a link is approved once"                                                                         |
-| puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'` in [`_headers`](web/public/_headers), and a sign-in returns only to Porcelain's pages | [return-to.spec.ts](web/src/features/account/return-to.spec.ts)                                                |
+| puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'` in [`_headers`](web/public/_headers), and a sign-in returns only to Porcelain's pages | [return-to.spec.ts](../../packages/web/src/web/return-to.spec.ts)                                              |
 | has the address of a picture or a video             | It plays only for that review, and until the person signs out                                                  | reviews.spec.ts, "files play by ticket"                                                                        |
 | writes a harmful explainer                          | The page stays in its sandbox. The address it can see opens one review's files                                 | [app.spec.ts](web/testing/app.spec.ts) checks the sandbox                                                      |
 | wants the Mac app's window on a page of their own   | The window opens only Porcelain's site, and only its own page may ask the app for something                    | [window-rules.spec.ts](desktop/testing/window-rules.spec.ts), [window.spec.ts](desktop/testing/window.spec.ts) |
@@ -49,7 +49,7 @@ daemon ── its own secret ──▶ account server: every change, picture and
 
 ## Seeing it work
 
-`pnpm --filter @porcelain/web build` and then `pnpm --filter @porcelain/web start:testing` runs the server, a linked
+`pnpm --filter @porcelain/web build:local` and then `pnpm --filter @porcelain/web start:testing` runs the server, a linked
 computer and made-up projects on this machine. `pnpm --filter @porcelain/server dev` runs the server alone, with a local
 database. A computer linked to that one also needs a Cloudflare token in `TUNNEL_API_TOKEN`, `COMPUTER_OWNERS=everyone`
 and `PORCELAIN_ACCOUNT_URL`, with its own `PORCELAIN_DATA_DIR`.

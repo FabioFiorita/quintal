@@ -11,7 +11,8 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
 });
 const pages = fileURLToPath(new URL("../dist", import.meta.url));
-if (!existsSync(pages)) console.warn("No pages. Run pnpm --filter @porcelain/web build for them.");
+if (!existsSync(pages))
+  console.warn("No pages. Run pnpm --filter @porcelain/web build:local for them.");
 const folder = mkdtempSync(join(tmpdir(), "porcelain-world-"));
 process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
 

@@ -47,7 +47,22 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^posthog-js(?:\/|$)/,
     message:
-      "Only packages/integrations/src/web/posthog.ts imports PostHog's browser SDK, so the web apps and sites send the same privacy-filtered events and errors. A web app or site passes its key, event schemas and error context to createPostHogAnalytics and createPostHogErrorReporting from @quintal/integrations/web/posthog.",
+      "Only packages/integrations/src/web/posthog.ts imports PostHog's browser SDK, so the web apps and sites send the same privacy-filtered events and errors. A web app passes its key, events and screens to startPageReporting from @quintal/integrations/web/start-reporting, and a site's start is in packages/landing.",
+  },
+  {
+    files: `apps/*/web/**/${source}`,
+    mode: "deny",
+    modules: /^@quintal\/integrations\/web\/(?:posthog|uncaught-errors)$/,
+    message:
+      "Every web app starts the same way: startPageReporting from @quintal/integrations/web/start-reporting sends events and errors, and followRouter from @quintal/web records the screens, reports what broke and asks for a sign-in when the session ends. A web app gives them its screens and events.",
+  },
+  {
+    files: `apps/*/web/**/${source}`,
+    mode: "deny",
+    modules: /^@tanstack\/react-router$/,
+    names: ["parseSearchWith", "stringifySearchWith"],
+    message:
+      "Every web app reads and writes its addresses the same way, with routerDefaults from @quintal/web.",
   },
   {
     files: "**/*",

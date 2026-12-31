@@ -21,12 +21,15 @@ import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { appUpdateStore } from "./features/app-update/store.ts";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
+import { pageErrorSchema } from "@quintal/integrations/web/error-context";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createLocalSpeech, type LocalSpeechOptions } from "@quintal/integrations/speech/local";
 import { eventSchemas } from "./integrations/analytics/events.ts";
-import { errorContextSchema } from "./integrations/error-reporting/reports.ts";
+import { screens } from "./screens.ts";
 import { checkoutInBrowser } from "./integrations/purchases/checkout-in-browser.ts";
 import { createLocalPurchases } from "./integrations/purchases/local.ts";
+
+const errorSchema = pageErrorSchema(screens);
 
 export const thisPage = {
   host: location.origin,
@@ -38,7 +41,7 @@ export function useTestApp(width: number) {
     root: Root;
     container: HTMLDivElement;
     analytics: ReturnType<typeof createLocalAnalytics<typeof eventSchemas>>;
-    errors: ReturnType<typeof createLocalErrorReporting<typeof errorContextSchema>>;
+    errors: ReturnType<typeof createLocalErrorReporting<typeof errorSchema>>;
     client: TastikSandbox;
     purchases: ReturnType<typeof createLocalPurchases>;
     speech: ReturnType<typeof createLocalSpeech>;
@@ -52,7 +55,7 @@ export function useTestApp(width: number) {
   beforeEach(async () => {
     await page.viewport(width, 800);
     state.analytics = createLocalAnalytics(eventSchemas);
-    state.errors = createLocalErrorReporting(errorContextSchema);
+    state.errors = createLocalErrorReporting(errorSchema);
     state.firstRun = firstRunOnDevice(memoryStorage());
     state.container = document.createElement("div");
     document.body.append(state.container);

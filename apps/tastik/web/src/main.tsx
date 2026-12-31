@@ -1,5 +1,4 @@
 import { pickLocale } from "@quintal/i18n/locales";
-import { reportUncaughtPageErrors } from "@quintal/integrations/web/uncaught-errors";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
 import { createTastikQueryClient, keepOffline, firstRunOnDevice } from "@tastik/client";
@@ -34,12 +33,7 @@ const router = createTastikRouter(integrations, locale, {
 
 window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
 
-reportUncaughtPageErrors((error, from) =>
-  integrations.reporting.report(error, {
-    where: from === "error" ? "window" : "promise",
-    screen: router.screen(),
-  }),
-);
+router.reportUncaughtErrors();
 
 if (import.meta.env.PROD && /^https?:$/.test(location.protocol) && "serviceWorker" in navigator) {
   void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);

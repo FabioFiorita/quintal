@@ -52,8 +52,8 @@ before `stop`, which removes the run's state. `status` and `logs` diagnose a fai
 
 The browser here is Chromium. In CI the browser tests also run in WebKit, Safari's engine.
 
-For Porcelain, run `pnpm --filter @porcelain/web build` first and start with `v start --server`. That runs the
+For Porcelain, run `pnpm --filter @porcelain/web build:local` first and start with `v start --server`. That runs the
 real server with the built app and a linked computer with made-up repositories, and removes both when it stops.
-`v open /start/<name>` opens a starting point already signed in. It has no analytics, so skip `integrations`.
+`v open /start/<name>` opens a starting point already signed in.
 
 [Tastik's page](tastik.md) covers its server, the first run, boards, AI and dictation, and the Test Store.

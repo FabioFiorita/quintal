@@ -3,16 +3,15 @@ import appVersion from "@tastik/contracts/app-version.json";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import type { LocalSpeechReply } from "@quintal/integrations/speech/local";
 import type { Locale } from "@tastik/i18n";
-import { eventSchemas, type Analytics } from "./analytics/events.ts";
-import { errorContextSchema, type ErrorReporting } from "./error-reporting/reports.ts";
-import { postHogInTheBackground } from "./posthog.ts";
+import type { ReadInPage } from "@quintal/integrations/web/kept-in-page";
+import { startPageReporting, type PageReporting } from "@quintal/integrations/web/start-reporting";
+import { screens, type Screen } from "../screens.ts";
+import { eventSchemas } from "./analytics/events.ts";
 import type { PaywallInPage, Purchases } from "./purchases/paywall.ts";
 import { createRevenueCatPurchases } from "./purchases/revenuecat.ts";
 import { browserSpeech } from "./speech.ts";
 
-export interface Integrations {
-  analytics: Analytics;
-  reporting: ErrorReporting;
+export interface Integrations extends PageReporting<typeof eventSchemas, Screen> {
   purchases: Purchases;
   speech: SpeechRecognition;
   aiChoice: AiChoices;
@@ -20,28 +19,14 @@ export interface Integrations {
 
 declare global {
   interface Window {
-    __tastik?: {
-      analytics: () => unknown[];
-      errors: () => unknown[];
+    __tastik?: ReadInPage & {
       purchases?: () => unknown[];
       nextSpeech?: (reply: LocalSpeechReply) => void;
     };
   }
 }
 
-async function analyticsAndErrorsInThePage() {
-  const [{ createLocalAnalytics }, { createLocalErrorReporting }] = await Promise.all([
-    import("@quintal/integrations/analytics/local"),
-    import("@quintal/integrations/error-reporting/local"),
-  ]);
-  const analytics = createLocalAnalytics(eventSchemas);
-  const errors = createLocalErrorReporting(errorContextSchema);
-  return {
-    analytics: analytics.analytics,
-    reporting: errors.reporting,
-    read: { analytics: analytics.read, errors: errors.read },
-  };
-}
+const reported = { eventSchemas, screens };
 
 const previewOffering = import.meta.env.VITE_REVENUECAT_PREVIEW_OFFERING?.trim() || undefined;
 
@@ -90,12 +75,13 @@ async function integrationsFor({
   const revenueCatKey = import.meta.env.VITE_REVENUECAT_KEY?.trim() ?? "";
   const integrations = import.meta.env.VITE_TASTIK_INTEGRATIONS;
   if (integrations === "local" || (import.meta.env.DEV && key === "")) {
-    const [{ read, ...inThePage }, { createLocalPurchases }, { createLocalSpeech }] =
+    const [{ keepReportingInPage }, { createLocalPurchases }, { createLocalSpeech }] =
       await Promise.all([
-        analyticsAndErrorsInThePage(),
+        import("@quintal/integrations/web/kept-in-page"),
         import("./purchases/local.ts"),
         import("@quintal/integrations/speech/local"),
       ]);
+    const { read, ...inThePage } = keepReportingInPage(reported);
     const local = createLocalPurchases({ locale, onBought: onLocalPurchase });
     const speech = createLocalSpeech({ supported: window.tastikDesktop === undefined });
     window.__tastik = {
@@ -110,7 +96,8 @@ async function integrationsFor({
     };
   }
   if (integrations === "development") {
-    const { read, ...inThePage } = await analyticsAndErrorsInThePage();
+    const { keepReportingInPage } = await import("@quintal/integrations/web/kept-in-page");
+    const { read, ...inThePage } = keepReportingInPage(reported);
     window.__tastik = read;
     return {
       ...inThePage,
@@ -121,11 +108,14 @@ async function integrationsFor({
       speech: browserSpeech(window),
     };
   }
-  if (key === "") throw new Error("Set VITE_POSTHOG_KEY when building the web app for release.");
   return {
-    ...postHogInTheBackground(import("@quintal/integrations/web/posthog"), key, {
-      name: window.tastikDesktop ? "desktop" : "web",
-      version: window.tastikDesktop?.updates.running || appVersion.version,
+    ...startPageReporting({
+      ...reported,
+      key,
+      app: {
+        name: window.tastikDesktop ? "desktop" : "web",
+        version: window.tastikDesktop?.updates.running || appVersion.version,
+      },
     }),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), { locale }),
     speech: browserSpeech(window),

@@ -2,7 +2,7 @@ import { socialProviders } from "@quintal/auth/contracts";
 import type { SocialSignIn } from "@quintal/auth/web";
 import { useSocialSignInLink } from "@tastik/client";
 import { useRouteContext, useRouterState } from "@tanstack/react-router";
-import { appPath } from "../../return-to.ts";
+import { appPath } from "@quintal/web";
 
 export function useSocialSignIn(next: string | undefined): SocialSignIn {
   const { leave, signInInBrowser } = useRouteContext({ from: "__root__" });

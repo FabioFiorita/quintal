@@ -29,12 +29,8 @@ export {
   openFailure,
   type AttachmentBadge,
 } from "./features/lists/attachment-words.ts";
-export { endsSession, useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
-export {
-  createTastikQueryClient,
-  keepOffline,
-  onMutationFailure,
-} from "./features/offline/query-client.ts";
+export { useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
+export { createTastikQueryClient, keepOffline } from "./features/offline/query-client.ts";
 export { createTastikClient } from "./adapters/http.ts";
 export type { FileTransport } from "./features/lists/adapters/file-transport.ts";
 export {

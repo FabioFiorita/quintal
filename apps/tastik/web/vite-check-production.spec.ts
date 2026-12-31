@@ -1,105 +1,39 @@
-import { fileURLToPath } from "node:url";
+import { webBuildProblem } from "@quintal/integrations/build/check-web-production";
 import { describe, expect, it } from "vitest";
-import { misplacedModulesIn, releaseProblem } from "./vite-check-production.ts";
+import { tastikBuild } from "./vite-check-production.ts";
 
-const localAnalytics = fileURLToPath(import.meta.resolve("@quintal/integrations/analytics/local"));
-const localErrors = fileURLToPath(
-  import.meta.resolve("@quintal/integrations/error-reporting/local"),
-);
-const postHog = fileURLToPath(import.meta.resolve("@quintal/integrations/web/posthog"));
-const sampleData = fileURLToPath(import.meta.resolve("@tastik/client/sandbox"));
-const localSpeech = fileURLToPath(import.meta.resolve("@quintal/integrations/speech/local"));
-
-function chunk(...modules: string[]) {
-  return {
-    "index.js": {
-      type: "chunk" as const,
-      modules: Object.fromEntries(modules.map((path) => [path, { renderedLength: 900 }])),
-    },
-    "index.css": { type: "asset" as const },
-  };
-}
+const production = { VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" };
+const development = {
+  VITE_TASTIK_INTEGRATIONS: "development",
+  VITE_REVENUECAT_KEY: "test_key",
+};
+const problem = (env: Record<string, string>) => webBuildProblem(tastikBuild, env);
 
 describe("the release build check", () => {
-  it("refuses a production build without a PostHog key", () => {
-    expect(releaseProblem({})).toContain("Set VITE_POSTHOG_KEY");
-    expect(releaseProblem({ VITE_POSTHOG_KEY: "  " })).toContain("Set VITE_POSTHOG_KEY");
-    expect(
-      releaseProblem({ VITE_TASTIK_INTEGRATIONS: "", VITE_REVENUECAT_KEY: "test_key" }),
-    ).toContain("Set VITE_POSTHOG_KEY");
-    expect(releaseProblem({ VITE_POSTHOG_KEY: "phc_real" })).toContain("Set VITE_REVENUECAT_KEY");
-    expect(
-      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" }),
-    ).toBeUndefined();
-    expect(releaseProblem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
+  it("refuses a build for a server without a RevenueCat key", () => {
+    expect(problem({ ...production, VITE_REVENUECAT_KEY: " " })).toContain(
+      "Set VITE_REVENUECAT_KEY",
+    );
+    expect(problem({ ...development, VITE_REVENUECAT_KEY: "" })).toContain(
+      "Set VITE_REVENUECAT_KEY",
+    );
+    expect(problem(production)).toBeUndefined();
+    expect(problem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
   });
 
   it("refuses a production build that sells through RevenueCat's Test Store", () => {
-    expect(
-      releaseProblem({ VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: " test_key" }),
-    ).toContain("not a Test Store key (test_)");
+    expect(problem({ ...production, VITE_REVENUECAT_KEY: " test_key" })).toContain(
+      "not a Test Store key (test_)",
+    );
+    expect(problem(development)).toBeUndefined();
   });
 
   it("refuses a production build that shows a RevenueCat offering that isn't current", () => {
-    const production = { VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" };
-    expect(
-      releaseProblem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview" }),
-    ).toContain("Production builds show RevenueCat's current offering");
-    expect(
-      releaseProblem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: " " }),
-    ).toBeUndefined();
-    expect(
-      releaseProblem({
-        VITE_TASTIK_INTEGRATIONS: "development",
-        VITE_REVENUECAT_KEY: "test_key",
-        VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview",
-      }),
-    ).toBeUndefined();
-  });
-
-  it("refuses a build target it doesn't know", () => {
-    expect(
-      releaseProblem({
-        VITE_TASTIK_INTEGRATIONS: "posthog",
-        VITE_POSTHOG_KEY: "phc_real",
-        VITE_REVENUECAT_KEY: "test_key",
-      }),
-    ).toContain("takes local or development, not posthog");
-  });
-
-  it("finds a local integration that made it into a production bundle", () => {
-    expect(misplacedModulesIn(chunk(localAnalytics, postHog), {})).toEqual([localAnalytics]);
-    expect(misplacedModulesIn(chunk(localErrors, postHog), {})).toEqual([localErrors]);
-    expect(
-      misplacedModulesIn(chunk(localAnalytics), { VITE_TASTIK_INTEGRATIONS: "local" }),
-    ).toEqual([]);
-  });
-
-  it("finds the scripted speech recognizer in a production or development bundle", () => {
-    expect(misplacedModulesIn(chunk(localSpeech), {})).toEqual([localSpeech]);
-    expect(
-      misplacedModulesIn(chunk(localSpeech), { VITE_TASTIK_INTEGRATIONS: "development" }),
-    ).toEqual([localSpeech]);
-    expect(misplacedModulesIn(chunk(localSpeech), { VITE_TASTIK_INTEGRATIONS: "local" })).toEqual(
-      [],
+    const preview = { VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview" };
+    expect(problem({ ...production, ...preview })).toContain(
+      "Production builds show RevenueCat's current offering",
     );
-  });
-
-  it("passes a bundle where the local integration was left out", () => {
-    const bundle = {
-      "index.js": {
-        type: "chunk" as const,
-        modules: {
-          [localAnalytics]: { renderedLength: 0 },
-          [postHog]: { renderedLength: 900 },
-        },
-      },
-    };
-    expect(misplacedModulesIn(bundle, {})).toEqual([]);
-  });
-
-  it("finds the sample data in a release bundle unless it was asked for", () => {
-    expect(misplacedModulesIn(chunk(sampleData), {})).toEqual([sampleData]);
-    expect(misplacedModulesIn(chunk(sampleData), { VITE_TASTIK_SAMPLES: "yes" })).toEqual([]);
+    expect(problem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: " " })).toBeUndefined();
+    expect(problem({ ...development, ...preview })).toBeUndefined();
   });
 });

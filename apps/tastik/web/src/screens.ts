@@ -1,17 +1,4 @@
-const signedOutScreens = ["onboarding", "sign_in", "forgot_password", "reset_password"] as const;
+import { webScreens } from "@quintal/web/screens";
 
-export const screens = [
-  ...signedOutScreens,
-  "verify_email",
-  "paywall",
-  "lists",
-  "list",
-  "account",
-  "connect",
-  "not_found",
-] as const;
+export const screens = webScreens(["paywall", "lists", "list", "connect"]);
 export type Screen = (typeof screens)[number];
-
-export function isSignedOutScreen(screen: Screen | "unknown") {
-  return signedOutScreens.some((candidate) => candidate === screen);
-}

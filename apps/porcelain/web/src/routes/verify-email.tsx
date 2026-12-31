@@ -1,7 +1,7 @@
+import { returnTo } from "@quintal/web";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { currentSession } from "@/features/account/current-session.ts";
-import { returnTo } from "@/features/account/return-to.ts";
 import { VerifyEmailPage } from "@/features/account/verify-email-page.tsx";
 
 export const Route = createFileRoute("/verify-email")({
@@ -14,4 +14,5 @@ export const Route = createFileRoute("/verify-email")({
     }
   },
   component: VerifyEmailPage,
+  staticData: { screen: "verify_email" },
 });
