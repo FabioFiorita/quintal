@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { DesktopApp } from "./desktop-build.ts";
 
 export const developerIdTeam = "9QH8M89WF9";
 
@@ -27,6 +28,28 @@ function decodePrivateKey(base64: string) {
     );
   }
   return key;
+}
+
+/**
+ * What lets macOS open the server's web links in the app. macOS refuses to start an app that has it
+ * without the App ID's provisioning profile, so one signed only for this machine goes without.
+ */
+export function withWebLinks(
+  entitlements: string,
+  { webLinksAppId, server }: Pick<DesktopApp, "webLinksAppId" | "server">,
+) {
+  return entitlements.replace(
+    "<dict>",
+    `<dict>
+    <key>com.apple.application-identifier</key>
+    <string>${developerIdTeam}.${webLinksAppId}</string>
+    <key>com.apple.developer.team-identifier</key>
+    <string>${developerIdTeam}</string>
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+      <string>applinks:${new URL(server).host}</string>
+    </array>`,
+  );
 }
 
 const notaryCredentialsPreferredOverApiKey = [

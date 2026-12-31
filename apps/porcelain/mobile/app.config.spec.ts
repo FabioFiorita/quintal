@@ -1,4 +1,4 @@
-import { appSchemes } from "@porcelain/contracts";
+import { accountServers, appleAppIds, appSchemes } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import { appStoreUrl } from "@porcelain/i18n/site";
 import { expect, test } from "vitest";
@@ -15,4 +15,11 @@ test("the server trusts both phone apps, and the store's one is the app its page
   });
   expect(config.version).toBe(appVersion.version);
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
+});
+
+test("iOS opens each server's review links in the app that uses that server", () => {
+  expect(appleAppIds.production).toBe(`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`);
+  expect(config.ios?.associatedDomains).toEqual([
+    `applinks:${new URL(accountServers.production).host}`,
+  ]);
 });

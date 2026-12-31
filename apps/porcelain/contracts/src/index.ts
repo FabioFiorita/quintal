@@ -17,7 +17,7 @@ export {
   surprisesShown,
   type ReviewPartName,
 } from "./values.pure.ts";
-export { accountServers, appIds, appSchemes } from "./apps.ts";
+export { accountServers, appIds, appleAppIds, appSchemes, appWebPaths } from "./apps.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   changeProjectSchema,

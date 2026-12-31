@@ -50,6 +50,9 @@ export interface OpenDesktop {
   readonly beforeQuit: (finish: () => Promise<unknown>) => void;
 }
 
+/** Where each product's server keeps its web app, which the window shows without this part. */
+const webApp = "/app";
+
 async function openInBrowser(url: string) {
   if (app.isPackaged) return shell.openExternal(url);
   await appendFile(join(app.getPath("userData"), "opened-in-browser.txt"), `${url}\n`);
@@ -108,7 +111,11 @@ export function startDesktop(product: DesktopProduct) {
     }
     if (window.isMinimized()) window.restore();
     window.focus();
-    if (path !== undefined) window.webContents.send("app:open", path);
+    if (path === undefined) return;
+    const { webContents } = window;
+    const send = () => webContents.send("app:open", path);
+    if (webContents.isLoadingMainFrame()) webContents.once("did-finish-load", send);
+    else send();
   }
 
   function receive(links: readonly string[]) {
@@ -210,6 +217,12 @@ export function startDesktop(product: DesktopProduct) {
   app.on("open-url", (event, link) => {
     event.preventDefault();
     receive([link]);
+  });
+  app.on("continue-activity", (event, _type, _userInfo, { webpageURL }) => {
+    const url = webpageURL === undefined ? null : URL.parse(webpageURL);
+    if (url?.origin !== server) return;
+    event.preventDefault();
+    openPath(`${url.pathname.slice(webApp.length) || "/"}${url.search}`);
   });
   app.on("second-instance", (_event, argv) => receive(argv));
   app.on("window-all-closed", () => app.quit());

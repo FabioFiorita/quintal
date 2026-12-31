@@ -15,7 +15,7 @@ import {
   type NamedServer,
 } from "./desktop-build.ts";
 import { checkRelease } from "./mac-check.ts";
-import { type Env, withNotarization } from "./mac-signing.ts";
+import { type Env, withNotarization, withWebLinks } from "./mac-signing.ts";
 
 const exec = promisify(execFile);
 
@@ -50,13 +50,22 @@ export function releasesProblem({ server, notarize, releases }: UpdateFlags) {
   return "--releases points the app at a test release list, so a production or notarized build packaged with it would never see the product's GitHub releases and would never update. Package production and notarized builds without --releases.";
 }
 
-export function builderConfig(project: DesktopProject, server: NamedServer) {
+const ownEntitlements = "build/entitlements.mac.plist";
+const webLinkEntitlements = "dist/entitlements.mac.plist";
+
+export const provisioningProfile = (server: NamedServer) => `build/${server}.provisionprofile`;
+
+export function builderConfig(
+  project: DesktopProject,
+  server: NamedServer,
+  { notarize = false }: Pick<UpdateFlags, "notarize"> = {},
+) {
   const { category, product } = project;
   const app = appFor(project, server);
-  const { name, scheme, appId } = app;
+  const { name, scheme, appId, webLinksAppId } = app;
+  const opensWebLinks = notarize && webLinksAppId !== undefined;
   const image = imageOf(app);
   const { tag } = productReleases(product);
-  const entitlements = "build/entitlements.mac.plist";
   const icon = "build/icon.png";
   const arch = ["arm64"];
   return {
@@ -92,8 +101,9 @@ export function builderConfig(project: DesktopProject, server: NamedServer) {
       identity: "-",
       hardenedRuntime: true,
       gatekeeperAssess: false,
-      entitlements,
-      entitlementsInherit: entitlements,
+      entitlements: opensWebLinks ? webLinkEntitlements : ownEntitlements,
+      entitlementsInherit: ownEntitlements,
+      ...(opensWebLinks && { provisioningProfile: provisioningProfile(server) }),
       icon,
     },
   };
@@ -175,7 +185,8 @@ export async function packageDesktop(project: DesktopProject) {
   if (server !== "development" && server !== "production") {
     throw new Error(`--server takes development or production, not ${server}.`);
   }
-  const { name } = appFor(project, server);
+  const packaged = appFor(project, server);
+  const { name } = packaged;
   const flags = { ...values, server } as const;
   const refused = releasesProblem(flags) ?? versionProblem(project, server, version);
   if (refused) throw new Error(refused);
@@ -194,7 +205,9 @@ export async function packageDesktop(project: DesktopProject) {
   await rm(join(packages, macUpdateFile), { force: true });
   await refuseSampleData(app);
   const config = join(directory, "dist/electron-builder.json");
-  await writeFile(config, JSON.stringify(builderConfig(project, server)));
+  await writeFile(config, JSON.stringify(builderConfig(project, server, flags)));
+  const entitlements = await readFile(join(directory, ownEntitlements), "utf8");
+  await writeFile(join(directory, webLinkEntitlements), withWebLinks(entitlements, packaged));
 
   const run = async (signing: { args: string[]; env: Env }) => {
     const { stdout, stderr } = await exec(

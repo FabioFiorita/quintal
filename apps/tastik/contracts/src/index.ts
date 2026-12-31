@@ -1,10 +1,4 @@
-export {
-  appleAppIds,
-  appSchemes,
-  invitedQuery,
-  phoneAppWebPaths,
-  webCredentialHosts,
-} from "./apps.ts";
+export { appleAppIds, appSchemes, invitedQuery, appWebPaths, webCredentialHosts } from "./apps.ts";
 export {
   accountPreferencesSchema,
   invitationSchema,

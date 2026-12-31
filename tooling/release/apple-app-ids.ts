@@ -177,9 +177,9 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
     capabilities: {
       ...porcelainCapabilities,
       ASSOCIATED_DOMAINS: {
-        entitlements: ["com.apple.developer.associated-domains"],
-        reason:
-          "The first Porcelain opens links to its site. Declare it when this one has a site that does.",
+        declares: {
+          "com.apple.developer.associated-domains": ["applinks:porcelain.fabiofiorita.com"],
+        },
       },
     },
     extensions: [],
@@ -189,7 +189,14 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
 // The first Porcelain is on the App Store, so Porcelain Dev installs beside it.
 const porcelainDev: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.porcelain.dev",
-  capabilities: porcelainCapabilities,
+  capabilities: {
+    ...porcelainCapabilities,
+    ASSOCIATED_DOMAINS: {
+      declares: {
+        "com.apple.developer.associated-domains": ["applinks:dev.porcelain.fabiofiorita.com"],
+      },
+    },
+  },
   extensions: [],
 };
 

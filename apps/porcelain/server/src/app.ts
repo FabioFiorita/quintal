@@ -1,8 +1,12 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { appSchemes } from "@porcelain/contracts";
+import { appleAppIds, appSchemes, appWebPaths } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import { windowOrigins } from "@quintal/auth/contracts";
-import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
+import {
+  appleAppSiteAssociationRoute,
+  resetPasswordPage,
+  resetPasswordRoute,
+} from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
 import type { CloudEnv } from "./http/routes.ts";
 import { introduceSelfRoute } from "./features/computers/routes/introduce-self.ts";
@@ -24,10 +28,15 @@ import { settingsRoutes } from "./features/settings/routes/choose-settings.ts";
 import { porcelain } from "./product.ts";
 
 export function createApp() {
-  const site = new OpenAPIHono<CloudEnv>().route(
-    "/",
-    resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"),
-  );
+  const site = new OpenAPIHono<CloudEnv>()
+    .route("/", resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"))
+    .route(
+      "/",
+      appleAppSiteAssociationRoute({
+        appIds: Object.values(appleAppIds),
+        appLinkPaths: appWebPaths,
+      }),
+    );
   return accountApp(site, { appVersion, origins: windowOrigins(appSchemes) })
     .route("/", startLinkRoute)
     .route("/", collectLinkRoute)
