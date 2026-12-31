@@ -14,5 +14,5 @@ export type MacApp = (typeof macApps)[number];
 /** The products with a server and a site. Porcelain has no store release yet, so the release leaves it out. */
 export const deployed = [...products, "porcelain"] as const;
 export type Deployed = (typeof deployed)[number];
-export const environments = ["development", "production"] as const;
+export const environments = ["preview", "production"] as const;
 export type Environment = (typeof environments)[number];

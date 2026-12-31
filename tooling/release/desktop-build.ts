@@ -9,7 +9,7 @@ const exec = promisify(execFile);
 const root = resolve(import.meta.dirname, "../..");
 
 export type LocalServer = `http://127.0.0.1:${number}`;
-export type NamedServer = "development" | "production";
+export type NamedServer = "preview" | "production";
 export type DesktopServer = NamedServer | LocalServer;
 
 export interface DesktopApp {
@@ -31,14 +31,14 @@ export interface DesktopProject {
   readonly description: string;
   readonly category: { readonly mac: string; readonly linux: string };
   readonly version: string;
-  /** The production app and the Dev app, which can be on one computer at the same time. */
+  /** The production app and the Preview app, which can be on one computer at the same time. */
   readonly apps: Readonly<Record<NamedServer, DesktopApp>>;
   /** Programs in src/ that the app starts beside its main process. */
   readonly programs?: readonly string[];
 }
 
 const environmentOf = (server: DesktopServer): NamedServer =>
-  server === "development" ? "development" : "production";
+  server === "preview" ? "preview" : "production";
 
 /** A build for a server on this machine is the production app, which that server expects. */
 export const appFor = ({ apps }: DesktopProject, server: DesktopServer) =>
@@ -50,11 +50,11 @@ export const imageOf = ({ name }: DesktopApp) => name.replaceAll(" ", "-");
 export const packagedAppImage = (project: DesktopProject) =>
   join(
     project.directory,
-    `dist/packages/${imageOf(project.apps.development)}-${project.version}.AppImage`,
+    `dist/packages/${imageOf(project.apps.preview)}-${project.version}.AppImage`,
   );
 
 function serverOrigin({ apps }: DesktopProject, server: DesktopServer) {
-  if (server === "development" || server === "production") return apps[server].server;
+  if (server === "preview" || server === "production") return apps[server].server;
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
     throw new Error(
       `A desktop build talks to a named server or one on this machine, not ${server}.`,
@@ -105,7 +105,7 @@ function buildPages(
   directory: string,
   server: DesktopServer,
 ) {
-  const isNamed = server === "development" || server === "production";
+  const isNamed = server === "preview" || server === "production";
   const prefix = `VITE_${product.toUpperCase()}`;
   return exec(
     "pnpm",
@@ -170,7 +170,7 @@ export async function refuseSampleData(directory: string) {
     const text = await readFile(join(assets, file), "utf8");
     if (sampleDataMarks.some((mark) => text.includes(mark))) {
       throw new Error(
-        `The desktop renderer in ${directory} starts with sample data. Package only a build that talks to the development or production server.`,
+        `The desktop renderer in ${directory} starts with sample data. Package only a build that talks to Preview's or production's server.`,
       );
     }
   }

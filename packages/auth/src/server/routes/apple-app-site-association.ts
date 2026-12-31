@@ -1,15 +1,15 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { isDevServer } from "../../contracts/app-schemes.ts";
+import { isPreviewServer } from "../../contracts/app-schemes.ts";
 
 export const appleAppSiteAssociationPath = "/.well-known/apple-app-site-association";
 
 interface PhoneApps {
-  readonly appIds: { readonly production: string; readonly development: string };
+  readonly appIds: { readonly production: string; readonly preview: string };
   readonly appLinkPaths?: readonly string[];
 }
 
 function appleAppSiteAssociation({ appIds, appLinkPaths = [] }: PhoneApps, server: string) {
-  const appId = isDevServer(server) ? appIds.development : appIds.production;
+  const appId = isPreviewServer(server) ? appIds.preview : appIds.production;
   const webcredentials = { apps: [appId] };
   if (appLinkPaths.length === 0) return { webcredentials };
   const components = appLinkPaths.map((path) => ({ "/": path }));

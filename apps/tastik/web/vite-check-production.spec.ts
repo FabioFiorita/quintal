@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { tastikBuild } from "./vite-check-production.ts";
 
 const production = { VITE_POSTHOG_KEY: "phc_real", VITE_REVENUECAT_KEY: "rcb_key" };
-const development = {
-  VITE_TASTIK_INTEGRATIONS: "development",
+const preview = {
+  VITE_TASTIK_INTEGRATIONS: "preview",
   VITE_REVENUECAT_KEY: "test_key",
 };
 const problem = (env: Record<string, string>) => webBuildProblem(tastikBuild, env);
@@ -14,9 +14,7 @@ describe("the release build check", () => {
     expect(problem({ ...production, VITE_REVENUECAT_KEY: " " })).toContain(
       "Set VITE_REVENUECAT_KEY",
     );
-    expect(problem({ ...development, VITE_REVENUECAT_KEY: "" })).toContain(
-      "Set VITE_REVENUECAT_KEY",
-    );
+    expect(problem({ ...preview, VITE_REVENUECAT_KEY: "" })).toContain("Set VITE_REVENUECAT_KEY");
     expect(problem(production)).toBeUndefined();
     expect(problem({ VITE_TASTIK_INTEGRATIONS: "local" })).toBeUndefined();
   });
@@ -25,15 +23,15 @@ describe("the release build check", () => {
     expect(problem({ ...production, VITE_REVENUECAT_KEY: " test_key" })).toContain(
       "not a Test Store key (test_)",
     );
-    expect(problem(development)).toBeUndefined();
+    expect(problem(preview)).toBeUndefined();
   });
 
   it("refuses a production build that shows a RevenueCat offering that isn't current", () => {
-    const preview = { VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview" };
-    expect(problem({ ...production, ...preview })).toContain(
+    const offering = { VITE_REVENUECAT_PREVIEW_OFFERING: "paywall_a_preview" };
+    expect(problem({ ...production, ...offering })).toContain(
       "Production builds show RevenueCat's current offering",
     );
     expect(problem({ ...production, VITE_REVENUECAT_PREVIEW_OFFERING: " " })).toBeUndefined();
-    expect(problem({ ...development, ...preview })).toBeUndefined();
+    expect(problem({ ...preview, ...offering })).toBeUndefined();
   });
 });

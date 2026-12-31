@@ -95,7 +95,7 @@ async function integrationsFor({
       speech: speech.speech,
     };
   }
-  if (integrations === "development") {
+  if (integrations === "preview") {
     const { keepReportingInPage } = await import("@quintal/integrations/web/kept-in-page");
     const { read, ...inThePage } = keepReportingInPage(reported);
     window.__tastik = read;

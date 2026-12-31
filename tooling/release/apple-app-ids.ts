@@ -167,7 +167,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         declares: { "com.apple.developer.usernotifications.critical-alerts": true },
         profiles: ["production"],
         reason:
-          "A Critical medicine's reminder sounds through silent mode and Focus only in the build that goes to TestFlight and the App Store, where the owner tests it; eas.json turns it on there with EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS, and the Dev and local builds leave it off.",
+          "A Critical medicine's reminder sounds through silent mode and Focus only in the build that goes to TestFlight and the App Store, where the owner tests it; eas.json turns it on there with EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS, and the Preview and local builds leave it off.",
       },
       ICLOUD: {
         identifiers: ["iCloud.Fabiofiorita.meuMedicamentoCloudKit"],
@@ -191,36 +191,36 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   },
 };
 
-// The first Porcelain is on the App Store, so Porcelain Dev installs beside it.
-const porcelainDev: AppleAppId = {
+// The first Porcelain is on the App Store, so Porcelain Preview installs beside it.
+const porcelainPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.porcelain.dev",
   capabilities: porcelainCapabilities,
   extensions: [],
 };
 
-// Tastik Dev shares neither the App Group nor the old iCloud container with the store's app.
-const tastikDev: AppleAppId = {
-  bundleIdentifier: "com.fabiofiorita.tastik.dev",
+// Tastik Preview shares neither the App Group nor the old iCloud container with the store's app.
+const tastikPreview: AppleAppId = {
+  bundleIdentifier: "com.fabiofiorita.tastik.preview",
   capabilities: {
     ...tastikCapabilities,
     APP_GROUPS: {
       declares: {
-        "com.apple.security.application-groups": ["group.com.fabiofiorita.tastik.dev"],
+        "com.apple.security.application-groups": ["group.com.fabiofiorita.tastik.preview"],
       },
     },
   },
   extensions: [
     {
-      bundleIdentifier: "com.fabiofiorita.tastik.dev.TastikWidgets",
+      bundleIdentifier: "com.fabiofiorita.tastik.preview.TastikWidgets",
       capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-      reason: "Its widget shares only the Dev app's lists and session.",
+      reason: "Its widget shares only the Preview app's lists and session.",
     },
   ],
 };
 
-// Capshug Dev needs its own App Group and Time Sensitive Notifications
+// Capshug Preview needs its own App Group and Time Sensitive Notifications
 // enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
-const capshugDev: AppleAppId = {
+const capshugPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.capshug.preview",
   capabilities: {
     ...capshugCapabilities,
@@ -234,17 +234,17 @@ const capshugDev: AppleAppId = {
     {
       bundleIdentifier: "com.fabiofiorita.capshug.preview.meuMedicamentoWidgets",
       capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-      reason: "Its widgets share only the Dev app's medicines and session.",
+      reason: "Its widgets share only the Preview app's medicines and session.",
     },
   ],
 };
 
-const devAppIds: Record<PhoneApp, AppleAppId> = {
-  tastik: tastikDev,
-  capshug: capshugDev,
-  porcelain: porcelainDev,
+const previewAppIds: Record<PhoneApp, AppleAppId> = {
+  tastik: tastikPreview,
+  capshug: capshugPreview,
+  porcelain: porcelainPreview,
 };
 
 export function appleAppIdFor(app: PhoneApp, profile: string) {
-  return (profile === "development" ? devAppIds : appleAppIds)[app];
+  return (profile === "preview" ? previewAppIds : appleAppIds)[app];
 }

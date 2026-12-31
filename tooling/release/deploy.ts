@@ -30,7 +30,7 @@ export type DeployOptions =
     };
 
 const usage = `Usage:
-  node tooling/release/deploy.ts server --app <tastik|capshug|porcelain> --env <development|production> [--rehearse-rollback] [--owner-approved-emergency]
+  node tooling/release/deploy.ts server --app <tastik|capshug|porcelain> --env <preview|production> [--rehearse-rollback] [--owner-approved-emergency]
   node tooling/release/deploy.ts site --app <tastik|capshug|porcelain> [--rehearsal] [--owner-approved-emergency]`;
 
 export function parseDeployArgs(argv: readonly string[]): DeployOptions {
@@ -57,10 +57,10 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
     if (!environments.includes(env as Environment))
       throw new Error(`Name the environment with --env ${environments.join(" or ")}. ${usage}`);
     if (flags.rehearsal)
-      throw new Error(`--rehearsal is for the site; a server rehearsal is --env development.`);
-    if (flags["rehearse-rollback"] && env !== "development")
+      throw new Error(`--rehearsal is for the site; a server rehearsal is --env preview.`);
+    if (flags["rehearse-rollback"] && env !== "preview")
       throw new Error(
-        "--rehearse-rollback fails the smoke test on purpose to prove the rollback, so it runs only against development.",
+        "--rehearse-rollback fails the smoke test on purpose to prove the rollback, so it runs only against Preview.",
       );
     return {
       surface,
@@ -315,9 +315,9 @@ export async function deployServer(
     const health = await tools.fetch(`${origin}/api/health`);
     const before =
       health.status === 200 ? (JSON.parse(await health.text()) as { commit?: unknown }) : undefined;
-    // Local development builds identify the checkout with a -dirty suffix.
+    // Local Preview builds identify the checkout with a -dirty suffix.
     const reported = typeof before?.commit === "string" ? before.commit : "";
-    previousCommit = options.env === "development" ? reported.replace(/-dirty$/, "") : reported;
+    previousCommit = options.env === "preview" ? reported.replace(/-dirty$/, "") : reported;
     if (!/^[a-f0-9]{40}$/.test(previousCommit))
       throw new Error(
         `Cannot verify the running commit at ${origin}/api/health. Nothing was changed.`,

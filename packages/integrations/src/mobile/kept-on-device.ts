@@ -20,7 +20,7 @@ export function keepReportingOnDevice<Schemas extends EventSchemas>({
 }): StartedReporting<Schemas> {
   if (key?.trim()) {
     throw new Error(
-      `Development builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_${name.toUpperCase()}_INTEGRATIONS=development and delete the test events afterwards.`,
+      `Preview builds send no analytics or error reports, so leave EXPO_PUBLIC_POSTHOG_KEY unset. To test the PostHog integration, build without EXPO_PUBLIC_${name.toUpperCase()}_INTEGRATIONS=preview and delete the test events afterwards.`,
     );
   }
   const store = createLocalStoreReview();

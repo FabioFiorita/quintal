@@ -12,11 +12,11 @@ test.each(products)(
     });
     expect({
       local: email(local),
-      development: email(local.env?.development),
+      preview: email(local.env?.preview),
       production: email(local.env?.production),
     }).toEqual({
       local: { keeps: true, needsResend: false },
-      development: { keeps: true, needsResend: false },
+      preview: { keeps: true, needsResend: false },
       production: { keeps: false, needsResend: true },
     });
   },

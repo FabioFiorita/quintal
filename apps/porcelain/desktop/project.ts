@@ -16,12 +16,12 @@ export const porcelainDesktop: DesktopProject = {
       webLinksAppId: appIds.production,
       server: accountServers.production,
     },
-    development: {
-      name: "Porcelain Dev",
-      scheme: appSchemes.development,
-      appId: appIds.development,
-      webLinksAppId: appIds.development,
-      server: accountServers.development,
+    preview: {
+      name: "Porcelain Preview",
+      scheme: appSchemes.preview,
+      appId: appIds.preview,
+      webLinksAppId: appIds.preview,
+      server: accountServers.preview,
     },
   },
   programs: ["cli", "daemon"],

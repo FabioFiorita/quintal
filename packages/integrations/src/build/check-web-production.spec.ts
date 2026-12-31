@@ -17,7 +17,7 @@ const build: WebBuild = {
     env["VITE_PRICE_KEY"] ? undefined : `Set VITE_PRICE_KEY for ${buildFor}.`,
 };
 const production = { VITE_POSTHOG_KEY: "phc_real", VITE_PRICE_KEY: "price" };
-const development = { VITE_NOTES_INTEGRATIONS: "development", VITE_PRICE_KEY: "price" };
+const preview = { VITE_NOTES_INTEGRATIONS: "preview", VITE_PRICE_KEY: "price" };
 const verifying = { VITE_NOTES_INTEGRATIONS: "local" };
 
 const bundled = (paths: string[], renderedLength = 900) => ({
@@ -33,20 +33,18 @@ describe("the web build check", () => {
     expect(webBuildProblem(build, {})).toContain("Set VITE_POSTHOG_KEY");
     expect(webBuildProblem(build, { VITE_POSTHOG_KEY: "  " })).toContain("Set VITE_POSTHOG_KEY");
     expect(webBuildProblem(build, { VITE_POSTHOG_KEY: "phc_real" })).toContain("for production");
-    expect(webBuildProblem(build, { ...development, VITE_PRICE_KEY: "" })).toContain(
-      "for development",
-    );
-    for (const ready of [production, development, verifying]) {
+    expect(webBuildProblem(build, { ...preview, VITE_PRICE_KEY: "" })).toContain("for preview");
+    for (const ready of [production, preview, verifying]) {
       expect(webBuildProblem(build, ready)).toBeUndefined();
     }
   });
 
-  it("refuses a PostHog key in a development build, and a build it doesn't know", () => {
-    expect(webBuildProblem(build, { ...development, VITE_POSTHOG_KEY: "phc_real" })).toContain(
+  it("refuses a PostHog key in a Preview build, and a build it doesn't know", () => {
+    expect(webBuildProblem(build, { ...preview, VITE_POSTHOG_KEY: "phc_real" })).toContain(
       "leave VITE_POSTHOG_KEY unset",
     );
     expect(webBuildProblem(build, { ...production, VITE_NOTES_INTEGRATIONS: "posthog" })).toContain(
-      "takes local or development, not posthog",
+      "takes local or preview, not posthog",
     );
   });
 
@@ -64,7 +62,7 @@ describe("the web build check", () => {
       pathOf(own),
       pathOf(samples),
     ]);
-    expect(misplacedModulesIn(build, everything, development)).toEqual([
+    expect(misplacedModulesIn(build, everything, preview)).toEqual([
       postHog,
       pathOf(own),
       pathOf(samples),

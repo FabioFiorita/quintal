@@ -1,6 +1,6 @@
 # Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
 # automatically when a tastik-v* or porcelain-v* release tag is pushed. A Porcelain tag also
-# publishes its npm package. The Dev app comes from dev.yml. See .agents/skills/release/SKILL.md.
+# publishes its npm package. The Preview app comes from preview.yml. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:

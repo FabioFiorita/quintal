@@ -16,10 +16,10 @@ export const tastikDesktop: DesktopProject = {
       webLinksAppId: "com.fabiofiorita.Tastik",
       server: "https://tastik.fabiofiorita.com",
     },
-    development: {
-      name: "Tastik Dev",
-      scheme: appSchemes.development,
-      appId: "com.fabiofiorita.tastik.dev",
+    preview: {
+      name: "Tastik Preview",
+      scheme: appSchemes.preview,
+      appId: "com.fabiofiorita.tastik.preview",
       server: "https://dev.tastik.fabiofiorita.com",
     },
   },

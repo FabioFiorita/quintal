@@ -12,7 +12,7 @@ import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   phoneApps,
-  developmentEnvProblems,
+  previewEnvProblems,
   productionEnvProblems,
   readEasJson,
   sells,
@@ -121,11 +121,11 @@ function linkedModules(mobile: URL, platform: Platform["name"]) {
 
 function buildProfileProblems(mobile: URL) {
   const app = basename(fileURLToPath(new URL("../", mobile)));
-  const { development, production } = readEasJson(mobile).build;
+  const { preview, production } = readEasJson(mobile).build;
   return [
-    ...(development
-      ? developmentEnvProblems(app, development.env ?? {})
-      : [`apps/${app}/mobile/eas.json has no development profile.`]),
+    ...(preview
+      ? previewEnvProblems(app, preview.env ?? {})
+      : [`apps/${app}/mobile/eas.json has no preview profile.`]),
     ...(production
       ? productionEnvProblems(app, production.env ?? {})
       : [`apps/${app}/mobile/eas.json has no production profile.`]),

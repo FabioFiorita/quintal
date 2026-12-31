@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { parseBuildArgs, startBuild, type Run } from "./build.ts";
 import type { EasJson } from "./eas-profile.ts";
 
-const eas: EasJson = { build: { development: { channel: "development" } } };
+const eas: EasJson = { build: { preview: { channel: "preview" } } };
 const mobile = new URL("../../apps/tastik/mobile/", import.meta.url);
 
 function recorder() {
@@ -15,24 +15,24 @@ function recorder() {
 }
 
 test("refuses an unknown app, a missing profile, a second profile and a platform", () => {
-  expect(() => parseBuildArgs(["--app", "hello", "--profile", "development"])).toThrow(
+  expect(() => parseBuildArgs(["--app", "hello", "--profile", "preview"])).toThrow(
     "Name the app with --app tastik or capshug or porcelain",
   );
   expect(() => parseBuildArgs(["--app", "tastik"])).toThrow("Name the build profile");
   expect(() =>
-    parseBuildArgs(["--app", "tastik", "--profile", "development", "--profile", "production"]),
+    parseBuildArgs(["--app", "tastik", "--profile", "preview", "--profile", "production"]),
   ).toThrow("--profile is set by this script");
   expect(() =>
-    parseBuildArgs(["--app", "tastik", "--profile", "development", "--platform", "android"]),
+    parseBuildArgs(["--app", "tastik", "--profile", "preview", "--platform", "android"]),
   ).toThrow("--platform is set by this script");
-  expect(() => parseBuildArgs(["--app", "tastik", "--profile", "development", "-e", "x"])).toThrow(
+  expect(() => parseBuildArgs(["--app", "tastik", "--profile", "preview", "-e", "x"])).toThrow(
     "-e is set by this script",
   );
 });
 
 test("starts an iOS build with capability sync off, whatever the shell says", () => {
   const { calls, run } = recorder();
-  const options = parseBuildArgs(["--app", "tastik", "--profile", "development", "--no-wait"]);
+  const options = parseBuildArgs(["--app", "tastik", "--profile", "preview", "--no-wait"]);
   expect(
     startBuild(options, {
       mobile,
@@ -46,7 +46,7 @@ test("starts an iOS build with capability sync off, whatever the shell says", ()
   expect(calls).toEqual([
     {
       command: "eas",
-      args: ["build", "--platform", "ios", "--profile", "development", "--no-wait"],
+      args: ["build", "--platform", "ios", "--profile", "preview", "--no-wait"],
       env: { EXPO_NO_CAPABILITY_SYNC: "1", EXPO_TOKEN: "token" },
     },
   ]);
@@ -54,13 +54,13 @@ test("starts an iOS build with capability sync off, whatever the shell says", ()
 
 test("starts no build when the entitlements differ from the App ID's list, and says why", () => {
   const { calls, run } = recorder();
-  const options = parseBuildArgs(["--app", "tastik", "--profile", "development"]);
+  const options = parseBuildArgs(["--app", "tastik", "--profile", "preview"]);
   expect(() =>
     startBuild(options, {
       mobile,
       eas,
       shell: {},
-      entitlementMismatches: () => ["The development iOS build of tastik declares something new."],
+      entitlementMismatches: () => ["The preview iOS build of tastik declares something new."],
       updateProblems: () => [],
       run,
     }),
@@ -78,7 +78,7 @@ test("starts no build when the entitlements differ from the App ID's list, and s
 
 test("starts no build that would stop being an update of the live app", () => {
   const { calls, run } = recorder();
-  const options = parseBuildArgs(["--app", "capshug", "--profile", "development"]);
+  const options = parseBuildArgs(["--app", "capshug", "--profile", "preview"]);
   expect(() =>
     startBuild(options, {
       mobile,

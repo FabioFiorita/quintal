@@ -6,6 +6,6 @@ const example = { name: "Example", key: undefined, eventSchemas: exampleEventSch
 
 test("refuses a PostHog key, naming the product's setting", () => {
   expect(() => keepReportingOnDevice({ ...example, key: "phc_example" })).toThrow(
-    "EXPO_PUBLIC_EXAMPLE_INTEGRATIONS=development",
+    "EXPO_PUBLIC_EXAMPLE_INTEGRATIONS=preview",
   );
 });

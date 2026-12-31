@@ -21,7 +21,7 @@ test("shares sign-ins with this site, so AutoFill offers saved passwords, and ta
   const [host, devHost] = webCredentialHosts;
   for (const [server, app] of [
     [host, appleAppIds.production],
-    [devHost, appleAppIds.development],
+    [devHost, appleAppIds.preview],
   ]) {
     const association = await createApp().request(
       `https://${server}${appleAppSiteAssociationPath}`,

@@ -30,13 +30,13 @@ export function releaseTarget(
   const product = choices.find((choice) => choice === chosen);
   if (!product) throw new Error(`Choose ${choices.join(" or ")}.`);
   const environment = trigger.environment;
-  if (environment !== "development" && environment !== "production")
-    throw new Error("Choose development or production.");
-  if (trigger.rehearseRollback && environment !== "development")
-    throw new Error("Rollback rehearsals run only in development.");
+  if (environment !== "preview" && environment !== "production")
+    throw new Error("Choose preview or production.");
+  if (trigger.rehearseRollback && environment !== "preview")
+    throw new Error("Rollback rehearsals run only in Preview.");
   const version = versionOf(product);
   if (trigger.macBuild && environment !== "production")
-    throw new Error("A Mac release is for production. The Dev app comes from dev.yml.");
+    throw new Error("A Mac release is for production. The Preview app comes from preview.yml.");
   if (trigger.macBuild && trigger.refType === "tag") {
     if (trigger.refName !== `${product}-v${version}`)
       throw new Error(`The Mac release tag must match ${product}-v${version}.`);

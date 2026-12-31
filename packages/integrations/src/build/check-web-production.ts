@@ -3,7 +3,7 @@ import { normalizePath, type Plugin } from "vite";
 import { localModulesIn, type RenderedChunk } from "./check-site-production.ts";
 
 export type BuildEnv = Record<string, string | undefined>;
-export type BuildFor = "production" | "development" | "verifying";
+export type BuildFor = "production" | "preview" | "verifying";
 
 export interface WebBuild {
   readonly product: string;
@@ -32,8 +32,8 @@ function buildForOf(build: WebBuild, env: BuildEnv): BuildFor | undefined {
   switch (valueIn(env, variablesOf(build).integrations)) {
     case undefined:
       return "production";
-    case "development":
-      return "development";
+    case "preview":
+      return "preview";
     case "local":
       return "verifying";
     default:
@@ -45,7 +45,7 @@ function refusedIn(build: WebBuild, env: BuildEnv) {
   switch (buildForOf(build, env)) {
     case "verifying":
       return [];
-    case "development":
+    case "preview":
       return [...postHog, ...(build.localModules ?? [])];
     default:
       return [...keptInPage, ...(build.localModules ?? [])];
@@ -66,14 +66,14 @@ export function webBuildProblem(build: WebBuild, env: BuildEnv): string | undefi
   const buildFor = buildForOf(build, env);
   const hasPostHogKey = valueIn(env, "VITE_POSTHOG_KEY") !== undefined;
   if (buildFor === undefined) {
-    return `${integrations} takes local or development, not ${env[integrations]}. Leave it unset for a production build.`;
+    return `${integrations} takes local or preview, not ${env[integrations]}. Leave it unset for a production build.`;
   }
   if (buildFor === "verifying") return;
-  if (buildFor === "development" && hasPostHogKey) {
-    return "Development builds send no analytics or error reports, so leave VITE_POSTHOG_KEY unset. To test the PostHog integration, build for production on purpose and delete the test events afterwards.";
+  if (buildFor === "preview" && hasPostHogKey) {
+    return "Preview builds send no analytics or error reports, so leave VITE_POSTHOG_KEY unset. To test the PostHog integration, build for production on purpose and delete the test events afterwards.";
   }
   if (buildFor === "production" && !hasPostHogKey) {
-    return `Set VITE_POSTHOG_KEY to build the web app for production. Build with ${integrations}=development for the development server, or local only to verify it locally.`;
+    return `Set VITE_POSTHOG_KEY to build the web app for production. Build with ${integrations}=preview for Preview's server, or local only to verify it locally.`;
   }
   return build.problem?.(env, buildFor);
 }
@@ -92,7 +92,7 @@ export function checkWebProductionBuild(build: WebBuild): Plugin {
     generateBundle(_options, bundle) {
       for (const path of misplacedModulesIn(build, bundle, env)) {
         this.error(
-          `The build contains ${path}, which doesn't belong in it. Production builds send analytics and errors to PostHog, and development builds (${integrations}=development) keep them in the page. Build with ${integrations}=local or ${samples} only to verify locally.`,
+          `The build contains ${path}, which doesn't belong in it. Production builds send analytics and errors to PostHog, and Preview builds (${integrations}=preview) keep them in the page. Build with ${integrations}=local or ${samples} only to verify locally.`,
         );
       }
     },

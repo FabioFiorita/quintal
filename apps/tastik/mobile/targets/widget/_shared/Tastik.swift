@@ -2,12 +2,12 @@ import Foundation
 import QuintalAppleKit
 
 enum Tastik {
-  /// Tastik Dev is a second app beside Tastik, with its own lists, session and links.
-  private static let isDev =
-    Bundle.main.bundleIdentifier?.hasPrefix("com.fabiofiorita.tastik.dev") == true
+  /// Tastik Preview is a second app beside Tastik, with its own lists, session and links.
+  private static let isPreview =
+    Bundle.main.bundleIdentifier?.hasPrefix("com.fabiofiorita.tastik.preview") == true
   static let appGroup =
-    isDev ? "group.com.fabiofiorita.tastik.dev" : "group.com.fabiofiorita.tastik"
-  static let scheme = isDev ? "tastik-dev" : "tastik"
+    isPreview ? "group.com.fabiofiorita.tastik.preview" : "group.com.fabiofiorita.tastik"
+  static let scheme = isPreview ? "tastik-preview" : "tastik"
   static let sessionKey = "tastik.session"
 
   /// Counts one use of the widget, or of an action Siri, Shortcuts and iPhone search run. It says

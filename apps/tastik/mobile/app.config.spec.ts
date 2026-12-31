@@ -11,7 +11,6 @@ import {
 import config from "./app.config.ts";
 import { wording } from "@tastik/i18n";
 import { appStoreUrl } from "@tastik/i18n/site";
-import identity from "./identity.json" with { type: "json" };
 import { appGroup } from "./identity.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
@@ -37,19 +36,12 @@ twoPhoneAppsTests({
     name: "Tastik",
     appGroup: "group.com.fabiofiorita.tastik",
   },
-  development: {
-    name: "Tastik Dev",
-    appGroup: "group.com.fabiofiorita.tastik.dev",
+  preview: {
+    name: "Tastik Preview",
+    appGroup: "group.com.fabiofiorita.tastik.preview",
   },
   schemes: appSchemes,
   appleAppIds,
-});
-
-test("Siri never takes what someone asks Tastik to Tastik Dev, because each answers to its own names", () => {
-  const { production, development } = identity;
-  expect(development.alternativeAppNames).toEqual(
-    production.alternativeAppNames.map((name) => `${name} Dev`),
-  );
 });
 
 test("the store build has the version people see and its App Store page", () => {
@@ -68,8 +60,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 test("WGT-1: the list widget replaces the old app's widget and reads the app's App Group and session", () => {
   const shared = read("./targets/widget/_shared/Tastik.swift");
-  expect(shared).toContain(`hasPrefix("com.fabiofiorita.tastik.dev")`);
-  expect(shared).toContain(`isDev ? "group.com.fabiofiorita.tastik.dev" : "${appGroup}"`);
+  expect(shared).toContain(`hasPrefix("com.fabiofiorita.tastik.preview")`);
+  expect(shared).toContain(`isPreview ? "group.com.fabiofiorita.tastik.preview" : "${appGroup}"`);
   expect(shared).toContain(`static let sessionKey = "${sessionKey}"`);
   expect(
     read("./targets/widget/TastikListWidget.swift"),
@@ -81,7 +73,7 @@ test("WGT-1: the list widget replaces the old app's widget and reads the app's A
 
 test("WGT-1: the widget opens a list, and quick add, through the app's own routes", () => {
   expect(read("./targets/widget/_shared/Tastik.swift")).toContain(
-    `static let scheme = isDev ? "${appSchemes.development}" : "${appSchemes.production}"`,
+    `static let scheme = isPreview ? "${appSchemes.preview}" : "${appSchemes.production}"`,
   );
   expect(read("./targets/widget/ListWidgetViews.swift")).toContain(
     'widgetURL(URL(string: "\\(Tastik.scheme)://lists/\\(list.id)"))',

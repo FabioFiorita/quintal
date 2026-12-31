@@ -27,7 +27,7 @@ first Porcelain, and the app refuses it.
   suffix for each folder. Choose **Off** before `stop`, or it keeps running. Check with
   `systemctl --user list-units 'com.fabiofiorita.porcelain.*'`.
 
-A packaged build is Porcelain Dev, with `~/.porcelain-v2-dev` and port 4921, like the one the owner uses. Set `PORCELAIN_DATA_DIR` and
+A packaged build is Porcelain Preview, with `~/.porcelain-v2-dev` and port 4921, like the one the owner uses. Set `PORCELAIN_DATA_DIR` and
 `PORCELAIN_PORT` before `start --packaged` when you turn a mode on.
 
 In a deep folder, such as a T3 worktree, `start --packaged` stops with "Socket path too long". Run the AppImage
@@ -37,13 +37,13 @@ from a checkout with a shorter path.
 
 `pnpm --filter @porcelain/desktop package --mac` makes the app and its `.dmg`. Their signature is local and
 changes with every build, so the Keychain asks again after an update. Before replacing a test build, delete its
-item with `security delete-generic-password -s 'Porcelain Dev Safe Storage'`, but only when nobody uses the app
+item with `security delete-generic-password -s 'Porcelain Preview Safe Storage'`, but only when nobody uses the app
 there.
 
 - The Keychain keeps the key to the session, and asks once.
 - **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
-- `porcelain-dev://topics/<id>` opens the topic, with the app open or closed.
+- `porcelain-preview://topics/<id>` opens the topic, with the app open or closed.
 - `https://dev.porcelain.fabiofiorita.com/app/topics/<id>/review` opens it too, but only in a [signed
   build](../release/SKILL.md) in the Applications folder. macOS needs about ten seconds after the first start to learn
   the links. Click one in Slack or Notes: `open` in a terminal and a link clicked inside a browser go to the browser.

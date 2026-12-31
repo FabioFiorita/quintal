@@ -1,15 +1,15 @@
 export interface AppSchemes {
   readonly production: string;
-  readonly development: string;
+  readonly preview: string;
 }
 
-export const isDevServer = (server: string) => new URL(server).hostname.startsWith("dev.");
+export const isPreviewServer = (server: string) => new URL(server).hostname.startsWith("dev.");
 
-export const schemeOn = ({ production, development }: AppSchemes, server: string) =>
-  isDevServer(server) ? development : production;
+export const schemeOn = ({ production, preview }: AppSchemes, server: string) =>
+  isPreviewServer(server) ? preview : production;
 
-export const windowOrigins = ({ production, development }: AppSchemes) =>
-  [production, development].map((scheme) => `${scheme}://app`);
+export const windowOrigins = ({ production, preview }: AppSchemes) =>
+  [production, preview].map((scheme) => `${scheme}://app`);
 
-export const phoneOrigins = ({ production, development }: AppSchemes) =>
-  [production, development].map((scheme) => `${scheme}://`);
+export const phoneOrigins = ({ production, preview }: AppSchemes) =>
+  [production, preview].map((scheme) => `${scheme}://`);

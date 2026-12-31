@@ -7,11 +7,11 @@
     "name": "Tastik",
     "alternativeAppNames": ["Tastic", "Tástik"]
   },
-  "development": {
-    "bundleId": "com.fabiofiorita.tastik.dev",
-    "appGroup": "group.com.fabiofiorita.tastik.dev",
-    "scheme": "tastik-dev",
-    "name": "Tastik Dev",
-    "alternativeAppNames": ["Tastic Dev", "Tástik Dev"]
+  "preview": {
+    "bundleId": "com.fabiofiorita.tastik.preview",
+    "appGroup": "group.com.fabiofiorita.tastik.preview",
+    "scheme": "tastik-preview",
+    "name": "Tastik Preview",
+    "alternativeAppNames": ["Tastic Preview", "Tástik Preview"]
   }
 }

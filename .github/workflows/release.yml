@@ -11,8 +11,8 @@ on:
       environment:
         description: Target environment
         type: choice
-        options: [development, production]
-        default: development
+        options: [preview, production]
+        default: preview
         required: true
       product:
         description: Product to deploy
@@ -20,13 +20,13 @@ on:
         options: [tastik, capshug]
         required: true
       phone:
-        description: "iPhone app: auto updates it, or builds for TestFlight when native code changed. In development, build makes one and sends it nowhere"
+        description: "iPhone app: auto updates it, or builds for TestFlight when native code changed. In Preview, build makes one and sends it nowhere"
         type: choice
         options: [auto, build, none]
         default: auto
         required: true
       rehearse_rollback:
-        description: Fail the server's smoke test on purpose, so development rolls back for real
+        description: Fail the server's smoke test on purpose, so Preview rolls back for real
         type: boolean
         default: false
 
@@ -129,7 +129,7 @@ jobs:
       - name: Site, after the server
         run: pnpm --filter "@$PRODUCT/site" run deploy $SITE_REHEARSAL
         env:
-          SITE_REHEARSAL: ${{ needs.plan.outputs.environment == 'development' && '--rehearsal' || '' }}
+          SITE_REHEARSAL: ${{ needs.plan.outputs.environment == 'preview' && '--rehearsal' || '' }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   phone-update:
@@ -150,7 +150,7 @@ jobs:
         run: |
           gh auth setup-git
           node tooling/release/ota.ts --app "$PRODUCT" --channel production \
-            --owner-approved-production --message "$(git log -1 --format=%s)"
+            --message "$(git log -1 --format=%s)"
         env:
           PRODUCT: ${{ needs.plan.outputs.product }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -203,7 +203,7 @@ jobs:
           gh auth setup-git
           node tooling/release/testflight.ts --app "$PRODUCT" --ipa "$RUNNER_TEMP/app.ipa" $REHEARSE
         env:
-          REHEARSE: ${{ needs.plan.outputs.environment == 'development' && '--rehearse' || '' }}
+          REHEARSE: ${{ needs.plan.outputs.environment == 'preview' && '--rehearse' || '' }}
           GH_TOKEN: ${{ github.token }}
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

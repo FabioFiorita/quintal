@@ -32,7 +32,7 @@ export function startIntegrations(locale: Locale): Integrations {
         ? (require("../development.ts") as typeof import("../development.ts")).phone
         : undefined,
       keptOnDevice:
-        process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "development"
+        process.env.EXPO_PUBLIC_TASTIK_INTEGRATIONS === "preview"
           ? (require("@quintal/integrations/mobile/kept-on-device") as typeof import("@quintal/integrations/mobile/kept-on-device"))
           : undefined,
     }),

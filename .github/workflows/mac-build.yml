@@ -1,5 +1,5 @@
 # Build, sign and notarize one of Tastik's or Porcelain's two Mac apps, and check that it opens.
-# mac-app.yml publishes the production app and dev-app.yml the Dev app. See
+# mac-app.yml publishes the production app and preview-app.yml the Preview app. See
 # .agents/skills/release/SKILL.md.
 name: Mac build
 
@@ -10,7 +10,7 @@ on:
         type: string
         required: true
       environment:
-        description: The app to build, production or development
+        description: The app to build, production or preview
         type: string
         required: true
       version:

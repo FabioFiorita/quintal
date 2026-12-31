@@ -84,7 +84,7 @@ export async function createAuthTestServer({
     emailConfirmedPage: emailConfirmedPage({
       wording: exampleWording,
       brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
-      schemes: { production: "example", development: "example-dev" },
+      schemes: { production: "example", preview: "example-preview" },
     }),
     deleteAccountData: async () => {},
     socialSignIn,

@@ -29,7 +29,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
   - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
-  - Integration: a real Apple ID on the web, on an iPhone with the Dev build and in the signed Mac app → the paywall or the lists open.
+  - Integration: a real Apple ID on the web, on an iPhone with the Preview build and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-2 Sign in with Google
 
@@ -38,7 +38,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
   - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
   - desktop: as ACC-1, through the person's own browser.
-  - Integration: a real Google account on the web, on an iPhone with the Dev build and in the signed Mac app → the paywall or the lists open.
+  - Integration: a real Google account on the web, on an iPhone with the Preview build and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password
 
@@ -829,17 +829,17 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-1 One Worker serves `/api` and the web app at `/app`
 
-- Does: Deep links like `/app/lists/<id>` load directly. Each environment has one Worker: local per run, development at `dev.tastik.fabiofiorita.com`, and production at `tastik.fabiofiorita.com`.
+- Does: Deep links like `/app/lists/<id>` load directly. Each environment has one Worker: local per run, Preview's at `dev.tastik.fabiofiorita.com`, and production at `tastik.fabiofiorita.com`.
 - Surfaces: web, server
 - Check: web: load `/app/lists/<id>` directly → the list, or sign-in and then the list.
 
 ### PLT-2 iPhone and iPad app (site promises this)
 
-- Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`). Tastik Dev (`com.fabiofiorita.tastik.dev`) installs beside it, with its own server, lists, session, widget, Siri actions and links.
+- Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`). Tastik Preview (`com.fabiofiorita.tastik.preview`) installs beside it, with its own server, lists, session, widget, Siri actions and links.
 - Surfaces: ios
 - Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
-  - phone: `app.config.spec.ts`: Production and Dev each have their own name, bundle IDs, App Group and link scheme.
-  - iOS simulator: with both installed and signed in to different accounts, each widget shows its own lists, and `tastik://` and `tastik-dev://` links each open their own app.
+  - phone: `app.config.spec.ts`: Production and Preview each have their own name, bundle IDs, App Group and link scheme.
+  - iOS simulator: with both installed and signed in to different accounts, each widget shows its own lists, and `tastik://` and `tastik-preview://` links each open their own app.
 
 ### PLT-4 Mac app (site promises this)
 
@@ -849,7 +849,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-16 The Mac app updates itself
 
-- Does: The packaged Mac app checks GitHub on launch, every six hours and when opening Account. It downloads newer Tastik releases in the background and installs on quit. Account shows the running version and offers "Restart now" when ready or "Try again" on failure. Tastik Dev, a second app with its own server and data, takes every new Dev build the same way.
+- Does: The packaged Mac app checks GitHub on launch, every six hours and when opening Account. It downloads newer Tastik releases in the background and installs on quit. Account shows the running version and offers "Restart now" when ready or "Try again" on failure. Tastik Preview, a second app with its own server and data, takes every new Preview build the same way.
 - Surfaces: desktop
 - Check: Exercise PLT-16 with the controlled release list in the desktop verification skill. Check another product, drafts, old versions, a failed download, retry, voluntary restart and normal quit. Reopen to verify the version and no repeat download. Check the signed Mac app separately for installation and session continuity.
   - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
@@ -875,15 +875,15 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-9 App deep links
 
-- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps, and `tastik-dev://lists/<id>` in the Dev ones. A bare `tastik://` brings a running phone app forward where it was. A link the phone app has no screen for opens its first screen instead of "Unmatched Route".
+- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps, and `tastik-preview://lists/<id>` in the Preview ones. A bare `tastik://` brings a running phone app forward where it was. A link the phone app has no screen for opens its first screen instead of "Unmatched Route".
 - Surfaces: ios, desktop
 - Check: phone: open `tastik://lists/<id>` → that list. Desktop: the same link → that list. Phone: `tastik://nowhere` → the first screen.
 
 ### PLT-10 Web links open the apps
 
-- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com opens the app (Universal Links). The same link on dev.tastik.fabiofiorita.com opens Tastik Dev. Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists. Tastik's links open Tastik on a Mac that has it in Applications too, when another app opens them. The browser decides about a link clicked inside it.
+- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com opens the app (Universal Links). The same link on dev.tastik.fabiofiorita.com opens Tastik Preview. Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists. Tastik's links open Tastik on a Mac that has it in Applications too, when another app opens them. The browser decides about a link clicked inside it.
 - Surfaces: ios, desktop, server
-- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths, for Tastik on its server and for Tastik Dev on the development one, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Dev build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari. Mac, signed build in Applications: click a list link in Notes → that list, with the app open or closed.
+- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths, for Tastik on its server and for Tastik Preview on Preview's, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Preview build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari. Mac, signed build in Applications: click a list link in Notes → that list, with the app open or closed.
 
 ### PLT-11 Analytics and error reporting
 

@@ -1,14 +1,21 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps, update Dev (the second copy of each product, Porcelain included, with its own server, data and apps), verify each surface and recover from failures.
+description: Deploy Tastik or Capshug, build and release their apps, update Preview (the second copy of each product, Porcelain included, with its own server, data and apps), verify each surface and recover from failures.
 ---
 
 # Release
 
 ## Approval
 
-The owner's yes in the conversation covers the agreed product, changes and surfaces once. Being asked to
-prepare a release stops before production. Development rehearsals and routine retries within scope need
+**A phone update over the air needs no yes.** The owner chose speed over being asked: do the QA yourself, send the
+update to everyone and roll it back if it goes wrong. Two cases are different:
+
+- A change that could harm people's data, or that you can't prove yourself, goes to the owner on Preview first, with the
+  install link and what to try. Wait for the answer.
+- An update that needs a newer server than the commit in production's `/api/health` is a release.
+
+For a release, the owner's yes in the conversation covers the agreed product, changes and surfaces once. Being asked to
+prepare a release stops before production. Rehearsals on Preview and routine retries within scope need
 no further approval. Ask before expanding the scope, destroying data or publishing to a store. A
 migration outside the agreed release needs its own approval.
 
@@ -19,34 +26,41 @@ migration outside the agreed release needs its own approval.
 
 Run vendor CLIs through the `secret` skill for the product's account.
 
-## Production and Dev
+## Development, Preview and Production
 
-Every product exists twice, and nothing in one reaches the other. "Dev" is the name of the second one
-everywhere, and `development` is its word in the code. What runs on this machine is neither: it has a
-server and data of its own, and looks like the production app.
+The three are the same for every product, and nothing in one reaches another.
 
-|              | Production                   | Dev                                   |
-| ------------ | ---------------------------- | ------------------------------------- |
-| Who uses it  | People                       | The owner, before people get a change |
-| Server       | `<product>.fabiofiorita.com` | `dev.<product>.fabiofiorita.com`      |
-| Data, files  | Its own                      | Its own, disposable                   |
-| Email        | Resend                       | Kept on the server, sent to nobody    |
-| Purchases    | The real stores              | RevenueCat's Test Store, free         |
-| Apps         | "Tastik", links `tastik://`  | "Tastik Dev", links `tastik-dev://`   |
-| Changes when | The owner approves a release | Every night, by itself                |
+|              | Development                    | Preview                                     | Production                   |
+| ------------ | ------------------------------ | ------------------------------------------- | ---------------------------- |
+| Who uses it  | Agents                         | The owner, for a risky change               | People, and the owner daily  |
+| Server       | Each run's own, on the machine | `dev.<product>.fabiofiorita.com`            | `<product>.fabiofiorita.com` |
+| Data, files  | Made up, gone after the run    | Its own, disposable                         | Its own                      |
+| Email        | Pretend                        | Kept on the server, sent to nobody          | Resend                       |
+| Purchases    | Pretend                        | RevenueCat's Test Store, free               | The real stores              |
+| Apps         | Simulators, Electron's window  | "Tastik Preview", links `tastik-preview://` | "Tastik", links `tastik://`  |
+| Changes when | An agent runs it               | Every night, by itself                      | A release or an update       |
 
-- **Every night** at 05:00 in São Paulo, `dev.yml` updates the products that changed, once `main` passed
-  Check: the server, then the phone app over the air, then the Mac app, which downloads it by itself.
-  `gh workflow run dev.yml --ref main -f product=<product>` does it now.
-- **The phone app**: `gh workflow run dev-phone.yml --ref main -f product=<product>` builds one, and its
-  summary has the install link. Build again when `dev.yml`'s `phone` job is red, which means the native
-  code changed. It builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so
-  never start one on Expo. When no Mac is free, run it again. To send one change without the rest:
-  `secret expo -- pnpm update:development --message "<what changed>"` from `apps/<product>/mobile`.
-- **The Mac app** has one release, `<product>-dev`, whose files each build replaces. Its version is the
+The code, Cloudflare, Expo and GitHub say `preview` and `production` too, and Expo's build profile for Development is
+`local`. Preview's databases and buckets keep the older `<product>-development`, which Cloudflare can't rename, and
+Porcelain Preview keeps the App ID `com.fabiofiorita.porcelain.dev`.
+
+- **Development** is what the verify skills start. A test that needs a public address, such as Apple reading the file that
+  links open the app with, gets a temporary one: `cloudflared tunnel --config <empty file> --url http://127.0.0.1:<port>`.
+- **Preview holds only `main`**, once it passed Check. Never put a branch there: the owner may be using it.
+- **The owner's usual place is TestFlight**, with their own data. Its app is the production one, so an update over the air
+  reaches TestFlight and the App Store together.
+- **Every night** at 05:00 in São Paulo, `preview.yml` updates the products that changed: the server, then the phone app
+  over the air, then the Mac app, which downloads it by itself.
+  `gh workflow run preview.yml --ref main -f product=<product>` does it now.
+- **The phone app** is built when the owner has something to try on it, and they may delete it afterwards.
+  `gh workflow run preview-phone.yml --ref main -f product=<product>` builds one, and its summary has the install link.
+  A red `phone` job in `preview.yml` means the native code changed since the last build, which is no reason to build by
+  itself. It builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so never start one on Expo.
+  When no Mac is free, run it again. Expo still counts each install link in the month's free plan. To send one change
+  without the rest: `secret expo -- pnpm update:preview --message "<what changed>"` from `apps/<product>/mobile`.
+- **The Mac app** has one release, `<product>-preview`, whose files each build replaces. Its version is the
   time it was made, such as `2026.1231.805`.
-- **The `<product>-dev` tag** moves to the commit Dev was made from. Release tags never move.
-- **What the owner sees in Dev** is `main`, so a change is there only after its pull request merges.
+- **The `<product>-preview` tag** moves to the commit Preview was made from. Release tags never move.
 
 ## Versions and commits
 
@@ -100,11 +114,11 @@ live and what to do next.
   Only the owner decides it, and never to undo a schema change.
 
 **Rehearse** after changing the workflow or `deploy.ts`, and before a product's first release: the same
-command with `-f environment=development` deploys `dev.<product>.fabiofiorita.com` and builds the site
-without deploying it. Add `-f rehearse_rollback=true` to watch development roll back.
+command with `-f environment=preview` deploys `dev.<product>.fabiofiorita.com` and builds the site
+without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
-**By hand**, `pnpm --filter @tastik/server run deploy:development` (or `@capshug/server`) deploys
-development during work. `@porcelain/server` deploys the same way. Porcelain's production has its database and bucket and answers nowhere yet, until the owner approves its first release. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
+**By hand**, `pnpm --filter @tastik/server run deploy:preview` (or `@capshug/server`) deploys
+Preview, from a `main` that passed Check. `@porcelain/server` deploys the same way. Porcelain's production has its database and bucket and answers nowhere yet, until the owner approves its first release. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)
@@ -126,7 +140,7 @@ change on `main` and release the next version.
 
 ## Porcelain's apps
 
-Porcelain has no public release yet: the owner uses Porcelain Dev. The first Porcelain is still on the App Store
+Porcelain has no public release yet: the owner uses Porcelain Preview. The first Porcelain is still on the App Store
 under the same Expo project, on npm under the same name, and on Macs with the same app ID, so a production build or
 update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
 
@@ -166,11 +180,11 @@ the fingerprint; native modules and `app.config.ts` are in it.
 
   Never run the EAS build command directly, because it would reset the App IDs' capabilities.
 
-- **Rehearse** a build with `-f environment=development -f phone=build`, which sends it nowhere.
-- **By hand**, an update is
-  `secret expo -- node tooling/release/ota.ts --app <product> --channel production --owner-approved-production --message "<what changed>"`.
-- **Roll back** an update with `eas update:rollback` from `apps/<product>/mobile`, or publish the previous
-  one again. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
+- **Rehearse** a build with `-f environment=preview -f phone=build`, which sends it nowhere.
+- **An update alone**, with no server or site, is
+  `secret expo -- node tooling/release/ota.ts --app <product> --channel production --message "<what changed>"`.
+- **Roll back** an update with `secret expo -- eas update:rollback <group> --non-interactive` from
+  `apps/<product>/mobile`. `eas update:list --branch production` names the newest group, and the one before it returns. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
   build with an expedited review.
 
 `build:ios` refuses to start when the entitlements differ from

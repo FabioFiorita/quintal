@@ -12,16 +12,16 @@ export class SetupError extends Error {
 
 const homes = {
   production: { folder: ".porcelain-v2", port: "4920" },
-  development: { folder: ".porcelain-v2-dev", port: "4921" },
+  preview: { folder: ".porcelain-v2-dev", port: "4921" },
 } as const;
 
-const builtFor = process.env.APP_ENVIRONMENT === "production" ? "production" : "development";
+const builtFor = process.env.APP_ENVIRONMENT === "production" ? "production" : "preview";
 
 export const accountOrigin = () =>
   new URL(process.env.PORCELAIN_ACCOUNT_URL ?? accountServers[builtFor]).origin;
 
 export const environmentOf = (server: string) =>
-  server === accountServers.development ? "development" : "production";
+  server === accountServers.preview ? "preview" : "production";
 
 export const portFor = (server: string) => homes[environmentOf(server)].port;
 
