@@ -35,7 +35,6 @@ export interface DesktopProduct {
   readonly size: { readonly width: number; readonly height: number };
   readonly settingsPath: string;
   readonly translator: (locale: Locale) => Translate;
-  /** The page behind a link, which it gets without the scheme, as in lists/<id>. */
   readonly linkedPath: (link: string) => string | undefined;
   readonly content?: (server: string) => ContentSources;
   readonly start?: (desktop: OpenDesktop) => void;
