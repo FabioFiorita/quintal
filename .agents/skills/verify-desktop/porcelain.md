@@ -46,5 +46,5 @@ there.
 - `porcelain-dev://topics/<id>` opens the topic, with the app open or closed.
 - `https://dev.porcelain.fabiofiorita.com/app/topics/<id>/review` opens it too, but only in a [signed
   build](../release/SKILL.md) in the Applications folder. macOS needs about ten seconds after the first start to learn
-  the links. `open -g '<address>'` in a terminal opens one like T3 Code and Slack do.
+  the links. Click one in Slack or Notes: `open` in a terminal and a link clicked inside a browser go to the browser.
 - The window's buttons sit in the sidebar's bar, and dragging the bar moves the window.
