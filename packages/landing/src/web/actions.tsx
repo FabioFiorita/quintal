@@ -23,7 +23,9 @@ export function Actions({
       >
         <PrimaryOffer place={place} offer={primary} className="w-full sm:w-auto" />
         {secondary.length > 0 ? (
-          <div className="flex w-full flex-wrap justify-center gap-2.5 sm:w-auto">
+          <div
+            className={cn("flex w-full flex-wrap gap-2.5 sm:w-auto", centered && "justify-center")}
+          >
             {secondary.map((offer) =>
               offer.href === undefined ? (
                 <p
