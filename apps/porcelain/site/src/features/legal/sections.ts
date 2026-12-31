@@ -14,7 +14,15 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
       { title: "privacy.code.title", paragraphs: ["privacy.code.1", "privacy.code.2"] },
       {
         title: "privacy.services.title",
-        services: legalServices("cloudflare", "resend", "github", "apple", "google", "posthog"),
+        services: legalServices(
+          "cloudflare",
+          "resend",
+          "github",
+          "expo",
+          "apple",
+          "google",
+          "posthog",
+        ),
         paragraphs: ["privacy.services.1", "privacy.services.2"],
       },
       { title: "privacy.rights.title", paragraphs: ["privacy.rights.1", "privacy.rights.2"] },

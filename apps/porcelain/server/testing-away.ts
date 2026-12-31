@@ -1,9 +1,10 @@
 import { accountLinkSchema, type LinkedComputer } from "@porcelain/contracts";
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { localSite } from "../../../tooling/verify/local-sites.ts";
-import { password, testPeople } from "./testing-people.ts";
+import { testPeople } from "./testing-people.ts";
 import { pretendCloudflare, testApp } from "./testing.ts";
 
-export const person = { email: "ana@example.com", password };
+export const person = { email: "you@example.com", password: sandboxPassword };
 
 const noPage = async () => new Response(null, { status: 404 });
 

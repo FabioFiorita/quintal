@@ -1,4 +1,10 @@
-import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain/client";
+import {
+  useBeingChecked,
+  useDecide,
+  useIsComputerOff,
+  useRecheck,
+  type Verdict,
+} from "@porcelain/client";
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Bar, Capped, Choice, type CitedLines, Strip, useLanguage } from "../../ui/index.ts";
@@ -85,6 +91,7 @@ export function ClaimProof({
 function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDetail }) {
   const { back, beside } = usePlace();
   const { write } = useProofComments();
+  const isOff = useIsComputerOff(topic.id);
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const decide = useDecide(topic.id, topic.headSha);
@@ -103,6 +110,7 @@ function DecideBar({ claim, detail: { topic } }: { claim: Claim; detail: TopicDe
       {problem ? <Failure error={problem} /> : null}
       <DecisionActions
         claim={claim}
+        isOff={isOff}
         checking={checking.has(claim.id)}
         deciding={decide.isPending}
         onCheck={() => recheck.mutate([claim.id])}

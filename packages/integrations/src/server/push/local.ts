@@ -9,16 +9,16 @@ import {
   type PushSender,
 } from "./messages.ts";
 
-export function createLocalPush() {
+export function createLocalPush<Data = unknown>() {
   const local = {
-    sent: [] as PushMessage[],
+    sent: [] as PushMessage<Data>[],
     rejected: new Set<string>(),
     refused: new Map<string, PushProblem>(),
     later: new Map<string, PushReceipt>(),
     tickets: new Map<string, string>(),
     unreachable: false,
     push: {
-      async send(messages): Promise<PushOutcome[]> {
+      async send(messages: readonly PushMessage<Data>[]): Promise<PushOutcome[]> {
         if (local.unreachable) return messages.map(unreachable);
         return messages.map((message): PushOutcome => {
           if (local.rejected.has(message.token)) return { status: "rejected" };

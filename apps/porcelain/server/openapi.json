@@ -1,0 +1,4844 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Porcelain API",
+    "version": "1.0.0"
+  },
+  "components": {
+    "schemas": {},
+    "parameters": {}
+  },
+  "paths": {
+    "/api/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Server is running, with the version and commit it runs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["ok"]
+                    },
+                    "version": {
+                      "type": "string",
+                      "description": "The product's version, from its app-version.json"
+                    },
+                    "commit": {
+                      "type": "string",
+                      "description": "The deployed commit, or \"local\" outside a deploy"
+                    }
+                  },
+                  "required": ["status", "version", "commit"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links": {
+      "post": {
+        "description": "A computer asks to be linked. The person approves it in a browser.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The computer's own name."
+                  }
+                },
+                "required": ["name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The code for the address, and the secret that collects the answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "pattern": "^[\\w-]{43}$",
+                      "description": "Goes in the address the person opens to approve."
+                    },
+                    "secret": {
+                      "type": "string",
+                      "pattern": "^[\\w-]{43}$",
+                      "description": "Stays on the computer, and collects what the approval made."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["code", "secret", "expiresAt"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/collect": {
+      "post": {
+        "description": "Answers once with what the computer needs, after the approval.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^Bearer [\\w-]{43}$"
+            },
+            "required": true,
+            "name": "authorization",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Still waiting, or linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": ["waiting"]
+                        }
+                      },
+                      "required": ["status"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "computerId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "secret": {
+                          "type": "string",
+                          "pattern": "^[\\w-]{43}$",
+                          "description": "How this computer proves itself to the account server."
+                        },
+                        "host": {
+                          "type": "string",
+                          "pattern": "^[a-z0-9.-]+$"
+                        },
+                        "tunnelToken": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "email": {
+                          "type": "string",
+                          "description": "The account that approved it."
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["linked"]
+                        }
+                      },
+                      "required": ["computerId", "secret", "host", "tunnelToken", "email", "status"]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{code}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{43}$",
+              "description": "256 random bits."
+            },
+            "required": true,
+            "description": "256 random bits.",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Which computer asks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["name", "expiresAt"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/links/{code}/approve": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{43}$",
+              "description": "256 random bits."
+            },
+            "required": true,
+            "description": "256 random bits.",
+            "name": "code",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The computer is in the account"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "This account can't link computers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account has as many computers or files as it can",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computers": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "The account's computers, and which are online",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "computers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "linkedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "machineId": {
+                            "type": ["string", "null"],
+                            "format": "uuid",
+                            "default": null,
+                            "description": "The machine its projects name. Null until it said so."
+                          },
+                          "online": {
+                            "type": "boolean",
+                            "description": "Its tunnel is connected now."
+                          }
+                        },
+                        "required": ["id", "name", "linkedAt", "online"]
+                      }
+                    }
+                  },
+                  "required": ["computers"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computers/{computerId}": {
+      "delete": {
+        "description": "Ends every visit first, then deletes the tunnel. Safe to try again.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "computerId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gone"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer": {
+      "get": {
+        "description": "A linked computer asks whether it still is one.",
+        "responses": {
+          "200": {
+            "description": "Whose computer it is",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "settings": {
+                      "type": "object",
+                      "properties": {
+                        "archiveAfterDays": {
+                          "type": ["integer", "null"],
+                          "minimum": 0,
+                          "maximum": 365,
+                          "description": "Days without a change before a merged review is archived. Null for never."
+                        },
+                        "deleteAfterDays": {
+                          "type": ["integer", "null"],
+                          "minimum": 0,
+                          "maximum": 365,
+                          "description": "Days in the archive before a merged review is deleted. Null for never."
+                        }
+                      },
+                      "required": ["archiveAfterDays", "deleteAfterDays"],
+                      "description": "What the person chose for old reviews."
+                    },
+                    "doorKey": {
+                      "type": "string",
+                      "description": "Proves that a request at the door is the server's."
+                    }
+                  },
+                  "required": ["email"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "description": "Says which machine this is, so a computer linked again finds its reviews.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "machineId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "description": "Stays the same when the computer is linked again."
+                  }
+                },
+                "required": ["machineId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Known"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "responses": {
+          "204": {
+            "description": "Not linked any more"
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/reviews": {
+      "get": {
+        "description": "Everything the computer keeps here, without the parts of each review.",
+        "responses": {
+          "200": {
+            "description": "Its projects, samples and reviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "repoPath": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "defaultBranch": {
+                            "type": "string",
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$"
+                          },
+                          "machineId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "asksSince": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "default": null,
+                            "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "repoPath",
+                          "defaultBranch",
+                          "machineId",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    },
+                    "samples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "headSha": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$",
+                            "description": "The commit the lines are from."
+                          },
+                          "madeBy": {
+                            "type": "string",
+                            "enum": ["claude", "codex"]
+                          },
+                          "lookedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "samples": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "part": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200,
+                                  "description": "The kind of part it shows, such as Route."
+                                },
+                                "text": {
+                                  "type": "string",
+                                  "maxLength": 300,
+                                  "description": "What this kind of part does."
+                                },
+                                "path": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024,
+                                  "description": "Relative to the root of the worktree."
+                                },
+                                "startLine": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "endLine": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "opening": {
+                                  "type": "string",
+                                  "default": "",
+                                  "description": "Its first lines, to show before the file is open."
+                                },
+                                "alike": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "path": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 1024,
+                                        "description": "Relative to the root of the worktree."
+                                      },
+                                      "differs": {
+                                        "type": ["string", "null"],
+                                        "maxLength": 300,
+                                        "description": "How it is built another way."
+                                      }
+                                    },
+                                    "required": ["path", "differs"]
+                                  },
+                                  "description": "The other files that are the same kind of part."
+                                }
+                              },
+                              "required": ["part", "text", "path", "startLine", "endLine", "alike"]
+                            }
+                          },
+                          "area": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The part of the project, in the person's words."
+                          },
+                          "areas": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "description": "Parts the person could ask to see next."
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": [
+                          "headSha",
+                          "madeBy",
+                          "lookedAt",
+                          "samples",
+                          "area",
+                          "areas",
+                          "projectId"
+                        ]
+                      },
+                      "description": "Newest first."
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "Chosen by the builder, so adding the same thing again updates it."
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "story": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "why": {
+                                "type": "string",
+                                "maxLength": 240,
+                                "description": "One plain sentence: what was wrong or missing."
+                              },
+                              "now": {
+                                "type": "string",
+                                "maxLength": 240,
+                                "description": "One plain sentence: what is different for the people who use it."
+                              }
+                            },
+                            "default": null,
+                            "required": ["why", "now"],
+                            "description": "Why the change exists and what it changes, from the agent that made it."
+                          },
+                          "asked": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "default": "",
+                            "description": "What the person asked for, in their own words, to compare the change with."
+                          },
+                          "after": {
+                            "type": ["string", "null"],
+                            "format": "uuid",
+                            "default": null,
+                            "description": "The review to read before this one."
+                          },
+                          "draft": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Its agent is still changing it, so it doesn't wait for a review yet."
+                          },
+                          "branch": {
+                            "type": ["string", "null"],
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$",
+                            "description": "Null while the worktree has no branch checked out."
+                          },
+                          "baseRef": {
+                            "type": "string",
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$"
+                          },
+                          "worktreePath": {
+                            "type": ["string", "null"],
+                            "description": "Null when the branch isn't checked out, so its files can be read but not changed."
+                          },
+                          "checkedOutBranch": {
+                            "type": ["string", "null"],
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$",
+                            "default": null,
+                            "description": "What the worktree has checked out now. While it isn't the topic's branch, the topic is read from its own branch's commits and refuses every change."
+                          },
+                          "prNumber": {
+                            "type": ["integer", "null"],
+                            "exclusiveMinimum": 0
+                          },
+                          "prUrl": {
+                            "type": ["string", "null"],
+                            "format": "uri"
+                          },
+                          "prTitle": {
+                            "type": ["string", "null"],
+                            "maxLength": 500
+                          },
+                          "prState": {
+                            "type": ["string", "null"],
+                            "enum": ["open", "failing", "merged", "closed", null],
+                            "default": null,
+                            "description": "What GitHub said last. Null when nobody could ask it."
+                          },
+                          "labels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "maxItems": 20,
+                            "default": [],
+                            "description": "The person's own words, to sort by."
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["open", "approved", "changes_requested", "closed"]
+                          },
+                          "agentTarget": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["t3", "codex", "cli", "copy"]
+                              },
+                              "runsIn": {
+                                "type": "string",
+                                "enum": ["claude", "orca"],
+                                "description": "Only with cli: where threadId is a session that can be woken."
+                              },
+                              "threadId": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "pattern": "^[a-z0-9][\\w:.%-]*$/i"
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": ["kind"]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Goes up by one with every change to the topic, so a reader knows what is newer."
+                          },
+                          "headSha": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$"
+                          },
+                          "archivedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "default": null,
+                            "description": "When it left the list of reviews to work on. Everything in it stays as it was."
+                          },
+                          "broughtBack": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "The person took it out of the archive, so it stays until new commits or its merge."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "slug",
+                          "title",
+                          "branch",
+                          "baseRef",
+                          "worktreePath",
+                          "prNumber",
+                          "prUrl",
+                          "prTitle",
+                          "status",
+                          "agentTarget",
+                          "version",
+                          "headSha",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      },
+                      "description": "Newest first."
+                    }
+                  },
+                  "required": ["projects", "samples", "topics"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/topics/{topicId}/parts": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Claims, comments and the rest, in their order",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "parts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "part": {
+                            "type": "string",
+                            "enum": [
+                              "explainer",
+                              "claim",
+                              "comment",
+                              "evidence",
+                              "delivery",
+                              "groups",
+                              "samples",
+                              "range",
+                              "reviewed"
+                            ]
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1200
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "record": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          }
+                        },
+                        "required": ["part", "id", "position", "record"]
+                      }
+                    }
+                  },
+                  "required": ["parts"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/projects": {
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "repoPath": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "defaultBranch": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "pattern": "^[^-\\s][^\\s]*$"
+                  },
+                  "machineId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "asksSince": {
+                    "type": ["string", "null"],
+                    "format": "date-time",
+                    "default": null,
+                    "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "repoPath",
+                  "defaultBranch",
+                  "machineId",
+                  "createdAt",
+                  "updatedAt"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/projects/{projectId}/samples": {
+      "put": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "headSha": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{7,64}$",
+                    "description": "The commit the lines are from."
+                  },
+                  "madeBy": {
+                    "type": "string",
+                    "enum": ["claude", "codex"]
+                  },
+                  "lookedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "samples": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "part": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200,
+                          "description": "The kind of part it shows, such as Route."
+                        },
+                        "text": {
+                          "type": "string",
+                          "maxLength": 300,
+                          "description": "What this kind of part does."
+                        },
+                        "path": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024,
+                          "description": "Relative to the root of the worktree."
+                        },
+                        "startLine": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "endLine": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "opening": {
+                          "type": "string",
+                          "default": "",
+                          "description": "Its first lines, to show before the file is open."
+                        },
+                        "alike": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024,
+                                "description": "Relative to the root of the worktree."
+                              },
+                              "differs": {
+                                "type": ["string", "null"],
+                                "maxLength": 300,
+                                "description": "How it is built another way."
+                              }
+                            },
+                            "required": ["path", "differs"]
+                          },
+                          "description": "The other files that are the same kind of part."
+                        }
+                      },
+                      "required": ["part", "text", "path", "startLine", "endLine", "alike"]
+                    }
+                  },
+                  "area": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The part of the project, in the person's words."
+                  },
+                  "areas": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200
+                    },
+                    "description": "Parts the person could ask to see next."
+                  }
+                },
+                "required": ["headSha", "madeBy", "lookedAt", "samples", "area", "areas"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/topics": {
+      "put": {
+        "description": "Writes the review and the parts that changed, all together or not at all.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "topic": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "projectId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "slug": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                        "description": "Chosen by the builder, so adding the same thing again updates it."
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "story": {
+                        "type": ["object", "null"],
+                        "properties": {
+                          "why": {
+                            "type": "string",
+                            "maxLength": 240,
+                            "description": "One plain sentence: what was wrong or missing."
+                          },
+                          "now": {
+                            "type": "string",
+                            "maxLength": 240,
+                            "description": "One plain sentence: what is different for the people who use it."
+                          }
+                        },
+                        "default": null,
+                        "required": ["why", "now"],
+                        "description": "Why the change exists and what it changes, from the agent that made it."
+                      },
+                      "asked": {
+                        "type": "string",
+                        "maxLength": 20000,
+                        "default": "",
+                        "description": "What the person asked for, in their own words, to compare the change with."
+                      },
+                      "after": {
+                        "type": ["string", "null"],
+                        "format": "uuid",
+                        "default": null,
+                        "description": "The review to read before this one."
+                      },
+                      "draft": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Its agent is still changing it, so it doesn't wait for a review yet."
+                      },
+                      "branch": {
+                        "type": ["string", "null"],
+                        "maxLength": 255,
+                        "pattern": "^[^-\\s][^\\s]*$",
+                        "description": "Null while the worktree has no branch checked out."
+                      },
+                      "baseRef": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "pattern": "^[^-\\s][^\\s]*$"
+                      },
+                      "worktreePath": {
+                        "type": ["string", "null"],
+                        "description": "Null when the branch isn't checked out, so its files can be read but not changed."
+                      },
+                      "checkedOutBranch": {
+                        "type": ["string", "null"],
+                        "maxLength": 255,
+                        "pattern": "^[^-\\s][^\\s]*$",
+                        "default": null,
+                        "description": "What the worktree has checked out now. While it isn't the topic's branch, the topic is read from its own branch's commits and refuses every change."
+                      },
+                      "prNumber": {
+                        "type": ["integer", "null"],
+                        "exclusiveMinimum": 0
+                      },
+                      "prUrl": {
+                        "type": ["string", "null"],
+                        "format": "uri"
+                      },
+                      "prTitle": {
+                        "type": ["string", "null"],
+                        "maxLength": 500
+                      },
+                      "prState": {
+                        "type": ["string", "null"],
+                        "enum": ["open", "failing", "merged", "closed", null],
+                        "default": null,
+                        "description": "What GitHub said last. Null when nobody could ask it."
+                      },
+                      "labels": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "maxItems": 20,
+                        "default": [],
+                        "description": "The person's own words, to sort by."
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": ["open", "approved", "changes_requested", "closed"]
+                      },
+                      "agentTarget": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["t3", "codex", "cli", "copy"]
+                          },
+                          "runsIn": {
+                            "type": "string",
+                            "enum": ["claude", "orca"],
+                            "description": "Only with cli: where threadId is a session that can be woken."
+                          },
+                          "threadId": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "pattern": "^[a-z0-9][\\w:.%-]*$/i"
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 200
+                          }
+                        },
+                        "required": ["kind"]
+                      },
+                      "version": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Goes up by one with every change to the topic, so a reader knows what is newer."
+                      },
+                      "headSha": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{7,64}$"
+                      },
+                      "archivedAt": {
+                        "type": ["string", "null"],
+                        "format": "date-time",
+                        "default": null,
+                        "description": "When it left the list of reviews to work on. Everything in it stays as it was."
+                      },
+                      "broughtBack": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "The person took it out of the archive, so it stays until new commits or its merge."
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "projectId",
+                      "slug",
+                      "title",
+                      "branch",
+                      "baseRef",
+                      "worktreePath",
+                      "prNumber",
+                      "prUrl",
+                      "prTitle",
+                      "status",
+                      "agentTarget",
+                      "version",
+                      "headSha",
+                      "createdAt",
+                      "updatedAt"
+                    ]
+                  },
+                  "listed": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": ["open", "approved", "changes_requested", "closed"],
+                        "description": "approved while the person's approval counts."
+                      },
+                      "claims": {
+                        "type": "object",
+                        "properties": {
+                          "proven": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "doubt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "stale": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "unchecked": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "description": "How many of its claims have each status, without the doubts the person answered."
+                      },
+                      "answeredDoubts": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "Doubts the person answered. They don't wait, and they aren't proven either."
+                      },
+                      "news": {
+                        "type": "object",
+                        "properties": {
+                          "answered": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                              "description": "Chosen by the builder, so adding the same thing again updates it."
+                            },
+                            "description": "Comments with an answer the person hasn't seen."
+                          },
+                          "failed": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                              "description": "Chosen by the builder, so adding the same thing again updates it."
+                            },
+                            "description": "Comments that didn't reach the agent."
+                          },
+                          "asked": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 100,
+                              "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                              "description": "Chosen by the builder, so adding the same thing again updates it."
+                            },
+                            "default": [],
+                            "description": "Questions the person hasn't answered."
+                          }
+                        },
+                        "default": {
+                          "answered": [],
+                          "failed": [],
+                          "asked": []
+                        },
+                        "required": ["answered", "failed"]
+                      },
+                      "merged": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "True once the change is in its base."
+                      },
+                      "started": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Whether the person marked any file."
+                      }
+                    },
+                    "required": ["status", "claims"],
+                    "description": "What the list says about it, counted by the computer."
+                  },
+                  "saved": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "part": {
+                          "type": "string",
+                          "enum": [
+                            "explainer",
+                            "claim",
+                            "comment",
+                            "evidence",
+                            "delivery",
+                            "groups",
+                            "samples",
+                            "range",
+                            "reviewed"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1200
+                        },
+                        "position": {
+                          "type": "integer"
+                        },
+                        "record": {
+                          "type": "object",
+                          "additionalProperties": {}
+                        }
+                      },
+                      "required": ["part", "id", "position", "record"]
+                    },
+                    "description": "Only the parts that changed."
+                  },
+                  "removed": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "part": {
+                          "type": "string",
+                          "enum": [
+                            "explainer",
+                            "claim",
+                            "comment",
+                            "evidence",
+                            "delivery",
+                            "groups",
+                            "samples",
+                            "range",
+                            "reviewed"
+                          ]
+                        },
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1200
+                        }
+                      },
+                      "required": ["part", "id"]
+                    }
+                  }
+                },
+                "required": ["topic", "listed", "saved", "removed"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/topics/{topicId}": {
+      "delete": {
+        "description": "Deletes the review with its pictures and videos.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gone"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/topics/{topicId}/files": {
+      "put": {
+        "description": "Keeps a picture, a video or a page's file for as long as its review.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 700,
+              "description": "Its place in the review, such as a page's folder and the file in it."
+            },
+            "required": true,
+            "description": "Its place in the review, such as a page's folder and the file in it.",
+            "name": "name",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "content-type",
+            "in": "header"
+          },
+          {
+            "schema": {
+              "type": ["integer", "null"],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "content-length",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account has as many computers or files as it can",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The file is too big to keep",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/computer/topics/{topicId}/files/remove": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 700,
+                      "description": "Its place in the review, such as a page's folder and the file in it."
+                    },
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "description": "One that ends with a slash is a folder, and goes with everything in it."
+                  }
+                },
+                "required": ["names"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Gone"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Every project of the account, by name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "repoPath": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "defaultBranch": {
+                            "type": "string",
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$"
+                          },
+                          "machineId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "asksSince": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "default": null,
+                            "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "repoPath",
+                          "defaultBranch",
+                          "machineId",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["projects"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/topics": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Every review of the account, newest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "slug": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "Chosen by the builder, so adding the same thing again updates it."
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "story": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "why": {
+                                "type": "string",
+                                "maxLength": 240,
+                                "description": "One plain sentence: what was wrong or missing."
+                              },
+                              "now": {
+                                "type": "string",
+                                "maxLength": 240,
+                                "description": "One plain sentence: what is different for the people who use it."
+                              }
+                            },
+                            "default": null,
+                            "required": ["why", "now"],
+                            "description": "Why the change exists and what it changes, from the agent that made it."
+                          },
+                          "asked": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "default": "",
+                            "description": "What the person asked for, in their own words, to compare the change with."
+                          },
+                          "after": {
+                            "type": ["string", "null"],
+                            "format": "uuid",
+                            "default": null,
+                            "description": "The review to read before this one."
+                          },
+                          "draft": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Its agent is still changing it, so it doesn't wait for a review yet."
+                          },
+                          "branch": {
+                            "type": ["string", "null"],
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$",
+                            "description": "Null while the worktree has no branch checked out."
+                          },
+                          "baseRef": {
+                            "type": "string",
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$"
+                          },
+                          "worktreePath": {
+                            "type": ["string", "null"],
+                            "description": "Null when the branch isn't checked out, so its files can be read but not changed."
+                          },
+                          "checkedOutBranch": {
+                            "type": ["string", "null"],
+                            "maxLength": 255,
+                            "pattern": "^[^-\\s][^\\s]*$",
+                            "default": null,
+                            "description": "What the worktree has checked out now. While it isn't the topic's branch, the topic is read from its own branch's commits and refuses every change."
+                          },
+                          "prNumber": {
+                            "type": ["integer", "null"],
+                            "exclusiveMinimum": 0
+                          },
+                          "prUrl": {
+                            "type": ["string", "null"],
+                            "format": "uri"
+                          },
+                          "prTitle": {
+                            "type": ["string", "null"],
+                            "maxLength": 500
+                          },
+                          "prState": {
+                            "type": ["string", "null"],
+                            "enum": ["open", "failing", "merged", "closed", null],
+                            "default": null,
+                            "description": "What GitHub said last. Null when nobody could ask it."
+                          },
+                          "labels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 40
+                            },
+                            "maxItems": 20,
+                            "default": [],
+                            "description": "The person's own words, to sort by."
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["open", "approved", "changes_requested", "closed"],
+                            "description": "approved while the person's approval counts."
+                          },
+                          "agentTarget": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": ["t3", "codex", "cli", "copy"]
+                              },
+                              "runsIn": {
+                                "type": "string",
+                                "enum": ["claude", "orca"],
+                                "description": "Only with cli: where threadId is a session that can be woken."
+                              },
+                              "threadId": {
+                                "type": "string",
+                                "maxLength": 200,
+                                "pattern": "^[a-z0-9][\\w:.%-]*$/i"
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": ["kind"]
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Goes up by one with every change to the topic, so a reader knows what is newer."
+                          },
+                          "headSha": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$"
+                          },
+                          "archivedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "default": null,
+                            "description": "When it left the list of reviews to work on. Everything in it stays as it was."
+                          },
+                          "broughtBack": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "The person took it out of the archive, so it stays until new commits or its merge."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "claims": {
+                            "type": "object",
+                            "properties": {
+                              "proven": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "doubt": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "stale": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "unchecked": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            },
+                            "description": "How many of its claims have each status, without the doubts the person answered."
+                          },
+                          "answeredDoubts": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "default": 0,
+                            "description": "Doubts the person answered. They don't wait, and they aren't proven either."
+                          },
+                          "news": {
+                            "type": "object",
+                            "properties": {
+                              "answered": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                                  "description": "Chosen by the builder, so adding the same thing again updates it."
+                                },
+                                "description": "Comments with an answer the person hasn't seen."
+                              },
+                              "failed": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                                  "description": "Chosen by the builder, so adding the same thing again updates it."
+                                },
+                                "description": "Comments that didn't reach the agent."
+                              },
+                              "asked": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "maxLength": 100,
+                                  "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                                  "description": "Chosen by the builder, so adding the same thing again updates it."
+                                },
+                                "default": [],
+                                "description": "Questions the person hasn't answered."
+                              }
+                            },
+                            "default": {
+                              "answered": [],
+                              "failed": [],
+                              "asked": []
+                            },
+                            "required": ["answered", "failed"]
+                          },
+                          "merged": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "True once the change is in its base."
+                          },
+                          "started": {
+                            "type": "boolean",
+                            "default": false,
+                            "description": "Whether the person marked any file."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "slug",
+                          "title",
+                          "branch",
+                          "baseRef",
+                          "worktreePath",
+                          "prNumber",
+                          "prUrl",
+                          "prTitle",
+                          "status",
+                          "agentTarget",
+                          "version",
+                          "headSha",
+                          "createdAt",
+                          "updatedAt",
+                          "claims"
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["topics"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/topics/{topicId}": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The review with its claims, proof and comments",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "topic": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "projectId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "slug": {
+                          "type": "string",
+                          "maxLength": 100,
+                          "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                          "description": "Chosen by the builder, so adding the same thing again updates it."
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "story": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "why": {
+                              "type": "string",
+                              "maxLength": 240,
+                              "description": "One plain sentence: what was wrong or missing."
+                            },
+                            "now": {
+                              "type": "string",
+                              "maxLength": 240,
+                              "description": "One plain sentence: what is different for the people who use it."
+                            }
+                          },
+                          "default": null,
+                          "required": ["why", "now"],
+                          "description": "Why the change exists and what it changes, from the agent that made it."
+                        },
+                        "asked": {
+                          "type": "string",
+                          "maxLength": 20000,
+                          "default": "",
+                          "description": "What the person asked for, in their own words, to compare the change with."
+                        },
+                        "after": {
+                          "type": ["string", "null"],
+                          "format": "uuid",
+                          "default": null,
+                          "description": "The review to read before this one."
+                        },
+                        "draft": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "Its agent is still changing it, so it doesn't wait for a review yet."
+                        },
+                        "branch": {
+                          "type": ["string", "null"],
+                          "maxLength": 255,
+                          "pattern": "^[^-\\s][^\\s]*$",
+                          "description": "Null while the worktree has no branch checked out."
+                        },
+                        "baseRef": {
+                          "type": "string",
+                          "maxLength": 255,
+                          "pattern": "^[^-\\s][^\\s]*$"
+                        },
+                        "worktreePath": {
+                          "type": ["string", "null"],
+                          "description": "Null when the branch isn't checked out, so its files can be read but not changed."
+                        },
+                        "checkedOutBranch": {
+                          "type": ["string", "null"],
+                          "maxLength": 255,
+                          "pattern": "^[^-\\s][^\\s]*$",
+                          "default": null,
+                          "description": "What the worktree has checked out now. While it isn't the topic's branch, the topic is read from its own branch's commits and refuses every change."
+                        },
+                        "prNumber": {
+                          "type": ["integer", "null"],
+                          "exclusiveMinimum": 0
+                        },
+                        "prUrl": {
+                          "type": ["string", "null"],
+                          "format": "uri"
+                        },
+                        "prTitle": {
+                          "type": ["string", "null"],
+                          "maxLength": 500
+                        },
+                        "prState": {
+                          "type": ["string", "null"],
+                          "enum": ["open", "failing", "merged", "closed", null],
+                          "default": null,
+                          "description": "What GitHub said last. Null when nobody could ask it."
+                        },
+                        "labels": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "maxItems": 20,
+                          "default": [],
+                          "description": "The person's own words, to sort by."
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["open", "approved", "changes_requested", "closed"]
+                        },
+                        "agentTarget": {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": ["t3", "codex", "cli", "copy"]
+                            },
+                            "runsIn": {
+                              "type": "string",
+                              "enum": ["claude", "orca"],
+                              "description": "Only with cli: where threadId is a session that can be woken."
+                            },
+                            "threadId": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "pattern": "^[a-z0-9][\\w:.%-]*$/i"
+                            },
+                            "label": {
+                              "type": "string",
+                              "maxLength": 200
+                            }
+                          },
+                          "required": ["kind"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "description": "Goes up by one with every change to the topic, so a reader knows what is newer."
+                        },
+                        "headSha": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{7,64}$"
+                        },
+                        "archivedAt": {
+                          "type": ["string", "null"],
+                          "format": "date-time",
+                          "default": null,
+                          "description": "When it left the list of reviews to work on. Everything in it stays as it was."
+                        },
+                        "broughtBack": {
+                          "type": "boolean",
+                          "default": false,
+                          "description": "The person took it out of the archive, so it stays until new commits or its merge."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "slug",
+                        "title",
+                        "branch",
+                        "baseRef",
+                        "worktreePath",
+                        "prNumber",
+                        "prUrl",
+                        "prTitle",
+                        "status",
+                        "agentTarget",
+                        "version",
+                        "headSha",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "repoPath": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "defaultBranch": {
+                          "type": "string",
+                          "maxLength": 255,
+                          "pattern": "^[^-\\s][^\\s]*$"
+                        },
+                        "machineId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "asksSince": {
+                          "type": ["string", "null"],
+                          "format": "date-time",
+                          "default": null,
+                          "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "repoPath",
+                        "defaultBranch",
+                        "machineId",
+                        "createdAt",
+                        "updatedAt"
+                      ]
+                    },
+                    "explainers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["explainer", "walkthrough"]
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "entry": {
+                            "type": "string",
+                            "description": "Path of the page inside its folder."
+                          },
+                          "writtenBy": {
+                            "type": ["string", "null"],
+                            "enum": ["builder", "reader", null],
+                            "default": null,
+                            "description": "builder is the agent that made the change. reader is one that only read it afterwards. Null when nobody said."
+                          },
+                          "headSha": {
+                            "type": ["string", "null"],
+                            "pattern": "^[0-9a-f]{7,64}$",
+                            "default": null,
+                            "description": "The topic's head when the page was saved, so an older page can say so."
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["kind", "title", "entry", "updatedAt"]
+                      }
+                    },
+                    "claims": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "Chosen by the builder, so adding the same thing again updates it."
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "statement": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 20000
+                          },
+                          "citations": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "path": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 1024,
+                                  "description": "Relative to the root of the worktree."
+                                },
+                                "startLine": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "endLine": {
+                                  "type": "integer",
+                                  "minimum": 1
+                                },
+                                "excerpt": {
+                                  "type": "string",
+                                  "maxLength": 20000,
+                                  "default": ""
+                                },
+                                "note": {
+                                  "type": "string",
+                                  "maxLength": 20000,
+                                  "default": ""
+                                }
+                              },
+                              "required": ["path", "startLine", "endLine"]
+                            },
+                            "maxItems": 50,
+                            "default": []
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          },
+                          "topicId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": ["proven", "doubt", "stale", "unchecked"]
+                          },
+                          "verdictNote": {
+                            "type": "string",
+                            "maxLength": 20000
+                          },
+                          "checkedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time"
+                          },
+                          "checkedHeadSha": {
+                            "type": ["string", "null"],
+                            "pattern": "^[0-9a-f]{7,64}$"
+                          },
+                          "decision": {
+                            "type": "object",
+                            "properties": {
+                              "choice": {
+                                "type": "string",
+                                "enum": ["approve", "reject", "comment"]
+                              },
+                              "note": {
+                                "type": "string",
+                                "maxLength": 20000,
+                                "default": ""
+                              },
+                              "headSha": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{7,64}$",
+                                "description": "The topic's head as the person saw it."
+                              },
+                              "decidedAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "outdated": {
+                                "type": "boolean",
+                                "default": false,
+                                "description": "True when a cited file changed after an approval. It's never sent, and has to be given again."
+                              },
+                              "releasedAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "description": "When the person pressed Send, so an agent that checks finds it."
+                              },
+                              "sentToAgentAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": ["choice", "headSha", "decidedAt"]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "statement",
+                          "sortOrder",
+                          "topicId",
+                          "status",
+                          "verdictNote",
+                          "checkedAt",
+                          "checkedHeadSha"
+                        ]
+                      }
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "Chosen by the builder, so adding the same thing again updates it."
+                          },
+                          "groupTitle": {
+                            "type": "string",
+                            "maxLength": 200,
+                            "default": ""
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["video", "picture", "metric"]
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "caption": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "default": ""
+                          },
+                          "note": {
+                            "type": "string",
+                            "maxLength": 20000,
+                            "default": ""
+                          },
+                          "before": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The file on the computer when it is added, and its name among the review's files after."
+                              },
+                              "posterPath": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "look": {
+                                "type": "string",
+                                "maxLength": 100,
+                                "description": "Such as phone, desktop or dark."
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": ["path"]
+                          },
+                          "after": {
+                            "type": "object",
+                            "properties": {
+                              "path": {
+                                "type": "string",
+                                "minLength": 1,
+                                "description": "The file on the computer when it is added, and its name among the review's files after."
+                              },
+                              "posterPath": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "look": {
+                                "type": "string",
+                                "maxLength": 100,
+                                "description": "Such as phone, desktop or dark."
+                              },
+                              "label": {
+                                "type": "string",
+                                "maxLength": 200
+                              }
+                            },
+                            "required": ["path"]
+                          },
+                          "metric": {
+                            "type": "object",
+                            "properties": {
+                              "before": {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              "after": {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              "delta": {
+                                "type": "string",
+                                "maxLength": 100
+                              },
+                              "unit": {
+                                "type": "string",
+                                "maxLength": 40
+                              }
+                            },
+                            "required": ["before", "after", "delta"]
+                          },
+                          "claimId": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "The claim it shows, so the apps put it beside that claim's change."
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          },
+                          "topicId": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        },
+                        "required": ["id", "kind", "title", "sortOrder", "topicId"]
+                      }
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                            "description": "Chosen by the builder, so adding the same thing again updates it."
+                          },
+                          "topicId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "target": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "on": {
+                                    "type": "string",
+                                    "enum": ["topic"]
+                                  },
+                                  "commit": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{7,64}$",
+                                    "description": "One commit, such as one the briefing opens. Absent for the whole change."
+                                  },
+                                  "path": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1024,
+                                    "description": "One whole file of the change."
+                                  }
+                                },
+                                "required": ["on"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "path": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 1024,
+                                    "description": "Relative to the root of the worktree."
+                                  },
+                                  "startLine": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "endLine": {
+                                    "type": "integer",
+                                    "minimum": 1
+                                  },
+                                  "on": {
+                                    "type": "string",
+                                    "enum": ["lines"]
+                                  },
+                                  "side": {
+                                    "type": "string",
+                                    "enum": ["before", "after"],
+                                    "default": "after",
+                                    "description": "before is the base, so removed lines can be commented on under their old path."
+                                  },
+                                  "excerpt": {
+                                    "type": "string",
+                                    "maxLength": 20000,
+                                    "default": "",
+                                    "description": "What the lines say. The daemon reads them when it's empty."
+                                  },
+                                  "earlier": {
+                                    "type": "boolean",
+                                    "enum": [true],
+                                    "description": "The excerpt is from the text the person read before, and a later edit removed it. The numbers say where it stood in the file as it is now."
+                                  }
+                                },
+                                "required": ["path", "startLine", "endLine", "on"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "on": {
+                                    "type": "string",
+                                    "enum": ["evidence"]
+                                  },
+                                  "evidenceId": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                                    "description": "Chosen by the builder, so adding the same thing again updates it."
+                                  },
+                                  "side": {
+                                    "type": "string",
+                                    "enum": ["before", "after"]
+                                  },
+                                  "point": {
+                                    "type": "object",
+                                    "properties": {
+                                      "x": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      },
+                                      "y": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1
+                                      }
+                                    },
+                                    "required": ["x", "y"],
+                                    "description": "Where in the picture, as shares of its width and height from the top left."
+                                  },
+                                  "seconds": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "description": "Where in the video."
+                                  }
+                                },
+                                "required": ["on", "evidenceId"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "on": {
+                                    "type": "string",
+                                    "enum": ["brief"]
+                                  },
+                                  "kind": {
+                                    "type": "string",
+                                    "enum": ["explainer", "walkthrough"],
+                                    "default": "explainer"
+                                  },
+                                  "quote": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 20000,
+                                    "description": "The words the person selected."
+                                  }
+                                },
+                                "required": ["on", "quote"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "on": {
+                                    "type": "string",
+                                    "enum": ["claim"]
+                                  },
+                                  "claimId": {
+                                    "type": "string",
+                                    "maxLength": 100,
+                                    "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
+                                    "description": "Chosen by the builder, so adding the same thing again updates it."
+                                  }
+                                },
+                                "required": ["on", "claimId"]
+                              }
+                            ]
+                          },
+                          "headSha": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$",
+                            "description": "The topic's head when the comment was written."
+                          },
+                          "fingerprint": {
+                            "type": "string",
+                            "description": "Names the change to its file when the person last wrote here."
+                          },
+                          "messages": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "by": {
+                                  "type": "string",
+                                  "enum": ["person", "agent"]
+                                },
+                                "body": {
+                                  "type": "string",
+                                  "maxLength": 20000
+                                },
+                                "writtenAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                },
+                                "sentAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "When the person pressed Send."
+                                },
+                                "receivedAt": {
+                                  "type": "string",
+                                  "format": "date-time",
+                                  "description": "When the agent got it. A sent message without it waits for the agent to check."
+                                }
+                              },
+                              "required": ["by", "body", "writtenAt"]
+                            }
+                          },
+                          "choices": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 200
+                            },
+                            "minItems": 2,
+                            "maxItems": 4,
+                            "description": "The answers to press. Only on a question that the agent asked."
+                          },
+                          "recommended": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "The choice the agent would take."
+                          },
+                          "done": {
+                            "type": "boolean"
+                          },
+                          "doneBy": {
+                            "type": "string",
+                            "enum": ["person", "agent"],
+                            "description": "Only the person's word settles a comment. The agent's still waits to be read."
+                          },
+                          "unseen": {
+                            "type": "boolean",
+                            "description": "The agent answered, and the person hasn't had the answer on a screen yet."
+                          },
+                          "approves": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$",
+                            "description": "The person's yes to the whole change, as it was at this commit. Its first message says so, and the rest is the agent's answer and what follows."
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "topicId",
+                          "target",
+                          "headSha",
+                          "messages",
+                          "done",
+                          "createdAt"
+                        ]
+                      },
+                      "default": []
+                    },
+                    "merged": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "True once the change is in its base."
+                    }
+                  },
+                  "required": ["topic", "project", "explainers", "claims", "evidence"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/news": {
+      "get": {
+        "description": "The version of everything, to read again only what moved.",
+        "responses": {
+          "200": {
+            "description": "Versions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "projectId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "changedAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": ["projectId", "changedAt"]
+                      }
+                    },
+                    "topics": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "topicId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "headSha": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{7,64}$"
+                          }
+                        },
+                        "required": ["topicId", "version", "headSha"]
+                      }
+                    }
+                  },
+                  "required": ["projects", "topics"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/topics/{topicId}/media-ticket": {
+      "post": {
+        "description": "Lets a player or a sandboxed frame, which send no cookie, read this one review's files for a while. It ends with the session.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "topicId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where the files are",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Add /explainer/<kind>/<entry> or /evidence/<id>/media/<side> for a player or frame."
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": ["path", "expiresAt"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/settings": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "What happens to old reviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "archiveAfterDays": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 365,
+                      "description": "Days without a change before a merged review is archived. Null for never."
+                    },
+                    "deleteAfterDays": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 365,
+                      "description": "Days in the archive before a merged review is deleted. Null for never."
+                    }
+                  },
+                  "required": ["archiveAfterDays", "deleteAfterDays"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "archiveAfterDays": {
+                    "type": ["integer", "null"],
+                    "minimum": 0,
+                    "maximum": 365,
+                    "description": "Days without a change before a merged review is archived. Null for never."
+                  },
+                  "deleteAfterDays": {
+                    "type": ["integer", "null"],
+                    "minimum": 0,
+                    "maximum": 365,
+                    "description": "Days in the archive before a merged review is deleted. Null for never."
+                  }
+                },
+                "required": ["archiveAfterDays", "deleteAfterDays"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What happens to old reviews",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "archiveAfterDays": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 365,
+                      "description": "Days without a change before a merged review is archived. Null for never."
+                    },
+                    "deleteAfterDays": {
+                      "type": ["integer", "null"],
+                      "minimum": 0,
+                      "maximum": 365,
+                      "description": "Days in the archive before a merged review is deleted. Null for never."
+                    }
+                  },
+                  "required": ["archiveAfterDays", "deleteAfterDays"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notifications/phone": {
+      "put": {
+        "description": "This phone gets the account's notifications for as long as it stays signed in. Signing it out, from here or anywhere else, stops them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pushToken": {
+                    "type": "string",
+                    "pattern": "^Expo(?:nent)?PushToken\\[[^\\]]{1,200}\\]$",
+                    "description": "A phone tells whoever signed in on it last, so a token another session registered moves here."
+                  },
+                  "language": {
+                    "type": "string",
+                    "enum": ["en", "pt-BR"],
+                    "description": "The language of this phone's notifications."
+                  }
+                },
+                "required": ["pushToken", "language"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many changes; wait a moment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}

@@ -8,6 +8,8 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./background": "./src/background/index.ts",
+    "./cli": "./src/cli.ts",
     "./config": "./src/config.ts",
     "./run": "./src/run.ts",
     "./start": "./src/start.ts",
@@ -15,8 +17,9 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/cli.ts daemon start",
+    "package": "node scripts/package.ts",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run && pnpm package"
   },
   "dependencies": {
     "@hono/node-server": "catalog:",

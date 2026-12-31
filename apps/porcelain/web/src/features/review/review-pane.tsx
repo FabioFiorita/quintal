@@ -1,4 +1,4 @@
-import { placeOfComment } from "@porcelain/client";
+import { placeOfComment, useIsComputerOff } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
@@ -27,6 +27,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const review = useReview();
   const desk = useClaims(detail);
   const { find, query } = review;
+  const isOff = useIsComputerOff(topicId);
   useKeys({
     ...(review.next ? { j: review.next } : {}),
     ...(review.previous ? { k: review.previous } : {}),
@@ -49,38 +50,45 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
               <Failure error={review.problem} />
             </Notice>
           ) : null}
-          <Loaded query={query}>
-            {(changes) => {
-              const { files, related } = changes;
-              return (
-                <>
-                  {find ? null : <Story detail={detail} changes={changes} />}
-                  {find ? null : <Returned files={files} />}
-                  {related?.current || find || files.length === 0 || detail.merged ? null : (
-                    <Asking detail={detail} isWritten={related !== null} />
-                  )}
-                  {find ? null : <Surprises detail={detail} related={related} />}
-                  {find ? null : <ReviewSamples detail={detail} files={files} />}
-                  {files.length > 0 || find ? (
-                    <Groups review={review} />
-                  ) : (
-                    <NoChanges scope={review.scope} />
-                  )}
-                  {find ? (
-                    <OtherFiles find={find} groups={review.groups} />
-                  ) : (
-                    <WholeChange detail={detail} review={review} />
-                  )}
-                  {find ? null : <Looked detail={detail} changes={changes} />}
-                  <ReturnToList topicId={topicId} />
-                </>
-              );
-            }}
-          </Loaded>
+          {review.isAway ? (
+            <>
+              <Story detail={detail} />
+              <WholeChange detail={detail} review={review} />
+            </>
+          ) : (
+            <Loaded query={query}>
+              {(changes) => {
+                const { files, related } = changes;
+                return (
+                  <>
+                    {find ? null : <Story detail={detail} changes={changes} />}
+                    {find ? null : <Returned files={files} />}
+                    {related?.current || find || files.length === 0 || detail.merged ? null : (
+                      <Asking detail={detail} isWritten={related !== null} />
+                    )}
+                    {find ? null : <Surprises detail={detail} related={related} />}
+                    {find ? null : <ReviewSamples detail={detail} files={files} />}
+                    {files.length > 0 || find ? (
+                      <Groups review={review} />
+                    ) : (
+                      <NoChanges scope={review.scope} />
+                    )}
+                    {find ? (
+                      <OtherFiles find={find} groups={review.groups} />
+                    ) : (
+                      <WholeChange detail={detail} review={review} />
+                    )}
+                    {find ? null : <Looked detail={detail} changes={changes} />}
+                    <ReturnToList topicId={topicId} />
+                  </>
+                );
+              }}
+            </Loaded>
+          )}
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-sunk px-4 py-2.5 empty:hidden wide:px-5">
-        <ClaimsBar detail={detail} desk={desk} />
+        {isOff ? null : <ClaimsBar detail={detail} desk={desk} />}
         <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
       </div>
     </div>

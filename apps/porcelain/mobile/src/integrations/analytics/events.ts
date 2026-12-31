@@ -1,5 +1,5 @@
 import { reviewWorkEventSchemas } from "@porcelain/client/events";
-import { appEventSchemas } from "@quintal/phone/app/events";
+import { appEventSchemas, notificationEventSchemas } from "@quintal/phone/app/events";
 
 export const eventSchemas = {
   ...appEventSchemas([
@@ -12,5 +12,6 @@ export const eventSchemas = {
     "samples",
     "sampled-file",
   ]),
+  ...notificationEventSchemas,
   ...reviewWorkEventSchemas,
 };

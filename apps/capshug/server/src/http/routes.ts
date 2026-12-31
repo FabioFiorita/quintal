@@ -24,7 +24,7 @@ import {
   type SubscriptionsDependencies,
 } from "@quintal/subscriptions/server";
 import type { MedicineCatalog } from "../integrations/catalog/catalog.pure.ts";
-import type { PushSender } from "../integrations/push/messages.ts";
+import type { PushSender } from "@quintal/integrations/server/push";
 import type { AchievementStore } from "../features/achievements/domain.ts";
 import type { ImportStore } from "../features/imports/domain.ts";
 import {

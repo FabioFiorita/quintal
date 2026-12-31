@@ -1,8 +1,6 @@
-import { failureWords, porcelain, useLiveUpdates, useProjects, useTopics } from "@porcelain/client";
-import { useAccountAction } from "@quintal/auth/mobile";
+import { failureWords, useProjects, useTopics } from "@porcelain/client";
 import { useGlobalSearchParams, useRouter } from "expo-router";
-import { View } from "react-native";
-import { IconButton, NotLoaded, Side, StatusText, Text, useLanguage } from "../../ui/index.ts";
+import { NotLoaded, Side, useLanguage } from "../../ui/index.ts";
 import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 
@@ -12,34 +10,12 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { topicId, projectId } = useGlobalSearchParams<{ topicId?: string; projectId?: string }>();
   const projects = useProjects();
   const topics = useTopics();
-  const { name, email } = porcelain.useSession().data?.account ?? {};
-  const account = useAccountAction();
   const leave = () => {
     onOpened();
     if (router.canDismiss()) router.dismissAll();
   };
-  const lost = useLiveUpdates() === "lost";
   return (
-    <Side
-      title={t("sidebar.title")}
-      foot={
-        <View className="flex-row items-center gap-2">
-          <View className="flex-1">
-            <Text variant="label" lines={1}>
-              {name || email || t("app.title")}
-            </Text>
-            {lost ? <StatusText tone="amber">{t("connection.lost")}</StatusText> : null}
-          </View>
-          <IconButton
-            {...account}
-            onPress={() => {
-              onOpened();
-              account.onPress();
-            }}
-          />
-        </View>
-      }
-    >
+    <Side title={t("sidebar.title")}>
       {projects.data && topics.data ? (
         <>
           <ProjectRows topicId={topicId} projectId={projectId} onLeave={leave} />

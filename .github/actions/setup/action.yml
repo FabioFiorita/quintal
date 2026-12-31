@@ -3,7 +3,7 @@ description: Installs Node.js, pnpm and the workspace's packages. Check out the 
 
 inputs:
   filter:
-    description: Installs only the packages this pnpm filter selects, instead of the whole workspace.
+    description: Installs only the packages these pnpm filters select, separated by spaces, instead of the whole workspace.
     default: ""
 
 runs:
@@ -14,7 +14,7 @@ runs:
         node-version-file: .node-version
     # No store cache: restoring and saving one takes longer than downloading the packages.
     - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-    - run: pnpm install --frozen-lockfile ${FILTER:+--filter "$FILTER"}
+    - run: pnpm install --frozen-lockfile ${FILTER:+$(printf -- '--filter %s ' $FILTER)}
       shell: bash
       env:
         FILTER: ${{ inputs.filter }}

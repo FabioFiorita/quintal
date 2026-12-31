@@ -8,6 +8,7 @@ import { RejectSheet } from "./reject-sheet.tsx";
 
 export function DecisionActions({
   claim,
+  isOff,
   checking,
   deciding,
   onCheck,
@@ -15,6 +16,7 @@ export function DecisionActions({
   onComment,
 }: {
   claim: Claim;
+  isOff: boolean;
   checking: boolean;
   deciding: boolean;
   onCheck: () => void;
@@ -29,11 +31,12 @@ export function DecisionActions({
       <Decided
         decision={decision}
         undoing={deciding}
-        onUndo={() => onDecide(null)}
+        onUndo={isOff ? undefined : () => onDecide(null)}
         onComment={onComment}
       />
     );
   }
+  if (isOff) return <Button kind="secondary" label={t("claim.comment")} onPress={onComment} />;
   const waits = waitsForCheck(claim);
   const lead = waits ? "check" : status === "proven" ? "approve" : "reject";
   const kindOf = (action: typeof lead) => (lead === action ? "primary" : "secondary");
@@ -94,7 +97,7 @@ function Decided({
 }: {
   decision: NonNullable<Claim["decision"]>;
   undoing: boolean;
-  onUndo: () => void;
+  onUndo: (() => void) | undefined;
   onComment: () => void;
 }) {
   const { t } = useLanguage();
@@ -111,13 +114,15 @@ function Decided({
         </Text>
       </View>
       <Even>
-        <Button
-          kind="secondary"
-          size="compact"
-          label={t("decision.undo")}
-          loading={undoing}
-          onPress={onUndo}
-        />
+        {onUndo ? (
+          <Button
+            kind="secondary"
+            size="compact"
+            label={t("decision.undo")}
+            loading={undoing}
+            onPress={onUndo}
+          />
+        ) : null}
         <Button kind="secondary" size="compact" label={t("claim.comment")} onPress={onComment} />
       </Even>
     </View>

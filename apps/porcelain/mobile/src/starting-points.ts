@@ -1,4 +1,5 @@
 import type { StartingPoints } from "@quintal/api/client/local";
+import { signInStartingPoints, type SignInSetup } from "@quintal/auth/client/starting-points";
 import type { Target } from "./features/topic/place.ts";
 
 type Topic =
@@ -13,14 +14,14 @@ type Topic =
   | "overtime"
   | "storm";
 
-export interface World {
+export interface World extends SignInSetup {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
   readonly samples: (area?: string) => string;
   readonly asks: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
-  readonly forget: () => Promise<unknown>;
+  readonly notify: (topic: Topic) => Promise<void>;
   readonly turnOff: () => Promise<void>;
 }
 
@@ -30,6 +31,7 @@ const proof = "Proof";
 const comments = "Comments";
 const samples = "Code samples";
 const account = "Account";
+const signingIn = "First run and sign-in";
 
 export const startingPoints = {
   home: {
@@ -44,19 +46,19 @@ export const startingPoints = {
     look: "Warn before a storm tide is merged and half read, so it stays and its number is purple. Swipe a review to label or archive it, and undo it on its row. Archived opens the one already there.",
     open: async () => "/",
   },
-  topic_review: {
+  "topic-review": {
     group: review,
     label: "Review",
     look: "What may surprise you comes first, and each line opens its code with the reason. Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat"),
   },
-  topic_settled: {
+  "topic-settled": {
     group: review,
     label: "Nothing needs you",
     look: "A small change with two proven claims, no evidence and no briefing.",
     open: async ({ topic }) => topic("search"),
   },
-  topic_by_folder: {
+  "topic-by-folder": {
     group: review,
     label: "By folder",
     look: "The same files folder by folder, with the marks on each folder.",
@@ -65,49 +67,49 @@ export const startingPoints = {
       return topic("seat");
     },
   },
-  topic_not_written: {
+  "topic-not-written": {
     group: review,
     label: "Not written yet",
     look: "Files by folder until the agent that built it writes the review. Nobody knows its chat, so the page makes a message to copy.",
     open: async ({ topic }) => topic("reminders"),
   },
-  topic_repeats: {
+  "topic-repeats": {
     group: review,
     label: "Repeats and supporting files",
     look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ topic }) => topic("limit"),
   },
-  topic_moves: {
+  "topic-moves": {
     group: review,
     label: "Quick steps first",
     look: "One line says how much is routine. The first step only moves nine screens: its parts are folded, Git's counts are under it, and the one file whose code changed is open. Three real changes follow.",
     open: async ({ topic }) => topic("screens"),
   },
-  topic_find_file: {
+  "topic-find-file": {
     group: review,
     label: "Find a file",
     look: "Type crossing. The changed file comes first, then the files this change doesn't touch.",
     open: async ({ topic }) => topic("crossing"),
   },
-  topic_approved: {
+  "topic-approved": {
     group: review,
     label: "An approved change",
     look: "Approved at its last commit, with the agent's answer in the bar at the bottom. Press it to read the answer and reply.",
     open: async ({ topic }) => topic("crossing"),
   },
-  topic_approved_earlier: {
+  "topic-approved-earlier": {
     group: review,
     label: "New commits after the approval",
     look: "The bar says that commits came after the approval and offers to approve again.",
     open: async ({ topic }) => topic("screens"),
   },
-  topic_other_branch: {
+  "topic-other-branch": {
     group: review,
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so.",
     open: async ({ topic }) => topic("legend"),
   },
-  change_samples: {
+  "change-samples": {
     group: review,
     label: "Code samples of a change",
     look: "One folded row above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
@@ -119,63 +121,63 @@ export const startingPoints = {
     look: "The doubt's cited lines in the diff, with the reason and the three answers.",
     open: async ({ proof: open }) => open("seat", { claim: "seat-3", cite: 1 }),
   },
-  proof_briefing: {
+  "proof-briefing": {
     group: proof,
     label: "The briefing",
     look: "The builder's page with its slider. Its links open a claim or lines, and Back returns to it.",
     open: async ({ proof: open }) => open("seat", { briefing: "open" }),
   },
-  proof_video: {
+  "proof-video": {
     group: proof,
     label: "Recordings",
     look: "One recording at full width, switched between before and after without losing its place.",
     open: async ({ proof: open }) => open("seat", { evidence: "slow-bank" }),
   },
-  proof_pictures: {
+  "proof-pictures": {
     group: proof,
     label: "Pictures",
     look: "One picture at full width, switched between before and after.",
     open: async ({ proof: open }) => open("seat", { evidence: "message" }),
   },
-  proof_timing: {
+  "proof-timing": {
     group: proof,
     label: "Timing",
     look: "How much faster the tests are.",
     open: async ({ proof: open }) => open("seat", { evidence: "tests" }),
   },
-  proof_change: {
+  "proof-change": {
     group: proof,
     label: "A changed file",
     look: "The diff, why it is shown, and Mark group reviewed.",
     open: async ({ proof: open }) =>
       open("seat", { scope: "topic", path: "src/checkout/checkout.ts" }),
   },
-  proof_changed_again: {
+  "proof-changed-again": {
     group: proof,
     label: "Changed again",
     look: "A file that was read, commented on and fixed opens on only the fix, with one press to the whole change. In the review it says Changed again.",
     open: async ({ proof: open }) =>
       open("overtime", { scope: "topic", path: "apps/office/src/overtime.ts" }),
   },
-  comments_lines: {
+  "comments-lines": {
     group: comments,
     label: "Comments in the code",
     look: "An answer under a removed line, a settled comment and one the agent didn't get. Press a line, then another, to comment on both.",
     open: async ({ proof: open }) => open("limit", { scope: "topic", path: "src/answer.ts" }),
   },
-  comments_answers: {
+  "comments-answers": {
     group: comments,
     label: "New answers",
     look: "One rate limit for every ticket desk has an answer to read and a comment that wasn't delivered, and each opens over the list.",
     open: async () => "/",
   },
-  comments_moment: {
+  "comments-moment": {
     group: comments,
     label: "A moment of a video",
     look: "Play the recording, press Comment, and the time it stopped at goes with the comment.",
     open: async ({ proof: open }) => open("seat", { evidence: "slow-bank" }),
   },
-  comments_words: {
+  "comments-words": {
     group: comments,
     label: "Words of the briefing",
     look: "Hold a word to select it. Comment appears under the page.",
@@ -193,27 +195,34 @@ export const startingPoints = {
     look: "Two kinds of parts as cards in the order they work, with the first lines of one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
     open: async ({ samples: open }) => open("The pages in every app"),
   },
-  samples_start: {
+  "samples-start": {
     group: samples,
     label: "Before any sample",
     look: "The question first, then cards for the part seen before and for the largest folders, each with how much code it has. Any other words find no agent here, so they show what a failed reading says.",
     open: async ({ samples: open }) => open(),
   },
-  computer_off: {
+  "computer-off": {
     group: account,
     label: "The computer is off",
-    look: "The review, its pictures and its comments still open. A note says what needs the computer.",
+    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ topic, turnOff }) => {
       await turnOff();
       return topic("seat");
     },
   },
-  signed_out: {
-    group: account,
-    label: "The first run",
-    look: "The first run from its first screen. I already have an account opens the sign-in, with the email and password that the logs show.",
-    open: async ({ forget }) => {
-      await forget();
+  "first-run": {
+    group: signingIn,
+    label: "First run from the start",
+    look: "The first run from its first screen. I already have an account opens the sign-in.",
+    open: ({ signOut }) => signOut(),
+  },
+  ...signInStartingPoints,
+  notification: {
+    group: home,
+    label: "A notification",
+    look: "Leave the app within five seconds. The notification says that a review is ready, and pressing it opens A scale bar on every page, whether the app was open or stopped.",
+    open: async ({ notify }) => {
+      await notify("maps");
       return "/";
     },
   },

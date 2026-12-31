@@ -7,7 +7,7 @@ import {
   type AccountLink,
   type LinkStart,
 } from "@porcelain/contracts";
-import { addressFile, addressIn, openDataDir, tokenIn } from "@porcelain/daemon/config";
+import { addressFile, addressIn, openDataDir, tokenIn } from "../config.ts";
 
 const patience = 20_000;
 

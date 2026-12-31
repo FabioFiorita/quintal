@@ -13,6 +13,7 @@ import type { Translate } from "@porcelain/i18n";
 import { useApprove, useIsApproving } from "./approve.ts";
 import { refusedWith } from "../../product.ts";
 import { useChanges } from "../changes/files.ts";
+import { useIsComputerOff } from "../changes/computer.ts";
 import { agentCalled, countWords } from "../../words.ts";
 import { claimsToRead } from "../claims/marks.ts";
 
@@ -26,6 +27,7 @@ export function useApproval(
   const { id, headSha } = topic;
   const counts = countWords(language);
   const { data: changes } = useChanges(id, "topic");
+  const isOff = useIsComputerOff(id);
   const approve = useApprove(id);
   const sending = useIsApproving(id);
 
@@ -52,7 +54,8 @@ export function useApproval(
     words: state === "open" ? reviewed : t(`approve.${said[state]}`),
     comment: given,
     sha: given?.approves?.slice(0, 9),
-    canApprove: !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
+    canApprove:
+      !isOff && !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),
       ...(waiting > 0 ? [counts.claimsWithoutAnswer(waiting)] : []),

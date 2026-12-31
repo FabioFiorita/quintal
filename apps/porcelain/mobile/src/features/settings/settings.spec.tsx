@@ -18,7 +18,7 @@ test("speaks the language chosen, and signing out asks for the account again", a
   await show(<LookRoute />);
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
   draw(<SettingsRoute />);
-  await expect.element(page.getByText("ana@example.com")).toBeVisible();
+  await expect.element(page.getByText("you@example.com")).toBeVisible();
   await page.getByRole("button", { name: "Sair", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Sair", exact: true }).click();
   await expect.poll(() => session.get()).toBeNull();
@@ -28,12 +28,12 @@ test("speaks the language chosen, and signing out asks for the account again", a
 
 test("a wrong password says so, and the right one opens the reviews", async () => {
   draw(<SignInRoute />);
-  await page.getByLabelText("Email").fill("ana@example.com");
+  await page.getByLabelText("Email").fill("you@example.com");
   await page.getByLabelText("Password").fill("not her password");
   const signIn = page.getByRole("button", { name: "Sign in", exact: true });
   await signIn.click();
   await expect.element(page.getByText(/password/i).nth(1)).toBeVisible();
-  await page.getByLabelText("Password").fill("correct horse battery");
+  await page.getByLabelText("Password").fill("a-local-password");
   await signIn.click();
   await expect.poll(() => session.get()).toEqual(expect.any(String));
   draw(<HomeRoute />);

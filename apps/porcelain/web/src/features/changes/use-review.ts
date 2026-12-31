@@ -4,6 +4,7 @@ import {
   reviewOf,
   shownFiles,
   useChanges,
+  useIsComputerOff,
   useReadAhead,
   useReviewFiles,
   useTopic,
@@ -35,6 +36,7 @@ export function useReview() {
   const { unfolded, fold } = useUnfolded(topicId);
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
+  const isOff = useIsComputerOff(topicId);
   const review = useReviewFiles(topicId, scope);
   const ahead = useReadAhead(topicId, scope);
   const about = detail ?? nothing;
@@ -74,6 +76,7 @@ export function useReview() {
     ...made,
     changed: all,
     query,
+    isAway: isOff && !query.data,
     scope,
     order,
     setOrder,

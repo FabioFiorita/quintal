@@ -13,6 +13,7 @@
     "./events": "./src/mobile/events.ts",
     "./features": "./src/mobile/features.ts",
     "./integrations": "./src/mobile/integrations.tsx",
+    "./notifications": "./src/mobile/notifications.tsx",
     "./start": "./src/mobile/start.ts"
   },
   "scripts": {
@@ -36,7 +37,6 @@
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",
-    "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",

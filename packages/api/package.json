@@ -42,7 +42,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/ws": "catalog:",
-    "expo": "catalog:",
     "expo-network": "catalog:",
     "fast-check": "catalog:",
     "react": "catalog:",

@@ -19,6 +19,7 @@ export const machineStatusSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   protocolVersion: z.literal(protocolVersion),
+  command: z.string().optional().describe("What runs Porcelain in a terminal on this machine."),
   tools: z.object({ claude: toolSchema, codex: toolSchema }),
 });
 

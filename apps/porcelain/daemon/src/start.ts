@@ -1,12 +1,12 @@
 import { hostname as machineName } from "node:os";
 import { createDaemonApp } from "./app.ts";
 import {
-  cliCommand,
   listenOptions,
   machineIdIn,
   openDataDir,
   rememberAddress,
   tokenIn,
+  writeLauncher,
 } from "./config.ts";
 import type { DaemonContext } from "./context.ts";
 import type { Tunnels } from "./features/account/cloudflared.ts";
@@ -85,7 +85,7 @@ export async function startDaemon(
     listPullRequests: listOnGitHub,
     findBuilders: findInstalledBuilders,
     deliver: deliverToAgent,
-    command: cliCommand(dataDir),
+    command: writeLauncher(dataDir),
     token,
     now,
     ...replaced,

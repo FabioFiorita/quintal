@@ -14,6 +14,7 @@ import { startPhone } from "@quintal/phone/app/start";
 import { Stack } from "expo-router";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { WithSidebar } from "../features/home/with-sidebar.tsx";
+import { Notifications } from "../features/notifications/notifications.tsx";
 import { useScreenViewed } from "../integrations/provider.ts";
 import { startIntegrations } from "../integrations/startup.ts";
 import { look, useChosenLocale, useLook } from "../kept.ts";
@@ -64,7 +65,7 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
       {(opens) => (
         <>
           <AskForReview counts={finishesReview} />
-          {opens.reads ? <LiveUpdates /> : null}
+          {opens.reads ? <WhileReading /> : null}
           <WithSidebar shown={opens.reads}>
             <AppStack opens={opens} home="index">
               <Stack.Screen
@@ -122,7 +123,7 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
   );
 }
 
-function LiveUpdates() {
+function WhileReading() {
   useLiveUpdates();
-  return null;
+  return <Notifications />;
 }

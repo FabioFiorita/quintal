@@ -61,11 +61,14 @@ test("builds Tastik on demand from main or on its exact Mac release tag", () => 
   expect(() => target({ ...mac, product: "capshug" })).toThrow("Choose tastik or porcelain");
 });
 
-test("builds Porcelain's Mac app from main and never from a tag", () => {
+test("a pushed tag names its product, and a Mac app isn't a server to deploy", () => {
   const mac = { macBuild: true, environment: "production", product: "porcelain" };
   expect(target(mac)).toMatchObject({ product: "porcelain", version: "0.1.0" });
-  expect(() => target({ ...mac, refType: "tag", refName: "porcelain-v0.1.0" })).toThrow(
-    "must match",
-  );
+  const pushed = { ...mac, product: "", event: "push", refType: "tag" };
+  expect(target({ ...pushed, refName: "porcelain-v0.1.0-beta.1" })).toMatchObject({
+    product: "porcelain",
+    version: "0.1.0-beta.1",
+  });
+  expect(() => target({ ...pushed, refName: "porcelain-v5.0.1" })).toThrow("must match");
   expect(() => target({ ...mac, macBuild: false })).toThrow("Choose tastik or capshug");
 });

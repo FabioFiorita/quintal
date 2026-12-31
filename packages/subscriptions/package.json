@@ -39,9 +39,7 @@
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
-    "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
-    "expo": "catalog:",
     "expo-router": "catalog:",
     "react-native-purchases": "catalog:",
     "react-native-purchases-ui": "catalog:",

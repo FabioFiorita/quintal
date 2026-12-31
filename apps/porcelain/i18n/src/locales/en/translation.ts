@@ -77,6 +77,7 @@ export default {
     "What Porcelain keeps about you and your code, why, and how to ask about it.",
   "privacy.rights.1":
     "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
+  "privacy.services.expo": "app updates and notifications, which say the review's title",
   soon: "Coming soon",
   "steps.guest": "Free the table and tell the guest",
   "steps.guest.about": "The table is free again, and an email confirms it.",
@@ -511,6 +512,9 @@ export default {
   "proof.step": "{{at}} of {{total}}",
   "proof.title": "Proof",
   "proof.why": "Why this is shown",
+  "push.answered": "The agent answered you",
+  "push.asked": "The agent asked you a question",
+  "push.ready": "A review is ready for you",
   "pullRequest.closed": "Closed",
   "pullRequest.failing": "Checks failing",
   "pullRequest.merged": "Merged",
@@ -605,6 +609,8 @@ export default {
   "settings.language": "Language",
   "settings.look": "Appearance and language",
   "settings.look.body": "Kept on this device.",
+  "settings.notifications.body":
+    "You hear when a review is ready for you, and when the agent asks you something or answers.",
   "settings.old": "Merged reviews",
   "settings.old.body":
     "The same for every project and every device. Only you archive or delete the others.",

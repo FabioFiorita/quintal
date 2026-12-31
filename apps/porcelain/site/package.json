@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "deploy": "PUBLIC_PORCELAIN_INTEGRATIONS=posthog pnpm build && node ../../../tooling/release/deploy.ts site --app porcelain",
+    "deploy": "PUBLIC_PORCELAIN_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4 pnpm build && node ../../../tooling/release/deploy.ts site --app porcelain",
     "typecheck": "tsc",
     "test": "PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
   },

@@ -22,8 +22,39 @@ export interface LocalAppClient {
   idToken: NonNullable<LocalNativeSignInOptions["sign"]>;
 }
 
-export function developmentApp<Schemas extends EventSchemas, Client extends LocalAppClient, Setup>({
+export function developmentIntegrations<Schemas extends EventSchemas, Setup>({
   product: { name, prefix },
+  eventSchemas,
+  nativeSignIn,
+  points,
+  prepare,
+  startOver = () => AsyncStorage.clear(),
+}: {
+  product: { readonly name: string; readonly prefix: string };
+  eventSchemas: Schemas;
+  nativeSignIn: NativeSignIn;
+  points: StartingPoints<Setup>;
+  prepare: (refresh: () => Promise<void>) => Promise<Setup>;
+  startOver?: () => Promise<void>;
+}) {
+  const log = (kind: string, entry: unknown) =>
+    console.info(`${name.toUpperCase()}_${kind} ${JSON.stringify(entry)}`);
+  return {
+    ...keepReportingOnDevice({ name, key: undefined, eventSchemas, log }),
+    haptics: createLocalHaptics((event) => log("HAPTICS", { event })).haptics,
+    nativeSignIn,
+    startingPoints: createStartingPoints({
+      points,
+      prepare,
+      startOver,
+      storage: AsyncStorage,
+      prefix,
+    }),
+  };
+}
+
+export function developmentApp<Schemas extends EventSchemas, Client extends LocalAppClient, Setup>({
+  product,
   eventSchemas,
   startingPoints,
 }: {
@@ -31,7 +62,6 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
   eventSchemas: Schemas;
   startingPoints: StartingPoints<Setup>;
 }) {
-  const tag = name.toUpperCase();
   let client: Client | undefined;
   let startOver: (() => Promise<void>) | undefined;
 
@@ -50,7 +80,7 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
       const address = `http://${Constants.expoConfig?.hostUri}`;
       const sandbox = sandboxOnPhone({
         host: address,
-        about: { ...about, userAgent: phoneUserAgent(name, Platform) },
+        about: { ...about, userAgent: phoneUserAgent(product.name, Platform) },
         storage: AsyncStorage,
         session,
         restart: () => reloadAppAsync("New sample data"),
@@ -75,16 +105,9 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
       prepare: (client: Client, refresh: () => Promise<void>) => Promise<Setup>,
       server: string | undefined,
     ) {
-      return {
-        ...keepReportingOnDevice({
-          name,
-          key: undefined,
-          eventSchemas,
-          log: (kind, entry) => console.info(`${tag}_${kind} ${JSON.stringify(entry)}`),
-        }),
-        haptics: createLocalHaptics((event) =>
-          console.info(`${tag}_HAPTICS ${JSON.stringify({ event })}`),
-        ).haptics,
+      return developmentIntegrations({
+        product,
+        eventSchemas,
         nativeSignIn: developmentNativeSignIn(nativeSignIn, {
           platform: Platform.OS,
           server: server?.trim(),
@@ -93,17 +116,13 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
             return client.idToken(...identity);
           },
         }),
-        startingPoints: createStartingPoints({
-          points: startingPoints,
-          prepare: async (refresh) => {
-            if (!client) throw new Error("Starting points need the local data, not a server.");
-            return prepare(client, refresh);
-          },
-          startOver: async () => startOver?.(),
-          storage: AsyncStorage,
-          prefix,
-        }),
-      };
+        points: startingPoints,
+        prepare: async (refresh) => {
+          if (!client) throw new Error("Starting points need the local data, not a server.");
+          return prepare(client, refresh);
+        },
+        startOver: async () => startOver?.(),
+      });
     },
   };
 }

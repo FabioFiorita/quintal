@@ -17,13 +17,23 @@ import { Loaded } from "../loaded.tsx";
 import { newest } from "./order.ts";
 import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
+import { SidebarButton } from "./with-sidebar.tsx";
 
 export function HomeScreen() {
   const wide = useWideScreen();
+  const account = useAccountAction();
+  if (!wide) {
+    return (
+      <>
+        <HeaderActions side="left" actions={[account]} />
+        <Topics />
+      </>
+    );
+  }
   return (
     <>
-      <HeaderActions actions={[useAccountAction()]} />
-      {wide ? <NewestTopic /> : <Topics />}
+      <SidebarButton />
+      <NewestTopic />
     </>
   );
 }

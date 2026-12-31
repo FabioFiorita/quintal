@@ -3,10 +3,11 @@ import { once } from "node:events";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import type { LocalDaemonMode } from "@porcelain/contracts";
+import type { Runner } from "@porcelain/daemon/background";
 import { expect, test } from "vitest";
 import { companion } from "../src/companion.ts";
 import { daemonPrograms } from "../src/daemon-program.ts";
-import { localDaemon, type Runner } from "../src/local-daemon.ts";
+import { localDaemon } from "../src/local-daemon.ts";
 
 const link = { status: "linked", email: "ana@example.com", openAt: "" } as const;
 

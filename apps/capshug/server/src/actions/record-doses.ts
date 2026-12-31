@@ -2,6 +2,7 @@ import type {
   ChapterMilestone,
   DoseChanges,
   EditDose,
+  PushData,
   TakeAsNeeded,
   TakeDoses,
 } from "@capshug/contracts";
@@ -13,7 +14,7 @@ import type { ReminderStore } from "../features/reminders/domain.ts";
 import type { ReminderDevice } from "../features/reminders/notices.pure.ts";
 import { sendPushes, type PushContext } from "../features/reminders/push.ts";
 import { unlockChapters, type RhythmContext } from "../features/rhythm/domain.ts";
-import type { PushMessage } from "../integrations/push/messages.ts";
+import type { PushMessage } from "@quintal/integrations/server/push";
 
 export interface RecordDosesContext extends AchievementsContext, RhythmContext {
   announce: PushContext & {
@@ -22,7 +23,7 @@ export interface RecordDosesContext extends AchievementsContext, RhythmContext {
   };
 }
 
-function chapterNotice(milestone: ChapterMilestone, device: ReminderDevice): PushMessage {
+function chapterNotice(milestone: ChapterMilestone, device: ReminderDevice): PushMessage<PushData> {
   const t = translator(device.language);
   const doses = new Intl.NumberFormat(device.language).format(milestone);
   return {

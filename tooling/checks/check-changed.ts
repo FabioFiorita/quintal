@@ -63,6 +63,7 @@ export const shards = [
   "capshug",
   "capshug-mobile",
   "porcelain",
+  "porcelain-web-webkit",
 ] as const;
 export type Shard = (typeof shards)[number];
 type PackageShard = Exclude<Shard, "repo">;
@@ -120,6 +121,10 @@ const packageShards: Record<
   porcelain: {
     owns: (directory) => directory.startsWith("apps/porcelain/"),
     scripts: typecheckAndTest,
+  },
+  "porcelain-web-webkit": {
+    owns: (directory) => directory === "apps/porcelain/web",
+    scripts: ["test:webkit"],
   },
 };
 

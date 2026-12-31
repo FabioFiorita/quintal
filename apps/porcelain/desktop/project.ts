@@ -11,5 +11,5 @@ export const porcelainDesktop: DesktopProject = {
   category: { mac: "public.app-category.developer-tools", linux: "Development" },
   version: appVersion.version,
   servers: { development: accountServer },
-  programs: ["daemon"],
+  programs: ["cli", "daemon"],
 };

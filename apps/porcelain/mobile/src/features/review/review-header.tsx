@@ -55,44 +55,48 @@ export function ReviewActions({
   return (
     <HeaderActions
       actions={[
-        {
-          icon: "filter",
-          label: [t("review.filter"), chosen].filter(Boolean).join(": "),
-          about: t("review.filter"),
-          menu: [
-            section(
-              "scope",
-              t("changes.scope"),
-              review.scope,
-              changeScopes,
-              (one) => t(`changes.scope.${one}`),
-              onScope,
-            ),
-            section(
-              "order",
-              t("changes.organize"),
-              review.order,
-              orders,
-              (one) => t(`changes.organize.${one}`),
-              review.organize,
-            ),
-            section(
-              "shown",
-              t("changes.shown"),
-              review.shown,
-              shownFiles,
-              (one) => t(`changes.shown.${one}`),
-              review.show,
-            ),
-            {
-              key: "reset",
-              options:
-                review.marked.length > 0
-                  ? [{ label: t("changes.reset"), danger: true, onPress: reset }]
-                  : [],
-            },
-          ],
-        },
+        ...(review.isAway
+          ? []
+          : [
+              {
+                icon: "filter" as const,
+                label: [t("review.filter"), chosen].filter(Boolean).join(": "),
+                about: t("review.filter"),
+                menu: [
+                  section(
+                    "scope",
+                    t("changes.scope"),
+                    review.scope,
+                    changeScopes,
+                    (one) => t(`changes.scope.${one}`),
+                    onScope,
+                  ),
+                  section(
+                    "order",
+                    t("changes.organize"),
+                    review.order,
+                    orders,
+                    (one) => t(`changes.organize.${one}`),
+                    review.organize,
+                  ),
+                  section(
+                    "shown",
+                    t("changes.shown"),
+                    review.shown,
+                    shownFiles,
+                    (one) => t(`changes.shown.${one}`),
+                    review.show,
+                  ),
+                  {
+                    key: "reset",
+                    options:
+                      review.marked.length > 0
+                        ? [{ label: t("changes.reset"), danger: true, onPress: reset }]
+                        : [],
+                  },
+                ],
+              },
+            ]),
         ...(archived
           ? []
           : [
@@ -112,15 +116,17 @@ export function FindFile({ detail, review }: { detail: TopicDetail; review: Revi
   const { prove } = usePlace();
   return (
     <View className="flex-row items-center gap-3">
-      <View className="flex-1">
-        <TextField
-          label={t("files.search")}
-          hideLabel
-          placeholder={t("files.search")}
-          value={review.find}
-          onChange={review.search}
-        />
-      </View>
+      {review.isAway ? null : (
+        <View className="flex-1">
+          <TextField
+            label={t("files.search")}
+            hideLabel
+            placeholder={t("files.search")}
+            value={review.find}
+            onChange={review.search}
+          />
+        </View>
+      )}
       {detail.explainers.length > 0 ? (
         <Pill icon="book" label={t("briefing.title")} onPress={() => prove({ briefing: "open" })} />
       ) : null}

@@ -12,20 +12,20 @@ export function PhoneStack({
   return (
     <AppStack
       {...app}
-      besideAccount={
-        <>
-          <Stack.Screen
-            name="subscribe"
-            options={paywallOptions}
-            listeners={{ focus: viewed("paywall") }}
-          />
-          <Stack.Screen
-            name="import"
-            options={{ title: "", headerLargeTitleEnabled: false, gestureEnabled: false }}
-            listeners={{ focus: viewed("import") }}
-          />
-        </>
-      }
+      besideAccount={[
+        <Stack.Screen
+          key="subscribe"
+          name="subscribe"
+          options={paywallOptions}
+          listeners={{ focus: viewed("paywall") }}
+        />,
+        <Stack.Screen
+          key="import"
+          name="import"
+          options={{ title: "", headerLargeTitleEnabled: false, gestureEnabled: false }}
+          listeners={{ focus: viewed("import") }}
+        />,
+      ]}
     />
   );
 }

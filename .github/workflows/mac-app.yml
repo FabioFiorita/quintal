@@ -1,11 +1,13 @@
 # Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
-# automatically when a tastik-v* release tag is pushed. See .agents/skills/release/SKILL.md.
+# automatically when a tastik-v* or porcelain-v* release tag is pushed. A Porcelain tag also
+# publishes its npm package. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
   push:
     tags:
       - "tastik-v*"
+      - "porcelain-v*"
   workflow_dispatch:
     inputs:
       product:
@@ -18,7 +20,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: mac-app-${{ inputs.product || 'tastik' }}-${{ github.ref_name }}
+  group: mac-app-${{ inputs.product }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -42,7 +44,7 @@ jobs:
       - id: plan
         run: node tooling/release/plan.ts
         env:
-          PRODUCT: ${{ inputs.product || 'tastik' }}
+          PRODUCT: ${{ inputs.product }}
           TARGET_ENVIRONMENT: production
           MAC_BUILD: "true"
           EVENT: ${{ github.event_name }}
@@ -68,7 +70,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         with:
-          filter: "@${{ needs.plan.outputs.product }}/desktop..."
+          filter: "@${{ needs.plan.outputs.product }}/desktop... @quintal/tooling..."
       - name: Developer ID certificate into a keychain that lives only for this job
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
@@ -116,6 +118,7 @@ jobs:
     permissions:
       contents: write
     env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
       VERSION: ${{ needs.plan.outputs.version }}
       TAG: ${{ github.ref_name }}
       GH_TOKEN: ${{ github.token }}
@@ -131,17 +134,18 @@ jobs:
       - name: Publish the GitHub Release for the tag
         run: |
           set -euo pipefail
-          notes="Tastik $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          title="${PRODUCT^} $VERSION (macOS)"
+          notes="${PRODUCT^} $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           if [[ "$VERSION" == *-beta.* ]]; then
             if gh release view "$TAG" --json id >/dev/null 2>&1; then
               echo "::error::$TAG already has a release. Use a new beta number."
               exit 1
             fi
-            gh release create "$TAG" mac-app/* --prerelease --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes Only beta installations follow prereleases."
+            gh release create "$TAG" mac-app/* --prerelease --verify-tag --title "$title" --notes "$notes Only beta installations follow prereleases."
             exit 0
           fi
           if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
-            gh release create "$TAG" mac-app/* --verify-tag --title "Tastik $VERSION (macOS)" --notes "$notes"
+            gh release create "$TAG" mac-app/* --verify-tag --title "$title" --notes "$notes"
             exit 0
           fi
           if [ "$draft" != true ]; then
@@ -152,4 +156,30 @@ jobs:
             [ -e "mac-app/$asset" ] || gh release delete-asset "$TAG" "$asset" --yes
           done
           gh release upload "$TAG" mac-app/* --clobber
-          gh release edit "$TAG" --draft=false --title "Tastik $VERSION (macOS)" --notes "$notes"
+          gh release edit "$TAG" --draft=false --title "$title" --notes "$notes"
+
+  # npm knows this workflow as the package's trusted publisher, so there is no token to keep. A
+  # manual run packs the package and publishes nothing.
+  npm:
+    if: needs.plan.outputs.product == 'porcelain'
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      CHANNEL: ${{ contains(needs.plan.outputs.version, '-beta.') && 'beta' || 'latest' }}
+      DRY_RUN: ${{ github.ref_type != 'tag' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          filter: "@porcelain/daemon... @quintal/tooling..."
+      - name: Pack the program and run the packed copy
+        run: pnpm --filter @porcelain/daemon package --version "$VERSION"
+      - name: Publish it to npm
+        run: npm publish ./apps/porcelain/daemon/dist/*.tgz --tag "$CHANNEL" --dry-run="$DRY_RUN"

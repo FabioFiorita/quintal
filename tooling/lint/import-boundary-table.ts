@@ -195,11 +195,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/notifications/expo.ts" },
+    unless: {
+      files:
+        "{apps/*/mobile/src/integrations/notifications/expo.ts,packages/integrations/src/notifications/mobile.ts}",
+    },
     mode: "deny",
     modules: /^expo-(?:notifications|task-manager)(?:\/|$)/,
     message:
-      "Only a phone app's src/integrations/notifications/expo.ts imports expo-notifications or expo-task-manager. Screens read permission and act on reminders through notifications from useIntegrations, so the local adapter stands in for the phone's notifications in development builds and tests, and one module owns the background task that clears reminders.",
+      "Only packages/integrations/src/notifications/mobile.ts and a phone app's src/integrations/notifications/expo.ts import expo-notifications or expo-task-manager. Screens read permission and act on reminders through notifications from useIntegrations, so the local adapter stands in for the phone's notifications in development builds and tests, and one module owns the background task that clears reminders.",
   },
   {
     files: "**/*",
@@ -652,7 +655,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/{web,mobile,desktop}/src,packages/*/src/{web,mobile}}/**/${source}`,
     unless: {
       files:
-        "{**/*.spec.{ts,tsx},**/testing/**,**/dev-tools.tsx,apps/capshug/mobile/src/features/reminders/{device.ts,handoff.tsx},apps/porcelain/mobile/src/features/start/start-screen.tsx,apps/porcelain/web/src/features/this-computer/queries.ts,packages/import/src/mobile/{import-screens.tsx,use-import-offer.ts},packages/phone/src/mobile/starting-points.tsx,packages/subscriptions/src/mobile/restore-purchases.ts}",
+        "{**/*.spec.{ts,tsx},**/testing/**,**/dev-tools.tsx,apps/capshug/mobile/src/features/reminders/{device.ts,handoff.tsx},apps/porcelain/web/src/features/this-computer/queries.ts,packages/import/src/mobile/{import-screens.tsx,use-import-offer.ts},packages/phone/src/mobile/starting-points.tsx,packages/subscriptions/src/mobile/restore-purchases.ts}",
     },
     mode: "deny",
     modules: /^@(?:tanstack\/react-query|quintal\/api\/client)$/,

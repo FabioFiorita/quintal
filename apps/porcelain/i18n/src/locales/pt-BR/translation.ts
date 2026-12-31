@@ -81,6 +81,7 @@ export default {
     "O que o Porcelain guarda sobre você e seu código, por quê, e como perguntar sobre isso.",
   "privacy.rights.1":
     "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
+  "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
   soon: "Em breve",
   "steps.guest": "Liberar a mesa e avisar o cliente",
   "steps.guest.about": "A mesa volta a ficar livre, e um e-mail confirma.",
@@ -518,6 +519,9 @@ export default {
   "proof.step": "{{at}} de {{total}}",
   "proof.title": "Prova",
   "proof.why": "Por que isto aparece",
+  "push.answered": "O agente respondeu você",
+  "push.asked": "O agente fez uma pergunta para você",
+  "push.ready": "Uma revisão está pronta para você",
   "pullRequest.closed": "Fechado",
   "pullRequest.failing": "Verificações falhando",
   "pullRequest.merged": "Mesclado",
@@ -614,6 +618,8 @@ export default {
   "settings.language": "Idioma",
   "settings.look": "Aparência e idioma",
   "settings.look.body": "Fica neste aparelho.",
+  "settings.notifications.body":
+    "Você fica sabendo quando uma revisão está pronta e quando o agente faz uma pergunta ou responde.",
   "settings.old": "Revisões com merge",
   "settings.old.body":
     "Vale para todos os projetos e aparelhos. As outras, só você arquiva ou apaga.",

@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import { expoPush } from "./expo.ts";
-import type { PushData } from "@capshug/contracts";
 import type { PushMessage } from "./messages.ts";
 import { fakeExpoApi, testPushSender } from "./testing.ts";
 
@@ -10,7 +9,7 @@ testPushSender("Expo push against a fake Expo API", () => {
 });
 
 const doseId = "6f1c8a4e-2a8b-4a57-9d0c-1f2e3d4c5b6a";
-const data: PushData = {
+const data = {
   kind: "doses_due",
   dueAt: "2026-12-04T11:00:00.000Z",
   doses: [{ id: doseId, version: 1 }],
@@ -81,7 +80,7 @@ test.each([
 
 test("a silent push wakes the app in the background with no alert", async () => {
   const api = fakeExpoApi();
-  const resolved: PushData = { kind: "doses_resolved", doseIds: [doseId] };
+  const resolved = { kind: "doses_resolved", doseIds: [doseId] };
   await expoPush({ request: api.request }).send([
     { kind: "silent", token: "ExponentPushToken[a]", data: resolved },
   ]);
@@ -105,7 +104,7 @@ test("sends at most 100 messages per request, keeping each outcome in order", as
   expect(outcomes[150]).toEqual({ status: "rejected" });
 });
 
-test("gives up on a push service that doesn't answer, so taking a dose never hangs", async () => {
+test("gives up on a push service that doesn't answer, so what sent it never hangs", async () => {
   const hanging: typeof fetch = (input, init) =>
     new Promise((_resolve, reject) => {
       init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));

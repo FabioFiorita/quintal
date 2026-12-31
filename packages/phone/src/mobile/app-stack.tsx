@@ -1,7 +1,7 @@
 import { useAccountLanguage } from "@quintal/auth/mobile";
 import { KeepFirstScreenUnder, useSheets, useStackOptions } from "@quintal/ui/mobile";
 import { Stack } from "expo-router";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import type { AppEntry } from "./app-entry.ts";
 import { useAppIntegrations, useAppScreenViewed } from "./app-integrations.tsx";
 
@@ -12,7 +12,7 @@ export interface AppStackProps {
   opens: AppEntry;
   home: string;
   besideWelcome?: ReactNode;
-  besideAccount?: ReactNode;
+  besideAccount?: readonly ReactElement[];
   children: ReactNode;
 }
 

@@ -37,7 +37,7 @@ export const startingPoints = {
     look: "The look and the language.",
     open: async ({ page }) => page("/account?section=preferences"),
   },
-  merged_reviews: {
+  "merged-reviews": {
     group: "Account",
     label: "Merged reviews",
     look: "What happens to reviews after they are merged, and how reviews work with an agent.",
@@ -109,13 +109,13 @@ export const startingPoints = {
     look: "Approved at its last commit, with the agent's answer in the bar at the bottom.",
     open: async ({ at }) => at("crossing", "review"),
   },
-  approved_earlier: {
+  "approved-earlier": {
     group: review,
     label: "New commits after the approval",
     look: "The bar says that commits came after the approval and offers to approve again.",
     open: async ({ at }) => at("screens", "review"),
   },
-  changed_again: {
+  "changed-again": {
     group: review,
     label: "Changed again",
     look: "One file was read, commented on and fixed, so it says Changed again and opens on only the fix, with one press to the whole change. Another is new, and a third is still reviewed. One line above the groups names the file, until it is reviewed again.",
@@ -127,7 +127,7 @@ export const startingPoints = {
     look: "In the sidebar, the shared rate limit has a new answer and a comment that wasn't delivered. Each opens its comment, and an answer somebody has seen is gone from the row.",
     open: async ({ at }) => at("seat", "review"),
   },
-  by_folder: {
+  "by-folder": {
     group: review,
     label: "By folder",
     look: "The same files folder by folder, with the marks on each folder.",
@@ -136,7 +136,7 @@ export const startingPoints = {
       return at("seat", "review");
     },
   },
-  not_written: {
+  "not-written": {
     group: review,
     label: "Not written yet",
     look: "Files by folder until the agent that built it writes the review. Nobody knows its chat, so the page makes a message to paste. In the sidebar, this review says Being prepared.",
@@ -154,7 +154,7 @@ export const startingPoints = {
     look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
-  change_samples: {
+  "change-samples": {
     group: review,
     label: "Code samples of a change",
     look: "One folded line above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
@@ -166,7 +166,7 @@ export const startingPoints = {
     look: "One line says how much is routine. The first step only moves nine screens: its parts are folded, Git's counts are under it, and the one file whose code changed is open. Three real changes follow.",
     open: async ({ at }) => at("screens", "review"),
   },
-  find_file: {
+  "find-file": {
     group: review,
     label: "Find a file",
     look: "The changed file first, then the files this change doesn't touch. A press opens one in the proof.",
@@ -184,7 +184,7 @@ export const startingPoints = {
     look: "Origin has a newer commit, so the header shows Pull. It goes away once the commit is here.",
     open: async ({ at }) => at("maps", "review"),
   },
-  other_branch: {
+  "other-branch": {
     group: review,
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
@@ -202,16 +202,16 @@ export const startingPoints = {
     look: "Two kinds of parts from three apps, as cards in the order they work. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
     open: async ({ samples }) => samples("?area=The+pages+in+every+app"),
   },
-  samples_start: {
+  "samples-start": {
     group: "Code samples",
     label: "Choosing what to see",
     look: "A question, and cards for what was seen before and the largest folders, each with how much code it has. A part that nobody read yet fails here, with Try again.",
     open: async ({ samples }) => samples(""),
   },
-  computer_off: {
+  "computer-off": {
     group: "Account",
     label: "The computer is off",
-    look: "The review and its proof still open. A note says what needs the computer.",
+    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ at, turnOff }) => {
       turnOff();
       return at("seat", "review");
@@ -223,7 +223,7 @@ export const startingPoints = {
     look: "Asks whether a computer called attic belongs in the account.",
     open: async ({ page, linkAnother }) => page(`/link/${await linkAnother()}`),
   },
-  signed_out: {
+  "signed-out": {
     group: "Account",
     label: "Signed out",
     look: "Sign in, with the way to a new account. Afterwards the review it was opened for appears.",
