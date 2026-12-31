@@ -28,7 +28,7 @@ const change = createRoute({
   method: "put",
   path: "/projects/{projectId}",
   description:
-    "Says whether Porcelain asks for a review by itself, and which Claude account it uses. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it. With an account chosen, no other one and no other agent checks this project's code.",
+    "Says whether Porcelain asks for a review by itself, and which Claude or Codex account may read its code. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it. With an account chosen, no other one checks this project's code or looks through it.",
   request: { params: projectParams, body: jsonBody(changeProjectSchema) },
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404) },
 });

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { text } from "node:stream/consumers";
 import type { AgentTarget } from "@porcelain/contracts";
 import { beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import { temporaryFolder } from "../../testing.ts";
+import { nobodyChose, temporaryFolder } from "../../testing.ts";
 import { deliverToAgent } from "./deliver.ts";
 
 const claude: AgentTarget = { kind: "cli", runsIn: "claude", threadId: "session-1" };
@@ -55,13 +55,15 @@ function openClaude(afterwards: string) {
 
 test("an open Claude Code session gets the message in its inbox", async () => {
   const got = openClaude("busy");
-  expect(await deliverToAgent(claude, "Hi\nthere", folder, null)).toEqual({ status: "delivered" });
+  expect(await deliverToAgent(claude, "Hi\nthere", folder, nobodyChose)).toEqual({
+    status: "delivered",
+  });
   expect(JSON.parse(await got)).toMatchObject({ message: { content: "Hi\nthere" } });
 });
 
 test("a Claude Code session that asks the person first says so", async () => {
   void openClaude("waiting");
-  expect(await deliverToAgent(claude, "Hi", folder, null)).toEqual({
+  expect(await deliverToAgent(claude, "Hi", folder, nobodyChose)).toEqual({
     status: "failed",
     problem: "needs_approval",
   });
@@ -69,16 +71,16 @@ test("a Claude Code session that asks the person first says so", async () => {
 
 test("a closed Claude Code session goes on in the background", async () => {
   command("claude", "echo '[]'");
-  expect(await deliverToAgent(claude, "Hi", folder, null)).toEqual({ status: "delivered" });
+  expect(await deliverToAgent(claude, "Hi", folder, nobodyChose)).toEqual({ status: "delivered" });
   expect(calls()).toContain("claude --bg --resume session-1 Hi");
 });
 
 test("Codex is only said to have a message when its thread woke up", async () => {
   command("codex", "");
-  expect(await deliverToAgent(codex, "Hi", folder, null)).toEqual({ status: "delivered" });
+  expect(await deliverToAgent(codex, "Hi", folder, nobodyChose)).toEqual({ status: "delivered" });
   expect(calls()).toContain("codex app-server daemon start\ncodex queue --thread thread-1");
   command("codex", 'echo "could not resume thread" >&2');
-  expect(await deliverToAgent(codex, "Hi", folder, null)).toEqual({ status: "queued" });
+  expect(await deliverToAgent(codex, "Hi", folder, nobodyChose)).toEqual({ status: "queued" });
   command("codex", "exit 1");
-  expect(await deliverToAgent(codex, "Hi", folder, null)).toEqual({ status: "failed" });
+  expect(await deliverToAgent(codex, "Hi", folder, nobodyChose)).toEqual({ status: "failed" });
 });

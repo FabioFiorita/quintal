@@ -71,7 +71,7 @@ export default {
   "privacy.account.1":
     "Seu e-mail, seu nome, se você informar, e suas revisões: o que o agente explica e afirma, as imagens e os vídeos dele, seus comentários e decisões, e os trechos de código que eles citam. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
-    "De cada computador que você vincula, o nome. De cada projeto nele, o nome, a pasta e o email da conta do Claude que você escolher para ele.",
+    "De cada computador que você vincula, o nome. De cada projeto nele, o nome, a pasta e o email da conta do Claude ou do Codex que você escolher para ele.",
   "privacy.code.1":
     "Seu código fica nos seus computadores. Quando você o abre em uma revisão, ele vem do computador vinculado por uma conexão criptografada, e o servidor do Porcelain repassa sem salvar.",
   "privacy.code.2":
@@ -83,6 +83,16 @@ export default {
     "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
   "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
   soon: "Em breve",
+  "project.account": "Conta do Claude ou Codex",
+  "project.account.only":
+    "O Porcelain lê o código deste projeto só com esta conta. Se ela não puder responder, ele avisa e nunca tenta outra.",
+  "project.account.signedOut":
+    "{{email}} não está conectada naquele computador, então o Porcelain não consegue conferir este projeto. Entre nela por lá ou escolha outra conta.",
+  "project.account.silent":
+    "{{email}} não respondeu, e este projeto não usa outra conta. Veja se ela está conectada naquele computador e tente de novo.",
+  "project.account.usual": "A padrão do computador",
+  "project.account.usual.body":
+    "O Claude Code responde com a conta que já usa naquele computador. Se não conseguir, o Codex responde.",
   "steps.guest": "Liberar a mesa e avisar o cliente",
   "steps.guest.about": "A mesa volta a ficar livre, e um e-mail confirma.",
   "steps.late": "Recusar um cancelamento em cima da hora",
@@ -237,16 +247,6 @@ export default {
   "claim.reject": "Rejeitar",
   "claim.verdict": "Conferida:",
   "claim.verdict.title": "Conferida",
-  "claude.account": "Conta do Claude neste projeto",
-  "claude.account.only":
-    "Tudo o que o Porcelain roda neste projeto usa só esta conta. Se ela não puder responder, o Porcelain avisa e nunca tenta outra.",
-  "claude.account.signedOut":
-    "{{email}} não está conectada naquele computador, então o Porcelain não consegue conferir este projeto. Entre nela pelo Claude Code ali, ou escolha outra conta.",
-  "claude.account.silent":
-    "{{email}} não respondeu, e este projeto não usa outra conta. Veja se ela está conectada no Claude Code naquele computador e tente de novo.",
-  "claude.account.usual": "A padrão do computador",
-  "claude.account.usual.body":
-    "O Claude Code responde com a conta que já usa naquele computador. Se não conseguir, o Codex responde.",
   "claims.check.many": "Conferir {{number}} afirmações",
   "claims.check.one": "Conferir 1 afirmação",
   "claims.noChecker":

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { nameSchema, refSchema, timestampSchema } from "../shared.ts";
 
-export const claudeAccountSchema = z.object({
+export const agentAccountSchema = z.object({
   id: z
     .string()
     .regex(/^[0-9a-f]{64}$/)
@@ -9,9 +9,9 @@ export const claudeAccountSchema = z.object({
   email: z.string().min(1),
 });
 
-export const silentAccountSchema = claudeAccountSchema.shape.email
+export const silentAccountSchema = agentAccountSchema.shape.email
   .optional()
-  .describe("The project's chosen Claude account, when it didn't answer.");
+  .describe("The project's chosen account, when it didn't answer.");
 
 export const projectSchema = z.object({
   id: z.uuid(),
@@ -25,12 +25,16 @@ export const projectSchema = z.object({
     .describe(
       "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks.",
     ),
-  claudeAccount: claudeAccountSchema
+  claudeAccount: agentAccountSchema
     .nullable()
     .default(null)
     .describe(
-      "The only account that Porcelain's own checks, looks and messages to Claude Code may use here. Null while nobody chose.",
+      "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's.",
     ),
+  codexAccount: agentAccountSchema
+    .nullable()
+    .default(null)
+    .describe("The same for Codex. Null while nobody chose one of Codex's."),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
@@ -47,13 +51,18 @@ export const createProjectSchema = z.object({
 
 export const changeProjectSchema = z.object({
   asks: z.boolean().optional(),
-  claudeAccountId: claudeAccountSchema.shape.id
+  claudeAccountId: agentAccountSchema.shape.id
     .nullable()
     .optional()
-    .describe("One of the computer's accounts, or null for none in particular."),
+    .describe("One of the computer's Claude accounts, or null for none of them."),
+  codexAccountId: agentAccountSchema.shape.id
+    .nullable()
+    .optional()
+    .describe("One of the computer's Codex accounts, or null for none of them."),
 });
 
-export type ClaudeAccount = z.infer<typeof claudeAccountSchema>;
+export type AgentAccount = z.infer<typeof agentAccountSchema>;
 export type ChangeProject = z.infer<typeof changeProjectSchema>;
 export type Project = z.infer<typeof projectSchema>;
+export type ProjectAccounts = Pick<Project, "claudeAccount" | "codexAccount">;
 export type CreateProject = z.input<typeof createProjectSchema>;

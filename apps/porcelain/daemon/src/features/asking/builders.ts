@@ -1,8 +1,8 @@
 import { open, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { Builder, ClaudeAccount, UnreviewedChange } from "@porcelain/contracts";
+import type { Builder, ProjectAccounts, UnreviewedChange } from "@porcelain/contracts";
 import { z } from "zod";
-import { claudeFolder, findClaudeEnvironment } from "../../claude-accounts.ts";
+import { findEnvironment, folderIn } from "../../agent-accounts.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { outputOf } from "../../run.ts";
 
@@ -11,7 +11,7 @@ export type ChangeToFind = Pick<UnreviewedChange, "branch" | "prUrl">;
 export type FindBuilders = (
   folders: readonly string[],
   changes: readonly ChangeToFind[],
-  account: ClaudeAccount | null,
+  project: ProjectAccounts,
 ) => Promise<(change: ChangeToFind) => Builder[]>;
 
 const timeout = 30_000;
@@ -65,12 +65,13 @@ async function sessionsIn(claude: string, folder: string) {
 async function sessionsInClaude(
   folders: readonly string[],
   changes: readonly ChangeToFind[],
-  account: ClaudeAccount | null,
+  { claudeAccount, codexAccount }: ProjectAccounts,
 ) {
   const found = new Map<string, Builder[]>();
-  const env = await findClaudeEnvironment(account);
+  if (codexAccount && !claudeAccount) return found;
+  const env = await findEnvironment("claude", claudeAccount);
   if (!env) return found;
-  const claude = claudeFolder(env);
+  const claude = folderIn("claude", env);
   const sessions = (await Promise.all(folders.map((one) => sessionsIn(claude, one)))).flat();
   if (sessions.length === 0) return found;
   const files = sessions.map(({ file }) => file);
@@ -94,10 +95,10 @@ async function sessionsInClaude(
   return found;
 }
 
-export const findInstalledBuilders: FindBuilders = async (folders, changes, account) => {
+export const findInstalledBuilders: FindBuilders = async (folders, changes, project) => {
   const [threads, sessions] = await Promise.all([
     threadsInT3(folders[0]!),
-    sessionsInClaude(folders, changes, account),
+    sessionsInClaude(folders, changes, project),
   ]);
   return ({ branch, prUrl }) =>
     [

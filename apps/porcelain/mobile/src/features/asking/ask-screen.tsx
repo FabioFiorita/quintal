@@ -1,7 +1,7 @@
 import {
   changeWords,
   useAskForReview,
-  useClaudeAccount,
+  useProjectAccount,
   useUnreviewed,
   useWhenToAsk,
 } from "@porcelain/client";
@@ -55,7 +55,7 @@ function ProjectSettings({ projectId }: { projectId: string }) {
   return (
     <>
       <Setting setting={useWhenToAsk(t, projectId)} />
-      <Setting setting={useClaudeAccount(t, projectId)} />
+      <Setting setting={useProjectAccount(t, projectId)} />
     </>
   );
 }

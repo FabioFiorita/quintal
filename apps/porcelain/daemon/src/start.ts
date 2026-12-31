@@ -1,6 +1,6 @@
 import { hostname as machineName } from "node:os";
+import { findAccounts } from "./agent-accounts.ts";
 import { createDaemonApp } from "./app.ts";
-import { findClaudeAccounts } from "./claude-accounts.ts";
 import {
   listenOptions,
   machineIdIn,
@@ -33,8 +33,8 @@ export interface Replacements extends Partial<
     | "askChecker"
     | "askPullRequest"
     | "deliver"
+    | "findAccounts"
     | "findBuilders"
-    | "findClaudeAccounts"
     | "listPullRequests"
     | "machine"
   >
@@ -91,7 +91,7 @@ export async function startDaemon(
     askPullRequest: askGitHub,
     listPullRequests: listOnGitHub,
     findBuilders: findInstalledBuilders,
-    findClaudeAccounts,
+    findAccounts,
     deliver: deliverToAgent,
     command: writeLauncher(dataDir),
     token,
