@@ -53,7 +53,7 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
   },
   "apps/tastik/server": {
     accounts: ["lists"],
-    assistants: ["attachments", "lists", "live"],
+    assistants: ["attachments", "lists"],
     attachments: ["lists"],
     imports: ["lists"],
     live: ["lists"],

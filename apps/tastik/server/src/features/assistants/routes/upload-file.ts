@@ -8,7 +8,7 @@ import {
   assistantErrors,
   assistantRoutes,
   assistantsContext,
-  requireAssistantChange,
+  changeByAssistant,
 } from "./shared.ts";
 
 const route = createRoute({
@@ -39,14 +39,14 @@ export const uploadFileRoute = assistantRoutes().openapi(route, async (context) 
     type: attachmentTypeSchema.parse(context.req.header("content-type")),
     size: declaredSize(context.req.header("content-length")),
   });
-  await requireAssistantChange(context.env, link.accountId, link.listId);
-  const attachment = await addAttachment(
-    accountAttachmentsContext(context.env, link.accountId),
-    link.listId,
-    link.itemId,
-    { id: crypto.randomUUID(), name: link.name, type: link.type, size: link.size },
-    context.req.raw.body ?? new ArrayBuffer(0),
+  const attachment = await changeByAssistant(context.env, link.accountId, link.listId, () =>
+    addAttachment(
+      accountAttachmentsContext(context.env, link.accountId),
+      link.listId,
+      link.itemId,
+      { id: crypto.randomUUID(), name: link.name, type: link.type, size: link.size },
+      context.req.raw.body ?? new ArrayBuffer(0),
+    ),
   );
-  context.env.rooms.changed(link.listId);
   return context.json(withoutAttribution(attachment), 201);
 });

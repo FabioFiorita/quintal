@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { accountAttachmentsContext, accountListsContext } from "../../../http/contexts.ts";
 import { assistantWithToken, mcpPath, protectedResourceMetadataPath } from "../domain.ts";
 import { answerMcp } from "../mcp.ts";
-import { assistantsContext, requireAssistantChange, type AssistantsEnv } from "./shared.ts";
+import { assistantsContext, changeByAssistant, type AssistantsEnv } from "./shared.ts";
 
 function challenge(origin: string, error?: { code: string; description: string }) {
   const parts = [
@@ -50,9 +50,8 @@ export const mcpRoute = new Hono<AssistantsEnv>()
           lists: accountListsContext(env, assistant.accountId),
           attachments: accountAttachmentsContext(env, assistant.accountId),
           assistants: assistantsContext(env),
-          rooms: env.rooms,
         }),
-        beforeChange: (listId) => requireAssistantChange(env, assistant.accountId, listId),
+        change: (listId, make) => changeByAssistant(env, assistant.accountId, listId, make),
       },
       message,
     );
