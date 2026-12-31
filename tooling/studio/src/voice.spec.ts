@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { cutLines, pronounced } from "./voice.ts";
+import { cutLines } from "./voice.ts";
 
 function spokenAt(places: readonly { said: string; start: number; end: number }[]) {
   return places.flatMap(({ said, start, end }) => {
@@ -15,8 +15,8 @@ function spokenAt(places: readonly { said: string; start: number; end: number }[
 
 const lines = ["Conhece o Capshug?", "Tastik é uma lista."];
 const words = spokenAt([
-  { said: pronounced("Conhece o Capshug?"), start: 0, end: 1.5 },
-  { said: pronounced("Tastik é uma lista."), start: 1.9, end: 3 },
+  { said: "Conhece o Caps Râg?", start: 0, end: 1.5 },
+  { said: "Tástik é uma lista.", start: 1.9, end: 3 },
 ]);
 
 it("cuts between sentences in the pause that was heard, even when the reported time is late", () => {
