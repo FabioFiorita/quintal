@@ -105,10 +105,11 @@ jobs:
           done
           gh release edit "$TAG" --title "$title" --notes "$notes"
 
-  # The tag says what Preview is made from, for the next run's plan.
+  # The tag says what Preview is made from, for the next run's plan. It stays when GitHub had no Mac free,
+  # which cancels the build without failing it, so the next night tries again.
   tag:
-    needs: [server, mac-release]
-    if: ${{ !cancelled() && !failure() }}
+    needs: [server, mac, mac-release]
+    if: ${{ !cancelled() && !failure() && needs.mac.result != 'cancelled' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
