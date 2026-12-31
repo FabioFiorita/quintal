@@ -41,6 +41,15 @@ export const copiesWithAReason: readonly AllowedPair[] = [
   },
   {
     files: [
+      "apps/capshug/site/src/features/home/landing.ts",
+      "apps/tastik/site/src/features/home/landing.ts",
+    ],
+    lines: 44,
+    reason:
+      "Passes each product's prices, wording and store links to @quintal/landing's home page.",
+  },
+  {
+    files: [
       "apps/capshug/site/src/features/for-assistants/structured-data.ts",
       "apps/tastik/site/src/features/for-assistants/structured-data.ts",
     ],

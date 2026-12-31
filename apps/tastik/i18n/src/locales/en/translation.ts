@@ -137,7 +137,6 @@ export default {
   "price.feature.files": "Photos and files on any item",
   "price.cancel": "Cancel any time",
   "landing.start": "Get started",
-  "soon.android": "Android app coming soon",
   "soon.app": "iPhone and iPad app coming soon",
   "soon.devices":
     "Yes, in the browser on your computer or phone. The iPhone and iPad app is coming soon. One subscription covers all your devices.",
@@ -163,7 +162,7 @@ export default {
   "smart.eggs": "Eggs",
   "faq.devices": "Does it work on iPhone and on my computer?",
   "faq.devices.answer":
-    "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. The Android app is coming soon. One subscription covers all your devices.",
+    "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. One subscription covers all your devices.",
   "faq.offline": "What can I do offline?",
   "faq.offline.answer":
     "Open lists saved on this device. You can tick items, change counts and add items. Tastik syncs those changes when you reconnect.",
