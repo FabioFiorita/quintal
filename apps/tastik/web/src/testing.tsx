@@ -1,4 +1,4 @@
-import type { BrowserSignIn } from "@quintal/auth/web";
+import type { BrowserSignIn } from "@quintal/auth/contracts";
 import type { AppVersionGate } from "@quintal/api/client";
 import { aiChoices, type AiChoice, type AiChoiceOnDevice } from "@quintal/ai/client";
 import { memoryStorage } from "@quintal/api/client/local";
@@ -11,14 +11,12 @@ import {
   type TastikPerson,
   type TastikSandbox,
 } from "@tastik/client/sandbox";
-import type { DesktopAppUpdates } from "@tastik/contracts/desktop";
 import type { Locale } from "@tastik/i18n";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach } from "vitest";
 import { page } from "vitest/browser";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
-import { appUpdateStore } from "./features/app-update/store.ts";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalErrorReporting } from "@quintal/integrations/error-reporting/local";
 import { pageErrorSchema } from "@quintal/integrations/web/error-context";
@@ -79,7 +77,6 @@ export function useTestApp(width: number) {
       starterListLeft,
       signInInBrowser,
       versionGate,
-      appUpdates,
       aiChoice = { enabled: true, consented: true },
       world,
       now,
@@ -96,7 +93,6 @@ export function useTestApp(width: number) {
       starterListLeft?: CreateStarterList;
       signInInBrowser?: BrowserSignIn;
       versionGate?: AppVersionGate;
-      appUpdates?: DesktopAppUpdates;
       aiChoice?: AiChoice;
     } = {},
   ) {
@@ -137,7 +133,7 @@ export function useTestApp(width: number) {
       purchases:
         checkout === undefined
           ? state.purchases.purchases
-          : checkoutInBrowser({ checkout, open: (url) => state.opened.push(url) }),
+          : checkoutInBrowser({ checkout, open: (url) => void state.opened.push(url) }),
     };
     const queryClient = createTastikQueryClient(state.client);
     const { queries } = queryClient.getDefaultOptions();
@@ -154,7 +150,6 @@ export function useTestApp(width: number) {
         ...state.firstRun,
         leave: (address) => state.left.push(address),
         signInInBrowser,
-        appUpdates: appUpdates && appUpdateStore(appUpdates),
       },
       createMemoryHistory({
         initialEntries: [typeof path === "string" ? path : await path(state.client)],
@@ -168,7 +163,7 @@ export function useTestApp(width: number) {
         queryClient={queryClient}
         router={state.router}
         updateRequired={
-          versionGate && { gate: versionGate, openInBrowser: (url) => state.opened.push(url) }
+          versionGate && { gate: versionGate, openInBrowser: (url) => void state.opened.push(url) }
         }
       />,
     );

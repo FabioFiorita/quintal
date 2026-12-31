@@ -4,17 +4,11 @@ import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
 import { useState } from "react";
 import type { AccountMutation } from "../client/account-mutation.ts";
+import type { BrowserSignIn } from "../contracts/desktop-sign-in.ts";
 import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
 import { useOnPageRestored } from "../ui/hooks/use-on-page-restored.ts";
 import { FormProblem } from "@quintal/ui/web";
 import { useWebAccountLanguage } from "./account-language.ts";
-
-export type BrowserSignInOutcome = "signed_in" | "failed" | "cancelled";
-
-export interface BrowserSignIn {
-  start: (provider: SocialProvider) => Promise<BrowserSignInOutcome>;
-  cancel: () => void;
-}
 
 export type SocialSignIn = {
   providers: readonly SocialProvider[];

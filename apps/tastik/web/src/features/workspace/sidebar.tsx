@@ -1,13 +1,13 @@
+import { AppUpdateButton } from "@quintal/desktop/web";
 import { listsInView, sortedLists, useLists, usePreferences } from "@tastik/client";
 import { newAccountPreferences } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useParams, useRouteContext } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { SortLists } from "../lists/sort-lists.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
 import { BotIcon, PlusIcon, SearchIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListMark } from "../../ui/list-badge.tsx";
-import { AppUpdateButton } from "../app-update/button.tsx";
 import { AccountRow } from "../account/account.tsx";
 import { useShortcutHint } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
@@ -28,6 +28,7 @@ import { useWorkspace, type AccountSection } from "./dialogs.ts";
 
 export function WorkspaceSidebar() {
   const { t } = useLanguage();
+  const { appUpdates } = useRouteContext({ from: "__root__" });
   const { isMobile, setOpenMobile } = useSidebar();
   const { openSearch, openNewList } = useWorkspace();
   const hint = useShortcutHint("mod+k");
@@ -91,7 +92,7 @@ export function WorkspaceSidebar() {
       </SidebarContent>
       <SidebarFooter className="flex-row items-center gap-1 p-2">
         <SidebarAccount />
-        <AppUpdateButton />
+        {appUpdates ? <AppUpdateButton updates={appUpdates} /> : null}
       </SidebarFooter>
     </Sidebar>
   );

@@ -70,7 +70,7 @@ pnpm --filter @tastik/desktop package --releases http://127.0.0.1:<port>/release
 ```
 
 1. Package a newer version from the same `dist/app` with
-   `electron-builder --linux AppImage --publish never --config electron-builder.json --config.extraMetadata.version=<newer>`.
+   `electron-builder --linux AppImage --publish never --config dist/electron-builder.json --config.extraMetadata.version=<newer>`.
    Serve its AppImage and `latest-linux.yml` under a `tastik-v<newer>` release. Put a newer release of another
    product, such as `capshug-v9.9.9`, first in the list; the app must ignore it.
 2. `start --packaged` the older AppImage and let the download finish before opening `/account`. Quit, reopen

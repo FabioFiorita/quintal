@@ -1,7 +1,7 @@
 # Porcelain's desktop app
 
 Run it with `app=porcelain`. `start` runs Porcelain's real server beside the window, with a linked computer and made-up
-projects. The window opens the server's address like a browser, and only that page can ask the app for something.
+projects. The pages are inside the app, and reach the server with a session of their own.
 
 ```sh
 v start
@@ -40,7 +40,7 @@ changes with every build, so the Keychain asks again after an update. Before rep
 item with `security delete-generic-password -s 'Porcelain 2 Safe Storage'`, but only when nobody uses the app
 there.
 
-- The Keychain keeps the key to the sign-in cookies, and asks once.
+- The Keychain keeps the key to the session, and asks once.
 - **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
 - `porcelain-v2://topics/<id>` opens the topic, with the app open or closed.

@@ -151,6 +151,8 @@ function repository(root: string) {
   return { root, write, commit, worktree, squash, switchAway, pushAhead };
 }
 
+const forTheMacApp = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+
 const setCookie = (cookie: string): [string, string] => ["set-cookie", cookie];
 
 const openedWith = (order: string, address: string, cookies: readonly string[]) =>
@@ -210,6 +212,7 @@ export async function startWorld({
   async function startPage(request: Request) {
     const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
+    if (request.method === "OPTIONS") return new Response(null, { headers: forTheMacApp });
     await ready.promise;
     away.turn("on");
     if (name === "world") {
@@ -234,6 +237,12 @@ export async function startWorld({
       asks: () => `/projects/${harborId}/ask`,
       samples: (search) => `${samplesPath}${search}`,
     });
+    if (request.headers.get("accept") === "application/json") {
+      return Response.json(
+        { ...person, order, address: address ?? null },
+        { headers: forTheMacApp },
+      );
+    }
     if (address) return openedWith(order, address, cookies);
     const forget = cookies.map((one) => `${one.split(";")[0]}; Path=/; Max-Age=0`);
     return openedWith(order, `/topics/${topicIds.get("seat")}/review`, forget);

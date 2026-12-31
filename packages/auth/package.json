@@ -15,6 +15,7 @@
     "./sandbox/open": "./src/sandbox/open.ts",
     "./server": "./src/server/index.ts",
     "./testing": "./src/testing/index.ts",
+    "./testing/server": "./src/server/testing.ts",
     "./web": "./src/web/index.ts",
     "./native-sign-in": "./src/native-sign-in/native-sign-in.ts",
     "./native-sign-in/local": "./src/native-sign-in/local.ts",

@@ -34,11 +34,13 @@ async function loginPath() {
 }
 
 export function daemonPrograms({
+  server,
   appFolder,
   version,
   chosenFolder,
   port,
 }: {
+  server: string;
   appFolder: string;
   version: string;
   chosenFolder: string | undefined;
@@ -52,6 +54,7 @@ export function daemonPrograms({
   const environment = async () => ({
     ELECTRON_RUN_AS_NODE: "1",
     PATH: await path(),
+    PORCELAIN_ACCOUNT_URL: server,
     PORCELAIN_APP_VERSION: version,
     PORCELAIN_DATA_DIR: dataDir,
     PORCELAIN_PORT: port,

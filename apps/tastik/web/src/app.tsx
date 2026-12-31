@@ -6,9 +6,11 @@ import {
   type FirstRunOnDevice,
   type TastikClient,
 } from "@tastik/client";
-import type { BrowserSignIn } from "@quintal/auth/web";
+import type { BrowserSignIn } from "@quintal/auth/contracts";
+import type { AppUpdateStore, DesktopShell } from "@quintal/desktop/web";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import type { Locale } from "@tastik/i18n";
+import { onSite } from "@tastik/i18n/site";
 import { followRouter, routerDefaults } from "@quintal/web";
 import { isSignedOutScreen } from "@quintal/web/screens";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
@@ -24,14 +26,10 @@ import {
 } from "@quintal/ui/shadcn/alert-dialog";
 import { Button } from "@quintal/ui/web";
 import { forgetLastListOnceGone } from "./features/lists/last-list.ts";
-import type { AppUpdateStore } from "./features/app-update/store.ts";
 import { IntegrationsProvider } from "./integrations/provider.ts";
 import type { Integrations } from "./integrations/startup.ts";
 import { LanguageProvider, useLanguage } from "./language.tsx";
-import {
-  UpdateRequiredScreen,
-  type UpdateRequiredServices,
-} from "./features/update-required/screen.tsx";
+import { UpdateRequiredScreen } from "./features/account/account.tsx";
 import { saveFailure } from "./features/saving.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
@@ -74,7 +72,7 @@ export function TastikWeb({
   locale: Locale;
   queryClient: QueryClient;
   router: TastikRouter;
-  updateRequired?: UpdateRequiredServices;
+  updateRequired?: DesktopShell["updateRequired"];
 }) {
   return (
     <LanguageProvider locale={locale}>
@@ -85,7 +83,12 @@ export function TastikWeb({
             <MotionRoot>
               <RouterProvider router={router.router} />
               <RemovalFailure store={router.removalFailure} />
-              {updateRequired ? <UpdateRequiredScreen {...updateRequired} /> : null}
+              {updateRequired ? (
+                <UpdateRequiredScreen
+                  {...updateRequired}
+                  downloadUrl={onSite(locale, "download")}
+                />
+              ) : null}
             </MotionRoot>
           </QueryClientProvider>
         </TastikClientProvider>

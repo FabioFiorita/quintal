@@ -1,4 +1,4 @@
-import { releaseTag, type Release } from "@tastik/contracts/releases";
+import { productReleases, type Release } from "@quintal/desktop/releases";
 
 const download = "https://github.com/FabioFiorita/quintal/releases/download";
 
@@ -12,7 +12,7 @@ export function tastikRelease(
     files = ["dmg", "zip", "yml"],
   }: { draft?: boolean; prerelease?: boolean; files?: readonly ReleaseFile[] } = {},
 ): Release {
-  const tag = releaseTag(version);
+  const tag = productReleases("tastik").tag(version);
   const names = {
     dmg: `Tastik-${version}-arm64.dmg`,
     zip: `Tastik-${version}-arm64-mac.zip`,

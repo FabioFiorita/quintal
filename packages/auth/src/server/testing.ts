@@ -1,15 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { emptyTestDatabase, testRateLimits } from "@quintal/api/testing";
-import type { Locale } from "@quintal/i18n/locales";
 import { accountWording } from "../locales/index.ts";
 import { testAccountEmails } from "../testing/account-emails.ts";
 import { testAppleKey } from "../testing/apple-key.ts";
 import { createAuth, type OnDevicesSignedOut, type SocialSignInOptions } from "./auth.ts";
 import type { AccountEmail } from "./email.ts";
-import { desktopSignInPage, type DesktopSignInWording } from "./desktop-sign-in.ts";
-import { emailConfirmedPage, type EmailConfirmedWording } from "./email-confirmed.ts";
-import type { ResetPasswordWording } from "./reset-password.ts";
+import { desktopSignInPage } from "./desktop-sign-in.ts";
+import { emailConfirmedPage } from "./email-confirmed.ts";
 import type { AuthDependencies } from "./routes/auth.ts";
 import { authTestApp } from "./routes/testing.ts";
 import { accountStore } from "./store.ts";
@@ -37,31 +35,7 @@ export const testSocialProviders = {
   },
 } satisfies SocialSignInOptions;
 
-const shared = accountWording("Example");
-
-export const exampleWording: Record<
-  Locale,
-  Record<EmailConfirmedWording | ResetPasswordWording | DesktopSignInWording, string>
-> = {
-  en: {
-    ...shared.en,
-    "desktopSignIn.signedIn.title": "You're signed in",
-    "desktopSignIn.signedIn.lead": "Go back to Example. You can close this tab.",
-    "desktopSignIn.failed.title": "Sign-in didn't finish",
-    "desktopSignIn.failed.lead": "Go back to Example and try again.",
-    "desktopSignIn.expired.title": "This sign-in has expired",
-    "desktopSignIn.expired.lead": "Go back to Example and try again.",
-  },
-  "pt-BR": {
-    ...shared["pt-BR"],
-    "desktopSignIn.signedIn.title": "Você entrou",
-    "desktopSignIn.signedIn.lead": "Volte para o Example. Você pode fechar esta aba.",
-    "desktopSignIn.failed.title": "Não deu para entrar",
-    "desktopSignIn.failed.lead": "Volte para o Example e tente de novo.",
-    "desktopSignIn.expired.title": "Este acesso expirou",
-    "desktopSignIn.expired.lead": "Volte para o Example e tente de novo.",
-  },
-};
+export const exampleWording = accountWording("Example");
 
 let tables: string[] | undefined;
 

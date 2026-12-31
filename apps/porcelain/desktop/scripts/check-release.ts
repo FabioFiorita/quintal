@@ -1,6 +1,4 @@
-import { checkRelease } from "../../../../tooling/release/mac-check.ts";
+import { checkMacRelease } from "../../../../tooling/release/desktop-package.ts";
+import { porcelainDesktop } from "../project.ts";
 
-await checkRelease(
-  { name: "Porcelain 2", image: "Porcelain-2", scheme: "porcelain-v2" },
-  process.argv[2],
-);
+await checkMacRelease(porcelainDesktop);

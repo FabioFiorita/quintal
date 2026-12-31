@@ -1,6 +1,5 @@
 export const protocolVersion = 1;
 
-export const desktopOrigin = "porcelain-v2://app";
 export const accountServer = "https://dev.porcelain.fabiofiorita.com";
 
 export const topicStatuses = ["open", "approved", "changes_requested", "closed"] as const;

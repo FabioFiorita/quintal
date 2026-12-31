@@ -1,9 +1,4 @@
-import {
-  buildDesktop,
-  buildPages,
-  desktopDirectory,
-  packagedAppImage,
-} from "../../../apps/porcelain/desktop/scripts/build.ts";
+import { porcelainDesktop } from "../../../apps/porcelain/desktop/project.ts";
 import {
   ensureElectron,
   handOverLink,
@@ -12,15 +7,9 @@ import {
 import type { DesktopApp } from "../../../tooling/verify/desktop.ts";
 
 export const porcelain: DesktopApp = {
-  directory: desktopDirectory,
-  scheme: "porcelain-v2",
-  packaged: packagedAppImage,
-  packageCommand: "pnpm --filter @porcelain/desktop package",
+  project: porcelainDesktop,
   features: new URL("../../../apps/porcelain/web/features.ts", import.meta.url),
   ensureElectron,
-  async build(directory) {
-    await Promise.all([buildDesktop(directory), buildPages()]);
-  },
   server: new URL("../../../apps/porcelain/web/testing/serve.ts", import.meta.url),
   sandboxMode,
   handOverLink,
@@ -29,7 +18,7 @@ export const porcelain: DesktopApp = {
     return {
       inspect: command("inspect", 0, () => [
         "eval",
-        `Promise.resolve(window.porcelainDesktop?.localDaemon()).then((localDaemon) => ({
+        `Promise.resolve(window.porcelainComputer?.localDaemon()).then((localDaemon) => ({
           url: location.href,
           language: document.documentElement.lang,
           heading: document.querySelector("h1")?.textContent ?? null,

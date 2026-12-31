@@ -108,6 +108,7 @@ test("notices a daemon that stopped or came back by itself", async () => {
 test("refuses the first Porcelain's folder", () => {
   const programs = () =>
     daemonPrograms({
+      server: "http://127.0.0.1:1",
       appFolder: "/app",
       version: "1",
       chosenFolder: join(homedir(), ".porcelain"),

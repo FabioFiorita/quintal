@@ -1,0 +1,64 @@
+{
+  "name": "@quintal/desktop",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    "./main": "./src/main/index.ts",
+    "./preload": "./src/preload/index.ts",
+    "./releases": "./src/contracts/releases.ts",
+    "./settings": "./src/contracts/settings.ts",
+    "./web": "./src/web/index.ts",
+    "./wording": "./src/locales/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc && tsc -p tsconfig.web.json",
+    "test": "vitest run && vitest run -c vitest.web.config.ts"
+  },
+  "dependencies": {
+    "@quintal/api": "workspace:*",
+    "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "electron-updater": "catalog:",
+    "semver": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@types/semver": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "electron": "catalog:",
+    "lucide-react": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "electron": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "electron": {
+      "optional": true
+    },
+    "lucide-react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  }
+}

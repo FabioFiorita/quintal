@@ -1,6 +1,6 @@
 import {
   localDaemonModes,
-  type DesktopBridge,
+  type ThisComputerBridge,
   type LinkStart,
   type LocalDaemon,
   type LocalDaemonMode,
@@ -37,10 +37,10 @@ const tones: Record<State, Tone> = {
   stopped: "quiet",
 };
 
-export function ThisComputer({ desktop }: { desktop: DesktopBridge }) {
+export function ThisComputer({ computer }: { computer: ThisComputerBridge }) {
   const { t } = useLanguage();
-  const { data: daemon } = useLocalDaemon(desktop);
-  const change = useRunLocalDaemon(desktop);
+  const { data: daemon } = useLocalDaemon(computer);
+  const change = useRunLocalDaemon(computer);
   const asked = change.isPending ? change.variables : undefined;
   if (!daemon) return null;
   const state = stateOf(daemon, asked);
@@ -90,15 +90,15 @@ export function ThisComputer({ desktop }: { desktop: DesktopBridge }) {
           </>
         }
       />
-      {state === "running" && !daemon.linkedTo ? <LinkThis desktop={desktop} /> : null}
+      {state === "running" && !daemon.linkedTo ? <LinkThis computer={computer} /> : null}
     </SettingsSection>
   );
 }
 
-function LinkThis({ desktop }: { desktop: DesktopBridge }) {
+function LinkThis({ computer }: { computer: ThisComputerBridge }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const link = useLinkThisComputer(desktop);
+  const link = useLinkThisComputer(computer);
   const problem = link.data && "problem" in link.data ? link.data.problem : undefined;
   const approve = (started: LinkStart) => {
     if ("code" in started) void navigate({ to: "/link/$code", params: { code: started.code } });

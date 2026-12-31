@@ -1,0 +1,75 @@
+import { useAppLanguage } from "@quintal/i18n/language";
+import { Button, SettingsGroup, SettingsRow } from "@quintal/ui/web";
+import type { ScreenWords } from "@quintal/ui/wording";
+import { DownloadIcon, LoaderCircleIcon } from "lucide-react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import type { DesktopWords } from "../locales/index.ts";
+import type { AppUpdateStore } from "./store.ts";
+
+export function AppUpdateSettings({ updates }: { updates: AppUpdateStore }) {
+  return (
+    <SettingsGroup>
+      <AppUpdateRow updates={updates} />
+    </SettingsGroup>
+  );
+}
+
+const failures = {
+  check: "appUpdate.checkFailed",
+  download: "appUpdate.downloadFailed",
+  install: "appUpdate.installFailed",
+} as const;
+
+function AppUpdateRow({ updates }: { updates: AppUpdateStore }) {
+  const { t } = useAppLanguage<DesktopWords & ScreenWords>();
+  const state = useSyncExternalStore(updates.subscribe, updates.state);
+  let description: string;
+  let action: ReactNode;
+  switch (state.status) {
+    case "unavailable":
+      description = t("appUpdate.unavailable");
+      break;
+    case "idle":
+    case "checking":
+      description = t("appUpdate.checking");
+      break;
+    case "current":
+      description = t("appUpdate.current");
+      break;
+    case "ready":
+      description = t("appUpdate.ready", { version: state.version });
+      action = (
+        <Button type="button" onClick={() => void updates.install()}>
+          {t("appUpdate.restart")}
+        </Button>
+      );
+      break;
+    case "downloading":
+      description = t("appUpdate.downloading", { version: state.version });
+      break;
+    case "restarting":
+      description = t("appUpdate.restarting");
+      break;
+    case "failed":
+      description = t(failures[state.step]);
+      action = (
+        <Button variant="outline" type="button" onClick={() => void updates.check()}>
+          {t("app.retry")}
+        </Button>
+      );
+      break;
+  }
+  const busy = ["idle", "checking", "downloading", "restarting"].includes(state.status);
+  return (
+    <SettingsRow
+      icon={busy ? <LoaderCircleIcon className="animate-spin" /> : <DownloadIcon />}
+      title={t("appUpdate.title", { version: updates.running })}
+      description={
+        <span role="status" aria-live="polite">
+          {description}
+        </span>
+      }
+      action={action}
+    />
+  );
+}

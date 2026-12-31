@@ -1233,9 +1233,9 @@ importers:
       '@porcelain/web':
         specifier: workspace:*
         version: link:../web
-      '@quintal/i18n':
+      '@quintal/desktop':
         specifier: workspace:*
-        version: link:../../../packages/i18n
+        version: link:../../../packages/desktop
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -1251,9 +1251,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -1266,6 +1263,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../../../packages/desktop
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -1536,6 +1536,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../../../packages/desktop
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -1700,16 +1703,10 @@ importers:
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
-      semver:
-        specifier: 'catalog:'
-        version: 7.8.6
       zod:
         specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
-      '@types/semver':
-        specifier: 'catalog:'
-        version: 7.8.0
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -1719,45 +1716,33 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
-      '@quintal/auth':
+      '@quintal/desktop':
         specifier: workspace:*
-        version: link:../../../packages/auth
+        version: link:../../../packages/desktop
       '@tastik/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@tastik/server':
+      '@tastik/i18n':
         specifier: workspace:*
-        version: link:../server
+        version: link:../i18n
       '@tastik/web':
         specifier: workspace:*
         version: link:../web
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
-      '@types/semver':
-        specifier: 'catalog:'
-        version: 7.8.0
       electron:
         specifier: 'catalog:'
         version: 45.8.2(supports-color@10.2.2)
       electron-builder:
         specifier: 'catalog:'
         version: 26.18.0(dmg-builder@26.18.0)(electron-builder-squirrel-windows@26.18.0)(supports-color@10.2.2)
-      electron-updater:
-        specifier: 'catalog:'
-        version: 6.8.12(supports-color@10.2.2)
       playwright:
         specifier: 'catalog:'
         version: 1.66.1
-      semver:
-        specifier: 'catalog:'
-        version: 7.8.6
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      vite:
-        specifier: 'catalog:'
-        version: 8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -1773,6 +1758,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../../../packages/desktop
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -2100,6 +2088,9 @@ importers:
       '@octokit/request':
         specifier: 'catalog:'
         version: 10.0.19
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../../../packages/desktop
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
@@ -2182,6 +2173,9 @@ importers:
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../../../packages/desktop
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
@@ -2547,6 +2541,76 @@ importers:
       react-native:
         specifier: 'catalog:'
         version: 0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/desktop:
+    dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@quintal/ui':
+        specifier: workspace:*
+        version: link:../ui
+      electron-updater:
+        specifier: 'catalog:'
+        version: 6.8.12(supports-color@10.2.2)
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@rolldown/plugin-babel':
+        specifier: 'catalog:'
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@types/semver':
+        specifier: 'catalog:'
+        version: 7.8.0
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.2(patch_hash=ccaff0a050927457d3f41e57af469bb8adc2201c01bac4aebbe1a84f5d00bc78)(@vitest/ui@5.1.2)(playwright@1.66.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      babel-plugin-react-compiler:
+        specifier: 'catalog:'
+        version: 1.0.0
+      electron:
+        specifier: 'catalog:'
+        version: 45.8.2(supports-color@10.2.2)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
+      playwright:
+        specifier: 'catalog:'
+        version: 1.66.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -3300,6 +3364,9 @@ importers:
       '@quintal/api':
         specifier: workspace:*
         version: link:../packages/api
+      '@quintal/desktop':
+        specifier: workspace:*
+        version: link:../packages/desktop
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.4
@@ -3324,6 +3391,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))

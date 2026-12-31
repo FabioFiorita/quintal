@@ -1,10 +1,9 @@
-import type { DesktopBridge, TitleBar } from "@porcelain/contracts";
+import type { ThisComputerBridge } from "@porcelain/contracts";
 
 declare global {
   interface Window {
-    porcelainDesktop?: DesktopBridge;
-    porcelainTitleBar?: TitleBar;
+    porcelainComputer?: ThisComputerBridge;
   }
 }
 
-export const desktop = window.porcelainDesktop;
+export const thisComputer = window.porcelainComputer;

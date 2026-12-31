@@ -253,10 +253,10 @@ const rejected = {
     'module.exports = require("react").useEffect;',
     "named React imports",
   ],
-  "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "preload"],
-  "desktop/src/updates.mjs": [
+  "web/src/features/electron.ts": ['import { ipcRenderer } from "electron";', "@quintal/desktop"],
+  "desktop/src/updates.ts": [
     'import electronUpdater from "electron-updater";',
-    "Only a desktop app's src/main.mjs imports electron-updater",
+    "Only packages/desktop/src/main/desktop-app.ts imports electron-updater",
   ],
   "desktop/src/renderer.ts": ['export { App } from "@example/web/app";', "renderer"],
   "desktop/src/renderer-relative.ts": [

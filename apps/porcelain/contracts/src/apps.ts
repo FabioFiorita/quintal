@@ -1,3 +1,7 @@
-export const phoneSchemes = ["porcelain", "porcelain-v2"] as const;
+export const appScheme = "porcelain-v2";
+export const desktopOrigin = `${appScheme}://app`;
+export const desktopSignInReturn = `${appScheme}://sign-in`;
+
+export const phoneSchemes = ["porcelain", appScheme] as const;
 
 export const phoneOrigins = phoneSchemes.map((scheme) => `${scheme}://`);

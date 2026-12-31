@@ -4,7 +4,7 @@ import { createWebSpeech, type BrowserSpeechScope } from "@quintal/integrations/
 const desktopWithoutSpeechService: BrowserSpeechScope = {};
 
 export function browserSpeech(
-  page: BrowserSpeechScope & { readonly tastikDesktop?: unknown },
+  page: BrowserSpeechScope & { readonly desktopApp?: unknown },
 ): SpeechRecognition {
-  return createWebSpeech(page.tastikDesktop === undefined ? page : desktopWithoutSpeechService);
+  return createWebSpeech(page.desktopApp === undefined ? page : desktopWithoutSpeechService);
 }

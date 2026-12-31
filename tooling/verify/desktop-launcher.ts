@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { _electron } from "playwright";
 import type { TestProject } from "vitest/node";
+import { buildDesktop, type DesktopProject, type LocalServer } from "../release/desktop-build.ts";
 
 const exec = promisify(execFile);
 const stateRoot = resolve(import.meta.dirname, "../../.verify");
@@ -37,7 +38,8 @@ async function newProfile() {
   return mkdtemp(join(stateRoot, "desktop-profile-"));
 }
 
-export function desktopLauncher(directory: string, own: Record<string, string> = {}) {
+export function desktopLauncher(desktop: DesktopProject, own: Record<string, string> = {}) {
+  const { directory } = desktop;
   const electron = electronIn(directory);
   const dropped = new Set(["ELECTRON_RUN_AS_NODE", "ELECTRON_DISABLE_SANDBOX"]);
   const kept = Object.entries(process.env).filter(([name]) => !dropped.has(name));
@@ -119,18 +121,17 @@ export function desktopLauncher(directory: string, own: Record<string, string> =
     }
   }
 
-  const testSetup =
-    (build: (directory: string) => Promise<void>) => async (project: TestProject) => {
-      await ensureElectron();
-      const folder = await newProfile();
-      const app = join(folder, "app");
-      await build(app);
-      const { mode, reason } = await sandboxMode(app);
-      console.info(`Desktop tests: ${mode}${reason ? `\n${reason}` : ""}`);
-      project.provide("desktopApp", app);
-      project.provide("electronSandboxMode", mode);
-      return () => rm(folder, { recursive: true, force: true });
-    };
+  const testSetup = (server: LocalServer) => async (project: TestProject) => {
+    await ensureElectron();
+    const folder = await newProfile();
+    const app = join(folder, "app");
+    await buildDesktop(desktop, app, server);
+    const { mode, reason } = await sandboxMode(app);
+    console.info(`Desktop tests: ${mode}${reason ? `\n${reason}` : ""}`);
+    project.provide("desktopApp", app);
+    project.provide("electronSandboxMode", mode);
+    return () => rm(folder, { recursive: true, force: true });
+  };
 
   return { ensureElectron, newProfile, launchDesktop, handOverLink, sandboxMode, testSetup };
 }

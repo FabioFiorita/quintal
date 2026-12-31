@@ -3,7 +3,6 @@ export {
   changeScopes,
   decisionChoices,
   protocolVersion,
-  desktopOrigin,
   explainerKinds,
   explainerWriters,
   localDaemonModes,
@@ -19,7 +18,13 @@ export {
   surprisesShown,
   type ReviewPartName,
 } from "./values.pure.ts";
-export { phoneOrigins, phoneSchemes } from "./apps.ts";
+export {
+  appScheme,
+  desktopOrigin,
+  desktopSignInReturn,
+  phoneOrigins,
+  phoneSchemes,
+} from "./apps.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   changeProjectSchema,
@@ -214,10 +219,4 @@ export {
   type ReviewPart,
   type ReviewSettings,
 } from "./cloud/reviews.ts";
-export type {
-  DesktopBridge,
-  LinkStart,
-  LocalDaemon,
-  LocalDaemonProblem,
-  TitleBar,
-} from "./desktop.ts";
+export type { LinkStart, LocalDaemon, LocalDaemonProblem, ThisComputerBridge } from "./desktop.ts";
