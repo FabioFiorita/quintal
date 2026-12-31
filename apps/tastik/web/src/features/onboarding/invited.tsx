@@ -3,7 +3,7 @@ import type { AccountMode } from "@quintal/onboarding/web";
 import { AppPage } from "../../app-page.tsx";
 import { useLanguage } from "../../language.tsx";
 import { invitedWelcome } from "../../invited.ts";
-import { OnboardingAccount } from "./account.tsx";
+import { AccountForms } from "./account.tsx";
 
 export function InvitedScreen() {
   const { t } = useLanguage();
@@ -13,7 +13,7 @@ export function InvitedScreen() {
       title={t(mode === "signIn" ? "welcomeBack.accountSignInTitle" : "welcomeBack.accountTitle")}
     >
       <p className="text-muted-foreground">{t("onboarding.invited.lead")}</p>
-      <OnboardingAccount mode={mode} onModeChange={setMode} returnTo={invitedWelcome} />
+      <AccountForms mode={mode} onModeChange={setMode} returnTo={invitedWelcome} />
     </AppPage>
   );
 }

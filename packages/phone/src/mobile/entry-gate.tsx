@@ -1,17 +1,16 @@
-import { useKeptOnDevice } from "@quintal/api/client";
 import { useAccountLanguage } from "@quintal/auth/mobile";
 import { reachedAccount, type OnboardingFlow } from "@quintal/onboarding/contracts";
 import { Loading } from "@quintal/ui/mobile";
 import { usePathname } from "expo-router";
-import { createContext, use, useState, type ReactNode } from "react";
+import { createContext, use, useState } from "react";
+import {
+  AppEntryContext,
+  type AppEntryGateProps,
+  type useSavedOnboarding,
+} from "./app-entry-gate.tsx";
 import { entry, type Entry } from "./entry.ts";
-import { useSharedIntegrations } from "./integrations.tsx";
-import type { PhoneAccount } from "./phone-root.tsx";
 
-export interface EntryGateProps<Opens = Entry> {
-  account: PhoneAccount | undefined;
-  children: (opens: Opens) => ReactNode;
-}
+export type EntryGateProps<Opens = Entry> = AppEntryGateProps<Opens>;
 
 interface OldData {
   readonly checking: boolean;
@@ -26,10 +25,6 @@ export function useEntry() {
   const opens = use(EntryContext);
   if (!opens) throw new Error("useEntry reads the decision of the entry gate above it.");
   return opens;
-}
-
-export function useSavedOnboarding() {
-  return useKeptOnDevice(useSharedIntegrations().onboarding);
 }
 
 function changed(decided: Entry, last: Entry | undefined) {
@@ -72,5 +67,9 @@ export function EntryGate({
   if (!held && decided !== undefined && changed(decided, last)) setLast(decided);
   const opens = held ? last : (decided ?? last);
   if (!opens) return <Loading label={t("app.title")} />;
-  return <EntryContext value={opens}>{children(opens)}</EntryContext>;
+  return (
+    <AppEntryContext value={opens}>
+      <EntryContext value={opens}>{children(opens)}</EntryContext>
+    </AppEntryContext>
+  );
 }

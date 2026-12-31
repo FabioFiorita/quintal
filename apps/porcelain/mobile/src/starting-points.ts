@@ -210,8 +210,8 @@ export const startingPoints = {
   },
   signed_out: {
     group: account,
-    label: "Signed out",
-    look: "Sign in with the email and password that the logs show.",
+    label: "The first run",
+    look: "The first run from its first screen. I already have an account opens the sign-in, with the email and password that the logs show.",
     open: async ({ forget }) => {
       await forget();
       return "/";

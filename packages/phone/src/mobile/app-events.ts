@@ -1,7 +1,8 @@
 import { locales } from "@quintal/i18n/locales";
+import { onboardingEventSchemas } from "@quintal/onboarding/contracts";
 import { z } from "zod";
 
-const accountScreens = ["sign-in", "verify-email", "account"] as const;
+const accountScreens = ["onboarding", "sign-in", "verify-email", "account"] as const;
 
 export function appEventSchemas<const Screen extends string>(screens: readonly Screen[]) {
   return {
@@ -10,6 +11,7 @@ export function appEventSchemas<const Screen extends string>(screens: readonly S
       locale: z.enum(locales),
     }),
     signed_in: z.object({}),
+    ...onboardingEventSchemas,
   };
 }
 

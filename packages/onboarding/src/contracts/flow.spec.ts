@@ -17,10 +17,8 @@ function problems(flow: unknown) {
 }
 
 describe("an onboarding flow", () => {
-  test("ends with exactly one paywall", () => {
-    expect(problems({ id: "no_paywall", steps: [promise, goal, account] })).toEqual([
-      "End with the paywall step.",
-    ]);
+  test("ends with one paywall, or with the account in an app that sells nothing", () => {
+    expect(problems({ id: "no_paywall", steps: [promise, goal, account] })).toEqual([]);
     expect(
       problems({
         id: "two_paywalls",
@@ -29,9 +27,9 @@ describe("an onboarding flow", () => {
     ).toEqual(["Use one paywall step, not 2."]);
   });
 
-  test("creates the account right before the paywall, exactly once, so the purchase happens signed in", () => {
+  test("creates the account at the end, exactly once, so a purchase happens signed in", () => {
     expect(problems({ id: "no_account", steps: [promise, goal, paywall] })).toEqual([
-      "Add an account step right before the paywall, with at most a confirm step between them, so people buy signed in to the account the server checks.",
+      "Add an account step at the end, with at most a confirm step and the paywall after it, so people finish and buy signed in to the account the server checks.",
     ]);
     expect(problems({ id: "early_account", steps: [promise, account, goal, paywall] })).toEqual([
       "Step goal (question) comes after save (account). Keep the order promise → demo, questions, forms and tips → progress → reveal → account → confirm → paywall.",

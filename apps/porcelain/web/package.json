@@ -24,6 +24,7 @@
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@quintal/web": "workspace:*",
     "@tanstack/react-form": "catalog:",

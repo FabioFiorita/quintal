@@ -5,7 +5,6 @@ import LookRoute from "../../app/account/look.tsx";
 import MergedReviewsRoute from "../../app/account/merged.tsx";
 import SettingsRoute from "../../app/account/index.tsx";
 import SignInRoute from "../../app/sign-in.tsx";
-import VerifyEmailRoute from "../../app/verify-email.tsx";
 import { look } from "../../kept.ts";
 import { client, session, useTestScreen } from "../../testing/screen.tsx";
 
@@ -25,20 +24,6 @@ test("speaks the language chosen, and signing out asks for the account again", a
   await expect.poll(() => session.get()).toBeNull();
   draw(<SignInRoute />);
   await expect.element(page.getByRole("button", { name: "Entrar", exact: true })).toBeVisible();
-});
-
-test("a new account waits for its email to be confirmed", async () => {
-  const email = `new-${crypto.randomUUID()}@example.com`;
-  draw(<SignInRoute />);
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabelText("Email").fill(email);
-  await page.getByLabelText("Password").fill("correct horse battery");
-  await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect.poll(() => session.get()).toEqual(expect.any(String));
-  draw(<VerifyEmailRoute />);
-  await expect.element(page.getByText(/We sent a confirmation link to/)).toBeVisible();
-  await page.getByRole("button", { name: "I've confirmed" }).click();
-  await expect.element(page.getByText(/Not confirmed yet/)).toBeVisible();
 });
 
 test("a wrong password says so, and the right one opens the reviews", async () => {

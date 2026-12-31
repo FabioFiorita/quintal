@@ -1,4 +1,4 @@
-import { ChoiceMark } from "@quintal/ui/mobile";
+import { choiceMarks } from "@quintal/ui/mobile";
 import {
   BellOff,
   Calculator,
@@ -12,7 +12,7 @@ import {
 } from "lucide-react-native";
 import { withUniwind } from "uniwind";
 
-const glyphs = {
+export const AnswerGlyph = choiceMarks({
   user: withUniwind(User),
   houseHeart: withUniwind(HouseHeart),
   users: withUniwind(Users),
@@ -22,10 +22,4 @@ const glyphs = {
   calculator: withUniwind(Calculator),
   bellOff: withUniwind(BellOff),
   userSearch: withUniwind(UserRoundSearch),
-} as const;
-
-type AnswerGlyphName = keyof typeof glyphs;
-
-export function AnswerGlyph({ glyph, picked }: { glyph: AnswerGlyphName; picked: boolean }) {
-  return <ChoiceMark glyph={glyphs[glyph]} picked={picked} />;
-}
+});

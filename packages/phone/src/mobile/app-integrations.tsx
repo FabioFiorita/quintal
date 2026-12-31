@@ -6,6 +6,7 @@ import type { Haptics } from "@quintal/integrations/haptics";
 import type { ErrorReporting } from "@quintal/integrations/mobile";
 import { createIntegrationsContext } from "@quintal/integrations/provider";
 import type { ReviewPrompt } from "@quintal/integrations/review";
+import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import type { AppEventSchemas } from "./app-events.ts";
 import type { StartingPointTools } from "./starting-points.tsx";
@@ -21,6 +22,7 @@ export interface AppIntegrations<Schemas extends EventSchemas> {
 }
 
 export interface KeptUntilSignOut {
+  onboarding: OnboardingOnDevice;
   forgetOnSignOut: (queryClient: QueryClient, sessionKey: QueryKey) => unknown;
 }
 
@@ -50,4 +52,4 @@ export function integrationHooks<Integrations extends AppIntegrations<AppEventSc
 }
 
 export const { useIntegrations: useAppIntegrations, useScreenViewed: useAppScreenViewed } =
-  integrationHooks<AppIntegrations<AppEventSchemas>>();
+  integrationHooks<AppIntegrations<AppEventSchemas> & KeptUntilSignOut>();

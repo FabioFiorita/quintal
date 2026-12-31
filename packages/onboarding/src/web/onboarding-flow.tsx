@@ -14,11 +14,11 @@ import {
   looseProps,
   optionsFor,
   wordsFor,
-  type OnboardingFlowProps,
+  type OnboardingFlowProps as SharedFlowProps,
   type PaywallProps as SharedPaywallProps,
 } from "../contracts/screen.ts";
 
-export function OnboardingFlow<const Of extends Flow>(props: WebFlowProps<Of>) {
+export function OnboardingFlow<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   return <FlowForOneAccount key={useSignOuts(props.accountReady)} {...props} />;
 }
 
@@ -239,9 +239,9 @@ export interface PaywallProps<Of extends Flow> extends SharedPaywallProps<Of> {
   progress: ReactNode;
 }
 
-type WebFlowProps<Of extends Flow> = OnboardingFlowProps<Of, PaywallProps<Of>>;
+export type OnboardingFlowProps<Of extends Flow> = SharedFlowProps<Of, PaywallProps<Of>>;
 
-function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
+function FlowForOneAccount<const Of extends Flow>(props: OnboardingFlowProps<Of>) {
   const loose = looseProps(props);
   const { slots } = loose;
   const run = useJourney(loose, () => window.scrollTo(0, 0));
@@ -260,7 +260,9 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
-    return <Paywall answers={journey.answers} progress={stepBar} complete={run.complete} />;
+    return Paywall ? (
+      <Paywall answers={journey.answers} progress={stepBar} complete={run.complete} />
+    ) : null;
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
@@ -289,6 +291,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
   const slot = (
     <div className="grid flex-1 content-start gap-6">
       <StepSlot slots={slots} run={run} />
+      <FormProblem message={run.problem} />
     </div>
   );
 
@@ -333,9 +336,7 @@ function FlowForOneAccount<const Of extends Flow>(props: WebFlowProps<Of>) {
                   words={words}
                   picked={field.state.value ?? []}
                   OptionMark={slots.OptionMark}
-                  problem={
-                    journey.problem ? copy.problem(journey.problem, answerLimits(step)) : undefined
-                  }
+                  problem={run.problem}
                   onChange={(values) => {
                     field.handleChange(values);
                     run.pick(values);

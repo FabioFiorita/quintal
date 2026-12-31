@@ -11,7 +11,7 @@ import { useFirstMedicineKept } from "./first-medicine.ts";
 import { FirstRunProvider, useFirstRun } from "./first-run.tsx";
 import { firstRunScenes } from "./scenes.tsx";
 import { useShowing } from "./showing.ts";
-import { AnswerOption, FirstRunForm, FirstRunReveal, TakeNudge } from "./steps.tsx";
+import { AnswerOption, FirstRunForm, FirstRunReveal } from "./steps.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";
 
 export function OnboardingScreen() {
@@ -54,7 +54,6 @@ function FirstRunJourney({ saved }: { saved: SavedJourney | null }) {
       Form={FirstRunForm}
       stepDone={run.done}
       leftOut={showing.repetition === "when_needed" ? ["times"] : []}
-      Demo={TakeNudge}
       Reveal={FirstRunReveal}
       saved={saved}
     />

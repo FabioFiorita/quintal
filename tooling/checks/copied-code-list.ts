@@ -27,6 +27,14 @@ export const copiesWithAReason: readonly AllowedPair[] = [
     reason: "Passes each product's rows and sections to the shared Settings page.",
   },
   {
+    files: [
+      "apps/capshug/mobile/src/features/account/screens.tsx",
+      "apps/porcelain/mobile/src/features/account/screens.tsx",
+    ],
+    lines: 15,
+    reason: "Names the shared account screens for each product's own pages.",
+  },
+  {
     files: ["apps/capshug/i18n/src/index.ts", "apps/tastik/i18n/src/index.ts"],
     lines: 16,
     reason: "Types i18next with each product's own keys.",

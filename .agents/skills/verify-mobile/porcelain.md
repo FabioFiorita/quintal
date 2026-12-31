@@ -71,13 +71,15 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Account
 
-- `signed_out` starts at the sign-in. Use `ana@example.com` with the password `correct horse battery`. Stop the app and
-  open it: the reviews come back without a sign-in.
+- `signed_out` starts the first run. In Try it, Continue asks for the claim that isn't proven until you send it back.
+  Stop the app on a later step and open it: the same step comes back. It ends at Check your email, and nothing else
+  opens until the email is confirmed.
+- I already have an account opens the sign-in. Use `ana@example.com` with the password `correct horse battery`. Stop the
+  app and open it: the reviews come back without a sign-in.
 - `computer_off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
   starting point turns it on again.
 - `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
   reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
-- From `signed_out`, Create an account leads to Check your email, and nothing else opens until the email is confirmed.
 - Swipe an archived review to delete it. It asks first, and the review is gone from the web app too.
 - Pause the server with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Porcelain
   isn't answering" after a restart.

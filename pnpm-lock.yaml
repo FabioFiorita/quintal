@@ -1128,6 +1128,9 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
@@ -1266,6 +1269,9 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
@@ -1312,6 +1318,9 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/phone':
         specifier: workspace:*
         version: link:../../../packages/phone
@@ -1533,6 +1542,9 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../../../packages/integrations
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../../../packages/onboarding
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
@@ -3224,6 +3236,12 @@ importers:
       '@quintal/integrations':
         specifier: workspace:*
         version: link:../integrations
+      '@quintal/onboarding':
+        specifier: workspace:*
+        version: link:../onboarding
+      '@quintal/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)

@@ -1,7 +1,6 @@
-export interface EntryFacts {
-  readonly signedIn: boolean;
-  readonly verified: boolean;
-  readonly reachedAccount: boolean;
+import { appEntry, type AppEntryFacts } from "./app-entry.ts";
+
+export interface EntryFacts extends AppEntryFacts {
   readonly importing: boolean;
   readonly returning: boolean;
   readonly newcomer: boolean;
@@ -17,30 +16,29 @@ export function entry({
   newcomer,
   returningSkipsWelcome,
 }: EntryFacts) {
-  const ready = signedIn && verified;
-  const unconfirmed = signedIn && !verified;
-  const imports = ready && importing;
-  const needsPlan = ready && !imports && newcomer;
+  const imports = signedIn && verified && importing;
+  const needsPlan = signedIn && verified && !imports && newcomer;
   const startsOver = needsPlan && !(returning && returningSkipsWelcome);
-  const welcomes = !signedIn || (reachedAccount && (unconfirmed || startsOver));
-  const confirmsEmail = unconfirmed && !welcomes;
-  function firstScreen() {
-    if (welcomes) return "/welcome";
-    if (confirmsEmail) return "/verify-email";
-    if (imports) return "/import";
-    return needsPlan ? "/subscribe" : "/";
-  }
+  const app = appEntry({
+    signedIn,
+    verified,
+    reachedAccount: reachedAccount && (!verified || startsOver),
+  });
   return {
-    signsIn: !signedIn,
-    confirmsEmail,
-    ready,
+    ...app,
     imports,
     newcomer: needsPlan,
-    welcomes,
     welcomesBack: !signedIn && returning,
-    reads: ready && !imports && !needsPlan,
-    firstScreen: firstScreen(),
-  } as const;
+    reads: app.reads && !imports && !needsPlan,
+    firstScreen:
+      app.firstScreen !== "/"
+        ? app.firstScreen
+        : imports
+          ? "/import"
+          : needsPlan
+            ? "/subscribe"
+            : "/",
+  };
 }
 
 export type Entry = ReturnType<typeof entry>;

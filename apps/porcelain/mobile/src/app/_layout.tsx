@@ -4,11 +4,12 @@ import {
   finishesReview,
   keepOffline,
   porcelain,
+  porcelainOnboarding,
   RecordReviewWork,
   useLiveUpdates,
 } from "@porcelain/client";
 import { translator } from "@porcelain/i18n";
-import { appEntry, AppStack, AskForReview, type PhoneAccount } from "@quintal/phone/app";
+import { AppEntryGate, AppStack, AskForReview, type PhoneAccount } from "@quintal/phone/app";
 import { startPhone } from "@quintal/phone/app/start";
 import { Stack } from "expo-router";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
@@ -52,7 +53,6 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
   const viewed = useScreenViewed();
   const wide = useWideScreen();
   const { sheet } = useSheets();
-  const opens = appEntry(account);
   const beside = {
     headerLargeTitleEnabled: false,
     headerBackVisible: !wide,
@@ -60,61 +60,65 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
   } as const;
   const above = { headerLargeTitleEnabled: false } as const;
   return (
-    <>
-      <AskForReview counts={finishesReview} />
-      {opens.reads ? <LiveUpdates /> : null}
-      <WithSidebar shown={opens.reads}>
-        <AppStack opens={opens} home="index">
-          <Stack.Screen
-            name="index"
-            options={{ title: t("sidebar.title"), headerShown: !wide }}
-            listeners={{ focus: viewed("reviews") }}
-          />
-          <Stack.Screen
-            name="topics/[topicId]/index"
-            options={{ ...beside, title: "" }}
-            listeners={{ focus: viewed("review") }}
-          />
-          <Stack.Screen
-            name="topics/[topicId]/proof"
-            options={{ ...above, title: t("proof.title") }}
-            listeners={{ focus: viewed("proof") }}
-          />
-          <Stack.Screen
-            name="topics/[topicId]/comment"
-            options={({ route }) =>
-              sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all"))
-            }
-            listeners={{ focus: viewed("comment") }}
-          />
-          <Stack.Screen
-            name="topics/[topicId]/labels"
-            options={sheet(t("labels.title"))}
-            listeners={{ focus: viewed("labels") }}
-          />
-          <Stack.Screen
-            name="projects/[projectId]/ask"
-            options={{ ...beside, title: t("ask.title") }}
-            listeners={{ focus: viewed("ask") }}
-          />
-          <Stack.Screen
-            name="projects/[projectId]/samples"
-            options={{ ...beside, title: t("samples.title") }}
-            listeners={{ focus: viewed("samples") }}
-          />
-          <Stack.Screen
-            name="projects/[projectId]/file"
-            options={{ ...above, title: "" }}
-            listeners={{ focus: viewed("sampled-file") }}
-          />
-          <Stack.Screen
-            name="projects/[projectId]/comment"
-            options={sheet(t("claim.comment"))}
-            listeners={{ focus: viewed("comment") }}
-          />
-        </AppStack>
-      </WithSidebar>
-    </>
+    <AppEntryGate account={account} flow={porcelainOnboarding}>
+      {(opens) => (
+        <>
+          <AskForReview counts={finishesReview} />
+          {opens.reads ? <LiveUpdates /> : null}
+          <WithSidebar shown={opens.reads}>
+            <AppStack opens={opens} home="index">
+              <Stack.Screen
+                name="index"
+                options={{ title: t("sidebar.title"), headerShown: !wide }}
+                listeners={{ focus: viewed("reviews") }}
+              />
+              <Stack.Screen
+                name="topics/[topicId]/index"
+                options={{ ...beside, title: "" }}
+                listeners={{ focus: viewed("review") }}
+              />
+              <Stack.Screen
+                name="topics/[topicId]/proof"
+                options={{ ...above, title: t("proof.title") }}
+                listeners={{ focus: viewed("proof") }}
+              />
+              <Stack.Screen
+                name="topics/[topicId]/comment"
+                options={({ route }) =>
+                  sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all"))
+                }
+                listeners={{ focus: viewed("comment") }}
+              />
+              <Stack.Screen
+                name="topics/[topicId]/labels"
+                options={sheet(t("labels.title"))}
+                listeners={{ focus: viewed("labels") }}
+              />
+              <Stack.Screen
+                name="projects/[projectId]/ask"
+                options={{ ...beside, title: t("ask.title") }}
+                listeners={{ focus: viewed("ask") }}
+              />
+              <Stack.Screen
+                name="projects/[projectId]/samples"
+                options={{ ...beside, title: t("samples.title") }}
+                listeners={{ focus: viewed("samples") }}
+              />
+              <Stack.Screen
+                name="projects/[projectId]/file"
+                options={{ ...above, title: "" }}
+                listeners={{ focus: viewed("sampled-file") }}
+              />
+              <Stack.Screen
+                name="projects/[projectId]/comment"
+                options={sheet(t("claim.comment"))}
+                listeners={{ focus: viewed("comment") }}
+              />
+            </AppStack>
+          </WithSidebar>
+        </>
+      )}
+    </AppEntryGate>
   );
 }
 

@@ -1,13 +1,11 @@
 import { importEventSchemas } from "@quintal/import/contracts";
-import { onboardingEventSchemas } from "@quintal/onboarding/contracts";
 import { phonePurchaseEventSchemas } from "@quintal/subscriptions/contracts";
 import { appEventSchemas } from "./app-events.ts";
 
 export function phoneEventSchemas<const Screen extends string>(screens: readonly Screen[]) {
   return {
-    ...appEventSchemas(["onboarding", "paywall", "import", ...screens]),
+    ...appEventSchemas(["paywall", "import", ...screens]),
     ...phonePurchaseEventSchemas,
-    ...onboardingEventSchemas,
     ...importEventSchemas,
   };
 }

@@ -702,9 +702,6 @@ export default {
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",
   "onboarding.saveList.signInTitle": "Sign in to see your lists",
   "onboarding.saveList.signInLead": "They're on your iPhone, iPad, Mac and the web.",
-  "onboarding.problem.missing": "Pick one to go on.",
-  "onboarding.problem.tooFew": "Pick a few more.",
-  "onboarding.problem.tooMany": "Pick up to {{max}}.",
   "onboarding.promise.title": "Every list in one place",
   "onboarding.promise.lead":
     "Groceries, chores, trips and shared costs, synced on your phone, your computer and the web.",
@@ -727,7 +724,6 @@ export default {
   "onboarding.sharesWith.household": "My family or the people I live with",
   "onboarding.sharesWith.friendsOrTeam": "Friends or a small team",
   "onboarding.getsInWay.title": "What gets in the way today?",
-  "onboarding.getsInWay.lead": "Pick any, or none.",
   "onboarding.getsInWay.scattered": "Lists scattered across notes and chats",
   "onboarding.getsInWay.forgetting": "Forgetting something at the store",
   "onboarding.getsInWay.losingCount": "Losing count",

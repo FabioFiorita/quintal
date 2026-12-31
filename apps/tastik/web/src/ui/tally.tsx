@@ -1,6 +1,6 @@
 import { cn } from "cn";
+import { useBeats } from "@quintal/ui/web";
 import { motion, useReducedMotion } from "motion/react";
-import { useBeats } from "./beats.ts";
 
 const strokes = [347, 457, 567, 677];
 

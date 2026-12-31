@@ -28,16 +28,9 @@ export type ExampleLocale = "en" | "pt-BR";
 export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlow>> = {
   en: {
     skip: "Skip",
-    problem: (problem, { max }) =>
-      ({
-        missing: "Pick one to go on.",
-        too_few: "Pick a few more.",
-        too_many: `Pick up to ${max}.`,
-        unknown_option: "Pick from the list.",
-      })[problem],
     steps: {
       promise: { title: "Lists that keep up with you", lead: "Set up in a minute." },
-      demo: { title: "Tick it and it moves" },
+      demo: { title: "Tick it and it moves", nudge: "Tick it once." },
       goal: {
         title: "What's your first list for?",
         options: { groceries: "Groceries", packing: "Packing", chores: "Chores" },
@@ -62,16 +55,9 @@ export const exampleCopy: Record<ExampleLocale, OnboardingCopy<typeof exampleFlo
   },
   "pt-BR": {
     skip: "Pular",
-    problem: (problem, { max }) =>
-      ({
-        missing: "Escolha uma para continuar.",
-        too_few: "Escolha mais algumas.",
-        too_many: `Escolha até ${max}.`,
-        unknown_option: "Escolha da lista.",
-      })[problem],
     steps: {
       promise: { title: "Listas que acompanham você", lead: "Pronto em um minuto." },
-      demo: { title: "Marque e ela se move" },
+      demo: { title: "Marque e ela se move", nudge: "Marque uma vez." },
       goal: {
         title: "Para que é sua primeira lista?",
         options: { groceries: "Mercado", packing: "Mala", chores: "Tarefas" },

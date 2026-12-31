@@ -1,5 +1,6 @@
 import { ScenePanel, type SceneProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
+import { useBeats } from "@quintal/ui/web";
 import {
   firstListName,
   settingUpBeat,
@@ -11,7 +12,6 @@ import {
 import { isDone } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useLanguage } from "../../language.tsx";
-import { useBeats } from "../../ui/beats.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
 import { Tally } from "../../ui/tally.tsx";
 import { StruckText } from "../../ui/struck-text.tsx";

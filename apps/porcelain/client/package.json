@@ -19,6 +19,7 @@
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "hono": "catalog:",

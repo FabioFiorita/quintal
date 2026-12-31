@@ -3,6 +3,7 @@ import {
   PorcelainClientProvider,
   readTopicAhead,
   RecordReviewWork,
+  type FirstRunOnDevice,
   type PorcelainClient,
 } from "@porcelain/client";
 import { followRouter, routerDefaults } from "@quintal/web";
@@ -17,9 +18,13 @@ import { useDocumentLanguage } from "./ui/hooks/use-document-language.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./theme.css";
 
-export interface PorcelainRouterContext {
+interface PorcelainServices extends FirstRunOnDevice {
   client: PorcelainClient;
   queries: QueryClient;
+}
+
+export interface PorcelainRouterContext extends PorcelainServices {
+  analytics: Integrations["analytics"];
   readAhead: (topicId: string) => void;
 }
 
@@ -36,14 +41,16 @@ declare module "@tanstack/react-router" {
 
 export function createPorcelainRouter(
   { analytics, reporting }: Integrations,
-  { client, queries }: Pick<PorcelainRouterContext, "client" | "queries">,
+  services: PorcelainServices,
 ) {
+  const { client, queries } = services;
+  const sessionKey = porcelain.sessionQueryOptions(client).queryKey;
   const readAhead = (topicId: string) =>
     void readTopicAhead(queries, client, topicId, {
       ...keptView(),
       open: keptPlace(topicId).search.path,
     });
-  const context: PorcelainRouterContext = { client, queries, readAhead };
+  const context: PorcelainRouterContext = { ...services, analytics, readAhead };
   const router = createRouter({ ...routerDefaults, routeTree, context });
   const followed = followRouter({
     router,
@@ -52,8 +59,9 @@ export function createPorcelainRouter(
     analytics,
     reporting,
     queryClient: queries,
-    sessionKey: porcelain.sessionQueryOptions(client).queryKey,
+    sessionKey,
   });
+  services.forgetOnSignOut(queries, sessionKey);
   return { router, ...followed };
 }
 

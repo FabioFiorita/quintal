@@ -163,14 +163,18 @@ export function viewed(flow: OnboardingFlow, position: number): OnboardingEvent 
   });
 }
 
-export function finish(flow: OnboardingFlow, journey: Journey): Move {
-  if (journey.finished || stepAt(flow, journey.position).kind !== "paywall") {
-    return { journey, events: [] };
-  }
+function finished(flow: OnboardingFlow, journey: Journey): Move {
   return {
     journey: { ...journey, finished: true },
     events: [onboardingEvent("onboarding_completed", { flow: flow.id })],
   };
+}
+
+export function finish(flow: OnboardingFlow, journey: Journey): Move {
+  if (journey.finished || stepAt(flow, journey.position).kind !== "paywall") {
+    return { journey, events: [] };
+  }
+  return finished(flow, journey);
 }
 
 export function pick(journey: Journey, question: string, picked: readonly string[]): Journey {
@@ -193,24 +197,30 @@ export function followAccount(
 ): Move {
   const step = stepAt(flow, journey.position);
   const confirm = confirmPosition(flow);
-  const paywall = flow.steps.length - 1;
+  const last = flow.steps.length - 1;
+  const goTo = (position: number): Move => ({
+    journey: moveTo(journey, position, now),
+    events: [viewed(flow, position)],
+  });
+  const withAccount = () =>
+    stepAt(flow, last).kind === "paywall" ? goTo(last) : finished(flow, journey);
+  if (journey.finished) return { journey, events: [] };
   if (step.kind === "confirm") {
     if (account === "unconfirmed") return { journey, events: [] };
-    const position = account === "ready" ? paywall : accountPosition(flow);
-    return { journey: moveTo(journey, position, now), events: [viewed(flow, position)] };
+    return account === "ready" ? withAccount() : goTo(accountPosition(flow));
   }
   if (step.kind !== "account" || account === "none") return { journey, events: [] };
   if (account === "unconfirmed" && confirm === undefined) return { journey, events: [] };
-  const position = account === "unconfirmed" && confirm !== undefined ? confirm : paywall;
+  const move = account === "unconfirmed" && confirm !== undefined ? goTo(confirm) : withAccount();
   return {
-    journey: moveTo(journey, position, now),
+    journey: move.journey,
     events: [
       onboardingEvent("onboarding_account_completed", {
         flow: flow.id,
         step: step.id,
         ...(journey.method ? { method: journey.method } : {}),
       }),
-      viewed(flow, position),
+      ...move.events,
     ],
   };
 }

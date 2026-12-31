@@ -20,7 +20,7 @@ export function MethodChoice({
         onChange={([chosen]) => {
           if (chosen) onChange(chosen);
         }}
-        mark={(option, picked) => <CardMark name={option} picked={picked} />}
+        mark={(option, picked) => <CardMark glyph={option} picked={picked} />}
         options={[
           { value: "photo", label: t("aiAdd.photo"), detail: t("aiAdd.photoDetail") },
           { value: "describe", label: t("aiAdd.describe"), detail: t("aiAdd.describeDetail") },

@@ -177,6 +177,35 @@ describe("confirming the email of a new account", () => {
   });
 });
 
+describe("an app that sells nothing", () => {
+  const free = defineOnboarding({
+    id: "free",
+    steps: [
+      { kind: "promise", id: "promise" },
+      { kind: "question", id: "goal", choice: "one", options: ["a", "b"] },
+      { kind: "account", id: "save" },
+      { kind: "confirm", id: "confirm_email" },
+    ],
+  });
+  const completed = { event: "onboarding_completed", properties: { flow: "free" } };
+
+  test("finishes with the account, once, whether it arrives confirmed or is confirmed later", () => {
+    const { journey, events } = followAccount(free, at(2), "ready", 80);
+    expect(journey).toEqual({ ...at(2), finished: true });
+    expect(events).toEqual([
+      { event: "onboarding_account_completed", properties: { flow: "free", step: "save" } },
+      completed,
+    ]);
+    expect(followAccount(free, journey, "ready", 90)).toEqual({ journey, events: [] });
+
+    expect(followAccount(free, at(2), "unconfirmed", 80).journey.position).toBe(3);
+    expect(followAccount(free, at(3), "ready", 80)).toEqual({
+      journey: { ...at(3), finished: true },
+      events: [completed],
+    });
+  });
+});
+
 describe("a device that left the flow", () => {
   const now = { now: 90 };
 

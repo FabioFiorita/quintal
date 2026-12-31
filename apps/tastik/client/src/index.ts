@@ -227,7 +227,6 @@ export const {
   useSession,
   useSignIn,
   useSignOut,
-  useSignUp,
   useSocialSignInLink,
   useSubscription,
   useSubscriptionManagement,

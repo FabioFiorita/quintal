@@ -13,10 +13,6 @@ import {
 
 type Flow = typeof exampleFlow;
 
-function Demo() {
-  return <Text>Demo list</Text>;
-}
-
 function Tip({ step, answers }: TipProps<Flow>) {
   return <Text>{`${step} for ${answers.goal?.join(",") ?? "nobody"}`}</Text>;
 }
@@ -76,7 +72,7 @@ export function useExampleOnboarding() {
           key={opening}
           flow={exampleFlow}
           copy={exampleCopy[locale]}
-          Demo={Demo}
+          stepDone={() => true}
           Tip={Tip}
           Reveal={Reveal}
           Account={Account}

@@ -2,6 +2,7 @@ import { porcelain } from "@porcelain/client";
 import { appStoreUrl, supportEmail } from "@porcelain/i18n/site";
 import { accountScreens } from "@quintal/auth/mobile";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
+import { useAppEntry } from "@quintal/phone/app";
 import { useIntegrations } from "../../integrations/provider.ts";
 
 const onlyEmail: NativeSignIn = { providers: [], credential: async () => null };
@@ -15,6 +16,7 @@ export const {
   PasswordScreen,
   SecurityScreen,
   SettingsScreen,
+  SignInScreen,
   TwoStepCodeScreen,
   TwoStepScreen,
   UpdateRequiredScreen,
@@ -23,7 +25,7 @@ export const {
   account: porcelain,
   appStoreUrl,
   supportEmail,
-  useAccountReady: () => true,
+  useAccountReady: () => useAppEntry().ready,
   useDeleteChoices: () => ({}),
   useAccountApp: () => {
     const { analytics } = useIntegrations();

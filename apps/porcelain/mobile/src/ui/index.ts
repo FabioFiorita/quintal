@@ -18,6 +18,7 @@ export {
 export { Comparison } from "./comparison.tsx";
 export { Even } from "./even.tsx";
 export { FoldRow } from "./fold-row.tsx";
+export { GlyphMark } from "./glyph-mark.tsx";
 export { LivePage } from "./live-page.tsx";
 export { Meter } from "./meter.tsx";
 export { NoteRow, type NoteWords } from "./note-row.tsx";

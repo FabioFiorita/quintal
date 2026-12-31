@@ -6,16 +6,17 @@ import type { AppEntry } from "./app-entry.ts";
 import { useAppIntegrations, useAppScreenViewed } from "./app-integrations.tsx";
 
 const sheetsOverFirstScreen = ["/account"] as const;
+const firstRunOptions = { headerShown: false, title: "", headerLargeTitleEnabled: false } as const;
 
 export interface AppStackProps {
   opens: AppEntry;
   home: string;
-  beforeHome?: (redirectTo: string) => ReactNode;
+  besideWelcome?: ReactNode;
   besideAccount?: ReactNode;
   children: ReactNode;
 }
 
-export function AppStack({ opens, home, beforeHome, besideAccount, children }: AppStackProps) {
+export function AppStack({ opens, home, besideWelcome, besideAccount, children }: AppStackProps) {
   const { t } = useAccountLanguage();
   const viewed = useAppScreenViewed();
   const { startingPoints } = useAppIntegrations();
@@ -54,7 +55,14 @@ export function AppStack({ opens, home, beforeHome, besideAccount, children }: A
             listeners={{ focus: viewed("verify-email") }}
           />
         </Stack.Protected>
-        {beforeHome?.(redirectTo)}
+        <Stack.Protected guard={opens.welcomes} redirectTo={redirectTo}>
+          <Stack.Screen
+            name="welcome"
+            options={firstRunOptions}
+            listeners={{ focus: viewed("onboarding") }}
+          />
+          {besideWelcome}
+        </Stack.Protected>
         <Stack.Protected guard={opens.reads} redirectTo={redirectTo}>
           {children}
         </Stack.Protected>

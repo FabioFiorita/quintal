@@ -711,9 +711,6 @@ export default {
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
   "onboarding.saveList.signInTitle": "Entre para ver suas listas",
   "onboarding.saveList.signInLead": "Elas ficam no iPhone, iPad, Mac e na web.",
-  "onboarding.problem.missing": "Escolha uma opção para continuar.",
-  "onboarding.problem.tooFew": "Escolha mais algumas.",
-  "onboarding.problem.tooMany": "Escolha até {{max}}.",
   "onboarding.promise.title": "Todas as suas listas num só lugar",
   "onboarding.promise.lead":
     "Mercado, tarefas, viagens e contas divididas, sincronizados no celular, no computador e na web.",
@@ -736,7 +733,6 @@ export default {
   "onboarding.sharesWith.household": "Minha família ou quem mora comigo",
   "onboarding.sharesWith.friendsOrTeam": "Amigos ou uma equipe pequena",
   "onboarding.getsInWay.title": "O que atrapalha hoje?",
-  "onboarding.getsInWay.lead": "Escolha quantas quiser, ou nenhuma.",
   "onboarding.getsInWay.scattered": "Listas espalhadas em notas e conversas",
   "onboarding.getsInWay.forgetting": "Esquecer alguma coisa no mercado",
   "onboarding.getsInWay.losingCount": "Perder a conta",

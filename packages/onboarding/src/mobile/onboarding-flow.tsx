@@ -13,7 +13,7 @@ import {
 } from "@quintal/ui/mobile";
 import type { ReactNode } from "react";
 import { Keyboard, View } from "react-native";
-import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
+import type { OnboardingFlow as Flow } from "../contracts/index.ts";
 import { useSignOuts } from "../client/sign-outs.ts";
 import { StepSlot } from "../client/step-slot.tsx";
 import { useJourney, useProgressTicks } from "../client/use-journey.ts";
@@ -112,7 +112,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
 
   if (step.kind === "paywall") {
     const { Paywall } = slots;
-    return (
+    return Paywall ? (
       <View className="flex-1">
         <FloatingHeader>
           <StepRow overArt left={settings}>
@@ -121,7 +121,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
         </FloatingHeader>
         <Paywall answers={journey.answers} complete={run.complete} />
       </View>
-    );
+    ) : null;
   }
 
   const words = wordsFor(copy, step.id, journey.answers);
@@ -173,9 +173,7 @@ function FlowForOneAccount<const Of extends Flow>(props: MobileFlowProps<Of>) {
           )}
         </Part>
       </View>
-      {journey.problem && step.kind === "question" ? (
-        <Text variant="error">{copy.problem(journey.problem, answerLimits(step))}</Text>
-      ) : null}
+      {run.problem ? <Text variant="error">{run.problem}</Text> : null}
       {step.kind === "progress" ? (
         <ProgressLines
           key={journey.enteredAt}

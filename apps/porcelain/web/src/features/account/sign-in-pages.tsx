@@ -1,33 +1,13 @@
 import { porcelain } from "@porcelain/client";
-import {
-  ForgotPasswordScreen,
-  SignInScreen,
-  SignUpForm,
-  type AccountPageLinkProps,
-  type AccountPages,
-} from "@quintal/auth/web";
+import { ForgotPasswordScreen, SignInScreen, SignUpForm } from "@quintal/auth/web";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Frame } from "@/features/frame.tsx";
+import { accountPages } from "./pages.tsx";
 
 const route = getRouteApi("/_signedOut");
-
-const AccountLink = ({ to, className, children }: AccountPageLinkProps) => {
-  const { next } = route.useSearch();
-  return (
-    <Link
-      to={to === "signIn" ? "/sign-in" : "/forgot-password"}
-      search={{ next }}
-      className={className}
-    >
-      {children}
-    </Link>
-  );
-};
-
-const accountPages: AccountPages = { Page: Frame, Link: AccountLink };
 
 function useGoOn() {
   const { next } = route.useSearch();

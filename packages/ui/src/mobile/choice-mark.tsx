@@ -1,13 +1,14 @@
 import type { ComponentType } from "react";
 import { View } from "react-native";
+import { glyphMarks } from "../ui/glyph-marks.tsx";
 
-export type ChoiceGlyph = ComponentType<{
+type ChoiceGlyph = ComponentType<{
   size?: number;
   strokeWidth?: number;
   colorClassName?: string;
 }>;
 
-export function ChoiceMark({ glyph: Glyph, picked }: { glyph: ChoiceGlyph; picked: boolean }) {
+function ChoiceMark({ glyph: Glyph, picked }: { glyph: ChoiceGlyph; picked: boolean }) {
   return (
     <View
       className={`size-11 items-center justify-center rounded-full ${picked ? "bg-selected/15" : "bg-muted"}`}
@@ -20,3 +21,5 @@ export function ChoiceMark({ glyph: Glyph, picked }: { glyph: ChoiceGlyph; picke
     </View>
   );
 }
+
+export const choiceMarks = glyphMarks(ChoiceMark);

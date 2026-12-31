@@ -32,10 +32,11 @@ type StepWords<Step> = Step extends {
     ? Words & { readonly lines: readonly string[] }
     : Step extends { kind: "account" }
       ? Words & { readonly signIn: Words }
-      : Words;
+      : Step extends { kind: "demo" }
+        ? Words & { readonly nudge: string }
+        : Words;
 
 export type OnboardingCopy<Of extends Flow> = {
-  readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: {
     readonly [
       Step in Exclude<
@@ -71,11 +72,6 @@ export interface AccountProps<Of extends Flow> {
 type FormId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" }>["id"];
 type HeldId<Of extends Flow> = Extract<StepIn<Of>, { kind: "form" | "demo" }>["id"];
 
-export interface DemoProps<Of extends Flow = Flow> {
-  checked: boolean;
-  answers: Partial<OnboardingAnswers<Of>>;
-}
-
 export interface FormProps<Of extends Flow> {
   step: FormId<Of>;
   answers: Partial<OnboardingAnswers<Of>>;
@@ -104,14 +100,11 @@ type Has<Of extends Flow, Kind extends string> = [Extract<StepIn<Of>, { kind: Ki
   : true;
 
 type Slots<Of extends Flow, Plans> = {
-  Paywall: ComponentType<Plans>;
   Account: ComponentType<AccountProps<Of>>;
-} & (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
-  (Has<Of, "demo"> extends true
-    ? {
-        Demo: ComponentType<DemoProps<Of>>;
-        stepDone?: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
-      }
+} & (Has<Of, "paywall"> extends true ? { Paywall: ComponentType<Plans> } : unknown) &
+  (Has<Of, "tip"> extends true ? { Tip?: ComponentType<TipProps<Of>> } : unknown) &
+  (Has<Of, "form" | "demo"> extends true
+    ? { stepDone: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean }
     : unknown) &
   (Has<Of, "reveal"> extends true ? { Reveal: ComponentType<RevealProps<Of>> } : unknown) &
   (Has<Of, "confirm"> extends true
@@ -120,12 +113,7 @@ type Slots<Of extends Flow, Plans> = {
         confirming: boolean;
       }
     : unknown) &
-  (Has<Of, "form"> extends true
-    ? {
-        Form: ComponentType<FormProps<Of>>;
-        stepDone: (step: HeldId<Of>, answers: Partial<OnboardingAnswers<Of>>) => boolean;
-      }
-    : unknown) & {
+  (Has<Of, "form"> extends true ? { Form: ComponentType<FormProps<Of>> } : unknown) & {
     scenes?: { readonly [Step in StepIn<Of>["id"]]?: ComponentType<SceneProps<Of>> };
     OptionMark?: ComponentType<OptionMarkProps<Of>>;
     leftOut?: readonly StepIn<Of>["id"][];
@@ -144,6 +132,7 @@ export type OnboardingFlowProps<Of extends Flow, Plans = PaywallProps<Of>> = {
 
 export interface StepCopy extends Words {
   readonly signIn?: Words;
+  readonly nudge?: string;
   readonly options?: Readonly<Record<string, string>>;
   readonly replies?: Readonly<Partial<Record<string, string>>>;
   readonly lines?: readonly string[];
@@ -151,11 +140,11 @@ export interface StepCopy extends Words {
 
 export interface AppCopy {
   readonly skip?: string;
-  readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly steps: Readonly<Record<string, StepCopy | ((answers: Answers) => StepCopy)>>;
 }
 
 export interface Copy extends AppCopy {
+  readonly problem: (problem: AnswerProblem, limits: { min: number; max: number }) => string;
   readonly start: string;
   readonly signIn: string;
   readonly continue: string;
@@ -164,7 +153,7 @@ export interface Copy extends AppCopy {
 }
 
 export interface AnySlots {
-  Paywall: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
+  Paywall?: ComponentType<{ answers: Answers; complete: () => void; progress?: ReactNode }>;
   Account: ComponentType<{
     answers: Partial<Answers>;
     choose: (method: AccountMethod) => void;
@@ -172,7 +161,6 @@ export interface AnySlots {
     onModeChange: (mode: AccountMode) => void;
   }>;
   Tip?: ComponentType<{ step: string; answers: Partial<Answers> }>;
-  Demo?: ComponentType<{ checked: boolean; answers: Partial<Answers> }>;
   Reveal?: ComponentType<{ answers: Answers }>;
   Confirm?: ComponentType<ConfirmProps>;
   confirming?: boolean;
