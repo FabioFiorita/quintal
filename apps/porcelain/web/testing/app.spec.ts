@@ -588,7 +588,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
 });
 
 test("what happens to merged reviews is chosen once and stays", async () => {
-  const { page } = await openPage("/start/merged-reviews");
+  const { page } = await openPage("/start/projects");
   const after = page.getByRole("group", { name: "Delete automatically" });
   const saved = () =>
     page.waitForResponse(
