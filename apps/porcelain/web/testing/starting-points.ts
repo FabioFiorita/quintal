@@ -46,7 +46,7 @@ export const startingPoints = {
   review: {
     group: review,
     label: "Review",
-    look: "What may surprise the person comes first. Under each line stands what the agent that built it thinks, with Fix it, Leave it and Reply, or that it is looking into it. Then three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
+    look: "What may surprise the person comes first. Under each line stands what the agent that built it thinks, with Fix it, Leave it and Reply, or that it is looking into it. Then three changes at once, with marks for a claim to look at again, a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
     open: async ({ at }) => at("seat", "review"),
   },
   claim: {
@@ -87,8 +87,8 @@ export const startingPoints = {
   },
   timing: {
     group: review,
-    label: "Timing",
-    look: "How much faster the tests are. It belongs to the whole change.",
+    label: "Measurements",
+    look: "The three measurements of the whole change on one page, each with its own comments. The arrows count them as one.",
     open: async ({ at }) => at("seat", "review?evidence=tests"),
   },
   diff: {

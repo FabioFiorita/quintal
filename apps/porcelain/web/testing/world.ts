@@ -82,6 +82,19 @@ const evidence = [
     caption: "Three attempts instead of five, with a bank that answers at once.",
     metric: { before: "41", after: "18", delta: "56% faster", unit: "s" },
   },
+  {
+    id: "kept-seats",
+    kind: "metric",
+    title: "Payments that keep their seat",
+    caption: "A thousand payments, with a bank that fails one time in four.",
+    metric: { before: "71", after: "98", delta: "27 more in 100", unit: "%" },
+  },
+  {
+    id: "attempts",
+    kind: "metric",
+    title: "Attempts for one payment",
+    metric: { before: "5", after: "3", delta: "2 fewer" },
+  },
 ];
 
 const askPretendGitHub: Replacements["askPullRequest"] = async (_root, url) =>
