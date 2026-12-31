@@ -27,7 +27,11 @@ export function pushDataOf(payload: unknown): unknown {
 }
 
 export const phoneNotifications: PhoneNotifications = {
-  permission: async () => permissionOf(await ExpoNotifications.getPermissionsAsync()),
+  async permission() {
+    const answer = await ExpoNotifications.getPermissionsAsync();
+    const androidNeverAsked = answer.status === "denied" && answer.canAskAgain;
+    return androidNeverAsked ? "undetermined" : permissionOf(answer);
+  },
   requestPermission: async () =>
     permissionOf(
       await ExpoNotifications.requestPermissionsAsync({
