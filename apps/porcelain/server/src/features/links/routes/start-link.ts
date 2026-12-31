@@ -2,7 +2,7 @@ import { createRoute } from "@hono/zod-openapi";
 import { linkStartedSchema, startLinkSchema } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { CloudError } from "../../../errors.ts";
-import { errors, openRoutes } from "../../access/routes/shared.ts";
+import { errors, openRoutes } from "../../../http/routes.ts";
 
 const start = createRoute({
   method: "post",

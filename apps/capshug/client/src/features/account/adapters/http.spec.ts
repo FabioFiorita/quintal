@@ -5,7 +5,7 @@ import { createTestApp } from "@capshug/server/testing";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import type { CapshugClient } from "../../../client.ts";
 import { CapshugApiError } from "../../../product.ts";
-import { createCapshugClient } from "../../medicines/adapters/http.ts";
+import { createCapshugClient } from "../../../adapters/http.ts";
 import { testCapshugAccount } from "./testing.ts";
 
 const url = "http://capshug.test";

@@ -2,8 +2,8 @@ import { changeOptions } from "@quintal/api/client";
 import type { DoseVersions } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { doseChange } from "../doses/keys.ts";
-import { reloadsWhenSettled } from "../medicines/keys.ts";
+import { doseChange } from "../../keys.ts";
+import { reloadsWhenSettled } from "../../refresh.ts";
 
 export function deleteDosesMutationOptions(client: CapshugClient) {
   return changeOptions({

@@ -1,9 +1,6 @@
 import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect, test } from "vitest";
-import { dayKey } from "../doses/keys.ts";
-import { historiesKey } from "../history/keys.ts";
-import { medicinesKey } from "../medicines/keys.ts";
-import { reportsKey } from "../reports/keys.ts";
+import { dayKey, historiesKey, medicinesKey, reportsKey } from "../../keys.ts";
 import { followTimeZoneMutationOptions } from "./follow-time-zone.ts";
 import { daily, saoPaulo, testCapshug } from "../../testing.ts";
 

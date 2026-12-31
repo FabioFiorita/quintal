@@ -1,6 +1,6 @@
 import type { DoseChanges, DoseTiming } from "@capshug/contracts";
 import { hashKey, type MutationKey, type QueryClient } from "@tanstack/react-query";
-import { takeAsNeededChange, takeDosesChange } from "./keys.ts";
+import { takeAsNeededChange, takeDosesChange } from "../../keys.ts";
 
 const taking = new Set(
   [takeDosesChange, takeAsNeededChange].map(({ mutationKey }) => hashKey(mutationKey)),

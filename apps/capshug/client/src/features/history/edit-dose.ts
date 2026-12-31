@@ -2,8 +2,8 @@ import { changeOptions } from "@quintal/api/client";
 import type { EditDose } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { doseChange } from "../doses/keys.ts";
-import { reloadsWhenSettled } from "../medicines/keys.ts";
+import { doseChange } from "../../keys.ts";
+import { reloadsWhenSettled } from "../../refresh.ts";
 
 export interface EditDoseVariables {
   readonly doseId: string;

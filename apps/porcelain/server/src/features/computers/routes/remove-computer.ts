@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { errors, personRoutes } from "../../access/routes/shared.ts";
+import { errors, personRoutes } from "../../../http/routes.ts";
 
 const remove = createRoute({
   method: "delete",

@@ -6,7 +6,7 @@ import {
   topicDetailSchema,
   topicsSchema,
 } from "@porcelain/contracts";
-import { errors, personRoutes } from "../../access/routes/shared.ts";
+import { errors, personRoutes } from "../../../http/routes.ts";
 
 const params = z.object({ topicId: z.uuid() });
 

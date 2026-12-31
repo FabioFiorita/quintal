@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import type { Item, UpdateItem } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { checkOfflineV4Change } from "../imports/active-lists.ts";
+import { checkOfflineV4Change } from "./active-lists.ts";
 import { counted, withChanges, withSavedItem } from "./items.ts";
 import {
   changeCachedList,

@@ -10,7 +10,7 @@ import type { ListDetail } from "@tastik/contracts";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { anotherPerson, type TastikSandbox } from "../../sandbox.ts";
 import { testTastik } from "../../testing.ts";
-import { createTastikClient } from "../lists/adapters/http.ts";
+import { createTastikClient } from "../../adapters/http.ts";
 import { listQueryOptions } from "../lists/list.ts";
 import { updateItemMutationOptions } from "../lists/update-item.ts";
 import { createTastikQueryClient } from "../offline/query-client.ts";

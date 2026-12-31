@@ -1,8 +1,8 @@
 import { changeOptions, inNoLine } from "@quintal/api/client";
 import type { LegacyImportPayload } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
-import { refreshMedicinesAndDays } from "../medicines/keys.ts";
-import { legacyImportKey } from "./keys.ts";
+import { refreshMedicinesAndDays } from "../../refresh.ts";
+import { legacyImportKey } from "../../keys.ts";
 
 export function importLegacyDataMutationOptions(client: CapshugClient) {
   return changeOptions({

@@ -1,13 +1,8 @@
-import { doseChange } from "../doses/keys.ts";
+import { doseChange, medicineChange } from "../../keys.ts";
 import type { Medicine } from "@capshug/contracts";
 import { startCachedChange, changeOptions } from "@quintal/api/client";
-import {
-  changeCachedMedicine,
-  medicineChange,
-  placeMedicines,
-  reloadsWhenSettled,
-  restoreMedicines,
-} from "./keys.ts";
+import { changeCachedMedicine, placeMedicines } from "./cached.ts";
+import { reloadsWhenSettled, restoreMedicines } from "../../refresh.ts";
 
 export interface ForeseenChange {
   readonly medicineId: string;

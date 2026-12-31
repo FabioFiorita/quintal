@@ -3,7 +3,7 @@ import type { AiPermission } from "@quintal/ai/client";
 import { settleCachedQuery, startCachedChange, changeOptions, inNoLine } from "@quintal/api/client";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { rhythmProfileKey } from "./keys.ts";
+import { rhythmProfileKey } from "../../keys.ts";
 
 export const [, useRhythmProfile] = capshug.query(rhythmProfileKey, (client, signal) =>
   client.rhythmProfile(signal),

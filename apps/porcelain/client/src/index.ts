@@ -1,8 +1,30 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
 export { PorcelainClientProvider, refusedWith } from "./product.ts";
-export * from "./account.ts";
-export { accountFailureWord, linkComputerCommand, reviewCommand } from "./account-words.ts";
-export * from "./changes.ts";
+export * from "./features/account/account.ts";
+export {
+  accountFailureWord,
+  linkComputerCommand,
+  reviewCommand,
+} from "./features/account/account-words.ts";
+export { useReviewFiles } from "./features/changes/review-files.ts";
+export { useBeingChecked, useCheckProblem, useRecheck } from "./features/claims/check.ts";
+export { useDecide, type Verdict } from "./features/claims/decide.ts";
+export {
+  useCommentsBeingSent,
+  useSeeComment,
+  useSettleComment,
+  type WrittenComment,
+} from "./features/comments/change-comments.ts";
+export { useSampledFile, useSamples } from "./features/samples/reading.ts";
+export { useSaveSettings, useReviewSettings } from "./features/settings/settings.ts";
+export { usePull, useCanPull } from "./features/topics/pull.ts";
+export {
+  useArchive,
+  useLabel,
+  useRemoveReview,
+  useTopic,
+  useTopics,
+} from "./features/topics/topics.ts";
 export {
   filesLike,
   linesAt,
@@ -17,18 +39,18 @@ export {
   useSampleCard,
   useFilesLike,
   forEvery,
-} from "./samples.ts";
-export { orders, shownFiles, type FileGroup } from "./review/arrange.ts";
-export type { Attached } from "./review/attach.ts";
-export { wholeChange } from "./review/whole-change.ts";
-export * from "./review/marks.ts";
-export { reviewOf } from "./review/review.ts";
-export { otherFiles } from "./review/other-files.ts";
-export { briefingOf } from "./review/briefing.ts";
-export { storyOf } from "./review/story.ts";
-export { citedAt, surpriseAt, surprisesByKind } from "./review/surprises.ts";
+} from "./features/samples/samples.ts";
+export { orders, shownFiles, type FileGroup } from "./features/changes/arrange.ts";
+export type { Attached } from "./features/changes/attach.ts";
+export { wholeChange } from "./features/comments/whole-change.ts";
+export * from "./features/claims/marks.ts";
+export { reviewOf } from "./features/changes/review.ts";
+export { otherFiles } from "./features/changes/other-files.ts";
+export { briefingOf } from "./features/topics/briefing.ts";
+export { storyOf } from "./features/changes/story.ts";
+export { citedAt, surpriseAt, surprisesByKind } from "./features/changes/surprises.ts";
+export { agentCalled, agentSteps, countWords, dateWords, failureWords } from "./words.ts";
 export {
-  agentCalled,
   writeToWords,
   type CommentMark,
   commentDelivery,
@@ -42,22 +64,27 @@ export {
   placeOfComment,
   type SideLines,
   targetOn,
-} from "./review/comments.ts";
+} from "./features/comments/comments.ts";
 export {
   type Approval,
   approvalWords,
   type AskedApproval,
   askedApproval,
   useApproval,
-} from "./review/approval.ts";
-export { useCommentMarks, useComments, useDelivery, useWriting } from "./review/write-comments.ts";
-export { citedLookChoice, citedLooks, useCitedFile } from "./review/cited.ts";
-export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./review/diff.ts";
-export { type Since, useSince } from "./review/since.ts";
-export { evidenceMedia } from "./review/media.ts";
-export { type Sent, useSending } from "./review/sending.ts";
-export { useJustArchived } from "./review/just-archived.ts";
-export { topicTitle } from "./review/titles.ts";
+} from "./features/approval/approval.ts";
+export {
+  useCommentMarks,
+  useComments,
+  useDelivery,
+  useWriting,
+} from "./features/comments/write-comments.ts";
+export { citedLookChoice, citedLooks, useCitedFile } from "./features/changes/cited.ts";
+export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./features/changes/diff.ts";
+export { type Since, useSince } from "./features/changes/since.ts";
+export { evidenceMedia, useMedia } from "./features/claims/media.ts";
+export { type Sent, useSending } from "./features/agents/sending.ts";
+export { useJustArchived } from "./features/topics/just-archived.ts";
+export { topicTitle } from "./features/topics/titles.ts";
 export {
   inbox,
   isArchived,
@@ -68,7 +95,7 @@ export {
   toggled,
   topicMark,
   waitsForReview,
-} from "./review/waiting.ts";
+} from "./features/topics/waiting.ts";
 export {
   type DescribedPart,
   describeGroup,
@@ -76,33 +103,18 @@ export {
   madeWords,
   useGrouping,
   useRegrouping,
-} from "./review/related.ts";
-export { useUnfolded } from "./review/unfolded.ts";
-export { useTokens } from "./review/use-tokens.ts";
-export { agentSteps, countWords, dateWords, failureWords } from "./review/words.ts";
+} from "./features/changes/related.ts";
+export { useUnfolded } from "./features/changes/unfolded.ts";
+export { useTokens } from "./features/code/use-tokens.ts";
 export {
   archiveChoices,
   daysOf,
   daysWords,
   deleteChoices,
   type DaysChoice,
-} from "./old-reviews.ts";
+} from "./features/settings/old-reviews.ts";
 export { readTopicAhead, useReadAhead } from "./read-ahead.ts";
 export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
-export {
-  useCanPull,
-  useChanges,
-  useCommit,
-  useDeliveries,
-  useFile,
-  useFileDiff,
-  useMachine,
-  useMedia,
-  useProjects,
-  useReviewSettings,
-  useSampledFile,
-  useSamples,
-  useTopic,
-  useTopics,
-  useTree,
-} from "./queries.ts";
+export { useChanges, useCommit, useFile, useFileDiff, useTree } from "./features/changes/files.ts";
+export { useDeliveries } from "./features/agents/send.ts";
+export { useMachine, useProjects } from "./features/account/machines.ts";

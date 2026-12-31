@@ -29,7 +29,7 @@ test("accepts names that each part or product needs, and names used once in a pa
     problems({
       "apps/tastik/mobile/src/features/list/parts.tsx": code,
       "apps/tastik/web/src/features/list/parts.tsx": code,
-      "apps/tastik/client/src/features/lists/adapters/http.ts": isMissed,
+      "apps/tastik/client/src/adapters/http.ts": isMissed,
       "apps/tastik/server/src/routes/doses.ts": isMissed,
       "apps/tastik/site/src/doses.ts": isMissed,
       "packages/ui/src/doses.ts": isMissed,

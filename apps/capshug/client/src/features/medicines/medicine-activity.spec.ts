@@ -2,7 +2,7 @@ import { QueryClient, type MutationOptions } from "@tanstack/react-query";
 import { expect } from "vitest";
 import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { editRefillMutationOptions } from "../history/edit-refill.ts";
-import { medicineActivityKey } from "./keys.ts";
+import { medicineActivityKey } from "../../keys.ts";
 import { medicineActivityQueryOptions } from "./medicine-activity.ts";
 import { capshugTest as test, daily } from "../../testing.ts";
 

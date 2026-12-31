@@ -1,5 +1,5 @@
 import { capshug } from "../../product.ts";
-import { medicineActivityKey } from "./keys.ts";
+import { medicineActivityKey } from "../../keys.ts";
 
 export const [medicineActivityQueryOptions, useMedicineActivity] = capshug.query(
   medicineActivityKey,

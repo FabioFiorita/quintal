@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import type { PersonTimeZone, Today } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { refreshMedicinesAndDays } from "../medicines/keys.ts";
+import { refreshMedicinesAndDays } from "../../refresh.ts";
 
 export const timeZoneChange = {
   mutationKey: ["capshug", "time-zone-change"],

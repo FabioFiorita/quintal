@@ -1,4 +1,4 @@
-import { v4ActiveListsKey } from "../imports/active-lists.ts";
+import { v4ActiveListsKey } from "./active-lists.ts";
 import { useQueryClient } from "@tanstack/react-query";
 import { listsKey, reloadsUnlessChanging } from "./keys.ts";
 

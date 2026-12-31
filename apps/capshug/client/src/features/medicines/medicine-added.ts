@@ -1,6 +1,6 @@
 import type { CreatedVia, Medicine } from "@capshug/contracts";
 import { hashKey, type MutationKey } from "@tanstack/react-query";
-import { createMedicineChange } from "./keys.ts";
+import { createMedicineChange } from "../../keys.ts";
 
 const creating = hashKey(createMedicineChange.mutationKey);
 

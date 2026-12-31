@@ -15,7 +15,7 @@ import { focusManager, QueryObserver, type MutationOptions } from "@tanstack/rea
 import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { capshug } from "../../product.ts";
-import { createCapshugClient } from "../medicines/adapters/http.ts";
+import { createCapshugClient } from "../../adapters/http.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient, keepOffline } from "../offline/query-client.ts";
 import { dayQueryOptions } from "./day.ts";

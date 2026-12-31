@@ -10,10 +10,7 @@ export {
 } from "./product.ts";
 export type { CapshugClient } from "./client.ts";
 export type { PurchasesUserId } from "@quintal/subscriptions/client";
-export {
-  createCapshugClient,
-  type CapshugClientOptions,
-} from "./features/medicines/adapters/http.ts";
+export { createCapshugClient, type CapshugClientOptions } from "./adapters/http.ts";
 export { endsSession, useEditConflict, useIsOffline, type EditConflict } from "@quintal/api/client";
 export { createCapshugQueryClient, keepOffline } from "./features/offline/query-client.ts";
 export { useArchiveMedicine, useRestoreMedicine } from "./features/medicines/archive-medicine.ts";
@@ -21,7 +18,8 @@ export { useSetCourseEnd, type SetCourseEndVariables } from "./features/medicine
 export { useCreateMedicine } from "./features/medicines/create-medicine.ts";
 export { useDraftMedicines } from "./features/drafts/draft-medicines.ts";
 export { useDeleteMedicine } from "./features/medicines/delete-medicine.ts";
-export { medicineChange, refreshAfterChangesElsewhere } from "./features/medicines/keys.ts";
+export { medicineChange, doseChange, legacyImportKey } from "./keys.ts";
+export { refreshAfterChangesElsewhere } from "./refresh.ts";
 export { useMedicineActivity } from "./features/medicines/medicine-activity.ts";
 export { useCatalogMedicines } from "./features/medicines/catalog-medicines.ts";
 export { useMedicineInfo } from "./features/medicines/medicine-info.ts";
@@ -60,7 +58,6 @@ export {
   timeZoneChange,
   useFollowTimeZone,
 } from "./features/time-zone/follow-time-zone.ts";
-export { doseChange } from "./features/doses/keys.ts";
 export { isDoseTaken, onKeptDoseLost, takenDoseTimings } from "./features/doses/dose-taken.ts";
 export { addedMedicineVia } from "./features/medicines/medicine-added.ts";
 export {
@@ -105,7 +102,6 @@ export { useReport } from "./features/reports/report.ts";
 export { useReportPdf } from "./features/reports/report-pdf.ts";
 export { useAchievements } from "./features/achievements/achievements.ts";
 export { importLegacyDataMutationOptions } from "./features/imports/import-legacy-data.ts";
-export { legacyImportKey } from "./features/imports/keys.ts";
 export { legacyImportReceiptQueryOptions } from "./features/imports/legacy-import-receipt.ts";
 
 export const {

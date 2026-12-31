@@ -4,7 +4,7 @@ import { newItem, newItemKind, type CreateItem, type Item } from "@tastik/contra
 import { useMutationState, useQueryClient } from "@tanstack/react-query";
 import type { TastikClient } from "../../client.ts";
 import { tastik, useTastikClient } from "../../product.ts";
-import { checkOfflineV4Change } from "../imports/active-lists.ts";
+import { checkOfflineV4Change } from "./active-lists.ts";
 import { showsQuickAddRetry } from "./change-failure.ts";
 import { counted, placedBefore, withAddedItem } from "./items.ts";
 import {

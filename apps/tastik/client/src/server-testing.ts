@@ -3,7 +3,7 @@ import { memorySessionStore } from "@quintal/auth/client";
 import { createTestApp } from "@tastik/server/testing";
 import { afterAll, beforeAll, beforeEach, expect } from "vitest";
 import type { TastikClient } from "./client.ts";
-import { createTastikClient } from "./features/lists/adapters/http.ts";
+import { createTastikClient } from "./adapters/http.ts";
 
 type TestApp = Awaited<ReturnType<typeof createTestApp>>;
 type Limits = ReturnType<NonNullable<NonNullable<Parameters<typeof createTestApp>[0]>["limits"]>>;

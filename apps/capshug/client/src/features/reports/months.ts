@@ -2,7 +2,7 @@ import type { AiPermission } from "@quintal/ai/client";
 import { settleCachedQuery, startCachedChange, changeOptions, inNoLine } from "@quintal/api/client";
 import type { CapshugClient } from "../../client.ts";
 import { capshug } from "../../product.ts";
-import { rhythmMonthKey } from "./keys.ts";
+import { rhythmMonthKey } from "../../keys.ts";
 
 export const [, useRhythmMonth] = capshug.query(rhythmMonthKey, (client, signal, month) =>
   client.rhythmMonth(month, signal),

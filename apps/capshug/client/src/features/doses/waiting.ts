@@ -1,7 +1,7 @@
 import { useChangesWaiting } from "@quintal/api/client";
 import { matchMutation, useIsMutating } from "@tanstack/react-query";
 import { z } from "zod";
-import { doseChange, takeDosesChange, skipDosesChange, takeAsNeededChange } from "./keys.ts";
+import { doseChange, takeDosesChange, skipDosesChange, takeAsNeededChange } from "../../keys.ts";
 
 const changedDoses = z.union([
   z

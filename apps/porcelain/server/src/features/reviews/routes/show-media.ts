@@ -4,7 +4,7 @@ import { changeSides, explainerKinds } from "@porcelain/contracts/rules";
 import { Hono, type Context } from "hono";
 import { sendFile } from "../../../bucket.ts";
 import { CloudError } from "../../../errors.ts";
-import type { CloudEnv } from "../../access/routes/shared.ts";
+import type { CloudEnv } from "../../../http/routes.ts";
 
 const inFrame = { "access-control-allow-origin": "*", "cache-control": "private, max-age=3600" };
 const evidenceHeaders = {

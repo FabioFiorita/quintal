@@ -304,6 +304,10 @@ const rejected = {
     'import { mutationOptions } from "@tanstack/react-query";',
     "Write a change with changeOptions",
   ],
+  "client/src/keys.ts": [
+    'export { listsKey } from "./features/lists/keys.ts";',
+    "are what every feature starts from",
+  ],
 } satisfies Record<string, [string, string]>;
 
 const rejectedImports = lint.apps(

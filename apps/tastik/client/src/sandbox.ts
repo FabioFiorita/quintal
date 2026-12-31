@@ -10,7 +10,7 @@ import {
 import type { AssistantScope, CreateItem, CreateList } from "@tastik/contracts";
 import type { TastikCommands } from "@tastik/server/sandbox/commands";
 import type { TastikClient } from "./client.ts";
-import { createTastikClient } from "./features/lists/adapters/http.ts";
+import { createTastikClient } from "./adapters/http.ts";
 import { openWebSocket } from "./features/live/socket.ts";
 
 export interface ListSeed extends Omit<CreateList, "id"> {

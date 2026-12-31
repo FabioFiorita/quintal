@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import type { DoseVersions } from "@capshug/contracts";
 import type { CapshugClient } from "../../client.ts";
 import { capshug, CapshugApiError } from "../../product.ts";
-import { undoDosesChange } from "./keys.ts";
+import { undoDosesChange } from "../../keys.ts";
 import { lastRecording } from "./recordings.ts";
 import { type UndoRestore, undoneWhenItFails, undoCachedDoses } from "./resolved.ts";
 

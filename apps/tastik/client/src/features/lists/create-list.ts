@@ -2,7 +2,7 @@ import { changeOptions } from "@quintal/api/client";
 import { newListRecord, type CreateList, type List } from "@tastik/contracts";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
-import { v4ActiveListsKey } from "../imports/active-lists.ts";
+import { v4ActiveListsKey } from "./active-lists.ts";
 import { newListChange, settleNewList, showNewList, withdrawNewList } from "./keys.ts";
 
 function created(input: CreateList): List {

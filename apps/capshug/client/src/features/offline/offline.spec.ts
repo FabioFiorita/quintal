@@ -13,7 +13,7 @@ import { takeDosesMutationOptions } from "../doses/take-doses.ts";
 import { undoDosesMutationOptions } from "../doses/undo-doses.ts";
 import { legacySeed } from "../imports/adapters/testing.ts";
 import { legacyImportReceiptQueryOptions } from "../imports/legacy-import-receipt.ts";
-import { createCapshugClient } from "../medicines/adapters/http.ts";
+import { createCapshugClient } from "../../adapters/http.ts";
 import { medicinesQueryOptions } from "../medicines/medicines.ts";
 import { createCapshugQueryClient, keepOffline } from "./query-client.ts";
 import { daily } from "../../testing.ts";

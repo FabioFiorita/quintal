@@ -2,7 +2,7 @@ import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { expect, test, vi } from "vitest";
 import { testTastik } from "../../testing.ts";
 import { listsQueryOptions } from "../lists/lists.ts";
-import { v4ActiveListsQueryOptions } from "./active-lists.ts";
+import { v4ActiveListsQueryOptions } from "../lists/active-lists.ts";
 import { v4Seed } from "./adapters/fixtures.ts";
 import { importV4DataMutationOptions } from "./import-v4-data.ts";
 import { v4ImportReceiptQueryOptions } from "./v4-import-receipt.ts";

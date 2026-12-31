@@ -1,7 +1,7 @@
 import { createRoute } from "@hono/zod-openapi";
 import { reviewSettingsSchema } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
-import { errors, personRoutes } from "../../access/routes/shared.ts";
+import { errors, personRoutes } from "../../../http/routes.ts";
 
 const answer = {
   200: {
