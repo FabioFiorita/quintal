@@ -429,6 +429,7 @@ export async function startWorld({
     question: "Some people saved links to the old screens. What should those links do?",
     choices: ["Open the new screen", "Open the start page"],
     recommended: "Open the new screen",
+    at: { path: "src/app.ts", startLine: 5, endLine: 5 },
   });
 
   const search = await topic("search", {

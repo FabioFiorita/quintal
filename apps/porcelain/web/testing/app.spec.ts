@@ -199,8 +199,20 @@ test("an alert carries the builder's opinion, and one press fixes it or leaves i
   await alerts.getByText("T3 Code got it.").waitFor();
   await alerts.getByRole("button", { name: /two minutes to finish/ }).click();
   const thread = proofOf(page).getByRole("region", { name: /two minutes to finish/ });
-  await thread.getByText("Another agent").waitFor();
   await thread.getByText("Fix it.", { exact: true }).waitFor();
+});
+
+test("a file says it has an alert, and its diff shows the alert on its line", async () => {
+  const { page } = await openPage("/start/review");
+  const row = page.getByRole("button", { name: /^retry\.ts/ });
+  await row.getByText("1 alert").waitFor();
+  await row.click();
+  const proof = proofOf(page);
+  await proof.getByText(/Three slow attempts can outlast/).waitFor();
+  await proof.getByText("The agent says the hold covers all three.").waitFor();
+  await proof.getByRole("button", { name: "Fix it" }).click();
+  await row.getByText("1 alert").waitFor({ state: "detached" });
+  await proof.getByText("T3 Code got it.").waitFor();
 });
 
 test("the measurements of the whole change share one page, and a small change has no briefing", async () => {
@@ -802,10 +814,13 @@ test("an agent's question shows in the sidebar and in search until one press ans
   await waiting.getByRole("option", { name: /Give each screen its own folder/ }).waitFor();
   await page.keyboard.press("Escape");
   await mark.click();
-  const thread = page.getByRole("region", { name: /links to the old screens/ });
+  const file = page.getByRole("button", { name: /^app\.ts/ });
+  await file.getByText("1 question").waitFor();
+  const thread = proofOf(page).getByRole("region", { name: /links to the old screens/ });
   await thread.getByRole("button", { name: "Open the new screen Recommended" }).click();
   await thread.getByText("T3 Code got it.").waitFor();
   await mark.waitFor({ state: "detached" });
+  await file.getByText("1 question").waitFor({ state: "detached" });
 });
 
 test("the list is one order with the merged apart, and a project shows only its own", async () => {

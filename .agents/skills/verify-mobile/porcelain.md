@@ -25,7 +25,8 @@ The repositories, alerts and code stay in English in both languages, because a p
   choices, except the account, are where these begin.
 - **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One
   is a removed line, and one is a claim of the builder that the code doesn't keep. Fix it, Leave it and Reply answer
-  each one. `topic-repeats` has a card that says nobody sent what was asked for.
+  each one. A file's row says 1 alert, and its diff has the alert under its line, which opens the sheet with the reason.
+  An agent's question can stand on a line too, as in Give each screen its own folder. `topic-repeats` has a card that says nobody sent what was asked for.
 - **Quick steps**: `topic-moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
   under its title, and the one file whose code changed is open above them. A moved file says Moved, and opens with where
   it came from. The circle on a row marks all its files.

@@ -35,14 +35,13 @@ export function withLine(
 
 export interface CodeNote extends CodeRange, NoteWords {
   readonly id: string;
+  readonly isAlert?: boolean;
 }
 
 export interface CitedLines {
   readonly startLine: number;
   readonly endLine: number;
   readonly side?: "before" | undefined;
-  readonly note: string;
-  readonly tone: "amber" | "ink";
 }
 
 export type CodeItem =
@@ -51,7 +50,8 @@ export type CodeItem =
       readonly number: number | null;
       readonly change: "same" | "added" | "removed";
       readonly text: string;
-      readonly cited: CitedLines["tone"] | undefined;
+      readonly cited: boolean;
+      readonly alerted: boolean;
       readonly tokens?: readonly Token[] | undefined;
       readonly mark?: Span | undefined;
     }
@@ -64,14 +64,21 @@ type Lines = readonly (readonly Token[])[] | null;
 
 const around = 3;
 
-const toneAt = (cited: CitedLines | undefined, line: number | null, side: ChangeSide = "after") =>
-  cited &&
-  line !== null &&
-  side === (cited.side ?? "after") &&
-  line >= cited.startLine &&
-  line <= cited.endLine
-    ? cited.tone
-    : undefined;
+const holds = (
+  { side = "after", startLine, endLine }: CitedLines | CodeRange,
+  at: ChangeSide,
+  line: number | null,
+) => line !== null && side === at && line >= startLine && line <= endLine;
+
+const lookOf = (
+  cited: CitedLines | undefined,
+  notes: readonly CodeNote[],
+  side: ChangeSide,
+  line: number | null,
+) => ({
+  cited: cited !== undefined && holds(cited, side, line),
+  alerted: notes.some((note) => note.isAlert === true && holds(note, side, line)),
+});
 
 export const sideOf = ({ change }: Pick<CodeLineItem, "change">): CodeRange["side"] =>
   change === "removed" ? "before" : "after";
@@ -105,7 +112,7 @@ export function fileItems(
     number: index + 1,
     change: "same",
     text,
-    cited: toneAt(cited, index + 1),
+    ...lookOf(cited, notes, "after", index + 1),
     tokens: tokens?.[index],
   }));
   return withNotes(items, notes);
@@ -144,16 +151,16 @@ export function diffItems({
         : section.rows.map((row): CodeItem => {
             const removed = row.kind === "removed";
             const number = removed ? row.before : row.after;
-            const tone = toneAt(cited, number, removed ? "before" : "after");
+            const look = lookOf(cited, notes, removed ? "before" : "after", number);
             const tokens = removed ? beforeTokens : afterTokens;
             return {
               kind: "line",
               number,
               change: row.kind,
               text: row.text,
-              cited: tone,
+              ...look,
               tokens: number === null ? undefined : tokens?.[number - 1],
-              mark: tone ? undefined : row.mark,
+              mark: look.cited || look.alerted ? undefined : row.mark,
             };
           }),
   );
@@ -163,5 +170,5 @@ export function diffItems({
 export function firstShown(items: readonly CodeItem[], note?: string) {
   const at = items.findIndex((item) => item.kind === "note" && item.note.id === note);
   if (at !== -1) return at;
-  return items.findIndex((item) => item.kind === "line" && item.cited !== undefined);
+  return items.findIndex((item) => item.kind === "line" && item.cited);
 }

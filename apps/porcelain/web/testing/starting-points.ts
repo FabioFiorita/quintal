@@ -133,7 +133,7 @@ export const startingPoints = {
   question: {
     group: review,
     label: "A question from the agent",
-    look: "The sidebar says 1 question. It opens at the end of the review, with two answers to press, the recommended one marked, and a way to write another.",
+    look: "The sidebar says 1 question, and so do its group and its file. It opens on its line of the diff, with two answers to press, the recommended one marked, and a way to write another.",
     open: async ({ at }) => at("screens", "review"),
   },
   repeats: {

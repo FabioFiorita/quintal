@@ -39,6 +39,7 @@ export function GroupPart({ part, review }: { part: DescribedPart; review: Revie
 function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
   const { t } = useLanguage();
   const { words, note, number, stands } = part;
+  const waits = review.waitingOn(part.files);
   return (
     <div className="relative">
       <CheckMark
@@ -66,6 +67,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
           {note ? (
             <span className="block text-xs text-pretty text-muted-foreground">{note}</span>
           ) : null}
+          {waits ? <span className="block text-xs font-medium text-amber-ink">{waits}</span> : null}
         </span>
         <span className="flex h-5 shrink-0 items-center gap-2.5">
           {number ? (
@@ -103,6 +105,7 @@ function FileLines({ files, review }: { files: readonly ChangedFile[]; review: R
             <FileLine
               file={file}
               folder={review.byChange ? shortFolder(file.path) : ""}
+              waits={review.waitingOn([file])}
               selected={selected}
               onReach={review.pointAt}
               onOpen={review.openFile}

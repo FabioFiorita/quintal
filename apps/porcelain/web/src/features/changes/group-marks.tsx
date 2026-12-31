@@ -59,6 +59,7 @@ export function GroupMarks({
 }
 
 const commentTones = {
+  asked: "amber",
   answered: "amber",
   unsent: "amber",
   open: "quiet",

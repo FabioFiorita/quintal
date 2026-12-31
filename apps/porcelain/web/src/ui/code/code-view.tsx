@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { Fragment } from "react";
-import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
+import { isCited, type CitedLines } from "./citation.tsx";
 import { CodeLine } from "./line.tsx";
 import { choiceOf, type LineNotes } from "./diff-view.tsx";
 import { linesOf, type DiffRow, type Token } from "@porcelain/contracts/rules";
@@ -30,6 +30,7 @@ export function CodeView({
         <div key={first} className="[contain-intrinsic-size:auto_2100px] [content-visibility:auto]">
           {block.map((text, index) => {
             const number = first + index + 1;
+            const flagged = notes?.isFlagged?.("after", number);
             const row: DiffRow = { kind: "same", before: number, after: number, text };
             return (
               <Fragment key={number}>
@@ -37,11 +38,10 @@ export function CodeView({
                   number={number}
                   text={text}
                   tokens={tokens?.[number - 1]}
-                  tone={cited && isCited(cited, number) ? cited.tone : "same"}
+                  tone={flagged ? "amber" : isCited(cited, number) ? "ink" : "same"}
                   choice={notes && choiceOf(notes, row, number, number === 1)}
                   lineRef={cited?.startLine === number ? center : undefined}
                 />
-                {cited?.endLine === number ? <CitationNote note={cited.note} /> : null}
                 {notes?.under(row)}
               </Fragment>
             );

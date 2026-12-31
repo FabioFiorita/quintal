@@ -176,6 +176,17 @@ test("a question waits for the person, and goes back to the agent or is withdraw
     (await call("DELETE", `/topics/${id}/questions/${questionId}`)).status;
   const [first, second] = [await ask(), await ask()];
   expect(await withdraw(second)).toBe(204);
+  const { on: _on, ...at } = limitLine;
+  const onLine = commentSchema.parse(await post("/questions", { ...asked, at }));
+  expect(onLine.target).toMatchObject({
+    ...limitLine,
+    side: "after",
+    excerpt: expect.stringContaining("limit"),
+  });
+  expect(await withdraw(onLine)).toBe(204);
+  expect(await post("/questions", { ...asked, at: { ...at, endLine: 900 } })).toMatchObject({
+    error: "file_changed",
+  });
   await change(first, { seen: true });
   expect(await news()).toEqual({ asked: [first.id], answered: [], failed: [] });
   await change(first, { body: "Five" });

@@ -106,6 +106,9 @@ ${start}
 
    \`${command} questions ask --topic ${id} --question "<one decision>" --answer "<one way>" --answer "<another>" --recommend "<one of them>"\`
 
+   When it's about a piece of the code, add \`--at <path>:<first line>-<last line>\`, so the question stands on those lines
+   where the person reads them.
+
 6. **The page that explains it.** The person reads it beside the steps, before any code: the result in one sentence, then
    before and after, then how it works.
 

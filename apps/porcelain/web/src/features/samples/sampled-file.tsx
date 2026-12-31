@@ -65,7 +65,7 @@ function Code({ look, sample, path, code }: Shown & { code: string }) {
     <CodeView
       code={code}
       tokens={useTokens(path, code)}
-      cited={isSample ? { startLine, endLine, note: "", tone: "ink" } : undefined}
+      cited={isSample ? { startLine, endLine } : undefined}
       notes={useNotes({ look, sample, path })}
     />
   );

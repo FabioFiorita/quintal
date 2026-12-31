@@ -12,6 +12,7 @@ import { useLanguage } from "../../ui/index.ts";
 import type { NoteWords } from "../../ui/index.ts";
 
 const looks = {
+  asked: { icon: "comment", tone: "amber" },
   answered: { icon: "comment", tone: "amber" },
   unsent: { icon: "alert", tone: "amber" },
   open: { icon: "comment" },

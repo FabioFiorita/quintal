@@ -7,6 +7,7 @@ import {
   useReviewFiles,
   useTopic,
   useUnfolded,
+  waitingInFiles,
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
 import { useState } from "react";
@@ -14,7 +15,7 @@ import { changesOrder, useChangesOrder } from "../../kept.ts";
 import { useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
-const nothing = { claims: [], evidence: [] };
+const nothing = { claims: [], evidence: [], comments: [] };
 
 export function useReview(scope: ChangeScope) {
   const { topicId, target } = usePlace();
@@ -26,7 +27,9 @@ export function useReview(scope: ChangeScope) {
   const query = useChanges(topicId, scope);
   const isOff = useIsComputerOff(topicId);
   const review = useReviewFiles(topicId, scope);
-  const made = reviewOf(useLanguage(), detail ?? nothing, query.data, {
+  const language = useLanguage();
+  const about = detail ?? nothing;
+  const made = reviewOf(language, about, query.data, {
     order,
     shown,
     find,
@@ -37,6 +40,7 @@ export function useReview(scope: ChangeScope) {
     review.mutate({ files, reviewed });
   return {
     ...made,
+    ...waitingInFiles(language, query.data, about.comments),
     query,
     isAway: isOff && !query.data,
     changed: query.data?.files ?? [],

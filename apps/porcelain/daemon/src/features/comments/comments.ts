@@ -120,10 +120,15 @@ export function keepComment(
 export async function askReviewer(
   context: DaemonContext,
   topicId: string,
-  { question, choices, recommended }: AskReviewer,
+  { question, choices, recommended, at }: AskReviewer,
 ) {
   const topic = await refreshHead(context, topicId);
-  const asked = { target: { on: "topic" as const }, body: question, choices, recommended };
+  const target = await checkedTarget(
+    context,
+    topic,
+    at ? { on: "lines", side: "after", excerpt: "", ...at } : { on: "topic" },
+  );
+  const asked = { target, body: question, choices, recommended };
   context.store.changeTopic(topicId, () => ({ archivedAt: null }));
   return keepComment(context, topic, asked, "agent");
 }

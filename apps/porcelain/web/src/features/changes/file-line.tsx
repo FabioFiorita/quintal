@@ -9,6 +9,7 @@ import type { Review } from "./use-review.ts";
 export function FileLine({
   file,
   folder,
+  waits,
   selected,
   onReach,
   onOpen,
@@ -16,6 +17,7 @@ export function FileLine({
 }: {
   file: ChangedFile;
   folder: string;
+  waits: string;
   selected: boolean;
   onReach: (file: ChangedFile) => void;
   onOpen: (file: ChangedFile) => void;
@@ -44,6 +46,9 @@ export function FileLine({
           {nameOf(path)}
         </span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{folder}</span>
+        {waits ? (
+          <span className="shrink-0 text-xs font-medium text-amber-ink">{waits}</span>
+        ) : null}
         {status ? <span className="shrink-0 text-xs text-muted-foreground">{status}</span> : null}
         <LineCounts {...file} />
       </Row>

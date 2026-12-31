@@ -125,8 +125,7 @@ function Code({
   const { comments, remove } = useSampleComments(projectId);
   const here = comments.filter((one) => one.path === path && one.headSha === look.headSha);
   const { startLine, endLine } = sample;
-  const cited =
-    sample.path === path ? { startLine, endLine, note: "", tone: "ink" as const } : undefined;
+  const cited = sample.path === path ? { startLine, endLine } : undefined;
   const notes = here.map((comment) => ({
     id: comment.id,
     side: "after" as const,

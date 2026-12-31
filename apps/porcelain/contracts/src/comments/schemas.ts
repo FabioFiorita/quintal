@@ -131,6 +131,9 @@ export const askReviewerSchema = z
     question: wordsSchema.min(1),
     choices: choicesSchema,
     recommended: nameSchema,
+    at: lineRangeSchema
+      .optional()
+      .describe("The lines the question is about, in the file as it is now."),
   })
   .refine(({ choices, recommended }) => choices.includes(recommended), {
     error: "Recommend one of the answers.",
