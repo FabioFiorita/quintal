@@ -14,7 +14,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { LeaveList, Members } from "../sharing/members.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import {
   CopyIcon,
   EllipsisIcon,
@@ -38,7 +37,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../../ui/menu.tsx";
-import { IconButton } from "@quintal/ui/web";
+import { Confirm, IconButton } from "@quintal/ui/web";
 import { useOrganize } from "../organize/organize.tsx";
 import { ListDialog } from "../lists/list-dialog.tsx";
 import { ManageTags } from "./manage-tags.tsx";

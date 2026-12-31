@@ -347,11 +347,7 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx"],
-      "excludeFiles": [
-        "**/*.spec.tsx",
-        "apps/*/web/src/ui/dialog.tsx",
-        "apps/*/web/src/ui/menu.tsx"
-      ],
+      "excludeFiles": ["**/*.spec.tsx", "apps/*/web/src/ui/menu.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -359,7 +355,8 @@
             "patterns": [
               {
                 "group": ["@quintal/ui/shadcn/dialog"],
-                "message": "Import dialogs from src/ui/dialog.tsx. Its DialogContent takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
+                "importNames": ["DialogContent"],
+                "message": "Import DialogContent from @quintal/ui/web. It takes the close button's name in the reader's language, while shadcn's names it \"Close\" in English for everyone."
               },
               {
                 "group": ["@quintal/ui/shadcn/dropdown-menu"],

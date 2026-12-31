@@ -1,3 +1,4 @@
+import { DialogFooter } from "@quintal/ui/shadcn/dialog";
 import {
   attachmentsOf,
   itemChangesFrom,
@@ -24,10 +25,16 @@ import { MenuSelect } from "../../ui/menu-select.tsx";
 import { NumberField } from "../../ui/number-field.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
-import { Confirm } from "../../ui/confirm.tsx";
 import { CopyIcon, Trash2Icon } from "../../ui/icons.ts";
-import { Button, fieldErrors, hasError, IconButton, TextField, FormProblem } from "@quintal/ui/web";
-import { DialogFooter } from "../../ui/dialog.tsx";
+import {
+  Button,
+  Confirm,
+  fieldErrors,
+  FormProblem,
+  hasError,
+  IconButton,
+  TextField,
+} from "@quintal/ui/web";
 import { Field, FieldLabel } from "@quintal/ui/shadcn/field";
 import { Textarea } from "@quintal/ui/shadcn/textarea";
 import { FailureNote } from "../failure-note.tsx";

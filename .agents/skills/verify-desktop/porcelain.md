@@ -7,8 +7,8 @@ projects. The window opens the server's address like a browser, and only that pa
 v start
 v open /start/review
 v inspect
-v open /settings
-v screenshot "$e/settings.png"
+v open "/account?section=computers"
+v screenshot "$e/computers.png"
 ```
 
 `open /start/<name>` opens a starting point signed in, and `features` lists them. To sign in by hand, use
@@ -17,7 +17,7 @@ v screenshot "$e/settings.png"
 
 ## This computer's daemon
 
-Settings has three modes. In a development run the daemon's folder is inside the run's own profile and it
+The account's computers have three modes for this one. In a development run the daemon's folder is inside the run's own profile and it
 takes any free port, so it never meets a Porcelain that someone uses here. `~/.porcelain` belongs to the
 first Porcelain, and the app refuses it.
 

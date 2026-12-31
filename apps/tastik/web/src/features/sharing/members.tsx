@@ -1,4 +1,11 @@
 import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@quintal/ui/shadcn/dialog";
+import {
   useCancelInvitation,
   useInviting,
   useLeaveList,
@@ -14,19 +21,10 @@ import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
-import { DisplayNameForm } from "../account/display-name.tsx";
+import { DisplayNameForm } from "../account/account.tsx";
 import { saveFailure } from "../saving.ts";
-import { Confirm } from "../../ui/confirm.tsx";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog.tsx";
 import { XIcon } from "../../ui/icons.ts";
-import { Button, hasError, IconButton, TextField } from "@quintal/ui/web";
+import { Button, Confirm, DialogContent, hasError, IconButton, TextField } from "@quintal/ui/web";
 import { FailureNote } from "../failure-note.tsx";
 
 export function Members({

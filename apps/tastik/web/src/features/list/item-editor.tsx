@@ -1,3 +1,4 @@
+import { Dialog, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import { addedByName, refusedWith, useEditConflict, useUpdateItem } from "@tastik/client";
 import type { Item, ListDetail } from "@tastik/contracts";
 import { useState, type ComponentProps } from "react";
@@ -5,10 +6,9 @@ import { useLanguage } from "../../language.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { useShortcut } from "../../ui/shortcuts.ts";
 import { XIcon } from "../../ui/icons.ts";
-import { IconButton, FormProblem } from "@quintal/ui/web";
+import { DialogContent, FormProblem, IconButton } from "@quintal/ui/web";
 import { SidePanel } from "../../ui/motion.tsx";
 import type { useDiscardChanges } from "../../ui/discard-changes.tsx";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { AddedBy } from "../sharing/added-by.tsx";
 
 export type Editing = { itemId: string } | { itemId?: undefined; tagId?: string; name?: string };

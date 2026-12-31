@@ -1,7 +1,7 @@
 import type { QueryObserverResult } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Session } from "../contracts/schemas.ts";
-import type { AccountMutation } from "./screen-product.ts";
+import type { AccountMutation } from "./account-mutation.ts";
 
 export interface SessionCheck {
   data: Session | null | undefined;

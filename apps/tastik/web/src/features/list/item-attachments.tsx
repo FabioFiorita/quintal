@@ -1,3 +1,4 @@
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import {
   attachmentDetails,
   attachmentProblems,
@@ -21,16 +22,8 @@ import {
   PlusIcon,
   XIcon,
 } from "../../ui/icons.ts";
-import { Button, IconButton, FormProblem } from "@quintal/ui/web";
-import { Confirm } from "../../ui/confirm.tsx";
+import { Button, Confirm, DialogContent, FormProblem, IconButton } from "@quintal/ui/web";
 import { saveFile } from "../../ui/save-file.ts";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog.tsx";
 
 export function ItemAttachments({
   list,

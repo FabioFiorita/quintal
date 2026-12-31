@@ -75,3 +75,8 @@ export function accountHooks<Client extends AccountClient, Prefix extends string
     useTurnOffTwoFactor: change(ofProduct(turnOffTwoFactorMutationOptions)),
   };
 }
+
+export type AccountHooks = Omit<
+  ReturnType<typeof accountHooks<AccountClient, string>>,
+  "sessionKey" | "sessionQueryOptions"
+>;

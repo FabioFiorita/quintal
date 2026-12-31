@@ -6,7 +6,7 @@ import type {
   SignOutDevice,
   SignedInDevice,
 } from "../contracts/schemas.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { AccountExitOptions } from "./account-exit.tsx";
 import type { AccountSignInMethods } from "./sign-in-methods.tsx";
 import type { TwoStepScreenProps } from "./two-step.tsx";

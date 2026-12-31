@@ -1,33 +1,41 @@
-import { authenticatorKey } from "@quintal/auth/client";
-import {
-  useConfirmTwoFactor,
-  useSession,
-  useSetUpTwoFactor,
-  useSignInMethods,
-  useTurnOffTwoFactor,
-} from "@tastik/client";
+import { Button, hasError, SettingsBlock, SettingsRow, TextField } from "@quintal/ui/web";
+import { useForm, useSelector } from "@tanstack/react-form";
+import { ShieldCheckIcon } from "lucide-react";
+import { useState } from "react";
+import { authenticatorKey } from "../client/two-factor.ts";
 import {
   passwordCheckSchema,
   twoFactorCodeSchema,
+  type SignInMethod,
   type TwoFactorSetup,
-} from "@quintal/auth/contracts";
-import { useForm, useSelector } from "@tanstack/react-form";
-import { useState } from "react";
-import { useLanguage } from "../../language.tsx";
-import { QrCode } from "../../ui/qr-code.tsx";
-import { ShieldCheckIcon } from "../../ui/icons.ts";
-import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, hasError, TextField } from "@quintal/ui/web";
-import { accountProblem } from "../sign-in/failure.ts";
+} from "../contracts/schemas.ts";
+import type { AccountResult } from "./account-app.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
+import { QrCode } from "./qr-code.tsx";
 import { CreatePasswordRow } from "./sign-in-methods.tsx";
 
 type Step = "idle" | "password" | "scan" | "backup";
 
-export function TwoStepSignIn() {
-  const { t } = useLanguage();
-  const session = useSession();
-  const enabled = session.data?.account.twoFactorEnabled ?? false;
-  const methods = useSignInMethods().data;
+interface TwoStepChanges {
+  setUp: AccountResult<"useSetUpTwoFactor">;
+  confirm: AccountResult<"useConfirmTwoFactor">;
+  turnOff: AccountResult<"useTurnOffTwoFactor">;
+}
+
+export function TwoStepSignIn({
+  email,
+  enabled,
+  methods,
+  changes,
+  addPassword,
+}: {
+  email: string;
+  enabled: boolean;
+  methods: SignInMethod[] | undefined;
+  changes: TwoStepChanges;
+  addPassword: AccountResult<"useRequestPasswordReset">;
+}) {
+  const { t } = useWebAccountLanguage();
   const [step, setStep] = useState<Step>("idle");
   const [setup, setSetup] = useState<TwoFactorSetup>();
 
@@ -42,7 +50,8 @@ export function TwoStepSignIn() {
         icon={<ShieldCheckIcon />}
         title={t("twoStep.title")}
         lead={t("twoStep.needsPassword")}
-        email={session.data?.account.email ?? ""}
+        email={email}
+        send={addPassword}
       />
     );
   }
@@ -58,7 +67,10 @@ export function TwoStepSignIn() {
             variant="outline"
             type="button"
             aria-label={enabled ? t("twoStep.turnOff") : t("twoStep.turnOn")}
-            onClick={() => setStep("password")}
+            onClick={() => {
+              for (const change of Object.values(changes)) change.reset();
+              setStep("password");
+            }}
           >
             {enabled ? t("account.turnOff") : t("account.turnOn")}
           </Button>
@@ -73,6 +85,7 @@ export function TwoStepSignIn() {
       {step === "password" ? (
         <PasswordStep
           enabled={enabled}
+          changes={changes}
           onTurnedOff={reset}
           onSetUp={(result) => {
             setSetup(result);
@@ -82,7 +95,12 @@ export function TwoStepSignIn() {
         />
       ) : null}
       {step === "scan" && setup ? (
-        <CodeStep setup={setup} onConfirmed={() => setStep("backup")} onCancel={reset} />
+        <CodeStep
+          setup={setup}
+          confirm={changes.confirm}
+          onConfirmed={() => setStep("backup")}
+          onCancel={reset}
+        />
       ) : null}
       {step === "backup" && setup ? (
         <>
@@ -107,18 +125,18 @@ export function TwoStepSignIn() {
 
 function PasswordStep({
   enabled,
+  changes: { setUp, turnOff },
   onTurnedOff,
   onSetUp,
   onCancel,
 }: {
   enabled: boolean;
+  changes: TwoStepChanges;
   onTurnedOff: () => void;
   onSetUp: (setup: TwoFactorSetup) => void;
   onCancel: () => void;
 }) {
-  const { t } = useLanguage();
-  const setUp = useSetUpTwoFactor();
-  const turnOff = useTurnOffTwoFactor();
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
     defaultValues: { password: "" },
     validators: { onSubmit: passwordCheckSchema },
@@ -132,7 +150,7 @@ function PasswordStep({
   const problem = refused
     ? t("signIn.error.wrong_password")
     : failure
-      ? accountProblem(t, failure)
+      ? problemText(failure)
       : undefined;
 
   return (
@@ -181,15 +199,16 @@ function PasswordStep({
 
 function CodeStep({
   setup,
+  confirm,
   onConfirmed,
   onCancel,
 }: {
   setup: TwoFactorSetup;
+  confirm: TwoStepChanges["confirm"];
   onConfirmed: () => void;
   onCancel: () => void;
 }) {
-  const { t } = useLanguage();
-  const confirm = useConfirmTwoFactor();
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
     defaultValues: { code: "" },
     validators: { onSubmit: twoFactorCodeSchema },
@@ -199,7 +218,7 @@ function CodeStep({
   const problem = refused
     ? t("signIn.error.wrong_code")
     : confirm.isError
-      ? accountProblem(t, confirm.error)
+      ? problemText(confirm.error)
       : undefined;
 
   return (

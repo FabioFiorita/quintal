@@ -1,17 +1,10 @@
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import { useDeleteTag, useRenameTag } from "@tastik/client";
 import { renameTagSchema, type ListDetail, type Tag } from "@tastik/contracts";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
-import { Button, hasError } from "@quintal/ui/web";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog.tsx";
+import { Button, Confirm, DialogContent, hasError } from "@quintal/ui/web";
 import { FieldError } from "@quintal/ui/shadcn/field";
 import { Input } from "@quintal/ui/shadcn/input";
 import { FailureNote } from "../failure-note.tsx";

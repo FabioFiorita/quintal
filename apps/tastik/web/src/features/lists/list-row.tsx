@@ -14,10 +14,9 @@ import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { LeaveList } from "../sharing/members.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import { ChevronRightIcon, EllipsisIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { IconButton } from "@quintal/ui/web";
+import { Confirm, IconButton } from "@quintal/ui/web";
 import {
   DropdownMenu,
   DropdownMenuContent,

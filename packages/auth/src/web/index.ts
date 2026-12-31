@@ -1,4 +1,6 @@
-export type { AccountMutation, AccountScreenValues } from "../client/screen-product.ts";
+export type { AccountSection, AddSocialSignIn, WebAccountApp } from "./account-app.ts";
+export type { AccountMenuShortcut } from "./account-menu.tsx";
+export type { AccountMutation } from "../client/account-mutation.ts";
 export type { AccountPageLinkProps, AccountPageName, AccountPages } from "./pages.ts";
 export {
   ForgotPasswordScreen,
@@ -18,8 +20,4 @@ export { SignUpForm, type SignUpFormProps } from "./sign-up.tsx";
 export type { BrowserSignIn, BrowserSignInOutcome, SocialSignIn } from "./social.tsx";
 export type { SessionCheck } from "../client/verify-email.ts";
 export { VerifyEmailScreen, type VerifyEmailScreenProps } from "./verify-email.tsx";
-export type {
-  TranslateWebAccountScreen,
-  WebAccountScreenKey,
-  WebAccountScreenProduct,
-} from "./wording.ts";
+export { webAccount } from "./web-account.tsx";

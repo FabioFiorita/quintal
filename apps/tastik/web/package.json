@@ -55,7 +55,6 @@
     "lucide-react": "catalog:",
     "motion": "catalog:",
     "posthog-js": "catalog:",
-    "qrcode": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "catalog:"
@@ -66,7 +65,6 @@
     "@tailwindcss/vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@types/node": "catalog:",
-    "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",

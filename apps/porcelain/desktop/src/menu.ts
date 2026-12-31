@@ -19,7 +19,7 @@ export function menuTemplate({
   const settings: Item = {
     label: t("menu.settings"),
     accelerator: "CmdOrCtrl+,",
-    click: () => open("/settings"),
+    click: () => open("/account?section=preferences"),
   };
   const quit: Item = { role: "quit", label: t("menu.quit") };
   const close: Item = { role: "close", label: t("menu.close") };

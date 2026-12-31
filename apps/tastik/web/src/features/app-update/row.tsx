@@ -1,9 +1,8 @@
-import { Button } from "@quintal/ui/web";
+import { Button, SettingsGroup, SettingsRow } from "@quintal/ui/web";
 import { useRouteContext } from "@tanstack/react-router";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
 import { DownloadIcon, LoaderCircleIcon } from "../../ui/icons.ts";
-import { SettingsGroup, SettingsRow } from "../../ui/settings.tsx";
 import type { AppUpdateStore } from "./store.ts";
 
 export function AppUpdateSettings() {

@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 import { useLanguage } from "@/language.tsx";
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/ui/dialog.tsx";
+} from "@quintal/ui/shadcn/dialog";
+import { DialogContent } from "@quintal/ui/web";
 
 export function Ask({
   title,

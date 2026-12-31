@@ -9,7 +9,7 @@ import type {
   TwoFactorCode,
   TwoFactorSetup,
 } from "../contracts/schemas.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import { authenticatorKey } from "../client/two-factor.ts";
 import { useCreatePassword } from "./sign-in-methods.tsx";
 import { useAccountLanguage } from "./language.ts";

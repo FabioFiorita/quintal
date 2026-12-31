@@ -1,14 +1,8 @@
+import { DialogClose, DialogContent as ShadcnDialogContent } from "@quintal/ui/shadcn/dialog";
 import { cn } from "cn";
+import { XIcon } from "lucide-react";
 import type { ComponentProps } from "react";
-import { XIcon } from "./icons.ts";
-import { IconButton } from "@quintal/ui/web";
-import {
-  DialogClose,
-  DialogContent as ShadcnDialogContent,
-  DialogFooter as ShadcnDialogFooter,
-} from "@quintal/ui/shadcn/dialog";
-
-export { Dialog, DialogDescription, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
+import { IconButton } from "./icon-button.tsx";
 
 export function DialogContent({
   closeLabel,
@@ -30,10 +24,4 @@ export function DialogContent({
       </DialogClose>
     </ShadcnDialogContent>
   );
-}
-
-export function DialogFooter(
-  props: Omit<ComponentProps<typeof ShadcnDialogFooter>, "showCloseButton">,
-) {
-  return <ShadcnDialogFooter {...props} />;
 }

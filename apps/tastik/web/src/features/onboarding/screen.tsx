@@ -22,8 +22,8 @@ import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
-import { useAccountPages } from "../sign-in/pages.tsx";
-import { AccountMenu } from "../account/account-menu.tsx";
+import { accountPages } from "../sign-in/pages.tsx";
+import { HeaderAccountMenu } from "../account/header-menu.tsx";
 import { Paywall } from "../paywall/screen.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
@@ -56,7 +56,6 @@ function OnboardingPaywall({ complete, progress }: PaywallProps<TastikOnboarding
 }
 
 function ConfirmEmail({ progress }: ConfirmProps) {
-  const pages = useAccountPages();
   const router = useRouter();
   const session = useSession();
   const resendVerification = useResendVerification();
@@ -66,7 +65,7 @@ function ConfirmEmail({ progress }: ConfirmProps) {
   });
   return (
     <VerifyEmailScreen
-      pages={pages}
+      pages={accountPages}
       session={session}
       resendVerification={resendVerification}
       signOut={signOut}
@@ -99,7 +98,7 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       header={
         <AppHeader
           homeLabel={t("app.home")}
-          account={firstRunAccount === "unconfirmed" ? null : <AccountMenu />}
+          account={firstRunAccount === "unconfirmed" ? null : <HeaderAccountMenu />}
         />
       }
       footer={<SiteFooter />}

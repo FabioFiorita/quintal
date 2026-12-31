@@ -71,8 +71,8 @@ test("signing in opens the page that was asked for, and signing out closes it", 
     .waitFor();
   const cookies = await context.cookies();
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
-  await page.goto("/settings");
-  await page.getByText(`Signed in as ${world.person.email}`).waitFor();
+  await page.goto("/account");
+  await page.getByRole("main").getByText(world.person.email).waitFor();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in" }).waitFor();
   await page.goto("/");
@@ -87,11 +87,11 @@ test("a new account confirms its email before anything opens", async () => {
   await page.getByLabel("Password").fill("correct horse battery");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByRole("heading", { name: "Check your email" }).waitFor();
-  await page.goto("/settings");
+  await page.goto("/account");
   await page.getByText(email).waitFor();
   await world.confirmEmail(email);
   await page.getByRole("button", { name: "I've confirmed" }).click();
-  await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Account", level: 1 }).waitFor();
 });
 
 const proofOf = (page: Page) => page.getByRole("complementary", { name: "Proof" });
@@ -508,7 +508,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
 });
 
 test("what happens to merged reviews is chosen once and stays", async () => {
-  const { page } = await openPage("/start/settings");
+  const { page } = await openPage("/start/merged_reviews");
   const after = page.getByRole("group", { name: "Delete automatically" });
   const saved = () =>
     page.waitForResponse(
@@ -532,14 +532,14 @@ test("with the computer off a review can be read, and what needs it says so", as
 });
 
 test("theme and language stay after a reload", async () => {
-  const { page } = await openPage("/start/settings");
+  const { page } = await openPage("/start/preferences");
   const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
   expect(await isDark()).toBe(false);
   await page.getByRole("radio", { name: "Dark" }).click();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
-  await page.getByRole("heading", { name: "Ajustes" }).waitFor();
+  await page.getByRole("heading", { name: "Conta", level: 1 }).waitFor();
   await page.reload();
-  await page.getByRole("heading", { name: "Ajustes" }).waitFor();
+  await page.getByRole("heading", { name: "Conta", level: 1 }).waitFor();
   expect(await isDark()).toBe(true);
   expect(await page.locator("html").getAttribute("lang")).toBe("pt-BR");
 });

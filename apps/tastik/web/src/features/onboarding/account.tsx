@@ -5,7 +5,7 @@ import { useSignIn, useSignUp, useVerifyTwoFactor, type TastikOnboarding } from 
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { useAccountPages } from "../sign-in/pages.tsx";
+import { accountPages } from "../sign-in/pages.tsx";
 import { useSocialSignIn } from "../sign-in/social.ts";
 
 export function OnboardingAccount({
@@ -20,7 +20,6 @@ export function OnboardingAccount({
   returnTo: string;
 }) {
   const { t } = useLanguage();
-  const pages = useAccountPages();
   const router = useRouter();
   const social = useSocialSignIn(returnTo);
   const signIn = useSignIn();
@@ -45,19 +44,13 @@ export function OnboardingAccount({
     </Button>
   );
   if (askingForCode) {
-    return (
-      <TwoStepCodeForm
-        product={pages.product}
-        verifyTwoFactor={verifyTwoFactor}
-        onSignedIn={onSignedIn}
-      />
-    );
+    return <TwoStepCodeForm verifyTwoFactor={verifyTwoFactor} onSignedIn={onSignedIn} />;
   }
   return (
     <div className="grid gap-4">
       {mode === "signIn" ? (
         <SignInForm
-          pages={pages}
+          pages={accountPages}
           signIn={signIn}
           social={social}
           onStart={onStart}
@@ -65,13 +58,7 @@ export function OnboardingAccount({
           onCodeNeeded={() => setAskingForCode(true)}
         />
       ) : (
-        <SignUpForm
-          product={pages.product}
-          signUp={signUp}
-          onSignedIn={onSignedIn}
-          social={social}
-          onStart={onStart}
-        />
+        <SignUpForm signUp={signUp} onSignedIn={onSignedIn} social={social} onStart={onStart} />
       )}
       {mode === "signIn"
         ? switchTo("signUp", t("signIn.toSignUp"))

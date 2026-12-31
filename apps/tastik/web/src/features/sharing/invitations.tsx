@@ -1,12 +1,12 @@
+import { Dialog, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import { useAnsweringInvitation, useReceivedInvitations } from "@tastik/client";
 import type { ReceivedInvitation } from "@tastik/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { DisplayNameForm } from "../account/display-name.tsx";
+import { DisplayNameForm } from "../account/account.tsx";
 import { saveFailure } from "../saving.ts";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Button, FormProblem } from "@quintal/ui/web";
+import { Button, DialogContent, FormProblem } from "@quintal/ui/web";
 import {
   Item,
   ItemActions,

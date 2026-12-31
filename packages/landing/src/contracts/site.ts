@@ -8,7 +8,7 @@ export function pagePath(locale: Locale, page: string): string {
   return page === "home" ? prefix || "/" : `${prefix}/${page}`;
 }
 
-export function legalLinks(locale: Locale) {
+function legalLinks(locale: Locale) {
   return [
     { label: "nav.privacy", path: pagePath(locale, "privacy") },
     { label: "nav.terms", path: pagePath(locale, "terms") },

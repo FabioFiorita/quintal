@@ -1,7 +1,7 @@
 import { SignInScreen as SharedSignInScreen } from "@quintal/auth/web";
 import { useSignIn, useVerifyTwoFactor } from "@tastik/client";
 import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useAccountPages } from "./pages.tsx";
+import { accountPages } from "./pages.tsx";
 import { useSocialSignIn } from "./social.ts";
 
 const route = getRouteApi("/sign-in");
@@ -11,7 +11,7 @@ export function SignInScreen() {
   const router = useRouter();
   return (
     <SharedSignInScreen
-      pages={useAccountPages()}
+      pages={accountPages}
       signIn={useSignIn()}
       verifyTwoFactor={useVerifyTwoFactor()}
       onSignedIn={() => void router.navigate({ href: next ?? "/", replace: true })}

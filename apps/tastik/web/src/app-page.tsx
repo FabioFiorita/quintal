@@ -1,7 +1,7 @@
 import { useIsOffline, useSession } from "@tastik/client";
 import type { ComponentProps } from "react";
 import { ReadOnlyNote } from "./features/paywall/read-only-note.tsx";
-import { AccountMenu } from "./features/account/account-menu.tsx";
+import { HeaderAccountMenu } from "./features/account/header-menu.tsx";
 import { useLanguage } from "./language.tsx";
 import { SiteFooter } from "./site-footer.tsx";
 import { AppHeader } from "./ui/app-header.tsx";
@@ -25,7 +25,7 @@ export function AppPage({
       header={
         <AppHeader
           homeLabel={t("app.home")}
-          account={signedIn && !hideAccount ? <AccountMenu /> : null}
+          account={signedIn && !hideAccount ? <HeaderAccountMenu /> : null}
         />
       }
       footer={<SiteFooter />}

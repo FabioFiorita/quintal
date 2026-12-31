@@ -1,7 +1,14 @@
+import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@quintal/ui/shadcn/dialog";
 import type { AiPermission } from "@quintal/ai/client";
 import { Badge } from "@quintal/ui/shadcn/badge";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
-import { Button, useWhenReady } from "@quintal/ui/web";
+import { Button, DialogContent, useWhenReady } from "@quintal/ui/web";
 import {
   useOrganizing,
   type Organized,
@@ -13,14 +20,6 @@ import type { Item, ListDetail } from "@tastik/contracts";
 import { counts } from "@tastik/i18n";
 import { FailureNote } from "../failure-note.tsx";
 import { useLanguage } from "../../language.tsx";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog.tsx";
 import { WaitingBar } from "../../ui/waiting-bar.tsx";
 import { aiFailure } from "../saving.ts";
 

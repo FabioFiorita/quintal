@@ -5,11 +5,10 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { SortLists } from "../lists/sort-lists.tsx";
 import { Invitations } from "../sharing/invitations.tsx";
-import { ChevronsUpDownIcon, PlusIcon, SearchIcon, UsersIcon } from "../../ui/icons.ts";
+import { BotIcon, PlusIcon, SearchIcon, UsersIcon } from "../../ui/icons.ts";
 import { ListMark } from "../../ui/list-badge.tsx";
-import { DropdownMenu, DropdownMenuTrigger } from "../../ui/menu.tsx";
 import { AppUpdateButton } from "../app-update/button.tsx";
-import { AccountAvatar, AccountMenuContent, useAccountName } from "../account/account-menu.tsx";
+import { AccountRow } from "../account/account.tsx";
 import { useShortcutHint } from "../../ui/shortcuts.ts";
 import { IconButton } from "@quintal/ui/web";
 import {
@@ -147,44 +146,22 @@ function SidebarLists({ onOpen }: { onOpen: () => void }) {
 
 function SidebarAccount() {
   const { t } = useLanguage();
-  const { shown, name, email, initial } = useAccountName();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { setOpenMobile } = useSidebar();
   const { openAccount } = useWorkspace();
   const open = (section: AccountSection) => {
     setOpenMobile(false);
     openAccount(section);
   };
-
   return (
-    <SidebarMenu className="min-w-0 flex-1">
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                size="lg"
-                className="h-12 rounded-sm aria-expanded:bg-sidebar-accent"
-                aria-label={t("account.menu", { name: shown })}
-              />
-            }
-          >
-            <AccountAvatar initial={initial} />
-            <span className="grid min-w-0 flex-1 text-left leading-tight">
-              <span className="truncate font-medium">{shown}</span>
-              {name ? (
-                <span className="truncate text-xs text-sidebar-foreground/60">{email}</span>
-              ) : null}
-            </span>
-            <ChevronsUpDownIcon className="ml-auto text-sidebar-foreground/60" />
-          </DropdownMenuTrigger>
-          <AccountMenuContent
-            side={isMobile ? "top" : "right"}
-            align="end"
-            onAccount={() => open("profile")}
-            onAssistants={() => open("assistants")}
-          />
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <AccountRow
+      onAccount={() => open("profile")}
+      shortcuts={[
+        {
+          label: t("assistants.title"),
+          icon: <BotIcon />,
+          onSelect: () => open("assistants"),
+        },
+      ]}
+    />
   );
 }

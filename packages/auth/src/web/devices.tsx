@@ -1,16 +1,26 @@
-import { deviceWords } from "@quintal/auth/client";
-import { Button, FormProblem } from "@quintal/ui/web";
-import { useSignOutDevice, useSignOutOtherDevices, useSignedInDevices } from "@tastik/client";
-import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
-import { MonitorSmartphoneIcon } from "../../ui/icons.ts";
-import { SettingsBlock, SettingsRow, SettingsSection } from "../../ui/settings.tsx";
+import {
+  Button,
+  Confirm,
+  FormProblem,
+  SettingsBlock,
+  SettingsRow,
+  SettingsSection,
+} from "@quintal/ui/web";
+import { MonitorSmartphoneIcon } from "lucide-react";
+import { deviceWords } from "../client/describe-device.ts";
+import type { AccountResult } from "./account-app.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 
-export function SignedInDevices() {
-  const { t, locale } = useLanguage();
-  const devices = useSignedInDevices();
-  const signOutOne = useSignOutDevice();
-  const signOutOthers = useSignOutOtherDevices();
+export function SignedInDevices({
+  devices,
+  signOutOne,
+  signOutOthers,
+}: {
+  devices: AccountResult<"useSignedInDevices">;
+  signOutOne: AccountResult<"useSignOutDevice">;
+  signOutOthers: AccountResult<"useSignOutOtherDevices">;
+}) {
+  const { t, locale } = useWebAccountLanguage();
 
   if (!devices.data) {
     if (!devices.isError) return null;

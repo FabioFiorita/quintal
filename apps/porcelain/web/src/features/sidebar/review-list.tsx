@@ -16,10 +16,12 @@ import { Kbd } from "@quintal/ui/shadcn/kbd";
 import { SidebarContent, SidebarFooter, SidebarGroupLabel } from "@quintal/ui/shadcn/sidebar";
 import { Link, useParams } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { useOpenAccount } from "@/features/account/account-window.tsx";
+import { AccountRow } from "@/features/account/account.tsx";
+import type { AccountSection } from "@/features/account/sections.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
 import { Loaded } from "@/features/loaded.tsx";
-import { ThemeMenu } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
@@ -29,9 +31,10 @@ import {
   ChevronRightIcon,
   FileCodeIcon,
   GitPullRequestIcon,
+  MonitorIcon,
   PanelLeftIcon,
+  PreferencesIcon,
   SearchIcon,
-  SettingsIcon,
   XIcon,
 } from "@/ui/icons.ts";
 import { StatusDot } from "@/ui/status-dot.tsx";
@@ -252,33 +255,56 @@ function Archived({
 
 function Footer({ onLeave }: Leave) {
   const { t } = useLanguage();
+  const openAccount = useOpenAccount();
+  const open = (section: AccountSection) => {
+    onLeave?.();
+    openAccount(section);
+  };
+  return (
+    <SidebarFooter className="gap-0 border-t p-2">
+      <Connection />
+      <AccountRow
+        onAccount={() => open("profile")}
+        shortcuts={[
+          {
+            label: t("account.computers"),
+            icon: <MonitorIcon />,
+            onSelect: () => open("computers"),
+          },
+          {
+            label: t("settings.preferences"),
+            icon: <PreferencesIcon />,
+            onSelect: () => open("preferences"),
+          },
+        ]}
+      />
+    </SidebarFooter>
+  );
+}
+
+function Connection() {
+  const { t } = useLanguage();
   const lost = useLiveUpdates() === "lost";
   const { data: computers } = useComputers();
   return (
-    <SidebarFooter className="flex-row items-center gap-0.5 border-t py-1.5 pr-2 pl-4">
-      <div
-        role="status"
-        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 text-xs text-muted-foreground"
-      >
-        {lost ? (
-          <p className="flex items-center gap-2 text-amber-ink">
-            <StatusDot tone="waiting" />
-            {t("connection.lost")}
+    <div
+      role="status"
+      className="flex min-w-0 flex-wrap items-center gap-x-3 px-2 text-xs text-muted-foreground not-empty:pt-1 not-empty:pb-2"
+    >
+      {lost ? (
+        <p className="flex items-center gap-2 text-amber-ink">
+          <StatusDot tone="waiting" />
+          {t("connection.lost")}
+        </p>
+      ) : (
+        computers?.map(({ id, name, online }) => (
+          <p key={id} className="flex min-w-0 items-center gap-2">
+            <StatusDot tone={online ? "good" : "quiet"} />
+            <span className="truncate">{name}</span>
+            <span className="sr-only">{t(online ? "account.online" : "account.offline")}</span>
           </p>
-        ) : (
-          computers?.map(({ id, name, online }) => (
-            <p key={id} className="flex min-w-0 items-center gap-2">
-              <StatusDot tone={online ? "good" : "quiet"} />
-              <span className="truncate">{name}</span>
-              <span className="sr-only">{t(online ? "account.online" : "account.offline")}</span>
-            </p>
-          ))
-        )}
-      </div>
-      <ThemeMenu />
-      <IconButton label={t("settings.title")} render={<Link to="/settings" />} onClick={onLeave}>
-        <SettingsIcon />
-      </IconButton>
-    </SidebarFooter>
+        ))
+      )}
+    </div>
   );
 }

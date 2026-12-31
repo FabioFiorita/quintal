@@ -9,7 +9,7 @@ import {
 } from "@quintal/ui/mobile";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
 import { useAccountLanguage } from "./language.ts";
 

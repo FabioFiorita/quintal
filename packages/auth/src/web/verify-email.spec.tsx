@@ -64,9 +64,7 @@ describe("confirming the email on the web", () => {
     await expect.element(heading()).toHaveTextContent("Check your email");
     account.failNext("session", new TypeError("Failed to fetch"));
     await confirmed().click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Something went wrong. Try again.");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("Something went wrong.");
     await expect.element(heading()).toHaveTextContent("Check your email");
   });
 

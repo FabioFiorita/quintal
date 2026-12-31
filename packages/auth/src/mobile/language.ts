@@ -1,20 +1,15 @@
-import { useAppLanguage } from "@quintal/i18n/language";
-import { useSignInLanguage, type SignInWords } from "./sign-in-language.ts";
+import {
+  useSignInLanguageWith,
+  type SignInWords,
+  type WordsOfEachApp,
+} from "../ui/hooks/use-sign-in-language.ts";
 
-interface WordsOfEachApp {
-  "deleteAccount.detail": "{{email}}";
-  "deleteAccount.finalDetail": "{{email}}";
-  "devices.signOutOneDetail": string;
-  "devices.signOutOthersDetail": string;
+interface WordsOfEachPhoneApp extends WordsOfEachApp {
   "help.shareMessage": "{{url}}";
   "signOut.detail": string;
   "update.detail": string;
 }
 
-export type AccountScreenWords = SignInWords & WordsOfEachApp;
+export type AccountScreenWords = SignInWords & WordsOfEachPhoneApp;
 
-export function useAccountLanguage() {
-  const { problemText } = useSignInLanguage();
-  const { t, locale } = useAppLanguage<AccountScreenWords>();
-  return { t, locale, problemText };
-}
+export const useAccountLanguage = () => useSignInLanguageWith<AccountScreenWords>();

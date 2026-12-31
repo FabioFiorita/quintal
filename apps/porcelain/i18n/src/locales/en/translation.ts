@@ -14,6 +14,9 @@ export default {
   "account.computers.empty": "No computer yet",
   "account.computers.how":
     "Run this on the computer with your code, then open the address it shows.",
+  "account.computers.short": "Computers",
+  "account.deleteDetail": "Deletes your account and every review in it for good.",
+  "account.everything": "Your account and reviews",
   "account.failure.closed": "This account can't link computers yet.",
   "account.failure.gone": "It isn't in your account any more.",
   "account.failure.tooMany": "You already have two computers. Remove one first.",

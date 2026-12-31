@@ -1,20 +1,28 @@
-import { accountFailure } from "@quintal/auth/client";
-import { changePasswordSchema } from "@quintal/auth/contracts";
-import { Button, TextField } from "@quintal/ui/web";
-import { useChangePassword } from "@tastik/client";
+import { Button, SettingsBlock, SettingsRow, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useState, type ReactNode } from "react";
-import { useLanguage } from "../../language.tsx";
-import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { accountProblem } from "../sign-in/failure.ts";
+import { accountFailure } from "../client/account-failure.ts";
+import { changePasswordSchema } from "../contracts/schemas.ts";
+import type { AccountResult } from "./account-app.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 
-export function PasswordRow({ icon, title }: { icon: ReactNode; title: string }) {
-  const { t } = useLanguage();
+type ChangePassword = AccountResult<"useChangePassword">;
+
+export function PasswordRow({
+  icon,
+  title,
+  changePassword,
+}: {
+  icon: ReactNode;
+  title: string;
+  changePassword: ChangePassword;
+}) {
+  const { t } = useWebAccountLanguage();
   const [changing, setChanging] = useState(false);
   if (changing) {
     return (
       <SettingsBlock>
-        <ChangePasswordForm onDone={() => setChanging(false)} />
+        <ChangePasswordForm changePassword={changePassword} onDone={() => setChanging(false)} />
       </SettingsBlock>
     );
   }
@@ -23,7 +31,14 @@ export function PasswordRow({ icon, title }: { icon: ReactNode; title: string })
       icon={icon}
       title={title}
       action={
-        <Button variant="outline" type="button" onClick={() => setChanging(true)}>
+        <Button
+          variant="outline"
+          type="button"
+          onClick={() => {
+            changePassword.reset();
+            setChanging(true);
+          }}
+        >
           {t("changePassword.title")}
         </Button>
       }
@@ -31,9 +46,14 @@ export function PasswordRow({ icon, title }: { icon: ReactNode; title: string })
   );
 }
 
-function ChangePasswordForm({ onDone }: { onDone: () => void }) {
-  const { t } = useLanguage();
-  const change = useChangePassword();
+function ChangePasswordForm({
+  changePassword,
+  onDone,
+}: {
+  changePassword: ChangePassword;
+  onDone: () => void;
+}) {
+  const { t, problemText } = useWebAccountLanguage();
   const [refused, setRefused] = useState<"current" | "new">();
   const form = useForm({
     defaultValues: { currentPassword: "", newPassword: "" },
@@ -43,21 +63,22 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
         setRefused(value.currentPassword === "" ? "current" : "new");
         return;
       }
-      change.mutate(parsed.data, { onSuccess: onDone });
+      changePassword.mutate(parsed.data, { onSuccess: onDone });
     },
   });
-  const newRefused = refused === "new" || accountFailure(change.error) === "invalid_password";
+  const newRefused =
+    refused === "new" || accountFailure(changePassword.error) === "invalid_password";
   const problem =
     refused === "current"
       ? t("signIn.error.wrong_password")
       : newRefused
         ? t("signUp.passwordHint")
-        : change.isError
-          ? accountProblem(t, change.error)
+        : changePassword.isError
+          ? problemText(changePassword.error)
           : undefined;
   const reset = () => {
     setRefused(undefined);
-    change.reset();
+    changePassword.reset();
   };
 
   return (
@@ -103,7 +124,7 @@ function ChangePasswordForm({ onDone }: { onDone: () => void }) {
         )}
       </form.Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" loading={change.isPending}>
+        <Button type="submit" loading={changePassword.isPending}>
           {t("changePassword.title")}
         </Button>
         <Button variant="ghost" type="button" onClick={onDone}>

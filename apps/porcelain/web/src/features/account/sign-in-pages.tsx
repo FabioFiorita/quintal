@@ -11,7 +11,6 @@ import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Frame } from "@/features/frame.tsx";
-import { useAccountProduct } from "./product.ts";
 
 const route = getRouteApi("/_signedOut");
 
@@ -28,11 +27,7 @@ const AccountLink = ({ to, className, children }: AccountPageLinkProps) => {
   );
 };
 
-const usePages = (): AccountPages => ({
-  product: useAccountProduct(),
-  Page: Frame,
-  Link: AccountLink,
-});
+const accountPages: AccountPages = { Page: Frame, Link: AccountLink };
 
 function useGoOn() {
   const { next } = route.useSearch();
@@ -43,11 +38,10 @@ function useGoOn() {
 export function SignInPage() {
   const { t } = useLanguage();
   const { next } = route.useSearch();
-  const pages = usePages();
   return (
     <SignInScreen
       pages={{
-        ...pages,
+        ...accountPages,
         Page: ({ title, children }) => (
           <Frame title={title}>
             {children}
@@ -67,14 +61,13 @@ export function SignInPage() {
 export function SignUpPage() {
   const { t } = useLanguage();
   const { next } = route.useSearch();
-  const product = useAccountProduct();
   const signUp = porcelain.useSignUp();
   const goOn = useGoOn();
   return (
     <Frame title={t("signUp.title")} body={t("account.lead")}>
       <Card>
         <CardContent>
-          <SignUpForm product={product} signUp={signUp} onSignedIn={goOn} />
+          <SignUpForm signUp={signUp} onSignedIn={goOn} />
         </CardContent>
       </Card>
       <Button render={<Link to="/sign-in" search={{ next }} />} className="self-start">
@@ -86,7 +79,7 @@ export function SignUpPage() {
 
 export const ForgotPasswordPage = () => (
   <ForgotPasswordScreen
-    pages={usePages()}
+    pages={accountPages}
     requestPasswordReset={porcelain.useRequestPasswordReset()}
   />
 );

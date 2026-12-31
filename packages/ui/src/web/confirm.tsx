@@ -9,7 +9,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@quintal/ui/shadcn/alert-dialog";
-import { Button } from "@quintal/ui/web";
+import { Button } from "./button.tsx";
 
 export function Confirm({
   trigger,

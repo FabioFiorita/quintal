@@ -1,7 +1,7 @@
 import { Button, Sheet, Text, useAskFirst } from "@quintal/ui/mobile";
 import { useState } from "react";
 import { View } from "react-native";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { Session } from "../contracts/schemas.ts";
 import { useAccountLanguage } from "./language.ts";
 

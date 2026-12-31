@@ -2,7 +2,6 @@ import { itemCopies, useDuplicateItem, useNewId } from "@tastik/client";
 import type { Item } from "@tastik/contracts";
 import { Fragment, useState, type ComponentProps, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import { useCoarsePointer } from "../../ui/hooks/media-query.ts";
 import {
   ClipboardCopyIcon,
@@ -12,7 +11,7 @@ import {
   SparklesIcon,
   Trash2Icon,
 } from "../../ui/icons.ts";
-import { IconButton } from "@quintal/ui/web";
+import { Confirm, IconButton } from "@quintal/ui/web";
 import {
   ContextMenu,
   ContextMenuContent,
