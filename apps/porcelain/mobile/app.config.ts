@@ -1,5 +1,6 @@
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import type { ExpoConfig } from "expo/config";
+import { withEntitlementsPlist } from "expo/config-plugins";
 import { phoneAppConfig } from "../../../tooling/release/phone-app-config.ts";
 import identity from "./identity.json" with { type: "json" };
 
@@ -17,4 +18,11 @@ const config: ExpoConfig = phoneAppConfig({
   darkSplash: "./assets/splash-dark.png",
 });
 
-export default config;
+function withoutAppleSignIn(declared: ExpoConfig) {
+  return withEntitlementsPlist(declared, (ios) => {
+    delete ios.modResults["com.apple.developer.applesignin"];
+    return ios;
+  });
+}
+
+export default withoutAppleSignIn(config);
