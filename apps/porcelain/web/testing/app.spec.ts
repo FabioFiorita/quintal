@@ -36,11 +36,11 @@ afterAll(async () => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-async function openPage(path: string, { url } = world) {
+async function openPage(path: string, { url } = world, viewport = { width: 1440, height: 900 }) {
   const context = await browser.newContext({
     baseURL: url,
     locale: "en-US",
-    viewport: { width: 1440, height: 900 },
+    viewport,
   });
   onTestFinished(() => context.close());
   context.setDefaultTimeout(10_000);
@@ -216,8 +216,7 @@ test("every claim is a few steps away with doubts first, and nothing without a c
 });
 
 test("a phone opens the briefing and a claim over the review, and comes back to its place", async () => {
-  const { page } = await openPage("/start/review");
-  await page.setViewportSize({ width: 390, height: 844 });
+  const { page } = await openPage("/start/review", world, { width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   await first.waitFor();
   const top = (await first.boundingBox())?.y;
