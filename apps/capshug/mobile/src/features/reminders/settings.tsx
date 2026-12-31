@@ -4,11 +4,9 @@ import {
   useUpdateReminderPreferences,
 } from "@capshug/client";
 import type { Translate } from "@capshug/i18n";
+import type { NotificationPermission } from "@quintal/integrations/notifications";
 import { View } from "react-native";
-import type {
-  CriticalAlerts,
-  NotificationPermission,
-} from "../../integrations/notifications/notifications.ts";
+import type { CriticalAlerts } from "../../integrations/notifications/notifications.ts";
 import {
   ActionRow,
   InfoRow,

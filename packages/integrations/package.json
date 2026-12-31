@@ -15,6 +15,9 @@
     "./mobile/error-context": "./src/mobile/error-reporting.ts",
     "./mobile/kept-on-device": "./src/mobile/kept-on-device.ts",
     "./mobile/start-reporting": "./src/mobile/start-reporting.ts",
+    "./notifications": "./src/notifications/notifications.ts",
+    "./notifications/local": "./src/notifications/local.ts",
+    "./notifications/mobile": "./src/notifications/mobile.ts",
     "./provider": "./src/ui/provider.tsx",
     "./push": "./src/push/messages.ts",
     "./push/expo": "./src/push/expo.ts",
@@ -60,6 +63,7 @@
     "drizzle-orm": "catalog:",
     "expo": "catalog:",
     "expo-haptics": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "playwright": "catalog:",
@@ -74,6 +78,7 @@
   },
   "peerDependencies": {
     "expo-haptics": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "posthog-js": "catalog:",
@@ -85,6 +90,9 @@
   },
   "peerDependenciesMeta": {
     "expo-haptics": {
+      "optional": true
+    },
+    "expo-notifications": {
       "optional": true
     },
     "expo-speech-recognition": {

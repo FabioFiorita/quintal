@@ -1,6 +1,7 @@
 import { type ListedTopic, topicsSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { inbox, nextToReview, reviewFirst, topicMark, waitsForReview } from "./waiting.ts";
+import { waitsForReview } from "@porcelain/contracts/rules";
+import { inbox, nextToReview, reviewFirst, topicMark } from "./waiting.ts";
 
 const idOf = (name: string) => `00000000-0000-4000-8000-0000000000${name}`;
 const at = "2026-01-05T09:00:00.000Z";

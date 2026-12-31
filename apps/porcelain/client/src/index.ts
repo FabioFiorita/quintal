@@ -94,8 +94,8 @@ export {
   pullRequestState,
   toggled,
   topicMark,
-  waitsForReview,
 } from "./features/topics/waiting.ts";
+export { waitsForReview } from "@porcelain/contracts/rules";
 export {
   type DescribedPart,
   describeGroup,

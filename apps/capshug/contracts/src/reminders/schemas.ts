@@ -1,7 +1,7 @@
 import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { chapterMilestoneSchema, summaryMonthSchema } from "../rhythm/schemas.ts";
-import { deviceIdSchema, versionSchema } from "@quintal/api/contracts";
+import { deviceIdSchema, pushTokenSchema, versionSchema } from "@quintal/api/contracts";
 import { doseVersionsSchema } from "../doses/schemas.ts";
 import { instant, timestamp } from "../medicines/schemas.ts";
 import { limits } from "../medicines/values.pure.ts";
@@ -12,11 +12,6 @@ export const snoozeMinutes = [5, 15] as const;
 
 export type DevicePlatform = (typeof devicePlatforms)[number];
 export type SnoozeMinutes = (typeof snoozeMinutes)[number];
-
-const pushTokenSchema = z
-  .string()
-  .regex(/^Expo(?:nent)?PushToken\[[^\]]{1,200}\]$/)
-  .describe("The Expo push token the phone got for this app.");
 
 export const registerDeviceSchema = z.object({
   id: deviceIdSchema.describe(

@@ -21,8 +21,11 @@
   "dependencies": {
     "@hono/zod-openapi": "catalog:",
     "@porcelain/contracts": "workspace:*",
+    "@porcelain/i18n": "workspace:*",
     "@quintal/api": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/server": "workspace:*",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
