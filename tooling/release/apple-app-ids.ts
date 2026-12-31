@@ -76,6 +76,21 @@ const inAppPurchase: UndeclaredCapability = {
     "Purchases go through RevenueCat and the App Store with no entitlement to declare; Apple turns it on for every App ID.",
 };
 
+const tastikCapabilities = {
+  APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
+  ASSOCIATED_DOMAINS: {
+    declares: {
+      "com.apple.developer.associated-domains": [
+        "webcredentials:tastik.fabiofiorita.com",
+        "webcredentials:dev.tastik.fabiofiorita.com",
+        "applinks:tastik.fabiofiorita.com",
+        "applinks:dev.tastik.fabiofiorita.com",
+      ],
+    },
+  },
+  IN_APP_PURCHASE: inAppPurchase,
+};
+
 const capshugCapabilities = {
   APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
   ASSOCIATED_DOMAINS: {
@@ -103,26 +118,15 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   tastik: {
     bundleIdentifier: "com.fabiofiorita.Tastik",
     capabilities: {
-      APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
+      ...tastikCapabilities,
       APP_GROUPS: {
         declares: { "com.apple.security.application-groups": ["group.com.fabiofiorita.tastik"] },
-      },
-      ASSOCIATED_DOMAINS: {
-        declares: {
-          "com.apple.developer.associated-domains": [
-            "webcredentials:tastik.fabiofiorita.com",
-            "webcredentials:dev.tastik.fabiofiorita.com",
-            "applinks:tastik.fabiofiorita.com",
-            "applinks:dev.tastik.fabiofiorita.com",
-          ],
-        },
       },
       ICLOUD: {
         identifiers: ["iCloud.FabioFiorita.TastikCloudContainer"],
         entitlements: iCloudEntitlements,
         reason: iCloudReason,
       },
-      IN_APP_PURCHASE: inAppPurchase,
       PUSH_NOTIFICATIONS: {
         entitlements: ["aps-environment"],
         reason: "Tastik sends no pushes yet. Declare it with the feature that sends them.",
@@ -200,6 +204,26 @@ const porcelainDev: AppleAppId = {
   extensions: [],
 };
 
+// Tastik Dev shares neither the App Group nor the old iCloud container with the store's app.
+const tastikDev: AppleAppId = {
+  bundleIdentifier: "com.fabiofiorita.tastik.dev",
+  capabilities: {
+    ...tastikCapabilities,
+    APP_GROUPS: {
+      declares: {
+        "com.apple.security.application-groups": ["group.com.fabiofiorita.tastik.dev"],
+      },
+    },
+  },
+  extensions: [
+    {
+      bundleIdentifier: "com.fabiofiorita.tastik.dev.TastikWidgets",
+      capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
+      reason: "Its widget shares only the Dev app's lists and session.",
+    },
+  ],
+};
+
 // Capshug Dev needs its own App Group and Time Sensitive Notifications
 // enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
 const capshugDev: AppleAppId = {
@@ -221,10 +245,12 @@ const capshugDev: AppleAppId = {
   ],
 };
 
+const devAppIds: Record<PhoneApp, AppleAppId> = {
+  tastik: tastikDev,
+  capshug: capshugDev,
+  porcelain: porcelainDev,
+};
+
 export function appleAppIdFor(app: PhoneApp, profile: string) {
-  const devApps: Partial<Record<PhoneApp, AppleAppId>> = {
-    capshug: capshugDev,
-    porcelain: porcelainDev,
-  };
-  return (profile === "development" && devApps[app]) || appleAppIds[app];
+  return (profile === "development" ? devAppIds : appleAppIds)[app];
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { silentAccountSchema } from "../projects/schemas.ts";
 import {
   commitShaSchema,
   keySchema,
@@ -72,6 +73,7 @@ const claimCheckSchema = z.object({
     .nullable()
     .describe("Null when no agent answered, so only the cited lines were compared with Git."),
   problem: z.enum(checkerProblems).nullable(),
+  silentAccount: silentAccountSchema,
 });
 
 export const claimChecksSchema = z.object({ results: z.array(claimCheckSchema) });

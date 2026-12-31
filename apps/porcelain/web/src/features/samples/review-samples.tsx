@@ -1,4 +1,4 @@
-import { useSamplesInReview } from "@porcelain/client";
+import { noSamplesWords, useSamplesInReview } from "@porcelain/client";
 import type { ChangedFile, TopicDetail } from "@porcelain/contracts";
 import {
   Collapsible,
@@ -78,7 +78,9 @@ export function ReviewSamples({
           </Button>
         </div>
       )}
-      {failed ? <Notice>{error ? <Failure error={error} /> : t("samples.failed")}</Notice> : null}
+      {failed ? (
+        <Notice>{error ? <Failure error={error} /> : noSamplesWords(t, samples)}</Notice>
+      ) : null}
     </section>
   );
 }

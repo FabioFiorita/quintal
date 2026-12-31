@@ -1,3 +1,4 @@
+import { noSamplesWords } from "@porcelain/client";
 import type { ChangeSamples } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
@@ -6,11 +7,16 @@ import { Failure } from "../loaded.tsx";
 
 export function Reading({
   words,
-  looking: { working, failed, error },
+  looking: { working, failed, error, silentAccount },
   onLook,
 }: {
   words: string;
-  looking: { working: boolean; failed: boolean; error: unknown };
+  looking: {
+    working: boolean;
+    failed: boolean;
+    error: unknown;
+    silentAccount: string | undefined;
+  };
   onLook: () => void;
 }) {
   const { t } = useLanguage();
@@ -29,7 +35,7 @@ export function Reading({
         error ? (
           <Failure error={error} />
         ) : (
-          <Text variant="error">{t("samples.failed")}</Text>
+          <Text variant="error">{noSamplesWords(t, { silentAccount })}</Text>
         )
       ) : (
         <Text variant="quiet" live>

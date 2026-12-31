@@ -1,8 +1,8 @@
 import { open, readdir, stat } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import type { Builder, UnreviewedChange } from "@porcelain/contracts";
+import type { Builder, ClaudeAccount, UnreviewedChange } from "@porcelain/contracts";
 import { z } from "zod";
+import { claudeFolder, findClaudeEnvironment } from "../../claude-accounts.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { outputOf } from "../../run.ts";
 
@@ -11,6 +11,7 @@ export type ChangeToFind = Pick<UnreviewedChange, "branch" | "prUrl">;
 export type FindBuilders = (
   folders: readonly string[],
   changes: readonly ChangeToFind[],
+  account: ClaudeAccount | null,
 ) => Promise<(change: ChangeToFind) => Builder[]>;
 
 const timeout = 30_000;
@@ -32,13 +33,6 @@ async function threadsInT3(folder: string) {
   return data.filter(({ parentThreadId }) => parentThreadId === null);
 }
 
-const sessionsFolder = (folder: string) =>
-  join(
-    process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude"),
-    "projects",
-    folder.replace(/[^a-z0-9]/gi, "-"),
-  );
-
 const recent = 30 * 24 * 60 * 60 * 1000;
 const beginning = 64 * 1024;
 
@@ -52,8 +46,8 @@ async function isOpenedByPerson(file: string) {
   }
 }
 
-async function sessionsIn(folder: string) {
-  const at = sessionsFolder(folder);
+async function sessionsIn(claude: string, folder: string) {
+  const at = join(claude, "projects", folder.replace(/[^a-z0-9]/gi, "-"));
   const names = await readdir(at).catch((error: unknown) => {
     if (isAbsent(error)) return [];
     throw error;
@@ -68,9 +62,16 @@ async function sessionsIn(folder: string) {
   return sessions;
 }
 
-async function sessionsInClaude(folders: readonly string[], changes: readonly ChangeToFind[]) {
-  const sessions = (await Promise.all(folders.map(sessionsIn))).flat();
+async function sessionsInClaude(
+  folders: readonly string[],
+  changes: readonly ChangeToFind[],
+  account: ClaudeAccount | null,
+) {
   const found = new Map<string, Builder[]>();
+  const env = await findClaudeEnvironment(account);
+  if (!env) return found;
+  const claude = claudeFolder(env);
+  const sessions = (await Promise.all(folders.map((one) => sessionsIn(claude, one)))).flat();
   if (sessions.length === 0) return found;
   const files = sessions.map(({ file }) => file);
   for (const { branch, prUrl } of changes) {
@@ -93,10 +94,10 @@ async function sessionsInClaude(folders: readonly string[], changes: readonly Ch
   return found;
 }
 
-export const findInstalledBuilders: FindBuilders = async (folders, changes) => {
+export const findInstalledBuilders: FindBuilders = async (folders, changes, account) => {
   const [threads, sessions] = await Promise.all([
     threadsInT3(folders[0]!),
-    sessionsInClaude(folders, changes),
+    sessionsInClaude(folders, changes, account),
   ]);
   return ({ branch, prUrl }) =>
     [

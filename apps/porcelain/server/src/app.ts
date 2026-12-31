@@ -30,13 +30,7 @@ import { porcelain } from "./product.ts";
 export function createApp() {
   const site = new OpenAPIHono<CloudEnv>()
     .route("/", resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"))
-    .route(
-      "/",
-      appleAppSiteAssociationRoute({
-        appIds: Object.values(appleAppIds),
-        appLinkPaths: appWebPaths,
-      }),
-    );
+    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds, appLinkPaths: appWebPaths }));
   return accountApp(site, { appVersion, origins: windowOrigins(appSchemes) })
     .route("/", startLinkRoute)
     .route("/", collectLinkRoute)

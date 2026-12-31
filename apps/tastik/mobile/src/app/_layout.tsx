@@ -10,10 +10,9 @@ import {
   RecordAiUsed,
   tastik,
 } from "@tastik/client";
-import { scheme } from "../../identity.json";
 import { translator } from "@tastik/i18n";
 import { Stack } from "expo-router";
-import { appGroup } from "../../identity.json";
+import { appGroup, appLink } from "../../identity.ts";
 import { UpdateRequiredScreen } from "../features/account/screens.tsx";
 import { changeProblem } from "../features/lists/problems.ts";
 import { EntryGate } from "../features/paywall/entry-gate.tsx";
@@ -70,7 +69,7 @@ function Navigator({ account }: Pick<EntryGateProps, "account">) {
       {(opens) => (
         <>
           <AskForReview counts={isListWork} />
-          {opens.reads ? <OpenRequestedPages appLink={`${scheme}://`} /> : null}
+          {opens.reads ? <OpenRequestedPages appLink={appLink} /> : null}
           <PhoneStack
             opens={opens}
             home="index"

@@ -57,7 +57,7 @@ export function run(
 export async function outputOf(
   command: string,
   args: readonly string[],
-  options: { cwd: string; timeout: number },
+  options: { cwd: string; timeout: number; env?: NodeJS.ProcessEnv },
 ) {
   try {
     const { stdout } = await run(command, args, options);

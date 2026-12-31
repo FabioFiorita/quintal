@@ -24,6 +24,8 @@ export {
   createProjectSchema,
   projectSchema,
   projectsSchema,
+  type ChangeProject,
+  type ClaudeAccount,
   type CreateProject,
   type Project,
 } from "./projects/schemas.ts";

@@ -42,6 +42,7 @@ export {
   useSampleCard,
   useFilesLike,
   forEvery,
+  noSamplesWords,
 } from "./features/samples/samples.ts";
 export { orders, shownFiles, type FileGroup } from "./features/changes/arrange.ts";
 export type { Attached } from "./features/changes/attach.ts";
@@ -107,6 +108,7 @@ export {
 export { useLooked } from "./features/changes/looked.ts";
 export { finishesReview, RecordReviewWork, waitsForAgent } from "./features/work-done.ts";
 export { useAsking } from "./features/asking/asking.ts";
+export { useClaudeAccount } from "./features/asking/claude-account.ts";
 export {
   changeWords,
   useAskForReview,

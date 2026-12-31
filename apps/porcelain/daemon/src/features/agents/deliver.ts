@@ -1,10 +1,20 @@
-import type { AgentTarget } from "@porcelain/contracts";
+import type { AgentTarget, ClaudeAccount } from "@porcelain/contracts";
 import { run, RunError } from "../../run.ts";
 import { deliverToClaude, type Delivered } from "./claude.ts";
 
-export type Deliver = (target: AgentTarget, text: string, cwd: string) => Promise<Delivered>;
+export type Deliver = (
+  target: AgentTarget,
+  text: string,
+  cwd: string,
+  account: ClaudeAccount | null,
+) => Promise<Delivered>;
 
-type Send = (threadId: string, text: string, cwd: string) => Promise<Delivered>;
+type Send = (
+  threadId: string,
+  text: string,
+  cwd: string,
+  account: ClaudeAccount | null,
+) => Promise<Delivered>;
 
 const timeout = 30_000;
 const orca = process.platform === "linux" ? "orca-ide" : "orca";
@@ -38,12 +48,12 @@ function senderFor({ kind, runsIn }: AgentTarget): Send | undefined {
   return runsIn === "orca" ? sendToOrca : undefined;
 }
 
-export const deliverToAgent: Deliver = async (target, text, cwd) => {
+export const deliverToAgent: Deliver = async (target, text, cwd, account) => {
   const { kind, threadId } = target;
   const send = senderFor(target);
   if (!send || threadId === undefined) return { status: "copy_only" };
   try {
-    return await send(threadId, text, cwd);
+    return await send(threadId, text, cwd, account);
   } catch (error) {
     console.error(
       `${target.runsIn ?? kind} didn't take the message`,

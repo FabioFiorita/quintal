@@ -6,11 +6,13 @@ import { expect, test } from "vitest";
 import {
   phoneConfigTests,
   phoneWidgetTests,
+  twoPhoneAppsTests,
 } from "../../../tooling/checks/phone-config-testing.ts";
-import identity from "./identity.json" with { type: "json" };
 import config from "./app.config.ts";
 import { wording } from "@tastik/i18n";
 import { appStoreUrl } from "@tastik/i18n/site";
+import identity from "./identity.json" with { type: "json" };
+import { appGroup } from "./identity.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
 
@@ -28,18 +30,34 @@ phoneWidgetTests({
   shortcuts: appShortcuts,
 });
 
-test("every phone build is the one store app, so sign-in, purchases and pushes need one setup", () => {
-  expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.Tastik");
-  expect(config.android?.package).toBe("com.fabiofiorita.Tastik");
-  expect(config.scheme, "The server trusts the phone's scheme, so sign-in works from it").toBe(
-    appSchemes.production,
+twoPhoneAppsTests({
+  app: "tastik",
+  mobile,
+  production: {
+    name: "Tastik",
+    appGroup: "group.com.fabiofiorita.tastik",
+  },
+  development: {
+    name: "Tastik Dev",
+    appGroup: "group.com.fabiofiorita.tastik.dev",
+  },
+  schemes: appSchemes,
+  appleAppIds,
+});
+
+test("Siri never takes what someone asks Tastik to Tastik Dev, because each answers to its own names", () => {
+  const { production, development } = identity;
+  expect(development.alternativeAppNames).toEqual(
+    production.alternativeAppNames.map((name) => `${name} Dev`),
   );
+});
+
+test("the store build has the version people see and its App Store page", () => {
   expect(config.version).toBe(appVersion.version);
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
 
-test("iOS links the app to every server it signs in to, so 1Password and Passwords offer that site's logins and its list links open the app", () => {
-  expect(appleAppIds).toEqual([`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`]);
+test("the app asks both servers for saved logins and list links, and each server names only its own app", () => {
   expect(config.ios?.associatedDomains).toEqual([
     ...webCredentialHosts.map((host) => `webcredentials:${host}`),
     ...webCredentialHosts.map((host) => `applinks:${host}`),
@@ -50,7 +68,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf
 
 test("WGT-1: the list widget replaces the old app's widget and reads the app's App Group and session", () => {
   const shared = read("./targets/widget/_shared/Tastik.swift");
-  expect(shared).toContain(`static let appGroup = "${identity.appGroup}"`);
+  expect(shared).toContain(`hasPrefix("com.fabiofiorita.tastik.dev")`);
+  expect(shared).toContain(`isDev ? "group.com.fabiofiorita.tastik.dev" : "${appGroup}"`);
   expect(shared).toContain(`static let sessionKey = "${sessionKey}"`);
   expect(
     read("./targets/widget/TastikListWidget.swift"),
@@ -61,8 +80,11 @@ test("WGT-1: the list widget replaces the old app's widget and reads the app's A
 });
 
 test("WGT-1: the widget opens a list, and quick add, through the app's own routes", () => {
+  expect(read("./targets/widget/_shared/Tastik.swift")).toContain(
+    `static let scheme = isDev ? "${appSchemes.development}" : "${appSchemes.production}"`,
+  );
   expect(read("./targets/widget/ListWidgetViews.swift")).toContain(
-    `widgetURL(URL(string: "${identity.scheme}://lists/\\(list.id)"))`,
+    'widgetURL(URL(string: "\\(Tastik.scheme)://lists/\\(list.id)"))',
   );
   expect(read("./targets/widget/_shared/ListEntity.swift")).toContain(
     'RequestedPages.open("/lists/\\(listId)?add=1")',

@@ -171,18 +171,19 @@ async function confirmed(
 }
 
 export async function findSurprises(
-  { askChecker }: Pick<DaemonContext, "askChecker">,
+  { askChecker, store }: Pick<DaemonContext, "askChecker" | "store">,
   topic: Topic,
   range: ChangeRange,
   files: readonly ChangedFile[],
   lines: Lines,
 ) {
-  const { value } = await askChecker({
+  const { value, silentAccount } = await askChecker({
     root: range.workspace.root,
     prompt: await promptFor(topic, range, files, lines),
     schema: answerSchema,
+    account: store.project(topic.projectId).claudeAccount,
   });
-  if (!value) return null;
+  if (!value) return { surprises: null, silentAccount };
   const changed = new Set(files.map(({ path }) => path));
   const worth = value.lines.filter(
     ({ reaction, path, text }) => reaction !== "shrugs" && changed.has(path) && text.trim() !== "",
@@ -190,5 +191,5 @@ export async function findSurprises(
   const found = await Promise.all(
     worth.slice(0, surprisesShown).map((line) => confirmed(range, line)),
   );
-  return found.filter((line) => line !== undefined);
+  return { surprises: found.filter((line) => line !== undefined) };
 }

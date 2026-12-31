@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { silentAccountSchema } from "../projects/schemas.ts";
 import { commitShaSchema, nameSchema, repoFileSchema, timestampSchema } from "../shared.ts";
 import { checkerProblems, checkers } from "../values.pure.ts";
 
@@ -48,7 +49,10 @@ export const samplesOfProjectSchema = z.object({
 
 export const lookSchema = z.object({ area: areaSchema });
 
-export const lookedSchema = z.object({ problem: z.enum(checkerProblems).nullable() });
+export const lookedSchema = z.object({
+  problem: z.enum(checkerProblems).nullable(),
+  silentAccount: silentAccountSchema,
+});
 
 export const sampleCommentSchema = z.object({
   id: z.string(),

@@ -102,6 +102,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     askPullRequest: async () => undefined,
     listPullRequests: async () => [],
     findBuilders: async () => () => [],
+    findClaudeAccounts: async () => [],
     deliver: async () => ({ status: "copy_only" }),
     command: "porcelain",
     token: "a-test-token",

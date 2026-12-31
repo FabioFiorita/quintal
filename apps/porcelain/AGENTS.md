@@ -32,6 +32,9 @@ the person's own agent.
   commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
   because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
   read only when the person asks, because the surprises already use the person's agent.
+- **Only a project's chosen Claude account may read its code**, because another could be the wrong company's. Whatever
+  runs an agent for a project takes its environment from [claude-accounts.ts](daemon/src/claude-accounts.ts), and says
+  so instead of trying another account or Codex.
 - **The agent that built a change writes its review**, never one of ours. `porcelain guide` tells it what a good review
   has, as advice: Porcelain accepts any number of steps in any order. What we check ourselves is only that Git agrees
   with a quick step, and that a fresh agent finds no surprise. Improve the guide from what the person comments, and keep

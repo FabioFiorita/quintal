@@ -20,6 +20,7 @@ import {
   useLookAtChange,
   useChangeSamples,
 } from "./reading.ts";
+import { silentWords } from "../../words.ts";
 import { useTokens } from "../code/use-tokens.ts";
 
 function lookingNow(
@@ -33,8 +34,12 @@ function lookingNow(
     working,
     failed: !working && !answered && Boolean(last?.error ?? last?.data?.problem),
     error: last?.error ?? null,
+    silentAccount: last?.data?.silentAccount,
   };
 }
+
+export const noSamplesWords = (t: Translate, { silentAccount }: Pick<Looked, "silentAccount">) =>
+  silentWords(t, silentAccount) ?? t("samples.failed");
 
 const useRuns = (mutationKey: readonly string[]) =>
   useMutationState({
