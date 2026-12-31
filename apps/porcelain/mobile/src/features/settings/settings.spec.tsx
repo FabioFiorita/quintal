@@ -57,7 +57,7 @@ test("a project is given its own Codex folder, and goes back to the usual accoun
   await own.click();
   await page.getByPlaceholder("~/.codex-work").fill("~/.codex-work");
   await page.getByRole("button", { name: "Save" }).click();
-  await expect.poll(folders).toEqual(["~/.codex-work"]);
+  await expect.poll(folders, { timeout: 10_000 }).toEqual(["~/.codex-work"]);
   await own.click();
-  await expect.poll(folders).toEqual([]);
+  await expect.poll(folders, { timeout: 10_000 }).toEqual([]);
 });

@@ -28,7 +28,7 @@ export function useProjectFolders(t: Translate, projectId: string) {
     isOwn,
     turn: (on: boolean) => {
       setSwitched(on);
-      if (on || !hasAny(saved)) return;
+      if (on) return;
       const nothing = { claudeFolder: null, codexFolder: null };
       mutate(nothing, { onError: () => setSwitched(undefined) });
     },
