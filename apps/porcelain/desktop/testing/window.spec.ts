@@ -27,6 +27,7 @@ async function openApp(profile: string, env: Record<string, string> = {}) {
 }
 
 async function signIn(page: Page) {
+  await page.getByRole("button", { name: "I already have an account" }).click();
   await page.getByRole("textbox", { name: "Email" }).fill(world.person.email);
   await page.getByLabel("Password", { exact: true }).fill(world.person.password);
   await page.getByRole("button", { name: "Sign in" }).click();
