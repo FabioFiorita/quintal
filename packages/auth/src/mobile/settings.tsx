@@ -10,7 +10,7 @@ import { useAccountLanguage } from "./language.ts";
 
 export interface SettingsScreenProps {
   app: SettingsApp;
-  subscription: ReactNode;
+  subscription?: ReactNode;
   sections: ReactNode;
   preferences: ReactNode;
   developer?: ReactNode;
@@ -127,25 +127,34 @@ export function HelpScreen({ app }: { app: SettingsApp }) {
             )
           }
         />
-        <LinkRow
-          label={t("help.rate")}
-          onPress={() => void Linking.openURL(`${appStoreUrl}?action=write-review`)}
-        />
-        <LinkRow
-          label={t("help.share")}
-          onPress={() =>
-            void Share.share({ message: t("help.shareMessage", { url: appStoreUrl }) })
-          }
-        />
+        {appStoreUrl ? <StoreRows url={appStoreUrl} /> : null}
       </Rows>
-      <Rows>
-        <LinkRow label={t("help.privacy")} onPress={privacy} />
-        <LinkRow label={t("help.terms")} onPress={terms} />
-        {systemSettings ? (
-          <LinkRow label={t("help.systemSettings")} onPress={systemSettings} />
-        ) : null}
-      </Rows>
+      {privacy || terms || systemSettings ? (
+        <Rows>
+          {privacy ? <LinkRow label={t("help.privacy")} onPress={privacy} /> : null}
+          {terms ? <LinkRow label={t("help.terms")} onPress={terms} /> : null}
+          {systemSettings ? (
+            <LinkRow label={t("help.systemSettings")} onPress={systemSettings} />
+          ) : null}
+        </Rows>
+      ) : null}
     </FormScreen>
+  );
+}
+
+function StoreRows({ url }: { url: string }) {
+  const { t } = useAccountLanguage();
+  return (
+    <>
+      <LinkRow
+        label={t("help.rate")}
+        onPress={() => void Linking.openURL(`${url}?action=write-review`)}
+      />
+      <LinkRow
+        label={t("help.share")}
+        onPress={() => void Share.share({ message: t("help.shareMessage", { url }) })}
+      />
+    </>
   );
 }
 

@@ -18,8 +18,10 @@ beforeEach(async () => {
   cloudflare.isDown = false;
 });
 
-const { call, signUp, withSecret, ask, collected, link } = testPeople(origin, (...asked) =>
-  server.fetch(...asked),
+const { call, signUp, startAccount, withSecret, ask, collected, link } = testPeople(
+  origin,
+  (...asked) => server.fetch(...asked),
+  (email) => server.confirmEmail(email),
 );
 
 test("a computer is linked, comes online and is removed", async () => {
@@ -92,6 +94,15 @@ test("only the accounts on the list can link a computer", async () => {
   await expectRefusal(stranger("POST", `/links/${code}/approve`), 403, "linking_closed");
   expect(await (await collect()).json()).toEqual({ status: "waiting" });
   expect(tunnels.size).toBe(0);
+});
+
+test("an account links a computer once its email is confirmed", async () => {
+  const ana = await startAccount("ana@example.com");
+  const { code } = await ask();
+  const approve = () => ana("POST", `/links/${code}/approve`);
+  await expectRefusal(approve(), 403, "linking_closed");
+  await server.confirmEmail("ana@example.com");
+  expect((await approve()).status).toBe(204);
 });
 
 test("a link is approved once and collected once", async () => {

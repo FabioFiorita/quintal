@@ -14,7 +14,6 @@ export const exampleWording = {
   en: {
     ...screenWording.en,
     ...shared.en,
-    "app.title": "Example",
     "deleteAccount.detail": "Example deletes {{email}}. This can't be undone.",
     "deleteAccount.finalDetail":
       "Everything in {{email}} will be gone. Example can't bring it back.",
@@ -35,7 +34,6 @@ export const exampleWording = {
   "pt-BR": {
     ...screenWording["pt-BR"],
     ...shared["pt-BR"],
-    "app.title": "Example",
     "deleteAccount.detail": "O Example exclui {{email}}. Não dá para desfazer.",
     "deleteAccount.finalDetail": "Tudo em {{email}} vai sumir. O Example não consegue recuperar.",
     "devices.signOutOneDetail": "Suas coisas continuam na sua conta.",

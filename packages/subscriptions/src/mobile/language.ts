@@ -10,7 +10,10 @@ interface WordsOfEachApp {
 }
 
 type SubscriptionScreenWords = Omit<SubscriptionWords, `trialEmail.${string}`> &
-  Pick<AccountWords, Extract<ReturnType<typeof subscriptionProblem>, keyof AccountWords>> &
+  Pick<
+    AccountWords,
+    "app.title" | Extract<ReturnType<typeof subscriptionProblem>, keyof AccountWords>
+  > &
   Pick<ScreenWords, "app.retry" | "app.unexpectedError" | "offline.needsConnection"> &
   WordsOfEachApp;
 

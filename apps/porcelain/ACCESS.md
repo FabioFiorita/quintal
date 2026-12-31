@@ -25,7 +25,7 @@ daemon ── its own secret ──▶ account server: every change, picture and
 | wants more of the computer than the app needs       | The door has a list of routes. Whatever only the command line uses stays on the computer                       | door.spec.ts, "every route of the daemon"                                                                      |
 | signs in with another account                       | Every question names the account, and another's computer or review doesn't exist                               | [app.spec.ts](server/src/app.spec.ts) and [reviews.spec.ts](server/src/reviews.spec.ts), "another account"     |
 | runs another site                                   | `SameSite` cookies, no cross-origin answers, and `Origin` on every change                                      | app.spec.ts, "another site can't change anything"                                                              |
-| creates an account to link a computer               | Only the emails in `COMPUTER_OWNERS` can approve                                                               | app.spec.ts, "only the accounts on the list"                                                                   |
+| creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                        | app.spec.ts, "only the accounts on the list"                                                                   |
 | approves someone else's link first                  | Approval works once, and the command line prints which account has the computer                                | app.spec.ts, "a link is approved once"                                                                         |
 | puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'` in [`_headers`](web/public/_headers), and a sign-in returns only to Porcelain's pages | [return-to.spec.ts](web/src/features/account/return-to.spec.ts)                                                |
 | has the address of a picture or a video             | It plays only for that review, and until the person signs out                                                  | reviews.spec.ts, "files play by ticket"                                                                        |
@@ -41,9 +41,6 @@ daemon ── its own secret ──▶ account server: every change, picture and
 - **A signed-in browser, Mac app or phone is the key.** Somebody with the person's unlocked phone, or their password,
   reads the reviews. "Sign out other devices" ends it.
 - **The Worker's Cloudflare token can change the domain's DNS.** It is limited to that domain and to tunnels.
-- **The list of owners holds emails, and nobody proves that an email is theirs.** Someone who registers an owner's email
-  first could link their own computer, never read the owner's reviews. So the owner signs up before the email goes on the
-  list. Require a confirmed email before anyone else gets an account.
 - **Another site under the same domain could replace the sign-in cookie**, because the shared sign-in uses `__Secure-`,
   not `__Host-`. The person would then be in somebody else's account, with none of their own reviews. The approval page
   and the command line both name the account.

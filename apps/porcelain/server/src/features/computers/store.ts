@@ -59,7 +59,7 @@ export function computerService(binding: AnyD1Database, { tunnels, hostFor, owne
       const [account] = await db
         .select({ email: user.email })
         .from(user)
-        .where(eq(user.id, accountId));
+        .where(and(eq(user.id, accountId), eq(user.emailVerified, true)));
       if (!account || (owners !== "everyone" && !owners.has(account.email.toLowerCase()))) {
         throw new CloudError("linking_closed");
       }

@@ -79,6 +79,21 @@ test("signing in opens the page that was asked for, and signing out closes it", 
   await page.getByRole("heading", { name: "Sign in" }).waitFor();
 });
 
+test("a new account confirms its email before anything opens", async () => {
+  const email = "nova@example.com";
+  const { page } = await openPage("/start/signed_out");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await page.getByRole("heading", { name: "Check your email" }).waitFor();
+  await page.goto("/settings");
+  await page.getByText(email).waitFor();
+  await world.confirmEmail(email);
+  await page.getByRole("button", { name: "I've confirmed" }).click();
+  await page.getByRole("heading", { name: "Settings", level: 1 }).waitFor();
+});
+
 const proofOf = (page: Page) => page.getByRole("complementary", { name: "Proof" });
 
 test("the briefing opens in the proof with its writer, and leads to a claim and back", async () => {

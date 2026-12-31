@@ -276,7 +276,7 @@ function Footer({ onLeave }: Leave) {
         )}
       </div>
       <ThemeMenu />
-      <IconButton label={t("view.settings")} render={<Link to="/settings" />} onClick={onLeave}>
+      <IconButton label={t("settings.title")} render={<Link to="/settings" />} onClick={onLeave}>
         <SettingsIcon />
       </IconButton>
     </SidebarFooter>

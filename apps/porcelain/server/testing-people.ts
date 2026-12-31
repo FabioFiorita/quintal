@@ -12,6 +12,7 @@ export type Call = (
 export function testPeople(
   origin: string,
   fetch: (address: string, init: RequestInit) => Promise<Response>,
+  confirmEmail: (email: string) => Promise<unknown>,
 ) {
   const call = (headers: Record<string, string>): Call => {
     return async (method, path, body, from = origin) =>
@@ -52,7 +53,12 @@ export function testPeople(
 
   return {
     call,
-    signUp: enterAccount("sign-up"),
+    signUp: async (email: string) => {
+      const person = await enterAccount("sign-up")(email);
+      await confirmEmail(email);
+      return person;
+    },
+    startAccount: enterAccount("sign-up"),
     signIn: enterAccount("sign-in"),
     withSecret,
     ask,

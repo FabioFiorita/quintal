@@ -5,6 +5,7 @@ import {
   useSession,
   useTopics,
 } from "@porcelain/client";
+import { useAccountAction } from "@quintal/auth/mobile";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
@@ -18,7 +19,8 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { topicId, projectId } = useGlobalSearchParams<{ topicId?: string; projectId?: string }>();
   const projects = useProjects();
   const topics = useTopics();
-  const email = useSession().data?.account.email;
+  const { name, email } = useSession().data?.account ?? {};
+  const account = useAccountAction();
   const leave = () => {
     onOpened();
     if (router.canDismiss()) router.dismissAll();
@@ -31,16 +33,15 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
         <View className="flex-row items-center gap-2">
           <View className="flex-1">
             <Text variant="label" lines={1}>
-              {email ?? "Porcelain"}
+              {name || email || t("app.title")}
             </Text>
             {lost ? <StatusText tone="amber">{t("connection.lost")}</StatusText> : null}
           </View>
           <IconButton
-            icon="account"
-            label={t("view.settings")}
+            {...account}
             onPress={() => {
               onOpened();
-              router.navigate("/settings");
+              account.onPress();
             }}
           />
         </View>

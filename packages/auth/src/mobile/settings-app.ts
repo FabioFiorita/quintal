@@ -33,10 +33,10 @@ export interface SettingsApp extends AccountExitOptions {
 }
 
 export interface HelpLinks {
-  appStoreUrl: string;
+  appStoreUrl?: string | undefined;
   supportEmail: string;
-  privacy: () => void;
-  terms: () => void;
+  privacy?: (() => void) | undefined;
+  terms?: (() => void) | undefined;
   systemSettings?: (() => void) | undefined;
 }
 

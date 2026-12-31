@@ -3,7 +3,6 @@ import type { en } from "./en.ts";
 export function ptBR<const Name extends string>(name: Name) {
   return {
     "account.subscription": "Assinatura",
-    "app.title": `${name}`,
     "deleteAccount.keepsRenewing": "Sua assinatura continua sendo renovada até você cancelar.",
     "paywall.checkAgain": "Já assinei",
     "paywall.loadFailure": "Os planos não carregaram.",

@@ -9,13 +9,19 @@ import {
 } from "@porcelain/client";
 import type { ReviewSettings } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { Choice } from "../../ui/index.ts";
+import { Choice, FormScreen } from "../../ui/index.ts";
 import { Failure, Loaded } from "../loaded.tsx";
-import { Titled } from "./titled.tsx";
+import { Note, Titled } from "./titled.tsx";
 
-export const OldReviews = () => (
-  <Loaded query={useReviewSettings()}>{(settings) => <Choices settings={settings} />}</Loaded>
-);
+export function MergedReviewsScreen() {
+  const { t } = useLanguage();
+  return (
+    <FormScreen>
+      <Note text={t("settings.old.body")} />
+      <Loaded query={useReviewSettings()}>{(settings) => <Choices settings={settings} />}</Loaded>
+    </FormScreen>
+  );
+}
 
 function Choices({ settings }: { settings: ReviewSettings }) {
   const { t } = useLanguage();

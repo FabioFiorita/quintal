@@ -75,7 +75,9 @@ The repositories, claims and code stay in English in both languages, because a p
   open it: the reviews come back without a sign-in.
 - `computer_off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
   starting point turns it on again.
-- `settings` opens as a sheet, with what happens to merged reviews, the computers and the account. Remove asks first.
+- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
+  reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- From `signed_out`, Create an account leads to Check your email, and nothing else opens until the email is confirmed.
 - Swipe an archived review to delete it. It asks first, and the review is gone from the web app too.
 - Pause the server with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Porcelain
   isn't answering" after a restart.

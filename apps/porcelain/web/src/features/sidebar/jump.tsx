@@ -86,14 +86,14 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
           ))}
           <CommandItem
             value="settings"
-            label={t("view.settings")}
+            label={t("settings.title")}
             onSelect={() => {
               onClose();
               void navigate({ to: "/settings" });
             }}
           >
             <SettingsIcon aria-hidden="true" />
-            {t("view.settings")}
+            {t("settings.title")}
           </CommandItem>
         </CommandGroup>
       </CommandList>

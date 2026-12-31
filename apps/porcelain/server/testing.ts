@@ -45,6 +45,8 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
   const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
   return {
     ...server,
+    confirmEmail: (email: string) =>
+      database.db.prepare("UPDATE user SET email_verified = 1 WHERE email = ?").bind(email).run(),
     async storedFiles() {
       const { objects } = await media.list({ prefix: "" });
       return objects.map(({ key }) => key);

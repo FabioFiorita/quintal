@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignedInRouteImport } from './routes/_signedIn'
 import { Route as SignedOutRouteImport } from './routes/_signedOut'
+import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as SignedInShellRouteImport } from './routes/_signedIn/_shell'
 import { Route as SignedOutForgotPasswordRouteImport } from './routes/_signedOut/forgot-password'
 import { Route as SignedOutSignInRouteImport } from './routes/_signedOut/sign-in'
@@ -29,6 +30,11 @@ const SignedInRoute = SignedInRouteImport.update({
 } as any)
 const SignedOutRoute = SignedOutRouteImport.update({
   id: '/_signedOut',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyEmailRoute = VerifyEmailRouteImport.update({
+  id: '/verify-email',
+  path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignedInShellRoute = SignedInShellRouteImport.update({
@@ -92,6 +98,7 @@ const SignedInShellTopicsTopicIdReviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof SignedInShellIndexRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/forgot-password': typeof SignedOutForgotPasswordRoute
   '/sign-in': typeof SignedOutSignInRoute
   '/sign-up': typeof SignedOutSignUpRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof SignedInShellIndexRoute
+  '/verify-email': typeof VerifyEmailRoute
   '/forgot-password': typeof SignedOutForgotPasswordRoute
   '/sign-in': typeof SignedOutSignInRoute
   '/sign-up': typeof SignedOutSignUpRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signedIn': typeof SignedInRouteWithChildren
   '/_signedOut': typeof SignedOutRouteWithChildren
+  '/verify-email': typeof VerifyEmailRoute
   '/_signedIn/_shell': typeof SignedInShellRouteWithChildren
   '/_signedOut/forgot-password': typeof SignedOutForgotPasswordRoute
   '/_signedOut/sign-in': typeof SignedOutSignInRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/verify-email'
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
@@ -146,6 +156,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/verify-email'
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_signedIn'
     | '/_signedOut'
+    | '/verify-email'
     | '/_signedIn/_shell'
     | '/_signedOut/forgot-password'
     | '/_signedOut/sign-in'
@@ -175,6 +187,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   SignedInRoute: typeof SignedInRouteWithChildren
   SignedOutRoute: typeof SignedOutRouteWithChildren
+  VerifyEmailRoute: typeof VerifyEmailRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SignedOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify-email': {
+      id: '/verify-email'
+      path: '/verify-email'
+      fullPath: '/verify-email'
+      preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_signedIn/_shell': {
@@ -330,6 +350,7 @@ const SignedOutRouteWithChildren = SignedOutRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   SignedInRoute: SignedInRouteWithChildren,
   SignedOutRoute: SignedOutRouteWithChildren,
+  VerifyEmailRoute: VerifyEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

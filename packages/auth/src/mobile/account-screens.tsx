@@ -196,9 +196,9 @@ export function accountScreens({
   }
 
   function UpdateRequiredView({ gate }: { gate?: AppVersionGate }) {
-    return (
-      <UpdateRequiredScreen gate={gate} appStoreUrl={appStoreUrl} {...useAccountExitOptions()} />
-    );
+    const exit = useAccountExitOptions();
+    if (appStoreUrl === undefined) return null;
+    return <UpdateRequiredScreen gate={gate} appStoreUrl={appStoreUrl} {...exit} />;
   }
 
   function NameView(props: { submit: string; onSaved: () => void }) {
