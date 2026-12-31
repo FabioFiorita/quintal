@@ -1,16 +1,19 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { expect, test } from "vitest";
-import { appleAppIds } from "../release/apple-app-ids.ts";
-import type { PhoneApp } from "../release/eas-profile.ts";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { appleAppIdFor, appleAppIds } from "../release/apple-app-ids.ts";
+import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
 import { introspectExpoConfig } from "./expo-config.ts";
 import { permissionReasons, untranslatedPermissionReasons } from "./ios-permission-reasons.ts";
 
 interface PhoneConfig {
+  readonly name?: string;
+  readonly scheme?: unknown;
   readonly plugins?: readonly unknown[];
   readonly ios?: {
     readonly bundleIdentifier?: string;
     readonly entitlements?: Readonly<Record<string, unknown>>;
   };
+  readonly android?: { readonly package?: string };
 }
 
 interface TestedPhone {
@@ -43,6 +46,84 @@ function phrasesInSwift(swift: string) {
         .replace("\\(.applicationName)", "${applicationName}"),
     )
     .sort();
+}
+
+/** What Production and Dev each have of their own, so nothing in one reaches the other. */
+interface PhoneIdentity {
+  readonly name: string;
+  readonly appGroup: string;
+}
+
+interface TwoPhoneApps {
+  readonly app: PhoneApp;
+  readonly mobile: URL;
+  readonly production: PhoneIdentity;
+  readonly development: PhoneIdentity;
+  /** The links and the Apple names the product's servers know its two apps by. */
+  readonly schemes: Readonly<Record<"production" | "development", string>>;
+  readonly appleAppIds: Readonly<Record<"production" | "development", string>>;
+}
+
+interface LoadedIdentity {
+  readonly appleTeamId: string;
+  readonly bundleId: string;
+  readonly appGroup: string;
+  readonly appLink: string;
+}
+
+/** The tests of a product whose Dev app installs beside the one people use. */
+export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
+  const load = (file: string) => import(new URL(file, mobile).href) as Promise<unknown>;
+  const { build } = readEasJson(mobile);
+  const variables = `EXPO_PUBLIC_${app.toUpperCase()}`;
+  const widget = JSON.parse(
+    readFileSync(new URL("targets/widget/expo-target.config.json", mobile), "utf8"),
+  ) as { bundleIdentifier: string };
+
+  describe("Production and Dev on one phone", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    });
+
+    test.each(["local", "production", "development"])(
+      "%s installs with its own app and widget identity",
+      async (profile) => {
+        for (const [name, value] of Object.entries(build[profile]?.env ?? {}))
+          vi.stubEnv(name, value);
+        const environment = profile === "development" ? "development" : "production";
+        const { default: config } = (await load("app.config.ts")) as { default: PhoneConfig };
+        const { appleTeamId, bundleId, appGroup, appLink } = (await load(
+          "identity.ts",
+        )) as LoadedIdentity;
+        const registration = appleAppIdFor(app, profile);
+        expect({ name: config.name, appGroup }).toEqual(product[environment]);
+        expect(config.scheme, "The server trusts the scheme, so sign-in works from this app").toBe(
+          product.schemes[environment],
+        );
+        expect(appLink).toBe(`${product.schemes[environment]}://`);
+        expect(bundleId).toBe(registration.bundleIdentifier);
+        expect(config.ios?.bundleIdentifier).toBe(bundleId);
+        expect(config.android?.package).toBe(bundleId);
+        expect(product.appleAppIds[environment]).toBe(`${appleTeamId}.${bundleId}`);
+        expect(config.ios?.entitlements?.["com.apple.security.application-groups"]).toEqual([
+          appGroup,
+        ]);
+        expect(registration.extensions[0]?.bundleIdentifier).toBe(
+          bundleId + widget.bundleIdentifier,
+        );
+      },
+    );
+
+    test("Dev uses the development server and RevenueCat's Test Store", () => {
+      expect(build.development?.env).toMatchObject({
+        [`${variables}_VARIANT`]: "development",
+        [`${variables}_SERVER`]: `https://dev.${app}.fabiofiorita.com`,
+        EXPO_PUBLIC_REVENUECAT_KEY: expect.stringMatching(/^test_/),
+        EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE: "true",
+      });
+    });
+  });
 }
 
 const onlyInTheApp = /^#if canImport\(ExpoModulesCore\)$.*?^#endif$/gms;

@@ -10,6 +10,7 @@ import { capshug } from "./product.ts";
 testServerRules(capshug, {
   fileInServer: new URL("../testing.ts", import.meta.url).href,
   openApiDocument,
+  appleAppIds,
   credentialHosts: webCredentialHosts,
   ownPages: ["/reset-password"],
   jobsRunEvery: 60 * 1000,
@@ -17,8 +18,16 @@ testServerRules(capshug, {
 });
 
 test("shares sign-ins with this site, so AutoFill offers saved passwords, and takes over none of its links", async () => {
-  const association = await createApp().request(appleAppSiteAssociationPath);
-  expect(await association.json()).toEqual({ webcredentials: { apps: [...appleAppIds] } });
+  const [host, devHost] = webCredentialHosts;
+  for (const [server, app] of [
+    [host, appleAppIds.production],
+    [devHost, appleAppIds.development],
+  ]) {
+    const association = await createApp().request(
+      `https://${server}${appleAppSiteAssociationPath}`,
+    );
+    expect(await association.json(), server).toEqual({ webcredentials: { apps: [app] } });
+  }
 });
 
 test("answers the link of the reset email with Capshug's page", async () => {

@@ -13,6 +13,7 @@ import { tastik } from "./product.ts";
 testServerRules(tastik, {
   fileInServer: new URL("../testing.ts", import.meta.url).href,
   openApiDocument,
+  appleAppIds,
   credentialHosts: webCredentialHosts,
   ownPages: ["/.well-known/oauth-protected-resource"],
   jobsRunEvery: 60 * 60 * 1000,
@@ -28,17 +29,22 @@ test.each(["tastik://app", "tastik-dev://app"])(
   },
 );
 
-async function tastikAssociation() {
-  return (await createApp().request(appleAppSiteAssociationPath)).json();
+const [host, devHost] = webCredentialHosts;
+
+async function tastikAssociation(server: string) {
+  return (await createApp().request(`https://${server}${appleAppSiteAssociationPath}`)).json();
 }
 
 test.each(["/app/", "/app/?invited=1", "/app/lists/0b6f3c2e-list"])(
-  "a tapped link to %s opens the Tastik phone app instead of the web",
+  "a tapped link to %s opens Tastik, or Tastik Dev for the development server, instead of the web",
   async (path) => {
-    for (const host of webCredentialHosts) {
-      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([
-        ...appleAppIds,
-      ]);
+    for (const [server, app] of [
+      [host, appleAppIds.production],
+      [devHost, appleAppIds.development],
+    ] as const) {
+      const association = await tastikAssociation(server);
+      expect(appsOpeningLink(association, `https://${server}${path}`)).toEqual([app]);
+      expect(association).toMatchObject({ webcredentials: { apps: [app] } });
     }
   },
 );
@@ -60,8 +66,9 @@ const webOnly = [
 test.each(webOnly)(
   "a tapped link to %s stays in the browser, so sign-in, billing and the site keep working",
   async (path) => {
-    for (const host of webCredentialHosts) {
-      expect(appsOpeningLink(await tastikAssociation(), `https://${host}${path}`)).toEqual([]);
+    for (const server of webCredentialHosts) {
+      const association = await tastikAssociation(server);
+      expect(appsOpeningLink(association, `https://${server}${path}`)).toEqual([]);
     }
   },
 );
@@ -71,12 +78,11 @@ test("every web app screen other than Your lists and a list stays in the browser
     new URL("../../web/src/routeTree.gen.ts", import.meta.url),
     "utf8",
   );
-  const association = await tastikAssociation();
+  const association = await tastikAssociation(host);
   const screens = new Set([...routeTree.matchAll(/fullPath: '([^']+)'/g)].map(([, path]) => path!));
   expect(screens).toContain("/subscribe");
   const opensApp = [...screens].filter(
-    (screen) =>
-      appsOpeningLink(association, `https://${webCredentialHosts[0]}/app${screen}`).length > 0,
+    (screen) => appsOpeningLink(association, `https://${host}/app${screen}`).length > 0,
   );
   expect(opensApp).toEqual(["/", "/lists/$listId"]);
 });

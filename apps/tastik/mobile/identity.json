@@ -1,6 +1,17 @@
 {
-  "name": "Tastik",
-  "scheme": "tastik",
-  "bundleId": "com.fabiofiorita.Tastik",
-  "appGroup": "group.com.fabiofiorita.tastik"
+  "appleTeamId": "9QH8M89WF9",
+  "production": {
+    "bundleId": "com.fabiofiorita.Tastik",
+    "appGroup": "group.com.fabiofiorita.tastik",
+    "scheme": "tastik",
+    "name": "Tastik",
+    "alternativeAppNames": ["Tastic", "Tástik"]
+  },
+  "development": {
+    "bundleId": "com.fabiofiorita.tastik.dev",
+    "appGroup": "group.com.fabiofiorita.tastik.dev",
+    "scheme": "tastik-dev",
+    "name": "Tastik Dev",
+    "alternativeAppNames": ["Tastic Dev", "Tástik Dev"]
+  }
 }

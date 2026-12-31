@@ -3,10 +3,11 @@ import type { ExpoConfig } from "expo/config";
 import { phoneAppConfig } from "../../../tooling/release/phone-app-config.ts";
 import identity from "./identity.json" with { type: "json" };
 
+const isDev = process.env.EXPO_PUBLIC_TASTIK_VARIANT === "development";
+
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
-  ...identity,
-  alternativeAppNames: ["Tastic", "Tástik"],
+  ...(isDev ? identity.development : identity.production),
   slug: "tastik",
   version: appVersion.version,
   projectId: "4a325180-d8c3-4541-b7f8-a92f1ab8d3ae",

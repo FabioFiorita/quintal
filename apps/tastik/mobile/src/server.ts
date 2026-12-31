@@ -1,17 +1,16 @@
 import type { SessionStore } from "@quintal/auth/client";
 import type { PhoneServer } from "@quintal/auth/mobile/start-client";
 import appVersion from "@tastik/contracts/app-version.json";
-import { appleAppIds } from "@tastik/contracts";
 import { createTastikClient, type TastikClient } from "@tastik/client";
 import { appleSharedSession } from "@quintal/apple/mobile";
-import { appGroup } from "../identity.json";
+import { appGroup, appleTeamId, bundleId } from "../identity.ts";
 import { createExpoFileTransport } from "./integrations/files/expo.ts";
 import { sessionKey } from "./session-key.ts";
 
 const sessionStore: SessionStore = appleSharedSession({
   key: sessionKey,
   appGroup,
-  appId: appleAppIds[0],
+  appId: `${appleTeamId}.${bundleId}`,
 });
 
 export const server: PhoneServer<TastikClient> = {

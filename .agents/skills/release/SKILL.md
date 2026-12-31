@@ -43,7 +43,6 @@ server and data of its own, and looks like the production app.
   code changed. It builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so
   never start one on Expo. When no Mac is free, run it again. To send one change without the rest:
   `secret expo -- pnpm update:development --message "<what changed>"` from `apps/<product>/mobile`.
-  Tastik's still has the store app's bundle ID, so it replaces that app on the phone.
 - **The Mac app** has one release, `<product>-dev`, whose files each build replaces. Its version is the
   time it was made, such as `2026.1231.805`.
 - **The `<product>-dev` tag** moves to the commit Dev was made from. Release tags never move.

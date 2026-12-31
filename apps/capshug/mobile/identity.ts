@@ -1,8 +1,10 @@
 import identity from "./identity.json" with { type: "json" };
 
-export const { appleTeamId } = identity;
-export const { bundleId, appGroup, scheme } =
+const own =
   process.env.EXPO_PUBLIC_CAPSHUG_VARIANT === "development"
     ? identity.development
     : identity.production;
-export const appLink = `${scheme}://`;
+
+export const { appleTeamId } = identity;
+export const { bundleId, appGroup } = own;
+export const appLink = `${own.scheme}://`;
