@@ -1,7 +1,6 @@
 import type { ChangeSamples } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Notice, Text } from "../../ui/index.ts";
+import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 

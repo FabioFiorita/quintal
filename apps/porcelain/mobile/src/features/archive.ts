@@ -1,6 +1,6 @@
 import { isArchived, useArchive } from "@porcelain/client";
 import type { Topic } from "@porcelain/contracts";
-import { useLanguage } from "../language.ts";
+import { useLanguage } from "../ui/index.ts";
 
 export function useArchiving({ id, archivedAt }: Pick<Topic, "id" | "archivedAt">) {
   const { t } = useLanguage();

@@ -30,6 +30,7 @@ export interface PhoneScreens<Client, Translate> {
     readonly useSession: () => Session;
   };
   readonly UpdateRequiredScreen: ComponentType<{ gate: AppVersionGate | undefined }>;
+  readonly useChosenLocale?: ((ofPhone: Locale) => Locale) | undefined;
 }
 
 interface Started<Client> {
@@ -50,20 +51,25 @@ export function phoneRoot<Client, Translate>(
     translator,
     product: { ClientProvider, useSession },
     UpdateRequiredScreen,
+    useChosenLocale,
   }: PhoneScreens<Client, Translate>,
 ) {
   const { LanguageProvider } = createLanguage(translator);
 
+  const ChosenLanguage = ({ children }: { children: ReactNode }) => (
+    <LanguageProvider locale={useChosenLocale?.(locale) ?? locale}>{children}</LanguageProvider>
+  );
+
   function Providers({ children }: { children: ReactNode }) {
     return (
       <AppRoot>
-        <LanguageProvider locale={locale}>
+        <ChosenLanguage>
           <IntegrationsProvider integrations={integrations}>
             <ClientProvider client={client}>
               <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
             </ClientProvider>
           </IntegrationsProvider>
-        </LanguageProvider>
+        </ChosenLanguage>
       </AppRoot>
     );
   }

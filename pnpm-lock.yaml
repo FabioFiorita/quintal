@@ -1309,21 +1309,42 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
+      '@quintal/phone':
+        specifier: workspace:*
+        version: link:../../../packages/phone
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@react-native-async-storage/async-storage':
+        specifier: 'catalog:'
+        version: 2.2.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))
+      '@react-native-google-signin/google-signin':
+        specifier: 'catalog:'
+        version: 17.0.0(84752e12116a1dadbbaa344bedaf97bb)
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       expo:
         specifier: 'catalog:'
         version: 58.1.4(6443b2fe8a9aaf6a6038d215b97c6aab)
+      expo-apple-authentication:
+        specifier: 'catalog:'
+        version: 58.0.3(84752e12116a1dadbbaa344bedaf97bb)
+      expo-application:
+        specifier: 'catalog:'
+        version: 58.1.2(5cc1f2715b3c287d8a56238c1186413c)
       expo-clipboard:
         specifier: 'catalog:'
         version: 58.0.4(84752e12116a1dadbbaa344bedaf97bb)
       expo-constants:
         specifier: 'catalog:'
         version: 58.0.16(aab8412e1c8cd39a41cd775462026ffe)
+      expo-crypto:
+        specifier: 'catalog:'
+        version: 58.0.9(5cc1f2715b3c287d8a56238c1186413c)
       expo-dev-client:
         specifier: 'catalog:'
         version: 58.0.23(5cc1f2715b3c287d8a56238c1186413c)
@@ -1333,12 +1354,18 @@ importers:
       expo-glass-effect:
         specifier: 'catalog:'
         version: 58.0.6(84752e12116a1dadbbaa344bedaf97bb)
+      expo-haptics:
+        specifier: 'catalog:'
+        version: 58.0.8(5cc1f2715b3c287d8a56238c1186413c)
       expo-linking:
         specifier: 'catalog:'
         version: 58.0.17(65a914edf8728979e3b879c5e591aaa5)
       expo-localization:
         specifier: 'catalog:'
         version: 58.0.5(84752e12116a1dadbbaa344bedaf97bb)
+      expo-network:
+        specifier: 'catalog:'
+        version: 58.0.6(84752e12116a1dadbbaa344bedaf97bb)
       expo-router:
         specifier: 'catalog:'
         version: 58.1.1(076c347c7747d68111ca822e6d05ec29)
@@ -1351,6 +1378,9 @@ importers:
       expo-status-bar:
         specifier: 'catalog:'
         version: 58.0.6(84752e12116a1dadbbaa344bedaf97bb)
+      expo-store-review:
+        specifier: 'catalog:'
+        version: 58.0.3(5cc1f2715b3c287d8a56238c1186413c)
       expo-system-ui:
         specifier: 'catalog:'
         version: 58.0.7(2d216fb1c649e5a5bd72e6a37c948ed3)
@@ -1363,6 +1393,9 @@ importers:
       lucide-react-native:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react-native-svg@15.16.0(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1))(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)
+      posthog-react-native:
+        specifier: 'catalog:'
+        version: 5.5.1(9f269ba82f751b6216ec1b3df7c0d074)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -2475,6 +2508,9 @@ importers:
       expo-router:
         specifier: 'catalog:'
         version: 58.1.1(076c347c7747d68111ca822e6d05ec29)
+      expo-secure-store:
+        specifier: 'catalog:'
+        version: 58.0.4(5cc1f2715b3c287d8a56238c1186413c)
       playwright:
         specifier: 'catalog:'
         version: 1.66.1

@@ -4,8 +4,7 @@ import { page } from "vitest/browser";
 import CommentRoute from "../../app/topics/[topicId]/comment.tsx";
 import ReviewRoute from "../../app/topics/[topicId]/index.tsx";
 import ProofRoute from "../../app/topics/[topicId]/proof.tsx";
-import { porcelain } from "../../porcelain.ts";
-import { useTestScreen } from "../../testing/screen.tsx";
+import { client, useTestScreen } from "../../testing/screen.tsx";
 
 const { show, open } = useTestScreen();
 const doubt = "seat-3";
@@ -16,7 +15,7 @@ const ofDoubt = ({ topics }: { topics: { seat: string } }) => ({
   claim: doubt,
 });
 const decisionOn = async (topicId: string) =>
-  (await porcelain.topic(topicId)).claims.find(({ id }) => id === doubt)?.decision;
+  (await client.topic(topicId)).claims.find(({ id }) => id === doubt)?.decision;
 
 test("rejects a claim with a reason, and takes it back", async () => {
   const { topics } = await show(<ProofRoute />, ofDoubt);
@@ -42,7 +41,7 @@ test("sends a comment on a claim and closes its sheet", async () => {
   await page.getByRole("textbox").fill("Lock the order first.");
   await button("Send").click();
   await expect.poll(() => routerNavigations().at(-1)).toBe("back");
-  expect((await porcelain.topic(topics.seat)).comments).toMatchObject([
+  expect((await client.topic(topics.seat)).comments).toMatchObject([
     {
       target: { on: "claim", claimId: doubt },
       messages: [{ by: "person", body: "Lock the order first." }],
@@ -57,7 +56,7 @@ test("approves the commit on the screen after saying what is unread", async () =
   await expect.element(asked.getByText(/files? left to review$/)).toBeVisible();
   await asked.getByRole("button", { name: "Approve change" }).click();
   await expect.element(page.getByText("Approved", { exact: true })).toBeVisible();
-  const { comments, topic: approved } = await porcelain.topic(topics.overtime);
+  const { comments, topic: approved } = await client.topic(topics.overtime);
   expect(comments.flatMap(({ approves }) => approves ?? [])).toEqual([approved.headSha]);
 });
 

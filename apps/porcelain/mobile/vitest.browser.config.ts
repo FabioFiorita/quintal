@@ -18,5 +18,4 @@ const realServer = {
 
 export default mergeConfig(mergeConfig(shared, phoneScreenTests({ babel })), {
   plugins: [realServer],
-  define: { "process.env.EXPO_PUBLIC_PORCELAIN_ACCOUNT": "globalThis.location.origin" },
 });

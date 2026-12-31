@@ -15,7 +15,7 @@ import {
   previewEnvProblems,
   productionEnvProblems,
   readEasJson,
-  reportsAndSells,
+  sells,
   type PhoneApp,
 } from "../release/eas-profile.ts";
 import { iosEntitlementProblems } from "./ios-entitlements.ts";
@@ -29,14 +29,17 @@ export interface PhoneRelease {
 
 const inEveryStoreRelease = [
   "node_modules/posthog-react-native/dist/posthog-rn.js",
-  "apple/src/mobile/native.ts",
   "auth/src/client/adapters/http.ts",
-  "import/src/device/mobile.ts",
   "integrations/src/error-reporting/reports.ts",
   "integrations/src/haptics/mobile.ts",
   "integrations/src/mobile/error-reporting.ts",
   "integrations/src/mobile/posthog.ts",
   "integrations/src/review/mobile.ts",
+];
+
+const inEverySubscriptionRelease = [
+  "apple/src/mobile/native.ts",
+  "import/src/device/mobile.ts",
   "integrations/src/speech/mobile.ts",
   "onboarding/src/client/device.ts",
   "subscriptions/src/mobile/purchases/revenuecat.ts",
@@ -314,7 +317,8 @@ export function checkPhoneRelease(release: PhoneRelease) {
       },
     );
     const includes = [
-      ...(reportsAndSells(phoneApp(release.mobile)) ? inEveryStoreRelease : []),
+      ...inEveryStoreRelease,
+      ...(sells(phoneApp(release.mobile)) ? inEverySubscriptionRelease : []),
       ...release.includes,
     ];
     const problems = platforms.flatMap(({ name, label }) => {

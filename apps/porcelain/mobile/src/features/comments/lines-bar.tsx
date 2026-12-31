@@ -1,7 +1,6 @@
 import { lineWords } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Button, type CodeRange, IconButton, Text } from "../../ui/index.ts";
+import { Bar, Button, type CodeRange, IconButton, Text, useLanguage } from "../../ui/index.ts";
 
 export function LinesBar({
   range,

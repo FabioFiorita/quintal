@@ -8,8 +8,7 @@ import {
   type DaysChoice,
 } from "@porcelain/client";
 import type { ReviewSettings } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
-import { Choice, FormScreen } from "../../ui/index.ts";
+import { Choice, FormScreen, useLanguage } from "../../ui/index.ts";
 import { Failure, Loaded } from "../loaded.tsx";
 import { Note, Titled } from "./titled.tsx";
 

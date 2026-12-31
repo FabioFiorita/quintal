@@ -2,8 +2,14 @@ import { labelsIn, useLabel, useTopics } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { useLanguage } from "../../language.ts";
-import { FormScreen, IconButton, MultiChoice, Text, TextField } from "../../ui/index.ts";
+import {
+  FormScreen,
+  IconButton,
+  MultiChoice,
+  Text,
+  TextField,
+  useLanguage,
+} from "../../ui/index.ts";
 import { Failure, Loaded, NothingHere } from "../loaded.tsx";
 
 export function LabelsScreen() {

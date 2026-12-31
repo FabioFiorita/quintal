@@ -6,7 +6,6 @@ import {
   useRemoveComputer,
 } from "@porcelain/client";
 import type { Computer, MachineStatus } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
 import {
   FormScreen,
   InfoRow,
@@ -15,6 +14,7 @@ import {
   Rows,
   Text,
   useAskFirst,
+  useLanguage,
 } from "../../ui/index.ts";
 import { Loaded } from "../loaded.tsx";
 import { Note } from "./titled.tsx";

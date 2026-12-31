@@ -94,6 +94,7 @@ const capshugCapabilities = {
 };
 
 const porcelainCapabilities = {
+  APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
   IN_APP_PURCHASE: inAppPurchase,
   PUSH_NOTIFICATIONS: {
     entitlements: ["aps-environment"],

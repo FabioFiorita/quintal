@@ -7,8 +7,7 @@ import {
 } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Button, Capped, LivePage, Text, useDark } from "../../ui/index.ts";
+import { Bar, Button, Capped, LivePage, Text, useDark, useLanguage } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";

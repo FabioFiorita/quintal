@@ -1,8 +1,7 @@
 import { type Attached, groupMarks, useCommentMarks } from "@porcelain/client";
 import type { ChangedFile, Comment } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Pill } from "../../ui/index.ts";
+import { Pill, useLanguage } from "../../ui/index.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { usePlace } from "../topic/place.ts";
 

@@ -1,144 +1,118 @@
 import "../ui/theme.css";
-import { PorcelainClientProvider, useLiveUpdates, useSession } from "@porcelain/client";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { Stack, type ErrorBoundaryProps } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { WithSidebar } from "../features/home/with-sidebar.tsx";
-import { useLook, useSavedSession } from "../kept.ts";
-import { LanguageProvider, useChosenLocale, useLanguage } from "../language.ts";
-import { porcelain, queries } from "../porcelain.ts";
 import {
-  AppRoot,
-  KeepFirstScreenUnder,
-  refetchWhenAppReturns,
-  UnexpectedErrorScreen,
-  useSheets,
-  useStackOptions,
-  useTheme,
-  useWhenReady,
-  useWideScreen,
-} from "../ui/index.ts";
+  createPorcelainQueryClient,
+  finishesReview,
+  keepOffline,
+  porcelain,
+  RecordReviewWork,
+  useLiveUpdates,
+} from "@porcelain/client";
+import { translator } from "@porcelain/i18n";
+import { appEntry, AppStack, AskForReview, type PhoneAccount } from "@quintal/phone/app";
+import { startPhone } from "@quintal/phone/app/start";
+import { Stack } from "expo-router";
+import { UpdateRequiredScreen } from "../features/account/screens.tsx";
+import { WithSidebar } from "../features/home/with-sidebar.tsx";
+import { useScreenViewed } from "../integrations/provider.ts";
+import { startIntegrations } from "../integrations/startup.ts";
+import { look, useChosenLocale, useLook } from "../kept.ts";
+import { server } from "../server.ts";
+import { useLanguage, useSheets, useTheme, useWideScreen } from "../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
 
-const sheetsOverHome = ["/account"] as const;
+const phone = startPhone({
+  product: porcelain,
+  translator,
+  startIntegrations,
+  server,
+  createQueryClient: createPorcelainQueryClient,
+  keepOffline: async (...kept) => {
+    await look.saved();
+    return keepOffline(...kept);
+  },
+  UpdateRequiredScreen,
+  useChosenLocale,
+});
 
-void SplashScreen.preventAutoHideAsync();
-refetchWhenAppReturns();
+export const { ErrorBoundary } = phone;
 
 export default function RootLayout() {
-  const session = useSavedSession();
-  const look = useLook();
-  const locale = useChosenLocale();
-  const ready = session !== undefined && look !== undefined;
-  useTheme(look?.theme);
-  useWhenReady(ready ? "ready" : undefined, () => SplashScreen.hide());
-  if (!ready) return null;
+  useTheme(useLook()?.theme);
   return (
-    <LanguageProvider locale={locale}>
-      <QueryClientProvider client={queries}>
-        <AppRoot>
-          <PorcelainClientProvider value={porcelain}>
-            <Screens signedIn={session !== null} />
-          </PorcelainClientProvider>
-        </AppRoot>
-      </QueryClientProvider>
-    </LanguageProvider>
+    <phone.Root>
+      <RecordReviewWork analytics={phone.integrations.analytics} />
+      <phone.SessionGate>{(account) => <Navigator account={account} />}</phone.SessionGate>
+    </phone.Root>
   );
 }
 
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  const locale = useChosenLocale();
-  useWhenReady(error, () => SplashScreen.hide());
-  return (
-    <LanguageProvider locale={locale}>
-      <AppRoot>
-        <UnexpectedErrorScreen error={error} retry={retry} errorDetail={({ message }) => message} />
-      </AppRoot>
-    </LanguageProvider>
-  );
-}
-
-function Screens({ signedIn }: { signedIn: boolean }) {
+function Navigator({ account }: { account: PhoneAccount | undefined }) {
   const { t } = useLanguage();
+  const viewed = useScreenViewed();
   const wide = useWideScreen();
-  const options = useStackOptions();
-  const { screenLayout, sheet } = useSheets();
-  const plain = { headerLargeTitleEnabled: false } as const;
-  const confirmsEmail = useSession().data?.account.emailVerified === false && signedIn;
-  const reads = signedIn && !confirmsEmail;
-  const redirectTo = confirmsEmail ? "verify-email" : signedIn ? "index" : "sign-in";
+  const { sheet } = useSheets();
+  const opens = appEntry(account);
+  const beside = {
+    headerLargeTitleEnabled: false,
+    headerBackVisible: !wide,
+    animation: wide ? "none" : "default",
+  } as const;
+  const above = { headerLargeTitleEnabled: false } as const;
   return (
     <>
-      {reads ? <LiveUpdates /> : null}
-      <KeepFirstScreenUnder sheets={sheetsOverHome} firstScreen="/" allowed={reads} />
-      <WithSidebar shown={reads}>
-        <Stack
-          screenLayout={screenLayout}
-          screenOptions={{ ...options, animation: wide ? "none" : "default" }}
-        >
-          <Stack.Protected guard={reads} redirectTo={redirectTo}>
-            <Stack.Screen
-              name="index"
-              options={{ title: t("sidebar.title"), headerShown: !wide }}
-            />
-            <Stack.Screen
-              name="topics/[topicId]/index"
-              options={{
-                ...plain,
-                title: "",
-                headerBackVisible: !wide,
-              }}
-            />
-            <Stack.Screen
-              name="topics/[topicId]/proof"
-              options={{ ...plain, title: t("proof.title") }}
-            />
-            <Stack.Screen
-              name="topics/[topicId]/comment"
-              options={({ route }) => ({
-                ...sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all")),
-                animation: "default",
-              })}
-            />
-            <Stack.Screen
-              name="projects/[projectId]/ask"
-              options={{ ...plain, title: t("ask.title"), headerBackVisible: !wide }}
-            />
-            <Stack.Screen
-              name="projects/[projectId]/samples"
-              options={{ ...plain, title: t("samples.title"), headerBackVisible: !wide }}
-            />
-            <Stack.Screen name="projects/[projectId]/file" options={{ ...plain, title: "" }} />
-            <Stack.Screen
-              name="projects/[projectId]/comment"
-              options={{ ...sheet(t("claim.comment")), animation: "default" }}
-            />
-            <Stack.Screen
-              name="topics/[topicId]/labels"
-              options={{ ...sheet(t("labels.title")), animation: "default" }}
-            />
-            <Stack.Screen
-              name="account"
-              options={{ ...sheet(t("settings.title")), animation: "default", headerShown: false }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={confirmsEmail} redirectTo={redirectTo}>
-            <Stack.Screen
-              name="verify-email"
-              options={{ title: t("verifyEmail.title"), headerShown: false, animation: "none" }}
-            />
-          </Stack.Protected>
-          <Stack.Protected guard={!signedIn} redirectTo={redirectTo}>
-            <Stack.Screen
-              name="sign-in"
-              options={{ ...plain, title: t("signIn.title"), animation: "none" }}
-            />
-            <Stack.Screen name="forgot-password" options={{ ...plain, title: t("forgot.title") }} />
-            <Stack.Screen name="two-step-code" options={{ ...plain, title: t("twoStep.title") }} />
-          </Stack.Protected>
-          <Stack.Screen name="start/[name]" options={{ ...plain, title: "", animation: "none" }} />
-        </Stack>
+      <AskForReview counts={finishesReview} />
+      {opens.reads ? <LiveUpdates /> : null}
+      <WithSidebar shown={opens.reads}>
+        <AppStack opens={opens} home="index">
+          <Stack.Screen
+            name="index"
+            options={{ title: t("sidebar.title"), headerShown: !wide }}
+            listeners={{ focus: viewed("reviews") }}
+          />
+          <Stack.Screen
+            name="topics/[topicId]/index"
+            options={{ ...beside, title: "" }}
+            listeners={{ focus: viewed("review") }}
+          />
+          <Stack.Screen
+            name="topics/[topicId]/proof"
+            options={{ ...above, title: t("proof.title") }}
+            listeners={{ focus: viewed("proof") }}
+          />
+          <Stack.Screen
+            name="topics/[topicId]/comment"
+            options={({ route }) =>
+              sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all"))
+            }
+            listeners={{ focus: viewed("comment") }}
+          />
+          <Stack.Screen
+            name="topics/[topicId]/labels"
+            options={sheet(t("labels.title"))}
+            listeners={{ focus: viewed("labels") }}
+          />
+          <Stack.Screen
+            name="projects/[projectId]/ask"
+            options={{ ...beside, title: t("ask.title") }}
+            listeners={{ focus: viewed("ask") }}
+          />
+          <Stack.Screen
+            name="projects/[projectId]/samples"
+            options={{ ...beside, title: t("samples.title") }}
+            listeners={{ focus: viewed("samples") }}
+          />
+          <Stack.Screen
+            name="projects/[projectId]/file"
+            options={{ ...above, title: "" }}
+            listeners={{ focus: viewed("sampled-file") }}
+          />
+          <Stack.Screen
+            name="projects/[projectId]/comment"
+            options={sheet(t("claim.comment"))}
+            listeners={{ focus: viewed("comment") }}
+          />
+        </AppStack>
       </WithSidebar>
     </>
   );

@@ -1,8 +1,7 @@
 import { useProjects, useTopics } from "@porcelain/client";
 import { usePathname, useRouter } from "expo-router";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Icon, Row, Rows, Text } from "../../ui/index.ts";
+import { Icon, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
 import { newest } from "./order.ts";
 
 const pages = [

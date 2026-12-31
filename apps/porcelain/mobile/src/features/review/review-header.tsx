@@ -1,7 +1,6 @@
 import { orders, shownFiles } from "@porcelain/client";
 import { type ChangeScope, changeScopes, type Claim, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   HeaderActions,
   Meter,
@@ -10,6 +9,7 @@ import {
   Text,
   TextField,
   useAskFirst,
+  useLanguage,
 } from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
 import type { Review } from "../changes/use-review.ts";

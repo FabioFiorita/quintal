@@ -2,7 +2,7 @@
 
 Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to Porcelain's real server,
 which `v start` runs with a linked computer and made-up repositories on this run's own port and folder. Starting again
-brings its data back. The app has no analytics, so `v integrations` prints nothing.
+brings its data back. Analytics stay on the phone, and `v integrations` prints nothing.
 
 ## Starting points
 

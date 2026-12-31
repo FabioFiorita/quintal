@@ -5,10 +5,7 @@ import { refresh } from "../../refresh.ts";
 
 export const [, useDeliveries] = query(
   (topicId: string) => [...keys.topic(topicId), "deliveries"] as const,
-  async (client, _signal, topicId) => {
-    const { deliveries } = await client.deliveries(topicId);
-    return deliveries;
-  },
+  (client, _signal, topicId) => client.deliveries(topicId),
 );
 
 export const useSend = change((client, topicId: string) => ({

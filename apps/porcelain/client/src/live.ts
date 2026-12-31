@@ -1,8 +1,8 @@
 import type { ListedTopic, News, TopicDetail } from "@porcelain/contracts";
-import type { OfflineQueryClientOptions } from "@quintal/api/client";
+import { isTransient, type OfflineQueryClientOptions } from "@quintal/api/client";
 import { focusManager, queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import type { PorcelainClient } from "./client.ts";
-import { porcelain, usePorcelainClient } from "./product.ts";
+import { porcelain, refusedWith, usePorcelainClient } from "./product.ts";
 import { keys } from "./keys.ts";
 
 const betweenLooks = 3000;
@@ -68,6 +68,8 @@ export function createPorcelainQueryClient(
   queries.setQueryDefaults([porcelain.prefix], {
     gcTime: 5 * 60_000,
     refetchOnWindowFocus: false,
+    retry: (failures, error) =>
+      failures < 2 && isTransient(error) && !refusedWith(error, "computer_off"),
     staleTime: 30_000,
   });
   focusManager.subscribe((focused) => {

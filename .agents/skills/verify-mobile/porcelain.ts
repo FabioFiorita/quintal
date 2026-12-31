@@ -12,6 +12,6 @@ export const porcelain: PhoneApp = {
   logs: {},
   server: {
     script: new URL("../../../apps/porcelain/web/testing/serve.ts", import.meta.url),
-    addressIn: "EXPO_PUBLIC_PORCELAIN_ACCOUNT",
+    addressIn: "EXPO_PUBLIC_PORCELAIN_SERVER",
   },
 };

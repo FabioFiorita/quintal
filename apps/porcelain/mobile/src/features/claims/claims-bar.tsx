@@ -9,8 +9,7 @@ import {
 import type { TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Button, copyToPhone, Even, Icon, Text } from "../../ui/index.ts";
+import { Bar, Button, copyToPhone, Even, Icon, Text, useLanguage } from "../../ui/index.ts";
 import { useCounts, useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 

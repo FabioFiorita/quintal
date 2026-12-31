@@ -1,8 +1,7 @@
 import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { IconButton, StatusMark, Strip, Text } from "../../ui/index.ts";
+import { IconButton, StatusMark, Strip, Text, useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
 export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {

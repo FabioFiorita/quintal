@@ -1,7 +1,6 @@
 import { useLiveUpdates } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../language.ts";
-import { Notice, Text } from "../ui/index.ts";
+import { Notice, Text, useLanguage } from "../ui/index.ts";
 
 export function LiveNote({ fixed = false }: { fixed?: boolean }) {
   const { t } = useLanguage();

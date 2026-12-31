@@ -3,7 +3,6 @@ import type { ListedTopic, Project } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
   FoldRow,
@@ -14,6 +13,7 @@ import {
   StatusText,
   SwipeRow,
   Text,
+  useLanguage,
 } from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
 import { useDeleting } from "../delete-review.ts";

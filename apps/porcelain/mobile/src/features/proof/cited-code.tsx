@@ -2,8 +2,14 @@ import { citedLookChoice, type citedLooks, useChanges, useCitedFile } from "@por
 import type { LineRange } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Choice, type CitedLines, HomeIndicatorRoom, Strip, Text } from "../../ui/index.ts";
+import {
+  Choice,
+  type CitedLines,
+  HomeIndicatorRoom,
+  Strip,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import { Loaded } from "../loaded.tsx";
 import type { Target } from "../topic/place.ts";

@@ -1,7 +1,6 @@
 import type { DescribedPart } from "@porcelain/client";
 import { Pressable, View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Checkbox, Icon, Row, StatusText, Text } from "../../ui/index.ts";
+import { Checkbox, Icon, Row, StatusText, Text, useLanguage } from "../../ui/index.ts";
 import { FileRow } from "./file-row.tsx";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";

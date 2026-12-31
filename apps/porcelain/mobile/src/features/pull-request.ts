@@ -1,6 +1,6 @@
 import { pullRequestState } from "@porcelain/client";
 import type { Topic } from "@porcelain/contracts";
-import { useLanguage } from "../language.ts";
+import { useLanguage } from "../ui/index.ts";
 
 const looks = {
   open: { tone: "added", icon: "pullRequest" },

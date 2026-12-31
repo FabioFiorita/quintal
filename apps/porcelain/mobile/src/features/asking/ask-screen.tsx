@@ -3,8 +3,17 @@ import type { Unreviewed, UnreviewedChange } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Choice, EmptyState, Menu, Notice, Pill, Scroll, Text } from "../../ui/index.ts";
+import {
+  Button,
+  Choice,
+  EmptyState,
+  Menu,
+  Notice,
+  Pill,
+  Scroll,
+  Text,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { Facts } from "../facts.tsx";
 import { SidebarButton } from "../home/with-sidebar.tsx";

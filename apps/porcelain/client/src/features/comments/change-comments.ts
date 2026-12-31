@@ -4,6 +4,7 @@ import { inNoLine } from "@quintal/api/client";
 import { change } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { inLine, refresh } from "../../refresh.ts";
+import { workKey } from "../work-done.ts";
 
 const refreshComments = (topicId: string) =>
   refresh(keys.detail(topicId), [...keys.topic(topicId), "deliveries"]);
@@ -34,7 +35,7 @@ export const useSeeComment = change((client, topicId: string) => ({
   onSettled: refreshComments(topicId),
 }));
 
-const sendingComment = (topicId: string) => ["send comment", topicId] as const;
+const sendingComment = (topicId: string) => workKey("comment_sent", topicId);
 
 export const useSendComment = change((client, topicId: string) => ({
   ...inNoLine,

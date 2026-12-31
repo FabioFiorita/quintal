@@ -1,8 +1,7 @@
 import { fileWords } from "@porcelain/client";
 import { type ChangedFile, folderOf, nameOf } from "@porcelain/contracts";
 import { Pressable, View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Checkbox, Row, Text } from "../../ui/index.ts";
+import { Checkbox, Row, Text, useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 import { LineCounts } from "./line-counts.tsx";
 import type { Review } from "./use-review.ts";

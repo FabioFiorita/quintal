@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Sheet, Text, TextField } from "../../ui/index.ts";
+import { Button, Sheet, Text, TextField, useLanguage } from "../../ui/index.ts";
 
 export function RejectSheet({
   open,

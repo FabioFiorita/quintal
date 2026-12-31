@@ -1,8 +1,7 @@
 import { useBeingChecked, useDecide, useRecheck, type Verdict } from "@porcelain/client";
 import { type Claim, lineRange, nameOf, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Capped, Choice, type CitedLines, Strip } from "../../ui/index.ts";
+import { Bar, Capped, Choice, type CitedLines, Strip, useLanguage } from "../../ui/index.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";

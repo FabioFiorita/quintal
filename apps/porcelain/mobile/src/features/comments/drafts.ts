@@ -16,7 +16,7 @@ const isAt = (topicId: string, target: CommentTarget) => (draft: Draft) =>
   placeOf(draft.target) === placeOf(target);
 
 export async function startDraft(topicId: string, target: CommentTarget) {
-  const all = await drafts.saved();
+  const all = (await drafts.saved()) ?? [];
   const known = all.find(isAt(topicId, target));
   const id = known?.id ?? `draft-${Date.now().toString(36)}`;
   const others = all.filter((draft) => draft !== known && isWritten(draft));

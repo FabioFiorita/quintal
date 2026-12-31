@@ -10,7 +10,7 @@ import {
 import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
 import { useState } from "react";
 import { changesOrder, useChangesOrder } from "../../kept.ts";
-import { useLanguage } from "../../language.ts";
+import { useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
 const nothing = { claims: [], evidence: [] };

@@ -3,8 +3,9 @@ import { inNoLine } from "@quintal/api/client";
 import { change } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { refresh } from "../../refresh.ts";
+import { workKey } from "../work-done.ts";
 
-const approving = (topicId: string) => ["approve", topicId] as const;
+const approving = (topicId: string) => workKey("review_approved", topicId);
 
 export const useApprove = change((client, topicId: string) => ({
   ...inNoLine,

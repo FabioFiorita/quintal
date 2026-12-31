@@ -1,7 +1,6 @@
 import { linkComputerCommand } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { EmptyState, QuotedCode, Text } from "../../ui/index.ts";
+import { EmptyState, QuotedCode, Text, useLanguage } from "../../ui/index.ts";
 
 export function LinkFirst() {
   const { t } = useLanguage();

@@ -1,9 +1,4 @@
-import {
-  useRequestPasswordReset,
-  useSignIn,
-  useSignUp,
-  useVerifyTwoFactor,
-} from "@porcelain/client";
+import { porcelain } from "@porcelain/client";
 import {
   ForgotPasswordScreen,
   SignInScreen,
@@ -62,8 +57,8 @@ export function SignInPage() {
           </Frame>
         ),
       }}
-      signIn={useSignIn()}
-      verifyTwoFactor={useVerifyTwoFactor()}
+      signIn={porcelain.useSignIn()}
+      verifyTwoFactor={porcelain.useVerifyTwoFactor()}
       onSignedIn={useGoOn()}
     />
   );
@@ -73,7 +68,7 @@ export function SignUpPage() {
   const { t } = useLanguage();
   const { next } = route.useSearch();
   const product = useAccountProduct();
-  const signUp = useSignUp();
+  const signUp = porcelain.useSignUp();
   const goOn = useGoOn();
   return (
     <Frame title={t("signUp.title")} body={t("account.lead")}>
@@ -90,5 +85,8 @@ export function SignUpPage() {
 }
 
 export const ForgotPasswordPage = () => (
-  <ForgotPasswordScreen pages={usePages()} requestPasswordReset={useRequestPasswordReset()} />
+  <ForgotPasswordScreen
+    pages={usePages()}
+    requestPasswordReset={porcelain.useRequestPasswordReset()}
+  />
 );

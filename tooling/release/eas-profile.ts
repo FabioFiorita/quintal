@@ -21,15 +21,14 @@ function integrationsVariable(app: string) {
   return `EXPO_PUBLIC_${app.toUpperCase()}_INTEGRATIONS`;
 }
 
-/** Porcelain sells nothing and has no analytics, and its phone app talks to the owner's computer. */
-export const reportsAndSells = (app: string) => products.some((product) => product === app);
+/** Porcelain reports as the others do, but sells nothing and has no production server yet. */
+export const sells = (app: string) => products.some((product) => product === app);
 
 function requiredVariables(app: string) {
-  if (!reportsAndSells(app)) return [];
   return [
     integrationsVariable(app),
     `EXPO_PUBLIC_${app.toUpperCase()}_SERVER`,
-    "EXPO_PUBLIC_REVENUECAT_KEY",
+    ...(sells(app) ? ["EXPO_PUBLIC_REVENUECAT_KEY"] : []),
   ];
 }
 
@@ -62,10 +61,7 @@ export function productionEnvProblems(
   app: string,
   env: Readonly<Record<string, string | undefined>>,
 ): string[] {
-  const problems = [
-    ...requiredVariables(app),
-    ...(reportsAndSells(app) ? ["EXPO_PUBLIC_POSTHOG_KEY"] : []),
-  ]
+  const problems = (sells(app) ? [...requiredVariables(app), "EXPO_PUBLIC_POSTHOG_KEY"] : [])
     .filter((name) => !env[name])
     .map((name) => `The production profile in apps/${app}/mobile/eas.json doesn't set ${name}.`);
   const integrations = env[integrationsVariable(app)];

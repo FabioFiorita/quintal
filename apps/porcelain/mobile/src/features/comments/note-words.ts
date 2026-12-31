@@ -8,7 +8,7 @@ import {
   useTopic,
 } from "@porcelain/client";
 import { type Comment, isSettled } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
+import { useLanguage } from "../../ui/index.ts";
 import type { NoteWords } from "../../ui/index.ts";
 
 const looks = {

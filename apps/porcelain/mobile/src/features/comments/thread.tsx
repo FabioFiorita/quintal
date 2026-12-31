@@ -15,7 +15,6 @@ import {
 } from "@porcelain/contracts";
 import { useState } from "react";
 import { View, type TextInputInstance } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   AppBubble,
   Button,
@@ -29,6 +28,7 @@ import {
   useFocusOnceOpen,
   useLooking,
   useWhenReady,
+  useLanguage,
 } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";

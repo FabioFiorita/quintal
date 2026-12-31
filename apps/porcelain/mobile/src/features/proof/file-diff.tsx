@@ -2,8 +2,13 @@ import { type Patched, patchedFile, useDiffTokens, useFileDiff } from "@porcelai
 import type { ChangeScope } from "@porcelain/contracts";
 import type { Span } from "@porcelain/contracts/rules";
 import { useState } from "react";
-import { useLanguage } from "../../language.ts";
-import { type CitedLines, CodeList, type CodeNote, diffItems } from "../../ui/index.ts";
+import {
+  type CitedLines,
+  CodeList,
+  type CodeNote,
+  diffItems,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 import { useLineNotes } from "../comments/line-notes.ts";
 import { Loaded, NothingHere } from "../loaded.tsx";

@@ -1,7 +1,9 @@
+import { usePorcelainClient } from "@porcelain/client";
 import { languageChoices } from "@porcelain/i18n";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { changesOrder, changeLook, look } from "../../kept.ts";
+import { server } from "../../server.ts";
 import { startingPoints } from "../../starting-points.ts";
 import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
 import { themes } from "@porcelain/contracts";
@@ -18,6 +20,8 @@ export function StartScreen() {
 function Start() {
   const router = useRouter();
   const beside = useWideScreen();
+  const client = usePorcelainClient();
+  const queries = useQueryClient();
   const { name, language, theme } = useLocalSearchParams<{
     name: string;
     language?: string;
@@ -33,7 +37,7 @@ function Start() {
         ...find(themes, theme, "theme"),
       });
       return point.open({
-        ...(await openWorld()),
+        ...(await openWorld({ address: server.address, client, queries })),
         organize: changesOrder.save,
       });
     },

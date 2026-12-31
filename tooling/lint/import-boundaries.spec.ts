@@ -128,7 +128,7 @@ const rejected = {
   ],
   "web/src/integrations/sign-in.ts": [
     'export { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";',
-    "packages/phone/src/mobile/start-integrations.ts",
+    "packages/phone/src/mobile/start-app-integrations.ts",
   ],
   "mobile/src/integrations/review/expo.ts": [
     'import "expo-store-review";',
@@ -148,7 +148,7 @@ const rejected = {
   ],
   "web/src/integrations/haptics.ts": [
     'export { createExpoHaptics } from "@quintal/integrations/haptics/mobile";',
-    "packages/phone/src/mobile/start-integrations.ts",
+    "packages/phone/src/mobile/start-app-integrations.ts",
   ],
   "mobile/src/integrations/photo-picker/local.ts": [
     'import "expo-image-picker";',

@@ -2,8 +2,7 @@ import { failureWords } from "@porcelain/client";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ComponentProps, ReactNode } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../language.ts";
-import { EmptyState, NotLoaded, Text } from "../ui/index.ts";
+import { EmptyState, NotLoaded, Text, useLanguage } from "../ui/index.ts";
 
 export function Loaded<Data>({
   query,

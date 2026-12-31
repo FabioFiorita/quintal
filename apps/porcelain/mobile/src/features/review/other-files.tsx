@@ -1,8 +1,7 @@
 import { otherFiles, useTree } from "@porcelain/client";
 import { folderOf, nameOf } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { EmptyState, Icon, Row, Rows, Text } from "../../ui/index.ts";
+import { EmptyState, Icon, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
 import type { Review } from "../changes/use-review.ts";
 import { Loaded } from "../loaded.tsx";
 import { usePlace } from "../topic/place.ts";

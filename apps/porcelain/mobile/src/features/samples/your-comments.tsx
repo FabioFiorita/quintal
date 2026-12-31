@@ -2,7 +2,6 @@ import { linesAt, requestFor, useProjects } from "@porcelain/client";
 import { nameOf, type SampleComment } from "@porcelain/contracts";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   Bar,
   Button,
@@ -13,6 +12,7 @@ import {
   Rows,
   Text,
   useAskFirst,
+  useLanguage,
 } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 import { useSampleComments } from "./kept-comments.ts";

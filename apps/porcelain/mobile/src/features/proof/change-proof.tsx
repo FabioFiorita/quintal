@@ -9,8 +9,7 @@ import {
 } from "@porcelain/client";
 import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Bar, Button, Capped, Even, IconButton, Strip, Text } from "../../ui/index.ts";
+import { Bar, Button, Capped, Even, IconButton, Strip, Text, useLanguage } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
 import { useReview, type Review } from "../changes/use-review.ts";
 import { OrLinesBar } from "../comments/chosen-lines.tsx";

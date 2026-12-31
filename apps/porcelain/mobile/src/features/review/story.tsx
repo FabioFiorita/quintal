@@ -1,8 +1,7 @@
 import { sizeWords } from "@porcelain/client";
 import type { Changes, TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Text } from "../../ui/index.ts";
+import { Text, useLanguage } from "../../ui/index.ts";
 
 export function Story({ detail: { topic }, changes }: { detail: TopicDetail; changes: Changes }) {
   const size = sizeWords(useLanguage(), changes);

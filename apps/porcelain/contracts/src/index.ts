@@ -19,6 +19,7 @@ export {
   surprisesShown,
   type ReviewPartName,
 } from "./values.pure.ts";
+export { phoneOrigins, phoneSchemes } from "./apps.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   changeProjectSchema,
@@ -161,6 +162,7 @@ export {
   type Grouping,
   type MadeGroups,
   type Surprise,
+  type Tree,
   type NewGroup,
   type RepoFile,
   type ReviewFiles,
@@ -194,6 +196,7 @@ export {
   type CloudErrorCode,
   type Computer,
   type LinkedComputer,
+  type LinkRequest,
 } from "./cloud/schemas.ts";
 export {
   fileNameSchema,

@@ -9,7 +9,6 @@ import {
 import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   BelowHeader,
   Icon,
@@ -21,6 +20,7 @@ import {
   TextField,
   Tile,
   Tiles,
+  useLanguage,
 } from "../../ui/index.ts";
 import { SidebarButton } from "../home/with-sidebar.tsx";
 import { useCounts, useDates } from "../counts.ts";

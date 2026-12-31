@@ -1,5 +1,5 @@
 import { SettingsStack } from "@quintal/auth/mobile";
-import { useLanguage } from "../../language.ts";
+import { useLanguage } from "../../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
 

@@ -31,5 +31,6 @@ export { StatusText, type StatusTone } from "./status-text.tsx";
 export { StatusMark } from "./status-mark.tsx";
 export { Strip } from "./strip.tsx";
 export { Tile, Tiles } from "./tile.tsx";
+export { LanguageProvider, useLanguage } from "./language.ts";
 export { useLooking } from "./use-looking.ts";
 export { useDark, useTheme } from "./theme.ts";

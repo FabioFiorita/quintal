@@ -1,4 +1,4 @@
-import { useSession, useSignOut, useSignOutOtherDevices } from "@porcelain/client";
+import { porcelain } from "@porcelain/client";
 import { useState } from "react";
 import { Problem } from "@/features/account/problem.tsx";
 import { Ask } from "@/features/ask.tsx";
@@ -8,10 +8,10 @@ import { Section } from "./section.tsx";
 
 export function Account() {
   const { t } = useLanguage();
-  const email = useSession().data?.account.email ?? "";
+  const email = porcelain.useSession().data?.account.email ?? "";
   const [asking, setAsking] = useState(false);
-  const signOut = useSignOut();
-  const signOutOthers = useSignOutOtherDevices();
+  const signOut = porcelain.useSignOut();
+  const signOutOthers = porcelain.useSignOutOtherDevices();
   return (
     <Section title="settings.account" body="settings.account.body">
       <p className="wrap-anywhere">{t("account.signedInAs", { email })}</p>

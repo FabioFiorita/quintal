@@ -1,7 +1,6 @@
 import { useComputers } from "@porcelain/client";
 import { useRouter } from "expo-router";
-import { useLanguage } from "../../language.ts";
-import { LinkRow, Rows } from "../../ui/index.ts";
+import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { SettingsScreen } from "../account/screens.tsx";
 
 export function SettingsHome() {

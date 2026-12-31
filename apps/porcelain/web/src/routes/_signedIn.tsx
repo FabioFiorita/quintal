@@ -1,4 +1,4 @@
-import { useSession } from "@porcelain/client";
+import { porcelain } from "@porcelain/client";
 import { useWhenReady } from "@quintal/ui/web";
 import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
 import { currentSession } from "@/features/account/current-session.ts";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_signedIn")({
 });
 
 function SignedIn() {
-  const isSignedOut = useSession().data === null;
+  const isSignedOut = porcelain.useSession().data === null;
   const router = useRouter();
   useWhenReady(isSignedOut || undefined, () => void router.invalidate());
   return isSignedOut ? null : <Outlet />;

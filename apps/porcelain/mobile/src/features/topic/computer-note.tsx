@@ -1,6 +1,5 @@
 import { useComputerWith } from "@porcelain/client";
-import { useLanguage } from "../../language.ts";
-import { Notice, Text } from "../../ui/index.ts";
+import { Notice, Text, useLanguage } from "../../ui/index.ts";
 
 export function ComputerNote({ projectId }: { projectId: string }) {
   const { t } = useLanguage();
