@@ -2,7 +2,7 @@ import { placeOfComment } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
-import { Maker, NewCommits, NotGrouped, Returned } from "@/features/changes/grouping.tsx";
+import { Returned } from "@/features/changes/returned.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
@@ -15,6 +15,7 @@ import { useLanguage } from "@/language.tsx";
 import { useKeys } from "@/ui/hooks/use-keys.ts";
 import { Notice, Quiet } from "@/ui/notice.tsx";
 import { ApprovalBar } from "./approval-bar.tsx";
+import { Asking, Looked } from "./asking.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { ReviewHeader } from "./review-header.tsx";
 import { Story } from "./story.tsx";
@@ -53,10 +54,11 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
               const { files, related } = changes;
               return (
                 <>
-                  {find ? null : <Story detail={detail} related={related} />}
+                  {find ? null : <Story detail={detail} changes={changes} />}
                   {find ? null : <Returned files={files} />}
-                  {related?.current === false ? <NewCommits changes={changes} /> : null}
-                  {related || find || files.length === 0 ? null : <NotGrouped />}
+                  {related?.current || find || files.length === 0 || detail.merged ? null : (
+                    <Asking detail={detail} isWritten={related !== null} />
+                  )}
                   {find ? null : <Surprises detail={detail} related={related} />}
                   {find ? null : <ReviewSamples detail={detail} files={files} />}
                   {files.length > 0 || find ? (
@@ -69,7 +71,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                   ) : (
                     <WholeChange detail={detail} review={review} />
                   )}
-                  {related?.current && review.byChange ? <Maker related={related} /> : null}
+                  {find ? null : <Looked detail={detail} changes={changes} />}
                   <ReturnToList topicId={topicId} />
                 </>
               );

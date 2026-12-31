@@ -26,7 +26,11 @@ the person's own agent.
 - **[Code samples](daemon/src/features/samples/samples.ts) aren't a file explorer.** They show the main checkout's last
   commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
   because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
-  read only when the person asks, because the groups already use the person's agent.
+  read only when the person asks, because the surprises already use the person's agent.
+- **The agent that built a change writes its review**, never one of ours. `porcelain guide` tells it what a good review
+  has, as advice: Porcelain accepts any number of steps in any order. What we check ourselves is only that Git agrees
+  with a quick step, and that a fresh agent finds no surprise. Improve the guide from what the person comments, and keep
+  every request to an agent out of the person's repository.
 - **Measure a change to an agent's prompt**, such as the [surprises](daemon/src/features/repository/surprises.ts), on a
   made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.
 - **Other tools surprise.** `codex queue` succeeds even when no thread woke. `cloudflared` reads the person's own

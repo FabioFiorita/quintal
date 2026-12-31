@@ -6,7 +6,6 @@ import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
 import { lastKnownHead, refreshHead } from "../heads/head.ts";
-import { groupChanges } from "./groups.ts";
 import { topicRange } from "../heads/range.ts";
 import { sortedChanges } from "./related.ts";
 
@@ -48,14 +47,12 @@ export async function changesOf(
     const { reviewed, readBefore } = markOf(file, file.fingerprint);
     return { ...file, reviewed, returned: readBefore !== undefined };
   });
-  const { files, related } = await sortedChanges(context, topic, changed);
-  const groups = groupChanges(files, context.store.claims.list(topicId));
+  const { files, related } = await sortedChanges(context, topic, range, changed);
   return {
     scope,
     baseSha: range.baseSha,
     headSha: topic.headSha,
     files,
-    groups,
     related,
   };
 }

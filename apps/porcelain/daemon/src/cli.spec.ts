@@ -36,7 +36,13 @@ afterEach(() => void vi.unstubAllEnvs());
 async function savedTopic(root: string) {
   const dataDir = temporaryFolder();
   vi.stubEnv("PORCELAIN_ACCOUNT_URL", away.origin);
-  const daemon = await startDaemon({ port: "0", dataDir }, { tunnels: away.tunnels });
+  const daemon = await startDaemon(
+    { port: "0", dataDir },
+    {
+      tunnels: away.tunnels,
+      askChecker: async () => ({ checkedBy: null, value: null, problem: "checker_unavailable" }),
+    },
+  );
   await away.link(daemon);
   const { url } = daemon;
   onTestFinished(async () => {
@@ -115,14 +121,26 @@ test("showing the groups lists each file once, and says when nobody grouped them
   const file = join(temporaryFolder(), "groups.json");
   writeFileSync(file, JSON.stringify([group]));
   await run(`groups set --topic limit --from-json ${file}`);
-  expect(await show()).toEqual({
-    groups: [{ ...group, files: 3, supportingFiles: 1 }],
+  expect(await show()).toMatchObject({
+    groups: [{ ...group, quick: false, files: 3, supportingFiles: 1 }],
     other: ["src/a.ts"],
-    madeBy: null,
-    story: null,
-    surprises: null,
     current: true,
   });
+});
+
+test("the guide names the review, and the review is written by its id alone", async () => {
+  const { root } = testRepository();
+  const { run, id } = await savedTopic(root);
+  const written = await commands.guide?.run(["--topic", "limit"]);
+  expect(written).toContain(`topic upsert --topic ${id} --draft`);
+  expect(written).not.toContain("<review>");
+  expect(await commands.guide?.run([])).toContain("--slug <short-name>");
+  expect(await run(`topic upsert --topic ${id} --why Slow --now Fast --draft`)).toMatchObject({
+    id,
+    draft: true,
+    story: { why: "Slow", now: "Fast" },
+  });
+  expect(await run(`topic upsert --topic ${id}`)).toMatchObject({ id, draft: false });
 });
 
 test("a handed-over topic knows its agent and its reason, and keeps both when another one updates it", async () => {

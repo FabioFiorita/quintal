@@ -1,4 +1,4 @@
-import type { Citation } from "@porcelain/contracts";
+import type { Builder, Citation } from "@porcelain/contracts";
 import type { Replacements } from "@porcelain/daemon/start";
 import { lines } from "./harbor.ts";
 
@@ -158,30 +158,38 @@ interface Part {
   readonly repeats?: RegExp;
 }
 
-interface Grouped extends Part {
+interface Step extends Part {
+  readonly quick?: boolean;
   readonly sections?: readonly Part[];
   readonly supporting?: RegExp;
-  readonly evidence?: RegExp;
+  readonly evidence?: readonly string[];
 }
 
-const groupsOf: readonly Grouped[] = [
+const steps: readonly Step[] = [
   {
-    title: "Give each screen its own folder and open it only when it's needed",
-    summary:
-      "Before, nine screens shared one folder and all loaded at the start. Now each has its folder and loads when somebody opens it.",
-    core: /src\/app\.ts/,
-    repeats: /src\/features\//,
-    supporting: /screens\.test|pier\.test|docs\/screens/,
+    title: "Move the screens to features/",
+    summary: "Each screen only moved to a folder of its own, and what opens it follows.",
+    quick: true,
     sections: [
-      {
-        title: "Keep the chosen pier after a restart",
-        summary:
-          "The choice lived in memory. Now it's in a file, and the first pier is the default.",
-        core: /src\/session|pier\/pier\.ts/,
-      },
-      { title: "Load the screen when a menu item opens", summary: "", repeats: /src\/menu\// },
+      { title: "Moved screens", summary: "", repeats: /src\/features\// },
       { title: "Import from the new folders", summary: "", repeats: /src\/links\// },
+      {
+        title: "Tests and docs",
+        summary: "They name the new folders.",
+        repeats: /screens\.test|pier\.test|docs\/screens/,
+      },
     ],
+  },
+  {
+    title: "Load a screen only when somebody opens it",
+    summary: "Before, nine screens all loaded at the start. Now each loads when somebody opens it.",
+    core: /src\/app\.ts/,
+    repeats: /src\/menu\//,
+  },
+  {
+    title: "Keep the chosen pier after a restart",
+    summary: "The choice lived in memory. Now it's in a file, and the first pier is the default.",
+    core: /src\/session/,
   },
   {
     title: "Say how late a ferry is in words",
@@ -205,7 +213,7 @@ const groupsOf: readonly Grouped[] = [
     summary:
       "Checkout holds the seat again before it charges, and a failed payment no longer releases it.",
     core: /hold\.ts|checkout\.ts/,
-    evidence: /Paying while the bank is slow/,
+    evidence: ["slow-bank"],
   },
   {
     title: "Retry only what a second attempt can fix",
@@ -217,7 +225,7 @@ const groupsOf: readonly Grouped[] = [
     title: "Say what to do next when a payment fails",
     summary: "One sentence for each reason, and each one says the seat is safe.",
     core: /messages\.ts/,
-    evidence: /What people read/,
+    evidence: ["message"],
   },
   {
     title: "Look a route up instead of reading every departure",
@@ -240,21 +248,6 @@ const groupsOf: readonly Grouped[] = [
     supporting: /check\.yml/,
   },
 ];
-
-const stories: Readonly<Record<string, { why: string; now: string }>> = {
-  "One rate limit for every ticket desk": {
-    why: "Each desk counted requests in its own way, so a busy one could still slow the others down.",
-    now: "Every desk uses the same limit, and somebody who is stopped learns when to try again.",
-  },
-  "Give each screen its own folder": {
-    why: "All nine screens loaded at the start, even the ones nobody opened.",
-    now: "The app opens sooner, and it remembers the pier somebody chose.",
-  },
-};
-
-function storyFor(prompt: string) {
-  return stories[titleIn(prompt)] ?? { why: "", now: "" };
-}
 
 const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
   "Keep the seat while a payment retries": [
@@ -297,35 +290,27 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
 
 const titleIn = (prompt: string) => /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
 
-function groupsIn(prompt: string) {
-  const [files = "", shown = ""] = prompt.split("The videos, pictures and numbers");
-  const numbersIn = (list: string, entry: RegExp) => {
-    let folder = "";
-    return list.split("\n").flatMap((line) => {
-      if (/^\S+\/$/.test(line)) folder = line;
-      const [, number = "", name = ""] = entry.exec(line) ?? [];
-      return number ? [{ number, name: name.includes("such as") ? name : folder + name }] : [];
-    });
-  };
-  const listed = numbersIn(files, /^(\d+)\. ([^|]+)/);
-  const media = numbersIn(shown, /^(\d+)\. (.+)/);
-  const numbers = (list: typeof listed, wanted: RegExp | undefined) =>
-    list.flatMap(({ number, name }) => (wanted?.test(name) ? [number] : [])).join(", ");
+export function stepsFor(files: readonly string[]) {
+  const named = (wanted: RegExp | undefined) => files.filter((path) => wanted?.test(path));
   const part = ({ title, summary, core, repeats }: Part) => ({
     title,
     summary,
-    core: numbers(listed, core),
-    repeats: numbers(listed, repeats),
+    core: named(core),
+    repeats: named(repeats),
   });
-  return {
-    ...storyFor(prompt),
-    groups: groupsOf.map(({ sections = [], supporting, evidence, ...group }) => ({
-      ...part(group),
+  return steps
+    .map(({ sections = [], supporting, evidence = [], quick = false, ...step }) => ({
+      ...part(step),
+      quick,
       sections: sections.map(part),
-      supporting: numbers(listed, supporting),
-      evidence: numbers(media, evidence),
-    })),
-  };
+      supporting: named(supporting),
+      evidence,
+    }))
+    .filter(
+      ({ sections, supporting, ...step }) =>
+        supporting.length > 0 ||
+        [step, ...sections].some(({ core, repeats }) => core.length + repeats.length > 0),
+    );
 }
 
 export const sampledArea = "The pages in every app";
@@ -397,9 +382,9 @@ function answerFor(prompt: string) {
   if (prompt.startsWith("Show a person how the code")) {
     return prompt.includes(`<part>${sampledArea}</part>`) ? samplesAnswer : undefined;
   }
-  if (prompt.startsWith("Group the files")) return groupsIn(prompt);
-  if (prompt.startsWith("A coding agent made"))
+  if (prompt.startsWith("A coding agent made")) {
     return { lines: surprisesOf[titleIn(prompt)] ?? [] };
+  }
   return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
 }
 
@@ -415,6 +400,40 @@ export const comments = {
   settled: "Please keep the status in the log.",
 };
 
+const unreviewed = [
+  {
+    number: 119,
+    title: "Give every ticket desk its own route",
+    url: "https://example.com/harbor-tickets/pull/119",
+    isDraft: false,
+    headRefName: "ticket-desks",
+    baseRefName: "main",
+    createdAt: "2026-01-06T10:00:00Z",
+  },
+  {
+    number: 117,
+    title: "Keep every screen in one folder",
+    url: "https://example.com/harbor-tickets/pull/117",
+    isDraft: true,
+    headRefName: "flat-screens",
+    baseRefName: "main",
+    createdAt: "2026-01-05T10:00:00Z",
+  },
+];
+
+const deskBuilders: Builder[] = [
+  {
+    agent: { kind: "t3", threadId: "desk-tests" },
+    title: "Fix the desks' tests",
+    updatedAt: "2026-01-06T11:00:00.000Z",
+  },
+  {
+    agent: { kind: "t3", threadId: "desk-routes" },
+    title: "One route for each desk",
+    updatedAt: "2026-01-06T09:00:00.000Z",
+  },
+];
+
 const failedOnce = new Set<string>();
 
 export const agents = {
@@ -424,7 +443,14 @@ export const agents = {
       ? { checkedBy: "claude", value: schema.parse(answer), problem: null }
       : { checkedBy: null, value: null, problem: "checker_unavailable" };
   },
-  deliver: async (_target, text) => {
+  listPullRequests: async (root, state) =>
+    state === "open" && root.endsWith("harbor-tickets") ? unreviewed : [],
+  findBuilders:
+    async () =>
+    ({ branch }) =>
+      branch === "ticket-desks" ? deskBuilders : [],
+  deliver: async ({ kind }, text) => {
+    if (kind === "copy") return { status: "copy_only" };
     const fails = text.includes(comments.fails) && !failedOnce.has(text);
     failedOnce.add(text);
     return { status: fails ? "failed" : "delivered" };

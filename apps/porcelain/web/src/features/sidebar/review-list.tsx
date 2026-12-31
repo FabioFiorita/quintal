@@ -28,6 +28,7 @@ import {
   ArchiveIcon,
   ChevronRightIcon,
   FileCodeIcon,
+  GitPullRequestIcon,
   PanelLeftIcon,
   SearchIcon,
   SettingsIcon,
@@ -57,7 +58,20 @@ export function ReviewList({ onLeave }: Leave) {
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-b px-3 pb-3">
         <SearchButton onLeave={onLeave} />
-        <SamplesLink onLeave={onLeave} />
+        <div className="flex flex-col">
+          <ProjectLink
+            to="/projects/$projectId/ask"
+            title={t("ask.title")}
+            icon={GitPullRequestIcon}
+            onLeave={onLeave}
+          />
+          <ProjectLink
+            to="/projects/$projectId/samples"
+            title={t("samples.title")}
+            icon={FileCodeIcon}
+            onLeave={onLeave}
+          />
+        </div>
       </div>
       <Loaded query={useTopics()}>
         {(topics) => (
@@ -121,19 +135,27 @@ function SearchButton({ onLeave }: Leave) {
   );
 }
 
-function SamplesLink({ onLeave }: Leave) {
-  const { t } = useLanguage();
+function ProjectLink({
+  to,
+  title,
+  icon: Icon,
+  onLeave,
+}: Leave & {
+  to: "/projects/$projectId/ask" | "/projects/$projectId/samples";
+  title: string;
+  icon: typeof FileCodeIcon;
+}) {
   const projectId = useProjectInView();
   if (!projectId) return null;
   return (
     <Link
-      to="/projects/$projectId/samples"
+      to={to}
       params={{ projectId }}
       onClick={onLeave}
       className="flex h-8 items-center gap-2 rounded-md pr-1.5 pl-2 text-muted-foreground transition-colors hover:bg-hover hover:text-foreground aria-[current=page]:bg-pick aria-[current=page]:text-foreground max-wide:h-10"
     >
-      <FileCodeIcon aria-hidden="true" className="size-4 shrink-0" />
-      <span className="flex-1 truncate">{t("samples.title")}</span>
+      <Icon aria-hidden="true" className="size-4 shrink-0" />
+      <span className="flex-1 truncate">{title}</span>
     </Link>
   );
 }
@@ -165,7 +187,7 @@ function Reviews({ topics, onLeave }: Leave & { topics: readonly ListedTopic[] }
         {topics.length === 0 ? (
           <div className="flex flex-col gap-2 p-4">
             <p className={fits ? "text-muted-foreground" : "font-semibold"}>{t("home.none")}</p>
-            {fits ? null : <HandOver />}
+            {fits ? null : <HandOver onLeave={onLeave} />}
           </div>
         ) : null}
         {needsYou.length > 0 ? (

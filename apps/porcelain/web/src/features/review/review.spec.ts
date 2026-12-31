@@ -44,7 +44,6 @@ const changes = changesSchema.parse({
     file("test/old.test.ts", { supporting: true, status: "deleted", supportKind: "tests" }),
     file("docs/hold.md", { supporting: true, supportKind: "docs" }),
   ],
-  groups: [],
   related: {
     groups: [
       { title: "Hold", core: ["src/hold.ts"], repeats: ["test/hold.test.ts"], evidence: ["slow"] },
@@ -52,7 +51,7 @@ const changes = changesSchema.parse({
       { title: "Guide", core: [], repeats: ["docs/hold.md"], evidence: ["guide"] },
     ],
     other: [],
-    madeBy: null,
+    reading: false,
     current: true,
   },
 });
@@ -183,4 +182,24 @@ test("each repeated edit gets its own row", () => {
     ["Swap the adapter", true, 0],
     ["Update imports", true, 0],
   ]);
+});
+
+test("the reader starts at a folded quick step, and marking it leads to the next step", () => {
+  const quick = (title: string, path: string) => ({ title, quick: true, repeats: [path] });
+  const moved = { status: "renamed", supporting: true };
+  const steps = changesSchema.parse({
+    ...changes,
+    files: [file("a.ts", moved), file("b.ts", moved), file("c.ts")],
+    related: {
+      groups: [quick("Move a", "a.ts"), quick("Move b", "b.ts"), { title: "Fix", core: ["c.ts"] }],
+      other: [],
+      reading: false,
+      current: true,
+    },
+  });
+  const view = { order: "related", shown: "all", find: "", open: undefined } as const;
+  const about = { claims: [], evidence: [] };
+  const { files, nextAfter } = reviewOf(language, about, steps, { ...view, unfolded: new Set() });
+  expect(pathsIn(files)).toEqual(["a.ts", "b.ts", "c.ts"]);
+  expect(nextAfter("a.ts", files.slice(0, 1))?.path).toBe("b.ts");
 });

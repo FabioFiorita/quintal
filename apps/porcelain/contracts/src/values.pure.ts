@@ -90,6 +90,9 @@ export const localDaemonProblems = [
 ] as const;
 
 export const askedOfComputer = [
+  "PUT /projects/:projectId",
+  "GET /projects/:projectId/unreviewed",
+  "POST /projects/:projectId/ask",
   "GET /projects/:projectId/samples",
   "POST /projects/:projectId/samples",
   "GET /projects/:projectId/samples/file",
@@ -111,7 +114,8 @@ export const askedOfComputer = [
   "POST /topics/:topicId/comments",
   "PATCH /topics/:topicId/comments/:commentId",
   "PUT /topics/:topicId/changes/reviewed",
-  "POST /topics/:topicId/changes/groups",
+  "POST /topics/:topicId/changes/read",
+  "POST /topics/:topicId/ask",
   "GET /topics/:topicId/samples",
   "POST /topics/:topicId/samples",
 ] as const;

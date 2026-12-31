@@ -12,12 +12,12 @@ import {
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
-  groupingSchema,
   linkRequestSchema,
   lookedSchema,
   machineStatusSchema,
   mediaTicketSchema,
   newsSchema,
+  projectSchema,
   projectsSchema,
   pullSchema,
   reviewSettingsSchema,
@@ -27,8 +27,10 @@ import {
   topicSchema,
   topicsSchema,
   treeSchema,
+  unreviewedSchema,
   type AddComment,
   type Approve,
+  type AskForReview,
   type ChangeComment,
   type ChangeScope,
   type Decide,
@@ -80,7 +82,8 @@ export function createPorcelainClient(
   const link = cloud.links[":code"];
   const review = cloud.topics[":topicId"];
   const { api } = hc<PorcelainDaemon>(address, { fetch: send });
-  const samples = api.projects[":projectId"].samples;
+  const project = api.projects[":projectId"];
+  const { samples } = project;
   const topic = api.topics[":topicId"];
   const claim = topic.claims[":claimId"];
   const comment = topic.comments[":commentId"];
@@ -102,6 +105,12 @@ export function createPorcelainClient(
     news: async (signal: AbortSignal) =>
       read(await cloud.news.$get(undefined, { init: { signal } }), newsSchema),
     projects: async () => read(await cloud.projects.$get(), projectsSchema),
+    setAsks: async (projectId: string, asks: boolean) =>
+      read(await project.$put({ param: { projectId }, json: { asks } }), projectSchema),
+    unreviewed: async (projectId: string) =>
+      read(await project.unreviewed.$get({ param: { projectId } }), unreviewedSchema),
+    askForReview: async (projectId: string, json: AskForReview) =>
+      read(await project.ask.$post({ param: { projectId }, json }), deliverySchema),
     samples: async (projectId: string) =>
       read(await samples.$get({ param: { projectId } }), samplesOfProjectSchema),
     lookAt: async (projectId: string, area: string) =>
@@ -137,8 +146,8 @@ export function createPorcelainClient(
       read(await topic.changes.$get({ ...at(topicId), query: { scope } }), changesSchema),
     reviewFiles: async (topicId: string, json: ReviewFiles) =>
       empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
-    groupChanges: async (topicId: string, again: boolean) =>
-      read(await topic.changes.groups.$post({ ...at(topicId), json: { again } }), groupingSchema),
+    lookAgain: async (topicId: string) => empty(await topic.changes.read.$post(at(topicId))),
+    askAgain: async (topicId: string) => read(await topic.ask.$post(at(topicId)), deliverySchema),
     changeSamples: async (topicId: string) =>
       read(await topic.samples.$get(at(topicId)), samplesOfChangeSchema),
     lookAtChange: async (topicId: string) =>

@@ -11,10 +11,13 @@ import {
 import type { DaemonContext } from "./context.ts";
 import type { Tunnels } from "./features/account/cloudflared.ts";
 import { thisAccount } from "./this-account.ts";
+import { keepAsking } from "./actions/ask.ts";
+import { findInstalledBuilders } from "./features/asking/builders.ts";
+import { listOnGitHub } from "./features/asking/pull-requests.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepWithAccount } from "./features/kept/kept.ts";
-import { followCommits } from "./features/repository/related.ts";
+import { followCommits } from "./features/repository/look.ts";
 import { keepTidy } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/heads/head-watcher.ts";
 import { lastKnownHead } from "./features/heads/head.ts";
@@ -24,7 +27,10 @@ import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
 export interface Replacements extends Partial<
-  Pick<DaemonContext, "askChecker" | "askPullRequest" | "deliver" | "machine">
+  Pick<
+    DaemonContext,
+    "askChecker" | "askPullRequest" | "deliver" | "findBuilders" | "listPullRequests" | "machine"
+  >
 > {
   tunnels?: Tunnels;
 }
@@ -76,6 +82,8 @@ export async function startDaemon(
     heads,
     askChecker: askInstalledChecker,
     askPullRequest: askGitHub,
+    listPullRequests: listOnGitHub,
+    findBuilders: findInstalledBuilders,
     deliver: deliverToAgent,
     command: cliCommand(dataDir),
     token,
@@ -90,6 +98,7 @@ export async function startDaemon(
   rememberAddress(dataDir, url);
   const stopTidying = keepTidy(context);
   const stopAskingGitHub = followPullRequests(context);
+  const stopAsking = keepAsking(context);
   await account.resume();
 
   let stopped: Promise<void> | undefined;
@@ -100,6 +109,7 @@ export async function startDaemon(
     process.off("SIGTERM", onSignal);
     stopTidying();
     stopAskingGitHub();
+    stopAsking();
     heads.close();
     await kept.send();
     account.close();

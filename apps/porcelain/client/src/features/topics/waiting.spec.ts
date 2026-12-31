@@ -12,7 +12,6 @@ const listed = (named: Record<string, Partial<ListedTopic>>) =>
       projectId: idOf("00"),
       slug: `topic-${name}`,
       title: name,
-      summary: "",
       branch: "main",
       baseRef: "main",
       worktreePath: null,

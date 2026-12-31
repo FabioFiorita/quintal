@@ -18,6 +18,7 @@ export interface World {
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
   readonly samples: (area?: string) => string;
+  readonly asks: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly forget: () => Promise<unknown>;
   readonly turnOff: () => Promise<void>;
@@ -64,10 +65,10 @@ export const startingPoints = {
       return topic("seat");
     },
   },
-  topic_not_grouped: {
+  topic_not_written: {
     group: review,
-    label: "Not grouped yet",
-    look: "Files by folder until somebody asks. Group changes makes the groups.",
+    label: "Not written yet",
+    look: "Files by folder until the agent that built it writes the review. Nobody knows its chat, so the page makes a message to copy.",
     open: async ({ topic }) => topic("reminders"),
   },
   topic_repeats: {
@@ -78,8 +79,8 @@ export const startingPoints = {
   },
   topic_moves: {
     group: review,
-    label: "Moves and real changes",
-    look: "A move of nine screens. What to read is open, and two repeated edits have a row each. A moved file says Moved, and opens with where it came from.",
+    label: "Quick steps first",
+    look: "One line says how much is routine. The first step only moves nine screens: its parts are folded, Git's counts are under it, and the one file whose code changed is open. Three real changes follow.",
     open: async ({ topic }) => topic("screens"),
   },
   topic_find_file: {
@@ -179,6 +180,12 @@ export const startingPoints = {
     label: "Words of the briefing",
     look: "Hold a word to select it. Comment appears under the page.",
     open: async ({ proof: open }) => open("seat", { briefing: "open" }),
+  },
+  ask: {
+    group: home,
+    label: "Ask for a review",
+    look: "When Porcelain asks, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
+    open: async ({ asks }) => asks,
   },
   samples: {
     group: samples,

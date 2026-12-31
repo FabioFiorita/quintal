@@ -11,6 +11,7 @@ const worldSchema = z.object({
   email: z.string(),
   password: z.string(),
   samples: z.string(),
+  asks: z.string(),
   topics: z.object({
     seat: id,
     search: id,
@@ -34,7 +35,7 @@ const linkTo = (path: string, target: Target | { area: string }) => {
 
 export async function openWorld(): Promise<Omit<World, "organize">> {
   const answer = await fetch(`${address}/start/world`);
-  const { topics, samples, ...person } = worldSchema.parse(await answer.json());
+  const { topics, samples, asks, ...person } = worldSchema.parse(await answer.json());
   if (!(await session.saved())) await porcelain.signIn(person);
   void queries.invalidateQueries();
   return {
@@ -43,6 +44,7 @@ export async function openWorld(): Promise<Omit<World, "organize">> {
     turnOff: async () => {
       await fetch(`${address}/start/computer_off`);
     },
+    asks,
     samples: (area) => linkTo(samples, area ? { area } : {}),
     topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
     proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),
@@ -56,10 +58,10 @@ export function underneath(link: string, beside: boolean): readonly [Href, ...Hr
   const params = Object.fromEntries(new URLSearchParams(words));
   const [, kind, id = ""] = path.split("/");
   if (kind === "projects") {
-    return [
-      "/",
-      { pathname: "/projects/[projectId]/samples", params: { projectId: id, ...params } },
-    ];
+    const pathname = path.endsWith("/ask")
+      ? "/projects/[projectId]/ask"
+      : "/projects/[projectId]/samples";
+    return ["/", { pathname, params: { projectId: id, ...params } }];
   }
   const topicId = id;
   const proof = path.endsWith("/proof") && !beside;

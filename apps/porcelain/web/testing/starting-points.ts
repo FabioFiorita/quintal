@@ -16,6 +16,7 @@ export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
   readonly samples: (search: string) => string;
+  readonly asks: () => string;
   readonly turnOff: () => void;
   readonly linkAnother: () => Promise<string>;
   readonly organize: (order: "related" | "folders") => void;
@@ -123,10 +124,10 @@ export const startingPoints = {
       return at("seat", "review");
     },
   },
-  not_grouped: {
+  not_written: {
     group: review,
-    label: "Not grouped yet",
-    look: "Files by folder until somebody asks. Group changes makes the groups. In the sidebar, this review says Still changing.",
+    label: "Not written yet",
+    look: "Files by folder until the agent that built it writes the review. Nobody knows its chat, so the page makes a message to paste. In the sidebar, this review says Being prepared.",
     open: async ({ at }) => at("reminders", "review"),
   },
   question: {
@@ -149,8 +150,8 @@ export const startingPoints = {
   },
   moves: {
     group: review,
-    label: "Moves and real changes",
-    look: "A move of nine screens. What to read is open, and two repeated edits have a row each. A moved file says Moved, and opens with where it came from.",
+    label: "Quick steps first",
+    look: "One line says how much is routine. The first step only moves nine screens: its parts are folded, Git's counts are under it, and the one file whose code changed is open. Three real changes follow.",
     open: async ({ at }) => at("screens", "review"),
   },
   find_file: {
@@ -176,6 +177,12 @@ export const startingPoints = {
     label: "On another branch",
     look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
     open: async ({ at }) => at("legend", "review"),
+  },
+  ask: {
+    group: "Ask for a review",
+    label: "Changes without a review",
+    look: "When Porcelain asks, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
+    open: async ({ asks }) => asks(),
   },
   samples: {
     group: "Code samples",

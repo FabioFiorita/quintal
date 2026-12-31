@@ -8,7 +8,7 @@ import {
   treeSchema,
 } from "@porcelain/contracts";
 import { describe, expect, test } from "vitest";
-import { limitClaim, temporaryFolder, testDaemon, testRepository } from "../../testing.ts";
+import { temporaryFolder, testDaemon, testRepository } from "../../testing.ts";
 
 async function reviewed() {
   const repository = testRepository();
@@ -21,11 +21,10 @@ async function reviewed() {
 }
 
 describe("reading a change", () => {
-  test("lists what the branch and the worktree changed, grouped by the claim that cites it", async () => {
-    const { read, change, write } = await reviewed();
-    await change("POST", "/claims", { claims: [limitClaim] });
+  test("lists what the branch and the worktree changed", async () => {
+    const { read, write } = await reviewed();
     write("docs/new file.md", "one\ntwo\n");
-    const { files, groups } = changesSchema.parse(await read("/changes"));
+    const { files } = changesSchema.parse(await read("/changes"));
     expect(files).toEqual([
       expect.objectContaining({ path: "docs/new file.md", status: "untracked", additions: 2 }),
       expect.objectContaining({
@@ -34,10 +33,6 @@ describe("reading a change", () => {
         additions: 1,
         deletions: 1,
       }),
-    ]);
-    expect(groups).toEqual([
-      { title: "Retries stop at 3", claimId: "limit", paths: ["src/retry.ts"] },
-      { title: "docs", claimId: null, paths: ["docs/new file.md"] },
     ]);
     const working = changesSchema.parse(await read("/changes?scope=working"));
     expect(working.files.map(({ path }) => path)).toEqual(["docs/new file.md"]);
@@ -140,7 +135,7 @@ describe("changing the worktree", () => {
     const { change, read, write, git, store, topic } = await reviewed();
     git("switch", "--quiet", "main");
     write("docs/notes.md", "Somebody else's work\n");
-    for (const path of ["/pull", "/changes/groups"]) {
+    for (const path of ["/pull", "/changes/read"]) {
       const refused = await change("POST", path);
       expect(refused.status, path).toBe(409);
       expect(await refused.json(), path).toEqual({

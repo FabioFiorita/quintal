@@ -7,6 +7,12 @@ export const projectSchema = z.object({
   repoPath: z.string().min(1),
   defaultBranch: refSchema,
   machineId: z.uuid(),
+  asksSince: timestampSchema
+    .nullable()
+    .default(null)
+    .describe(
+      "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks.",
+    ),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
@@ -20,6 +26,8 @@ export const createProjectSchema = z.object({
     .min(1)
     .describe("Absolute path of the repository, or of a worktree or folder in it."),
 });
+
+export const changeProjectSchema = z.object({ asks: z.boolean() });
 
 export type Project = z.infer<typeof projectSchema>;
 export type CreateProject = z.input<typeof createProjectSchema>;

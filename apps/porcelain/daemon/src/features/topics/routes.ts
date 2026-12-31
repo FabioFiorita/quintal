@@ -12,7 +12,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
-import { groupInBackground } from "../repository/related.ts";
+import { lookInBackground } from "../repository/look.ts";
 import { removeReview, setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
 import { setLabels } from "./labels.ts";
@@ -89,7 +89,7 @@ export const topicRoutes = daemonRoutes()
     const before = context.env.store.topicWithSlug(sent.projectId, sent.slug);
     const topic = await saveTopic(context.env, sent);
     refreshInBackground(context.env, topic.id);
-    if (before?.draft && !topic.draft) groupInBackground(context.env, topic.id);
+    if (before?.draft && !topic.draft) lookInBackground(context.env, topic.id);
     return context.json(topic, 200);
   })
   .openapi(read, async (context) => {

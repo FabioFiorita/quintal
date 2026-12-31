@@ -30,7 +30,15 @@ export async function projectAt(
     repoPath: main,
     defaultBranch,
     machineId: store.machineId,
+    asksSince: null,
     createdAt,
     updatedAt: createdAt,
   });
+}
+
+export function setAsks({ store, now }: DaemonContext, projectId: string, asks: boolean) {
+  const project = store.project(projectId);
+  const at = now();
+  const asksSince = asks ? (project.asksSince ?? at) : null;
+  return store.saveProject({ ...project, asksSince, updatedAt: at });
 }

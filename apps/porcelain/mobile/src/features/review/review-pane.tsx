@@ -6,7 +6,6 @@ import { useLanguage } from "../../language.ts";
 import { usePullRequestLook } from "../pull-request.ts";
 import { EmptyState, Pill, Revealed, Scroll, Text } from "../../ui/index.ts";
 import { GroupTray } from "../changes/group-tray.tsx";
-import { Maker, NewCommits, NotGrouped } from "../changes/grouping.tsx";
 import { type Review, useReview } from "../changes/use-review.ts";
 import { WholeChange } from "../changes/whole-change.tsx";
 import { ClaimsBar } from "../claims/claims-bar.tsx";
@@ -18,6 +17,7 @@ import { BranchNote } from "../topic/branch-note.tsx";
 import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
 import { ApprovalBar, hasApprovalBar } from "./approval-bar.tsx";
+import { Asking, Looked } from "./asking.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { FindFile, Progress, ReviewActions } from "./review-header.tsx";
 import { Surprises } from "./surprises.tsx";
@@ -51,8 +51,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
             const { files, related } = changes;
             return (
               <>
-                {find ? null : <Story detail={detail} related={related} />}
-                {related?.current === false ? <NewCommits changes={changes} /> : null}
+                {find ? null : <Story detail={detail} changes={changes} />}
                 {files.length === 0 && !find ? (
                   <EmptyState
                     title={t("changes.none")}
@@ -60,7 +59,9 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                   />
                 ) : (
                   <>
-                    {related || find ? null : <NotGrouped />}
+                    {related?.current || find || detail.merged ? null : (
+                      <Asking detail={detail} isWritten={related !== null} />
+                    )}
                     {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
                     {find ? null : <ReviewSamples detail={detail} files={files} />}
                     <Groups review={review} />
@@ -71,7 +72,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                 ) : (
                   <WholeChange detail={detail} review={review} />
                 )}
-                {related?.current && review.byChange ? <Maker related={related} /> : null}
+                {find ? null : <Looked detail={detail} changes={changes} />}
               </>
             );
           }}

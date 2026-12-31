@@ -58,7 +58,6 @@ async function keepReview({ computer, machineId }: Awaited<ReturnType<typeof lin
     projectId: project.id,
     slug: "oven",
     title: "Heat the oven sooner",
-    summary: "",
     branch: "oven",
     baseRef: "main",
     worktreePath: null,

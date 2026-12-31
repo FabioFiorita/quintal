@@ -218,21 +218,16 @@ function OpenFile({
     cited !== undefined,
   );
   const isSince = since?.look === "since";
-  const group = changes.groups.find(({ paths }) => paths.includes(file.path));
-  const claim = claims.find(({ id }) => id === group?.claimId);
+  const claim = claims.find(({ citations }) => citations.some(({ path }) => path === file.path));
   const related = byChange && openGroup?.title;
   return (
     <Shell
       banner={
         related ? (
           <Banner why={t("proof.change.related")} title={related} />
-        ) : (
-          <Banner
-            why={claim ? t("proof.change.claim") : t("proof.change")}
-            title={claim?.title ?? group?.title ?? file.path}
-            mark={claim?.status}
-          />
-        )
+        ) : claim ? (
+          <Banner why={t("proof.change.claim")} title={claim.title} mark={claim.status} />
+        ) : null
       }
     >
       <div className="flex h-full flex-col">

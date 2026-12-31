@@ -1,9 +1,7 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, nameSchema, repoFileSchema, storySchema } from "../shared.ts";
+import { commitShaSchema, keySchema, nameSchema, repoFileSchema } from "../shared.ts";
 import {
   changeScopes,
-  checkerProblems,
-  checkers,
   fileStatuses,
   readMoments,
   changeSides,
@@ -34,19 +32,13 @@ const changedFileSchema = fileChangeSchema.extend({
     .boolean()
     .default(false)
     .describe(
-      "Backs the change without being it, as tests always do and docs usually do. Who grouped the files decides the rest, and names decide for files nobody grouped.",
+      "Backs the change without being it, as tests always do and docs usually do. So does every file of a quick step, unless Git shows that its code changed. Who wrote the steps decides the rest, and names decide for files that no step has.",
     ),
   supportKind: z
     .enum(supportKinds)
     .nullable()
     .default(null)
     .describe("What the file's name says it is. Null for code."),
-});
-
-const changeGroupSchema = z.object({
-  title: z.string(),
-  claimId: keySchema.nullable().describe("The claim that cites these files, when one does."),
-  paths: z.array(repoFileSchema),
 });
 
 const manyPathsSchema = z.array(repoFileSchema).max(20_000);
@@ -76,14 +68,18 @@ const relatedFilesSchema = z.object({
     .max(200)
     .default([])
     .describe("The evidence that shows this change, by id."),
+  quick: z
+    .boolean()
+    .default(false)
+    .describe(
+      "Nothing in this step changes how anything works, such as files that only moved, deleted code, tests and docs.",
+    ),
 });
 
 const newGroupSchema = relatedFilesSchema.extend({
-  supporting: manyPathsSchema
-    .optional()
-    .describe(
-      "The files the apps hide until asked, such as docs and edits that only follow from another file. Tests always join them. Names decide when it's absent.",
-    ),
+  supporting: pathsSchema.describe(
+    "The files the apps hide until asked, such as docs and edits that only follow from another file. Tests always join them.",
+  ),
 });
 
 export const setChangeGroupsSchema = z.object({
@@ -107,11 +103,6 @@ const surpriseSchema = z.object({
 export const madeGroupsSchema = setChangeGroupsSchema.extend({
   baseSha: commitShaSchema,
   headSha: commitShaSchema,
-  madeBy: z.enum(checkers).nullable().describe("Null when the builder sent them."),
-  story: storySchema
-    .nullable()
-    .default(null)
-    .describe("What whoever grouped the files says the change is for."),
   surprises: z
     .array(surpriseSchema)
     .nullable()
@@ -119,16 +110,16 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
     .describe(
       "What the person may not expect, from a fresh agent, each on a changed line that Git confirms. Null when no agent answered.",
     ),
+  surprisesAt: commitShaSchema
+    .nullable()
+    .default(null)
+    .describe("The commit that agent read. Null until one answered."),
 });
 
 export const reviewedRangeSchema = madeGroupsSchema.pick({ baseSha: true, headSha: true }).extend({
   merged: z
     .boolean()
     .describe("True once the change is in its base. The review then stays on these commits."),
-});
-
-export const groupChangesSchema = z.object({
-  again: z.boolean().default(false).describe("Replaces groups that are already up to date."),
 });
 
 export const groupingSchema = z.object({
@@ -142,7 +133,9 @@ export const groupingSchema = z.object({
   ),
   other: z.array(repoFileSchema).describe("Changed files that no group names."),
   ignored: z.array(z.string()).describe("Named files that Git doesn't list as changed."),
-  problem: z.enum(checkerProblems).nullable(),
+  edited: z
+    .array(repoFileSchema)
+    .describe("Files of quick steps whose code Git shows as changed, so the person reads them."),
 });
 
 export const changeScopeSchema = z
@@ -155,19 +148,20 @@ export const changesSchema = z.object({
   baseSha: commitShaSchema,
   headSha: commitShaSchema,
   files: z.array(changedFileSchema),
-  groups: z.array(changeGroupSchema),
   related: z
     .object({
       groups: z.array(relatedFilesSchema),
       other: z.array(repoFileSchema).describe("Every changed file that no group has."),
-      madeBy: madeGroupsSchema.shape.madeBy,
-      story: madeGroupsSchema.shape.story,
       surprises: madeGroupsSchema.shape.surprises,
+      surprisesAt: madeGroupsSchema.shape.surprisesAt,
+      reading: z.boolean().describe("An agent is looking for surprises now."),
       current: z.boolean().describe("False once the topic has other commits than the groups."),
     })
     .nullable()
     .default(null)
-    .describe("The same files, grouped by what the change does. Null until somebody groups them."),
+    .describe(
+      "The same files in the steps that the agent that built the change wrote. Null until it did.",
+    ),
 });
 
 export const reviewFilesSchema = z.object({
@@ -234,7 +228,6 @@ export const pullSchema = z.object({
 export type Surprise = z.infer<typeof surpriseSchema>;
 export type FileChange = z.infer<typeof fileChangeSchema>;
 export type ChangedFile = z.infer<typeof changedFileSchema>;
-export type ChangeGroup = z.infer<typeof changeGroupSchema>;
 export type NewGroup = z.infer<typeof newGroupSchema>;
 export type SetChangeGroups = z.infer<typeof setChangeGroupsSchema>;
 export type MadeGroups = z.infer<typeof madeGroupsSchema>;

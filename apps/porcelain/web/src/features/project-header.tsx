@@ -1,0 +1,62 @@
+import { useProjects } from "@porcelain/client";
+import { useNavigate } from "@tanstack/react-router";
+import { LiveNote } from "@/features/live-note.tsx";
+import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
+import { useLanguage } from "@/language.tsx";
+import { Button } from "@/ui/button.tsx";
+import { ChevronRightIcon, ChevronsUpDownIcon } from "@/ui/icons.ts";
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
+
+interface InProject {
+  readonly projectId: string;
+  readonly to: "/projects/$projectId/ask" | "/projects/$projectId/samples";
+}
+
+export function ProjectHeader({ title, ...inProject }: InProject & { title: string }) {
+  return (
+    <header className="flex h-13 shrink-0 items-center gap-1 border-b pr-3 pl-4 undocked:pl-3 titlebar-inset:undocked:pl-21">
+      <SidebarButton />
+      <ProjectChoice {...inProject} />
+      <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-edge" />
+      <h1 className="flex-1 truncate pl-1 text-base font-semibold">{title}</h1>
+      <LiveNote />
+    </header>
+  );
+}
+
+function ProjectChoice({ projectId, to }: InProject) {
+  const { t } = useLanguage();
+  const navigate = useNavigate();
+  const projects = useProjects().data ?? [];
+  const name = projects.find(({ id }) => id === projectId)?.name;
+  if (projects.length < 2)
+    return <p className="truncate text-base text-muted-foreground">{name}</p>;
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            aria-label={`${t("samples.project")}: ${name}`}
+            className="-ml-2 min-w-0 px-2 text-base font-normal text-muted-foreground"
+          />
+        }
+      >
+        <span className="truncate">{name}</span>
+        <ChevronsUpDownIcon aria-hidden="true" className="size-3.5" />
+      </MenuTrigger>
+      <MenuContent align="start">
+        <MenuRadioGroup
+          value={projectId}
+          onValueChange={(next: string) => void navigate({ to, params: { projectId: next } })}
+        >
+          {projects.map((project) => (
+            <MenuRadioItem key={project.id} value={project.id}>
+              {project.name}
+            </MenuRadioItem>
+          ))}
+        </MenuRadioGroup>
+      </MenuContent>
+    </Menu>
+  );
+}

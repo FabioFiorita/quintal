@@ -13,8 +13,8 @@ import {
 import { LinkFirst } from "../account/link-first.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded } from "../loaded.tsx";
-import { SamplesRow } from "../samples/samples-row.tsx";
 import { newest } from "./order.ts";
+import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 
 export function HomeScreen() {
@@ -64,11 +64,7 @@ function Topics() {
   return (
     <Scroll refresh={refresh}>
       <LiveNote />
-      <SamplesRow
-        onOpen={(projectId) =>
-          router.navigate({ pathname: "/projects/[projectId]/samples", params: { projectId } })
-        }
-      />
+      <ProjectRows />
       <TopicList
         projects={projects.data}
         topics={topics.data}

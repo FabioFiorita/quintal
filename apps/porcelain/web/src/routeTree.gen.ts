@@ -18,6 +18,7 @@ import { Route as SignedOutSignUpRouteImport } from './routes/_signedOut/sign-up
 import { Route as SignedInShellIndexRouteImport } from './routes/_signedIn/_shell/index'
 import { Route as SignedInShellSettingsRouteImport } from './routes/_signedIn/_shell/settings'
 import { Route as SignedInLinkCodeRouteImport } from './routes/_signedIn/link.$code'
+import { Route as SignedInShellProjectsProjectIdAskRouteImport } from './routes/_signedIn/_shell/projects.$projectId.ask'
 import { Route as SignedInShellProjectsProjectIdSamplesRouteImport } from './routes/_signedIn/_shell/projects.$projectId.samples'
 import { Route as SignedInShellTopicsTopicIdViewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.$view'
 import { Route as SignedInShellTopicsTopicIdReviewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.review'
@@ -64,6 +65,12 @@ const SignedInLinkCodeRoute = SignedInLinkCodeRouteImport.update({
   path: '/link/$code',
   getParentRoute: () => SignedInRoute,
 } as any)
+const SignedInShellProjectsProjectIdAskRoute =
+  SignedInShellProjectsProjectIdAskRouteImport.update({
+    id: '/projects/$projectId/ask',
+    path: '/projects/$projectId/ask',
+    getParentRoute: () => SignedInShellRoute,
+  } as any)
 const SignedInShellProjectsProjectIdSamplesRoute =
   SignedInShellProjectsProjectIdSamplesRouteImport.update({
     id: '/projects/$projectId/samples',
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
   '/sign-up': typeof SignedOutSignUpRoute
   '/settings': typeof SignedInShellSettingsRoute
   '/link/$code': typeof SignedInLinkCodeRoute
+  '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
   '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
   '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/sign-up': typeof SignedOutSignUpRoute
   '/settings': typeof SignedInShellSettingsRoute
   '/link/$code': typeof SignedInLinkCodeRoute
+  '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
   '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
   '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
@@ -116,6 +125,7 @@ export interface FileRoutesById {
   '/_signedIn/_shell/settings': typeof SignedInShellSettingsRoute
   '/_signedIn/link/$code': typeof SignedInLinkCodeRoute
   '/_signedIn/_shell/': typeof SignedInShellIndexRoute
+  '/_signedIn/_shell/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
   '/_signedIn/_shell/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
   '/_signedIn/_shell/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/_signedIn/_shell/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/settings'
     | '/link/$code'
+    | '/projects/$projectId/ask'
     | '/projects/$projectId/samples'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/sign-up'
     | '/settings'
     | '/link/$code'
+    | '/projects/$projectId/ask'
     | '/projects/$projectId/samples'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
@@ -154,6 +166,7 @@ export interface FileRouteTypes {
     | '/_signedIn/_shell/settings'
     | '/_signedIn/link/$code'
     | '/_signedIn/_shell/'
+    | '/_signedIn/_shell/projects/$projectId/ask'
     | '/_signedIn/_shell/projects/$projectId/samples'
     | '/_signedIn/_shell/topics/$topicId/$view'
     | '/_signedIn/_shell/topics/$topicId/review'
@@ -229,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInLinkCodeRouteImport
       parentRoute: typeof SignedInRoute
     }
+    '/_signedIn/_shell/projects/$projectId/ask': {
+      id: '/_signedIn/_shell/projects/$projectId/ask'
+      path: '/projects/$projectId/ask'
+      fullPath: '/projects/$projectId/ask'
+      preLoaderRoute: typeof SignedInShellProjectsProjectIdAskRouteImport
+      parentRoute: typeof SignedInShellRoute
+    }
     '/_signedIn/_shell/projects/$projectId/samples': {
       id: '/_signedIn/_shell/projects/$projectId/samples'
       path: '/projects/$projectId/samples'
@@ -256,6 +276,7 @@ declare module '@tanstack/react-router' {
 interface SignedInShellRouteChildren {
   SignedInShellSettingsRoute: typeof SignedInShellSettingsRoute
   SignedInShellIndexRoute: typeof SignedInShellIndexRoute
+  SignedInShellProjectsProjectIdAskRoute: typeof SignedInShellProjectsProjectIdAskRoute
   SignedInShellProjectsProjectIdSamplesRoute: typeof SignedInShellProjectsProjectIdSamplesRoute
   SignedInShellTopicsTopicIdViewRoute: typeof SignedInShellTopicsTopicIdViewRoute
   SignedInShellTopicsTopicIdReviewRoute: typeof SignedInShellTopicsTopicIdReviewRoute
@@ -264,6 +285,8 @@ interface SignedInShellRouteChildren {
 const SignedInShellRouteChildren: SignedInShellRouteChildren = {
   SignedInShellSettingsRoute: SignedInShellSettingsRoute,
   SignedInShellIndexRoute: SignedInShellIndexRoute,
+  SignedInShellProjectsProjectIdAskRoute:
+    SignedInShellProjectsProjectIdAskRoute,
   SignedInShellProjectsProjectIdSamplesRoute:
     SignedInShellProjectsProjectIdSamplesRoute,
   SignedInShellTopicsTopicIdViewRoute: SignedInShellTopicsTopicIdViewRoute,

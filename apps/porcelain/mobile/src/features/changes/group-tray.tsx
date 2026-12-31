@@ -2,6 +2,7 @@ import { describeGroup, type FileGroup } from "@porcelain/client";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { Button, Icon, Rows, Text } from "../../ui/index.ts";
+import { Facts } from "../facts.tsx";
 import { GroupMarks } from "./group-marks.tsx";
 import { GroupPart } from "./group-part.tsx";
 import type { Review } from "./use-review.ts";
@@ -9,7 +10,7 @@ import type { Review } from "./use-review.ts";
 export function GroupTray({ group, review }: { group: FileGroup; review: Review }) {
   const language = useLanguage();
   const { t } = language;
-  const { title, summary, state, parts, done } = describeGroup(language, group);
+  const { title, summary, facts, state, parts, done } = describeGroup(language, group);
   return (
     <View className="gap-2">
       <View className="gap-1 px-3">
@@ -20,6 +21,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
           {done ? <Icon name="check" size={18} tone="celadon" /> : null}
         </View>
         {summary ? <Text variant="quiet">{summary}</Text> : null}
+        <Facts facts={facts} />
         <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
       </View>
       <Rows>

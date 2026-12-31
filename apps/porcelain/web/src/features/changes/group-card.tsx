@@ -17,7 +17,7 @@ export function GroupCard({
 }) {
   const language = useLanguage();
   const { t } = language;
-  const { title, summary, state, parts, done } = describeGroup(language, group);
+  const { title, summary, facts, state, parts, done } = describeGroup(language, group);
   return (
     <section
       aria-label={title}
@@ -37,7 +37,18 @@ export function GroupCard({
           >
             {title}
           </h2>
-          {summary ? <p className="mt-0.5 text-pretty text-muted-foreground">{summary}</p> : null}
+          {summary ? (
+            <p className="mt-0.5 text-pretty whitespace-pre-line text-muted-foreground">
+              {summary}
+            </p>
+          ) : null}
+          {facts.length > 0 ? (
+            <p className="mt-0.5 flex flex-wrap gap-x-3 text-xs/5 text-muted-foreground tabular-nums">
+              {facts.map((fact) => (
+                <span key={fact}>{fact}</span>
+              ))}
+            </p>
+          ) : null}
           <GroupMarks files={group.every} attached={review.attachedTo(group.key)} />
         </div>
         {done ? (
