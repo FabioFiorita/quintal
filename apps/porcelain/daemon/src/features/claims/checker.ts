@@ -1,23 +1,24 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Checker, CheckerProblem } from "@porcelain/contracts";
+import type { Checker, CheckerProblem, ClaudeAccount } from "@porcelain/contracts";
 import { z } from "zod";
+import { claudeEnvironment } from "../../claude-accounts.ts";
 import { run, RunError } from "../../run.ts";
 
-export type Checked<Value> =
+export type Checked<Value> = { silentAccount?: string | undefined } & (
   | { checkedBy: Checker; value: Value; problem: null }
-  | { checkedBy: null; value: null; problem: CheckerProblem };
+  | { checkedBy: null; value: null; problem: CheckerProblem }
+);
 
 export type AskChecker = <Value>(request: {
   root: string;
   prompt: string;
   schema: z.ZodType<Value>;
+  account: ClaudeAccount | null;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
-
-const checkerEnvironment = { ...process.env, CLAUDECODE: undefined };
 
 const claudeAnswerSchema = z.object({ is_error: z.literal(false), structured_output: z.unknown() });
 
@@ -25,11 +26,13 @@ interface Asked {
   root: string;
   prompt: string;
   jsonSchema: string;
+  account: ClaudeAccount | null;
 }
 
 type Ask = (asked: Asked) => Promise<unknown>;
 
-const askClaude: Ask = async ({ root, prompt, jsonSchema }) => {
+const askClaude: Ask = async ({ root, prompt, jsonSchema, account }) => {
+  const env = { ...(await claudeEnvironment(account)), CLAUDECODE: undefined };
   const { stdout } = await run(
     "claude",
     [
@@ -43,12 +46,13 @@ const askClaude: Ask = async ({ root, prompt, jsonSchema }) => {
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
     ],
-    { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
+    { cwd: root, timeout: checkTimeout, input: prompt, env },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
 const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
+  const env = { ...process.env, CLAUDECODE: undefined };
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
     const schemaFile = join(folder, "schema.json");
@@ -67,7 +71,7 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
         `--output-last-message=${answerFile}`,
         "-",
       ],
-      { cwd: root, timeout: checkTimeout, input: prompt, env: checkerEnvironment },
+      { cwd: root, timeout: checkTimeout, input: prompt, env },
     );
     return JSON.parse(await readFile(answerFile, "utf8")) as unknown;
   } finally {
@@ -75,20 +79,19 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
   }
 };
 
-const checkers: readonly (readonly [Checker, Ask])[] = [
-  ["claude", askClaude],
-  ["codex", askCodex],
-];
+const claude = ["claude", askClaude] as const;
+const checkers: readonly (readonly [Checker, Ask])[] = [claude, ["codex", askCodex]];
 
-export const askInstalledChecker: AskChecker = async ({ root, prompt, schema }) => {
+export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, account }) => {
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
-  for (const [checkedBy, ask] of checkers) {
+  const nobody = { checkedBy: null, value: null, silentAccount: account?.email } as const;
+  for (const [checkedBy, ask] of account ? [claude] : checkers) {
     try {
-      const value = schema.parse(await ask({ root, prompt, jsonSchema }));
+      const value = schema.parse(await ask({ root, prompt, jsonSchema, account }));
       return { checkedBy, value, problem: null };
     } catch (error) {
       if (error instanceof RunError && error.timedOut) {
-        return { checkedBy: null, value: null, problem: "checker_timed_out" };
+        return { ...nobody, problem: "checker_timed_out" };
       }
       console.error(
         `${checkedBy} gave no answer`,
@@ -96,5 +99,5 @@ export const askInstalledChecker: AskChecker = async ({ root, prompt, schema }) 
       );
     }
   }
-  return { checkedBy: null, value: null, problem: "checker_unavailable" };
+  return { ...nobody, problem: "checker_unavailable" };
 };

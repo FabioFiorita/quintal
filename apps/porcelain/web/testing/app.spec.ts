@@ -687,6 +687,26 @@ test("whether Porcelain asks by itself is chosen for each project and stays", as
   await when.getByRole("button", { name: "When a PR is ready", pressed: true }).waitFor();
 });
 
+test("a project's Claude account is chosen by its email, stays, and is named when it doesn't answer", async () => {
+  const { page } = await openPage("/start/ask");
+  const accounts = page.getByRole("radiogroup", { name: "Claude account for this project" });
+  const choose = async (name: string) => {
+    const saved = page.waitForResponse((one) => one.request().method() === "PUT");
+    await accounts.getByText(name).click();
+    await saved;
+    await page.reload();
+    await accounts.getByRole("radio", { name, checked: true }).waitFor();
+  };
+  await accounts.getByRole("radio", { name: "The computer's default", checked: true }).waitFor();
+  await choose("ana@harbor-tickets.example");
+  await page.getByRole("link", { name: "Code samples" }).click();
+  await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
+  await page.keyboard.press("Enter");
+  await page.getByText(/^ana@harbor-tickets\.example didn't answer/).waitFor();
+  await page.getByRole("link", { name: "Ask for a review" }).click();
+  await choose("The computer's default");
+});
+
 test("files are listed by folder until the review is written, and repeats stay folded", async () => {
   const { page } = await openPage("/start/not-written");
   await page.getByRole("region", { name: "src/reminders" }).waitFor();

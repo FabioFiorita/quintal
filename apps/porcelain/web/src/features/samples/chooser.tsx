@@ -1,4 +1,10 @@
-import { foldersBySize, type ShownAreas, type SizedFolder, useLooking } from "@porcelain/client";
+import {
+  foldersBySize,
+  noSamplesWords,
+  type ShownAreas,
+  type SizedFolder,
+  useLooking,
+} from "@porcelain/client";
 import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@quintal/ui/shadcn/input-group";
 import { Spinner } from "@quintal/ui/shadcn/spinner";
@@ -52,7 +58,7 @@ export function Chooser({
                     </Button>
                   }
                 >
-                  {looking.error ? <Failure error={looking.error} /> : t("samples.failed")}
+                  {looking.error ? <Failure error={looking.error} /> : noSamplesWords(t, looking)}
                 </Notice>
               ) : look ? (
                 <ReadAt

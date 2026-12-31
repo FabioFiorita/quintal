@@ -23,7 +23,7 @@ export function ClaimsBar({
   const { t } = useLanguage();
   const counts = useCounts();
   const sending = useSending(topic, claims, useLanguage());
-  const unanswered = useCheckProblem(topic.id);
+  const unanswered = useCheckProblem(t, topic.id);
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
   const { toCheck } = claimsToRead(claims);
@@ -38,7 +38,7 @@ export function ClaimsBar({
       {error ? (
         <Failure error={error} />
       ) : unanswered ? (
-        <Text variant="error">{t("claims.noChecker")}</Text>
+        <Text variant="error">{unanswered}</Text>
       ) : null}
       {waiting || toCheck.length > 0 ? (
         <>

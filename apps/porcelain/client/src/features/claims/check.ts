@@ -1,9 +1,11 @@
 import type { ClaimCheck } from "@porcelain/contracts";
+import type { Translate } from "@porcelain/i18n";
 import { useMutationState } from "@tanstack/react-query";
 import { inNoLine } from "@quintal/api/client";
 import { change } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { refresh } from "../../refresh.ts";
+import { silentWords } from "../../words.ts";
 
 const checking = (topicId: string) => ["check", topicId] as const;
 
@@ -22,10 +24,11 @@ export function useBeingChecked(topicId: string) {
   return new Set(sent.flat());
 }
 
-export function useCheckProblem(topicId: string) {
+export function useCheckProblem(t: Translate, topicId: string) {
   const problems = useMutationState({
     filters: { mutationKey: checking(topicId), status: "success" },
-    select: ({ state }) => (state.data as ClaimCheck[]).find(({ problem }) => problem)?.problem,
+    select: ({ state }) => (state.data as ClaimCheck[]).find(({ problem }) => problem),
   });
-  return problems.at(-1) ?? undefined;
+  const last = problems.at(-1);
+  return last && (silentWords(t, last.silentAccount) ?? t("claims.noChecker"));
 }

@@ -434,14 +434,25 @@ const deskBuilders: Builder[] = [
   },
 ];
 
+const claudeAccounts = ["ana@example.com", "ana@harbor-tickets.example"].map((email, index) => ({
+  id: `${index}`.repeat(64),
+  email,
+}));
+
 const failedOnce = new Set<string>();
 
 export const agents = {
-  askChecker: async ({ prompt, schema }) => {
+  findClaudeAccounts: async () => claudeAccounts,
+  askChecker: async ({ prompt, schema, account }) => {
     const answer = answerFor(prompt);
     return answer
       ? { checkedBy: "claude", value: schema.parse(answer), problem: null }
-      : { checkedBy: null, value: null, problem: "checker_unavailable" };
+      : {
+          checkedBy: null,
+          value: null,
+          problem: "checker_unavailable",
+          silentAccount: account?.email,
+        };
   },
   listPullRequests: async (root, state) =>
     state === "open" && root.endsWith("harbor-tickets") ? unreviewed : [],

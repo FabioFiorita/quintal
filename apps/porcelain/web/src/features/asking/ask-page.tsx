@@ -1,13 +1,20 @@
-import { changeWords, useAskForReview, useUnreviewed, useWhenToAsk } from "@porcelain/client";
+import {
+  changeWords,
+  useAskForReview,
+  useClaudeAccount,
+  useUnreviewed,
+  useWhenToAsk,
+} from "@porcelain/client";
 import type { Unreviewed, UnreviewedChange } from "@porcelain/contracts";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useDates } from "@/features/counts.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { ProjectHeader } from "@/features/project-header.tsx";
 import { PullRequestLink } from "@/features/pull-request-link.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
+import { ChoiceCards } from "@/ui/choice-cards.tsx";
 import { ChevronsUpDownIcon } from "@/ui/icons.ts";
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
 import { Notice, Quiet } from "@/ui/notice.tsx";
@@ -27,6 +34,7 @@ export function AskPage() {
           className="mx-auto flex max-w-3xl flex-col gap-6 px-4 pt-5 pb-8 wide:px-6"
         >
           <WhenToAsk projectId={projectId} />
+          <WhichAccount projectId={projectId} />
           <Loaded query={useUnreviewed(projectId)}>
             {(found) => <Waiting projectId={projectId} found={found} />}
           </Loaded>
@@ -40,11 +48,45 @@ function WhenToAsk({ projectId }: { projectId: string }) {
   const { t } = useLanguage();
   const when = useWhenToAsk(t, projectId);
   if (!when) return null;
-  const { choice, body, error } = when;
   return (
-    <section aria-label={choice.label} className="flex flex-col gap-2">
-      <h2 className="font-sans text-sm font-semibold">{choice.label}</h2>
-      <Segments {...choice} className="max-w-full self-start" />
+    <Setting title={when.choice.label} body={when.body} error={when.error}>
+      <Segments {...when.choice} className="max-w-full self-start" />
+    </Setting>
+  );
+}
+
+function WhichAccount({ projectId }: { projectId: string }) {
+  const { t } = useLanguage();
+  const account = useClaudeAccount(t, projectId);
+  if (!account) return null;
+  const { label, value, options, onChange } = account.choice;
+  return (
+    <Setting title={label} body={account.body} error={account.error}>
+      <ChoiceCards
+        label={label}
+        value={value}
+        onChange={onChange}
+        choices={options.map((option) => ({ value: option.value, title: option.label }))}
+      />
+    </Setting>
+  );
+}
+
+function Setting({
+  title,
+  body,
+  error,
+  children,
+}: {
+  title: string;
+  body: string;
+  error: unknown;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="font-sans text-sm font-semibold">{title}</h2>
+      {children}
       <p className="text-pretty text-muted-foreground">{body}</p>
       {error ? (
         <Notice>

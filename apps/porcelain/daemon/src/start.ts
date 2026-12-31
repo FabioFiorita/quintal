@@ -1,5 +1,6 @@
 import { hostname as machineName } from "node:os";
 import { createDaemonApp } from "./app.ts";
+import { findClaudeAccounts } from "./claude-accounts.ts";
 import {
   listenOptions,
   machineIdIn,
@@ -29,7 +30,13 @@ import { openStore } from "./store.ts";
 export interface Replacements extends Partial<
   Pick<
     DaemonContext,
-    "askChecker" | "askPullRequest" | "deliver" | "findBuilders" | "listPullRequests" | "machine"
+    | "askChecker"
+    | "askPullRequest"
+    | "deliver"
+    | "findBuilders"
+    | "findClaudeAccounts"
+    | "listPullRequests"
+    | "machine"
   >
 > {
   tunnels?: Tunnels;
@@ -84,6 +91,7 @@ export async function startDaemon(
     askPullRequest: askGitHub,
     listPullRequests: listOnGitHub,
     findBuilders: findInstalledBuilders,
+    findClaudeAccounts,
     deliver: deliverToAgent,
     command: writeLauncher(dataDir),
     token,

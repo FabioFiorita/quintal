@@ -3,6 +3,7 @@ import type {
   Approve,
   AskForReview,
   ChangeComment,
+  ChangeProject,
   Changes,
   ChangeScope,
   Claim,
@@ -50,7 +51,7 @@ export interface PorcelainClient extends AccountClient {
   registerPhone(phone: RegisterPhone): Promise<void>;
   news(signal: AbortSignal): Promise<News>;
   projects(): Promise<Project[]>;
-  setAsks(projectId: string, asks: boolean): Promise<Project>;
+  changeProject(projectId: string, changes: ChangeProject): Promise<Project>;
   unreviewed(projectId: string): Promise<Unreviewed>;
   askForReview(projectId: string, change: AskForReview): Promise<Delivery>;
   samples(projectId: string): Promise<SamplesOfProject>;

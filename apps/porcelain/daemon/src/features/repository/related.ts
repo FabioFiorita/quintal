@@ -49,6 +49,7 @@ export async function sortedChanges(
       other,
       surprises: made.surprises,
       surprisesAt: made.surprisesAt,
+      silentAccount: made.silentAccount,
       reading: looksNow(context, topic.id),
       current: made.baseSha === baseSha && made.headSha === headSha,
     },

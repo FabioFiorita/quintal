@@ -17,10 +17,12 @@ export async function machineStatus({
   store,
   machine,
   command,
+  findClaudeAccounts,
 }: DaemonContext): Promise<MachineStatus> {
-  const [claude, codex] = await Promise.all([
+  const [claude, codex, claudeAccounts] = await Promise.all([
     toolStatus("claude", ["auth", "status"]),
     toolStatus("codex", ["login", "status"]),
+    findClaudeAccounts(),
   ]);
   return {
     id: store.machineId,
@@ -28,5 +30,6 @@ export async function machineStatus({
     protocolVersion,
     command,
     tools: { claude, codex },
+    claudeAccounts,
   };
 }

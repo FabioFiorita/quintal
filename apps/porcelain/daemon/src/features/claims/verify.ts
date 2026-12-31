@@ -77,12 +77,14 @@ async function check(
   await requireOwnBranch(topic);
   if (topic.worktreePath === null) throw new DaemonError("no_worktree");
   const claim = claimOf(context, topicId, claimId);
-  const workspace = workspaceOf(store.project(topic.projectId), topic);
+  const project = store.project(topic.projectId);
+  const workspace = workspaceOf(project, topic);
   const cited = await checkCitations(workspace, claim.citations);
   const answer = await askChecker({
     root: workspace.root,
     prompt: promptFor(topic, claim, cited.problems),
     schema: verdictSchema,
+    account: project.claudeAccount,
   });
   const decided = await checkCitations(workspace, answer.value?.citations ?? []);
   const outcome = outcomeOf(claim, cited, answer, decided);
@@ -91,7 +93,8 @@ async function check(
       ? { ...current, ...outcome, checkedAt: now(), checkedHeadSha: topic.headSha }
       : current,
   );
-  return { claim: checked, checkedBy: answer.checkedBy, problem: answer.problem };
+  const { checkedBy, problem, silentAccount } = answer;
+  return { claim: checked, checkedBy, problem, silentAccount };
 }
 
 const verifyClaim = (context: DaemonContext, topicId: string, claimId: string) =>

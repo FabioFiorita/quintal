@@ -76,16 +76,17 @@ export async function confirmedIn(
 }
 
 async function look({ store, askChecker, now }: DaemonContext, projectId: string, area: string) {
-  const { name, repoPath: root } = store.project(projectId);
+  const { name, repoPath: root, claudeAccount } = store.project(projectId);
   const headSha = await resolveRef(root, "HEAD");
   const workspace = { root, commit: headSha };
   const code = await codeIn(workspace);
-  const { checkedBy, value, problem } = await askChecker({
+  const { checkedBy, value, problem, silentAccount } = await askChecker({
     root,
     prompt: promptFor(name, area, code),
     schema: answerSchema,
+    account: claudeAccount,
   });
-  if (!value) return { problem };
+  if (!value) return { problem, silentAccount };
   store.saveSamples(projectId, {
     area,
     headSha,

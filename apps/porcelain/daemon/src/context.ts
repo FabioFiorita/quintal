@@ -1,3 +1,4 @@
+import type { FindClaudeAccounts } from "./claude-accounts.ts";
 import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./features/claims/checker.ts";
 import type { Deliver } from "./features/agents/deliver.ts";
@@ -15,6 +16,7 @@ export interface DaemonContext {
   askPullRequest: AskPullRequest;
   listPullRequests: ListPullRequests;
   findBuilders: FindBuilders;
+  findClaudeAccounts: FindClaudeAccounts;
   deliver: Deliver;
   command: string;
   token: string;

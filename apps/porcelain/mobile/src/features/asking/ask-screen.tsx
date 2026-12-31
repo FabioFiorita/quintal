@@ -1,7 +1,13 @@
-import { changeWords, useAskForReview, useUnreviewed, useWhenToAsk } from "@porcelain/client";
+import {
+  changeWords,
+  useAskForReview,
+  useClaudeAccount,
+  useUnreviewed,
+  useWhenToAsk,
+} from "@porcelain/client";
 import type { Unreviewed, UnreviewedChange } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, type ComponentProps } from "react";
 import { View } from "react-native";
 import {
   Button,
@@ -35,7 +41,7 @@ export function AskScreen() {
           projectId={projectId}
           onChoose={(next) => router.setParams({ projectId: next })}
         />
-        <WhenToAsk projectId={projectId} />
+        <ProjectSettings projectId={projectId} />
         <Loaded query={unreviewed}>
           {(found) => <Waiting projectId={projectId} found={found} />}
         </Loaded>
@@ -44,10 +50,25 @@ export function AskScreen() {
   );
 }
 
-function WhenToAsk({ projectId }: { projectId: string }) {
-  const when = useWhenToAsk(useLanguage().t, projectId);
-  if (!when) return null;
-  const { choice, body, error } = when;
+function ProjectSettings({ projectId }: { projectId: string }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <Setting setting={useWhenToAsk(t, projectId)} />
+      <Setting setting={useClaudeAccount(t, projectId)} />
+    </>
+  );
+}
+
+function Setting<Value extends string>({
+  setting,
+}: {
+  setting:
+    | { choice: ComponentProps<typeof Choice<Value>>; body: string; error: unknown }
+    | undefined;
+}) {
+  if (!setting) return null;
+  const { choice, body, error } = setting;
   return (
     <>
       <Titled title={choice.label} note={body}>

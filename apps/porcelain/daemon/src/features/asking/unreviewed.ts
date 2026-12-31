@@ -63,13 +63,13 @@ export async function readyPullRequests(context: DaemonContext, project: Project
 
 async function withBuilders(
   { findBuilders }: DaemonContext,
-  { repoPath }: Project,
+  { repoPath, claudeAccount }: Project,
   worktrees: ReadonlyMap<string, string>,
   changes: readonly Found[],
 ): Promise<UnreviewedChange[]> {
   if (changes.length === 0) return [];
   const folders = [...new Set([repoPath, ...worktrees.values()])];
-  const buildersOf = await findBuilders(folders, changes);
+  const buildersOf = await findBuilders(folders, changes, claudeAccount);
   return changes.map((change) => ({ ...change, builders: buildersOf(change) }));
 }
 
