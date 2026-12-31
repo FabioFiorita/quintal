@@ -71,6 +71,10 @@ interface LoadedIdentity {
   readonly appLink: string;
 }
 
+type SiriNames = Readonly<
+  Record<"production" | "development", { readonly alternativeAppNames: readonly string[] }>
+>;
+
 /** The tests of a product whose Dev app installs beside the one people use. */
 export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
   const load = (file: string) => import(new URL(file, mobile).href) as Promise<unknown>;
@@ -114,6 +118,13 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
         );
       },
     );
+
+    test("Siri never takes to Dev what someone asks of the app people use, because each answers to its own names", async () => {
+      const { default: identity } = (await load("identity.json")) as { default: SiriNames };
+      expect(identity.development.alternativeAppNames).toEqual(
+        identity.production.alternativeAppNames.map((name) => `${name} Dev`),
+      );
+    });
 
     test("Dev uses the development server and RevenueCat's Test Store", () => {
       expect(build.development?.env).toMatchObject({
