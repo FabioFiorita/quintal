@@ -68,10 +68,12 @@ describe("Tastik's Settings", () => {
     await expect.element(page.getByText("Claude", { exact: true })).not.toBeInTheDocument();
     await expect.element(page.getByText("Cursor", { exact: true })).toBeVisible();
     release();
+    await expect
+      .poll(async () => (await client.listAssistants()).map((assistant) => assistant.clientName))
+      .toEqual(["Cursor"]);
     await expect.element(page.getByText("Cursor", { exact: true })).toBeVisible();
-    expect((await client.listAssistants()).map((assistant) => assistant.clientName)).toEqual([
-      "Cursor",
-    ]);
-    expect(analytics.read().at(-1)).toEqual({ event: "assistant_disconnected", properties: {} });
+    await expect
+      .poll(() => analytics.read().at(-1))
+      .toEqual({ event: "assistant_disconnected", properties: {} });
   });
 });

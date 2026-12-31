@@ -93,12 +93,16 @@ change on `main` and release the next version.
 
 ## Porcelain's apps
 
-Porcelain has no public release: both apps go to the owner's own devices. The first Porcelain is still on the
-App Store under the same Expo project, so a production build or update waits for the owner to replace it.
+Porcelain has no public release yet: both apps go to the owner's own devices. The first Porcelain is still on the
+App Store under the same Expo project, and on npm under the same name, so a production build, an update or a
+`porcelain-v*` tag waits for the owner to replace it.
 
 - **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2.
 - **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain`, then
-  `gh run download <run> --name mac-app`.
+  `gh run download <run> --name mac-app`. The same run rehearses the npm package without publishing it.
+- **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
+  the program for a computer without the app. The first Porcelain left npm at 1.8.0, so start at 2.0.0. Before the first
+  tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
 
 ## Phone app
 

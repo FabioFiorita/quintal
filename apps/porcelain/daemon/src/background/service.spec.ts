@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { temporaryFolder } from "@porcelain/daemon/testing";
 import { expect, test } from "vitest";
-import { backgroundService, launchAgent, systemdUnit } from "../src/service.ts";
+import { temporaryFolder } from "../testing.ts";
+import { backgroundService, launchAgent, systemdUnit } from "./service.ts";
 
 const name = "com.example.porcelain.daemon";
 const definition = {

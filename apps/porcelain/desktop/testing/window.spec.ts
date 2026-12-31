@@ -1,5 +1,8 @@
+import { exec } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { promisify } from "node:util";
+import { machineStatusSchema } from "@porcelain/contracts";
 import { temporaryFolder } from "@porcelain/daemon/testing";
 import { startWorld } from "@porcelain/web/testing/world";
 import type { Page } from "playwright";
@@ -93,6 +96,13 @@ test("runs this computer's daemon only while the app is open, and links it", asy
   await page.getByRole("button", { name: "Link this computer" }).click();
   await openPath(page, "/account?section=computers");
   await here.getByText(world.person.email).waitFor();
+  const token = readFileSync(join(profile, "daemon/daemon.token"), "utf8").trim();
+  const machine = await fetch(`${address}/api/machine`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  const { command } = machineStatusSchema.parse(await machine.json());
+  const { stdout } = await promisify(exec)(`${command} account`);
+  expect(stdout).toContain(world.person.email);
   await desktop.close();
   expect(await answers()).toBe("stopped");
 });

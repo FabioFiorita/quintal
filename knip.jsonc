@@ -64,7 +64,7 @@
     },
     "apps/*/desktop": {
       // The build bundles these by path.
-      "entry": ["src/main.ts", "src/daemon.ts", "src/preload.ts"],
+      "entry": ["src/main.ts", "src/daemon.ts", "src/cli.ts", "src/preload.ts"],
       // The build runs both by name, outside the package scripts.
       "ignoreDependencies": ["@tastik/web", "electron-builder"],
     },

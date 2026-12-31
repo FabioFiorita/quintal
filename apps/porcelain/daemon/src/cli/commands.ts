@@ -27,10 +27,12 @@ import {
   topicSchema,
   topicsSchema,
 } from "@porcelain/contracts";
+import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import qrcode from "qrcode";
 import { z } from "zod";
 import { agentNamed, callingAgent } from "./calling-agent.ts";
-import { cliCommand, openDataDir, SetupError } from "../config.ts";
+import { daemonHome, daemonInBackground, loginPath } from "../background/index.ts";
+import { commandFor, cliProgram, openDataDir, SetupError } from "../config.ts";
 import { pause } from "../scheduler.ts";
 import { startDaemon } from "../start.ts";
 import { connect, type DaemonClient } from "./client.ts";
@@ -82,12 +84,43 @@ async function start(args: readonly string[]) {
   return { status: "running", url, host, port: Number(port), dataDir };
 }
 
+function inBackground() {
+  const dataDir = openDataDir(process.env.PORCELAIN_DATA_DIR);
+  const { PORCELAIN_ACCOUNT_URL, PORCELAIN_HOST, PORCELAIN_PORT } = process.env;
+  const chosen = Object.entries({ PORCELAIN_ACCOUNT_URL, PORCELAIN_HOST, PORCELAIN_PORT });
+  const service = daemonInBackground(dataDir, async () => ({
+    program: [...cliProgram(), "daemon", "start"],
+    environment: {
+      ...Object.fromEntries(chosen.flatMap(([name, value]) => (value ? [[name, value]] : []))),
+      PATH: await loginPath(),
+      PORCELAIN_APP_VERSION: appVersion.version,
+      PORCELAIN_DATA_DIR: dataDir,
+    },
+  }));
+  return { dataDir, service, home: daemonHome(dataDir) };
+}
+
+async function install() {
+  const { dataDir, service, home } = inBackground();
+  await service.stop();
+  if (await home.account()) {
+    throw new SetupError(`Porcelain already runs at ${home.address()}. Stop that one first.`);
+  }
+  await service.start();
+  return { status: "running", url: home.address(), dataDir, log: home.log };
+}
+
+async function uninstall() {
+  await inBackground().service.stop();
+  return "Porcelain no longer runs in the background. Its folder and its link stay.";
+}
+
 function storyFrom({ why, now }: { why?: string | undefined; now?: string | undefined }) {
   if (why === undefined && now === undefined) return undefined;
   return { why: needed(why, "--why"), now: needed(now, "--now") };
 }
 
-const ownCommand = () => cliCommand(openDataDir(process.env.PORCELAIN_DATA_DIR));
+const ownCommand = () => commandFor(openDataDir(process.env.PORCELAIN_DATA_DIR));
 
 async function projectFor(daemon: DaemonClient, named: string | undefined, here: string) {
   const { projects } = await daemon.call(projectsSchema, "GET", "/projects");
@@ -410,6 +443,8 @@ interface Command {
 
 export const commands: Readonly<Record<string, Command>> = {
   "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
+  "daemon install": { usage: "", run: install },
+  "daemon uninstall": { usage: "", run: uninstall },
   guide: { usage: "[--topic <id|slug>]", run: printGuide },
   "project add": { usage: "[<folder>] [--name <name>]", run: addProject },
   "topic upsert": {

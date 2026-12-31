@@ -26,7 +26,8 @@ export function releaseTarget(
   if (trigger.event !== "workflow_dispatch" && !macTagPush)
     throw new Error("Start the workflow manually.");
   const choices: readonly (Product | MacApp)[] = trigger.macBuild ? macApps : products;
-  const product = choices.find((choice) => choice === trigger.product);
+  const chosen = macTagPush ? trigger.refName.split("-v")[0] : trigger.product;
+  const product = choices.find((choice) => choice === chosen);
   if (!product) throw new Error(`Choose ${choices.join(" or ")}.`);
   const environment = trigger.environment;
   if (environment !== "development" && environment !== "production")
@@ -39,9 +40,9 @@ export function releaseTarget(
   if (trigger.macBuild && trigger.refType === "tag") {
     const beta = trigger.refName.match(/-beta\.([1-9]\d*)$/)?.[1];
     const desktopVersion = beta ? `${version}-beta.${beta}` : version;
-    if (product !== "tastik" || trigger.refName !== `tastik-v${desktopVersion}`)
+    if (trigger.refName !== `${product}-v${desktopVersion}`)
       throw new Error(
-        `The Mac release tag must match tastik-v${version} or tastik-v${version}-beta.N.`,
+        `The Mac release tag must match ${product}-v${version} or ${product}-v${version}-beta.N.`,
       );
     return { product, version: desktopVersion, environment };
   } else if (trigger.refType !== "branch" || trigger.refName !== "main") {
