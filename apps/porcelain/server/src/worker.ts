@@ -21,8 +21,10 @@ const worker = accountWorker(porcelain, {
 export default {
   ...worker,
   fetch(request, env, context) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/") return Response.redirect(`${env.ORIGIN}/app/`, 302);
+    const { pathname, search } = new URL(request.url);
+    if (pathname === "/" || pathname.startsWith("/topics/")) {
+      return Response.redirect(`${env.ORIGIN}/app${pathname}${search}`, 302);
+    }
     return worker.fetch(request, env, context);
   },
 } satisfies ExportedHandler<Env>;
