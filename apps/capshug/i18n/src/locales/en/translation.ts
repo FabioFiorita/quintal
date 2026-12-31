@@ -1017,7 +1017,7 @@ export default {
     "Yes. An account has room for five people, you included, and one subscription covers them all. The reminders come to your phone with each person's name, and they don't need the app.",
   "faq.devices": "Which devices does it work on?",
   "faq.devices.answer":
-    "iPhone and iPad, with iOS 27 or later. One subscription covers both, and your medicines show up on each.",
+    "iPhone and iPad, with iOS 27 or later. One subscription covers both, and your medicines show up on each. The Android app is coming soon.",
   "faq.pro": "I bought Pro in the old app. Do I pay again?",
   "faq.pro.answer":
     "No. Sign in, then tap Restore purchases with the Apple Account that bought Pro. If Pro doesn't come back, write to support and we'll sort it out.",

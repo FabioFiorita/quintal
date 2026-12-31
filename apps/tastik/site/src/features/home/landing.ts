@@ -21,6 +21,7 @@ export function landing(locale: Locale) {
     onAppStore
       ? { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }
       : { label: t("soon.app") },
+    { label: t("landing.androidSoon") },
   ];
   const plans = plansCopy({
     translate: t,

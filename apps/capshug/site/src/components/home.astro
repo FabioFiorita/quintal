@@ -20,7 +20,13 @@ const page = landing(locale);
 ---
 
 <Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
-  <Hero title={t("hero.title")} lead={t("hero.lead")} primary={page.download} note={page.note}>
+  <Hero
+    title={t("hero.title")}
+    lead={t("hero.lead")}
+    primary={page.download}
+    secondary={page.elsewhere}
+    note={page.note}
+  >
     <TryASchedule client:load locale={locale} />
   </Hero>
 
@@ -45,6 +51,7 @@ const page = landing(locale);
     title={t("final.title")}
     lead={page.finalLead}
     primary={page.download}
+    secondary={page.elsewhere}
     note={page.note}
   />
 

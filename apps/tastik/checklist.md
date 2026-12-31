@@ -897,7 +897,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-12 Marketing site
 
-- Does: Home, privacy, terms, support and the Connect an assistant guide in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
+- Does: Home, privacy, terms, support and the Connect an assistant guide in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes. The home page says the Android app is coming soon.
 - Surfaces: site
 - Check: verify-site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms`, `/support` and `/assistants` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
 

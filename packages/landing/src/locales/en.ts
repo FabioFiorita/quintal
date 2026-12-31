@@ -8,6 +8,7 @@ export function en<const Name extends string>(name: Name) {
     "faq.title": "Questions",
     "footer.assistants": "For AI assistants",
     "footer.publisher": "Made by Fábio Fiorita",
+    "landing.androidSoon": "Android app coming soon",
     "landing.appStore": "Download on the App Store",
     "landing.trialNote": "7 days free on the yearly plan for new subscribers. Cancel any time.",
     "legal.updated": "Last updated {{date}}",

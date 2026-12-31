@@ -1089,4 +1089,4 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - **IMP-3 Import 4.x data still on the phone:** Read the SwiftData store of the old app's earlier versions, for people who never opened a 5.x version. Until then they're told their medicines are safe on the phone (IMP-1). Decided on 11 Dec 2026: no App Store session in October or November came from 4.x, so it's built only if the `import_checked` event shows 4.x-only phones after the release (#461).
 - **IMP-4 Choose whether imported data counts in reports:** A switch that includes or leaves out imported doses in reports.
 - **PPL-3 Share a person with another account:** A caregiver also gets the reminders and sees what was taken.
-- **PLT-3 Android app:** Not published. The Android emulator runs the phone checks during work.
+- **PLT-3 Android app:** Not published. The site says it's coming soon. The Android emulator runs the phone checks during work.
