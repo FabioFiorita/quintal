@@ -3,8 +3,10 @@ export interface AppSchemes {
   readonly development: string;
 }
 
+export const isDevServer = (server: string) => new URL(server).hostname.startsWith("dev.");
+
 export const schemeOn = ({ production, development }: AppSchemes, server: string) =>
-  new URL(server).hostname.startsWith("dev.") ? development : production;
+  isDevServer(server) ? development : production;
 
 export const windowOrigins = ({ production, development }: AppSchemes) =>
   [production, development].map((scheme) => `${scheme}://app`);

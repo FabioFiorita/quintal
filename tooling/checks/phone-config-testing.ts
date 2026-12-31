@@ -7,11 +7,10 @@ import { permissionReasons, untranslatedPermissionReasons } from "./ios-permissi
 
 interface PhoneConfig {
   readonly name?: string;
-  readonly scheme?: string | string[];
+  readonly scheme?: unknown;
   readonly plugins?: readonly unknown[];
   readonly ios?: {
     readonly bundleIdentifier?: string;
-    readonly infoPlist?: Readonly<Record<string, unknown>>;
     readonly entitlements?: Readonly<Record<string, unknown>>;
   };
   readonly android?: { readonly package?: string };
@@ -102,7 +101,7 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
         expect(config.scheme, "The server trusts the scheme, so sign-in works from this app").toBe(
           product.schemes[environment],
         );
-        expect(appLink).toBe(`${config.scheme}://`);
+        expect(appLink).toBe(`${product.schemes[environment]}://`);
         expect(bundleId).toBe(registration.bundleIdentifier);
         expect(config.ios?.bundleIdentifier).toBe(bundleId);
         expect(config.android?.package).toBe(bundleId);

@@ -149,7 +149,8 @@ export function testServerRules(
     for (const worker of environments) {
       const { env, crons, hosts, vars } = worker;
       expect(crons, env).not.toEqual([]);
-      expect(`${vars.APPLE_TEAM_ID}.${vars.APPLE_APP_BUNDLE_ID}`).toBe(appleAppIds[env]);
+      const [, team, bundleId] = /^(\w+)\.(.+)$/.exec(appleAppIds[env] ?? "") ?? [];
+      expect(vars).toMatchObject({ APPLE_TEAM_ID: team, APPLE_APP_BUNDLE_ID: bundleId });
       const credentials = hosts.filter((host) => credentialHosts.includes(host));
       expect(credentials, env).not.toEqual([]);
       for (const host of credentials) {
