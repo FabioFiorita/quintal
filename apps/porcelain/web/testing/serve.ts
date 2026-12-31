@@ -7,12 +7,16 @@ import { parseArgs } from "node:util";
 import { startWorld } from "./world.ts";
 
 const { values, positionals } = parseArgs({
-  options: { port: { type: "string", default: "4940" }, fresh: { type: "boolean" } },
+  options: {
+    port: { type: "string", default: "4940" },
+    fresh: { type: "boolean" },
+    "no-pages": { type: "boolean" },
+  },
   allowPositionals: true,
 });
 const web = fileURLToPath(new URL("..", import.meta.url));
 const pages = join(web, "dist");
-execFileSync("pnpm", ["build:local"], { cwd: web, stdio: "ignore" });
+if (!values["no-pages"]) execFileSync("pnpm", ["build:local"], { cwd: web, stdio: "ignore" });
 const folder = mkdtempSync(join(tmpdir(), "porcelain-world-"));
 process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
 
