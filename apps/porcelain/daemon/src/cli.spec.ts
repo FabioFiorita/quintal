@@ -176,10 +176,11 @@ test("a handed-over topic knows its agent and its reason, and keeps both when an
     after: id,
     draft: false,
   });
-  expect((await update(" --codex-thread thread-1")).agentTarget).toEqual({
+  expect((await update(" --take-over")).agentTarget).toEqual({
     kind: "codex",
     threadId: "thread-1",
   });
+  await expect(update(" --t3-thread somebody-else")).rejects.toThrow("--t3-thread");
   expect(await run(`comments check --topic ${id}`)).toBe('Nothing in "Limit" waits for you.');
 });
 

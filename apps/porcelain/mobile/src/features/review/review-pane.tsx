@@ -1,5 +1,5 @@
 import type { ChangeScope, Topic, TopicDetail } from "@porcelain/contracts";
-import { useApproval } from "@porcelain/client";
+import { useApproval, useDeliveries } from "@porcelain/client";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { usePullRequestLook } from "../pull-request.ts";
@@ -29,6 +29,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const approval = useApproval(useLanguage(), detail);
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
   const review = useReview(scope);
+  useDeliveries(topic.id);
   const { find } = review;
   return (
     <>

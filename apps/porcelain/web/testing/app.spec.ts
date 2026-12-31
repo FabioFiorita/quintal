@@ -798,7 +798,7 @@ test("an agent's question shows in the sidebar and in search until one press ans
   const { page } = await openPage("/start/question");
   const mark = page.getByRole("link", { name: "1 question: Give each screen its own folder" });
   await page.keyboard.press("ControlOrMeta+k");
-  const waiting = page.getByRole("dialog").getByRole("group", { name: "Needs you" });
+  const waiting = page.getByRole("dialog").getByRole("group", { name: "Reviews" });
   await waiting.getByRole("option", { name: /Give each screen its own folder/ }).waitFor();
   await page.keyboard.press("Escape");
   await mark.click();
@@ -808,25 +808,24 @@ test("an agent's question shows in the sidebar and in search until one press ans
   await mark.waitFor({ state: "detached" });
 });
 
-test("the list starts with what needs somebody, and a project shows only its own", async () => {
+test("the list is one order with the merged apart, and a project shows only its own", async () => {
   const { page } = await openPage("/start/review");
   const list = page.getByRole("navigation", { name: "Reviews" });
   const titles = (part: Locator) => part.locator("a:not([aria-label])").allInnerTexts();
-  const needsYou = list.getByRole("region", { name: "Needs you" });
-  const others = list.getByRole("region", { name: "Other reviews" });
-  await others.getByText("Find a ferry without reading every departure").waitFor();
-  const first = await titles(needsYou);
-  expect(first).toContain("Keep the seat while a payment retries");
-  expect(first).toContain("A scale bar on every page");
+  const merged = list.getByRole("region", { name: "Merged" });
+  await merged.getByText("Warn before a storm tide").waitFor();
   const all = await titles(list);
-  expect(all).toEqual([...first, ...(await titles(others))]);
+  expect(all).toContain("Keep the seat while a payment retries");
+  expect(all).toContain("Find a ferry without reading every departure");
+  expect(all.slice(-1)).toEqual(await titles(merged));
   expect(new Set(all).size).toBe(all.length);
-  const pullRequest = needsYou.getByRole("link", { name: /^Open pull request/ }).first();
+  const pullRequest = list.getByRole("link", { name: /^Open pull request/ }).first();
   expect(await pullRequest.getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
 
   const projects = page.getByRole("navigation", { name: "Projects" });
   const own = ["A scale bar on every page", "A legend that explains every symbol"];
-  await projects.getByRole("button", { name: "Paper Maps, Needs you" }).click();
+  await projects.getByRole("button", { name: "Harbor Tickets, Needs you" }).waitFor();
+  await projects.getByRole("button", { name: "Paper Maps", exact: true }).click();
   await page.getByRole("heading", { name: "Paper Maps" }).waitFor();
   expect(await titles(list)).toEqual(own);
   await page.reload();
@@ -838,8 +837,28 @@ test("the list starts with what needs somebody, and a project shows only its own
   await page.reload();
   await page.getByRole("button", { name: "Show reviews, Needs you" }).click();
   await projects.getByRole("button", { name: "Reviews, Needs you" }).click();
-  await others.waitFor();
+  await merged.waitFor();
   expect(await titles(list)).toEqual(all);
+});
+
+test("every merged review is archived at once, and says so when it can't be", async () => {
+  const { page } = await openPage("/start/review");
+  const list = page.getByRole("navigation", { name: "Reviews" });
+  const merged = list.getByRole("region", { name: "Merged" });
+  const title = "Warn before a storm tide";
+  await page.route("**/archive", (route) => route.abort(), { times: 1 });
+  await merged.getByRole("button", { name: "Archive all" }).click();
+  await merged.getByText("Porcelain isn't answering").waitFor();
+  await merged.getByText(title).waitFor();
+  await merged.getByRole("button", { name: "Archive all" }).click();
+  await merged.waitFor({ state: "detached" });
+  await list.getByRole("button", { name: "Archived 2" }).click();
+  await list.getByRole("link", { name: title }).click();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: `Bring back: ${title}` })
+    .click();
+  await merged.getByText(title).waitFor();
 });
 
 test("a review is archived and undone in its row, and opens and comes back from the archive", async () => {

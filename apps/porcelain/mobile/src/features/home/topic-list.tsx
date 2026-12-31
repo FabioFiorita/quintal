@@ -1,9 +1,10 @@
-import { inbox, newsMarks, topicTitle, useJustArchived } from "@porcelain/client";
+import { inbox, newsMarks, topicTitle, useArchiveAll, useJustArchived } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import {
+  Button,
   EmptyState,
   FoldRow,
   Icon,
@@ -21,6 +22,7 @@ import { useUnfinished } from "../comments/drafts.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { Unfinished } from "../comments/unfinished.tsx";
 import { useCounts } from "../counts.ts";
+import { Failure } from "../loaded.tsx";
 import { usePullRequestLook } from "../pull-request.ts";
 
 export function TopicList({
@@ -40,7 +42,7 @@ export function TopicList({
     return <EmptyState title={t("home.none")} hint={t("home.none.phone")} />;
   }
   const names = new Map(projects.map(({ id, name }) => [id, name]));
-  const { needsYou, others, archived } = inbox(topics, justArchived);
+  const { open: unmerged, merged, archived } = inbox(topics, justArchived);
   const rows = (shown: readonly ListedTopic[]) =>
     shown.map((topic) => (
       <TopicRow
@@ -55,16 +57,31 @@ export function TopicList({
     ));
   return (
     <>
-      {needsYou.length > 0 ? (
-        <Rows title={t("sidebar.needsYou")}>{rows(needsYou)}</Rows>
-      ) : (
-        <View className="px-3">
-          <Text variant="quiet">{t("sidebar.nothingWaits")}</Text>
-        </View>
-      )}
-      {others.length > 0 ? <Rows title={t("search.others")}>{rows(others)}</Rows> : null}
+      {unmerged.length > 0 ? <Rows>{rows(unmerged)}</Rows> : null}
+      {merged.length > 0 ? <Merged topics={merged}>{rows(merged)}</Merged> : null}
       {archived.length > 0 ? <Archived topics={archived} open={open} rows={rows} /> : null}
     </>
+  );
+}
+
+function Merged({ topics, children }: { topics: readonly ListedTopic[]; children: ReactNode }) {
+  const { t } = useLanguage();
+  const { mutate, isPending, error } = useArchiveAll();
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between pl-3">
+        <Text variant="section">{t("sidebar.merged")}</Text>
+        <Button
+          kind="secondary"
+          size="compact"
+          label={t("archive.all")}
+          loading={isPending}
+          onPress={() => mutate(topics.map(({ id }) => id))}
+        />
+      </View>
+      {error ? <Failure error={error} /> : null}
+      <Rows>{children}</Rows>
+    </View>
   );
 }
 

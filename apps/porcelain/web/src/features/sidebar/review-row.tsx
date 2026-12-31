@@ -1,10 +1,10 @@
 import {
   isArchived,
+  needsYou,
   newsMarks,
   topicTitle,
   useArchive,
   useLabel,
-  waitsForReview,
 } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { Link, useParams } from "@tanstack/react-router";
@@ -35,8 +35,6 @@ export function ReviewRow({
   const label = useLabel(id);
   const open = topicId === id;
   const archived = isArchived(topic);
-  const news = useNews(topic);
-  const asks = waitsForReview(topic) || news.length > 0;
   const change = () => {
     if (!archived) onArchive();
     archive.mutate(!archived);
@@ -59,7 +57,7 @@ export function ReviewRow({
           title={title}
           aria-current={open ? "page" : undefined}
           onClick={onOpen}
-          className={`line-clamp-3 pl-6 leading-5 wrap-anywhere after:absolute after:inset-0 ${asks ? "font-medium" : ""}`}
+          className={`line-clamp-3 pl-6 leading-5 wrap-anywhere after:absolute after:inset-0 ${needsYou(topic) ? "font-medium" : ""}`}
         >
           {topicTitle(topic)}
         </Link>

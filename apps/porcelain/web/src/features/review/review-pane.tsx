@@ -1,4 +1,4 @@
-import { placeOfComment } from "@porcelain/client";
+import { placeOfComment, useDeliveries } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
@@ -25,6 +25,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const topicId = detail.topic.id;
   const review = useReview();
   const { find, query } = review;
+  useDeliveries(topicId);
   useKeys({
     ...(review.next ? { j: review.next } : {}),
     ...(review.previous ? { k: review.previous } : {}),

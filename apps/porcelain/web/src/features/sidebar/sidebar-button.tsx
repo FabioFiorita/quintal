@@ -1,4 +1,4 @@
-import { inbox, useTopics } from "@porcelain/client";
+import { needsYou, useTopics } from "@porcelain/client";
 import { useState, type ReactNode } from "react";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
@@ -20,7 +20,7 @@ export function SidebarButton() {
 
 function OpenButton({ onOpen, children }: { onOpen: () => void; children: ReactNode }) {
   const { t } = useLanguage();
-  const waits = inbox(useTopics().data ?? []).needsYou.length > 0;
+  const waits = (useTopics().data ?? []).some(needsYou);
   const label = t("sidebar.open");
   return (
     <span className="relative shrink-0">

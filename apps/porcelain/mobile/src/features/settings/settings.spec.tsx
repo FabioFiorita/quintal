@@ -38,7 +38,7 @@ test("a wrong password says so, and the right one opens the reviews", async () =
   await signIn.click();
   await expect.poll(() => session.get()).toEqual(expect.any(String));
   draw(<HomeRoute />);
-  await expect.element(page.getByText("Needs you")).toBeVisible();
+  await expect.element(page.getByText("Merged", { exact: true })).toBeVisible();
 });
 
 test("what happens to merged reviews is saved for every device", async () => {

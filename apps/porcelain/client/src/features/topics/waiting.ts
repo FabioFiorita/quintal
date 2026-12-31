@@ -54,14 +54,15 @@ export const reviewFirst = (topics: readonly ListedTopic[]) => {
   ]);
 };
 
-const needsYou = (topic: ListedTopic) => waitsForReview(topic) || hasNews(topic);
+export const needsYou = (topic: ListedTopic) =>
+  !isArchived(topic) && (topic.alerts > 0 || hasNews(topic));
 
 export function inbox(topics: readonly ListedTopic[], justArchived?: string) {
   const ordered = reviewFirst(topics);
   const listed = ordered.filter((topic) => !isArchived(topic) || topic.id === justArchived);
   return {
-    needsYou: listed.filter(needsYou),
-    others: listed.filter((topic) => !needsYou(topic)),
+    open: listed.filter(({ merged }) => !merged),
+    merged: listed.filter(({ merged }) => merged),
     archived: ordered.filter((topic) => !listed.includes(topic)),
   };
 }

@@ -33,7 +33,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const topics = useTopics().data ?? [];
   const projects = useProjects().data ?? [];
   const names = new Map(projects.map(({ id, name }) => [id, name]));
-  const { needsYou, others, archived } = inbox(topics);
+  const { open: unmerged, merged, archived } = inbox(topics);
   const go = (topicId: string) => {
     onClose();
     void navigate({ to: "/topics/$topicId/review", params: { topicId } });
@@ -67,8 +67,8 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
     <Palette open={open} onClose={onClose} title={t("search.title")} description={t("search.body")}>
       <CommandEmpty>{t("search.none")}</CommandEmpty>
       <CommandList className="max-h-[58dvh]">
-        {group(t("sidebar.needsYou"), needsYou)}
-        {group(t(needsYou.length > 0 ? "search.others" : "sidebar.title"), others)}
+        {group(t("sidebar.title"), unmerged)}
+        {group(t("sidebar.merged"), merged)}
         {group(t("archive.title"), archived)}
         <CommandGroup heading={t("search.more")}>
           {projects.map(({ id, name }) => (
