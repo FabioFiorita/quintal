@@ -24,6 +24,8 @@ const author = {
 
 export const nobodyChose = { claudeFolder: null, codexFolder: null };
 
+export const claudeChecks = { agent: "claude", model: null, effort: null } as const;
+
 export function temporaryFolder() {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), "porcelain-test-")));
   onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
@@ -130,6 +132,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     const { id: projectId } = projectSchema.parse(
       await (await call("POST", "/projects", project)).json(),
     );
+    store.saveProject({ ...store.project(projectId), checker: claudeChecks });
     const topic = { projectId, slug: "retries", title: "Fewer retries", baseRef: "main" };
     return topicSchema.parse(await (await call("POST", "/topics", topic)).json());
   }

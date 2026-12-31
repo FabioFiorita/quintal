@@ -1,7 +1,8 @@
-import { sampleShowing, useSamples } from "@porcelain/client";
+import { sampleShowing, useProjectSetup, useSamples } from "@porcelain/client";
 import type { SamplesOfProject } from "@porcelain/contracts";
 import { Loaded } from "@/features/loaded.tsx";
 import { ProjectHeader } from "@/features/project-header.tsx";
+import { SetupCard } from "@/features/project-setup.tsx";
 import { useWide } from "@/features/topic/panes.ts";
 import { useLanguage } from "@/language.tsx";
 import { Quiet } from "@/ui/notice.tsx";
@@ -13,6 +14,7 @@ import { SampledFile } from "./sampled-file.tsx";
 export function SamplesPage() {
   const { t } = useLanguage();
   const { projectId } = useSamplesPlace();
+  const isAsked = useProjectSetup(t, projectId)?.isAsked;
   return (
     <div className="flex h-full flex-col">
       <ProjectHeader
@@ -21,11 +23,21 @@ export function SamplesPage() {
         to="/projects/$projectId/samples"
       />
       <div key={projectId} className="min-h-0 flex-1">
-        <Loaded query={useSamples(projectId)}>{(found) => <Workspace found={found} />}</Loaded>
+        {isAsked ? (
+          <main className="mx-auto max-w-2xl px-4 py-5">
+            <SetupCard projectId={projectId} />
+          </main>
+        ) : (
+          <Samples projectId={projectId} />
+        )}
       </div>
     </div>
   );
 }
+
+const Samples = ({ projectId }: { projectId: string }) => (
+  <Loaded query={useSamples(projectId)}>{(found) => <Workspace found={found} />}</Loaded>
+);
 
 function Workspace({ found }: { found: SamplesOfProject }) {
   const { t } = useLanguage();

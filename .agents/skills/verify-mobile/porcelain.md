@@ -19,8 +19,11 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
   `topic-not-written` does. Project settings opens over it. There `~/.codex-work` exists and any other
-  folder is refused. When Porcelain asks and the folder stay after a restart, and with a folder, a part in the project's
-  Code samples fails and names it.
+  folder is refused. The choices stay after a restart, and with a folder, a part in the project's Code samples fails and
+  names it.
+- **A project's first review**: `topic-setup`. Nobody chose the agent for Paper Maps, so its review starts with the
+  choices, and Start waits for an account. Press it, and the card gives way to what the agent found. Another project's
+  choices, except the account, are where these begin.
 - **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.
 - **Quick steps**: `topic-moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are

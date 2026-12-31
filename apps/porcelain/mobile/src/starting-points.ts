@@ -52,6 +52,12 @@ export const startingPoints = {
     look: "What may surprise you comes first, and each line opens its code with the reason. Under it stands what the agent that built it thinks, with Fix it, Leave it and Reply. Three changes at once, with marks for a claim to look at again, a video and a picture. The checkout tests belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat"),
   },
+  "topic-setup": {
+    group: review,
+    label: "A project's first review",
+    look: "Nobody chose the agent for Paper Maps yet, so its review starts with the choices: the agent, the account, the model, how hard it thinks and when to ask. They begin with the last project's, except the account. The review can be read meanwhile, and Start sends the agent to look at it.",
+    open: async ({ topic }) => topic("maps"),
+  },
   "topic-settled": {
     group: review,
     label: "Nothing needs you",

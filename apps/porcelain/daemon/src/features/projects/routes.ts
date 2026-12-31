@@ -6,6 +6,7 @@ import {
   projectsSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
+import { lookAtProjectChanges } from "../../actions/look.ts";
 import { answer, daemonRoutes, errors, projectParams } from "../../routes.ts";
 import { changeProject, projectAt } from "./projects.ts";
 
@@ -28,7 +29,7 @@ const change = createRoute({
   method: "put",
   path: "/projects/{projectId}",
   description:
-    "Says whether Porcelain asks for a review by itself, and which folder of Claude Code or Codex may read its code. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it. With a folder chosen, no other account checks this project's code or looks through it.",
+    "Says which agent and account read its code, and whether Porcelain asks for a review by itself. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it. The first choice of an agent starts the look at each review that waits for one. No other agent or account checks this project's code or looks through it.",
   request: { params: projectParams, body: jsonBody(changeProjectSchema) },
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404) },
 });
@@ -41,5 +42,8 @@ export const projectRoutes = daemonRoutes()
   .openapi(change, async (context) => {
     const { projectId } = context.req.valid("param");
     const wanted = context.req.valid("json");
-    return context.json(await changeProject(context.env, projectId, wanted), 200);
+    const isFirstChoice = context.env.store.project(projectId).checker === null;
+    const project = await changeProject(context.env, projectId, wanted);
+    if (isFirstChoice && project.checker) lookAtProjectChanges(context.env, projectId);
+    return context.json(project, 200);
   });

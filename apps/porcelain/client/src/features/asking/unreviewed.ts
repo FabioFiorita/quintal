@@ -5,9 +5,7 @@ import { keys } from "../../keys.ts";
 import { change, prefix, query } from "../../product.ts";
 import { refresh, type Refreshing } from "../../refresh.ts";
 import { agentName } from "../../words.ts";
-import { useProjects } from "../account/machines.ts";
 import { workKey } from "../work-done.ts";
-import { useChangeProject } from "./change-project.ts";
 
 const unreviewedKey = (projectId: string) => [prefix, "unreviewed", projectId] as const;
 
@@ -28,27 +26,6 @@ export const useAskForReview = change((client, projectId: string) => ({
     })),
   onSettled: refresh(keys.topics),
 }));
-
-const moments = ["onlyMe", "byItself"] as const;
-
-export function useWhenToAsk(t: Translate, projectId: string) {
-  const { data: projects } = useProjects();
-  const { mutate, isPending, variables, error } = useChangeProject(projectId);
-  const project = projects?.find(({ id }) => id === projectId);
-  if (!project) return undefined;
-  const asks = isPending ? variables.asks : project.asksSince !== null;
-  const value: (typeof moments)[number] = asks ? "byItself" : "onlyMe";
-  return {
-    body: t(`ask.when.${value}.body`),
-    error,
-    choice: {
-      label: t("ask.when"),
-      value,
-      onChange: (next: typeof value) => mutate({ asks: next === "byItself" }),
-      options: moments.map((moment) => ({ value: moment, label: t(`ask.when.${moment}`) })),
-    },
-  };
-}
 
 export function changeWords(
   t: Translate,

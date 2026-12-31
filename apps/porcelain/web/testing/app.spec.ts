@@ -720,27 +720,48 @@ test("a change without a review is asked for in the chat that built it, and the 
   expect(await change.count()).toBe(0);
 });
 
-test("each project keeps when Porcelain asks and its own account's folder, which is named when it doesn't answer", async () => {
+test("a project's first review waits for its agent, and Start sends that agent to look", async () => {
+  const { page } = await openPage("/start/setup");
+  const setup = page.getByRole("region", { name: "Set up Paper Maps" });
+  const start = setup.getByRole("button", { name: "Start" });
+  await page.getByRole("region", { name: "Print a scale bar with its distance" }).waitFor();
+  expect(await page.getByRole("button", { name: /^Check \d/ }).count()).toBe(0);
+  await setup.getByRole("button", { name: "Claude Code", pressed: true }).waitFor();
+  expect(await start.isDisabled()).toBe(true);
+  await setup.getByRole("button", { name: "The usual one" }).click();
+  await setup.getByRole("combobox", { name: "Model" }).click();
+  await page.getByRole("option", { name: "Sonnet" }).click();
+  await start.click();
+  const alerts = page.getByRole("region", { name: "What may surprise you" });
+  await alerts.getByRole("button", { name: /never 2 km/ }).waitFor();
+  expect(await setup.count()).toBe(0);
+  await page.goto("/start/projects");
+  const settings = page.getByRole("region", { name: "Paper Maps" });
+  await settings.getByText("Claude Code · Sonnet · High · Only when I ask").waitFor();
+});
+
+test("a project's settings keep its agent, its account and when Porcelain asks, and a folder that doesn't answer is named", async () => {
   const home = join(folder, "home");
   mkdirSync(join(home, ".claude-work"), { recursive: true });
   vi.stubEnv("HOME", home);
   onTestFinished(() => void vi.unstubAllEnvs());
   const { page } = await openPage("/start/ask");
   const settings = page.getByRole("dialog").getByRole("region", { name: "Harbor Tickets" });
-  const own = settings.getByRole("switch", { name: "Use another account" });
   const claude = settings.getByLabel("Claude Code folder");
   const save = settings.getByRole("button", { name: "Save" });
   const openSettings = () => page.getByRole("button", { name: "Project settings" }).click();
   await openSettings();
+  await settings.getByText("Claude Code · Opus · High · Only when I ask").waitFor();
   await settings.getByRole("button", { name: "When a PR is ready" }).click();
-  await settings.getByText("The computer's usual accounts · When a PR is ready").waitFor();
-  await own.click();
+  await settings.getByRole("button", { name: "Another one" }).click();
+  expect(await save.isDisabled()).toBe(true);
   await claude.fill("~/.claude-wrok");
   await save.click();
   await settings.getByText("That folder isn't on the computer with this project.").waitFor();
   await claude.fill("~/.claude-work");
   await save.click();
-  await settings.getByText("~/.claude-work · When a PR is ready").waitFor();
+  const chosen = "Claude Code · Opus · High · ~/.claude-work · When a PR is ready";
+  await settings.getByText(chosen).waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Code samples" }).click();
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
@@ -749,8 +770,9 @@ test("each project keeps when Porcelain asks and its own account's folder, which
   await page.getByRole("link", { name: "Ask for a review" }).click();
   await openSettings();
   expect(await claude.inputValue()).toBe("~/.claude-work");
-  await own.click();
-  await settings.getByText("The computer's usual accounts · When a PR is ready").waitFor();
+  await settings.getByRole("button", { name: "The usual one" }).click();
+  await save.click();
+  await settings.getByText("Claude Code · Opus · High · When a PR is ready").waitFor();
 });
 
 test("files are listed by folder until the review is written, and repeats stay folded", async () => {

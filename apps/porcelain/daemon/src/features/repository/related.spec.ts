@@ -2,7 +2,7 @@ import { changesSchema, groupingSchema, topicDetailSchema } from "@porcelain/con
 import { expect, test, vi } from "vitest";
 import type { DaemonContext } from "../../context.ts";
 import { followCommits } from "../../actions/look.ts";
-import { testDaemon, testRepository } from "../../testing.ts";
+import { claudeChecks, testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
 
 async function grouping(
@@ -50,6 +50,8 @@ async function grouping(
     ...repository,
     call,
     id,
+    projectId,
+    forget: () => context.store.saveProject({ ...context.store.project(projectId), checker: null }),
     at,
     set,
     read,
@@ -243,6 +245,17 @@ test("the agent that looks for mistakes reads the lines a test lost and gained",
   expect(looks[0]).toContain(
     "### src/retry.spec.ts modified +1 -1\n-expect(limit).toBe(5);\n+expect(limit).toBeDefined();",
   );
+});
+
+test("nobody looks at a project's code before the person chooses an agent", async () => {
+  const { call, set, read, looks, looked, forget, projectId } = await grouping();
+  forget();
+  await set(limit);
+  expect((await read()).related).toMatchObject({ reading: false, surprises: null });
+  expect(looks).toEqual([]);
+  await call("PUT", `/projects/${projectId}`, { checker: claudeChecks });
+  expect(await looked()).toMatchObject({ surprises: [] });
+  expect(looks).toHaveLength(1);
 });
 
 test("a surprise stands on a changed line that Git confirms", async () => {

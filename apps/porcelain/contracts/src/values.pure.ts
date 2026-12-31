@@ -33,6 +33,10 @@ export const changeScopes = ["topic", "working"] as const;
 export const surpriseKinds = ["wrong", "missing", "added", "removed"] as const;
 export const surprisesShown = 8;
 export const checkers = ["claude", "codex"] as const;
+
+export const claudeModels = ["opus", "sonnet", "haiku", "fable"] as const;
+
+export const efforts = ["low", "medium", "high", "xhigh", "max"] as const;
 export const checkerProblems = ["checker_unavailable", "checker_timed_out"] as const;
 export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] as const;
 export const pushKinds = ["ready", "asked", "answered"] as const;

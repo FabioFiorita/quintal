@@ -7,6 +7,7 @@ import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
+import { SetupCard } from "@/features/project-setup.tsx";
 import { ReviewSamples } from "@/features/samples/review-samples.tsx";
 import { keepListTop } from "@/features/topic/kept-place.ts";
 import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
@@ -66,6 +67,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                     {related?.current || find || files.length === 0 || detail.merged ? null : (
                       <Asking detail={detail} isWritten={related !== null} />
                     )}
+                    {find ? null : <SetupCard projectId={detail.project.id} />}
                     {find ? null : <Surprises detail={detail} related={related} />}
                     {find ? null : <ReviewSamples detail={detail} files={files} />}
                     {files.length > 0 || find ? (

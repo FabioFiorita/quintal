@@ -15,7 +15,13 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { findInstalledBuilders } from "./features/asking/builders.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
-import { limitClaim, temporaryFolder, testDaemon, testRepository } from "./testing.ts";
+import {
+  claudeChecks,
+  limitClaim,
+  temporaryFolder,
+  testDaemon,
+  testRepository,
+} from "./testing.ts";
 
 let home = "";
 const own = (agent: Checker) => join(home, `.${agent}`);
@@ -64,13 +70,15 @@ beforeEach(() => {
   command(
     "claude",
     `folder="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-echo "claude $1 in $folder \${ANTHROPIC_API_KEY:-as signed in}" >> "$HOME/calls"
+for one in "$@"; do case "$one" in --model=*|--effort=*) chosen="$chosen $one";; esac; done
+echo "claude $1$chosen in $folder \${ANTHROPIC_API_KEY:-as signed in}" >> "$HOME/calls"
 case "$1" in agents) echo "[]";; --print) cat "$HOME/answer.json";; esac`,
   );
   command(
     "codex",
     `folder="\${CODEX_HOME:-$HOME/.codex}"
-echo "codex $1 in $folder \${OPENAI_API_KEY:-as signed in}" >> "$HOME/calls"
+for one in "$@"; do case "$one" in --model=*|--effort=*) chosen="$chosen $one";; esac; done
+echo "codex $1$chosen in $folder \${OPENAI_API_KEY:-as signed in}" >> "$HOME/calls"
 for one in "$@"; do
   case "$one" in --output-last-message=*) cp "$HOME/answer.json" "\${one#*=}";; esac
 done`,
@@ -157,6 +165,7 @@ test.each([
   async ({ agent, runs, found }) => {
     const { choose, everything } = await reviewed(chats[agent]);
     const folder = `~/.${agent}-work`;
+    await choose({ checker: { ...claudeChecks, agent } });
     const typo = await choose({ [`${agent}Folder`]: `${folder}k` });
     expect(await typo.json()).toEqual({ error: "missing_folder", detail: `${folder}k` });
     const chosen = projectSchema.parse(
@@ -177,23 +186,21 @@ test.each([
   },
 );
 
-test("a project with both folders asks Codex only when Claude Code doesn't answer", async () => {
-  const { choose, everything } = await reviewed(chats.codex);
-  await choose({ claudeFolder: own("claude"), codexFolder: "~/.codex-work/" });
-  const claude = `claude --print in ${own("claude")} as signed in`;
-  const codex = (what: string) => `codex ${what} in ${work("codex")} as signed in`;
-  const sent = [codex("app-server"), codex("queue")];
-  expect((await everything()).ran).toEqual(new Set([claude, ...sent]));
+test("a project runs only the agent it was given, with its model and effort", async () => {
+  const { choose, everything } = await reviewed(chats.claude);
+  await choose({ checker: { agent: "codex", model: "gpt-9-pier", effort: "high" } });
+  const codex = `codex exec --model=gpt-9-pier --effort=high in ${own("codex")} somebody-elses-key`;
+  const claude = ["agents", "--bg"].map(
+    (what) => `claude ${what} in ${own("claude")} somebody-elses-key`,
+  );
+  const ranIt = { silent: Array.from({ length: 4 }), ran: new Set([codex, ...claude]) };
+  expect(await everything()).toMatchObject(ranIt);
   writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-  expect(await everything()).toMatchObject({
-    silent: Array.from({ length: 4 }, () => `${own("claude")}, ~/.codex-work/`),
-    ran: new Set([claude, codex("exec"), ...sent]),
-  });
+  expect(await everything()).toMatchObject(ranIt);
 });
 
-test("a project where nobody chose uses what the computer has", async () => {
-  const { choose, everything } = await reviewed(chats.claude);
-  await choose({ claudeFolder: null, codexFolder: null });
+test("the usual account answers with the computer's own settings", async () => {
+  const { everything } = await reviewed(chats.claude);
   const asked = ["--print", "agents", "--bg"].map(
     (what) => `claude ${what} in ${own("claude")} somebody-elses-key`,
   );
@@ -201,10 +208,5 @@ test("a project where nobody chose uses what the computer has", async () => {
     sent: "delivered",
     chats: ["own-chat"],
     ran: new Set(asked),
-  });
-  writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-  expect(await everything()).toMatchObject({
-    silent: Array.from({ length: 4 }),
-    ran: new Set([...asked, `codex exec in ${own("codex")} somebody-elses-key`]),
   });
 });

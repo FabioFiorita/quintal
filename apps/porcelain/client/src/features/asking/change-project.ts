@@ -6,5 +6,5 @@ import { refresh } from "../../refresh.ts";
 export const useChangeProject = change((client, projectId: string) => ({
   scope: { id: [prefix, "project", projectId].join("-") },
   mutationFn: (changes: ChangeProject) => client.changeProject(projectId, changes),
-  onSettled: refresh(keys.projects),
+  onSettled: refresh(keys.projects, keys.everyTopic),
 }));

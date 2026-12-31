@@ -1204,12 +1204,35 @@
                             "default": null,
                             "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                           },
+                          "checker": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "agent": {
+                                "type": "string",
+                                "enum": ["claude", "codex"]
+                              },
+                              "model": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "As the agent's own command takes it, such as opus. Null for its usual one."
+                              },
+                              "effort": {
+                                "type": ["string", "null"],
+                                "enum": ["low", "medium", "high", "xhigh", "max", null],
+                                "description": "Null for the agent's usual one."
+                              }
+                            },
+                            "default": null,
+                            "required": ["agent", "model", "effort"],
+                            "description": "The agent that Porcelain's own checks and looks use in this project. Null until the person chooses, and none runs before that."
+                          },
                           "claudeFolder": {
                             "type": ["string", "null"],
                             "minLength": 1,
                             "maxLength": 1024,
                             "default": null,
-                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
+                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. Null for the computer's usual one."
                           },
                           "codexFolder": {
                             "type": ["string", "null"],
@@ -1763,12 +1786,35 @@
                     "default": null,
                     "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                   },
+                  "checker": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "agent": {
+                        "type": "string",
+                        "enum": ["claude", "codex"]
+                      },
+                      "model": {
+                        "type": ["string", "null"],
+                        "minLength": 1,
+                        "maxLength": 100,
+                        "description": "As the agent's own command takes it, such as opus. Null for its usual one."
+                      },
+                      "effort": {
+                        "type": ["string", "null"],
+                        "enum": ["low", "medium", "high", "xhigh", "max", null],
+                        "description": "Null for the agent's usual one."
+                      }
+                    },
+                    "default": null,
+                    "required": ["agent", "model", "effort"],
+                    "description": "The agent that Porcelain's own checks and looks use in this project. Null until the person chooses, and none runs before that."
+                  },
                   "claudeFolder": {
                     "type": ["string", "null"],
                     "minLength": 1,
                     "maxLength": 1024,
                     "default": null,
-                    "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
+                    "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. Null for the computer's usual one."
                   },
                   "codexFolder": {
                     "type": ["string", "null"],
@@ -3031,12 +3077,35 @@
                             "default": null,
                             "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                           },
+                          "checker": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "agent": {
+                                "type": "string",
+                                "enum": ["claude", "codex"]
+                              },
+                              "model": {
+                                "type": ["string", "null"],
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "As the agent's own command takes it, such as opus. Null for its usual one."
+                              },
+                              "effort": {
+                                "type": ["string", "null"],
+                                "enum": ["low", "medium", "high", "xhigh", "max", null],
+                                "description": "Null for the agent's usual one."
+                              }
+                            },
+                            "default": null,
+                            "required": ["agent", "model", "effort"],
+                            "description": "The agent that Porcelain's own checks and looks use in this project. Null until the person chooses, and none runs before that."
+                          },
                           "claudeFolder": {
                             "type": ["string", "null"],
                             "minLength": 1,
                             "maxLength": 1024,
                             "default": null,
-                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
+                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. Null for the computer's usual one."
                           },
                           "codexFolder": {
                             "type": ["string", "null"],
@@ -3656,12 +3725,35 @@
                           "default": null,
                           "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                         },
+                        "checker": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "agent": {
+                              "type": "string",
+                              "enum": ["claude", "codex"]
+                            },
+                            "model": {
+                              "type": ["string", "null"],
+                              "minLength": 1,
+                              "maxLength": 100,
+                              "description": "As the agent's own command takes it, such as opus. Null for its usual one."
+                            },
+                            "effort": {
+                              "type": ["string", "null"],
+                              "enum": ["low", "medium", "high", "xhigh", "max", null],
+                              "description": "Null for the agent's usual one."
+                            }
+                          },
+                          "default": null,
+                          "required": ["agent", "model", "effort"],
+                          "description": "The agent that Porcelain's own checks and looks use in this project. Null until the person chooses, and none runs before that."
+                        },
                         "claudeFolder": {
                           "type": ["string", "null"],
                           "minLength": 1,
                           "maxLength": 1024,
                           "default": null,
-                          "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
+                          "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. Null for the computer's usual one."
                         },
                         "codexFolder": {
                           "type": ["string", "null"],
