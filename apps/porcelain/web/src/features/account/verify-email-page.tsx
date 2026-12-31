@@ -3,7 +3,6 @@ import { VerifyEmailScreen } from "@quintal/auth/web";
 import { useWhenReady } from "@quintal/ui/web";
 import { useRouter } from "@tanstack/react-router";
 import { Frame } from "@/features/frame.tsx";
-import { useAccountProduct } from "./product.ts";
 
 export function VerifyEmailPage() {
   const router = useRouter();
@@ -13,7 +12,7 @@ export function VerifyEmailPage() {
   useWhenReady(waits ? undefined : "confirmed", goOn);
   return (
     <VerifyEmailScreen
-      pages={{ product: useAccountProduct(), Page: Frame }}
+      pages={{ Page: Frame }}
       session={session}
       resendVerification={porcelain.useResendVerification()}
       signOut={porcelain.useSignOut()}

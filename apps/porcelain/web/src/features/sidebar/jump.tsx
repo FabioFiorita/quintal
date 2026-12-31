@@ -2,9 +2,10 @@ import { inbox, topicTitle, useProjects, useTopics } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { createContext, use, useState, type ReactNode } from "react";
+import { useOpenAccount } from "@/features/account/account-window.tsx";
 import { useLanguage } from "@/language.tsx";
 import { useShortcut, useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
-import { FileCodeIcon, SettingsIcon } from "@/ui/icons.ts";
+import { FileCodeIcon, UserIcon } from "@/ui/icons.ts";
 import { CommandEmpty, CommandGroup, CommandItem, CommandList, Palette } from "@/ui/palette.tsx";
 import { TopicMark } from "./review-row.tsx";
 
@@ -28,6 +29,7 @@ export function Jump({ children }: { children: ReactNode }) {
 function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const openAccount = useOpenAccount();
   const topics = useTopics().data ?? [];
   const projects = useProjects().data ?? [];
   const names = new Map(projects.map(({ id, name }) => [id, name]));
@@ -85,15 +87,15 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
             </CommandItem>
           ))}
           <CommandItem
-            value="settings"
-            label={t("settings.title")}
+            value="account"
+            label={t("account.title")}
             onSelect={() => {
               onClose();
-              void navigate({ to: "/settings" });
+              openAccount("profile");
             }}
           >
-            <SettingsIcon aria-hidden="true" />
-            {t("settings.title")}
+            <UserIcon aria-hidden="true" />
+            {t("account.title")}
           </CommandItem>
         </CommandGroup>
       </CommandList>

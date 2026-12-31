@@ -3,11 +3,11 @@ import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
 import { useState } from "react";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
 import { useOnPageRestored } from "../ui/hooks/use-on-page-restored.ts";
 import { FormProblem } from "@quintal/ui/web";
-import type { WebAccountScreenProduct } from "./wording.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 
 export type BrowserSignInOutcome = "signed_in" | "failed" | "cancelled";
 
@@ -40,10 +40,9 @@ export interface ProviderSignIn {
 
 export function useProviderSignIn(
   social: SocialSignIn | undefined,
-  product: WebAccountScreenProduct,
   onStart?: (provider: SocialProvider) => void,
 ): ProviderSignIn {
-  const t = wordsFor(product);
+  const { t, problemText } = useWebAccountLanguage();
   const [problem, setProblem] = useState<string>();
   const [working, setWorking] = useState<SocialProvider>();
   const [inBrowser, setInBrowser] = useState(false);
@@ -87,7 +86,7 @@ export function useProviderSignIn(
       { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {
         onSuccess: (url) => social.open(url),
-        onError: (error) => fail(product.problem(error)),
+        onError: (error) => fail(problemText(error)),
       },
     );
   }
@@ -97,16 +96,14 @@ export function useProviderSignIn(
 
 export function SocialButtons({
   social,
-  product,
   signIn,
   busy,
 }: {
   social: SocialSignIn;
-  product: WebAccountScreenProduct;
   signIn: ProviderSignIn;
   busy: boolean;
 }) {
-  const t = wordsFor(product);
+  const { t } = useWebAccountLanguage();
 
   if (social.providers.length === 0) return null;
   return (

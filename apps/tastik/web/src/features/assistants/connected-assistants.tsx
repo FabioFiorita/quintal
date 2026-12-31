@@ -4,8 +4,7 @@ import type { ConnectedAssistant } from "@tastik/contracts";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
-import { Button } from "@quintal/ui/web";
+import { Button, Confirm } from "@quintal/ui/web";
 import { RetryNote } from "../../retry-note.tsx";
 import { FailureNote } from "../failure-note.tsx";
 

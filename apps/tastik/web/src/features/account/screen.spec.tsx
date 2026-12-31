@@ -52,97 +52,6 @@ describe("the account page", () => {
   const deleteAccount = () => page.getByRole("button", { name: "Delete account" });
   const tab = (name: string) => page.getByRole("tab", { name });
 
-  test("lists the signed-in devices and signs out one after confirming", async () => {
-    const client = await open("/account", {
-      otherDevices: [
-        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
-        { userAgent: "Tastik (iPad; iOS 18.2)", lastActiveAt: "2026-11-02T09:00:00.000Z" },
-      ],
-    });
-    await tab("Security").click();
-    await expect.element(page.getByText("Chrome on macOS")).toBeVisible();
-    await expect.element(page.getByText("This device")).toBeVisible();
-    await expect.element(page.getByText("Active Nov 20")).toBeVisible();
-    await page.getByRole("button", { name: "Sign out of iPhone 16" }).click();
-    const dialog = page.getByRole("alertdialog", { name: "Sign out of iPhone 16?" });
-    await expect.element(dialog.getByText("Your lists stay in your account.")).toBeVisible();
-    await dialog.getByRole("button", { name: "Sign out" }).click();
-    await expect.element(page.getByText("iPhone 16")).not.toBeInTheDocument();
-    await expect.element(page.getByText("iPad", { exact: true })).toBeVisible();
-    expect((await client.signedInDevices()).map(({ userAgent }) => userAgent)).toHaveLength(2);
-    expect(await client.session()).not.toBeNull();
-  });
-
-  test("says so when a device couldn't be signed out, and keeps listing it", async () => {
-    const client = await open("/account", {
-      otherDevices: [
-        { userAgent: "Tastik (iPhone 16; iOS 18.2)", lastActiveAt: "2026-11-20T09:00:00.000Z" },
-      ],
-    });
-    client.failNext("signOutDevice", new Error("The network dropped."));
-    await tab("Security").click();
-    await page.getByRole("button", { name: "Sign out of iPhone 16" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Sign out" }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("The device is still signed in. Try again.");
-    await expect.element(page.getByText("iPhone 16")).toBeVisible();
-    expect(await client.signedInDevices()).toHaveLength(2);
-  });
-
-  test("adds the name people see when you share, and refuses a blank one", async () => {
-    const client = await open("/account");
-    await expect
-      .element(page.getByText("No name yet. People you share lists with see your email instead."))
-      .toBeVisible();
-    await page.getByRole("button", { name: "Add your name" }).click();
-    const name = page.getByRole("textbox", { name: "Name" });
-    await expect.element(name).toHaveFocus();
-    await expect
-      .element(page.getByText("People you share lists with see this name."))
-      .toBeVisible();
-    await name.fill("   ");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("Use a name with 1 to 60 characters.");
-    await name.fill("  Ana   Souza ");
-    await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect
-      .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
-      .toBeVisible();
-    expect(document.documentElement.scrollWidth).toBe(320);
-    expect((await client.session())?.account.name).toBe("Ana Souza");
-    await page.getByRole("button", { name: "Change name" }).click();
-    await expect.element(name).toHaveValue("Ana Souza");
-    await page.getByRole("button", { name: "Cancel" }).click();
-    await expect
-      .element(page.getByRole("main").getByText("Ana Souza", { exact: true }))
-      .toBeVisible();
-  });
-
-  test("ACC-12: the second confirmation keeps the account when asked to", async () => {
-    const client = await open("/account");
-    await deleteAccount().click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
-    const final = page.getByRole("alertdialog", { name: "Delete everything for good?" });
-    await final.getByRole("button", { name: "Keep my account" }).click();
-    await expect.element(page.getByRole("alertdialog")).not.toBeInTheDocument();
-    await expect.element(heading()).toHaveTextContent("Account");
-    expect(await client.session()).not.toBeNull();
-  });
-
-  test("says when deleting didn't work, and stays signed in", async () => {
-    const client = await open("/account");
-    client.failNext("deleteAccount", new Error("The network dropped."));
-    await deleteAccount().click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete account" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: "Delete for good" }).click();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("That didn't work. Try again.");
-    await expect.element(heading()).toHaveTextContent("Account");
-    expect(await client.session()).not.toBeNull();
-  });
-
   test("an App Store subscriber manages it in the App Store, and hears it keeps renewing before deleting", async () => {
     await open("/account", { subscribedUntil: "2027-01-04T15:00:00.000Z" });
     await tab("Subscription").click();
@@ -203,19 +112,5 @@ describe("the account page", () => {
     const panel = page.getByRole("tabpanel");
     await expect.element(panel.getByText("Your subscription has no end date.")).toBeVisible();
     expect(panel.getByRole("link").elements()).toHaveLength(0);
-  });
-
-  test("keeps Sign out out of Profile and signs out from any section of the page", async () => {
-    const client = await open("/account");
-    const signOut = page.getByRole("main").getByRole("button", { name: "Sign out", exact: true });
-    await expect.element(tab("Profile")).toHaveAttribute("aria-selected", "true");
-    await expect.element(signOut).toBeVisible();
-    await expect
-      .element(page.getByRole("tabpanel").getByRole("button", { name: "Sign out", exact: true }))
-      .not.toBeInTheDocument();
-    await tab("Security").click();
-    await signOut.click();
-    await expect.element(heading()).toHaveTextContent("Every list in one place");
-    expect(await client.session()).toBeNull();
   });
 });

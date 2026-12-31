@@ -357,7 +357,7 @@ export const importBoundaries: readonly Boundary[] = [
     mode: "deny",
     modules: /^(?:\.\.\/)+mobile(?:\/|$)|^(?:react-native|expo)(?:-[^/]+)?(?:\/|$)|^@expo\//,
     message:
-      "A shared package's src/web runs in browsers, so it imports neither React Native, Expo nor the package's src/mobile. Put what both platforms need, like the wording and mutation types in src/client/screen-product.ts, in src/client or src/contracts and import it from both.",
+      "A shared package's src/web runs in browsers, so it imports neither React Native, Expo nor the package's src/mobile. Put what both platforms need, like the wording and mutation types in src/client/account-mutation.ts, in src/client or src/contracts and import it from both.",
   },
   {
     files: `packages/*/src/{contracts,client,mobile}/**/${source}`,

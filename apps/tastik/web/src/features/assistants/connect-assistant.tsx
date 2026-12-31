@@ -1,8 +1,7 @@
-import { CopyField } from "@quintal/ui/web";
+import { CopyField, SettingsSection } from "@quintal/ui/web";
 import { useTastikClient } from "@tastik/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
-import { SettingsSection } from "../../ui/settings.tsx";
 
 export function ConnectAssistant() {
   const { t, locale } = useLanguage();

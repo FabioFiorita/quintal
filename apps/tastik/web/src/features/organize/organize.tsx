@@ -1,3 +1,4 @@
+import { Confirm } from "@quintal/ui/web";
 import {
   createToaster,
   Toast,
@@ -14,7 +15,6 @@ import type { ListDetail } from "@tastik/contracts";
 import { counts, numbers } from "@tastik/i18n";
 import { createContext, use, useState, type ReactNode } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import { useAiConsent, useAiFeatures } from "../ai/consent.tsx";
 import { saveFailure } from "../saving.ts";
 import { OrganizeDialog } from "./dialog.tsx";

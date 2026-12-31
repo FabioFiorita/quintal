@@ -2,9 +2,8 @@ import type { AppVersionGate } from "@quintal/api/client";
 import { LoadingWhile } from "@quintal/ui/mobile";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import type { accountHooks } from "../client/account-hooks.ts";
-import type { AccountClient } from "../client/account.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountHooks } from "../client/account-hooks.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import type { DeleteChoices } from "./account-exit.tsx";
 import { ChangePasswordScreen } from "./change-password.tsx";
@@ -31,10 +30,7 @@ import { UpdateRequiredScreen } from "./update-required.tsx";
 import { VerifyEmailScreen } from "./verify-email.tsx";
 
 export interface AccountScreensOptions extends Pick<HelpLinks, "appStoreUrl" | "supportEmail"> {
-  account: Omit<
-    ReturnType<typeof accountHooks<AccountClient, string>>,
-    "sessionKey" | "sessionQueryOptions"
-  >;
+  account: AccountHooks;
   useAccountApp: () => AccountApp;
   useAccountReady: () => boolean;
   useDeleteChoices: () => DeleteChoices;

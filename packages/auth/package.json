@@ -36,6 +36,7 @@
     "@tanstack/react-query": "catalog:",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
+    "qrcode": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -43,6 +44,7 @@
     "@react-native-google-signin/google-signin": "catalog:",
     "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
+    "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@ui-sdk/core": "catalog:",
@@ -57,6 +59,7 @@
     "expo-linking": "catalog:",
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
+    "lucide-react": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -72,6 +75,7 @@
     "expo-linking": "catalog:",
     "expo-router": "catalog:",
     "expo-secure-store": "catalog:",
+    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:"
@@ -93,6 +97,9 @@
       "optional": true
     },
     "expo-secure-store": {
+      "optional": true
+    },
+    "lucide-react": {
       "optional": true
     },
     "react-dom": {

@@ -3,10 +3,12 @@ import { useId, type ReactNode } from "react";
 
 export function SettingsSection({
   title,
+  note,
   danger,
   children,
 }: {
   title: string;
+  note?: string;
   danger?: boolean;
   children: ReactNode;
 }) {
@@ -22,6 +24,9 @@ export function SettingsSection({
       >
         {title}
       </h2>
+      {note === undefined ? null : (
+        <p className="-mt-1 px-1 text-sm text-pretty text-muted-foreground">{note}</p>
+      )}
       <SettingsGroup danger={danger}>{children}</SettingsGroup>
     </section>
   );

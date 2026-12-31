@@ -83,7 +83,7 @@ test("runs this computer's daemon only while the app is open, and links it", asy
   const profile = temporaryFolder();
   const { desktop, page } = await openApp(profile, { SHELL: shellWithCloudflared() });
   await signIn(page);
-  await page.goto(`${world.url}/settings`);
+  await page.goto(`${world.url}/account?section=computers`);
   const here = page.getByRole("region", { name: "This computer" });
   await here.getByRole("status").getByText("Not running").waitFor();
   expect(existsSync(join(profile, "daemon"))).toBe(false);
@@ -100,7 +100,7 @@ test("runs this computer's daemon only while the app is open, and links it", asy
   await here.getByRole("button", { name: "Link this computer" }).click();
   await page.waitForURL("**/link/*");
   await page.getByRole("button", { name: "Link this computer" }).click();
-  await page.goto(`${world.url}/settings`);
+  await page.goto(`${world.url}/account?section=computers`);
   await here.getByText(world.person.email).waitFor();
   await desktop.close();
   expect(await answers()).toBe("stopped");

@@ -1,16 +1,15 @@
-import { useFreeListChoice, v4ListChoices } from "@tastik/client";
-import type { Lists, V4ActiveLists } from "@tastik/contracts";
-import { useLanguage } from "../../language.tsx";
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../../ui/dialog.tsx";
+} from "@quintal/ui/shadcn/dialog";
+import { useFreeListChoice, v4ListChoices } from "@tastik/client";
+import type { Lists, V4ActiveLists } from "@tastik/contracts";
+import { useLanguage } from "../../language.tsx";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
-import { Button, FormProblem } from "@quintal/ui/web";
+import { Button, DialogContent, FormProblem } from "@quintal/ui/web";
 
 export function FreeLists({ lists, active }: { lists: Lists; active: V4ActiveLists }) {
   const { t } = useLanguage();

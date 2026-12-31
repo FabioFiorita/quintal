@@ -3,7 +3,8 @@ import type { Topic } from "@porcelain/contracts";
 import { Failure } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/ui/dialog.tsx";
+import { Dialog, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
+import { DialogContent } from "@quintal/ui/web";
 import { PullIcon } from "@/ui/icons.ts";
 import { Notice } from "@/ui/notice.tsx";
 

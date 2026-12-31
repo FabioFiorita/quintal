@@ -1,11 +1,11 @@
+import { Dialog, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import { searchable, searchResultKey, searchResultWords, useSearch } from "@tastik/client";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../ui/dialog.tsx";
 import { Input } from "@quintal/ui/shadcn/input";
-import { FormProblem } from "@quintal/ui/web";
+import { DialogContent, FormProblem } from "@quintal/ui/web";
 
 export function SearchDialog({
   open,

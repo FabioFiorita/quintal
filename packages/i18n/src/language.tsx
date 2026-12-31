@@ -2,6 +2,8 @@ import { createContext, use, type ReactNode } from "react";
 import type { Locale } from "./locales.ts";
 import type { TranslateWords, WordsOfApp } from "./translator.ts";
 
+export type { WordsOfApp };
+
 interface Language<Translate> {
   readonly locale: Locale;
   readonly t: Translate;

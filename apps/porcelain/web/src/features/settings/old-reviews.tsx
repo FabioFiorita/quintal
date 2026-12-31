@@ -8,17 +8,18 @@ import {
   type DaysChoice,
 } from "@porcelain/client";
 import type { ReviewSettings } from "@porcelain/contracts";
+import { SettingsBlock, SettingsSection } from "@quintal/ui/web";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Notice } from "@/ui/notice.tsx";
 import { Segments } from "@/ui/segments.tsx";
-import { Section } from "./section.tsx";
 
 export function OldReviews() {
+  const { t } = useLanguage();
   return (
-    <Section title="settings.old" body="settings.old.body">
+    <SettingsSection title={t("settings.old")} note={t("settings.old.body")}>
       <Loaded query={useReviewSettings()}>{(settings) => <Choices settings={settings} />}</Loaded>
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -43,9 +44,11 @@ function Choices({ settings }: { settings: ReviewSettings }) {
         onChange={(days) => save.mutate({ ...settings, deleteAfterDays: days })}
       />
       {save.error ? (
-        <Notice>
-          <Failure error={save.error} />
-        </Notice>
+        <SettingsBlock>
+          <Notice className="w-full">
+            <Failure error={save.error} />
+          </Notice>
+        </SettingsBlock>
       ) : null}
     </>
   );
@@ -66,16 +69,18 @@ function After({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="mt-3 flex flex-col gap-2 first:mt-0">
-      <h3 className="font-sans text-sm font-semibold">{title}</h3>
-      <p className="text-pretty text-muted-foreground">{body}</p>
+    <SettingsBlock>
+      <div className="grid gap-0.5">
+        <h3 className="font-medium">{title}</h3>
+        <p className="text-sm text-pretty text-muted-foreground">{body}</p>
+      </div>
       <Segments
         label={title}
         value={String(days)}
         onChange={(next) => onChange(daysOf(next))}
         options={choices.map((choice) => ({ value: String(choice), label: t(daysWords(choice)) }))}
-        className="max-w-full self-start"
+        className="max-w-full"
       />
-    </div>
+    </SettingsBlock>
   );
 }

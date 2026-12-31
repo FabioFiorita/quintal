@@ -1,27 +1,34 @@
-import { useChangeName, useSession } from "@tastik/client";
-import { changeNameSchema } from "@quintal/auth/contracts";
+import { Button, hasError, SettingsBlock, SettingsRow, TextField } from "@quintal/ui/web";
 import { useForm, useSelector } from "@tanstack/react-form";
+import { UserIcon } from "lucide-react";
 import { useState } from "react";
-import { useLanguage } from "../../language.tsx";
-import { UserIcon } from "../../ui/icons.ts";
-import { SettingsBlock, SettingsRow } from "../../ui/settings.tsx";
-import { Button, hasError, TextField } from "@quintal/ui/web";
-import { accountProblem } from "../sign-in/failure.ts";
+import { changeNameSchema } from "../contracts/schemas.ts";
+import type { AccountResult } from "./account-app.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 
-export function DisplayNameForm({
-  submit,
-  onSaved,
-  onCancel,
-}: {
+interface Naming {
+  name: string;
+  detail: string | undefined;
+  changeName: AccountResult<"useChangeName">;
+}
+
+export interface DisplayNameFormProps {
   submit: string;
   onSaved: () => void;
   onCancel?: () => void;
-}) {
-  const { t } = useLanguage();
-  const session = useSession();
-  const changeName = useChangeName();
+}
+
+export function DisplayNameForm({
+  name: current,
+  detail,
+  changeName,
+  submit,
+  onSaved,
+  onCancel,
+}: Naming & DisplayNameFormProps) {
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
-    defaultValues: { name: session.data?.account.name ?? "" },
+    defaultValues: { name: current },
     validators: { onSubmit: changeNameSchema },
     onSubmit: ({ value }) => changeName.mutate(value, { onSuccess: onSaved }),
   });
@@ -29,7 +36,7 @@ export function DisplayNameForm({
   const problem = refused
     ? t("signIn.error.invalid_name")
     : changeName.isError
-      ? accountProblem(t, changeName.error)
+      ? problemText(changeName.error)
       : undefined;
 
   return (
@@ -53,7 +60,7 @@ export function DisplayNameForm({
               name.handleChange(value);
               changeName.reset();
             }}
-            description={t("displayName.detail")}
+            description={detail}
             error={problem}
             focusOnMount
           />
@@ -73,15 +80,17 @@ export function DisplayNameForm({
   );
 }
 
-export function DisplayName() {
-  const { t } = useLanguage();
-  const name = useSession().data?.account.name ?? "";
+export function DisplayName({ name, detail, changeName }: Naming) {
+  const { t } = useWebAccountLanguage();
   const [editing, setEditing] = useState(false);
   if (editing) {
     return (
       <SettingsBlock>
         <DisplayNameForm
-          submit={t("list.save")}
+          name={name}
+          detail={detail}
+          changeName={changeName}
+          submit={t("displayName.save")}
           onSaved={() => setEditing(false)}
           onCancel={() => setEditing(false)}
         />
@@ -98,9 +107,12 @@ export function DisplayName() {
           variant="outline"
           type="button"
           aria-label={name ? t("displayName.change") : t("displayName.add")}
-          onClick={() => setEditing(true)}
+          onClick={() => {
+            changeName.reset();
+            setEditing(true);
+          }}
         >
-          {name ? t("account.change") : t("try.add")}
+          {name ? t("account.change") : t("account.add")}
         </Button>
       }
     />

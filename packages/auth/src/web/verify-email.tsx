@@ -1,13 +1,14 @@
 import { BackButton, Button, StepHeading, StepRow } from "@quintal/ui/web";
 import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import type { ReactNode } from "react";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import { useVerifyEmail, type SessionCheck } from "../client/verify-email.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 import type { AccountPages } from "./pages.ts";
 import { FormProblem } from "@quintal/ui/web";
 
 export interface VerifyEmailScreenProps {
-  pages: Pick<AccountPages, "product" | "Page">;
+  pages: Pick<AccountPages, "Page">;
   session: SessionCheck;
   resendVerification: AccountMutation<void>;
   signOut: AccountMutation<void>;
@@ -16,16 +17,16 @@ export interface VerifyEmailScreenProps {
 }
 
 export function VerifyEmailScreen({
-  pages: { product, Page },
+  pages: { Page },
   session,
   resendVerification,
   signOut,
   onSignedOut,
   progress,
 }: VerifyEmailScreenProps) {
-  const t = wordsFor(product);
+  const { t, problemText } = useWebAccountLanguage();
   const { email, notice, checking, resending, check, resend } = useVerifyEmail(
-    product.problem,
+    problemText,
     session,
     resendVerification,
   );

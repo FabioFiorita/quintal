@@ -17,6 +17,9 @@ export default {
   "account.computers.empty": "Nenhum computador ainda",
   "account.computers.how":
     "Rode isto no computador com o seu código e abra o endereço que aparecer.",
+  "account.computers.short": "Computadores",
+  "account.deleteDetail": "Apaga sua conta e todas as revisões dela para sempre.",
+  "account.everything": "Sua conta e suas revisões",
   "account.failure.closed": "Esta conta ainda não pode vincular computadores.",
   "account.failure.gone": "Ele não está mais na sua conta.",
   "account.failure.tooMany": "Você já tem dois computadores. Remova um primeiro.",

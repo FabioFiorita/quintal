@@ -10,7 +10,7 @@ import { Button } from "@quintal/ui/web";
 import { useSession, useSignOut } from "@tastik/client";
 import { siteOrigin, sitePath } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
-import { DeleteAccount } from "../account/delete-account.tsx";
+import { DeleteAccount } from "../account/account.tsx";
 
 export interface UpdateRequiredServices {
   gate: AppVersionGate;
@@ -53,9 +53,9 @@ function WayOut() {
         loading={signOut.isPending}
         onClick={() => signOut.mutate()}
       >
-        {t("app.signOut")}
+        {t("account.signOut")}
       </Button>
-      <DeleteAccount triggerVariant="ghost" afterLeaving={() => undefined} />
+      <DeleteAccount triggerVariant="ghost" />
     </div>
   );
 }

@@ -7,7 +7,7 @@ const site = "https://porcelain.example";
 const { isSite, mayOpen } = windowRules(site);
 
 test.for([
-  [`${site}/settings`, true, false],
+  [`${site}/account`, true, false],
   [`${site}/api/shown/abc/page.html`, false, true],
   [`${site}/api/projects`, false, false],
   ["https://porcelain.example.com/", false, false],
@@ -33,7 +33,7 @@ test("answers the app's own page, never a frame inside it or another site", () =
   const channels = { handle: (_channel: string, handler: Ask) => void asks.push(handler) };
   answersFor(channels, isSite)("greet", z.string(), greet);
   const ask: Ask = (...asked) => asks[0]?.(...asked);
-  const mainFrame = { url: `${site}/settings` };
+  const mainFrame = { url: `${site}/account` };
   const from = (senderFrame: { url: string } | null, main = mainFrame) => ({
     sender: { mainFrame: main },
     senderFrame,

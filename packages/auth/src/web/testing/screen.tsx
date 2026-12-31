@@ -1,7 +1,5 @@
-import { QueryClient, QueryClientProvider, useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach } from "vitest";
 import type { AccountClient } from "../../client/account.ts";
 import {
   requestPasswordResetMutationOptions,
@@ -16,7 +14,7 @@ import {
 } from "../../client/index.ts";
 import type { SocialProvider } from "../../contracts/schemas.ts";
 import type { SandboxPerson } from "../../sandbox/client.ts";
-import { exampleProduct, type ExampleLocale } from "../../testing/example-product.ts";
+import type { ExampleLocale } from "../../testing/example-product.ts";
 import {
   exampleSandbox,
   type ExampleSandbox,
@@ -29,6 +27,7 @@ import { SignInScreen } from "../sign-in.tsx";
 import { SignUpForm } from "../sign-up.tsx";
 import type { BrowserSignIn } from "../social.tsx";
 import { VerifyEmailScreen } from "../verify-email.tsx";
+import { useTestRoot } from "./root.tsx";
 
 export type ExamplePlace =
   | AccountPageName
@@ -45,7 +44,6 @@ const paths: Record<AccountPageName, string> = {
 };
 
 interface ExampleOptions {
-  locale: ExampleLocale;
   token?: string;
   ended?: boolean;
   social?: readonly SocialProvider[];
@@ -77,7 +75,6 @@ function ExampleAccountPages({
       setPlace(next);
     };
     return {
-      product: exampleProduct(options.locale),
       Page: ({ title, children }) => (
         <main>
           <h1>{title}</h1>
@@ -145,7 +142,6 @@ function ExampleAccountPages({
   if (place === "accountStep") {
     return (
       <SignUpForm
-        product={pages.product}
         signUp={signUp}
         onSignedIn={signedIn}
         social={social}
@@ -180,24 +176,13 @@ function ExampleAccountPages({
 }
 
 interface ShowOptions extends SandboxPerson, Partial<Omit<ExampleOptions, "token" | "userAgent">> {
+  locale?: ExampleLocale;
   before?: PrepareExample;
   token?: (account: ExampleSandbox) => Promise<string>;
 }
 
 export function useAccountPagesTest() {
-  let root: Root;
-  let container: HTMLDivElement;
-
-  beforeEach(() => {
-    container = document.createElement("div");
-    document.body.append(container);
-    root = createRoot(container);
-  });
-
-  afterEach(() => {
-    root.unmount();
-    container.remove();
-  });
+  const render = useTestRoot();
 
   async function show(
     start: ExamplePlace,
@@ -218,23 +203,14 @@ export function useAccountPagesTest() {
     if (start !== "verifyEmail") await client.signOut();
     const emailedToken = await token?.(account);
     const recorded: Recorded = { places: [], opened: [], started: [] };
-    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <ExampleAccountPages
-          client={client}
-          start={start}
-          options={{
-            locale,
-            token: emailedToken,
-            ended,
-            social,
-            inBrowser,
-            userAgent,
-          }}
-          recorded={recorded}
-        />
-      </QueryClientProvider>,
+    render(
+      <ExampleAccountPages
+        client={client}
+        start={start}
+        options={{ token: emailedToken, ended, social, inBrowser, userAgent }}
+        recorded={recorded}
+      />,
+      locale,
     );
     return { account, client, ...recorded };
   }

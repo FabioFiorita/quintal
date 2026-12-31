@@ -1,7 +1,13 @@
 import { Command, CommandInput } from "@quintal/ui/shadcn/command";
 import { DialogContent } from "@ui-sdk/react/dialog";
 import type { ReactNode } from "react";
-import { Dialog, DialogDescription, DialogHeader, DialogOverlay, DialogTitle } from "./dialog.tsx";
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogOverlay,
+  DialogTitle,
+} from "@quintal/ui/shadcn/dialog";
 
 export { CommandEmpty, CommandGroup, CommandItem, CommandList } from "@quintal/ui/shadcn/command";
 

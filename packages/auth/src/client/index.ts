@@ -8,7 +8,6 @@ export type {
 export {
   accountFetch,
   accountAuthorizer,
-  addSignInMethodProblem,
   httpAccount,
   type AccountFetchOptions,
   type HttpAccountOptions,
@@ -26,9 +25,7 @@ export { sessionQueryOptions } from "./session.ts";
 export { memorySessionStore, type SessionStore } from "./session-store.ts";
 export { signInMutationOptions } from "./sign-in.ts";
 export { socialSignInLinkMutationOptions } from "./social-sign-in.ts";
-export { deviceWords } from "./describe-device.ts";
 export { signOutMutationOptions } from "./sign-out.ts";
 export { signUpMutationOptions } from "./sign-up.ts";
-export { authenticatorKey, verifyTwoFactorMutationOptions } from "./two-factor.ts";
-export { addPasswordWords, socialMethodWords } from "./sign-in-methods.ts";
+export { verifyTwoFactorMutationOptions } from "./two-factor.ts";
 export { keptForAccount, type KeepValue } from "./kept-for-account.ts";

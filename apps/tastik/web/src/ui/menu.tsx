@@ -1,6 +1,5 @@
 import { cn } from "cn";
-import type { ComponentProps, ReactNode } from "react";
-import { LoaderCircleIcon } from "./icons.ts";
+import type { ComponentProps } from "react";
 import {
   ContextMenuContent as ShadcnContextContent,
   ContextMenuItem as ShadcnContextItem,
@@ -8,8 +7,6 @@ import {
 } from "@quintal/ui/shadcn/context-menu";
 import {
   DropdownMenuCheckboxItem as ShadcnCheckboxItem,
-  DropdownMenuContent as ShadcnContent,
-  DropdownMenuItem as ShadcnItem,
   DropdownMenuRadioItem as ShadcnRadioItem,
 } from "@quintal/ui/shadcn/dropdown-menu";
 
@@ -22,51 +19,9 @@ export {
   DropdownMenuTrigger,
 } from "@quintal/ui/shadcn/dropdown-menu";
 
+export { DropdownMenuContent, DropdownMenuItem } from "@quintal/ui/web";
+
 export { ContextMenu, ContextMenuSeparator } from "@quintal/ui/shadcn/context-menu";
-
-export function DropdownMenuContent({ className, ...props }: ComponentProps<typeof ShadcnContent>) {
-  return (
-    <ShadcnContent
-      className={cn("rounded-md shadow-lg overscroll-contain", className)}
-      {...props}
-    />
-  );
-}
-
-export function DropdownMenuItem({
-  className,
-  loading,
-  disabled,
-  closeOnSelect,
-  children,
-  ...props
-}: Omit<ComponentProps<typeof ShadcnItem>, "children"> & {
-  children?: ReactNode;
-  loading?: boolean;
-}) {
-  const busy = loading === true;
-  return (
-    <ShadcnItem
-      {...props}
-      {...(busy ? { "aria-busy": true, "data-loading": "" } : {})}
-      disabled={disabled === true || busy}
-      closeOnSelect={loading === undefined ? closeOnSelect : false}
-      className={cn(
-        "rounded-sm data-loading:data-disabled:opacity-100 data-loading:[&>svg:not([data-slot=menu-item-spinner])]:hidden",
-        className,
-      )}
-    >
-      {busy ? (
-        <LoaderCircleIcon
-          aria-hidden="true"
-          data-slot="menu-item-spinner"
-          className="animate-spin"
-        />
-      ) : null}
-      {children}
-    </ShadcnItem>
-  );
-}
 
 export function DropdownMenuCheckboxItem({
   className,

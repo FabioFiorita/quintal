@@ -6,9 +6,9 @@ import {
   type LocalDaemonMode,
 } from "@porcelain/contracts";
 import type { TranslationKey } from "@porcelain/i18n";
+import { SettingsBlock, SettingsRow, SettingsSection } from "@quintal/ui/web";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Line, Panel, Section } from "@/features/settings/section.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChoiceCards } from "@/ui/choice-cards.tsx";
@@ -46,48 +46,52 @@ export function ThisComputer({ desktop }: { desktop: DesktopBridge }) {
   const state = stateOf(daemon, asked);
   const mode = asked ?? daemon.mode;
   return (
-    <Section title="local.title" body="local.body">
-      <ChoiceCards
-        label={t("local.mode")}
-        value={mode}
-        disabled={change.isPending || daemon.state === "starting"}
-        onChange={(next) => change.mutate(next)}
-        choices={localDaemonModes.map((value) => ({
-          value,
-          icon: icons[value],
-          title: t(`local.${value}`),
-          body: t(`local.${value}.body`),
-        }))}
-      />
-      {daemon.problem && !asked ? (
-        <Notice
-          action={
-            <Button compact onClick={() => change.mutate(mode)}>
-              {t("app.retry")}
-            </Button>
-          }
-        >
-          {t(`local.problem.${daemon.problem}`)}
-          {daemon.detail ? (
-            <code className="mt-1 block font-mono text-xs wrap-anywhere">{daemon.detail}</code>
-          ) : null}
-        </Notice>
-      ) : null}
-      <Panel>
-        <Line label={t("local.status")}>
-          <span role="status" className="flex items-center gap-2">
-            <StatusDot tone={tones[state]} />
-            {t(words[state])}
-          </span>
-        </Line>
-        {state === "running" && daemon.linkedTo ? (
-          <Line label={t("settings.account")}>
-            <span className="wrap-anywhere">{daemon.linkedTo}</span>
-          </Line>
+    <SettingsSection title={t("local.title")} note={t("local.body")}>
+      <SettingsBlock>
+        <ChoiceCards
+          label={t("local.mode")}
+          value={mode}
+          disabled={change.isPending || daemon.state === "starting"}
+          onChange={(next) => change.mutate(next)}
+          choices={localDaemonModes.map((value) => ({
+            value,
+            icon: icons[value],
+            title: t(`local.${value}`),
+            body: t(`local.${value}.body`),
+          }))}
+        />
+        {daemon.problem && !asked ? (
+          <Notice
+            className="w-full"
+            action={
+              <Button compact onClick={() => change.mutate(mode)}>
+                {t("app.retry")}
+              </Button>
+            }
+          >
+            {t(`local.problem.${daemon.problem}`)}
+            {daemon.detail ? (
+              <code className="mt-1 block font-mono text-xs wrap-anywhere">{daemon.detail}</code>
+            ) : null}
+          </Notice>
         ) : null}
-      </Panel>
+      </SettingsBlock>
+      <SettingsRow
+        title={t("local.status")}
+        description={
+          <>
+            <span role="status" className="flex items-center gap-2">
+              <StatusDot tone={tones[state]} />
+              {t(words[state])}
+            </span>
+            {state === "running" && daemon.linkedTo ? (
+              <span className="wrap-anywhere">{daemon.linkedTo}</span>
+            ) : null}
+          </>
+        }
+      />
       {state === "running" && !daemon.linkedTo ? <LinkThis desktop={desktop} /> : null}
-    </Section>
+    </SettingsSection>
   );
 }
 
@@ -100,17 +104,16 @@ function LinkThis({ desktop }: { desktop: DesktopBridge }) {
     if ("code" in started) void navigate({ to: "/link/$code", params: { code: started.code } });
   };
   return (
-    <>
-      {problem ? <Notice>{t(`local.link.${problem}`)}</Notice> : null}
+    <SettingsBlock>
+      {problem ? <Notice className="w-full">{t(`local.link.${problem}`)}</Notice> : null}
       <Button
         variant="default"
-        className="self-start"
         loading={link.isPending}
         onClick={() => link.mutate(undefined, { onSuccess: approve })}
       >
         {t("account.approve")}
       </Button>
-    </>
+    </SettingsBlock>
   );
 }
 

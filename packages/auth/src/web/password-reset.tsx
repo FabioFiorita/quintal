@@ -4,13 +4,14 @@ import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { phoneAppReach } from "../client/describe-device.ts";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import {
   requestPasswordResetSchema,
   resetPasswordSchema,
   type RequestPasswordReset,
   type ResetPassword,
 } from "../contracts/schemas.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 import type { AccountPages } from "./pages.ts";
 
 export interface ForgotPasswordScreenProps {
@@ -19,10 +20,10 @@ export interface ForgotPasswordScreenProps {
 }
 
 export function ForgotPasswordScreen({
-  pages: { product, Page, Link },
+  pages: { Page, Link },
   requestPasswordReset,
 }: ForgotPasswordScreenProps) {
-  const t = wordsFor(product);
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
     defaultValues: { email: "" },
     validators: { onSubmit: requestPasswordResetSchema },
@@ -49,7 +50,7 @@ export function ForgotPasswordScreen({
                 const problem = hasError(field.state.meta)
                   ? t("signIn.error.invalid_email")
                   : requestPasswordReset.isError
-                    ? product.problem(requestPasswordReset.error)
+                    ? problemText(requestPasswordReset.error)
                     : undefined;
                 return (
                   <TextField
@@ -107,13 +108,13 @@ function opensPhoneApp(userAgent: string) {
 }
 
 export function ResetPasswordScreen({
-  pages: { product, Page, Link },
+  pages: { Page, Link },
   token,
   resetPassword,
   appLink,
   userAgent,
 }: ResetPasswordScreenProps) {
-  const t = wordsFor(product);
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
     defaultValues: { password: "" },
     validators: { onSubmit: newPasswordSchema },
@@ -179,7 +180,7 @@ export function ResetPasswordScreen({
                 const problem = hasError(field.state.meta)
                   ? t("signIn.error.invalid_password")
                   : resetPassword.isError
-                    ? product.problem(resetPassword.error)
+                    ? problemText(resetPassword.error)
                     : undefined;
                 return (
                   <TextField

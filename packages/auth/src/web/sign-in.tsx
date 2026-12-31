@@ -3,7 +3,7 @@ import { Card, CardContent } from "@quintal/ui/shadcn/card";
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
-import { wordsFor, type AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import {
   twoFactorCodeSchema,
   type Credentials,
@@ -11,10 +11,10 @@ import {
   type SignInResult,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 import { CredentialsForm, type SignInStart } from "./credentials-form.tsx";
 import type { AccountPages } from "./pages.ts";
 import type { SocialSignIn } from "./social.tsx";
-import type { WebAccountScreenProduct } from "./wording.ts";
 
 export interface SignInScreenProps {
   pages: AccountPages;
@@ -33,8 +33,8 @@ export function SignInScreen({
   ended,
   social,
 }: SignInScreenProps) {
-  const { product, Page } = pages;
-  const t = wordsFor(product);
+  const { Page } = pages;
+  const { t } = useWebAccountLanguage();
   const [askingForCode, setAskingForCode] = useState(false);
 
   if (askingForCode) {
@@ -42,11 +42,7 @@ export function SignInScreen({
       <Page title={t("twoStep.title")}>
         <Card>
           <CardContent>
-            <TwoStepCodeForm
-              product={product}
-              verifyTwoFactor={verifyTwoFactor}
-              onSignedIn={onSignedIn}
-            />
+            <TwoStepCodeForm verifyTwoFactor={verifyTwoFactor} onSignedIn={onSignedIn} />
           </CardContent>
         </Card>
       </Page>
@@ -76,7 +72,7 @@ export function SignInScreen({
 }
 
 export interface SignInFormProps {
-  pages: Pick<AccountPages, "product" | "Link">;
+  pages: Pick<AccountPages, "Link">;
   signIn: AccountMutation<Credentials, SignInResult>;
   onSignedIn: () => void;
   onCodeNeeded: () => void;
@@ -85,17 +81,16 @@ export interface SignInFormProps {
 }
 
 export function SignInForm({
-  pages: { product, Link },
+  pages: { Link },
   signIn,
   onSignedIn,
   onCodeNeeded,
   social,
   onStart,
 }: SignInFormProps) {
-  const t = wordsFor(product);
+  const { t } = useWebAccountLanguage();
   return (
     <CredentialsForm
-      product={product}
       title={t("signIn.title")}
       submitLabel={t("signIn.submit")}
       newPassword={false}
@@ -118,13 +113,12 @@ export function SignInForm({
 }
 
 export interface TwoStepCodeFormProps {
-  product: WebAccountScreenProduct;
   verifyTwoFactor: AccountMutation<TwoFactorCode, Session>;
   onSignedIn: () => void;
 }
 
-export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoStepCodeFormProps) {
-  const t = wordsFor(product);
+export function TwoStepCodeForm({ verifyTwoFactor, onSignedIn }: TwoStepCodeFormProps) {
+  const { t, problemText } = useWebAccountLanguage();
   const form = useForm({
     defaultValues: { code: "" },
     validators: { onSubmit: twoFactorCodeSchema },
@@ -147,7 +141,7 @@ export function TwoStepCodeForm({ product, verifyTwoFactor, onSignedIn }: TwoSte
           const problem = hasError(field.state.meta)
             ? t("signIn.error.wrong_code")
             : verifyTwoFactor.isError
-              ? product.problem(verifyTwoFactor.error)
+              ? problemText(verifyTwoFactor.error)
               : undefined;
           return (
             <TextField

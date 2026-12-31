@@ -1,10 +1,19 @@
 import type { AiChoiceOnDevice } from "@quintal/ai/client";
+import type { AccountSection as SharedAccountSection } from "@quintal/auth/web";
 import type { ListView } from "@tastik/client";
 import { createContext, useContext } from "react";
 
-export const accountSections = ["profile", "security", "assistants", "subscription"] as const;
+const ownAccountSections = ["assistants", "subscription"] as const;
 
-export type AccountSection = (typeof accountSections)[number];
+export type OwnAccountSection = (typeof ownAccountSections)[number];
+
+export type AccountSection = SharedAccountSection<OwnAccountSection>;
+
+export const accountSections = [
+  "profile",
+  "security",
+  ...ownAccountSections,
+] as const satisfies readonly AccountSection[];
 
 interface WorkspaceDialogs {
   readonly aiChoice: AiChoiceOnDevice;

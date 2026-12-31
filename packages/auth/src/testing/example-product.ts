@@ -1,9 +1,7 @@
 import { productErrors } from "@quintal/api/client";
 import type { Locale } from "@quintal/i18n/locales";
 import type { AccountFailures, AccountProduct } from "../client/account.ts";
-import type { ScreenProduct } from "../client/screen-product.ts";
 import { accountWording } from "../locales/index.ts";
-import type { WebAccountScreenKey } from "../web/wording.ts";
 import { screenWording } from "@quintal/ui/wording";
 
 export type ExampleLocale = Locale;
@@ -14,6 +12,8 @@ export const exampleWording = {
   en: {
     ...screenWording.en,
     ...shared.en,
+    "account.deleteDetail": "Deletes your account and everything in it for good.",
+    "account.everything": "Your account and your things",
     "deleteAccount.detail": "Example deletes {{email}}. This can't be undone.",
     "deleteAccount.finalDetail":
       "Everything in {{email}} will be gone. Example can't bring it back.",
@@ -34,6 +34,8 @@ export const exampleWording = {
   "pt-BR": {
     ...screenWording["pt-BR"],
     ...shared["pt-BR"],
+    "account.deleteDetail": "Apaga sua conta e tudo o que está nela para sempre.",
+    "account.everything": "Sua conta e suas coisas",
     "deleteAccount.detail": "O Example exclui {{email}}. Não dá para desfazer.",
     "deleteAccount.finalDetail": "Tudo em {{email}} vai sumir. O Example não consegue recuperar.",
     "devices.signOutOneDetail": "Suas coisas continuam na sua conta.",
@@ -52,12 +54,7 @@ export const exampleWording = {
   },
 } as const satisfies Record<Locale, Record<string, string>>;
 
-const somethingWentWrong: Record<Locale, string> = {
-  en: "Something went wrong. Try again.",
-  "pt-BR": "Algo deu errado. Tente de novo.",
-};
-
-const { ApiError, ContractError, refusal } =
+const { ApiError, ContractError } =
   productErrors<Parameters<AccountFailures["refused"]>[1]>("Example");
 
 export const exampleAccount: AccountProduct = {
@@ -69,17 +66,3 @@ export const exampleAccount: AccountProduct = {
     malformed: (status, cause) => new ContractError(status, cause),
   },
 };
-
-export function exampleProduct(locale: ExampleLocale): ScreenProduct<WebAccountScreenKey> {
-  return {
-    translate: (key, values) =>
-      exampleWording[locale][key].replace(
-        /{{(\w+)}}/g,
-        (match, name: string) => values[name as keyof typeof values] ?? match,
-      ),
-    problem: (error) => {
-      const words: Partial<Record<string, string>> = exampleWording[locale];
-      return words[`signIn.error.${refusal(error)?.error}`] ?? somethingWentWrong[locale];
-    },
-  };
-}

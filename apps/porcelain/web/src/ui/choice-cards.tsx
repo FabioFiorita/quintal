@@ -29,7 +29,7 @@ export function ChoiceCards<Value extends string>({
         const chosen = choices.find((choice) => choice.value === next);
         if (chosen && chosen.value !== value) onChange(chosen.value);
       }}
-      className="gap-2"
+      className="w-full gap-2"
     >
       {choices.map((choice) => (
         <label

@@ -1,7 +1,7 @@
 import { useBlocker } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useLanguage } from "../language.tsx";
-import { Confirm } from "./confirm.tsx";
+import { Confirm } from "@quintal/ui/web";
 
 export function useDiscardChanges() {
   const { t } = useLanguage();

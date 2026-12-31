@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { WebAccountScreenProduct } from "./wording.ts";
 
 export type AccountPageName = "signIn" | "forgotPassword";
 
@@ -10,7 +9,6 @@ export interface AccountPageLinkProps {
 }
 
 export interface AccountPages {
-  product: WebAccountScreenProduct;
   Page: (props: { title: string; children: ReactNode }) => ReactNode;
   Link: (props: AccountPageLinkProps) => ReactNode;
 }

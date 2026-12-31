@@ -25,11 +25,23 @@ export interface Ready {
 const review = "Review";
 
 export const startingPoints = {
-  settings: {
-    group: "Settings",
-    label: "Settings",
-    look: "Merged reviews, appearance, language, the computers with what is installed on them, and the account.",
-    open: async ({ page }) => page("/settings"),
+  account: {
+    group: "Account",
+    label: "Account",
+    look: "The name, the sign-in, the computers with what is installed on them, merged reviews, the look and the language.",
+    open: async ({ page }) => page("/account"),
+  },
+  preferences: {
+    group: "Account",
+    label: "Preferences",
+    look: "The look and the language.",
+    open: async ({ page }) => page("/account?section=preferences"),
+  },
+  merged_reviews: {
+    group: "Account",
+    label: "Merged reviews",
+    look: "What happens to reviews after they are merged, and how reviews work with an agent.",
+    open: async ({ page }) => page("/account?section=reviews"),
   },
   review: {
     group: review,

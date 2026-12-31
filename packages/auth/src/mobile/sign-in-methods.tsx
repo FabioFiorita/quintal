@@ -12,7 +12,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { accountFailure } from "../client/account-failure.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import { addPasswordWords, socialMethodWords } from "../client/sign-in-methods.ts";
 import {
   socialProviders,

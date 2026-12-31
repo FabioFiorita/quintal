@@ -6,12 +6,12 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/ui/dialog.tsx";
+} from "@quintal/ui/shadcn/dialog";
+import { DialogContent } from "@quintal/ui/web";
 import { Notice } from "@/ui/notice.tsx";
 
 export function ApproveDialog(asked: AskedApproval) {

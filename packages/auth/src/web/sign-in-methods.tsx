@@ -1,22 +1,13 @@
-import { addPasswordWords, addSignInMethodProblem, socialMethodWords } from "@quintal/auth/client";
-import { socialProviders, type SignInMethod, type SocialProvider } from "@quintal/auth/contracts";
 import { Apple } from "@quintal/ui/shadcn/apple";
-import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
-import {
-  useAddSignInMethodLink,
-  useRequestPasswordReset,
-  useSession,
-  useSignInMethods,
-} from "@tastik/client";
-import { useRouteContext, useSearch } from "@tanstack/react-router";
+import { Button, Confirm, SettingsRow, SettingsSection } from "@quintal/ui/web";
+import { KeyRoundIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { useLanguage } from "../../language.tsx";
-import { appPath } from "../../return-to.ts";
-import { Confirm } from "../../ui/confirm.tsx";
-import { KeyRoundIcon } from "../../ui/icons.ts";
-import { SettingsRow, SettingsSection } from "../../ui/settings.tsx";
-import { accountProblem } from "../sign-in/failure.ts";
+import { addSignInMethodProblem } from "../client/adapters/http.ts";
+import { addPasswordWords, socialMethodWords } from "../client/sign-in-methods.ts";
+import { socialProviders, type SignInMethod, type SocialProvider } from "../contracts/schemas.ts";
+import type { AccountResult, AddSocialSignIn } from "./account-app.ts";
+import { useWebAccountLanguage } from "./account-language.ts";
 import { PasswordRow } from "./change-password.tsx";
 
 const icons = {
@@ -25,38 +16,41 @@ const icons = {
   password: <KeyRoundIcon aria-hidden />,
 } satisfies Record<SignInMethod, ReactNode>;
 
-const accountPath = "/account?section=security";
-
-export function SignInMethods() {
-  const { t } = useLanguage();
-  const email = useSession().data?.account.email ?? "";
-  const methods = useSignInMethods().data;
-  const { leave, signInInBrowser } = useRouteContext({ from: "__root__" });
-  const returned = useSearch({ strict: false });
-  const link = useAddSignInMethodLink();
+export function SignInMethods({
+  email,
+  methods,
+  addSocial,
+  link,
+  changePassword,
+  addPassword,
+}: {
+  email: string;
+  methods: SignInMethod[] | undefined;
+  addSocial: AddSocialSignIn | undefined;
+  link: AccountResult<"useAddSignInMethodLink">;
+  changePassword: AccountResult<"useChangePassword">;
+  addPassword: AccountResult<"useRequestPasswordReset">;
+}) {
+  const { t, problemText } = useWebAccountLanguage();
   const [starting, setStarting] = useState<SocialProvider>();
 
   if (methods === undefined) return null;
 
   function problemFor(provider: SocialProvider) {
-    if (starting === provider && link.isError) return accountProblem(t, link.error);
-    if (returned.adding !== provider) return undefined;
-    const code = addSignInMethodProblem(returned.error ?? null);
+    if (starting === provider && link.isError) return problemText(link.error);
+    if (addSocial?.refused?.provider !== provider) return undefined;
+    const code = addSignInMethodProblem(addSocial.refused.error);
     if (code === undefined) return undefined;
     return code === "sign_in_method_taken"
       ? t(socialMethodWords[provider].inUse)
       : t(`signIn.error.${code}`);
   }
 
-  function add(provider: SocialProvider) {
+  function add(provider: SocialProvider, { open, returnTo, returnOnFailure }: AddSocialSignIn) {
     setStarting(provider);
     link.mutate(
-      {
-        provider,
-        returnTo: appPath(accountPath),
-        returnOnFailure: appPath(`${accountPath}&adding=${provider}`),
-      },
-      { onSuccess: leave },
+      { provider, returnTo, returnOnFailure: returnOnFailure(provider) },
+      { onSuccess: open },
     );
   }
 
@@ -64,7 +58,7 @@ export function SignInMethods() {
     <SettingsSection title={t("signInMethods.title")}>
       {socialProviders.map((provider) => {
         const added = methods.includes(provider);
-        if (!added && signInInBrowser) return null;
+        if (!added && !addSocial) return null;
         const problem = added ? undefined : problemFor(provider);
         let description: ReactNode;
         if (added) description = t("signInMethods.connected");
@@ -81,14 +75,14 @@ export function SignInMethods() {
             title={t(socialMethodWords[provider].name)}
             description={description}
             action={
-              added ? undefined : (
+              added || !addSocial ? undefined : (
                 <Button
                   variant="outline"
                   type="button"
                   aria-label={t(socialMethodWords[provider].connect)}
                   disabled={link.isPending}
                   loading={link.isPending && starting === provider}
-                  onClick={() => add(provider)}
+                  onClick={() => add(provider, addSocial)}
                 >
                   {t("signInMethods.connect")}
                 </Button>
@@ -98,12 +92,17 @@ export function SignInMethods() {
         );
       })}
       {methods.includes("password") ? (
-        <PasswordRow icon={icons.password} title={t("signInMethods.password")} />
+        <PasswordRow
+          icon={icons.password}
+          title={t("signInMethods.password")}
+          changePassword={changePassword}
+        />
       ) : (
         <CreatePasswordRow
           icon={icons.password}
           title={t("signInMethods.password")}
           email={email}
+          send={addPassword}
         />
       )}
     </SettingsSection>
@@ -115,14 +114,15 @@ export function CreatePasswordRow({
   title,
   lead,
   email,
+  send,
 }: {
   icon: ReactNode;
   title: string;
   lead?: string;
   email: string;
+  send: AccountResult<"useRequestPasswordReset">;
 }) {
-  const { t } = useLanguage();
-  const send = useRequestPasswordReset();
+  const { t, problemText } = useWebAccountLanguage();
   const [asking, setAsking] = useState(false);
   const words = addPasswordWords(t, email);
   let description: ReactNode = lead;
@@ -130,7 +130,7 @@ export function CreatePasswordRow({
   else if (send.isError)
     description = (
       <span role="alert" className="text-destructive">
-        {accountProblem(t, send.error)}
+        {problemText(send.error)}
       </span>
     );
   return (

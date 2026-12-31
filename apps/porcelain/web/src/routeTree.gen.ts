@@ -17,7 +17,7 @@ import { Route as SignedOutForgotPasswordRouteImport } from './routes/_signedOut
 import { Route as SignedOutSignInRouteImport } from './routes/_signedOut/sign-in'
 import { Route as SignedOutSignUpRouteImport } from './routes/_signedOut/sign-up'
 import { Route as SignedInShellIndexRouteImport } from './routes/_signedIn/_shell/index'
-import { Route as SignedInShellSettingsRouteImport } from './routes/_signedIn/_shell/settings'
+import { Route as SignedInShellAccountRouteImport } from './routes/_signedIn/_shell/account'
 import { Route as SignedInLinkCodeRouteImport } from './routes/_signedIn/link.$code'
 import { Route as SignedInShellProjectsProjectIdAskRouteImport } from './routes/_signedIn/_shell/projects.$projectId.ask'
 import { Route as SignedInShellProjectsProjectIdSamplesRouteImport } from './routes/_signedIn/_shell/projects.$projectId.samples'
@@ -61,9 +61,9 @@ const SignedInShellIndexRoute = SignedInShellIndexRouteImport.update({
   path: '/',
   getParentRoute: () => SignedInShellRoute,
 } as any)
-const SignedInShellSettingsRoute = SignedInShellSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const SignedInShellAccountRoute = SignedInShellAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => SignedInShellRoute,
 } as any)
 const SignedInLinkCodeRoute = SignedInLinkCodeRouteImport.update({
@@ -102,7 +102,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof SignedOutForgotPasswordRoute
   '/sign-in': typeof SignedOutSignInRoute
   '/sign-up': typeof SignedOutSignUpRoute
-  '/settings': typeof SignedInShellSettingsRoute
+  '/account': typeof SignedInShellAccountRoute
   '/link/$code': typeof SignedInLinkCodeRoute
   '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
   '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
@@ -115,7 +115,7 @@ export interface FileRoutesByTo {
   '/forgot-password': typeof SignedOutForgotPasswordRoute
   '/sign-in': typeof SignedOutSignInRoute
   '/sign-up': typeof SignedOutSignUpRoute
-  '/settings': typeof SignedInShellSettingsRoute
+  '/account': typeof SignedInShellAccountRoute
   '/link/$code': typeof SignedInLinkCodeRoute
   '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
   '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
@@ -131,7 +131,7 @@ export interface FileRoutesById {
   '/_signedOut/forgot-password': typeof SignedOutForgotPasswordRoute
   '/_signedOut/sign-in': typeof SignedOutSignInRoute
   '/_signedOut/sign-up': typeof SignedOutSignUpRoute
-  '/_signedIn/_shell/settings': typeof SignedInShellSettingsRoute
+  '/_signedIn/_shell/account': typeof SignedInShellAccountRoute
   '/_signedIn/link/$code': typeof SignedInLinkCodeRoute
   '/_signedIn/_shell/': typeof SignedInShellIndexRoute
   '/_signedIn/_shell/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
@@ -147,7 +147,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
-    | '/settings'
+    | '/account'
     | '/link/$code'
     | '/projects/$projectId/ask'
     | '/projects/$projectId/samples'
@@ -160,7 +160,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/sign-in'
     | '/sign-up'
-    | '/settings'
+    | '/account'
     | '/link/$code'
     | '/projects/$projectId/ask'
     | '/projects/$projectId/samples'
@@ -175,7 +175,7 @@ export interface FileRouteTypes {
     | '/_signedOut/forgot-password'
     | '/_signedOut/sign-in'
     | '/_signedOut/sign-up'
-    | '/_signedIn/_shell/settings'
+    | '/_signedIn/_shell/account'
     | '/_signedIn/link/$code'
     | '/_signedIn/_shell/'
     | '/_signedIn/_shell/projects/$projectId/ask'
@@ -248,11 +248,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInShellIndexRouteImport
       parentRoute: typeof SignedInShellRoute
     }
-    '/_signedIn/_shell/settings': {
-      id: '/_signedIn/_shell/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SignedInShellSettingsRouteImport
+    '/_signedIn/_shell/account': {
+      id: '/_signedIn/_shell/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof SignedInShellAccountRouteImport
       parentRoute: typeof SignedInShellRoute
     }
     '/_signedIn/link/$code': {
@@ -294,7 +294,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface SignedInShellRouteChildren {
-  SignedInShellSettingsRoute: typeof SignedInShellSettingsRoute
+  SignedInShellAccountRoute: typeof SignedInShellAccountRoute
   SignedInShellIndexRoute: typeof SignedInShellIndexRoute
   SignedInShellProjectsProjectIdAskRoute: typeof SignedInShellProjectsProjectIdAskRoute
   SignedInShellProjectsProjectIdSamplesRoute: typeof SignedInShellProjectsProjectIdSamplesRoute
@@ -303,7 +303,7 @@ interface SignedInShellRouteChildren {
 }
 
 const SignedInShellRouteChildren: SignedInShellRouteChildren = {
-  SignedInShellSettingsRoute: SignedInShellSettingsRoute,
+  SignedInShellAccountRoute: SignedInShellAccountRoute,
   SignedInShellIndexRoute: SignedInShellIndexRoute,
   SignedInShellProjectsProjectIdAskRoute:
     SignedInShellProjectsProjectIdAskRoute,

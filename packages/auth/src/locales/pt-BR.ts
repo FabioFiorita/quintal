@@ -2,8 +2,18 @@ import type { en } from "./en.ts";
 
 export function ptBR<const Name extends string>(name: Name) {
   return {
+    "account.add": "Adicionar",
+    "account.change": "Alterar",
+    "account.danger": "Zona de perigo",
+    "account.legal": "Termos e suporte",
+    "account.menu": "Sua conta: {{name}}",
     "account.noMailApp": "Nenhum app de e-mail encontrado. Escreva para {{email}}.",
+    "account.profile": "Perfil",
+    "account.security": "Segurança",
     "account.signOut": "Sair",
+    "account.title": "Conta",
+    "account.turnOff": "Desativar",
+    "account.turnOn": "Ativar",
     "accountPage.open": `Abrir o ${name}`,
     "app.title": `${name}`,
     "changePassword.current": "Senha atual",
@@ -30,7 +40,9 @@ export function ptBR<const Name extends string>(name: Name) {
     "devices.tryAgain": "Tentar de novo",
     "devices.unknown": "Aparelho desconhecido",
     "displayName.add": "Adicionar seu nome",
+    "displayName.change": "Mudar nome",
     "displayName.label": "Nome",
+    "displayName.none": "Sem nome ainda.",
     "displayName.save": "Salvar",
     "displayName.title": "Seu nome",
     "email.fallback": "Se o botão não funcionar, copie e cole este link no seu navegador:",
@@ -137,6 +149,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "twoStep.openApp": "Abrir no app autenticador",
     "twoStep.password": "Sua senha",
     "twoStep.passwordLead": "Digite sua senha para mudar a verificação em duas etapas.",
+    "twoStep.scan":
+      "Escaneie este código com um app autenticador, como o Google Authenticator ou o 1Password, e digite o código de 6 dígitos que ele mostrar.",
     "twoStep.statusOff": "Desligada",
     "twoStep.statusOn": "Ligada",
     "twoStep.title": "Verificação em duas etapas",

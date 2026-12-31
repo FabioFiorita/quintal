@@ -1,3 +1,4 @@
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import {
   listChangesFrom,
   listDraft,
@@ -23,19 +24,12 @@ import { useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { ChoiceGrid } from "../../ui/choice-grid.tsx";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "../../ui/dialog.tsx";
 import { ListGlyph, ToneDot } from "../../ui/list-badge.tsx";
 import { RadioChoice } from "../../ui/radio-choice.tsx";
 import { SwitchField } from "../../ui/switch-field.tsx";
 import { useDiscardChanges } from "../../ui/discard-changes.tsx";
 import { useUnsaved, type SetUnsaved } from "../../ui/hooks/unsaved.ts";
-import { Button, fieldErrors, hasError, TextField } from "@quintal/ui/web";
+import { Button, DialogContent, fieldErrors, hasError, TextField } from "@quintal/ui/web";
 import { FieldLegend, FieldSet } from "@quintal/ui/shadcn/field";
 import { ToggleGroup, ToggleGroupItem } from "@quintal/ui/shadcn/toggle-group";
 import { FailureNote } from "../failure-note.tsx";

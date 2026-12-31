@@ -3,9 +3,8 @@ import { isDone, type Item, type ListDetail } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
 import { useState } from "react";
 import { useLanguage } from "../../language.tsx";
-import { Confirm } from "../../ui/confirm.tsx";
 import { useMinWidth } from "../../ui/hooks/media-query.ts";
-import { Button } from "@quintal/ui/web";
+import { Button, Confirm } from "@quintal/ui/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   DropdownMenu,

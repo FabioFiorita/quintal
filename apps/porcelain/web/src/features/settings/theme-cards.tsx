@@ -1,8 +1,14 @@
 import { themes, type Theme } from "@porcelain/contracts";
+import type { TranslationKey } from "@porcelain/i18n";
 import { RadioGroup, RadioGroupItem } from "@quintal/ui/shadcn/radio-group";
 import { chooseAppearance, useAppearance } from "@/appearance.ts";
-import { themeNames } from "@/features/theme-menu.tsx";
 import { useLanguage } from "@/language.tsx";
+
+const themeNames: Record<Theme, TranslationKey> = {
+  system: "theme.system",
+  light: "theme.light",
+  dark: "theme.dark",
+};
 
 const previews: Record<Theme, readonly string[]> = {
   system: ["light", "dark"],
@@ -21,7 +27,7 @@ export function ThemeCards() {
         const chosen = themes.find((one) => one === next);
         if (chosen) chooseAppearance(chosen);
       }}
-      className="grid grid-cols-3 gap-3"
+      className="grid w-full grid-cols-3 gap-3"
     >
       {themes.map((theme) => (
         <label

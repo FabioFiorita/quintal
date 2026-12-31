@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { changeNameSchema, type ChangeName, type Session } from "../contracts/schemas.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { SettingsApp } from "./settings-app.ts";
 import { useAccountLanguage } from "./language.ts";
 

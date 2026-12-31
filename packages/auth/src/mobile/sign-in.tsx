@@ -25,10 +25,10 @@ import {
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
 import { refusedForEmail } from "../client/account-failure.ts";
-import type { AccountMutation } from "../client/screen-product.ts";
+import type { AccountMutation } from "../client/account-mutation.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import { useNativeSignInProblem } from "./native-problem.ts";
-import { useSignInLanguage } from "./sign-in-language.ts";
+import { useSignInLanguage } from "../ui/hooks/use-sign-in-language.ts";
 
 export type SignInMode = "signIn" | "signUp";
 
