@@ -1,5 +1,6 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { openAccountMenu, useTestApp } from "../../testing.tsx";
 
 const heading = () => page.getByRole("heading", { level: 1 });
@@ -44,6 +45,29 @@ describe.each([1280, 320])("the account window at %i pixels", (width) => {
       { flow: "tastik_first_run", step: "promise", kind: "promise", position: 1, step_count: 11 },
       { screen: "onboarding", locale: "en" },
     ]);
+  });
+
+  test("closes with a click outside, but not while the backup codes are shown", async () => {
+    const client = await open("/");
+    const clickOutside = () =>
+      userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
+    await openAccountMenu();
+    await page.getByRole("menuitem", { name: "Account" }).click();
+    const account = page.getByRole("dialog", { name: "Account" });
+    const press = (name: string) => account.getByRole("button", { name, exact: true }).click();
+    await account.getByRole("tab", { name: "Security" }).click();
+    await press("Turn on two-step sign-in");
+    await account.getByLabelText("Your password").fill(sandboxPassword);
+    await press("Continue");
+    await expect.element(account.getByText(/^Or type this key:/)).toBeVisible();
+    await account.getByLabelText("Code").fill(await client.authenticatorCode());
+    await press("Turn on");
+    await expect.element(account.getByText("Save your backup codes")).toBeVisible();
+    await clickOutside();
+    await press("Done");
+    await expect.element(account.getByText(/It's on\./)).toBeVisible();
+    await clickOutside();
+    await expect.element(account).not.toBeInTheDocument();
   });
 });
 
