@@ -120,7 +120,10 @@ function recorder(builtFrom: string) {
     if (args.includes("runtimeversion:resolve"))
       return { status: 0, stdout: JSON.stringify({ runtimeVersion: "abc" }) };
     if (args.includes("build:list"))
-      return { status: 0, stdout: JSON.stringify([{ runtime: { version: builtFrom } }]) };
+      return {
+        status: 0,
+        stdout: JSON.stringify([{ runtime: null, fingerprint: { hash: builtFrom } }]),
+      };
     return { status: 0, stdout: "" };
   };
   return { calls, run };
@@ -134,7 +137,7 @@ test("publishes an iOS update to the channel when the fingerprint matches the la
   expect(publishUpdate(options, { mobile, eas, shell: {}, run })).toBe(0);
   expect(calls.map(({ command, args }) => [command, ...args].join(" "))).toEqual([
     "pnpm exec expo-updates runtimeversion:resolve --platform ios",
-    "eas build:list --channel preview --platform ios --status finished --limit 1 --json --non-interactive",
+    "eas build:list --distribution internal --platform ios --status finished --limit 1 --json --non-interactive",
     "eas update --channel preview --environment preview --platform ios --non-interactive --message Fix",
   ]);
   expect(calls.at(-1)?.env.NODE_ENV).toBe("production");

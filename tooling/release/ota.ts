@@ -102,12 +102,12 @@ export function fingerprintProblem(
   local: string,
   builds: readonly ListedBuild[],
 ): string | undefined {
-  const rebuild = `Build first with \`pnpm build:ios --profile ${options.channel}\` from apps/${options.app}/mobile, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
+  const rebuild = `Build first with \`gh workflow run preview.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
   const [latest] = builds;
-  if (!latest) return `No finished iOS build listens on the ${options.channel} channel. ${rebuild}`;
+  if (!latest) return `Expo has no finished iOS ${options.channel} build. ${rebuild}`;
   const built = latest.runtime?.version ?? latest.fingerprint?.hash;
   if (built === local) return undefined;
-  return `This code's native fingerprint is ${local}, but the latest iOS build on the ${options.channel} channel was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
+  return `This code's native fingerprint is ${local}, but the latest iOS ${options.channel} build was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
 }
 
 /** Store builds are made on a Mac, so EAS doesn't list them; their tags do. */
@@ -193,14 +193,15 @@ export function publishUpdate(
       for (const build of builds.filter(({ fingerprint }) => fingerprint === local))
         record(iosTag(product, { ...build, update: build.update + 1 }), local);
     } else {
+      // Previews are uploaded from GitHub's Mac, and Expo doesn't record an uploaded build's channel.
       const builds = JSON.parse(
         output(
           run,
           "eas",
           [
             "build:list",
-            "--channel",
-            options.channel,
+            "--distribution",
+            "internal",
             "--platform",
             "ios",
             "--status",
