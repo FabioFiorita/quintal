@@ -31,6 +31,7 @@ describe("confirming the email on the web", () => {
   test("moves on when the person says they confirmed and the link was opened", async () => {
     const { account } = await show("verifyEmail", { before: signUpAna });
     await expect.element(heading()).toHaveTextContent("Check your email");
+    await expect.element(confirmed()).toBeEnabled();
     await account.openLink((await account.lastEmail(ana.email, "verify_email"))!.link);
     await confirmed().click();
     await expect.element(page.getByText("Signed in")).toBeVisible();
