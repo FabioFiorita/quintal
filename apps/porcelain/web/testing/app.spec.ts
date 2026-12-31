@@ -572,14 +572,25 @@ test("what happens to merged reviews is chosen once and stays", async () => {
 
 test("with the computer off a review can be read, and what needs it says so", async () => {
   const { page } = await openPage("/start/computer-off");
+  const needComputer = [
+    page.getByLabel("Find a file"),
+    page.getByRole("button", { name: "Approve change" }),
+  ];
   await page.getByText("workshop is off.").waitFor();
-  await page.goto(`${new URL(page.url()).pathname}?evidence=slow-bank`);
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll("video")].every(({ readyState }) => readyState >= 3),
-  );
+  await page.getByText("The seat stays theirs for two more minutes").first().waitFor();
+  for (const one of needComputer) expect(await one.count()).toBe(0);
+  await page.getByRole("button", { name: "1 video" }).click();
+  await page.waitForFunction(() => {
+    const videos = [...document.querySelectorAll("video")];
+    return videos.length > 0 && videos.every(({ readyState }) => readyState >= 3);
+  });
+  await page.getByRole("button", { name: "1 doubt" }).click();
   await page.getByText("The computer with this code isn't answering.").waitFor();
+  expect(await page.getByRole("button", { name: "Reject" }).count()).toBe(0);
   world.turn("on");
   await page.getByText("workshop is off.").waitFor({ state: "detached", timeout: 15_000 });
+  for (const one of needComputer) await one.waitFor();
+  await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
 test("theme and language stay after a reload", async () => {

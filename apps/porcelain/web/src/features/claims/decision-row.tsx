@@ -12,7 +12,7 @@ export function DecisionRow({
 }: {
   decision: Decision;
   undoing: boolean;
-  onUndo: () => void;
+  onUndo: (() => void) | undefined;
 }) {
   const { t } = useLanguage();
   const dates = useDates();
@@ -29,9 +29,11 @@ export function DecisionRow({
         </p>
         {note ? <p className="mt-1 text-base whitespace-pre-wrap">{note}</p> : null}
       </div>
-      <Button compact variant="ghost" loading={undoing} onClick={onUndo}>
-        {t("decision.undo")}
-      </Button>
+      {onUndo ? (
+        <Button compact variant="ghost" loading={undoing} onClick={onUndo}>
+          {t("decision.undo")}
+        </Button>
+      ) : null}
     </div>
   );
 }

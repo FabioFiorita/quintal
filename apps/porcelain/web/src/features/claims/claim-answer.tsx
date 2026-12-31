@@ -12,6 +12,7 @@ export type Reply = Exclude<Decision["choice"], "approve">;
 
 export interface Answering {
   readonly claim: Claim;
+  readonly isOff: boolean;
   readonly checking: boolean;
   readonly deciding: boolean;
   readonly reply: Reply | undefined;
@@ -22,6 +23,7 @@ export interface Answering {
 
 export function ClaimAnswer({
   claim,
+  isOff,
   checking,
   deciding,
   reply,
@@ -35,10 +37,14 @@ export function ClaimAnswer({
   const rejecting = reply === "reject";
   return (
     <>
-      <Statement claim={claim} checking={checking} onCheck={onCheck} />
+      <Statement claim={claim} isOff={isOff} checking={checking} onCheck={onCheck} />
       {isOutdated(claim) ? <Notice>{t("decision.outdated")}</Notice> : null}
       {decision && stands && !rejecting ? (
-        <DecisionRow decision={decision} undoing={deciding} onUndo={() => onDecide(null)} />
+        <DecisionRow
+          decision={decision}
+          undoing={deciding}
+          onUndo={isOff ? undefined : () => onDecide(null)}
+        />
       ) : null}
       {rejecting ? (
         <ReplyBox
@@ -47,7 +53,9 @@ export function ClaimAnswer({
           onClose={() => onReply(undefined)}
         />
       ) : null}
-      {stands || rejecting ? null : (
+      {stands || rejecting ? null : isOff ? (
+        <CommentButton onReply={onReply} />
+      ) : (
         <Actions
           claim={claim}
           checking={checking}
@@ -63,10 +71,12 @@ export function ClaimAnswer({
 
 function Statement({
   claim,
+  isOff,
   checking,
   onCheck,
 }: {
   claim: Claim;
+  isOff: boolean;
   checking: boolean;
   onCheck: () => void;
 }) {
@@ -84,9 +94,11 @@ function Statement({
       {status === "stale" ? (
         <Notice
           action={
-            <Button compact variant="default" loading={checking} onClick={onCheck}>
-              {t("claim.checkAgain")}
-            </Button>
+            isOff ? null : (
+              <Button compact variant="default" loading={checking} onClick={onCheck}>
+                {t("claim.checkAgain")}
+              </Button>
+            )
           }
         >
           {t("claim.moved")}
@@ -137,7 +149,16 @@ function Actions({
         {t("claim.reject")}
         <Key>X</Key>
       </Button>
-      <Button onClick={() => onReply("comment")}>{t("claim.comment")}</Button>
+      <CommentButton onReply={onReply} />
     </div>
+  );
+}
+
+function CommentButton({ onReply }: { onReply: (choice: Reply) => void }) {
+  const { t } = useLanguage();
+  return (
+    <Button onClick={() => onReply("comment")} className="self-start">
+      {t("claim.comment")}
+    </Button>
   );
 }

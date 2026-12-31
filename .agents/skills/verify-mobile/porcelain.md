@@ -70,8 +70,9 @@ The repositories, claims and code stay in English in both languages, because a p
   Stop the app on a later step and open it: the same step comes back. It ends at Check your email, and nothing else
   opens until the email is confirmed.
 - I already have an account opens the sign-in. After it, stop the app and open it: the reviews come back without one.
-- `computer-off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
-  starting point turns it on again.
+- `computer-off`: a note says what needs the computer. The story, the claims, the pictures and the comments open, and
+  nothing on the page approves, checks, sends or finds a file. A comment you send is kept as Unfinished comment. Any
+  other starting point turns the computer on again, and an open review then shows its code within ten seconds.
 - `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
   reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
 - **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,

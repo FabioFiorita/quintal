@@ -34,6 +34,14 @@ export function ReviewHeader({
   const { words, progress } = review;
   const hasFiles = progress.total > 0;
   const waits = review.query.isPending;
+  if (review.isAway) {
+    return (
+      <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5 empty:hidden wide:px-4">
+        <ClaimsPill claims={claims} />
+        {explainers.length > 0 ? <BriefingLink /> : null}
+      </div>
+    );
+  }
   return (
     <div className="@container shrink-0">
       <div className="flex items-center gap-2 px-3 pt-2.5 pb-2 wide:px-4">

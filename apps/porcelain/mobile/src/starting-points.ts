@@ -204,7 +204,7 @@ export const startingPoints = {
   "computer-off": {
     group: account,
     label: "The computer is off",
-    look: "The review, its pictures and its comments still open. A note says what needs the computer.",
+    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ topic, turnOff }) => {
       await turnOff();
       return topic("seat");
