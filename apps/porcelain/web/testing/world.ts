@@ -19,6 +19,7 @@ import {
   agents,
   comments,
   mapsClaims,
+  opinions,
   sampledArea,
   searchClaims,
   seatClaims,
@@ -325,6 +326,10 @@ export async function startWorld({
       groups: stepsFor(files.map((file) => file.path)),
     });
     while ((await changes()).related?.reading) await wait(50);
+    for (const { text, comment } of (await changes()).related?.surprises ?? []) {
+      const body = opinions[text];
+      if (comment && body) await call("POST", `${path}/comments/${comment}/reply`, { body });
+    }
   }
 
   const claims = (key: string, given: typeof seatClaims) => ({

@@ -1,15 +1,16 @@
 import {
-  agentCalled,
   approvalWords,
   useSeeComment,
   useSettleComment,
   useDelivery,
+  writerOf,
 } from "@porcelain/client";
 import {
   type Comment,
   hasArrived,
   isApproval,
   isSettled,
+  isUndecidedAlert,
   notReceived,
   type TopicDetail,
 } from "@porcelain/contracts";
@@ -33,6 +34,7 @@ import {
 import { useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 import { About } from "./about.tsx";
+import { AlertChoices } from "./alert-choices.tsx";
 import { ChangedLines } from "./changed-lines.tsx";
 import { Composer } from "./composer.tsx";
 import { useDraft } from "./drafts.ts";
@@ -69,7 +71,7 @@ export function Thread({
             {index === latest && index > 0 ? <ReadFromHere /> : null}
             <Said
               mine={by !== "agent"}
-              name={by === "agent" ? agentCalled(t, detail.topic) : t("comment.you")}
+              name={writerOf(t, detail.topic, comment, index)}
               when={dates.moment(writtenAt)}
             >
               {(index === 0 && approvalWords(t, comment)) || body}
@@ -174,30 +176,36 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
   const field = useFocusOnceOpen<TextInputInstance>(text !== "");
   useWhenReady(editing === "asked" || undefined, () => field.current?.focus());
   const writes = done ? text !== "" : unread === undefined || editing !== false;
+  const isAlert = isUndecidedAlert(comment);
+  if (isAlert && unread !== undefined) return null;
   return (
     <>
       {settle.error ? <Failure error={settle.error} /> : null}
-      <Even>
-        {writes || done ? null : (
-          <Button
-            kind="secondary"
-            size="compact"
-            label={t("comment.edit")}
-            onPress={() => setEditing("asked")}
-          />
-        )}
-        {isApproval(comment) ? null : (
-          <Button
-            kind="secondary"
-            size="compact"
-            label={t(done ? "comment.reopen" : "comment.markDone")}
-            loading={settle.isPending}
-            onPress={() =>
-              settle.mutate({ commentId: id, done: !done }, done ? {} : { onSuccess: onDone })
-            }
-          />
-        )}
-      </Even>
+      {isAlert ? (
+        <AlertChoices comment={comment} onLeft={onDone} />
+      ) : (
+        <Even>
+          {writes || done ? null : (
+            <Button
+              kind="secondary"
+              size="compact"
+              label={t("comment.edit")}
+              onPress={() => setEditing("asked")}
+            />
+          )}
+          {isApproval(comment) ? null : (
+            <Button
+              kind="secondary"
+              size="compact"
+              label={t(done ? "comment.reopen" : "comment.markDone")}
+              loading={settle.isPending}
+              onPress={() =>
+                settle.mutate({ commentId: id, done: !done }, done ? {} : { onSuccess: onDone })
+              }
+            />
+          )}
+        </Even>
+      )}
       {writes ? (
         <Composer
           ref={field}

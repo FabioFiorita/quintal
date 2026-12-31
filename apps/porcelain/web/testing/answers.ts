@@ -288,6 +288,11 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
   ],
 };
 
+export const opinions: Readonly<Record<string, string>> = {
+  "Somebody who pays at once now has two minutes to finish instead of five.":
+    "The alert is right. Two minutes is meant for a payment that is tried again, and people who pay at once lost three. I'd keep whichever time is longer.",
+};
+
 const titleIn = (prompt: string) => /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
 
 export function stepsFor(files: readonly string[]) {

@@ -38,7 +38,8 @@ the person's own agent.
   chat that wrote the review. The person types the folder: Porcelain never looks for accounts on the computer.
 - **The agent that built a change writes its review**, never one of ours. `porcelain guide` tells it what a good review
   has, as advice: Porcelain accepts any number of steps in any order. What we check ourselves is only that Git agrees
-  with a quick step, and that a fresh agent finds no surprise. Improve the guide from what the person comments, and keep
+  with a quick step, and that a fresh agent finds no surprise. Each surprise goes to the builder's chat for its opinion,
+  and it changes no code until the person asks. Improve the guide from what the person comments, and keep
   every request to an agent out of the person's repository.
 - **Measure a change to an agent's prompt**, such as the [surprises](daemon/src/features/repository/surprises.ts), on a
   made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.

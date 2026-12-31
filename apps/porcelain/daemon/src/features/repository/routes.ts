@@ -17,6 +17,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { requireOwnBranch } from "../../git/workspace.ts";
+import { lookInBackground } from "../../actions/look.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import {
   changesOf,
@@ -28,7 +29,6 @@ import {
   reviewFiles,
   treeOf,
 } from "./repository.ts";
-import { lookInBackground } from "./look.ts";
 import { setGroups } from "./related.ts";
 
 const reading = errors(400, 401, 404, 409);
@@ -139,7 +139,9 @@ export const repositoryRoutes = daemonRoutes()
   })
   .openapi(setRelated, async (context) => {
     const { topicId } = context.req.valid("param");
-    return context.json(await setGroups(context.env, topicId, context.req.valid("json")), 200);
+    const grouping = await setGroups(context.env, topicId, context.req.valid("json"));
+    lookInBackground(context.env, topicId);
+    return context.json(grouping, 200);
   })
   .openapi(look, async (context) => {
     const { topicId } = context.req.valid("param");

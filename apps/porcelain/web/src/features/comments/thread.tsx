@@ -1,13 +1,19 @@
 import {
-  agentCalled,
   approvalWords,
   useCommentsBeingSent,
   useDelivery,
   useSettleComment,
   useTopic,
   useWriting,
+  writerOf,
 } from "@porcelain/client";
-import { asksPerson, type Comment, isSettled, notReceived } from "@porcelain/contracts";
+import {
+  asksPerson,
+  type Comment,
+  isSettled,
+  isUndecidedAlert,
+  notReceived,
+} from "@porcelain/contracts";
 import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
 import {
   Collapsible,
@@ -95,9 +101,7 @@ export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswe
           <Message key={writtenAt} ref={index === messages.length - 1 ? latest : undefined}>
             <MessageContent className="gap-1">
               <MessageHeader className="gap-2 px-0">
-                <span className="text-foreground">
-                  {isAgent && topic ? agentCalled(t, topic) : t("comment.you")}
-                </span>
+                <span className="text-foreground">{writerOf(t, topic, comment, index)}</span>
                 <span className="font-normal">{dates.moment(writtenAt)}</span>
               </MessageHeader>
               <Bubble variant={isAgent ? "outline" : "secondary"} className="max-w-full">
@@ -175,7 +179,7 @@ export function DeliveryState({ comment }: { comment: Comment }) {
   );
 }
 
-function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }) {
+export function Answering({ comment, onDone }: { comment: Comment; onDone?: () => void }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
   const settle = useSettleComment(topicId);
@@ -195,26 +199,52 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
     );
   }
   if (asksPerson(comment)) return <Choices comment={comment} onWrite={() => setWriting(true)} />;
+  const isAlert = isUndecidedAlert(comment);
+  if (isAlert && unread !== undefined) return null;
   return (
     <>
-      <div className="flex gap-2">
-        <Button compact onClick={() => setWriting(true)}>
-          {t(unread === undefined ? "comment.reply" : "comment.edit")}
-        </Button>
+      <div className="flex flex-wrap gap-2">
+        {isAlert ? <FixIt comment={comment} /> : null}
         <Button
           compact
-          variant="ghost"
+          variant={isAlert ? "outline" : "ghost"}
           loading={settle.isPending}
           onClick={() =>
             settle.mutate({ commentId: id, done: !done }, { onSuccess: done ? undefined : onDone })
           }
+          className={isAlert ? undefined : "order-last"}
         >
-          {t(done ? "comment.reopen" : "comment.markDone")}
+          {t(done ? "comment.reopen" : isAlert ? "alert.leave" : "comment.markDone")}
+        </Button>
+        <Button compact onClick={() => setWriting(true)}>
+          {t(unread === undefined ? "comment.reply" : "comment.edit")}
         </Button>
       </div>
       {settle.error ? (
         <Notice>
           <Failure error={settle.error} />
+        </Notice>
+      ) : null}
+    </>
+  );
+}
+
+function FixIt({ comment: { id, target } }: { comment: Comment }) {
+  const { t } = useLanguage();
+  const { saving, error, send } = useWriting(usePlace().topicId);
+  return (
+    <>
+      <Button
+        compact
+        variant="default"
+        loading={saving}
+        onClick={() => send({ commentId: id, target, body: t("alert.fix.said") }, () => {})}
+      >
+        {t("alert.fix")}
+      </Button>
+      {error ? (
+        <Notice className="order-last basis-full">
+          <Failure error={error} />
         </Notice>
       ) : null}
     </>

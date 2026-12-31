@@ -189,6 +189,21 @@ test("a topic opens on its first change, with marks that open its claims and vid
   await proofOf(page).getByText("A slow bank never costs somebody their seat").waitFor();
 });
 
+test("an alert carries the builder's opinion, and one press fixes it or leaves it", async () => {
+  const { page } = await openPage("/start/review");
+  const alerts = page.getByRole("region", { name: "What may surprise you" });
+  await alerts.getByText("I'd keep whichever time is longer.").waitFor();
+  await alerts.getByText("T3 Code is looking into this.").waitFor();
+  await alerts.getByRole("button", { name: "Leave it" }).last().click();
+  await alerts.getByRole("button", { name: /A seat isn't free/ }).waitFor({ state: "detached" });
+  await alerts.getByRole("button", { name: "Fix it" }).click();
+  await alerts.getByText("T3 Code got it.").waitFor();
+  await alerts.getByRole("button", { name: /two minutes to finish/ }).click();
+  const thread = proofOf(page).getByRole("region", { name: /two minutes to finish/ });
+  await thread.getByText("Another agent").waitFor();
+  await thread.getByText("Fix it.", { exact: true }).waitFor();
+});
+
 test("every claim is a few steps away with doubts first, and nothing without a change is lost", async () => {
   const { page } = await openPage("/start/review");
   const proof = proofOf(page);
@@ -307,9 +322,10 @@ test("a comment stays under its lines, and the agent's answer appears without a 
 
   const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.daemon.token}` };
-  const { comments } = await (await page.request.get(topic, { headers })).json();
+  const detail = topicDetailSchema.parse(await (await page.request.get(topic, { headers })).json());
+  const asked = detail.comments.find(({ messages }) => messages[0]?.body.endsWith("enough?"));
   const reply = { body: "Yes, for three attempts.", done: true };
-  await page.request.post(`${topic}/comments/${comments[0].id}/reply`, { headers, data: reply });
+  await page.request.post(`${topic}/comments/${asked?.id}/reply`, { headers, data: reply });
   await thread.getByText("Yes, for three attempts.").waitFor();
   await page.getByRole("button", { name: "1 answer" }).waitFor();
   await thread.getByRole("button", { name: "Mark done" }).click();

@@ -1,10 +1,14 @@
-import { changesSchema, groupingSchema } from "@porcelain/contracts";
+import { changesSchema, groupingSchema, topicDetailSchema } from "@porcelain/contracts";
 import { expect, test, vi } from "vitest";
+import type { DaemonContext } from "../../context.ts";
+import { followCommits } from "../../actions/look.ts";
 import { testDaemon, testRepository } from "../../testing.ts";
 import type { AskChecker } from "../claims/checker.ts";
-import { followCommits } from "./look.ts";
 
-async function grouping(surprising: (prompt: string) => unknown = () => []) {
+async function grouping(
+  surprising: (prompt: string) => unknown = () => [],
+  changes: Partial<DaemonContext> = {},
+) {
   const repository = testRepository();
   const looks: string[] = [];
   const askChecker: AskChecker = async ({ prompt, schema }) => {
@@ -14,7 +18,7 @@ async function grouping(surprising: (prompt: string) => unknown = () => []) {
       ? { checkedBy: "claude", value: schema.parse({ lines }), problem: null }
       : { checkedBy: null, value: null, problem: "checker_timed_out" };
   };
-  const { call, review, context } = testDaemon({ askChecker });
+  const { call, review, context } = testDaemon({ askChecker, ...changes });
   const topic = await review(repository.root);
   const { id, projectId, slug } = topic;
   const at = `/topics/${id}/changes`;
@@ -45,6 +49,7 @@ async function grouping(surprising: (prompt: string) => unknown = () => []) {
   return {
     ...repository,
     call,
+    id,
     at,
     set,
     read,
@@ -214,6 +219,17 @@ test("a quick step comes first, whole, and hides no code that Git shows as chang
 
 const limit = [{ title: "Limit", core: ["src/retry.ts"] }];
 
+const alertOf = (text: string, quote: string) => ({
+  kind: "wrong",
+  text,
+  why: "Compared both.",
+  reaction: "objects",
+  path: "src/retry.ts",
+  quote,
+});
+const fewer = alertOf("People give up sooner.", "export const limit = 3;");
+const shorter = alertOf("People wait too little.", "export const wait = 50;");
+
 test("the agent that looks for mistakes reads the lines a test lost and gained", async () => {
   const { git, commit, set, looks, looked } = await grouping();
   const checks = (check: string) => ({ "src/retry.spec.ts": `expect(limit).${check};\n` });
@@ -271,4 +287,101 @@ test("nobody looks at a review until it is handed over", async () => {
   expect(looks).toEqual([]);
   await update({ draft: false });
   await vi.waitFor(() => expect(looks).toHaveLength(1));
+});
+
+async function alerting(deliver: DaemonContext["deliver"] = async () => ({ status: "delivered" })) {
+  const told: string[] = [];
+  let lines: object[] = [fewer];
+  const grouped = await grouping(() => lines, {
+    deliver: async (target, text, cwd, project) => {
+      told.push(text);
+      return deliver(target, text, cwd, project);
+    },
+  });
+  const { call, id, set, follow, commit, looked } = grouped;
+  await set(limit);
+  await looked();
+  const comments = async () =>
+    topicDetailSchema.parse(await (await call("GET", `/topics/${id}`)).json()).comments;
+  const change = (comment: string, body: object) =>
+    call("PATCH", `/topics/${id}/comments/${comment}`, body);
+  return {
+    ...grouped,
+    told,
+    comments,
+    answer: (comment: string) =>
+      call("POST", `/topics/${id}/comments/${comment}/reply`, { body: "It's what was asked for." }),
+    change,
+    lookAgain: async (wait: number, next: object[]) => {
+      lines = next;
+      commit("Wait less", {
+        "src/retry.ts": `export const limit = 3;\nexport const wait = ${wait};\n`,
+      });
+      await follow();
+      return looked();
+    },
+  };
+}
+
+test("the agent that built a change says what it thinks of an alert, and only then the person decides", async () => {
+  const { told, looked, comments, answer, change, call, id } = await alerting();
+  const [{ comment } = {}] = (await looked()).surprises ?? [];
+  expect(told).toEqual([expect.stringContaining("Change no code for an alert")]);
+  expect(told[0]).toContain("  People give up sooner.\n  How it knows: Compared both.");
+  await answer(comment!);
+  expect(await comments()).toMatchObject([
+    {
+      id: comment,
+      target: { on: "lines", path: "src/retry.ts", startLine: 1, excerpt: fewer.quote },
+      messages: [{ body: fewer.text }, { by: "agent", body: "It's what was asked for." }],
+    },
+  ]);
+  expect((await comments())[0]).not.toHaveProperty("unseen");
+  await change(comment!, { body: "Fix it" });
+  await call("POST", `/topics/${id}/send`, { commentIds: [comment] });
+  expect(told[1]).toContain(
+    "  Alert: People give up sooner.\n  You: It's what was asked for.\n  Reviewer: Fix it",
+  );
+  expect(told[1]).not.toContain("Change no code");
+});
+
+test("an alert that nobody could be asked about stands alone", async () => {
+  const { looked, comments } = await alerting(async () => ({ status: "copy_only" }));
+  const { surprises } = await looked();
+  expect(surprises).toMatchObject([{ text: fewer.text }]);
+  expect(surprises?.[0]).not.toHaveProperty("comment");
+  expect(await comments()).toEqual([]);
+});
+
+test("a look leaves out what the builder already asks the person", async () => {
+  const { looks, looked, call, id, lookAgain } = await alerting();
+  await looked();
+  const question = {
+    question: "Should people give up sooner?",
+    choices: ["Yes", "No"],
+    recommended: "Yes",
+  };
+  expect((await call("POST", `/topics/${id}/questions`, question)).status).toBe(200);
+  await lookAgain(50, []);
+  expect(looks[1]).toContain("<questions>\n- Should people give up sooner?\n</questions>");
+});
+
+test("the next look asks only about what is new, and drops what was fixed or left", async () => {
+  const { told, looks, looked, comments, answer, change, lookAgain } = await alerting();
+  const [{ comment: first } = {}] = (await looked()).surprises ?? [];
+  await answer(first!);
+  const again = await lookAgain(50, [{ ...fewer, text: "Fewer tries.", raised: first }, shorter]);
+  expect(looks[1]).toContain(
+    `- ${first}: People give up sooner.\n  Its builder: It's what was asked for.`,
+  );
+  expect(again.surprises).toMatchObject([{ comment: first }, { text: shorter.text }]);
+  expect(told).toHaveLength(2);
+  expect(told[1]).not.toContain("Fewer tries.");
+
+  await change(first!, { done: true });
+  const last = await lookAgain(100, [{ ...fewer, raised: first }]);
+  expect(looks[2]).toContain("The person knows this and leaves it as it is.");
+  expect(last.surprises).toEqual([]);
+  expect((await comments()).map(({ id }) => id)).toEqual([first]);
+  expect(told).toHaveLength(2);
 });

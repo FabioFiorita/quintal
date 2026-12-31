@@ -1,17 +1,12 @@
-import type { DaemonContext } from "../../context.ts";
-import { changedFiles, editedLines } from "../../git/changes.ts";
-import { requireOwnBranch } from "../../git/workspace.ts";
-import { joined, runningNow } from "../../joined.ts";
-import { lastKnownHead } from "../heads/head.ts";
-import { knownRange, topicRange } from "../heads/range.ts";
-import { findSurprises } from "./surprises.ts";
-
-export const onlyOne = "groups";
-
-const keyOf = (topicId: string) => `surprises ${topicId}`;
-
-export const looksNow = ({ store }: DaemonContext, topicId: string) =>
-  runningNow(store).includes(keyOf(topicId));
+import type { DaemonContext } from "../context.ts";
+import { changedFiles, editedLines } from "../git/changes.ts";
+import { requireOwnBranch } from "../git/workspace.ts";
+import { joined } from "../joined.ts";
+import { lastKnownHead } from "../features/heads/head.ts";
+import { knownRange, topicRange } from "../features/heads/range.ts";
+import { onlyOne } from "../features/repository/related.ts";
+import { findSurprises, lookKey } from "../features/repository/surprises.ts";
+import { askBuilder } from "./opinions.ts";
 
 async function look(context: DaemonContext, topicId: string): Promise<void> {
   const { store } = context;
@@ -24,7 +19,8 @@ async function look(context: DaemonContext, topicId: string): Promise<void> {
   await requireOwnBranch(topic);
   const files = await changedFiles(range);
   const lines = await editedLines(range);
-  const { surprises, silentFolder } = await findSurprises(context, topic, range, files, lines);
+  const { found, silentFolder } = await findSurprises(context, topic, range, files, lines);
+  const surprises = found?.map(({ surprise }) => surprise);
   store.changeTopic(topicId, ({ updatedAt }) => {
     const known = store.madeGroups.find(topicId, onlyOne);
     if (known) {
@@ -33,12 +29,14 @@ async function look(context: DaemonContext, topicId: string): Promise<void> {
     }
     return { updatedAt };
   });
-  if (surprises && store.topic(topicId).headSha !== topic.headSha) await look(context, topicId);
+  if (!found) return;
+  if (store.topic(topicId).headSha !== topic.headSha) await look(context, topicId);
+  else await askBuilder(context, topic, found);
 }
 
 export const lookInBackground = (context: DaemonContext, topicId: string) =>
-  void joined(context.store, keyOf(topicId), () => look(context, topicId)).catch((error: unknown) =>
-    console.error("Nobody looked for surprises", error),
+  void joined(context.store, lookKey(topicId), () => look(context, topicId)).catch(
+    (error: unknown) => console.error("Nobody looked for surprises", error),
   );
 
 export async function followCommits(context: DaemonContext, topicId: string) {

@@ -99,6 +99,11 @@ const surpriseSchema = z.object({
   path: repoFileSchema,
   side: z.enum(changeSides).describe("before when the change removed the line."),
   line: z.int().min(1),
+  comment: keySchema
+    .optional()
+    .describe(
+      "Where the agent that built the change says what it thinks of this. Absent when it couldn't be asked.",
+    ),
 });
 
 export const madeGroupsSchema = setChangeGroupsSchema.extend({

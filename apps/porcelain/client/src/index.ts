@@ -54,6 +54,7 @@ export { briefingOf } from "./features/topics/briefing.ts";
 export { citedAt, surpriseAt, surprisesByKind } from "./features/changes/surprises.ts";
 export { agentCalled, agentSteps, countWords, dateWords, failureWords } from "./words.ts";
 export {
+  writerOf,
   writeToWords,
   type CommentMark,
   commentDelivery,

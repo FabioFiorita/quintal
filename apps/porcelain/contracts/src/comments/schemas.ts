@@ -107,6 +107,12 @@ export const commentSchema = z.object({
     .describe(
       "The person's yes to the whole change, as it was at this commit. Its first message says so, and the rest is the agent's answer and what follows.",
     ),
+  alert: z
+    .object({ why: z.string().max(600).describe("How the agent that found it knows.") })
+    .optional()
+    .describe(
+      "Another agent found this in the change. Porcelain wrote the first message from it, and the agent that built the change answers before the person decides.",
+    ),
   createdAt: timestampSchema,
 });
 

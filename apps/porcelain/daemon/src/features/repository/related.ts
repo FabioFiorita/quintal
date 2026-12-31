@@ -6,7 +6,9 @@ import { lastKnownHead } from "../heads/head.ts";
 import { topicRange } from "../heads/range.ts";
 import { editedIn } from "./edited.ts";
 import { namedFiles, fitToFiles, type Fitted } from "./fit.ts";
-import { looksNow, lookInBackground, onlyOne } from "./look.ts";
+import { looksNow } from "./surprises.ts";
+
+export const onlyOne = "groups";
 
 async function editedInQuick(
   range: ChangeRange,
@@ -81,7 +83,6 @@ export async function setGroups(
       groups: fitted.groups,
     });
   });
-  lookInBackground(context, topicId);
   return {
     groups: fitted.groups.map(({ title, supporting, sections, ...group }) => ({
       title,

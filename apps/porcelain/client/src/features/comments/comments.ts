@@ -7,11 +7,13 @@ import {
   type Evidence,
   type Explainer,
   isSettled,
+  isUndecidedAlert,
   lineRange,
   linesOf,
   type ChangeSide,
   notReceived,
   type Topic,
+  waitsForOpinion,
   waitsForPermission,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
@@ -230,7 +232,7 @@ export function commentMarks(
 ): CommentMark[] {
   const counts = countWords(language);
   const byNews = Map.groupBy(
-    comments.filter((comment) => !isSettled(comment)),
+    comments.filter((comment) => !isSettled(comment) && !isUndecidedAlert(comment)),
     (comment) => newsOf(comment, beingSent),
   );
   return newsKinds.flatMap((kind) => {
@@ -259,6 +261,8 @@ export function commentDelivery(
   if (isBeingSent) return { state: "sending", words: t("comment.sending", { agent }) } as const;
   const delivery = deliveries.find(({ createdAt }) => createdAt === last.sentAt);
   if (!notReceived(last)) {
+    if (waitsForOpinion(comment))
+      return { state: "arrived", words: t("alert.asked", { agent }) } as const;
     const word = delivery?.status === "queued" ? "comment.queued" : "comment.arrived";
     return { state: "arrived", words: t(word, { agent }) } as const;
   }
@@ -269,6 +273,11 @@ export function commentDelivery(
       : t(problem === "needs_approval" ? "comment.needsApproval" : "comment.failed", { agent });
   const canSend = status !== "copy_only" && !waitsForPermission(comment, deliveries);
   return { state: "waiting", words, copyText, canSend } as const;
+}
+
+export function writerOf(t: Translate, topic: Topic | undefined, comment: Comment, index: number) {
+  if (comment.messages[index]?.by === "agent") return topic ? agentCalled(t, topic) : "";
+  return t(comment.alert && index === 0 ? "alert.writer" : "comment.you");
 }
 
 export const writeToWords = (t: Translate, topic: Topic | undefined) => {

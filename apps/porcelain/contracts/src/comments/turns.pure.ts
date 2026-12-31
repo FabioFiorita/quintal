@@ -5,6 +5,14 @@ export const notReceived = ({ by, receivedAt }: CommentMessage) =>
 
 export const isSettled = ({ done, doneBy }: Comment) => done && doneBy !== "agent";
 
+export const isUndecidedAlert = (comment: Comment) =>
+  comment.alert !== undefined &&
+  !isSettled(comment) &&
+  comment.messages.slice(1).every(({ by }) => by === "agent");
+
+export const waitsForOpinion = (comment: Comment) =>
+  isUndecidedAlert(comment) && comment.messages.length === 1;
+
 export const asksPerson = ({ choices, done, messages }: Comment) =>
   choices !== undefined && !done && messages.every(({ by }) => by === "agent");
 
