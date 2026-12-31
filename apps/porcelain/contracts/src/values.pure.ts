@@ -37,6 +37,7 @@ export const surprisesShown = 8;
 export const checkers = ["claude", "codex"] as const;
 export const checkerProblems = ["checker_unavailable", "checker_timed_out"] as const;
 export const deliveryStatuses = ["delivered", "queued", "copy_only", "failed"] as const;
+export const pushKinds = ["ready", "asked", "answered"] as const;
 export const deliveryProblems = ["needs_approval"] as const;
 export const themes = ["system", "light", "dark"] as const;
 export type Theme = (typeof themes)[number];

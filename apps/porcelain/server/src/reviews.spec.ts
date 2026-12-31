@@ -1,19 +1,16 @@
-import { randomUUID } from "node:crypto";
 import {
   computerAccountSchema,
   keptReviewsSchema,
-  listedSchema,
   mediaTicketSchema,
   topicDetailSchema,
   topicPartsSchema,
-  topicSchema,
   topicsSchema,
-  type KeepTopic,
 } from "@porcelain/contracts";
 import { jwtVerify } from "jose";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { password, testPeople, type Call } from "../testing-people.ts";
 import { expectRefusal } from "../testing-refusal.ts";
+import { at, headSha, testReviews } from "../testing-reviews.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
 const origin = "https://porcelain.test";
@@ -38,54 +35,7 @@ const { signUp, call, link } = testPeople(
   (email) => server.confirmEmail(email),
 );
 
-const at = "2026-12-30T12:00:00.000Z";
-const headSha = "a".repeat(40);
-
-async function linkMachine(person: Call, machineId: string = randomUUID()) {
-  const linked = await link(person);
-  expect((await linked.computer("PUT", "/computer", { machineId })).status).toBe(204);
-  return { ...linked, machineId };
-}
-
-async function keepReview({ computer, machineId }: Awaited<ReturnType<typeof linkMachine>>) {
-  const project = {
-    id: randomUUID(),
-    name: "bakery",
-    repoPath: "/home/ana/bakery",
-    defaultBranch: "main",
-    machineId,
-    createdAt: at,
-    updatedAt: at,
-  };
-  const topic = topicSchema.parse({
-    id: randomUUID(),
-    projectId: project.id,
-    slug: "oven",
-    title: "Heat the oven sooner",
-    branch: "oven",
-    baseRef: "main",
-    worktreePath: null,
-    prNumber: null,
-    prUrl: null,
-    prTitle: null,
-    status: "open",
-    agentTarget: { kind: "copy" },
-    version: 1,
-    headSha,
-    createdAt: at,
-    updatedAt: at,
-  });
-  const claims = { unchecked: 1, proven: 0, doubt: 0, stale: 0 };
-  const review: KeepTopic = {
-    topic,
-    listed: listedSchema.parse({ status: "approved", claims }),
-    saved: [],
-    removed: [],
-  };
-  expect((await computer("PUT", "/computer/projects", project)).status).toBe(204);
-  expect((await computer("PUT", "/computer/topics", review)).status).toBe(204);
-  return { project, topic, review };
-}
+const { linkMachine, keepReview } = testReviews(link);
 
 const clip = { path: "clip.mp4", posterPath: "clip.jpg" };
 const evidence = (topicId: string, id: string) => ({

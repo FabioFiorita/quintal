@@ -20,6 +20,7 @@ export const porcelain = appClient<PorcelainClient, Refusal>()({
     machine: null,
     media: null,
     news: null,
+    phone: null,
     projects: null,
     samples: null,
     settings: null,

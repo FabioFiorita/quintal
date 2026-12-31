@@ -1,4 +1,6 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
+import type { PushData } from "@porcelain/contracts";
+import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";
@@ -41,10 +43,18 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
     testWorkerBindings<{ MEDIA: Bucket }>(import.meta.url),
   ]);
   const media = bucketInNode(worker.env.MEDIA);
-  const own = cloudServices(database.db, media, hosting, testSecret, askComputer);
+  const local = createLocalPush<PushData>();
+  const own = cloudServices(database.db, media, hosting, testSecret, askComputer, local.push);
+
   const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
   return {
     ...server,
+    pushes: local,
+    sent: () => ({ ...server.sent(), pushes: local.sent }),
+    async reset() {
+      await server.reset();
+      local.reset();
+    },
     confirmEmail: (email: string) =>
       database.db.prepare("UPDATE user SET email_verified = 1 WHERE email = ?").bind(email).run(),
     async storedFiles() {

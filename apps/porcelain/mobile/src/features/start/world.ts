@@ -43,7 +43,7 @@ export async function openWorld({
   address = "",
   client,
   queries,
-}: Reach): Promise<Omit<World, "organize">> {
+}: Reach): Promise<Omit<World, "organize" | "notify"> & { topics: World["topics"] }> {
   const readSession = () => queries.invalidateQueries({ queryKey: porcelain.sessionKey });
   const answer = await fetch(`${address}/start/world`);
   const { topics, samples, asks, ...person } = worldSchema.parse(await answer.json());

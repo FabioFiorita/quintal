@@ -75,6 +75,7 @@ export function createPorcelainClient(
     approveLink: async (code) => empty(await link.approve.$post({ param: { code } })),
     settings: async () => read(await cloud.settings.$get(), reviewSettingsSchema),
     saveSettings: async (json) => read(await cloud.settings.$put({ json }), reviewSettingsSchema),
+    registerPhone: async (json) => empty(await cloud.notifications.phone.$put({ json })),
     news: async (signal) =>
       read(await cloud.news.$get(undefined, { init: { signal } }), newsSchema),
     projects: async () => (await read(await cloud.projects.$get(), projectsSchema)).projects,

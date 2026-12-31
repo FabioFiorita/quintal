@@ -17,6 +17,9 @@ the person's own agent.
 - **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
   until somebody reloads.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
+- **A linked computer costs money.** Cloudflare includes 1,000 tunnels and charges US$ 4.50 a month for each one after
+  that, connected or not, so the [two for each account](server/src/features/computers/store.ts) are a limit on cost. An
+  account's 2 GB of pictures and videos cost less than US$ 0.04 a month.
 - **There is one way in: the account.** Don't offer Tailscale or another network to the person.
 - **We draw code and diffs ourselves**, in [web/src/ui](web/src/ui). shadcn's Code Block can't open a comment under a
   line, mark words or split the view, and another viewer would bring its own styles.

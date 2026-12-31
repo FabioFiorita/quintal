@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, gte, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
-import { chunks } from "../../../integrations/chunks.pure.ts";
+import { chunks } from "@quintal/api/server";
 import { boundParametersPerQuery, runBatch } from "../../../integrations/d1/store.ts";
 import { legacyImports } from "../../imports/tables.ts";
 import { ofPerson, ownedBy } from "../statements/store.ts";

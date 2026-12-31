@@ -19,7 +19,7 @@ export function startAlarms({ alarms, notifications, ...options }: StartOptions)
       Alert.alert(title, body, [
         { text: options.t("app.close"), style: "cancel" },
         {
-          text: options.t("reminders.openSettings"),
+          text: options.t("notifications.openSettings"),
           onPress: () => void notifications.openSystemSettings(),
         },
       ]);

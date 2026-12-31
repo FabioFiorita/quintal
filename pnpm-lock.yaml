@@ -719,6 +719,9 @@ importers:
       '@quintal/import':
         specifier: workspace:*
         version: link:../../../packages/import
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/landing':
         specifier: workspace:*
         version: link:../../../packages/landing
@@ -1165,6 +1168,12 @@ importers:
 
   apps/porcelain/contracts:
     dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../../../packages/api
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1269,6 +1278,9 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
@@ -1375,6 +1387,9 @@ importers:
       expo-network:
         specifier: 'catalog:'
         version: 58.0.6(84752e12116a1dadbbaa344bedaf97bb)
+      expo-notifications:
+        specifier: 'catalog:'
+        version: 58.1.12(9e5cb0bfb1189e7b32b0c4bdced72a55)
       expo-router:
         specifier: 'catalog:'
         version: 58.1.1(076c347c7747d68111ca822e6d05ec29)
@@ -1481,12 +1496,21 @@ importers:
       '@porcelain/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@porcelain/i18n':
+        specifier: workspace:*
+        version: link:../i18n
       '@quintal/api':
         specifier: workspace:*
         version: link:../../../packages/api
       '@quintal/auth':
         specifier: workspace:*
         version: link:../../../packages/auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../../../packages/i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/server':
         specifier: workspace:*
         version: link:../../../packages/server
@@ -2752,6 +2776,9 @@ importers:
       expo-haptics:
         specifier: 'catalog:'
         version: 58.0.8(5cc1f2715b3c287d8a56238c1186413c)
+      expo-notifications:
+        specifier: 'catalog:'
+        version: 58.1.12(9e5cb0bfb1189e7b32b0c4bdced72a55)
       expo-speech-recognition:
         specifier: 'catalog:'
         version: 58.2.0(84752e12116a1dadbbaa344bedaf97bb)

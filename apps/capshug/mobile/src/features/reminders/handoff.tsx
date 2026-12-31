@@ -46,11 +46,11 @@ export function ReminderHandoff({ scheduled }: { scheduled: boolean }) {
           ) : null}
           {scheduled && permission.status === "denied" ? (
             <Button
-              label={t("reminders.openSettings")}
+              label={t("notifications.openSettings")}
               onPress={() => void permission.openSettings()}
             />
           ) : scheduled && permission.status === "undetermined" ? (
-            <Button label={t("reminders.turnOn")} onPress={() => void permission.ask()} />
+            <Button label={t("notifications.turnOn")} onPress={() => void permission.ask()} />
           ) : imported.isError || (scheduled && ready && transfer.isError) ? (
             <Button
               label={t("app.retry")}

@@ -13,6 +13,7 @@ import { approveLinkRoute } from "./features/links/routes/approve-link.ts";
 import { collectLinkRoute } from "./features/links/routes/collect-link.ts";
 import { readLinkRoute } from "./features/links/routes/read-link.ts";
 import { startLinkRoute } from "./features/links/routes/start-link.ts";
+import { registerPhoneRoute } from "./features/notifications/routes/register-phone.ts";
 import { computerFilesRoutes } from "./features/reviews/routes/computer-files.ts";
 import { computerReviewsRoutes } from "./features/reviews/routes/computer-reviews.ts";
 import { passOnRoutes } from "./features/reviews/routes/pass-on.ts";
@@ -41,7 +42,8 @@ export function createApp() {
     .route("/", readReviewsRoutes)
     .route("/", showMediaRoutes)
     .route("/", passOnRoutes)
-    .route("/", settingsRoutes);
+    .route("/", settingsRoutes)
+    .route("/", registerPhoneRoute);
 }
 
 export const openApiDocument = () => apiDocument(createApp(), "Porcelain API");

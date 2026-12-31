@@ -13,6 +13,7 @@
     "./events": "./src/mobile/events.ts",
     "./features": "./src/mobile/features.ts",
     "./integrations": "./src/mobile/integrations.tsx",
+    "./notifications": "./src/mobile/notifications.tsx",
     "./start": "./src/mobile/start.ts"
   },
   "scripts": {

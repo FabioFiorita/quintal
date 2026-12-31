@@ -80,6 +80,10 @@ The repositories, claims and code stay in English in both languages, because a p
   starting point turns it on again.
 - `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
   reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,
+  also when the app was stopped. Asking for a review, or sending comments, asks for permission once. In Settings,
+  Notifications says On or Off, and offers the device's settings once they were refused. `v ask` can't show what the server
+  sent: use verify-server's `sent` for that. Only an iPhone with a preview build gets a real one.
 - Swipe an archived review to delete it. It asks first, and the review is gone from the web app too.
 - Pause the server with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Porcelain
   isn't answering" after a restart.

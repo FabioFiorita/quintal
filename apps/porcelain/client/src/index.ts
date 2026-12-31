@@ -17,6 +17,7 @@ export {
   type WrittenComment,
 } from "./features/comments/change-comments.ts";
 export { useSampledFile, useSamples } from "./features/samples/reading.ts";
+export { useRegisteredPhone } from "./features/settings/this-phone.ts";
 export { useSaveSettings, useReviewSettings } from "./features/settings/settings.ts";
 export { usePull, useCanPull } from "./features/topics/pull.ts";
 export {
@@ -94,8 +95,8 @@ export {
   pullRequestState,
   toggled,
   topicMark,
-  waitsForReview,
 } from "./features/topics/waiting.ts";
+export { waitsForReview } from "@porcelain/contracts/rules";
 export {
   type DescribedPart,
   describeGroup,
@@ -103,7 +104,7 @@ export {
   sizeWords,
 } from "./features/changes/related.ts";
 export { useLooked } from "./features/changes/looked.ts";
-export { finishesReview, RecordReviewWork } from "./features/work-done.ts";
+export { finishesReview, RecordReviewWork, waitsForAgent } from "./features/work-done.ts";
 export { useAsking } from "./features/asking/asking.ts";
 export {
   changeWords,

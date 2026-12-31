@@ -21,6 +21,7 @@ export interface World {
   readonly asks: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly forget: () => Promise<unknown>;
+  readonly notify: (topic: Topic) => Promise<void>;
   readonly turnOff: () => Promise<void>;
 }
 
@@ -214,6 +215,15 @@ export const startingPoints = {
     look: "The first run from its first screen. I already have an account opens the sign-in, with the email and password that the logs show.",
     open: async ({ forget }) => {
       await forget();
+      return "/";
+    },
+  },
+  notification: {
+    group: home,
+    label: "A notification",
+    look: "Leave the app within five seconds. The notification says that a review is ready, and pressing it opens A scale bar on every page, whether the app was open or stopped.",
+    open: async ({ notify }) => {
+      await notify("maps");
       return "/";
     },
   },

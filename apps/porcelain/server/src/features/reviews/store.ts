@@ -37,6 +37,11 @@ export type ReviewService = ReturnType<typeof reviewService>;
 const read = <Schema extends z.ZodType>(schema: Schema, { record }: { record: string }) =>
   schema.parse(JSON.parse(record));
 
+const keptAsListed = ({ record, listed }: { record: string; listed: string }) => ({
+  ...read(topicSchema, { record }),
+  ...read(listedSchema, { record: listed }),
+});
+
 export function reviewService(binding: AnyD1Database, bucket: Bucket) {
   const db = drizzle(binding);
   const folderOf = (accountId: string, topicId: string) => `${accountId}/${topicId}/`;
@@ -166,7 +171,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
       };
       const named = sql`(select value->>'part', value->>'id' from json_each(${JSON.stringify(removed)}))`;
       const [known] = await db
-        .select({ projectId: topics.projectId })
+        .select({ projectId: topics.projectId, record: topics.record, listed: topics.listed })
         .from(topics)
         .where(eq(topics.id, id));
       if (known && known.projectId !== projectId) throw new CloudError("not_found");
@@ -194,6 +199,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
             set: { position: sql`excluded.position`, record: sql`excluded.record` },
           }),
       ]);
+      return known && keptAsListed(known);
     },
     async removeOwn(owner: Owner, topicId: string) {
       await requireTopic(owner, topicId);
@@ -262,10 +268,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
         .from(topics)
         .where(eq(topics.accountId, accountId))
         .orderBy(desc(topics.createdAt));
-      return rows.map(({ record, listed }) => ({
-        ...read(topicSchema, { record }),
-        ...read(listedSchema, { record: listed }),
-      }));
+      return rows.map(keptAsListed);
     },
     async news(accountId: string) {
       const [projectRows, topicRows] = await db.batch([

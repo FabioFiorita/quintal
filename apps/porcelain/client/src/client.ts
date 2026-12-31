@@ -19,6 +19,7 @@ import type {
   MachineStatus,
   News,
   Project,
+  RegisterPhone,
   RepoFile,
   ReviewFiles,
   ReviewSettings,
@@ -46,6 +47,7 @@ export interface PorcelainClient extends AccountClient {
   approveLink(code: string): Promise<void>;
   settings(): Promise<ReviewSettings>;
   saveSettings(settings: ReviewSettings): Promise<ReviewSettings>;
+  registerPhone(phone: RegisterPhone): Promise<void>;
   news(signal: AbortSignal): Promise<News>;
   projects(): Promise<Project[]>;
   setAsks(projectId: string, asks: boolean): Promise<Project>;

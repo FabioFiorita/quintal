@@ -11,7 +11,7 @@ import {
 import type { Translate } from "@capshug/i18n";
 import { writeTime } from "@capshug/i18n/dates";
 import { amountWords, listText } from "@capshug/i18n/medicine-words";
-import type { PushMessage } from "../../integrations/push/messages.ts";
+import type { PushMessage } from "@quintal/integrations/server/push";
 import {
   interruptionLevel,
   type DueNotice,
@@ -50,7 +50,7 @@ export function doseNotice(
   notices: readonly DueNotice[],
   device: ReminderDevice,
   stopsOn: string | null,
-): PushMessage {
+): PushMessage<PushData> {
   const [only] = notices;
   const oneMedicine = only && notices.every(({ medicineId }) => medicineId === only.medicineId);
   const followUp = group.kind === "follow_up";
@@ -120,7 +120,7 @@ export function lowStockNotice(
   medicines: readonly { id: string; name: string }[],
   person: string | null,
   device: ReminderDevice,
-): PushMessage {
+): PushMessage<PushData> {
   const all = names(medicines);
   const [only] = all;
   const one = all.length === 1 && only !== undefined;
@@ -140,7 +140,7 @@ export function courseEndNotice(
   medicine: { id: string; name: string },
   person: string | null,
   device: ReminderDevice,
-): PushMessage {
+): PushMessage<PushData> {
   return {
     kind: "alert",
     token: device.pushToken,

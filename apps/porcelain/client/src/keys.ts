@@ -4,6 +4,7 @@ import { prefix } from "./product.ts";
 export const keys = {
   news: [prefix, "news"],
   settings: [prefix, "settings"],
+  phone: (language: string) => [prefix, "phone", language] as const,
   computers: [prefix, "computers"],
   projects: [prefix, "projects"],
   samples: (projectId: string) => [prefix, "samples", projectId] as const,

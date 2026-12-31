@@ -15,4 +15,8 @@ export function appEventSchemas<const Screen extends string>(screens: readonly S
   };
 }
 
+export const notificationEventSchemas = {
+  notifications_answered: z.object({ allowed: z.boolean() }),
+};
+
 export type AppEventSchemas = ReturnType<typeof appEventSchemas<never>>;

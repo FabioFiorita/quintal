@@ -1,15 +1,10 @@
 import type { ClaimStatus, ListedTopic } from "@porcelain/contracts";
+import { settledStatuses, waitingStatuses, waitsForReview } from "@porcelain/contracts/rules";
 import { countWords } from "../../words.ts";
 
-const waits = ["doubt", "stale", "unchecked"] as const satisfies readonly ClaimStatus[];
-const settled = new Set<ListedTopic["status"]>(["approved", "closed"]);
-
 export const topicMark = ({ claims, answeredDoubts }: ListedTopic): ClaimStatus | undefined =>
-  waits.find((status) => claims[status] > 0) ??
+  waitingStatuses.find((status) => claims[status] > 0) ??
   (claims.proven > 0 && answeredDoubts === 0 ? "proven" : undefined);
-
-export const waitsForReview = (topic: ListedTopic) =>
-  !topic.draft && !settled.has(topic.status) && waits.some((status) => topic.claims[status] > 0);
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
@@ -56,7 +51,7 @@ function inReadingOrder(topics: readonly ListedTopic[]) {
 export const reviewFirst = (topics: readonly ListedTopic[]) => {
   const waiting = topics.filter(waitsForReview);
   return inReadingOrder([
-    ...waits.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status)),
+    ...waitingStatuses.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status)),
     ...topics.filter((topic) => !waitsForReview(topic) && !topic.draft),
     ...topics.filter(({ draft }) => draft),
   ]);
@@ -85,6 +80,6 @@ export function nextToReview(topics: readonly ListedTopic[], topicId: string) {
       !topic.started &&
       !topic.merged &&
       !isArchived(topic) &&
-      !settled.has(topic.status),
+      !settledStatuses.has(topic.status),
   );
 }

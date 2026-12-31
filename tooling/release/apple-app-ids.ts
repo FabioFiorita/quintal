@@ -97,10 +97,7 @@ const capshugCapabilities = {
 // set nativeSignIn in app.config.ts instead of removing its entitlement there.
 const porcelainCapabilities = {
   IN_APP_PURCHASE: inAppPurchase,
-  PUSH_NOTIFICATIONS: {
-    entitlements: ["aps-environment"],
-    reason: "Porcelain sends no pushes yet. Declare it with the feature that sends them.",
-  },
+  PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
 };
 
 export const appleAppIds: Record<PhoneApp, AppleAppId> = {

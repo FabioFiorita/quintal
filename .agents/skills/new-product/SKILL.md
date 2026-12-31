@@ -17,22 +17,22 @@ here and matching it later costs more than starting right.
 
 ## Ask
 
-| Question                                    | What a yes brings                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Which surfaces: web, phone, Mac, site?      | The matching folders in `apps/<product>/`, each a thin app over `packages/web`, `phone`, `desktop`, `landing` |
-| Does a person have an account?              | `packages/auth`, `accountWorker` or `productWorker` from `packages/server`, a D1 database, account emails     |
-| Sign in with Google and Apple?              | `webSocialSignIn` and the phone's buttons, one Google client per surface, an Apple key and Services ID        |
-| Does it keep files?                         | An R2 bucket for each environment, never shared between them                                                  |
-| Does something run without a person asking? | A cron trigger, and jobs in the product's `ServerProduct`                                                     |
-| Do two devices see a change at once?        | A Durable Object, whose migration ships alone                                                                 |
-| Is anything paid? What stays free?          | `packages/subscriptions`, a RevenueCat project, the store products, and the limits in the contracts           |
-| Does it use AI?                             | `packages/ai`, a monthly limit for each person, and what the privacy page says about it                       |
-| Does it send notifications?                 | A permission asked at the moment it helps, and the device's token kept with the account                       |
-| Which of the person's questions sell it?    | The first run, from `packages/onboarding`, on the web and the phone                                           |
-| What do we want to know about use?          | A PostHog project of its own, and the product's events in its contracts                                       |
-| Which languages?                            | English and Brazilian Portuguese, unless the owner says otherwise                                             |
-| Is there an old app, and do its users come? | `packages/import`, the same store IDs, and a minimum version                                                  |
-| Which address, and what is there today?     | The site at `/`, the app at `/app`, and `dev.<product>` for the development server                            |
+| Question                                    | What a yes brings                                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Which surfaces: web, phone, Mac, site?      | The matching folders in `apps/<product>/`, each a thin app over `packages/web`, `phone`, `desktop`, `landing`                |
+| Does a person have an account?              | `packages/auth`, `accountWorker` or `productWorker` from `packages/server`, a D1 database, account emails                    |
+| Sign in with Google and Apple?              | `webSocialSignIn` and the phone's buttons, one Google client per surface, an Apple key and Services ID                       |
+| Does it keep files?                         | An R2 bucket for each environment, never shared between them                                                                 |
+| Does something run without a person asking? | A cron trigger, and jobs in the product's `ServerProduct`                                                                    |
+| Do two devices see a change at once?        | A Durable Object, whose migration ships alone                                                                                |
+| Is anything paid? What stays free?          | `packages/subscriptions`, a RevenueCat project, the store products, and the limits in the contracts                          |
+| Does it use AI?                             | `packages/ai`, a monthly limit for each person, and what the privacy page says about it                                      |
+| Does it send notifications?                 | `server/push` and `notifications` in `packages/integrations`, `NotificationRows` in Settings, permission asked when it helps |
+| Which of the person's questions sell it?    | The first run, from `packages/onboarding`, on the web and the phone                                                          |
+| What do we want to know about use?          | A PostHog project of its own, and the product's events in its contracts                                                      |
+| Which languages?                            | English and Brazilian Portuguese, unless the owner says otherwise                                                            |
+| Is there an old app, and do its users come? | `packages/import`, the same store IDs, and a minimum version                                                                 |
+| Which address, and what is there today?     | The site at `/`, the app at `/app`, and `dev.<product>` for the development server                                           |
 
 ## Without asking
 

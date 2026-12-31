@@ -1,10 +1,13 @@
 import { cloudErrorSchema, type CloudErrorCode } from "@porcelain/contracts";
 import { errorAnswers, guardedRoutes, validatedRoutes } from "@quintal/api/server";
+import type { PushSender } from "@quintal/integrations/server/push";
+import type { ServerErrorReporting } from "@quintal/integrations/server";
 import type { AccountAppDependencies } from "@quintal/server";
 import { defineMiddleware } from "hono/handler";
 import { CloudError } from "../errors.ts";
 import type { ComputerService } from "../features/computers/store.ts";
 import type { LinkService } from "../features/links/store.ts";
+import type { PhoneService } from "../features/notifications/store.ts";
 import type { ReviewService } from "../features/reviews/store.ts";
 import type { SettingsService } from "../features/settings/store.ts";
 import type { ServerKeys } from "../keys.ts";
@@ -15,6 +18,10 @@ export interface CloudDependencies extends AccountAppDependencies {
   links: LinkService;
   reviews: ReviewService;
   settings: SettingsService;
+  phones: PhoneService;
+  push: PushSender;
+  reporting: ServerErrorReporting;
+  waitUntil: (work: Promise<unknown>) => void;
   keys: ServerKeys;
   askComputer: typeof fetch;
   allowChange: (accountId: string) => Promise<boolean>;
