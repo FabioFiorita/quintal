@@ -1,4 +1,4 @@
-import { macUpdateFile, newestRelease, type Release } from "@tastik/contracts/releases";
+import { macUpdateFile, productReleases, type Release } from "@quintal/desktop/releases";
 
 export interface MacDownload {
   readonly version: string;
@@ -6,7 +6,7 @@ export interface MacDownload {
 }
 
 export function newestMacDownload(releases: readonly Release[]): MacDownload | undefined {
-  const newest = newestRelease(releases, macUpdateFile);
+  const newest = productReleases("tastik").newest(releases, macUpdateFile);
   if (newest === undefined) return undefined;
   const { assets } = newest.release;
   const file =

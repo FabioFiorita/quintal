@@ -1,6 +1,6 @@
 import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
-import type { BrowserSignIn, BrowserSignInOutcome } from "./social.tsx";
+import type { BrowserSignIn, BrowserSignInOutcome } from "../contracts/desktop-sign-in.ts";
 import { page } from "vitest/browser";
 import { exampleAccount } from "../testing/example-product.ts";
 import { turnOnTwoStep } from "../testing/example-sandbox.ts";

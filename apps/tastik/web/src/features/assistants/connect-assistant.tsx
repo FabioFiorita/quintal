@@ -1,6 +1,6 @@
 import { CopyField, SettingsSection } from "@quintal/ui/web";
 import { useTastikClient } from "@tastik/client";
-import { siteOrigin, sitePath } from "@tastik/i18n/site";
+import { onSite } from "@tastik/i18n/site";
 import { useLanguage } from "../../language.tsx";
 
 export function ConnectAssistant() {
@@ -12,7 +12,7 @@ export function ConnectAssistant() {
         <p className="text-sm text-muted-foreground">{t("assistants.connectDetail")}</p>
         <CopyField text={address} copy={t("assistants.copy")} copied={t("assistants.copied")} />
         <a
-          href={new URL(sitePath(locale, "assistants"), siteOrigin).href}
+          href={onSite(locale, "assistants")}
           target="_blank"
           rel="noreferrer"
           className="w-fit text-sm underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"

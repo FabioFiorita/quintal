@@ -15,6 +15,7 @@
     "@quintal/ai": "workspace:*",
     "@quintal/apple": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/desktop": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/import": "workspace:*",
     "@quintal/landing": "workspace:*",

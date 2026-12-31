@@ -22,6 +22,7 @@
     "@porcelain/contracts": "workspace:*",
     "@porcelain/i18n": "workspace:*",
     "@quintal/auth": "workspace:*",
+    "@quintal/desktop": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",

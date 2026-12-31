@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, inject, test } from "vitest";
 import type { ElectronApplication, Page } from "playwright";
 import { askSandbox } from "@quintal/api/sandbox/client";
-import { refuseSampleData } from "../scripts/build.ts";
+import { refuseSampleData } from "../../../../tooling/release/desktop-build.ts";
 import { launchDesktop, handOverLink, newProfile } from "./launch.ts";
 
 let desktop: ElectronApplication;
@@ -51,8 +51,8 @@ test("keeps the window inside the app and hands web and email links to the syste
     .getByRole("dialog")
     .getByRole("link", { name: "Support" })
     .click({ noWaitAfter: true });
-  await page.evaluate(() => location.assign("https://outside.invalid/"));
-  await page.evaluate(() => window.open("https://outside.invalid/"));
+  await page.evaluate(() => location.assign("https://outside.invalid/here"));
+  await page.evaluate(() => window.open("https://outside.invalid/new"));
   expect(page.url()).toBe(listUrl);
   expect(desktop.windows()).toHaveLength(1);
   await expect
@@ -60,7 +60,8 @@ test("keeps the window inside the app and hands web and email links to the syste
     .toEqual([
       "https://tastik.fabiofiorita.com/privacy",
       "mailto:support@tastik.fabiofiorita.com",
-      "https://outside.invalid/",
+      "https://outside.invalid/here",
+      "https://outside.invalid/new",
     ]);
   expect(await page.evaluate("window.__tastik.errors()")).toEqual([]);
 });
@@ -98,11 +99,11 @@ test("lets the app keep a sign-in token through the desktop bridge only", async 
   const kept = await page.evaluate(async () => {
     const bridge = (
       window as {
-        tastikDesktop?: {
+        desktopApp?: {
           session: { get(): Promise<string | null>; set(token: string | null): Promise<void> };
         };
       }
-    ).tastikDesktop;
+    ).desktopApp;
     await bridge?.session.set("token-1");
     const token = await bridge?.session.get();
     await bridge?.session.set(null);

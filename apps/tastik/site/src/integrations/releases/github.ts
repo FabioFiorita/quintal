@@ -1,5 +1,5 @@
 import { request } from "@octokit/request";
-import { releasesSchema } from "@tastik/contracts/releases";
+import { releasesSchema } from "@quintal/desktop/releases";
 import { newestMacDownload } from "../../features/mac-download/release.ts";
 import type { MacReleases } from "./releases.ts";
 

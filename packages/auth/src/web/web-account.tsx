@@ -1,4 +1,4 @@
-import { SettingsGroup, SettingsRow, SettingsSection } from "@quintal/ui/web";
+import { Button, SettingsGroup, SettingsRow, SettingsSection } from "@quintal/ui/web";
 import { MailIcon, ShieldCheckIcon, Trash2Icon, UserIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AccountHooks } from "../client/account-hooks.ts";
@@ -16,6 +16,7 @@ import { SignedInDevices } from "./devices.tsx";
 import { DisplayName, DisplayNameForm, type DisplayNameFormProps } from "./display-name.tsx";
 import { SignInMethods } from "./sign-in-methods.tsx";
 import { TwoStepSignIn } from "./two-step.tsx";
+import { UpdateRequiredScreen, type UpdateRequiredScreenProps } from "./update-required.tsx";
 
 export interface WebAccountOptions<Own extends string> {
   account: AccountHooks;
@@ -179,6 +180,34 @@ export function webAccount<Own extends string>({
     return <AccountRow account={session.account} {...leaving} {...props} />;
   }
 
+  function WayOut() {
+    const { t } = useWebAccountLanguage();
+    const signOut = account.useSignOut();
+    if (!account.useSession().data) return null;
+    return (
+      <div className="flex flex-wrap justify-center gap-1">
+        <Button
+          variant="ghost"
+          type="button"
+          className="text-muted-foreground"
+          loading={signOut.isPending}
+          onClick={() => signOut.mutate()}
+        >
+          {t("account.signOut")}
+        </Button>
+        <DeleteView triggerVariant="ghost" />
+      </div>
+    );
+  }
+
+  function UpdateRequiredView(props: UpdateRequiredScreenProps) {
+    return (
+      <UpdateRequiredScreen {...props}>
+        <WayOut />
+      </UpdateRequiredScreen>
+    );
+  }
+
   return {
     AccountDialog: DialogView,
     AccountOnPage: PageView,
@@ -186,5 +215,6 @@ export function webAccount<Own extends string>({
     AccountRow: RowView,
     DeleteAccount: DeleteView,
     DisplayNameForm: NameForm,
+    UpdateRequiredScreen: UpdateRequiredView,
   };
 }

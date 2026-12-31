@@ -608,19 +608,20 @@ export const importBoundaries: readonly Boundary[] = [
     message: "Use named React imports so product code can only access its supported hooks.",
   },
   {
-    files: app,
-    unless: { files: "apps/*/desktop/src/{main.mjs,preload.cjs}" },
+    files: `{apps,packages}/**/${source}`,
+    unless: { files: "packages/desktop/src/{main,preload}/*.ts" },
     mode: "deny",
     modules: /^electron(?:\/|$)/,
-    message: "Use the platform interface and preload bridge. Electron belongs to main and preload.",
+    message:
+      "The window belongs to @quintal/desktop, so every Mac app opens, signs in and updates the same way. Pass what the product adds to startDesktop and exposeDesktop, and ask for it in the page through window.desktopApp.",
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/desktop/src/main.mjs" },
+    unless: { files: "packages/desktop/src/main/desktop-app.ts" },
     mode: "deny",
     modules: /^electron-updater(?:\/|$)/,
     message:
-      "Only a desktop app's src/main.mjs imports electron-updater, and it hands the updater to appUpdates in src/updates.mjs, so the update rules run against a fake updater in testing/updates.spec.ts. Pass the updater in instead of importing it.",
+      "Only packages/desktop/src/main/desktop-app.ts imports electron-updater, and it hands the updater to appUpdates in updates.ts, so the update rules run against a fake updater in updates.spec.ts. Pass the updater in instead of importing it.",
   },
   {
     files: `apps/*/desktop/**/${source}`,
@@ -633,9 +634,10 @@ export const importBoundaries: readonly Boundary[] = [
   {
     files: `${frontend}/**/${source}`,
     mode: "deny",
-    modules: /^@[^/]+\/desktop(?:\/|$)/,
+    modules: /^(?:@(?!quintal\/)[^/]+\/desktop(?:\/|$)|@quintal\/desktop\/(?:main|preload)$)/,
     workspace: /^apps\/[^/]+\/desktop$/,
-    message: "Talk to the desktop process through the platform interface and preload bridge.",
+    message:
+      "Talk to the desktop process through window.desktopApp, which @quintal/desktop/web reads.",
   },
   {
     files: `{apps/*/client/src,packages/*/src/client}/**/${source}`,

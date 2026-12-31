@@ -1,4 +1,9 @@
 export {
+  desktopSignInPaths,
+  type BrowserSignIn,
+  type BrowserSignInOutcome,
+} from "./desktop-sign-in.ts";
+export {
   accountErrorCodes,
   accountRecoveryPaths,
   appOriginHeader,

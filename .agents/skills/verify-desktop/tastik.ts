@@ -1,8 +1,4 @@
-import {
-  buildDesktop,
-  desktopDirectory,
-  packagedAppImage,
-} from "../../../apps/tastik/desktop/scripts/build.ts";
+import { tastikDesktop } from "../../../apps/tastik/desktop/project.ts";
 import {
   ensureElectron,
   handOverLink,
@@ -11,13 +7,9 @@ import {
 import type { DesktopApp } from "../../../tooling/verify/desktop.ts";
 
 export const tastik: DesktopApp = {
-  directory: desktopDirectory,
-  scheme: "tastik",
-  packaged: packagedAppImage,
-  packageCommand: "pnpm --filter @tastik/desktop package",
+  project: tastikDesktop,
   features: new URL("../../../apps/tastik/web/features.ts", import.meta.url),
   ensureElectron,
-  build: (directory, server) => buildDesktop(directory, server),
   samples: import.meta.resolve("../../../apps/tastik/client/development/server.ts"),
   sandboxMode,
   handOverLink,

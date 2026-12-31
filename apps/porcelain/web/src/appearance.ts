@@ -1,6 +1,5 @@
 import { themes, type Theme } from "@porcelain/contracts";
 import { useSyncExternalStore } from "react";
-import "./desktop.ts";
 
 const key = "porcelain.appearance";
 const system = window.matchMedia("(prefers-color-scheme: dark)");
@@ -19,8 +18,6 @@ function paint() {
 }
 
 export function startAppearance() {
-  const { classList } = document.documentElement;
-  classList.toggle("titlebar-inset", window.porcelainTitleBar === "inset");
   paint();
   system.addEventListener("change", paint);
   window.addEventListener("storage", paint);

@@ -11,6 +11,7 @@
     "@oasdiff/oasdiff": "catalog:",
     "@quintal/ai": "workspace:*",
     "@quintal/api": "workspace:*",
+    "@quintal/desktop": "workspace:*",
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "agent-browser": "catalog:",
@@ -19,6 +20,7 @@
     "playwright": "catalog:",
     "semver": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

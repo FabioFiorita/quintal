@@ -1,13 +1,13 @@
 import { webAccount } from "@quintal/auth/web";
+import { AppUpdateSettings } from "@quintal/desktop/web";
 import { renewalAfterDeleting } from "@quintal/subscriptions/client";
 import { SettingsSection } from "@quintal/ui/web";
 import { tastik, useSubscriptionManagement } from "@tastik/client";
-import { siteOrigin, sitePath, supportMail } from "@tastik/i18n/site";
+import { onSite, supportMail } from "@tastik/i18n/site";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
 import { appPath } from "@quintal/web";
 import { BotIcon, CreditCardIcon } from "../../ui/icons.ts";
-import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
 import type { OwnAccountSection } from "../workspace/dialogs.ts";
@@ -33,8 +33,8 @@ export const {
   AccountMenu,
   AccountOnPage,
   AccountRow,
-  DeleteAccount,
   DisplayNameForm,
+  UpdateRequiredScreen,
 } = webAccount<OwnAccountSection>({
   account: tastik,
   useLeave: () => {
@@ -53,15 +53,19 @@ export const {
   },
   useAccountApp: () => {
     const { t, locale } = useLanguage();
-    const onSite = (page: "privacy" | "terms") => new URL(sitePath(locale, page), siteOrigin).href;
+    const { appUpdates } = useRouteContext({ from: "__root__" });
     return {
       addSocial: useAddSocial(),
       nameDetail: t("displayName.detail"),
-      links: { privacy: onSite("privacy"), terms: onSite("terms"), support: supportMail },
+      links: {
+        privacy: onSite(locale, "privacy"),
+        terms: onSite(locale, "terms"),
+        support: supportMail,
+      },
       profile: (
         <>
           <AiFeatures />
-          <AppUpdateSettings />
+          {appUpdates ? <AppUpdateSettings updates={appUpdates} /> : null}
         </>
       ),
       sections: [

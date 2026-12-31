@@ -1,7 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
 import { tokenSessionHeader, twoFactorCookieHeader } from "../../contracts/schemas.ts";
 import type { Auth } from "../auth.ts";
-import { desktopSignInPaths } from "../desktop-sign-in.ts";
+import { desktopSignInPaths } from "../../contracts/desktop-sign-in.ts";
 
 export interface AuthDependencies {
   auth: Auth;

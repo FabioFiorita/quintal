@@ -6,9 +6,12 @@ import {
   type FirstRunOnDevice,
   type PorcelainClient,
 } from "@porcelain/client";
+import { downloadUrl } from "@porcelain/i18n/site";
+import type { AppUpdateStore, DesktopShell } from "@quintal/desktop/web";
 import { followRouter, routerDefaults } from "@quintal/web";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { UpdateRequiredScreen } from "./features/account/account.tsx";
 import { keptView } from "./features/changes/use-review.ts";
 import { keptPlace } from "./features/topic/kept-place.ts";
 import type { Integrations } from "./integrations/startup.ts";
@@ -21,6 +24,7 @@ import "./theme.css";
 interface PorcelainServices extends FirstRunOnDevice {
   client: PorcelainClient;
   queries: QueryClient;
+  appUpdates?: AppUpdateStore | undefined;
 }
 
 export interface PorcelainRouterContext extends PorcelainServices {
@@ -70,11 +74,13 @@ export function PorcelainWeb({
   queries,
   integrations,
   router,
+  updateRequired,
 }: {
   client: PorcelainClient;
   queries: QueryClient;
   integrations: Integrations;
   router: PorcelainRouter;
+  updateRequired?: DesktopShell["updateRequired"] | undefined;
 }) {
   const { locale } = useLanguageChoice();
   useDocumentLanguage(locale);
@@ -84,6 +90,9 @@ export function PorcelainWeb({
         <QueryClientProvider client={queries}>
           <RecordReviewWork analytics={integrations.analytics} />
           <RouterProvider router={router} />
+          {updateRequired ? (
+            <UpdateRequiredScreen {...updateRequired} downloadUrl={downloadUrl} />
+          ) : null}
         </QueryClientProvider>
       </PorcelainClientProvider>
     </LanguageProvider>

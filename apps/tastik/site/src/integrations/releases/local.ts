@@ -1,4 +1,4 @@
-import type { Release } from "@tastik/contracts/releases";
+import type { Release } from "@quintal/desktop/releases";
 import { newestMacDownload } from "../../features/mac-download/release.ts";
 import type { MacReleases } from "./releases.ts";
 

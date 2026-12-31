@@ -167,7 +167,7 @@
         "packages/api/src/client/unreliable-network.ts",
         "packages/ui/src/ui/hooks/use-render-again-at.ts",
         "apps/porcelain/daemon/src/scheduler.ts",
-        "apps/tastik/desktop/src/update-scheduler.mjs"
+        "packages/desktop/src/main/updates.ts"
       ],
       "rules": {
         "product-rules/no-ad-hoc-timers": "error"

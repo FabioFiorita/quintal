@@ -1,5 +1,5 @@
 import { askBeforeAi, useAiChoice, type AiPermission } from "@quintal/ai/client";
-import { siteOrigin, sitePath } from "@tastik/i18n/site";
+import { onSite } from "@tastik/i18n/site";
 import { useState } from "react";
 import { useWorkspace } from "../workspace/dialogs.ts";
 import { useLanguage } from "../../language.tsx";
@@ -56,7 +56,7 @@ function AiConsentDialog({
         </AlertDialogHeader>
         <a
           className="justify-self-center text-sm sm:group-data-[size=default]/alert-dialog-content:justify-self-start text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          href={new URL(sitePath(locale, "privacy"), siteOrigin).href}
+          href={onSite(locale, "privacy")}
           target="_blank"
           rel="noreferrer"
         >

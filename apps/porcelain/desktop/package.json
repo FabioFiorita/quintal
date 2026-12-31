@@ -16,13 +16,12 @@
     "@porcelain/daemon": "workspace:*",
     "@porcelain/i18n": "workspace:*",
     "@porcelain/web": "workspace:*",
-    "@quintal/i18n": "workspace:*",
+    "@quintal/desktop": "workspace:*",
     "@types/node": "catalog:",
     "electron": "catalog:",
     "electron-builder": "catalog:",
     "playwright": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
     "vitest": "catalog:",
     "zod": "catalog:"
   }

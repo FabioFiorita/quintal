@@ -25,7 +25,7 @@ import type { AccountPageName, AccountPages } from "../pages.ts";
 import { ForgotPasswordScreen, ResetPasswordScreen } from "../password-reset.tsx";
 import { SignInScreen } from "../sign-in.tsx";
 import { SignUpForm } from "../sign-up.tsx";
-import type { BrowserSignIn } from "../social.tsx";
+import type { BrowserSignIn } from "../../contracts/desktop-sign-in.ts";
 import { VerifyEmailScreen } from "../verify-email.tsx";
 import { useTestRoot } from "./root.tsx";
 

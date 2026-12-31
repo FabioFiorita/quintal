@@ -1,3 +1,4 @@
-import { checkRelease } from "../../../../tooling/release/mac-check.ts";
+import { checkMacRelease } from "../../../../tooling/release/desktop-package.ts";
+import { tastikDesktop } from "../project.ts";
 
-await checkRelease({ name: "Tastik", image: "Tastik", scheme: "tastik" }, process.argv[2]);
+await checkMacRelease(tastikDesktop);

@@ -6,7 +6,7 @@ import {
 } from "@porcelain/client";
 import type { Computer, MachineStatus } from "@porcelain/contracts";
 import { Confirm, SettingsBlock, SettingsRow, SettingsSection } from "@quintal/ui/web";
-import { desktop } from "@/desktop.ts";
+import { thisComputer } from "@/desktop.ts";
 import { Problem } from "@/features/account/problem.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { ThisComputer } from "@/features/this-computer/this-computer.tsx";
@@ -20,7 +20,7 @@ export function Computers() {
   const remove = useRemoveComputer();
   return (
     <>
-      {desktop ? <ThisComputer desktop={desktop} /> : null}
+      {thisComputer ? <ThisComputer computer={thisComputer} /> : null}
       <SettingsSection title={t("account.computers")} note={t("settings.computers.body")}>
         <Loaded query={useComputers()}>
           {(computers) => (

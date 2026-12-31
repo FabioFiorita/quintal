@@ -1,0 +1,172 @@
+import { testIdentityProviders } from "@quintal/auth/testing";
+import {
+  createAuthTestServer,
+  testDesktopReturn,
+  testOrigin,
+  testSocialProviders,
+} from "@quintal/auth/testing/server";
+import { afterAll, beforeEach, expect, test, vi } from "vitest";
+import { desktopSignIn } from "./sign-in.ts";
+
+const providers = await testIdentityProviders({
+  audiences: {
+    apple: testSocialProviders.apple.clientId,
+    google: testSocialProviders.google.clientId,
+  },
+});
+vi.stubGlobal("fetch", providers.fetch(globalThis.fetch));
+afterAll(() => vi.unstubAllGlobals());
+const ana = { subject: "108765432109876543210", email: "ana@example.com" };
+
+let server: Awaited<ReturnType<typeof createAuthTestServer>>;
+beforeEach(async () => {
+  server = await createAuthTestServer();
+});
+
+function theApp() {
+  const opened: string[] = [];
+  const kept: string[] = [];
+  const trades: string[] = [];
+  const signIn = desktopSignIn({
+    server: testOrigin,
+    openInBrowser: (url) => opened.push(url),
+    send: async (url, init) => {
+      trades.push(url);
+      return server.fetch(url, init);
+    },
+    keep: async (token) => {
+      kept.push(token);
+    },
+  });
+  return { signIn, opened, kept, trades };
+}
+
+async function browserReturns(started: string, language = "en") {
+  const cookies: string[] = [];
+  const headers = () => ({ "accept-language": language, cookie: cookies.join("; ") });
+  const remember = (response: Response) => {
+    for (const line of response.headers.getSetCookie()) cookies.push(line.split(";")[0] ?? "");
+    return response;
+  };
+  const toGoogle = remember(await server.fetch(started, { headers: headers() }));
+  const state = new URL(toGoogle.headers.get("location") ?? "").searchParams.get("state") ?? "";
+  const code = providers.authorizationCode(ana, "google");
+  let answer = remember(
+    await server.fetch(
+      `${testOrigin}/api/auth/callback/google?${new URLSearchParams({ code, state })}`,
+      { headers: headers() },
+    ),
+  );
+  while (answer.status === 302) {
+    const next = new URL(answer.headers.get("location") ?? "", testOrigin);
+    answer = remember(await server.fetch(next.href, { headers: headers() }));
+  }
+  const page = await answer.text();
+  const href = /<a class="button" href="([^"]+)"/.exec(page)?.[1] ?? "";
+  return { page, link: href.replaceAll("&amp;", "&") };
+}
+
+async function signedInAs(token: string) {
+  const response = await server.fetch(`${testOrigin}/api/auth/get-session`, {
+    headers: { authorization: `Bearer ${token}` },
+  });
+  const body: { user: { email: string } } | null = await response.json();
+  return body?.user.email ?? null;
+}
+
+test("opens the sign-in in the person's browser and keeps the session the server hands back", async () => {
+  const { signIn, opened, kept } = theApp();
+  const outcome = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  expect(opened[0]?.startsWith(`${testOrigin}/api/auth/desktop-sign-in/start?`)).toBe(true);
+  expect(new URL(opened[0] ?? "").searchParams.has("code_verifier")).toBe(false);
+  const { page, link } = await browserReturns(opened[0] ?? "");
+  expect(page).toContain("Open Example");
+  expect(link.startsWith(`${testDesktopReturn}?`)).toBe(true);
+  await signIn.finish(link);
+  expect(await outcome).toBe("signed_in");
+  expect(kept).toHaveLength(1);
+  expect(await signedInAs(kept[0] ?? "")).toBe(ana.email);
+});
+
+test("a sign-in link the app didn't start is ignored and signs nobody in", async () => {
+  const other = theApp();
+  void other.signIn.start("google");
+  await vi.waitUntil(() => other.opened.length === 1);
+  const { link } = await browserReturns(other.opened[0] ?? "");
+
+  const { signIn, kept, trades } = theApp();
+  await signIn.finish(link);
+  expect(kept).toEqual([]);
+  expect(trades).toEqual([]);
+});
+
+test("a link for another sign-in is ignored while the app's own keeps waiting", async () => {
+  const other = theApp();
+  void other.signIn.start("google");
+  await vi.waitUntil(() => other.opened.length === 1);
+  const stray = await browserReturns(other.opened[0] ?? "");
+
+  const { signIn, opened, kept, trades } = theApp();
+  const outcome = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  await signIn.finish(stray.link);
+  expect(trades).toEqual([]);
+  const { link } = await browserReturns(opened[0] ?? "");
+  await signIn.finish(link);
+  expect(await outcome).toBe("signed_in");
+  expect(kept).toHaveLength(1);
+});
+
+test("the same link delivered twice at once is traded once", async () => {
+  const { signIn, opened, kept, trades } = theApp();
+  const outcome = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  const { link } = await browserReturns(opened[0] ?? "");
+  await Promise.all([signIn.finish(link), signIn.finish(link)]);
+  expect(await outcome).toBe("signed_in");
+  expect(kept).toHaveLength(1);
+  expect(trades).toHaveLength(1);
+});
+
+test("a failure in the browser ends the wait with no session", async () => {
+  const { signIn, opened, kept } = theApp();
+  const outcome = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  const state = new URL(opened[0] ?? "").searchParams.get("state") ?? "";
+  await signIn.finish(`${testDesktopReturn}?${new URLSearchParams({ state, error: "failed" })}`);
+  expect(await outcome).toBe("failed");
+  expect(kept).toEqual([]);
+});
+
+test("Cancel ends the wait, the late link is ignored, and trying again works", async () => {
+  const { signIn, opened, kept } = theApp();
+  const first = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  signIn.cancel();
+  expect(await first).toBe("cancelled");
+  const late = await browserReturns(opened[0] ?? "");
+  await signIn.finish(late.link);
+  expect(kept).toEqual([]);
+
+  const again = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 2);
+  const { link } = await browserReturns(opened[1] ?? "");
+  await signIn.finish(link);
+  expect(await again).toBe("signed_in");
+});
+
+test("starting again replaces the sign-in left open in the browser", async () => {
+  const { signIn, opened, kept } = theApp();
+  const abandoned = signIn.start("google");
+  await vi.waitUntil(() => opened.length === 1);
+  const current = signIn.start("google");
+  expect(await abandoned).toBe("cancelled");
+  await vi.waitUntil(() => opened.length === 2);
+  const stale = await browserReturns(opened[0] ?? "");
+  await signIn.finish(stale.link);
+  expect(kept).toEqual([]);
+  const { link } = await browserReturns(opened[1] ?? "");
+  await signIn.finish(link);
+  expect(await current).toBe("signed_in");
+});

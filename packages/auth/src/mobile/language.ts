@@ -7,7 +7,6 @@ import {
 interface WordsOfEachPhoneApp extends WordsOfEachApp {
   "help.shareMessage": "{{url}}";
   "signOut.detail": string;
-  "update.detail": string;
 }
 
 export type AccountScreenWords = SignInWords & WordsOfEachPhoneApp;

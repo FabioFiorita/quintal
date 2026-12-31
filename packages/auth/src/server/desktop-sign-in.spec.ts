@@ -3,7 +3,7 @@ import type { SocialIdentity } from "../testing/identity-providers.ts";
 import { appOriginHeader, tokenSessionHeader, type SocialProvider } from "../contracts/schemas.ts";
 import { testIdentityProviders } from "../testing/identity-providers.ts";
 import { escapeHtml } from "@quintal/email";
-import { desktopSignInPaths } from "./desktop-sign-in.ts";
+import { desktopSignInPaths } from "../contracts/desktop-sign-in.ts";
 import {
   createAuthTestServer,
   testDesktopReturn,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { linkedPath } from "../src/links.mjs";
+import { linkedPath } from "../src/links.ts";
 
 const id = "0b5e4f7e-2b8f-4c38-9d1f-6f1f1d7f0c11";
 

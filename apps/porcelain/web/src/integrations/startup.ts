@@ -1,7 +1,6 @@
 import appVersion from "@porcelain/contracts/app-version.json";
 import type { ReadInPage } from "@quintal/integrations/web/kept-in-page";
 import { startPageReporting, type PageReporting } from "@quintal/integrations/web/start-reporting";
-import { desktop } from "../desktop.ts";
 import { screens, type Screen } from "../screens.ts";
 import { eventSchemas } from "./events.ts";
 
@@ -25,6 +24,9 @@ export async function startIntegrations(): Promise<Integrations> {
   return startPageReporting({
     ...reported,
     key: import.meta.env.VITE_POSTHOG_KEY,
-    app: { name: desktop ? "desktop" : "web", version: appVersion.version },
+    app: {
+      name: window.desktopApp ? "desktop" : "web",
+      version: window.desktopApp?.updates.running || appVersion.version,
+    },
   });
 }

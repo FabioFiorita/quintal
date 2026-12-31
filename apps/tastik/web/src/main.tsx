@@ -1,37 +1,36 @@
+import { desktopShell } from "@quintal/desktop/web";
 import { pickLocale } from "@quintal/i18n/locales";
+import appVersion from "@tastik/contracts/app-version.json";
 import { translator } from "@tastik/i18n";
 import { createRoot } from "react-dom/client";
 import { createTastikQueryClient, keepOffline, firstRunOnDevice } from "@tastik/client";
 import { onlineManager } from "@tanstack/react-query";
 import { createTastikRouter, TastikWeb } from "./app.tsx";
 import { startClient } from "./client.ts";
-import { appUpdateStore } from "./features/app-update/store.ts";
 import { followColorScheme } from "./color-scheme.ts";
 import { startIntegrations } from "./integrations/startup.ts";
 
 followColorScheme(document.documentElement, matchMedia("(prefers-color-scheme: dark)"));
-document.documentElement.classList.toggle(
-  "titlebar-inset",
-  window.tastikDesktop?.titleBar === "inset",
-);
+const desktop = desktopShell(appVersion.version);
 onlineManager.setOnline(navigator.onLine);
 
 const locale = pickLocale(navigator.languages);
-const { client, subscribe, checkout, versionGate } = await startClient();
+const { client, subscribe } = await startClient(desktop);
+const checkout = desktop && new URL("/app/subscribe", desktop.server).href;
 const integrations = await startIntegrations({ locale, onLocalPurchase: subscribe, checkout });
 const queryClient = createTastikQueryClient(client);
-const askedToUpdate = versionGate ? [versionGate.whenRequired] : [];
+const askedToUpdate = desktop ? [desktop.updateRequired.gate.whenRequired] : [];
 await Promise.race([keepOffline(queryClient, localStorage), ...askedToUpdate]);
 const router = createTastikRouter(integrations, locale, {
   client,
   queryClient,
   ...firstRunOnDevice(localStorage),
   leave: (address) => window.location.assign(address),
-  signInInBrowser: window.tastikDesktop?.signIn,
-  appUpdates: window.tastikDesktop && appUpdateStore(window.tastikDesktop.updates),
+  signInInBrowser: desktop?.signInInBrowser,
+  appUpdates: desktop?.appUpdates,
 });
 
-window.tastikDesktop?.onOpen((path) => void router.router.navigate({ href: path }));
+desktop?.onOpen((path) => void router.router.navigate({ href: path }));
 
 router.reportUncaughtErrors();
 
@@ -50,11 +49,6 @@ createRoot(root).render(
     locale={locale}
     queryClient={queryClient}
     router={router}
-    updateRequired={
-      versionGate && {
-        gate: versionGate,
-        openInBrowser: (url) => void window.open(url, "_blank", "noopener"),
-      }
-    }
+    updateRequired={desktop?.updateRequired}
   />,
 );

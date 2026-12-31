@@ -4,6 +4,7 @@ import { deleteSessionCookie, setSessionCookie } from "better-auth/cookies";
 import { escapeHtml } from "@quintal/email";
 import { localeFrom } from "@quintal/i18n/locales";
 import * as z from "zod";
+import { desktopSignInPaths } from "../contracts/desktop-sign-in.ts";
 import { socialProviders, type SocialProvider } from "../contracts/schemas.ts";
 import type { ServerWording } from "./email.ts";
 import {
@@ -14,12 +15,6 @@ import {
   type AccountPageBrand,
 } from "./page.ts";
 import { codeChallenge, randomToken } from "./tokens.ts";
-
-export const desktopSignInPaths = {
-  start: "/api/auth/desktop-sign-in/start",
-  finish: "/api/auth/desktop-sign-in/finish",
-  token: "/api/auth/desktop-sign-in/token",
-} as const;
 
 const desktopSignInLifetimes = { flowMs: 15 * 60_000, codeMs: 5 * 60_000 } as const;
 

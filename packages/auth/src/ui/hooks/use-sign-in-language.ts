@@ -24,4 +24,5 @@ export interface WordsOfEachApp {
   "deleteAccount.finalDetail": "{{email}}";
   "devices.signOutOneDetail": string;
   "devices.signOutOthersDetail": string;
+  "update.detail": string;
 }

@@ -83,7 +83,7 @@ async function integrationsFor({
       ]);
     const { read, ...inThePage } = keepReportingInPage(reported);
     const local = createLocalPurchases({ locale, onBought: onLocalPurchase });
-    const speech = createLocalSpeech({ supported: window.tastikDesktop === undefined });
+    const speech = createLocalSpeech({ supported: window.desktopApp === undefined });
     window.__tastik = {
       ...read,
       purchases: local.read,
@@ -113,8 +113,8 @@ async function integrationsFor({
       ...reported,
       key,
       app: {
-        name: window.tastikDesktop ? "desktop" : "web",
-        version: window.tastikDesktop?.updates.running || appVersion.version,
+        name: window.desktopApp ? "desktop" : "web",
+        version: window.desktopApp?.updates.running || appVersion.version,
       },
     }),
     purchases: createRevenueCatPurchases(requiredRevenueCatKey(revenueCatKey), { locale }),

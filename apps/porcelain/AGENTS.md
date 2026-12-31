@@ -5,7 +5,7 @@ code. Decisions and comments go back to that agent. Questions about the code, an
 the person's own agent.
 
 - **The [server](server/src/app.ts) keeps each review whole**, except what Git has, with its pictures and videos, and
-  serves the one web app. Browsers, phones and the Mac app talk only to it. The [daemon](daemon/src/start.ts) runs where
+  serves the web app, which the Mac app carries inside it. Browsers, phones and the Mac app talk only to it. The [daemon](daemon/src/start.ts) runs where
   the code is. It holds its reviews in memory, and [sends every change](daemon/src/features/kept/kept.ts). It is the only
   one that writes them: the server passes each change on to it, so with the computer off a review can only be read.
 - **Nothing of a review goes in a log**, and never the daemon's token.
@@ -35,5 +35,4 @@ the person's own agent.
   made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.
 - **Other tools surprise.** `codex queue` succeeds even when no thread woke. `cloudflared` reads the person's own
   settings unless it gets a file. A Claude Code session may hold a message until the person allows it
-  (`crossSessionInbound`): Porcelain says so and changes no setting. The keychain can wait for the person, so nothing
-  the window needs to open waits for it.
+  (`crossSessionInbound`): Porcelain says so and changes no setting.

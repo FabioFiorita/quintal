@@ -14,7 +14,8 @@ import {
 } from "@quintal/ui/shadcn/collapsible";
 import { Kbd } from "@quintal/ui/shadcn/kbd";
 import { SidebarContent, SidebarFooter, SidebarGroupLabel } from "@quintal/ui/shadcn/sidebar";
-import { Link, useParams } from "@tanstack/react-router";
+import { AppUpdateButton } from "@quintal/desktop/web";
+import { Link, useParams, useRouteContext } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { useOpenAccount } from "@/features/account/account-window.tsx";
 import { AccountRow } from "@/features/account/account.tsx";
@@ -255,6 +256,7 @@ function Archived({
 
 function Footer({ onLeave }: Leave) {
   const { t } = useLanguage();
+  const { appUpdates } = useRouteContext({ from: "__root__" });
   const openAccount = useOpenAccount();
   const open = (section: AccountSection) => {
     onLeave?.();
@@ -263,21 +265,24 @@ function Footer({ onLeave }: Leave) {
   return (
     <SidebarFooter className="gap-0 border-t p-2">
       <Connection />
-      <AccountRow
-        onAccount={() => open("profile")}
-        shortcuts={[
-          {
-            label: t("account.computers"),
-            icon: <MonitorIcon />,
-            onSelect: () => open("computers"),
-          },
-          {
-            label: t("settings.preferences"),
-            icon: <PreferencesIcon />,
-            onSelect: () => open("preferences"),
-          },
-        ]}
-      />
+      <div className="flex items-center gap-1">
+        <AccountRow
+          onAccount={() => open("profile")}
+          shortcuts={[
+            {
+              label: t("account.computers"),
+              icon: <MonitorIcon />,
+              onSelect: () => open("computers"),
+            },
+            {
+              label: t("settings.preferences"),
+              icon: <PreferencesIcon />,
+              onSelect: () => open("preferences"),
+            },
+          ]}
+        />
+        {appUpdates ? <AppUpdateButton updates={appUpdates} /> : null}
+      </div>
     </SidebarFooter>
   );
 }

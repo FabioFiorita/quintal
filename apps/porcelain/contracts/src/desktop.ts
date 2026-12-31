@@ -14,9 +14,7 @@ export type LinkStart =
   | { readonly code: string }
   | { readonly problem: "no_cloudflared" | "not_started" };
 
-export type TitleBar = "inset" | "system";
-
-export interface DesktopBridge {
+export interface ThisComputerBridge {
   readonly localDaemon: () => Promise<LocalDaemon>;
   readonly runLocalDaemon: (mode: LocalDaemonMode) => Promise<LocalDaemon>;
   readonly linkComputer: () => Promise<LinkStart>;
