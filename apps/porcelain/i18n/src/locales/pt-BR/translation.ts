@@ -71,7 +71,7 @@ export default {
   "privacy.account.1":
     "Seu e-mail, seu nome, se você informar, e suas revisões: o que o agente explica e afirma, as imagens e os vídeos dele, seus comentários e decisões, e os trechos de código que eles citam. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
-    "De cada computador que você vincula, o nome. De cada projeto nele, o nome, a pasta e o email da conta do Claude ou do Codex que você escolher para ele.",
+    "De cada computador que você vincula, o nome. De cada projeto nele, o nome, a pasta dele e a do Claude Code ou do Codex que você escolher.",
   "privacy.code.1":
     "Seu código fica nos seus computadores. Quando você o abre em uma revisão, ele vem do computador vinculado por uma conexão criptografada, e o servidor do Porcelain repassa sem salvar.",
   "privacy.code.2":
@@ -83,15 +83,16 @@ export default {
     "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
   "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
   soon: "Em breve",
-  "project.account": "Conta do Claude ou Codex",
-  "project.account.only":
-    "O Porcelain lê o código deste projeto só com esta conta. Se ela não puder responder, ele avisa e nunca tenta outra.",
-  "project.account.signedOut":
-    "{{email}} não está conectada naquele computador, então o Porcelain não consegue conferir este projeto. Entre nela por lá ou escolha outra conta.",
-  "project.account.silent":
-    "{{email}} não respondeu, e este projeto não usa outra conta. Veja se ela está conectada naquele computador e tente de novo.",
-  "project.account.usual": "A padrão do computador",
-  "project.account.usual.body":
+  "project.folders": "Usar outra conta",
+  "project.folders.claude": "Pasta do Claude Code (CLAUDE_CONFIG_DIR)",
+  "project.folders.codex": "Pasta do Codex (CODEX_HOME)",
+  "project.folders.own.body":
+    "O Porcelain lê o código deste projeto só com as pastas que você preencher. Se elas não puderem responder, ele avisa e nunca tenta outra conta.",
+  "project.folders.save": "Salvar",
+  "project.folders.silent":
+    "Não veio resposta de {{folder}}, e este projeto não usa outra conta. Veja se você está conectado nela e tente de novo.",
+  "project.folders.usual": "As contas de sempre do computador",
+  "project.folders.usual.body":
     "O Claude Code responde com a conta que já usa naquele computador. Se não conseguir, o Codex responde.",
   "steps.guest": "Liberar a mesa e avisar o cliente",
   "steps.guest.about": "A mesa volta a ficar livre, e um e-mail confirma.",
@@ -177,7 +178,7 @@ export default {
   "ask.when.byItself.body":
     "O Porcelain pede uma vez para cada pull request seu aberto de agora em diante, assim que ele deixa de ser rascunho.",
   "ask.when.onlyMe": "Só se eu pedir",
-  "ask.when.onlyMe.body": "Nada é pedido até você escolher uma mudança abaixo.",
+  "ask.when.onlyMe.body": "Nada é pedido até você escolher uma mudança em Pedir uma revisão.",
   "ask.writing": "{{agent}} está escrevendo a revisão. Ela aparece aqui quando estiver pronta.",
   "branch.body":
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para conferir afirmações ou agrupar mudanças.",
@@ -387,6 +388,7 @@ export default {
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
   "failure.git": "O Git recusou.",
+  "failure.missingFolder": "Essa pasta não está no computador deste projeto.",
   "failure.missingRef": "A branch ou o commit não existe mais.",
   "failure.noWorktree": "Esta branch não está aberta na máquina.",
   "failure.notFound": "Não está mais lá.",
@@ -634,6 +636,11 @@ export default {
   "settings.old": "Revisões com merge",
   "settings.old.body":
     "Vale para todos os projetos e aparelhos. As outras, só você arquiva ou apaga.",
+  "settings.project": "Ajustes do projeto",
+  "settings.project.change": "Mudar",
+  "settings.project.done": "Pronto",
+  "settings.projects.body": "Cada projeto guarda as próprias escolhas.",
+  "settings.projects.empty": "Nenhum projeto ainda. Ele aparece com a primeira revisão.",
   "settings.tool.missing": "Não instalado",
   "settings.tool.ready": "Conectado",
   "settings.tool.signedOut": "Sem conta",

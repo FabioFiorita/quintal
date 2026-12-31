@@ -434,19 +434,9 @@ const deskBuilders: Builder[] = [
   },
 ];
 
-const signedIn = {
-  claude: ["ana@example.com", "ana@harbor-tickets.example"],
-  codex: ["ana@harbor-tickets.example"],
-};
-
 const failedOnce = new Set<string>();
 
 export const agents = {
-  findAccounts: async (agent) =>
-    signedIn[agent].map((email, index) => ({
-      id: `${agent === "claude" ? "c" : "d"}${index}`.repeat(32),
-      email,
-    })),
   askChecker: async ({ prompt, schema, project }) => {
     const answer = answerFor(prompt);
     return answer
@@ -455,7 +445,7 @@ export const agents = {
           checkedBy: null,
           value: null,
           problem: "checker_unavailable",
-          silentAccount: (project.claudeAccount ?? project.codexAccount)?.email,
+          silentFolder: project.claudeFolder ?? project.codexFolder ?? undefined,
         };
   },
   listPullRequests: async (root, state) =>

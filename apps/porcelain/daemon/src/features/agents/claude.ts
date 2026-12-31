@@ -3,9 +3,9 @@ import { watch } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { join } from "node:path";
-import type { Delivery, ProjectAccounts } from "@porcelain/contracts";
+import type { Delivery, ProjectFolders } from "@porcelain/contracts";
 import { z } from "zod";
-import { environmentOf, folderIn } from "../../agent-accounts.ts";
+import { environmentOf, folderIn } from "../../agent-folders.ts";
 import { run } from "../../run.ts";
 
 export type Delivered = Pick<Delivery, "status" | "problem">;
@@ -52,9 +52,9 @@ export async function deliverToClaude(
   sessionId: string,
   text: string,
   cwd: string,
-  { claudeAccount }: ProjectAccounts,
+  { claudeFolder }: ProjectFolders,
 ): Promise<Delivered> {
-  const env = await environmentOf("claude", claudeAccount);
+  const env = environmentOf("claude", claudeFolder);
   const pid = await openSession(sessionId, cwd, env);
   if (pid === undefined) {
     await run("claude", ["--bg", "--resume", sessionId, text], { cwd, timeout, env });

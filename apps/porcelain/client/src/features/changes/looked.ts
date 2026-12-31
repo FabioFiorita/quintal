@@ -14,10 +14,10 @@ const useLookAgain = change((client, topicId: string) => ({
 
 function lookWords(t: Translate, { topic, merged }: TopicDetail, { related, headSha }: Changes) {
   if (!related || topic.draft || merged) return undefined;
-  const { reading, surprises, surprisesAt, silentAccount } = related;
+  const { reading, surprises, surprisesAt, silentFolder } = related;
   if (reading) return { words: t("surprises.looking"), reading };
   const action = t(surprises ? "surprises.lookAgain" : "surprises.look");
-  const silent = silentWords(t, silentAccount);
+  const silent = silentWords(t, silentFolder);
   if (silent) return { words: silent, reading, action };
   if (!surprises) return { words: t("surprises.unchecked"), reading, action };
   if (surprisesAt !== headSha) return { words: t("surprises.earlier"), reading, action };

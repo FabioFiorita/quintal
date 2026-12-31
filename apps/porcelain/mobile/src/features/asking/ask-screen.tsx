@@ -1,21 +1,16 @@
-import {
-  changeWords,
-  useAskForReview,
-  useProjectAccount,
-  useUnreviewed,
-  useWhenToAsk,
-} from "@porcelain/client";
+import { changeWords, useAskForReview, useUnreviewed } from "@porcelain/client";
 import type { Unreviewed, UnreviewedChange } from "@porcelain/contracts";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState, type ComponentProps } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import {
   Button,
-  Choice,
   EmptyState,
+  LinkRow,
   Menu,
   Notice,
   Pill,
+  Rows,
   Scroll,
   Text,
   useLanguage,
@@ -26,9 +21,9 @@ import { SidebarButton } from "../home/with-sidebar.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { ProjectChoice } from "../project-choice.tsx";
-import { Titled } from "../settings/titled.tsx";
 
 export function AskScreen() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { projectId } = useLocalSearchParams<{ projectId: string }>();
   const unreviewed = useUnreviewed(projectId);
@@ -41,40 +36,16 @@ export function AskScreen() {
           projectId={projectId}
           onChoose={(next) => router.setParams({ projectId: next })}
         />
-        <ProjectSettings projectId={projectId} />
+        <Rows>
+          <LinkRow
+            label={t("settings.project")}
+            onPress={() => router.navigate({ pathname: "/account/project", params: { projectId } })}
+          />
+        </Rows>
         <Loaded query={unreviewed}>
           {(found) => <Waiting projectId={projectId} found={found} />}
         </Loaded>
       </Scroll>
-    </>
-  );
-}
-
-function ProjectSettings({ projectId }: { projectId: string }) {
-  const { t } = useLanguage();
-  return (
-    <>
-      <Setting setting={useWhenToAsk(t, projectId)} />
-      <Setting setting={useProjectAccount(t, projectId)} />
-    </>
-  );
-}
-
-function Setting<Value extends string>({
-  setting,
-}: {
-  setting:
-    | { choice: ComponentProps<typeof Choice<Value>>; body: string; error: unknown }
-    | undefined;
-}) {
-  if (!setting) return null;
-  const { choice, body, error } = setting;
-  return (
-    <>
-      <Titled title={choice.label} note={body}>
-        <Choice {...choice} />
-      </Titled>
-      {error ? <Failure error={error} /> : null}
     </>
   );
 }

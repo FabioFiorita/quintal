@@ -28,7 +28,7 @@ export const startingPoints = {
   account: {
     group: "Account",
     label: "Account",
-    look: "The name, the sign-in, the computers with what is installed on them, merged reviews, the look and the language.",
+    look: "The name, the sign-in, the computers with what is installed on them, each project, merged reviews, the look and the language.",
     open: async ({ page }) => page("/account"),
   },
   preferences: {
@@ -37,11 +37,11 @@ export const startingPoints = {
     look: "The look and the language.",
     open: async ({ page }) => page("/account?section=preferences"),
   },
-  "merged-reviews": {
+  projects: {
     group: "Account",
-    label: "Merged reviews",
-    look: "What happens to reviews after they are merged, and how reviews work with an agent.",
-    open: async ({ page }) => page("/account?section=reviews"),
+    label: "Projects",
+    look: "Each project with the Claude Code or Codex account that reads it and when Porcelain asks. ~/.claude-work and ~/.codex-work exist here, and any other folder is refused. Then what happens to merged reviews, and how reviews work with an agent.",
+    open: async ({ page }) => page("/account?section=projects"),
   },
   review: {
     group: review,
@@ -193,7 +193,7 @@ export const startingPoints = {
   ask: {
     group: "Ask for a review",
     label: "Changes without a review",
-    look: "When Porcelain asks and which of the computer's three Claude and Codex accounts it uses, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
+    look: "The way to the project's settings, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
     open: async ({ asks }) => asks(),
   },
   samples: {

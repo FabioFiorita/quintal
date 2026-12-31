@@ -18,8 +18,9 @@ The repositories, claims and code stay in English in both languages, because a p
   group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
-  `topic-not-written` does. When Porcelain asks and the project's account stay as they were chosen after a restart.
-  With an account chosen, a folder in the project's Code samples fails and names it.
+  `topic-not-written` does. Project settings opens over it. There `~/.codex-work` exists and any other
+  folder is refused. When Porcelain asks and the folder stay after a restart, and with a folder, a part in the project's
+  Code samples fails and names it.
 - **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.
 - **Quick steps**: `topic-moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
@@ -75,8 +76,8 @@ The repositories, claims and code stay in English in both languages, because a p
 - `computer-off`: a note says what needs the computer. The story, the claims, the pictures and the comments open, and
   nothing on the page approves, checks, sends or finds a file. A comment you send is kept as Unfinished comment. Any
   other starting point turns the computer on again, and an open review then shows its code within ten seconds.
-- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
-  reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews
+  and how reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
 - **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,
   also when the app was stopped. Asking for a review, or sending comments, asks for permission once. In Settings,
   Notifications says On or Off, and offers the device's settings once they were refused. `v ask` can't show what the server

@@ -46,6 +46,7 @@ export const daemonErrorCodes = [
   "not_found",
   "already_exists",
   "not_a_repository",
+  "missing_folder",
   "missing_ref",
   "missing_media",
   "forbidden_path",

@@ -5,7 +5,6 @@ import {
   claimChecksSchema,
   lookedSchema,
   deliverySchema,
-  machineStatusSchema,
   projectSchema,
   unreviewedSchema,
   type AgentTarget,
@@ -13,7 +12,6 @@ import {
   type Checker,
 } from "@porcelain/contracts";
 import { beforeEach, expect, test, vi } from "vitest";
-import { findAccounts } from "./agent-accounts.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { findInstalledBuilders } from "./features/asking/builders.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
@@ -37,16 +35,6 @@ function command(name: string, script: string) {
   const file = join(home, "bin", name);
   writeFileSync(file, `#!/bin/sh\n${script}\n`);
   chmodSync(file, 0o755);
-}
-
-function signIn(folder: string, email: string) {
-  mkdirSync(folder, { recursive: true });
-  writeFileSync(join(folder, ".claude.json"), "{}");
-  const status = { loggedIn: true, email, orgId: email, configDirectory: folder };
-  writeFileSync(join(folder, "status.json"), JSON.stringify(status));
-  const person = Buffer.from(JSON.stringify({ email })).toString("base64url");
-  const tokens = { id_token: `made.${person}.up`, account_id: email };
-  writeFileSync(join(folder, "auth.json"), JSON.stringify({ tokens }));
 }
 
 function chat(folder: string, repository: string, id: string) {
@@ -76,24 +64,20 @@ beforeEach(() => {
   command(
     "claude",
     `folder="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
-case "$1" in auth) exec cat "$folder/status.json";; --version) exit;; esac
 echo "claude $1 in $folder \${ANTHROPIC_API_KEY:-as signed in}" >> "$HOME/calls"
 case "$1" in agents) echo "[]";; --print) cat "$HOME/answer.json";; esac`,
   );
   command(
     "codex",
     `folder="\${CODEX_HOME:-$HOME/.codex}"
-case "$1" in login|--version) exit;; esac
 echo "codex $1 in $folder \${OPENAI_API_KEY:-as signed in}" >> "$HOME/calls"
 for one in "$@"; do
   case "$one" in --output-last-message=*) cp "$HOME/answer.json" "\${one#*=}";; esac
 done`,
   );
   for (const agent of ["claude", "codex"] as const) {
-    signIn(own(agent), "ana@example.com");
-    signIn(work(agent), "ana@harbor.example");
+    for (const folder of [own(agent), work(agent)]) mkdirSync(folder);
   }
-  mkdirSync(join(home, ".claude-backups"));
   return () => {
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
@@ -121,7 +105,6 @@ async function reviewed(agentTarget: AgentTarget) {
     askChecker: askInstalledChecker,
     deliver: deliverToAgent,
     findBuilders: findInstalledBuilders,
-    findAccounts,
     listPullRequests: async (_root, state) => (state === "open" ? [pullRequest] : []),
   });
   const { id, projectId, slug } = await review(root);
@@ -150,7 +133,7 @@ async function reviewed(agentTarget: AgentTarget) {
         ...claimChecksSchema.parse(checked).results,
         ...(await Promise.all(looks.map(async (one) => lookedSchema.parse(await one.json())))),
         (await read()).related,
-      ].map((answer) => answer?.silentAccount),
+      ].map((answer) => answer?.silentFolder),
       sent: deliverySchema.parse(sent).status,
       chats: unreviewedSchema
         .parse(found)
@@ -170,40 +153,47 @@ test.each([
   { agent: "claude", runs: ["--print", "agents", "--bg"], found: ["work-chat"] },
   { agent: "codex", runs: ["exec", "app-server", "queue"], found: [] },
 ] as const)(
-  "a project with a chosen $agent account runs only as that account, and says so when it can't",
+  "a project with its own $agent folder runs only from it, and says so when nothing answers",
   async ({ agent, runs, found }) => {
-    const { call, choose, everything } = await reviewed(chats[agent]);
-    const said = await (await call("GET", "/machine")).text();
-    expect(said).not.toContain(home);
-    const accounts = machineStatusSchema.parse(JSON.parse(said))[`${agent}Accounts`] ?? [];
-    expect(accounts.map(({ email }) => email)).toEqual(["ana@example.com", "ana@harbor.example"]);
-    const account = accounts[1]!;
+    const { choose, everything } = await reviewed(chats[agent]);
+    const folder = `~/.${agent}-work`;
+    const typo = await choose({ [`${agent}Folder`]: `${folder}k` });
+    expect(await typo.json()).toEqual({ error: "missing_folder", detail: `${folder}k` });
     const chosen = projectSchema.parse(
-      await (await choose({ [`${agent}AccountId`]: account.id })).json(),
+      await (await choose({ [`${agent}Folder`]: ` ${folder} ` })).json(),
     );
-    expect(chosen[`${agent}Account`]).toEqual(account);
-    const asWork = new Set(runs.map((what) => `${agent} ${what} in ${work(agent)} as signed in`));
+    expect(chosen[`${agent}Folder`]).toBe(folder);
+    const fromWork = new Set(runs.map((what) => `${agent} ${what} in ${work(agent)} as signed in`));
     expect(await everything()).toEqual({
       silent: Array.from({ length: 4 }),
       sent: "delivered",
       chats: found,
-      ran: asWork,
+      ran: fromWork,
     });
 
-    const silent = Array.from({ length: 4 }, () => account.email);
-    signIn(work(agent), "somebody@harbor.example");
-    expect(await everything()).toEqual({ silent, sent: "failed", chats: [], ran: new Set() });
-    expect((await choose({ [`${agent}AccountId`]: account.id })).status).toBe(404);
-
-    signIn(work(agent), "ana@harbor.example");
     writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-    expect(await everything()).toMatchObject({ silent, ran: asWork });
+    const silent = Array.from({ length: 4 }, () => folder);
+    expect(await everything()).toMatchObject({ silent, ran: fromWork });
   },
 );
 
+test("a project with both folders asks Codex only when Claude Code doesn't answer", async () => {
+  const { choose, everything } = await reviewed(chats.codex);
+  await choose({ claudeFolder: own("claude"), codexFolder: "~/.codex-work/" });
+  const claude = `claude --print in ${own("claude")} as signed in`;
+  const codex = (what: string) => `codex ${what} in ${work("codex")} as signed in`;
+  const sent = [codex("app-server"), codex("queue")];
+  expect((await everything()).ran).toEqual(new Set([claude, ...sent]));
+  writeFileSync(join(home, "answer.json"), '{"is_error":true}');
+  expect(await everything()).toMatchObject({
+    silent: Array.from({ length: 4 }, () => `${own("claude")}, ~/.codex-work/`),
+    ran: new Set([claude, codex("exec"), ...sent]),
+  });
+});
+
 test("a project where nobody chose uses what the computer has", async () => {
   const { choose, everything } = await reviewed(chats.claude);
-  await choose({ claudeAccountId: null, codexAccountId: null });
+  await choose({ claudeFolder: null, codexFolder: null });
   const asked = ["--print", "agents", "--bg"].map(
     (what) => `claude ${what} in ${own("claude")} somebody-elses-key`,
   );

@@ -7,7 +7,7 @@ import { Failure } from "../loaded.tsx";
 
 export function Reading({
   words,
-  looking: { working, failed, error, silentAccount },
+  looking: { working, failed, error, silentFolder },
   onLook,
 }: {
   words: string;
@@ -15,7 +15,7 @@ export function Reading({
     working: boolean;
     failed: boolean;
     error: unknown;
-    silentAccount: string | undefined;
+    silentFolder: string | undefined;
   };
   onLook: () => void;
 }) {
@@ -35,7 +35,7 @@ export function Reading({
         error ? (
           <Failure error={error} />
         ) : (
-          <Text variant="error">{noSamplesWords(t, { silentAccount })}</Text>
+          <Text variant="error">{noSamplesWords(t, { silentFolder })}</Text>
         )
       ) : (
         <Text variant="quiet" live>

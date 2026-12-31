@@ -1,8 +1,8 @@
 import { open, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import type { Builder, ProjectAccounts, UnreviewedChange } from "@porcelain/contracts";
+import type { Builder, ProjectFolders, UnreviewedChange } from "@porcelain/contracts";
 import { z } from "zod";
-import { findEnvironment, folderIn } from "../../agent-accounts.ts";
+import { environmentOf, folderIn } from "../../agent-folders.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { outputOf } from "../../run.ts";
 
@@ -11,7 +11,7 @@ export type ChangeToFind = Pick<UnreviewedChange, "branch" | "prUrl">;
 export type FindBuilders = (
   folders: readonly string[],
   changes: readonly ChangeToFind[],
-  project: ProjectAccounts,
+  project: ProjectFolders,
 ) => Promise<(change: ChangeToFind) => Builder[]>;
 
 const timeout = 30_000;
@@ -65,13 +65,11 @@ async function sessionsIn(claude: string, folder: string) {
 async function sessionsInClaude(
   folders: readonly string[],
   changes: readonly ChangeToFind[],
-  { claudeAccount, codexAccount }: ProjectAccounts,
+  { claudeFolder, codexFolder }: ProjectFolders,
 ) {
   const found = new Map<string, Builder[]>();
-  if (codexAccount && !claudeAccount) return found;
-  const env = await findEnvironment("claude", claudeAccount);
-  if (!env) return found;
-  const claude = folderIn("claude", env);
+  if (codexFolder && !claudeFolder) return found;
+  const claude = folderIn("claude", environmentOf("claude", claudeFolder));
   const sessions = (await Promise.all(folders.map((one) => sessionsIn(claude, one)))).flat();
   if (sessions.length === 0) return found;
   const files = sessions.map(({ file }) => file);

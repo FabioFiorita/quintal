@@ -1,4 +1,5 @@
 export {
+  checkers,
   changeScopes,
   decisionChoices,
   protocolVersion,
@@ -24,11 +25,10 @@ export {
   createProjectSchema,
   projectSchema,
   projectsSchema,
-  type AgentAccount,
   type ChangeProject,
   type CreateProject,
   type Project,
-  type ProjectAccounts,
+  type ProjectFolders,
 } from "./projects/schemas.ts";
 export {
   archiveTopicSchema,

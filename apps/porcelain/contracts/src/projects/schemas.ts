@@ -1,17 +1,12 @@
 import { z } from "zod";
 import { nameSchema, refSchema, timestampSchema } from "../shared.ts";
 
-export const agentAccountSchema = z.object({
-  id: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/)
-    .describe("Made from who is signed in. Says nothing about where the account is."),
-  email: z.string().min(1),
-});
+const agentFolderSchema = z.string().trim().min(1).max(1024);
 
-export const silentAccountSchema = agentAccountSchema.shape.email
+export const silentFolderSchema = z
+  .string()
   .optional()
-  .describe("The project's chosen account, when it didn't answer.");
+  .describe("The project's own Claude Code or Codex folder, when nothing answered from it.");
 
 export const projectSchema = z.object({
   id: z.uuid(),
@@ -25,16 +20,16 @@ export const projectSchema = z.object({
     .describe(
       "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks.",
     ),
-  claudeAccount: agentAccountSchema
+  claudeFolder: agentFolderSchema
     .nullable()
     .default(null)
     .describe(
-      "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's.",
+      "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one.",
     ),
-  codexAccount: agentAccountSchema
+  codexFolder: agentFolderSchema
     .nullable()
     .default(null)
-    .describe("The same for Codex. Null while nobody chose one of Codex's."),
+    .describe("The same for Codex, as in CODEX_HOME."),
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
 });
@@ -51,18 +46,11 @@ export const createProjectSchema = z.object({
 
 export const changeProjectSchema = z.object({
   asks: z.boolean().optional(),
-  claudeAccountId: agentAccountSchema.shape.id
-    .nullable()
-    .optional()
-    .describe("One of the computer's Claude accounts, or null for none of them."),
-  codexAccountId: agentAccountSchema.shape.id
-    .nullable()
-    .optional()
-    .describe("One of the computer's Codex accounts, or null for none of them."),
+  claudeFolder: agentFolderSchema.nullable().optional(),
+  codexFolder: agentFolderSchema.nullable().optional(),
 });
 
-export type AgentAccount = z.infer<typeof agentAccountSchema>;
 export type ChangeProject = z.infer<typeof changeProjectSchema>;
 export type Project = z.infer<typeof projectSchema>;
-export type ProjectAccounts = Pick<Project, "claudeAccount" | "codexAccount">;
+export type ProjectFolders = Pick<Project, "claudeFolder" | "codexFolder">;
 export type CreateProject = z.input<typeof createProjectSchema>;

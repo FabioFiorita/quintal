@@ -16,6 +16,7 @@ export {
   FileCodeIcon,
   FileDiffIcon,
   FileIcon,
+  FolderIcon,
   GitBranchIcon,
   GitMergeIcon,
   GitPullRequestClosedIcon,

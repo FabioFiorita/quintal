@@ -37,6 +37,7 @@ function ReviewRows() {
         value={status && t(permissionWords[status])}
         onPress={() => router.navigate("/account/notifications")}
       />
+      <LinkRow label={t("sidebar.projects")} onPress={() => router.navigate("/account/projects")} />
       <LinkRow label={t("settings.old")} onPress={() => router.navigate("/account/merged")} />
       <LinkRow label={t("settings.agent")} onPress={() => router.navigate("/account/agent")} />
     </Rows>
