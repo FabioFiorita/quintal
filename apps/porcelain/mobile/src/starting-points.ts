@@ -186,7 +186,7 @@ export const startingPoints = {
   ask: {
     group: home,
     label: "Ask for a review",
-    look: "When Porcelain asks and which of the computer's two Claude accounts it uses, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
+    look: "When Porcelain asks and which of the computer's three Claude and Codex accounts it uses, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
     open: async ({ asks }) => asks,
   },
   samples: {

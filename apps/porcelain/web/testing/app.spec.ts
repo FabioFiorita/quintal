@@ -36,11 +36,11 @@ afterAll(async () => {
   rmSync(folder, { recursive: true, force: true });
 });
 
-async function openPage(path: string, { url } = world) {
+async function openPage(path: string, { url } = world, viewport = { width: 1440, height: 900 }) {
   const context = await browser.newContext({
     baseURL: url,
     locale: "en-US",
-    viewport: { width: 1440, height: 900 },
+    viewport,
   });
   onTestFinished(() => context.close());
   context.setDefaultTimeout(10_000);
@@ -216,8 +216,7 @@ test("every claim is a few steps away with doubts first, and nothing without a c
 });
 
 test("a phone opens the briefing and a claim over the review, and comes back to its place", async () => {
-  const { page } = await openPage("/start/review");
-  await page.setViewportSize({ width: 390, height: 844 });
+  const { page } = await openPage("/start/review", world, { width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
   await first.waitFor();
   const top = (await first.boundingBox())?.y;
@@ -389,6 +388,32 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
   await proofOf(page).getByText("No, once.").waitFor();
   await page.getByRole("link", news).waitFor({ state: "detached" });
   await other.getByRole("link", news).waitFor({ state: "detached" });
+});
+
+test("a comment on a group is answered there, and stays when the group gets another name", async () => {
+  const { page } = await openPage("/start/pull");
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
+  const title = "Print a scale bar with its distance";
+  const asked = "Does it print in miles too?";
+  const group = page.getByRole("region", { name: title });
+  await group.getByRole("button", { name: "Comment", exact: true }).click();
+  await group.getByRole("textbox").fill(asked);
+  await group.getByRole("button", { name: "Send" }).click();
+  await group.getByText(/^Ready for your agent/).waitFor();
+  const detail = await (await page.request.get(topic, { headers })).json();
+  const comment = topicDetailSchema
+    .parse(detail)
+    .comments.find(({ messages }) => messages[0]?.body === asked);
+  const answer = { body: "Only kilometres for now." };
+  await page.request.post(`${topic}/comments/${comment?.id}/reply`, { headers, data: answer });
+  await group.getByText(answer.body).waitFor();
+  await group.getByRole("button", { name: "1 answer" }).click();
+  await writeReview(page, { [title]: "Draw the scale bar" });
+  await page.getByRole("region", { name: "Draw the scale bar" }).waitFor();
+  const whole = page.getByRole("region", { name: "About the whole change" });
+  await whole.getByText(`About the group “${title}”`).waitFor();
+  await whole.getByText(answer.body).waitFor();
 });
 
 test("seven tabs stay open together, and each one catches up when somebody returns to it", async () => {
@@ -644,14 +669,17 @@ test("progress counts changes and code files, and a reset starts over", async ()
   await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
-async function writeReview(page: Page) {
+async function writeReview(page: Page, renamed: Readonly<Record<string, string>> = {}) {
   const at = pathIn(page).replace("/review", "/changes");
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const changes = `${world.daemon.url}/api${at}`;
   const { files } = changesSchema.parse(
     await (await page.request.get(changes, { headers })).json(),
   );
-  const groups = stepsFor(files.map(({ path }) => path));
+  const groups = stepsFor(files.map(({ path }) => path)).map((group) => ({
+    ...group,
+    title: renamed[group.title] ?? group.title,
+  }));
   await page.request.put(`${changes}/groups`, { headers, data: { groups } });
 }
 
@@ -687,9 +715,9 @@ test("whether Porcelain asks by itself is chosen for each project and stays", as
   await when.getByRole("button", { name: "When a PR is ready", pressed: true }).waitFor();
 });
 
-test("a project's Claude account is chosen by its email, stays, and is named when it doesn't answer", async () => {
+test("a project's account is chosen by its email, stays, and is named when it doesn't answer", async () => {
   const { page } = await openPage("/start/ask");
-  const accounts = page.getByRole("radiogroup", { name: "Claude account for this project" });
+  const accounts = page.getByRole("radiogroup", { name: "Claude or Codex account" });
   const choose = async (name: string) => {
     const saved = page.waitForResponse((one) => one.request().method() === "PUT");
     await accounts.getByText(name).click();
@@ -698,7 +726,8 @@ test("a project's Claude account is chosen by its email, stays, and is named whe
     await accounts.getByRole("radio", { name, checked: true }).waitFor();
   };
   await accounts.getByRole("radio", { name: "The computer's default", checked: true }).waitFor();
-  await choose("ana@harbor-tickets.example");
+  await choose("Claude: ana@harbor-tickets.example");
+  await choose("Codex: ana@harbor-tickets.example");
   await page.getByRole("link", { name: "Code samples" }).click();
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
   await page.keyboard.press("Enter");

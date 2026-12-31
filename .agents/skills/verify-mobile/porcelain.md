@@ -18,7 +18,7 @@ The repositories, claims and code stay in English in both languages, because a p
   group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
-  `topic-not-written` does. When Porcelain asks and the project's Claude account stay as they were chosen after a restart.
+  `topic-not-written` does. When Porcelain asks and the project's account stay as they were chosen after a restart.
   With an account chosen, a folder in the project's Code samples fails and names it.
 - **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.
@@ -26,7 +26,8 @@ The repositories, claims and code stay in English in both languages, because a p
   under its title, and the one file whose code changed is open above them. A moved file says Moved, and opens with where
   it came from. The circle on a row marks all its files.
 - **Comments**: `comments-lines` has an answer, a settled one and one that never arrived. Press a line, and
-  another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Type, stop the
+  another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Comment beside
+  Mark group reviewed is about that group, and its answer shows under the group's files. Type, stop the
   app and open it again: the comment is still there, under the review's search. `comments-answers` starts on Home, where
   the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the
   linked computer's `porcelain` command, with `PORCELAIN_DATA_DIR` as its folder in the run. The Android emulator's own keyboard shows the field above it.

@@ -23,7 +23,7 @@ async function look(context: DaemonContext, topicId: string) {
     root: range.workspace.root,
     prompt: promptForChange(topic, code),
     schema: changeAnswerSchema,
-    account: store.project(topic.projectId).claudeAccount,
+    project: store.project(topic.projectId),
   });
   if (!value) return { problem, silentAccount };
   const paths = code.map(({ path }) => path);

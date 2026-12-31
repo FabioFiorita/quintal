@@ -1,4 +1,10 @@
-import { evidenceMedia, lineWords, type LinesTarget, useMedia } from "@porcelain/client";
+import {
+  evidenceMedia,
+  groupWords,
+  lineWords,
+  type LinesTarget,
+  useMedia,
+} from "@porcelain/client";
 import type { CommentTarget, Evidence, TopicDetail } from "@porcelain/contracts";
 import { clock } from "@porcelain/contracts/rules";
 import type { ReactNode } from "react";
@@ -48,6 +54,14 @@ export function About({
         <Text variant="quiet" lines={5}>
           {t("comment.about.words", { words: target.quote })}
         </Text>
+      </Place>
+    );
+  }
+  const group = groupWords(t, target);
+  if (group) {
+    return (
+      <Place onShow={onShow} mark={<Icon name="branch" tone="quiet" />}>
+        <Text lines={3}>{group}</Text>
       </Place>
     );
   }

@@ -6,6 +6,7 @@ const isWritten = ({ body }: Draft) => body.trim() !== "";
 function placeOf(target: CommentTarget) {
   if (target.on === "evidence") return `evidence ${target.evidenceId}`;
   if (target.on === "claim") return `claim ${target.claimId}`;
+  if (target.on === "topic" && target.group) return `group ${target.group.title}`;
   if (target.on === "topic") return `topic ${target.commit ?? target.path ?? ""}`;
   return target.on === "lines" ? `lines ${target.path}` : target.on;
 }

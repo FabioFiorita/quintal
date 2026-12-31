@@ -58,6 +58,10 @@ test("the agent is told exactly what each comment is about", async () => {
   await add({ on: "claim", claimId: "limit" });
   await add({ on: "topic" }, "Split this in two.");
   await add({ on: "topic", path: "src/retry.ts" }, "Rename this file.");
+  const files = ["src/retry.ts", "docs/retry.md"];
+  const group = { title: "Stop at three", summary: "The bank allows three.", files };
+  await add({ on: "topic", group }, "Do this first.");
+  await add({ on: "topic", group: { title: "", summary: "", files } }, "Why these?");
   const text = await send();
   expect(text).toContain(
     `Comment ${lines.id} on src/retry.ts:1-1\n  > export const limit = 3;\n  Why 3?`,
@@ -70,6 +74,11 @@ test("the agent is told exactly what each comment is about", async () => {
   expect(text).toContain('the claim "Retries stop at 3"\n  > The limit went from 5 to 3.');
   expect(text).toContain("on the whole change\n  Split this in two.");
   expect(text).toContain("on the whole file src/retry.ts\n  Rename this file.");
+  const named = "  > Files: src/retry.ts, docs/retry.md";
+  expect(text).toContain(
+    `on the group "Stop at three"\n  > The bank allows three.\n${named}\n  Do this first.`,
+  );
+  expect(text).toContain(`on the changed files that no group has\n${named}\n  Why these?`);
   expect(text).toContain(`porcelain comments reply <comment> --topic ${id}`);
 });
 

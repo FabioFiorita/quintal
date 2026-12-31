@@ -1,9 +1,9 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Checker, CheckerProblem, ClaudeAccount } from "@porcelain/contracts";
+import type { AgentAccount, Checker, CheckerProblem, ProjectAccounts } from "@porcelain/contracts";
 import { z } from "zod";
-import { claudeEnvironment } from "../../claude-accounts.ts";
+import { environmentOf } from "../../agent-accounts.ts";
 import { run, RunError } from "../../run.ts";
 
 export type Checked<Value> = { silentAccount?: string | undefined } & (
@@ -15,7 +15,7 @@ export type AskChecker = <Value>(request: {
   root: string;
   prompt: string;
   schema: z.ZodType<Value>;
-  account: ClaudeAccount | null;
+  project: ProjectAccounts;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
@@ -26,13 +26,13 @@ interface Asked {
   root: string;
   prompt: string;
   jsonSchema: string;
-  account: ClaudeAccount | null;
+  account: AgentAccount | null;
 }
 
 type Ask = (asked: Asked) => Promise<unknown>;
 
 const askClaude: Ask = async ({ root, prompt, jsonSchema, account }) => {
-  const env = { ...(await claudeEnvironment(account)), CLAUDECODE: undefined };
+  const env = { ...(await environmentOf("claude", account)), CLAUDECODE: undefined };
   const { stdout } = await run(
     "claude",
     [
@@ -51,8 +51,8 @@ const askClaude: Ask = async ({ root, prompt, jsonSchema, account }) => {
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
-const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
-  const env = { ...process.env, CLAUDECODE: undefined };
+const askCodex: Ask = async ({ root, prompt, jsonSchema, account }) => {
+  const env = { ...(await environmentOf("codex", account)), CLAUDECODE: undefined };
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
     const schemaFile = join(folder, "schema.json");
@@ -79,13 +79,16 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema }) => {
   }
 };
 
-const claude = ["claude", askClaude] as const;
-const checkers: readonly (readonly [Checker, Ask])[] = [claude, ["codex", askCodex]];
-
-export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, account }) => {
+export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, project }) => {
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
-  const nobody = { checkedBy: null, value: null, silentAccount: account?.email } as const;
-  for (const [checkedBy, ask] of account ? [claude] : checkers) {
+  const checkers = [
+    { checkedBy: "claude", ask: askClaude, account: project.claudeAccount },
+    { checkedBy: "codex", ask: askCodex, account: project.codexAccount },
+  ] as const;
+  const chosen = checkers.filter(({ account }) => account !== null);
+  const silentAccount = chosen[0]?.account?.email;
+  const nobody = { checkedBy: null, value: null, silentAccount } as const;
+  for (const { checkedBy, ask, account } of chosen.length > 0 ? chosen : checkers) {
     try {
       const value = schema.parse(await ask({ root, prompt, jsonSchema, account }));
       return { checkedBy, value, problem: null };

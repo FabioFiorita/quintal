@@ -6,10 +6,12 @@ import { useNoteWords } from "./note-words.ts";
 export function CommentRows({
   topicId,
   comments,
+  aboutOf,
   onOpen,
 }: {
   topicId: string;
   comments: readonly Comment[];
+  aboutOf?: (comment: Comment) => string | undefined;
   onOpen: (id: string) => void;
 }) {
   const { t } = useLanguage();
@@ -21,7 +23,7 @@ export function CommentRows({
         {comments.map((comment) => (
           <NoteRow
             key={comment.id}
-
+            about={aboutOf?.(comment)}
             {...wordsOf(comment)}
             onPress={() => onOpen(comment.id)}
           />

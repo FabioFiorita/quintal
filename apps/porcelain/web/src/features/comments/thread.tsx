@@ -102,7 +102,7 @@ export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswe
               </MessageHeader>
               <Bubble variant={isAgent ? "outline" : "secondary"} className="max-w-full">
                 <BubbleContent
-                  className={`rounded-lg whitespace-pre-wrap ${isAgent ? "bg-raised!" : ""}`}
+                  className={`rounded-lg whitespace-pre-wrap ${isAgent ? "bg-raised!" : "bg-foreground/5!"}`}
                 >
                   {isAgent ? <WithCode text={body} /> : said}
                 </BubbleContent>

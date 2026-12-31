@@ -2,9 +2,10 @@ import { Dialog, DialogTitle } from "@quintal/ui/shadcn/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@quintal/ui/shadcn/tabs";
 import { Button, DialogContent, useMediaQuery } from "@quintal/ui/web";
 import { LogOutIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import type { AccountLinks, OwnAccountSection } from "./account-app.ts";
 import { useWebAccountLanguage } from "./account-language.ts";
+import { StaysOpen } from "./stays-open.ts";
 
 export interface AccountSectionChoice<Section extends string> {
   section: Section;
@@ -29,8 +30,15 @@ export function AccountDialog<Section extends string>({
   const { t } = useWebAccountLanguage();
   const sidebar = useMediaQuery("(min-width: 640px)");
   const orientation = sidebar ? "vertical" : "horizontal";
+  const shownOnce = useRef<HTMLUListElement>(null);
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} closeOnOutsidePress={false}>
+    <Dialog
+      open={open}
+      onOpenChange={(next, details) => {
+        if (details.reason === "outside-press" && shownOnce.current) details.cancel();
+        else onOpenChange(next);
+      }}
+    >
       <DialogContent
         className="flex h-[min(620px,85dvh)] max-w-[calc(100%-1rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl lg:max-w-3xl lg:flex-row"
         closeLabel={t("app.close")}
@@ -48,7 +56,9 @@ export function AccountDialog<Section extends string>({
             {sidebar ? <AccountFooter {...tabs} layout="sidebar" className="mt-auto" /> : null}
           </div>
           <div className="grid min-h-0 flex-1 content-start gap-7 overflow-y-auto overscroll-contain px-3 py-4 lg:p-6 lg:pt-14">
-            <AccountPanels {...tabs} />
+            <StaysOpen value={shownOnce}>
+              <AccountPanels {...tabs} />
+            </StaysOpen>
             {sidebar ? null : <AccountFooter {...tabs} layout="below" className="border-t pt-3" />}
           </div>
         </AccountTabs>

@@ -181,7 +181,7 @@ export async function findSurprises(
     root: range.workspace.root,
     prompt: await promptFor(topic, range, files, lines),
     schema: answerSchema,
-    account: store.project(topic.projectId).claudeAccount,
+    project: store.project(topic.projectId),
   });
   if (!value) return { surprises: null, silentAccount };
   const changed = new Set(files.map(({ path }) => path));

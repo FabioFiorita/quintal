@@ -1,6 +1,6 @@
 import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { describe, expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { page } from "vitest/browser";
 import type { SignInMethod, SocialSignInLink } from "../contracts/schemas.ts";
 import type { PrepareExample } from "../testing/example-sandbox.ts";
 import { useWebAccountTest } from "./testing/account.tsx";
@@ -216,12 +216,4 @@ describe("two-step sign-in", () => {
       .toBeVisible();
     expect(button("Turn on two-step sign-in").elements()).toHaveLength(0);
   });
-});
-
-test("a click outside the account window never closes it, so backup codes stay on screen", async () => {
-  await showAccount({ inWindow: true });
-  await expect.element(page.getByText("No name yet.")).toBeVisible();
-  await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
-  await page.getByRole("tab", { name: "Security" }).click();
-  await expect.element(page.getByText(/It's off\./)).toBeVisible();
 });

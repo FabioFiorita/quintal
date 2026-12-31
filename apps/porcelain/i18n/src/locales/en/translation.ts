@@ -67,7 +67,7 @@ export default {
   "privacy.account.1":
     "Your email, your name if you share it, and your reviews: what the agent explains and claims, its pictures and videos, your comments and decisions, and the pieces of code they quote. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
-    "For each computer you link, its name. For each project in it, the project's name and folder, and the email of the Claude account you choose for it.",
+    "For each computer you link, its name. For each project in it, the project's name and folder, and the email of the Claude or Codex account you choose for it.",
   "privacy.code.1":
     "Your code stays on your computers. When you open it in a review, it comes from the linked computer through an encrypted connection, and Porcelain's server passes it on without saving it.",
   "privacy.code.2":
@@ -79,6 +79,16 @@ export default {
     "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
   "privacy.services.expo": "app updates and notifications, which say the review's title",
   soon: "Coming soon",
+  "project.account": "Claude or Codex account",
+  "project.account.only":
+    "Porcelain reads this project's code only with this account. If it can't answer, Porcelain says so and never tries another.",
+  "project.account.signedOut":
+    "{{email}} isn't signed in on that computer, so Porcelain can't check this project. Sign in to it there, or choose another account.",
+  "project.account.silent":
+    "{{email}} didn't answer, and this project uses no other account. Check that it's signed in on that computer, then try again.",
+  "project.account.usual": "The computer's default",
+  "project.account.usual.body":
+    "Claude Code answers with its usual account on that computer. If it can't, Codex answers.",
   "steps.guest": "Free the table and tell the guest",
   "steps.guest.about": "The table is free again, and an email confirms it.",
   "steps.late": "Refuse a late cancellation",
@@ -233,21 +243,12 @@ export default {
   "claim.reject": "Reject",
   "claim.verdict": "Checked:",
   "claim.verdict.title": "Checked",
-  "claude.account": "Claude account for this project",
-  "claude.account.only":
-    "Everything Porcelain runs for this project uses only this account. If it can't answer, Porcelain says so and never tries another.",
-  "claude.account.signedOut":
-    "{{email}} isn't signed in on that computer, so Porcelain can't check this project. Sign in to it in Claude Code there, or choose another account.",
-  "claude.account.silent":
-    "{{email}} didn't answer, and this project uses no other account. Check that it's signed in to Claude Code on that computer, then try again.",
-  "claude.account.usual": "The computer's default",
-  "claude.account.usual.body":
-    "Claude Code answers with its usual account on that computer. If it can't, Codex answers.",
   "claims.check.many": "Check {{number}} claims",
   "claims.check.one": "Check 1 claim",
   "claims.noChecker":
     "The check didn't finish. Sign in to Claude Code or Codex on this machine, then check again.",
   "comment.about.commit": "About commit {{sha}}",
+  "comment.about.group": "About the group “{{title}}”",
   "comment.about.line": "Line {{lines}}",
   "comment.about.lines": "Lines {{lines}}",
   "comment.about.moment": "At {{time}} in the video",

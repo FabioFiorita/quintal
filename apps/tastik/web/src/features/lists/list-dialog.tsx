@@ -61,11 +61,7 @@ export function ListDialog({
     onDone: () => discard.leave(close),
   };
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => (next ? onOpenChange(true) : discard.ask(close))}
-      closeOnOutsidePress={false}
-    >
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : discard.ask(close))}>
       <DialogContent
         className="max-h-[90dvh] overflow-y-auto sm:max-w-md"
         closeLabel={t("app.close")}

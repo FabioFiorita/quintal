@@ -84,7 +84,7 @@ async function check(
     root: workspace.root,
     prompt: promptFor(topic, claim, cited.problems),
     schema: verdictSchema,
-    account: project.claudeAccount,
+    project,
   });
   const decided = await checkCitations(workspace, answer.value?.citations ?? []);
   const outcome = outcomeOf(claim, cited, answer, decided);

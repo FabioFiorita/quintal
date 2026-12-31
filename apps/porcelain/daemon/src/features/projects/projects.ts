@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { basename, dirname } from "node:path";
-import type { ChangeProject, CreateProject, Project } from "@porcelain/contracts";
+import type { ChangeProject, Checker, CreateProject, Project } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { defaultBranchOf, repositoryAt } from "../../git/workspace.ts";
@@ -33,13 +33,19 @@ export async function projectAt(
     machineId: store.machineId,
     asksSince: null,
     claudeAccount: null,
+    codexAccount: null,
     createdAt,
     updatedAt: createdAt,
   });
 }
 
-async function accountWith({ findClaudeAccounts }: DaemonContext, id: string) {
-  const account = (await findClaudeAccounts()).find((one) => one.id === id);
+async function accountWith(
+  { findAccounts }: DaemonContext,
+  agent: Checker,
+  id: string | null | undefined,
+) {
+  if (typeof id !== "string") return id;
+  const account = (await findAccounts(agent)).find((one) => one.id === id);
   if (!account) throw new DaemonError("not_found");
   return account;
 }
@@ -47,19 +53,20 @@ async function accountWith({ findClaudeAccounts }: DaemonContext, id: string) {
 export async function changeProject(
   context: DaemonContext,
   projectId: string,
-  { asks, claudeAccountId }: ChangeProject,
+  { asks, claudeAccountId, codexAccountId }: ChangeProject,
 ) {
   const { store, now } = context;
-  const chosen =
-    typeof claudeAccountId === "string"
-      ? await accountWith(context, claudeAccountId)
-      : claudeAccountId;
+  const [claudeAccount, codexAccount] = await Promise.all([
+    accountWith(context, "claude", claudeAccountId),
+    accountWith(context, "codex", codexAccountId),
+  ]);
   const project = store.project(projectId);
   const updatedAt = now();
   return store.saveProject({
     ...project,
     ...(asks === undefined ? {} : { asksSince: asks ? (project.asksSince ?? updatedAt) : null }),
-    ...(chosen === undefined ? {} : { claudeAccount: chosen }),
+    ...(claudeAccount === undefined ? {} : { claudeAccount }),
+    ...(codexAccount === undefined ? {} : { codexAccount }),
     updatedAt,
   });
 }

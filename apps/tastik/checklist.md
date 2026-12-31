@@ -69,7 +69,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: turn it on → a password sign-in without a code is refused; a valid code signs in; each backup code works once.
   - web: turn it on with a code generated from the shown secret → sign out → sign in asks for the code.
-  - web: with the backup codes on screen, a click outside the Account window → the codes stay.
+  - web: with the backup codes on screen, a click outside the Account window → the codes stay. At any other moment the click closes the window.
 
 ### ACC-15 Add a way to sign in
 
@@ -333,7 +333,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: The editor has name, notes, link, tag, attachments and the kind's fields (count and step, amount and count, stage), plus Delete. Saving sends only what changed, so a new count or stage is kept without a connection, and after someone else edited the item. An empty number is refused with "Enter a number.".
 - Surfaces: web, ios, desktop, server
 - Check: open an item → rename it and change the step → both are saved after a reload.
-  - web, narrower than 1024 pixels: type a note and click outside the window → it stays open with the note.
+  - web, narrower than 1024 pixels: type a note and click outside the window → Discard changes?; with nothing changed, the window closes.
   - phone: type a note, then swipe down, press Close or go back → Discard changes?; Save, Delete and an untouched item don't ask. Edit list and New list do the same: `mobile/src/features/edit-item/leaving.spec.tsx`.
   - web: type a note, then close, pick another item beside the list, open another list or go back → Discard changes?; Keep editing keeps the note, Discard goes on. With nothing changed, or after Save, nothing is asked. An item picked in the search takes the place of the one open. New list and Edit list ask on closing too: `web/src/features/list/item-panel.spec.tsx`, `lists/list-dialog.spec.tsx` and `lists/list-chat.spec.tsx`.
 
@@ -713,7 +713,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Check: the local model answers a list → it shows under the reply; a second message sends the list so far and the last reply; Create list saves it once and opens it with its items.
   - web and phone: while the model thinks, a moving bar shows the current step and no other message is sent.
   - web and phone: a message about something else gets a reply and leaves the list as it was.
-  - web: a click outside the window keeps the chat and its list.
+  - web: a click outside the window, once there is a message → Discard changes?; Keep editing keeps the chat and its list.
   - web and phone: a model error → AI features aren't available right now, with Try again, and the list can be made by name; once there is a list, it stays. Past the cap → the day the cap resets.
   - server: the older `describe-v1` still makes a list from one description, for apps released before the chat.
 
