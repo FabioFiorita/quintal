@@ -138,6 +138,10 @@ builds only on GitHub's Mac, because the owner keeps Expo's builds for releases,
 on Expo. When no Mac is free, run it again. Tastik's has the store app's bundle ID, so it replaces that app
 on the phone. Capshug's and Porcelain's install beside theirs.
 
+When only JavaScript changed since the preview, update it instead of building again:
+`secret expo -- pnpm update:preview --message "<what changed>"` from `apps/<product>/mobile`. It refuses when
+the change needs a new build.
+
 `build:ios` refuses to start when the entitlements differ from
 `tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
