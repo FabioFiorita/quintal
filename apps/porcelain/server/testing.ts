@@ -39,7 +39,7 @@ export function pretendCloudflare() {
 }
 
 export async function testApp(origin: string, hosting: Hosting, askComputer: typeof fetch = fetch) {
-  const [database, worker, { socialSignIn }] = await Promise.all([
+  const [database, worker, { socialSignIn, idToken }] = await Promise.all([
     testDatabase<AccountDatabase>(import.meta.url),
     testWorkerBindings<{ MEDIA: Bucket }>(import.meta.url),
     sandboxIdentities(),
@@ -57,6 +57,7 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
   return {
     ...server,
     pushes: local,
+    idToken,
     sent: () => ({ ...server.sent(), pushes: local.sent }),
     async reset() {
       await server.reset();
