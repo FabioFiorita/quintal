@@ -32,7 +32,7 @@ export function pretendCloudflare() {
       },
     },
     hostFor: (label) => `porcelain-${label}.example.com`,
-    owners: new Set(["ana@example.com", "bia@example.com"]),
+    owners: new Set(["ana@example.com", "bia@example.com", "you@example.com"]),
   };
   return { cloudflare, hosting, online, tunnels };
 }
@@ -57,6 +57,8 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
     },
     confirmEmail: (email: string) =>
       database.db.prepare("UPDATE user SET email_verified = 1 WHERE email = ?").bind(email).run(),
+    forgetAccount: (email: string) =>
+      database.db.prepare("DELETE FROM user WHERE email = ?").bind(email).run(),
     async storedFiles() {
       const { objects } = await media.list({ prefix: "" });
       return objects.map(({ key }) => key);

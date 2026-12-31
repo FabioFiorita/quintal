@@ -64,7 +64,7 @@ async function signIn(page: Page, { person } = world) {
 }
 
 test("signing in opens the page that was asked for, and signing out closes it", async () => {
-  const { page, context } = await openPage("/start/signed_out");
+  const { page, context } = await openPage("/start/signed-out");
   await signIn(page);
   await page
     .getByRole("heading", { name: "Keep the seat while a payment retries", level: 1 })
@@ -101,10 +101,10 @@ test("a session that ended asks for a sign-in, says why, and returns to the revi
 
 test("a new account confirms its email before anything opens", async () => {
   const email = "nova@example.com";
-  const { page } = await openPage("/start/signed_out");
+  const { page } = await openPage("/start/signed-out");
   await page.getByRole("link", { name: "Create an account" }).click();
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByLabel("Password").fill("a-local-password");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByRole("heading", { name: "Check your email" }).waitFor();
   await page.goto("/account");
@@ -134,7 +134,7 @@ test("a new person sends a claim back, makes an account and is shown how to link
   await page.getByRole("heading", { name: "Codex writes the review" }).waitFor();
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByLabel("Password").fill("a-local-password");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByRole("heading", { name: "Check your email" }).waitFor();
   await page.reload();
@@ -351,7 +351,7 @@ test("approving says what is unread, sends what waits with it, and tries again w
 });
 
 test("commits after an approval ask for a new one, and an older page can't give it", async () => {
-  const { page } = await openPage("/start/approved_earlier");
+  const { page } = await openPage("/start/approved-earlier");
   const bar = page.getByRole("region", { name: "Approve change" });
   await bar.getByText("New commits since you approved").waitFor();
   await bar.getByText(comments.changedAfter).waitFor();
@@ -468,7 +468,7 @@ test("Pull shows only while origin has a newer commit", async () => {
 });
 
 test("Find a file also finds what the change doesn't touch, and opens it beside the review", async () => {
-  const { page } = await openPage("/start/find_file");
+  const { page } = await openPage("/start/find-file");
   await page.getByRole("button", { name: /^crossing\.ts/ }).waitFor();
   const others = page.getByRole("region", { name: "Other files" });
   expect(await others.getByText("crossing.ts", { exact: true }).count()).toBe(0);
@@ -479,7 +479,7 @@ test("Find a file also finds what the change doesn't touch, and opens it beside 
 });
 
 test("a file the change doesn't touch and a commit can both be commented on", async () => {
-  const { page, problems } = await openPage("/start/find_file");
+  const { page, problems } = await openPage("/start/find-file");
   const proof = proofOf(page);
   const comment = async (words: string) => {
     await proof.getByRole("textbox", { name: "Write to the chat in T3 Code" }).fill(words);
@@ -559,7 +559,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
 });
 
 test("what happens to merged reviews is chosen once and stays", async () => {
-  const { page } = await openPage("/start/merged_reviews");
+  const { page } = await openPage("/start/merged-reviews");
   const after = page.getByRole("group", { name: "Delete automatically" });
   const saved = () =>
     page.waitForResponse(
@@ -571,7 +571,7 @@ test("what happens to merged reviews is chosen once and stays", async () => {
 });
 
 test("with the computer off a review can be read, and what needs it says so", async () => {
-  const { page } = await openPage("/start/computer_off");
+  const { page } = await openPage("/start/computer-off");
   await page.getByText("workshop is off.").waitFor();
   await page.goto(`${new URL(page.url()).pathname}?evidence=slow-bank`);
   await page.waitForFunction(() =>
@@ -673,7 +673,7 @@ test("whether Porcelain asks by itself is chosen for each project and stays", as
 });
 
 test("files are listed by folder until the review is written, and repeats stay folded", async () => {
-  const { page } = await openPage("/start/not_written");
+  const { page } = await openPage("/start/not-written");
   await page.getByRole("region", { name: "src/reminders" }).waitFor();
   await page.getByRole("button", { name: "Write the message" }).click();
   await page.getByText("Copy this message into the chat that built the change.").waitFor();
@@ -834,7 +834,7 @@ test("the pull request says what GitHub says about it", async () => {
 });
 
 test("a file that changed again opens on the fix, and a comment lands on its line in both views", async () => {
-  const { page } = await openPage("/start/changed_again");
+  const { page } = await openPage("/start/changed-again");
   const proof = proofOf(page);
   const whole = proof.getByRole("button", { name: "Whole change" });
   const extra = proof.getByText("return isNight(shift) ? extra * nightRate : extra;");
@@ -892,7 +892,7 @@ test("a comment on a sample goes to every file like it, in words to paste", asyn
 });
 
 test("a part that couldn't be read says so and can be tried again", async () => {
-  const { page } = await openPage("/start/samples_start");
+  const { page } = await openPage("/start/samples-start");
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The lighthouse");
   await page.keyboard.press("Enter");
   await page.getByText("No samples came back.").waitFor();
@@ -902,7 +902,7 @@ test("a part that couldn't be read says so and can be tried again", async () => 
 });
 
 test("a comment on one of a change's samples can count for every file like it", async () => {
-  const { page } = await openPage("/start/change_samples");
+  const { page } = await openPage("/start/change-samples");
   const samples = page.getByRole("region", { name: "Code samples" });
   await samples.getByRole("button", { name: "Code samples Route, Rate limit" }).click();
   await samples.getByRole("button", { name: "13 more files like this" }).waitFor();

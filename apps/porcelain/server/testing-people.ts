@@ -1,6 +1,5 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { claimedLinkSchema, linkStartedSchema } from "@porcelain/contracts";
-
-export const password = "correct horse battery";
 
 export type Call = (
   method: string,
@@ -24,7 +23,11 @@ export function testPeople(
   };
 
   const enterAccount = (path: "sign-up" | "sign-in") => async (email: string) => {
-    const answered = await call({})("POST", `/auth/${path}/email`, { email, password, name: "" });
+    const answered = await call({})("POST", `/auth/${path}/email`, {
+      email,
+      password: sandboxPassword,
+      name: "",
+    });
     if (!answered.ok) throw new Error(`${email} can't ${path}: ${answered.status}`);
     const cookie = answered.headers.getSetCookie().map((written) => written.split(";")[0]);
     return call({ cookie: cookie.join("; ") });

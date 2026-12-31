@@ -6,6 +6,7 @@
   "exports": {
     "./contracts": "./src/contracts/index.ts",
     "./client": "./src/client/index.ts",
+    "./client/starting-points": "./src/client/starting-points.ts",
     "./mobile": "./src/mobile/index.ts",
     "./mobile/phone-session": "./src/mobile/phone-session.ts",
     "./mobile/sign-in": "./src/mobile/sign-in.tsx",

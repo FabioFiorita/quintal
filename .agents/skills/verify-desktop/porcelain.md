@@ -12,7 +12,7 @@ v screenshot "$e/computers.png"
 ```
 
 `open /start/<name>` opens a starting point signed in, and `features` lists them. To sign in by hand, use
-`ana@example.com` with the password `correct horse battery`. `inspect` also shows the state of this computer's daemon.
+`you@example.com` with the password `a-local-password`. `inspect` also shows the state of this computer's daemon.
 `kill -USR1` on the server's process turns the linked computer off, and `-USR2` on.
 
 ## This computer's daemon

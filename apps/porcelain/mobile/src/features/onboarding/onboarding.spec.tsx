@@ -44,7 +44,7 @@ test("a new person sends a claim back, sees how it goes and makes an account", a
   await button("Create account").click();
   await expect.element(heading()).toHaveTextContent("Create your account");
   await page.getByLabelText("Email").fill(email);
-  await page.getByLabelText("Password").fill("correct horse battery");
+  await page.getByLabelText("Password").fill("a-local-password");
   await button("Create account").click();
 
   await expect.element(heading()).toHaveTextContent("Check your email");

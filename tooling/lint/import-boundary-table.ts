@@ -655,7 +655,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/{web,mobile,desktop}/src,packages/*/src/{web,mobile}}/**/${source}`,
     unless: {
       files:
-        "{**/*.spec.{ts,tsx},**/testing/**,**/dev-tools.tsx,apps/capshug/mobile/src/features/reminders/{device.ts,handoff.tsx},apps/porcelain/mobile/src/features/start/start-screen.tsx,apps/porcelain/web/src/features/this-computer/queries.ts,packages/import/src/mobile/{import-screens.tsx,use-import-offer.ts},packages/phone/src/mobile/starting-points.tsx,packages/subscriptions/src/mobile/restore-purchases.ts}",
+        "{**/*.spec.{ts,tsx},**/testing/**,**/dev-tools.tsx,apps/capshug/mobile/src/features/reminders/{device.ts,handoff.tsx},apps/porcelain/web/src/features/this-computer/queries.ts,packages/import/src/mobile/{import-screens.tsx,use-import-offer.ts},packages/phone/src/mobile/starting-points.tsx,packages/subscriptions/src/mobile/restore-purchases.ts}",
     },
     mode: "deny",
     modules: /^@(?:tanstack\/react-query|quintal\/api\/client)$/,
