@@ -4026,6 +4026,32 @@
                                     "minLength": 1,
                                     "maxLength": 1024,
                                     "description": "One whole file of the change."
+                                  },
+                                  "group": {
+                                    "type": "object",
+                                    "properties": {
+                                      "title": {
+                                        "type": "string",
+                                        "maxLength": 1024,
+                                        "description": "Empty for the changed files that no group has."
+                                      },
+                                      "summary": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                      },
+                                      "files": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 1024,
+                                          "description": "Relative to the root of the worktree."
+                                        },
+                                        "maxItems": 20000
+                                      }
+                                    },
+                                    "required": ["title", "summary", "files"],
+                                    "description": "One group of the change, as the person saw it, because the agent can write the groups again. An app that doesn't know groups shows the comment under the whole change."
                                   }
                                 },
                                 "required": ["on"]

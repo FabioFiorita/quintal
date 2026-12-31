@@ -59,6 +59,8 @@ export {
   commentDelivery,
   commentsOnBrief,
   commentsOnFile,
+  commentsOnGroup,
+  groupWords,
   lineWords,
   type LinesTarget,
   newsOf,
@@ -67,6 +69,7 @@ export {
   placeOfComment,
   type SideLines,
   targetOn,
+  targetOnGroup,
 } from "./features/comments/comments.ts";
 export {
   type Approval,

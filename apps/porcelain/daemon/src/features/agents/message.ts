@@ -32,6 +32,8 @@ function decisionText({ id, title, decision, citations }: Decided) {
   ].join("\n");
 }
 
+type CommentedGroup = NonNullable<Extract<CommentTarget, { on: "topic" }>["group"]>;
+
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 function evidencePlace(
@@ -49,10 +51,18 @@ function evidencePlace(
   return details.length > 0 ? `${named} (${details.join(", ")})` : named;
 }
 
+function groupPlace({ title, summary, files }: CommentedGroup): [string, string] {
+  return [
+    title ? `the group "${title}"` : "the changed files that no group has",
+    [summary, `Files: ${files.join(", ")}`].filter(Boolean).join("\n"),
+  ];
+}
+
 function placeOf(context: DaemonContext, { topicId, target }: Comment): [string, string?] {
   const { store } = context;
   switch (target.on) {
     case "topic":
+      if (target.group) return groupPlace(target.group);
       if (target.path) return [`the whole file ${target.path}`];
       return [target.commit ? `the commit ${shortSha(target.commit)}` : "the whole change"];
     case "lines": {

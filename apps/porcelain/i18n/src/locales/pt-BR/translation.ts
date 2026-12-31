@@ -252,6 +252,7 @@ export default {
   "claims.noChecker":
     "A conferência não terminou. Entre no Claude Code ou no Codex nesta máquina e confira de novo.",
   "comment.about.commit": "Sobre o commit {{sha}}",
+  "comment.about.group": "Sobre o grupo “{{title}}”",
   "comment.about.line": "Linha {{lines}}",
   "comment.about.lines": "Linhas {{lines}}",
   "comment.about.moment": "Em {{time}} do vídeo",

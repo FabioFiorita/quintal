@@ -3,19 +3,26 @@ import { View } from "react-native";
 import { StatusText } from "./status-text.tsx";
 
 export interface NoteWords {
+  readonly about?: string | undefined;
   readonly words: string;
   readonly state: string;
   readonly icon: IconName;
   readonly tone?: "amber" | "celadon";
 }
 
-export const noteLabel = ({ words, state }: NoteWords) => [words, state].filter(Boolean).join(", ");
+export const noteLabel = ({ about, words, state }: NoteWords) =>
+  [about, words, state].filter(Boolean).join(", ");
 
-export function NoteLine({ words, state, icon, tone }: NoteWords) {
+export function NoteLine({ about, words, state, icon, tone }: NoteWords) {
   return (
     <>
       <Icon name={icon} size={18} tone={tone ?? "quiet"} />
       <View className="flex-1">
+        {about ? (
+          <Text variant="quiet" lines={1}>
+            {about}
+          </Text>
+        ) : null}
         <Text lines={1}>{words}</Text>
         {!state ? null : tone ? (
           <StatusText tone={tone} lines={1}>

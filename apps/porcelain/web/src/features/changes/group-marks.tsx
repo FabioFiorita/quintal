@@ -24,11 +24,16 @@ export function GroupMarks({
   attached: Attached;
   comments?: readonly Comment[];
 }) {
-  const { topicId, place, show } = usePlace();
+  const { topicId, place, show, pick } = usePlace();
   const language = useLanguage();
   const marks = groupMarks(language, attached);
   const said = useCommentMarks(language, topicId, files, attached, comments);
   const shows = shownIn(place);
+  const read = (comment: Comment) => {
+    const at = placeOfComment(comment, files);
+    if (at) show({ comment: comment.id, ...at });
+    else pick({ ...place, comment: comment.id });
+  };
   const open = shows === "claim" || shows === "evidence" ? place[shows] : undefined;
   if (marks.length + said.length === 0) return null;
   return (
@@ -49,7 +54,7 @@ export function GroupMarks({
           key={kind}
           tone={commentTones[kind]}
           selected={place.comment !== undefined && ids.includes(place.comment)}
-          onClick={() => show({ comment: first.id, ...placeOfComment(first, files) })}
+          onClick={() => read(first)}
         >
           <MessageIcon aria-hidden="true" className="size-3.5" />
           {words}

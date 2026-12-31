@@ -16,6 +16,7 @@ import {
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Hunk } from "@porcelain/contracts/rules";
+import type { FileGroup } from "../changes/arrange.ts";
 import type { Attached } from "../changes/attach.ts";
 import type { Patched } from "../changes/diff.ts";
 import { agentCalled, agentName, countWords } from "../../words.ts";
@@ -137,6 +138,16 @@ const isAbout = (target: CommentTarget, { path, oldPath }: ChangedFile) =>
 export const commentsOnFile = (comments: readonly Comment[], path: string) =>
   comments.filter(({ target }) => target.on === "topic" && target.path === path);
 
+export const targetOnGroup = ({ title, summary, every }: FileGroup): CommentTarget => ({
+  on: "topic",
+  group: { title, summary, files: every.map(({ path }) => path) },
+});
+
+export const commentsOnGroup = (
+  comments: readonly Comment[],
+  { title }: Pick<FileGroup, "title">,
+) => comments.filter(({ target }) => target.on === "topic" && target.group?.title === title);
+
 export function placeOfComment({ target }: Pick<Comment, "target">, files: readonly ChangedFile[]) {
   switch (target.on) {
     case "lines":
@@ -162,6 +173,11 @@ export function lineWords(
     lines: lineRange(range),
   });
 }
+
+export const groupWords = (t: Translate, target: CommentTarget) =>
+  target.on === "topic" && target.group
+    ? t("comment.about.group", { title: target.group.title || t("changes.group.other") })
+    : undefined;
 
 export function commentsIn(
   comments: readonly Comment[],
