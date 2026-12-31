@@ -28,11 +28,9 @@
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
-    "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
-    "expo": "catalog:",
     "expo-file-system": "catalog:",
     "expo-router": "catalog:",
     "expo-sqlite": "catalog:",

@@ -32,7 +32,6 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "drizzle-kit": "catalog:",
-    "expo": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

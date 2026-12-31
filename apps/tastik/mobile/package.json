@@ -83,7 +83,6 @@
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
-    "@rolldown/plugin-babel": "catalog:",
     "@tastik/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
