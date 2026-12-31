@@ -4,6 +4,7 @@ import {
   browserParts,
   frontendParts,
   partsGlob,
+  partsWithTheirOwnStart,
   unknownAppParts,
   webUiParts,
 } from "./app-parts.ts";
@@ -18,6 +19,25 @@ test("a made-up kind of app part fails and names the folder", () => {
     ]),
   ).toEqual([
     "apps/demo/landing is a new kind of app part. Ask the owner; once approved, add it to the list in tooling/lint/app-parts.ts and make the lint rules cover it.",
+  ]);
+});
+
+test("a part that doesn't start from its shared package fails and names it", () => {
+  const uses: Record<string, string[]> = {
+    "apps/demo/mobile/package.json": ["expo"],
+    "apps/demo/web/package.json": ["@quintal/web"],
+  };
+  expect(
+    partsWithTheirOwnStart(
+      [
+        ...Object.keys(uses),
+        "apps/demo/mobile/src/app/_layout.tsx",
+        "apps/demo/client/package.json",
+      ],
+      (manifest) => uses[manifest] ?? [],
+    ),
+  ).toEqual([
+    "apps/demo/mobile doesn't use @quintal/phone. Start it the way the other products do, and move what only it needs into that package as an option.",
   ]);
 });
 
