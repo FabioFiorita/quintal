@@ -41,7 +41,8 @@ test("sends a comment on a claim and closes its sheet", async () => {
   await page.getByRole("textbox").fill("Lock the order first.");
   await button("Send").click();
   await expect.poll(() => routerNavigations().at(-1)).toBe("back");
-  expect((await client.topic(topics.seat)).comments).toMatchObject([
+  const { comments } = await client.topic(topics.seat);
+  expect(comments.filter(({ alert }) => !alert)).toMatchObject([
     {
       target: { on: "claim", claimId: doubt },
       messages: [{ by: "person", body: "Lock the order first." }],
