@@ -12,9 +12,10 @@ export function assistantSummary(origin: URL): string {
     translator,
     about: [
       `Kinds of list: ${listKinds.map((type) => t(`try.kind.${type}`)).join(", ")}. The home page describes each one with an example.`,
-      ...(onAppStore
-        ? []
-        : ["", "Tastik works in the browser today. The iPhone and iPad app is coming soon."]),
+      "",
+      onAppStore
+        ? "The Android app is coming soon. Until then, Tastik works in the browser on Android."
+        : "Tastik works in the browser today. The iPhone and iPad app and the Android app are coming soon.",
     ],
     pricing,
     freeWeek: "the first week free if eligible",

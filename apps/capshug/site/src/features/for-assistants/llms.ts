@@ -19,6 +19,7 @@ export function assistantSummary(origin: URL, released = onAppStore): string {
       released
         ? `Get it on the App Store: ${appStoreUrl}`
         : "Capshug isn't out yet. It's coming soon to the App Store.",
+      "The Android app is coming soon.",
     ],
     pricing,
     freeWeek: "the first week free",

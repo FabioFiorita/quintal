@@ -1032,7 +1032,7 @@ export default {
     "Pode. Cabem até cinco pessoas em uma conta, contando você, e uma assinatura vale para todas. Os lembretes chegam no seu celular com o nome de cada uma, e a outra pessoa não precisa ter o app.",
   "faq.devices": "Funciona em quais aparelhos?",
   "faq.devices.answer":
-    "No iPhone e no iPad, com iOS 27 ou mais recente. Uma assinatura vale nos dois, e seus remédios aparecem em cada um.",
+    "No iPhone e no iPad, com iOS 27 ou mais recente. Uma assinatura vale nos dois, e seus remédios aparecem em cada um. O app para Android chega em breve.",
   "faq.pro": "Comprei o Pro no app antigo. Pago de novo?",
   "faq.pro.answer":
     "Não. Entre na sua conta e toque em Restaurar compras com a Conta Apple que comprou o Pro. Se o Pro não voltar, escreva para o suporte e a gente resolve.",

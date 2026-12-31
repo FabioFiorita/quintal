@@ -10,6 +10,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "faq.title": "Perguntas",
     "footer.assistants": "Para assistentes de IA",
     "footer.publisher": "Feito por Fábio Fiorita",
+    "landing.androidSoon": "App para Android em breve",
     "landing.appStore": "Baixar na App Store",
     "landing.trialNote":
       "7 dias grátis no plano anual para novos assinantes. Cancele quando quiser.",
