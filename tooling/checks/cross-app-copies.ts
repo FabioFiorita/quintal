@@ -21,8 +21,9 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
       "Types i18next with the product's own keys; only a product's i18n package imports i18next.",
   },
   {
-    path: "i18n/src/shared-wording.ts",
-    reason: "Names the product and lists the packages whose words it takes.",
+    path: "site/src/integrations/startup.ts",
+    reason:
+      "Reads the site's own settings, which the build replaces by name, so the local parts are left out of a release.",
   },
 ];
 

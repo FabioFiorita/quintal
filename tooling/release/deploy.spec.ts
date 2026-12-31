@@ -151,10 +151,11 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
   expect(fake.outputs).toEqual({ url: "https://tastik.fabiofiorita.com" });
 });
 
-test("deploys Porcelain's server to development, and nothing else of Porcelain", async () => {
+test("deploys Porcelain's server to development, and only rehearses its site", async () => {
   const fake = fakeTools({ live: undefined });
-  const porcelain: Omit<Release, "site"> = {
+  const porcelain: Release = {
     server: new URL("porcelain/server/", apps),
+    site: new URL("porcelain/site/", apps),
     version: "5.0.1",
     commit,
   };
@@ -163,7 +164,11 @@ test("deploys Porcelain's server to development, and nothing else of Porcelain",
   expect(fake.outputs).toEqual({ url: "https://dev.porcelain.fabiofiorita.com" });
   const production = serverOptions(["--app", "porcelain", "--env", "production"]);
   await expect(deployServer(production, porcelain, fake.tools)).rejects.toThrow("no ORIGIN");
-  expect(() => parseDeployArgs(["site", "--app", "porcelain"])).toThrow("tastik or capshug");
+  const rehearsal = siteOptions(["--app", "porcelain", "--rehearsal"]);
+  expect(await deploySite(rehearsal, porcelain, fake.tools)).toBe(0);
+  expect(deployRefusal(siteOptions(["--app", "porcelain"]), {}, false)).toContain(
+    "release workflow",
+  );
 });
 
 test("waits for the new version to reach the edge before judging it", async () => {

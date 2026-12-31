@@ -1,0 +1,30 @@
+---
+import { translator, type Locale } from "@porcelain/i18n";
+import { localePages } from "@quintal/landing/pages";
+import Article from "@quintal/landing/web/article.astro";
+import Layout from "../../components/layout.astro";
+import { MacDownload } from "../../features/mac-download/mac-download.tsx";
+
+export const getStaticPaths = localePages;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+---
+
+<Layout
+  locale={locale}
+  page="download"
+  title={`${t("download.title")} · Porcelain`}
+  description={t("download.description")}
+>
+  <Article title={t("download.title")}>
+    <p class="mt-6 text-lg">{t("download.lead")}</p>
+    <div class="min-h-40">
+      <MacDownload client:load locale={locale} />
+    </div>
+  </Article>
+</Layout>

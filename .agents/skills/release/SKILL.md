@@ -97,6 +97,8 @@ Porcelain has no public release yet: both apps go to the owner's own devices. Th
 App Store under the same Expo project, and on npm under the same name, so a production build, an update or a
 `porcelain-v*` tag waits for the owner to replace it.
 
+- **Site**: it would replace the first Porcelain's page at the same address, so publishing it waits for the owner.
+  `pnpm --filter @porcelain/site run deploy --rehearsal` builds and checks it, once its script has a PostHog key.
 - **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2.
 - **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain`, then
   `gh run download <run> --name mac-app`. The same run rehearses the npm package without publishing it.

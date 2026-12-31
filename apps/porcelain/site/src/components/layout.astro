@@ -1,0 +1,43 @@
+---
+import SiteLayout from "@quintal/landing/web/site-layout.astro";
+import type { SitePage } from "@porcelain/i18n/site";
+import "../styles/site.css";
+import { translator, type Locale } from "@porcelain/i18n";
+import { structuredData } from "../features/for-assistants/structured-data.ts";
+import { siteUrl } from "../site.ts";
+
+interface Props {
+  locale: Locale;
+  page: SitePage;
+  title: string;
+  description: string;
+}
+
+const { locale, page, title, description } = Astro.props;
+const origin = siteUrl(Astro.site);
+---
+
+<SiteLayout
+  name="Porcelain"
+  origin={origin}
+  locale={locale}
+  page={page}
+  title={title}
+  description={description}
+  structuredData={structuredData(locale, origin)}
+  icon={{ type: "image/svg+xml", href: "/favicon.svg" }}
+  touchIcon="/porcelain-icon.png"
+  themeColor={{ light: "#f4f6f6", dark: "#090b0c" }}
+  translate={translator(locale)}
+  forAssistants="/llms.txt"
+>
+  <slot />
+  <Fragment slot="after">
+    <slot name="after" />
+    <script>
+      import { watchPage } from "../integrations/startup.ts";
+
+      watchPage();
+    </script>
+  </Fragment>
+</SiteLayout>

@@ -11,8 +11,8 @@ export type PhoneApp = (typeof phoneApps)[number];
 /** The products with a signed Mac app. */
 export const macApps = ["tastik", "porcelain"] as const;
 export type MacApp = (typeof macApps)[number];
-/** Porcelain has a server and nothing in a store yet, so only its server deploys from here. */
-export const servers = [...products, "porcelain"] as const;
-export type Server = (typeof servers)[number];
+/** The products with a server and a site. Porcelain has no store release yet, so the release leaves it out. */
+export const deployed = [...products, "porcelain"] as const;
+export type Deployed = (typeof deployed)[number];
 export const environments = ["development", "production"] as const;
 export type Environment = (typeof environments)[number];
