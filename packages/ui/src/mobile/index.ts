@@ -13,7 +13,6 @@ export {
   Hug,
   Rise,
   ScanLine,
-  SideDrawer,
   useBeats,
   useLoop,
   WaitingBar,
@@ -56,6 +55,7 @@ export { choiceMarks } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ColorPicker, Mark, markFills, type MarkColor } from "./mark.tsx";
+export { Beside, useSide } from "./beside.tsx";
 export { HeaderActions } from "./header-actions";
 export type { HeaderAction } from "./header-actions.types.ts";
 export { HoldMenu, HoldMenuLink } from "./hold-menu";
