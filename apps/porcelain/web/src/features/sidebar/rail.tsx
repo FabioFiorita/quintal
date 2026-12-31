@@ -1,4 +1,4 @@
-import { inbox, useProjects, useTopics } from "@porcelain/client";
+import { needsYou, useProjects, useTopics } from "@porcelain/client";
 import {
   Sidebar,
   SidebarContent,
@@ -16,7 +16,7 @@ import { useChosenProject, useHasRail } from "./listed.ts";
 export function Rail() {
   const { t } = useLanguage();
   const projects = useProjects().data ?? [];
-  const { needsYou } = inbox(useTopics().data ?? []);
+  const waiting = (useTopics().data ?? []).filter(needsYou);
   const { chosen, choose } = useChosenProject();
   if (!useHasRail()) return null;
   return (
@@ -33,7 +33,7 @@ export function Rail() {
             <RailItem
               label={t("sidebar.title")}
               active={!chosen}
-              waits={needsYou.length > 0}
+              waits={waiting.length > 0}
               onPick={() => choose(undefined)}
             >
               <InboxIcon />
@@ -43,7 +43,7 @@ export function Rail() {
                 key={id}
                 label={name}
                 active={chosen?.id === id}
-                waits={needsYou.some(({ projectId }) => projectId === id)}
+                waits={waiting.some(({ projectId }) => projectId === id)}
                 onPick={() => choose(id)}
               >
                 <span

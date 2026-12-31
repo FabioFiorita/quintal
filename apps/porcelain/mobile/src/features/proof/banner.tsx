@@ -1,10 +1,9 @@
-import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { IconButton, StatusMark, Strip, Text, useLanguage } from "../../ui/index.ts";
+import { IconButton, Strip, Text, useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
-export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
+export function Banner({ why, title }: { why: string; title: string }) {
   const { t } = useLanguage();
   const { target, choose } = usePlace();
   return (
@@ -16,14 +15,12 @@ export function Banner({ why, title, mark, children }: Shown & { children?: Reac
           onPress={() => choose({ briefing: "open" })}
         />
       ) : null}
-      {mark ? <StatusMark mark={mark} size={20} /> : null}
       <View className="flex-1">
         <Text variant="quiet">{why}</Text>
         <Text variant="label" lines={2}>
           {title}
         </Text>
       </View>
-      {children}
     </Strip>
   );
 }

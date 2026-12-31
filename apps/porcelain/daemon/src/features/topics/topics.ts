@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
-  stillStands,
+  isUndecidedAlert,
   topicDetailOf,
   withApproval,
   type ListedTopic,
@@ -19,15 +19,10 @@ import { knownRange, reopened } from "../heads/range.ts";
 
 export function listedTopic(context: DaemonContext, topicId: string): ListedTopic {
   const { store } = context;
-  const claims = { unchecked: 0, proven: 0, doubt: 0, stale: 0 };
-  const all = store.claims.list(topicId);
-  const answered = all.filter((claim) => claim.status === "doubt" && stillStands(claim));
-  for (const claim of all) if (!answered.includes(claim)) claims[claim.status] += 1;
   const comments = standingComments(context, topicId);
   return {
     ...withApproval(store.topic(topicId), comments),
-    claims,
-    answeredDoubts: answered.length,
+    alerts: comments.filter(isUndecidedAlert).length,
     news: commentNews(context, topicId, comments),
     merged: wasMerged(context, topicId),
     started: store.reviewed.list(topicId).some(({ scope }) => scope === "topic"),

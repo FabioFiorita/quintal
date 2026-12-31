@@ -13,6 +13,6 @@ export const refresh =
     );
   };
 
-export const inLine = (things: "files" | "decisions" | "comments" | "review", topicId: string) => ({
+export const inLine = (things: "files" | "comments" | "review", topicId: string) => ({
   scope: { id: [prefix, things, topicId].join("-") },
 });

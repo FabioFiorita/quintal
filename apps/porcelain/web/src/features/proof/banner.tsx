@@ -1,4 +1,3 @@
-import type { Shown } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { useWide } from "@/features/topic/panes.ts";
@@ -6,9 +5,16 @@ import { coversPage, usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { IconButton } from "@/ui/button.tsx";
 import { ChevronLeftIcon } from "@/ui/icons.ts";
-import { StatusMark } from "@/ui/status-mark.tsx";
 
-export function Banner({ why, title, mark, children }: Shown & { children?: ReactNode }) {
+export function Banner({
+  why,
+  title,
+  children,
+}: {
+  why: string;
+  title: string;
+  children?: ReactNode;
+}) {
   const { t } = useLanguage();
   const { place, pick, closeProof } = usePlace();
   const beside = useWide();
@@ -28,7 +34,6 @@ export function Banner({ why, title, mark, children }: Shown & { children?: Reac
           <ChevronLeftIcon />
         </IconButton>
       ) : null}
-      {mark ? <StatusMark mark={mark} /> : null}
       <p className="flex flex-1 items-baseline gap-2">
         <span className="shrink-0 text-muted-foreground">{why}</span>
         <span className="truncate font-semibold" title={title}>

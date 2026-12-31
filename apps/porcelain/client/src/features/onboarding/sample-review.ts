@@ -1,4 +1,4 @@
-import type { ClaimStatus, Token, TokenKind } from "@porcelain/contracts/rules";
+import type { Token, TokenKind } from "@porcelain/contracts/rules";
 import type { Translate } from "@porcelain/i18n";
 import { useAt } from "@quintal/ui/hooks/use-render-again-at";
 import {
@@ -11,9 +11,10 @@ import {
 } from "react";
 import { agentName, type FirstRunAnswers } from "./flow.ts";
 
-export const sampleClaims = ["frees_table", "tells_guest", "refuses_late"] as const;
-export const doubtfulClaim = "refuses_late";
-export type SampleClaim = (typeof sampleClaims)[number];
+export const sampleSteps = ["frees_table", "tells_guest", "refuses_late"] as const;
+export const wrongStep = "refuses_late";
+export type SampleStep = (typeof sampleSteps)[number];
+export type SampleMark = "unchecked" | "right" | "alert";
 
 const line = (...parts: readonly (string | readonly [string, TokenKind])[]): readonly Token[] =>
   parts.map((part) =>
@@ -40,17 +41,17 @@ export const sampleCode = {
 };
 
 export function sampleReviewWords(t: Translate) {
-  const claims: Record<SampleClaim, string> = {
+  const steps: Record<SampleStep, string> = {
     frees_table: t("onboarding.sample.freesTable"),
     tells_guest: t("onboarding.sample.tellsGuest"),
     refuses_late: t("onboarding.sample.refusesLate"),
   };
-  return { title: t("onboarding.sample.title"), claims };
+  return { title: t("onboarding.sample.title"), steps };
 }
 
 export interface SampleReviewProps {
-  readonly marks: Readonly<Record<SampleClaim, ClaimStatus>>;
-  readonly proof: "closed" | "waiting" | "shown";
+  readonly marks: Readonly<Record<SampleStep, SampleMark>>;
+  readonly alert: "closed" | "waiting" | "shown";
   readonly onOpen?: () => void;
   readonly children?: ReactNode;
 }
@@ -60,14 +61,14 @@ const beats = 4;
 export const sampleRoundLasts = beat * beats + 3600;
 
 function sampleReviewAt(at: number): SampleReviewProps {
-  const from = (turn: number, mark: ClaimStatus) => (at >= turn ? mark : "unchecked");
+  const from = (turn: number, mark: SampleMark) => (at >= turn ? mark : "unchecked");
   return {
     marks: {
-      frees_table: from(1, "proven"),
-      tells_guest: from(2, "proven"),
-      refuses_late: from(3, "doubt"),
+      frees_table: from(1, "right"),
+      tells_guest: from(2, "right"),
+      refuses_late: from(3, "alert"),
     },
-    proof: at >= beats ? "shown" : "waiting",
+    alert: at >= beats ? "shown" : "waiting",
   };
 }
 
@@ -111,11 +112,11 @@ export function useTryReview(t: Translate, answers: FirstRunAnswers) {
   const closed = stage === "closed";
   const review: SampleReviewProps = {
     marks: {
-      frees_table: "proven",
-      tells_guest: "proven",
-      refuses_late: stage === "answered" ? "proven" : "doubt",
+      frees_table: "right",
+      tells_guest: "right",
+      refuses_late: stage === "answered" ? "right" : "alert",
     },
-    proof: closed ? "closed" : "shown",
+    alert: closed ? "closed" : "shown",
     onOpen: closed ? () => setTried({ stage: "opened", answersAt: null }) : undefined,
   };
   return {

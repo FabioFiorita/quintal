@@ -20,10 +20,7 @@ export function ChoosingLines({ children }: { children: ReactNode }) {
   return <Choosing value={{ chosen, choose }}>{children}</Choosing>;
 }
 
-const useAt = () => {
-  const { claim, cite, path } = usePlace().target;
-  return `${path} ${claim} ${cite}`;
-};
+const useAt = () => usePlace().target.path ?? "";
 
 export function useChosenLines(patched: Patched, oldPath: string | null) {
   const { chosen, choose } = use(Choosing);

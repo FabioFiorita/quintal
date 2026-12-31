@@ -17,14 +17,13 @@ export {
 } from "./git/patch.pure.ts";
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
 export { matcher } from "./matcher.pure.ts";
-export { settledStatuses, waitingStatuses, waitsForReview } from "./topics/waiting.pure.ts";
+export { settledStatuses, waitsForReview } from "./topics/waiting.pure.ts";
 export {
   askedOfComputer,
   changeSides,
   explainerKinds,
   pushKinds,
   reviewParts,
-  type ClaimStatus,
   type ChangeSide,
   type ReviewPartName,
 } from "./values.pure.ts";

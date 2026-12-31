@@ -14,7 +14,7 @@ export function ApproveSheet(asked: AskedApproval) {
       <View className="gap-5 px-2">
         <Text variant="quiet">{approval.body}</Text>
         <Listed title={t("approve.unread")} items={unread} />
-        <Listed title={t("approve.goesWithIt")} items={goesWithIt} />
+        <Listed title={t("approve.goesWithIt")} items={goesWithIt ? [goesWithIt] : []} />
         {drafts.length > 0 ? (
           <Notice>
             <Text>{t("approve.draft")}</Text>

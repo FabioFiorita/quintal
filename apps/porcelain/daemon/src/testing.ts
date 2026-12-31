@@ -9,7 +9,7 @@ import { onTestFinished } from "vitest";
 import { createDaemonApp } from "./app.ts";
 import type { DaemonContext } from "./context.ts";
 import type { Account } from "./features/account/account.ts";
-import type { AskChecker } from "./features/claims/checker.ts";
+import type { AskChecker } from "./checker.ts";
 import { DaemonError } from "./errors.ts";
 import { openStore } from "./store.ts";
 

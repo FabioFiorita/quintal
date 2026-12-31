@@ -10,12 +10,10 @@ import { useLanguage } from "@/language.tsx";
 export function WholeChange({ detail, review }: { detail: TopicDetail; review: Review }) {
   const { t } = useLanguage();
   const [writing, setWriting] = useState(false);
-  const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
+  const { evidence, onBrief, elsewhere } = wholeChange(t, detail, review);
   const inTheBar = detail.comments.findLast(isApproval);
   const said = elsewhere.filter((comment) => comment !== inTheBar);
-  const isBare = [attached.claims, attached.evidence, onBrief, said].every(
-    (some) => some.length === 0,
-  );
+  const isBare = [evidence, onBrief, said].every((some) => some.length === 0);
   return (
     <section
       aria-label={t("whole.title")}
@@ -24,7 +22,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
       {isBare ? null : (
         <div className="mb-3">
           <h2 className="font-sans text-sm font-semibold">{t("whole.title")}</h2>
-          <GroupMarks files={[]} attached={attached} comments={onBrief} />
+          <GroupMarks files={[]} evidence={evidence} comments={onBrief} />
         </div>
       )}
       <Discussion

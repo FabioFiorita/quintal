@@ -1,5 +1,4 @@
 import {
-  type Claim,
   type Comment,
   type CommentTarget,
   isApproval,
@@ -8,13 +7,8 @@ import {
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 
-const wordFor = { approve: "Approved", reject: "Rejected", comment: "Comment" } as const;
-
-export type Decided = Claim & { decision: NonNullable<Claim["decision"]> };
-
 export interface Review {
   topic: Topic;
-  claims: readonly Decided[];
   comments: readonly Comment[];
 }
 
@@ -23,15 +17,6 @@ export const shortSha = (sha: string) => sha.slice(0, 12);
 const indented = (text: string, by: string) => by + text.replaceAll("\n", `\n${by}`);
 const linesIn = (path: string, startLine: number, endLine: number) =>
   `${path}:${startLine}-${endLine}`;
-
-function decisionText({ id, title, decision, citations }: Decided) {
-  const cited = citations.map(({ path, startLine, endLine }) => linesIn(path, startLine, endLine));
-  return [
-    `- ${wordFor[decision.choice]}: ${title} (${id})`,
-    ...(decision.note ? [indented(decision.note, "  ")] : []),
-    ...(cited.length > 0 ? [`  At ${cited.join(", ")}`] : []),
-  ].join("\n");
-}
 
 type CommentedGroup = NonNullable<Extract<CommentTarget, { on: "topic" }>["group"]>;
 
@@ -75,10 +60,6 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
             ? `lines that a later edit removed near ${lines}`
             : lines;
       return [where, target.excerpt];
-    }
-    case "claim": {
-      const claim = store.claims.find(topicId, target.claimId);
-      return [`the claim "${claim?.title ?? target.claimId}"`, claim?.statement];
     }
     case "brief": {
       const brief = store.explainers.find(topicId, target.kind);
@@ -131,7 +112,7 @@ function approvalText(
   asksMore: boolean,
 ) {
   const covers = asksMore
-    ? "First do what the decisions and comments below ask. The approval covers that, and no other new work after that commit."
+    ? "First do what the comments below ask. The approval covers that, and no other new work after that commit."
     : "The approval doesn't cover new work after that commit.";
   return [
     `The reviewer approved this change at ${shortSha(approves)}. Finish it the way this project does. ${covers}`,
@@ -140,18 +121,15 @@ function approvalText(
   ].join("\n");
 }
 
-export function reviewText(context: DaemonContext, { topic, claims, comments }: Review) {
+export function reviewText(context: DaemonContext, { topic, comments }: Review) {
   const approval = comments.find(isOnlyApproval);
   const alerts = comments.filter(waitsForOpinion);
   const others = comments.filter(
     (comment) => !isOnlyApproval(comment) && !waitsForOpinion(comment),
   );
-  const asksMore =
-    others.length > 0 || claims.some(({ decision }) => decision.choice !== "approve");
   return [
     `Review of "${topic.title}" at ${shortSha(topic.headSha)}`,
-    approval ? approvalText(context, topic, approval, asksMore) : "",
-    claims.map(decisionText).join("\n"),
+    approval ? approvalText(context, topic, approval, others.length > 0) : "",
     ...others.map((comment) => commentText(context, topic, comment)),
     others.length > 0 ? howToAnswer(context, topic) : "",
     alerts.length > 0 ? howToGiveOpinion(context, topic) : "",

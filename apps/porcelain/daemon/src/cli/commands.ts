@@ -10,7 +10,6 @@ import {
   changesSchema,
   claimsSchema,
   commentSchema,
-  deliveriesSchema,
   evidenceListSchema,
   explainerKinds,
   explainerWriters,
@@ -23,14 +22,13 @@ import {
   saveExplainerSchema,
   saveTopicSchema,
   setChangeGroupsSchema,
-  topicDetailSchema,
   topicSchema,
   topicsSchema,
 } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import qrcode from "qrcode";
 import { z } from "zod";
-import { agentNamed, callingAgent } from "./calling-agent.ts";
+import { callingAgent } from "./calling-agent.ts";
 import { daemonHome, daemonInBackground, loginPath } from "../background/index.ts";
 import { commandFor, cliProgram, openDataDir, SetupError } from "../config.ts";
 import { pause } from "../scheduler.ts";
@@ -162,10 +160,7 @@ async function upsertTopic(args: readonly string[]) {
     base: text,
     pr: text,
     "pr-url": text,
-    "t3-thread": text,
-    "codex-thread": text,
-    "claude-session": text,
-    "orca-address": text,
+    "take-over": { type: "boolean", default: false },
     why: text,
     now: text,
     asked: text,
@@ -176,12 +171,7 @@ async function upsertTopic(args: readonly string[]) {
   const { slug, projectId, known, isNamed } = await reviewToSave(daemon, values);
   const startsHere = !isNamed && !known && values.branch === undefined;
   const alreadyKnown = known !== undefined && known.agentTarget.kind !== "copy";
-  const agent = agentNamed({
-    t3: values["t3-thread"],
-    orca: values["orca-address"],
-    codex: values["codex-thread"],
-    claude: values["claude-session"],
-  });
+  const agent = alreadyKnown && !values["take-over"] ? undefined : callingAgent(process.env);
   const body = saveTopicSchema.parse({
     projectId,
     slug,
@@ -195,7 +185,7 @@ async function upsertTopic(args: readonly string[]) {
     baseRef: values.base,
     prNumber: values.pr === undefined ? undefined : Number(values.pr),
     prUrl: values["pr-url"],
-    agentTarget: agent ?? (alreadyKnown ? undefined : callingAgent(process.env)),
+    agentTarget: agent,
   });
   const topic = await daemon.call(topicSchema, "POST", "/topics", body);
   const account = await showLink();
@@ -341,23 +331,6 @@ const removes = (part: "claims" | "evidence") => async (args: readonly string[])
   return { removed };
 };
 
-async function listDecisions(args: readonly string[]) {
-  const { values } = parsed(args, { topic: text });
-  const { daemon, id } = await topicNamed(values.topic);
-  const { claims } = await daemon.call(topicDetailSchema, "GET", `/topics/${id}`);
-  const { deliveries } = await daemon.call(deliveriesSchema, "GET", `/topics/${id}/deliveries`);
-  return {
-    decisions: claims.flatMap(({ id: claimId, title, decision }) =>
-      decision ? [{ claimId, title, ...decision }] : [],
-    ),
-    messages: deliveries.map(({ copyText, status, createdAt }) => ({
-      createdAt,
-      status,
-      text: copyText,
-    })),
-  };
-}
-
 async function topicHere(named: string | undefined) {
   if (named !== undefined) return topicNamed(named);
   const daemon = connect();
@@ -456,7 +429,7 @@ export const commands: Readonly<Record<string, Command>> = {
   "project add": { usage: "[<folder>] [--name <name>]", run: addProject },
   "topic upsert": {
     usage:
-      "(--topic <id|slug> | --slug <slug> [--project <id|name>]) [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--after <slug of the review to read first>] [--draft, until an update without it]",
+      "(--topic <id|slug> | --slug <slug> [--project <id|name>]) [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--take-over, when another chat started the review and its comments should come to this one] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--after <slug of the review to read first>] [--draft, until an update without it]",
     run: upsertTopic,
   },
   "explainer set": {
@@ -479,7 +452,6 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "groups show": { usage: "--topic <id|slug>", run: showGroups },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
-  "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   "comments check": { usage: "[--topic <id|slug>]", run: checkComments },
   "comments reply": {
     usage: "<commentId> [--topic <id|slug>] [--body <text>] [--done]",

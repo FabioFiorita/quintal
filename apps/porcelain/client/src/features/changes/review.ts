@@ -9,7 +9,7 @@ import {
   type Order,
   type ShownFiles,
 } from "./arrange.ts";
-import { attach, type Attached } from "./attach.ts";
+import { attach } from "./attach.ts";
 import { reviewWords } from "./related.ts";
 
 export function reviewOf(
@@ -39,12 +39,7 @@ export function reviewOf(
   const files = drawn(groups);
   const groupAt = (path: string | undefined): FileGroup | undefined =>
     groups.find((group) => group.files.some((file) => file.path === path));
-  const inOrder: Attached = {
-    claims,
-    evidence: [...sorted.map(({ key }) => key), undefined].flatMap(
-      (key) => attachedTo(key).evidence,
-    ),
-  };
+  const inOrder = [...sorted.map(({ key }) => key), undefined].flatMap(attachedTo);
   return {
     left: set.left,
     all,

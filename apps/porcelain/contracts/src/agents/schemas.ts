@@ -8,7 +8,7 @@ export const sendToAgentSchema = z.object({
     .array(keySchema)
     .max(200)
     .optional()
-    .describe("Everything the agent hasn't got yet, decisions too, when absent."),
+    .describe("Everything the agent hasn't got yet, when absent."),
 });
 
 export const deliverySchema = z.object({

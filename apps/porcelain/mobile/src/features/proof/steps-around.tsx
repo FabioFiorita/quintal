@@ -5,18 +5,17 @@ import { useReview } from "../changes/use-review.ts";
 import { useCounts } from "../counts.ts";
 import { usePlace } from "../topic/place.ts";
 
-export function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
+export function StepsAround() {
   const { t } = useLanguage();
   const { format } = useCounts();
   const { target, choose } = usePlace();
-  const steps = stepsAround(useReview("topic").inOrder, target, shows);
+  const steps = stepsAround(useReview("topic").inOrder, target.evidence);
   if (!steps || target.briefing) return null;
   const { at, total, previous, next } = steps;
-  const alone = shows === "evidence";
-  const go = (id: string | undefined) => choose({ [shows]: id });
+  const go = (id: string | undefined) => choose({ evidence: id });
   return (
-    <View className={`flex-row items-center ${alone ? "px-4 pt-2" : ""}`}>
-      <View className={alone ? "flex-1" : ""}>
+    <View className="flex-row items-center px-4 pt-2">
+      <View className="flex-1">
         <Text variant="quiet">{t("proof.step", { at: format(at), total: format(total) })}</Text>
       </View>
       <IconButton

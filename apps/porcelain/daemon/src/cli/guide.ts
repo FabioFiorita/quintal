@@ -27,7 +27,7 @@ You know this change already, so open only what you need to check a fact or a li
 3. **Then the real change, one step for each result**, the riskiest first. The title names the behavior: "Keep the seat
    while the bank is slow", never "Update checkout" or a folder. The summary says how it worked before and how it works
    now, in up to 500 characters. \`core\` has the one to five files to open first, and \`repeats\` the ones that only
-   follow. A step that needs a longer summary is two steps, or has details that belong to a claim or to the proof.
+   follow. A step that needs a longer summary is two steps, or has details that belong in the page or the proof.
 4. **A page explains it.** Someone who reads only that page knows what people had, what they have now and how it works.
    Show it: the screens side by side, a drawing of what happens in which order, a table of the cases, or something small
    to press. Every change that does something new or different deserves one. Skip it only when one or two steps already
@@ -65,8 +65,9 @@ ${start}
 
    A recording has the kind \`video\`. A new screen has only an \`after\`.
 
-3. **Claims**, up to five: what has to be true for this to be safe to merge, each with the lines that prove it. The
-   person can have another agent check each one.
+3. **Claims**, up to five: what has to be true for this to be safe to merge, each with the lines that prove it. Porcelain
+   has another agent check each one in the code, and the person only sees the ones that turn out wrong. They never read
+   the rest, so what they should know goes in the summary of its step.
 
    \`${command} claim add --topic ${id} --from-json claims.json\`
 
@@ -118,9 +119,10 @@ ${start}
 
    \`${command} topic upsert --topic ${id}\`
 
-   A fresh agent then compares the change with the request. What it finds comes to this chat after a few minutes, and
-   the message says how to answer. Give your opinion on each, and change no code for it until the person asks.
+   A fresh agent then compares the change with the request, and checks your claims. What it finds comes to this chat
+   after a few minutes, and the message says how to answer. Give your opinion on each, and change no code for it until
+   the person asks.
 
-Leave the review open after that. When the person comments or decides, you get a message that says how to answer.
+Leave the review open after that. When the person comments or approves, you get a message that says how to answer.
 `;
 };

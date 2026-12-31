@@ -1,4 +1,4 @@
-import { useSettleComment, useWriting } from "@porcelain/client";
+import { useIsComputerOff, useSettleComment, useWriting } from "@porcelain/client";
 import type { Comment } from "@porcelain/contracts";
 import type { ReactNode } from "react";
 import { Button, Even, useLanguage } from "../../ui/index.ts";
@@ -14,9 +14,11 @@ export function AlertChoices({
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const isOff = useIsComputerOff(topicId);
   const { saving, error, send } = useWriting(topicId);
   const settle = useSettleComment(topicId);
   const problem = error ?? settle.error;
+  if (isOff) return children;
   return (
     <>
       {problem ? <Failure error={problem} /> : null}

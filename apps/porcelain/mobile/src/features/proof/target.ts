@@ -3,9 +3,8 @@ import type { Target } from "../topic/place.ts";
 
 export function proofBeside(
   target: Target,
-  { claims, explainers }: Pick<TopicDetail, "claims" | "explainers">,
+  { explainers }: Pick<TopicDetail, "explainers">,
 ): Target {
-  const chosen = target.commit ?? target.path ?? target.evidence ?? target.briefing;
-  if (chosen || claims.some(({ id }) => id === target.claim)) return target;
+  if (target.commit ?? target.path ?? target.evidence ?? target.briefing) return target;
   return explainers.length > 0 ? { briefing: "open" } : {};
 }

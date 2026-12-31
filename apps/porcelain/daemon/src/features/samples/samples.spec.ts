@@ -5,7 +5,7 @@ import {
   samplesOfProjectSchema,
 } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import type { AskChecker } from "../claims/checker.ts";
+import type { AskChecker } from "../../checker.ts";
 import { testDaemon, testRepository } from "../../testing.ts";
 
 const form = (name: string) =>

@@ -18,9 +18,6 @@ export const reviewParts = [
   "reviewed",
 ] as const;
 export type ReviewPartName = (typeof reviewParts)[number];
-export const claimStatuses = ["proven", "doubt", "stale", "unchecked"] as const;
-export type ClaimStatus = (typeof claimStatuses)[number];
-export const decisionChoices = ["approve", "reject", "comment"] as const;
 export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const changeSides = ["before", "after"] as const;
 export type ChangeSide = (typeof changeSides)[number];
@@ -111,9 +108,6 @@ export const askedOfComputer = [
   "PUT /topics/:topicId/labels",
   "POST /topics/:topicId/send",
   "PUT /topics/:topicId/approval",
-  "POST /topics/:topicId/claims/recheck",
-  "PUT /topics/:topicId/claims/:claimId/decision",
-  "DELETE /topics/:topicId/claims/:claimId/decision",
   "POST /topics/:topicId/comments",
   "PATCH /topics/:topicId/comments/:commentId",
   "PUT /topics/:topicId/changes/reviewed",

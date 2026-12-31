@@ -41,10 +41,9 @@ export function testReviews(link: ReturnType<typeof testPeople>["link"]) {
       createdAt: at,
       updatedAt: at,
     });
-    const claims = { unchecked: 1, proven: 0, doubt: 0, stale: 0 };
     const review: KeepTopic = {
       topic,
-      listed: listedSchema.parse({ status: "approved", claims }),
+      listed: listedSchema.parse({ status: "approved", alerts: 1 }),
       saved: [],
       removed: [],
     };

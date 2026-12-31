@@ -3,7 +3,6 @@ import { View } from "react-native";
 
 const grounds = {
   ink: "bg-background",
-  celadon: "bg-celadon-soft",
   amber: "bg-amber-soft",
 } as const;
 

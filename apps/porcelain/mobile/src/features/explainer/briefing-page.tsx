@@ -15,7 +15,7 @@ import { usePlace } from "../topic/place.ts";
 
 export function BriefingPage({
   page,
-  detail: { topic, claims, comments: every },
+  detail: { topic, comments: every },
 }: {
   page: TopicDetail["explainers"][number];
   detail: TopicDetail;
@@ -36,9 +36,7 @@ export function BriefingPage({
     const { data: asked } = explainerMessageSchema.safeParse(data);
     if (!asked) return;
     const briefing = "behind";
-    if ("claim" in asked) {
-      if (claims.some(({ id }) => id === asked.claim)) prove({ briefing, claim: asked.claim });
-    } else if ("commit" in asked) prove({ briefing, commit: asked.commit, path: asked.path });
+    if ("commit" in asked) prove({ briefing, commit: asked.commit, path: asked.path });
     else prove({ briefing, path: asked.path, from: asked.startLine, to: asked.endLine });
   };
 
@@ -68,7 +66,7 @@ export function BriefingPage({
             {t("comment.about.words", { words: selected })}
           </Text>
           <Button
-            label={t("claim.comment")}
+            label={t("comment.start")}
             onPress={() => write({ on: "brief", kind, quote: selected })}
           />
         </Bar>

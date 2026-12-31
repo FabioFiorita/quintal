@@ -31,7 +31,7 @@ await Promise.all([
       {
         name: "@fabiofiorita/porcelain",
         version,
-        description: "Review what your agents changed, claim by claim.",
+        description: "Know what your agents changed before you merge it.",
         author: "Fábio Fiorita",
         license: "SEE LICENSE IN LICENSE",
         homepage: "https://porcelain.fabiofiorita.com",

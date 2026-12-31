@@ -1,10 +1,6 @@
-import type { ClaimStatus, ListedTopic } from "@porcelain/contracts";
-import { settledStatuses, waitingStatuses, waitsForReview } from "@porcelain/contracts/rules";
+import type { ListedTopic } from "@porcelain/contracts";
+import { settledStatuses, waitsForReview } from "@porcelain/contracts/rules";
 import { countWords } from "../../words.ts";
-
-export const topicMark = ({ claims, answeredDoubts }: ListedTopic): ClaimStatus | undefined =>
-  waitingStatuses.find((status) => claims[status] > 0) ??
-  (claims.proven > 0 && answeredDoubts === 0 ? "proven" : undefined);
 
 export const isArchived = ({ archivedAt }: Pick<ListedTopic, "archivedAt">) => archivedAt !== null;
 
@@ -51,20 +47,22 @@ function inReadingOrder(topics: readonly ListedTopic[]) {
 export const reviewFirst = (topics: readonly ListedTopic[]) => {
   const waiting = topics.filter(waitsForReview);
   return inReadingOrder([
-    ...waitingStatuses.flatMap((status) => waiting.filter((topic) => topicMark(topic) === status)),
+    ...waiting.filter(({ alerts }) => alerts > 0),
+    ...waiting.filter(({ alerts }) => alerts === 0),
     ...topics.filter((topic) => !waitsForReview(topic) && !topic.draft),
     ...topics.filter(({ draft }) => draft),
   ]);
 };
 
-const needsYou = (topic: ListedTopic) => waitsForReview(topic) || hasNews(topic);
+export const needsYou = (topic: ListedTopic) =>
+  !isArchived(topic) && (topic.alerts > 0 || hasNews(topic));
 
 export function inbox(topics: readonly ListedTopic[], justArchived?: string) {
   const ordered = reviewFirst(topics);
   const listed = ordered.filter((topic) => !isArchived(topic) || topic.id === justArchived);
   return {
-    needsYou: listed.filter(needsYou),
-    others: listed.filter((topic) => !needsYou(topic)),
+    open: listed.filter(({ merged }) => !merged),
+    merged: listed.filter(({ merged }) => merged),
     archived: ordered.filter((topic) => !listed.includes(topic)),
   };
 }

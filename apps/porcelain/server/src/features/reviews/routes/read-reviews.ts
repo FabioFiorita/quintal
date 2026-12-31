@@ -40,7 +40,7 @@ const topic = createRoute({
   request: { params },
   responses: {
     200: {
-      description: "The review with its claims, proof and comments",
+      description: "The review with its evidence and comments",
       content: { "application/json": { schema: topicDetailSchema } },
     },
     ...errors(400, 401, 404),

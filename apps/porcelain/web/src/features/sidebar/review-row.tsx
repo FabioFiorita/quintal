@@ -1,11 +1,10 @@
 import {
   isArchived,
+  needsYou,
   newsMarks,
-  topicMark,
   topicTitle,
   useArchive,
   useLabel,
-  waitsForReview,
 } from "@porcelain/client";
 import type { ListedTopic } from "@porcelain/contracts";
 import { Link, useParams } from "@tanstack/react-router";
@@ -36,8 +35,6 @@ export function ReviewRow({
   const label = useLabel(id);
   const open = topicId === id;
   const archived = isArchived(topic);
-  const news = useNews(topic);
-  const asks = waitsForReview(topic) || news.length > 0;
   const change = () => {
     if (!archived) onArchive();
     archive.mutate(!archived);
@@ -60,7 +57,7 @@ export function ReviewRow({
           title={title}
           aria-current={open ? "page" : undefined}
           onClick={onOpen}
-          className={`line-clamp-3 pl-6 leading-5 wrap-anywhere after:absolute after:inset-0 ${asks ? "font-medium" : ""}`}
+          className={`line-clamp-3 pl-6 leading-5 wrap-anywhere after:absolute after:inset-0 ${needsYou(topic) ? "font-medium" : ""}`}
         >
           {topicTitle(topic)}
         </Link>
@@ -173,25 +170,21 @@ function Notes({
 }
 
 export function TopicMark({ topic }: { topic: ListedTopic }) {
-  const mark = topicMark(topic);
   return (
     <span aria-hidden="true" className="size-4 shrink-0">
-      {mark ? <StatusMark mark={mark} /> : null}
+      {topic.alerts > 0 ? <StatusMark mark="alert" /> : null}
     </span>
   );
 }
 
 function useStates(topic: ListedTopic, undoes: boolean) {
-  const { claims, merged, draft } = topic;
+  const { alerts, merged, draft } = topic;
   const { t } = useLanguage();
   const counts = useCounts();
-  const waiting = claims.unchecked + claims.stale;
   const calm = (words: string) => [{ words, asks: false }];
   if (undoes) return calm(t("archive.done"));
   return [
-    ...(claims.doubt > 0 ? [{ words: counts.marks("doubt", claims.doubt), asks: true }] : []),
-    ...(waiting > 0 ? calm(counts.notChecked(waiting)) : []),
-    ...(topicMark(topic) === "proven" ? calm(t("sidebar.allProven")) : []),
+    ...(alerts > 0 ? [{ words: counts.alerts(alerts), asks: true }] : []),
     ...(draft && !merged && !isArchived(topic) ? calm(t("sidebar.draft")) : []),
   ];
 }

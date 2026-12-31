@@ -6,7 +6,7 @@ import {
   type Delivery,
 } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
+import { testDaemon, testRepository } from "../../testing.ts";
 
 const inT3: AgentTarget = { kind: "t3", threadId: "thread-1" };
 
@@ -95,15 +95,12 @@ test("an approval the session is holding for permission isn't sent again", async
   expect((await listed())?.status).toBe("approved");
 });
 
-test("an approval takes the comments and decisions that weren't sent with it", async () => {
-  const { approve, comment, post, call, at, headSha, sent, store, id } = await reviewed();
-  await post("/claims", { claims: [limitClaim] });
-  await call("PUT", `${at}/claims/limit/decision`, { choice: "reject", note: "Keep 5.", headSha });
+test("an approval takes the comments that weren't sent with it", async () => {
+  const { approve, comment, sent, store, id } = await reviewed();
   const { id: commentId } = await comment("Say why in the README.");
   await approve();
   expect(sent).toHaveLength(1);
-  expect(sent[0]).toContain("First do what the decisions and comments below ask.");
-  expect(sent[0]).toContain("Rejected: Retries stop at 3 (limit)\n  Keep 5.");
+  expect(sent[0]).toContain("First do what the comments below ask.");
   expect(sent[0]).toContain(`Comment ${commentId} on the whole change\n  Say why in the README.`);
   expect(store.comments.find(id, commentId)?.messages[0]?.receivedAt).toBeDefined();
 });

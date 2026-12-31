@@ -35,7 +35,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
         <Facts facts={facts} />
         <GroupMarks
           files={group.every}
-          attached={review.attachedTo(group.key)}
+          evidence={review.attachedTo(group.key)}
           comments={comments}
         />
       </View>
@@ -51,7 +51,7 @@ export function GroupTray({ group, review }: { group: FileGroup; review: Review 
           <Button
             kind="secondary"
             size="compact"
-            label={t("claim.comment")}
+            label={t("comment.start")}
             onPress={() => write(topicId, targetOnGroup(group))}
           />
           <Button

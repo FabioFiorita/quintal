@@ -1,9 +1,8 @@
 import {
   asksPerson,
   commentWaitsToBeSent,
+  isUndecidedAlert,
   reviewSet,
-  stillStands,
-  waitsToBeSent,
   type ReviewSettings,
   type Topic,
 } from "@porcelain/contracts";
@@ -27,20 +26,14 @@ export function setArchived(context: DaemonContext, topicId: string, archived: b
   }));
 }
 
-function waitsForPerson(context: DaemonContext, topicId: string) {
-  return (
-    context.store.claims
-      .list(topicId)
-      .some(
-        (claim) =>
-          (claim.status === "doubt" && !stillStands(claim)) ||
-          (waitsToBeSent(claim) && claim.decision.choice !== "approve"),
-      ) ||
-    standingComments(context, topicId).some(
-      (comment) => comment.unseen === true || asksPerson(comment) || commentWaitsToBeSent(comment),
-    )
+const waitsForPerson = (context: DaemonContext, topicId: string) =>
+  standingComments(context, topicId).some(
+    (comment) =>
+      comment.unseen === true ||
+      asksPerson(comment) ||
+      isUndecidedAlert(comment) ||
+      commentWaitsToBeSent(comment),
   );
-}
 
 async function isHalfRead(context: DaemonContext, topicId: string) {
   const started = context.store.reviewed.list(topicId).some(({ scope }) => scope === "topic");

@@ -23,7 +23,7 @@ export function ProofDiscussion({
           {children}
           <Button disabled={writing} onClick={() => onWriting(true)}>
             <MessageIcon aria-hidden="true" />
-            {t("claim.comment")}
+            {t("comment.start")}
           </Button>
         </div>
       )}

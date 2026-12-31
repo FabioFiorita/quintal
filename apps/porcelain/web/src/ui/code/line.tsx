@@ -3,13 +3,12 @@ import type { KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from "react";
 import { cutTokens, type Span, type Token, type TokenKind } from "@porcelain/contracts/rules";
 import { PlusIcon } from "../icons.ts";
 
-export type LineTone = "same" | "added" | "removed" | "celadon" | "amber" | "ink" | "empty";
+export type LineTone = "same" | "added" | "removed" | "amber" | "ink" | "empty";
 
 const backgrounds: Record<LineTone, string> = {
   same: "",
   added: "bg-added-soft",
   removed: "bg-removed-soft",
-  celadon: "bg-celadon-mark",
   amber: "bg-amber-mark",
   ink: "bg-pick",
   empty: "bg-sunk",

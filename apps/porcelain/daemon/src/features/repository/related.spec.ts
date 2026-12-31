@@ -2,8 +2,8 @@ import { changesSchema, groupingSchema, topicDetailSchema } from "@porcelain/con
 import { expect, test, vi } from "vitest";
 import type { DaemonContext } from "../../context.ts";
 import { followCommits } from "../../actions/look.ts";
-import { claudeChecks, testDaemon, testRepository } from "../../testing.ts";
-import type { AskChecker } from "../claims/checker.ts";
+import { claudeChecks, limitClaim, testDaemon, testRepository } from "../../testing.ts";
+import type { AskChecker } from "../../checker.ts";
 
 async function grouping(
   surprising: (prompt: string) => unknown = () => [],
@@ -274,6 +274,16 @@ test("a surprise stands on a changed line that Git confirms", async () => {
     { text: "Five tries are gone.", side: "before", line: 1 },
   ]);
   expect(looks[0]).toContain("<request>\nTry less often.\n</request>");
+});
+
+test("the agent that looks checks what the builder claims", async () => {
+  const { set, call, id, looks, looked } = await grouping();
+  await call("POST", `/topics/${id}/claims`, { claims: [limitClaim] });
+  await set(limit);
+  await looked();
+  expect(looks[0]).toContain(
+    "<claims>\n- Retries stop at 3. The limit went from 5 to 3. (src/retry.ts:1-1)\n</claims>",
+  );
 });
 
 test("each commit is looked at once, and a look that failed can be asked for again", async () => {

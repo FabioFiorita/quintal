@@ -1,10 +1,9 @@
 import { z } from "zod";
-import { commitShaSchema, keySchema, longTextSchema, repoFileSchema } from "../shared.ts";
+import { commitShaSchema, longTextSchema, repoFileSchema } from "../shared.ts";
 
 const open = z.object({ porcelain: z.literal("open") });
 
 export const explainerMessageSchema = z.union([
-  open.extend({ claim: keySchema }),
   open.extend({ commit: commitShaSchema, path: repoFileSchema.optional() }),
   open.extend({
     path: repoFileSchema,

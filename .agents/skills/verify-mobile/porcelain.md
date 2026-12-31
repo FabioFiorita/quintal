@@ -8,14 +8,13 @@ nothing to tell it. A starting point forgets what the phone kept, but what you d
 ## Starting points
 
 Each one signs in first as `you@example.com` (password `a-local-password`), so it also works on a fresh install.
-The repositories, claims and code stay in English in both languages, because a person's own agent writes them.
+The repositories, alerts and code stay in English in both languages, because a person's own agent writes them.
 
 ## Phone
 
 - **One stack**: Home, a topic, its proof, or Code samples and one of its files. Back returns to the review, scrolled where it was.
-- **Review**: one list of groups. The pill beside the progress opens the claims in the proof, doubts first, and the
-  arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
-  group is under About the whole change. Filter holds the scope and the order.
+- **Review**: one list of groups. A mark on a group opens its recording or picture, the arrows there reach the others,
+  and what belongs to no single group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
   `topic-not-written` does. Project settings opens over it. There `~/.codex-work` exists and any other
@@ -24,8 +23,9 @@ The repositories, claims and code stay in English in both languages, because a p
 - **A project's first review**: `topic-setup`. Nobody chose the agent for Paper Maps, so its review starts with the
   choices, and Start waits for an account. Press it, and the card gives way to what the agent found. Another project's
   choices, except the account, are where these begin.
-- **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
-  them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.
+- **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One
+  is a removed line, and one is a claim of the builder that the code doesn't keep. Fix it, Leave it and Reply answer
+  each one. `topic-repeats` has a card that says nobody sent what was asked for.
 - **Quick steps**: `topic-moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
   under its title, and the one file whose code changed is open above them. A moved file says Moved, and opens with where
   it came from. The circle on a row marks all its files.
@@ -44,7 +44,7 @@ The repositories, claims and code stay in English in both languages, because a p
   a review does the same, and an archived review says so with Bring back. The merged one stays a week after
   its last change. With At once in Settings and its last file marked, it leaves by itself within five minutes.
 - **Briefing**: the button beside Filter opens it over the topic and says who wrote it and at which commit. Its
-  buttons open a claim or cited lines, and the arrow in the banner returns to it. On a phone, the slider starts over.
+  buttons open lines of the code, and the arrow in the banner returns to it. On a phone, the slider starts over.
 - **Recordings**: one at full width, in the system's own player. Switching between Before and After while it plays keeps
   the time. The recordings here are WebM, which only Android plays, so for iOS add an MP4 with the `evidence` route.
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
@@ -60,7 +60,7 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Tablet
 
-- The topic and its proof show together both ways, and choosing a claim, file or commit changes the proof. It starts on
+- The topic and its proof show together both ways, and choosing a picture, file or commit changes the proof. It starts on
   the briefing, or on the first file.
 - The button in the header hides the reviews when sideways, which leaves more room for code. Upright they open over the
   page, and choosing one closes them.
@@ -72,11 +72,11 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Account
 
-- `first-run` starts the first run. In Try it, Continue asks for the claim that isn't proven until you send it back.
+- `first-run` starts the first run. In Try it, Continue asks for the step that's wrong until you send it back.
   Stop the app on a later step and open it: the same step comes back. It ends at Check your email, and nothing else
   opens until the email is confirmed.
 - I already have an account opens the sign-in. After it, stop the app and open it: the reviews come back without one.
-- `computer-off`: a note says what needs the computer. The story, the claims, the pictures and the comments open, and
+- `computer-off`: a note says what needs the computer. The story, the alerts, the pictures and the comments open, and
   nothing on the page approves, checks, sends or finds a file. A comment you send is kept as Unfinished comment. Any
   other starting point turns the computer on again, and an open review then shows its code within ten seconds.
 - `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews

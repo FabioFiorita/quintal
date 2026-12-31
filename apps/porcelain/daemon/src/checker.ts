@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Checker, CheckerChoice, CheckerProblem, ProjectChecker } from "@porcelain/contracts";
 import { z } from "zod";
-import { environmentOf } from "../../agent-folders.ts";
-import { run, RunError } from "../../run.ts";
+import { environmentOf } from "./agent-folders.ts";
+import { run, RunError } from "./run.ts";
 
 export type Checked<Value> = { silentFolder?: string | undefined } & (
   | { checkedBy: Checker; value: Value; problem: null }

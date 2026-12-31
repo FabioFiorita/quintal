@@ -1,12 +1,5 @@
-import {
-  claimsToRead,
-  describeGroup,
-  groupMarks,
-  onePageWith,
-  reviewOf,
-  stepsAround,
-} from "@porcelain/client";
-import { changesSchema, type Claim, claimSchema, evidenceSchema } from "@porcelain/contracts";
+import { describeGroup, groupMarks, onePageWith, reviewOf, stepsAround } from "@porcelain/client";
+import { changesSchema, claimSchema, evidenceSchema } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { expect, test } from "vitest";
 
@@ -21,24 +14,19 @@ const file = (path: string, more = {}) => ({
   binary: false,
   ...more,
 });
-const claim = (id: string, ...paths: string[]) => claimIn("proven", id, ...paths);
-const claimIn = (status: Claim["status"], id: string, ...paths: string[]) =>
+const claim = (id: string, ...paths: string[]) =>
   claimSchema.parse({
     id,
     topicId,
     title: id,
     statement: id,
-    status,
     citations: paths.map((path) => ({ path, startLine: 1, endLine: 1, excerpt: "", note: "" })),
-    verdictNote: "",
-    checkedAt: null,
-    checkedHeadSha: null,
     sortOrder: 0,
     createdAt: at,
     updatedAt: at,
   });
-const clip = (id: string) =>
-  evidenceSchema.parse({ id, topicId, kind: "metric", title: id, sortOrder: 0 });
+const clip = (id: string, claimId?: string) =>
+  evidenceSchema.parse({ id, topicId, kind: "metric", title: id, claimId, sortOrder: 0 });
 
 const changes = changesSchema.parse({
   scope: "topic",
@@ -73,7 +61,15 @@ const review = reviewOf(
       claim("only-docs", "docs/hold.md"),
       claim("unchanged-code", "src/seats.ts"),
     ],
-    evidence: [clip("slow"), clip("guide"), clip("loose")],
+    evidence: [
+      clip("slow"),
+      clip("guide"),
+      clip("loose"),
+      clip("shows-one", "one-change"),
+      clip("shows-two", "two-changes"),
+      clip("shows-docs", "only-docs"),
+      clip("shows-old", "unchanged-code"),
+    ],
   },
   changes,
   {
@@ -85,51 +81,33 @@ const review = reviewOf(
   },
 );
 
-const idsIn = (key: string | undefined) => {
-  const { claims, evidence } = review.attachedTo(key);
-  return [...claims, ...evidence].map(({ id }) => id);
-};
+const idsIn = (key: string | undefined) => review.attachedTo(key).map(({ id }) => id);
 
-test("every claim and recording has one place, whatever its change is made of", () => {
+test("every recording has one place, beside its change or the lines its claim names", () => {
   const [hold, retry, guide] = review.groups;
-  expect(idsIn(hold?.key)).toEqual(["one-change", "slow"]);
+  expect(idsIn(hold?.key)).toEqual(["slow", "shows-one"]);
   expect(idsIn(retry?.key)).toEqual([]);
-  expect(idsIn(guide?.key)).toEqual(["only-docs", "guide"]);
-  expect(idsIn(undefined)).toEqual(["two-changes", "unchanged-code", "loose"]);
-  expect(review.inOrder.evidence.map(({ id }) => id)).toEqual(["slow", "guide", "loose"]);
-});
-
-test("claims are read doubts first, and the steps between them reach every one", () => {
-  const claims = [
-    claim("fine", "src/hold.ts"),
-    claimIn("unchecked", "new", "src/hold.ts"),
-    claimIn("stale", "moved", "src/hold.ts"),
-    claimIn("doubt", "wrong", "src/hold.ts"),
-    claimIn("doubt", "worse", "src/hold.ts"),
-  ];
-  const { claims: read, waiting } = claimsToRead(claims);
-  expect(read.map(({ id }) => id)).toEqual(["wrong", "worse", "moved", "new", "fine"]);
-  expect(waiting).toBe(3);
-  const marks = groupMarks(language, { claims, evidence: [clip("slow")] });
-  expect(marks.map(({ words }) => words)).toEqual([
-    "2 doubts",
-    "1 to look at again",
-    "2 claims",
-    "1 measurement",
+  expect(idsIn(guide?.key)).toEqual(["guide", "shows-docs"]);
+  expect(idsIn(undefined)).toEqual(["loose", "shows-two", "shows-old"]);
+  expect(review.inOrder.map(({ id }) => id)).toEqual([
+    "slow",
+    "shows-one",
+    "guide",
+    "shows-docs",
+    "loose",
+    "shows-two",
+    "shows-old",
   ]);
-  expect(stepsAround({ claims, evidence: [] }, { claim: "moved" }, "claim")).toEqual({
-    at: 3,
-    total: 5,
-    previous: "worse",
-    next: "new",
-  });
+  expect(groupMarks(language, review.attachedTo(hold?.key))).toEqual([
+    { kind: "metric", words: "2 measurements", ids: ["slow", "shows-one"], first: "slow" },
+  ]);
 });
 
 test("the measurements share one page, which counts as one step between the pictures", () => {
   const picture = (id: string) =>
     evidenceSchema.parse({ id, topicId, kind: "picture", title: id, sortOrder: 0 });
   const evidence = [picture("old"), clip("speed"), picture("new"), clip("size")];
-  const from = (id: string) => stepsAround({ claims: [], evidence }, { evidence: id }, "evidence");
+  const from = (id: string) => stepsAround(evidence, id);
   expect(onePageWith(evidence, evidence[3]!).map(({ id }) => id)).toEqual(["size", "speed"]);
   expect(onePageWith(evidence, evidence[2]!).map(({ id }) => id)).toEqual(["new"]);
   expect(from("size")).toEqual({ at: 2, total: 3, previous: "old", next: "new" });

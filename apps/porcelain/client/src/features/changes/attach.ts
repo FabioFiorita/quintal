@@ -1,11 +1,6 @@
 import type { Claim, Evidence, TopicDetail } from "@porcelain/contracts";
 import { filesOf, type Sorted } from "./arrange.ts";
 
-export interface Attached {
-  readonly claims: readonly Claim[];
-  readonly evidence: readonly Evidence[];
-}
-
 export function attach(
   { claims, evidence }: Pick<TopicDetail, "claims" | "evidence">,
   sorted: readonly Sorted[],
@@ -21,7 +16,6 @@ export function attach(
     const keys = new Set((code.length > 0 ? code : cited).map(({ key }) => key));
     return keys.size === 1 ? [...keys][0] : undefined;
   };
-  const claimHomes = Map.groupBy(claims, onlyHome);
   const placed = new Map(sorted.flatMap(({ key, evidence: ids }) => ids.map((id) => [id, key])));
   const shown = new Set([...homes.values()].map(({ key }) => key));
   const evidenceHomes = Map.groupBy(evidence, ({ id, claimId }) => {
@@ -29,8 +23,5 @@ export function attach(
     if (group !== undefined && shown.has(group)) return group;
     return onlyHome(claims.find((claim) => claim.id === claimId));
   });
-  return (key: string | undefined): Attached => ({
-    claims: claimHomes.get(key) ?? [],
-    evidence: evidenceHomes.get(key) ?? [],
-  });
+  return (key: string | undefined): readonly Evidence[] => evidenceHomes.get(key) ?? [];
 }

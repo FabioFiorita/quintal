@@ -15,7 +15,7 @@ import { keepAsking } from "./actions/ask.ts";
 import { findInstalledBuilders } from "./features/asking/builders.ts";
 import { listOnGitHub } from "./features/asking/pull-requests.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
-import { askInstalledChecker } from "./features/claims/checker.ts";
+import { askInstalledChecker } from "./checker.ts";
 import { keepWithAccount } from "./features/kept/kept.ts";
 import { followCommits } from "./actions/look.ts";
 import { keepTidy } from "./features/topics/archive.ts";

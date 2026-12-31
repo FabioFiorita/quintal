@@ -1,5 +1,6 @@
 import {
   inbox,
+  useArchiveAll,
   useComputers,
   useJustArchived,
   useLiveUpdates,
@@ -22,9 +23,9 @@ import { AccountRow } from "@/features/account/account.tsx";
 import type { AccountSection } from "@/features/account/sections.ts";
 import { useCounts } from "@/features/counts.ts";
 import { HandOver } from "@/features/hand-over.tsx";
-import { Loaded } from "@/features/loaded.tsx";
+import { Failure, Loaded } from "@/features/loaded.tsx";
 import { useLanguage } from "@/language.tsx";
-import { IconButton } from "@/ui/button.tsx";
+import { Button, IconButton } from "@/ui/button.tsx";
 import { useShortcutHint } from "@/ui/hooks/use-shortcut.ts";
 import { useKept } from "@/ui/hooks/use-kept.ts";
 import {
@@ -38,6 +39,7 @@ import {
   SearchIcon,
   XIcon,
 } from "@/ui/icons.ts";
+import { Notice } from "@/ui/notice.tsx";
 import { StatusDot } from "@/ui/status-dot.tsx";
 import { useDock, useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
@@ -170,7 +172,7 @@ function Reviews({ topics, onLeave }: Leave & { topics: readonly ListedTopic[] }
   const names = new Map((useProjects().data ?? []).map(({ id, name }) => [id, name]));
   const [justArchived, setJustArchived] = useJustArchived();
   const { chosen } = useChosenProject();
-  const { needsYou, others, archived } = inbox(topics, justArchived);
+  const { open, merged, archived } = inbox(topics, justArchived);
   const rows = (shown: readonly ListedTopic[]) => (
     <ul>
       {shown.map((topic) => (
@@ -194,32 +196,36 @@ function Reviews({ topics, onLeave }: Leave & { topics: readonly ListedTopic[] }
             {fits ? null : <HandOver onLeave={onLeave} />}
           </div>
         ) : null}
-        {needsYou.length > 0 ? (
-          <Part title={t("sidebar.needsYou")} count={needsYou.length}>
-            {rows(needsYou)}
-          </Part>
-        ) : topics.length > 0 ? (
-          <p className="border-b px-4 py-3 text-muted-foreground">{t("sidebar.nothingWaits")}</p>
-        ) : null}
-        {others.length > 0 ? (
-          <Part title={t("search.others")} count={others.length}>
-            {rows(others)}
-          </Part>
-        ) : null}
+        {open.length > 0 ? rows(open) : null}
+        {merged.length > 0 ? <Merged topics={merged}>{rows(merged)}</Merged> : null}
         {archived.length > 0 ? <Archived topics={archived} rows={rows} /> : null}
       </nav>
     </SidebarContent>
   );
 }
 
-function Part({ title, count, children }: { title: string; count: number; children: ReactNode }) {
-  const { format } = useCounts();
+function Merged({ topics, children }: { topics: readonly ListedTopic[]; children: ReactNode }) {
+  const { t } = useLanguage();
+  const { mutate, isPending, error } = useArchiveAll();
+  const title = t("sidebar.merged");
   return (
     <section aria-label={title}>
-      <SidebarGroupLabel className="sticky top-0 z-10 justify-between rounded-none border-b bg-sidebar px-4 text-muted-foreground">
+      <SidebarGroupLabel className="sticky top-0 z-10 h-10 justify-between rounded-none border-b bg-sidebar pr-2 pl-4 text-muted-foreground">
         <h3>{title}</h3>
-        <span className="tabular-nums">{format(count)}</span>
+        <Button
+          compact
+          variant="ghost"
+          loading={isPending}
+          onClick={() => mutate(topics.map(({ id }) => id))}
+        >
+          {t("archive.all")}
+        </Button>
       </SidebarGroupLabel>
+      {error ? (
+        <Notice className="rounded-none">
+          <Failure error={error} />
+        </Notice>
+      ) : null}
       {children}
     </section>
   );

@@ -4,8 +4,6 @@ import { useWideScreen } from "../../ui/index.ts";
 
 export interface Target {
   readonly briefing?: "open" | "behind" | undefined;
-  readonly claim?: string | undefined;
-  readonly cite?: number | undefined;
   readonly evidence?: string | undefined;
   readonly scope?: ChangeScope | undefined;
   readonly path?: string | undefined;
@@ -21,8 +19,6 @@ type Written = Partial<Record<keyof Target, string>>;
 
 const nothing: Record<keyof Target, undefined> = {
   briefing: undefined,
-  claim: undefined,
-  cite: undefined,
   evidence: undefined,
   scope: undefined,
   path: undefined,
@@ -39,11 +35,10 @@ const whole = (text: string | undefined) => {
   return Number.isInteger(number) && number > 0 ? number : undefined;
 };
 
-function readTarget({ briefing, cite, from, to, side, scope, ...rest }: Written): Target {
+function readTarget({ briefing, from, to, side, scope, ...rest }: Written): Target {
   return {
     ...rest,
     briefing: briefing === "open" || briefing === "behind" ? briefing : undefined,
-    cite: whole(cite),
     from: whole(from),
     to: whole(to),
     side: side === "before" ? side : undefined,

@@ -1,7 +1,7 @@
 import { type ListedTopic, topicsSchema } from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import { waitsForReview } from "@porcelain/contracts/rules";
-import { inbox, nextToReview, reviewFirst, topicMark } from "./waiting.ts";
+import { inbox, needsYou, nextToReview, reviewFirst } from "./waiting.ts";
 
 const idOf = (name: string) => `00000000-0000-4000-8000-0000000000${name}`;
 const at = "2026-01-05T09:00:00.000Z";
@@ -25,20 +25,17 @@ const listed = (named: Record<string, Partial<ListedTopic>>) =>
       headSha: "abcdef1",
       createdAt: at,
       updatedAt: at,
-      claims: { unchecked: 0, proven: 0, doubt: 0, stale: 0 },
       ...more,
     })),
   }).topics;
-
-const doubt = { unchecked: 0, proven: 0, doubt: 1, stale: 0 };
 
 test("a review follows the one to read before it, and drafts wait for nobody", () => {
   const topics = listed({
     11: { after: idOf("12") },
     12: { after: idOf("14") },
-    13: { draft: true, claims: doubt },
+    13: { draft: true, alerts: 1 },
     14: {},
-    15: { claims: doubt },
+    15: { alerts: 1 },
     16: { after: idOf("99") },
     17: { after: idOf("18") },
     18: { after: idOf("17") },
@@ -48,7 +45,15 @@ test("a review follows the one to read before it, and drafts wait for nobody", (
       .map(({ title }) => title)
       .join(" "),
   ).toBe("15 14 12 11 16 13 17 18");
-  expect(topics.filter(waitsForReview).map(({ title }) => title)).toEqual(["15"]);
+  expect(topics.filter(waitsForReview).map(({ title }) => title)).toEqual([
+    "11",
+    "12",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+  ]);
 });
 
 test("the next review is ready, in the same project and not started", () => {
@@ -68,24 +73,23 @@ test("the next review is ready, in the same project and not started", () => {
   expect(nextToReview(topics, idOf("99"))).toBeUndefined();
 });
 
-test("a review whose doubts are all answered waits for nobody and isn't all proven", () => {
-  const proven = { unchecked: 0, proven: 2, doubt: 0, stale: 0 };
-  const topics = listed({ 11: { claims: proven, answeredDoubts: 1 }, 12: { claims: proven } });
-  expect(topics.map(topicMark)).toEqual([undefined, "proven"]);
-  expect(topics.filter(waitsForReview)).toEqual([]);
-});
-
-test("the inbox starts with what needs somebody, and keeps a review in place while it can be undone", () => {
+test("the inbox is one order, with the merged apart, and keeps a review in place while it can be undone", () => {
   const news = { asked: [], answered: ["a"], failed: [] };
   const topics = listed({
     11: {},
     12: { news },
-    13: { claims: doubt, archivedAt: at },
+    13: { alerts: 1, archivedAt: at },
     14: { archivedAt: at },
-    15: { claims: doubt },
+    15: { alerts: 1 },
+    16: { draft: true },
+    17: { status: "approved" },
+    18: { merged: true },
+    19: { merged: true, archivedAt: at },
   });
   const titles = (justArchived?: string) =>
     Object.values(inbox(topics, justArchived)).map((part) => part.map(({ title }) => title));
-  expect(titles()).toEqual([["15", "12"], ["11"], ["13", "14"]]);
-  expect(titles(idOf("13"))).toEqual([["13", "15", "12"], ["11"], ["14"]]);
+  expect(titles()).toEqual([["15", "11", "12", "17", "16"], ["18"], ["13", "14", "19"]]);
+  expect(titles(idOf("13"))).toEqual([["13", "15", "11", "12", "17", "16"], ["18"], ["14", "19"]]);
+  expect(titles(idOf("19"))[1]).toEqual(["18", "19"]);
+  expect(topics.filter(needsYou).map(({ title }) => title)).toEqual(["12", "15"]);
 });

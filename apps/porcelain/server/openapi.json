@@ -1612,7 +1612,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Claims, comments and the rest, in their order",
+            "description": "Comments, evidence and the rest, in their order",
             "content": {
               "application/json": {
                 "schema": {
@@ -2349,33 +2349,11 @@
                         "enum": ["open", "approved", "changes_requested", "closed"],
                         "description": "approved while the person's approval counts."
                       },
-                      "claims": {
-                        "type": "object",
-                        "properties": {
-                          "proven": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "doubt": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "stale": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "unchecked": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "description": "How many of its claims have each status, without the doubts the person answered."
-                      },
-                      "answeredDoubts": {
+                      "alerts": {
                         "type": "integer",
                         "minimum": 0,
                         "default": 0,
-                        "description": "Doubts the person answered. They don't wait, and they aren't proven either."
+                        "description": "How many of its alerts the person hasn't answered."
                       },
                       "news": {
                         "type": "object",
@@ -2430,7 +2408,7 @@
                         "description": "Whether the person marked any file."
                       }
                     },
-                    "required": ["status", "claims"],
+                    "required": ["status"],
                     "description": "What the list says about it, counted by the computer."
                   },
                   "saved": {
@@ -3349,33 +3327,11 @@
                             "type": "string",
                             "format": "date-time"
                           },
-                          "claims": {
-                            "type": "object",
-                            "properties": {
-                              "proven": {
-                                "type": "integer",
-                                "minimum": 0
-                              },
-                              "doubt": {
-                                "type": "integer",
-                                "minimum": 0
-                              },
-                              "stale": {
-                                "type": "integer",
-                                "minimum": 0
-                              },
-                              "unchecked": {
-                                "type": "integer",
-                                "minimum": 0
-                              }
-                            },
-                            "description": "How many of its claims have each status, without the doubts the person answered."
-                          },
-                          "answeredDoubts": {
+                          "alerts": {
                             "type": "integer",
                             "minimum": 0,
                             "default": 0,
-                            "description": "Doubts the person answered. They don't wait, and they aren't proven either."
+                            "description": "How many of its alerts the person hasn't answered."
                           },
                           "news": {
                             "type": "object",
@@ -3446,8 +3402,7 @@
                           "version",
                           "headSha",
                           "createdAt",
-                          "updatedAt",
-                          "claims"
+                          "updatedAt"
                         ]
                       }
                     }
@@ -3504,7 +3459,7 @@
         ],
         "responses": {
           "200": {
-            "description": "The review with its claims, proof and comments",
+            "description": "The review with its evidence and comments",
             "content": {
               "application/json": {
                 "schema": {
@@ -3881,73 +3836,9 @@
                           "topicId": {
                             "type": "string",
                             "format": "uuid"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": ["proven", "doubt", "stale", "unchecked"]
-                          },
-                          "verdictNote": {
-                            "type": "string",
-                            "maxLength": 20000
-                          },
-                          "checkedAt": {
-                            "type": ["string", "null"],
-                            "format": "date-time"
-                          },
-                          "checkedHeadSha": {
-                            "type": ["string", "null"],
-                            "pattern": "^[0-9a-f]{7,64}$"
-                          },
-                          "decision": {
-                            "type": "object",
-                            "properties": {
-                              "choice": {
-                                "type": "string",
-                                "enum": ["approve", "reject", "comment"]
-                              },
-                              "note": {
-                                "type": "string",
-                                "maxLength": 20000,
-                                "default": ""
-                              },
-                              "headSha": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{7,64}$",
-                                "description": "The topic's head as the person saw it."
-                              },
-                              "decidedAt": {
-                                "type": "string",
-                                "format": "date-time"
-                              },
-                              "outdated": {
-                                "type": "boolean",
-                                "default": false,
-                                "description": "True when a cited file changed after an approval. It's never sent, and has to be given again."
-                              },
-                              "releasedAt": {
-                                "type": "string",
-                                "format": "date-time",
-                                "description": "When the person pressed Send, so an agent that checks finds it."
-                              },
-                              "sentToAgentAt": {
-                                "type": "string",
-                                "format": "date-time"
-                              }
-                            },
-                            "required": ["choice", "headSha", "decidedAt"]
                           }
                         },
-                        "required": [
-                          "id",
-                          "title",
-                          "statement",
-                          "sortOrder",
-                          "topicId",
-                          "status",
-                          "verdictNote",
-                          "checkedAt",
-                          "checkedHeadSha"
-                        ]
+                        "required": ["id", "title", "statement", "sortOrder", "topicId"]
                       }
                     },
                     "evidence": {
@@ -4239,22 +4130,6 @@
                                   }
                                 },
                                 "required": ["on", "quote"]
-                              },
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "on": {
-                                    "type": "string",
-                                    "enum": ["claim"]
-                                  },
-                                  "claimId": {
-                                    "type": "string",
-                                    "maxLength": 100,
-                                    "pattern": "^[a-z0-9][a-z0-9._-]*$/i",
-                                    "description": "Chosen by the builder, so adding the same thing again updates it."
-                                  }
-                                },
-                                "required": ["on", "claimId"]
                               }
                             ]
                           },

@@ -23,7 +23,7 @@ export function LinesBar({
         </View>
         <IconButton icon="close" label={t("comment.cancel")} onPress={onCancel} />
       </View>
-      <Button label={t("claim.comment")} onPress={onComment} />
+      <Button label={t("comment.start")} onPress={onComment} />
     </Bar>
   );
 }

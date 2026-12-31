@@ -35,7 +35,9 @@
             Checkout asks for two more minutes first. If somebody else already has the seat, it says
             so and charges nothing.
           </p>
-          <button type="button" data-claim="seat-1">See the proof</button>
+          <button type="button" data-path="src/checkout/checkout.ts" data-start="13" data-end="15">
+            Read the check
+          </button>
         </li>
         <li>
           <h3>Three attempts, and only when they can help</h3>
@@ -43,7 +45,6 @@
             A bank that is slow or offline gets another attempt. A declined card stays declined,
             because asking again made some banks block it.
           </p>
-          <button type="button" data-claim="seat-5">See the claim</button>
           <button type="button" data-path="src/payments/retry.ts" data-start="7" data-end="13">
             Read the loop
           </button>
@@ -51,7 +52,9 @@
         <li>
           <h3>One order, one charge</h3>
           <p>Every attempt carries the order's id, so the bank knows it already took the money.</p>
-          <button type="button" data-claim="seat-2">See the proof</button>
+          <button type="button" data-path="src/payments/retry.ts" data-start="9" data-end="9">
+            See the key
+          </button>
         </li>
       </ol>
 
@@ -60,7 +63,9 @@
         The two minutes start once, before the first attempt. If all three attempts are slow, the
         hold can run out while the bank is still thinking.
       </p>
-      <button type="button" data-claim="seat-3">See the doubt</button>
+      <button type="button" data-path="src/seats/hold.ts" data-start="4" data-end="4">
+        See the two minutes
+      </button>
     </main>
   </body>
 </html>

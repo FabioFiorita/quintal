@@ -1,9 +1,9 @@
 import {
-  doubtfulClaim,
-  sampleClaims,
   sampleCode,
   sampleReviewWords,
+  sampleSteps,
   type SampleReviewProps,
+  wrongStep,
 } from "@porcelain/client";
 import { ScenePanel } from "@quintal/onboarding/web";
 import { useLanguage } from "../../language.tsx";
@@ -13,11 +13,11 @@ import { StatusMark } from "../../ui/status-mark.tsx";
 
 const row = "flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left";
 
-export function SampleReview({ marks, proof, onOpen, children }: SampleReviewProps) {
+export function SampleReview({ marks, alert, onOpen, children }: SampleReviewProps) {
   const { t } = useLanguage();
-  const { title, claims } = sampleReviewWords(t);
-  const proven = marks[doubtfulClaim] === "proven";
-  const { code, tokens } = proven ? sampleCode.fixed : sampleCode.wrong;
+  const { title, steps } = sampleReviewWords(t);
+  const right = marks[wrongStep] === "right";
+  const { code, tokens } = right ? sampleCode.fixed : sampleCode.wrong;
   return (
     <ScenePanel>
       <div className="flex min-h-8 items-center gap-2.5">
@@ -25,23 +25,23 @@ export function SampleReview({ marks, proof, onOpen, children }: SampleReviewPro
         <span className="flex-1 truncate font-medium">{title}</span>
       </div>
       <ul className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
-        {sampleClaims.map((claim) => {
+        {sampleSteps.map((step) => {
           const words = (
             <>
               <StatusMark
-                key={marks[claim]}
-                mark={marks[claim]}
+                key={marks[step]}
+                mark={marks[step]}
                 className="size-5 animate-in duration-300 zoom-in-50 motion-reduce:animate-none"
               />
-              <span className="flex-1">{claims[claim]}</span>
+              <span className="flex-1">{steps[step]}</span>
             </>
           );
           return (
-            <li key={claim} className="border-b last:border-b-0">
-              {claim === doubtfulClaim && onOpen ? (
+            <li key={step} className="border-b last:border-b-0">
+              {step === wrongStep && onOpen ? (
                 <button
                   type="button"
-                  aria-expanded={proof === "shown"}
+                  aria-expanded={alert === "shown"}
                   onClick={onOpen}
                   className={`${row} cursor-pointer hover:bg-hover`}
                 >
@@ -51,15 +51,15 @@ export function SampleReview({ marks, proof, onOpen, children }: SampleReviewPro
               ) : (
                 <div className={row}>{words}</div>
               )}
-              {claim === doubtfulClaim && proof !== "closed" ? (
+              {step === wrongStep && alert !== "closed" ? (
                 <div
-                  data-waiting={proof === "waiting" || undefined}
+                  data-waiting={alert === "waiting" || undefined}
                   className="grid gap-3 px-4 pb-4 transition-[opacity,translate] duration-300 ease-out data-waiting:invisible data-waiting:-translate-y-1 data-waiting:opacity-0"
                 >
-                  <p className={proven ? "text-sm text-celadon-ink" : "text-sm text-amber-ink"}>
-                    {t(proven ? "onboarding.sample.proven" : "onboarding.sample.doubt")}
+                  <p className={right ? "text-sm text-celadon-ink" : "text-sm text-amber-ink"}>
+                    {t(right ? "onboarding.sample.fixed" : "onboarding.sample.alert")}
                   </p>
-                  <CodePeek code={code} tokens={tokens} cited={proven ? "celadon" : "amber"} />
+                  <CodePeek code={code} tokens={tokens} cited={right ? "celadon" : "amber"} />
                   {children}
                 </div>
               ) : null}

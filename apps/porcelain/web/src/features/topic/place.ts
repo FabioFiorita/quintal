@@ -1,4 +1,4 @@
-import { changeScopeSchema, decisionChoices } from "@porcelain/contracts";
+import { changeScopeSchema } from "@porcelain/contracts";
 import { getRouteApi } from "@tanstack/react-router";
 import { z } from "zod";
 
@@ -10,10 +10,7 @@ const line = z.coerce.number().int().min(1).optional().catch(undefined);
 
 export const placeSchema = z.object({
   briefing: z.enum(["open", "behind"]).optional().catch(undefined),
-  claim: text,
   comment: text,
-  cite: line,
-  reply: z.enum(decisionChoices).exclude(["approve"]).optional().catch(undefined),
   evidence: text,
   scope: changeScopeSchema.unwrap().optional().catch(undefined),
   path: text,
@@ -27,16 +24,15 @@ export const placeSchema = z.object({
 
 export type Place = z.infer<typeof placeSchema>;
 
-export function shownIn({ briefing, commit, path, evidence, claim }: Place) {
+export function shownIn({ briefing, commit, path, evidence }: Place) {
   if (briefing === "open") return "briefing";
   if (commit) return "commit";
   if (path) return "path";
-  if (evidence) return "evidence";
-  return claim ? "claim" : undefined;
+  return evidence ? "evidence" : undefined;
 }
 
 export const coversPage = (place: Place) =>
-  place.proof !== undefined || ["claim", "evidence"].includes(shownIn(place) ?? "");
+  place.proof !== undefined || shownIn(place) === "evidence";
 
 const route = getRouteApi("/_signedIn/_shell/topics/$topicId/review");
 
@@ -53,13 +49,7 @@ export function usePlace() {
     show: (next: Place) => void navigate({ search: { ...kept, ...next, proof: "open" } }),
     pick: (next: Place) => void navigate({ search: { ...kept, ...next }, replace: true }),
     closeProof: () => {
-      const {
-        proof: _proof,
-        claim: _claim,
-        evidence: _evidence,
-        comment: _comment,
-        ...rest
-      } = place;
+      const { proof: _proof, evidence: _evidence, comment: _comment, ...rest } = place;
       void navigate({ search: rest, replace: true });
     },
   };

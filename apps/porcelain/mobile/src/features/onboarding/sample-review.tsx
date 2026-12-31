@@ -1,9 +1,9 @@
 import {
-  doubtfulClaim,
-  sampleClaims,
   sampleCode,
   sampleReviewWords,
+  sampleSteps,
   type SampleReviewProps,
+  wrongStep,
 } from "@porcelain/client";
 import { ScenePanel } from "@quintal/onboarding/mobile";
 import { Fragment, type ReactNode } from "react";
@@ -21,9 +21,9 @@ import {
   useLanguage,
 } from "../../ui/index.ts";
 
-export function SampleReview({ marks, proof, onOpen, children }: SampleReviewProps) {
+export function SampleReview({ marks, alert, onOpen, children }: SampleReviewProps) {
   const { t } = useLanguage();
-  const { title, claims } = sampleReviewWords(t);
+  const { title, steps } = sampleReviewWords(t);
   return (
     <ScenePanel>
       <View className="min-h-8 flex-row items-center gap-2.5 px-1">
@@ -35,30 +35,30 @@ export function SampleReview({ marks, proof, onOpen, children }: SampleReviewPro
         </View>
       </View>
       <Rows>
-        {sampleClaims.map((claim) => {
+        {sampleSteps.map((step) => {
           const words = (
             <>
-              <Enter key={marks[claim]} from="small" duration={300}>
-                <StatusMark mark={marks[claim]} size={20} />
+              <Enter key={marks[step]} from="small" duration={300}>
+                <StatusMark mark={marks[step]} size={20} />
               </Enter>
               <View className="flex-1 py-2">
-                <Text>{claims[claim]}</Text>
+                <Text>{steps[step]}</Text>
               </View>
             </>
           );
           return (
-            <Fragment key={claim}>
-              {claim === doubtfulClaim && onOpen ? (
-                <FoldRow label={claims[claim]} open={proof === "shown"} onPress={onOpen}>
+            <Fragment key={step}>
+              {step === wrongStep && onOpen ? (
+                <FoldRow label={steps[step]} open={alert === "shown"} onPress={onOpen}>
                   {words}
                 </FoldRow>
               ) : (
                 <Row>{words}</Row>
               )}
-              {claim === doubtfulClaim && proof !== "closed" ? (
-                <Proof key={proof} proven={marks[claim] === "proven"} waiting={proof === "waiting"}>
+              {step === wrongStep && alert !== "closed" ? (
+                <Alert key={alert} fixed={marks[step] === "right"} waiting={alert === "waiting"}>
                   {children}
-                </Proof>
+                </Alert>
               ) : null}
             </Fragment>
           );
@@ -68,25 +68,25 @@ export function SampleReview({ marks, proof, onOpen, children }: SampleReviewPro
   );
 }
 
-function Proof({
-  proven,
+function Alert({
+  fixed,
   waiting,
   children,
 }: {
-  proven: boolean;
+  fixed: boolean;
   waiting: boolean;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
-  const { code, tokens } = proven ? sampleCode.fixed : sampleCode.wrong;
-  const proof = (
+  const { code, tokens } = fixed ? sampleCode.fixed : sampleCode.wrong;
+  const found = (
     <View className={`gap-3 border-b border-border p-3 ${waiting ? "opacity-0" : ""}`}>
-      <StatusText tone={proven ? "celadon" : "amber"}>
-        {t(proven ? "onboarding.sample.proven" : "onboarding.sample.doubt")}
+      <StatusText tone={fixed ? "celadon" : "amber"}>
+        {t(fixed ? "onboarding.sample.fixed" : "onboarding.sample.alert")}
       </StatusText>
-      <CodePeek code={code} tokens={tokens} cited={proven ? "celadon" : "amber"} />
+      <CodePeek code={code} tokens={tokens} cited={fixed ? "celadon" : "amber"} />
       {children}
     </View>
   );
-  return waiting ? proof : <Enter from="above">{proof}</Enter>;
+  return waiting ? found : <Enter from="above">{found}</Enter>;
 }
