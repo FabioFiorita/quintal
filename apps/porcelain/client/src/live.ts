@@ -1,15 +1,8 @@
 import type { ListedTopic, News, TopicDetail } from "@porcelain/contracts";
-import { endSession } from "@quintal/auth/client";
-import {
-  focusManager,
-  MutationCache,
-  QueryCache,
-  QueryClient,
-  queryOptions,
-  useQuery,
-} from "@tanstack/react-query";
+import type { OfflineQueryClientOptions } from "@quintal/api/client";
+import { focusManager, queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 import type { PorcelainClient } from "./client.ts";
-import { prefix, refusedWith, usePorcelainClient } from "./product.ts";
+import { porcelain, usePorcelainClient } from "./product.ts";
 import { keys } from "./keys.ts";
 
 const betweenLooks = 3000;
@@ -63,23 +56,19 @@ export function useLiveUpdates(): Connection {
   return useQuery(newsQuery(usePorcelainClient())).isError ? "lost" : "live";
 }
 
-export function createPorcelainQueries() {
-  const leaveWhenSignedOut = (error: unknown) => {
-    if (refusedWith(error, "not_signed_in")) endSession(queries, prefix);
-  };
-  const queries: QueryClient = new QueryClient({
-    queryCache: new QueryCache({ onError: leaveWhenSignedOut }),
-    mutationCache: new MutationCache({ onError: leaveWhenSignedOut }),
-    defaultOptions: {
-      queries: {
-        networkMode: "always",
-        refetchOnWindowFocus: false,
-        retry: (failures, error) =>
-          failures < 2 && !refusedWith(error, "not_signed_in", "not_found", "computer_off"),
-        staleTime: 30_000,
-      },
-      mutations: { networkMode: "always" },
-    },
+const { createQueryClient, keepOffline } = porcelain.offline([]);
+
+export { keepOffline };
+
+export function createPorcelainQueryClient(
+  client: PorcelainClient,
+  options?: OfflineQueryClientOptions,
+) {
+  const queries = createQueryClient(client, options);
+  queries.setQueryDefaults([porcelain.prefix], {
+    gcTime: 5 * 60_000,
+    refetchOnWindowFocus: false,
+    staleTime: 30_000,
   });
   focusManager.subscribe((focused) => {
     if (!focused) return;

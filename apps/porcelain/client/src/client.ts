@@ -41,42 +41,20 @@ import {
 import type { PorcelainDaemon } from "@porcelain/daemon";
 import type { PorcelainApp } from "@porcelain/server";
 import { responseReader } from "@quintal/api/client";
-import { httpAccount, type AccountClient, type AccountFetchOptions } from "@quintal/auth/client";
+import { accountFetch, httpAccount, type AccountFetchOptions } from "@quintal/auth/client";
 import { hc } from "hono/client";
 import { z } from "zod";
-import { ApiError, ContractError } from "./product.ts";
-
-const failures = {
-  refused: (status: number, body: ConstructorParameters<typeof ApiError>[1]) =>
-    new ApiError(status, body),
-  malformed: (status: number, cause: unknown) => new ContractError(status, cause),
-};
+import { porcelain } from "./product.ts";
 
 const { read, empty } = responseReader({
   errorSchema: z.union([daemonErrorSchema, cloudErrorSchema]),
-  ...failures,
+  ...porcelain.failures,
 });
 
 export type PorcelainClient = ReturnType<typeof createPorcelainClient>;
 
-export function createPorcelainClient(
-  address: string,
-  {
-    fetch: send = (input, init) => fetch(input, init),
-    ...kept
-  }: Pick<AccountFetchOptions, "fetch" | "session"> = {},
-) {
-  const account: AccountClient = httpAccount({
-    baseUrl: address,
-    fetch: send,
-    ...kept,
-    product: {
-      name: "Porcelain",
-      failures,
-      resetPasswordPath: "/reset-password",
-      afterVerificationPath: "/",
-    },
-  });
+export function createPorcelainClient(address: string, account: AccountFetchOptions = {}) {
+  const send = accountFetch(account);
   const cloud = hc<PorcelainApp>(address, { fetch: send }).api;
   const computer = cloud.computers[":computerId"];
   const link = cloud.links[":code"];
@@ -90,7 +68,12 @@ export function createPorcelainClient(
   const at = (topicId: string) => ({ param: { topicId } });
 
   return {
-    ...account,
+    ...httpAccount({
+      baseUrl: address,
+      fetch: send,
+      session: account.session,
+      product: porcelain.accountProduct,
+    }),
     computers: async () => (await read(await cloud.computers.$get(), computersSchema)).computers,
     removeComputer: async (computerId: string) =>
       empty(await computer.$delete({ param: { computerId } })),

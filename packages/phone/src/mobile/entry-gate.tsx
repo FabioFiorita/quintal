@@ -6,11 +6,7 @@ import { usePathname } from "expo-router";
 import { createContext, use, useState, type ReactNode } from "react";
 import { entry, type Entry } from "./entry.ts";
 import { useSharedIntegrations } from "./integrations.tsx";
-
-export interface PhoneAccount {
-  readonly id: string;
-  readonly emailVerified: boolean;
-}
+import type { PhoneAccount } from "./phone-root.tsx";
 
 export interface EntryGateProps<Opens = Entry> {
   account: PhoneAccount | undefined;

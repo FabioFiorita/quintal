@@ -1,5 +1,5 @@
 export { createPorcelainClient, type PorcelainClient } from "./client.ts";
-export { PorcelainClientProvider, refusedWith } from "./product.ts";
+export { porcelain, PorcelainClientProvider, refusedWith, usePorcelainClient } from "./product.ts";
 export * from "./features/account/account.ts";
 export {
   accountFailureWord,
@@ -119,7 +119,7 @@ export {
   type DaysChoice,
 } from "./features/settings/old-reviews.ts";
 export { readTopicAhead, useReadAhead } from "./read-ahead.ts";
-export { createPorcelainQueries, useLiveUpdates, type Connection } from "./live.ts";
+export { createPorcelainQueryClient, keepOffline, useLiveUpdates, type Connection } from "./live.ts";
 export { useChanges, useCommit, useFile, useFileDiff, useTree } from "./features/changes/files.ts";
 export { useDeliveries } from "./features/agents/send.ts";
 export { useMachine, useProjects } from "./features/account/machines.ts";

@@ -1,24 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { aiChoices, type AiChoices } from "@quintal/ai/client";
 import type { DeviceStorage } from "@quintal/api/client";
-import type { NativeSignIn } from "@quintal/auth/native-sign-in";
-import { createNativeSignIn } from "@quintal/auth/native-sign-in/mobile";
 import { importOnDevice, type ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import { createPhoneOldAppData } from "@quintal/import/device/mobile";
 import type { ImportDevTools } from "@quintal/import/mobile/dev-tools";
-import type { EventAnalytics, EventSchemas } from "@quintal/integrations/analytics";
-import type { Haptics } from "@quintal/integrations/haptics";
-import { createExpoHaptics } from "@quintal/integrations/haptics/mobile";
-import type { ErrorReporting } from "@quintal/integrations/mobile";
 import type * as KeptOnDevice from "@quintal/integrations/mobile/kept-on-device";
-import { startReporting } from "@quintal/integrations/mobile/start-reporting";
-import {
-  createReviewPrompt,
-  type ReviewPrompt,
-  type ReviewRule,
-  type StoreReview,
-} from "@quintal/integrations/review";
+import type { EventSchemas } from "@quintal/integrations/analytics";
+import type { ReviewRule } from "@quintal/integrations/review";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import type { Locale } from "@quintal/i18n/locales";
@@ -26,41 +15,29 @@ import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
-import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
-import { Platform } from "react-native";
+import type { AppIntegrations, KeptUntilSignOut } from "./app-integrations.tsx";
 import type { DevelopmentPhone } from "./development.ts";
-import type { StartingPointTools } from "./starting-points.tsx";
+import { startAppIntegrations, type AppBuildSettings } from "./start-app-integrations.ts";
 
-export interface PhoneIntegrations<Schemas extends EventSchemas> {
-  analytics: EventAnalytics<Schemas>;
-  reporting: ErrorReporting;
-  haptics: Haptics;
+export interface PhoneIntegrations<Schemas extends EventSchemas> extends AppIntegrations<Schemas> {
   speech: SpeechRecognition;
   purchases: Purchases;
-  nativeSignIn: NativeSignIn;
   aiChoice: AiChoices;
-  reviewPrompt: ReviewPrompt;
   oldAppData: OldAppData;
   importDevice: ImportOnDevice;
   devTools?: DevTools;
   importDevTools?: ImportDevTools;
-  startingPoints?: StartingPointTools;
-  errorDetail?: (error: Error) => string;
 }
 
-export interface FirstRunOnPhone {
+export interface FirstRunOnPhone extends KeptUntilSignOut {
   onboarding: OnboardingOnDevice;
-  forgetOnSignOut: (queryClient: QueryClient, sessionKey: QueryKey) => unknown;
 }
 
-interface BuildSettings {
-  postHogKey: string | undefined;
+interface BuildSettings extends AppBuildSettings {
   revenueCatKey: string | undefined;
   revenueCatTestStore: string | undefined;
   revenueCatPreviewOffering: string | undefined;
-  googleWebClientId: string | undefined;
-  googleIosClientId: string | undefined;
   server: string | undefined;
 }
 
@@ -83,8 +60,7 @@ export function startPhoneIntegrations<Schemas extends EventSchemas, FirstRun ex
   development: DevelopmentPhone<Schemas, FirstRun> | undefined;
   keptOnDevice: typeof KeptOnDevice | undefined;
 }): PhoneIntegrations<Schemas> & FirstRun {
-  const key = settings.postHogKey;
-  const phone = {
+  const own = {
     ...firstRunOnDevice(AsyncStorage),
     purchases: startPurchases({
       name,
@@ -96,31 +72,19 @@ export function startPhoneIntegrations<Schemas extends EventSchemas, FirstRun ex
         onBought: development.subscribe,
       },
     }),
-    nativeSignIn: createNativeSignIn({
-      platform: Platform.OS,
-      google: {
-        webClientId: settings.googleWebClientId,
-        iosClientId: settings.googleIosClientId,
-      },
-    }),
     aiChoice: aiChoices(AsyncStorage),
     oldAppData: createPhoneOldAppData({ newId: () => randomUUID() }),
     importDevice: importOnDevice(AsyncStorage, prefix),
   };
-  const reviewPrompt = (review: StoreReview) =>
-    createReviewPrompt({ review, storage: AsyncStorage, rule: reviewRule });
-  if (development && !key?.trim()) {
-    const { review, ...local } = development.integrations(phone, AsyncStorage, settings.server);
-    return { ...phone, ...local, reviewPrompt: reviewPrompt(review) };
-  }
-  const { review, ...reporting } = keptOnDevice
-    ? keptOnDevice.keepReportingOnDevice({ name, key, eventSchemas })
-    : startReporting({ name, key, eventSchemas, storage: AsyncStorage });
-  return {
-    ...phone,
-    ...reporting,
-    haptics: createExpoHaptics(),
-    speech: createExpoSpeech(),
-    reviewPrompt: reviewPrompt(review),
-  };
+  const app = startAppIntegrations({
+    product: { name },
+    eventSchemas,
+    reviewRule,
+    settings,
+    develop:
+      development &&
+      ((nativeSignIn) => development.integrations({ ...own, nativeSignIn }, settings.server)),
+    keptOnDevice,
+  });
+  return { ...own, ...app, speech: app.speech ?? createExpoSpeech() };
 }
