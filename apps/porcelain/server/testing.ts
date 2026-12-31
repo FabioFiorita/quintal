@@ -1,5 +1,6 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
 import type { PushData } from "@porcelain/contracts";
+import { sandboxIdentities } from "@quintal/auth/sandbox";
 import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
@@ -38,18 +39,25 @@ export function pretendCloudflare() {
 }
 
 export async function testApp(origin: string, hosting: Hosting, askComputer: typeof fetch = fetch) {
-  const [database, worker] = await Promise.all([
+  const [database, worker, { socialSignIn, idToken }] = await Promise.all([
     testDatabase<AccountDatabase>(import.meta.url),
     testWorkerBindings<{ MEDIA: Bucket }>(import.meta.url),
+    sandboxIdentities(),
   ]);
   const media = bucketInNode(worker.env.MEDIA);
   const local = createLocalPush<PushData>();
   const own = cloudServices(database.db, media, hosting, testSecret, askComputer, local.push);
-
-  const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
+  const server = testAccountServer(porcelain, {
+    database,
+    origin,
+    app: createApp(),
+    own,
+    overrides: { socialSignIn },
+  });
   return {
     ...server,
     pushes: local,
+    idToken,
     sent: () => ({ ...server.sent(), pushes: local.sent }),
     async reset() {
       await server.reset();

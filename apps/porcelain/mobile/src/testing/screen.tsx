@@ -7,6 +7,7 @@ import {
 } from "@porcelain/client";
 import { phoneOrigins, type PushData } from "@porcelain/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
+import { createLocalNativeSignIn } from "@quintal/auth/native-sign-in/local";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { localNotifications } from "@quintal/integrations/notifications/local";
@@ -33,8 +34,15 @@ export const client = createPorcelainClient(address, {
 const queries = createPorcelainQueryClient(client);
 const { analytics } = createLocalAnalytics(eventSchemas);
 const { haptics } = createLocalHaptics();
+const { nativeSignIn } = createLocalNativeSignIn();
 export const phone = localNotifications<PushData>();
-const integrations = { analytics, haptics, onboarding, notifications: phone.notifications };
+const integrations = {
+  nativeSignIn,
+  analytics,
+  haptics,
+  onboarding,
+  notifications: phone.notifications,
+};
 
 function ChosenLanguage({ children }: { children: ReactNode }) {
   return <LanguageProvider locale={useChosenLocale("en")}>{children}</LanguageProvider>;

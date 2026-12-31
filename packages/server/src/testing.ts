@@ -116,6 +116,7 @@ export function testAccountServer<Database extends JobServices["db"], Own extend
     origin,
     app,
     own,
+    overrides = {},
   }: {
     database: TestDatabase<Database>;
     origin: string;
@@ -127,9 +128,10 @@ export function testAccountServer<Database extends JobServices["db"], Own extend
       ) => Response | Promise<Response>;
     };
     own: Own;
+    overrides?: TestServerOverrides;
   },
 ) {
-  const { services, signIn, server } = testAccounts(product, database, origin, {});
+  const { services, signIn, server } = testAccounts(product, database, origin, overrides);
   const bindings = { ...own, ...services, ...signIn(own) };
   return {
     ...server,

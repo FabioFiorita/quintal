@@ -18,8 +18,22 @@
     "CLOUDFLARE_ACCOUNT_ID": "6b906e361c18ab12296c563b462996fd",
     "TUNNEL_ZONE_ID": "a83b1064f00688ba371f8520443bd8a5",
     "TUNNEL_HOST": "porcelain-local-*.fabiofiorita.com",
+    "APPLE_TEAM_ID": "9QH8M89WF9",
+    "APPLE_CLIENT_ID": "com.fabiofiorita.porcelain.web",
+    "APPLE_APP_BUNDLE_ID": "com.fabiofiorita.porcelain.dev",
+    "APPLE_KEY_ID": "T9UCBK69NB",
+    "GOOGLE_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
+    "GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com",
   },
-  "secrets": { "required": ["BETTER_AUTH_SECRET", "TUNNEL_API_TOKEN", "COMPUTER_OWNERS"] },
+  "secrets": {
+    "required": [
+      "BETTER_AUTH_SECRET",
+      "APPLE_PRIVATE_KEY",
+      "GOOGLE_CLIENT_SECRET",
+      "TUNNEL_API_TOKEN",
+      "COMPUTER_OWNERS",
+    ],
+  },
   "ratelimits": [
     { "name": "AUTH_ATTEMPTS", "namespace_id": "5001", "simple": { "limit": 10, "period": 60 } },
     { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 300, "period": 60 } },
@@ -42,8 +56,22 @@
         "CLOUDFLARE_ACCOUNT_ID": "6b906e361c18ab12296c563b462996fd",
         "TUNNEL_ZONE_ID": "a83b1064f00688ba371f8520443bd8a5",
         "TUNNEL_HOST": "porcelain-dev-*.fabiofiorita.com",
+        "APPLE_TEAM_ID": "9QH8M89WF9",
+        "APPLE_CLIENT_ID": "com.fabiofiorita.porcelain.web",
+        "APPLE_APP_BUNDLE_ID": "com.fabiofiorita.porcelain.dev",
+        "APPLE_KEY_ID": "T9UCBK69NB",
+        "GOOGLE_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
+        "GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com",
       },
-      "secrets": { "required": ["BETTER_AUTH_SECRET", "TUNNEL_API_TOKEN", "COMPUTER_OWNERS"] },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "APPLE_PRIVATE_KEY",
+          "GOOGLE_CLIENT_SECRET",
+          "TUNNEL_API_TOKEN",
+          "COMPUTER_OWNERS",
+        ],
+      },
       "ratelimits": [
         {
           "name": "AUTH_ATTEMPTS",

@@ -41,11 +41,11 @@ type DoneHere =
 export function webOnboarding({
   account,
   pages,
-  useSocialSignIn = () => undefined,
+  useSocialSignIn,
 }: {
   account: AccountHooks;
   pages: AccountPages;
-  useSocialSignIn?: (returnTo: string) => SocialSignIn | undefined;
+  useSocialSignIn: (returnTo: string) => SocialSignIn | undefined;
 }) {
   function AccountForms({
     mode,

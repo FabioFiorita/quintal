@@ -9,6 +9,7 @@ import {
 import { webOnboarding } from "@quintal/web";
 import { getRouteApi } from "@tanstack/react-router";
 import { accountPages } from "@/features/account/pages.tsx";
+import { useSocialSignIn } from "@/features/account/social.ts";
 import { useLanguage } from "@/language.tsx";
 import { GlyphMark } from "@/ui/glyph-mark.tsx";
 import { Logo } from "@/ui/logo.tsx";
@@ -20,7 +21,11 @@ import { TryReviewScene } from "./try-review.tsx";
 const route = getRouteApi("/welcome");
 const AnswerMark = answerMark(GlyphMark);
 const scenes = { promise: PromiseLoop, try_review: TryReviewScene };
-const { Onboarding } = webOnboarding({ account: porcelain, pages: accountPages });
+const { Onboarding } = webOnboarding({
+  account: porcelain,
+  pages: accountPages,
+  useSocialSignIn,
+});
 
 export function WelcomePage() {
   return (

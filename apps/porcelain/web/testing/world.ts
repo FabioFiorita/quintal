@@ -213,6 +213,10 @@ export async function startWorld({
     const name = /^\/start\/([a-z-]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
     if (request.method === "OPTIONS") return new Response(null, { headers: forTheMacApp });
+    if (name === "id-token") {
+      const asked = (await request.json()) as Parameters<typeof away.server.idToken>;
+      return Response.json(await away.server.idToken(...asked));
+    }
     await ready.promise;
     away.turn("on");
     if (name === "world") {
