@@ -18,3 +18,12 @@ export function useCitedFile(topicId: string, path: string) {
     waiting,
   };
 }
+
+interface Lines {
+  readonly from?: number | undefined;
+  readonly to?: number | undefined;
+  readonly side?: "before" | undefined;
+}
+
+export const citedAt = ({ from, to, side }: Lines) =>
+  from === undefined ? undefined : { startLine: from, endLine: to ?? from, side };

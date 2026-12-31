@@ -3,7 +3,7 @@ import {
   commentsOnFile,
   type FileGroup,
   fileWords,
-  surpriseAt,
+  useAlerts,
   useComments,
   useSince,
 } from "@porcelain/client";
@@ -39,15 +39,18 @@ export function ChangeProof({
     { topicId, scope, path, comment: target.comment },
     target.from !== undefined,
   );
+  const alerts = useAlerts(t, topicId);
   const isSince = since?.look === "since";
   return (
     <Loaded query={review.query}>
-      {({ files, related }) => {
+      {({ files }) => {
         const file = files.find((one) => one.path === path);
         if (!file) return <NothingHere title={t("failure.notFound")} />;
         const shown = review.byChange ? review.groupAt(path) : undefined;
-        const surprise = surpriseAt({ related }, target);
-        const cited = citedAt(target, surprise?.why);
+        const { from, side = "after" } = target;
+        const alert = alerts.find(
+          (one) => one.path === path && one.line === from && one.side === side,
+        );
         return (
           <>
             {shown?.title ? <Banner why={t("proof.change.related")} title={shown.title} /> : null}
@@ -61,10 +64,10 @@ export function ChangeProof({
             </PathLine>
             <MovedFrom file={file} />
             {since ? <SinceChoice {...since} /> : null}
-            {surprise ? (
+            {alert ? (
               <Strip tone="amber">
                 <View className="flex-1">
-                  <Text>{surprise.why}</Text>
+                  <Text>{alert.why}</Text>
                 </View>
               </Strip>
             ) : null}
@@ -78,7 +81,7 @@ export function ChangeProof({
                 topicId={topicId}
                 scope={scope}
                 path={path}
-                cited={cited}
+                cited={citedAt(target)}
                 since={isSince ? since.patched : undefined}
               />
             </View>

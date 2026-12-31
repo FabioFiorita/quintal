@@ -364,17 +364,25 @@ async function replyToComment(args: readonly string[]) {
   return daemon.call(commentSchema, "POST", `/topics/${id}/comments/${comment}/reply`, body);
 }
 
+function linesNamed(at: string) {
+  const [, path = "", from = "", to = from] = /^(.+):(\d+)(?:-(\d+))?$/.exec(at) ?? [];
+  if (!path) throw new SetupError(`--at is <path>:<line> or <path>:<first>-<last>, not "${at}".`);
+  return { path, startLine: Number(from), endLine: Number(to) };
+}
+
 async function askReviewer(args: readonly string[]) {
   const { values } = parsed(args, {
     topic: text,
     question: text,
     answer: { type: "string", multiple: true, default: [] },
     recommend: text,
+    at: text,
   });
   const body = askReviewerSchema.parse({
     question: values.question,
     choices: values.answer,
     recommended: values.recommend,
+    ...(values.at ? { at: linesNamed(values.at) } : {}),
   });
   const { daemon, id } = await topicHere(values.topic);
   return daemon.call(commentSchema, "POST", `/topics/${id}/questions`, body);
@@ -459,7 +467,7 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "questions ask": {
     usage:
-      "--question <text> --answer <text> --answer <text> [up to four] --recommend <one of them> [--topic <id|slug>]",
+      "--question <text> --answer <text> --answer <text> [up to four] --recommend <one of them> [--at <path>:<first line>-<last line>] [--topic <id|slug>]",
     run: askReviewer,
   },
   "questions withdraw": { usage: "<questionId> [--topic <id|slug>]", run: withdrawQuestion },

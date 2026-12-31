@@ -30,11 +30,12 @@ export function GroupPart({ part, review }: { part: DescribedPart; review: Revie
 function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
   const { t } = useLanguage();
   const { words, note, number, stands, files, reviewed, open, tone } = part;
+  const waits = review.waitingOn(files);
   return (
     <Row>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[words, number, note].filter(Boolean).join(", ")}
+        accessibilityLabel={[words, number, note, waits].filter(Boolean).join(", ")}
         accessibilityState={{ expanded: open }}
         onPress={() => review.fold(part.key)}
         className="flex-1 flex-row items-center gap-3 py-2"
@@ -48,6 +49,7 @@ function FoldedRow({ part, review }: { part: DescribedPart; review: Review }) {
           )}
           {number ? <Text variant="quiet">{number}</Text> : null}
           {note ? <Text variant="quiet">{note}</Text> : null}
+          {waits ? <StatusText tone="amber">{waits}</StatusText> : null}
         </View>
         <LineCounts additions={part.additions} deletions={part.deletions} />
       </Pressable>

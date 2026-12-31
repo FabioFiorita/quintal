@@ -6,6 +6,7 @@ import {
   writerOf,
 } from "@porcelain/client";
 import {
+  asksPerson,
   type Comment,
   hasArrived,
   isApproval,
@@ -38,6 +39,7 @@ import { AlertChoices } from "./alert-choices.tsx";
 import { ChangedLines } from "./changed-lines.tsx";
 import { Composer } from "./composer.tsx";
 import { useDraft } from "./drafts.ts";
+import { QuestionChoices } from "./question-choices.tsx";
 
 export function Thread({
   comment,
@@ -74,7 +76,7 @@ export function Thread({
               name={writerOf(t, detail.topic, comment, index)}
               when={dates.moment(writtenAt)}
             >
-              {(index === 0 && approvalWords(t, comment)) || body}
+              {(index === 0 && (approvalWords(t, comment) ?? alertWords(comment))) || body}
             </Said>
           </View>
         ))}
@@ -83,6 +85,9 @@ export function Thread({
     </ChatScreen>
   );
 }
+
+const alertWords = ({ alert, messages }: Comment) =>
+  alert && [messages[0]?.body, alert.why].join("\n\n");
 
 function Said({
   mine,
@@ -183,6 +188,8 @@ function Answering({ comment, onDone }: { comment: Comment; onDone: () => void }
       {settle.error ? <Failure error={settle.error} /> : null}
       {isAlert ? (
         <AlertChoices comment={comment} onLeft={onDone} />
+      ) : asksPerson(comment) ? (
+        <QuestionChoices comment={comment} />
       ) : (
         <Even>
           {writes || done ? null : (

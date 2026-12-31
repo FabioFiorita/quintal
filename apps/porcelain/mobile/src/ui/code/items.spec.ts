@@ -24,7 +24,7 @@ const describe = (item: CodeItem) => {
   if (item.kind === "gap") return [item.from, item.to];
   return item.kind === "note" ? item.note.id : item.number;
 };
-const cited: CitedLines = { startLine: 20, endLine: 21, note: "", tone: "amber" };
+const cited: CitedLines = { startLine: 20, endLine: 21 };
 
 test("a citation outside the change is revealed, marked and easy to find", () => {
   const items = diffItems({
@@ -53,9 +53,9 @@ test("a citation outside the change is revealed, marked and easy to find", () =>
   ]);
   const at = firstShown(items);
   expect(items.slice(at, at + 3)).toMatchObject([
-    { number: 20, cited: "amber" },
-    { number: 21, cited: "amber" },
-    { number: 22, cited: undefined },
+    { number: 20, cited: true },
+    { number: 21, cited: true },
+    { number: 22, cited: false },
   ]);
 });
 
@@ -66,10 +66,10 @@ test("a line the change removed is marked on its own side", () => {
     opened: [],
     beforeTokens: null,
     afterTokens: null,
-    cited: { startLine: 2, endLine: 2, side: "before", note: "", tone: "amber" },
+    cited: { startLine: 2, endLine: 2, side: "before" },
   });
   expect(items.filter((item) => item.kind === "line" && item.cited)).toMatchObject([
-    { number: 2, change: "removed", cited: "amber" },
+    { number: 2, change: "removed", cited: true },
   ]);
   expect(items[firstShown(items)]).toMatchObject({ change: "removed" });
 });

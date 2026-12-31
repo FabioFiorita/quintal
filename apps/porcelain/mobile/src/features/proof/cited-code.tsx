@@ -48,7 +48,7 @@ function CitedCode({ topicId, lines }: { topicId: string; lines: LineRange }) {
   const changes = useChanges(topicId, "topic");
   const { changed, waiting } = useCitedFile(topicId, path);
   const [look, setLook] = useState<(typeof citedLooks)[number]>("diff");
-  const cited: CitedLines = { ...lines, note: "", tone: "ink" };
+  const cited: CitedLines = lines;
   return (
     <>
       <PathLine path={path}>

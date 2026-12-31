@@ -1,4 +1,5 @@
 import {
+  asksPerson,
   type ChangedFile,
   type Comment,
   type CommentTarget,
@@ -130,7 +131,7 @@ function placeSince(
   });
 }
 
-const isAbout = (target: CommentTarget, { path, oldPath }: ChangedFile) =>
+export const isAbout = (target: CommentTarget, { path, oldPath }: ChangedFile) =>
   (target.on === "lines" || target.on === "topic") &&
   target.path !== undefined &&
   (target.path === path || target.path === oldPath);
@@ -202,7 +203,7 @@ export const commentsOnBrief = (
   kind: Explainer["kind"] | undefined,
 ) => comments.filter(({ target }) => target.on === "brief" && target.kind === kind);
 
-const newsKinds = ["answered", "unsent", "open"] as const;
+const newsKinds = ["asked", "answered", "unsent", "open"] as const;
 
 export interface CommentMark {
   readonly kind: (typeof newsKinds)[number];
@@ -211,10 +212,9 @@ export interface CommentMark {
   readonly first: Comment;
 }
 
-export function newsOf(
-  { id, done, messages }: Comment,
-  beingSent: ReadonlySet<string>,
-): CommentMark["kind"] {
+export function newsOf(comment: Comment, beingSent: ReadonlySet<string>): CommentMark["kind"] {
+  const { id, done, messages } = comment;
+  if (asksPerson(comment)) return "asked";
   const last = messages.at(-1);
   if (done || last?.by === "agent") return "answered";
   return last && notReceived(last) && !beingSent.has(id) ? "unsent" : "open";

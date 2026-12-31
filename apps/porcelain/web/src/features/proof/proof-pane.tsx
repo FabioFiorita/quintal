@@ -5,10 +5,9 @@ import {
   fileWords,
   onePageWith,
   stepsAround,
-  surpriseAt,
   useSince,
 } from "@porcelain/client";
-import { type ChangedFile, type Changes, type TopicDetail } from "@porcelain/contracts";
+import { type ChangedFile, type TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
@@ -153,27 +152,23 @@ function ChangeProof({ detail }: { detail: TopicDetail }) {
       return <Navigate to="/topics/$topicId/review" params={{ topicId }} search={kept} replace />;
     return <CitedFile why={t("proof.file")} title={place.path} path={place.path} />;
   }
-  return (
-    <OpenFile key={topicId} file={file} detail={detail} changes={query.data} review={review} />
-  );
+  return <OpenFile key={topicId} file={file} detail={detail} review={review} />;
 }
 
 function OpenFile({
   file,
   detail: { topic, comments },
-  changes,
   review,
 }: {
   file: ChangedFile;
   detail: TopicDetail;
-  changes: Changes;
   review: Review;
 }) {
   const { t } = useLanguage();
   const [writtenOn, writeOn] = useState<string>();
   const { topicId, place } = usePlace();
   const { scope, openGroup, byChange } = review;
-  const cited = citedAt(place, surpriseAt(changes, { ...place, path: file.path })?.why);
+  const cited = citedAt(place);
   const since = useSince(
     { topicId, scope, path: file.path, comment: place.comment },
     cited !== undefined,

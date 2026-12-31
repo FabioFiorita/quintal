@@ -49,7 +49,7 @@ export * from "./features/evidence/marks.ts";
 export { reviewOf } from "./features/changes/review.ts";
 export { otherFiles } from "./features/changes/other-files.ts";
 export { briefingOf } from "./features/topics/briefing.ts";
-export { citedAt, surpriseAt, surprisesByKind } from "./features/changes/surprises.ts";
+export { type Alert, placeAlerts, useAlerts, waitingInFiles } from "./features/comments/alerts.ts";
 export { agentCalled, agentSteps, countWords, dateWords, failureWords } from "./words.ts";
 export {
   writerOf,
@@ -83,7 +83,7 @@ export {
   useDelivery,
   useWriting,
 } from "./features/comments/write-comments.ts";
-export { citedLookChoice, citedLooks, useCitedFile } from "./features/changes/cited.ts";
+export { citedAt, citedLookChoice, citedLooks, useCitedFile } from "./features/changes/cited.ts";
 export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./features/changes/diff.ts";
 export { type Since, useSince } from "./features/changes/since.ts";
 export { evidenceMedia, useMedia } from "./features/evidence/media.ts";

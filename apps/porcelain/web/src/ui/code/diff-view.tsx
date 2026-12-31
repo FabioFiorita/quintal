@@ -15,8 +15,8 @@ import { cn } from "cn";
 import { Fragment, useState, type ReactNode } from "react";
 import { center } from "../reveal.ts";
 import type { Choosing } from "./choose-lines.ts";
-import { CitationNote, isCited, type CitedLines } from "./citation.tsx";
-import { CodeLine, type LineChoice, type LineTone } from "./line.tsx";
+import { isCited, type CitedLines } from "./citation.tsx";
+import { CodeLine, type LineChoice } from "./line.tsx";
 import { HalfScrollbars, Halves, SideScroll } from "./side-scroll.tsx";
 
 export type DiffLayout = "unified" | "split";
@@ -30,6 +30,7 @@ export interface LineNotes {
   readonly canChoose: (row: DiffRow) => boolean;
   readonly label: (line: number) => string;
   readonly shown: readonly Span[];
+  readonly isFlagged?: (side: ChangeSide, line: number) => boolean;
   readonly under: (row: DiffRow) => ReactNode;
 }
 
@@ -143,34 +144,31 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
     const number = side === "before" ? row.before : row.after;
     const tokens = side === "before" ? beforeTokens : afterTokens;
     const highlighted = side === citedSide && isCited(cited, number);
+    const flagged = number !== null && notes?.isFlagged?.(side, number);
     return (
       <CodeLine
         number={number}
         text={row.text}
         tokens={number === null ? undefined : tokens?.[number - 1]}
-        mark={highlighted ? undefined : row.mark}
+        mark={flagged || highlighted ? undefined : row.mark}
         change={row.kind}
-        tone={highlighted && cited ? cited.tone : (row.kind satisfies LineTone)}
+        tone={flagged ? "amber" : highlighted ? "ink" : row.kind}
         scrolls={layout === "split"}
         choice={notes && choiceOf(notes, row, number, reachable && row === rows[0])}
         lineRef={highlighted && cited?.startLine === number ? center : undefined}
       />
     );
   };
-  const citedAt = (row: DiffRow | undefined) =>
-    cited !== undefined && row !== undefined && row[citedSide] === cited.endLine;
   const under = (row: DiffRow | undefined) => (row && notes ? notes.under(row) : null);
   if (layout === "unified") {
     return rows.map((row) => (
       <Fragment key={`${row.before} ${row.after}`}>
         {line(row, row.kind === "removed" ? "before" : "after")}
-        {cited && citedAt(row) ? <CitationNote note={cited.note} /> : null}
         {under(row)}
       </Fragment>
     ));
   }
-  const ends = ([left, right]: SplitRow) =>
-    citedAt(left) || citedAt(right) || Boolean(under(left)) || Boolean(under(right));
+  const ends = ([left, right]: SplitRow) => Boolean(under(left)) || Boolean(under(right));
   return splitAfter(sideBySide(rows), ends).map((pairs) => {
     const [first] = pairs;
     const [left, right] = pairs.at(-1) ?? [];
@@ -184,7 +182,6 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
             <Fragment key={at}>{line(right, "after")}</Fragment>
           ))}
         />
-        {cited && (citedAt(left) || citedAt(right)) ? <CitationNote note={cited.note} /> : null}
         {left === right ? null : under(left)}
         {under(right)}
       </Fragment>

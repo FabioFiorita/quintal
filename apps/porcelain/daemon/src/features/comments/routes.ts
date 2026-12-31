@@ -49,7 +49,10 @@ const ask = createRoute({
   path: "/topics/{topicId}/questions",
   description: "The agent asks the person something about the change, with answers to press.",
   request: { params: topicParams, body: jsonBody(askReviewerSchema) },
-  responses: { ...answer("The question", commentSchema), ...errors(400, 401, 404) },
+  responses: {
+    ...answer("The question", commentSchema),
+    ...errors(400, 401, 403, 404, 409, 413),
+  },
 });
 
 const withdraw = createRoute({

@@ -8,6 +8,7 @@ import {
   useReadAhead,
   useReviewFiles,
   useTopic,
+  waitingInFiles,
 } from "@porcelain/client";
 import type { ChangedFile } from "@porcelain/contracts";
 import { useUnfolded } from "@/features/topic/kept-place.ts";
@@ -25,7 +26,7 @@ export const keptView = () => ({
 
 const leftIn = ({ every }: FileGroup) => every.filter(({ reviewed }) => !reviewed);
 
-const nothing = { claims: [], evidence: [], explainers: [] };
+const nothing = { claims: [], evidence: [], comments: [], explainers: [] };
 
 export function useReview() {
   const { topicId, place, show, pick, closeProof } = usePlace();
@@ -40,7 +41,8 @@ export function useReview() {
   const review = useReviewFiles(topicId, scope);
   const ahead = useReadAhead(topicId, scope);
   const about = detail ?? nothing;
-  const { all, files, ...made } = reviewOf(useLanguage(), about, query.data, {
+  const language = useLanguage();
+  const { all, files, ...made } = reviewOf(language, about, query.data, {
     order,
     shown,
     find: place.find ?? "",
@@ -74,6 +76,7 @@ export function useReview() {
 
   return {
     ...made,
+    ...waitingInFiles(language, query.data, about.comments),
     changed: all,
     query,
     isAway: isOff && !query.data,

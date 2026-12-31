@@ -37,7 +37,15 @@ import { center, reveal } from "@/ui/reveal.ts";
 import { Composer } from "./composer.tsx";
 import { useSeen } from "./use-seen.ts";
 
-export function CommentThread({ comment, children }: { comment: Comment; children?: ReactNode }) {
+export function CommentThread({
+  comment,
+  onlyAnswers,
+  children,
+}: {
+  comment: Comment;
+  onlyAnswers?: boolean;
+  children?: ReactNode;
+}) {
   const { t } = useLanguage();
   const { topicId, place } = usePlace();
   const { messages } = comment;
@@ -48,7 +56,7 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   const thread = (
     <div className="flex max-w-2xl flex-col gap-3">
       {children}
-      <Messages comment={comment} />
+      <Messages comment={comment} onlyAnswers={onlyAnswers} />
       <DeliveryState comment={comment} />
       <Answering comment={comment} onDone={() => setFolded(true)} />
     </div>
@@ -85,7 +93,13 @@ export function CommentThread({ comment, children }: { comment: Comment; childre
   );
 }
 
-export function Messages({ comment, onlyAnswers }: { comment: Comment; onlyAnswers?: boolean }) {
+export function Messages({
+  comment,
+  onlyAnswers,
+}: {
+  comment: Comment;
+  onlyAnswers?: boolean | undefined;
+}) {
   const { messages } = comment;
   const latest = useSeen(comment);
   const { t } = useLanguage();

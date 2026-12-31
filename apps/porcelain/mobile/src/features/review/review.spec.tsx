@@ -25,6 +25,29 @@ test("an alert about a claim is sent back in one press", async () => {
   expect(asked?.messages.at(-1)).toMatchObject({ by: "person", body: "Fix it." });
 });
 
+test("a file says it has an alert, and its diff has the alert on its line", async () => {
+  await show(<ReviewRoute />, (world) => ({ topicId: world.topics.seat }));
+  await page.getByRole("button", { name: "src/payments/retry.ts, 1 alert" }).click();
+  await expect
+    .poll(routerNavigations)
+    .toMatchObject([
+      { pathname: "/topics/[topicId]/proof", params: { path: "src/payments/retry.ts" } },
+    ]);
+  open(<ProofRoute />);
+  await page.getByRole("button", { name: /^Three slow attempts.*, Worth fixing$/ }).click();
+  open(<CommentRoute />);
+  await expect.element(page.getByText(/The agent says the hold covers all three/)).toBeVisible();
+});
+
+test("a question is answered in one press", async () => {
+  await show(<ReviewRoute />, (world) => ({ topicId: world.topics.screens }));
+  await button("1 question").click();
+  open(<CommentRoute />);
+  await button("Open the new screen (Recommended)").click();
+  await expect.element(page.getByText("T3 Code got it.")).toBeVisible();
+  await expect.element(button("Open the start page")).not.toBeInTheDocument();
+});
+
 test("sends a comment on a picture and closes its sheet", async () => {
   const { topics } = await show(<ProofRoute />, (world) => ({
     topicId: world.topics.seat,

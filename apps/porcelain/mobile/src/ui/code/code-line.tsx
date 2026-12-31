@@ -6,7 +6,7 @@ import type { Row } from "./rows.ts";
 export const largestScale = 1.3;
 export const longestShown = 1000;
 
-const cites = { celadon: "bg-celadon-mark", amber: "bg-amber-mark", ink: "bg-pick" } as const;
+const cites = { celadon: "bg-celadon-mark", amber: "bg-amber-mark" } as const;
 const changes = { same: "", added: "bg-added-soft", removed: "bg-removed-soft" } as const;
 const signs = { same: " ", added: "+", removed: "-" } as const;
 const signColors = { same: "", added: "text-added", removed: "text-removed" } as const;
@@ -24,8 +24,9 @@ export function CodeLine({
   hint: string | undefined;
   onPress: (() => void) | undefined;
 }) {
-  const { number, change, cited } = item;
-  const ground = chosen ? "bg-groove" : cited ? cites[cited] : changes[change];
+  const { number, change, cited, alerted } = item;
+  const look = alerted ? cites.amber : cited ? "bg-pick" : changes[change];
+  const ground = chosen ? "bg-groove" : look;
   return (
     <Pressable
       accessibilityHint={hint}

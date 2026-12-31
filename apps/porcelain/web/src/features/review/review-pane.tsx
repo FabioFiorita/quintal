@@ -64,7 +64,9 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                       <Asking detail={detail} isWritten={related !== null} />
                     )}
                     {find ? null : <SetupCard projectId={detail.project.id} />}
-                    {find ? null : <Surprises detail={detail} related={related} />}
+                    {find ? null : (
+                      <Surprises alerts={review.alerts} asked={Boolean(detail.topic.asked)} />
+                    )}
                     {find ? null : <ReviewSamples detail={detail} files={files} />}
                     {files.length > 0 || find ? (
                       <Groups review={review} />
