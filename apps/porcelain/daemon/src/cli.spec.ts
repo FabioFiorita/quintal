@@ -140,7 +140,11 @@ test("the guide names the review, and the review is written by its id alone", as
     draft: true,
     story: { why: "Slow", now: "Fast" },
   });
-  expect(await run(`topic upsert --topic ${id}`)).toMatchObject({ id, draft: false });
+  expect(await run(`topic upsert --topic ${id}`)).toMatchObject({
+    id,
+    draft: false,
+    reviewUrl: expect.stringMatching(new RegExp(`^http.*/app/topics/${id}/review$`)),
+  });
 });
 
 test("a handed-over topic knows its agent and its reason, and keeps both when another one updates it", async () => {

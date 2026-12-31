@@ -15,7 +15,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
 });
 const web = fileURLToPath(new URL("..", import.meta.url));
-const pages = join(web, "dist");
+const pages = join(web, "dist/app");
 if (!values["no-pages"]) execFileSync("pnpm", ["build:local"], { cwd: web, stdio: "ignore" });
 const folder = mkdtempSync(join(tmpdir(), "porcelain-world-"));
 process.once("exit", () => rmSync(folder, { recursive: true, force: true }));

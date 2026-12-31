@@ -1,5 +1,6 @@
 import type { PorcelainClient } from "@porcelain/client";
 import type { DesktopShell } from "@quintal/desktop/web";
+import { appPath } from "@quintal/web";
 
 interface Started {
   readonly email: string;
@@ -16,5 +17,5 @@ export async function openStartingPoint({ server, reach }: DesktopShell, client:
   localStorage.setItem("porcelain.changes", order);
   if (address) await client.signIn({ email, password });
   else await client.signOut();
-  history.replaceState(null, "", address ?? "/sign-in");
+  history.replaceState(null, "", appPath(address ?? "/sign-in"));
 }

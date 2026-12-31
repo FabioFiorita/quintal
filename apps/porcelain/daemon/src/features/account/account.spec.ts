@@ -88,7 +88,7 @@ async function linkedWorld() {
 test("linking waits for the person, then opens the tunnel and keeps the link", async () => {
   const { account, cloud, tunnels, folder, onLinked } = world();
   const asked = await account.link();
-  expect(asked).toMatchObject({ status: "waiting", approveAt: `${origin}/link/${code}` });
+  expect(asked).toMatchObject({ status: "waiting", approveAt: `${origin}/app/link/${code}` });
   expect(JSON.stringify(asked)).not.toContain(linkSecret);
   expect(tunnels).toMatchObject({ open: 0, doors: 0 });
   cloud.approved = true;
@@ -97,7 +97,7 @@ test("linking waits for the person, then opens the tunnel and keeps the link", a
   expect(await account.state()).toEqual({
     status: "linked",
     email: linked.email,
-    openAt: origin,
+    openAt: `${origin}/app/`,
   });
   expect(statSync(join(folder, "account.json")).mode & 0o777).toBe(0o600);
   await expect(account.link()).rejects.toMatchObject({ code: "already_linked" });

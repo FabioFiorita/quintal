@@ -105,7 +105,7 @@ command with `-f environment=development` deploys `dev.<product>.fabiofiorita.co
 without deploying it. Add `-f rehearse_rollback=true` to watch development roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:development` (or `@capshug/server`) deploys
-development during work. Porcelain has only a development server: `@porcelain/server` deploys the same way. Its first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
+development during work. `@porcelain/server` deploys the same way. Porcelain's production has its database and bucket and answers nowhere yet, until the owner approves its first release. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)
@@ -131,9 +131,11 @@ update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
 - **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
   the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
   the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
-- **With the first release**: the site takes `porcelain.fabiofiorita.com` from the first Porcelain's page. Only then can
-  the address receive email, because the page's CNAME leaves no room for another record: add the domain to Resend with
-  sending and receiving, and register it with Apple's private email relay, as Tastik's is.
+- **With the first release**: production gets its secrets, its first deploy by hand and its routes under `/app` and
+  `/api`, and `products.ts` lets `release.yml` deploy it. The site takes `porcelain.fabiofiorita.com` from the first
+  Porcelain's page. Only then can the address receive email, because the page's CNAME leaves no room for another
+  record: add the domain to Resend with sending and receiving, and register it with Apple's private email relay, as
+  Tastik's is.
 
 ## Phone app
 

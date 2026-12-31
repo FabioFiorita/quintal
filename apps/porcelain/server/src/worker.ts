@@ -5,7 +5,7 @@ import { hostingFrom } from "./hosting.ts";
 import { porcelain } from "./product.ts";
 import { cloudServices } from "./services.ts";
 
-export default accountWorker(porcelain, {
+const worker = accountWorker(porcelain, {
   app: createApp(),
   dependencies: (env: Env) =>
     cloudServices(
@@ -16,4 +16,15 @@ export default accountWorker(porcelain, {
       (...asked) => fetch(...asked),
       expoPush(),
     ),
-}) satisfies ExportedHandler<Env>;
+});
+
+export default {
+  ...worker,
+  fetch(request, env, context) {
+    const { pathname, search } = new URL(request.url);
+    if (pathname === "/" || pathname.startsWith("/topics/")) {
+      return Response.redirect(`${env.ORIGIN}/app${pathname}${search}`, 302);
+    }
+    return worker.fetch(request, env, context);
+  },
+} satisfies ExportedHandler<Env>;
