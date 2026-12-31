@@ -3,6 +3,7 @@ import {
   createPorcelainQueryClient,
   PorcelainClientProvider,
 } from "@porcelain/client";
+import { phoneOrigins } from "@porcelain/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
@@ -22,7 +23,7 @@ const address = location.origin;
 export const session = memorySessionStore();
 export const client = createPorcelainClient(address, {
   session,
-  appOrigin: address,
+  appOrigin: phoneOrigins[0],
   fetch: (...asked) => fetch(...asked),
 });
 const queries = createPorcelainQueryClient(client);

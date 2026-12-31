@@ -37,8 +37,9 @@ interface ComputerEnv extends CloudEnv {
 export const requirePerson = defineMiddleware<PersonEnv>(async (context, next) => {
   const { auth, allowChange, origin } = context.env;
   const changes = context.req.method !== "GET";
+  const byCookie = context.req.header("authorization") === undefined;
   const person = await auth.signedIn(context.req.raw);
-  if (!person || (changes && context.req.header("origin") !== origin)) {
+  if (!person || (changes && byCookie && context.req.header("origin") !== origin)) {
     throw new CloudError("not_signed_in");
   }
   if (changes && !(await allowChange(person.accountId))) throw new CloudError("too_many_changes");
