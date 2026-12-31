@@ -9,6 +9,7 @@ import { Reviews } from "@/features/settings/reviews.tsx";
 import { useLanguage } from "@/language.tsx";
 import { FileDiffIcon, MonitorIcon, PreferencesIcon } from "@/ui/icons.ts";
 import type { OwnAccountSection } from "./sections.ts";
+import { useAddSocial } from "./social.ts";
 
 export const { AccountDialog, AccountOnPage, AccountRow, UpdateRequiredScreen } =
   webAccount<OwnAccountSection>({
@@ -21,6 +22,7 @@ export const { AccountDialog, AccountOnPage, AccountRow, UpdateRequiredScreen } 
       const { t } = useLanguage();
       const { appUpdates } = useRouteContext({ from: "__root__" });
       return {
+        addSocial: useAddSocial(),
         profile: appUpdates && <AppUpdateSettings updates={appUpdates} />,
         links: { support: `mailto:${supportEmail}` },
         sections: [

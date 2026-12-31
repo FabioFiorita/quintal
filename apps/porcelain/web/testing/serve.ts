@@ -1,5 +1,5 @@
-import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,9 +10,9 @@ const { values, positionals } = parseArgs({
   options: { port: { type: "string", default: "4940" }, fresh: { type: "boolean" } },
   allowPositionals: true,
 });
-const pages = fileURLToPath(new URL("../dist", import.meta.url));
-if (!existsSync(pages))
-  console.warn("No pages. Run pnpm --filter @porcelain/web build:local for them.");
+const web = fileURLToPath(new URL("..", import.meta.url));
+const pages = join(web, "dist");
+execFileSync("pnpm", ["build:local"], { cwd: web, stdio: "ignore" });
 const folder = mkdtempSync(join(tmpdir(), "porcelain-world-"));
 process.once("exit", () => rmSync(folder, { recursive: true, force: true }));
 

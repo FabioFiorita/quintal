@@ -6,12 +6,11 @@ import {
   type FirstRunOnDevice,
   type TastikClient,
 } from "@tastik/client";
-import type { BrowserSignIn } from "@quintal/auth/contracts";
 import type { AppUpdateStore, DesktopShell } from "@quintal/desktop/web";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import type { Locale } from "@tastik/i18n";
 import { onSite } from "@tastik/i18n/site";
-import { followRouter, routerDefaults } from "@quintal/web";
+import { followRouter, routerDefaults, type WayToProviders } from "@quintal/web";
 import { isSignedOutScreen } from "@quintal/web/screens";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
@@ -47,11 +46,9 @@ declare module "@tanstack/react-router" {
 
 export type TastikRouter = ReturnType<typeof createTastikRouter>;
 
-export interface TastikServices extends FirstRunOnDevice {
+export interface TastikServices extends FirstRunOnDevice, WayToProviders {
   client: TastikClient;
   queryClient: QueryClient;
-  leave: (address: string) => void;
-  signInInBrowser?: BrowserSignIn;
   appUpdates?: AppUpdateStore;
 }
 

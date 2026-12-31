@@ -1,4 +1,5 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
+import { sandboxIdentities } from "@quintal/auth/sandbox";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";
@@ -36,13 +37,20 @@ export function pretendCloudflare() {
 }
 
 export async function testApp(origin: string, hosting: Hosting, askComputer: typeof fetch = fetch) {
-  const [database, worker] = await Promise.all([
+  const [database, worker, { socialSignIn }] = await Promise.all([
     testDatabase<AccountDatabase>(import.meta.url),
     testWorkerBindings<{ MEDIA: Bucket }>(import.meta.url),
+    sandboxIdentities(),
   ]);
   const media = bucketInNode(worker.env.MEDIA);
   const own = cloudServices(database.db, media, hosting, testSecret, askComputer);
-  const server = testAccountServer(porcelain, { database, origin, app: createApp(), own });
+  const server = testAccountServer(porcelain, {
+    database,
+    origin,
+    app: createApp(),
+    own,
+    overrides: { socialSignIn },
+  });
   return {
     ...server,
     confirmEmail: (email: string) =>

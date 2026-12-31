@@ -8,7 +8,7 @@ import {
 } from "@porcelain/client";
 import { downloadUrl } from "@porcelain/i18n/site";
 import type { AppUpdateStore, DesktopShell } from "@quintal/desktop/web";
-import { followRouter, routerDefaults } from "@quintal/web";
+import { followRouter, routerDefaults, type WayToProviders } from "@quintal/web";
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { UpdateRequiredScreen } from "./features/account/account.tsx";
@@ -21,7 +21,7 @@ import { useDocumentLanguage } from "./ui/hooks/use-document-language.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./theme.css";
 
-interface PorcelainServices extends FirstRunOnDevice {
+interface PorcelainServices extends FirstRunOnDevice, WayToProviders {
   client: PorcelainClient;
   queries: QueryClient;
   appUpdates?: AppUpdateStore | undefined;

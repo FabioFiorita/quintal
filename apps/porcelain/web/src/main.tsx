@@ -27,6 +27,8 @@ const { router, reportUncaughtErrors } = createPorcelainRouter(integrations, {
   client,
   queries,
   ...firstRunOnDevice(localStorage),
+  leave: (address) => window.location.assign(address),
+  signInInBrowser: desktop?.signInInBrowser,
   appUpdates: desktop?.appUpdates,
 });
 desktop?.onOpen((path) => void router.navigate({ href: path }));

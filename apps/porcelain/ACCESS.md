@@ -49,8 +49,7 @@ daemon ── its own secret ──▶ account server: every change, picture and
 
 ## Seeing it work
 
-`pnpm --filter @porcelain/web build:local` and then `pnpm --filter @porcelain/web start:testing` runs the server, a linked
-computer and made-up projects on this machine. `pnpm --filter @porcelain/server dev` runs the server alone, with a local
+`pnpm --filter @porcelain/web start:testing` runs the server, a linked computer and made-up projects on this machine. `pnpm --filter @porcelain/server dev` runs the server alone, with a local
 database. A computer linked to that one also needs a Cloudflare token in `TUNNEL_API_TOKEN`, `COMPUTER_OWNERS=everyone`
 and `PORCELAIN_ACCOUNT_URL`, with its own `PORCELAIN_DATA_DIR`.
 

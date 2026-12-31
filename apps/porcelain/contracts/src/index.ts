@@ -22,6 +22,7 @@ export {
   appScheme,
   desktopOrigin,
   desktopSignInReturn,
+  offersSocialSignIn,
   phoneOrigins,
   phoneSchemes,
 } from "./apps.ts";

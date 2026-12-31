@@ -1,4 +1,5 @@
 import { porcelain } from "@porcelain/client";
+import { offersSocialSignIn } from "@porcelain/contracts";
 import { appStoreUrl, supportEmail } from "@porcelain/i18n/site";
 import { accountScreens } from "@quintal/auth/mobile";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
@@ -28,7 +29,10 @@ export const {
   useAccountReady: () => useAppEntry().ready,
   useDeleteChoices: () => ({}),
   useAccountApp: () => {
-    const { analytics } = useIntegrations();
-    return { nativeSignIn: onlyEmail, onSignedIn: () => analytics.record("signed_in", {}) };
+    const { analytics, nativeSignIn } = useIntegrations();
+    return {
+      nativeSignIn: offersSocialSignIn ? nativeSignIn : onlyEmail,
+      onSignedIn: () => analytics.record("signed_in", {}),
+    };
   },
 });
