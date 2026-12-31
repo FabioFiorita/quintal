@@ -8,7 +8,7 @@ import { appleAppIds, itemCreatedHeader, webCredentialHosts } from "@tastik/cont
 import { expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../testing.ts";
 import { createApp, openApiDocument } from "./app.ts";
-import { desktopOrigin, tastik } from "./product.ts";
+import { tastik } from "./product.ts";
 
 testServerRules(tastik, {
   fileInServer: new URL("../testing.ts", import.meta.url).href,
@@ -19,13 +19,14 @@ testServerRules(tastik, {
   createTestApp,
 });
 
-test("the desktop app may call the API and read whether an item was added", async () => {
-  const { headers } = await createApp().request("/api/health", {
-    headers: { origin: desktopOrigin },
-  });
-  expect(headers.get("access-control-allow-origin")).toBe(desktopOrigin);
-  expect(headers.get("access-control-expose-headers")).toContain(itemCreatedHeader);
-});
+test.each(["tastik://app", "tastik-dev://app"])(
+  "%s may call the API and read whether an item was added",
+  async (origin) => {
+    const { headers } = await createApp().request("/api/health", { headers: { origin } });
+    expect(headers.get("access-control-allow-origin")).toBe(origin);
+    expect(headers.get("access-control-expose-headers")).toContain(itemCreatedHeader);
+  },
+);
 
 async function tastikAssociation() {
   return (await createApp().request(appleAppSiteAssociationPath)).json();

@@ -8,20 +8,31 @@ import {
   builderConfig,
   githubReleases,
   macUpdateProblem,
-  releaseFeed,
   releasesProblem,
+  updatesFor,
+  versionProblem,
 } from "./desktop-package.ts";
 
 const project: DesktopProject = {
   directory: "/example/desktop",
   product: "example",
-  name: "Example App",
-  scheme: "example",
-  appId: "com.example.app",
   description: "An example.",
   category: { mac: "public.app-category.productivity", linux: "Office" },
   version: "5.0.0",
-  servers: {},
+  apps: {
+    production: {
+      name: "Example App",
+      scheme: "example",
+      appId: "com.example.app",
+      server: "https://example.com",
+    },
+    development: {
+      name: "Example App Dev",
+      scheme: "example-dev",
+      appId: "com.example.app.dev",
+      server: "https://dev.example.com",
+    },
+  },
 };
 
 test("gives no desktop app runtime dependencies for electron-builder to pack", async () => {
@@ -34,26 +45,36 @@ test("gives no desktop app runtime dependencies for electron-builder to pack", a
   }
 });
 
-test("writes update files that point each version at the product's own release", () => {
-  expect(builderConfig(project).publish).toEqual({
-    provider: "generic",
-    url: "https://github.com/FabioFiorita/quintal/releases/download/example-v${version}",
+test("packages two apps that can be on one Mac, each updating from its own place", () => {
+  const download = "https://github.com/FabioFiorita/quintal/releases/download";
+  expect(builderConfig(project, "production")).toMatchObject({
+    appId: "com.example.app",
+    productName: "Example App",
+    protocols: [{ schemes: ["example"] }],
+    publish: { url: `${download}/example-v\${version}` },
   });
-});
-
-test("updates production Mac builds from GitHub, and Linux only from a named test list", () => {
-  expect(releaseFeed("production", undefined)).toEqual({
-    list: githubReleases,
+  expect(builderConfig(project, "development")).toMatchObject({
+    appId: "com.example.app.dev",
+    productName: "Example App Dev",
+    protocols: [{ schemes: ["example-dev"] }],
+    publish: { url: `${download}/example-dev/` },
+  });
+  expect(updatesFor("example", { server: "production" })).toEqual({
+    from: { releases: githubReleases },
     platforms: ["darwin"],
   });
-  expect(githubReleases).toBe(
-    "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100",
-  );
-  expect(releaseFeed("development", undefined)).toBeNull();
-  expect(releaseFeed("development", "http://127.0.0.1:4000/releases")).toEqual({
-    list: "http://127.0.0.1:4000/releases",
-    platforms: ["darwin", "linux"],
+  expect(updatesFor("example", { server: "development", notarize: true })).toEqual({
+    from: { newest: `${download}/example-dev/` },
+    platforms: ["darwin"],
   });
+  expect(updatesFor("example", { server: "development" })).toBeNull();
+});
+
+test("only the Dev app has a version of its own", () => {
+  expect(versionProblem(project, "production", "5.0.0")).toBeUndefined();
+  expect(versionProblem(project, "production", "2026.1231.805")).toContain("own version, 5.0.0");
+  expect(versionProblem(project, "development", "2026.1231.805")).toBeUndefined();
+  expect(versionProblem(project, "development", "2027.0101.0805")).toContain("isn't a version");
 });
 
 test("refuses a test release list in a production or notarized build", () => {
@@ -106,30 +127,9 @@ test("refuses a Mac package whose update file is missing or doesn't name its one
   ];
   for (const [files, problem] of cases) {
     const packages = await macPackages(files);
-    const found = await macUpdateProblem(project, packages);
+    const found = await macUpdateProblem(packages, project.version);
     if (problem === undefined) expect(found).toBeUndefined();
     else expect(found).toMatch(problem);
-    await rm(packages, { recursive: true });
-  }
-});
-
-test("a beta needs its own Mac channel with the tagged version", async () => {
-  const version = `${project.version}-beta.2`;
-  const archive = `Example-App-${version}-arm64-mac.zip`;
-  const packages = await macPackages({
-    "beta-mac.yml": latestMac(archive).replace(
-      `version: ${project.version}`,
-      `version: ${version}`,
-    ),
-    [archive]: "",
-  });
-  try {
-    expect(await macUpdateProblem(project, packages, version)).toBeUndefined();
-    expect(await macUpdateProblem(project, packages, `${project.version}-beta.3`)).toContain(
-      "must describe",
-    );
-    expect(await macUpdateProblem(project, packages)).toContain("latest-mac.yml is missing");
-  } finally {
     await rm(packages, { recursive: true });
   }
 });

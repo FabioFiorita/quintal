@@ -17,7 +17,11 @@ const contents = join(dist, "package");
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(contents, { recursive: true });
-await bundle({ directory }, contents, { files: ["cli"], format: "es" });
+await bundle({ directory }, contents, {
+  files: ["cli"],
+  format: "es",
+  environment: "production",
+});
 await Promise.all([
   copyFile(join(directory, "../../../LICENSE"), join(contents, "LICENSE")),
   writeFile(join(contents, "README.md"), readme),

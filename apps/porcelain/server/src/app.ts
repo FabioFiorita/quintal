@@ -1,6 +1,7 @@
 import { OpenAPIHono } from "@hono/zod-openapi";
-import { desktopOrigin } from "@porcelain/contracts";
+import { appSchemes } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
+import { windowOrigins } from "@quintal/auth/contracts";
 import { resetPasswordPage, resetPasswordRoute } from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
 import type { CloudEnv } from "./http/routes.ts";
@@ -27,7 +28,7 @@ export function createApp() {
     "/",
     resetPasswordRoute(resetPasswordPage(porcelain)),
   );
-  return accountApp(site, { appVersion, origins: [desktopOrigin] })
+  return accountApp(site, { appVersion, origins: windowOrigins(appSchemes) })
     .route("/", startLinkRoute)
     .route("/", collectLinkRoute)
     .route("/", readLinkRoute)

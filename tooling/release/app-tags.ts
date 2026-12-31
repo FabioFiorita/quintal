@@ -59,7 +59,7 @@ export function newestOfEachVersion(builds: readonly IosBuild[], minimum: string
   return [...newest.values()].sort((left, right) => semver.compare(right.version, left.version));
 }
 
-/** Tastik's Mac app carries its own copy of the web app. Betas update themselves, so they're left out. */
+/** Tastik's Mac app carries its own copy of the web app. */
 export function macReleases(product: Product, tags: string, minimum: string): string[] {
   return tags.split("\n").filter((tag) => {
     const [, version] = new RegExp(`^${product}-v(\\d+\\.\\d+\\.\\d+)$`).exec(tag) ?? [];

@@ -21,28 +21,19 @@ export interface NewestRelease {
   readonly updateFile: ReleaseAsset;
 }
 
-const numberedBeta = /^\d+\.\d+\.\d+-beta\.[1-9]\d*$/;
-
 export function productReleases(product: string) {
   const prefix = `${product}-v`;
   const tag = (version: string) => `${prefix}${version}`;
 
-  function newest(
-    releases: readonly Release[],
-    updateFile: string,
-    includeBetas = false,
-  ): NewestRelease | undefined {
+  function newest(releases: readonly Release[], updateFile: string): NewestRelease | undefined {
     let found: NewestRelease | undefined;
     for (const release of releases) {
-      if (release.draft || !release.tag_name.startsWith(prefix)) continue;
+      if (release.draft || release.prerelease || !release.tag_name.startsWith(prefix)) continue;
       const version = semver.valid(release.tag_name.slice(prefix.length));
-      if (version === null || release.tag_name !== tag(version)) continue;
-      const beta = semver.prerelease(version) !== null;
-      if (release.prerelease !== beta || (beta && !(includeBetas && numberedBeta.test(version)))) {
+      if (version === null || semver.prerelease(version) || release.tag_name !== tag(version)) {
         continue;
       }
-      const name = beta ? updateFile.replace(/^latest-/, "beta-") : updateFile;
-      const file = release.assets.find((asset) => asset.name === name);
+      const file = release.assets.find((asset) => asset.name === updateFile);
       if (file && (!found || semver.gt(version, found.version))) {
         found = { version, release, updateFile: file };
       }

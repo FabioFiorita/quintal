@@ -1,4 +1,4 @@
-import { desktopOrigin, desktopSignInReturn, phoneOrigins } from "@porcelain/contracts";
+import { appSchemes } from "@porcelain/contracts";
 import { accountWording } from "@quintal/auth/wording";
 import type { AccountProduct } from "@quintal/server";
 
@@ -18,8 +18,7 @@ const wording = {
 export const porcelain = {
   brand: { name: "Porcelain", accent: "#161b1d", onAccent: "#f9fbfb", darkAccent: "#e3e7e8" },
   emailFrom: "Porcelain <account@porcelain.fabiofiorita.com>",
-  appLink: desktopOrigin,
+  schemes: appSchemes,
   wording,
-  desktopSignIn: { returnTo: desktopSignInReturn, wording },
-  trustedOrigins: [desktopOrigin, ...phoneOrigins],
+  desktopSignIn: { wording },
 } satisfies AccountProduct;

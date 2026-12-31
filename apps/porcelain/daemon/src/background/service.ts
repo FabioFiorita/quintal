@@ -9,6 +9,7 @@ export interface Runner {
 
 export interface ServiceDefinition {
   readonly name: string;
+  readonly appId: string;
   readonly program: readonly string[];
   readonly environment: Readonly<Record<string, string>>;
   readonly log: string;
@@ -17,7 +18,7 @@ export interface ServiceDefinition {
 const xml = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
-export function launchAgent({ name, program, environment, log }: ServiceDefinition) {
+export function launchAgent({ name, appId, program, environment, log }: ServiceDefinition) {
   const text = (value: string) => `<string>${xml(value)}</string>`;
   const variables = Object.entries(environment).map(
     ([key, value]) => `      <key>${xml(key)}</key>\n      ${text(value)}`,
@@ -29,7 +30,7 @@ export function launchAgent({ name, program, environment, log }: ServiceDefiniti
     <key>Label</key>
     ${text(name)}
     <key>AssociatedBundleIdentifiers</key>
-    <string>com.fabiofiorita.porcelain.v2</string>
+    ${text(appId)}
     <key>ProgramArguments</key>
     <array>
       ${program.map(text).join("\n      ")}
@@ -68,7 +69,7 @@ export function systemdUnit({ program, environment, log }: ServiceDefinition) {
   );
   const output = `append:${onOneLine(log)}`;
   return `[Unit]
-Description=Porcelain 2 daemon
+Description=Porcelain daemon
 
 [Service]
 ExecStart=${program.map(argument).join(" ")}

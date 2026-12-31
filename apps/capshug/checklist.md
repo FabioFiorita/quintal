@@ -23,7 +23,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: ios, server
 - Check: server: POST a stubbed Apple ID token → session, and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
   - phone: the Apple button signs in with the local adapter, and a closed sheet stays on sign-in (`sign-in/screen.spec.tsx`).
-  - Integration: a real Apple ID on the preview build → Today opens.
+  - Integration: a real Apple ID on Capshug Dev → Today opens.
 
 ### ACC-2 Sign in with Google
 
@@ -51,7 +51,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: ios, server
 - Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
   - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
-  - Integration: Connect Apple on the preview build opens the native sheet and the Apple card turns to Connected; with a password, Change password opens its own view.
+  - Integration: Connect Apple on Capshug Dev opens the native sheet and the Apple card turns to Connected; with a password, Change password opens its own view.
 
 ### ACC-5 Sign out
 
@@ -514,7 +514,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-8 Critical alerts
 
-- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; only the production build declares it (`EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS` in eas.json), so the preview build turns critical alerts off, and the owner tests them through TestFlight.
+- Does: The reminder sounds even in silent mode or Focus. Until the user allows critical alerts, it is sent as Time Sensitive. The app ID, which every build shares, has Apple's permission; only the production build declares it (`EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS` in eas.json), so Capshug Dev turns critical alerts off, and the owner tests them through TestFlight.
 - Surfaces: ios, server
 - Check: server: a Critical medicine with the device's critical permission off → a time-sensitive payload; on → a critical payload.
   - phone: allowing critical alerts registers the device again with them on.

@@ -32,24 +32,24 @@ function requiredVariables(app: string) {
   ];
 }
 
-const previewMessage =
-  "Preview builds and updates run against the development server with the local analytics and error reports, so PostHog never receives test data.";
+const developmentMessage =
+  "The Dev app runs against the development server with the local analytics and error reports, so PostHog never receives test data.";
 
-export function previewEnvProblems(
+export function developmentEnvProblems(
   app: string,
   env: Readonly<Record<string, string | undefined>>,
 ): string[] {
   const problems = requiredVariables(app)
     .filter((name) => !env[name])
-    .map((name) => `The preview profile in apps/${app}/mobile/eas.json doesn't set ${name}.`);
+    .map((name) => `The development profile in apps/${app}/mobile/eas.json doesn't set ${name}.`);
   const integrations = env[integrationsVariable(app)];
   if (integrations && integrations !== "development")
     problems.push(
-      `The preview profile sets ${integrationsVariable(app)}=${integrations}; set it to development. ${previewMessage}`,
+      `The development profile sets ${integrationsVariable(app)}=${integrations}; set it to development. ${developmentMessage}`,
     );
   if (env.EXPO_PUBLIC_POSTHOG_KEY !== undefined)
     problems.push(
-      `The preview profile carries EXPO_PUBLIC_POSTHOG_KEY. Remove it from apps/${app}/mobile/eas.json and from the shell that runs the update. ${previewMessage}`,
+      `The development profile carries EXPO_PUBLIC_POSTHOG_KEY. Remove it from apps/${app}/mobile/eas.json and from the shell that runs the update. ${developmentMessage}`,
     );
   return problems;
 }

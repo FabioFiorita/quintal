@@ -1,6 +1,7 @@
 import { escapeHtml } from "@quintal/email";
 import { localeFrom } from "@quintal/i18n/locales";
 import { passwordLength } from "../contracts/schemas.ts";
+import { schemeOn, type AppSchemes } from "../contracts/app-schemes.ts";
 import type { ServerWording } from "./email.ts";
 import {
   accountPage,
@@ -102,11 +103,11 @@ const script = `(() => {
 export function resetPasswordPage({
   wording,
   brand,
-  appLink,
+  schemes,
 }: {
   wording: ServerWording<ResetPasswordWording>;
   brand: AccountPageBrand;
-  appLink: string;
+  schemes: AppSchemes;
 }): ResetPasswordPage {
   return (request) => {
     const url = new URL(request.url);
@@ -128,7 +129,7 @@ ${accountPageIcon("expired")}
     const nonce = crypto.randomUUID();
     const open = openAppButton({
       userAgent: request.headers.get("user-agent") ?? "",
-      appLink,
+      appLink: `${schemeOn(schemes, url.href)}://`,
       label: t("accountPage.open"),
     });
     return accountPageResponse(

@@ -1,8 +1,4 @@
-export const phoneSchemes = ["capshug", "capshug-preview"] as const;
-
-export const phoneOrigins = phoneSchemes.map((scheme) => `${scheme}://`);
-
-export const appLink = `${phoneSchemes[0]}://`;
+export const appSchemes = { production: "capshug", development: "capshug-dev" } as const;
 
 export const appleAppIds = [
   "9QH8M89WF9.com.fabiofiorita.meuMedicamento",

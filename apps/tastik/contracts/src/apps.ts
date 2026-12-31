@@ -1,10 +1,4 @@
-export const phoneSchemes = ["tastik"] as const;
-
-export const phoneOrigins = phoneSchemes.map((scheme) => `${scheme}://`);
-
-export const appLink = `${phoneSchemes[0]}://`;
-
-export const desktopSignInReturn = "tastik://sign-in";
+export const appSchemes = { production: "tastik", development: "tastik-dev" } as const;
 
 export const appleAppIds = ["9QH8M89WF9.com.fabiofiorita.Tastik"] as const;
 

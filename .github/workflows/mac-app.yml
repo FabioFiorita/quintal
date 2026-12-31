@@ -1,6 +1,6 @@
 # Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
 # automatically when a tastik-v* or porcelain-v* release tag is pushed. A Porcelain tag also
-# publishes its npm package. See .agents/skills/release/SKILL.md.
+# publishes its npm package. The Dev app comes from dev.yml. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
@@ -55,60 +55,14 @@ jobs:
 
   build:
     needs: plan
-    runs-on: macos-latest
-    timeout-minutes: 60
     permissions:
       contents: read
-    environment: production
-    env:
-      PRODUCT: ${{ needs.plan.outputs.product }}
-      VERSION: ${{ needs.plan.outputs.version }}
-      DESKTOP: apps/${{ needs.plan.outputs.product }}/desktop
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          filter: "@${{ needs.plan.outputs.product }}/desktop... @quintal/tooling..."
-      - name: Developer ID certificate into a keychain that lives only for this job
-        env:
-          CSC_LINK: ${{ secrets.CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          keychain="$RUNNER_TEMP/release.keychain-db"
-          password=$(openssl rand -hex 24)
-          printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
-          security create-keychain -p "$password" "$keychain"
-          security set-keychain-settings -lut 21600 "$keychain"
-          security unlock-keychain -p "$password" "$keychain"
-          security import "$RUNNER_TEMP/certificate.p12" -P "$CSC_KEY_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
-          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
-          rm "$RUNNER_TEMP/certificate.p12"
-      - name: Build, sign and notarize
-        run: pnpm --filter "@$PRODUCT/desktop" package:production --notarize --version "$VERSION"
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
-      - name: The app inside the DMG is signed, notarized, accepted by Gatekeeper, and opens
-        working-directory: ${{ env.DESKTOP }}
-        run: pnpm check:release dist/packages/*-"$VERSION"-arm64.dmg
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: mac-app
-          path: |
-            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64.dmg
-            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip
-            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip.blockmap
-            ${{ env.DESKTOP }}/dist/packages/${{ contains(env.VERSION, '-beta.') && 'beta' || 'latest' }}-mac.yml
-          if-no-files-found: error
-          retention-days: 14
-      - name: Remove the keychain
-        if: always()
-        run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+    uses: ./.github/workflows/mac-build.yml
+    with:
+      product: ${{ needs.plan.outputs.product }}
+      environment: production
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit
 
   release:
     if: github.ref_type == 'tag'
@@ -136,14 +90,6 @@ jobs:
           set -euo pipefail
           title="${PRODUCT^} $VERSION (macOS)"
           notes="${PRODUCT^} $VERSION for Macs with Apple silicon, signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
-          if [[ "$VERSION" == *-beta.* ]]; then
-            if gh release view "$TAG" --json id >/dev/null 2>&1; then
-              echo "::error::$TAG already has a release. Use a new beta number."
-              exit 1
-            fi
-            gh release create "$TAG" mac-app/* --prerelease --verify-tag --title "$title" --notes "$notes Only beta installations follow prereleases."
-            exit 0
-          fi
           if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
             gh release create "$TAG" mac-app/* --verify-tag --title "$title" --notes "$notes"
             exit 0
@@ -170,7 +116,6 @@ jobs:
       id-token: write
     env:
       VERSION: ${{ needs.plan.outputs.version }}
-      CHANNEL: ${{ contains(needs.plan.outputs.version, '-beta.') && 'beta' || 'latest' }}
       DRY_RUN: ${{ github.ref_type != 'tag' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -182,4 +127,4 @@ jobs:
       - name: Pack the program and run the packed copy
         run: pnpm --filter @porcelain/daemon package --version "$VERSION"
       - name: Publish it to npm
-        run: npm publish ./apps/porcelain/daemon/dist/*.tgz --tag "$CHANNEL" --dry-run="$DRY_RUN"
+        run: npm publish ./apps/porcelain/daemon/dist/*.tgz --dry-run="$DRY_RUN"

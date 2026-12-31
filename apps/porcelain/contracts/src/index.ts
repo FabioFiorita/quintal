@@ -1,5 +1,4 @@
 export {
-  accountServer,
   changeScopes,
   decisionChoices,
   protocolVersion,
@@ -18,13 +17,7 @@ export {
   surprisesShown,
   type ReviewPartName,
 } from "./values.pure.ts";
-export {
-  appScheme,
-  desktopOrigin,
-  desktopSignInReturn,
-  phoneOrigins,
-  phoneSchemes,
-} from "./apps.ts";
+export { accountServers, appIds, appSchemes } from "./apps.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
   changeProjectSchema,

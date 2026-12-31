@@ -1,11 +1,13 @@
 import { execFile } from "node:child_process";
 import { access, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { parseArgs, promisify } from "node:util";
-import { productReleases } from "@quintal/desktop/releases";
+import { macUpdateFile, productReleases } from "@quintal/desktop/releases";
 import type { DesktopSettings } from "@quintal/desktop/settings";
+import semver from "semver";
 import { appContentsProblem } from "./desktop-contents.ts";
 import {
+  appFor,
   buildDesktop,
   imageOf,
   refuseSampleData,
@@ -23,28 +25,36 @@ const repository = "FabioFiorita/quintal";
 
 export const githubReleases = `https://api.github.com/repos/${repository}/releases?per_page=100`;
 
-export function releaseFeed(
-  server: NamedServer,
-  releases: string | undefined,
-): DesktopSettings["releases"] {
-  if (releases !== undefined) return { list: releases, platforms: ["darwin", "linux"] };
-  return server === "production" ? { list: githubReleases, platforms: ["darwin"] } : null;
-}
+/** The Dev app's one release, which every night's build replaces. */
+const newestDev = (product: string) =>
+  `https://github.com/${repository}/releases/download/${product}-dev/`;
 
-interface ReleaseFlags {
-  readonly server: string;
+interface UpdateFlags {
+  readonly server: NamedServer;
   readonly notarize?: boolean;
   readonly releases?: string;
 }
 
-export function releasesProblem({ server, notarize, releases }: ReleaseFlags) {
+export function updatesFor(
+  product: string,
+  { server, notarize, releases }: UpdateFlags,
+): DesktopSettings["updates"] {
+  if (releases !== undefined) return { from: { releases }, platforms: ["darwin", "linux"] };
+  const platforms = ["darwin"];
+  if (server === "production") return { from: { releases: githubReleases }, platforms };
+  return notarize ? { from: { newest: newestDev(product) }, platforms } : null;
+}
+
+export function releasesProblem({ server, notarize, releases }: UpdateFlags) {
   if (releases === undefined || (server !== "production" && !notarize)) return undefined;
   return "--releases points the app at a test release list, so a production or notarized build packaged with it would never see the product's GitHub releases and would never update. Package production and notarized builds without --releases.";
 }
 
-export function builderConfig(project: DesktopProject) {
-  const { name, scheme, appId, category, product } = project;
-  const image = imageOf(project);
+export function builderConfig(project: DesktopProject, server: NamedServer) {
+  const { category, product } = project;
+  const app = appFor(project, server);
+  const { name, scheme, appId } = app;
+  const image = imageOf(app);
   const { tag } = productReleases(product);
   const entitlements = "build/entitlements.mac.plist";
   const icon = "build/icon.png";
@@ -59,7 +69,10 @@ export function builderConfig(project: DesktopProject) {
     protocols: [{ name, schemes: [scheme] }],
     publish: {
       provider: "generic",
-      url: `https://github.com/${repository}/releases/download/${tag("${version}")}`,
+      url:
+        server === "production"
+          ? `https://github.com/${repository}/releases/download/${tag("${version}")}`
+          : newestDev(product),
     },
     linux: {
       target: ["AppImage", "tar.gz"],
@@ -86,20 +99,16 @@ export function builderConfig(project: DesktopProject) {
   };
 }
 
-function macChannel(project: DesktopProject, version: string) {
-  if (version === project.version) return "latest-mac.yml";
-  const suffix = version.slice(project.version.length);
-  if (version.startsWith(project.version) && /^-beta\.[1-9]\d*$/.test(suffix))
-    return "beta-mac.yml";
-  throw new Error("Use the app version, optionally followed by -beta.N.");
+/** The Dev app counts its own versions, so only it can have another one than the product's. */
+export function versionProblem(project: DesktopProject, server: NamedServer, version: string) {
+  if (!semver.valid(version) || semver.prerelease(version))
+    return `${version} isn't a version, such as ${project.version}.`;
+  return server === "production" && version !== project.version
+    ? `The production app has the product's own version, ${project.version}, not ${version}.`
+    : undefined;
 }
 
-export async function macUpdateProblem(
-  project: DesktopProject,
-  packages: string,
-  version = project.version,
-) {
-  const macUpdateFile = macChannel(project, version);
+export async function macUpdateProblem(packages: string, version: string) {
   const file = join(packages, macUpdateFile);
   const text = await readFile(file, "utf8").catch(() => undefined);
   if (text === undefined) {
@@ -131,11 +140,7 @@ interface PackageFlags {
   readonly notarize?: boolean;
 }
 
-async function refuseBundledPackages(
-  { name }: DesktopProject,
-  packages: string,
-  targets: readonly string[],
-) {
+async function refuseBundledPackages(name: string, packages: string, targets: readonly string[]) {
   const packaged = [
     ...(targets.includes("--linux") ? ["linux-unpacked/resources/app.asar"] : []),
     ...(targets.includes("--mac") ? [`mac-arm64/${name}.app/Contents/Resources/app.asar`] : []),
@@ -155,7 +160,7 @@ function platformTargets({ mac, linux, notarize }: PackageFlags, platform: NodeJ
 }
 
 export async function packageDesktop(project: DesktopProject) {
-  const { directory, product, name } = project;
+  const { directory, product } = project;
   const { values } = parseArgs({
     options: {
       mac: { type: "boolean" },
@@ -170,9 +175,10 @@ export async function packageDesktop(project: DesktopProject) {
   if (server !== "development" && server !== "production") {
     throw new Error(`--server takes development or production, not ${server}.`);
   }
-  const releasesRefused = releasesProblem(values);
-  if (releasesRefused) throw new Error(releasesRefused);
-  const macUpdateFile = macChannel(project, version);
+  const { name } = appFor(project, server);
+  const flags = { ...values, server } as const;
+  const refused = releasesProblem(flags) ?? versionProblem(project, server, version);
+  if (refused) throw new Error(refused);
   const targets = platformTargets(values, process.platform);
   const app = join(directory, "dist/app");
   const packages = join(directory, "dist/packages");
@@ -183,12 +189,12 @@ export async function packageDesktop(project: DesktopProject) {
 
   await buildDesktop(project, app, server, {
     version,
-    releases: releaseFeed(server, values.releases),
+    updates: updatesFor(product, flags),
   });
   await rm(join(packages, macUpdateFile), { force: true });
   await refuseSampleData(app);
   const config = join(directory, "dist/electron-builder.json");
-  await writeFile(config, JSON.stringify(builderConfig(project)));
+  await writeFile(config, JSON.stringify(builderConfig(project, server)));
 
   const run = async (signing: { args: string[]; env: Env }) => {
     const { stdout, stderr } = await exec(
@@ -207,16 +213,20 @@ export async function packageDesktop(project: DesktopProject) {
     console.log(stdout, stderr);
   };
   await (values.notarize ? withNotarization(product, run) : run({ args: [], env: process.env }));
-  await refuseBundledPackages(project, packages, targets);
+  await refuseBundledPackages(name, packages, targets);
   if (targets.includes("--mac")) {
-    const problem = await macUpdateProblem(project, packages, version);
+    const problem = await macUpdateProblem(packages, version);
     if (problem) throw new Error(problem);
   }
   console.log(`Packaged ${name} in ${packages}.`);
 }
 
-export const checkMacRelease = (project: DesktopProject) =>
-  checkRelease(
-    { name: project.name, image: imageOf(project), scheme: project.scheme },
-    process.argv[2],
+/** Checks a packaged Mac app, whose file name says which of the product's two apps it is. */
+export function checkMacRelease({ apps }: DesktopProject) {
+  const file = process.argv[2];
+  const found = [apps.development, apps.production].find((app) =>
+    basename(file ?? "").startsWith(`${imageOf(app)}-`),
   );
+  const app = found ?? apps.production;
+  return checkRelease({ name: app.name, image: imageOf(app), scheme: app.scheme }, file);
+}

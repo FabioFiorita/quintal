@@ -12,35 +12,46 @@ export type LocalServer = `http://127.0.0.1:${number}`;
 export type NamedServer = "development" | "production";
 export type DesktopServer = NamedServer | LocalServer;
 
+export interface DesktopApp {
+  /** What Finder calls it. */
+  readonly name: string;
+  readonly scheme: string;
+  readonly appId: string;
+  readonly server: string;
+}
+
 export interface DesktopProject {
   /** The app's folder, like apps/tastik/desktop. */
   readonly directory: string;
   /** The workspace name and what the release tags start with, as in tastik. */
   readonly product: string;
-  /** What Finder calls it. */
-  readonly name: string;
-  readonly scheme: string;
-  readonly appId: string;
   readonly description: string;
   readonly category: { readonly mac: string; readonly linux: string };
   readonly version: string;
-  readonly servers: Readonly<Partial<Record<NamedServer, string>>>;
+  /** The production app and the Dev app, which can be on one computer at the same time. */
+  readonly apps: Readonly<Record<NamedServer, DesktopApp>>;
   /** Programs in src/ that the app starts beside its main process. */
   readonly programs?: readonly string[];
 }
 
+const environmentOf = (server: DesktopServer): NamedServer =>
+  server === "development" ? "development" : "production";
+
+/** A build for a server on this machine is the production app, which that server expects. */
+export const appFor = ({ apps }: DesktopProject, server: DesktopServer) =>
+  apps[environmentOf(server)];
+
 /** What the downloads' file names start with: names on GitHub can't have a space. */
-export const imageOf = ({ name }: DesktopProject) => name.replaceAll(" ", "-");
+export const imageOf = ({ name }: DesktopApp) => name.replaceAll(" ", "-");
 
 export const packagedAppImage = (project: DesktopProject) =>
-  join(project.directory, `dist/packages/${imageOf(project)}-${project.version}.AppImage`);
+  join(
+    project.directory,
+    `dist/packages/${imageOf(project.apps.development)}-${project.version}.AppImage`,
+  );
 
-function serverOrigin({ servers, name }: DesktopProject, server: DesktopServer) {
-  if (server === "development" || server === "production") {
-    const origin = servers[server];
-    if (!origin) throw new Error(`${name} has no ${server} server yet.`);
-    return origin;
-  }
+function serverOrigin({ apps }: DesktopProject, server: DesktopServer) {
+  if (server === "development" || server === "production") return apps[server].server;
   if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(server)) {
     throw new Error(
       `A desktop build talks to a named server or one on this machine, not ${server}.`,
@@ -53,13 +64,18 @@ function serverOrigin({ servers, name }: DesktopProject, server: DesktopServer) 
 export function bundle(
   project: Pick<DesktopProject, "directory">,
   directory: string,
-  { files, format }: { files: readonly string[]; format: "es" | "cjs" },
+  {
+    files,
+    format,
+    environment,
+  }: { files: readonly string[]; format: "es" | "cjs"; environment: NamedServer },
 ) {
   const extension = format === "es" ? "mjs" : "cjs";
   return build({
     configFile: false,
     root: project.directory,
     logLevel: "warn",
+    define: { "process.env.APP_ENVIRONMENT": JSON.stringify(environment) },
     build: {
       ssr: true,
       outDir: directory,
@@ -111,18 +127,20 @@ export async function buildDesktop(
   directory: string,
   server: DesktopServer,
   {
-    releases = null,
+    updates = null,
     version = project.version,
-  }: { releases?: DesktopSettings["releases"]; version?: string } = {},
+  }: { updates?: DesktopSettings["updates"]; version?: string } = {},
 ) {
-  const { name, scheme, description, programs = [] } = project;
-  const settings = { server: serverOrigin(project, server), releases };
+  const { description, programs = [] } = project;
+  const { name, scheme } = appFor(project, server);
+  const environment = environmentOf(server);
+  const settings = { name, scheme, server: serverOrigin(project, server), updates };
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
   await Promise.all([
     buildPages(project, join(directory, "renderer"), server),
-    bundle(project, directory, { files: ["main", ...programs], format: "es" }),
-    bundle(project, directory, { files: ["preload"], format: "cjs" }),
+    bundle(project, directory, { files: ["main", ...programs], format: "es", environment }),
+    bundle(project, directory, { files: ["preload"], format: "cjs", environment }),
     writeSettings(directory, settings),
     writeFile(
       join(directory, "package.json"),

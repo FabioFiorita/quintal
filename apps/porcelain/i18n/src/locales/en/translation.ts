@@ -415,7 +415,7 @@ export default {
   "local.problem.already_running":
     "Another Porcelain already runs here from the same folder. Stop it, then try again.",
   "local.problem.not_installed":
-    "Move Porcelain 2 to the Applications folder, open it from there and try again.",
+    "Move Porcelain to the Applications folder, open it from there and try again.",
   "local.problem.not_started": "Porcelain isn't running on this computer, and it should be.",
   "local.problem.not_stopped": "Porcelain didn't stop on this computer.",
   "local.running": "Running",

@@ -1,0 +1,122 @@
+# Update one product's Dev: its server first, then the phone app over the air and the Mac app, which
+# downloads the new version by itself. dev.yml says when.
+name: Dev of one product
+
+on:
+  workflow_call:
+    inputs:
+      product:
+        type: string
+        required: true
+      version:
+        description: The Mac app's version, which says when it was made
+        type: string
+        required: true
+
+permissions: {}
+
+env:
+  PRODUCT: ${{ inputs.product }}
+  TAG: ${{ inputs.product }}-dev
+
+jobs:
+  # Before the apps, so none of them asks the server for something it doesn't have yet.
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    environment: development
+    concurrency:
+      group: release-${{ inputs.product }}-development
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter "@$PRODUCT/server" run deploy:development
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # An update can't reach a phone app whose native code is older. The rest goes on, and the phone
+  # waits for a new build from dev-phone.yml.
+  phone:
+    needs: server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    permissions:
+      contents: read
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - run: node tooling/release/ota.ts --app "$PRODUCT" --channel development --message "Dev $VERSION"
+        env:
+          VERSION: ${{ inputs.version }}
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  mac:
+    needs: server
+    if: contains(fromJSON('["tastik", "porcelain"]'), inputs.product)
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mac-build.yml
+    with:
+      product: ${{ inputs.product }}
+      environment: development
+      version: ${{ inputs.version }}
+    secrets: inherit
+
+  # The Dev Mac app has one release, which every build replaces. The update file goes after the app
+  # it names, and the old app goes last, so an installed copy always finds a whole one.
+  mac-release:
+    needs: mac
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: mac-app
+          path: mac-app
+      - working-directory: mac-app
+        run: |
+          set -euo pipefail
+          title="${PRODUCT^} Dev $VERSION (macOS)"
+          notes="The newest ${PRODUCT^} Dev for Macs with Apple silicon, which tries changes before ${PRODUCT^} gets them and has its own server and data. Signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          gh release view "$TAG" --json id > /dev/null 2>&1 ||
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+          gh release upload "$TAG" *.dmg *.zip *.blockmap --clobber
+          gh release upload "$TAG" latest-mac.yml --clobber
+          for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+            [ -e "$asset" ] || gh release delete-asset "$TAG" "$asset" --yes
+          done
+          gh release edit "$TAG" --title "$title" --notes "$notes"
+
+  # The tag says what Dev is made from, for the next run's plan.
+  tag:
+    needs: [server, mac-release]
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          refs="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api "$refs/tags/$TAG" -X PATCH -f sha="$GITHUB_SHA" -F force=true ||
+            gh api "$refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA"

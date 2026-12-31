@@ -423,7 +423,7 @@ export default {
   "local.problem.already_running":
     "Outro Porcelain já está rodando aqui com a mesma pasta. Pare esse outro e tente de novo.",
   "local.problem.not_installed":
-    "Mova o Porcelain 2 para a pasta Aplicativos, abra por lá e tente de novo.",
+    "Mova o Porcelain para a pasta Aplicativos, abra por lá e tente de novo.",
   "local.problem.not_started": "O Porcelain deveria estar rodando neste computador, mas não está.",
   "local.problem.not_stopped": "O Porcelain não parou neste computador.",
   "local.running": "Rodando",

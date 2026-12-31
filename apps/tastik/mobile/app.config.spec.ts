@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { shortcutPhrases, widgetStrings } from "@quintal/apple";
-import { appleAppIds, appLink, phoneSchemes, webCredentialHosts } from "@tastik/contracts";
+import { appleAppIds, appSchemes, webCredentialHosts } from "@tastik/contracts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { expect, test } from "vitest";
 import {
@@ -31,9 +31,9 @@ phoneWidgetTests({
 test("every phone build is the one store app, so sign-in, purchases and pushes need one setup", () => {
   expect(config.ios?.bundleIdentifier).toBe("com.fabiofiorita.Tastik");
   expect(config.android?.package).toBe("com.fabiofiorita.Tastik");
-  expect(phoneSchemes, "The server trusts the phone's scheme, so sign-in works from it").toEqual([
-    config.scheme,
-  ]);
+  expect(config.scheme, "The server trusts the phone's scheme, so sign-in works from it").toBe(
+    appSchemes.production,
+  );
   expect(config.version).toBe(appVersion.version);
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
@@ -62,7 +62,7 @@ test("WGT-1: the list widget replaces the old app's widget and reads the app's A
 
 test("WGT-1: the widget opens a list, and quick add, through the app's own routes", () => {
   expect(read("./targets/widget/ListWidgetViews.swift")).toContain(
-    `widgetURL(URL(string: "${appLink}lists/\\(list.id)"))`,
+    `widgetURL(URL(string: "${identity.scheme}://lists/\\(list.id)"))`,
   );
   expect(read("./targets/widget/_shared/ListEntity.swift")).toContain(
     'RequestedPages.open("/lists/\\(listId)?add=1")',

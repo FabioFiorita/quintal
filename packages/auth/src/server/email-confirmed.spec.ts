@@ -12,7 +12,7 @@ describe("the email confirmed page", () => {
   const page = emailConfirmedPage({
     wording: exampleWording,
     brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
-    appLink: "example://",
+    schemes: { production: "example", development: "example-dev" },
   });
 
   async function open(query: string, headers: Record<string, string> = {}) {

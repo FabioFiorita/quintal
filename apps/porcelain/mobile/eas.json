@@ -4,23 +4,23 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
+    "local": {
       "node": "24.22.3",
       "pnpm": "12.24.0",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "channel": "development"
+      "channel": "local"
     },
-    "preview": {
+    "development": {
       "node": "24.22.3",
       "pnpm": "12.24.0",
       "distribution": "internal",
-      "environment": "preview",
-      "channel": "preview",
+      "environment": "development",
+      "channel": "development",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_PORCELAIN_VARIANT": "preview",
+        "EXPO_PUBLIC_PORCELAIN_VARIANT": "development",
         "EXPO_PUBLIC_PORCELAIN_INTEGRATIONS": "development",
         "EXPO_PUBLIC_PORCELAIN_SERVER": "https://dev.porcelain.fabiofiorita.com",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",

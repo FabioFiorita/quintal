@@ -1,11 +1,8 @@
 export {
-  appLink,
   appleAppIds,
-  desktopSignInReturn,
+  appSchemes,
   invitedQuery,
   phoneAppWebPaths,
-  phoneOrigins,
-  phoneSchemes,
   webCredentialHosts,
 } from "./apps.ts";
 export {

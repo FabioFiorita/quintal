@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { releaseTarget, type Trigger } from "./plan.ts";
 
-const versions = { tastik: "5.0.1", capshug: "6.0.0", porcelain: "0.1.0" };
+const versions = { tastik: "5.0.1", capshug: "6.0.0", porcelain: "2.0.0" };
 const target = (trigger: Partial<Trigger>) =>
   releaseTarget(
     {
@@ -48,26 +48,20 @@ test("builds Tastik on demand from main or on its exact Mac release tag", () => 
   expect(target({ ...mac, event: "push", refType: "tag", refName: "tastik-v5.0.1" }).version).toBe(
     "5.0.1",
   );
-  expect(
-    target({ ...mac, event: "push", refType: "tag", refName: "tastik-v5.0.1-beta.2" }).version,
-  ).toBe("5.0.1-beta.2");
   expect(() => target({ ...mac, refType: "tag", refName: "tastik-v5.0.2" })).toThrow("must match");
-  const tag = (version: string) =>
-    target({ ...mac, refType: "tag", refName: `tastik-v${version}` });
-  expect(tag("5.0.1-beta.12").version).toBe("5.0.1-beta.12");
-  for (const name of ["5.0.2-beta.1", "5.0.1-beta.0", "5.0.1-beta.01", "5.0.1-rc.1"]) {
-    expect(() => tag(name)).toThrow("must match");
-  }
+  expect(() => target({ ...mac, refType: "tag", refName: "tastik-v5.0.1-beta.1" })).toThrow(
+    "must match",
+  );
   expect(() => target({ ...mac, product: "capshug" })).toThrow("Choose tastik or porcelain");
 });
 
 test("a pushed tag names its product, and a Mac app isn't a server to deploy", () => {
   const mac = { macBuild: true, environment: "production", product: "porcelain" };
-  expect(target(mac)).toMatchObject({ product: "porcelain", version: "0.1.0" });
+  expect(target(mac)).toMatchObject({ product: "porcelain", version: "2.0.0" });
   const pushed = { ...mac, product: "", event: "push", refType: "tag" };
-  expect(target({ ...pushed, refName: "porcelain-v0.1.0-beta.1" })).toMatchObject({
+  expect(target({ ...pushed, refName: "porcelain-v2.0.0" })).toMatchObject({
     product: "porcelain",
-    version: "0.1.0-beta.1",
+    version: "2.0.0",
   });
   expect(() => target({ ...pushed, refName: "porcelain-v5.0.1" })).toThrow("must match");
   expect(() => target({ ...mac, macBuild: false })).toThrow("Choose tastik or capshug");

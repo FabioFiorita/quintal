@@ -60,7 +60,7 @@ well on a Mac. Signing, notarization and Gatekeeper need a Mac.
 
 ## Updates
 
-Only production Mac packages check GitHub; every other build says updates aren't available. `--releases`
+Only a production or notarized Mac package updates itself; every other build says updates aren't available. `--releases`
 turns updates on for Linux, and production and notarized packages refuse it. Serve a stand-in for the GitHub
 release list (`tag_name`, `draft`, `prerelease`, and `assets` with `name` and `browser_download_url`) and each
 release's files, then package against it:
@@ -75,8 +75,6 @@ pnpm --filter @tastik/desktop package --releases http://127.0.0.1:<port>/release
    product, such as `capshug-v9.9.9`, first in the list; the app must ignore it.
 2. `start --packaged` the older AppImage and let the download finish before opening `/account`. Quit, reopen
    and check the installed version. Repeat with **Restart now**.
-3. For betas, package with `--version <version>-beta.1`, serve the next beta as a prerelease with
-   `beta-linux.yml`, then offer the stable version with `latest-linux.yml`. Stable builds must ignore betas.
 
 The updater starts the new AppImage without the run's arguments, so without the debugging port, the headless
 switch or the run's profile. To see it, set `DISPLAY` to an Xvfb display, and set `XDG_CONFIG_HOME` to

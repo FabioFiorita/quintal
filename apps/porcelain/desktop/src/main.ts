@@ -1,11 +1,10 @@
 import { translator } from "@porcelain/i18n";
 import { startDesktop } from "@quintal/desktop/main";
-import { identity } from "./identity.ts";
 import { linkedPath } from "./links.ts";
 import { startThisComputer } from "./this-computer.ts";
 
 startDesktop({
-  ...identity,
+  product: "porcelain",
   size: { width: 1360, height: 860 },
   settingsPath: "/account?section=preferences",
   translator,

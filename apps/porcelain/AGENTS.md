@@ -12,7 +12,7 @@ the person's own agent.
 - **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
   project, so it never goes in a query string, a log or what `daemon start` prints.
 - **The first Porcelain runs beside this one.** Never touch `~/.porcelain` or `refs/porcelain/`. This one is in use too,
-  in `~/.porcelain-v2` on port 4920: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
+  in `~/.porcelain-v2-dev` on port 4921: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
 - **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
   until somebody reloads.

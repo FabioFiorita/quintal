@@ -1,15 +1,26 @@
-import { accountServer } from "@porcelain/contracts";
+import { accountServers, appIds, appSchemes } from "@porcelain/contracts";
 import appVersion from "@porcelain/contracts/app-version.json" with { type: "json" };
 import type { DesktopProject } from "../../../tooling/release/desktop-build.ts";
-import { identity } from "./src/identity.ts";
 
 export const porcelainDesktop: DesktopProject = {
-  ...identity,
   directory: import.meta.dirname,
-  appId: "com.fabiofiorita.porcelain.v2",
+  product: "porcelain",
   description: "Review what your agents changed, claim by claim.",
   category: { mac: "public.app-category.developer-tools", linux: "Development" },
   version: appVersion.version,
-  servers: { development: accountServer },
+  apps: {
+    production: {
+      name: "Porcelain",
+      scheme: appSchemes.production,
+      appId: appIds.production,
+      server: accountServers.production,
+    },
+    development: {
+      name: "Porcelain Dev",
+      scheme: appSchemes.development,
+      appId: appIds.development,
+      server: accountServers.development,
+    },
+  },
   programs: ["cli", "daemon"],
 };

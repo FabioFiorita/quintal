@@ -11,7 +11,12 @@ import { authenticatorCode } from "@quintal/auth/testing";
 import { testSubscriptionRoutes, testTrialReminders } from "@quintal/subscriptions/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { JobServices } from "../jobs.ts";
-import { productTrialEmail, type AccountProduct, type ServerProduct } from "../product.ts";
+import {
+  productOrigins,
+  productTrialEmail,
+  type AccountProduct,
+  type ServerProduct,
+} from "../product.ts";
 import type { testServer, TestServerOverrides } from "../testing.ts";
 
 type Server = Omit<ReturnType<typeof testServer>, "services" | "fetchWith"> &
@@ -75,7 +80,7 @@ export function testAccountServerRules(
       };
     }
 
-    test.each(product.trustedOrigins)(
+    test.each(productOrigins(product.schemes))(
       "%s confirms an email address on the product's page and finishes two-step sign-in",
       async (origin) => {
         const enter = await pendingTwoStep({ [appOriginHeader]: origin });
@@ -98,7 +103,7 @@ export function testAccountServerRules(
     );
 
     test("no other site finishes it, even when it says it is the app", async () => {
-      const [origin = ""] = product.trustedOrigins;
+      const [origin = ""] = productOrigins(product.schemes);
       const enter = await pendingTwoStep({ [appOriginHeader]: origin });
       for (const [headers, code] of [
         [{}, "MISSING_OR_NULL_ORIGIN"],

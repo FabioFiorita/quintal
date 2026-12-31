@@ -442,7 +442,7 @@ interface Command {
 }
 
 export const commands: Readonly<Record<string, Command>> = {
-  "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
+  "daemon start": { usage: "[--host <host>] [--port <port>] [--data-dir <dir>]", run: start },
   "daemon install": { usage: "", run: install },
   "daemon uninstall": { usage: "", run: uninstall },
   guide: { usage: "[--topic <id|slug>]", run: printGuide },

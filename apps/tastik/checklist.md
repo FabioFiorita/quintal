@@ -29,7 +29,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
   - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
-  - Integration: a real Apple ID on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
+  - Integration: a real Apple ID on the web, on an iPhone with the Dev build and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-2 Sign in with Google
 
@@ -38,7 +38,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Check: server: a stubbed Google ID token creates a session, and a second sign-in returns the same account; the iPhone app's own Google client ID is accepted.
   - phone and web: the Google button signs in with the local adapter on the phone, and starts Google's page on the web.
   - desktop: as ACC-1, through the person's own browser.
-  - Integration: a real Google account on the web, on an iOS preview and in the signed Mac app → the paywall or the lists open.
+  - Integration: a real Google account on the web, on an iPhone with the Dev build and in the signed Mac app → the paywall or the lists open.
 
 ### ACC-3 Sign up and sign in with email and password
 
@@ -847,7 +847,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-16 The Mac app updates itself
 
-- Does: The packaged Mac app checks GitHub on launch, every six hours and when opening Account. It downloads newer Tastik releases in the background and installs on quit. Account shows the running version and offers "Restart now" when ready or "Try again" on failure. Only beta builds also follow numbered Tastik betas. A stable release replaces an older beta, including the final release of the same version.
+- Does: The packaged Mac app checks GitHub on launch, every six hours and when opening Account. It downloads newer Tastik releases in the background and installs on quit. Account shows the running version and offers "Restart now" when ready or "Try again" on failure. Tastik Dev, a second app with its own server and data, takes every new Dev build the same way.
 - Surfaces: desktop
 - Check: Exercise PLT-16 with the controlled release list in the desktop verification skill. Check another product, drafts, old versions, a failed download, retry, voluntary restart and normal quit. Reopen to verify the version and no repeat download. Check the signed Mac app separately for installation and session continuity.
   - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
@@ -881,7 +881,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com or dev.tastik.fabiofiorita.com opens the app (Universal Links). Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists.
 - Surfaces: ios, server
-- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths for Tastik's app ID, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone release or preview build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari.
+- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths for Tastik's app ID, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Dev build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari.
 
 ### PLT-11 Analytics and error reporting
 

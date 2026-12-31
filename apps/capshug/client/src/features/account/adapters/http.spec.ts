@@ -1,4 +1,4 @@
-import { apiErrorSchema, phoneOrigins, timeZoneHeader } from "@capshug/contracts";
+import { apiErrorSchema, timeZoneHeader } from "@capshug/contracts";
 import { accountFetch, memorySessionStore, type SessionStore } from "@quintal/auth/client";
 import { authenticatorCode, type AccountMailbox } from "@quintal/auth/testing";
 import { createTestApp } from "@capshug/server/testing";
@@ -10,7 +10,7 @@ import { testCapshugAccount } from "./testing.ts";
 
 const url = "http://capshug.test";
 const ana = { email: "ana@example.com", password: "correct horse battery" };
-const [phoneOrigin] = phoneOrigins;
+const phoneOrigin = "capshug://";
 let server: Awaited<ReturnType<typeof createTestApp>>;
 let mailbox: AccountMailbox | undefined;
 const sessions = new WeakMap<CapshugClient, SessionStore>();

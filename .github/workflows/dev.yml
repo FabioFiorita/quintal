@@ -1,0 +1,64 @@
+# Update Dev, the second copy of each product that its owner tries changes in: its own server and
+# data, its own apps, its own links. It runs at 05:00 in São Paulo for the products that changed
+# since the last time, when main passed Check, or by hand. See .agents/skills/release/SKILL.md.
+name: Dev
+run-name: Dev of ${{ inputs.product || 'what changed' }}
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Product to update. All takes the ones that changed
+        type: choice
+        options: [all, tastik, capshug, porcelain]
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: dev
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      products: ${{ steps.plan.outputs.products }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - id: plan
+        run: node tooling/release/dev.ts
+        env:
+          PRODUCT: ${{ inputs.product }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+
+  product:
+    needs: plan
+    if: needs.plan.outputs.products != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        product: ${{ fromJSON(needs.plan.outputs.products) }}
+    name: ${{ matrix.product }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/dev-app.yml
+    with:
+      product: ${{ matrix.product }}
+      version: ${{ needs.plan.outputs.version }}
+    secrets: inherit

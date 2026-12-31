@@ -1,6 +1,7 @@
+import { schemeOn } from "@quintal/auth/contracts";
 import { ResetPasswordScreen as SharedResetPasswordScreen } from "@quintal/auth/web";
 import { useResetPassword } from "@tastik/client";
-import { appLink } from "@tastik/contracts";
+import { appSchemes } from "@tastik/contracts";
 import { getRouteApi } from "@tanstack/react-router";
 import { accountPages } from "../sign-in/pages.tsx";
 
@@ -13,7 +14,7 @@ export function ResetPasswordScreen() {
       pages={accountPages}
       token={token}
       resetPassword={useResetPassword()}
-      appLink={appLink}
+      appLink={`${schemeOn(appSchemes, location.href)}://`}
       userAgent={navigator.userAgent}
     />
   );

@@ -4,7 +4,7 @@ import { entitlementProblems } from "./ios-entitlements.ts";
 
 const tastik = appleAppIds.tastik;
 const declared = declaredEntitlements(tastik);
-const where = "The preview iOS build of tastik";
+const where = "The development iOS build of tastik";
 
 test("names an App Group the build lost and a value that changed", () => {
   const {
@@ -48,19 +48,19 @@ test("REM-8: only the production build of Capshug declares critical alerts", () 
   const capshug = appleAppIds.capshug;
   const critical = "com.apple.developer.usernotifications.critical-alerts";
   const production = declaredEntitlements(capshug, "production");
-  const previewId = appleAppIdFor("capshug", "preview");
-  const preview = declaredEntitlements(previewId, "preview");
+  const developmentId = appleAppIdFor("capshug", "development");
+  const development = declaredEntitlements(developmentId, "development");
   const group = "com.apple.security.application-groups";
   expect(production[critical]).toBe(true);
-  expect(previewId.capabilities).not.toHaveProperty("CRITICAL_ALERTS");
-  expect(preview[group]).toEqual(["group.com.fabiofiorita.capshug.preview"]);
+  expect(developmentId.capabilities).not.toHaveProperty("CRITICAL_ALERTS");
+  expect(development[group]).toEqual(["group.com.fabiofiorita.capshug.preview"]);
   expect(entitlementProblems("production", production, capshug, "production")).toEqual([]);
-  expect(entitlementProblems("preview", preview, previewId, "preview")).toEqual([]);
-  expect(entitlementProblems("preview", production, previewId, "preview")).toEqual([
+  expect(entitlementProblems("development", development, developmentId, "development")).toEqual([]);
+  expect(entitlementProblems("development", production, developmentId, "development")).toEqual([
     expect.stringContaining(group),
     expect.stringContaining(critical),
   ]);
-  expect(entitlementProblems("production", preview, capshug, "production")).toEqual([
+  expect(entitlementProblems("production", development, capshug, "production")).toEqual([
     expect.stringContaining(group),
     expect.stringContaining(critical),
   ]);

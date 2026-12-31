@@ -1,7 +1,12 @@
 import { access, readFile, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDesktop, packagedAppImage, type DesktopProject } from "../release/desktop-build.ts";
+import {
+  appFor,
+  buildDesktop,
+  packagedAppImage,
+  type DesktopProject,
+} from "../release/desktop-build.ts";
 import { askCommand } from "./ask.ts";
 import { BrowserDriver, type ReadRun } from "./browser.ts";
 import {
@@ -73,6 +78,11 @@ export class VerifyDesktop extends VerifyCli {
     return new VerifyDesktop(name, app, isPackaged ? "packaged" : "development").run(
       args.filter((arg) => arg !== "--packaged"),
     );
+  }
+
+  get #scheme() {
+    const server = this.#build === "packaged" ? "development" : "http://127.0.0.1:1";
+    return appFor(this.#app.project, server).scheme;
   }
 
   protected override get startUsage() {
@@ -150,7 +160,7 @@ export class VerifyDesktop extends VerifyCli {
       const response = await fetch(`${run.url}/json/list`, { signal: AbortSignal.timeout(500) });
       if (!response.ok) return false;
       const targets = (await response.json()) as { type: string; url: string }[];
-      const pages = `${this.#app.project.scheme}://app/`;
+      const pages = `${this.#scheme}://app/`;
       return targets.some(({ type, url }) => type === "page" && url.startsWith(pages));
     } catch {
       return false;
@@ -162,7 +172,7 @@ export class VerifyDesktop extends VerifyCli {
   }
 
   protected override targetCommands() {
-    const { scheme } = this.#app.project;
+    const scheme = this.#scheme;
     const readRun = (id: string) => this.readRun(id);
     const command = browser.commandFor(readRun);
     return {

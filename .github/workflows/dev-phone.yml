@@ -1,8 +1,8 @@
-# Build an iPhone preview from main, which runs against the development server, and give its install
-# link in the run's summary. It always builds on GitHub's Mac, so Expo's free builds stay for
-# releases. See .agents/skills/release/SKILL.md.
-name: iPhone preview
-run-name: Preview of ${{ inputs.product }}
+# Build a product's Dev iPhone app from main, and give its install link in the run's summary. dev.yml
+# updates it over the air until its native code changes. It always builds on GitHub's Mac, so Expo's
+# free builds stay for releases. See .agents/skills/release/SKILL.md.
+name: Dev phone app
+run-name: Dev phone app of ${{ inputs.product }}
 
 on:
   workflow_dispatch:
@@ -32,7 +32,7 @@ jobs:
       # Expo only stores the app and gives its link, which uses none of the month's builds.
       - name: Build and get an install link
         run: |
-          node tooling/release/build.ts --app "$PRODUCT" --profile preview --local \
+          node tooling/release/build.ts --app "$PRODUCT" --profile development --local \
             --non-interactive --output "$RUNNER_TEMP/app.ipa"
           cd "apps/$PRODUCT/mobile"
           eas upload --platform ios --build-path "$RUNNER_TEMP/app.ipa" --json --non-interactive \
