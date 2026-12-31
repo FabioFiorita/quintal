@@ -1,6 +1,6 @@
 import { cloudErrorSchema, type CloudErrorCode } from "@porcelain/contracts";
 import { errorAnswers, guardedRoutes, validatedRoutes } from "@quintal/api/server";
-import type { PushSender } from "@quintal/integrations/push";
+import type { PushSender } from "@quintal/integrations/server/push";
 import type { ServerErrorReporting } from "@quintal/integrations/server";
 import type { AccountAppDependencies } from "@quintal/server";
 import { defineMiddleware } from "hono/handler";

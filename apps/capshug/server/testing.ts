@@ -6,7 +6,7 @@ import { deleteAccountData } from "./src/features/accounts/delete-account-data.t
 import { doseStore } from "./src/features/medicines/doses/store.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
-import { createLocalPush } from "@quintal/integrations/push/local";
+import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { capshugJobs } from "./src/jobs.ts";
 import { capshug } from "./src/product.ts";
 import { capshugStores } from "./src/stores.ts";

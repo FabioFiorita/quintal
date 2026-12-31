@@ -1,4 +1,4 @@
-import type { PushSender } from "@quintal/integrations/push";
+import type { PushSender } from "@quintal/integrations/server/push";
 import type { Bucket } from "./bucket.ts";
 import { computerService, type AccountDatabase, type Hosting } from "./features/computers/store.ts";
 import { linkService } from "./features/links/store.ts";

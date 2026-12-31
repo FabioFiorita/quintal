@@ -2,7 +2,7 @@ import { doseReminderAt, isRunningLow, type PushData } from "@capshug/contracts"
 import { localDateOf } from "@capshug/contracts/rules";
 import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
-import type { PushMessage } from "@quintal/integrations/push";
+import type { PushMessage } from "@quintal/integrations/server/push";
 import { followUpAt, type DoseStore } from "../medicines/doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";

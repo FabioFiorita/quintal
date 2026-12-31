@@ -14,7 +14,7 @@ import type { ReminderStore } from "../features/reminders/domain.ts";
 import type { ReminderDevice } from "../features/reminders/notices.pure.ts";
 import { sendPushes, type PushContext } from "../features/reminders/push.ts";
 import { unlockChapters, type RhythmContext } from "../features/rhythm/domain.ts";
-import type { PushMessage } from "@quintal/integrations/push";
+import type { PushMessage } from "@quintal/integrations/server/push";
 
 export interface RecordDosesContext extends AchievementsContext, RhythmContext {
   announce: PushContext & {

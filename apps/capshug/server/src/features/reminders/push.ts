@@ -5,7 +5,7 @@ import {
   type PushMessage,
   type PushOutcome,
   type PushSender,
-} from "@quintal/integrations/push";
+} from "@quintal/integrations/server/push";
 import type { ReminderStore } from "./domain.ts";
 
 export interface PushContext {

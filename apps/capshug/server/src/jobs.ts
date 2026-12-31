@@ -6,7 +6,7 @@ import { monthJobName, sendMonthSummaries } from "./actions/month-summaries.ts";
 import { syncAnvisaCatalog } from "./integrations/catalog/anvisa-sync.ts";
 import { syncRxTermsCatalog } from "./integrations/catalog/rxterms-sync.ts";
 import { anvisaCatalogStore, rxTermsStore } from "./integrations/catalog/store.ts";
-import type { PushSender } from "@quintal/integrations/push";
+import type { PushSender } from "@quintal/integrations/server/push";
 import { capshugStores } from "./stores.ts";
 
 export const catalogSyncCron = "0 6 * * *";

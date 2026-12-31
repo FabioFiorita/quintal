@@ -11,7 +11,7 @@ import {
 import type { Translate } from "@capshug/i18n";
 import { writeTime } from "@capshug/i18n/dates";
 import { amountWords, listText } from "@capshug/i18n/medicine-words";
-import type { PushMessage } from "@quintal/integrations/push";
+import type { PushMessage } from "@quintal/integrations/server/push";
 import {
   interruptionLevel,
   type DueNotice,

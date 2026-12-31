@@ -1,7 +1,7 @@
 import { pushKinds, waitsForReview } from "@porcelain/contracts/rules";
 import type { ListedTopic, PushData } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
-import { reportPushProblems, type PushSender } from "@quintal/integrations/push";
+import { reportPushProblems, type PushSender } from "@quintal/integrations/server/push";
 import type { ServerErrorContext, ServerErrorReporting } from "@quintal/integrations/server";
 import type { PhoneService } from "../features/notifications/store.ts";
 

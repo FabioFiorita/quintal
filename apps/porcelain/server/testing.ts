@@ -1,6 +1,6 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
 import type { PushData } from "@porcelain/contracts";
-import { createLocalPush } from "@quintal/integrations/push/local";
+import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";

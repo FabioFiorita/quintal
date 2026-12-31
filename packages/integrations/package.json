@@ -19,10 +19,6 @@
     "./notifications/local": "./src/notifications/local.ts",
     "./notifications/mobile": "./src/notifications/mobile.ts",
     "./provider": "./src/ui/provider.tsx",
-    "./push": "./src/push/messages.ts",
-    "./push/expo": "./src/push/expo.ts",
-    "./push/local": "./src/push/local.ts",
-    "./push/testing": "./src/push/testing.ts",
     "./review": "./src/review/review.ts",
     "./review/local": "./src/review/local.ts",
     "./review/mobile": "./src/review/mobile.ts",
@@ -44,6 +40,10 @@
     "./server": "./src/server/error-reporting.ts",
     "./server/local": "./src/server/local.ts",
     "./server/posthog": "./src/server/posthog.ts",
+    "./server/push": "./src/server/push/messages.ts",
+    "./server/push/expo": "./src/server/push/expo.ts",
+    "./server/push/local": "./src/server/push/local.ts",
+    "./server/push/testing": "./src/server/push/testing.ts",
     "./wording": "./src/locales/index.ts"
   },
   "scripts": {

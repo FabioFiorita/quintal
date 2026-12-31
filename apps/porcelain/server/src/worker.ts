@@ -1,4 +1,4 @@
-import { expoPush } from "@quintal/integrations/push/expo";
+import { expoPush } from "@quintal/integrations/server/push/expo";
 import { accountWorker } from "@quintal/server/worker";
 import { createApp } from "./app.ts";
 import { hostingFrom } from "./hosting.ts";

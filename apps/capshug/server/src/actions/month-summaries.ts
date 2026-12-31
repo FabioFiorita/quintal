@@ -3,7 +3,7 @@ import { translator } from "@capshug/i18n";
 import { monthName } from "@capshug/i18n/dates";
 import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
-import type { PushMessage } from "@quintal/integrations/push";
+import type { PushMessage } from "@quintal/integrations/server/push";
 import type { AchievementStore } from "../features/achievements/domain.ts";
 import { createDosesContext, type DoseStore } from "../features/medicines/doses/domain.ts";
 import type { MedicineStore } from "../features/medicines/domain.ts";

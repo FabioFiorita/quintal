@@ -1,4 +1,4 @@
-import type { ServerErrorContext, ServerErrorReporting } from "../server/error-reporting.ts";
+import type { ServerErrorContext, ServerErrorReporting } from "../error-reporting.ts";
 
 export type InterruptionLevel = "active" | "time-sensitive" | "critical";
 

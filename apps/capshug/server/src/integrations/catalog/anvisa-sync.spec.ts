@@ -6,7 +6,7 @@ import { afterAll, beforeEach, describe, expect, test } from "vitest";
 import { recordStatements, testOrigin } from "../../../testing.ts";
 import { capshugJobs, catalogSyncCron } from "../../jobs.ts";
 import { capshug } from "../../product.ts";
-import { createLocalPush } from "@quintal/integrations/push/local";
+import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { AnvisaFileError } from "./anvisa-file.pure.ts";
 import { anvisaFileUrl, syncAnvisaCatalog } from "./anvisa-sync.ts";
 import { anvisaCatalogStore } from "./store.ts";
