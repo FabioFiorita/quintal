@@ -41,7 +41,7 @@ export function startIntegrations(locale: Locale): Integrations {
       },
       develop: develop(locale),
       keptOnDevice:
-        process.env.EXPO_PUBLIC_PORCELAIN_INTEGRATIONS === "development"
+        process.env.EXPO_PUBLIC_PORCELAIN_INTEGRATIONS === "preview"
           ? (require("@quintal/integrations/mobile/kept-on-device") as typeof import("@quintal/integrations/mobile/kept-on-device"))
           : undefined,
     }),

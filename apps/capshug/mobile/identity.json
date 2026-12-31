@@ -7,11 +7,11 @@
     "name": "Capshug",
     "alternativeAppNames": ["Caps Hug", "Cap Hug"]
   },
-  "development": {
+  "preview": {
     "bundleId": "com.fabiofiorita.capshug.preview",
     "appGroup": "group.com.fabiofiorita.capshug.preview",
-    "scheme": "capshug-dev",
-    "name": "Capshug Dev",
-    "alternativeAppNames": ["Caps Hug Dev", "Cap Hug Dev"]
+    "scheme": "capshug-preview",
+    "name": "Capshug Preview",
+    "alternativeAppNames": ["Caps Hug Preview", "Cap Hug Preview"]
   }
 }

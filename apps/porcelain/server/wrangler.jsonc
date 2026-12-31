@@ -54,7 +54,7 @@
     },
   ],
   "env": {
-    "development": {
+    "preview": {
       "routes": [{ "pattern": "dev.porcelain.fabiofiorita.com", "custom_domain": true }],
       "vars": {
         "KEEP_EMAILS": "true",

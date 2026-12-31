@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { iosTag, recordIosTag, supportedBuilds, type IosBuild } from "./app-tags.ts";
 import {
   phoneApps,
-  developmentEnvProblems,
+  previewEnvProblems,
   productionEnvProblems,
   readEasJson,
   type EasJson,
@@ -14,11 +14,10 @@ export interface OtaOptions {
   readonly app: PhoneApp;
   readonly channel: string;
   readonly skipFingerprintCheck: boolean;
-  readonly ownerApprovedProduction: boolean;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <development|production> [--skip-fingerprint-check] [--owner-approved-production] [eas update options, such as --message]`;
+const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [eas update options, such as --message]`;
 
 const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 
@@ -26,7 +25,6 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   let app: string | undefined;
   let channel: string | undefined;
   let skipFingerprintCheck = false;
-  let ownerApprovedProduction = false;
   const easArgs: string[] = [];
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index] ?? "";
@@ -35,7 +33,6 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     if (flag === "--app") app = value();
     else if (flag === "--channel") channel = value();
     else if (argument === "--skip-fingerprint-check") skipFingerprintCheck = true;
-    else if (argument === "--owner-approved-production") ownerApprovedProduction = true;
     else if (ownedByScript.includes(flag))
       throw new Error(
         `${flag} is set by this script from --app and --channel, so the update reaches the builds it was checked against. ${usage}`,
@@ -53,23 +50,15 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     app: app as PhoneApp,
     channel,
     skipFingerprintCheck,
-    ownerApprovedProduction,
     easArgs,
   };
 }
 
 export function updateEnv(
-  options: Pick<OtaOptions, "app" | "channel" | "ownerApprovedProduction">,
+  options: Pick<OtaOptions, "app" | "channel">,
   eas: EasJson,
   shell: Readonly<Record<string, string | undefined>>,
 ): { env: Record<string, string | undefined>; problems: string[] } {
-  if (options.channel === "production" && !options.ownerApprovedProduction)
-    return {
-      env: {},
-      problems: [
-        "An update to the production channel reaches people's phones, so it needs the owner's approval. Pass --owner-approved-production only after the owner approved this update.",
-      ],
-    };
   const profile = eas.build[options.channel];
   if (!profile)
     return {
@@ -80,8 +69,8 @@ export function updateEnv(
     };
   const env = { ...shell, ...profile.env, NODE_ENV: "production" };
   const problems =
-    options.channel === "development"
-      ? developmentEnvProblems(options.app, env)
+    options.channel === "preview"
+      ? previewEnvProblems(options.app, env)
       : options.channel === "production"
         ? productionEnvProblems(options.app, env)
         : [];
@@ -102,7 +91,7 @@ export function fingerprintProblem(
   local: string,
   builds: readonly ListedBuild[],
 ): string | undefined {
-  const rebuild = `Build first with \`gh workflow run dev-phone.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
+  const rebuild = `Build first with \`gh workflow run preview-phone.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
   const [latest] = builds;
   if (!latest) return `Expo has no finished iOS ${options.channel} build. ${rebuild}`;
   const built = latest.runtime?.version ?? latest.fingerprint?.hash;

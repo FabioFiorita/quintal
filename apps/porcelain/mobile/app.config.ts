@@ -4,11 +4,11 @@ import { withPodfile } from "expo/config-plugins";
 import { phoneAppConfig } from "../../../tooling/release/phone-app-config.ts";
 import identity from "./identity.json" with { type: "json" };
 
-const isDev = process.env.EXPO_PUBLIC_PORCELAIN_VARIANT === "development";
+const isPreview = process.env.EXPO_PUBLIC_PORCELAIN_VARIANT === "preview";
 
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
-  ...(isDev ? identity.development : identity.production),
+  ...(isPreview ? identity.preview : identity.production),
   slug: "porcelain",
   version: appVersion.version,
   projectId: "e14cdaa2-be46-4c7e-8554-432e5f386871",

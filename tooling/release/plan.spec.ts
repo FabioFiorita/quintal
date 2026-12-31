@@ -9,7 +9,7 @@ const target = (trigger: Partial<Trigger>) =>
       refType: "branch",
       refName: "main",
       product: "tastik",
-      environment: "development",
+      environment: "preview",
       macBuild: false,
       rehearseRollback: false,
       ...trigger,
@@ -18,7 +18,7 @@ const target = (trigger: Partial<Trigger>) =>
   );
 
 test("deploys tastik from main without a version bump", () => {
-  for (const environment of ["development", "production"])
+  for (const environment of ["preview", "production"])
     expect(target({ product: "tastik", environment })).toEqual({
       product: "tastik",
       environment,
@@ -35,9 +35,9 @@ test("refuses automatic runs, other refs, invalid targets and production rollbac
   expect(() => target({ product: "other" })).toThrow("Choose");
   expect(() => target({ environment: "" })).toThrow("Choose");
   expect(() => target({ environment: "production", rehearseRollback: true })).toThrow(
-    "only in development",
+    "only in Preview",
   );
-  expect(target({ rehearseRollback: true }).environment).toBe("development");
+  expect(target({ rehearseRollback: true }).environment).toBe("preview");
 });
 
 test("builds Tastik on demand from main or on its exact Mac release tag", () => {

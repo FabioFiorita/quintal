@@ -30,10 +30,10 @@ const project: DesktopProject = {
       appId: "com.example.app",
       server: "https://example.com",
     },
-    development: {
-      name: "Example App Dev",
-      scheme: "example-dev",
-      appId: "com.example.app.dev",
+    preview: {
+      name: "Example App Preview",
+      scheme: "example-preview",
+      appId: "com.example.app.preview",
       server: "https://dev.example.com",
     },
   },
@@ -57,21 +57,21 @@ test("packages two apps that can be on one Mac, each updating from its own place
     protocols: [{ schemes: ["example"] }],
     publish: { url: `${download}/example-v\${version}` },
   });
-  expect(builderConfig(project, "development")).toMatchObject({
-    appId: "com.example.app.dev",
-    productName: "Example App Dev",
-    protocols: [{ schemes: ["example-dev"] }],
-    publish: { url: `${download}/example-dev/` },
+  expect(builderConfig(project, "preview")).toMatchObject({
+    appId: "com.example.app.preview",
+    productName: "Example App Preview",
+    protocols: [{ schemes: ["example-preview"] }],
+    publish: { url: `${download}/example-preview/` },
   });
   expect(updatesFor("example", { server: "production" })).toEqual({
     from: { releases: githubReleases },
     platforms: ["darwin"],
   });
-  expect(updatesFor("example", { server: "development", notarize: true })).toEqual({
-    from: { newest: `${download}/example-dev/` },
+  expect(updatesFor("example", { server: "preview", notarize: true })).toEqual({
+    from: { newest: `${download}/example-preview/` },
     platforms: ["darwin"],
   });
-  expect(updatesFor("example", { server: "development" })).toBeNull();
+  expect(updatesFor("example", { server: "preview" })).toBeNull();
 });
 
 const appIdIn = (plist: string) =>
@@ -86,10 +86,7 @@ test("a released Mac app opens its server's web links, with a profile that lets 
     },
   };
   const signed = { notarize: true };
-  for (const config of [
-    builderConfig(web, "production"),
-    builderConfig(web, "development", signed),
-  ]) {
+  for (const config of [builderConfig(web, "production"), builderConfig(web, "preview", signed)]) {
     expect(config.mac).toMatchObject({ entitlements: "build/entitlements.mac.plist" });
     expect(config.mac).not.toHaveProperty("provisioningProfile");
   }
@@ -99,7 +96,7 @@ test("a released Mac app opens its server's web links, with a profile that lets 
     provisioningProfile: "build/production.provisionprofile",
   });
   for (const { directory, apps } of [porcelainDesktop, tastikDesktop]) {
-    for (const server of ["production", "development"] as const) {
+    for (const server of ["production", "preview"] as const) {
       const app = apps[server];
       if (!app.webLinksAppId) continue;
       const file = join(directory, provisioningProfile(server));
@@ -112,21 +109,21 @@ test("a released Mac app opens its server's web links, with a profile that lets 
   }
 });
 
-test("only the Dev app has a version of its own", () => {
+test("only the Preview app has a version of its own", () => {
   expect(versionProblem(project, "production", "5.0.0")).toBeUndefined();
   expect(versionProblem(project, "production", "2026.1231.805")).toContain("own version, 5.0.0");
-  expect(versionProblem(project, "development", "2026.1231.805")).toBeUndefined();
-  expect(versionProblem(project, "development", "2027.0101.0805")).toContain("isn't a version");
+  expect(versionProblem(project, "preview", "2026.1231.805")).toBeUndefined();
+  expect(versionProblem(project, "preview", "2027.0101.0805")).toContain("isn't a version");
 });
 
 test("refuses a test release list in a production or notarized build", () => {
   const releases = "http://127.0.0.1:4000/releases";
-  expect(releasesProblem({ server: "development", releases })).toBeUndefined();
+  expect(releasesProblem({ server: "preview", releases })).toBeUndefined();
   expect(releasesProblem({ server: "production" })).toBeUndefined();
   expect(releasesProblem({ server: "production", releases })).toMatch(
     /would never update\. Package production and notarized builds without --releases\./,
   );
-  expect(releasesProblem({ server: "development", notarize: true, releases })).toBeDefined();
+  expect(releasesProblem({ server: "preview", notarize: true, releases })).toBeDefined();
 });
 
 async function macPackages(files: Record<string, string>) {

@@ -20,7 +20,7 @@ testServerRules(tastik, {
   createTestApp,
 });
 
-test.each(["tastik://app", "tastik-dev://app"])(
+test.each(["tastik://app", "tastik-preview://app"])(
   "%s may call the API and read whether an item was added",
   async (origin) => {
     const { headers } = await createApp().request("/api/health", { headers: { origin } });
@@ -36,11 +36,11 @@ async function tastikAssociation(server: string) {
 }
 
 test.each(["/app/", "/app/?invited=1", "/app/lists/0b6f3c2e-list"])(
-  "a tapped link to %s opens Tastik, or Tastik Dev for the development server, instead of the web",
+  "a tapped link to %s opens Tastik, or Tastik Preview for Preview's server, instead of the web",
   async (path) => {
     for (const [server, app] of [
       [host, appleAppIds.production],
-      [devHost, appleAppIds.development],
+      [devHost, appleAppIds.preview],
     ] as const) {
       const association = await tastikAssociation(server);
       expect(appsOpeningLink(association, `https://${server}${path}`)).toEqual([app]);

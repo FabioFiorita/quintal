@@ -48,7 +48,7 @@ function phrasesInSwift(swift: string) {
     .sort();
 }
 
-/** What Production and Dev each have of their own, so nothing in one reaches the other. */
+/** What Production and Preview each have of their own, so nothing in one reaches the other. */
 interface PhoneIdentity {
   readonly name: string;
   readonly appGroup: string;
@@ -58,10 +58,10 @@ interface TwoPhoneApps {
   readonly app: PhoneApp;
   readonly mobile: URL;
   readonly production: PhoneIdentity;
-  readonly development: PhoneIdentity;
+  readonly preview: PhoneIdentity;
   /** The links and the Apple names the product's servers know its two apps by. */
-  readonly schemes: Readonly<Record<"production" | "development", string>>;
-  readonly appleAppIds: Readonly<Record<"production" | "development", string>>;
+  readonly schemes: Readonly<Record<"production" | "preview", string>>;
+  readonly appleAppIds: Readonly<Record<"production" | "preview", string>>;
 }
 
 interface LoadedIdentity {
@@ -72,10 +72,10 @@ interface LoadedIdentity {
 }
 
 type SiriNames = Readonly<
-  Record<"production" | "development", { readonly alternativeAppNames: readonly string[] }>
+  Record<"production" | "preview", { readonly alternativeAppNames: readonly string[] }>
 >;
 
-/** The tests of a product whose Dev app installs beside the one people use. */
+/** The tests of a product whose Preview app installs beside the one people use. */
 export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
   const load = (file: string) => import(new URL(file, mobile).href) as Promise<unknown>;
   const { build } = readEasJson(mobile);
@@ -84,18 +84,18 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
     readFileSync(new URL("targets/widget/expo-target.config.json", mobile), "utf8"),
   ) as { bundleIdentifier: string };
 
-  describe("Production and Dev on one phone", () => {
+  describe("Production and Preview on one phone", () => {
     afterEach(() => {
       vi.unstubAllEnvs();
       vi.resetModules();
     });
 
-    test.each(["local", "production", "development"])(
+    test.each(["local", "production", "preview"])(
       "%s installs with its own app and widget identity",
       async (profile) => {
         for (const [name, value] of Object.entries(build[profile]?.env ?? {}))
           vi.stubEnv(name, value);
-        const environment = profile === "development" ? "development" : "production";
+        const environment = profile === "preview" ? "preview" : "production";
         const { default: config } = (await load("app.config.ts")) as { default: PhoneConfig };
         const { appleTeamId, bundleId, appGroup, appLink } = (await load(
           "identity.ts",
@@ -119,16 +119,16 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
       },
     );
 
-    test("Siri never takes to Dev what someone asks of the app people use, because each answers to its own names", async () => {
+    test("Siri never takes to Preview what someone asks of the app people use, because each answers to its own names", async () => {
       const { default: identity } = (await load("identity.json")) as { default: SiriNames };
-      expect(identity.development.alternativeAppNames).toEqual(
-        identity.production.alternativeAppNames.map((name) => `${name} Dev`),
+      expect(identity.preview.alternativeAppNames).toEqual(
+        identity.production.alternativeAppNames.map((name) => `${name} Preview`),
       );
     });
 
-    test("Dev uses the development server and RevenueCat's Test Store", () => {
-      expect(build.development?.env).toMatchObject({
-        [`${variables}_VARIANT`]: "development",
+    test("Preview uses its own server and RevenueCat's Test Store", () => {
+      expect(build.preview?.env).toMatchObject({
+        [`${variables}_VARIANT`]: "preview",
         [`${variables}_SERVER`]: `https://dev.${app}.fabiofiorita.com`,
         EXPO_PUBLIC_REVENUECAT_KEY: expect.stringMatching(/^test_/),
         EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE: "true",

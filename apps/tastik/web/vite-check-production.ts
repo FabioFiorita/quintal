@@ -12,10 +12,10 @@ function purchasesProblem(env: BuildEnv, buildFor: BuildFor) {
   }
   if (buildFor !== "production") return;
   if (valueIn(env, "VITE_REVENUECAT_PREVIEW_OFFERING")) {
-    return "Production builds show RevenueCat's current offering, so leave VITE_REVENUECAT_PREVIEW_OFFERING unset. Look at a new paywall in a development build, then make its offering current in RevenueCat.";
+    return "Production builds show RevenueCat's current offering, so leave VITE_REVENUECAT_PREVIEW_OFFERING unset. Look at a new paywall in Preview, then make its offering current in RevenueCat.";
   }
   if (key.startsWith("test_")) {
-    return "Production builds sell to real people, so VITE_REVENUECAT_KEY takes RevenueCat's Web Billing public key (rcb_), not a Test Store key (test_). Build with VITE_TASTIK_INTEGRATIONS=development to sell through the Test Store.";
+    return "Production builds sell to real people, so VITE_REVENUECAT_KEY takes RevenueCat's Web Billing public key (rcb_), not a Test Store key (test_). Build with VITE_TASTIK_INTEGRATIONS=preview to sell through the Test Store.";
   }
 }
 

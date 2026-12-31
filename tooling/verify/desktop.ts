@@ -81,7 +81,7 @@ export class VerifyDesktop extends VerifyCli {
   }
 
   get #scheme() {
-    const server = this.#build === "packaged" ? "development" : "http://127.0.0.1:1";
+    const server = this.#build === "packaged" ? "preview" : "http://127.0.0.1:1";
     return appFor(this.#app.project, server).scheme;
   }
 

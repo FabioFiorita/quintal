@@ -128,19 +128,19 @@ It switches state in place, for a change in the middle of a flow:
 A build without Apple's or Google's client IDs signs in a pretend person. A build pointed at a server
 needs the real IDs.
 
-## Email on the development servers
+## Email on Preview's servers
 
-The Dev phone apps and packaged desktop builds use the development servers. Those servers, and a local
+The Preview phone apps and packaged desktop builds use Preview's servers. Those servers, and a local
 `wrangler dev`, keep each email in their own database for a week and send nothing. Sign up with any
 `@example.com` address and read the newest email for it:
 
 ```sh
 app=capshug # or tastik
-pnpm --filter "@$app/server" exec wrangler d1 execute DB --env development --remote \
+pnpm --filter "@$app/server" exec wrangler d1 execute DB --env preview --remote \
   --command "SELECT subject, text FROM kept_emails WHERE recipient = 'ana@example.com' ORDER BY id DESC LIMIT 1"
 ```
 
-For a local server, use `--local` in place of `--env development --remote`. Without Wrangler's credentials, run
+For a local server, use `--local` in place of `--env preview --remote`. Without Wrangler's credentials, run
 the same query on the `<product>-development` database through the Cloudflare connector.
 
 ## Forms in both apps

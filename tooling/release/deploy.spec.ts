@@ -151,7 +151,7 @@ test("records the live version and a D1 restore point, migrates, then deploys wi
   expect(fake.outputs).toEqual({ url: "https://tastik.fabiofiorita.com" });
 });
 
-test("deploys Porcelain's server to development, and only rehearses its site", async () => {
+test("deploys Porcelain's server to preview, and only rehearses its site", async () => {
   const fake = fakeTools({ live: undefined });
   const porcelain: Release = {
     server: new URL("porcelain/server/", apps),
@@ -159,8 +159,8 @@ test("deploys Porcelain's server to development, and only rehearses its site", a
     version: "5.0.1",
     commit,
   };
-  const development = serverOptions(["--app", "porcelain", "--env", "development"]);
-  expect(await deployServer(development, porcelain, fake.tools)).toBe(0);
+  const preview = serverOptions(["--app", "porcelain", "--env", "preview"]);
+  expect(await deployServer(preview, porcelain, fake.tools)).toBe(0);
   expect(fake.outputs).toEqual({ url: "https://dev.porcelain.fabiofiorita.com" });
   const production = serverOptions(["--app", "porcelain", "--env", "production"]);
   expect(deployRefusal(production, {}, false)).toContain("after the owner approves it");
@@ -222,11 +222,11 @@ test("stops before changing D1 if the running commit cannot be verified", async 
   expect(fake.commands).toEqual(["deployments status --env production --json"]);
 });
 
-test("only development accepts the base commit of a local build", async () => {
+test("only Preview accepts the base commit of a local build", async () => {
   const fake = fakeTools({ commitBefore: `${previous}-dirty` });
   await expect(deployServer(production, tastik, fake.tools)).rejects.toThrow("Cannot verify");
-  const development = serverOptions(["--app", "tastik", "--env", "development"]);
-  expect(await deployServer(development, tastik, fake.tools)).toBe(0);
+  const preview = serverOptions(["--app", "tastik", "--env", "preview"]);
+  expect(await deployServer(preview, tastik, fake.tools)).toBe(0);
   expect(fake.commands).toContain(
     `tooling/migrations/additive.ts --app tastik --since ${previous}`,
   );
@@ -312,24 +312,20 @@ test("production deploys come from the release workflow, or by hand only with th
   expect(deployRefusal(production, { CI: "true" }, false)).toBeUndefined();
   expect(deployRefusal(byHand, {}, false)).toBeUndefined();
   expect(deployRefusal(production, { CI: "true" }, true)).toContain("uncommitted changes");
-  const development: DeployOptions = parseDeployArgs([
-    "server",
-    "--app=tastik",
-    "--env=development",
-  ]);
-  expect(deployRefusal(development, {}, true)).toBeUndefined();
-  expect(deployRefusal(development, { CI: "true" }, true)).toContain("uncommitted changes");
+  const preview: DeployOptions = parseDeployArgs(["server", "--app=tastik", "--env=preview"]);
+  expect(deployRefusal(preview, {}, true)).toBeUndefined();
+  expect(deployRefusal(preview, { CI: "true" }, true)).toContain("uncommitted changes");
 });
 
 test("refuses a rehearsed failure against production and arguments it doesn't know", () => {
   expect(() =>
     parseDeployArgs(["server", "--app", "tastik", "--env", "production", "--rehearse-rollback"]),
-  ).toThrow("only against development");
-  expect(() => parseDeployArgs(["site", "--app", "tastik", "--env", "development"])).toThrow(
+  ).toThrow("only against Preview");
+  expect(() => parseDeployArgs(["site", "--app", "tastik", "--env", "preview"])).toThrow(
     "A site has one environment",
   );
   expect(() => parseDeployArgs(["server", "--app", "tastik", "--env", "staging"])).toThrow(
-    "--env development or production",
+    "--env preview or production",
   );
   expect(() => parseDeployArgs(["web", "--app", "tastik"])).toThrow("server or site");
   expect(() => parseDeployArgs(["site", "--app", "tastik", "--force"])).toThrow(

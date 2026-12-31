@@ -5,7 +5,7 @@ import { afterEach, expect, test } from "vitest";
 import { bareEasSyncCommands, easSyncCommandProblems } from "./eas-sync-commands.ts";
 
 test.each([
-  "secret expo -- eas build --platform ios --profile development",
+  "secret expo -- eas build --platform ios --profile preview",
   "Build first with `eas build --platform ios` from apps/tastik/mobile",
   "npx eas-cli build --platform ios",
   "pnpm dlx eas-cli@latest build -p ios",
@@ -16,8 +16,8 @@ test.each([
 });
 
 test.each([
-  "eas build:list --channel development --platform ios",
-  "secret expo -- pnpm build:ios --profile development",
+  "eas build:list --channel preview --platform ios",
+  "secret expo -- pnpm build:ios --profile preview",
   "an EAS Build profile",
   "overseas building",
 ])("allows %j", (line) => {
@@ -27,7 +27,7 @@ test.each([
 test.each([
   "secret expo -- eas credentials",
   "npx eas-cli credentials:configure-build",
-  "eas credentials:configure-build --profile development",
+  "eas credentials:configure-build --profile preview",
 ])("refuses %j", (line) => {
   expect(bareEasSyncCommands("docs.md", 3, line)).toEqual([
     expect.stringMatching(/^docs\.md:3 sets up credentials .*pnpm credentials:ios/),
@@ -48,7 +48,7 @@ test("finds a bare command in tracked and new files of a repository", () => {
   expect(easSyncCommandProblems(repo)).toEqual([]);
   writeFileSync(
     join(repo, "notes.md"),
-    "One line.\nsecret expo -- eas build --profile development\nThen eas credentials.\n",
+    "One line.\nsecret expo -- eas build --profile preview\nThen eas credentials.\n",
   );
   expect(easSyncCommandProblems(repo)).toEqual([
     expect.stringMatching(/^notes\.md:2 starts an iOS build/),

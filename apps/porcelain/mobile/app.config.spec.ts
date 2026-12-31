@@ -11,7 +11,7 @@ phonePermissionTests(new URL("./", import.meta.url));
 test("the server trusts both phone apps, and the store's one is the app its page offers", () => {
   expect(appSchemes, "Sign-in works from an app whose scheme the server trusts").toEqual({
     production: identity.production.scheme,
-    development: identity.development.scheme,
+    preview: identity.preview.scheme,
   });
   expect(config.version).toBe(appVersion.version);
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);

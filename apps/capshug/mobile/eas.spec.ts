@@ -8,8 +8,8 @@ twoPhoneAppsTests({
     name: "Capshug",
     appGroup: "group.com.fabiofiorita.meumedicamento",
   },
-  development: {
-    name: "Capshug Dev",
+  preview: {
+    name: "Capshug Preview",
     appGroup: "group.com.fabiofiorita.capshug.preview",
   },
   schemes: appSchemes,

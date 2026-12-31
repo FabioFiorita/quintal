@@ -4,9 +4,9 @@
     "scheme": "porcelain",
     "bundleId": "com.fabiofiorita.porcelain"
   },
-  "development": {
-    "name": "Porcelain Dev",
-    "scheme": "porcelain-dev",
+  "preview": {
+    "name": "Porcelain Preview",
+    "scheme": "porcelain-preview",
     "bundleId": "com.fabiofiorita.porcelain.dev"
   }
 }

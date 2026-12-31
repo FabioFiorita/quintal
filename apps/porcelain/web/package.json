@@ -15,7 +15,7 @@
     "build": "vite build",
     "build:served": "rm -rf dist && vite build --outDir dist/app && mv dist/app/_headers dist/app/robots.txt dist && cp dist/app/index.html dist",
     "build:local": "VITE_PORCELAIN_INTEGRATIONS=local pnpm build:served",
-    "build:development": "VITE_PORCELAIN_INTEGRATIONS=development pnpm build:served",
+    "build:preview": "VITE_PORCELAIN_INTEGRATIONS=preview pnpm build:served",
     "build:production": "VITE_POSTHOG_KEY=phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4 pnpm build:served",
     "typecheck": "tsc",
     "test": "vitest run",

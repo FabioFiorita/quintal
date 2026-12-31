@@ -1,6 +1,6 @@
-# Update one product's Dev: its server first, then the phone app over the air and the Mac app, which
-# downloads the new version by itself. dev.yml says when.
-name: Dev of one product
+# Update one product's Preview: its server first, then the phone app over the air and the Mac app, which
+# downloads the new version by itself. preview.yml says when.
+name: Preview of one product
 
 on:
   workflow_call:
@@ -17,7 +17,7 @@ permissions: {}
 
 env:
   PRODUCT: ${{ inputs.product }}
-  TAG: ${{ inputs.product }}-dev
+  TAG: ${{ inputs.product }}-preview
 
 jobs:
   # Before the apps, so none of them asks the server for something it doesn't have yet.
@@ -26,9 +26,9 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-    environment: development
+    environment: preview
     concurrency:
-      group: release-${{ inputs.product }}-development
+      group: release-${{ inputs.product }}-preview
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,13 +36,13 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: pnpm --filter "@$PRODUCT/server" run deploy:development
+      - run: pnpm --filter "@$PRODUCT/server" run deploy:preview
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   # An update can't reach a phone app whose native code is older. The rest goes on, and the phone
-  # waits for a new build from dev-phone.yml.
+  # waits for a new build from preview-phone.yml.
   phone:
     needs: server
     runs-on: ubuntu-latest
@@ -57,7 +57,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/phone-tools
-      - run: node tooling/release/ota.ts --app "$PRODUCT" --channel development --message "Dev $VERSION"
+      - run: node tooling/release/ota.ts --app "$PRODUCT" --channel preview --message "Preview $VERSION"
         env:
           VERSION: ${{ inputs.version }}
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
@@ -70,11 +70,11 @@ jobs:
     uses: ./.github/workflows/mac-build.yml
     with:
       product: ${{ inputs.product }}
-      environment: development
+      environment: preview
       version: ${{ inputs.version }}
     secrets: inherit
 
-  # The Dev Mac app has one release, which every build replaces. The update file goes after the app
+  # The Preview Mac app has one release, which every build replaces. The update file goes after the app
   # it names, and the old app goes last, so an installed copy always finds a whole one.
   mac-release:
     needs: mac
@@ -94,8 +94,8 @@ jobs:
       - working-directory: mac-app
         run: |
           set -euo pipefail
-          title="${PRODUCT^} Dev $VERSION (macOS)"
-          notes="The newest ${PRODUCT^} Dev for Macs with Apple silicon, which tries changes before ${PRODUCT^} gets them and has its own server and data. Signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          title="${PRODUCT^} Preview $VERSION (macOS)"
+          notes="The newest ${PRODUCT^} Preview for Macs with Apple silicon, which tries changes before ${PRODUCT^} gets them and has its own server and data. Signed and notarized by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           gh release view "$TAG" --json id > /dev/null 2>&1 ||
             gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
           gh release upload "$TAG" *.dmg *.zip *.blockmap --clobber
@@ -105,7 +105,7 @@ jobs:
           done
           gh release edit "$TAG" --title "$title" --notes "$notes"
 
-  # The tag says what Dev is made from, for the next run's plan.
+  # The tag says what Preview is made from, for the next run's plan.
   tag:
     needs: [server, mac-release]
     if: ${{ !cancelled() && !failure() }}

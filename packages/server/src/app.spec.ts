@@ -17,7 +17,7 @@ function server(minimum?: string) {
   const site = new OpenAPIHono<{ Bindings: ServerAppDependencies }>();
   const app = serverApp(site, {
     appVersion: { version: "2.0.0", minimum },
-    phoneApp: { appIds: { production: "TEAM.example", development: "TEAM.example.dev" } },
+    phoneApp: { appIds: { production: "TEAM.example", preview: "TEAM.example.preview" } },
     openToOldVersions: ["/api/devices/*"],
     origins: [desktop],
     exposedHeaders: ["item-created"],

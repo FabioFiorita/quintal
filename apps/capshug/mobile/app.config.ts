@@ -3,12 +3,12 @@ import type { ExpoConfig } from "expo/config";
 import { phoneAppConfig } from "../../../tooling/release/phone-app-config.ts";
 import identity from "./identity.json" with { type: "json" };
 
-const isDev = process.env.EXPO_PUBLIC_CAPSHUG_VARIANT === "development";
-const criticalAlerts = !isDev && process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
+const isPreview = process.env.EXPO_PUBLIC_CAPSHUG_VARIANT === "preview";
+const criticalAlerts = !isPreview && process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS === "on";
 
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
-  ...(isDev ? identity.development : identity.production),
+  ...(isPreview ? identity.preview : identity.production),
   slug: "capshug",
   version: appVersion.version,
   projectId: "ac43764d-27e0-4347-8650-96dba387a95f",

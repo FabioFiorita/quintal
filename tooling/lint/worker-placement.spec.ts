@@ -5,7 +5,7 @@ const smart = `{
   // A comment and trailing commas, as in the real configs.
   "name": "demo",
   "placement": { "mode": "smart" },
-  "env": { "development": { "vars": {} }, },
+  "env": { "preview": { "vars": {} }, },
 }`;
 
 test("a server config without Smart Placement fails and says how to fix it", () => {
@@ -24,5 +24,5 @@ test("an env that overrides the placement fails", () => {
       "apps/demo/server/wrangler.jsonc",
       smart.replace(`"vars": {}`, `"placement": { "mode": "off" }`),
     ),
-  ).toEqual([expect.stringContaining("sets its own placement in env.development.")]);
+  ).toEqual([expect.stringContaining("sets its own placement in env.preview.")]);
 });

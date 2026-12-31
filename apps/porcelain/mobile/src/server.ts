@@ -6,7 +6,7 @@ import type { PhoneServer } from "@quintal/auth/mobile/start-client";
 import { sessionKey } from "./session-key.ts";
 
 export const server: PhoneServer<PorcelainClient> = {
-  address: process.env.EXPO_PUBLIC_PORCELAIN_SERVER ?? accountServers.development,
+  address: process.env.EXPO_PUBLIC_PORCELAIN_SERVER ?? accountServers.preview,
   version: appVersion.version,
   openToOldVersions: [],
   session: phoneSession(sessionKey),

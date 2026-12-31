@@ -25,9 +25,9 @@ const repository = "FabioFiorita/quintal";
 
 export const githubReleases = `https://api.github.com/repos/${repository}/releases?per_page=100`;
 
-/** The Dev app's one release, which every night's build replaces. */
+/** The Preview app's one release, which every night's build replaces. */
 const newestDev = (product: string) =>
-  `https://github.com/${repository}/releases/download/${product}-dev/`;
+  `https://github.com/${repository}/releases/download/${product}-preview/`;
 
 interface UpdateFlags {
   readonly server: NamedServer;
@@ -109,7 +109,7 @@ export function builderConfig(
   };
 }
 
-/** The Dev app counts its own versions, so only it can have another one than the product's. */
+/** The Preview app counts its own versions, so only it can have another one than the product's. */
 export function versionProblem(project: DesktopProject, server: NamedServer, version: string) {
   if (!semver.valid(version) || semver.prerelease(version))
     return `${version} isn't a version, such as ${project.version}.`;
@@ -176,14 +176,14 @@ export async function packageDesktop(project: DesktopProject) {
       mac: { type: "boolean" },
       linux: { type: "boolean" },
       notarize: { type: "boolean" },
-      server: { type: "string", default: "development" },
+      server: { type: "string", default: "preview" },
       releases: { type: "string" },
       version: { type: "string", default: project.version },
     },
   });
   const { server, version } = values;
-  if (server !== "development" && server !== "production") {
-    throw new Error(`--server takes development or production, not ${server}.`);
+  if (server !== "preview" && server !== "production") {
+    throw new Error(`--server takes preview or production, not ${server}.`);
   }
   const packaged = appFor(project, server);
   const { name } = packaged;
@@ -237,7 +237,7 @@ export async function packageDesktop(project: DesktopProject) {
 /** Checks a packaged Mac app, whose file name says which of the product's two apps it is. */
 export function checkMacRelease({ apps }: DesktopProject) {
   const file = process.argv[2];
-  const found = [apps.development, apps.production].find((app) =>
+  const found = [apps.preview, apps.production].find((app) =>
     basename(file ?? "").startsWith(`${imageOf(app)}-`),
   );
   const app = found ?? apps.production;

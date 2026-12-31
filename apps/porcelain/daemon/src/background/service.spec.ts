@@ -7,7 +7,10 @@ import { backgroundService, launchAgent, systemdUnit } from "./service.ts";
 const name = "com.example.porcelain.daemon";
 const definition = {
   appId: "com.example.porcelain",
-  program: ["/Applications/Porcelain Dev.app/Contents/MacOS/Porcelain Dev", "/app/daemon.mjs"],
+  program: [
+    "/Applications/Porcelain Preview.app/Contents/MacOS/Porcelain Preview",
+    "/app/daemon.mjs",
+  ],
   environment: { PATH: "/opt/bin:/usr/bin", PORCELAIN_DATA_DIR: '/home/Ana & "co"/100%/$data' },
   log: "/home/Ana/100%/daemon.log",
 };
@@ -21,7 +24,7 @@ test("writes a LaunchAgent whose paths keep their signs", () => {
 test("writes a systemd unit whose paths keep their spaces, quotes and signs", () => {
   const unit = systemdUnit({ ...definition, name });
   expect(unit).toContain(
-    'ExecStart="/Applications/Porcelain Dev.app/Contents/MacOS/Porcelain Dev" "/app/daemon.mjs"\n',
+    'ExecStart="/Applications/Porcelain Preview.app/Contents/MacOS/Porcelain Preview" "/app/daemon.mjs"\n',
   );
   expect(unit).toContain(
     String.raw`Environment="PORCELAIN_DATA_DIR=/home/Ana & \"co\"/100%%/$data"`,
