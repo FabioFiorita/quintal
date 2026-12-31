@@ -211,7 +211,7 @@ export const startingPoints = {
   "computer-off": {
     group: "Account",
     label: "The computer is off",
-    look: "The review and its proof still open. A note says what needs the computer.",
+    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ at, turnOff }) => {
       turnOff();
       return at("seat", "review");

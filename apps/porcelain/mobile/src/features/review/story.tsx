@@ -3,8 +3,9 @@ import type { Changes, TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Text, useLanguage } from "../../ui/index.ts";
 
-export function Story({ detail: { topic }, changes }: { detail: TopicDetail; changes: Changes }) {
-  const size = sizeWords(useLanguage(), changes);
+export function Story({ detail: { topic }, changes }: { detail: TopicDetail; changes?: Changes }) {
+  const language = useLanguage();
+  const size = changes && sizeWords(language, changes);
   const { why, now } = topic.story ?? {};
   if (!why && !now && !size) return null;
   return (

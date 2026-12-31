@@ -27,6 +27,7 @@ export {
   useTopic,
   useTopics,
 } from "./features/topics/topics.ts";
+export { useIsComputerOff } from "./features/changes/computer.ts";
 export {
   filesLike,
   linesAt,
