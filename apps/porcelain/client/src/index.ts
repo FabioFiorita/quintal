@@ -8,8 +8,6 @@ export {
   linkComputerCommand,
 } from "./features/account/account-words.ts";
 export { useReviewFiles } from "./features/changes/review-files.ts";
-export { useBeingChecked, useCheckProblem, useRecheck } from "./features/claims/check.ts";
-export { useDecide, type Verdict } from "./features/claims/decide.ts";
 export {
   useCommentsBeingSent,
   useSeeComment,
@@ -45,9 +43,8 @@ export {
   noSamplesWords,
 } from "./features/samples/samples.ts";
 export { orders, shownFiles, type FileGroup } from "./features/changes/arrange.ts";
-export type { Attached } from "./features/changes/attach.ts";
 export { wholeChange } from "./features/comments/whole-change.ts";
-export * from "./features/claims/marks.ts";
+export * from "./features/evidence/marks.ts";
 export { reviewOf } from "./features/changes/review.ts";
 export { otherFiles } from "./features/changes/other-files.ts";
 export { briefingOf } from "./features/topics/briefing.ts";
@@ -88,8 +85,7 @@ export {
 export { citedLookChoice, citedLooks, useCitedFile } from "./features/changes/cited.ts";
 export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./features/changes/diff.ts";
 export { type Since, useSince } from "./features/changes/since.ts";
-export { evidenceMedia, useMedia } from "./features/claims/media.ts";
-export { type Sent, useSending } from "./features/agents/sending.ts";
+export { evidenceMedia, useMedia } from "./features/evidence/media.ts";
 export { useJustArchived } from "./features/topics/just-archived.ts";
 export { topicTitle } from "./features/topics/titles.ts";
 export {
@@ -100,7 +96,6 @@ export {
   nextToReview,
   pullRequestState,
   toggled,
-  topicMark,
 } from "./features/topics/waiting.ts";
 export { waitsForReview } from "@porcelain/contracts/rules";
 export {
@@ -147,8 +142,8 @@ export {
 export { answerMark } from "./features/onboarding/glyphs.ts";
 export { firstRunOnDevice, type FirstRunOnDevice } from "./features/onboarding/kept.ts";
 export {
-  doubtfulClaim,
-  sampleClaims,
+  sampleSteps,
+  wrongStep,
   sampleCode,
   sampleReviewWords,
   sampleRound,
@@ -156,5 +151,6 @@ export {
   TryReviewProvider,
   useFirstRunStepDone,
   useTryReview,
+  type SampleMark,
   type SampleReviewProps,
 } from "./features/onboarding/sample-review.ts";

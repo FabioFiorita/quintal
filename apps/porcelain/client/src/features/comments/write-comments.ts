@@ -1,4 +1,4 @@
-import { type ChangedFile, type Comment, hasArrived } from "@porcelain/contracts";
+import { type ChangedFile, type Comment, type Evidence, hasArrived } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { useApprove, useIsApproving } from "../approval/approve.ts";
 import {
@@ -9,7 +9,6 @@ import {
 } from "./change-comments.ts";
 import { useDeliveries } from "../agents/send.ts";
 import { useTopic } from "../topics/topics.ts";
-import type { Attached } from "../changes/attach.ts";
 import { commentDelivery, commentMarks, commentsIn } from "./comments.ts";
 
 const none: readonly Comment[] = [];
@@ -20,10 +19,10 @@ export function useCommentMarks(
   language: Parameters<typeof commentMarks>[0],
   topicId: string,
   files: readonly ChangedFile[],
-  attached: Attached,
+  evidence: readonly Evidence[],
   also: readonly Comment[] = none,
 ) {
-  const comments = commentsIn(useComments(topicId), files, attached);
+  const comments = commentsIn(useComments(topicId), files, evidence);
   return commentMarks(language, [...comments, ...also], useCommentsBeingSent(topicId));
 }
 

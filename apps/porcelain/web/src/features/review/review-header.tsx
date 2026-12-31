@@ -2,7 +2,6 @@ import type { TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
-import { ClaimsPill } from "@/features/claims/claims-pill.tsx";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -24,7 +23,7 @@ import { BriefingLink } from "./briefing-link.tsx";
 
 export function ReviewHeader({
   review,
-  detail: { claims, explainers },
+  detail: { explainers },
 }: {
   review: Review;
   detail: TopicDetail;
@@ -35,12 +34,11 @@ export function ReviewHeader({
   const hasFiles = progress.total > 0;
   const waits = review.query.isPending;
   if (review.isAway) {
-    return (
-      <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5 empty:hidden wide:px-4">
-        <ClaimsPill claims={claims} />
-        {explainers.length > 0 ? <BriefingLink /> : null}
+    return explainers.length > 0 ? (
+      <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5 wide:px-4">
+        <BriefingLink />
       </div>
-    );
+    ) : null;
   }
   return (
     <div className="@container shrink-0">
@@ -55,23 +53,18 @@ export function ReviewHeader({
         <Filter review={review} />
         {explainers.length > 0 ? <BriefingLink /> : null}
       </div>
-      {hasFiles || waits || claims.length > 0 ? (
+      {hasFiles || waits ? (
         <div className="flex min-h-6 items-center gap-x-3 px-4 pb-2 tabular-nums wide:px-5">
           {hasFiles ? (
             <>
               <p role="status" className="font-semibold whitespace-nowrap">
                 {words.progress}
               </p>
-              <p
-                className={`flex h-4 min-w-0 flex-1 flex-wrap overflow-hidden text-xs text-muted-foreground before:h-4 before:w-px ${claims.length > 0 ? "max-wide:sr-only" : ""}`}
-              >
+              <p className="flex h-4 min-w-0 flex-1 flex-wrap overflow-hidden text-xs text-muted-foreground before:h-4 before:w-px">
                 <span className="whitespace-nowrap">{words.files}</span>
               </p>
             </>
           ) : null}
-          <span className="ml-auto flex shrink-0">
-            <ClaimsPill claims={claims} />
-          </span>
         </div>
       ) : null}
       {hasFiles || waits ? (

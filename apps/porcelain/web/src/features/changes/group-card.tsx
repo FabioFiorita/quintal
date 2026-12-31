@@ -63,13 +63,13 @@ export function GroupCard({
           ) : null}
           <GroupMarks
             files={group.every}
-            attached={review.attachedTo(group.key)}
+            evidence={review.attachedTo(group.key)}
             comments={comments}
           />
         </div>
         {done ? (
           <div className="flex shrink-0">
-            <IconButton label={t("claim.comment")} className="size-7" {...write}>
+            <IconButton label={t("comment.start")} className="size-7" {...write}>
               <MessageIcon />
             </IconButton>
             <Button
@@ -103,7 +103,7 @@ export function GroupCard({
           <div className="ml-auto flex flex-wrap justify-end gap-2">
             <Button compact {...write}>
               <MessageIcon aria-hidden="true" />
-              {t("claim.comment")}
+              {t("comment.start")}
             </Button>
             <Button
               compact

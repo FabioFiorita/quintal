@@ -6,7 +6,8 @@ import {
   type ReviewSettings,
 } from "@porcelain/contracts";
 import { expect, test } from "vitest";
-import { limitClaim, testDaemon, testRepository } from "../../testing.ts";
+import { testDaemon, testRepository } from "../../testing.ts";
+import { keepComment } from "../comments/comments.ts";
 import { tidyReview } from "./archive.ts";
 
 const atOnce = { archiveAfterDays: 0, deleteAfterDays: null };
@@ -79,17 +80,20 @@ test("a merged review is archived by itself, unless the person brought it back",
   expect(await review.settle()).toBe(false);
 });
 
-test("a merged review stays while a doubt waits", async () => {
+test("a merged review stays while an alert waits", async () => {
   const review = await reviewed();
-  await review.call("POST", `${review.at}/claims`, { claims: [limitClaim] });
-  const claim = review.store.claims.find(review.id, "limit")!;
-  review.store.claims.save(review.id, "limit", 0, { ...claim, status: "doubt" });
+  const target = { on: "topic" } as const;
+  const { id } = keepComment(review.context, await review.read(), {
+    target,
+    body: "Nobody is told when it stops.",
+    alert: { why: "Nothing reads the last error." },
+  });
+  await review.call("POST", `${review.at}/send`, { commentIds: [id] });
   await review.merge();
   expect(await review.settle()).toBe(false);
-  expect(await review.listed()).toMatchObject({ claims: { doubt: 1 }, answeredDoubts: 0 });
-  const { headSha } = await review.read();
-  await review.call("PUT", `${review.at}/claims/limit/decision`, { choice: "approve", headSha });
-  expect(await review.listed()).toMatchObject({ claims: { doubt: 0 }, answeredDoubts: 1 });
+  expect(await review.listed()).toMatchObject({ alerts: 1 });
+  await review.call("PATCH", `${review.at}/comments/${id}`, { done: true });
+  expect(await review.listed()).toMatchObject({ alerts: 0 });
   expect(await review.settle()).toBe(true);
 });
 

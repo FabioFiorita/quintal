@@ -15,7 +15,6 @@ import {
   Picture,
   QuotedCode,
   SpotPicture,
-  StatusMark,
   StatusText,
   Text,
   useLanguage,
@@ -38,15 +37,6 @@ export function About({
   if (target.on === "evidence") {
     const item = detail.evidence.find(({ id }) => id === target.evidenceId);
     return item ? <Shown item={item} target={target} onShow={onShow} /> : null;
-  }
-  if (target.on === "claim") {
-    const claim = detail.claims.find(({ id }) => id === target.claimId);
-    if (!claim) return null;
-    return (
-      <Place onShow={onShow} mark={<StatusMark mark={claim.status} size={20} />}>
-        <Text variant="label">{claim.title}</Text>
-      </Place>
-    );
   }
   if (target.on === "brief") {
     return (

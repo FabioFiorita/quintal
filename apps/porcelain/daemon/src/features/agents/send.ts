@@ -3,8 +3,6 @@ import {
   commentWaitsForAgent,
   commentWaitsToBeSent,
   waitsForPermission,
-  waitsToBeSent,
-  type Claim,
   type Delivery,
   type SendToAgent,
   type Topic,
@@ -14,30 +12,14 @@ import { DaemonError } from "../../errors.ts";
 import { workspaceOf } from "../../git/workspace.ts";
 import { markReceived, markSent, standingComments } from "../comments/comments.ts";
 import { refreshHead } from "../heads/head.ts";
-import { reviewText, type Decided } from "./message.ts";
+import { reviewText } from "./message.ts";
 
 function chosenToSend(context: DaemonContext, topicId: string, { commentIds }: SendToAgent) {
   const deliveries = context.store.deliveries.list(topicId);
   const comments = standingComments(context, topicId)
     .filter(commentWaitsToBeSent)
     .filter((comment) => !waitsForPermission(comment, deliveries));
-  if (commentIds)
-    return { claims: [], comments: comments.filter(({ id }) => commentIds.includes(id)) };
-  return { claims: context.store.claims.list(topicId).filter(waitsToBeSent), comments };
-}
-
-function markDecisions(
-  { store }: DaemonContext,
-  topicId: string,
-  claims: readonly Decided[],
-  mark: Partial<Decided["decision"]>,
-) {
-  for (const { id, decision } of claims) {
-    const claim: Claim | undefined = store.claims.find(topicId, id);
-    if (claim?.decision?.decidedAt !== decision.decidedAt) continue;
-    const marked = { ...claim, decision: { ...claim.decision, ...mark } };
-    store.claims.save(topicId, id, claim.sortOrder, marked);
-  }
+  return commentIds ? comments.filter(({ id }) => commentIds.includes(id)) : comments;
 }
 
 export async function handOver(
@@ -84,22 +66,16 @@ export async function sendToAgent(
   chosen: SendToAgent = {},
 ): Promise<Delivery> {
   const topic = await refreshHead(context, topicId);
-  const { claims, comments } = chosenToSend(context, topicId, chosen);
-  if (claims.length === 0 && comments.length === 0) throw new DaemonError("nothing_to_send");
-  const copyText = reviewText(context, { topic, claims, comments });
+  const comments = chosenToSend(context, topicId, chosen);
+  if (comments.length === 0) throw new DaemonError("nothing_to_send");
+  const copyText = reviewText(context, { topic, comments });
   return handOver(
     context,
     topic,
     { copyText },
     {
-      released(at) {
-        markDecisions(context, topicId, claims, { releasedAt: at });
-        markSent(context, topicId, comments, at);
-      },
-      arrived(at) {
-        markDecisions(context, topicId, claims, { sentToAgentAt: at });
-        markReceived(context, topicId, comments, at);
-      },
+      released: (at) => markSent(context, topicId, comments, at),
+      arrived: (at) => markReceived(context, topicId, comments, at),
     },
   );
 }
@@ -107,18 +83,11 @@ export async function sendToAgent(
 export async function checkReview(context: DaemonContext, topicId: string) {
   const { store, now } = context;
   const topic = await refreshHead(context, topicId);
-  const claims = store.claims
-    .list(topicId)
-    .filter(waitsToBeSent)
-    .filter(({ decision }) => decision.releasedAt !== undefined);
   const comments = standingComments(context, topicId).filter(commentWaitsForAgent);
-  if (claims.length === 0 && comments.length === 0) return "";
+  if (comments.length === 0) return "";
   const at = now();
-  store.changeTopic(topicId, () => {
-    markDecisions(context, topicId, claims, { sentToAgentAt: at });
-    markReceived(context, topicId, comments, at);
-  });
-  return reviewText(context, { topic, claims, comments });
+  store.changeTopic(topicId, () => markReceived(context, topicId, comments, at));
+  return reviewText(context, { topic, comments });
 }
 
 export function deliveriesOf({ store }: DaemonContext, topicId: string) {

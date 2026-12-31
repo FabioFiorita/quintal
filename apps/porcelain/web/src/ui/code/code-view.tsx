@@ -41,7 +41,7 @@ export function CodeView({
                   choice={notes && choiceOf(notes, row, number, number === 1)}
                   lineRef={cited?.startLine === number ? center : undefined}
                 />
-                {cited?.endLine === number ? <CitationNote {...cited} /> : null}
+                {cited?.endLine === number ? <CitationNote note={cited.note} /> : null}
                 {notes?.under(row)}
               </Fragment>
             );

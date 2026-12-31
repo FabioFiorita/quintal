@@ -10,7 +10,6 @@ import {
   changesSchema,
   claimsSchema,
   commentSchema,
-  deliveriesSchema,
   evidenceListSchema,
   explainerKinds,
   explainerWriters,
@@ -23,7 +22,6 @@ import {
   saveExplainerSchema,
   saveTopicSchema,
   setChangeGroupsSchema,
-  topicDetailSchema,
   topicSchema,
   topicsSchema,
 } from "@porcelain/contracts";
@@ -341,23 +339,6 @@ const removes = (part: "claims" | "evidence") => async (args: readonly string[])
   return { removed };
 };
 
-async function listDecisions(args: readonly string[]) {
-  const { values } = parsed(args, { topic: text });
-  const { daemon, id } = await topicNamed(values.topic);
-  const { claims } = await daemon.call(topicDetailSchema, "GET", `/topics/${id}`);
-  const { deliveries } = await daemon.call(deliveriesSchema, "GET", `/topics/${id}/deliveries`);
-  return {
-    decisions: claims.flatMap(({ id: claimId, title, decision }) =>
-      decision ? [{ claimId, title, ...decision }] : [],
-    ),
-    messages: deliveries.map(({ copyText, status, createdAt }) => ({
-      createdAt,
-      status,
-      text: copyText,
-    })),
-  };
-}
-
 async function topicHere(named: string | undefined) {
   if (named !== undefined) return topicNamed(named);
   const daemon = connect();
@@ -479,7 +460,6 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "groups show": { usage: "--topic <id|slug>", run: showGroups },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
-  "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   "comments check": { usage: "[--topic <id|slug>]", run: checkComments },
   "comments reply": {
     usage: "<commentId> [--topic <id|slug>] [--body <text>] [--done]",

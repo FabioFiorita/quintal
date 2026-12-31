@@ -2,7 +2,6 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from "node:path";
 import {
   changesSchema,
-  claimChecksSchema,
   lookedSchema,
   deliverySchema,
   projectSchema,
@@ -14,27 +13,14 @@ import {
 import { beforeEach, expect, test, vi } from "vitest";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { findInstalledBuilders } from "./features/asking/builders.ts";
-import { askInstalledChecker } from "./features/claims/checker.ts";
-import {
-  claudeChecks,
-  limitClaim,
-  temporaryFolder,
-  testDaemon,
-  testRepository,
-} from "./testing.ts";
+import { askInstalledChecker } from "./checker.ts";
+import { claudeChecks, temporaryFolder, testDaemon, testRepository } from "./testing.ts";
 
 let home = "";
 const own = (agent: Checker) => join(home, `.${agent}`);
 const work = (agent: Checker) => join(home, `.${agent}-work`);
 
-const answer = {
-  verdict: "proven",
-  why: "The line says 3.",
-  citations: limitClaim.citations.map((cited) => ({ ...cited, note: "The limit." })),
-  samples: [],
-  areas: [],
-  lines: [],
-};
+const answer = { samples: [], areas: [], lines: [] };
 const everyAnswer = { ...answer, is_error: false, structured_output: answer };
 
 function command(name: string, script: string) {
@@ -118,15 +104,12 @@ async function reviewed(agentTarget: AgentTarget) {
   const { id, projectId, slug } = await review(root);
   const at = `/topics/${id}`;
   await call("POST", "/topics", { projectId, slug, agentTarget });
-  await call("POST", `${at}/claims`, { claims: [limitClaim] });
   chat(own("claude"), root, "own-chat");
   chat(work("claude"), root, "work-chat");
   const read = async () => changesSchema.parse(await (await call("GET", `${at}/changes`)).json());
 
   async function everything() {
     commit("Write today down", { "docs/today.md": `${commits++}\n` });
-    const recheck = { claimIds: [limitClaim.id] };
-    const checked = await (await call("POST", `${at}/claims/recheck`, recheck)).json();
     const looks = [
       await call("POST", `/projects/${projectId}/samples`, { area: "retries" }),
       await call("POST", `${at}/samples`),
@@ -138,7 +121,6 @@ async function reviewed(agentTarget: AgentTarget) {
     const found = await (await call("GET", `/projects/${projectId}/unreviewed`)).json();
     return {
       silent: [
-        ...claimChecksSchema.parse(checked).results,
         ...(await Promise.all(looks.map(async (one) => lookedSchema.parse(await one.json())))),
         (await read()).related,
       ].map((answer) => answer?.silentFolder),
@@ -174,14 +156,14 @@ test.each([
     expect(chosen[`${agent}Folder`]).toBe(folder);
     const fromWork = new Set(runs.map((what) => `${agent} ${what} in ${work(agent)} as signed in`));
     expect(await everything()).toEqual({
-      silent: Array.from({ length: 4 }),
+      silent: Array.from({ length: 3 }),
       sent: "delivered",
       chats: found,
       ran: fromWork,
     });
 
     writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-    const silent = Array.from({ length: 4 }, () => folder);
+    const silent = Array.from({ length: 3 }, () => folder);
     expect(await everything()).toMatchObject({ silent, ran: fromWork });
   },
 );
@@ -193,7 +175,7 @@ test("a project runs only the agent it was given, with its model and effort", as
   const claude = ["agents", "--bg"].map(
     (what) => `claude ${what} in ${own("claude")} somebody-elses-key`,
   );
-  const ranIt = { silent: Array.from({ length: 4 }), ran: new Set([codex, ...claude]) };
+  const ranIt = { silent: Array.from({ length: 3 }), ran: new Set([codex, ...claude]) };
   expect(await everything()).toMatchObject(ranIt);
   writeFileSync(join(home, "answer.json"), '{"is_error":true}');
   expect(await everything()).toMatchObject(ranIt);

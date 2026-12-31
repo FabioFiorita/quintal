@@ -1,4 +1,4 @@
-import { inbox, newsMarks, topicMark, topicTitle, useJustArchived } from "@porcelain/client";
+import { inbox, newsMarks, topicTitle, useJustArchived } from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
@@ -22,7 +22,6 @@ import { useCommentSheet } from "../comments/open-comment.ts";
 import { Unfinished } from "../comments/unfinished.tsx";
 import { useCounts } from "../counts.ts";
 import { usePullRequestLook } from "../pull-request.ts";
-import { waitingIn } from "./order.ts";
 
 export function TopicList({
   projects,
@@ -119,8 +118,8 @@ function TopicRow({
   const router = useRouter();
   const { title, branch, prNumber, labels } = topic;
   const { tone, says } = usePullRequestLook(topic, topic.merged);
-  const mark = topicMark(topic);
-  const notes = useNotes(topic);
+  const counts = useCounts();
+  const alerts = topic.alerts > 0 ? counts.alerts(topic.alerts) : undefined;
   const { read } = useCommentSheet();
   const news = newsMarks(useLanguage(), [topic]);
   const unfinished = useUnfinished(topic.id).length > 0;
@@ -152,14 +151,14 @@ function TopicRow({
         <View className={selected ? "bg-selected/10 dark:bg-selected/15" : ""}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={[title, project, says, ...notes.map(({ text }) => text), ...labels]
+            accessibilityLabel={[title, project, says, alerts, ...labels]
               .filter(Boolean)
               .join(", ")}
             accessibilityState={{ selected }}
             onPress={onOpen}
             className="min-h-14 flex-row gap-2.5 px-3 py-3 active:bg-muted"
           >
-            <View className="w-4.5 pt-0.5">{mark ? <StatusMark mark={mark} /> : null}</View>
+            <View className="w-4.5 pt-0.5">{alerts ? <StatusMark mark="alert" /> : null}</View>
             <View className="flex-1 gap-0.5">
               <View className="flex-row items-center justify-between gap-3">
                 {project ? (
@@ -184,7 +183,7 @@ function TopicRow({
                 ) : null}
               </View>
               <Text lines={3}>{topicTitle(topic)}</Text>
-              <Notes notes={notes} />
+              {alerts ? <StatusText tone="amber">{alerts}</StatusText> : null}
               <Labels labels={labels} />
             </View>
           </Pressable>
@@ -207,25 +206,6 @@ function TopicRow({
         </View>
       </View>
     </SwipeRow>
-  );
-}
-
-function Notes({ notes }: { notes: readonly Note[] }) {
-  if (notes.length === 0) return null;
-  return (
-    <View className="flex-row flex-wrap items-center gap-x-3">
-      {notes.map(({ text, tone }) =>
-        tone ? (
-          <StatusText key={text} tone={tone}>
-            {text}
-          </StatusText>
-        ) : (
-          <Text key={text} variant="quiet">
-            {text}
-          </Text>
-        ),
-      )}
-    </View>
   );
 }
 
@@ -273,20 +253,3 @@ function ArchiveAgain({
     </>
   );
 }
-
-function useNotes(topic: ListedTopic): readonly Note[] {
-  const { t } = useLanguage();
-  const counts = useCounts();
-  const doubts = topic.claims.doubt;
-  const waiting = waitingIn(topic);
-  if (!topicMark(topic)) return [];
-  if (doubts + waiting === 0) {
-    return [{ text: t("sidebar.allProven"), tone: "celadon" }];
-  }
-  return [
-    ...(doubts > 0 ? [{ text: counts.marks("doubt", doubts), tone: "amber" } as const] : []),
-    ...(waiting > 0 ? [{ text: counts.notChecked(waiting) }] : []),
-  ];
-}
-
-type Note = { text: string; tone?: "amber" | "celadon" };

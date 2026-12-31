@@ -1,6 +1,6 @@
 for (const button of document.querySelectorAll("button")) {
-  const { claim, path, start, end } = button.dataset;
-  const target = claim ? { claim } : { path, startLine: Number(start), endLine: Number(end) };
+  const { path, start, end } = button.dataset;
+  const target = { path, startLine: Number(start), endLine: Number(end) };
   button.addEventListener("click", () =>
     window.parent.postMessage({ porcelain: "open", ...target }, "*"),
   );

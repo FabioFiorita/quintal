@@ -5,11 +5,13 @@ import { useTestScreen } from "../../testing/screen.tsx";
 
 const { show } = useTestScreen();
 
-test("a citation opens its lines with the note, as a diff and as the file", async () => {
-  await show(<ProofRoute />, ({ topics }) => ({ topicId: topics.seat, claim: "seat-2" }));
-  await expect.element(page.getByText("The key is the order, not the attempt.")).toBeVisible();
-  await page.getByRole("button", { name: /^checkout\.test\.ts/ }).click();
-  await expect.element(page.getByText("The test ends with a single charge.")).toBeVisible();
+test("lines that the briefing names open as a diff and as the file", async () => {
+  await show(<ProofRoute />, ({ topics }) => ({
+    topicId: topics.seat,
+    path: "test/checkout.test.ts",
+    from: "12",
+    to: "16",
+  }));
   const cited = page.getByText(/a second attempt never charges twice/);
   const added = page.getByText("+", { exact: true });
   await expect.element(cited.first()).toBeVisible();

@@ -7,7 +7,6 @@ import {
   projectSchema,
   topicDetailSchema,
   topicSchema,
-  topicsSchema,
 } from "@porcelain/contracts";
 import { person, startAway } from "@porcelain/server/testing/away";
 import { afterAll, afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
@@ -106,7 +105,7 @@ test("a review is whole on the server, and on the computer after it starts again
 });
 
 test("a change the server missed gets there with the next one", async () => {
-  const { call, at, id } = await reviewed();
+  const { call, at, onServer } = await reviewed();
   const real = fetch;
   const missed = vi.spyOn(console, "error").mockImplementation(() => {});
   const broken = vi.spyOn(globalThis, "fetch").mockImplementation((address, init) => {
@@ -116,14 +115,13 @@ test("a change the server missed gets there with the next one", async () => {
   onTestFinished(() => void vi.restoreAllMocks());
   expect((await call("POST", `${at}/claims`, { claims: [limitClaim] })).status).toBe(200);
   expect(missed).toHaveBeenCalled();
-  const listed = async () => {
-    const { topics } = topicsSchema.parse(await (await away.ana("GET", "/topics")).json());
-    return topics.find((topic) => topic.id === id);
-  };
-  expect(await listed()).toMatchObject({ labels: [], claims: { unchecked: 0 } });
+  expect(await onServer()).toMatchObject({ topic: { labels: [] }, claims: [] });
   broken.mockRestore();
   await call("PUT", `${at}/labels`, { labels: ["bread"] });
-  expect(await listed()).toMatchObject({ labels: ["bread"], claims: { unchecked: 1 } });
+  expect(await onServer()).toMatchObject({
+    topic: { labels: ["bread"] },
+    claims: [{ id: "limit" }],
+  });
 });
 
 test("an account without room says so, and the review stays as it was", async () => {

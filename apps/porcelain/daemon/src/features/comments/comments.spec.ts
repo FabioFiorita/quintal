@@ -11,7 +11,7 @@ import {
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { limitClaim, temporaryFolder, testDaemon, testRepository } from "../../testing.ts";
+import { temporaryFolder, testDaemon, testRepository } from "../../testing.ts";
 
 async function reviewed(status: Delivery["status"], whileSending: () => Promise<unknown> = noWork) {
   const daemon = testDaemon({
@@ -47,7 +47,6 @@ test("the agent is told exactly what each comment is about", async () => {
   const { post, add, send, call, id } = await reviewed("delivered");
   const picture = join(temporaryFolder(), "after.png");
   writeFileSync(picture, "");
-  await post("/claims", { claims: [limitClaim] });
   const shot = { id: "shot", kind: "picture", title: "The banner", after: { path: picture } };
   await post("/evidence", { evidence: [shot] });
   await call("PUT", `/topics/${id}/explainer/explainer`, { html: "<p>Hi</p>", title: "The brief" });
@@ -55,7 +54,6 @@ test("the agent is told exactly what each comment is about", async () => {
   await add({ ...limitLine, side: "before" }, "This was fine.");
   await add({ on: "evidence", evidenceId: "shot", side: "after", point: { x: 0.4, y: 0.25 } });
   await add({ on: "brief", quote: "It retries less." });
-  await add({ on: "claim", claimId: "limit" });
   await add({ on: "topic" }, "Split this in two.");
   await add({ on: "topic", path: "src/retry.ts" }, "Rename this file.");
   const files = ["src/retry.ts", "docs/retry.md"];
@@ -71,7 +69,6 @@ test("the agent is told exactly what each comment is about", async () => {
     `the picture "The banner" (after, 40% from the left and 25% from the top)`,
   );
   expect(text).toContain('these words in the explainer "The brief"\n  > It retries less.');
-  expect(text).toContain('the claim "Retries stop at 3"\n  > The limit went from 5 to 3.');
   expect(text).toContain("on the whole change\n  Split this in two.");
   expect(text).toContain("on the whole file src/retry.ts\n  Rename this file.");
   const named = "  > Files: src/retry.ts, docs/retry.md";
@@ -89,7 +86,6 @@ test("a comment on something that isn't there is refused", async () => {
     error: "file_changed",
   });
   for (const target of [
-    { on: "claim", claimId: "gone" },
     { on: "evidence", evidenceId: "gone" },
     { on: "brief", quote: "Hi" },
   ]) {
@@ -147,17 +143,13 @@ test("an answer that arrives while the message is still being sent is kept", asy
 });
 
 test("an agent nobody can wake finds what was sent, and never what is still being written", async () => {
-  const { add, send, check, change, reply, call, post, id, store } = await reviewed("copy_only");
-  await post("/claims", { claims: [limitClaim] });
-  const { headSha } = store.topic(id);
-  await call("PUT", `/topics/${id}/claims/limit/decision`, { choice: "approve", headSha });
+  const { add, send, check, change, reply } = await reviewed("copy_only");
   const comment = await add({ on: "topic" }, "Frist");
   expect(await check()).toBe("");
   await change(comment, { body: "First" });
   await send();
   await add({ on: "topic" }, "Still writing");
   const found = await check();
-  expect(found).toContain("Approved: Retries stop at 3");
   expect(found).toContain("\n  First");
   expect(found).not.toMatch(/Frist|Still writing/);
   expect(await check()).toContain("\n  First");

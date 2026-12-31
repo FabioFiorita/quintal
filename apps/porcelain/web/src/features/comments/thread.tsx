@@ -2,6 +2,7 @@ import {
   approvalWords,
   useCommentsBeingSent,
   useDelivery,
+  useIsComputerOff,
   useSettleComment,
   useTopic,
   useWriting,
@@ -182,6 +183,7 @@ export function DeliveryState({ comment }: { comment: Comment }) {
 export function Answering({ comment, onDone }: { comment: Comment; onDone?: () => void }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
+  const isOff = useIsComputerOff(topicId);
   const settle = useSettleComment(topicId);
   const [writing, setWriting] = useState(false);
   const { id, target, messages } = comment;
@@ -198,6 +200,7 @@ export function Answering({ comment, onDone }: { comment: Comment; onDone?: () =
       />
     );
   }
+  if (isOff) return null;
   if (asksPerson(comment)) return <Choices comment={comment} onWrite={() => setWriting(true)} />;
   const isAlert = isUndecidedAlert(comment);
   if (isAlert && unread !== undefined) return null;

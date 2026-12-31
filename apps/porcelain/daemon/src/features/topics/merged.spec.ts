@@ -48,8 +48,7 @@ async function handedOver() {
   });
   await change("PUT", "/explainer/explainer", { htmlPath: at("worktree/proof/page/index.html") });
   await change("PUT", "/changes/groups", { groups: [chapter] });
-  const { headSha, files } = changesSchema.parse(await read("/changes"));
-  await change("PUT", "/claims/limit/decision", { choice: "approve", note: "Good", headSha });
+  const { files } = changesSchema.parse(await read("/changes"));
   const marks = files.map(({ path, fingerprint }) => ({ path, fingerprint }));
   await change("PUT", "/changes/reviewed", { scope: "topic", reviewed: true, files: marks });
 
@@ -97,7 +96,7 @@ test.for(["merge", "squash"] as const)(
     expect(before.changes.files.length).toBeGreaterThan(1);
     expect(before.changes.files.every(({ reviewed }) => reviewed)).toBe(true);
     expect(before.changes.related).toMatchObject({ current: true, groups: [chapter] });
-    expect(before.shown.claims).toMatchObject([{ decision: { note: "Good", outdated: false } }]);
+    expect(before.shown.claims).toMatchObject([{ id: "limit" }]);
     review[way]();
     review.cleanUp();
     expect(await review.everything()).toEqual(before);

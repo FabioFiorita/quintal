@@ -7,45 +7,40 @@ import ProofRoute from "../../app/topics/[topicId]/proof.tsx";
 import { client, useTestScreen } from "../../testing/screen.tsx";
 
 const { show, open } = useTestScreen();
-const doubt = "seat-3";
 const button = (name: string) => page.getByRole("button", { name, exact: true });
+const lost = /^Worth fixing: Three slow attempts/;
 
-const ofDoubt = ({ topics }: { topics: { seat: string } }) => ({
-  topicId: topics.seat,
-  claim: doubt,
-});
-const decisionOn = async (topicId: string) =>
-  (await client.topic(topicId)).claims.find(({ id }) => id === doubt)?.decision;
+const alertsOf = async (topicId: string) =>
+  (await client.topic(topicId)).comments.filter(({ alert }) => alert);
 
-test("rejects a claim with a reason, and takes it back", async () => {
-  const { topics } = await show(<ProofRoute />, ofDoubt);
-  const decision = () => decisionOn(topics.seat);
-  await button("Reject").click();
-  await page.getByRole("textbox").fill("It is refunded twice when two requests come together.");
-  await button("Reject claim").click();
-  await expect.element(page.getByText("You rejected it")).toBeVisible();
-  expect(await decision()).toMatchObject({
-    choice: "reject",
-    note: "It is refunded twice when two requests come together.",
-  });
-  await button("Undo").click();
-  await expect.element(button("Reject")).toBeVisible();
-  expect(await decision()).toBeUndefined();
+test("an alert about a claim is sent back in one press", async () => {
+  const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.seat }));
+  await expect.element(page.getByRole("button", { name: lost })).toBeVisible();
+  await expect.element(page.getByText(/^I was wrong about this one/)).toBeVisible();
+  await button("Fix it").last().click();
+  await expect.element(page.getByText("T3 Code got it.")).toBeVisible();
+  const [asked] = (await alertsOf(topics.seat)).filter(({ messages }) =>
+    messages[0]?.body.startsWith("A seat isn't free"),
+  );
+  expect(asked?.messages.at(-1)).toMatchObject({ by: "person", body: "Fix it." });
 });
 
-test("sends a comment on a claim and closes its sheet", async () => {
-  const { topics } = await show(<ProofRoute />, ofDoubt);
+test("sends a comment on a picture and closes its sheet", async () => {
+  const { topics } = await show(<ProofRoute />, (world) => ({
+    topicId: world.topics.seat,
+    evidence: "message",
+  }));
   await button("Comment").click();
   await expect.poll(routerNavigations).toMatchObject([{ pathname: "/topics/[topicId]/comment" }]);
   open(<CommentRoute />);
-  await page.getByRole("textbox").fill("Lock the order first.");
+  await page.getByRole("textbox").fill("Say it in fewer words.");
   await button("Send").click();
   await expect.poll(() => routerNavigations().at(-1)).toBe("back");
   const { comments } = await client.topic(topics.seat);
   expect(comments.filter(({ alert }) => !alert)).toMatchObject([
     {
-      target: { on: "claim", claimId: doubt },
-      messages: [{ by: "person", body: "Lock the order first." }],
+      target: { on: "evidence", evidenceId: "message" },
+      messages: [{ by: "person", body: "Say it in fewer words." }],
     },
   ]);
 });
@@ -61,16 +56,19 @@ test("approves the commit on the screen after saying what is unread", async () =
   expect(comments.flatMap(({ approves }) => approves ?? [])).toEqual([approved.headSha]);
 });
 
-test("a lost connection says so, keeps the decision open, and carries on when it is back", async () => {
-  const { topics } = await show(<ProofRoute />, ofDoubt);
-  await expect.element(button("Approve")).toBeVisible();
+test("a lost connection says so, keeps the alert open, and carries on when it is back", async () => {
+  const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.seat }));
+  const leave = () => button("Leave it").first();
+  const alert = page.getByRole("button", { name: lost });
+  await expect.element(leave()).toBeVisible();
   vi.stubGlobal("fetch", () => Promise.reject(new TypeError("The connection was lost.")));
   await expect.element(page.getByText("Reconnecting")).toBeVisible();
-  await button("Approve").click();
+  await leave().click();
   await expect.element(page.getByText(/^Porcelain isn't answering/).first()).toBeVisible();
   vi.unstubAllGlobals();
   await expect.element(page.getByText("Reconnecting")).not.toBeInTheDocument();
-  await button("Approve").click();
-  await expect.element(page.getByText("You approved it")).toBeVisible();
-  expect(await decisionOn(topics.seat)).toMatchObject({ choice: "approve" });
+  await expect.element(alert).toBeVisible();
+  await leave().click();
+  await expect.element(alert).not.toBeInTheDocument();
+  expect((await alertsOf(topics.seat)).filter(({ done }) => done)).toHaveLength(1);
 });

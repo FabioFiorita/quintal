@@ -1,5 +1,5 @@
 import { orders, shownFiles } from "@porcelain/client";
-import { type ChangeScope, changeScopes, type Claim, type TopicDetail } from "@porcelain/contracts";
+import { type ChangeScope, changeScopes, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
 import {
   HeaderActions,
@@ -13,7 +13,6 @@ import {
 } from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
 import type { Review } from "../changes/use-review.ts";
-import { ClaimsPill } from "../claims/claims-pill.tsx";
 import { Unfinished } from "../comments/unfinished.tsx";
 import { usePlace } from "../topic/place.ts";
 
@@ -134,12 +133,12 @@ export function FindFile({ detail, review }: { detail: TopicDetail; review: Revi
   );
 }
 
-export function Progress({ review, claims }: { review: Review; claims: readonly Claim[] }) {
+export function Progress({ review }: { review: Review }) {
   const { topicId } = usePlace();
   const { progress, words } = review;
   const chosen = useChosen(review);
   const hasFiles = progress.total > 0;
-  if (!hasFiles && !chosen && claims.length === 0) return null;
+  if (!hasFiles && !chosen) return null;
   return (
     <View className="gap-2">
       <View className="flex-row flex-wrap items-center justify-between gap-2">
@@ -153,7 +152,6 @@ export function Progress({ review, claims }: { review: Review; claims: readonly 
         ) : null}
         <View className="flex-row flex-wrap items-center gap-2">
           <Unfinished topicId={topicId} />
-          <ClaimsPill claims={claims} />
         </View>
       </View>
       {hasFiles ? (

@@ -86,7 +86,7 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
               <Stack.Screen
                 name="topics/[topicId]/comment"
                 options={({ route }) =>
-                  sheet(t("draft" in (route.params ?? {}) ? "claim.comment" : "comment.all"))
+                  sheet(t("draft" in (route.params ?? {}) ? "comment.start" : "comment.all"))
                 }
                 listeners={{ focus: viewed("comment") }}
               />
@@ -112,7 +112,7 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
               />
               <Stack.Screen
                 name="projects/[projectId]/comment"
-                options={sheet(t("claim.comment"))}
+                options={sheet(t("comment.start"))}
                 listeners={{ focus: viewed("comment") }}
               />
             </AppStack>

@@ -5,7 +5,7 @@ import type { DesktopProject } from "../../../tooling/release/desktop-build.ts";
 export const porcelainDesktop: DesktopProject = {
   directory: import.meta.dirname,
   product: "porcelain",
-  description: "Review what your agents changed, claim by claim.",
+  description: "Know what your agents changed before you merge it.",
   category: { mac: "public.app-category.developer-tools", linux: "Development" },
   version: appVersion.version,
   apps: {

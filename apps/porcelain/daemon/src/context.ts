@@ -1,5 +1,5 @@
 import type { Account } from "./features/account/account.ts";
-import type { AskChecker } from "./features/claims/checker.ts";
+import type { AskChecker } from "./checker.ts";
 import type { Deliver } from "./features/agents/deliver.ts";
 import type { FindBuilders } from "./features/asking/builders.ts";
 import type { ListPullRequests } from "./features/asking/pull-requests.ts";

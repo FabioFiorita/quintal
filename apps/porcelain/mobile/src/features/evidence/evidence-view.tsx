@@ -46,7 +46,7 @@ export function EvidenceView({
       {item.kind === "video" ? null : (
         <Button
           kind="secondary"
-          label={t("claim.comment")}
+          label={t("comment.start")}
           onPress={() => write({ on: "evidence", evidenceId: id })}
         />
       )}
@@ -129,7 +129,7 @@ function Video({
       words={{
         failed: t("evidence.failed"),
         retry: t("app.retry"),
-        action: t("claim.comment"),
+        action: t("comment.start"),
       }}
       playFrom={play ? { asked: play, seconds: Number.parseFloat(play) } : undefined}
       onAction={(seconds) =>

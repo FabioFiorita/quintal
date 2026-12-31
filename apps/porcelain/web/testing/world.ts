@@ -321,11 +321,6 @@ export async function startWorld({
     return `/topics/${id}`;
   }
 
-  async function approve(path: string, claimId: string) {
-    const { headSha } = topicDetailSchema.parse(await call("GET", path)).topic;
-    await call("PUT", `${path}/claims/${claimId}/decision`, { choice: "approve", headSha });
-  }
-
   async function say(path: string, target: Record<string, unknown>, body: string) {
     const comment = commentSchema.parse(await call("POST", `${path}/comments`, { target, body }));
     await call("POST", `${path}/send`, { commentIds: [comment.id] });
@@ -450,7 +445,6 @@ export async function startWorld({
   });
   await call("POST", `${search}/claims`, claims("search", searchClaims));
   await writeSteps(search);
-  await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
 
   const tide = repository(join(folder, "tide-tables"));
   tide.commit(tide.root, tideMain);
@@ -558,12 +552,7 @@ export async function startWorld({
   });
   await call("POST", `${seat}/evidence`, { evidence });
   await call("POST", `${seat}/claims`, claims("seat", seatClaims));
-  await call("POST", `${seat}/claims/recheck`, {
-    claimIds: ["seat-1", "seat-2", "seat-3", "seat-4"],
-  });
   await topic("search", { projectId: harborId, after: topicIds.get("seat") });
-  await approve(seat, "seat-1");
-  await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
   await writeSteps(seat);
   harbor.write(seatFolder, seatUncommitted);

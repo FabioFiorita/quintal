@@ -1,7 +1,5 @@
 import {
   changesSchema,
-  claimChecksSchema,
-  claimSchema,
   cloudErrorSchema,
   commentSchema,
   commitDetailSchema,
@@ -56,7 +54,6 @@ export function createPorcelainClient(
   const project = api.projects[":projectId"];
   const { samples } = project;
   const topic = api.topics[":topicId"];
-  const claim = topic.claims[":claimId"];
   const comment = topic.comments[":commentId"];
   const at = (topicId: string) => ({ param: { topicId } });
 
@@ -97,17 +94,6 @@ export function createPorcelainClient(
       const ticket = await read(await review["media-ticket"].$post(at(topicId)), mediaTicketSchema);
       return `${baseUrl}${ticket.path}`;
     },
-    recheck: async (topicId, claimIds) =>
-      (
-        await read(
-          await topic.claims.recheck.$post({ ...at(topicId), json: { claimIds } }),
-          claimChecksSchema,
-        )
-      ).results,
-    decide: async (topicId, claimId, json) =>
-      read(await claim.decision.$put({ param: { topicId, claimId }, json }), claimSchema),
-    undecide: async (topicId, claimId) =>
-      read(await claim.decision.$delete({ param: { topicId, claimId } }), claimSchema),
     addComment: async (topicId, json) =>
       read(await topic.comments.$post({ ...at(topicId), json }), commentSchema),
     changeComment: async (topicId, commentId, json) =>

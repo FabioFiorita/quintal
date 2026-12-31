@@ -34,7 +34,7 @@ const loadParts = createRoute({
   request: { params: topicParams },
   responses: {
     200: {
-      description: "Claims, comments and the rest, in their order",
+      description: "Comments, evidence and the rest, in their order",
       content: { "application/json": { schema: topicPartsSchema } },
     },
     ...errors(400, 401, 404),

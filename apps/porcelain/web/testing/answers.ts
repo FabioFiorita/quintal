@@ -2,20 +2,16 @@ import type { Builder, Citation } from "@porcelain/contracts";
 import type { Replacements } from "@porcelain/daemon/start";
 import { lines } from "./harbor.ts";
 
-interface Verdict {
+interface Claimed {
   readonly title: string;
   readonly statement: string;
-  readonly verdict: "proven" | "doubt";
-  readonly why: string;
   readonly citations: readonly Citation[];
 }
 
-export const seatClaims: readonly Verdict[] = [
+export const seatClaims: readonly Claimed[] = [
   {
     title: "A slow bank never costs somebody their seat",
     statement: "When a payment fails, checkout keeps the seat held instead of releasing it.",
-    verdict: "proven",
-    why: "Checkout extends the hold before it charges, and no failed payment releases the seat any more.",
     citations: [
       lines(
         "src/checkout/checkout.ts",
@@ -34,8 +30,6 @@ export const seatClaims: readonly Verdict[] = [
   {
     title: "Nobody is charged twice",
     statement: "Every attempt for one order uses the same key, so the bank charges it once.",
-    verdict: "proven",
-    why: "Each attempt sends the order's id as the idempotency key, and a test counts one charge.",
     citations: [
       lines(
         "src/payments/retry.ts",
@@ -54,8 +48,6 @@ export const seatClaims: readonly Verdict[] = [
   {
     title: "The seat is held for the whole payment",
     statement: "The two extra minutes cover all three attempts.",
-    verdict: "doubt",
-    why: "The hold is extended once, before the first attempt. Nothing limits how long the bank can take, so three slow attempts can outlast the two minutes.",
     citations: [
       lines(
         "src/payments/retry.ts",
@@ -74,8 +66,6 @@ export const seatClaims: readonly Verdict[] = [
   {
     title: "Each failure says what to do next",
     statement: "A timeout, an offline bank and a declined card have their own sentence.",
-    verdict: "proven",
-    why: "Every reason a payment can fail has a message, and each one says the seat is safe.",
     citations: [
       {
         ...lines(
@@ -91,8 +81,6 @@ export const seatClaims: readonly Verdict[] = [
   {
     title: "A declined card isn't tried again",
     statement: "Only a timeout or an offline bank gets another attempt.",
-    verdict: "proven",
-    why: "The loop returns at once for every reason outside the two that are worth retrying.",
     citations: [
       lines(
         "src/payments/retry.ts",
@@ -110,12 +98,10 @@ export const seatClaims: readonly Verdict[] = [
   },
 ];
 
-export const searchClaims: readonly Verdict[] = [
+export const searchClaims: readonly Claimed[] = [
   {
     title: "A search reads one route",
     statement: "Departures are grouped by route once, and a search looks its route up.",
-    verdict: "proven",
-    why: "The groups are built when the file loads, and search only reads one of them.",
     citations: [
       lines(
         "src/search/search.ts",
@@ -129,27 +115,21 @@ export const searchClaims: readonly Verdict[] = [
   {
     title: "A route nobody sails gives an empty list",
     statement: "An unknown route answers with no departures instead of an error.",
-    verdict: "proven",
-    why: "The lookup falls back to an empty list.",
     citations: [
       lines("src/search/search.ts", "return routes.get", "return routes.get", "The fallback."),
     ],
   },
 ];
 
-export const mapsClaims: readonly Verdict[] = [
+export const mapsClaims: readonly Claimed[] = [
   {
     title: "The bar matches the map's scale",
     statement: "The label is worked out from the same number that draws the map.",
-    verdict: "proven",
-    why: "The label multiplies by the constant that sets the scale.",
     citations: [
       lines("src/scale.ts", "export const barLabel", "export const barLabel", "Same constant."),
     ],
   },
 ];
-
-const every = [...seatClaims, ...searchClaims, ...mapsClaims];
 
 interface Part {
   readonly title: string;
@@ -278,6 +258,14 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
       path: "src/checkout/checkout.ts",
       quote: "await releaseSeat(order.seatId, order.id);",
     },
+    {
+      kind: "wrong",
+      text: "Three slow attempts can outlast the two minutes, and the seat goes to somebody else.",
+      why: "The agent says the hold covers all three. It's extended once, before the first, and nothing limits how long the bank can take.",
+      reaction: "asks",
+      path: "src/payments/retry.ts",
+      quote: "for (let attempt = 1; attempt <= attempts; attempt++) {",
+    },
   ],
   "One rate limit for every ticket desk": [
     {
@@ -302,6 +290,8 @@ const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
 export const opinions: Readonly<Record<string, string>> = {
   "Somebody who pays at once now has two minutes to finish instead of five.":
     "The alert is right. Two minutes is meant for a payment that is tried again, and people who pay at once lost three. I'd keep whichever time is longer.",
+  "Three slow attempts can outlast the two minutes, and the seat goes to somebody else.":
+    "I was wrong about this one. I'd extend the hold before each attempt.",
 };
 
 const titleIn = (prompt: string) => /^The change: (.+)$/m.exec(prompt)?.[1] ?? "";
@@ -401,7 +391,7 @@ function answerFor(prompt: string) {
   if (prompt.startsWith("A coding agent made")) {
     return { lines: surprisesOf[titleIn(prompt)] ?? [] };
   }
-  return every.find(({ title }) => prompt.includes(`The claim: ${title}.`));
+  return undefined;
 }
 
 export const comments = {

@@ -15,7 +15,7 @@ import { SandboxedPage } from "@/ui/sandboxed-page.tsx";
 
 export function BriefingPage({
   page,
-  detail: { topic, claims, comments },
+  detail: { topic, comments },
 }: {
   page: TopicDetail["explainers"][number];
   detail: TopicDetail;
@@ -36,9 +36,7 @@ export function BriefingPage({
     const { data: asked } = explainerMessageSchema.safeParse(data);
     if (!asked) return;
     const briefing = "behind";
-    if ("claim" in asked) {
-      if (claims.some(({ id }) => id === asked.claim)) show({ briefing, claim: asked.claim });
-    } else if ("commit" in asked) show({ briefing, commit: asked.commit, path: asked.path });
+    if ("commit" in asked) show({ briefing, commit: asked.commit, path: asked.path });
     else {
       const { path, startLine, endLine } = asked;
       show({ briefing, path, from: startLine, to: endLine ?? startLine });

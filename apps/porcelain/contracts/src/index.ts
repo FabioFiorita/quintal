@@ -3,7 +3,6 @@ export {
   claudeModels,
   efforts,
   changeScopes,
-  decisionChoices,
   protocolVersion,
   explainerKinds,
   explainerWriters,
@@ -11,7 +10,6 @@ export {
   changeSides,
   supportKinds,
   themes,
-  type ClaimStatus,
   type LocalDaemonMode,
   type ChangeSide,
   type SupportKind,
@@ -57,7 +55,6 @@ export {
 export { commentsThatCount, topicDetailOf, withApproval } from "./topics/detail.ts";
 export { explainerPage, explainerSandbox } from "./topics/explainer-page.pure.ts";
 export { onAnotherBranch } from "./topics/branch.pure.ts";
-export { isOutdated, stillStands, waitsForCheck, waitsToBeSent } from "./claims/decisions.pure.ts";
 export {
   explainerMessageSchema,
   explainerSelectionSchema,
@@ -66,17 +63,12 @@ export {
 } from "./topics/explainer-messages.ts";
 export {
   addClaimsSchema,
-  claimChecksSchema,
   claimSchema,
   claimsSchema,
-  decideSchema,
-  recheckSchema,
   type Checker,
   type CheckerProblem,
   type Citation,
   type Claim,
-  type ClaimCheck,
-  type Decide,
   type LineRange,
   type NewClaim,
 } from "./claims/schemas.ts";

@@ -49,7 +49,7 @@ export const startingPoints = {
   "topic-review": {
     group: review,
     label: "Review",
-    look: "What may surprise you comes first, and each line opens its code with the reason. Under it stands what the agent that built it thinks, with Fix it, Leave it and Reply. Three changes at once, with marks for a claim to look at again, a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
+    look: "What may surprise you comes first, and each line opens its code with the reason. Under it stands what the agent that built it thinks, with Fix it, Leave it and Reply. One is a claim of that agent that the code doesn't keep. Three changes at once, with marks for a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
     open: async ({ topic }) => topic("seat"),
   },
   "topic-setup": {
@@ -61,7 +61,7 @@ export const startingPoints = {
   "topic-settled": {
     group: review,
     label: "Nothing needs you",
-    look: "A small change with two proven claims, no evidence and no briefing.",
+    look: "A small change without alerts, evidence or a briefing.",
     open: async ({ topic }) => topic("search"),
   },
   "topic-by-folder": {
@@ -121,16 +121,10 @@ export const startingPoints = {
     look: "One folded row above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
     open: async ({ topic }) => topic("limit"),
   },
-  proof: {
-    group: proof,
-    label: "Proof of a claim",
-    look: "The doubt's cited lines in the diff, with the reason and the three answers.",
-    open: async ({ proof: open }) => open("seat", { claim: "seat-3", cite: 1 }),
-  },
   "proof-briefing": {
     group: proof,
     label: "The briefing",
-    look: "The builder's page with its slider. Its links open a claim or lines, and Back returns to it.",
+    look: "The builder's page with its slider. Its links open lines of the code, and Back returns to it.",
     open: async ({ proof: open }) => open("seat", { briefing: "open" }),
   },
   "proof-video": {
@@ -210,7 +204,7 @@ export const startingPoints = {
   "computer-off": {
     group: account,
     label: "The computer is off",
-    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
+    look: "The story, alerts, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ topic, turnOff }) => {
       await turnOff();
       return topic("seat");

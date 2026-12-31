@@ -3,6 +3,7 @@ import {
   asksPerson,
   commentsThatCount,
   commentWaitsToBeSent,
+  linesOf,
   notReceived,
   type AddComment,
   type AskReviewer,
@@ -15,29 +16,45 @@ import {
   type Topic,
   waitsForOpinion,
 } from "@porcelain/contracts";
+import { spaced } from "@quintal/api/contracts/rules";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { changedFiles } from "../../git/changes.ts";
-import { keepTexts } from "../../git/files.ts";
+import { keepTexts, readText } from "../../git/files.ts";
 import { commitNamed } from "../../git/log.ts";
-import { checkCitations } from "../claims/citations.ts";
-import { claimOf } from "../claims/claims.ts";
+import type { Workspace } from "../../git/workspace.ts";
 import { mediaOf } from "../evidence/evidence.ts";
 import { lastKnownHead, refreshHead } from "../heads/head.ts";
 import { topicRange } from "../heads/range.ts";
 
 type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
 
+const excerptLimit = 4000;
+
+async function linesAsked(workspace: Workspace, { path, startLine, endLine }: LinesTarget) {
+  const { content } = await readText(workspace, path).catch((error: unknown) => {
+    if (!(error instanceof DaemonError)) throw error;
+    throw new DaemonError("file_changed", `${path} can't be read (${error.code}).`);
+  });
+  const lines = linesOf(content);
+  if (endLine < startLine || endLine > lines.length) {
+    const there = `${path} has ${lines.length} lines, so ${startLine}-${endLine} isn't there.`;
+    throw new DaemonError("file_changed", there);
+  }
+  return lines.slice(startLine - 1, endLine).join("\n");
+}
+
 async function withExcerpt(context: DaemonContext, topic: Topic, target: LinesTarget) {
   const { workspace, baseSha } = await topicRange(context, topic);
   const read = target.side === "before" ? { ...workspace, commit: baseSha } : workspace;
-  const cited = { ...target, note: "", excerpt: target.earlier ? "" : target.excerpt };
-  const {
-    found: [found],
-    problems,
-  } = await checkCitations(read, [cited]);
-  if (!found) throw new DaemonError("file_changed", problems[0]);
-  return target.earlier ? target : { ...target, excerpt: found.excerpt };
+  const said = await linesAsked(read, target);
+  if (target.earlier) return target;
+  const { path, startLine, endLine, excerpt } = target;
+  if (!spaced(said).includes(spaced(excerpt))) {
+    const lines = `${path}:${startLine}-${endLine}`;
+    throw new DaemonError("file_changed", `${lines} no longer says what the comment quotes.`);
+  }
+  return { ...target, excerpt: excerpt || said.slice(0, excerptLimit) };
 }
 
 async function readNow(context: DaemonContext, topic: Topic, target: CommentTarget) {
@@ -63,9 +80,6 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
       return target;
     case "brief":
       if (!store.explainers.find(topic.id, target.kind)) throw new DaemonError("not_found");
-      return target;
-    case "claim":
-      claimOf(context, topic.id, target.claimId);
       return target;
     case "topic":
       if (target.commit) await commitNamed(store.project(topic.projectId).repoPath, target.commit);

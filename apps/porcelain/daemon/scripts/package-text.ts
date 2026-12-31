@@ -4,8 +4,8 @@ export const readme = `# Porcelain
 
 Your agent says it's done. See if it is.
 
-Porcelain puts everything a coding agent claims beside the code, test or picture that proves it. This package is the
-part that runs on the computer where the code is, on macOS or Linux. You read on your phone, your Mac or any browser.
+Porcelain explains each part of a change beside its code and pictures, and warns you when something looks wrong. This
+package is the part that runs on the computer where the code is, on macOS or Linux. You read on your phone, your Mac or any browser.
 
 \`\`\`sh
 npm install --global @fabiofiorita/porcelain

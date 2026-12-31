@@ -44,7 +44,7 @@ function CommitComments({ sha }: { sha: string }) {
       <CommentRows topicId={topicId} comments={comments} onOpen={read} />
       <Button
         kind="secondary"
-        label={t("claim.comment")}
+        label={t("comment.start")}
         onPress={() => write({ on: "topic", commit: sha })}
       />
     </Bar>

@@ -1,83 +1,33 @@
 import { createRoute } from "@hono/zod-openapi";
-import {
-  addClaimsSchema,
-  claimChecksSchema,
-  claimSchema,
-  claimsSchema,
-  decideSchema,
-  recheckSchema,
-} from "@porcelain/contracts";
+import { addClaimsSchema, claimsSchema } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, claimParams, daemonRoutes, errors, topicParams } from "../../routes.ts";
-import { addClaims, decide, removeClaim, undecide } from "./claims.ts";
-import { recheckClaims } from "./verify.ts";
-
-const claimPath = "/topics/{topicId}/claims/{claimId}";
+import { addClaims, removeClaim } from "./claims.ts";
 
 const add = createRoute({
   method: "post",
   path: "/topics/{topicId}/claims",
   description:
-    "Adds claims, or updates those with the same id. A reworded claim is unchecked again.",
+    "Adds claims, or updates those with the same id. The agent that looks at the change checks each one in the code, and a wrong one becomes an alert.",
   request: { params: topicParams, body: jsonBody(addClaimsSchema) },
   responses: { ...answer("All of the topic's claims", claimsSchema), ...errors(400, 401, 404) },
 });
 
 const remove = createRoute({
   method: "delete",
-  path: claimPath,
+  path: "/topics/{topicId}/claims/{claimId}",
   request: { params: claimParams },
   responses: { 204: { description: "Removed" }, ...errors(400, 401, 404) },
-});
-
-const recheck = createRoute({
-  method: "post",
-  path: "/topics/{topicId}/claims/recheck",
-  description:
-    "Asks a fresh agent that can only read to check each claim. Without one, only the cited lines are compared with Git.",
-  request: { params: topicParams, body: jsonBody(recheckSchema) },
-  responses: {
-    ...answer("The checked claims", claimChecksSchema),
-    ...errors(400, 401, 404, 409),
-  },
-});
-
-const saveDecision = createRoute({
-  method: "put",
-  path: `${claimPath}/decision`,
-  request: { params: claimParams, body: jsonBody(decideSchema) },
-  responses: { ...answer("The claim", claimSchema), ...errors(400, 401, 404) },
-});
-
-const removeDecision = createRoute({
-  method: "delete",
-  path: `${claimPath}/decision`,
-  request: { params: claimParams },
-  responses: { ...answer("The claim", claimSchema), ...errors(400, 401, 404) },
 });
 
 export const claimRoutes = daemonRoutes()
   .openapi(add, (context) => {
     const { topicId } = context.req.valid("param");
     const { claims } = context.req.valid("json");
-    const all = addClaims(context.env, topicId, claims);
-    return context.json({ claims: all }, 200);
+    return context.json({ claims: addClaims(context.env, topicId, claims) }, 200);
   })
   .openapi(remove, (context) => {
     const { topicId, claimId } = context.req.valid("param");
     removeClaim(context.env, topicId, claimId);
     return context.body(null, 204);
-  })
-  .openapi(recheck, async (context) => {
-    const { topicId } = context.req.valid("param");
-    const { claimIds } = context.req.valid("json");
-    return context.json({ results: await recheckClaims(context.env, topicId, claimIds) }, 200);
-  })
-  .openapi(saveDecision, (context) => {
-    const { topicId, claimId } = context.req.valid("param");
-    return context.json(decide(context.env, topicId, claimId, context.req.valid("json")), 200);
-  })
-  .openapi(removeDecision, (context) => {
-    const { topicId, claimId } = context.req.valid("param");
-    return context.json(undecide(context.env, topicId, claimId), 200);
   });

@@ -7,7 +7,7 @@ import {
   useComments,
   useSince,
 } from "@porcelain/client";
-import type { ChangedFile, ChangeScope, Claim } from "@porcelain/contracts";
+import type { ChangedFile, ChangeScope } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Bar, Button, Capped, Even, IconButton, Strip, Text, useLanguage } from "../../ui/index.ts";
 import { LineCounts } from "../changes/line-counts.tsx";
@@ -22,12 +22,10 @@ import { FileDiff } from "./file-diff.tsx";
 import { SinceChoice } from "./since-choice.tsx";
 
 export function ChangeProof({
-  claims,
   topicId,
   scope,
   path,
 }: {
-  claims: readonly Claim[];
   topicId: string;
   scope: ChangeScope;
   path: string;
@@ -48,18 +46,11 @@ export function ChangeProof({
         const file = files.find((one) => one.path === path);
         if (!file) return <NothingHere title={t("failure.notFound")} />;
         const shown = review.byChange ? review.groupAt(path) : undefined;
-        const claim = claims.find(({ citations }) =>
-          citations.some((cited) => cited.path === path),
-        );
         const surprise = surpriseAt({ related }, target);
         const cited = citedAt(target, surprise?.why);
         return (
           <>
-            {shown?.title ? (
-              <Banner why={t("proof.change.related")} title={shown.title} />
-            ) : claim ? (
-              <Banner why={t("proof.change.claim")} title={claim.title} mark={claim.status} />
-            ) : null}
+            {shown?.title ? <Banner why={t("proof.change.related")} title={shown.title} /> : null}
             <PathLine path={path}>
               <LineCounts {...(isSince ? since : file)} />
               <IconButton

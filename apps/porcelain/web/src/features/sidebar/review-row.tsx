@@ -1,7 +1,6 @@
 import {
   isArchived,
   newsMarks,
-  topicMark,
   topicTitle,
   useArchive,
   useLabel,
@@ -173,25 +172,21 @@ function Notes({
 }
 
 export function TopicMark({ topic }: { topic: ListedTopic }) {
-  const mark = topicMark(topic);
   return (
     <span aria-hidden="true" className="size-4 shrink-0">
-      {mark ? <StatusMark mark={mark} /> : null}
+      {topic.alerts > 0 ? <StatusMark mark="alert" /> : null}
     </span>
   );
 }
 
 function useStates(topic: ListedTopic, undoes: boolean) {
-  const { claims, merged, draft } = topic;
+  const { alerts, merged, draft } = topic;
   const { t } = useLanguage();
   const counts = useCounts();
-  const waiting = claims.unchecked + claims.stale;
   const calm = (words: string) => [{ words, asks: false }];
   if (undoes) return calm(t("archive.done"));
   return [
-    ...(claims.doubt > 0 ? [{ words: counts.marks("doubt", claims.doubt), asks: true }] : []),
-    ...(waiting > 0 ? calm(counts.notChecked(waiting)) : []),
-    ...(topicMark(topic) === "proven" ? calm(t("sidebar.allProven")) : []),
+    ...(alerts > 0 ? [{ words: counts.alerts(alerts), asks: true }] : []),
     ...(draft && !merged && !isArchived(topic) ? calm(t("sidebar.draft")) : []),
   ];
 }

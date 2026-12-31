@@ -8,15 +8,12 @@ import { useCommentSheet } from "../comments/open-comment.ts";
 import { DeliveryState } from "../comments/thread.tsx";
 import { ApproveSheet } from "./approve-sheet.tsx";
 
-export const hasApprovalBar = ({ comment, canApprove }: Approval) =>
-  comment !== undefined || canApprove;
-
 export function ApprovalBar({ detail, approval }: { detail: TopicDetail; approval: Approval }) {
   const { t } = useLanguage();
   const [asking, setAsking] = useState<string>();
   const { state, words = "", comment, canApprove, unread } = approval;
   const { topic } = detail;
-  if (!hasApprovalBar(approval)) return null;
+  if (!comment && !canApprove) return null;
   const approve = canApprove ? (
     <Button
       kind={unread.length === 0 ? "primary" : "secondary"}

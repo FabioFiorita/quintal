@@ -1,11 +1,9 @@
-import { placeOfComment, useIsComputerOff } from "@porcelain/client";
+import { placeOfComment } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { GroupCard } from "@/features/changes/group-card.tsx";
 import { Returned } from "@/features/changes/returned.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
-import { ClaimsBar } from "@/features/claims/claims-bar.tsx";
-import { useClaims } from "@/features/claims/use-claims.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { SetupCard } from "@/features/project-setup.tsx";
 import { ReviewSamples } from "@/features/samples/review-samples.tsx";
@@ -26,15 +24,12 @@ import { WholeChange } from "./whole-change.tsx";
 export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const topicId = detail.topic.id;
   const review = useReview();
-  const desk = useClaims(detail);
   const { find, query } = review;
-  const isOff = useIsComputerOff(topicId);
   useKeys({
     ...(review.next ? { j: review.next } : {}),
     ...(review.previous ? { k: review.previous } : {}),
     r: review.toggle,
     ...(review.finishGroup ? { g: review.finishGroup } : {}),
-    ...desk.keys,
   });
   return (
     <div className="flex h-full flex-col">
@@ -90,7 +85,6 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t bg-sunk px-4 py-2.5 empty:hidden wide:px-5">
-        {isOff ? null : <ClaimsBar detail={detail} desk={desk} />}
         <ApprovalBar detail={detail} finished={review.left === 0 && review.progress.total > 0} />
       </div>
     </div>

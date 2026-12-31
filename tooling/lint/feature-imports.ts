@@ -21,10 +21,9 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
     widgets: ["medicines"],
   },
   "apps/porcelain/client": {
-    approval: ["changes", "claims"],
+    approval: ["changes"],
     asking: ["account", "agents"],
     changes: ["account", "code", "topics"],
-    claims: ["changes"],
     comments: ["agents", "approval", "changes", "topics"],
     samples: ["code"],
   },

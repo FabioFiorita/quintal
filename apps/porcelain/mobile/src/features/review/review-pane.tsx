@@ -1,5 +1,5 @@
 import type { ChangeScope, Topic, TopicDetail } from "@porcelain/contracts";
-import { useApproval, useIsComputerOff } from "@porcelain/client";
+import { useApproval } from "@porcelain/client";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { usePullRequestLook } from "../pull-request.ts";
@@ -7,7 +7,6 @@ import { EmptyState, Pill, Revealed, Scroll, Text, useLanguage } from "../../ui/
 import { GroupTray } from "../changes/group-tray.tsx";
 import { type Review, useReview } from "../changes/use-review.ts";
 import { WholeChange } from "../changes/whole-change.tsx";
-import { ClaimsBar } from "../claims/claims-bar.tsx";
 import { LiveNote } from "../live-note.tsx";
 import { Failure, Loaded } from "../loaded.tsx";
 import { ArchivedNote } from "../topic/archived-note.tsx";
@@ -16,7 +15,7 @@ import { BranchNote } from "../topic/branch-note.tsx";
 import { SetupCard } from "../project-setup.tsx";
 import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
-import { ApprovalBar, hasApprovalBar } from "./approval-bar.tsx";
+import { ApprovalBar } from "./approval-bar.tsx";
 import { Asking, Looked } from "./asking.tsx";
 import { OtherFiles } from "./other-files.tsx";
 import { FindFile, Progress, ReviewActions } from "./review-header.tsx";
@@ -31,7 +30,6 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
   const review = useReview(scope);
   const { find } = review;
-  const isOff = useIsComputerOff(topic.id);
   return (
     <>
       <ReviewActions detail={detail} review={review} onScope={setScope} />
@@ -45,7 +43,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         <ComputerNote projectId={project.id} />
         <ArchivedNote topic={topic} />
         <BranchNote topic={topic} />
-        <Progress review={review} claims={detail.claims} />
+        <Progress review={review} />
         {review.problem ? <Failure error={review.problem} /> : null}
         {review.isAway ? (
           <>
@@ -87,7 +85,6 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
           </Loaded>
         )}
       </Scroll>
-      {isOff ? null : <ClaimsBar detail={detail} last={!hasApprovalBar(approval)} />}
       <ApprovalBar detail={detail} approval={approval} />
     </>
   );

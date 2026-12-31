@@ -27,9 +27,7 @@ export function ApproveDialog(asked: AskedApproval) {
           <DialogDescription>{approval.body}</DialogDescription>
         </DialogHeader>
         {unread.length > 0 ? <Listed title={t("approve.unread")} items={unread} /> : null}
-        {goesWithIt.length > 0 ? (
-          <Listed title={t("approve.goesWithIt")} items={goesWithIt} />
-        ) : null}
+        {goesWithIt ? <Listed title={t("approve.goesWithIt")} items={[goesWithIt]} /> : null}
         {drafts.length > 0 ? (
           <Notice>
             {t("approve.draft")}

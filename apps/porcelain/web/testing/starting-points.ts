@@ -46,7 +46,7 @@ export const startingPoints = {
   review: {
     group: review,
     label: "Review",
-    look: "What may surprise the person comes first. Under each line stands what the agent that built it thinks, with Fix it, Leave it and Reply, or that it is looking into it. Then three changes at once, with marks for a claim to look at again, a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
+    look: "What may surprise the person comes first. Under each line stands what the agent that built it thinks, with Fix it, Leave it and Reply, or that it is looking into it. One is a claim of that agent that the code doesn't keep. Then three changes at once, with marks for a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
     open: async ({ at }) => at("seat", "review"),
   },
   setup: {
@@ -55,28 +55,10 @@ export const startingPoints = {
     look: "Nobody chose the agent for Paper Maps yet, so its review starts with the choices: the agent, the account, the model, how hard it thinks and when to ask. They begin with the last project's, except the account. The review can be read meanwhile, and Start sends the agent to look at it.",
     open: async ({ at }) => at("maps", "review"),
   },
-  claim: {
-    group: review,
-    label: "A claim",
-    look: "A proven claim in the proof, with the lines it cites and arrows to the other claims.",
-    open: async ({ at }) => at("seat", "review?claim=seat-2"),
-  },
-  doubt: {
-    group: review,
-    label: "A doubt",
-    look: "The doubt is the first of five claims, with its reason and Reject first.",
-    open: async ({ at }) => at("seat", "review?claim=seat-3"),
-  },
-  stale: {
-    group: review,
-    label: "A stale claim",
-    look: "The cited code changed after the check and the approval, so both are asked for again.",
-    open: async ({ at }) => at("seat", "review?claim=seat-4"),
-  },
   settled: {
     group: review,
     label: "Nothing needs you",
-    look: "A small change with two proven claims, no evidence and no briefing.",
+    look: "A small change without alerts, evidence or a briefing.",
     open: async ({ at }) => at("search", "review"),
   },
   videos: {
@@ -100,7 +82,7 @@ export const startingPoints = {
   diff: {
     group: review,
     label: "A changed file",
-    look: "Its diff, with the claim that cites it marked on the lines.",
+    look: "Its diff, with what was said about it on the lines.",
     open: async ({ at }) => at("seat", "review?path=src/checkout/checkout.ts"),
   },
   comments: {
@@ -193,7 +175,7 @@ export const startingPoints = {
   "other-branch": {
     group: review,
     label: "On another branch",
-    look: "Somebody switched the worktree, so the page says so. Claims and groups wait until it is back.",
+    look: "Somebody switched the worktree, so the page says so. The groups wait until it is back.",
     open: async ({ at }) => at("legend", "review"),
   },
   ask: {
@@ -217,7 +199,7 @@ export const startingPoints = {
   "computer-off": {
     group: "Account",
     label: "The computer is off",
-    look: "The story, claims, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
+    look: "The story, alerts, pictures and comments still open. A note says what needs the computer, and no button that needs it is there.",
     open: async ({ at, turnOff }) => {
       turnOff();
       return at("seat", "review");

@@ -11,13 +11,13 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
   const { t } = useLanguage();
   const { read, write } = useCommentSheet();
   const { topic } = detail;
-  const { attached, onBrief, elsewhere } = wholeChange(t, detail, review);
+  const { evidence, onBrief, elsewhere } = wholeChange(t, detail, review);
   const inTheBar = detail.comments.findLast(isApproval);
   return (
     <View className="gap-3">
       <View className="gap-2 px-3">
         <Text variant="heading">{t("whole.title")}</Text>
-        <GroupMarks files={[]} attached={attached} comments={onBrief} />
+        <GroupMarks files={[]} evidence={evidence} comments={onBrief} />
       </View>
       <CommentRows
         topicId={topic.id}

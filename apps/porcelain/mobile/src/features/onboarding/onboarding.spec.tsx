@@ -12,7 +12,7 @@ beforeEach(async () => {
   await Promise.all([onboarding.forget(), session.set(null)]);
 });
 
-test("a new person sends a claim back, sees how it goes and makes an account", async () => {
+test("a new person sends an alert back, sees how it goes and makes an account", async () => {
   const email = `new-${crypto.randomUUID()}@example.com`;
   draw(<WelcomeRoute />);
   await expect.element(heading()).toHaveTextContent("Know what your agent changed");
@@ -28,7 +28,7 @@ test("a new person sends a claim back, sees how it goes and makes an account", a
   await button("Continue").click();
   await expect
     .element(page.getByRole("alert"))
-    .toHaveTextContent("Open the one that isn't proven and send it back to go on.");
+    .toHaveTextContent("Open the one that's wrong and send it back to go on.");
   await button("A late cancellation is refused").click();
   await button("Send it back").click();
   await expect.element(page.getByText("Codex is on it")).toBeVisible();

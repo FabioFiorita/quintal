@@ -6,12 +6,9 @@ import type {
   ChangeProject,
   Changes,
   ChangeScope,
-  Claim,
-  ClaimCheck,
   Comment,
   CommitDetail,
   Computer,
-  Decide,
   Delivery,
   FileDiff,
   LinkRequest,
@@ -60,9 +57,6 @@ export interface PorcelainClient extends AccountClient {
   topics(): Promise<ListedTopic[]>;
   topic(topicId: string): Promise<TopicDetail>;
   media(topicId: string): Promise<string>;
-  recheck(topicId: string, claimIds: string[] | undefined): Promise<ClaimCheck[]>;
-  decide(topicId: string, claimId: string, decision: Decide): Promise<Claim>;
-  undecide(topicId: string, claimId: string): Promise<Claim>;
   addComment(topicId: string, comment: AddComment): Promise<Comment>;
   changeComment(topicId: string, commentId: string, changes: ChangeComment): Promise<Comment>;
   send(topicId: string, comments: SendToAgent): Promise<Delivery>;

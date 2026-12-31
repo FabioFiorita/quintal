@@ -55,7 +55,7 @@ function Measurement({ item, comments }: { item: Evidence; comments: readonly Co
         target={{ on: "evidence", evidenceId: id }}
         writing={writing}
         onWriting={setWriting}
-        ask={t("claim.comment")}
+        ask={t("comment.start")}
       />
     </section>
   );

@@ -164,7 +164,7 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
     return rows.map((row) => (
       <Fragment key={`${row.before} ${row.after}`}>
         {line(row, row.kind === "removed" ? "before" : "after")}
-        {cited && citedAt(row) ? <CitationNote {...cited} /> : null}
+        {cited && citedAt(row) ? <CitationNote note={cited.note} /> : null}
         {under(row)}
       </Fragment>
     ));
@@ -184,7 +184,7 @@ function Rows({ rows, layout, cited, beforeTokens, afterTokens, notes, reachable
             <Fragment key={at}>{line(right, "after")}</Fragment>
           ))}
         />
-        {cited && (citedAt(left) || citedAt(right)) ? <CitationNote {...cited} /> : null}
+        {cited && (citedAt(left) || citedAt(right)) ? <CitationNote note={cited.note} /> : null}
         {left === right ? null : under(left)}
         {under(right)}
       </Fragment>

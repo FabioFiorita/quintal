@@ -28,16 +28,12 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     t(`${words}.${number === 1 ? "one" : "many"}`, { number: format(number) });
   return {
     format,
-    notChecked: counted("count.notChecked"),
-    check: counted("claims.check"),
-    marks: (kind: "doubt" | "stale" | "claims" | Evidence["kind"], number: number) =>
-      counted(`mark.${kind}`)(number),
+    alerts: counted("count.alerts"),
+    evidence: (kind: Evidence["kind"], number: number) => counted(`mark.${kind}`)(number),
     comments: (kind: "asked" | "answered" | "new" | "unsent" | "open", number: number) =>
       counted(`count.comments.${kind}`)(number),
-    claimsWithoutAnswer: counted("approve.claims"),
-    goesWithApproval: (kind: "comments" | "decisions", number: number) =>
-      counted(`approve.with.${kind}`)(number),
-    needYou: counted("count.needYou"),
+    alertsWithoutAnswer: counted("approve.alerts"),
+    goesWithApproval: counted("approve.with"),
     alike: counted("samples.alike"),
     differ: counted("samples.differ"),
     sampleComments: counted("samples.comments"),
@@ -59,7 +55,6 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     supporting: counted("count.supporting"),
     others: (number: number) => t("changes.group.others", { number: format(number) }),
     similar: (number: number) => t("changes.group.similar", { number: format(number) }),
-    decisions: counted("count.decisions"),
     unmodified: counted("count.unmodified"),
   };
 }

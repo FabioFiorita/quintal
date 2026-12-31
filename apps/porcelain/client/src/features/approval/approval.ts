@@ -4,10 +4,10 @@ import {
   commentWaitsToBeSent,
   hasArrived,
   isApproval,
+  isUndecidedAlert,
   reviewSet,
   type Topic,
   type TopicDetail,
-  waitsToBeSent,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { useApprove, useIsApproving } from "./approve.ts";
@@ -15,13 +15,12 @@ import { refusedWith } from "../../product.ts";
 import { useChanges } from "../changes/files.ts";
 import { useIsComputerOff } from "../changes/computer.ts";
 import { agentCalled, countWords } from "../../words.ts";
-import { claimsToRead } from "../claims/marks.ts";
 
 type ApprovalState = "open" | "undelivered" | "approved" | "moved";
 
 export function useApproval(
   language: Parameters<typeof countWords>[0],
-  { topic, claims, comments, merged }: TopicDetail,
+  { topic, comments, merged }: TopicDetail,
 ) {
   const { t } = language;
   const { id, headSha } = topic;
@@ -42,11 +41,8 @@ export function useApproval(
   const left = changes ? reviewSet(changes.files).left : 0;
   const answers = comments.filter(({ unseen }) => unseen).length;
   const asked = comments.filter(asksPerson).length;
-  const waiting = claimsToRead(claims).waiting;
-  const unsent = {
-    comments: comments.filter((one) => !isApproval(one) && commentWaitsToBeSent(one)).length,
-    decisions: claims.filter(waitsToBeSent).length,
-  };
+  const alerts = comments.filter(isUndecidedAlert).length;
+  const unsent = comments.filter((one) => !isApproval(one) && commentWaitsToBeSent(one)).length;
   const reviewed = changes && (left > 0 ? counts.left(left) : t("changes.allReviewed"));
   const said = { undelivered: "undelivered", approved: "approved", moved: "changed" } as const;
   return {
@@ -58,13 +54,11 @@ export function useApproval(
       !isOff && !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
     unread: [
       ...(left > 0 ? [counts.left(left)] : []),
-      ...(waiting > 0 ? [counts.claimsWithoutAnswer(waiting)] : []),
+      ...(alerts > 0 ? [counts.alertsWithoutAnswer(alerts)] : []),
       ...(asked > 0 ? [counts.comments("asked", asked)] : []),
       ...(answers > 0 ? [counts.comments("new", answers)] : []),
     ],
-    goesWithIt: (["comments", "decisions"] as const).flatMap((kind) =>
-      unsent[kind] > 0 ? [counts.goesWithApproval(kind, unsent[kind])] : [],
-    ),
+    goesWithIt: unsent > 0 ? counts.goesWithApproval(unsent) : undefined,
     hasMoved: (seenSha: string) =>
       seenSha !== headSha || refusedWith(approve.error, "change_moved"),
     approve: approve.mutate,

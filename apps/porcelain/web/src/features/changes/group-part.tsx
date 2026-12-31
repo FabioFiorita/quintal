@@ -1,6 +1,7 @@
 import type { DescribedPart } from "@porcelain/client";
 import { type ChangedFile, folderOf } from "@porcelain/contracts";
 import { LineCounts } from "@/features/proof/banner.tsx";
+import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { CheckMark } from "@/ui/check-mark.tsx";
 import { ChevronRightIcon } from "@/ui/icons.ts";
@@ -87,6 +88,7 @@ function shortFolder(path: string) {
 }
 
 function FileLines({ files, review }: { files: readonly ChangedFile[]; review: Review }) {
+  const { place } = usePlace();
   if (files.length === 0) return null;
   return (
     <ul>
@@ -95,7 +97,7 @@ function FileLines({ files, review }: { files: readonly ChangedFile[]; review: R
         return (
           <li
             key={file.path}
-            ref={selected ? reveal : undefined}
+            ref={selected && !place.from ? reveal : undefined}
             className="h-9 scroll-my-10 [contain-intrinsic-size:auto_36px] [content-visibility:auto]"
           >
             <FileLine

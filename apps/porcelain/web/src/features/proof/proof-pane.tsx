@@ -8,22 +8,12 @@ import {
   surpriseAt,
   useSince,
 } from "@porcelain/client";
-import {
-  type ChangedFile,
-  type Changes,
-  type Claim,
-  stillStands,
-  type TopicDetail,
-} from "@porcelain/contracts";
+import { type ChangedFile, type Changes, type TopicDetail } from "@porcelain/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
-import { Discussion } from "@/features/comments/discussion.tsx";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
-import { CheckProblem } from "@/features/claims/check-problem.tsx";
-import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
-import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { Measurements } from "@/features/evidence/measurements.tsx";
@@ -35,7 +25,6 @@ import { IconButton } from "@/ui/button.tsx";
 import { useEachTime } from "@/ui/hooks/use-each-time.ts";
 import { ChevronLeftIcon, ChevronRightIcon, MessageIcon } from "@/ui/icons.ts";
 import { Banner, LineCounts, PathLine } from "./banner.tsx";
-import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
 import { FileDiff, LayoutChoice, SinceChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
@@ -47,7 +36,6 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
   const shows = shownIn(place);
   const briefing = briefingOf(t, detail);
   const item = shows === "evidence" && detail.evidence.find(({ id }) => id === place.evidence);
-  const claim = shows === "claim" && detail.claims.find(({ id }) => id === place.claim);
   if (shows === "commit" && place.commit) {
     return (
       <Shell banner={<Banner why={t("proof.explainer")} title={t("proof.commit")} />}>
@@ -65,9 +53,9 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
         banner={
           <Banner
             why={t("proof.evidence")}
-            title={item.metric ? counts.marks("metric", items.length) : item.title}
+            title={item.metric ? counts.evidence("metric", items.length) : item.title}
           >
-            <StepsAround shows="evidence" />
+            <StepsAround />
           </Banner>
         }
       >
@@ -76,21 +64,6 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
         ) : (
           <EvidenceProof key={item.id} item={item} comments={detail.comments} />
         )}
-      </Shell>
-    );
-  }
-  if (claim) {
-    return (
-      <Shell
-        banner={
-          <Banner why={t("proof.claim")} title={claim.title} mark={claim.status}>
-            <StepsAround shows="claim" />
-          </Banner>
-        }
-      >
-        <ClaimProof key={claim.id} claim={claim}>
-          <ClaimPanel claim={claim} detail={detail} />
-        </ClaimProof>
       </Shell>
     );
   }
@@ -123,14 +96,14 @@ function BriefingAge({
   );
 }
 
-function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
+function StepsAround() {
   const { t } = useLanguage();
   const { format } = useCounts();
   const { place, pick } = usePlace();
-  const steps = stepsAround(useReview().inOrder, place, shows);
+  const steps = stepsAround(useReview().inOrder, place.evidence);
   if (!steps || place.briefing) return null;
   const { at, total, previous, next } = steps;
-  const go = (id: string | undefined) => id && pick({ proof: place.proof, [shows]: id });
+  const go = (id: string | undefined) => id && pick({ proof: place.proof, evidence: id });
   return (
     <div className="flex shrink-0 items-center text-xs text-muted-foreground tabular-nums">
       <span className="pr-1">{t("proof.step", { at: format(at), total: format(total) })}</span>
@@ -140,29 +113,6 @@ function StepsAround({ shows }: { shows: "claim" | "evidence" }) {
       <IconButton label={t("proof.next")} disabled={!next} onClick={() => go(next)}>
         <ChevronRightIcon />
       </IconButton>
-    </div>
-  );
-}
-
-function ClaimPanel({ claim, detail }: { claim: Claim; detail: TopicDetail }) {
-  const { t } = useLanguage();
-  const desk = useClaims(detail);
-  const answering = desk.answering(claim);
-  const { reply, onReply } = answering;
-  return (
-    <div className="flex max-h-1/2 shrink-0 flex-col gap-3 overflow-y-auto border-b bg-raised px-4 py-3">
-      <CheckProblem desk={desk} />
-      <ClaimAnswer {...answering} />
-      <Discussion
-        comments={detail.comments.filter(
-          ({ target }) => target.on === "claim" && target.claimId === claim.id,
-        )}
-        target={{ on: "claim", claimId: claim.id }}
-        draft={`claim ${claim.id}`}
-        writing={reply === "comment"}
-        onWriting={(writing) => onReply(writing ? "comment" : undefined)}
-        ask={stillStands(claim) && reply !== "reject" ? t("claim.comment") : undefined}
-      />
     </div>
   );
 }
@@ -210,7 +160,7 @@ function ChangeProof({ detail }: { detail: TopicDetail }) {
 
 function OpenFile({
   file,
-  detail: { topic, claims, comments },
+  detail: { topic, comments },
   changes,
   review,
 }: {
@@ -229,18 +179,9 @@ function OpenFile({
     cited !== undefined,
   );
   const isSince = since?.look === "since";
-  const claim = claims.find(({ citations }) => citations.some(({ path }) => path === file.path));
   const related = byChange && openGroup?.title;
   return (
-    <Shell
-      banner={
-        related ? (
-          <Banner why={t("proof.change.related")} title={related} />
-        ) : claim ? (
-          <Banner why={t("proof.change.claim")} title={claim.title} mark={claim.status} />
-        ) : null
-      }
-    >
+    <Shell banner={related ? <Banner why={t("proof.change.related")} title={related} /> : null}>
       <div className="flex h-full flex-col">
         <PathLine path={file.path}>
           {file.additions + file.deletions === 0 ? null : (

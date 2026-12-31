@@ -21,7 +21,6 @@ import { usePlace } from "../topic/place.ts";
 import { Banner } from "./banner.tsx";
 import { ChangeProof } from "./change-proof.tsx";
 import { CitedFile } from "./cited-code.tsx";
-import { ClaimProof } from "./claim-proof.tsx";
 import { CommitProof } from "./commit-proof.tsx";
 import { StepsAround } from "./steps-around.tsx";
 import { proofBeside } from "./target.ts";
@@ -62,13 +61,7 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
   }
   if (target.path && target.scope) {
     return (
-      <ChangeProof
-        key={target.path}
-        claims={detail.claims}
-        topicId={topicId}
-        scope={target.scope}
-        path={target.path}
-      />
+      <ChangeProof key={target.path} topicId={topicId} scope={target.scope} path={target.path} />
     );
   }
   if (target.path) {
@@ -83,7 +76,7 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
   if (item) {
     return (
       <>
-        <StepsAround shows="evidence" />
+        <StepsAround />
         <Scroll key={item.id}>
           <View className="gap-10">
             {onePageWith(detail.evidence, item).map((one) => (
@@ -93,10 +86,6 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
         </Scroll>
       </>
     );
-  }
-  const claim = detail.claims.find(({ id }) => id === target.claim);
-  if (claim) {
-    return <ClaimProof key={claim.id} claim={claim} detail={detail} cite={target.cite ?? 1} />;
   }
   return beside ? <FirstFile /> : <NothingHere title={t("failure.notFound")} />;
 }

@@ -1,8 +1,8 @@
 # Porcelain
 
-Porcelain is where a person reviews a change that a coding agent wrote, with the agent's claims and proof beside the
-code. Decisions and comments go back to that agent. Questions about the code, and every Git action except Pull, are for
-the person's own agent.
+Porcelain is where a person reviews a change that a coding agent wrote, with its proof beside the code and an alert for
+what looks wrong. Answers and comments go back to that agent. Questions about the code, and every Git action except
+Pull, are for the person's own agent.
 
 - **The [server](server/src/app.ts) keeps each review whole**, except what Git has, with its pictures and videos, and
   serves the web app, which the Mac app carries inside it. Browsers, phones and the Mac app talk only to it. The [daemon](daemon/src/start.ts) runs where
@@ -39,9 +39,10 @@ the person's own agent.
   chat that wrote the review. The person types the folder: Porcelain never looks for accounts on the computer.
 - **The agent that built a change writes its review**, never one of ours. `porcelain guide` tells it what a good review
   has, as advice: Porcelain accepts any number of steps in any order. What we check ourselves is only that Git agrees
-  with a quick step, and that a fresh agent finds no surprise. Each surprise goes to the builder's chat for its opinion,
-  and it changes no code until the person asks. Improve the guide from what the person comments, and keep
-  every request to an agent out of the person's repository.
+  with a quick step, and that a fresh agent finds no surprise. That agent also checks what the builder claims, and the
+  person sees a claim only when it's wrong, as one more surprise. Each surprise goes to the builder's chat for its
+  opinion, and it changes no code until the person asks. Improve the guide from what the person comments, and keep every
+  request to an agent out of the person's repository.
 - **Measure a change to an agent's prompt**, such as the [surprises](daemon/src/features/repository/surprises.ts), on a
   made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.
 - **Other tools surprise.** `codex queue` succeeds even when no thread woke. `cloudflared` reads the person's own

@@ -83,9 +83,7 @@ test("a computer that is linked again finds its reviews, and the person reads th
   expect((await ana("DELETE", `/computers/${first.computerId}`)).status).toBe(204);
 
   const { topics } = topicsSchema.parse(await (await ana("GET", "/topics")).json());
-  expect(topics).toMatchObject([
-    { title: topic.title, status: "approved", claims: { unchecked: 1 } },
-  ]);
+  expect(topics).toMatchObject([{ title: topic.title, status: "approved", alerts: 1 }]);
   const read = await ana("GET", `/topics/${topic.id}`);
   const detail = topicDetailSchema.parse(await read.json());
   expect(detail).toMatchObject({ project, evidence: [{ id: "two" }] });

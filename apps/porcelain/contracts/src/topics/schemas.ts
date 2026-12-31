@@ -15,7 +15,6 @@ import {
 import {
   agentKinds,
   cliAgents,
-  claimStatuses,
   explainerKinds,
   explainerWriters,
   pullRequestStates,
@@ -170,18 +169,9 @@ const commentNewsSchema = z.object({
   asked: z.array(keySchema).default([]).describe("Questions the person hasn't answered."),
 });
 
-const claimCountsSchema = z.record(z.enum(claimStatuses), z.int().min(0));
-
 export const listedSchema = z.object({
   status: z.enum(topicStatuses).describe("approved while the person's approval counts."),
-  claims: claimCountsSchema.describe(
-    "How many of its claims have each status, without the doubts the person answered.",
-  ),
-  answeredDoubts: z
-    .int()
-    .min(0)
-    .default(0)
-    .describe("Doubts the person answered. They don't wait, and they aren't proven either."),
+  alerts: z.int().min(0).default(0).describe("How many of its alerts the person hasn't answered."),
   news: commentNewsSchema.default({ answered: [], failed: [], asked: [] }),
   merged: z.boolean().default(false).describe("True once the change is in its base."),
   started: z.boolean().default(false).describe("Whether the person marked any file."),

@@ -42,7 +42,7 @@ export interface CitedLines {
   readonly endLine: number;
   readonly side?: "before" | undefined;
   readonly note: string;
-  readonly tone: "celadon" | "amber" | "ink";
+  readonly tone: "amber" | "ink";
 }
 
 export type CodeItem =

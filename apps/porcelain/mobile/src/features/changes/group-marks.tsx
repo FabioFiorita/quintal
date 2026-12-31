@@ -1,44 +1,35 @@
-import { type Attached, groupMarks, useCommentMarks } from "@porcelain/client";
-import type { ChangedFile, Comment } from "@porcelain/contracts";
+import { groupMarks, useCommentMarks } from "@porcelain/client";
+import type { ChangedFile, Comment, Evidence } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Pill, useLanguage } from "../../ui/index.ts";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { usePlace } from "../topic/place.ts";
 
-const icons = {
-  doubt: "alert",
-  stale: "sync",
-  proven: "checked",
-  unchecked: "unchecked",
-  video: "play",
-  picture: "image",
-  metric: "timer",
-} as const;
+const icons = { video: "play", picture: "image", metric: "timer" } as const;
 
 export function GroupMarks({
   files,
-  attached,
+  evidence,
   comments,
 }: {
   files: readonly ChangedFile[];
-  attached: Attached;
+  evidence: readonly Evidence[];
   comments?: readonly Comment[];
 }) {
   const { topicId, prove } = usePlace();
   const { read } = useCommentSheet();
   const language = useLanguage();
-  const marks = groupMarks(language, attached);
-  const said = useCommentMarks(language, topicId, files, attached, comments);
+  const marks = groupMarks(language, evidence);
+  const said = useCommentMarks(language, topicId, files, evidence, comments);
   if (marks.length + said.length === 0) return null;
   return (
     <View className="flex-row flex-wrap items-center gap-2">
-      {marks.map(({ kind, asks, words, target }) => (
+      {marks.map(({ kind, words, first }) => (
         <Pill
           icon={icons[kind]}
-          iconTone={asks ? "amber" : undefined}
           key={kind}
           label={words}
-          onPress={() => prove(target)}
+          onPress={() => prove({ evidence: first })}
         />
       ))}
       {said.map(({ kind, words, ids }) => (

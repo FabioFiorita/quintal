@@ -1,6 +1,5 @@
 import {
   type ChangedFile,
-  type Claim,
   type Comment,
   type CommentTarget,
   type Delivery,
@@ -19,7 +18,6 @@ import {
 import type { Translate } from "@porcelain/i18n";
 import type { Hunk } from "@porcelain/contracts/rules";
 import type { FileGroup } from "../changes/arrange.ts";
-import type { Attached } from "../changes/attach.ts";
 import type { Patched } from "../changes/diff.ts";
 import { agentCalled, agentName, countWords } from "../../words.ts";
 
@@ -157,8 +155,6 @@ export function placeOfComment({ target }: Pick<Comment, "target">, files: reado
       const file = files.find((one) => isAbout(target, one));
       return file && { path: file.path };
     }
-    case "claim":
-      return { claim: target.claimId };
     case "evidence":
       return { evidence: target.evidenceId };
     case "brief":
@@ -184,10 +180,9 @@ export const groupWords = (t: Translate, target: CommentTarget) =>
 export function commentsIn(
   comments: readonly Comment[],
   files: readonly ChangedFile[],
-  { claims, evidence }: Attached,
+  evidence: readonly Evidence[],
 ) {
   return comments.filter(({ target }) => {
-    if (target.on === "claim") return claims.some(({ id }) => id === target.claimId);
     if (target.on === "evidence") return evidence.some(({ id }) => id === target.evidenceId);
     return files.some((file) => isAbout(target, file));
   });
@@ -196,9 +191,9 @@ export function commentsIn(
 export function commentsElsewhere(
   comments: readonly Comment[],
   files: readonly ChangedFile[],
-  all: { readonly claims: readonly Claim[]; readonly evidence: readonly Evidence[] },
+  evidence: readonly Evidence[],
 ) {
-  const placed = new Set(commentsIn(comments, files, all));
+  const placed = new Set(commentsIn(comments, files, evidence));
   return comments.filter((comment) => !placed.has(comment));
 }
 

@@ -62,7 +62,6 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
     kind: z.enum(explainerKinds).default("explainer"),
     quote: longTextSchema.trim().min(1).describe("The words the person selected."),
   }),
-  z.object({ on: z.literal("claim"), claimId: keySchema }),
 ]);
 
 const wordsSchema = longTextSchema.trim();
