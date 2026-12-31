@@ -1,5 +1,5 @@
 import "../ui/theme.css";
-import { PorcelainClientProvider, useLiveUpdates } from "@porcelain/client";
+import { PorcelainClientProvider, useLiveUpdates, useSession } from "@porcelain/client";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -9,6 +9,7 @@ import { LanguageProvider, useChosenLocale, useLanguage } from "../language.ts";
 import { porcelain, queries } from "../porcelain.ts";
 import {
   AppRoot,
+  KeepFirstScreenUnder,
   refetchWhenAppReturns,
   UnexpectedErrorScreen,
   useSheets,
@@ -19,6 +20,8 @@ import {
 } from "../ui/index.ts";
 
 export const unstable_settings = { anchor: "index" };
+
+const sheetsOverHome = ["/account"] as const;
 
 void SplashScreen.preventAutoHideAsync();
 refetchWhenAppReturns();
@@ -62,15 +65,19 @@ function Screens({ signedIn }: { signedIn: boolean }) {
   const options = useStackOptions();
   const { screenLayout, sheet } = useSheets();
   const plain = { headerLargeTitleEnabled: false } as const;
+  const confirmsEmail = useSession().data?.account.emailVerified === false && signedIn;
+  const reads = signedIn && !confirmsEmail;
+  const redirectTo = confirmsEmail ? "verify-email" : signedIn ? "index" : "sign-in";
   return (
     <>
-      {signedIn ? <LiveUpdates /> : null}
-      <WithSidebar shown={signedIn}>
+      {reads ? <LiveUpdates /> : null}
+      <KeepFirstScreenUnder sheets={sheetsOverHome} firstScreen="/" allowed={reads} />
+      <WithSidebar shown={reads}>
         <Stack
           screenLayout={screenLayout}
           screenOptions={{ ...options, animation: wide ? "none" : "default" }}
         >
-          <Stack.Protected guard={signedIn} redirectTo="sign-in">
+          <Stack.Protected guard={reads} redirectTo={redirectTo}>
             <Stack.Screen
               name="index"
               options={{ title: t("sidebar.title"), headerShown: !wide }}
@@ -112,11 +119,17 @@ function Screens({ signedIn }: { signedIn: boolean }) {
               options={{ ...sheet(t("labels.title")), animation: "default" }}
             />
             <Stack.Screen
-              name="settings"
-              options={{ ...sheet(t("view.settings")), animation: "default" }}
+              name="account"
+              options={{ ...sheet(t("settings.title")), animation: "default", headerShown: false }}
             />
           </Stack.Protected>
-          <Stack.Protected guard={!signedIn} redirectTo="index">
+          <Stack.Protected guard={confirmsEmail} redirectTo={redirectTo}>
+            <Stack.Screen
+              name="verify-email"
+              options={{ title: t("verifyEmail.title"), headerShown: false, animation: "none" }}
+            />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn} redirectTo={redirectTo}>
             <Stack.Screen
               name="sign-in"
               options={{ ...plain, title: t("signIn.title"), animation: "none" }}

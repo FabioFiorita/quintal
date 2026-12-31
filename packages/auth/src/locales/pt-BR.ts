@@ -5,6 +5,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "account.noMailApp": "Nenhum app de e-mail encontrado. Escreva para {{email}}.",
     "account.signOut": "Sair",
     "accountPage.open": `Abrir o ${name}`,
+    "app.title": `${name}`,
     "changePassword.current": "Senha atual",
     "changePassword.new": "Nova senha",
     "changePassword.title": "Alterar senha",

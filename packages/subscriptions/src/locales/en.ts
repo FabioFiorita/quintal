@@ -1,7 +1,6 @@
 export function en<const Name extends string>(name: Name) {
   return {
     "account.subscription": "Subscription",
-    "app.title": `${name}`,
     "deleteAccount.keepsRenewing": "Your subscription keeps renewing until you cancel it.",
     "paywall.checkAgain": "I already subscribed",
     "paywall.loadFailure": "The plans didn't load.",

@@ -28,7 +28,7 @@ export function Account() {
         open={asking}
         onOpenChange={setAsking}
         title={t("devices.signOutOthersConfirm")}
-        body={t("account.signOutOthers.body")}
+        body={t("devices.signOutOthersDetail")}
         problem={signOutOthers.error ? <Problem error={signOutOthers.error} /> : null}
       >
         <Button

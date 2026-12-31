@@ -1,5 +1,4 @@
 import {
-  accountFailureWord,
   useRequestPasswordReset,
   useSignIn,
   useSignUp,
@@ -17,6 +16,7 @@ import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Frame } from "@/features/frame.tsx";
+import { useAccountProduct } from "./product.ts";
 
 const route = getRouteApi("/_signedOut");
 
@@ -33,17 +33,11 @@ const AccountLink = ({ to, className, children }: AccountPageLinkProps) => {
   );
 };
 
-function usePages(): AccountPages {
-  const { t } = useLanguage();
-  return {
-    product: {
-      translate: (key, values) => t(key, values),
-      problem: (error) => t(accountFailureWord(error)),
-    },
-    Page: Frame,
-    Link: AccountLink,
-  };
-}
+const usePages = (): AccountPages => ({
+  product: useAccountProduct(),
+  Page: Frame,
+  Link: AccountLink,
+});
 
 function useGoOn() {
   const { next } = route.useSearch();
@@ -78,7 +72,7 @@ export function SignInPage() {
 export function SignUpPage() {
   const { t } = useLanguage();
   const { next } = route.useSearch();
-  const { product } = usePages();
+  const product = useAccountProduct();
   const signUp = useSignUp();
   const goOn = useGoOn();
   return (

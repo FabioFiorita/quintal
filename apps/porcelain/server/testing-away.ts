@@ -30,7 +30,7 @@ export async function startAway({
     const isServer = /^\/(?:api\/|reset-password)/.test(new URL(request.url).pathname);
     return isServer ? server.fetch(request) : pages(request);
   });
-  const { signUp } = testPeople(origin, (...asked) => server.fetch(...asked));
+  const { signUp } = testPeople(origin, (...asked) => server.fetch(...asked), server.confirmEmail);
   const ana = await signUp(person.email);
 
   return {

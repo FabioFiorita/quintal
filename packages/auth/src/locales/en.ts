@@ -3,6 +3,7 @@ export function en<const Name extends string>(name: Name) {
     "account.noMailApp": "No email app found. Write to {{email}}.",
     "account.signOut": "Sign out",
     "accountPage.open": `Open ${name}`,
+    "app.title": `${name}`,
     "changePassword.current": "Current password",
     "changePassword.new": "New password",
     "changePassword.title": "Change password",

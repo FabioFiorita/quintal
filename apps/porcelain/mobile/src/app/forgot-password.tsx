@@ -1,1 +1,1 @@
-export { ForgotPassword as default } from "../features/account/sign-in-screens.tsx";
+export { ForgotPasswordScreen as default } from "../features/account/screens.tsx";

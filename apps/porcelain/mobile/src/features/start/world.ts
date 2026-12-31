@@ -53,7 +53,7 @@ export async function openWorld(): Promise<Omit<World, "organize">> {
 
 export function underneath(link: string, beside: boolean): readonly [Href, ...Href[]] {
   if (link === "/") return ["/"];
-  if (link === "/settings") return ["/", "/settings"];
+  if (link === "/account") return ["/", "/account"];
   const [path = "", words] = link.split("?");
   const params = Object.fromEntries(new URLSearchParams(words));
   const [, kind, id = ""] = path.split("/");

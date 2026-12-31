@@ -2,7 +2,6 @@ import { useAppLanguage } from "@quintal/i18n/language";
 import { useSignInLanguage, type SignInWords } from "./sign-in-language.ts";
 
 interface WordsOfEachApp {
-  "app.title": string;
   "deleteAccount.detail": "{{email}}";
   "deleteAccount.finalDetail": "{{email}}";
   "devices.signOutOneDetail": string;

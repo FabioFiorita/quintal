@@ -32,7 +32,11 @@ beforeEach(async () => {
   answerAtHome = computerOff;
 });
 
-const { signUp, call, link } = testPeople(origin, (...asked) => server.fetch(...asked));
+const { signUp, call, link } = testPeople(
+  origin,
+  (...asked) => server.fetch(...asked),
+  (email) => server.confirmEmail(email),
+);
 
 const at = "2026-12-30T12:00:00.000Z";
 const headSha = "a".repeat(40);

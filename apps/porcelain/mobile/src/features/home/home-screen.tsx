@@ -1,4 +1,5 @@
 import { failureWords, useComputers, useProjects, useTopics } from "@porcelain/client";
+import { useAccountAction } from "@quintal/auth/mobile";
 import { useIsFocused, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
@@ -18,20 +19,10 @@ import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 
 export function HomeScreen() {
-  const { t } = useLanguage();
-  const router = useRouter();
   const wide = useWideScreen();
   return (
     <>
-      <HeaderActions
-        actions={[
-          {
-            icon: "account",
-            label: t("view.settings"),
-            onPress: () => router.navigate("/settings"),
-          },
-        ]}
-      />
+      <HeaderActions actions={[useAccountAction()]} />
       {wide ? <NewestTopic /> : <Topics />}
     </>
   );

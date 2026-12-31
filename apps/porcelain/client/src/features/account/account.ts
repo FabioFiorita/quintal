@@ -5,6 +5,8 @@ import { change, prefix, query, usePorcelainClient } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { useProjects } from "./machines.ts";
 
+export const account = accountHooks(usePorcelainClient, prefix);
+
 export const {
   sessionQueryOptions,
   useSession,
@@ -14,7 +16,8 @@ export const {
   useSignOut,
   useSignOutOtherDevices,
   useRequestPasswordReset,
-} = accountHooks(usePorcelainClient, prefix);
+  useResendVerification,
+} = account;
 
 const [computersQuery] = query(keys.computers, (client) => client.computers());
 

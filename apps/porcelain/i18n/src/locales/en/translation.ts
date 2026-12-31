@@ -22,12 +22,21 @@ export default {
   "account.online": "Online",
   "account.remove": "Remove",
   "account.remove.body":
-    "Every device stops seeing it at once. Its projects and reviews stay on it, and you can link it again later.",
+    "Its reviews stay in your account, only to read. To comment or approve, link it again.",
   "account.remove.title": "Remove {{name}}?",
   "account.removeNamed": "Remove {{name}}",
-  "account.signOutOthers.body":
-    "They stop seeing your computers at once. This device stays signed in.",
   "account.signedInAs": "Signed in as {{email}}",
+  "deleteAccount.detail":
+    "Porcelain deletes {{email}} and every review in it. Your code stays on your computers. This can't be undone.",
+  "deleteAccount.finalDetail":
+    "Every review, comment and proof in {{email}} will be gone. Porcelain can't bring them back.",
+  "devices.signOutOneDetail": "It stops seeing your reviews at once.",
+  "devices.signOutOthersDetail":
+    "This device stays signed in. The others stop seeing your reviews at once.",
+  "help.shareMessage": "Porcelain shows me what my agent changed. Try it: {{url}}",
+  "update.detail": "This version is too old to open your reviews.",
+  "signOut.detail":
+    "Your reviews stay in your account. Comments you haven't sent are removed from this device.",
   "app.back": "Back",
   "app.notSaved": "That wasn't saved.",
   "approve.again": "Approve change again",
@@ -387,19 +396,7 @@ export default {
   "menu.zoomReset": "Actual Size",
   "moved.from": "Moved from {{path}}",
   "pair.run.where": "Run it from the quintal folder, where Porcelain's code is.",
-  "phone.connect.where":
-    "On the machine with your code, Porcelain's phone command shows a code to scan, and its token command shows a link to paste.",
-  "phone.decided": "{{done}} of {{total}} decided",
-  "phone.evidence": "All the evidence",
-  "phone.forgotten": "Connect again",
   "phone.loading": "Loading",
-  "phone.scan": "Scan the code",
-  "phone.scan.aim": "Point the camera at the code on your machine's screen.",
-  "phone.scan.allow": "Allow the camera",
-  "phone.scan.allow.body": "It only reads the code that connects this device. No picture is kept.",
-  "phone.scan.allow.title": "Porcelain needs the camera",
-  "phone.scan.other": "This code doesn't connect Porcelain.",
-  "phone.scan.settings": "Open the device's settings",
   "phone.system": "System",
   "phone.topic": "Choose a review",
   "proof.change.claim": "Changed for the claim",
@@ -564,6 +561,5 @@ export default {
   "topic.openPullRequest": "Open pull request",
   "topic.resize": "Width of the page",
   "unreachable.title": "Porcelain isn't answering. Check your internet connection.",
-  "view.settings": "Settings",
   "whole.title": "About the whole change",
 };

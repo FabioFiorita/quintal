@@ -25,12 +25,21 @@ export default {
   "account.online": "Conectado",
   "account.remove": "Remover",
   "account.remove.body":
-    "Nenhum aparelho vê mais esse computador, na mesma hora. Os projetos e as revisões continuam nele, e você pode vincular de novo depois.",
+    "As revisões dele continuam na sua conta, só para ler. Para comentar ou aprovar, vincule de novo.",
   "account.remove.title": "Remover {{name}}?",
   "account.removeNamed": "Remover {{name}}",
-  "account.signOutOthers.body":
-    "Eles deixam de ver seus computadores na mesma hora. Este aparelho continua conectado.",
   "account.signedInAs": "Você entrou como {{email}}",
+  "deleteAccount.detail":
+    "O Porcelain apaga a conta {{email}} e todas as revisões dela. Seu código continua nos seus computadores. Não dá para desfazer.",
+  "deleteAccount.finalDetail":
+    "Todas as revisões, comentários e provas de {{email}} vão sumir. O Porcelain não consegue recuperar.",
+  "devices.signOutOneDetail": "Ele deixa de ver suas revisões na mesma hora.",
+  "devices.signOutOthersDetail":
+    "Este aparelho continua conectado. Os outros deixam de ver suas revisões na mesma hora.",
+  "help.shareMessage": "O Porcelain me mostra o que o meu agente mudou. Experimente: {{url}}",
+  "update.detail": "Esta versão é antiga demais para abrir as suas revisões.",
+  "signOut.detail":
+    "Suas revisões continuam na sua conta. O que você escreveu e não enviou some deste aparelho.",
   "app.back": "Voltar",
   "app.notSaved": "Isso não foi salvo.",
   "approve.again": "Aprovar mudança de novo",
@@ -394,20 +403,7 @@ export default {
   "menu.zoomReset": "Tamanho Real",
   "moved.from": "Movido de {{path}}",
   "pair.run.where": "Rode na pasta quintal, onde fica o código do Porcelain.",
-  "phone.connect.where":
-    "Na máquina onde está o seu código, o comando phone do Porcelain mostra um código para ler, e o comando token mostra um link para colar.",
-  "phone.decided": "{{done}} de {{total}} decididas",
-  "phone.evidence": "Todas as evidências",
-  "phone.forgotten": "Conectar de novo",
   "phone.loading": "Carregando",
-  "phone.scan": "Ler o código",
-  "phone.scan.aim": "Aponte a câmera para o código na tela da sua máquina.",
-  "phone.scan.allow": "Permitir a câmera",
-  "phone.scan.allow.body":
-    "Ela só lê o código que conecta este aparelho. Nenhuma imagem é guardada.",
-  "phone.scan.allow.title": "O Porcelain precisa da câmera",
-  "phone.scan.other": "Este código não conecta o Porcelain.",
-  "phone.scan.settings": "Abrir os ajustes do aparelho",
   "phone.system": "Sistema",
   "phone.topic": "Escolha uma revisão",
   "proof.change.claim": "Mudou pela afirmação",
@@ -574,6 +570,5 @@ export default {
   "topic.openPullRequest": "Abrir pull request",
   "topic.resize": "Largura da página",
   "unreachable.title": "O Porcelain não responde. Veja se você está com internet.",
-  "view.settings": "Ajustes",
   "whole.title": "Sobre a mudança inteira",
 } satisfies Record<keyof typeof en, string>;

@@ -220,7 +220,7 @@ export const startingPoints = {
   settings: {
     group: account,
     label: "Settings",
-    look: "Old reviews, appearance, language, the computers with what is installed on them, and the account.",
-    open: async () => "/settings",
+    look: "A sheet with the name and email, the computers with what is installed on them, merged reviews, how reviews work, appearance and language, and help. Each row opens its own page in the sheet.",
+    open: async () => "/account",
   },
 } as const satisfies StartingPoints<World>;

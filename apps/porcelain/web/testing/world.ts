@@ -256,6 +256,7 @@ export async function startWorld({
       daemon: { url, token },
       person,
       turn: away.turn,
+      confirmEmail: away.server.confirmEmail,
       firstReview,
       async stop() {
         await daemon.stop();

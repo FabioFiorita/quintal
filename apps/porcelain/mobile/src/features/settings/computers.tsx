@@ -7,37 +7,49 @@ import {
 } from "@porcelain/client";
 import type { Computer, MachineStatus } from "@porcelain/contracts";
 import { useLanguage } from "../../language.ts";
-import { InfoRow, LinkRow, QuotedCode, Rows, Text, useAskFirst } from "../../ui/index.ts";
+import {
+  FormScreen,
+  InfoRow,
+  LinkRow,
+  QuotedCode,
+  Rows,
+  Text,
+  useAskFirst,
+} from "../../ui/index.ts";
 import { Loaded } from "../loaded.tsx";
 import { Note } from "./titled.tsx";
 
-export function Computers() {
+export function ComputersScreen() {
   const { t } = useLanguage();
   const remove = useRemoveComputer();
   return (
-    <Loaded query={useComputers()}>
-      {(computers) => (
-        <>
-          {computers.length > 0 ? (
-            <Rows title={t("account.computers")}>
-              {computers.map((computer) => (
-                <ComputerRow
-                  key={computer.id}
-                  computer={computer}
-                  onRemove={() => remove.mutate(computer.id)}
-                />
-              ))}
-            </Rows>
-          ) : (
-            <Text variant="section">{t("account.computers.empty")}</Text>
-          )}
-          {remove.error ? <Text variant="error">{t(accountFailureWord(remove.error))}</Text> : null}
-          <Note text={t(computers.length > 0 ? "account.link.lead" : "account.computers.how")} />
-          <QuotedCode code={linkComputerCommand} />
-          <Note text={t("pair.run.where")} />
-        </>
-      )}
-    </Loaded>
+    <FormScreen>
+      <Loaded query={useComputers()}>
+        {(computers) => (
+          <>
+            {computers.length > 0 ? (
+              <Rows>
+                {computers.map((computer) => (
+                  <ComputerRow
+                    key={computer.id}
+                    computer={computer}
+                    onRemove={() => remove.mutate(computer.id)}
+                  />
+                ))}
+              </Rows>
+            ) : (
+              <Text variant="section">{t("account.computers.empty")}</Text>
+            )}
+            {remove.error ? (
+              <Text variant="error">{t(accountFailureWord(remove.error))}</Text>
+            ) : null}
+            <Note text={t(computers.length > 0 ? "account.link.lead" : "account.computers.how")} />
+            <QuotedCode code={linkComputerCommand} />
+            <Note text={t("pair.run.where")} />
+          </>
+        )}
+      </Loaded>
+    </FormScreen>
   );
 }
 

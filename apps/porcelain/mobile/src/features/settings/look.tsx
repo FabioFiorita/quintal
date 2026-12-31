@@ -1,42 +1,11 @@
-import { agentSteps } from "@porcelain/client";
 import { themes } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import { changeLook, useLook } from "../../kept.ts";
 import { useLanguage } from "../../language.ts";
-import { Choice, FormScreen, InfoRow, Rows } from "../../ui/index.ts";
-import { Account } from "./account.tsx";
-import { Computers } from "./computers.tsx";
-import { OldReviews } from "./old-reviews.tsx";
+import { Choice, FormScreen } from "../../ui/index.ts";
 import { Titled } from "./titled.tsx";
 
-export function SettingsScreen() {
-  return (
-    <FormScreen>
-      <OldReviews />
-      <Look />
-      <Computers />
-      <AgentSteps />
-      <Account />
-    </FormScreen>
-  );
-}
-
-function AgentSteps() {
-  const { t } = useLanguage();
-  return (
-    <Rows title={t("settings.agent")}>
-      {agentSteps.map((step) => (
-        <InfoRow
-          key={step}
-          label={t(`settings.agent.${step}`)}
-          detail={t(`settings.agent.${step}.body`)}
-        />
-      ))}
-    </Rows>
-  );
-}
-
-function Look() {
+export function LookScreen() {
   const { t } = useLanguage();
   const look = useLook();
   const names = { system: t("phone.system"), ...ownLanguageNames };
@@ -46,7 +15,7 @@ function Look() {
     dark: t("theme.dark"),
   };
   return (
-    <>
+    <FormScreen>
       <Titled title={t("theme.choose")}>
         <Choice
           fill
@@ -64,6 +33,6 @@ function Look() {
           options={languageChoices.map((value) => ({ value, label: names[value] }))}
         />
       </Titled>
-    </>
+    </FormScreen>
   );
 }
