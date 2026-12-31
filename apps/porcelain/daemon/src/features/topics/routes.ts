@@ -12,7 +12,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
-import { lookInBackground } from "../repository/look.ts";
+import { lookInBackground } from "../../actions/look.ts";
 import { removeReview, setArchived } from "./archive.ts";
 import { saveExplainer } from "./explainer.ts";
 import { setLabels } from "./labels.ts";

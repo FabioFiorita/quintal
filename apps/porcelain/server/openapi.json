@@ -4240,6 +4240,18 @@
                             "pattern": "^[0-9a-f]{7,64}$",
                             "description": "The person's yes to the whole change, as it was at this commit. Its first message says so, and the rest is the agent's answer and what follows."
                           },
+                          "alert": {
+                            "type": "object",
+                            "properties": {
+                              "why": {
+                                "type": "string",
+                                "maxLength": 600,
+                                "description": "How the agent that found it knows."
+                              }
+                            },
+                            "required": ["why"],
+                            "description": "Another agent found this in the change. Porcelain wrote the first message from it, and the agent that built the change answers before the person decides."
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time"

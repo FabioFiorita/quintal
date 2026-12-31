@@ -17,7 +17,7 @@ import { listOnGitHub } from "./features/asking/pull-requests.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./features/claims/checker.ts";
 import { keepWithAccount } from "./features/kept/kept.ts";
-import { followCommits } from "./features/repository/look.ts";
+import { followCommits } from "./actions/look.ts";
 import { keepTidy } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/heads/head-watcher.ts";
 import { lastKnownHead } from "./features/heads/head.ts";

@@ -1,14 +1,28 @@
-import { type Changes, type Surprise, surpriseKinds } from "@porcelain/contracts";
+import {
+  type Changes,
+  type Comment,
+  isSettled,
+  type Surprise,
+  surpriseKinds,
+} from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 
-export const surprisesByKind = (t: Translate, surprises: readonly Surprise[]) =>
-  [...surpriseKinds, "other" as const]
+export function surprisesByKind(
+  t: Translate,
+  surprises: readonly Surprise[],
+  comments: readonly Comment[],
+) {
+  const standing = surprises
+    .map((line) => ({ ...line, opinion: comments.find(({ id }) => id === line.comment) }))
+    .filter(({ opinion }) => !opinion || !isSettled(opinion));
+  return [...surpriseKinds, "other" as const]
     .map((kind) => ({
       kind,
       title: t(`surprises.${kind}`),
-      lines: surprises.filter((line) => line.kind === kind),
+      lines: standing.filter((line) => line.kind === kind),
     }))
     .filter(({ lines }) => lines.length > 0);
+}
 
 interface Lines {
   readonly path?: string | undefined;

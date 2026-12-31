@@ -13,6 +13,7 @@ import {
   type ListedTopic,
   type ReplyToComment,
   type Topic,
+  waitsForOpinion,
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
@@ -83,7 +84,7 @@ export function keepComment(
   {
     body,
     ...about
-  }: AddComment & Pick<Comment, "approves" | "fingerprint" | "choices" | "recommended">,
+  }: AddComment & Pick<Comment, "alert" | "approves" | "fingerprint" | "choices" | "recommended">,
   by: CommentMessage["by"] = "person",
 ): Comment {
   const at = now();
@@ -193,17 +194,19 @@ export function replyToComment(
   { body, done }: ReplyToComment,
 ) {
   const at = context.now();
+  const known = context.store.comments.find(topicId, commentId);
+  const isOpinion = known !== undefined && waitsForOpinion(known);
   const answered = (comment: Comment): Comment => {
     const { messages } = received(comment, at);
     const reply = { by: "agent" as const, body, writtenAt: at };
     return {
       ...comment,
       ...settled(done, "agent"),
-      unseen: true,
+      ...(isOpinion ? {} : { unseen: true }),
       messages: body === "" ? messages : [...messages, reply],
     };
   };
-  return changeOne(context, topicId, commentId, answered, { archivedAt: null });
+  return changeOne(context, topicId, commentId, answered, isOpinion ? {} : { archivedAt: null });
 }
 
 export function commentNews(

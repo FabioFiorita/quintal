@@ -4,6 +4,7 @@ import {
   type CommentTarget,
   isApproval,
   type Topic,
+  waitsForOpinion,
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 
@@ -91,13 +92,16 @@ function placeOf(context: DaemonContext, { topicId, target }: Comment): [string,
 function commentText(context: DaemonContext, { headSha }: Topic, comment: Comment) {
   const [place, quote] = placeOf(context, comment);
   const older = comment.headSha === headSha ? "" : `, written at ${shortSha(comment.headSha)}`;
-  const said = comment.messages.map(({ by, body }) =>
-    comment.messages.length === 1 ? body : `${by === "person" ? "Reviewer" : "You"}: ${body}`,
-  );
+  const said = comment.messages.map(({ by, body }, index) => {
+    if (comment.messages.length === 1) return body;
+    const writer = by === "agent" ? "You" : comment.alert && index === 0 ? "Alert" : "Reviewer";
+    return `${writer}: ${body}`;
+  });
   return [
     `Comment ${comment.id} on ${place}${older}`,
     ...(quote ? [indented(quote, "  > ")] : []),
     ...said.map((words) => indented(words, "  ")),
+    ...(comment.alert ? [indented(`How it knows: ${comment.alert.why}`, "  ")] : []),
   ].join("\n");
 }
 
@@ -109,6 +113,12 @@ const howToAnswer = (context: DaemonContext, topic: Topic) =>
     "The reviewer reads your answers in Porcelain, so answer each comment there. If it asks for a change, make the change first. If it asks a question, only answer it:",
     replyCommand(context, topic, "<comment>"),
     "Add --done when nothing is left to do about it.",
+  ].join("\n");
+
+const howToGiveOpinion = (context: DaemonContext, topic: Topic) =>
+  [
+    "Another agent read this change and raised the alerts below. The reviewer reads each one in Porcelain with your opinion under it, and then decides. Look at the code, and answer each there in one to three plain sentences: whether it's right, what it means for the people who use the product, and what you would do. Change no code for an alert until the reviewer asks for it:",
+    replyCommand(context, topic, "<comment>"),
   ].join("\n");
 
 const isOnlyApproval = (comment: Comment): comment is Comment & { approves: string } =>
@@ -132,7 +142,10 @@ function approvalText(
 
 export function reviewText(context: DaemonContext, { topic, claims, comments }: Review) {
   const approval = comments.find(isOnlyApproval);
-  const others = comments.filter((comment) => !isOnlyApproval(comment));
+  const alerts = comments.filter(waitsForOpinion);
+  const others = comments.filter(
+    (comment) => !isOnlyApproval(comment) && !waitsForOpinion(comment),
+  );
   const asksMore =
     others.length > 0 || claims.some(({ decision }) => decision.choice !== "approve");
   return [
@@ -141,6 +154,8 @@ export function reviewText(context: DaemonContext, { topic, claims, comments }: 
     claims.map(decisionText).join("\n"),
     ...others.map((comment) => commentText(context, topic, comment)),
     others.length > 0 ? howToAnswer(context, topic) : "",
+    alerts.length > 0 ? howToGiveOpinion(context, topic) : "",
+    ...alerts.map((comment) => commentText(context, topic, comment)),
   ]
     .filter(Boolean)
     .join("\n\n");

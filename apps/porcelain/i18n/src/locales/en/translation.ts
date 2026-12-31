@@ -120,6 +120,11 @@ export default {
   "update.detail": "This version is too old to open your reviews.",
   "signOut.detail":
     "Your reviews stay in your account. Comments you haven't sent are removed from this device.",
+  "alert.asked": "{{agent}} is looking into this.",
+  "alert.fix": "Fix it",
+  "alert.fix.said": "Fix it.",
+  "alert.leave": "Leave it",
+  "alert.writer": "Another agent",
   "app.back": "Back",
   "app.notSaved": "That wasn't saved.",
   "approve.again": "Approve change again",

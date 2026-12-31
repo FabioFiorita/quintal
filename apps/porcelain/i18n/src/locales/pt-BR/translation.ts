@@ -124,6 +124,11 @@ export default {
   "update.detail": "Esta versão é antiga demais para abrir as suas revisões.",
   "signOut.detail":
     "Suas revisões continuam na sua conta. O que você escreveu e não enviou some deste aparelho.",
+  "alert.asked": "{{agent}} está avaliando isto.",
+  "alert.fix": "Corrigir",
+  "alert.fix.said": "Corrija isto.",
+  "alert.leave": "Deixar assim",
+  "alert.writer": "Outro agente",
   "app.back": "Voltar",
   "app.notSaved": "Isso não foi salvo.",
   "approve.again": "Aprovar mudança de novo",

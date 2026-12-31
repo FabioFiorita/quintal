@@ -108,6 +108,8 @@ export {
   commentWaitsToBeSent,
   isSettled,
   notReceived,
+  isUndecidedAlert,
+  waitsForOpinion,
 } from "./comments/turns.pure.ts";
 export {
   askForReviewSchema,

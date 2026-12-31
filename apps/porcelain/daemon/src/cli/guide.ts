@@ -28,9 +28,13 @@ You know this change already, so open only what you need to check a fact or a li
    while the bank is slow", never "Update checkout" or a folder. The summary says how it worked before and how it works
    now, in up to 500 characters. \`core\` has the one to five files to open first, and \`repeats\` the ones that only
    follow. A step that needs a longer summary is two steps, or has details that belong to a claim or to the proof.
-4. **It shows proof.** Before and after pictures or a recording of what people see, and the numbers that moved. In the
+4. **A page explains it.** Someone who reads only that page knows what people had, what they have now and how it works.
+   Show it: the screens side by side, a drawing of what happens in which order, a table of the cases, or something small
+   to press. Every change that does something new or different deserves one. Skip it only when one or two steps already
+   say it all.
+5. **It shows proof.** Before and after pictures or a recording of what people see, and the numbers that moved. In the
    summary of each step, one line says what you checked and what nobody did.
-5. **It ends with what needs the person**: decisions still open, and whatever is hard to undo, such as saved data,
+6. **It ends with what needs the person**: decisions still open, and whatever is hard to undo, such as saved data,
    money, messages to people, permissions and public names. Give each one your own recommendation.
 
 Write for someone who knows the product and hasn't seen this code: short, plain sentences, in the language you two
@@ -101,7 +105,8 @@ ${start}
 
    \`${command} questions ask --topic ${id} --question "<one decision>" --answer "<one way>" --answer "<another>" --recommend "<one of them>"\`
 
-6. **A page that explains it**, only when a drawing, a table or something to try says it better than the steps.
+6. **The page that explains it.** The person reads it beside the steps, before any code: the result in one sentence, then
+   before and after, then how it works.
 
    \`${command} explainer set --topic ${id} --file index.html --asset-dir <folder>\`
 
@@ -113,8 +118,8 @@ ${start}
 
    \`${command} topic upsert --topic ${id}\`
 
-   A fresh agent then compares the change with the request. After a few minutes, \`${command} groups show --topic ${id}\`
-   lists what it found. Fix what is wrong, and tell the person what is there on purpose.
+   A fresh agent then compares the change with the request. What it finds comes to this chat after a few minutes, and
+   the message says how to answer. Give your opinion on each, and change no code for it until the person asks.
 
 Leave the review open after that. When the person comments or decides, you get a message that says how to answer.
 `;
