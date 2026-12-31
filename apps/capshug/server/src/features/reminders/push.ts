@@ -1,10 +1,11 @@
+import type { PushData } from "@capshug/contracts";
 import type { ServerErrorContext, ServerErrorReporting } from "@quintal/integrations/server";
-import type {
-  PushMessage,
-  PushOutcome,
-  PushProblem,
-  PushSender,
-} from "../../integrations/push/messages.ts";
+import {
+  reportPushProblems,
+  type PushMessage,
+  type PushOutcome,
+  type PushSender,
+} from "@quintal/integrations/push";
 import type { ReminderStore } from "./domain.ts";
 
 export interface PushContext {
@@ -21,23 +22,9 @@ const receiptDelayMs = 15 * 60_000;
 const receiptsKeptMs = 24 * 60 * 60_000;
 const receiptsPerRun = 1000;
 
-function problemError({ code, provider }: PushProblem) {
-  const error = Object.assign(new Error(), { name: code });
-  if (provider !== null) error.cause = Object.assign(new Error(), { name: provider });
-  return error;
-}
-
-function reportPushProblems(
-  reporting: ServerErrorReporting,
-  problems: readonly PushProblem[],
-  place: ServerErrorContext,
-) {
-  for (const problem of problems) reporting.report(problemError(problem), place);
-}
-
 export async function sendPushes(
   context: PushContext,
-  messages: readonly { deviceId: string; message: PushMessage }[],
+  messages: readonly { deviceId: string; message: PushMessage<PushData> }[],
   now: string,
   place: ServerErrorContext,
 ): Promise<PushOutcome[]> {

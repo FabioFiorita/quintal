@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, exists, inArray, lte, ne, sql } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
-import { chunks } from "../../../integrations/chunks.pure.ts";
+import { chunks } from "@quintal/api/server";
 import { boundParametersPerQuery, runBatch } from "../../../integrations/d1/store.ts";
 import { MedicinesError, type MedicineStore } from "../domain.ts";
 import { insertWhen, moveDose } from "../statements/store.ts";

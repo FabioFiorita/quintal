@@ -1,3 +1,4 @@
+import type { PushData } from "@capshug/contracts";
 import { testDatabase } from "@quintal/api/testing";
 import { testServer, type TestServerOverrides } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
@@ -5,7 +6,7 @@ import { deleteAccountData } from "./src/features/accounts/delete-account-data.t
 import { doseStore } from "./src/features/medicines/doses/store.ts";
 import { medicineStore } from "./src/features/medicines/store.ts";
 import { createLocalCatalog } from "./src/integrations/catalog/local.pure.ts";
-import { createLocalPush } from "./src/integrations/push/local.ts";
+import { createLocalPush } from "@quintal/integrations/push/local";
 import { capshugJobs } from "./src/jobs.ts";
 import { capshug } from "./src/product.ts";
 import { capshugStores } from "./src/stores.ts";
@@ -76,7 +77,7 @@ export async function createTestApp({
 }: TestServerOverrides = {}) {
   const database = await testDatabase<D1Database>(import.meta.url);
   const { db } = database;
-  const push = createLocalPush();
+  const push = createLocalPush<PushData>();
   const catalog = createLocalCatalog();
   const stores = capshugStores(db);
   let monthlyLimit = capshug.aiRequestsPerMonth;

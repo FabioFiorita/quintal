@@ -1,9 +1,9 @@
-import { limits } from "@capshug/contracts";
+import { limits, type PushData } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { monthName } from "@capshug/i18n/dates";
 import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
-import type { PushMessage } from "../integrations/push/messages.ts";
+import type { PushMessage } from "@quintal/integrations/push";
 import type { AchievementStore } from "../features/achievements/domain.ts";
 import { createDosesContext, type DoseStore } from "../features/medicines/doses/domain.ts";
 import type { MedicineStore } from "../features/medicines/domain.ts";
@@ -26,7 +26,7 @@ export interface MonthJobContext extends DeliveryContext {
   subscriptions: SubscriptionsContext;
 }
 
-function monthNotice(month: string, device: ReminderDevice): PushMessage {
+function monthNotice(month: string, device: ReminderDevice): PushMessage<PushData> {
   return {
     kind: "alert",
     token: device.pushToken,

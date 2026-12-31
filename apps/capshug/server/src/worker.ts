@@ -4,7 +4,7 @@ import { createApp } from "./app.ts";
 import { deleteAccountData } from "./features/accounts/delete-account-data.ts";
 import { medicineCatalog } from "./integrations/catalog/medicine-catalog.ts";
 import { anvisaCatalogStore, rxTermsStore } from "./integrations/catalog/store.ts";
-import { expoPush } from "./integrations/push/expo.ts";
+import { expoPush } from "@quintal/integrations/push/expo";
 import { capshugJobs } from "./jobs.ts";
 import { capshug } from "./product.ts";
 import { capshugStores } from "./stores.ts";
