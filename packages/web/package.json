@@ -17,6 +17,8 @@
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
+    "@quintal/ui": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "zod": "catalog:"

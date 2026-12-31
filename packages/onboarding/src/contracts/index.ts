@@ -1,6 +1,5 @@
 export { onboardingEventSchemas, type OnboardingEvent } from "./events.ts";
 export {
-  answerLimits,
   answerProblem,
   defineOnboarding,
   onboardingFlowSchema,
@@ -14,5 +13,5 @@ export {
   type SavedJourney,
 } from "./flow.ts";
 export { foundUsQuestion } from "./found-us.ts";
-export { reachedAccount } from "./journey.ts";
+export { reachedAccount, type AccountState } from "./journey.ts";
 export type { OnboardingCopy } from "./screen.ts";

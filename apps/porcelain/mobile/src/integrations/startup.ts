@@ -4,7 +4,7 @@ import {
   type AppIntegrations,
   type KeptUntilSignOut,
 } from "@quintal/phone/app/start";
-import { forgetOnSignOut } from "../kept.ts";
+import { forgetOnSignOut, onboarding } from "../kept.ts";
 import { eventSchemas } from "./analytics/events.ts";
 import { reviewRule } from "./review.ts";
 
@@ -13,6 +13,7 @@ export type Integrations = AppIntegrations<typeof eventSchemas> & KeptUntilSignO
 export function startIntegrations(): Integrations {
   return {
     forgetOnSignOut,
+    onboarding,
     ...startAppIntegrations({
       product: porcelain,
       eventSchemas,

@@ -2,19 +2,22 @@ import {
   createPorcelainClient,
   createPorcelainQueryClient,
   PorcelainClientProvider,
+  porcelain,
+  porcelainOnboarding,
 } from "@porcelain/client";
 import { phoneOrigins } from "@porcelain/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
+import { createLocalHaptics } from "@quintal/integrations/haptics/local";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
-import { IntegrationsProvider } from "@quintal/phone/app";
+import { AppEntryGate, IntegrationsProvider } from "@quintal/phone/app";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fetch } from "expo/fetch";
 import type { ReactNode } from "react";
 import { openWorld } from "../features/start/world.ts";
 import { eventSchemas } from "../integrations/analytics/events.ts";
-import { useChosenLocale } from "../kept.ts";
+import { onboarding, useChosenLocale } from "../kept.ts";
 import { LanguageProvider } from "../ui/index.ts";
 
 type World = Awaited<ReturnType<typeof openWorld>>;
@@ -27,10 +30,21 @@ export const client = createPorcelainClient(address, {
   fetch: (...asked) => fetch(...asked),
 });
 const queries = createPorcelainQueryClient(client);
-const integrations = createLocalAnalytics(eventSchemas);
+const { analytics } = createLocalAnalytics(eventSchemas);
+const { haptics } = createLocalHaptics();
+const integrations = { analytics, haptics, onboarding };
 
 function ChosenLanguage({ children }: { children: ReactNode }) {
   return <LanguageProvider locale={useChosenLocale("en")}>{children}</LanguageProvider>;
+}
+
+function DecidedEntry({ children }: { children: ReactNode }) {
+  const session = porcelain.useSession();
+  return session.isPending ? null : (
+    <AppEntryGate account={session.data?.account} flow={porcelainOnboarding}>
+      {() => children}
+    </AppEntryGate>
+  );
 }
 
 export function useTestScreen() {
@@ -41,7 +55,9 @@ export function useTestScreen() {
       <ChosenLanguage>
         <IntegrationsProvider integrations={integrations}>
           <PorcelainClientProvider client={client}>
-            <QueryClientProvider client={queries}>{shown}</QueryClientProvider>
+            <QueryClientProvider client={queries}>
+              <DecidedEntry>{shown}</DecidedEntry>
+            </QueryClientProvider>
           </PorcelainClientProvider>
         </IntegrationsProvider>
       </ChosenLanguage>,

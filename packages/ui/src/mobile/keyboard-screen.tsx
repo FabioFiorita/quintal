@@ -211,7 +211,7 @@ export function StepBar({
       {Array.from({ length: count }, (_, index) => (
         <View
           key={index}
-          className={`flex-1 rounded-full ${index <= position ? "bg-primary" : "bg-muted"}`}
+          className={`flex-1 rounded-full ${index <= position ? "bg-primary" : "bg-primary/20"}`}
         />
       ))}
     </View>

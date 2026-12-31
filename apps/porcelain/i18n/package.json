@@ -14,6 +14,7 @@
   "dependencies": {
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
+    "@quintal/onboarding": "workspace:*",
     "@quintal/ui": "workspace:*",
     "i18next": "catalog:"
   },

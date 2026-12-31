@@ -17,10 +17,6 @@ type Flow = typeof exampleFlow;
 
 const { LanguageProvider } = createLanguage(createTranslator(onboardingWording("Example")));
 
-function Demo() {
-  return <p>Demo list</p>;
-}
-
 function Tip({ step, answers }: TipProps<Flow>) {
   return <p>{`${step} for ${answers.goal?.join(",") ?? "nobody"}`}</p>;
 }
@@ -84,7 +80,7 @@ export function useExampleOnboarding() {
             key={opening}
             flow={exampleFlow}
             copy={exampleCopy[locale]}
-            Demo={Demo}
+            stepDone={() => true}
             Tip={Tip}
             Reveal={Reveal}
             Account={Account}

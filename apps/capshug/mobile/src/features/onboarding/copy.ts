@@ -39,9 +39,8 @@ function revealTitle(t: Translate, facts: CopyFacts) {
 }
 
 export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<FirstRunFlow> {
+  const nudge = t("onboarding.takeFirst", { context: facts.verb });
   return {
-    problem: (problem) =>
-      problem === "missing" ? t("onboarding.pickOne") : t("onboarding.problem.unknownOption"),
     steps: {
       promise: { title: t("onboarding.promise"), lead: t("onboarding.promiseLead") },
       for_whom: { title: t("onboarding.forWhom") },
@@ -66,10 +65,12 @@ export function onboardingCopy(t: Translate, facts: CopyFacts): OnboardingCopy<F
               facts.repetition === "every_day"
                 ? t("onboarding.takeDoneDaily")
                 : t("onboarding.takeDone"),
+            nudge,
           }
         : {
             title: t("onboarding.take", { context: facts.verb }),
             lead: t("onboarding.takeLead"),
+            nudge,
           },
       trouble: {
         title: t("onboarding.trouble"),

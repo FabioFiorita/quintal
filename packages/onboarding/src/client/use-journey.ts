@@ -20,8 +20,8 @@ import {
   type Journey,
   type Move,
 } from "../contracts/journey.ts";
-import type { AccountMethod } from "../contracts/flow.ts";
-import type { AccountMode, looseProps } from "../contracts/screen.ts";
+import { answerLimits, type AccountMethod } from "../contracts/flow.ts";
+import { wordsFor, type AccountMode, type looseProps } from "../contracts/screen.ts";
 import { useCopy } from "./copy.ts";
 
 export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: () => void) {
@@ -48,6 +48,7 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
     if (move.journey.position !== journey.position) onStepChange();
     keep(move.journey);
     for (const event of move.events) onEvent(event);
+    if (move.journey.finished && !journey.finished) onComplete(move.journey.answers);
   }
 
   const step = stepAt(flow, journey.position);
@@ -56,16 +57,16 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
     if (move.journey !== journey) apply(move);
   });
 
-  function goOn() {
-    const ready =
-      step.kind === "form" || step.kind === "demo" ? stepDone(step.id, journey.answers) : true;
-    apply(next(flow, journey, Date.now(), { leftOut, ready }));
-  }
+  const held = step.kind === "form" || step.kind === "demo";
+  const ready = !held || stepDone(step.id, journey.answers);
+  const goOn = () => apply(next(flow, journey, Date.now(), { leftOut, ready }));
 
-  function complete() {
-    const move = finish(flow, journey);
-    apply(move);
-    if (move.events.length > 0) onComplete(journey.answers);
+  function problem() {
+    if (step.kind === "question" && journey.problem)
+      return copy.problem(journey.problem, answerLimits(step));
+    return step.kind === "demo" && journey.checked && !ready
+      ? wordsFor(copy, step.id, journey.answers).nudge
+      : undefined;
   }
 
   const skipping =
@@ -80,6 +81,7 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
     journey,
     startingAnswers: start.journey.answers,
     step,
+    problem: problem(),
     bar: { position, count, label: copy.position(position + 1, count) },
     goOn,
     goBack: canGoBack(flow, journey, leftOut)
@@ -87,7 +89,7 @@ export function useJourney(props: ReturnType<typeof looseProps>, onStepChange: (
       : undefined,
     secondAction,
     pick: (picked: readonly string[]) => keep(pick(journey, step.id, picked)),
-    complete,
+    complete: () => apply(finish(flow, journey)),
     account: {
       mode,
       onModeChange,

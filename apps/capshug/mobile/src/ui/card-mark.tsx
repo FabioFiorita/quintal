@@ -14,7 +14,7 @@ import {
   Shuffle,
   User,
 } from "lucide-react-native";
-import { ChoiceMark } from "@quintal/ui/mobile";
+import { choiceMarks } from "@quintal/ui/mobile";
 import { withUniwind } from "uniwind";
 
 const glyphs = {
@@ -40,9 +40,7 @@ export function isCardGlyph(name: string): name is CardGlyph {
   return Object.hasOwn(glyphs, name);
 }
 
-export function CardMark({ name, picked }: { name: CardGlyph; picked: boolean }) {
-  return <ChoiceMark glyph={glyphs[name]} picked={picked} />;
-}
+export const CardMark = choiceMarks(glyphs);
 
 export function ReminderGlyph() {
   const Glyph = glyphs.reminder;

@@ -11,12 +11,11 @@ import type { ReviewRule } from "@quintal/integrations/review";
 import type { SpeechRecognition } from "@quintal/integrations/speech";
 import { createExpoSpeech } from "@quintal/integrations/speech/mobile";
 import type { Locale } from "@quintal/i18n/locales";
-import type { OnboardingOnDevice } from "@quintal/onboarding/client";
 import type { Purchases } from "@quintal/subscriptions/mobile";
 import type { DevTools } from "@quintal/subscriptions/mobile/dev-tools";
 import { startPurchases } from "@quintal/subscriptions/mobile/purchases/revenuecat";
 import { randomUUID } from "expo-crypto";
-import type { AppIntegrations, KeptUntilSignOut } from "./app-integrations.tsx";
+import type { AppIntegrations } from "./app-integrations.tsx";
 import type { DevelopmentPhone } from "./development.ts";
 import { startAppIntegrations, type AppBuildSettings } from "./start-app-integrations.ts";
 
@@ -28,10 +27,6 @@ export interface PhoneIntegrations<Schemas extends EventSchemas> extends AppInte
   importDevice: ImportOnDevice;
   devTools?: DevTools;
   importDevTools?: ImportDevTools;
-}
-
-export interface FirstRunOnPhone extends KeptUntilSignOut {
-  onboarding: OnboardingOnDevice;
 }
 
 interface BuildSettings extends AppBuildSettings {

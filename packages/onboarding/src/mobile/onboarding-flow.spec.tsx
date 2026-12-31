@@ -51,7 +51,6 @@ describe("onboarding on the phone", () => {
     await expect.element(button("I already have an account")).toBeVisible();
     await pinned("Get started").click();
 
-    await expect.element(page.getByText("Demo list")).toBeVisible();
     await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 9");
     await pinned("Continue").click();
 

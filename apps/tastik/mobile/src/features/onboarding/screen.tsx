@@ -17,7 +17,7 @@ import { InvitedScreen } from "./invited.tsx";
 import { PromiseLoop } from "./promise-loop.tsx";
 import { SettingUpScene } from "./setting-up.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
-import { TryListScene, TryNudge } from "./try-list.tsx";
+import { TryListScene } from "./try-list.tsx";
 import { WelcomeBackScreen } from "./welcome-back.tsx";
 
 const onboardingScenes = { promise: PromiseLoop, demo: TryListScene, setting_up: SettingUpScene };
@@ -40,7 +40,6 @@ export function FirstRun({
       copy={onboardingCopy(t)}
       scenes={onboardingScenes}
       OptionMark={AnswerMark}
-      Demo={TryNudge}
       stepDone={stepDone}
       Reveal={StarterListEditor}
       saved={saved}

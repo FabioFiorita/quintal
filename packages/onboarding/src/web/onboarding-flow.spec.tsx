@@ -61,7 +61,6 @@ describe("onboarding on the web", () => {
     await expect.element(button("Continue")).not.toBeInTheDocument();
     await button("Get started").click();
 
-    await expect.element(page.getByText("Demo list")).toBeVisible();
     await expect.element(progress).toHaveAttribute("aria-valuetext", "Step 2 of 9");
     await button("Continue").click();
 

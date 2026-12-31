@@ -1,4 +1,4 @@
-import { orders } from "@porcelain/client";
+import { orders, porcelainOnboarding } from "@porcelain/client";
 import {
   type CommentTarget,
   commentTargetSchema,
@@ -7,8 +7,8 @@ import {
 } from "@porcelain/contracts";
 import { languageChoices } from "@porcelain/i18n";
 import { keptOnDevice, useKeptOnDevice } from "@quintal/api/client";
-import { keptForAccount } from "@quintal/auth/client";
 import type { Locale } from "@quintal/i18n/locales";
+import { keptUntilSignOut } from "@quintal/onboarding/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { z } from "zod";
 
@@ -41,9 +41,10 @@ export type Draft = z.infer<typeof draftSchema>;
 const keptSampleCommentSchema = sampleCommentSchema.extend({ projectId: z.string() });
 export type KeptSampleComment = z.infer<typeof keptSampleCommentSchema>;
 
-export const { drafts, sampleComments, forgetOnSignOut } = keptForAccount(
+export const { onboarding, drafts, sampleComments, forgetOnSignOut } = keptUntilSignOut(
   AsyncStorage,
-  (value) => ({
+  ({ journey, value }) => ({
+    onboarding: journey(porcelainOnboarding),
     drafts: value("porcelain.drafts", z.array(draftSchema)),
     sampleComments: value("porcelain.samples", z.array(keptSampleCommentSchema)),
   }),

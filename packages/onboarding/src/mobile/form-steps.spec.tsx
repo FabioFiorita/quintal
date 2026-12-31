@@ -24,13 +24,12 @@ const flow = defineOnboarding({
 type Flow = typeof flow;
 
 const copy: OnboardingCopy<Flow> = {
-  problem: () => "Pick one to go on.",
   steps: {
     promise: { title: "Never miss a pill" },
     name: { title: "Which pill?" },
     times: { title: "When?" },
     count: { title: "How many are left?" },
-    take: { title: "Take it" },
+    take: { title: "Take it", nudge: "Take it once" },
     worries: {
       title: "What gets in the way?",
       options: { forgetting: "I forget", running_out: "I run out" },
@@ -88,7 +87,6 @@ function Harness({ events }: { events: OnboardingEvent[] }) {
     <OnboardingFlow
       flow={flow}
       copy={copy}
-      Demo={() => <Text>{`Take ${pill.name}`}</Text>}
       Form={Form}
       stepDone={(step) => step !== "name" || pill.name !== ""}
       leftOut={pill.whenNeeded ? ["times"] : []}
@@ -134,7 +132,6 @@ describe("form steps on the phone", () => {
     await button("Continue").click();
 
     await expect.element(heading()).toHaveTextContent("Take it");
-    await expect.element(page.getByText("Take Losartan")).toBeVisible();
     await button("Back").click();
     await expect.element(heading()).toHaveTextContent("How many are left?");
     await expect.element(page.getByRole("textbox", { name: "Left" })).toHaveValue("12");

@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { choiceMarks } from "@quintal/ui/web";
 import {
   BellOffIcon,
   CalculatorIcon,
@@ -9,10 +9,9 @@ import {
   UserIcon,
   UserRoundSearchIcon,
   UsersIcon,
-  type LucideIcon,
 } from "lucide-react";
 
-const glyphs = {
+export const AnswerGlyph = choiceMarks({
   user: UserIcon,
   houseHeart: HouseHeartIcon,
   users: UsersIcon,
@@ -22,21 +21,4 @@ const glyphs = {
   calculator: CalculatorIcon,
   bellOff: BellOffIcon,
   userSearch: UserRoundSearchIcon,
-} satisfies Record<string, LucideIcon>;
-
-type AnswerGlyphName = keyof typeof glyphs;
-
-export function AnswerGlyph({ glyph, picked }: { glyph: AnswerGlyphName; picked: boolean }) {
-  const Glyph = glyphs[glyph];
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-10 shrink-0 items-center justify-center rounded-full",
-        picked ? "bg-selected/15 text-selected" : "bg-muted text-muted-foreground",
-      )}
-    >
-      <Glyph className="size-5" />
-    </span>
-  );
-}
+});

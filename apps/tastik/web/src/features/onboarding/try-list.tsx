@@ -1,16 +1,14 @@
-import { ScenePanel, type DemoProps, type SceneProps } from "@quintal/onboarding/web";
+import { ScenePanel, type SceneProps } from "@quintal/onboarding/web";
 import { Checkbox } from "@quintal/ui/shadcn/checkbox";
 import {
   firstListName,
   starterListWords,
   starterLists,
-  useFirstRunStepDone,
   useTryList,
   type TastikOnboarding,
 } from "@tastik/client";
 import { isDone, limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { FormProblem } from "@quintal/ui/web";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";
@@ -20,14 +18,6 @@ import { StageCircle } from "../list/stage-circle.tsx";
 
 export const tryRows = "rounded-xl bg-background ring-1 ring-foreground/10";
 export const tryRow = "group flex min-h-12 items-center gap-3 border-b px-4 py-1.5 last:border-b-0";
-
-export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
-  const { t } = useLanguage();
-  const stepDone = useFirstRunStepDone();
-  return checked && !stepDone("demo", answers) ? (
-    <FormProblem message={t("onboarding.demo.nudge")} />
-  ) : null;
-}
 
 export function TryListScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t, locale } = useLanguage();

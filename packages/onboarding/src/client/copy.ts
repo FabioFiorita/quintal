@@ -6,6 +6,13 @@ export function useCopy({ steps, ...copy }: AppCopy): Copy {
   const { t } = useAppLanguage<OnboardingWords>();
   return {
     ...copy,
+    problem: (problem, { max }) =>
+      ({
+        missing: t("onboarding.problem.missing"),
+        too_few: t("onboarding.problem.tooFew"),
+        too_many: t("onboarding.problem.tooMany", { max: `${max}` }),
+        unknown_option: t("onboarding.problem.unknownOption"),
+      })[problem],
     start: t("onboarding.start"),
     signIn: t("onboarding.signIn"),
     continue: t("onboarding.continue"),

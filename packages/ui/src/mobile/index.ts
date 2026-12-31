@@ -21,6 +21,7 @@ export {
   type EnterFrom,
   type EnterProps,
   type HugProps,
+  Pulse,
 } from "./motion.tsx";
 export { useAt, useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";
@@ -51,7 +52,7 @@ export { Checkbox, StepCircle, Tick } from "./checkbox.tsx";
 export { CheckboxRow } from "./checkbox-row.tsx";
 export { Choice, MultiChoice } from "./choice.tsx";
 export { ChoiceCards, type ChoiceCard } from "./choice-cards.tsx";
-export { ChoiceMark, type ChoiceGlyph } from "./choice-mark.tsx";
+export { choiceMarks } from "./choice-mark.tsx";
 export { EmptyState } from "./empty-state.tsx";
 export { ErrorState } from "./error-state.tsx";
 export { ColorPicker, Mark, markFills, type MarkColor } from "./mark.tsx";

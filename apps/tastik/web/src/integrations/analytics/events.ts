@@ -1,4 +1,3 @@
-import { onboardingEventSchemas } from "@quintal/onboarding/contracts";
 import { aiFeatures } from "@tastik/client";
 import { assistantScopes, listKinds } from "@tastik/contracts";
 import { z } from "zod";
@@ -17,5 +16,4 @@ export const eventSchemas = {
   ...purchaseEventSchemas,
   assistant_connected: z.object({ scope: z.enum(assistantScopes) }),
   assistant_disconnected: z.object({}),
-  ...onboardingEventSchemas,
 };

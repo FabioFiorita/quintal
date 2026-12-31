@@ -21,13 +21,6 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
     friends_or_team: t("onboarding.settingUp.share.friendsOrTeam"),
   };
   return {
-    problem: (problem, { max }) =>
-      ({
-        missing: t("onboarding.problem.missing"),
-        too_few: t("onboarding.problem.tooFew"),
-        too_many: t("onboarding.problem.tooMany", { max }),
-        unknown_option: t("onboarding.problem.unknownOption"),
-      })[problem],
     steps: {
       promise: { title: t("onboarding.promise.title"), lead: t("onboarding.promise.lead") },
       demo: (answers) => {
@@ -35,6 +28,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
         return {
           title: t("onboarding.demo.title", { name: starter.names[name] }),
           lead: t(`onboarding.demo.lead.${starterLists[name].kind}`),
+          nudge: t("onboarding.demo.nudge"),
         };
       },
       lists_most: {
@@ -59,7 +53,7 @@ export function onboardingCopy(t: Translate): OnboardingCopy<TastikOnboarding> {
       },
       gets_in_way: (answers) => ({
         title: t("onboarding.getsInWay.title"),
-        lead: t("onboarding.getsInWay.lead"),
+        lead: t("onboarding.pickAny"),
         options: {
           scattered: t("onboarding.getsInWay.scattered"),
           forgetting: t("onboarding.getsInWay.forgetting"),

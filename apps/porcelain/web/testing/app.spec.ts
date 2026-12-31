@@ -1,4 +1,4 @@
-import { addProjectCommand } from "@porcelain/client";
+import { addProjectCommand, linkComputerCommand } from "@porcelain/client";
 import { changesSchema, topicDetailSchema } from "@porcelain/contracts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,7 +76,7 @@ test("signing in opens the page that was asked for, and signing out closes it", 
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in" }).waitFor();
   await page.goto("/");
-  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  await page.getByRole("heading", { name: "Know what your agent changed" }).waitFor();
 });
 
 test("a session that ended asks for a sign-in, says why, and returns to the review", async () => {
@@ -112,6 +112,36 @@ test("a new account confirms its email before anything opens", async () => {
   await world.confirmEmail(email);
   await page.getByRole("button", { name: "I've confirmed" }).click();
   await page.getByRole("heading", { name: "Account", level: 1 }).waitFor();
+});
+
+test("a new person sends a claim back, makes an account and is shown how to link a computer", async () => {
+  const email = "iris@example.com";
+  const { page } = await openPage("/");
+  const next = () => page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Get started" }).click();
+  await page.getByRole("checkbox", { name: "Codex" }).check();
+  await next();
+  await next();
+  await page.getByText("Open the one that isn't proven and send it back to go on.").waitFor();
+  await page.getByRole("button", { name: "A late cancellation is refused" }).click();
+  await page.getByRole("button", { name: "Send it back" }).click();
+  await page.getByText("Codex is on it").waitFor();
+  await page.getByText("The time is checked first now.").waitFor();
+  await next();
+  await next();
+  await page.getByRole("radio", { name: "Google" }).check();
+  await next();
+  await page.getByRole("heading", { name: "Codex writes the review" }).waitFor();
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("correct horse battery");
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await page.getByRole("heading", { name: "Check your email" }).waitFor();
+  await page.reload();
+  await page.getByText(email).waitFor();
+  await world.confirmEmail(email);
+  await page.getByRole("button", { name: "I've confirmed" }).click();
+  await page.getByText(linkComputerCommand).waitFor();
 });
 
 const proofOf = (page: Page) => page.getByRole("complementary", { name: "Proof" });
@@ -517,6 +547,7 @@ test("a review comes back where somebody left it, and never where they left anot
 
 test("a first visit signs in, and its first project appears by itself", async () => {
   const { page, problems } = await openPage("/", fresh);
+  await page.getByRole("button", { name: "I already have an account" }).click();
   await signIn(page, fresh);
   await page.getByRole("main").getByText("Nothing to review yet").waitFor();
   await page.getByText(addProjectCommand).waitFor();

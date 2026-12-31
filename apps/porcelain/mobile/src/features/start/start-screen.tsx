@@ -2,7 +2,7 @@ import { usePorcelainClient } from "@porcelain/client";
 import { languageChoices } from "@porcelain/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { changesOrder, changeLook, look } from "../../kept.ts";
+import { changesOrder, changeLook, look, onboarding } from "../../kept.ts";
 import { server } from "../../server.ts";
 import { startingPoints } from "../../starting-points.ts";
 import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
@@ -32,6 +32,7 @@ function Start() {
       const point = points[name];
       if (!point) throw new Error(`There is no starting point ${name}.`);
       await look.saved();
+      await onboarding.forget();
       await changeLook({
         ...find(languageChoices, language, "language"),
         ...find(themes, theme, "theme"),

@@ -888,7 +888,6 @@ export default {
   "onboarding.savePlan": "Create your account to save your medicines",
   "onboarding.savePlanSignIn": "Sign in to save your medicines",
   "onboarding.savePlanLead": "They show up on all your devices.",
-  "onboarding.pickOne": "Pick one to go on.",
   "onboarding.promise": "Your medicines on time, without a doubt.",
   "onboarding.promiseLead": "Add your first medicine in a minute.",
   "onboarding.welcome.progress": "{{done}} of {{total}} taken",

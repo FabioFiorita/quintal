@@ -1,52 +1,37 @@
-import { VerifyEmailScreen } from "@quintal/auth/web";
-import { useKeptOnDevice } from "@quintal/api/client";
-import type { SavedJourney } from "@quintal/onboarding/contracts";
-import {
-  OnboardingFlow,
-  type AccountProps,
-  type ConfirmProps,
-  type PaywallProps,
-} from "@quintal/onboarding/web";
-import { useWhenReady } from "@quintal/ui/web";
+import type { PaywallProps } from "@quintal/onboarding/web";
 import {
   onboardingCopy,
   tastikOnboarding,
   TryListProvider,
-  useResendVerification,
-  useSession,
-  useSignOut,
   useFirstRunStepDone,
   type TastikOnboarding,
 } from "@tastik/client";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { useLanguage } from "../../language.tsx";
 import { AppHeader } from "../../ui/app-header.tsx";
-import { accountPages } from "../sign-in/pages.tsx";
 import { HeaderAccountMenu } from "../account/header-menu.tsx";
 import { Paywall } from "../paywall/screen.tsx";
 import { Page } from "../../ui/page.tsx";
 import { SiteFooter } from "../../site-footer.tsx";
-import { OnboardingAccount } from "./account.tsx";
+import { Onboarding } from "./account.tsx";
 import { AnswerMark } from "./answer-mark.tsx";
 import { InvitedScreen } from "./invited.tsx";
 import { PromiseLoop } from "./promise-loop.tsx";
 import { SettingUpScene } from "./setting-up.tsx";
 import { StarterListEditor } from "./starter-list.tsx";
-import { TryListScene, TryNudge } from "./try-list.tsx";
+import { TryListScene } from "./try-list.tsx";
 
 const route = getRouteApi("/welcome");
 const onboardingScenes = { promise: PromiseLoop, demo: TryListScene, setting_up: SettingUpScene };
 
 export function OnboardingScreen() {
-  const { onboarding, firstRunAccount } = route.useRouteContext();
+  const { firstRunAccount } = route.useRouteContext();
   const { invited } = route.useSearch();
-  const saved = useKeptOnDevice(onboarding);
   if (invited && firstRunAccount === "none") return <InvitedScreen />;
-  if (saved === undefined) return null;
   return (
     <TryListProvider>
-      <FirstRun saved={saved} />
+      <FirstRun />
     </TryListProvider>
   );
 }
@@ -55,42 +40,10 @@ function OnboardingPaywall({ complete, progress }: PaywallProps<TastikOnboarding
   return <Paywall onSubscribed={complete} progress={progress} />;
 }
 
-function ConfirmEmail({ progress }: ConfirmProps) {
-  const router = useRouter();
-  const session = useSession();
-  const resendVerification = useResendVerification();
-  const signOut = useSignOut();
-  useWhenReady(session.data?.account.emailVerified ? "confirmed" : undefined, () => {
-    void router.invalidate();
-  });
-  return (
-    <VerifyEmailScreen
-      pages={accountPages}
-      session={session}
-      resendVerification={resendVerification}
-      signOut={signOut}
-      onSignedOut={() => void router.invalidate()}
-      progress={progress}
-    />
-  );
-}
-
-function SaveList({ choose, mode, onModeChange }: AccountProps<TastikOnboarding>) {
-  return (
-    <OnboardingAccount
-      onStart={choose}
-      mode={mode}
-      onModeChange={onModeChange}
-      returnTo="/welcome"
-    />
-  );
-}
-
-function FirstRun({ saved }: { saved: SavedJourney | null }) {
+function FirstRun() {
   const { t } = useLanguage();
   const { analytics } = useIntegrations();
   const { onboarding, firstRunAccount } = route.useRouteContext();
-  const router = useRouter();
   const stepDone = useFirstRunStepDone();
 
   return (
@@ -106,26 +59,17 @@ function FirstRun({ saved }: { saved: SavedJourney | null }) {
       wide
       stage
     >
-      <OnboardingFlow
+      <Onboarding
         flow={tastikOnboarding}
         copy={onboardingCopy(t)}
         scenes={onboardingScenes}
         OptionMark={AnswerMark}
-        Demo={TryNudge}
         stepDone={stepDone}
         Reveal={StarterListEditor}
-        Account={SaveList}
-        Confirm={ConfirmEmail}
-        confirming={firstRunAccount === "unconfirmed"}
         Paywall={OnboardingPaywall}
-        saved={saved}
-        onSave={(journey) => void onboarding.save(journey)}
-        accountReady={firstRunAccount === "ready"}
-        onSignIn={() => void router.navigate({ to: "/sign-in" })}
-        onEvent={({ event, properties }) => analytics.record(event, properties)}
-        onComplete={() =>
-          void onboarding.forget().then(() => router.navigate({ to: "/", replace: true }))
-        }
+        onboarding={onboarding}
+        firstRunAccount={firstRunAccount}
+        record={({ event, properties }) => analytics.record(event, properties)}
       />
     </Page>
   );

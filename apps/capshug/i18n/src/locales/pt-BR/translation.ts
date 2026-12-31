@@ -902,7 +902,6 @@ export default {
   "onboarding.savePlan": "Crie sua conta para salvar seus remédios",
   "onboarding.savePlanSignIn": "Entre para salvar seus remédios",
   "onboarding.savePlanLead": "Eles aparecem em todos os seus aparelhos.",
-  "onboarding.pickOne": "Escolha uma opção para continuar.",
   "onboarding.promise": "Seus remédios em dia, sem dúvida.",
   "onboarding.promiseLead": "Cadastre seu primeiro remédio em um minuto.",
   "onboarding.welcome.progress": "{{done}} de {{total}} tomadas",

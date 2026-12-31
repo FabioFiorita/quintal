@@ -1,7 +1,6 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
-import { Button } from "@quintal/ui/web";
-import { useBeats } from "./beats.ts";
+import { Button, useBeats } from "@quintal/ui/web";
 import { useShowLatest } from "./hooks/use-show-latest.ts";
 import { LoaderCircleIcon } from "./icons.ts";
 import { Tally } from "./tally.tsx";

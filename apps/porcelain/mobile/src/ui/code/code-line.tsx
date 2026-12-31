@@ -69,9 +69,11 @@ export function CodeLine({
 export function CodePeek({
   code,
   tokens,
+  cited,
 }: {
   code: string;
   tokens: readonly (readonly Token[])[] | null;
+  cited?: "amber" | "celadon";
 }) {
   return (
     <View aria-hidden className="overflow-hidden rounded-lg border border-border bg-background p-3">
@@ -80,7 +82,7 @@ export function CodePeek({
           key={index}
           numberOfLines={1}
           maxFontSizeMultiplier={largestScale}
-          className="font-mono text-[12.5px] leading-[20px] text-foreground"
+          className={`-mx-3 px-3 font-mono text-[12.5px] leading-[20px] text-foreground ${cited ? cites[cited] : ""}`}
         >
           {(tokens?.[index] ?? [{ text, kind: "plain" as const }]).map(paint)}
         </Text>

@@ -123,7 +123,7 @@ function countProblems(steps: readonly OnboardingStep[]) {
   }
   if (!steps.some((step) => step.kind === "account")) {
     problems.push(
-      "Add an account step right before the paywall, with at most a confirm step between them, so people buy signed in to the account the server checks.",
+      "Add an account step at the end, with at most a confirm step and the paywall after it, so people finish and buy signed in to the account the server checks.",
     );
   }
   if (steps[0]?.kind !== "promise") {
@@ -131,7 +131,6 @@ function countProblems(steps: readonly OnboardingStep[]) {
       "Start with the promise step: it carries the Sign in link that people with an account or an invitation use to skip the questions. Put a promise step first.",
     );
   }
-  if (steps.at(-1)?.kind !== "paywall") problems.push("End with the paywall step.");
   return problems;
 }
 

@@ -1,9 +1,8 @@
-import { ScenePanel, type DemoProps, type SceneProps } from "@quintal/onboarding/mobile";
+import { ScenePanel, type SceneProps } from "@quintal/onboarding/mobile";
 import {
   firstListName,
   starterListWords,
   starterLists,
-  useFirstRunStepDone,
   useTryList,
   type TastikOnboarding,
 } from "@tastik/client";
@@ -13,14 +12,6 @@ import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import { Checkbox, ListMark, Pill, Row, Rows, Stepper, Text, useLanguage } from "../../ui/index.ts";
 import { StageCircle } from "../list/stage-circle.tsx";
-
-export function TryNudge({ checked, answers }: DemoProps<TastikOnboarding>) {
-  const { t } = useLanguage();
-  const stepDone = useFirstRunStepDone();
-  return checked && !stepDone("demo", answers) ? (
-    <Text variant="error">{t("onboarding.demo.nudge")}</Text>
-  ) : null;
-}
 
 export function TryListScene({ answers }: SceneProps<TastikOnboarding>) {
   const { t, locale } = useLanguage();

@@ -13,7 +13,7 @@ export {
   type HttpAccountOptions,
 } from "./adapters/http.ts";
 export { accountFailure, accountProblem } from "./account-failure.ts";
-export { accountHooks } from "./account-hooks.ts";
+export { accountHooks, type AccountHooks } from "./account-hooks.ts";
 export { appClient, type ClientApp } from "./app-client.ts";
 export { phoneUserAgent, type PhonePlatform } from "./phone-user-agent.ts";
 export {

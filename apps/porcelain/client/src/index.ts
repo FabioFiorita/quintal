@@ -130,3 +130,23 @@ export {
 export { useChanges, useCommit, useFile, useFileDiff, useTree } from "./features/changes/files.ts";
 export { useDeliveries } from "./features/agents/send.ts";
 export { useMachine, useProjects } from "./features/account/machines.ts";
+export { howItGoes, onboardingCopy } from "./features/onboarding/copy.ts";
+export {
+  porcelainOnboarding,
+  type FirstRunAnswers,
+  type PorcelainOnboarding,
+} from "./features/onboarding/flow.ts";
+export { answerMark } from "./features/onboarding/glyphs.ts";
+export { firstRunOnDevice, type FirstRunOnDevice } from "./features/onboarding/kept.ts";
+export {
+  doubtfulClaim,
+  sampleClaims,
+  sampleCode,
+  sampleReviewWords,
+  sampleRound,
+  sampleRoundLasts,
+  TryReviewProvider,
+  useFirstRunStepDone,
+  useTryReview,
+  type SampleReviewProps,
+} from "./features/onboarding/sample-review.ts";

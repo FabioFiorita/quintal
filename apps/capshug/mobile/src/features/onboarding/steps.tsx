@@ -1,6 +1,5 @@
 import {
   ReviewList,
-  type DemoProps,
   type FormProps,
   type OptionMarkProps,
   type RevealProps,
@@ -35,7 +34,7 @@ import { revealReplies } from "./replies.ts";
 import { useShowing } from "./showing.ts";
 
 export function AnswerOption({ option, picked }: OptionMarkProps<FirstRunFlow>) {
-  return isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null;
+  return isCardGlyph(option) ? <CardMark glyph={option} picked={picked} /> : null;
 }
 
 export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
@@ -57,13 +56,13 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
               },
             ]}
             picked={run.person === undefined ? [] : [run.person ? "for_someone" : "for_me"]}
-            mark={(option, picked) => <CardMark name={option} picked={picked} />}
+            mark={(option, picked) => <CardMark glyph={option} picked={picked} />}
             onChange={([picked]) =>
               run.care(picked === "for_someone" ? (run.caredFor ?? "") : null)
             }
           />
           {checked && run.person === undefined ? (
-            <Text variant="error">{t("onboarding.pickOne")}</Text>
+            <Text variant="error">{t("onboarding.problem.missing")}</Text>
           ) : null}
           {run.person ? (
             <>
@@ -108,7 +107,7 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
             picked={[run.repetition]}
             many={false}
             mark={(option, picked) =>
-              isCardGlyph(option) ? <CardMark name={option} picked={picked} /> : null
+              isCardGlyph(option) ? <CardMark glyph={option} picked={picked} /> : null
             }
             under={(option) =>
               option === "some_weekdays" ? (
@@ -157,14 +156,6 @@ export function FirstRunForm({ step, checked }: FormProps<FirstRunFlow>) {
         />
       );
   }
-}
-
-export function TakeNudge({ checked }: DemoProps) {
-  const { t } = useLanguage();
-  const { taken, draft } = useFirstRun();
-  return checked && !taken ? (
-    <Text variant="error">{t("onboarding.takeFirst", { context: doseVerb(draft.form) })}</Text>
-  ) : null;
 }
 
 export function FirstRunReveal({ answers }: RevealProps<FirstRunFlow>) {

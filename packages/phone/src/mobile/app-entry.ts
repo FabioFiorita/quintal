@@ -1,19 +1,21 @@
-export interface AppEntry {
-  readonly signsIn: boolean;
-  readonly confirmsEmail: boolean;
-  readonly ready: boolean;
-  readonly reads: boolean;
-  readonly firstScreen: string;
+export interface AppEntryFacts {
+  readonly signedIn: boolean;
+  readonly verified: boolean;
+  readonly reachedAccount: boolean;
 }
 
-export function appEntry(account: { readonly emailVerified: boolean } | undefined): AppEntry {
-  const ready = account?.emailVerified === true;
-  const confirmsEmail = account !== undefined && !ready;
+export function appEntry({ signedIn, verified, reachedAccount }: AppEntryFacts) {
+  const ready = signedIn && verified;
+  const welcomes = !signedIn || reachedAccount;
+  const confirmsEmail = signedIn && !verified && !welcomes;
   return {
-    signsIn: account === undefined,
+    signsIn: !signedIn,
     confirmsEmail,
     ready,
-    reads: ready,
-    firstScreen: ready ? "/" : confirmsEmail ? "/verify-email" : "/sign-in",
+    welcomes,
+    reads: ready && !welcomes,
+    firstScreen: welcomes ? "/welcome" : confirmsEmail ? "/verify-email" : "/",
   };
 }
+
+export type AppEntry = ReturnType<typeof appEntry>;
