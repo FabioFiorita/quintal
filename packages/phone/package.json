@@ -13,7 +13,9 @@
     "./events": "./src/mobile/events.ts",
     "./features": "./src/mobile/features.ts",
     "./integrations": "./src/mobile/integrations.tsx",
-    "./start": "./src/mobile/start.ts"
+    "./notifications": "./src/mobile/notifications.tsx",
+    "./start": "./src/mobile/start.ts",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

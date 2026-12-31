@@ -4,31 +4,18 @@ import {
   type OpeningNotifications,
 } from "./notifications.ts";
 
-export interface LocalNotificationsOptions {
-  permission?: NotificationPermission;
-  answer?: Exclude<NotificationPermission, "undetermined">;
-  pushToken?: string;
-}
-
-export function localNotifications<Push>({
-  permission = "undetermined",
-  answer = "granted",
-  pushToken = "ExponentPushToken[local-phone]",
-}: LocalNotificationsOptions = {}) {
-  let status = permission;
-  let settingsOpened = 0;
+export function localNotifications<Push>() {
+  let status: NotificationPermission = "undetermined";
   const opens = openings<Push>();
   const notifications: OpeningNotifications<Push> = {
     permission: async () => status,
     async requestPermission() {
-      if (status === "undetermined") status = answer;
+      status = "granted";
       return status;
     },
-    getPushToken: async () => (status === "granted" ? pushToken : null),
-    async openSystemSettings() {
-      settingsOpened += 1;
-    },
+    getPushToken: async () => (status === "granted" ? "ExponentPushToken[local-phone]" : null),
+    async openSystemSettings() {},
     onOpen: opens.add,
   };
-  return { notifications, tap: opens.emit, settingsOpened: () => settingsOpened };
+  return { notifications, tap: opens.emit };
 }

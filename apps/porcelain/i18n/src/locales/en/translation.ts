@@ -540,6 +540,8 @@ export default {
   "settings.language": "Language",
   "settings.look": "Appearance and language",
   "settings.look.body": "Kept on this device.",
+  "settings.notifications.body":
+    "You hear when a review is ready for you, and when the agent asks you something or answers.",
   "settings.old": "Merged reviews",
   "settings.old.body":
     "The same for every project and every device. Only you archive or delete the others.",

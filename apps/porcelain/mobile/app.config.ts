@@ -16,6 +16,7 @@ const config: ExpoConfig = phoneAppConfig({
   font: { family: "Geist", code: "JetBrains Mono" },
   iconBackground: "#f4f6f6",
   darkSplash: "./assets/splash-dark.png",
+  plugins: ["expo-notifications"],
 });
 
 function withoutAppleSignIn(declared: ExpoConfig) {

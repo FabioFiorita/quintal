@@ -1,4 +1,4 @@
-import { waitsForReview } from "@porcelain/contracts/rules";
+import { pushKinds, waitsForReview } from "@porcelain/contracts/rules";
 import type { ListedTopic, PushData } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { reportPushProblems, type PushSender } from "@quintal/integrations/push";
@@ -26,8 +26,7 @@ const words = {
 
 export function newlyWaits(before: ListedTopic | undefined, now: ListedTopic) {
   if (now.archivedAt !== null) return undefined;
-  const kinds = ["ready", "asked", "answered"] as const;
-  return kinds.find((kind) => waitsOn[kind](now) && !(before && waitsOn[kind](before)));
+  return pushKinds.find((kind) => waitsOn[kind](now) && !(before && waitsOn[kind](before)));
 }
 
 export async function tellPhones(

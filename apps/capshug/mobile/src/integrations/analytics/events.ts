@@ -1,6 +1,6 @@
 import type { EventAnalytics } from "@quintal/integrations/analytics";
 import { createdVia, reportPeriods } from "@capshug/contracts";
-import { phoneEventSchemas } from "@quintal/phone/events";
+import { notificationEventSchemas, phoneEventSchemas } from "@quintal/phone/events";
 import { z } from "zod";
 
 const doseTakenTimings = ["on_time", "late"] as const;
@@ -31,7 +31,7 @@ export const eventSchemas = {
     "terms",
   ]),
   report_shared: z.object({ period: z.enum(reportPeriods), narrowed: z.boolean() }),
-  notifications_answered: z.object({ allowed: z.boolean() }),
+  ...notificationEventSchemas,
   dose_taken: z.object({ timing: z.enum(doseTakenTimings), via: z.enum(doseTakenVia) }),
   medicine_added: z.object({ created_via: z.enum(createdVia) }),
 };

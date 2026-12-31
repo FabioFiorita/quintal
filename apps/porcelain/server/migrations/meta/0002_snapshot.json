@@ -74,23 +74,17 @@
       "indexes": {
         "computers_host_unique": {
           "name": "computers_host_unique",
-          "columns": [
-            "host"
-          ],
+          "columns": ["host"],
           "isUnique": true
         },
         "computers_secret_hash_unique": {
           "name": "computers_secret_hash_unique",
-          "columns": [
-            "secret_hash"
-          ],
+          "columns": ["secret_hash"],
           "isUnique": true
         },
         "computers_account": {
           "name": "computers_account",
-          "columns": [
-            "account_id"
-          ],
+          "columns": ["account_id"],
           "isUnique": false
         }
       },
@@ -99,12 +93,8 @@
           "name": "computers_account_id_user_id_fk",
           "tableFrom": "computers",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -155,9 +145,7 @@
       "indexes": {
         "computer_links_secret_hash_unique": {
           "name": "computer_links_secret_hash_unique",
-          "columns": [
-            "secret_hash"
-          ],
+          "columns": ["secret_hash"],
           "isUnique": true
         }
       },
@@ -194,9 +182,7 @@
       "indexes": {
         "phones_push_token_unique": {
           "name": "phones_push_token_unique",
-          "columns": [
-            "push_token"
-          ],
+          "columns": ["push_token"],
           "isUnique": true
         }
       },
@@ -205,12 +191,8 @@
           "name": "phones_session_id_session_id_fk",
           "tableFrom": "phones",
           "tableTo": "session",
-          "columnsFrom": [
-            "session_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["session_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -261,10 +243,7 @@
       "indexes": {
         "projects_account": {
           "name": "projects_account",
-          "columns": [
-            "account_id",
-            "machine_id"
-          ],
+          "columns": ["account_id", "machine_id"],
           "isUnique": false
         }
       },
@@ -273,12 +252,8 @@
           "name": "projects_account_id_user_id_fk",
           "tableFrom": "projects",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -325,22 +300,15 @@
           "name": "samples_project_id_projects_id_fk",
           "tableFrom": "samples",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "samples_project_id_area_pk": {
-          "columns": [
-            "project_id",
-            "area"
-          ],
+          "columns": ["project_id", "area"],
           "name": "samples_project_id_area_pk"
         }
       },
@@ -378,22 +346,15 @@
           "name": "topic_files_topic_id_topics_id_fk",
           "tableFrom": "topic_files",
           "tableTo": "topics",
-          "columnsFrom": [
-            "topic_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["topic_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "topic_files_topic_id_name_pk": {
-          "columns": [
-            "topic_id",
-            "name"
-          ],
+          "columns": ["topic_id", "name"],
           "name": "topic_files_topic_id_name_pk"
         }
       },
@@ -445,23 +406,15 @@
           "name": "topic_parts_topic_id_topics_id_fk",
           "tableFrom": "topic_parts",
           "tableTo": "topics",
-          "columnsFrom": [
-            "topic_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["topic_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {
         "topic_parts_topic_id_part_id_pk": {
-          "columns": [
-            "topic_id",
-            "part",
-            "id"
-          ],
+          "columns": ["topic_id", "part", "id"],
           "name": "topic_parts_topic_id_part_id_pk"
         }
       },
@@ -531,17 +484,12 @@
       "indexes": {
         "topics_account": {
           "name": "topics_account",
-          "columns": [
-            "account_id",
-            "created_at"
-          ],
+          "columns": ["account_id", "created_at"],
           "isUnique": false
         },
         "topics_project": {
           "name": "topics_project",
-          "columns": [
-            "project_id"
-          ],
+          "columns": ["project_id"],
           "isUnique": false
         }
       },
@@ -550,12 +498,8 @@
           "name": "topics_account_id_user_id_fk",
           "tableFrom": "topics",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
@@ -563,12 +507,8 @@
           "name": "topics_project_id_projects_id_fk",
           "tableFrom": "topics",
           "tableTo": "projects",
-          "columnsFrom": [
-            "project_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["project_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -608,12 +548,8 @@
           "name": "review_settings_account_id_user_id_fk",
           "tableFrom": "review_settings",
           "tableTo": "user",
-          "columnsFrom": [
-            "account_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["account_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -720,9 +656,7 @@
       "indexes": {
         "account_user": {
           "name": "account_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -731,12 +665,8 @@
           "name": "account_user_id_user_id_fk",
           "tableFrom": "account",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -815,16 +745,12 @@
       "indexes": {
         "session_token_unique": {
           "name": "session_token_unique",
-          "columns": [
-            "token"
-          ],
+          "columns": ["token"],
           "isUnique": true
         },
         "session_user": {
           "name": "session_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         }
       },
@@ -833,12 +759,8 @@
           "name": "session_user_id_user_id_fk",
           "tableFrom": "session",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -905,16 +827,12 @@
       "indexes": {
         "two_factor_user": {
           "name": "two_factor_user",
-          "columns": [
-            "user_id"
-          ],
+          "columns": ["user_id"],
           "isUnique": false
         },
         "two_factor_secret": {
           "name": "two_factor_secret",
-          "columns": [
-            "secret"
-          ],
+          "columns": ["secret"],
           "isUnique": false
         }
       },
@@ -923,12 +841,8 @@
           "name": "two_factor_user_id_user_id_fk",
           "tableFrom": "two_factor",
           "tableTo": "user",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
         }
@@ -1016,9 +930,7 @@
       "indexes": {
         "user_email_unique": {
           "name": "user_email_unique",
-          "columns": [
-            "email"
-          ],
+          "columns": ["email"],
           "isUnique": true
         }
       },
@@ -1076,9 +988,7 @@
       "indexes": {
         "verification_identifier": {
           "name": "verification_identifier",
-          "columns": [
-            "identifier"
-          ],
+          "columns": ["identifier"],
           "isUnique": false
         }
       },

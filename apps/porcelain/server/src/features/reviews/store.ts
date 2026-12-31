@@ -37,7 +37,7 @@ export type ReviewService = ReturnType<typeof reviewService>;
 const read = <Schema extends z.ZodType>(schema: Schema, { record }: { record: string }) =>
   schema.parse(JSON.parse(record));
 
-const listedTopic = ({ record, listed }: { record: string; listed: string }) => ({
+const keptAsListed = ({ record, listed }: { record: string; listed: string }) => ({
   ...read(topicSchema, { record }),
   ...read(listedSchema, { record: listed }),
 });
@@ -199,7 +199,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
             set: { position: sql`excluded.position`, record: sql`excluded.record` },
           }),
       ]);
-      return known && listedTopic(known);
+      return known && keptAsListed(known);
     },
     async removeOwn(owner: Owner, topicId: string) {
       await requireTopic(owner, topicId);
@@ -268,7 +268,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
         .from(topics)
         .where(eq(topics.accountId, accountId))
         .orderBy(desc(topics.createdAt));
-      return rows.map(listedTopic);
+      return rows.map(keptAsListed);
     },
     async news(accountId: string) {
       const [projectRows, topicRows] = await db.batch([

@@ -2,10 +2,11 @@ import { usePorcelainClient } from "@porcelain/client";
 import { languageChoices } from "@porcelain/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
+import { showPretendPush } from "../../integrations/notifications.ts";
 import { changesOrder, changeLook, look, onboarding } from "../../kept.ts";
 import { server } from "../../server.ts";
 import { startingPoints } from "../../starting-points.ts";
-import { useWhileMounted, useWideScreen } from "../../ui/index.ts";
+import { useLanguage, useWhileMounted, useWideScreen } from "../../ui/index.ts";
 import { themes } from "@porcelain/contracts";
 import { NothingHere } from "../loaded.tsx";
 import { openWorld, underneath } from "./world.ts";
@@ -22,6 +23,7 @@ function Start() {
   const beside = useWideScreen();
   const client = usePorcelainClient();
   const queries = useQueryClient();
+  const { t } = useLanguage();
   const { name, language, theme } = useLocalSearchParams<{
     name: string;
     language?: string;
@@ -37,9 +39,12 @@ function Start() {
         ...find(languageChoices, language, "language"),
         ...find(themes, theme, "theme"),
       });
+      const world = await openWorld({ address: server.address, client, queries });
       return point.open({
-        ...(await openWorld({ address: server.address, client, queries })),
+        ...world,
         organize: changesOrder.save,
+        notify: (topic) =>
+          showPretendPush(t("push.ready"), { kind: "ready", topicId: world.topics[topic] }),
       });
     },
     onSuccess: (link) => {

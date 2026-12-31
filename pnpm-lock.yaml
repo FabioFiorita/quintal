@@ -725,6 +725,9 @@ importers:
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
+      '@quintal/phone':
+        specifier: workspace:*
+        version: link:../../../packages/phone
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -1278,6 +1281,9 @@ importers:
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
+      '@quintal/phone':
+        specifier: workspace:*
+        version: link:../../../packages/phone
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
@@ -1381,6 +1387,9 @@ importers:
       expo-network:
         specifier: 'catalog:'
         version: 58.0.6(84752e12116a1dadbbaa344bedaf97bb)
+      expo-notifications:
+        specifier: 'catalog:'
+        version: 58.1.12(9e5cb0bfb1189e7b32b0c4bdced72a55)
       expo-router:
         specifier: 'catalog:'
         version: 58.1.1(076c347c7747d68111ca822e6d05ec29)
