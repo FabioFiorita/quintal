@@ -4,7 +4,7 @@ export { useBeats, useLoop } from "./beats.ts";
 export { Button } from "./button.tsx";
 export { choiceMarks } from "./choice-mark.tsx";
 export { Confirm } from "./confirm.tsx";
-export { CopyField } from "./copy-field.tsx";
+export { CopyField, useCopied } from "./copy-field.tsx";
 export { DialogContent } from "./dialog.tsx";
 export { fieldErrors, hasError } from "./form.ts";
 export { FormProblem } from "./form-problem.tsx";

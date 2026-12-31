@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium, type Browser, type Locator, type Page } from "playwright";
+import playwright, { type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
 import { comments, stepsFor } from "./answers.ts";
@@ -24,7 +24,7 @@ beforeAll(async () => {
     build: { outDir: pages, emptyOutDir: true, reportCompressedSize: false },
   });
   [browser, world, fresh] = await Promise.all([
-    chromium.launch(),
+    playwright[process.env.PORCELAIN_BROWSER === "webkit" ? "webkit" : "chromium"].launch(),
     startWorld({ folder: join(folder, "world"), pages }),
     startWorld({ folder: join(folder, "fresh"), pages, fresh: true }),
   ]);
@@ -867,8 +867,7 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
 });
 
 test("a comment on a sample goes to every file like it, in words to paste", async () => {
-  const { page, context } = await openPage("/start/samples");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const { page } = await openPage("/start/samples");
   const samples = page.getByRole("main");
   await samples.getByRole("button", { name: "11 more files like this" }).click();
   await samples.getByRole("button", { name: /^settings\.ts .*office.*Answers with fixed/ }).click();
@@ -881,9 +880,13 @@ test("a comment on a sample goes to every file like it, in words to paste", asyn
   await page.reload();
   const kept = page.getByRole("region", { name: "Your comments" });
   await kept.getByText("Ask who owns it first.").waitFor();
+  let words = "";
+  await page.exposeFunction("keepCopied", (text: string) => {
+    words = text;
+  });
+  await page.evaluate("navigator.clipboard.writeText = window.keepCopied");
   await kept.getByRole("button", { name: "Copy for your agent" }).click();
   await kept.getByRole("button", { name: "Copied" }).waitFor();
-  const words = await page.evaluate(() => navigator.clipboard.readText());
   expect(words).toContain("1. apps/crew/src/pages/crossing.ts:6 (");
   expect(words).toContain("Ask who owns it first.");
   expect(words.match(/^- apps\//gm)).toHaveLength(11);
