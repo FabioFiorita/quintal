@@ -2,7 +2,7 @@ import { usePorcelainClient } from "@porcelain/client";
 import { languageChoices } from "@porcelain/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
-import { showPretendPush } from "../../integrations/notifications.ts";
+import { showPretendPush } from "../../integrations/notifications/expo.ts";
 import { changesOrder, changeLook, look, onboarding } from "../../kept.ts";
 import { server } from "../../server.ts";
 import { startingPoints } from "../../starting-points.ts";

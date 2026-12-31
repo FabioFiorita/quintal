@@ -5,7 +5,6 @@ import { doseVerbs, type PushData } from "@capshug/contracts";
 import { listeners, openedPush, openings } from "@quintal/integrations/notifications";
 import {
   onPushResponse,
-  permissionOf,
   phoneNotifications,
   pushDataOf,
 } from "@quintal/integrations/notifications/mobile";

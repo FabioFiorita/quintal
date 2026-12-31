@@ -1,8 +1,8 @@
 import { accountWording } from "@quintal/auth/wording";
 import { desktopWording } from "@quintal/desktop/wording";
 import { joinWording } from "@quintal/i18n";
+import { notificationWording } from "@quintal/integrations/wording";
 import { onboardingWording } from "@quintal/onboarding/wording";
-import { notificationWording } from "@quintal/phone/wording";
 import { screenWording } from "@quintal/ui/wording";
 
 const name = "Porcelain";

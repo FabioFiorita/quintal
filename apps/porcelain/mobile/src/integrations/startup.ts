@@ -8,7 +8,7 @@ import {
 } from "@quintal/phone/app/start";
 import { forgetOnSignOut, onboarding } from "../kept.ts";
 import { eventSchemas } from "./analytics/events.ts";
-import { reviewNotifications } from "./notifications.ts";
+import { reviewNotifications } from "./notifications/expo.ts";
 import { reviewRule } from "./review.ts";
 
 export type Integrations = AppIntegrations<typeof eventSchemas> &

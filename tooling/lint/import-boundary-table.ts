@@ -195,11 +195,14 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "apps/*/mobile/src/integrations/notifications/expo.ts" },
+    unless: {
+      files:
+        "{apps/*/mobile/src/integrations/notifications/expo.ts,packages/integrations/src/notifications/mobile.ts}",
+    },
     mode: "deny",
     modules: /^expo-(?:notifications|task-manager)(?:\/|$)/,
     message:
-      "Only a phone app's src/integrations/notifications/expo.ts imports expo-notifications or expo-task-manager. Screens read permission and act on reminders through notifications from useIntegrations, so the local adapter stands in for the phone's notifications in development builds and tests, and one module owns the background task that clears reminders.",
+      "Only packages/integrations/src/notifications/mobile.ts and a phone app's src/integrations/notifications/expo.ts import expo-notifications or expo-task-manager. Screens read permission and act on reminders through notifications from useIntegrations, so the local adapter stands in for the phone's notifications in development builds and tests, and one module owns the background task that clears reminders.",
   },
   {
     files: "**/*",

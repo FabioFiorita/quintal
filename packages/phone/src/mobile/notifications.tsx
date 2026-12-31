@@ -1,8 +1,8 @@
 import { useAppLanguage } from "@quintal/i18n/language";
 import type { PhoneNotifications } from "@quintal/integrations/notifications";
+import type { NotificationWords } from "@quintal/integrations/wording";
 import { ActionRow, InfoRow, LinkRow } from "@quintal/ui/mobile";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import type { NotificationWords } from "../locales/index.ts";
 import type { AppEventSchemas, notificationEventSchemas } from "./app-events.ts";
 import { integrationHooks, type AppIntegrations } from "./app-integrations.tsx";
 

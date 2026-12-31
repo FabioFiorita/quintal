@@ -43,7 +43,8 @@
     "./web/uncaught-errors": "./src/web/uncaught-errors.ts",
     "./server": "./src/server/error-reporting.ts",
     "./server/local": "./src/server/local.ts",
-    "./server/posthog": "./src/server/posthog.ts"
+    "./server/posthog": "./src/server/posthog.ts",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",

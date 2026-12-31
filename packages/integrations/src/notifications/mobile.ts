@@ -11,7 +11,7 @@ import {
 
 const noProjectId = "ERR_NOTIFICATIONS_NO_EXPERIENCE_ID";
 
-export function permissionOf({ status }: { status: string }): NotificationPermission {
+function permissionOf({ status }: { status: string }): NotificationPermission {
   return status === "granted" || status === "denied" ? status : "undetermined";
 }
 

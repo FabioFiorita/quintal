@@ -32,10 +32,10 @@ async function anaReviews() {
   return {
     ana,
     topicId: topic.id,
-    async save(
+    save: async (
       topicNow: Partial<KeepTopic["topic"]>,
       news: Partial<KeepTopic["listed"]["news"]> = {},
-    ) {
+    ) => {
       server.pushes.sent.length = 0;
       const now = {
         ...review,

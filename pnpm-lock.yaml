@@ -719,15 +719,15 @@ importers:
       '@quintal/import':
         specifier: workspace:*
         version: link:../../../packages/import
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/landing':
         specifier: workspace:*
         version: link:../../../packages/landing
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
-      '@quintal/phone':
-        specifier: workspace:*
-        version: link:../../../packages/phone
       '@quintal/subscriptions':
         specifier: workspace:*
         version: link:../../../packages/subscriptions
@@ -1278,12 +1278,12 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/onboarding':
         specifier: workspace:*
         version: link:../../../packages/onboarding
-      '@quintal/phone':
-        specifier: workspace:*
-        version: link:../../../packages/phone
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui

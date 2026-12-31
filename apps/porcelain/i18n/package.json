@@ -15,8 +15,8 @@
     "@quintal/auth": "workspace:*",
     "@quintal/desktop": "workspace:*",
     "@quintal/i18n": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/onboarding": "workspace:*",
-    "@quintal/phone": "workspace:*",
     "@quintal/ui": "workspace:*",
     "i18next": "catalog:"
   },
