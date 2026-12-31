@@ -5,7 +5,7 @@ import {
   type Topic,
 } from "@porcelain/contracts";
 import type { z } from "zod";
-import { addressOf, openDataDir, SetupError, tokenIn } from "../config.ts";
+import { addressOf, commandFor, openDataDir, SetupError, tokenIn } from "../config.ts";
 
 const explained: Partial<Record<DaemonErrorCode, string>> = {
   not_linked: "Reviews are kept in an account. Run the link command and approve this computer",
@@ -35,7 +35,9 @@ export function connect() {
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: body === undefined ? null : JSON.stringify(body),
     }).catch(() => {
-      throw new SetupError(`No daemon answers at ${url}. Run "porcelain daemon start".`);
+      throw new SetupError(
+        `Porcelain isn't running at ${url}. Open its Mac app, or run: ${commandFor(dataDir)} daemon start`,
+      );
     });
     if (answered.ok) {
       return schema.parse(answered.status === 204 ? undefined : await answered.json());

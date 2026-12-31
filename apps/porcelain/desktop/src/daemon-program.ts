@@ -1,37 +1,14 @@
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
 import { closeSync, openSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
-import { dataDirFor } from "@porcelain/daemon/config";
-import { run } from "@porcelain/daemon/run";
+import { daemonHome, daemonInBackground, loginPath } from "@porcelain/daemon/background";
+import { dataDirFor, quietly } from "@porcelain/daemon/config";
 import { companion } from "./companion.ts";
-import { daemonHome } from "./daemon-home.ts";
 import { LocalDaemonError } from "./local-daemon.ts";
-import { backgroundService, type RunCommand } from "./service.ts";
 
-const serviceName = "com.fabiofiorita.porcelain.v2.daemon";
-const quietly = "--disable-warning=ExperimentalWarning";
 const notHere = /^\/Volumes\/|\/AppTranslocation\//;
 const fromAppImage = `import(process.env.APPDIR + "/resources/app.asar/daemon.mjs")`;
-
-const runCommand: RunCommand = (command, args) =>
-  run(command, args, { cwd: homedir(), timeout: 30_000 }).catch((error: unknown) => {
-    const said = error instanceof Error && "stderr" in error ? String(error.stderr).trim() : "";
-    throw said ? new Error(said, { cause: error }) : error;
-  });
-
-async function loginPath() {
-  const shell = process.env.SHELL ?? "/bin/sh";
-  const asked = await run(shell, ["-ilc", "/usr/bin/env"], {
-    cwd: homedir(),
-    timeout: 10_000,
-  }).then(
-    ({ stdout }) => /^PATH=(.+)$/m.exec(stdout.toString("utf8"))?.[1],
-    () => undefined,
-  );
-  return asked ?? process.env.PATH ?? "/usr/bin:/bin";
-}
 
 export function daemonPrograms({
   server,
@@ -76,30 +53,15 @@ export function daemonPrograms({
     },
   });
 
-  async function define() {
+  const always = daemonInBackground(dataDir, async () => {
     if (notHere.test(process.execPath)) throw new LocalDaemonError("not_installed");
     const { APPIMAGE, APPIMAGE_EXTRACT_AND_RUN } = process.env;
     const lasting = await environment();
-    if (!APPIMAGE) {
-      const program = [process.execPath, quietly, entry];
-      return { program, environment: lasting, log: home.log };
-    }
+    if (!APPIMAGE) return { program: [process.execPath, quietly, entry], environment: lasting };
     return {
       program: [APPIMAGE, quietly, "-e", fromAppImage, "--", "--no-sandbox"],
       environment: APPIMAGE_EXTRACT_AND_RUN ? { ...lasting, APPIMAGE_EXTRACT_AND_RUN } : lasting,
-      log: home.log,
     };
-  }
-
-  const suffix = createHash("sha256").update(dataDir).digest("hex").slice(0, 8);
-  const always = backgroundService({
-    platform: process.platform,
-    home: homedir(),
-    uid: process.getuid?.() ?? 0,
-    name: dataDir === dataDirFor(undefined) ? serviceName : `${serviceName}.${suffix}`,
-    run: runCommand,
-    define,
-    listening: (begin) => home.listening(begin),
   });
 
   return {

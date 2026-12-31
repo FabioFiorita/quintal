@@ -1,4 +1,4 @@
-import { addProjectCommand, linkComputerCommand } from "@porcelain/client";
+import { linkComputerCommand } from "@porcelain/client";
 import { changesSchema, topicDetailSchema } from "@porcelain/contracts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -550,7 +550,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
   await page.getByRole("button", { name: "I already have an account" }).click();
   await signIn(page, fresh);
   await page.getByRole("main").getByText("Nothing to review yet").waitFor();
-  await page.getByText(addProjectCommand).waitFor();
+  await page.getByText(/\/porcelain project add/).waitFor();
 
   await fresh.firstReview();
   await page.getByRole("heading", { name: "Read the tide from the harbor's own gauge" }).waitFor();

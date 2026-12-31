@@ -49,8 +49,9 @@ function serverOrigin({ servers, name }: DesktopProject, server: DesktopServer) 
   return server;
 }
 
-function bundle(
-  project: DesktopProject,
+/** Bundles a product's programs with everything they import, so they run without node_modules. */
+export function bundle(
+  project: Pick<DesktopProject, "directory">,
   directory: string,
   { files, format }: { files: readonly string[]; format: "es" | "cjs" },
 ) {
