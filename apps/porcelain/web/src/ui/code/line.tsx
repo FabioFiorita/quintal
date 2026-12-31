@@ -65,7 +65,7 @@ export function CodeLine({
         ) : (
           <span
             aria-hidden="true"
-            className="w-11 pr-2 text-right text-muted-foreground/80 tabular-nums"
+            className="w-11 pr-2 text-right text-muted-foreground tabular-nums"
           >
             {number}
           </span>
@@ -105,7 +105,7 @@ const LineNumber = ({ number, choice }: { number: number | null; choice: LineCho
     onClick={choice.onClick}
     onKeyDown={moveBetweenLines}
     className={cn(
-      "relative flex w-11 cursor-pointer items-start justify-end pr-2 text-muted-foreground/80 tabular-nums outline-offset-[-2px] group-hover/line:text-foreground focus-visible:outline-2",
+      "relative flex w-11 cursor-pointer items-start justify-end pr-2 text-muted-foreground tabular-nums outline-offset-[-2px] group-hover/line:text-foreground focus-visible:outline-2",
       choice.chosen && "font-semibold text-celadon-ink",
     )}
   >
