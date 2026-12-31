@@ -57,7 +57,7 @@ export const features = () => ({
           willSync: t("today.willSync"),
           subscriptionEnded: t("paywall.ended"),
           remindersOff: t("reminders.off"),
-          openSettings: t("reminders.openSettings"),
+          openSettings: t("notifications.openSettings"),
         },
         tookIt: {
           title: t("tookIt.title", { context: doseVerb() }),
@@ -170,8 +170,8 @@ export const features = () => ({
         },
         reminders: {
           title: t("reminders.title"),
-          notifications: t("reminders.notifications"),
-          turnOnNotifications: t("reminders.turnOn"),
+          notifications: t("notifications.title"),
+          turnOnNotifications: t("notifications.turnOn"),
           alarms: t("reminders.alarms"),
           allowAlarms: t("reminders.allowAlarms"),
           lowStockAlerts: t("reminders.lowStockAlerts"),

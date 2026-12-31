@@ -1,39 +1,44 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, View } from "react-native";
-import { SideDrawer, useRoomyScreen } from "@quintal/ui/mobile";
+import { SideDrawer } from "./motion.tsx";
 
-const threeColumns = 1100;
-
-export const useSideFits = () => useRoomyScreen(threeColumns);
+export function useSide(stays: boolean) {
+  const [hidden, setHidden] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  return {
+    stays,
+    open: stays ? !hidden : drawn,
+    toggle: () => (stays ? setHidden(!hidden) : setDrawn(!drawn)),
+    putAway: () => setDrawn(false),
+  };
+}
 
 export function Beside({
   side,
-  open,
   closeLabel,
-  onClose,
+  stays,
+  open,
+  putAway,
   children,
-}: {
+}: Omit<ReturnType<typeof useSide>, "toggle"> & {
   side: ReactNode;
-  open: boolean;
   closeLabel: string;
-  onClose: () => void;
   children: ReactNode;
 }) {
-  const fits = useSideFits();
   return (
-    <View className="flex-1 flex-row bg-background">
-      {side && fits && open ? (
+    <View className={`flex-1 flex-row-reverse ${side ? "bg-background" : ""}`}>
+      <View className="flex-1">{children}</View>
+      {side && stays && open ? (
         <View className="w-80 border-r border-border bg-muted/40">{side}</View>
       ) : null}
-      <View className="flex-1">{children}</View>
-      {side && !fits ? (
+      {side && !stays ? (
         <SideDrawer
           open={open}
           backdrop={
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={closeLabel}
-              onPress={onClose}
+              onPress={putAway}
               className="flex-1 bg-foreground/30 dark:bg-background/70"
             />
           }

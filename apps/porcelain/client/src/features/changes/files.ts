@@ -1,14 +1,22 @@
 import type { ChangeScope } from "@porcelain/contracts";
-import { prefix, query } from "../../product.ts";
+import { useQuery } from "@tanstack/react-query";
+import { prefix, query, usePorcelainClient } from "../../product.ts";
 import { keys } from "../../keys.ts";
+import { useIsComputerOff } from "./computer.ts";
 
 const always = { staleTime: 0 } as const;
 
-export const [changesQuery, useChanges] = query(
+export const [changesQuery] = query(
   keys.changes,
   (client, _signal, topicId, scope) => client.changes(topicId, scope),
   always,
 );
+
+export const useChanges = (topicId: string, scope: ChangeScope) =>
+  useQuery({
+    ...changesQuery(usePorcelainClient(), topicId, scope),
+    enabled: !useIsComputerOff(topicId),
+  });
 
 export const [fileDiffQuery, useFileDiff] = query(
   (topicId: string, scope: ChangeScope, path: string, comment?: string) =>

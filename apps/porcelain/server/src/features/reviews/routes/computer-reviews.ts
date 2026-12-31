@@ -6,7 +6,8 @@ import {
   projectSchema,
   topicPartsSchema,
 } from "@porcelain/contracts";
-import { jsonBody } from "@quintal/api/server";
+import { jsonBody, requestTask } from "@quintal/api/server";
+import { newlyWaits, tellPhones } from "../../../actions/tell-phones.ts";
 import { computerRoutes, errors } from "../../../http/routes.ts";
 import { ownerWith } from "./shared.ts";
 
@@ -90,9 +91,18 @@ export const computerReviewsRoutes = computerRoutes()
     await env.reviews.keepSamples(owner, projectId, req.valid("json"), env.now());
     return body(null, 204);
   })
-  .openapi(keepTopic, async ({ env, var: known, req, body }) => {
+  .openapi(keepTopic, async (context) => {
+    const { env, var: known, req, body } = context;
     const owner = await ownerWith(env.computers, known.secretHash);
-    await env.reviews.keepTopic(owner, req.valid("json"));
+    const kept = req.valid("json");
+    const before = await env.reviews.keepTopic(owner, kept);
+    const kind = newlyWaits(before, { ...kept.topic, ...kept.listed });
+    if (kind) {
+      const news = { kind, topicId: kept.topic.id };
+      env.waitUntil(
+        tellPhones(env, owner.accountId, news, { where: "request", task: requestTask(context) }),
+      );
+    }
     return body(null, 204);
   })
   .openapi(removeTopic, async ({ env, var: known, req, body }) => {

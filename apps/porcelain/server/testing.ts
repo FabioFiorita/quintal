@@ -1,5 +1,7 @@
 import { bucketInNode, testDatabase, testWorkerBindings } from "@quintal/api/testing";
+import type { PushData } from "@porcelain/contracts";
 import { sandboxIdentities } from "@quintal/auth/sandbox";
+import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";
@@ -31,7 +33,7 @@ export function pretendCloudflare() {
       },
     },
     hostFor: (label) => `porcelain-${label}.example.com`,
-    owners: new Set(["ana@example.com", "bia@example.com"]),
+    owners: new Set(["ana@example.com", "bia@example.com", "you@example.com"]),
   };
   return { cloudflare, hosting, online, tunnels };
 }
@@ -43,7 +45,8 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
     sandboxIdentities(),
   ]);
   const media = bucketInNode(worker.env.MEDIA);
-  const own = cloudServices(database.db, media, hosting, testSecret, askComputer);
+  const local = createLocalPush<PushData>();
+  const own = cloudServices(database.db, media, hosting, testSecret, askComputer, local.push);
   const server = testAccountServer(porcelain, {
     database,
     origin,
@@ -53,8 +56,16 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
   });
   return {
     ...server,
+    pushes: local,
+    sent: () => ({ ...server.sent(), pushes: local.sent }),
+    async reset() {
+      await server.reset();
+      local.reset();
+    },
     confirmEmail: (email: string) =>
       database.db.prepare("UPDATE user SET email_verified = 1 WHERE email = ?").bind(email).run(),
+    forgetAccount: (email: string) =>
+      database.db.prepare("DELETE FROM user WHERE email = ?").bind(email).run(),
     async storedFiles() {
       const { objects } = await media.list({ prefix: "" });
       return objects.map(({ key }) => key);

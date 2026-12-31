@@ -26,7 +26,9 @@ export function RemindersBlocked({
   return (
     <Notice
       title={t("reminders.off")}
-      actions={<Button label={t("reminders.openSettings")} onPress={() => void openSettings()} />}
+      actions={
+        <Button label={t("notifications.openSettings")} onPress={() => void openSettings()} />
+      }
     >
       <Text variant="quiet">{t("reminders.offBody")}</Text>
     </Notice>

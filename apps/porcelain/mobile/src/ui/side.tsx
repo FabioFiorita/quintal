@@ -1,17 +1,9 @@
 import type { ReactNode } from "react";
 import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { HomeIndicatorRoom, Text } from "@quintal/ui/mobile";
+import { Text } from "@quintal/ui/mobile";
 
-export function Side({
-  title,
-  foot,
-  children,
-}: {
-  title: string;
-  foot: ReactNode;
-  children: ReactNode;
-}) {
+export function Side({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
       <SafeAreaView edges={["top"]} />
@@ -25,8 +17,6 @@ export function Side({
         </View>
         {children}
       </ScrollView>
-      <View className="border-t border-border py-1.5 pr-1.5 pl-3">{foot}</View>
-      <HomeIndicatorRoom />
     </>
   );
 }

@@ -1,8 +1,8 @@
-import type { PushData } from "@capshug/contracts";
+import type { ServerErrorContext, ServerErrorReporting } from "../error-reporting.ts";
 
 export type InterruptionLevel = "active" | "time-sensitive" | "critical";
 
-export type PushMessage =
+export type PushMessage<Data = unknown> =
   | {
       readonly kind: "alert";
       readonly token: string;
@@ -10,9 +10,9 @@ export type PushMessage =
       readonly body: string | null;
       readonly level: InterruptionLevel;
       readonly category: string | null;
-      readonly data: PushData;
+      readonly data: Data;
     }
-  | { readonly kind: "silent"; readonly token: string; readonly data: PushData };
+  | { readonly kind: "silent"; readonly token: string; readonly data: Data };
 
 export interface PushProblem {
   readonly code: string;
@@ -48,4 +48,18 @@ export function pushProblem(code: unknown, provider: unknown = null): PushProble
 
 export function unreachable(): PushOutcome {
   return { status: "failed", problem: pushProblem(pushServiceUnreachable) };
+}
+
+function problemError({ code, provider }: PushProblem) {
+  const error = Object.assign(new Error(), { name: code });
+  if (provider !== null) error.cause = Object.assign(new Error(), { name: provider });
+  return error;
+}
+
+export function reportPushProblems(
+  reporting: ServerErrorReporting,
+  problems: readonly PushProblem[],
+  place: ServerErrorContext,
+) {
+  for (const problem of problems) reporting.report(problemError(problem), place);
 }

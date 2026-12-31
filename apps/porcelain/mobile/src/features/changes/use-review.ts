@@ -3,6 +3,7 @@ import {
   reviewOf,
   type shownFiles,
   useChanges,
+  useIsComputerOff,
   useReviewFiles,
   useTopic,
   useUnfolded,
@@ -23,6 +24,7 @@ export function useReview(scope: ChangeScope) {
   const { unfolded, fold } = useUnfolded();
   const { data: detail } = useTopic(topicId);
   const query = useChanges(topicId, scope);
+  const isOff = useIsComputerOff(topicId);
   const review = useReviewFiles(topicId, scope);
   const made = reviewOf(useLanguage(), detail ?? nothing, query.data, {
     order,
@@ -36,6 +38,7 @@ export function useReview(scope: ChangeScope) {
   return {
     ...made,
     query,
+    isAway: isOff && !query.data,
     changed: query.data?.files ?? [],
     scope,
     find,

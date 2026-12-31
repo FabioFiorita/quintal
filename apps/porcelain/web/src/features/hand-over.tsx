@@ -2,6 +2,7 @@ import {
   addProjectCommand,
   linkComputerCommand,
   useComputers,
+  useMachine,
   useProjects,
 } from "@porcelain/client";
 import { Link } from "@tanstack/react-router";
@@ -12,7 +13,8 @@ import { useProjectInView } from "./sidebar/listed.ts";
 
 export function HandOver({ onLeave }: { onLeave?: (() => void) | undefined }) {
   const { t } = useLanguage();
-  const linksFirst = useComputers().data?.length === 0;
+  const { data: computers } = useComputers();
+  const linksFirst = computers?.length === 0;
   const inView = useProjectInView();
   const projectId = useProjects().data?.length ? inView : undefined;
   if (projectId && !linksFirst) {
@@ -34,12 +36,30 @@ export function HandOver({ onLeave }: { onLeave?: (() => void) | undefined }) {
       <p className="text-muted-foreground">
         {t(linksFirst ? "account.computers.how" : "home.none.body")}
       </p>
-      <CommandLine
-        text={linksFirst ? linkComputerCommand : addProjectCommand}
-        copy={t("send.copy")}
-        copied={t("send.copied")}
-      />
-      <p className="text-muted-foreground">{t("pair.run.where")}</p>
+      {linksFirst ? <FromTheRepository command={linkComputerCommand} /> : null}
+      {computers?.[0] ? <AddProject computerId={computers[0].id} /> : null}
     </div>
   );
+}
+
+function AddProject({ computerId }: { computerId: string }) {
+  const { data: machine, isPending } = useMachine(computerId);
+  if (isPending) return null;
+  const command = addProjectCommand(machine?.command);
+  return machine?.command ? <Copied command={command} /> : <FromTheRepository command={command} />;
+}
+
+function FromTheRepository({ command }: { command: string }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      <Copied command={command} />
+      <p className="text-muted-foreground">{t("pair.run.where")}</p>
+    </>
+  );
+}
+
+function Copied({ command }: { command: string }) {
+  const { t } = useLanguage();
+  return <CommandLine text={command} copy={t("send.copy")} copied={t("send.copied")} />;
 }

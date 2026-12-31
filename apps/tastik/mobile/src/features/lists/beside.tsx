@@ -1,12 +1,12 @@
 import { useAccountAction } from "@quintal/auth/mobile";
 import { Stack } from "expo-router";
-import { createContext, use, useState, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { createContext, use, type ReactNode } from "react";
 import {
+  Beside,
   HeaderActions,
   useLanguage,
   useRoomyScreen,
-  SideDrawer,
+  useSide,
   useWideScreen,
 } from "../../ui/index.ts";
 import { useNewList } from "./new-list.ts";
@@ -27,13 +27,9 @@ export function ListsBeside({
 }) {
   const { t } = useLanguage();
   const wide = useWideScreen();
-  const roomy = useRoomyScreen();
-  const [hidden, setHidden] = useState(false);
-  const [drawn, setDrawn] = useState(false);
-  const stays = roomy && !hidden;
+  const { toggle, ...side } = useSide(useRoomyScreen());
   const newList = useNewList();
   const account = useAccountAction();
-  const sidebar = <ListsSidebar openListId={openListId} onOpened={() => setDrawn(false)} />;
   return (
     <>
       <Stack.Screen
@@ -45,37 +41,19 @@ export function ListsBeside({
         <HeaderActions
           side="left"
           actions={[
-            {
-              icon: "sidebar",
-              label: t("lists.sidebar"),
-              onPress: () => (roomy ? setHidden(!hidden) : setDrawn(!drawn)),
-            },
+            { icon: "sidebar", label: t("lists.sidebar"), onPress: toggle },
             account,
             { icon: "plus", label: t("lists.new"), onPress: newList },
           ]}
         />
       ) : null}
-      <View className={`flex-1 flex-row-reverse ${wide ? "bg-background" : ""}`}>
-        <SidebarStays value={stays}>
-          <View className="flex-1">{children}</View>
-        </SidebarStays>
-        {stays ? <View className="w-80 border-r border-border bg-muted/40">{sidebar}</View> : null}
-        {wide && !roomy ? (
-          <SideDrawer
-            open={drawn}
-            backdrop={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t("app.close")}
-                onPress={() => setDrawn(false)}
-                className="flex-1 bg-foreground/30 dark:bg-background/70"
-              />
-            }
-          >
-            <View className="flex-1 border-r border-border bg-background">{sidebar}</View>
-          </SideDrawer>
-        ) : null}
-      </View>
+      <Beside
+        {...side}
+        side={wide ? <ListsSidebar openListId={openListId} onOpened={side.putAway} /> : null}
+        closeLabel={t("app.close")}
+      >
+        <SidebarStays value={side.stays && side.open}>{children}</SidebarStays>
+      </Beside>
     </>
   );
 }

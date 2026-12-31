@@ -14,8 +14,8 @@ import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { createPostHogServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createTestApp, testOrigin } from "../../../testing.ts";
-import { expoPush } from "../../integrations/push/expo.ts";
-import { fakeExpoApi } from "../../integrations/push/testing.ts";
+import { expoPush } from "@quintal/integrations/server/push/expo";
+import { fakeExpoApi } from "@quintal/integrations/server/push/testing";
 import { noticesPerRun } from "./job.ts";
 
 const start = "2026-12-04T10:00:00.000Z";

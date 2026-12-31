@@ -1,5 +1,4 @@
-import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import shared, { webBrowsers } from "../../tooling/vitest.shared.ts";
@@ -8,11 +7,10 @@ export default mergeConfig(
   shared,
   defineConfig({
     plugins: [
-      react(),
-      babel({
-        include: /\/src\/web\/.*\.[jt]sx?$/,
-        exclude: /\/src\/web\/testing\//,
-        presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
+      react({
+        include: /\/src\/.*\.[jt]sx?$/,
+        exclude: [/\/node_modules\//, /\/src\/ui\/shadcn\//, /\/src\/web\/testing\//],
+        compiler: { panicThreshold: "all_errors" },
       }),
     ],
     test: {

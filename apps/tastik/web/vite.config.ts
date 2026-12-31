@@ -1,9 +1,8 @@
-import babel from "@rolldown/plugin-babel";
 import { serveSandboxes } from "@quintal/api/sandbox/vite";
 import { checkWebProductionBuild } from "@quintal/integrations/build/check-web-production";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { tastikBuild } from "./vite-check-production.ts";
 import { installableApp } from "./vite-service-worker.ts";
@@ -14,11 +13,10 @@ export default defineConfig({
   optimizeDeps: { include: ["@ui-sdk/react/toast"] },
   plugins: [
     tanstackRouter({ target: "react" }),
-    react(),
-    babel({
+    react({
       include: /\/src\/.*\.[jt]sx?$/,
-      exclude: /\/src\/ui\/shadcn\//,
-      presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
+      exclude: [/\/node_modules\//, /\/src\/ui\/shadcn\//],
+      compiler: { panicThreshold: "all_errors" },
     }),
     tailwindcss(),
     checkWebProductionBuild(tastikBuild),

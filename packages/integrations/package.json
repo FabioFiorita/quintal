@@ -15,6 +15,9 @@
     "./mobile/error-context": "./src/mobile/error-reporting.ts",
     "./mobile/kept-on-device": "./src/mobile/kept-on-device.ts",
     "./mobile/start-reporting": "./src/mobile/start-reporting.ts",
+    "./notifications": "./src/notifications/notifications.ts",
+    "./notifications/local": "./src/notifications/local.ts",
+    "./notifications/mobile": "./src/notifications/mobile.ts",
     "./provider": "./src/ui/provider.tsx",
     "./review": "./src/review/review.ts",
     "./review/local": "./src/review/local.ts",
@@ -36,7 +39,12 @@
     "./web/uncaught-errors": "./src/web/uncaught-errors.ts",
     "./server": "./src/server/error-reporting.ts",
     "./server/local": "./src/server/local.ts",
-    "./server/posthog": "./src/server/posthog.ts"
+    "./server/posthog": "./src/server/posthog.ts",
+    "./server/push": "./src/server/push/messages.ts",
+    "./server/push/expo": "./src/server/push/expo.ts",
+    "./server/push/local": "./src/server/push/local.ts",
+    "./server/push/testing": "./src/server/push/testing.ts",
+    "./wording": "./src/locales/index.ts"
   },
   "scripts": {
     "typecheck": "tsc",
@@ -49,13 +57,12 @@
   },
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
-    "@rolldown/plugin-babel": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "drizzle-orm": "catalog:",
-    "expo": "catalog:",
     "expo-haptics": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "playwright": "catalog:",
@@ -70,6 +77,7 @@
   },
   "peerDependencies": {
     "expo-haptics": "catalog:",
+    "expo-notifications": "catalog:",
     "expo-speech-recognition": "catalog:",
     "expo-store-review": "catalog:",
     "posthog-js": "catalog:",
@@ -81,6 +89,9 @@
   },
   "peerDependenciesMeta": {
     "expo-haptics": {
+      "optional": true
+    },
+    "expo-notifications": {
       "optional": true
     },
     "expo-speech-recognition": {

@@ -4,12 +4,7 @@ import type {
   LocalDaemonMode,
   LocalDaemonProblem,
 } from "@porcelain/contracts";
-
-export interface Runner {
-  start(): Promise<void>;
-  stop(): Promise<void>;
-  isRunning(): Promise<boolean>;
-}
+import type { Runner } from "@porcelain/daemon/background";
 
 type RunningMode = Exclude<LocalDaemonMode, "off">;
 

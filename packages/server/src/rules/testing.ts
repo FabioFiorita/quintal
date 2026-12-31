@@ -11,28 +11,24 @@ import { authenticatorCode } from "@quintal/auth/testing";
 import { testSubscriptionRoutes, testTrialReminders } from "@quintal/subscriptions/server/testing";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import type { JobServices } from "../jobs.ts";
-import { productTrialEmail, type ServerProduct } from "../product.ts";
+import { productTrialEmail, type AccountProduct, type ServerProduct } from "../product.ts";
 import type { testServer, TestServerOverrides } from "../testing.ts";
 
 type Server = Omit<ReturnType<typeof testServer>, "services" | "fetchWith"> &
   Awaited<ReturnType<Parameters<typeof testSubscriptionRoutes>[0]>>;
 
-export function testServerRules(
-  product: ServerProduct,
+type AccountServer = Pick<Server, "origin" | "fetch" | "lastEmail" | "reset" | "dispose">;
+
+export function testAccountServerRules(
+  product: AccountProduct,
   {
     fileInServer,
     openApiDocument,
-    credentialHosts,
-    ownPages,
-    jobsRunEvery,
     createTestApp,
   }: {
     fileInServer: string;
     openApiDocument: () => unknown;
-    credentialHosts: readonly string[];
-    ownPages: readonly string[];
-    jobsRunEvery: number;
-    createTestApp: (overrides: TestServerOverrides) => Promise<Server>;
+    createTestApp: () => Promise<AccountServer>;
   },
 ) {
   test("the committed OpenAPI document matches the routes", async () => {
@@ -40,47 +36,12 @@ export function testServerRules(
     expect(JSON.parse(committed), "Run pnpm openapi:generate").toEqual(openApiDocument());
   });
 
-  test("every deployed Worker runs its jobs and answers its own pages, and production reports its errors", () => {
-    const environments = workerEnvironments(fileInServer);
-    expect(environments.find(({ env }) => env === "production")?.vars.POSTHOG_KEY).toMatch(/^phc_/);
-    for (const worker of environments) {
-      const { env, crons, hosts } = worker;
-      expect(crons, env).not.toEqual([]);
-      const credentials = hosts.filter((host) => credentialHosts.includes(host));
-      expect(credentials, env).not.toEqual([]);
-      for (const host of credentials) {
-        const unanswered = [appleAppSiteAssociationPath, ...ownPages].filter(
-          (path) => !worker.answers(host, path),
-        );
-        expect(unanswered, host).toEqual([]);
-      }
-    }
-  });
-
-  testSubscriptionRoutes(() =>
-    createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }),
-  );
-
-  describe("trial reminders", () => {
-    let database: Awaited<ReturnType<typeof testDatabase<JobServices["db"]>>>;
-    beforeAll(async () => {
-      database = await testDatabase(fileInServer);
-    });
-    afterAll(() => database.dispose());
-    testTrialReminders("the reminder before the free week ends", () => ({
-      db: database.db,
-      email: productTrialEmail(product, "https://example.test"),
-      step: jobsRunEvery,
-      clear: () => database.clear(),
-    }));
-  });
-
   describe("accounts opened in the product's own apps", () => {
     const ana = { email: "ana@example.com", password: "correct horse battery", name: "" };
     const phone = { [tokenSessionHeader]: "true", "accept-language": "pt-BR,pt;q=0.9" };
-    let server: Server;
+    let server: AccountServer;
     beforeAll(async () => {
-      server = await createTestApp({});
+      server = await createTestApp();
     });
     afterAll(() => server.dispose());
     beforeEach(() => server.reset());
@@ -148,5 +109,65 @@ export function testServerRules(
         expect(await refused.json()).toMatchObject({ code });
       }
     });
+  });
+}
+
+export function testServerRules(
+  product: ServerProduct,
+  {
+    fileInServer,
+    openApiDocument,
+    credentialHosts,
+    ownPages,
+    jobsRunEvery,
+    createTestApp,
+  }: {
+    fileInServer: string;
+    openApiDocument: () => unknown;
+    credentialHosts: readonly string[];
+    ownPages: readonly string[];
+    jobsRunEvery: number;
+    createTestApp: (overrides: TestServerOverrides) => Promise<Server>;
+  },
+) {
+  testAccountServerRules(product, {
+    fileInServer,
+    openApiDocument,
+    createTestApp: () => createTestApp({}),
+  });
+
+  test("every deployed Worker runs its jobs and answers its own pages, and production reports its errors", () => {
+    const environments = workerEnvironments(fileInServer);
+    expect(environments.find(({ env }) => env === "production")?.vars.POSTHOG_KEY).toMatch(/^phc_/);
+    for (const worker of environments) {
+      const { env, crons, hosts } = worker;
+      expect(crons, env).not.toEqual([]);
+      const credentials = hosts.filter((host) => credentialHosts.includes(host));
+      expect(credentials, env).not.toEqual([]);
+      for (const host of credentials) {
+        const unanswered = [appleAppSiteAssociationPath, ...ownPages].filter(
+          (path) => !worker.answers(host, path),
+        );
+        expect(unanswered, host).toEqual([]);
+      }
+    }
+  });
+
+  testSubscriptionRoutes(() =>
+    createTestApp({ appVersion: { version: "2.0.0", minimum: "2.0.0" } }),
+  );
+
+  describe("trial reminders", () => {
+    let database: Awaited<ReturnType<typeof testDatabase<JobServices["db"]>>>;
+    beforeAll(async () => {
+      database = await testDatabase(fileInServer);
+    });
+    afterAll(() => database.dispose());
+    testTrialReminders("the reminder before the free week ends", () => ({
+      db: database.db,
+      email: productTrialEmail(product, "https://example.test"),
+      step: jobsRunEvery,
+      clear: () => database.clear(),
+    }));
   });
 }

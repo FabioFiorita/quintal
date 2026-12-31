@@ -14,6 +14,11 @@ function workOf(mutationKey: MutationKey | undefined) {
 export const finishesReview = (mutationKey: MutationKey | undefined) =>
   workOf(mutationKey) === "review_approved";
 
+export const waitsForAgent = (mutationKey: MutationKey | undefined) => {
+  const work = workOf(mutationKey);
+  return work === "review_asked" || work === "comment_sent";
+};
+
 interface WorkAnalytics {
   record(event: ReviewWork, properties: Record<string, never>): void;
 }

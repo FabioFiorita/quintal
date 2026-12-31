@@ -1,17 +1,20 @@
 import { doseCategories, doseVerbs, type PushData } from "@capshug/contracts";
 import {
-  actionResponse,
-  categoryActions,
   listeners,
   openedPush,
   openings,
+  type NotificationPermission,
+} from "@quintal/integrations/notifications";
+import {
+  actionResponse,
+  categoryActions,
+  pushData,
   remindsOfAny,
   resolvedDoses,
   type ActionResponse,
   type CategoryAction,
   type CriticalAlerts,
   type Notice,
-  type NotificationPermission,
   type Notifications,
 } from "./notifications.ts";
 
@@ -59,7 +62,7 @@ export function createLocalNotifications({
   const notices: Notice[] = [];
   const actions = listeners<ActionResponse>();
   const clears = listeners<readonly string[]>();
-  const opens = openings();
+  const opens = openings<PushData>();
 
   const notifications: Notifications = {
     permission: async () => status,
@@ -124,7 +127,7 @@ export function createLocalNotifications({
     async respond(actionId: string, data: PushData) {
       const response = actionResponse(actionId, data);
       if (response) await actions.emit(response);
-      const opened = openedPush(actionId, data);
+      const opened = openedPush(actionId, data, pushData);
       if (opened) await opens.emit(opened);
     },
     async silentPush(data: PushData) {

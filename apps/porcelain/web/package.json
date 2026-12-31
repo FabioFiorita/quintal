@@ -14,7 +14,8 @@
     "build:local": "VITE_PORCELAIN_INTEGRATIONS=local vite build",
     "build:development": "VITE_PORCELAIN_INTEGRATIONS=development vite build",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:webkit": "PORCELAIN_BROWSER=webkit vitest run testing"
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",
@@ -39,18 +40,16 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "catalog:",
     "@porcelain/daemon": "workspace:*",
     "@porcelain/server": "workspace:*",
     "@quintal/api": "workspace:*",
-    "@rolldown/plugin-babel": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/router-plugin": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
-    "babel-plugin-react-compiler": "catalog:",
+    "oxc-transform-react": "catalog:",
     "playwright": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

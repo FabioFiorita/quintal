@@ -7,7 +7,7 @@ import { failureWords } from "../../words.ts";
 const cli = "node apps/porcelain/daemon/src/cli.ts";
 
 export const linkComputerCommand = `${cli} link`;
-export const addProjectCommand = `${cli} project add ~/code/my-app`;
+export const addProjectCommand = (command = cli) => `${command} project add ~/code/my-app`;
 
 const refusals = {
   linking_closed: "account.failure.closed",

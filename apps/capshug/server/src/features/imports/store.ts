@@ -3,7 +3,7 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { drizzle } from "drizzle-orm/d1";
 import type { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { achievements } from "../achievements/tables.ts";
-import { chunks } from "../../integrations/chunks.pure.ts";
+import { chunks } from "@quintal/api/server";
 import { boundParametersPerQuery } from "../../integrations/d1/store.ts";
 import { doses } from "../medicines/doses/tables.ts";
 import {

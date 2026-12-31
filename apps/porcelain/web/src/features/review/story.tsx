@@ -2,9 +2,9 @@ import { sizeWords } from "@porcelain/client";
 import type { Changes, TopicDetail } from "@porcelain/contracts";
 import { useLanguage } from "@/language.tsx";
 
-export function Story({ detail: { topic }, changes }: { detail: TopicDetail; changes: Changes }) {
+export function Story({ detail: { topic }, changes }: { detail: TopicDetail; changes?: Changes }) {
   const language = useLanguage();
-  const size = sizeWords(language, changes);
+  const size = changes && sizeWords(language, changes);
   const { why, now } = topic.story ?? {};
   if (!why && !now && !size) return null;
   return (

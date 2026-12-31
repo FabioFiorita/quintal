@@ -1,5 +1,5 @@
 import type { ChangeScope, Topic, TopicDetail } from "@porcelain/contracts";
-import { useApproval } from "@porcelain/client";
+import { useApproval, useIsComputerOff } from "@porcelain/client";
 import { useState } from "react";
 import { Linking, View } from "react-native";
 import { usePullRequestLook } from "../pull-request.ts";
@@ -30,6 +30,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
   const [scope, setScope] = useState<ChangeScope>(target.scope ?? "topic");
   const review = useReview(scope);
   const { find } = review;
+  const isOff = useIsComputerOff(topic.id);
   return (
     <>
       <ReviewActions detail={detail} review={review} onScope={setScope} />
@@ -45,39 +46,46 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
         <BranchNote topic={topic} />
         <Progress review={review} claims={detail.claims} />
         {review.problem ? <Failure error={review.problem} /> : null}
-        <Loaded query={review.query}>
-          {(changes) => {
-            const { files, related } = changes;
-            return (
-              <>
-                {find ? null : <Story detail={detail} changes={changes} />}
-                {files.length === 0 && !find ? (
-                  <EmptyState
-                    title={t("changes.none")}
-                    hint={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
-                  />
-                ) : (
-                  <>
-                    {related?.current || find || detail.merged ? null : (
-                      <Asking detail={detail} isWritten={related !== null} />
-                    )}
-                    {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
-                    {find ? null : <ReviewSamples detail={detail} files={files} />}
-                    <Groups review={review} />
-                  </>
-                )}
-                {find ? (
-                  <OtherFiles review={review} />
-                ) : (
-                  <WholeChange detail={detail} review={review} />
-                )}
-                {find ? null : <Looked detail={detail} changes={changes} />}
-              </>
-            );
-          }}
-        </Loaded>
+        {review.isAway ? (
+          <>
+            <Story detail={detail} />
+            <WholeChange detail={detail} review={review} />
+          </>
+        ) : (
+          <Loaded query={review.query}>
+            {(changes) => {
+              const { files, related } = changes;
+              return (
+                <>
+                  {find ? null : <Story detail={detail} changes={changes} />}
+                  {files.length === 0 && !find ? (
+                    <EmptyState
+                      title={t("changes.none")}
+                      hint={t(scope === "topic" ? "changes.none.topic" : "changes.none.working")}
+                    />
+                  ) : (
+                    <>
+                      {related?.current || find || detail.merged ? null : (
+                        <Asking detail={detail} isWritten={related !== null} />
+                      )}
+                      {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
+                      {find ? null : <ReviewSamples detail={detail} files={files} />}
+                      <Groups review={review} />
+                    </>
+                  )}
+                  {find ? (
+                    <OtherFiles review={review} />
+                  ) : (
+                    <WholeChange detail={detail} review={review} />
+                  )}
+                  {find ? null : <Looked detail={detail} changes={changes} />}
+                </>
+              );
+            }}
+          </Loaded>
+        )}
       </Scroll>
-      <ClaimsBar detail={detail} last={!hasApprovalBar(approval)} />
+      {isOff ? null : <ClaimsBar detail={detail} last={!hasApprovalBar(approval)} />}
       <ApprovalBar detail={detail} approval={approval} />
     </>
   );

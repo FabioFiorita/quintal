@@ -1,6 +1,7 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { password, testPeople } from "../testing-people.ts";
+import { testPeople } from "../testing-people.ts";
 import { expectRefusal } from "../testing-refusal.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
 
@@ -86,7 +87,7 @@ test("the phone changes things with its key, and says no site", async () => {
   const signedIn = await server.fetch(`${origin}/api/auth/sign-in/email`, {
     method: "POST",
     headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
-    body: JSON.stringify({ email: "ana@example.com", password }),
+    body: JSON.stringify({ email: "ana@example.com", password: sandboxPassword }),
   });
   const key = signedIn.headers.get("set-auth-token");
   const removed = await server.fetch(`${origin}/api/computers/${computerId}`, {
@@ -158,7 +159,7 @@ test("the computer unlinks itself, and deleting the account closes its tunnels",
   const [workshop] = [await link(ana), await link(ana, "Attic")];
   expect((await workshop.computer("DELETE", "/computer")).status).toBe(204);
   expect(tunnels.size).toBe(1);
-  expect((await ana("POST", "/auth/delete-user", { password })).status).toBe(200);
+  expect((await ana("POST", "/auth/delete-user", { password: sandboxPassword })).status).toBe(200);
   expect(tunnels.size).toBe(0);
   expect(await server.rowsIn("computers")).toBe(0);
 });

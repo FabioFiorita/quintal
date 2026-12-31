@@ -23,7 +23,7 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
   "apps/porcelain/client": {
     approval: ["changes", "claims"],
     asking: ["account", "agents"],
-    changes: ["code"],
+    changes: ["account", "code", "topics"],
     claims: ["changes"],
     comments: ["agents", "approval", "changes", "topics"],
     samples: ["code"],

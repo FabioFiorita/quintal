@@ -12,9 +12,9 @@ export const citedLookChoice = (t: Translate) => ({
 });
 
 export function useCitedFile(topicId: string, path: string) {
-  const { data: changes, isError } = useChanges(topicId, "topic");
+  const { data: changes, isLoading: waiting } = useChanges(topicId, "topic");
   return {
     changed: changes?.files.some((file) => file.path === path) ?? false,
-    waiting: changes === undefined && !isError,
+    waiting,
   };
 }

@@ -1,6 +1,6 @@
 export type { PorcelainClient } from "./client.ts";
 export { createPorcelainClient } from "./adapters/http.ts";
-export { porcelain, PorcelainClientProvider, refusedWith, usePorcelainClient } from "./product.ts";
+export { porcelain, PorcelainClientProvider, refusedWith } from "./product.ts";
 export * from "./features/account/account.ts";
 export {
   accountFailureWord,
@@ -17,6 +17,7 @@ export {
   type WrittenComment,
 } from "./features/comments/change-comments.ts";
 export { useSampledFile, useSamples } from "./features/samples/reading.ts";
+export { useRegisteredPhone } from "./features/settings/this-phone.ts";
 export { useSaveSettings, useReviewSettings } from "./features/settings/settings.ts";
 export { usePull, useCanPull } from "./features/topics/pull.ts";
 export {
@@ -26,6 +27,7 @@ export {
   useTopic,
   useTopics,
 } from "./features/topics/topics.ts";
+export { useIsComputerOff } from "./features/changes/computer.ts";
 export {
   filesLike,
   linesAt,
@@ -94,8 +96,8 @@ export {
   pullRequestState,
   toggled,
   topicMark,
-  waitsForReview,
 } from "./features/topics/waiting.ts";
+export { waitsForReview } from "@porcelain/contracts/rules";
 export {
   type DescribedPart,
   describeGroup,
@@ -103,7 +105,7 @@ export {
   sizeWords,
 } from "./features/changes/related.ts";
 export { useLooked } from "./features/changes/looked.ts";
-export { finishesReview, RecordReviewWork } from "./features/work-done.ts";
+export { finishesReview, RecordReviewWork, waitsForAgent } from "./features/work-done.ts";
 export { useAsking } from "./features/asking/asking.ts";
 export {
   changeWords,

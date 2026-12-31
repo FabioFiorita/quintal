@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { accountServer } from "@porcelain/contracts";
 import { isAbsent } from "./git/paths.ts";
@@ -79,10 +79,38 @@ const plain = /^[\w./:=@%+-]+$/;
 const quoted = (word: string) =>
   plain.test(word) ? word : `'${word.replaceAll("'", String.raw`'\''`)}'`;
 
-export function cliCommand(dataDir: string) {
-  const cli = fileURLToPath(new URL("cli.ts", import.meta.url));
-  if (!existsSync(cli)) return "porcelain";
-  const words = [process.execPath, "--disable-warning=ExperimentalWarning", cli].map(quoted);
-  const own = dataDir === dataDirFor(undefined);
-  return [...(own ? [] : [`PORCELAIN_DATA_DIR=${quoted(dataDir)}`]), ...words].join(" ");
+export const quietly = "--disable-warning=ExperimentalWarning";
+
+export function cliProgram() {
+  const beside = (file: string) => fileURLToPath(new URL(file, import.meta.url));
+  const cli = ["cli.ts", "cli.mjs"].map(beside).find((file) => existsSync(file));
+  if (!cli) throw new SetupError("Porcelain's own command is missing. Install it again.");
+  return [process.execPath, quietly, cli];
+}
+
+const launcherIn = (dataDir: string) => join(dataDir, "porcelain");
+
+function fromHome(file: string) {
+  const inHome = relative(homedir(), file);
+  return plain.test(inHome) && !inHome.startsWith("..") ? `~/${inHome}` : quoted(file);
+}
+
+function wholeCommand(dataDir: string) {
+  const variables = [
+    ...(process.versions.electron ? ["ELECTRON_RUN_AS_NODE=1"] : []),
+    `PORCELAIN_DATA_DIR=${quoted(dataDir)}`,
+  ];
+  return ["env", ...variables, ...cliProgram().map(quoted)].join(" ");
+}
+
+export function writeLauncher(dataDir: string) {
+  const file = launcherIn(dataDir);
+  writeFileSync(file, `#!/bin/sh\nexec ${wholeCommand(dataDir)} "$@"\n`);
+  chmodSync(file, 0o755);
+  return fromHome(file);
+}
+
+export function commandFor(dataDir: string) {
+  const file = launcherIn(dataDir);
+  return existsSync(file) ? fromHome(file) : wholeCommand(dataDir);
 }

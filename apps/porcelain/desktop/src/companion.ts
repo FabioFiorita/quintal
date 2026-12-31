@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
-import type { Runner } from "./local-daemon.ts";
+import type { Runner } from "@porcelain/daemon/background";
 
 const patience = { start: 20_000, stop: 5_000 } as const;
 

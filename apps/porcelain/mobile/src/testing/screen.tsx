@@ -5,17 +5,18 @@ import {
   porcelain,
   porcelainOnboarding,
 } from "@porcelain/client";
-import { phoneOrigins } from "@porcelain/contracts";
+import { phoneOrigins, type PushData } from "@porcelain/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
+import { localNotifications } from "@quintal/integrations/notifications/local";
 import { routerNavigations, setRouterHistory } from "@quintal/mobile-testing/expo-router";
 import { useScreenRoot } from "@quintal/mobile-testing/screen";
 import { AppEntryGate, IntegrationsProvider } from "@quintal/phone/app";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fetch } from "expo/fetch";
 import type { ReactNode } from "react";
-import { openWorld } from "../features/start/world.ts";
+import { openWorld } from "../sample-world.ts";
 import { eventSchemas } from "../integrations/analytics/events.ts";
 import { onboarding, useChosenLocale } from "../kept.ts";
 import { LanguageProvider } from "../ui/index.ts";
@@ -32,7 +33,8 @@ export const client = createPorcelainClient(address, {
 const queries = createPorcelainQueryClient(client);
 const { analytics } = createLocalAnalytics(eventSchemas);
 const { haptics } = createLocalHaptics();
-const integrations = { analytics, haptics, onboarding };
+export const phone = localNotifications<PushData>();
+const integrations = { analytics, haptics, onboarding, notifications: phone.notifications };
 
 function ChosenLanguage({ children }: { children: ReactNode }) {
   return <LanguageProvider locale={useChosenLocale("en")}>{children}</LanguageProvider>;
@@ -74,7 +76,11 @@ export function useTestScreen() {
     paramsIn: (world: World) => Record<string, string> = () => ({}),
   ) {
     queries.clear();
-    const world = await openWorld({ address, client, queries });
+    const world = await openWorld({
+      address,
+      client,
+      refresh: () => queries.invalidateQueries(),
+    });
     setRouterHistory({ params: paramsIn(world) });
     draw(screen);
     return world;

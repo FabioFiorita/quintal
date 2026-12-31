@@ -21,17 +21,14 @@ const security = "/account?section=security";
 export function webSocialSignIn({
   account,
   useWay,
-  offered = true,
 }: {
   account: AccountHooks;
   useWay: () => WayToProviders;
-  offered?: boolean;
 }) {
-  function useSocialSignIn(next: string | undefined): SocialSignIn | undefined {
+  function useSocialSignIn(next: string | undefined): SocialSignIn {
     const { leave, signInInBrowser } = useWay();
     const here = useRouterState({ select: (state) => state.location.publicHref });
     const link = account.useSocialSignInLink();
-    if (!offered) return undefined;
     const start = { providers: socialProviders, returnTo: appPath(next ?? "/"), open: leave };
     return signInInBrowser
       ? { ...start, inBrowser: signInInBrowser }
@@ -41,7 +38,7 @@ export function webSocialSignIn({
   function useAddSocial(): AddSocialSignIn | undefined {
     const { leave, signInInBrowser } = useWay();
     const { adding, error } = addingSchema.parse(useSearch({ strict: false }));
-    if (!offered || signInInBrowser) return undefined;
+    if (signInInBrowser) return undefined;
     return {
       open: leave,
       returnTo: appPath(security),

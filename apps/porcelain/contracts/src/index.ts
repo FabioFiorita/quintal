@@ -22,7 +22,6 @@ export {
   appScheme,
   desktopOrigin,
   desktopSignInReturn,
-  offersSocialSignIn,
   phoneOrigins,
   phoneSchemes,
 } from "./apps.ts";
@@ -220,4 +219,10 @@ export {
   type ReviewPart,
   type ReviewSettings,
 } from "./cloud/reviews.ts";
+export {
+  pushDataSchema,
+  registerPhoneSchema,
+  type PushData,
+  type RegisterPhone,
+} from "./notifications/schemas.ts";
 export type { LinkStart, LocalDaemon, LocalDaemonProblem, ThisComputerBridge } from "./desktop.ts";

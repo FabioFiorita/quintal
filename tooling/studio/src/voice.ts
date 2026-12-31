@@ -20,11 +20,11 @@ interface Silence {
 }
 
 const pronunciations: Readonly<Record<string, string>> = {
-  Capshug: '"/ˌkæps ˈhʌɡ/"',
+  Capshug: "Caps Râg",
   Tastik: "Tástik",
 };
 
-export function pronounced(line: string) {
+function pronounced(line: string) {
   return Object.entries(pronunciations).reduce(
     (said, [word, sound]) => said.replaceAll(word, sound),
     line,

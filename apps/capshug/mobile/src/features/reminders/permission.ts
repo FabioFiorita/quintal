@@ -1,12 +1,16 @@
 import type { AlertKind } from "@capshug/contracts";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { AlarmClock } from "@quintal/apple";
+import {
+  askForNotifications,
+  notificationPermissionKey,
+  useNotificationPermission as usePhonePermission,
+} from "@quintal/phone/notifications";
 import { alarmAccessKey } from "../alarms/keep-current.ts";
 import type { Notifications } from "../../integrations/notifications/notifications.ts";
 import type { Analytics } from "../../integrations/analytics/events.ts";
 import { useIntegrations } from "../../integrations/provider.ts";
 
-const notificationPermissionKey = ["capshug-phone", "notification-permission"] as const;
 const criticalAlertsKey = ["capshug-phone", "critical-alerts"] as const;
 
 export interface SavedReminders {
@@ -38,29 +42,16 @@ function usePermissionChanged() {
     ]);
 }
 
-async function requestNotifications(notifications: Notifications, analytics: Analytics) {
-  const answer = await notifications.requestPermission();
-  if (answer !== "undetermined")
-    analytics.record("notifications_answered", { allowed: answer === "granted" });
-}
-
 export function useNotificationPermission() {
-  const { notifications, analytics } = useIntegrations();
+  const { ask, status, openSettings } = usePhonePermission();
   const changed = usePermissionChanged();
-  const permission = useQuery({
-    queryKey: notificationPermissionKey,
-    queryFn: () => notifications.permission(),
-    networkMode: "always",
-    staleTime: 0,
-    refetchOnWindowFocus: "always",
-  });
   return {
-    status: permission.data,
+    status,
     ask: async () => {
-      await requestNotifications(notifications, analytics);
+      await ask();
       await changed();
     },
-    openSettings: () => notifications.openSystemSettings(),
+    openSettings,
   };
 }
 
@@ -108,7 +99,7 @@ async function askOnce(
   if (alarm && (await alarms.access()) === "not_asked") {
     await alarms.requestAccess();
     if ((await notifications.permission()) === "undetermined") {
-      await requestNotifications(notifications, analytics);
+      await askForNotifications({ notifications, analytics });
     }
     return true;
   }
@@ -123,7 +114,7 @@ async function askOnce(
     return true;
   }
   if ((await notifications.permission()) !== "undetermined") return false;
-  await requestNotifications(notifications, analytics);
+  await askForNotifications({ notifications, analytics });
   return true;
 }
 
