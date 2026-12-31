@@ -26,7 +26,7 @@ import { porcelain } from "./product.ts";
 export function createApp() {
   const site = new OpenAPIHono<CloudEnv>().route(
     "/",
-    resetPasswordRoute(resetPasswordPage(porcelain)),
+    resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"),
   );
   return accountApp(site, { appVersion, origins: windowOrigins(appSchemes) })
     .route("/", startLinkRoute)

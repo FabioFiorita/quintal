@@ -127,7 +127,7 @@ export function createAccount({
   }
 
   function state(): AccountLink {
-    if (link) return { status: "linked", email: link.email, openAt: link.origin };
+    if (link) return { status: "linked", email: link.email, openAt: `${link.origin}/app/` };
     return waiting ? { status: "waiting", ...waiting } : { status: "off" };
   }
 
@@ -142,7 +142,7 @@ export function createAccount({
       if (link) throw new DaemonError("already_linked", link.email);
       await tunnels.requireInstalled();
       const { code, secret, expiresAt } = await connectTo(origin).startLink(machine.name);
-      waiting = { approveAt: `${origin}/link/${code}`, expiresAt };
+      waiting = { approveAt: `${origin}/app/link/${code}`, expiresAt };
       collect(secret, expiresAt);
       return state();
     },

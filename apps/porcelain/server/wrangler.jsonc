@@ -10,7 +10,7 @@
   "assets": {
     "directory": "../web/dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/reset-password"],
+    "run_worker_first": ["/", "/api/*", "/app/reset-password"],
   },
   "vars": {
     "KEEP_EMAILS": "true",
@@ -86,6 +86,53 @@
           "binding": "DB",
           "database_name": "porcelain-development",
           "database_id": "4db3be9f-3f8b-427f-bd94-875eb77b12bd",
+          "migrations_dir": "migrations",
+        },
+      ],
+    },
+    "production": {
+      "routes": [
+        { "pattern": "porcelain.fabiofiorita.com/api/*", "zone_name": "fabiofiorita.com" },
+        { "pattern": "porcelain.fabiofiorita.com/app", "zone_name": "fabiofiorita.com" },
+        { "pattern": "porcelain.fabiofiorita.com/app/*", "zone_name": "fabiofiorita.com" },
+      ],
+      "vars": {
+        "ORIGIN": "https://porcelain.fabiofiorita.com",
+        "CLOUDFLARE_ACCOUNT_ID": "6b906e361c18ab12296c563b462996fd",
+        "TUNNEL_ZONE_ID": "a83b1064f00688ba371f8520443bd8a5",
+        "TUNNEL_HOST": "porcelain-computer-*.fabiofiorita.com",
+        "APPLE_TEAM_ID": "9QH8M89WF9",
+        "APPLE_CLIENT_ID": "com.fabiofiorita.porcelain.web",
+        "APPLE_APP_BUNDLE_ID": "com.fabiofiorita.porcelain",
+        "APPLE_KEY_ID": "T9UCBK69NB",
+        "GOOGLE_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
+        "GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com",
+        "POSTHOG_KEY": "phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4",
+      },
+      "secrets": {
+        "required": [
+          "BETTER_AUTH_SECRET",
+          "APPLE_PRIVATE_KEY",
+          "GOOGLE_CLIENT_SECRET",
+          "RESEND_API_KEY",
+          "TUNNEL_API_TOKEN",
+          "COMPUTER_OWNERS",
+        ],
+      },
+      "ratelimits": [
+        {
+          "name": "AUTH_ATTEMPTS",
+          "namespace_id": "5001",
+          "simple": { "limit": 10, "period": 60 },
+        },
+        { "name": "CHANGES", "namespace_id": "5002", "simple": { "limit": 300, "period": 60 } },
+      ],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "porcelain-media" }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "porcelain",
+          "database_id": "350d330b-6434-4e41-b6d1-ed236cdf6f69",
           "migrations_dir": "migrations",
         },
       ],

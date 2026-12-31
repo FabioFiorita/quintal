@@ -57,6 +57,8 @@ async function openPage(path: string, { url } = world) {
   return { page, context, problems };
 }
 
+const pathIn = (page: Page) => new URL(page.url()).pathname.replace("/app", "");
+
 async function signIn(page: Page, { person } = world) {
   await page.getByLabel("Email").fill(person.email);
   await page.getByLabel("Password").fill(person.password);
@@ -71,7 +73,7 @@ test("signing in opens the page that was asked for, and signing out closes it", 
     .waitFor();
   const cookies = await context.cookies();
   expect(cookies.map(({ httpOnly }) => httpOnly)).not.toContain(false);
-  await page.goto("/account");
+  await page.goto("/app/account");
   await page.getByRole("main").getByText(world.person.email).waitFor();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in" }).waitFor();
@@ -107,7 +109,7 @@ test("a new account confirms its email before anything opens", async () => {
   await page.getByLabel("Password").fill("a-local-password");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByRole("heading", { name: "Check your email" }).waitFor();
-  await page.goto("/account");
+  await page.goto("/app/account");
   await page.getByText(email).waitFor();
   await world.confirmEmail(email);
   await page.getByRole("button", { name: "I've confirmed" }).click();
@@ -303,7 +305,7 @@ test("a comment stays under its lines, and the agent's answer appears without a 
   const thread = page.getByRole("region", { name: "Comment: Is two minutes enough?" });
   await thread.getByText("T3 Code got it.").waitFor();
 
-  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const { comments } = await (await page.request.get(topic, { headers })).json();
   const reply = { body: "Yes, for three attempts.", done: true };
@@ -328,7 +330,7 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
 
 test("approving says what is unread, sends what waits with it, and tries again when it fails", async () => {
   const { page } = await openPage("/start/comments");
-  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const unsent = { target: { on: "topic" }, body: comments.fails };
   await page.request.post(`${topic}/comments`, { headers, data: unsent });
@@ -369,7 +371,7 @@ test("commits after an approval ask for a new one, and an older page can't give 
 
 test("an answer in another review shows in the sidebar until somebody sees it", async () => {
   const { page, context } = await openPage("/start/settled");
-  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const target = { on: "lines", path: "src/search/search.ts", startLine: 1, endLine: 1 };
   const post = async (path: string, data: object) =>
@@ -390,7 +392,7 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
 
 test("seven tabs stay open together, and each one catches up when somebody returns to it", async () => {
   const { page, context } = await openPage("/start/diff");
-  const topic = `${world.daemon.url}/api${new URL(page.url()).pathname.replace("/review", "")}`;
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const comment = async (tab: Page, body: string) => {
     const target = { on: "lines", path: "src/checkout/checkout.ts", startLine: 2, endLine: 2 };
@@ -490,10 +492,10 @@ test("a file the change doesn't touch and a commit can both be commented on", as
   await proof.getByRole("button", { name: "Comment on line 1", exact: true }).click();
   await comment("Where does this list come from?");
 
-  const topicId = new URL(page.url()).pathname.split("/")[2];
+  const topicId = pathIn(page).split("/")[2];
   const response = await page.request.get(`/api/topics/${topicId}`);
   const { topic } = topicDetailSchema.parse(await response.json());
-  await page.goto(`/topics/${topicId}/review?commit=${topic.headSha}&proof=open`);
+  await page.goto(`/app/topics/${topicId}/review?commit=${topic.headSha}&proof=open`);
   await proof.getByRole("button", { name: "Comment", exact: true }).click();
   await comment("Say how long in the title.");
   await page.getByText(`About commit ${topic.headSha.slice(0, 9)}`).waitFor();
@@ -503,10 +505,11 @@ test("a file the change doesn't touch and a commit can both be commented on", as
 test("a review comes back where somebody left it, and never where they left another", async () => {
   const { page } = await openPage("/start/diff");
   await page.setViewportSize({ width: 1440, height: 600 });
-  const { pathname } = new URL(page.url());
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const { topic } = await (
-    await page.request.get(`${world.daemon.url}/api${pathname.replace("/review", "")}`, { headers })
+    await page.request.get(`${world.daemon.url}/api${pathIn(page).replace("/review", "")}`, {
+      headers,
+    })
   ).json();
   const { projectId, worktreePath } = topic;
   const data = { slug: "twin", title: "The same files again", projectId, worktreePath };
@@ -554,7 +557,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
 
   await fresh.firstReview();
   await page.getByRole("heading", { name: "Read the tide from the harbor's own gauge" }).waitFor();
-  expect(new URL(page.url()).pathname).toMatch(/^\/topics\/[\w-]+\/review$/);
+  expect(pathIn(page)).toMatch(/^\/topics\/[\w-]+\/review$/);
   expect(problems.filter((problem) => !problem.includes("401"))).toEqual([]);
 });
 
@@ -641,7 +644,7 @@ test("progress counts changes and code files, and a reset starts over", async ()
 });
 
 async function writeReview(page: Page) {
-  const at = new URL(page.url()).pathname.replace("/review", "/changes");
+  const at = pathIn(page).replace("/review", "/changes");
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const changes = `${world.daemon.url}/api${at}`;
   const { files } = changesSchema.parse(

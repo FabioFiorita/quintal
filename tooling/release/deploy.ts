@@ -136,7 +136,7 @@ const proofs = {
   capshug: { signedIn: "/api/subscription", web: undefined },
   porcelain: {
     signedIn: "/api/computers",
-    web: { page: "/sign-in", built: "web/dist/index.html" },
+    web: { page: "/app/", built: "web/dist/index.html" },
   },
 } as const satisfies Record<
   Deployed,

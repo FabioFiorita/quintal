@@ -10,7 +10,7 @@ type Refusal =
 
 export const porcelain = appClient<PorcelainClient, Refusal>()({
   name: "Porcelain",
-  appPath: "",
+  appPath: "/app",
   offlineQueries: {
     asks: null,
     "can pull": null,

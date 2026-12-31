@@ -55,7 +55,12 @@ export function createPorcelainRouter(
       open: keptPlace(topicId).search.path,
     });
   const context: PorcelainRouterContext = { ...services, analytics, readAhead };
-  const router = createRouter({ ...routerDefaults, routeTree, context });
+  const router = createRouter({
+    ...routerDefaults,
+    routeTree,
+    context,
+    basepath: import.meta.env.BASE_URL,
+  });
   const followed = followRouter({
     router,
     screens,

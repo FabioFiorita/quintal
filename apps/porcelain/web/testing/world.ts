@@ -159,7 +159,7 @@ const openedWith = (order: string, address: string, cookies: readonly string[]) 
   new Response(
     `<script>
       localStorage.setItem("porcelain.changes", ${JSON.stringify(order)});
-      location.replace(${JSON.stringify(address)});
+      location.replace(${JSON.stringify(`/app${address}`)});
     </script>`,
     { headers: [["content-type", "text/html"], ...cookies.map(setCookie)] },
   );
