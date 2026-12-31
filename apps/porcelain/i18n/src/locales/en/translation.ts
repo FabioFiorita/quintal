@@ -67,7 +67,7 @@ export default {
   "privacy.account.1":
     "Your email, your name if you share it, and your reviews: what the agent explains and claims, its pictures and videos, your comments and decisions, and the pieces of code they quote. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
-    "For each computer you link, its name. For each project in it, the project's name and folder, and the email of the Claude or Codex account you choose for it.",
+    "For each computer you link, its name. For each project in it, the project's name and folder, and the Claude Code or Codex folder you choose for it.",
   "privacy.code.1":
     "Your code stays on your computers. When you open it in a review, it comes from the linked computer through an encrypted connection, and Porcelain's server passes it on without saving it.",
   "privacy.code.2":
@@ -79,15 +79,16 @@ export default {
     "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
   "privacy.services.expo": "app updates and notifications, which say the review's title",
   soon: "Coming soon",
-  "project.account": "Claude or Codex account",
-  "project.account.only":
-    "Porcelain reads this project's code only with this account. If it can't answer, Porcelain says so and never tries another.",
-  "project.account.signedOut":
-    "{{email}} isn't signed in on that computer, so Porcelain can't check this project. Sign in to it there, or choose another account.",
-  "project.account.silent":
-    "{{email}} didn't answer, and this project uses no other account. Check that it's signed in on that computer, then try again.",
-  "project.account.usual": "The computer's default",
-  "project.account.usual.body":
+  "project.folders": "Use another account",
+  "project.folders.claude": "Claude Code folder (CLAUDE_CONFIG_DIR)",
+  "project.folders.codex": "Codex folder (CODEX_HOME)",
+  "project.folders.own.body":
+    "Porcelain reads this project's code only with the folders you fill in. If they can't answer, it says so and never tries another account.",
+  "project.folders.save": "Save",
+  "project.folders.silent":
+    "No answer came from {{folder}}, and this project uses no other account. Check that you're signed in there, then try again.",
+  "project.folders.usual": "The computer's usual accounts",
+  "project.folders.usual.body":
     "Claude Code answers with its usual account on that computer. If it can't, Codex answers.",
   "steps.guest": "Free the table and tell the guest",
   "steps.guest.about": "The table is free again, and an email confirms it.",
@@ -173,7 +174,7 @@ export default {
   "ask.when.byItself.body":
     "Porcelain asks once for each pull request of yours that you open from now on, as soon as it isn't a draft.",
   "ask.when.onlyMe": "Only when I ask",
-  "ask.when.onlyMe.body": "Nothing is asked until you choose a change below.",
+  "ask.when.onlyMe.body": "Nothing is asked until you choose a change in Ask for a review.",
   "ask.writing": "{{agent}} is writing the review. It appears here when it's done.",
   "branch.body":
     "This page shows the last commit of {{branch}}. Switch the worktree back to it to check claims or group changes.",
@@ -381,6 +382,7 @@ export default {
   "failure.fileChanged": "The file changed since you opened it. Open it again.",
   "failure.forbiddenPath": "This file is outside the repository.",
   "failure.git": "Git refused.",
+  "failure.missingFolder": "That folder isn't on the computer with this project.",
   "failure.missingRef": "The branch or commit no longer exists.",
   "failure.noWorktree": "This branch isn't checked out on the machine.",
   "failure.notFound": "It isn't there any more.",
@@ -625,6 +627,11 @@ export default {
   "settings.old": "Merged reviews",
   "settings.old.body":
     "The same for every project and every device. Only you archive or delete the others.",
+  "settings.project": "Project settings",
+  "settings.project.change": "Change",
+  "settings.project.done": "Done",
+  "settings.projects.body": "Each project keeps its own choices.",
+  "settings.projects.empty": "No project yet. One appears with its first review.",
   "settings.tool.missing": "Not installed",
   "settings.tool.ready": "Signed in",
   "settings.tool.signedOut": "Not signed in",

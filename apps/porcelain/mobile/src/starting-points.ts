@@ -186,7 +186,7 @@ export const startingPoints = {
   ask: {
     group: home,
     label: "Ask for a review",
-    look: "When Porcelain asks and which of the computer's three Claude and Codex accounts it uses, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
+    look: "The way to the project's settings, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
     open: async ({ asks }) => asks,
   },
   samples: {
@@ -229,7 +229,7 @@ export const startingPoints = {
   settings: {
     group: account,
     label: "Settings",
-    look: "A sheet with the name and email, the computers with what is installed on them, merged reviews, how reviews work, appearance and language, and help. Each row opens its own page in the sheet.",
+    look: "A sheet with the name and email, the computers with what is installed on them, each project, merged reviews, how reviews work, appearance and language, and help. Each row opens its own page in the sheet.",
     open: async () => "/account",
   },
 } as const satisfies StartingPoints<World>;

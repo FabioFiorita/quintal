@@ -1,4 +1,3 @@
-import type { FindAccounts } from "./agent-accounts.ts";
 import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./features/claims/checker.ts";
 import type { Deliver } from "./features/agents/deliver.ts";
@@ -16,7 +15,6 @@ export interface DaemonContext {
   askPullRequest: AskPullRequest;
   listPullRequests: ListPullRequests;
   findBuilders: FindBuilders;
-  findAccounts: FindAccounts;
   deliver: Deliver;
   command: string;
   token: string;

@@ -30,5 +30,5 @@ export function useCheckProblem(t: Translate, topicId: string) {
     select: ({ state }) => (state.data as ClaimCheck[]).find(({ problem }) => problem),
   });
   const last = problems.at(-1);
-  return last && (silentWords(t, last.silentAccount) ?? t("claims.noChecker"));
+  return last && (silentWords(t, last.silentFolder) ?? t("claims.noChecker"));
 }

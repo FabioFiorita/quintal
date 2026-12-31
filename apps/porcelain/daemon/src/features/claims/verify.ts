@@ -93,8 +93,8 @@ async function check(
       ? { ...current, ...outcome, checkedAt: now(), checkedHeadSha: topic.headSha }
       : current,
   );
-  const { checkedBy, problem, silentAccount } = answer;
-  return { claim: checked, checkedBy, problem, silentAccount };
+  const { checkedBy, problem, silentFolder } = answer;
+  return { claim: checked, checkedBy, problem, silentFolder };
 }
 
 const verifyClaim = (context: DaemonContext, topicId: string, claimId: string) =>

@@ -1,6 +1,6 @@
 import type { AccountSection as SharedAccountSection } from "@quintal/auth/web";
 
-const ownAccountSections = ["computers", "reviews", "preferences"] as const;
+const ownAccountSections = ["computers", "projects", "preferences"] as const;
 
 export type OwnAccountSection = (typeof ownAccountSections)[number];
 

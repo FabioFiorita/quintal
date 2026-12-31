@@ -81,13 +81,13 @@ async function look({ store, askChecker, now }: DaemonContext, projectId: string
   const headSha = await resolveRef(root, "HEAD");
   const workspace = { root, commit: headSha };
   const code = await codeIn(workspace);
-  const { checkedBy, value, problem, silentAccount } = await askChecker({
+  const { checkedBy, value, problem, silentFolder } = await askChecker({
     root,
     prompt: promptFor(name, area, code),
     schema: answerSchema,
     project,
   });
-  if (!value) return { problem, silentAccount };
+  if (!value) return { problem, silentFolder };
   store.saveSamples(projectId, {
     area,
     headSha,

@@ -22,7 +22,7 @@ const author = {
   GIT_CONFIG_NOSYSTEM: "1",
 };
 
-export const nobodyChose = { claudeAccount: null, codexAccount: null };
+export const nobodyChose = { claudeFolder: null, codexFolder: null };
 
 export function temporaryFolder() {
   const folder = realpathSync(mkdtempSync(join(tmpdir(), "porcelain-test-")));
@@ -104,7 +104,6 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     askPullRequest: async () => undefined,
     listPullRequests: async () => [],
     findBuilders: async () => () => [],
-    findAccounts: async () => [],
     deliver: async () => ({ status: "copy_only" }),
     command: "porcelain",
     token: "a-test-token",

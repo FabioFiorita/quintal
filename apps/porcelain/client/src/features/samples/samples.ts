@@ -34,12 +34,12 @@ function lookingNow(
     working,
     failed: !working && !answered && Boolean(last?.error ?? last?.data?.problem),
     error: last?.error ?? null,
-    silentAccount: last?.data?.silentAccount,
+    silentFolder: last?.data?.silentFolder,
   };
 }
 
-export const noSamplesWords = (t: Translate, { silentAccount }: Pick<Looked, "silentAccount">) =>
-  silentWords(t, silentAccount) ?? t("samples.failed");
+export const noSamplesWords = (t: Translate, { silentFolder }: Pick<Looked, "silentFolder">) =>
+  silentWords(t, silentFolder) ?? t("samples.failed");
 
 const useRuns = (mutationKey: readonly string[]) =>
   useMutationState({

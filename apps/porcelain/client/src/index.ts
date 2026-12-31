@@ -111,7 +111,11 @@ export {
 export { useLooked } from "./features/changes/looked.ts";
 export { finishesReview, RecordReviewWork, waitsForAgent } from "./features/work-done.ts";
 export { useAsking } from "./features/asking/asking.ts";
-export { useProjectAccount } from "./features/asking/project-account.ts";
+export {
+  projectWords,
+  useProjectFolders,
+  type ProjectFolderChoice,
+} from "./features/asking/project-folders.ts";
 export {
   changeWords,
   useAskForReview,

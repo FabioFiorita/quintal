@@ -5,9 +5,10 @@ import { AppUpdateSettings } from "@quintal/desktop/web";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { Computers } from "@/features/settings/computers.tsx";
 import { Preferences } from "@/features/settings/preferences.tsx";
+import { Projects } from "@/features/settings/projects.tsx";
 import { Reviews } from "@/features/settings/reviews.tsx";
 import { useLanguage } from "@/language.tsx";
-import { FileDiffIcon, MonitorIcon, PreferencesIcon } from "@/ui/icons.ts";
+import { FolderIcon, MonitorIcon, PreferencesIcon } from "@/ui/icons.ts";
 import type { OwnAccountSection } from "./sections.ts";
 import { useAddSocial } from "./social.ts";
 
@@ -33,10 +34,15 @@ export const { AccountDialog, AccountOnPage, AccountRow, UpdateRequiredScreen } 
             panel: <Computers />,
           },
           {
-            id: "reviews",
-            label: t("sidebar.title"),
-            icon: <FileDiffIcon aria-hidden="true" />,
-            panel: <Reviews />,
+            id: "projects",
+            label: t("sidebar.projects"),
+            icon: <FolderIcon aria-hidden="true" />,
+            panel: (
+              <>
+                <Projects />
+                <Reviews />
+              </>
+            ),
           },
           {
             id: "preferences",

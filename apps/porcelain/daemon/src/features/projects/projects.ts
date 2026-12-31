@@ -1,8 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { stat } from "node:fs/promises";
 import { basename, dirname } from "node:path";
-import type { ChangeProject, Checker, CreateProject, Project } from "@porcelain/contracts";
+import type { ChangeProject, CreateProject, Project } from "@porcelain/contracts";
+import { wholePath } from "../../agent-folders.ts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
+import { isAbsent } from "../../git/paths.ts";
 import { defaultBranchOf, repositoryAt } from "../../git/workspace.ts";
 
 async function projectIn(projects: readonly Project[], commonDir: string) {
@@ -32,41 +35,35 @@ export async function projectAt(
     defaultBranch,
     machineId: store.machineId,
     asksSince: null,
-    claudeAccount: null,
-    codexAccount: null,
+    claudeFolder: null,
+    codexFolder: null,
     createdAt,
     updatedAt: createdAt,
   });
 }
 
-async function accountWith(
-  { findAccounts }: DaemonContext,
-  agent: Checker,
-  id: string | null | undefined,
-) {
-  if (typeof id !== "string") return id;
-  const account = (await findAccounts(agent)).find((one) => one.id === id);
-  if (!account) throw new DaemonError("not_found");
-  return account;
+async function checkFolder(folder: string | null | undefined) {
+  if (typeof folder !== "string") return;
+  const found = await stat(wholePath(folder)).catch((error: unknown) => {
+    if (isAbsent(error)) return undefined;
+    throw error;
+  });
+  if (!found?.isDirectory()) throw new DaemonError("missing_folder", folder);
 }
 
 export async function changeProject(
-  context: DaemonContext,
+  { store, now }: DaemonContext,
   projectId: string,
-  { asks, claudeAccountId, codexAccountId }: ChangeProject,
+  { asks, claudeFolder, codexFolder }: ChangeProject,
 ) {
-  const { store, now } = context;
-  const [claudeAccount, codexAccount] = await Promise.all([
-    accountWith(context, "claude", claudeAccountId),
-    accountWith(context, "codex", codexAccountId),
-  ]);
+  await Promise.all([claudeFolder, codexFolder].map(checkFolder));
   const project = store.project(projectId);
   const updatedAt = now();
   return store.saveProject({
     ...project,
     ...(asks === undefined ? {} : { asksSince: asks ? (project.asksSince ?? updatedAt) : null }),
-    ...(claudeAccount === undefined ? {} : { claudeAccount }),
-    ...(codexAccount === undefined ? {} : { codexAccount }),
+    ...(claudeFolder === undefined ? {} : { claudeFolder }),
+    ...(codexFolder === undefined ? {} : { codexFolder }),
     updatedAt,
   });
 }

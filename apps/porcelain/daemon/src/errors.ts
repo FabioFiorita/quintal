@@ -7,6 +7,7 @@ const statusFor: Record<DaemonErrorCode, 400 | 401 | 403 | 404 | 409 | 413 | 503
   not_found: 404,
   already_exists: 409,
   not_a_repository: 400,
+  missing_folder: 400,
   missing_ref: 409,
   missing_media: 400,
   forbidden_path: 403,

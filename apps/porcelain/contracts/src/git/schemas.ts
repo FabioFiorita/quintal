@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { silentAccountSchema } from "../projects/schemas.ts";
+import { silentFolderSchema } from "../projects/schemas.ts";
 import { commitShaSchema, keySchema, nameSchema, repoFileSchema } from "../shared.ts";
 import {
   changeScopes,
@@ -115,7 +115,7 @@ export const madeGroupsSchema = setChangeGroupsSchema.extend({
     .nullable()
     .default(null)
     .describe("The commit that agent read. Null until one answered."),
-  silentAccount: silentAccountSchema,
+  silentFolder: silentFolderSchema,
 });
 
 export const reviewedRangeSchema = madeGroupsSchema.pick({ baseSha: true, headSha: true }).extend({
@@ -156,7 +156,7 @@ export const changesSchema = z.object({
       other: z.array(repoFileSchema).describe("Every changed file that no group has."),
       surprises: madeGroupsSchema.shape.surprises,
       surprisesAt: madeGroupsSchema.shape.surprisesAt,
-      silentAccount: silentAccountSchema,
+      silentFolder: silentFolderSchema,
       reading: z.boolean().describe("An agent is looking for surprises now."),
       current: z.boolean().describe("False once the topic has other commits than the groups."),
     })

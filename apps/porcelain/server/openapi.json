@@ -1204,39 +1204,19 @@
                             "default": null,
                             "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                           },
-                          "claudeAccount": {
-                            "type": ["object", "null"],
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$",
-                                "description": "Made from who is signed in. Says nothing about where the account is."
-                              },
-                              "email": {
-                                "type": "string",
-                                "minLength": 1
-                              }
-                            },
+                          "claudeFolder": {
+                            "type": ["string", "null"],
+                            "minLength": 1,
+                            "maxLength": 1024,
                             "default": null,
-                            "required": ["id", "email"],
-                            "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
                           },
-                          "codexAccount": {
-                            "type": ["object", "null"],
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$",
-                                "description": "Made from who is signed in. Says nothing about where the account is."
-                              },
-                              "email": {
-                                "type": "string",
-                                "minLength": 1
-                              }
-                            },
+                          "codexFolder": {
+                            "type": ["string", "null"],
+                            "minLength": 1,
+                            "maxLength": 1024,
                             "default": null,
-                            "required": ["id", "email"],
-                            "description": "The same for Codex. Null while nobody chose one of Codex's."
+                            "description": "The same for Codex, as in CODEX_HOME."
                           },
                           "createdAt": {
                             "type": "string",
@@ -1783,39 +1763,19 @@
                     "default": null,
                     "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                   },
-                  "claudeAccount": {
-                    "type": ["object", "null"],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[0-9a-f]{64}$",
-                        "description": "Made from who is signed in. Says nothing about where the account is."
-                      },
-                      "email": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
+                  "claudeFolder": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": 1024,
                     "default": null,
-                    "required": ["id", "email"],
-                    "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                    "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
                   },
-                  "codexAccount": {
-                    "type": ["object", "null"],
-                    "properties": {
-                      "id": {
-                        "type": "string",
-                        "pattern": "^[0-9a-f]{64}$",
-                        "description": "Made from who is signed in. Says nothing about where the account is."
-                      },
-                      "email": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
+                  "codexFolder": {
+                    "type": ["string", "null"],
+                    "minLength": 1,
+                    "maxLength": 1024,
                     "default": null,
-                    "required": ["id", "email"],
-                    "description": "The same for Codex. Null while nobody chose one of Codex's."
+                    "description": "The same for Codex, as in CODEX_HOME."
                   },
                   "createdAt": {
                     "type": "string",
@@ -3071,39 +3031,19 @@
                             "default": null,
                             "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                           },
-                          "claudeAccount": {
-                            "type": ["object", "null"],
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$",
-                                "description": "Made from who is signed in. Says nothing about where the account is."
-                              },
-                              "email": {
-                                "type": "string",
-                                "minLength": 1
-                              }
-                            },
+                          "claudeFolder": {
+                            "type": ["string", "null"],
+                            "minLength": 1,
+                            "maxLength": 1024,
                             "default": null,
-                            "required": ["id", "email"],
-                            "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                            "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
                           },
-                          "codexAccount": {
-                            "type": ["object", "null"],
-                            "properties": {
-                              "id": {
-                                "type": "string",
-                                "pattern": "^[0-9a-f]{64}$",
-                                "description": "Made from who is signed in. Says nothing about where the account is."
-                              },
-                              "email": {
-                                "type": "string",
-                                "minLength": 1
-                              }
-                            },
+                          "codexFolder": {
+                            "type": ["string", "null"],
+                            "minLength": 1,
+                            "maxLength": 1024,
                             "default": null,
-                            "required": ["id", "email"],
-                            "description": "The same for Codex. Null while nobody chose one of Codex's."
+                            "description": "The same for Codex, as in CODEX_HOME."
                           },
                           "createdAt": {
                             "type": "string",
@@ -3716,39 +3656,19 @@
                           "default": null,
                           "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                         },
-                        "claudeAccount": {
-                          "type": ["object", "null"],
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f]{64}$",
-                              "description": "Made from who is signed in. Says nothing about where the account is."
-                            },
-                            "email": {
-                              "type": "string",
-                              "minLength": 1
-                            }
-                          },
+                        "claudeFolder": {
+                          "type": ["string", "null"],
+                          "minLength": 1,
+                          "maxLength": 1024,
                           "default": null,
-                          "required": ["id", "email"],
-                          "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                          "description": "The folder of the Claude Code account that may read this project's code, as in CLAUDE_CONFIG_DIR. With a folder here or in codexFolder, Porcelain's own checks and looks use no other account. Null for the computer's usual one."
                         },
-                        "codexAccount": {
-                          "type": ["object", "null"],
-                          "properties": {
-                            "id": {
-                              "type": "string",
-                              "pattern": "^[0-9a-f]{64}$",
-                              "description": "Made from who is signed in. Says nothing about where the account is."
-                            },
-                            "email": {
-                              "type": "string",
-                              "minLength": 1
-                            }
-                          },
+                        "codexFolder": {
+                          "type": ["string", "null"],
+                          "minLength": 1,
+                          "maxLength": 1024,
                           "default": null,
-                          "required": ["id", "email"],
-                          "description": "The same for Codex. Null while nobody chose one of Codex's."
+                          "description": "The same for Codex, as in CODEX_HOME."
                         },
                         "createdAt": {
                           "type": "string",

@@ -13,6 +13,8 @@ export default function SettingsLayout() {
       screens={[
         { name: "computers", title: t("account.computers") },
         { name: "notifications", title: t("notifications.title") },
+        { name: "projects", title: t("sidebar.projects") },
+        { name: "project", title: t("settings.project") },
         { name: "merged", title: t("settings.old") },
         { name: "agent", title: t("settings.agent") },
         { name: "look", title: t("settings.look") },

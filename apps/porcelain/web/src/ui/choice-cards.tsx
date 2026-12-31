@@ -12,11 +12,11 @@ export function ChoiceCards<Value extends string>({
   value: Value;
   choices: readonly {
     readonly value: Value;
-    readonly icon?: ReactNode;
+    readonly icon: ReactNode;
     readonly title: string;
-    readonly body?: string;
+    readonly body: string;
   }[];
-  disabled?: boolean;
+  disabled: boolean;
   onChange: (value: Value) => void;
 }) {
   const id = useId();
@@ -39,13 +39,11 @@ export function ChoiceCards<Value extends string>({
         >
           <RadioGroupItem id={`${id}-${choice.value}`} value={choice.value} className="mt-0.5" />
           <span className="flex-1">
-            <span className="flex items-center gap-1.5 font-semibold wrap-anywhere [&_svg]:size-3.5">
+            <span className="flex items-center gap-1.5 font-semibold [&_svg]:size-3.5">
               {choice.icon}
               {choice.title}
             </span>
-            {choice.body ? (
-              <span className="mt-1 block text-muted-foreground">{choice.body}</span>
-            ) : null}
+            <span className="mt-1 block text-muted-foreground">{choice.body}</span>
           </span>
         </label>
       ))}

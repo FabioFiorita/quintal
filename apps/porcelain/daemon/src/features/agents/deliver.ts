@@ -1,5 +1,5 @@
-import type { AgentTarget, ProjectAccounts } from "@porcelain/contracts";
-import { environmentOf } from "../../agent-accounts.ts";
+import type { AgentTarget, ProjectFolders } from "@porcelain/contracts";
+import { environmentOf } from "../../agent-folders.ts";
 import { run, RunError } from "../../run.ts";
 import { deliverToClaude, type Delivered } from "./claude.ts";
 
@@ -7,14 +7,14 @@ export type Deliver = (
   target: AgentTarget,
   text: string,
   cwd: string,
-  project: ProjectAccounts,
+  project: ProjectFolders,
 ) => Promise<Delivered>;
 
 type Send = (
   threadId: string,
   text: string,
   cwd: string,
-  project: ProjectAccounts,
+  project: ProjectFolders,
 ) => Promise<Delivered>;
 
 const timeout = 30_000;
@@ -25,8 +25,8 @@ const sendToT3: Send = async (threadId, text, cwd) => {
   return { status: "delivered" };
 };
 
-const sendToCodex: Send = async (threadId, text, cwd, { codexAccount }) => {
-  const options = { cwd, timeout, env: await environmentOf("codex", codexAccount) };
+const sendToCodex: Send = async (threadId, text, cwd, { codexFolder }) => {
+  const options = { cwd, timeout, env: environmentOf("codex", codexFolder) };
   await run("codex", ["app-server", "daemon", "start"], options).catch((error: unknown) =>
     console.error("Codex's own daemon didn't start", error),
   );

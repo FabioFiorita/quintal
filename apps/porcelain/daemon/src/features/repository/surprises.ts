@@ -177,13 +177,13 @@ export async function findSurprises(
   files: readonly ChangedFile[],
   lines: Lines,
 ) {
-  const { value, silentAccount } = await askChecker({
+  const { value, silentFolder } = await askChecker({
     root: range.workspace.root,
     prompt: await promptFor(topic, range, files, lines),
     schema: answerSchema,
     project: store.project(topic.projectId),
   });
-  if (!value) return { surprises: null, silentAccount };
+  if (!value) return { surprises: null, silentFolder };
   const changed = new Set(files.map(({ path }) => path));
   const worth = value.lines.filter(
     ({ reaction, path, text }) => reaction !== "shrugs" && changed.has(path) && text.trim() !== "",

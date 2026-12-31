@@ -3,6 +3,7 @@ import { page } from "vitest/browser";
 import HomeRoute from "../../app/index.tsx";
 import LookRoute from "../../app/account/look.tsx";
 import MergedReviewsRoute from "../../app/account/merged.tsx";
+import ProjectRoute from "../../app/account/project.tsx";
 import SettingsRoute from "../../app/account/index.tsx";
 import SignInRoute from "../../app/sign-in.tsx";
 import { look } from "../../kept.ts";
@@ -44,4 +45,19 @@ test("what happens to merged reviews is saved for every device", async () => {
   await show(<MergedReviewsRoute />);
   await page.getByRole("button", { name: "3 months" }).click();
   await expect.poll(async () => (await client.settings()).deleteAfterDays).toBe(90);
+});
+
+test("a project is given its own Codex folder, and goes back to the usual accounts", async () => {
+  await show(<ProjectRoute />, ({ asks }) => ({ projectId: asks.split("/")[2] ?? "" }));
+  const own = page.getByRole("switch", { name: "Use another account" });
+  const folders = async () => {
+    const projects = await client.projects();
+    return projects.map(({ codexFolder }) => codexFolder).filter(Boolean);
+  };
+  await own.click();
+  await page.getByPlaceholder("~/.codex-work").fill("~/.codex-work");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect.poll(folders).toEqual(["~/.codex-work"]);
+  await own.click();
+  await expect.poll(folders).toEqual([]);
 });

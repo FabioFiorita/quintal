@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,12 @@ process.on("SIGUSR1", () => turn("off"));
 process.on("SIGUSR2", () => turn("on"));
 
 const [command, ...args] = positionals;
-const app = command && spawn(command, args, { stdio: "inherit" });
+const env = { ...process.env };
+const app = command && spawn(command, args, { stdio: "inherit", env });
+process.env.HOME = join(folder, "home");
+for (const name of [".claude-work", ".codex-work"]) {
+  mkdirSync(join(process.env.HOME, name), { recursive: true });
+}
 if (app) app.once("exit", (code) => process.exit(code ?? 0));
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => (app ? app.kill(signal) : process.exit()));

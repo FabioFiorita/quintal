@@ -1,12 +1,12 @@
 import { linkComputerCommand } from "@porcelain/client";
 import { changesSchema, topicDetailSchema } from "@porcelain/contracts";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import playwright, { type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
-import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
+import { afterAll, beforeAll, expect, onTestFinished, test, vi } from "vitest";
 import { comments, stepsFor } from "./answers.ts";
 import { startWorld } from "./world.ts";
 
@@ -704,36 +704,37 @@ test("a change without a review is asked for in the chat that built it, and the 
   expect(await change.count()).toBe(0);
 });
 
-test("whether Porcelain asks by itself is chosen for each project and stays", async () => {
+test("each project keeps when Porcelain asks and its own account's folder, which is named when it doesn't answer", async () => {
+  const home = join(folder, "home");
+  mkdirSync(join(home, ".claude-work"), { recursive: true });
+  vi.stubEnv("HOME", home);
+  onTestFinished(() => void vi.unstubAllEnvs());
   const { page } = await openPage("/start/ask");
-  const when = page.getByRole("group", { name: "When Porcelain asks" });
-  await when.getByRole("button", { name: "Only when I ask", pressed: true }).waitFor();
-  const saved = page.waitForResponse((one) => one.request().method() === "PUT");
-  await when.getByRole("button", { name: "When a PR is ready" }).click();
-  await saved;
+  const settings = page.getByRole("dialog").getByRole("region", { name: "Harbor Tickets" });
+  const own = settings.getByRole("switch", { name: "Use another account" });
+  const claude = settings.getByLabel("Claude Code folder");
+  const save = settings.getByRole("button", { name: "Save" });
+  const openSettings = () => page.getByRole("button", { name: "Project settings" }).click();
+  await openSettings();
+  await settings.getByRole("button", { name: "When a PR is ready" }).click();
+  await settings.getByText("The computer's usual accounts · When a PR is ready").waitFor();
+  await own.click();
+  await claude.fill("~/.claude-wrok");
+  await save.click();
+  await settings.getByText("That folder isn't on the computer with this project.").waitFor();
+  await claude.fill("~/.claude-work");
+  await save.click();
+  await settings.getByText("~/.claude-work · When a PR is ready").waitFor();
   await page.reload();
-  await when.getByRole("button", { name: "When a PR is ready", pressed: true }).waitFor();
-});
-
-test("a project's account is chosen by its email, stays, and is named when it doesn't answer", async () => {
-  const { page } = await openPage("/start/ask");
-  const accounts = page.getByRole("radiogroup", { name: "Claude or Codex account" });
-  const choose = async (name: string) => {
-    const saved = page.waitForResponse((one) => one.request().method() === "PUT");
-    await accounts.getByText(name).click();
-    await saved;
-    await page.reload();
-    await accounts.getByRole("radio", { name, checked: true }).waitFor();
-  };
-  await accounts.getByRole("radio", { name: "The computer's default", checked: true }).waitFor();
-  await choose("Claude: ana@harbor-tickets.example");
-  await choose("Codex: ana@harbor-tickets.example");
   await page.getByRole("link", { name: "Code samples" }).click();
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
   await page.keyboard.press("Enter");
-  await page.getByText(/^ana@harbor-tickets\.example didn't answer/).waitFor();
+  await page.getByText(/^No answer came from ~\/\.claude-work, and this project uses/).waitFor();
   await page.getByRole("link", { name: "Ask for a review" }).click();
-  await choose("The computer's default");
+  await openSettings();
+  expect(await claude.inputValue()).toBe("~/.claude-work");
+  await own.click();
+  await settings.getByText("The computer's usual accounts · When a PR is ready").waitFor();
 });
 
 test("files are listed by folder until the review is written, and repeats stay folded", async () => {
