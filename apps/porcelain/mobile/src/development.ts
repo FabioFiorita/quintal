@@ -24,8 +24,8 @@ export function development(locale: Locale, nativeSignIn: NativeSignIn) {
       return {
         ...world,
         organize: changesOrder.save,
-        notify: (topic) =>
-          showPretendPush(translator(locale)("push.ready"), {
+        notify: (topic, title) =>
+          showPretendPush(translator(locale)("push.ready"), title, {
             kind: "ready",
             topicId: world.topics[topic],
           }),

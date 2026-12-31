@@ -32,6 +32,7 @@ export function newlyWaits(before: ListedTopic | undefined, now: ListedTopic) {
 export async function tellPhones(
   { phones, push, reporting, now }: TellContext,
   accountId: string,
+  review: string,
   data: PushData,
   place: ServerErrorContext,
 ) {
@@ -43,7 +44,7 @@ export async function tellPhones(
         kind: "alert",
         token: pushToken,
         title: translator(language)(words[data.kind]),
-        body: null,
+        body: review,
         level: "active",
         category: null,
         data,
