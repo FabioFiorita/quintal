@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     "./testing/on-process": "./testing/on-process.ts",
-    "./testing/world": "./testing/world.ts"
+    "./testing/world": "./testing/world.ts",
+    "./theme.css": "./src/theme.css",
+    "./try-review": "./src/features/onboarding/for-site.tsx"
   },
   "scripts": {
     "dev": "vite",

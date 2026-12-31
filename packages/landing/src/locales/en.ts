@@ -1,5 +1,15 @@
 export function en<const Name extends string>(name: Name) {
   return {
+    "download.button": `Download ${name} {{version}}`,
+    "download.checking": "Finding the latest version…",
+    "download.description": `Download ${name} for your Mac.`,
+    "download.failed": `${name} couldn't find the latest version just now.`,
+    "download.install": `Open the file you downloaded, then move ${name} to your Applications folder.`,
+    "download.notYet.lead": `Until it is, use ${name} in your browser.`,
+    "download.notYet.title": "The Mac app isn't out yet",
+    "download.notYet.web": `Open ${name} on the web`,
+    "download.requirement": "For Macs with Apple silicon.",
+    "download.title": `${name} for Mac`,
     "faq.afterTrial": "What happens after the free week?",
     "faq.afterTrial.answer":
       "On day 5 we email you to say when it ends. On day 7 the yearly plan starts, at {{price}} a year. Cancel at least a day before it ends and you pay nothing.",
@@ -34,6 +44,7 @@ export function en<const Name extends string>(name: Name) {
     "price.trial": "How your free week works",
     "price.worksOut": "Works out to {{price}} a month",
     "price.yearlyPlan": "Yearly",
+    "privacy.account.title": `What ${name} keeps`,
     "privacy.ai.title": "AI is optional",
     "privacy.rights.2":
       "To ask for a copy of your data, fix something or ask a question, write to {{email}}.",
@@ -43,6 +54,7 @@ export function en<const Name extends string>(name: Name) {
     "privacy.services.anthropic": "AI, if you allow it",
     "privacy.services.apple": "sign-in and payments",
     "privacy.services.cloudflare": "hosting",
+    "privacy.services.github": "Mac app downloads and updates",
     "privacy.services.google": "sign-in",
     "privacy.services.posthog": "usage statistics and errors",
     "privacy.services.resend": "emails",
@@ -54,7 +66,13 @@ export function en<const Name extends string>(name: Name) {
     "support.description": `How to reach ${name}: one email address, answered by Fábio.`,
     "support.intro":
       "Write to {{email}}. Fábio reads every message and usually answers within a few days, in English or Portuguese.",
+    "support.site.title": "Something on this site broken?",
+    "support.site.1": "Tell us which page, which browser and what happened.",
     "support.title": "Support",
+    "terms.account.title": "Your account",
+    "terms.description": `The terms for using ${name} and its website.`,
+    "terms.intro": `These terms cover ${name} on every device, and this website.`,
+    "terms.site.title": `What ${name} is`,
     "terms.fair.title": "Fair use",
     "terms.law.1":
       "These terms follow the laws of Brazil, and the consumer protections where you live still apply. For any question, write to {{email}}.",

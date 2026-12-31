@@ -17,6 +17,8 @@ the person's own agent.
 - **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
   until somebody reloads.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
+- **The [site](site/src/components/home.astro) isn't published yet.** `released` in [i18n/src/site.ts](i18n/src/site.ts)
+  turns its downloads on, and the first Porcelain's page is still at its address.
 - **There is one way in: the account.** Don't offer Tailscale or another network to the person.
 - **We draw code and diffs ourselves**, in [web/src/ui](web/src/ui). shadcn's Code Block can't open a comment under a
   line, mark words or split the view, and another viewer would bring its own styles.

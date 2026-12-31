@@ -5,13 +5,17 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./build/site-config": "./src/build/site-config.ts",
     "./contracts": "./src/contracts/index.ts",
     "./contracts/legal": "./src/contracts/legal.ts",
     "./contracts/site": "./src/contracts/site.ts",
     "./pages": "./src/pages/index.ts",
     "./web": "./src/web/index.ts",
-    "./web/local": "./src/web/local.ts",
     "./web/*.astro": "./src/web/*.astro",
+    "./web/local": "./src/web/local.ts",
+    "./web/mac-download": "./src/web/mac/mac-download.tsx",
+    "./web/mac-releases": "./src/web/mac/releases.ts",
+    "./web/sample-releases": "./src/web/mac/sample-releases.ts",
     "./wording": "./src/locales/index.ts"
   },
   "scripts": {
@@ -19,9 +23,14 @@
     "test": "vitest run && vitest run -c vitest.web.config.ts"
   },
   "dependencies": {
+    "@astrojs/react": "catalog:",
+    "@octokit/request": "catalog:",
+    "@quintal/desktop": "workspace:*",
     "@quintal/i18n": "workspace:*",
     "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "astro": "catalog:",
     "cn": "catalog:",
     "zod": "catalog:"
   },

@@ -1,6 +1,7 @@
 import { accountWording } from "@quintal/auth/wording";
 import { desktopWording } from "@quintal/desktop/wording";
 import { joinWording } from "@quintal/i18n";
+import { siteWording } from "@quintal/landing/wording";
 import { onboardingWording } from "@quintal/onboarding/wording";
 import { screenWording } from "@quintal/ui/wording";
 
@@ -11,4 +12,5 @@ export const sharedWording = joinWording(
   desktopWording(name),
   onboardingWording(name),
   screenWording,
+  siteWording(name),
 );

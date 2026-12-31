@@ -1,14 +1,17 @@
 import { request } from "@octokit/request";
 import { releasesSchema } from "@quintal/desktop/releases";
-import { newestMacDownload } from "../../features/mac-download/release.ts";
-import type { MacReleases } from "./releases.ts";
+import { newestMacDownload, type MacReleases } from "./releases.ts";
 
 const repository = { owner: "FabioFiorita", repo: "quintal" };
 const mostPages = 10;
 
 export function createGitHubReleases({
+  product,
   fetch,
-}: { fetch?: (input: string, init?: RequestInit) => Promise<Response> } = {}): MacReleases {
+}: {
+  product: string;
+  fetch?: (input: string, init?: RequestInit) => Promise<Response>;
+}): MacReleases {
   const github = request.defaults({
     headers: { accept: "application/vnd.github+json" },
     request: fetch ? { fetch } : {},
@@ -21,7 +24,7 @@ export function createGitHubReleases({
           per_page: 100,
           page,
         });
-        const found = newestMacDownload(releasesSchema.parse(response.data));
+        const found = newestMacDownload(product, releasesSchema.parse(response.data));
         if (found !== undefined) return found;
         if (!/rel="next"/.test(response.headers.link ?? "")) return undefined;
       }

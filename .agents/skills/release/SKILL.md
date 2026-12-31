@@ -96,6 +96,8 @@ change on `main` and release the next version.
 Porcelain has no public release: both apps go to the owner's own devices. The first Porcelain is still on the
 App Store under the same Expo project, so a production build or update waits for the owner to replace it.
 
+- **Site**: it would replace the first Porcelain's page at the same address, so publishing it waits for the owner.
+  `pnpm --filter @porcelain/site run deploy --rehearsal` builds and checks it, once its script has a PostHog key.
 - **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2.
 - **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain`, then
   `gh run download <run> --name mac-app`.

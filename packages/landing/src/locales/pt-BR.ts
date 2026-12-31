@@ -2,6 +2,16 @@ import type { en } from "./en.ts";
 
 export function ptBR<const Name extends string>(name: Name) {
   return {
+    "download.button": `Baixar o ${name} {{version}}`,
+    "download.checking": "Procurando a versão mais recente…",
+    "download.description": `Baixe o ${name} para o seu Mac.`,
+    "download.failed": `O ${name} não conseguiu encontrar a versão mais recente agora.`,
+    "download.install": `Abra o arquivo baixado e mova o ${name} para a pasta Aplicativos.`,
+    "download.notYet.lead": `Enquanto isso, use o ${name} no navegador.`,
+    "download.notYet.title": "O app para Mac ainda não saiu",
+    "download.notYet.web": `Abrir o ${name} na web`,
+    "download.requirement": "Para Macs com Apple Silicon.",
+    "download.title": `${name} para Mac`,
     "faq.afterTrial": "O que acontece depois da semana grátis?",
     "faq.afterTrial.answer":
       "No dia 5, mandamos um e-mail dizendo quando ela termina. No dia 7, começa o plano anual, por {{price}} por ano. Cancele até um dia antes do fim e você não paga nada.",
@@ -37,6 +47,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "price.trial": "Como funciona sua semana grátis",
     "price.worksOut": "Sai por {{price}} por mês",
     "price.yearlyPlan": "Anual",
+    "privacy.account.title": `O que o ${name} guarda`,
     "privacy.ai.title": "A IA é opcional",
     "privacy.rights.2":
       "Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
@@ -46,6 +57,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "privacy.services.anthropic": "IA, se você permitir",
     "privacy.services.apple": "login e pagamentos",
     "privacy.services.cloudflare": "hospedagem",
+    "privacy.services.github": "download e atualizações do app para Mac",
     "privacy.services.google": "login",
     "privacy.services.posthog": "estatísticas de uso e erros",
     "privacy.services.resend": "e-mails",
@@ -57,7 +69,13 @@ export function ptBR<const Name extends string>(name: Name) {
     "support.description": `Como falar com o ${name}: um endereço de e-mail, respondido pelo Fábio.`,
     "support.intro":
       "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
+    "support.site.title": "Algo quebrado neste site?",
+    "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
     "support.title": "Suporte",
+    "terms.account.title": "Sua conta",
+    "terms.description": `Os termos de uso do ${name} e do site dele.`,
+    "terms.intro": `Estes termos valem para o ${name} em qualquer aparelho e para este site.`,
+    "terms.site.title": `O que é o ${name}`,
     "terms.fair.title": "Uso justo",
     "terms.law.1":
       "Estes termos seguem as leis do Brasil, e as proteções ao consumidor do lugar onde você mora continuam valendo. Se tiver qualquer dúvida, escreva para {{email}}.",

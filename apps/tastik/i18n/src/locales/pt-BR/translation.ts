@@ -193,7 +193,6 @@ export default {
     "Desativar os recursos de IA mantém os assistentes conectados. No celular ou tablet, abra Ajustes e depois Assistentes. Na web ou no computador, abra Conta e depois Assistentes. Escolha Desconectar ao lado do assistente.",
   "guide.summary": "Um resumo do Tastik em texto simples para ferramentas de IA",
   "privacy.description": "O que o Tastik guarda sobre você, por quê, e como perguntar sobre isso.",
-  "privacy.account.title": "O que o Tastik guarda",
   "privacy.account.1":
     "Seu e-mail, seu nome, se você informar, e as listas, os itens e os arquivos que você adiciona, para seus aparelhos ficarem sincronizados. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
@@ -203,16 +202,11 @@ export default {
   "privacy.ai.2":
     "Se você conectar seu próprio assistente, ele pode ler suas listas, inclusive as compartilhadas, e mudá-las, se você permitir. Vale a política de privacidade dele, e você pode desconectá-lo em Assistentes.",
   "privacy.services.expo": "atualizações do app no celular",
-  "privacy.services.github": "download e atualizações do app para Mac",
   "privacy.services.stripe": "pagamentos na web",
   "privacy.rights.1":
     "Para apagar sua conta e as listas que você criou, escolha Apagar conta. Fica em Conta, na web ou no computador, e em Ajustes, em Acesso e segurança, no celular ou tablet. As cópias automáticas somem em até 30 dias.",
-  "terms.description": "Os termos de uso do Tastik e do site dele.",
-  "terms.intro": "Estes termos valem para o Tastik em qualquer aparelho e para este site.",
-  "terms.site.title": "O que é o Tastik",
   "terms.site.1":
     "O Tastik é um app pequeno e independente que guarda suas listas. Recursos e preços podem mudar.",
-  "terms.account.title": "Sua conta",
   "terms.account.1":
     "As listas são suas. Proteja seu acesso, porque quem entrar na sua conta consegue ver todas elas.",
   "terms.prices.title": "Assinatura",
@@ -233,19 +227,7 @@ export default {
     "Se assinou no iPhone ou no iPad, cancele nos ajustes da App Store. Se assinou na web, cancele em Conta, no Tastik. Suas listas continuam salvas e você ainda pode abri-las.",
   "support.delete.1":
     "No iPhone ou iPad, abra Ajustes, depois Acesso e segurança, e escolha Apagar conta. Na web, fica em Conta. Isso apaga sua conta e as listas que você criou. Uma assinatura da App Store continua sendo renovada até você cancelar, então cancele antes.",
-  "support.site.title": "Algo quebrado neste site?",
-  "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
-  "download.title": "Tastik para Mac",
-  "download.description": "Baixe o Tastik para o seu Mac.",
   "download.lead": "Suas listas no Mac, iguais às do celular e da web.",
-  "download.checking": "Procurando a versão mais recente…",
-  "download.button": "Baixar o Tastik {{version}}",
-  "download.requirement": "Para Macs com Apple Silicon.",
-  "download.install": "Abra o arquivo baixado e mova o Tastik para a pasta Aplicativos.",
-  "download.notYet.title": "O app para Mac ainda não saiu",
-  "download.notYet.lead": "Enquanto isso, use o Tastik no navegador.",
-  "download.notYet.web": "Abrir o Tastik na web",
-  "download.failed": "O Tastik não conseguiu encontrar a versão mais recente agora.",
   "app.home": "Tastik, suas listas",
   "app.unexpectedErrorDetail":
     "O Tastik teve um problema ao mostrar isto. Suas listas estão seguras.",

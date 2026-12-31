@@ -1,6 +1,6 @@
 import { connectSite } from "@quintal/landing/web";
+import { connectMacReleases } from "@quintal/landing/web/mac-releases";
 import { siteEvents } from "./analytics/events.ts";
-import type { MacReleases } from "./releases/releases.ts";
 
 const postHogKey = import.meta.env.PUBLIC_POSTHOG_KEY?.trim() ?? "";
 const local =
@@ -16,26 +16,7 @@ export const { analytics, watchPage } = connectSite({
   },
 });
 
-let releases: Promise<MacReleases> | undefined;
-
-async function startReleases(): Promise<MacReleases> {
-  if (!local) {
-    const { createGitHubReleases } = await import("./releases/github.ts");
-    return createGitHubReleases();
-  }
-  const [{ createLocalReleases }, { sampleReleases }] = await Promise.all([
-    import("./releases/local.ts"),
-    import("../features/mac-download/sample-releases.ts"),
-  ]);
-  const sample = new URLSearchParams(location.search).get("releases");
-  return createLocalReleases(
-    sampleReleases[sample === "none" || sample === "draft" ? sample : "published"],
-  );
-}
-
-export const macReleases: MacReleases = {
-  newest: async () => {
-    releases ??= startReleases();
-    return (await releases).newest();
-  },
-};
+export const macReleases = connectMacReleases(
+  "tastik",
+  local ? () => import("@quintal/landing/web/sample-releases") : undefined,
+);

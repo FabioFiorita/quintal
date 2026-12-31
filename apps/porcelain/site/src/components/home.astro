@@ -1,0 +1,58 @@
+---
+import { FinalCall, Questions, StickyBar } from "@quintal/landing/web";
+import Feature from "@quintal/landing/web/feature.astro";
+import Hero from "@quintal/landing/web/hero.astro";
+import { translator, type Locale } from "@porcelain/i18n";
+import { landing } from "../features/home/landing.ts";
+import { Steps } from "../features/how-it-goes/steps.tsx";
+import { ReadInSteps } from "../features/read-in-steps/read-in-steps.tsx";
+import { TryAReview } from "../features/try-a-review/try-a-review.tsx";
+import Layout from "./layout.astro";
+import YourCode from "./your-code.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = translator(locale);
+const page = landing(locale);
+---
+
+<Layout locale={locale} page="home" title={t("meta.title")} description={t("meta.description")}>
+  <Hero
+    title={t("hero.title")}
+    lead={t("hero.lead")}
+    primary={page.download}
+    secondary={page.elsewhere}
+    note={page.note}
+  >
+    <TryAReview client:load locale={locale} />
+  </Hero>
+
+  <Feature id="steps" title={t("steps.title")} lead={t("steps.lead")}>
+    <ReadInSteps client:visible locale={locale} />
+  </Feature>
+
+  <Feature id="how" title={t("onboarding.howItGoes.title")} lead={t("howItGoes.lead")}>
+    <Steps client:visible locale={locale} />
+  </Feature>
+
+  <Feature id="your-code" title={t("yourCode.title")} lead={t("yourCode.lead")}>
+    <YourCode locale={locale} />
+  </Feature>
+
+  <Questions title={t("faq.title")} questions={page.questions} />
+
+  <FinalCall
+    icon="/porcelain-icon.png"
+    title={t("final.title")}
+    primary={page.download}
+    secondary={page.elsewhere}
+    note={page.note}
+  />
+
+  {page.download.href === undefined ? null : (
+    <StickyBar slot="after" action={page.download} note={page.note} />
+  )}
+</Layout>

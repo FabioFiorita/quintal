@@ -191,7 +191,6 @@ export default {
     "Turning off AI features leaves assistants connected. On your phone or tablet, open Settings, then Assistants. On the web or your computer, open Account, then Assistants. Choose Disconnect next to the assistant.",
   "guide.summary": "A plain-text summary of Tastik for AI tools",
   "privacy.description": "What Tastik keeps about you, why, and how to ask about it.",
-  "privacy.account.title": "What Tastik keeps",
   "privacy.account.1":
     "Your email, your name if you share it, and the lists, items and files you add, so your devices stay in sync. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
@@ -201,16 +200,11 @@ export default {
   "privacy.ai.2":
     "If you connect your own assistant, it can read your lists, including shared ones, and change them if you allow it. Its own privacy policy applies, and you can disconnect it in Assistants.",
   "privacy.services.expo": "phone app updates",
-  "privacy.services.github": "Mac app downloads and updates",
   "privacy.services.stripe": "payments on the web",
   "privacy.rights.1":
     "To delete your account and the lists you own, choose Delete account. It's in Account on the web and computer, and in Settings, under Sign-in and security, on phones and tablets. Automatic backups are gone within 30 days.",
-  "terms.description": "The terms for using Tastik and its website.",
-  "terms.intro": "These terms cover Tastik on every device, and this website.",
-  "terms.site.title": "What Tastik is",
   "terms.site.1":
     "Tastik is a small, independent app that keeps your lists. Features and prices can change.",
-  "terms.account.title": "Your account",
   "terms.account.1":
     "Your lists belong to you. Keep your sign-in safe, because anyone who gets into your account can see them.",
   "terms.prices.title": "Subscription",
@@ -231,19 +225,7 @@ export default {
     "If you subscribed on iPhone or iPad, cancel in the App Store settings. If you subscribed on the web, cancel from Account in Tastik. Your lists stay saved and you can still open them.",
   "support.delete.1":
     "On your iPhone or iPad, open Settings, then Sign-in and security, and choose Delete account. On the web, it's in Account. This deletes your account and the lists you own. An App Store subscription keeps renewing until you cancel it, so cancel first.",
-  "support.site.title": "Something on this site broken?",
-  "support.site.1": "Tell us which page, which browser and what happened.",
-  "download.title": "Tastik for Mac",
-  "download.description": "Download Tastik for your Mac.",
   "download.lead": "Your lists on your Mac, the same as on your phone and the web.",
-  "download.checking": "Finding the latest version…",
-  "download.button": "Download Tastik {{version}}",
-  "download.requirement": "For Macs with Apple silicon.",
-  "download.install": "Open the file you downloaded, then move Tastik to your Applications folder.",
-  "download.notYet.title": "The Mac app isn't out yet",
-  "download.notYet.lead": "Until it is, use Tastik in your browser.",
-  "download.notYet.web": "Open Tastik on the web",
-  "download.failed": "Tastik couldn't find the latest version just now.",
   "app.home": "Tastik, your lists",
   "app.unexpectedErrorDetail": "Tastik hit a problem showing this. Your lists are safe.",
   "app.notFound": "There's nothing here.",

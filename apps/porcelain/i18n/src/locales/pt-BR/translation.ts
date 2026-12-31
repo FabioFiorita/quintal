@@ -39,7 +39,76 @@ export default {
   "devices.signOutOneDetail": "Ele deixa de ver suas revisões na mesma hora.",
   "devices.signOutOthersDetail":
     "Este aparelho continua conectado. Os outros deixam de ver suas revisões na mesma hora.",
+  "download.lead": "Leia suas revisões no Mac e vincule o código que está nele.",
+  "faq.agents": "Com quais agentes ele funciona?",
+  "faq.agents.answer":
+    "Claude Code, Codex e T3 Code recebem seus comentários na conversa que fez a mudança. Com qualquer outro agente, você copia os comentários e cola.",
+  "faq.computerOff": "Meu computador precisa ficar ligado?",
+  "faq.computerOff.answer":
+    "Para ver o código e mandar comentários, sim. Com ele desligado, você ainda lê a revisão e as provas.",
+  "faq.data": "Quem vê meu código?",
+  "faq.data.answer":
+    "Você. O código vem do seu computador quando você abre, e o servidor do Porcelain não o salva. O servidor guarda a revisão, com os trechos de código que ela cita. A política de privacidade diz tudo o que ele guarda.",
+  "faq.devices": "Onde posso ler as revisões?",
+  "faq.devices.answer":
+    "No iPhone ou iPad, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
+  "faq.ownAi": "Preciso pagar por outra IA?",
+  "faq.ownAi.answer":
+    "Não. O agente que você já usa escreve a revisão, com a sua própria conta. O Porcelain não tem IA própria.",
+  "final.title": "Leia menos código. Saiba mais sobre ele.",
   "help.shareMessage": "O Porcelain me mostra o que o meu agente mudou. Experimente: {{url}}",
+  "hero.lead":
+    "O Porcelain coloca tudo o que seu agente afirma ao lado do código, teste ou imagem que prova. O que não está provado, você manda de volta com um toque.",
+  "hero.title": "Seu agente diz que terminou. Veja se é verdade.",
+  "howItGoes.lead":
+    "Configure uma vez. Depois, há uma revisão esperando por você sempre que uma mudança fica pronta.",
+  "landing.mac": "Baixar para Mac",
+  "landing.note":
+    "O código pode estar em um Mac ou no Linux. Você lê no celular, no Mac ou em qualquer navegador.",
+  "meta.description":
+    "Revise o que Claude Code, Codex e outros agentes mudaram, afirmação por afirmação, com a prova ao lado do código. No celular, no Mac ou em qualquer navegador.",
+  "meta.title": "Porcelain: veja o que seu agente de código mudou de verdade",
+  "privacy.account.1":
+    "Seu e-mail, seu nome, se você informar, e suas revisões: o que o agente explica e afirma, as imagens e os vídeos dele, seus comentários e decisões, e os trechos de código que eles citam. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
+  "privacy.account.2":
+    "De cada computador que você vincula, o nome. De cada projeto nele, o nome e a pasta.",
+  "privacy.code.1":
+    "Seu código fica nos seus computadores. Quando você o abre em uma revisão, ele vem do computador vinculado por uma conexão criptografada, e o servidor do Porcelain repassa sem salvar.",
+  "privacy.code.2":
+    "Os agentes que leem e mudam seu código, como Claude Code e Codex, rodam nos seus computadores com as suas próprias contas, e valem as políticas de privacidade deles. O Porcelain não manda nada para um serviço de IA por conta própria.",
+  "privacy.code.title": "Seu código",
+  "privacy.description":
+    "O que o Porcelain guarda sobre você e seu código, por quê, e como perguntar sobre isso.",
+  "privacy.rights.1":
+    "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
+  soon: "Em breve",
+  "steps.guest": "Liberar a mesa e avisar o cliente",
+  "steps.guest.about": "A mesa volta a ficar livre, e um e-mail confirma.",
+  "steps.late": "Recusar um cancelamento em cima da hora",
+  "steps.late.about": "Com menos de duas horas, a página pede para o cliente ligar.",
+  "steps.lead":
+    "O agente que fez a mudança explica na ordem certa, e as partes rápidas ficam dobradas. O que você marca como revisado fica marcado em todo aparelho.",
+  "steps.page": "Colocar um botão de cancelar na reserva",
+  "steps.page.about": "Um botão, com uma pergunta antes de cancelar.",
+  "steps.quick": "Rápido: 6 arquivos com nome novo",
+  "steps.quick.about": "Só o nome mudou, e o Git confirma. Não há nada para ler aqui.",
+  "steps.title": "Leia por etapas, não por arquivos",
+  "support.computer.1":
+    "Veja se ele está ligado, com internet e rodando o Porcelain. Em Conta, na parte Computadores, você vê quais estão online.",
+  "support.computer.title": "Um computador não responde?",
+  "support.delete.1":
+    "Abra Conta e escolha Apagar conta. Isso apaga todas as revisões dela. Seu código continua nos seus computadores.",
+  "terms.account.1":
+    "As revisões são suas. Proteja seu acesso, porque quem entrar na sua conta consegue lê-las e abrir o código dos computadores que você vinculou.",
+  "terms.computers.1":
+    "O Porcelain roda um programa em cada computador que você vincula. Ele lê seus projetos ali e repassa seus comentários aos seus agentes, que podem mudar arquivos. Vincule só computadores e código que você pode usar assim.",
+  "terms.computers.title": "Os computadores que você vincula",
+  "terms.fair.1":
+    "Não sobrecarregue o Porcelain, não tente quebrá-lo nem o use para nada ilegal. Uma conta que fizer isso pode ser encerrada.",
+  "terms.site.1":
+    "O Porcelain é um app pequeno e independente para revisar o que agentes de código mudaram. Recursos e preços podem mudar.",
+  "terms.warranty.1":
+    "O Porcelain é oferecido como está. Ele mostra o que um agente diz e o que foi conferido, e os dois podem estar errados, então a decisão do que juntar ao projeto é sua. Fábio Fiorita não responde por perdas causadas pelo uso, exceto quando a lei não permitir esse limite.",
   "update.detail": "Esta versão é antiga demais para abrir as suas revisões.",
   "signOut.detail":
     "Suas revisões continuam na sua conta. O que você escreveu e não enviou some deste aparelho.",
@@ -596,4 +665,15 @@ export default {
   "topic.resize": "Largura da página",
   "unreachable.title": "O Porcelain não responde. Veja se você está com internet.",
   "whole.title": "Sobre a mudança inteira",
+  "yourCode.account": "Na sua conta",
+  "yourCode.account.claims": "O que o agente afirma, com a prova",
+  "yourCode.account.comments": "Seus comentários e decisões",
+  "yourCode.account.quotes": "Os trechos de código que eles citam",
+  "yourCode.computer": "No seu computador",
+  "yourCode.computer.agents": "Seus agentes, com as suas próprias contas",
+  "yourCode.computer.code": "Seu código e todo o histórico dele",
+  "yourCode.computer.git": "Toda mudança em um arquivo",
+  "yourCode.lead":
+    "Você vincula um computador com um comando. Quando abre código em uma revisão, ele vem direto de lá.",
+  "yourCode.title": "Seu código fica onde está",
 } satisfies Record<keyof typeof en, string>;

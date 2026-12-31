@@ -24,6 +24,11 @@ export const allowedCopies: readonly { path: string; reason: string }[] = [
     path: "i18n/src/shared-wording.ts",
     reason: "Names the product and lists the packages whose words it takes.",
   },
+  {
+    path: "site/src/integrations/startup.ts",
+    reason:
+      "Reads the site's own settings, which the build replaces by name, so the local parts are left out of a release.",
+  },
 ];
 
 export function normalizedLines(source: string, products: readonly string[]) {

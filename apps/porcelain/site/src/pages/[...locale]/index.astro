@@ -1,0 +1,15 @@
+---
+import type { Locale } from "@porcelain/i18n";
+import { localePages } from "@quintal/landing/pages";
+import Home from "../../components/home.astro";
+
+export const getStaticPaths = localePages;
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<Home locale={locale} />
