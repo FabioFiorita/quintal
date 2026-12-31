@@ -10,7 +10,6 @@ import { useTestRoot } from "./root.tsx";
 interface ShowOptions extends SandboxPerson {
   before?: PrepareExample;
   section?: AccountSection<never>;
-  inWindow?: boolean;
   social?: boolean;
 }
 
@@ -20,7 +19,6 @@ export function useWebAccountTest(width: number) {
   async function showAccount({
     before,
     section: first = "profile",
-    inWindow = false,
     social = false,
     ...person
   }: ShowOptions = {}) {
@@ -30,7 +28,7 @@ export function useWebAccountTest(width: number) {
     await before?.(client, account);
     const opened: string[] = [];
     const hooks = accountHooks(() => client, "example");
-    const { AccountDialog, AccountOnPage } = webAccount<never>({
+    const { AccountOnPage } = webAccount<never>({
       account: hooks,
       useLeave: () => () => undefined,
       useAccountApp: () => ({
@@ -52,9 +50,7 @@ export function useWebAccountTest(width: number) {
       const [section, onSectionChange] = useState<AccountSection<never>>(first);
       if (session.data === null) return <p>Signed out</p>;
       if (!session.data) return null;
-      const chosen = { section, onSectionChange };
-      if (inWindow) return <AccountDialog open onOpenChange={() => undefined} {...chosen} />;
-      return <AccountOnPage {...chosen} />;
+      return <AccountOnPage section={section} onSectionChange={onSectionChange} />;
     }
     render(<Example />, "en");
     return { account, client, opened };

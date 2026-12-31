@@ -72,13 +72,23 @@ describe("the item editor", () => {
     expect((await items())[0]?.tagId).toBeNull();
   });
 
-  test("a click outside keeps the window open with what was typed", async () => {
+  test("a click outside asks before losing what was typed, and closes when nothing changed", async () => {
     await openList([{ name: "Groceries", kind: "simple", items: [{ name: "Eggs" }] }]);
+    const clickOutside = () =>
+      userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
+    const question = page.getByRole("alertdialog", { name: "Discard changes?" });
     await page.getByRole("button", { name: "Edit Eggs" }).click();
     await field("Notes").fill("Free range");
-    await userEvent.click(document.body, { position: { x: 2, y: 2 }, force: true });
-    await nextPaint();
+    await clickOutside();
+    await expect.element(question).toBeVisible();
+    await clickOutside();
+    await question.getByRole("button", { name: "Keep editing" }).click();
+    await expect.element(question).not.toBeInTheDocument();
     await expect.element(field("Notes")).toHaveValue("Free range");
+    await field("Notes").fill("");
+    await clickOutside();
+    await expect.element(dialog()).not.toBeInTheDocument();
+    expect(question.query()).toBeNull();
   });
 
   test("Close asks before losing what was typed, and doesn't ask when nothing changed", async () => {

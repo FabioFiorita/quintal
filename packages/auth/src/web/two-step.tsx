@@ -1,7 +1,7 @@
 import { Button, hasError, SettingsBlock, SettingsRow, TextField } from "@quintal/ui/web";
 import { useForm, useSelector } from "@tanstack/react-form";
 import { ShieldCheckIcon } from "lucide-react";
-import { useState } from "react";
+import { use, useState } from "react";
 import { authenticatorKey } from "../client/two-factor.ts";
 import {
   passwordCheckSchema,
@@ -13,6 +13,7 @@ import type { AccountResult } from "./account-app.ts";
 import { useWebAccountLanguage } from "./account-language.ts";
 import { QrCode } from "./qr-code.tsx";
 import { CreatePasswordRow } from "./sign-in-methods.tsx";
+import { StaysOpen } from "./stays-open.ts";
 
 type Step = "idle" | "password" | "scan" | "backup";
 
@@ -102,24 +103,30 @@ export function TwoStepSignIn({
           onCancel={reset}
         />
       ) : null}
-      {step === "backup" && setup ? (
-        <>
-          <p className="font-medium">{t("twoStep.backupTitle")}</p>
-          <p className="text-muted-foreground">{t("twoStep.backupLead")}</p>
-          <ul
-            aria-label={t("twoStep.backupTitle")}
-            className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-sm"
-          >
-            {setup.backupCodes.map((backup) => (
-              <li key={backup}>{backup}</li>
-            ))}
-          </ul>
-          <Button type="button" onClick={reset}>
-            {t("twoStep.done")}
-          </Button>
-        </>
-      ) : null}
+      {step === "backup" && setup ? <BackupCodes codes={setup.backupCodes} onDone={reset} /> : null}
     </SettingsBlock>
+  );
+}
+
+function BackupCodes({ codes, onDone }: { codes: readonly string[]; onDone: () => void }) {
+  const { t } = useWebAccountLanguage();
+  return (
+    <>
+      <p className="font-medium">{t("twoStep.backupTitle")}</p>
+      <p className="text-muted-foreground">{t("twoStep.backupLead")}</p>
+      <ul
+        ref={use(StaysOpen)}
+        aria-label={t("twoStep.backupTitle")}
+        className="grid grid-cols-2 gap-x-6 gap-y-1 font-mono text-sm"
+      >
+        {codes.map((backup) => (
+          <li key={backup}>{backup}</li>
+        ))}
+      </ul>
+      <Button type="button" onClick={onDone}>
+        {t("twoStep.done")}
+      </Button>
+    </>
   );
 }
 
