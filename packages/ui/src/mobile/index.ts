@@ -21,6 +21,7 @@ export {
   type EnterFrom,
   type EnterProps,
   type HugProps,
+  Pulse,
 } from "./motion.tsx";
 export { useAt, useRenderAgainAt } from "../ui/hooks/use-render-again-at.ts";
 export { useSavedChanges } from "../ui/hooks/use-saved-changes.ts";

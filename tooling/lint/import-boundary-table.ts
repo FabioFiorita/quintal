@@ -484,7 +484,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `apps/*/mobile/src/**/${source}`,
     unless: {
       files:
-        "{apps/capshug/mobile/src/ui/{card-mark,late-time,medicine-mark}.tsx,apps/tastik/mobile/src/ui/{answer-glyph,list-mark}.tsx}",
+        "{apps/capshug/mobile/src/ui/{card-mark,late-time,medicine-mark}.tsx,apps/porcelain/mobile/src/ui/glyph-mark.tsx,apps/tastik/mobile/src/ui/{answer-glyph,list-mark}.tsx}",
     },
     mode: "deny",
     modules: /^lucide-react-native(?:\/|$)/,

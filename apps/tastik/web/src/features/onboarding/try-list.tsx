@@ -9,7 +9,6 @@ import {
 } from "@tastik/client";
 import { isDone, limits } from "@tastik/contracts";
 import { numbers } from "@tastik/i18n";
-import { FormProblem } from "@quintal/ui/web";
 import { useId } from "react";
 import { useLanguage } from "../../language.tsx";
 import { ListBadge } from "../../ui/list-badge.tsx";

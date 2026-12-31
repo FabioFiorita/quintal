@@ -5,7 +5,7 @@ import { BackButton, Button, StepHeading, StepRow, FormProblem } from "@quintal/
 import { useForm } from "@tanstack/react-form";
 import { CheckIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
-import { answerLimits, type OnboardingFlow as Flow } from "../contracts/index.ts";
+import type { OnboardingFlow as Flow } from "../contracts/index.ts";
 import { useSignOuts } from "../client/sign-outs.ts";
 import { StepSlot } from "../client/step-slot.tsx";
 import { useJourney, useProgressTicks } from "../client/use-journey.ts";

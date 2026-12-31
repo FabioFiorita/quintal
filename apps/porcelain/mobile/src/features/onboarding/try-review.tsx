@@ -1,6 +1,6 @@
 import { useTryReview, type PorcelainOnboarding } from "@porcelain/client";
 import type { SceneProps } from "@quintal/onboarding/mobile";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 import { useIntegrations } from "../../integrations/provider.ts";
 import {
   AppBubble,
@@ -9,6 +9,7 @@ import {
   FromApp,
   Icon,
   PersonBubble,
+  Pulse,
   Text,
   useLanguage,
 } from "../../ui/index.ts";
@@ -45,15 +46,15 @@ export function TryReviewScene({ answers }: SceneProps<PorcelainOnboarding>) {
               </AppBubble>
             </Enter>
           ) : (
-            <FromApp mark={<Icon name="agent" tone="quiet" />}>
-              <View
-                accessibilityLiveRegion="polite"
-                className="min-h-12 flex-row items-center gap-2.5"
-              >
-                <ActivityIndicator size="small" colorClassName="accent-muted-foreground" />
-                <View className="flex-1">
-                  <Text variant="quiet">{waiting}</Text>
-                </View>
+            <FromApp
+              mark={
+                <Pulse>
+                  <Icon name="agent" tone="quiet" />
+                </Pulse>
+              }
+            >
+              <View accessibilityLiveRegion="polite" className="min-h-12 justify-center">
+                <Text variant="quiet">{waiting}</Text>
               </View>
             </FromApp>
           )}

@@ -6,7 +6,6 @@ import {
   type SampleReviewProps,
 } from "@porcelain/client";
 import { ScenePanel } from "@quintal/onboarding/web";
-import { cn } from "cn";
 import { useLanguage } from "@/language.tsx";
 import { CodePeek } from "@/ui/code/code-peek.tsx";
 import { ChevronRightIcon, FileDiffIcon } from "@/ui/icons.ts";
@@ -44,28 +43,20 @@ export function SampleReview({ marks, proof, onOpen, children }: SampleReviewPro
                   type="button"
                   aria-expanded={proof === "shown"}
                   onClick={onOpen}
-                  className={cn(row, "cursor-pointer hover:bg-hover")}
+                  className={`${row} cursor-pointer hover:bg-hover`}
                 >
                   {words}
-                  <ChevronRightIcon
-                    aria-hidden="true"
-                    className={cn(
-                      "size-4 text-muted-foreground transition-transform",
-                      proof === "shown" && "rotate-90",
-                    )}
-                  />
+                  <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                 </button>
               ) : (
                 <div className={row}>{words}</div>
               )}
               {claim === doubtfulClaim && proof !== "closed" ? (
                 <div
-                  className={cn(
-                    "grid gap-3 px-4 pb-4 transition-[opacity,translate] duration-300 ease-out",
-                    proof === "waiting" && "invisible -translate-y-1 opacity-0",
-                  )}
+                  data-waiting={proof === "waiting" || undefined}
+                  className="grid gap-3 px-4 pb-4 transition-[opacity,translate] duration-300 ease-out data-waiting:invisible data-waiting:-translate-y-1 data-waiting:opacity-0"
                 >
-                  <p className={cn("text-sm", proven ? "text-celadon-ink" : "text-amber-ink")}>
+                  <p className={proven ? "text-sm text-celadon-ink" : "text-sm text-amber-ink"}>
                     {t(proven ? "onboarding.sample.proven" : "onboarding.sample.doubt")}
                   </p>
                   <CodePeek code={code} tokens={tokens} cited={proven ? "celadon" : "amber"} />

@@ -1,7 +1,6 @@
 import { howItGoes, type PorcelainOnboarding } from "@porcelain/client";
 import type { RevealProps } from "@quintal/onboarding/web";
 import { useBeats } from "@quintal/ui/web";
-import { cn } from "cn";
 import { useLanguage } from "@/language.tsx";
 import { GlyphMark } from "@/ui/glyph-mark.tsx";
 
@@ -14,10 +13,8 @@ export function HowItGoes({ answers }: RevealProps<PorcelainOnboarding>) {
       {steps.map(({ glyph, title, body }, index) => (
         <li
           key={glyph}
-          className={cn(
-            "group flex gap-4 transition-[opacity,translate] duration-300 ease-out",
-            index >= shown && "translate-y-1 opacity-0",
-          )}
+          data-waiting={index >= shown || undefined}
+          className="group flex gap-4 transition-[opacity,translate] duration-300 ease-out data-waiting:translate-y-1 data-waiting:opacity-0"
         >
           <div className="flex flex-col items-center">
             <GlyphMark glyph={glyph} picked />

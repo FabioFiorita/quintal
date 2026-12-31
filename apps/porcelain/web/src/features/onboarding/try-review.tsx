@@ -2,7 +2,6 @@ import { useTryReview, type PorcelainOnboarding } from "@porcelain/client";
 import type { SceneProps } from "@quintal/onboarding/web";
 import { Bubble, BubbleContent } from "@quintal/ui/shadcn/bubble";
 import { Spinner } from "@quintal/ui/shadcn/spinner";
-import { FormProblem } from "@quintal/ui/web";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { SendIcon } from "@/ui/icons.ts";
