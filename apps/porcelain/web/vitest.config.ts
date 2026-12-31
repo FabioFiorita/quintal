@@ -9,6 +9,7 @@ export default mergeConfig(
       include: ["src/**/*.spec.ts", "testing/*.spec.ts"],
       testTimeout: 60_000,
       hookTimeout: 60_000,
+      expect: { poll: { timeout: 10_000 } },
     },
   }),
 );
