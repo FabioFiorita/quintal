@@ -7,7 +7,7 @@ export const appleAppIds = {
 
 export const webCredentialHosts = [
   "capshug.fabiofiorita.com",
-  "dev.capshug.fabiofiorita.com",
+  "preview.capshug.fabiofiorita.com",
 ] as const;
 
 export const openToOldVersions = ["/api/devices/*"] as const;

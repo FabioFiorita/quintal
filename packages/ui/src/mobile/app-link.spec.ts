@@ -20,7 +20,7 @@ describe("an incoming app link", () => {
 
 describe("a web link the app claims", () => {
   const redirect = keepPlaceOnAppLink("example://", {
-    hosts: ["example.com", "dev.example.com"],
+    hosts: ["example.com", "preview.example.com"],
     route: (pathname, search) => {
       if (pathname === "/app" || pathname === "/app/") return search === "gift=1" ? "/gift" : "/";
       const list = /^\/app\/lists\/([^/]+)\/?$/.exec(pathname);

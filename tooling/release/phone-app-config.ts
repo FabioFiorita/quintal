@@ -93,7 +93,7 @@ export function phoneAppConfig({
     NSPhotoLibraryUsageDescription: reasons.photos,
     NSCameraUsageDescription: reasons.camera,
   };
-  const sites = [`${slug}.fabiofiorita.com`, `dev.${slug}.fabiofiorita.com`];
+  const sites = [`${slug}.fabiofiorita.com`, `preview.${slug}.fabiofiorita.com`];
   return {
     name,
     slug,

@@ -2,7 +2,7 @@ export const appSchemes = { production: "porcelain", preview: "porcelain-preview
 
 export const appIds = {
   production: "com.fabiofiorita.porcelain",
-  preview: "com.fabiofiorita.porcelain.dev",
+  preview: "com.fabiofiorita.porcelain.preview",
 } as const;
 
 export const appleAppIds = {
@@ -12,7 +12,7 @@ export const appleAppIds = {
 
 export const accountServers = {
   production: "https://porcelain.fabiofiorita.com",
-  preview: "https://dev.porcelain.fabiofiorita.com",
+  preview: "https://preview.porcelain.fabiofiorita.com",
 } as const;
 
 export const appWebPaths = ["/app/topics/?*"] as const;

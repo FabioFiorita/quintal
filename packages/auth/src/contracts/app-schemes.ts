@@ -3,7 +3,7 @@ export interface AppSchemes {
   readonly preview: string;
 }
 
-export const isPreviewServer = (server: string) => new URL(server).hostname.startsWith("dev.");
+export const isPreviewServer = (server: string) => new URL(server).hostname.startsWith("preview.");
 
 export const schemeOn = ({ production, preview }: AppSchemes, server: string) =>
   isPreviewServer(server) ? preview : production;

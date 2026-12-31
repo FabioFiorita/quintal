@@ -119,7 +119,7 @@ describe("the paywall", () => {
   });
 
   test("on the desktop, subscribes in the browser and opens the lists after checking again", async () => {
-    const checkout = "https://dev.tastik.fabiofiorita.com/app/subscribe";
+    const checkout = "https://preview.tastik.fabiofiorita.com/app/subscribe";
     const client = await open("/", { subscribed: false, checkout });
     await expect.element(heading()).toHaveTextContent("Subscribe to keep your lists");
     await expect.element(page.getByText("a year")).not.toBeInTheDocument();

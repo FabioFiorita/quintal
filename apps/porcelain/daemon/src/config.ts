@@ -12,7 +12,7 @@ export class SetupError extends Error {
 
 const homes = {
   production: { folder: ".porcelain-v2", port: "4920" },
-  preview: { folder: ".porcelain-v2-dev", port: "4921" },
+  preview: { folder: ".porcelain-v2-preview", port: "4921" },
 } as const;
 
 const builtFor = process.env.APP_ENVIRONMENT === "production" ? "production" : "preview";

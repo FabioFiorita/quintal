@@ -1020,7 +1020,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### PLT-6 Server and addresses
 
-- Does: A Cloudflare Worker with Hono, Zod and D1 through Drizzle, at capshug.fabiofiorita.com, with dev.capshug.fabiofiorita.com for Preview.
+- Does: A Cloudflare Worker with Hono, Zod and D1 through Drizzle, at capshug.fabiofiorita.com, with preview.capshug.fabiofiorita.com for Preview.
 - Surfaces: server
 - Check: server: `GET /api/health` on a local Worker → 200; migrations apply on an empty local D1.
 

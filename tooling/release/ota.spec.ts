@@ -8,7 +8,7 @@ const eas: EasJson = {
       channel: "preview",
       env: {
         EXPO_PUBLIC_TASTIK_INTEGRATIONS: "preview",
-        EXPO_PUBLIC_TASTIK_SERVER: "https://dev.tastik.invalid",
+        EXPO_PUBLIC_TASTIK_SERVER: "https://preview.tastik.invalid",
         EXPO_PUBLIC_REVENUECAT_KEY: "test_key",
       },
     },
@@ -39,7 +39,7 @@ test("builds the update from the profile's variables in production mode", () => 
       PATH: "/bin",
       NODE_ENV: "production",
       EXPO_PUBLIC_TASTIK_INTEGRATIONS: "preview",
-      EXPO_PUBLIC_TASTIK_SERVER: "https://dev.tastik.invalid",
+      EXPO_PUBLIC_TASTIK_SERVER: "https://preview.tastik.invalid",
       EXPO_PUBLIC_REVENUECAT_KEY: "test_key",
     },
     problems: [],

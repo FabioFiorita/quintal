@@ -18,10 +18,10 @@ testServerRules(capshug, {
 });
 
 test("shares sign-ins with this site, so AutoFill offers saved passwords, and takes over none of its links", async () => {
-  const [host, devHost] = webCredentialHosts;
+  const [host, previewHost] = webCredentialHosts;
   for (const [server, app] of [
     [host, appleAppIds.production],
-    [devHost, appleAppIds.preview],
+    [previewHost, appleAppIds.preview],
   ]) {
     const association = await createApp().request(
       `https://${server}${appleAppSiteAssociationPath}`,
