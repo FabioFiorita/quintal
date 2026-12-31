@@ -101,9 +101,20 @@ ${start}
 
    \`${command} questions ask --topic ${id} --question "<one decision>" --answer "<one way>" --answer "<another>" --recommend "<one of them>"\`
 
-6. **Hand it over.** Without \`--draft\`, the review is ready and waits for the person.
+6. **A page that explains it**, only when a drawing, a table or something to try says it better than the steps.
+
+   \`${command} explainer set --topic ${id} --file index.html --asset-dir <folder>\`
+
+   Dress it like the product the change is in. Its styles, fonts and pictures go in that folder, because the page can't
+   reach the internet. Style light and dark with \`:root[data-theme="dark"]\`, and make it work from 360 px wide.
+
+7. **Hand it over.** Without \`--draft\`, the review is ready and waits for the person. It prints \`reviewUrl\`, the address
+   to give them.
 
    \`${command} topic upsert --topic ${id}\`
+
+   A fresh agent then compares the change with the request. After a few minutes, \`${command} groups show --topic ${id}\`
+   lists what it found. Fix what is wrong, and tell the person what is there on purpose.
 
 Leave the review open after that. When the person comments or decides, you get a message that says how to answer.
 `;

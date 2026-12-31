@@ -198,8 +198,15 @@ async function upsertTopic(args: readonly string[]) {
     agentTarget: agent ?? (alreadyKnown ? undefined : callingAgent(process.env)),
   });
   const topic = await daemon.call(topicSchema, "POST", "/topics", body);
+  const account = await showLink();
   const check = `${ownCommand()} comments check --topic ${topic.id}`;
-  return { ...topic, next: `When the reviewer asks you to check Porcelain, run: ${check}` };
+  return {
+    ...topic,
+    ...(account.status === "linked" && {
+      reviewUrl: `${account.openAt}topics/${topic.id}/review`,
+    }),
+    next: `Give the person the address in reviewUrl. When they ask you to check Porcelain, run: ${check}`,
+  };
 }
 
 async function addProject(args: readonly string[]) {

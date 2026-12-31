@@ -8,6 +8,7 @@ const server = process.env.PORCELAIN_URL ?? "http://localhost:8787";
 const proxied = { target: server, headers: { origin: server } };
 
 export default defineConfig({
+  base: "/app/",
   plugins: [
     tanstackRouter({ target: "react" }),
     react({
