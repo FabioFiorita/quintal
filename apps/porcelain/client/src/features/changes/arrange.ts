@@ -22,7 +22,15 @@ interface Named {
 
 export interface FilePart {
   readonly key: string;
-  readonly kind: "first" | "rest" | "section" | "similar" | "others" | "supporting" | "reviewed";
+  readonly kind:
+    | "edited"
+    | "first"
+    | "rest"
+    | "section"
+    | "similar"
+    | "others"
+    | "supporting"
+    | "reviewed";
   readonly named?: Named;
   readonly inside?: SupportKind | null;
   readonly divides?: boolean;
@@ -34,6 +42,7 @@ export interface FilePart {
 
 export interface FileGroup extends Named {
   readonly key: string;
+  readonly quick: boolean;
   readonly every: Files;
   readonly inReview: Files;
   readonly files: Files;
@@ -48,6 +57,7 @@ interface Section extends Named {
 
 export interface Sorted extends Section {
   readonly key: string;
+  readonly quick: boolean;
   readonly sections: readonly Section[];
   readonly evidence: readonly string[];
 }
@@ -55,7 +65,7 @@ export interface Sorted extends Section {
 export type Order = (typeof orders)[number];
 export type ShownFiles = (typeof shownFiles)[number];
 
-const plain = { summary: "", core: [], repeats: [], sections: [], evidence: [] };
+const plain = { summary: "", quick: false, core: [], repeats: [], sections: [], evidence: [] };
 
 export function sortedBy({ files, related }: Changes, order: Order): Sorted[] {
   if (order === "folders" || !related) {
@@ -125,7 +135,7 @@ export function arrange(
   const matches = matcher(find);
   const hasCode = sorted.some((group) => filesOf(group).some(({ supporting }) => !supporting));
   return sorted.flatMap((group) => {
-    const { key, title, summary, core, repeats, sections } = group;
+    const { key, title, summary, quick, core, repeats, sections } = group;
     const every = filesOf(group);
     const { inReview, left } = reviewSet(every);
     const done = left === 0;
@@ -191,19 +201,39 @@ export function arrange(
         ...rows.map((row, index) => ({ ...row, divides: divides && index === 0 })),
       ];
     };
+    const quickParts = (): FilePart[] => {
+      const alike = (some: Files) => some.filter((file) => stays(file) && file.supporting);
+      return filled([
+        part(
+          "edited",
+          files.filter(({ supporting }) => !supporting),
+          false,
+        ),
+        ...sections.map((section, index) => ({
+          ...part("section", alike([...section.core, ...section.repeats]), true, ` ${index}`),
+          named: { title: section.title, summary: section.summary },
+        })),
+        part("rest", alike([...core, ...repeats]), true),
+      ]);
+    };
     const isRead = !backing.some(waits);
     const parts = done
       ? filled([
           part("reviewed", isRead ? files : files.filter(({ supporting }) => !supporting), true),
           ...(isRead ? [] : supportParts()),
         ])
-      : partsLeft();
-    return { key, title, summary, every, inReview, files, done, parts };
+      : quick
+        ? quickParts()
+        : partsLeft();
+    return { key, title, summary, quick, every, inReview, files, done, parts };
   });
 }
 
 export const drawn = (groups: readonly FileGroup[]) =>
-  groups.flatMap(({ parts }) => parts.flatMap((part) => part.drawn));
+  groups.flatMap(({ parts, quick, files }) => {
+    const shown = parts.flatMap((part) => part.drawn);
+    return quick && shown.length === 0 ? files.filter(waits).slice(0, 1) : shown;
+  });
 
 export function firstDrawn(changes: Changes, view: { order: Order; shown: ShownFiles }) {
   const nothing = { find: "", open: undefined, unfolded: new Set<string>() };

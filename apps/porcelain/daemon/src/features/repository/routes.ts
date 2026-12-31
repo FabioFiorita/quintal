@@ -7,7 +7,6 @@ import {
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
-  groupChangesSchema,
   groupingSchema,
   keySchema,
   pullSchema,
@@ -17,6 +16,7 @@ import {
   treeSchema,
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
+import { requireOwnBranch } from "../../git/workspace.ts";
 import { answer, daemonRoutes, errors, topicParams } from "../../routes.ts";
 import {
   changesOf,
@@ -28,7 +28,8 @@ import {
   reviewFiles,
   treeOf,
 } from "./repository.ts";
-import { groupTopic, setGroups } from "./related.ts";
+import { lookInBackground } from "./look.ts";
+import { setGroups } from "./related.ts";
 
 const reading = errors(400, 401, 404, 409);
 const readingFile = errors(400, 401, 403, 404, 409, 413);
@@ -37,7 +38,10 @@ const changes = createRoute({
   method: "get",
   path: "/topics/{topicId}/changes",
   request: { params: topicParams, query: z.object({ scope: changeScopeSchema }) },
-  responses: { ...answer("The changed files, grouped by claim", changesSchema), ...reading },
+  responses: {
+    ...answer("The changed files, in the steps of the review", changesSchema),
+    ...reading,
+  },
 });
 
 const review = createRoute({
@@ -53,18 +57,18 @@ const setRelated = createRoute({
   method: "put",
   path: "/topics/{topicId}/changes/groups",
   description:
-    "Replaces the groups that say what the change does. Git decides which files exist: one it doesn't list is ignored, and one no group names is still shown.",
+    "Replaces the steps of the review, in the order given. Git decides which files exist: one it doesn't list is ignored, and one no group names is still shown.",
   request: { params: topicParams, body: jsonBody(setChangeGroupsSchema) },
-  responses: { ...answer("What each group holds", groupingSchema), ...reading },
+  responses: { ...answer("What each step holds", groupingSchema), ...reading },
 });
 
-const group = createRoute({
+const look = createRoute({
   method: "post",
-  path: "/topics/{topicId}/changes/groups",
+  path: "/topics/{topicId}/changes/read",
   description:
-    "Asks a fresh agent that can only read to group the files by what the change does. Groups made for the same commits are kept.",
-  request: { params: topicParams, body: jsonBody(groupChangesSchema) },
-  responses: { ...answer("What each group holds", groupingSchema), ...reading },
+    "Asks a fresh agent that can only read to look for surprises in the latest commits, unless one did. The change says when it is done.",
+  request: { params: topicParams },
+  responses: { 204: { description: "It started" }, ...errors(400, 401, 404, 409) },
 });
 
 const diff = createRoute({
@@ -137,10 +141,11 @@ export const repositoryRoutes = daemonRoutes()
     const { topicId } = context.req.valid("param");
     return context.json(await setGroups(context.env, topicId, context.req.valid("json")), 200);
   })
-  .openapi(group, async (context) => {
+  .openapi(look, async (context) => {
     const { topicId } = context.req.valid("param");
-    const { again } = context.req.valid("json");
-    return context.json(await groupTopic(context.env, topicId, again), 200);
+    await requireOwnBranch(context.env.store.topic(topicId));
+    lookInBackground(context.env, topicId);
+    return context.body(null, 204);
   })
   .openapi(diff, async (context) => {
     const { topicId } = context.req.valid("param");

@@ -4,7 +4,6 @@ import {
   type SizedFolder,
   sampleShowing,
   useLooking,
-  useProjects,
   useSamples,
 } from "@porcelain/client";
 import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
@@ -15,7 +14,6 @@ import {
   BelowHeader,
   Icon,
   IconButton,
-  Menu,
   Meter,
   Pill,
   Scroll,
@@ -28,6 +26,7 @@ import { SidebarButton } from "../home/with-sidebar.tsx";
 import { useCounts, useDates } from "../counts.ts";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded, NothingHere } from "../loaded.tsx";
+import { ProjectChoice } from "../project-choice.tsx";
 import { useSamplesPlace } from "./place.ts";
 import { ReadAt, Reading } from "./reading.tsx";
 import { SampleCard, SampleFlow } from "./sample-card.tsx";
@@ -84,7 +83,7 @@ function FileBeside({ found }: { found: SamplesOfProject }) {
 
 function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => Promise<unknown> }) {
   const { t } = useLanguage();
-  const { projectId, area, openArea, openFile } = useSamplesPlace();
+  const { projectId, area, openArea, openFile, openProject } = useSamplesPlace();
   const { headSha } = found;
   const { look, sample: shown, path } = useShown(found);
   const looking = useLooking(projectId, area, found, openArea);
@@ -94,7 +93,7 @@ function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => P
       <Scroll refresh={refresh}>
         <LiveNote />
         <View className="gap-3">
-          <ProjectChoice />
+          <ProjectChoice projectId={projectId} onChoose={openProject} />
           <AreaField leads={!area} onChoose={choose} />
         </View>
         {area ? (
@@ -142,37 +141,6 @@ function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => P
       </Scroll>
       <CopyComments />
     </>
-  );
-}
-
-function ProjectChoice() {
-  const { t } = useLanguage();
-  const { projectId, openProject } = useSamplesPlace();
-  const projects = useProjects().data ?? [];
-  const name = projects.find(({ id }) => id === projectId)?.name ?? "";
-  if (projects.length < 2) return <Text variant="quiet">{name}</Text>;
-  const label = `${t("samples.project")}: ${name}`;
-  return (
-    <Menu
-      label={label}
-      title={t("samples.project")}
-      sections={[
-        {
-          key: "projects",
-          options: projects.map((project) => ({
-            label: project.name,
-            selected: project.id === projectId,
-            onPress: () => openProject(project.id),
-          })),
-        },
-      ]}
-    >
-      {(open) => (
-        <View className="self-start">
-          <Pill icon="down" label={name} accessibilityLabel={label} onPress={open} />
-        </View>
-      )}
-    </Menu>
   );
 }
 

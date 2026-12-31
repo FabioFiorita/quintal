@@ -3,8 +3,8 @@ export { PorcelainClientProvider, refusedWith } from "./product.ts";
 export * from "./features/account/account.ts";
 export {
   accountFailureWord,
+  addProjectCommand,
   linkComputerCommand,
-  reviewCommand,
 } from "./features/account/account-words.ts";
 export { useReviewFiles } from "./features/changes/review-files.ts";
 export { useBeingChecked, useCheckProblem, useRecheck } from "./features/claims/check.ts";
@@ -47,7 +47,6 @@ export * from "./features/claims/marks.ts";
 export { reviewOf } from "./features/changes/review.ts";
 export { otherFiles } from "./features/changes/other-files.ts";
 export { briefingOf } from "./features/topics/briefing.ts";
-export { storyOf } from "./features/changes/story.ts";
 export { citedAt, surpriseAt, surprisesByKind } from "./features/changes/surprises.ts";
 export { agentCalled, agentSteps, countWords, dateWords, failureWords } from "./words.ts";
 export {
@@ -100,10 +99,16 @@ export {
   type DescribedPart,
   describeGroup,
   fileWords,
-  madeWords,
-  useGrouping,
-  useRegrouping,
+  sizeWords,
 } from "./features/changes/related.ts";
+export { useLooked } from "./features/changes/looked.ts";
+export { useAsking } from "./features/asking/asking.ts";
+export {
+  changeWords,
+  useAskForReview,
+  useUnreviewed,
+  useWhenToAsk,
+} from "./features/asking/unreviewed.ts";
 export { useUnfolded } from "./features/changes/unfolded.ts";
 export { useTokens } from "./features/code/use-tokens.ts";
 export {

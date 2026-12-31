@@ -33,7 +33,8 @@ import { agentNamed, callingAgent } from "./calling-agent.ts";
 import { cliCommand, openDataDir, SetupError } from "../config.ts";
 import { pause } from "../scheduler.ts";
 import { startDaemon } from "../start.ts";
-import { connect } from "./client.ts";
+import { connect, type DaemonClient } from "./client.ts";
+import { guide } from "./guide.ts";
 
 const text = { type: "string" } as const;
 
@@ -86,8 +87,40 @@ function storyFrom({ why, now }: { why?: string | undefined; now?: string | unde
   return { why: needed(why, "--why"), now: needed(now, "--now") };
 }
 
+const ownCommand = () => cliCommand(openDataDir(process.env.PORCELAIN_DATA_DIR));
+
+async function projectFor(daemon: DaemonClient, named: string | undefined, here: string) {
+  const { projects } = await daemon.call(projectsSchema, "GET", "/projects");
+  const known = projects.find(({ id, name }) => named !== undefined && [id, name].includes(named));
+  const project =
+    known ??
+    (await daemon.call(projectSchema, "POST", "/projects", { name: named, repoPath: here }));
+  return { projectId: project.id, isNamed: known !== undefined };
+}
+
+async function reviewToSave(
+  daemon: DaemonClient,
+  {
+    topic,
+    slug,
+    project,
+    worktree,
+  }: Partial<Record<"topic" | "slug" | "project" | "worktree", string>>,
+) {
+  if (topic !== undefined) {
+    const known = await daemon.topic(topic);
+    return { slug: known.slug, projectId: known.projectId, known, isNamed: true };
+  }
+  const wanted = needed(slug, "--slug");
+  const { projectId, isNamed } = await projectFor(daemon, project, path(worktree) ?? process.cwd());
+  const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
+  const known = topics.find((one) => one.projectId === projectId && one.slug === wanted);
+  return { slug: wanted, projectId, known, isNamed };
+}
+
 async function upsertTopic(args: readonly string[]) {
   const { values } = parsed(args, {
+    topic: text,
     project: text,
     slug: text,
     title: text,
@@ -100,7 +133,6 @@ async function upsertTopic(args: readonly string[]) {
     "codex-thread": text,
     "claude-session": text,
     "orca-address": text,
-    summary: text,
     why: text,
     now: text,
     asked: text,
@@ -108,16 +140,8 @@ async function upsertTopic(args: readonly string[]) {
     draft: { type: "boolean", default: false },
   });
   const daemon = connect();
-  const slug = needed(values.slug, "--slug");
-  const { projects } = await daemon.call(projectsSchema, "GET", "/projects");
-  const named = projects.find(({ id, name }) => [id, name].includes(values.project ?? ""));
-  const here = path(values.worktree) ?? process.cwd();
-  const madeHere = { name: values.project, repoPath: here };
-  const { id: projectId } =
-    named ?? (await daemon.call(projectSchema, "POST", "/projects", madeHere));
-  const { topics } = await daemon.call(topicsSchema, "GET", "/topics");
-  const known = topics.find((topic) => topic.projectId === projectId && topic.slug === slug);
-  const startsHere = !named && !known && values.branch === undefined;
+  const { slug, projectId, known, isNamed } = await reviewToSave(daemon, values);
+  const startsHere = !isNamed && !known && values.branch === undefined;
   const alreadyKnown = known !== undefined && known.agentTarget.kind !== "copy";
   const agent = agentNamed({
     t3: values["t3-thread"],
@@ -129,12 +153,11 @@ async function upsertTopic(args: readonly string[]) {
     projectId,
     slug,
     title: values.title,
-    summary: values.summary,
     story: storyFrom(values),
     after: values.after === undefined ? undefined : (await daemon.topic(values.after)).id,
     draft: values.draft,
     asked: values.asked === undefined ? undefined : readFileSync(values.asked, "utf8"),
-    worktreePath: startsHere ? here : path(values.worktree),
+    worktreePath: path(values.worktree) ?? (startsHere ? process.cwd() : undefined),
     branch: values.branch,
     baseRef: values.base,
     prNumber: values.pr === undefined ? undefined : Number(values.pr),
@@ -142,8 +165,20 @@ async function upsertTopic(args: readonly string[]) {
     agentTarget: agent ?? (alreadyKnown ? undefined : callingAgent(process.env)),
   });
   const topic = await daemon.call(topicSchema, "POST", "/topics", body);
-  const check = `${cliCommand(openDataDir(process.env.PORCELAIN_DATA_DIR))} comments check --topic ${topic.id}`;
+  const check = `${ownCommand()} comments check --topic ${topic.id}`;
   return { ...topic, next: `When the reviewer asks you to check Porcelain, run: ${check}` };
+}
+
+async function addProject(args: readonly string[]) {
+  const { values, positionals } = parsed(args, { name: text });
+  const made = { name: values.name, repoPath: path(positionals[0]) ?? process.cwd() };
+  return connect().call(projectSchema, "POST", "/projects", made);
+}
+
+async function printGuide(args: readonly string[]) {
+  const { values } = parsed(args, { topic: text });
+  const topic = values.topic === undefined ? undefined : await connect().topic(values.topic);
+  return guide(ownCommand(), topic?.id);
 }
 
 async function setExplainer(args: readonly string[]) {
@@ -216,25 +251,20 @@ async function setGroups(args: readonly string[]) {
   return daemon.call(groupingSchema, "PUT", `/topics/${id}/changes/groups`, body);
 }
 
-async function generateGroups(args: readonly string[]) {
-  const { values } = parsed(args, { topic: text, again: { type: "boolean", default: false } });
-  const { daemon, id } = await topicNamed(values.topic);
-  const { again } = values;
-  return daemon.call(groupingSchema, "POST", `/topics/${id}/changes/groups`, { again });
-}
-
 async function showGroups(args: readonly string[]) {
   const { values } = parsed(args, { topic: text });
   const { daemon, id } = await topicNamed(values.topic);
   const { files, related } = await daemon.call(changesSchema, "GET", `/topics/${id}/changes`);
   if (related === null) return { groups: [], other: files.map(({ path: file }) => file) };
   const supports = new Set(files.filter((file) => file.supporting).map((file) => file.path));
-  const groups = related.groups.map(({ core, repeats, sections, evidence, ...group }) => {
+  const groups = related.groups.map(({ core, repeats, sections, evidence, quick, ...group }) => {
     const named = new Set(sections.flatMap((section) => [...section.core, ...section.repeats]));
-    const supporting = [...core, ...repeats].filter((file) => supports.has(file));
-    const own = (file: string) => !named.has(file) && !supports.has(file);
+    const backs = (file: string) => !quick && supports.has(file);
+    const supporting = [...core, ...repeats].filter(backs);
+    const own = (file: string) => !named.has(file) && !backs(file);
     return {
       ...group,
+      quick,
       files: new Set([...core, ...repeats]).size,
       supportingFiles: supporting.length,
       core: core.filter(own),
@@ -380,9 +410,11 @@ interface Command {
 
 export const commands: Readonly<Record<string, Command>> = {
   "daemon start": { usage: "[--host <host>] [--port 4920] [--data-dir <dir>]", run: start },
+  guide: { usage: "[--topic <id|slug>]", run: printGuide },
+  "project add": { usage: "[<folder>] [--name <name>]", run: addProject },
   "topic upsert": {
     usage:
-      "--slug <slug> [--title <title>] [--project <id|name>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--after <slug of the review to read first>] [--draft, until an update without it] [--summary <notes for whoever groups the files>]",
+      "(--topic <id|slug> | --slug <slug> [--project <id|name>]) [--title <title>] [--worktree <path>] [--branch <branch>] [--base <ref>] [--pr <number>] [--pr-url <url>] [--t3-thread <id>|--codex-thread <id>|--claude-session <id>|--orca-address <address>] [--why <one sentence: what was wrong> --now <one sentence: what is different>] [--asked <file with the person's request, in their own words>] [--after <slug of the review to read first>] [--draft, until an update without it]",
     run: upsertTopic,
   },
   "explainer set": {
@@ -400,11 +432,10 @@ export const commands: Readonly<Record<string, Command>> = {
   "evidence remove": { usage: "<evidenceId> --topic <id|slug>", run: removes("evidence") },
   "groups set": {
     usage:
-      "--topic <id|slug> --from-json <file with [{title, summary, core: [paths], repeats: [paths], sections: [{title, summary, core: [paths], repeats: [paths]}], supporting: [paths of tests, docs and edits that only follow from another file], evidence: [ids]}]>",
+      "--topic <id|slug> --from-json <file with [{title, summary, quick: true when nothing in it changes how anything works, core: [paths], repeats: [paths], sections: [{title, summary, core: [paths], repeats: [paths]}], supporting: [paths of tests, docs and edits that only follow from another file], evidence: [ids]}]>",
     run: setGroups,
   },
   "groups show": { usage: "--topic <id|slug>", run: showGroups },
-  "groups generate": { usage: "--topic <id|slug> [--again]", run: generateGroups },
   "reviews reset": { usage: "--topic <id|slug>", run: resetReview },
   "decisions list": { usage: "--topic <id|slug>", run: listDecisions },
   "comments check": { usage: "[--topic <id|slug>]", run: checkComments },

@@ -22,7 +22,7 @@ import {
   topicStatuses,
 } from "../values.pure.ts";
 
-const agentTargetSchema = z.object({
+export const agentTargetSchema = z.object({
   kind: z.enum(agentKinds),
   runsIn: z
     .enum(cliAgents)
@@ -38,14 +38,13 @@ const agentTargetSchema = z.object({
 
 const labelsSchema = z.array(z.string().trim().min(1).max(40)).max(20);
 
-const pullRequestUrlSchema = z.url({ protocol: /^https?$/ });
+export const pullRequestUrlSchema = z.url({ protocol: /^https?$/ });
 
 export const topicSchema = z.object({
   id: z.uuid(),
   projectId: z.uuid(),
   slug: keySchema,
   title: nameSchema,
-  summary: longTextSchema,
   story: storySchema
     .nullable()
     .default(null)
@@ -105,7 +104,6 @@ export const labelTopicSchema = z.object({ labels: labelsSchema });
 export const saveTopicSchema = topicSchema
   .pick({
     title: true,
-    summary: true,
     baseRef: true,
     prNumber: true,
     prUrl: true,

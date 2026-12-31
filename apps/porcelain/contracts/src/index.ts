@@ -21,6 +21,7 @@ export {
 } from "./values.pure.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
 export {
+  changeProjectSchema,
   createProjectSchema,
   projectSchema,
   projectsSchema,
@@ -107,11 +108,17 @@ export {
   notReceived,
 } from "./comments/turns.pure.ts";
 export {
+  askForReviewSchema,
   deliveriesSchema,
   deliverySchema,
   sendToAgentSchema,
+  unreviewedSchema,
+  type AskForReview,
+  type Builder,
   type Delivery,
   type SendToAgent,
+  type Unreviewed,
+  type UnreviewedChange,
 } from "./agents/schemas.ts";
 export {
   lookedSchema,
@@ -136,7 +143,6 @@ export {
   fileDiffSchema,
   fileSchema,
   gitActionSchema,
-  groupChangesSchema,
   groupingSchema,
   madeGroupsSchema,
   pullSchema,
@@ -146,7 +152,6 @@ export {
   setChangeGroupsSchema,
   treeSchema,
   type ChangedFile,
-  type ChangeGroup,
   type Changes,
   type ChangeScope,
   type Commit,

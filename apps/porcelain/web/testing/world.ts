@@ -15,7 +15,15 @@ import {
 import { startDaemon, type Replacements } from "@porcelain/daemon/start";
 import { person, startAway } from "@porcelain/server/testing/away";
 import type { StartingPoint } from "@quintal/api/client/local";
-import { agents, comments, mapsClaims, sampledArea, searchClaims, seatClaims } from "./answers.ts";
+import {
+  agents,
+  comments,
+  mapsClaims,
+  sampledArea,
+  searchClaims,
+  seatClaims,
+  stepsFor,
+} from "./answers.ts";
 import {
   deskCommits,
   harborMain,
@@ -42,6 +50,7 @@ import { flatCommits, folderCommits } from "./screens.ts";
 import { pagesIn } from "./pages.ts";
 import { startingPoints, type Ready } from "./starting-points.ts";
 
+const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 const file = (name: string) => fileURLToPath(new URL(name, import.meta.url));
 const media = (name: string) => file(`media/${name}`);
 
@@ -168,6 +177,7 @@ export async function startWorld({
 }) {
   const topicIds = new Map<string, string>();
   let samplesPath = "";
+  let harborId = "";
   const page = pagesIn(pages);
   const ready = Promise.withResolvers<void>();
   const away = await startAway({
@@ -207,6 +217,7 @@ export async function startWorld({
         ...person,
         topics: Object.fromEntries(topicIds),
         samples: samplesPath,
+        asks: `/projects/${harborId}/ask`,
       });
     }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);
@@ -220,6 +231,7 @@ export async function startWorld({
       linkAnother,
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}`,
       page: (path) => path,
+      asks: () => `/projects/${harborId}/ask`,
       samples: (search) => `${samplesPath}${search}`,
     });
     if (address) return openedWith(order, address, cookies);
@@ -234,7 +246,7 @@ export async function startWorld({
       const versions = new Map(news.topics.map((one) => [one.topicId, one.version]));
       return topics.every(({ id, version }) => (versions.get(id) ?? 0) >= version);
     };
-    while (!(await isSent())) await new Promise((resolve) => setTimeout(resolve, 200));
+    while (!(await isSent())) await wait(200);
   }
 
   function made(firstReview: () => Promise<void>) {
@@ -291,7 +303,14 @@ export async function startWorld({
     await call("PATCH", `${path}/comments/${id}`, { seen: true });
   }
 
-  const group = (path: string) => call("POST", `${path}/changes/groups`, {});
+  async function writeSteps(path: string) {
+    const changes = async () => changesSchema.parse(await call("GET", `${path}/changes`));
+    const { files } = await changes();
+    await call("PUT", `${path}/changes/groups`, {
+      groups: stepsFor(files.map((file) => file.path)),
+    });
+    while ((await changes()).related?.reading) await wait(50);
+  }
 
   const claims = (key: string, given: typeof seatClaims) => ({
     claims: given.map(({ title, statement, citations }, index) => ({
@@ -318,7 +337,7 @@ export async function startWorld({
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);
   const seatFolder = harbor.worktree("keep-the-seat", seatCommits);
-  const harborId = await project("Harbor Tickets", harbor.root);
+  harborId = await project("Harbor Tickets", harbor.root);
 
   const reminders = harbor.worktree("evening-reminders", reminderCommits);
   const reminder = await topic("reminders", {
@@ -333,11 +352,15 @@ export async function startWorld({
   const limit = await topic("limit", {
     projectId: harborId,
     title: "One rate limit for every ticket desk",
+    story: {
+      why: "Each desk counted requests in its own way, so a busy one could still slow the others down.",
+      now: "Every desk uses the same limit, and somebody who is stopped learns when to try again.",
+    },
     baseRef: "ticket-desks",
     worktreePath: harbor.worktree("shared-limit", limitCommits, "ticket-desks"),
     agentTarget: { kind: "t3", threadId: "harbor-limits", label: "Harbor Tickets" },
   });
-  await group(limit);
+  await writeSteps(limit);
   await call("POST", `${limit}/samples`);
   const answerLines = (side: string, line: number) => ({
     on: "lines",
@@ -356,13 +379,17 @@ export async function startWorld({
   const screens = await topic("screens", {
     projectId: harborId,
     title: "Give each screen its own folder",
+    story: {
+      why: "All nine screens loaded at the start, even the ones nobody opened.",
+      now: "The app opens sooner, and it remembers the pier somebody chose.",
+    },
     baseRef: "flat-screens",
     worktreePath: screenFolder,
     agentTarget: { kind: "t3", threadId: "harbor-screens", label: "Harbor Tickets" },
   });
   await approveChange(screens, comments.changedAfter);
   harbor.commit(screenFolder, folderCommits.slice(1));
-  await group(screens);
+  await writeSteps(screens);
   await call("POST", `${screens}/questions`, {
     question: "Some people saved links to the old screens. What should those links do?",
     choices: ["Open the new screen", "Open the start page"],
@@ -372,14 +399,17 @@ export async function startWorld({
   const search = await topic("search", {
     projectId: harborId,
     title: "Find a ferry without reading every departure",
-    summary: "A search looks its route up instead of reading 14,000 departures.",
+    story: {
+      why: "",
+      now: "A search looks its route up instead of reading 14,000 departures.",
+    },
     baseRef: "main",
     worktreePath: harbor.worktree("faster-search", searchCommits),
     prNumber: 131,
     prUrl: "https://example.com/harbor-tickets/pull/131",
   });
   await call("POST", `${search}/claims`, claims("search", searchClaims));
-  await group(search);
+  await writeSteps(search);
   await call("POST", `${search}/claims/recheck`, { claimIds: ["search-1", "search-2"] });
 
   const tide = repository(join(folder, "tide-tables"));
@@ -463,7 +493,7 @@ export async function startWorld({
     prUrl: "https://example.com/paper-maps/pull/24",
   });
   await call("POST", `${mapsTopic}/claims`, claims("maps", mapsClaims));
-  await group(mapsTopic);
+  await writeSteps(mapsTopic);
 
   const seat = await topic("seat", {
     projectId: harborId,
@@ -495,7 +525,7 @@ export async function startWorld({
   await approve(seat, "seat-1");
   await approve(seat, "seat-4");
   harbor.commit(seatFolder, [seatReword]);
-  await group(seat);
+  await writeSteps(seat);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);
   for (const path of [search, reminder]) {

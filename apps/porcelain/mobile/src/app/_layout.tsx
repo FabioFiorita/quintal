@@ -95,6 +95,10 @@ function Screens({ signedIn }: { signedIn: boolean }) {
               })}
             />
             <Stack.Screen
+              name="projects/[projectId]/ask"
+              options={{ ...plain, title: t("ask.title"), headerBackVisible: !wide }}
+            />
+            <Stack.Screen
               name="projects/[projectId]/samples"
               options={{ ...plain, title: t("samples.title"), headerBackVisible: !wide }}
             />

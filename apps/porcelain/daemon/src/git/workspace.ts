@@ -44,12 +44,17 @@ export async function defaultBranchOf(root: string) {
   return name.trim();
 }
 
-async function worktreeWith(root: string, branch: string) {
-  const worktrees = (await git(root, ["worktree", "list", "--porcelain", "-z"])).split("\0\0");
-  const found = worktrees
-    .map((entry) => entry.split("\0"))
-    .find((lines) => lines.includes(`branch refs/heads/${branch}`));
-  return found?.[0]?.replace(/^worktree /, "");
+export async function worktreesOf(root: string): Promise<ReadonlyMap<string, string>> {
+  const listed = (await git(root, ["worktree", "list", "--porcelain", "-z"])).split("\0\0");
+  return new Map(
+    listed.flatMap((entry) => {
+      const [first = "", ...lines] = entry.split("\0");
+      const branch = lines.find((line) => line.startsWith("branch refs/heads/"));
+      return branch
+        ? [[branch.slice("branch refs/heads/".length), first.replace(/^worktree /, "")] as const]
+        : [];
+    }),
+  );
 }
 
 export async function findWorkspace(
@@ -68,7 +73,7 @@ export async function findWorkspace(
   }
   const { root } = await repositoryAt(project.repoPath);
   if (branch === undefined) return { worktreePath: root, branch: await branchAt(root) };
-  return { worktreePath: (await worktreeWith(root, branch)) ?? null, branch };
+  return { worktreePath: (await worktreesOf(root)).get(branch) ?? null, branch };
 }
 
 export async function resolveRef(root: string, ref: string, otherwise?: string) {

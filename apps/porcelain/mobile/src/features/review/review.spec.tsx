@@ -51,14 +51,14 @@ test("sends a comment on a claim and closes its sheet", async () => {
 });
 
 test("approves the commit on the screen after saying what is unread", async () => {
-  const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.maps }));
+  const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.overtime }));
   await button("Approve change").click();
   const asked = page.getByRole("dialog");
   await expect.element(asked.getByText(/files? left to review$/)).toBeVisible();
   await asked.getByRole("button", { name: "Approve change" }).click();
   await expect.element(page.getByText("Approved", { exact: true })).toBeVisible();
-  const { comments, topic: approved } = await porcelain.topic(topics.maps);
-  expect(comments.map(({ approves }) => approves)).toEqual([approved.headSha]);
+  const { comments, topic: approved } = await porcelain.topic(topics.overtime);
+  expect(comments.flatMap(({ approves }) => approves ?? [])).toEqual([approved.headSha]);
 });
 
 test("a lost connection says so, keeps the decision open, and carries on when it is back", async () => {

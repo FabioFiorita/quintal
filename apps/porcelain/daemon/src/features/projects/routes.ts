@@ -1,8 +1,13 @@
 import { createRoute } from "@hono/zod-openapi";
-import { createProjectSchema, projectSchema, projectsSchema } from "@porcelain/contracts";
+import {
+  changeProjectSchema,
+  createProjectSchema,
+  projectSchema,
+  projectsSchema,
+} from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
-import { answer, daemonRoutes, errors } from "../../routes.ts";
-import { projectAt } from "./projects.ts";
+import { answer, daemonRoutes, errors, projectParams } from "../../routes.ts";
+import { projectAt, setAsks } from "./projects.ts";
 
 const list = createRoute({
   method: "get",
@@ -19,8 +24,21 @@ const create = createRoute({
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 409) },
 });
 
+const change = createRoute({
+  method: "put",
+  path: "/projects/{projectId}",
+  description:
+    "Says whether Porcelain asks for a review by itself. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it.",
+  request: { params: projectParams, body: jsonBody(changeProjectSchema) },
+  responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404) },
+});
+
 export const projectRoutes = daemonRoutes()
   .openapi(list, (context) => context.json({ projects: context.env.store.projects() }, 200))
   .openapi(create, async (context) =>
     context.json(await projectAt(context.env, context.req.valid("json")), 200),
-  );
+  )
+  .openapi(change, (context) => {
+    const { projectId } = context.req.valid("param");
+    return context.json(setAsks(context.env, projectId, context.req.valid("json").asks), 200);
+  });

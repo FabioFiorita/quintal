@@ -20,12 +20,15 @@ The repositories, claims and code stay in English in both languages, because a p
 - **One stack**: Home, a topic, its proof, or Code samples and one of its files. Back returns to the review, scrolled where it was.
 - **Review**: one list of groups. The pill beside the progress opens the claims in the proof, doubts first, and the
   arrows there reach every other one. A mark on a group opens its claim or recording, and what belongs to no single
-  group is under About the whole change. Filter holds the scope and the order, and `topic_not_grouped` starts before
-  anybody pressed Group changes.
+  group is under About the whole change. Filter holds the scope and the order.
+- **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
+  opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
+  `topic_not_written` does. When Porcelain asks stays as it was chosen after a restart.
 - **Surprises**: `topic_review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic_repeats` has a card that says nobody sent what was asked for.
-- **Moves**: `topic_moves` keeps what to read open, with a folded row for each repeated edit and for the supporting
-  files. A moved file says Moved, and opens with where it came from. The circle on a row marks all its files.
+- **Quick steps**: `topic_moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
+  under its title, and the one file whose code changed is open above them. A moved file says Moved, and opens with where
+  it came from. The circle on a row marks all its files.
 - **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and
   another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Type, stop the
   app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where

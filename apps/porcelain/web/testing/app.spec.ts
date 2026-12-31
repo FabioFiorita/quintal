@@ -1,5 +1,5 @@
-import { reviewCommand } from "@porcelain/client";
-import { topicDetailSchema } from "@porcelain/contracts";
+import { addProjectCommand } from "@porcelain/client";
+import { changesSchema, topicDetailSchema } from "@porcelain/contracts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, type Browser, type Locator, type Page } from "playwright";
 import { build } from "vite";
 import { afterAll, beforeAll, expect, onTestFinished, test } from "vitest";
-import { comments } from "./answers.ts";
+import { comments, stepsFor } from "./answers.ts";
 import { startWorld } from "./world.ts";
 
 const folder = mkdtempSync(join(tmpdir(), "porcelain-web-"));
@@ -399,7 +399,7 @@ test("Pull shows only while origin has a newer commit", async () => {
   await pull.click();
   await pull.waitFor({ state: "detached" });
   await page.getByRole("button", { name: /^1 supporting file/ }).waitFor();
-  await page.getByText(/^Grouped by/).waitFor();
+  await page.getByText("There are new commits since the review was written.").waitFor();
 });
 
 test("Find a file also finds what the change doesn't touch, and opens it beside the review", async () => {
@@ -484,7 +484,7 @@ test("a first visit signs in, and its first project appears by itself", async ()
   const { page, problems } = await openPage("/", fresh);
   await signIn(page, fresh);
   await page.getByRole("main").getByText("Nothing to review yet").waitFor();
-  await page.getByText(reviewCommand).waitFor();
+  await page.getByText(addProjectCommand).waitFor();
 
   await fresh.firstReview();
   await page.getByRole("heading", { name: "Read the tide from the harbor's own gauge" }).waitFor();
@@ -563,10 +563,56 @@ test("progress counts changes and code files, and a reset starts over", async ()
   await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
-test("files are listed by folder until a change is grouped, and repeats stay folded", async () => {
-  const { page } = await openPage("/start/not_grouped");
+async function writeReview(page: Page) {
+  const at = new URL(page.url()).pathname.replace("/review", "/changes");
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
+  const changes = `${world.daemon.url}/api${at}`;
+  const { files } = changesSchema.parse(
+    await (await page.request.get(changes, { headers })).json(),
+  );
+  const groups = stepsFor(files.map(({ path }) => path));
+  await page.request.put(`${changes}/groups`, { headers, data: { groups } });
+}
+
+test("a change without a review is asked for in the chat that built it, and the review appears", async () => {
+  const { page } = await openPage("/start/ask");
+  const change = page
+    .getByRole("main")
+    .getByRole("listitem")
+    .filter({ hasText: "Give every ticket desk its own route" });
+  await change
+    .getByRole("button", { name: /^Which chat built it: .*Fix the desks' tests/ })
+    .click();
+  await page.getByRole("menuitemradio", { name: /One route for each desk/ }).click();
+  await change.getByRole("button", { name: "Ask T3 Code" }).click();
+  const title = "Give every ticket desk its own route";
+  await page.getByRole("heading", { level: 1, name: title }).waitFor();
+  await page.getByText("T3 Code is writing the review.").waitFor();
+  await writeReview(page);
+  await page.getByText("T3 Code is writing the review.").waitFor({ state: "detached" });
+  await page.getByRole("link", { name: "Ask for a review" }).click();
+  await page.getByText("Keep every screen in one folder").waitFor();
+  expect(await change.count()).toBe(0);
+});
+
+test("whether Porcelain asks by itself is chosen for each project and stays", async () => {
+  const { page } = await openPage("/start/ask");
+  const when = page.getByRole("group", { name: "When Porcelain asks" });
+  await when.getByRole("button", { name: "Only when I ask", pressed: true }).waitFor();
+  const saved = page.waitForResponse((one) => one.request().method() === "PUT");
+  await when.getByRole("button", { name: "When a PR is ready" }).click();
+  await saved;
+  await page.reload();
+  await when.getByRole("button", { name: "When a PR is ready", pressed: true }).waitFor();
+});
+
+test("files are listed by folder until the review is written, and repeats stay folded", async () => {
+  const { page } = await openPage("/start/not_written");
   await page.getByRole("region", { name: "src/reminders" }).waitFor();
-  await page.getByRole("button", { name: "Group changes" }).click();
+  await page.getByRole("button", { name: "Write the message" }).click();
+  await page.getByText("Copy this message into the chat that built the change.").waitFor();
+  await page.getByRole("button", { name: "Copy", exact: true }).waitFor();
+  await writeReview(page);
   await page.getByRole("region", { name: "Remind people the evening before" }).waitFor();
   await page.goto("/start/repeats");
   const desks = page.getByRole("region", { name: "Extract the rate limit" });
@@ -586,14 +632,16 @@ test("files are listed by folder until a change is grouped, and repeats stay fol
   await workflow.waitFor();
 });
 
-test("a moved file says so and where it came from, apart from fixes and each repeated edit", async () => {
+test("a quick step folds what only moved, opens the file whose code changed, and says how much is routine", async () => {
   const { page } = await openPage("/start/moves");
-  const screens = page.getByRole("region", { name: /^Give each screen its own folder/ });
-  await screens.getByRole("heading", { name: "Keep the chosen pier after a restart" }).waitFor();
-  await screens.getByRole("button", { name: /^Load the screen .* 7 files/ }).waitFor();
-  await screens.getByRole("button", { name: /^Import from the new folders 15 files/ }).waitFor();
+  await page.getByText("37 files: 26 routine, 11 to read.").waitFor();
+  const screens = page.getByRole("region", { name: "Move the screens to features/" });
+  await screens.getByText("8 moved", { exact: true }).waitFor();
+  await screens.getByText("1 with edited code", { exact: true }).waitFor();
+  await screens.getByRole("heading", { name: "The code changed in these" }).waitFor();
   await screens.getByRole("button", { name: /^pier\.ts .*Moved/ }).waitFor();
-  await screens.getByRole("button", { name: /^8 / }).click();
+  await screens.getByRole("button", { name: /^Import from the new folders 15 files/ }).waitFor();
+  await screens.getByRole("button", { name: /^Moved screens 8 files/ }).click();
   await screens.getByRole("button", { name: /^arrivals\.ts .*Moved/ }).click();
   await proofOf(page).getByText("Moved from src/screens/arrivals.ts").waitFor();
   await screens.getByRole("button", { name: /^fares\.ts .*Moved/ }).click();

@@ -1,24 +1,14 @@
 import { homedir } from "node:os";
 import { protocolVersion, type MachineStatus } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
-import { run, RunError } from "../../run.ts";
+import { outputOf } from "../../run.ts";
 
-const statusTimeout = 10_000;
-
-async function outputOf(command: string, args: readonly string[]) {
-  try {
-    const { stdout } = await run(command, args, { cwd: homedir(), timeout: statusTimeout });
-    return stdout.toString("utf8").trim();
-  } catch (error) {
-    if (error instanceof RunError) return null;
-    throw error;
-  }
-}
+const fromHome = { cwd: homedir(), timeout: 10_000 };
 
 async function toolStatus(command: string, signInArgs: readonly string[]) {
   const [version, signedIn] = await Promise.all([
-    outputOf(command, ["--version"]),
-    outputOf(command, signInArgs),
+    outputOf(command, ["--version"], fromHome),
+    outputOf(command, signInArgs, fromHome),
   ]);
   return { version, signedIn: signedIn !== null };
 }

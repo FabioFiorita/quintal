@@ -1,5 +1,6 @@
 import { type FileChange, folderOf, type Topic } from "@porcelain/contracts";
 import { z } from "zod";
+import { storyLine } from "../../story.ts";
 
 const roomForFolders = 60_000;
 const roomForFiles = 60_000;
@@ -83,13 +84,13 @@ function listFiles(files: readonly SampledChange[]) {
 }
 
 export const promptForChange = (
-  { title, summary }: Pick<Topic, "title" | "summary">,
+  topic: Pick<Topic, "title" | "story">,
   files: readonly SampledChange[],
 ) =>
   `Show a person how one code change is built, with a few real pieces of it. You can only read.
 
-The change: ${title}
-${summary.slice(0, 2000)}
+The change: ${topic.title}
+${storyLine(topic)}
 
 ${people}
 

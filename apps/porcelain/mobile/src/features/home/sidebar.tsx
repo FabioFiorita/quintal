@@ -9,7 +9,7 @@ import { useGlobalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { useLanguage } from "../../language.ts";
 import { IconButton, NotLoaded, Side, StatusText, Text } from "../../ui/index.ts";
-import { SamplesRow } from "../samples/samples-row.tsx";
+import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 
 export function Sidebar({ onOpened }: { onOpened: () => void }) {
@@ -48,17 +48,7 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
     >
       {projects.data && topics.data ? (
         <>
-          <SamplesRow
-            topicId={topicId}
-            projectId={projectId}
-            onOpen={(id) => {
-              leave();
-              router.navigate({
-                pathname: "/projects/[projectId]/samples",
-                params: { projectId: id },
-              });
-            }}
-          />
+          <ProjectRows topicId={topicId} projectId={projectId} onLeave={leave} />
           <TopicList
             projects={projects.data}
             topics={topics.data}

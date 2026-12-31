@@ -1,39 +1,10 @@
 import { type ChangedFile, type Changes, nameOf, type reviewSet } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
-import { useGroupChanges, useIsGrouping, useNewGroups } from "./grouping.ts";
 import type { FileGroup, FilePart, groupProgress } from "./arrange.ts";
 import { countWords } from "../../words.ts";
 
-const makerNames = { claude: "Claude Code", codex: "Codex" } as const;
-
 type Language = { t: Translate; locale: Locale };
-
-export function useGrouping(topicId: string) {
-  const { mutate, error, data } = useGroupChanges(topicId);
-  const working = useIsGrouping(topicId);
-  return {
-    group: () => mutate(false),
-    groupAgain: () => mutate(true),
-    working,
-    error,
-    failed: !working && Boolean(error ?? data?.problem),
-  };
-}
-
-export function useRegrouping(
-  t: Translate,
-  topicId: string,
-  { baseSha, headSha }: Pick<Changes, "baseSha" | "headSha">,
-) {
-  const { data, error, isFetching, refetch } = useNewGroups(topicId, baseSha, headSha);
-  const failed = !isFetching && Boolean(error ?? data?.problem);
-  return {
-    failed,
-    words: t(failed ? "changes.group.stale" : "changes.group.renewing"),
-    retry: () => void refetch(),
-  };
-}
 
 export function reviewWords(
   language: Language,
@@ -54,29 +25,41 @@ export function reviewWords(
   };
 }
 
-export function madeWords(
-  t: Translate,
-  { madeBy, current, surprises }: NonNullable<Changes["related"]>,
-  working: boolean,
-) {
-  if (working) return t("changes.group.working");
-  if (!current) return t("changes.group.stale");
-  if (!madeBy) return t("changes.group.builder");
-  const by = t("changes.group.by", { name: makerNames[madeBy] });
-  if (surprises?.length) return by;
-  return `${by}. ${t(surprises ? "surprises.none" : "surprises.unchecked")}`;
+export function sizeWords(language: Language, { files, related }: Changes) {
+  const routine = files.filter(({ supporting }) => supporting).length;
+  if (routine === 0 || !related?.groups.some(({ quick }) => quick)) return "";
+  const { t } = language;
+  const counts = countWords(language);
+  return t("changes.size", {
+    files: counts.files(files.length),
+    routine: counts.format(routine),
+    read: counts.format(files.length - routine),
+  });
+}
+
+function quickFacts(language: Language, { quick, every, done }: FileGroup) {
+  if (!quick || done) return [];
+  const counts = countWords(language);
+  const count = (words: (number: number) => string, holds: (file: ChangedFile) => boolean) => {
+    const number = every.filter(holds).length;
+    return number > 0 ? [words(number)] : [];
+  };
+  return [
+    ...count(counts.moved, ({ supporting, status }) => supporting && status === "renamed"),
+    ...count(counts.deleted, ({ supporting, status }) => supporting && status === "deleted"),
+    ...count(counts.edited, ({ supporting }) => !supporting),
+  ];
 }
 
 const tones = { celadon: "celadon", quiet: "quiet" } as const;
 
-export function describeGroup(
-  language: Language,
-  { title, summary, inReview, done, parts }: FileGroup,
-) {
+export function describeGroup(language: Language, group: FileGroup) {
+  const { title, summary, inReview, done, parts } = group;
   const { t } = language;
   const counts = countWords(language);
   const waiting = inReview.filter(({ reviewed }) => !reviewed);
   const folds = {
+    edited: counts.files,
     first: counts.files,
     rest: counts.files,
     section: counts.files,
@@ -86,6 +69,7 @@ export function describeGroup(
     others: counts.others,
   } satisfies Record<FilePart["kind"], (number: number) => string>;
   const headings: Partial<Record<FilePart["kind"], string>> = {
+    edited: t("changes.quick.edited"),
     first: t("changes.group.first"),
     supporting: t("changes.supporting"),
   };
@@ -111,6 +95,7 @@ export function describeGroup(
     done,
     title: title || t("changes.group.other"),
     summary: done ? "" : title ? summary : t("changes.group.other.body"),
+    facts: quickFacts(language, group),
     state: done ? t("changes.reviewed") : counts.leftHere(waiting.length),
     parts: parts.map((part) => {
       const { kind, named, inside, files, folds: isFold } = part;
@@ -121,7 +106,7 @@ export function describeGroup(
         heading: isFold ? undefined : heading,
         note: noteOf(part),
         number: named && isFold ? counts.files(files.length) : "",
-        tone: kind === "first" ? tones.celadon : tones.quiet,
+        tone: kind === "first" || kind === "edited" ? tones.celadon : tones.quiet,
         isNamed: named !== undefined,
         stands: named !== undefined && files.some(({ reviewed }) => !reviewed),
         isInside: inside !== undefined,

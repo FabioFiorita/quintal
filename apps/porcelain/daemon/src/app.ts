@@ -4,6 +4,7 @@ import { requireReviews, requireToken } from "./access/guard.ts";
 import type { DaemonEnv } from "./context.ts";
 import { accountRoutes } from "./features/account/routes.ts";
 import { agentRoutes } from "./features/agents/routes.ts";
+import { askingRoutes } from "./features/asking/routes.ts";
 import { claimRoutes } from "./features/claims/routes.ts";
 import { commentRoutes } from "./features/comments/routes.ts";
 import { evidenceRoutes } from "./features/evidence/routes.ts";
@@ -29,5 +30,6 @@ export function createDaemonApp() {
     .route("/", commentRoutes)
     .route("/", evidenceRoutes)
     .route("/", agentRoutes)
+    .route("/", askingRoutes)
     .route("/", repositoryRoutes);
 }

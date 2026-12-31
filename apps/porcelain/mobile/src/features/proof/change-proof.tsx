@@ -45,25 +45,22 @@ export function ChangeProof({
   const isSince = since?.look === "since";
   return (
     <Loaded query={review.query}>
-      {({ files, groups, related }) => {
+      {({ files, related }) => {
         const file = files.find((one) => one.path === path);
         if (!file) return <NothingHere title={t("failure.notFound")} />;
         const shown = review.byChange ? review.groupAt(path) : undefined;
-        const group = groups.find(({ paths }) => paths.includes(path));
-        const claim = claims.find(({ id }) => id === group?.claimId);
+        const claim = claims.find(({ citations }) =>
+          citations.some((cited) => cited.path === path),
+        );
         const surprise = surpriseAt({ related }, target);
         const cited = citedAt(target, surprise?.why);
         return (
           <>
             {shown?.title ? (
               <Banner why={t("proof.change.related")} title={shown.title} />
-            ) : (
-              <Banner
-                why={t(claim ? "proof.change.claim" : "proof.change")}
-                title={claim?.title ?? group?.title ?? path}
-                mark={claim?.status}
-              />
-            )}
+            ) : claim ? (
+              <Banner why={t("proof.change.claim")} title={claim.title} mark={claim.status} />
+            ) : null}
             <PathLine path={path}>
               <LineCounts {...(isSince ? since : file)} />
               <IconButton

@@ -11,6 +11,7 @@ import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
 import { fileDiff, type ChangeRange } from "../../git/changes.ts";
 import { commitLog } from "../../git/log.ts";
+import { storyLine } from "../../story.ts";
 
 const roomForChange = 200_000;
 const roomForTests = 80_000;
@@ -75,7 +76,7 @@ const answerSchema = z.object({
 });
 
 async function promptFor(
-  { title, summary, asked }: Topic,
+  topic: Topic,
   range: ChangeRange,
   files: readonly ChangedFile[],
   lines: Lines,
@@ -84,13 +85,13 @@ async function promptFor(
   const commits = await commitLog(workspace.root, `${baseSha}..${headSha}`, commitsShown);
   return `A coding agent made a change for a person, who is about to review it. Before they read any code, tell them what is wrong with it and what would surprise them. Nobody else reads this change closely, and the person won't open its tests. You can only read.
 
-The change: ${title}
-${spaced(summary).slice(0, 2000)}
+The change: ${topic.title}
+${storyLine(topic)}
 
 ${
-  asked
-    ? `What was asked for:\n<request>\n${asked.slice(0, 12_000)}\n</request>`
-    : "Nobody passed on what was asked for, so take it from the title, the summary and the commits."
+  topic.asked
+    ? `What was asked for:\n<request>\n${topic.asked.slice(0, 12_000)}\n</request>`
+    : "Nobody passed on what was asked for, so take it from the title, those sentences and the commits."
 }
 
 What its commits say:

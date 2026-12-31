@@ -53,3 +53,17 @@ export function run(
     child.stdin?.end(input);
   });
 }
+
+export async function outputOf(
+  command: string,
+  args: readonly string[],
+  options: { cwd: string; timeout: number },
+) {
+  try {
+    const { stdout } = await run(command, args, options);
+    return stdout.toString("utf8").trim();
+  } catch (error) {
+    if (error instanceof RunError) return null;
+    throw error;
+  }
+}

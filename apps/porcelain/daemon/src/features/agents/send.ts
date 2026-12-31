@@ -7,6 +7,7 @@ import {
   type Claim,
   type Delivery,
   type SendToAgent,
+  type Topic,
 } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
@@ -39,48 +40,67 @@ function markDecisions(
   }
 }
 
-export async function sendToAgent(
-  context: DaemonContext,
-  topicId: string,
-  chosen: SendToAgent = {},
+export async function handOver(
+  { store, deliver, now }: DaemonContext,
+  topic: Topic,
+  message: Pick<Delivery, "copyText" | "asksAt">,
+  mark: { released?: (at: string) => void; arrived?: (at: string) => void } = {},
 ): Promise<Delivery> {
-  const { store, deliver, now } = context;
-  const topic = await refreshHead(context, topicId);
-  const { claims, comments } = chosenToSend(context, topicId, chosen);
-  if (claims.length === 0 && comments.length === 0) throw new DaemonError("nothing_to_send");
   const createdAt = now();
   const saved: Delivery = {
+    ...message,
     id: randomUUID(),
-    topicId,
+    topicId: topic.id,
     deliveredVia: topic.agentTarget.kind,
     status: "copy_only",
-    copyText: reviewText(context, { topic, claims, comments }),
     createdAt,
     deliveredAt: null,
   };
   const position = Date.parse(createdAt);
-  store.changeTopic(topicId, () => {
-    store.deliveries.save(topicId, saved.id, position, saved);
-    markDecisions(context, topicId, claims, { releasedAt: createdAt });
-    markSent(context, topicId, comments, createdAt);
+  store.changeTopic(topic.id, () => {
+    store.deliveries.save(topic.id, saved.id, position, saved);
+    mark.released?.(createdAt);
   });
-
   const { root } = workspaceOf(store.project(topic.projectId), topic);
   const delivered = await deliver(topic.agentTarget, saved.copyText, root);
-  const sentAt = now();
   const { status } = delivered;
+  const sentAt = now();
   const delivery = {
     ...saved,
     ...delivered,
     deliveredAt: status === "delivered" ? sentAt : null,
   };
-  store.changeTopic(topicId, () => {
-    store.deliveries.save(topicId, saved.id, position, delivery);
-    if (status !== "delivered" && status !== "queued") return;
-    markDecisions(context, topicId, claims, { sentToAgentAt: sentAt });
-    markReceived(context, topicId, comments, sentAt);
+  store.changeTopic(topic.id, () => {
+    store.deliveries.save(topic.id, saved.id, position, delivery);
+    if (status === "delivered" || status === "queued") mark.arrived?.(sentAt);
   });
   return delivery;
+}
+
+export async function sendToAgent(
+  context: DaemonContext,
+  topicId: string,
+  chosen: SendToAgent = {},
+): Promise<Delivery> {
+  const topic = await refreshHead(context, topicId);
+  const { claims, comments } = chosenToSend(context, topicId, chosen);
+  if (claims.length === 0 && comments.length === 0) throw new DaemonError("nothing_to_send");
+  const copyText = reviewText(context, { topic, claims, comments });
+  return handOver(
+    context,
+    topic,
+    { copyText },
+    {
+      released(at) {
+        markDecisions(context, topicId, claims, { releasedAt: at });
+        markSent(context, topicId, comments, at);
+      },
+      arrived(at) {
+        markDecisions(context, topicId, claims, { sentToAgentAt: at });
+        markReceived(context, topicId, comments, at);
+      },
+    },
+  );
 }
 
 export async function checkReview(context: DaemonContext, topicId: string) {
