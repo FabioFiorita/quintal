@@ -14,7 +14,8 @@
     "build:local": "VITE_PORCELAIN_INTEGRATIONS=local vite build",
     "build:development": "VITE_PORCELAIN_INTEGRATIONS=development vite build",
     "typecheck": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:webkit": "PORCELAIN_BROWSER=webkit vitest run testing"
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",

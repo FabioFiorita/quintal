@@ -1,15 +1,19 @@
 import { Button } from "./button.tsx";
 import { useState } from "react";
 
-export function CopyField({ text, copy, copied }: { text: string; copy: string; copied: string }) {
-  const [done, setDone] = useState(false);
-
-  const copyText = () => {
+export function useCopied(text: string) {
+  const [last, setLast] = useState<string>();
+  const copy = () => {
     navigator.clipboard
       .writeText(text)
-      .then(() => setDone(true))
+      .then(() => setLast(text))
       .catch(() => undefined);
   };
+  return [last === text, copy] as const;
+}
+
+export function CopyField({ text, copy, copied }: { text: string; copy: string; copied: string }) {
+  const [done, copyText] = useCopied(text);
 
   return (
     <div className="flex flex-wrap items-center gap-2">
