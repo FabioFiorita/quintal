@@ -137,6 +137,7 @@ export default {
   "price.feature.files": "Photos and files on any item",
   "price.cancel": "Cancel any time",
   "landing.start": "Get started",
+  "soon.android": "Android app coming soon",
   "soon.app": "iPhone and iPad app coming soon",
   "soon.devices":
     "Yes, in the browser on your computer or phone. The iPhone and iPad app is coming soon. One subscription covers all your devices.",

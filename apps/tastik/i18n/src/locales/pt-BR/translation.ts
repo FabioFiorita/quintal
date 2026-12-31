@@ -137,6 +137,7 @@ export default {
   "price.feature.files": "Fotos e arquivos em qualquer item",
   "price.cancel": "Cancele quando quiser",
   "landing.start": "Começar",
+  "soon.android": "App para Android em breve",
   "soon.app": "App para iPhone e iPad em breve",
   "soon.devices":
     "Sim, no navegador do computador ou do celular. O app para iPhone e iPad chega em breve. Uma assinatura vale em todos os aparelhos.",

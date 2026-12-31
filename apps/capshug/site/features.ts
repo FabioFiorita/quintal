@@ -14,12 +14,11 @@ export function features() {
       pricing,
       language: (locale) => {
         const t = translator(locale);
-        const { download, elsewhere } = landing(locale);
         return {
           chips: Object.fromEntries(
             scheduleChoices.map((choice) => [t(`try.${choice}`), t(`try.${choice}.name`)]),
           ),
-          actions: [download, ...elsewhere],
+          actions: [landing(locale).download],
           sections: [t("remind.title"), t("catalog.title"), t("packs.title")],
         };
       },
