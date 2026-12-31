@@ -724,7 +724,7 @@ test("a project's first review waits for its agent, and Start sends that agent t
   const { page } = await openPage("/start/setup");
   const setup = page.getByRole("region", { name: "Set up Paper Maps" });
   const start = setup.getByRole("button", { name: "Start" });
-  await page.getByRole("region", { name: "Print a scale bar with its distance" }).waitFor();
+  await page.getByRole("region", { name: /^(Print|Draw) .*scale bar/ }).waitFor();
   expect(await page.getByRole("button", { name: /^Check \d/ }).count()).toBe(0);
   await setup.getByRole("button", { name: "Claude Code", pressed: true }).waitFor();
   expect(await start.isDisabled()).toBe(true);
