@@ -18,16 +18,16 @@ import { SampleCard, SampleFlow } from "./sample-card.tsx";
 const foldKey = "samples";
 
 export function ReviewSamples({
-  detail: { topic },
+  detail,
   files,
 }: {
   detail: TopicDetail;
   files: readonly ChangedFile[];
 }) {
   const { t } = useLanguage();
-  const { unfolded, fold } = useUnfolded(topic.id);
+  const { unfolded, fold } = useUnfolded(detail.topic.id);
   const { place, show } = usePlace();
-  const samples = useSamplesInReview(topic, files);
+  const samples = useSamplesInReview(detail, files);
   if (!samples) return null;
   const { found, isCurrent, parts, placeOf, look, working, failed, error } = samples;
   const isOpen = unfolded.has(foldKey);

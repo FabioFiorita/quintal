@@ -32,8 +32,9 @@ the person's own agent.
   commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
   because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
   read only when the person asks, because the surprises already use the person's agent.
-- **Only the Claude Code or Codex folder a project was given may read its code**, because another account could be the
-  wrong company's. Whatever runs an agent for a project takes its environment from
+- **Only the agent and account chosen for a project may read its code**, because another account could be the wrong
+  company's. Until the person chooses, in the project's first review, no agent of ours runs there. Whatever runs one takes
+  the agent, model and effort from the project and its environment from
   [agent-folders.ts](daemon/src/agent-folders.ts), and says so instead of trying another. A message still goes to the
   chat that wrote the review. The person types the folder: Porcelain never looks for accounts on the computer.
 - **The agent that built a change writes its review**, never one of ours. `porcelain guide` tells it what a good review

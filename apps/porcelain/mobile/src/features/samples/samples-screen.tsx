@@ -4,6 +4,7 @@ import {
   type SizedFolder,
   sampleShowing,
   useLooking,
+  useProjectSetup,
   useSamples,
 } from "@porcelain/client";
 import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
@@ -27,6 +28,7 @@ import { useCounts, useDates } from "../counts.ts";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded, NothingHere } from "../loaded.tsx";
 import { ProjectChoice } from "../project-choice.tsx";
+import { SetupCard } from "../project-setup.tsx";
 import { useSamplesPlace } from "./place.ts";
 import { ReadAt, Reading } from "./reading.tsx";
 import { SampleCard, SampleFlow } from "./sample-card.tsx";
@@ -36,6 +38,17 @@ import { CopyComments, YourComments } from "./your-comments.tsx";
 export function SamplesScreen() {
   const { projectId, beside } = useSamplesPlace();
   const samples = useSamples(projectId);
+  const isAsked = useProjectSetup(useLanguage().t, projectId)?.isAsked;
+  if (isAsked) {
+    return (
+      <>
+        <SidebarButton />
+        <Scroll>
+          <SetupCard projectId={projectId} />
+        </Scroll>
+      </>
+    );
+  }
   return (
     <>
       <SidebarButton />

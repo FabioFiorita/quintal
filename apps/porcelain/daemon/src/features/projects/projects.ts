@@ -35,6 +35,7 @@ export async function projectAt(
     defaultBranch,
     machineId: store.machineId,
     asksSince: null,
+    checker: null,
     claudeFolder: null,
     codexFolder: null,
     createdAt,
@@ -54,7 +55,7 @@ async function checkFolder(folder: string | null | undefined) {
 export async function changeProject(
   { store, now }: DaemonContext,
   projectId: string,
-  { asks, claudeFolder, codexFolder }: ChangeProject,
+  { asks, checker, claudeFolder, codexFolder }: ChangeProject,
 ) {
   await Promise.all([claudeFolder, codexFolder].map(checkFolder));
   const project = store.project(projectId);
@@ -62,6 +63,7 @@ export async function changeProject(
   return store.saveProject({
     ...project,
     ...(asks === undefined ? {} : { asksSince: asks ? (project.asksSince ?? updatedAt) : null }),
+    ...(checker === undefined ? {} : { checker }),
     ...(claudeFolder === undefined ? {} : { claudeFolder }),
     ...(codexFolder === undefined ? {} : { codexFolder }),
     updatedAt,

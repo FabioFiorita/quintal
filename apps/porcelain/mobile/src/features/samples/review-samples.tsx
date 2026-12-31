@@ -8,7 +8,7 @@ import { ReadAt, Reading } from "./reading.tsx";
 import { SampleCard, SampleFlow } from "./sample-card.tsx";
 
 export function ReviewSamples({
-  detail: { topic },
+  detail,
   files,
 }: {
   detail: TopicDetail;
@@ -17,7 +17,7 @@ export function ReviewSamples({
   const { t } = useLanguage();
   const { target, prove, beside } = usePlace();
   const [open, setOpen] = useState(false);
-  const samples = useSamplesInReview(topic, files);
+  const samples = useSamplesInReview(detail, files);
   if (!samples) return null;
   const { found, isCurrent, parts, placeOf, look, working, failed } = samples;
   const lookNow = () => {

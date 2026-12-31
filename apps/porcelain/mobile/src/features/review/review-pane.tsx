@@ -13,6 +13,7 @@ import { Failure, Loaded } from "../loaded.tsx";
 import { ArchivedNote } from "../topic/archived-note.tsx";
 import { ComputerNote } from "../topic/computer-note.tsx";
 import { BranchNote } from "../topic/branch-note.tsx";
+import { SetupCard } from "../project-setup.tsx";
 import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
 import { ApprovalBar, hasApprovalBar } from "./approval-bar.tsx";
@@ -68,6 +69,7 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                       {related?.current || find || detail.merged ? null : (
                         <Asking detail={detail} isWritten={related !== null} />
                       )}
+                      {find ? null : <SetupCard projectId={detail.project.id} />}
                       {find ? null : <Surprises detail={detail} related={related} scope={scope} />}
                       {find ? null : <ReviewSamples detail={detail} files={files} />}
                       <Groups review={review} />

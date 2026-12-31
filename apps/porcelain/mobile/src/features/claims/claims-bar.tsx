@@ -14,7 +14,7 @@ import { useCounts, useDates } from "../counts.ts";
 import { Failure } from "../loaded.tsx";
 
 export function ClaimsBar({
-  detail: { topic, claims },
+  detail: { topic, claims, project },
   last,
 }: {
   detail: TopicDetail;
@@ -26,7 +26,7 @@ export function ClaimsBar({
   const unanswered = useCheckProblem(t, topic.id);
   const checking = useBeingChecked(topic.id);
   const recheck = useRecheck(topic.id);
-  const { toCheck } = claimsToRead(claims);
+  const toCheck = project.checker ? claimsToRead(claims).toCheck : [];
   if (!sending && toCheck.length === 0) return null;
   const error = recheck.error ?? sending?.error;
   const waiting = sending?.waiting;

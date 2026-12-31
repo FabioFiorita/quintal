@@ -8,7 +8,7 @@ import {
   type Sample,
   type SampleComment,
   type SamplesOfProject,
-  type Topic,
+  type TopicDetail,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { type MutationState, useMutationState } from "@tanstack/react-query";
@@ -74,7 +74,7 @@ export function useLooking(
 const enoughToSample = 6;
 
 export function useSamplesInReview(
-  { id: topicId, headSha }: Pick<Topic, "id" | "headSha">,
+  { topic: { id: topicId, headSha }, project }: Pick<TopicDetail, "topic" | "project">,
   files: readonly ChangedFile[],
 ) {
   const { mutate } = useLookAtChange(topicId);
@@ -85,7 +85,7 @@ export function useSamplesInReview(
   const toRead = files.filter(
     ({ supporting, status, binary }) => !supporting && status !== "deleted" && !binary,
   );
-  if (!look && toRead.length < enoughToSample) return undefined;
+  if (!look && (!project.checker || toRead.length < enoughToSample)) return undefined;
   const isCurrent = look?.headSha === headSha;
   return {
     found: look,

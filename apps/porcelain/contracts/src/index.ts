@@ -1,5 +1,7 @@
 export {
   checkers,
+  claudeModels,
+  efforts,
   changeScopes,
   decisionChoices,
   protocolVersion,
@@ -28,6 +30,8 @@ export {
   type ChangeProject,
   type CreateProject,
   type Project,
+  type CheckerChoice,
+  type ProjectChecker,
   type ProjectFolders,
 } from "./projects/schemas.ts";
 export {

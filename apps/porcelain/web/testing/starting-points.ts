@@ -40,7 +40,7 @@ export const startingPoints = {
   projects: {
     group: "Account",
     label: "Projects",
-    look: "Each project with the Claude Code or Codex account that reads it and when Porcelain asks. ~/.claude-work and ~/.codex-work exist here, and any other folder is refused. Then what happens to merged reviews, and how reviews work with an agent.",
+    look: "Each project with the agent that checks its changes, its account, model and effort, and when Porcelain asks. Paper Maps waits for its choices. ~/.claude-work and ~/.codex-work exist here, and any other folder is refused. Then what happens to merged reviews, and how reviews work with an agent.",
     open: async ({ page }) => page("/account?section=projects"),
   },
   review: {
@@ -48,6 +48,12 @@ export const startingPoints = {
     label: "Review",
     look: "What may surprise the person comes first. Under each line stands what the agent that built it thinks, with Fix it, Leave it and Reply, or that it is looking into it. Then three changes at once, with marks for a claim to look at again, a video and a picture. The measurements belong to no single change, so they are under About the whole change.",
     open: async ({ at }) => at("seat", "review"),
+  },
+  setup: {
+    group: review,
+    label: "A project's first review",
+    look: "Nobody chose the agent for Paper Maps yet, so its review starts with the choices: the agent, the account, the model, how hard it thinks and when to ask. They begin with the last project's, except the account. The review can be read meanwhile, and Start sends the agent to look at it.",
+    open: async ({ at }) => at("maps", "review"),
   },
   claim: {
     group: review,

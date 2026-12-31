@@ -47,17 +47,21 @@ test("what happens to merged reviews is saved for every device", async () => {
   await expect.poll(async () => (await client.settings()).deleteAfterDays).toBe(90);
 });
 
-test("a project is given its own Codex folder, and goes back to the usual accounts", async () => {
+test("a project is given its agent and its own account, and goes back to the usual one", async () => {
   await show(<ProjectRoute />, ({ asks }) => ({ projectId: asks.split("/")[2] ?? "" }));
-  const own = page.getByRole("switch", { name: "Use another account" });
-  const folders = async () => {
+  const save = page.getByRole("button", { name: "Save" });
+  const chosen = async () => {
     const projects = await client.projects();
-    return projects.map(({ codexFolder }) => codexFolder).filter(Boolean);
+    const project = projects.find(({ name }) => name === "Harbor Tickets");
+    return [project?.checker?.agent, project?.checker?.model, project?.codexFolder];
   };
-  await own.click();
+  await expect.poll(chosen).toEqual(["claude", "opus", null]);
+  await page.getByRole("button", { name: "Codex" }).click();
+  await page.getByRole("button", { name: "Another one" }).click();
   await page.getByPlaceholder("~/.codex-work").fill("~/.codex-work");
-  await page.getByRole("button", { name: "Save" }).click();
-  await expect.poll(folders, { timeout: 10_000 }).toEqual(["~/.codex-work"]);
-  await own.click();
-  await expect.poll(folders, { timeout: 10_000 }).toEqual([]);
+  await save.click();
+  await expect.poll(chosen, { timeout: 10_000 }).toEqual(["codex", null, "~/.codex-work"]);
+  await page.getByRole("button", { name: "The usual one" }).first().click();
+  await save.click();
+  await expect.poll(chosen, { timeout: 10_000 }).toEqual(["codex", null, null]);
 });

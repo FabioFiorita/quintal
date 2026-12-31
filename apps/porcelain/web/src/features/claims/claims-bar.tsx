@@ -12,7 +12,7 @@ import { CheckProblem } from "./check-problem.tsx";
 import type { Claims } from "./use-claims.ts";
 
 export function ClaimsBar({
-  detail: { topic, claims },
+  detail: { topic, claims, project },
   desk,
 }: {
   detail: TopicDetail;
@@ -21,7 +21,7 @@ export function ClaimsBar({
   const counts = useCounts();
   const { place } = usePlace();
   const sending = useSending(topic, claims, useLanguage());
-  const { toCheck } = claimsToRead(claims);
+  const toCheck = project.checker ? claimsToRead(claims).toCheck : [];
   if (!sending && toCheck.length === 0) return null;
   const waiting = sending?.waiting;
   return (

@@ -250,6 +250,17 @@ const steps: readonly Step[] = [
 ];
 
 const surprisesOf: Readonly<Record<string, readonly unknown[]>> = {
+  "A scale bar on every page": [
+    {
+      kind: "added",
+      text: "A long bar says 2000 m, and never 2 km.",
+      why: "The label multiplies the centimeters and always ends in m.",
+      reaction: "asks",
+      path: "src/scale.ts",
+      quote:
+        "export const barLabel = (centimeters: number) => `${centimeters * metersPerCentimeter} m`;",
+    },
+  ],
   "Keep the seat while a payment retries": [
     {
       kind: "added",

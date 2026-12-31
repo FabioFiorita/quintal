@@ -112,4 +112,4 @@ export function failureWords(error: unknown): { word: TranslationKey; detail?: s
 }
 
 export const silentWords = (t: Translate, folder: string | undefined) =>
-  folder === undefined ? undefined : t("project.folders.silent", { folder });
+  folder === undefined ? undefined : t("setup.silent", { folder });

@@ -308,6 +308,13 @@ export async function startWorld({
   const project = async (name: string, repoPath: string) =>
     projectSchema.parse(await call("POST", "/projects", { name, repoPath })).id;
 
+  async function startedProject(name: string, repoPath: string) {
+    const id = await project(name, repoPath);
+    const checker = { agent: "claude", model: "opus", effort: "high" };
+    await call("PUT", `/projects/${id}`, { checker });
+    return id;
+  }
+
   async function topic(key: string, details: Record<string, unknown>) {
     const { id } = topicSchema.parse(await call("POST", "/topics", { slug: key, ...details }));
     topicIds.set(key, id);
@@ -370,7 +377,7 @@ export async function startWorld({
   const harbor = repository(join(folder, "harbor-tickets"));
   harbor.commit(harbor.root, harborMain);
   const seatFolder = harbor.worktree("keep-the-seat", seatCommits);
-  harborId = await project("Harbor Tickets", harbor.root);
+  harborId = await startedProject("Harbor Tickets", harbor.root);
 
   const reminders = harbor.worktree("evening-reminders", reminderCommits);
   const reminder = await topic("reminders", {
@@ -447,7 +454,7 @@ export async function startWorld({
 
   const tide = repository(join(folder, "tide-tables"));
   tide.commit(tide.root, tideMain);
-  const tideId = await project("Tide Tables", tide.root);
+  const tideId = await startedProject("Tide Tables", tide.root);
   const gauge = await topic("gauge", {
     projectId: tideId,
     title: "Read the tide from the harbor's own gauge",
@@ -472,7 +479,7 @@ export async function startWorld({
 
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);
-  const worksId = await project("Ferry Works", works.root);
+  const worksId = await startedProject("Ferry Works", works.root);
   samplesPath = `/projects/${worksId}/samples`;
   await call("POST", samplesPath, { area: sampledArea });
   const crossing = await topic("crossing", {

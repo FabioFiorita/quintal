@@ -12,8 +12,12 @@ const useLookAgain = change((client, topicId: string) => ({
   onSettled: refresh([...keys.topic(topicId), "changes"]),
 }));
 
-function lookWords(t: Translate, { topic, merged }: TopicDetail, { related, headSha }: Changes) {
-  if (!related || topic.draft || merged) return undefined;
+function lookWords(
+  t: Translate,
+  { topic, merged, project }: TopicDetail,
+  { related, headSha }: Changes,
+) {
+  if (!related || topic.draft || merged || !project.checker) return undefined;
   const { reading, surprises, surprisesAt, silentFolder } = related;
   if (reading) return { words: t("surprises.looking"), reading };
   const action = t(surprises ? "surprises.lookAgain" : "surprises.look");

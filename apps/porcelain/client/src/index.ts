@@ -113,16 +113,12 @@ export { useLooked } from "./features/changes/looked.ts";
 export { finishesReview, RecordReviewWork, waitsForAgent } from "./features/work-done.ts";
 export { useAsking } from "./features/asking/asking.ts";
 export {
+  type ProjectSetup,
+  type ProjectSetupForm,
   projectWords,
-  useProjectFolders,
-  type ProjectFolderChoice,
-} from "./features/asking/project-folders.ts";
-export {
-  changeWords,
-  useAskForReview,
-  useUnreviewed,
-  useWhenToAsk,
-} from "./features/asking/unreviewed.ts";
+  useProjectSetup,
+} from "./features/asking/project-setup.ts";
+export { changeWords, useAskForReview, useUnreviewed } from "./features/asking/unreviewed.ts";
 export { useUnfolded } from "./features/changes/unfolded.ts";
 export { useTokens } from "./features/code/use-tokens.ts";
 export {

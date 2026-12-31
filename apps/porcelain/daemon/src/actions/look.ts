@@ -2,6 +2,7 @@ import type { DaemonContext } from "../context.ts";
 import { changedFiles, editedLines } from "../git/changes.ts";
 import { requireOwnBranch } from "../git/workspace.ts";
 import { joined } from "../joined.ts";
+import { sixAtATime } from "../six-at-a-time.ts";
 import { lastKnownHead } from "../features/heads/head.ts";
 import { knownRange, topicRange } from "../features/heads/range.ts";
 import { onlyOne } from "../features/repository/related.ts";
@@ -11,6 +12,7 @@ import { askBuilder } from "./opinions.ts";
 async function look(context: DaemonContext, topicId: string): Promise<void> {
   const { store } = context;
   const topic = await lastKnownHead(context, topicId);
+  if (store.project(topic.projectId).checker === null) return;
   const range = await topicRange(context, topic);
   const { headSha } = range;
   const made = store.madeGroups.find(topicId, onlyOne);
@@ -34,10 +36,20 @@ async function look(context: DaemonContext, topicId: string): Promise<void> {
   else await askBuilder(context, topic, found);
 }
 
-export const lookInBackground = (context: DaemonContext, topicId: string) =>
-  void joined(context.store, lookKey(topicId), () => look(context, topicId)).catch(
-    (error: unknown) => console.error("Nobody looked for surprises", error),
+const lookOnce = (context: DaemonContext, topicId: string) =>
+  joined(context.store, lookKey(topicId), () => look(context, topicId)).catch((error: unknown) =>
+    console.error("Nobody looked for surprises", error),
   );
+
+export const lookInBackground = (context: DaemonContext, topicId: string) =>
+  void lookOnce(context, topicId);
+
+export function lookAtProjectChanges(context: DaemonContext, projectId: string) {
+  const waiting = context.store
+    .topics()
+    .filter((topic) => topic.projectId === projectId && topic.archivedAt === null);
+  void sixAtATime(waiting, ({ id }) => lookOnce(context, id));
+}
 
 export async function followCommits(context: DaemonContext, topicId: string) {
   await lastKnownHead(context, topicId);

@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Checker, CheckerProblem, ProjectFolders } from "@porcelain/contracts";
+import type { Checker, CheckerChoice, CheckerProblem, ProjectChecker } from "@porcelain/contracts";
 import { z } from "zod";
 import { environmentOf } from "../../agent-folders.ts";
 import { run, RunError } from "../../run.ts";
@@ -15,14 +15,14 @@ export type AskChecker = <Value>(request: {
   root: string;
   prompt: string;
   schema: z.ZodType<Value>;
-  project: ProjectFolders;
+  project: ProjectChecker;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
 
 const claudeAnswerSchema = z.object({ is_error: z.literal(false), structured_output: z.unknown() });
 
-interface Asked {
+interface Asked extends Pick<CheckerChoice, "model" | "effort"> {
   root: string;
   prompt: string;
   jsonSchema: string;
@@ -31,7 +31,13 @@ interface Asked {
 
 type Ask = (asked: Asked) => Promise<unknown>;
 
-const askClaude: Ask = async ({ root, prompt, jsonSchema, folder }) => {
+const chosenOptions = ({ model, effort }: Asked) => [
+  ...(model === null ? [] : [`--model=${model}`]),
+  ...(effort === null ? [] : [`--effort=${effort}`]),
+];
+
+const askClaude: Ask = async (asked) => {
+  const { root, prompt, jsonSchema, folder } = asked;
   const env = { ...environmentOf("claude", folder), CLAUDECODE: undefined };
   const { stdout } = await run(
     "claude",
@@ -45,13 +51,15 @@ const askClaude: Ask = async ({ root, prompt, jsonSchema, folder }) => {
       "--tools=Read,Grep,Glob",
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
+      ...chosenOptions(asked),
     ],
     { cwd: root, timeout: checkTimeout, input: prompt, env },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
-const askCodex: Ask = async ({ root, prompt, jsonSchema, folder: chosen }) => {
+const askCodex: Ask = async (asked) => {
+  const { root, prompt, jsonSchema, folder: chosen } = asked;
   const env = { ...environmentOf("codex", chosen), CLAUDECODE: undefined };
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
@@ -69,6 +77,7 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema, folder: chosen }) => {
         `--cd=${root}`,
         `--output-schema=${schemaFile}`,
         `--output-last-message=${answerFile}`,
+        ...chosenOptions(asked),
         "-",
       ],
       { cwd: root, timeout: checkTimeout, input: prompt, env },
@@ -79,28 +88,23 @@ const askCodex: Ask = async ({ root, prompt, jsonSchema, folder: chosen }) => {
   }
 };
 
+const programs = { claude: askClaude, codex: askCodex };
+
 export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, project }) => {
+  const nobody = { checkedBy: null, value: null, problem: "checker_unavailable" } as const;
+  if (project.checker === null) return nobody;
+  const { agent, ...choice } = project.checker;
+  const folder = project[`${agent}Folder`];
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
-  const checkers = [
-    { checkedBy: "claude", ask: askClaude, folder: project.claudeFolder },
-    { checkedBy: "codex", ask: askCodex, folder: project.codexFolder },
-  ] as const;
-  const chosen = checkers.filter(({ folder }) => folder !== null);
-  const silentFolder = chosen.map(({ folder }) => folder).join(", ") || undefined;
-  const nobody = { checkedBy: null, value: null, silentFolder } as const;
-  for (const { checkedBy, ask, folder } of chosen.length > 0 ? chosen : checkers) {
-    try {
-      const value = schema.parse(await ask({ root, prompt, jsonSchema, folder }));
-      return { checkedBy, value, problem: null };
-    } catch (error) {
-      if (error instanceof RunError && error.timedOut) {
-        return { ...nobody, problem: "checker_timed_out" };
-      }
-      console.error(
-        `${checkedBy} gave no answer`,
-        error instanceof RunError ? error.stderr : error,
-      );
+  try {
+    const answer = await programs[agent]({ root, prompt, jsonSchema, folder, ...choice });
+    return { checkedBy: agent, value: schema.parse(answer), problem: null };
+  } catch (error) {
+    const silentFolder = folder ?? undefined;
+    if (error instanceof RunError && error.timedOut) {
+      return { ...nobody, silentFolder, problem: "checker_timed_out" };
     }
+    console.error(`${agent} gave no answer`, error instanceof RunError ? error.stderr : error);
+    return { ...nobody, silentFolder };
   }
-  return { ...nobody, problem: "checker_unavailable" };
 };
