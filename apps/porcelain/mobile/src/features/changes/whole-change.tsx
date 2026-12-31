@@ -1,4 +1,4 @@
-import { wholeChange } from "@porcelain/client";
+import { groupWords, wholeChange } from "@porcelain/client";
 import { isApproval, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Button, Text, useLanguage } from "../../ui/index.ts";
@@ -22,6 +22,7 @@ export function WholeChange({ detail, review }: { detail: TopicDetail; review: R
       <CommentRows
         topicId={topic.id}
         comments={elsewhere.filter((comment) => comment !== inTheBar)}
+        aboutOf={({ target }) => groupWords(t, target)}
         onOpen={(id) => read(topic.id, [id])}
       />
       <Button

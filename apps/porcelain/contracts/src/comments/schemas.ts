@@ -12,6 +12,12 @@ import { changeSides, commentWriters, explainerKinds } from "../values.pure.ts";
 
 const shareSchema = z.number().min(0).max(1);
 
+const commentedGroupSchema = z.object({
+  title: z.string().max(1024).describe("Empty for the changed files that no group has."),
+  summary: z.string().max(500),
+  files: z.array(repoFileSchema).max(20_000),
+});
+
 export const commentTargetSchema = z.discriminatedUnion("on", [
   z.object({
     on: z.literal("topic"),
@@ -19,6 +25,11 @@ export const commentTargetSchema = z.discriminatedUnion("on", [
       .optional()
       .describe("One commit, such as one the briefing opens. Absent for the whole change."),
     path: repoFileSchema.optional().describe("One whole file of the change."),
+    group: commentedGroupSchema
+      .optional()
+      .describe(
+        "One group of the change, as the person saw it, because the agent can write the groups again. An app that doesn't know groups shows the comment under the whole change.",
+      ),
   }),
   lineRangeSchema.extend({
     on: z.literal("lines"),

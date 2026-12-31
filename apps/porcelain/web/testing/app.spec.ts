@@ -391,6 +391,32 @@ test("an answer in another review shows in the sidebar until somebody sees it", 
   await other.getByRole("link", news).waitFor({ state: "detached" });
 });
 
+test("a comment on a group is answered there, and stays when the group gets another name", async () => {
+  const { page } = await openPage("/start/pull");
+  const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
+  const headers = { authorization: `Bearer ${world.daemon.token}` };
+  const title = "Print a scale bar with its distance";
+  const asked = "Does it print in miles too?";
+  const group = page.getByRole("region", { name: title });
+  await group.getByRole("button", { name: "Comment", exact: true }).click();
+  await group.getByRole("textbox").fill(asked);
+  await group.getByRole("button", { name: "Send" }).click();
+  await group.getByText(/^Ready for your agent/).waitFor();
+  const detail = await (await page.request.get(topic, { headers })).json();
+  const comment = topicDetailSchema
+    .parse(detail)
+    .comments.find(({ messages }) => messages[0]?.body === asked);
+  const answer = { body: "Only kilometres for now." };
+  await page.request.post(`${topic}/comments/${comment?.id}/reply`, { headers, data: answer });
+  await group.getByText(answer.body).waitFor();
+  await group.getByRole("button", { name: "1 answer" }).click();
+  await writeReview(page, { [title]: "Draw the scale bar" });
+  await page.getByRole("region", { name: "Draw the scale bar" }).waitFor();
+  const whole = page.getByRole("region", { name: "About the whole change" });
+  await whole.getByText(`About the group “${title}”`).waitFor();
+  await whole.getByText(answer.body).waitFor();
+});
+
 test("seven tabs stay open together, and each one catches up when somebody returns to it", async () => {
   const { page, context } = await openPage("/start/diff");
   const topic = `${world.daemon.url}/api${pathIn(page).replace("/review", "")}`;
@@ -644,14 +670,17 @@ test("progress counts changes and code files, and a reset starts over", async ()
   await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
-async function writeReview(page: Page) {
+async function writeReview(page: Page, renamed: Readonly<Record<string, string>> = {}) {
   const at = pathIn(page).replace("/review", "/changes");
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const changes = `${world.daemon.url}/api${at}`;
   const { files } = changesSchema.parse(
     await (await page.request.get(changes, { headers })).json(),
   );
-  const groups = stepsFor(files.map(({ path }) => path));
+  const groups = stepsFor(files.map(({ path }) => path)).map((group) => ({
+    ...group,
+    title: renamed[group.title] ?? group.title,
+  }));
   await page.request.put(`${changes}/groups`, { headers, data: { groups } });
 }
 

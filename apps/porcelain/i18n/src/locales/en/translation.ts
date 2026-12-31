@@ -248,6 +248,7 @@ export default {
   "claims.noChecker":
     "The check didn't finish. Sign in to Claude Code or Codex on this machine, then check again.",
   "comment.about.commit": "About commit {{sha}}",
+  "comment.about.group": "About the group “{{title}}”",
   "comment.about.line": "Line {{lines}}",
   "comment.about.lines": "Lines {{lines}}",
   "comment.about.moment": "At {{time}} in the video",

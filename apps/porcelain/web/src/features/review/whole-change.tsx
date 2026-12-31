@@ -1,4 +1,4 @@
-import { wholeChange } from "@porcelain/client";
+import { groupWords, wholeChange } from "@porcelain/client";
 import { type Comment, isApproval, type TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { GroupMarks } from "@/features/changes/group-marks.tsx";
@@ -53,6 +53,8 @@ function About({ comment: { target } }: { comment: Comment }) {
       </p>
     );
   }
+  const group = groupWords(t, target);
+  if (group) return <p className="text-muted-foreground">{group}</p>;
   if (target.on !== "brief") return null;
   return (
     <blockquote className="text-muted-foreground">
