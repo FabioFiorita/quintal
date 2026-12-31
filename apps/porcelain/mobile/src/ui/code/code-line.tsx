@@ -37,7 +37,7 @@ export function CodeLine({
       <Text
         aria-hidden
         maxFontSizeMultiplier={largestScale}
-        className={`h-[var(--line)] w-11 pr-1 text-right font-mono text-[11px] leading-[21px] ${chosen ? "font-semibold text-foreground" : "text-muted-foreground/80"}`}
+        className={`h-[var(--line)] w-11 pr-1 text-right font-mono text-[11px] leading-[21px] ${chosen ? "font-semibold text-foreground" : "text-muted-foreground"}`}
       >
         {number}
       </Text>
