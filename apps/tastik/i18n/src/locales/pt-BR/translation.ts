@@ -163,7 +163,7 @@ export default {
   "smart.eggs": "Ovos",
   "faq.devices": "Funciona no iPhone e no computador?",
   "faq.devices.answer":
-    "Sim. Use o app no iPhone ou iPad ou abra o Tastik no navegador do computador ou do Android. O app para Android chega em breve. Uma assinatura vale em todos os aparelhos.",
+    "Sim. Use o app no iPhone ou iPad ou abra o Tastik no navegador do computador ou do Android. Uma assinatura vale em todos os aparelhos.",
   "faq.offline": "O que posso fazer sem internet?",
   "faq.offline.answer":
     "Abra as listas salvas neste aparelho. Você pode marcar itens, mudar contagens e adicionar itens. O Tastik sincroniza essas mudanças quando a conexão volta.",

@@ -30,10 +30,4 @@ describe("the pages for AI assistants", () => {
     expect(homePage("en", site, false)).toContain("Coming soon to the App Store");
     expect(homePage("pt-BR", site, false)).toContain("Em breve na App Store");
   });
-
-  it("says the Android app is coming soon", () => {
-    expect(assistantSummary(site)).toContain("The Android app is coming soon.");
-    expect(homePage("en", site)).toContain("- Android app coming soon");
-    expect(homePage("pt-BR", site)).toContain("- App para Android em breve");
-  });
 });

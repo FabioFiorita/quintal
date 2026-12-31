@@ -162,7 +162,7 @@ export default {
   "smart.eggs": "Eggs",
   "faq.devices": "Does it work on iPhone and on my computer?",
   "faq.devices.answer":
-    "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. The Android app is coming soon. One subscription covers all your devices.",
+    "Yes. Use the iPhone or iPad app, or open Tastik in a browser on your computer or Android phone. One subscription covers all your devices.",
   "faq.offline": "What can I do offline?",
   "faq.offline.answer":
     "Open lists saved on this device. You can tick items, change counts and add items. Tastik syncs those changes when you reconnect.",

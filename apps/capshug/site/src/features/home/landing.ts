@@ -10,7 +10,6 @@ export function landing(locale: Locale, released = onAppStore) {
   const download: LandingOffer<CallToAction> = released
     ? { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }
     : { label: t("soon.appStore") };
-  const elsewhere: LandingOffer<CallToAction>[] = [{ label: t("landing.androidSoon") }];
   const plans = plansCopy({
     translate: t,
     price,
@@ -43,7 +42,6 @@ export function landing(locale: Locale, released = onAppStore) {
   ];
   return {
     download,
-    elsewhere,
     note: t("landing.trialNote"),
     plans,
     questions,

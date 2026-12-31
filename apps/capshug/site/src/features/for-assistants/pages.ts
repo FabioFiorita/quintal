@@ -7,12 +7,12 @@ import { scheduleChoices } from "../try-a-schedule/schedule.ts";
 
 export function homePage(locale: Locale, origin: URL, released = onAppStore): string {
   const t = translator(locale);
-  const { download, elsewhere, note, plans, questions } = landing(locale, released);
+  const { download, note, plans, questions } = landing(locale, released);
   return homeMarkdown({
     origin,
     locale,
     translate: t,
-    actions: [download, ...elsewhere],
+    actions: [download],
     note,
     sections: [
       {
