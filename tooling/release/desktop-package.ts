@@ -26,7 +26,7 @@ const repository = "FabioFiorita/quintal";
 export const githubReleases = `https://api.github.com/repos/${repository}/releases?per_page=100`;
 
 /** The Dev app's one release, which every night's build replaces. */
-export const newestDev = (product: string) =>
+const newestDev = (product: string) =>
   `https://github.com/${repository}/releases/download/${product}-dev/`;
 
 interface UpdateFlags {
