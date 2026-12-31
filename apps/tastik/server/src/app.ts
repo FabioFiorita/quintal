@@ -3,7 +3,7 @@ import type { AppVersionFile } from "@quintal/api/contracts";
 import { apiDocument, serverApp } from "@quintal/server";
 import { windowOrigins } from "@quintal/auth/contracts";
 import type { AuthDependencies } from "@quintal/auth/server";
-import { appSchemes, itemCreatedHeader, appleAppIds, phoneAppWebPaths } from "@tastik/contracts";
+import { appSchemes, itemCreatedHeader, appleAppIds, appWebPaths } from "@tastik/contracts";
 import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
 import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
@@ -74,7 +74,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
     .route("/", authorizationServerMetadataRoute);
   const app = serverApp(site, {
     appVersion,
-    phoneApp: { appIds: appleAppIds, appLinkPaths: phoneAppWebPaths },
+    phoneApp: { appIds: appleAppIds, appLinkPaths: appWebPaths },
     origins: windowOrigins(appSchemes),
     exposedHeaders: [itemCreatedHeader],
   });

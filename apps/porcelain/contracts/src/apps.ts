@@ -5,7 +5,14 @@ export const appIds = {
   development: "com.fabiofiorita.porcelain.dev",
 } as const;
 
+export const appleAppIds = {
+  production: `9QH8M89WF9.${appIds.production}`,
+  development: `9QH8M89WF9.${appIds.development}`,
+} as const;
+
 export const accountServers = {
   production: "https://porcelain.fabiofiorita.com",
   development: "https://dev.porcelain.fabiofiorita.com",
 } as const;
+
+export const appWebPaths = ["/app/topics/?*"] as const;

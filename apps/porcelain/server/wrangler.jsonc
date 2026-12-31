@@ -10,7 +10,13 @@
   "assets": {
     "directory": "../web/dist",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/topics/*", "/api/*", "/app/reset-password"],
+    "run_worker_first": [
+      "/",
+      "/topics/*",
+      "/api/*",
+      "/app/reset-password",
+      "/.well-known/apple-app-site-association",
+    ],
   },
   "vars": {
     "KEEP_EMAILS": "true",
@@ -95,6 +101,10 @@
         { "pattern": "porcelain.fabiofiorita.com/api/*", "zone_name": "fabiofiorita.com" },
         { "pattern": "porcelain.fabiofiorita.com/app", "zone_name": "fabiofiorita.com" },
         { "pattern": "porcelain.fabiofiorita.com/app/*", "zone_name": "fabiofiorita.com" },
+        {
+          "pattern": "porcelain.fabiofiorita.com/.well-known/apple-app-site-association",
+          "zone_name": "fabiofiorita.com",
+        },
       ],
       "vars": {
         "ORIGIN": "https://porcelain.fabiofiorita.com",

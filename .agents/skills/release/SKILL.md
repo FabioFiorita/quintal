@@ -114,6 +114,13 @@ development during work. `@porcelain/server` deploys the same way. Porcelain's p
   the tag. `mac-app.yml` runs automatically, verifies Gatekeeper and publishes the GitHub Release so
   installed copies get the one-click update button immediately.
 
+**Web links** open a signed Mac app that is in the Applications folder and was opened once. That takes
+`build/<environment>.provisionprofile` in the app's desktop folder, which isn't secret: every download carries it. It
+names the App ID and the Developer ID certificates, and macOS refuses to start an app signed with another certificate.
+So make both profiles of each product again before a new certificate goes to GitHub:
+`secret appstore -- asc profiles create --name "Tastik for Mac" --profile-type MAC_APP_DIRECT --bundle <the App ID's id> --certificate <every Developer ID certificate's id>`.
+Its answer holds the file in base64, as `profileContent`.
+
 An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
 change on `main` and release the next version.
 

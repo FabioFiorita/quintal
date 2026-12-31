@@ -17,6 +17,9 @@ export interface DesktopApp {
   readonly name: string;
   readonly scheme: string;
   readonly appId: string;
+  /** The App ID as Apple has it, once it may open the server's web links. Its provisioning profile
+   * is in the app's build folder. Without one, those links open the browser. */
+  readonly webLinksAppId?: string;
   readonly server: string;
 }
 

@@ -42,9 +42,9 @@ async function signIn(page: Page) {
 
 const openPath = (page: Page, path: string) => page.evaluate((next) => location.assign(next), path);
 
-test("signs in, reads a review and its explainer, and opens a link to another page", async () => {
+test("signs in, reads a review and its explainer, and opens the app's links and the web's", async () => {
   const profile = temporaryFolder();
-  const { page } = await openApp(profile);
+  const { desktop, page } = await openApp(profile);
   await signIn(page);
   await page.getByRole("link", { name: "Keep the seat while a payment retries" }).click();
   await page.waitForURL("**/review*");
@@ -58,6 +58,14 @@ test("signs in, reads a review and its explainer, and opens a link to another pa
   const link = `porcelain:/${pathname.replace("/review", "/explainer")}`;
   await handOverLink(inject("desktopApp"), { profile, link });
   await page.waitForURL(({ search }) => !search.includes("proof=open"));
+
+  const webpageURL = `${world.url}/app${pathname}?briefing=open`;
+  await desktop.evaluate(
+    ({ app }, details) =>
+      app.emit("continue-activity", { preventDefault() {} }, "browsing", {}, details),
+    { webpageURL },
+  );
+  await page.waitForURL(`**${pathname}?briefing=open`);
 });
 
 function shellWithCloudflared() {

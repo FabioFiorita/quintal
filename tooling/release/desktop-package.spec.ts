@@ -2,16 +2,20 @@ import { glob, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test } from "vitest";
+import { porcelainDesktop } from "../../apps/porcelain/desktop/project.ts";
+import { tastikDesktop } from "../../apps/tastik/desktop/project.ts";
 import type { DesktopProject } from "./desktop-build.ts";
 import { noRuntimeDependencies } from "./desktop-contents.ts";
 import {
   builderConfig,
   githubReleases,
   macUpdateProblem,
+  provisioningProfile,
   releasesProblem,
   updatesFor,
   versionProblem,
 } from "./desktop-package.ts";
+import { withWebLinks } from "./mac-signing.ts";
 
 const project: DesktopProject = {
   directory: "/example/desktop",
@@ -68,6 +72,44 @@ test("packages two apps that can be on one Mac, each updating from its own place
     platforms: ["darwin"],
   });
   expect(updatesFor("example", { server: "development" })).toBeNull();
+});
+
+const appIdIn = (plist: string) =>
+  /application-identifier<\/key>\s*<string>([^<]+)/.exec(plist)?.[1];
+
+test("a released Mac app opens its server's web links, with a profile that lets it", async () => {
+  const web = {
+    ...project,
+    apps: {
+      ...project.apps,
+      production: { ...project.apps.production, webLinksAppId: "com.example.App" },
+    },
+  };
+  const signed = { notarize: true };
+  for (const config of [
+    builderConfig(web, "production"),
+    builderConfig(web, "development", signed),
+  ]) {
+    expect(config.mac).toMatchObject({ entitlements: "build/entitlements.mac.plist" });
+    expect(config.mac).not.toHaveProperty("provisioningProfile");
+  }
+  expect(builderConfig(web, "production", signed).mac).toMatchObject({
+    entitlements: "dist/entitlements.mac.plist",
+    entitlementsInherit: "build/entitlements.mac.plist",
+    provisioningProfile: "build/production.provisionprofile",
+  });
+  for (const { directory, apps } of [porcelainDesktop, tastikDesktop]) {
+    for (const server of ["production", "development"] as const) {
+      const app = apps[server];
+      if (!app.webLinksAppId) continue;
+      const file = join(directory, provisioningProfile(server));
+      const allowed = await readFile(file, "latin1");
+      const asked = withWebLinks("<dict></dict>", app);
+      expect(asked).toContain(`<string>applinks:${new URL(app.server).host}</string>`);
+      expect(appIdIn(allowed), file).toBe(appIdIn(asked));
+      expect(allowed, file).toContain("<key>com.apple.developer.associated-domains</key>");
+    }
+  }
 });
 
 test("only the Dev app has a version of its own", () => {

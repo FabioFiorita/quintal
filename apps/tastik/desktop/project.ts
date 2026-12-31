@@ -13,6 +13,7 @@ export const tastikDesktop: DesktopProject = {
       name: "Tastik",
       scheme: appSchemes.production,
       appId: "com.fabiofiorita.tastik",
+      webLinksAppId: "com.fabiofiorita.Tastik",
       server: "https://tastik.fabiofiorita.com",
     },
     development: {

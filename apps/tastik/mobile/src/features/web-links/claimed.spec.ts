@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { appLinkPathsClaim } from "@quintal/auth/testing";
-import { phoneAppWebPaths } from "@tastik/contracts";
+import { appWebPaths } from "@tastik/contracts";
 import { expect, test } from "vitest";
 import { claimedWebLinks } from "./claimed.ts";
 
@@ -17,7 +17,7 @@ test.each([
   ["/app/lists/0b6f3c2e", "/lists/0b6f3c2e"],
   ["/app/lists/0b6f3c2e/", "/lists/0b6f3c2e"],
 ])("a tapped link to %s, which the site hands to the app, opens %s", (path, screen) => {
-  expect(appLinkPathsClaim(phoneAppWebPaths, path)).toBe(true);
+  expect(appLinkPathsClaim(appWebPaths, path)).toBe(true);
   expect(claimedWebLinks.route(path, "")).toBe(screen);
   expect(existsSync(routeFile(screen))).toBe(true);
 });

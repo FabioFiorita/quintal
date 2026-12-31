@@ -12,4 +12,4 @@ export const webCredentialHosts = [
 
 export const invitedQuery = "invited=1";
 
-export const phoneAppWebPaths = ["/app", "/app/", "/app/lists/?*"] as const;
+export const appWebPaths = ["/app", "/app/", "/app/lists/?*"] as const;
