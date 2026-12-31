@@ -1,6 +1,5 @@
 export { onboardingEventSchemas, type OnboardingEvent } from "./events.ts";
 export {
-  answerLimits,
   answerProblem,
   defineOnboarding,
   onboardingFlowSchema,
