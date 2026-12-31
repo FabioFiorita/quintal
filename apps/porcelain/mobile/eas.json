@@ -22,7 +22,9 @@
       "env": {
         "EXPO_PUBLIC_PORCELAIN_VARIANT": "development",
         "EXPO_PUBLIC_PORCELAIN_INTEGRATIONS": "development",
-        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://dev.porcelain.fabiofiorita.com"
+        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://dev.porcelain.fabiofiorita.com",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com"
       }
     },
     "production": {
@@ -31,7 +33,14 @@
       "distribution": "store",
       "environment": "production",
       "channel": "production",
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_PORCELAIN_INTEGRATIONS": "posthog",
+        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://porcelain.fabiofiorita.com",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com"
+      }
     }
   }
 }

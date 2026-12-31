@@ -93,9 +93,8 @@ const capshugCapabilities = {
   },
 };
 
-// Neither App ID holds Sign in with Apple yet. Once the owner enables it on both, declare it here and
-// set nativeSignIn in app.config.ts instead of removing its entitlement there.
 const porcelainCapabilities = {
+  APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
   IN_APP_PURCHASE: inAppPurchase,
   PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
 };

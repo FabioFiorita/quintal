@@ -31,6 +31,14 @@ const linkTo = (path: string, target: Target | { area: string }) => {
   return words.length > 0 ? `${path}?${words.join("&")}` : path;
 };
 
+export async function sampleIdToken(address: string, person: readonly unknown[]) {
+  const answer = await fetch(`${address}/start/id-token`, {
+    method: "POST",
+    body: JSON.stringify(person),
+  });
+  return z.string().parse(await answer.json());
+}
+
 export interface Reach {
   readonly address: string | undefined;
   readonly client: PorcelainClient;

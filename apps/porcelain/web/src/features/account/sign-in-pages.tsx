@@ -6,6 +6,7 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { Frame } from "@/features/frame.tsx";
 import { accountPages } from "./pages.tsx";
+import { useSocialSignIn } from "./social.ts";
 
 const route = getRouteApi("/_signedOut");
 
@@ -35,6 +36,7 @@ export function SignInPage() {
       signIn={porcelain.useSignIn()}
       verifyTwoFactor={porcelain.useVerifyTwoFactor()}
       onSignedIn={useGoOn()}
+      social={useSocialSignIn(next)}
     />
   );
 }
@@ -48,7 +50,7 @@ export function SignUpPage() {
     <Frame title={t("signUp.title")} body={t("account.lead")}>
       <Card>
         <CardContent>
-          <SignUpForm signUp={signUp} onSignedIn={goOn} />
+          <SignUpForm signUp={signUp} onSignedIn={goOn} social={useSocialSignIn(next)} />
         </CardContent>
       </Card>
       <Button render={<Link to="/sign-in" search={{ next }} />} className="self-start">

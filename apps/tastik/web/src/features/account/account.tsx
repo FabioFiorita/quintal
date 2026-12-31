@@ -4,29 +4,15 @@ import { renewalAfterDeleting } from "@quintal/subscriptions/client";
 import { SettingsSection } from "@quintal/ui/web";
 import { tastik, useSubscriptionManagement } from "@tastik/client";
 import { onSite, supportMail } from "@tastik/i18n/site";
-import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
+import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { appPath } from "@quintal/web";
 import { BotIcon, CreditCardIcon } from "../../ui/icons.ts";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";
 import { ConnectedAssistants } from "../assistants/connected-assistants.tsx";
+import { useAddSocial } from "../sign-in/social.ts";
 import type { OwnAccountSection } from "../workspace/dialogs.ts";
 import { AiFeatures } from "./ai-features.tsx";
 import { ManageSubscription, SubscriptionPanel } from "./subscription.tsx";
-
-const security = "/account?section=security";
-
-function useAddSocial() {
-  const { leave, signInInBrowser } = useRouteContext({ from: "__root__" });
-  const { adding, error } = useSearch({ strict: false });
-  if (signInInBrowser) return undefined;
-  return {
-    open: leave,
-    returnTo: appPath(security),
-    returnOnFailure: (provider: string) => appPath(`${security}&adding=${provider}`),
-    refused: adding && { provider: adding, error: error ?? null },
-  };
-}
 
 export const {
   AccountDialog,
