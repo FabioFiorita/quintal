@@ -51,6 +51,13 @@ export function releaseTarget(
   return { product, version, environment };
 }
 
+/** Whether the Check workflow passed on a commit of main. */
+export function passedCheck(commit: string, repository: string | undefined) {
+  const runs = `repos/${repository}/actions/workflows/check.yml/runs?head_sha=${commit}&event=push&status=success`;
+  const count = execFileSync("gh", ["api", runs, "--jq", ".total_count"], { encoding: "utf8" });
+  return count.trim() !== "0";
+}
+
 if (import.meta.main) {
   const root = new URL("../../", import.meta.url);
   const env = process.env;
@@ -81,17 +88,7 @@ if (import.meta.main) {
         `${commit} isn't on main. Release only commits that reached main through a pull request.`,
       );
     }
-    const passed = execFileSync(
-      "gh",
-      [
-        "api",
-        `repos/${env.REPOSITORY}/actions/workflows/check.yml/runs?head_sha=${commit}&event=push&status=success`,
-        "--jq",
-        ".total_count",
-      ],
-      { encoding: "utf8" },
-    ).trim();
-    if (passed === "0")
+    if (!passedCheck(commit, env.REPOSITORY))
       throw new Error(
         `The Check workflow hasn't passed on ${commit} on main yet. Wait for it, then re-run this workflow.`,
       );

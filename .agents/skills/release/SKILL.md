@@ -93,16 +93,24 @@ change on `main` and release the next version.
 
 ## Porcelain's apps
 
-Porcelain has no public release yet: both apps go to the owner's own devices. The first Porcelain is still on the
-App Store under the same Expo project, and on npm under the same name, so a production build, an update or a
-`porcelain-v*` tag waits for the owner to replace it.
+Porcelain has no public release yet: its apps go to the owner's own devices, through the nightly. The first Porcelain is
+still on the App Store under the same Expo project, and on npm under the same name, so a production build or update, or a
+`porcelain-v<version>` tag without `-beta.N`, waits for the owner to replace it.
 
-- **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2.
-- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain`, then
-  `gh run download <run> --name mac-app`. The same run rehearses the npm package without publishing it.
+- **Nightly**: `nightly.yml` runs at 05:00 in São Paulo. When Porcelain changed since the last one and `main` passed
+  Check, it deploys the development server, updates the iPhone preview over the air and publishes
+  `porcelain-v<version>-beta.N` for the Mac, which an installed beta downloads by itself.
+  `gh workflow run nightly.yml --ref main` makes one now.
+- **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2. The nightly's `phone` job is
+  red when native code changed: make a new preview and give the owner its link.
+- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain` builds one without publishing it, then
+  `gh run download <run> --name mac-app`. The same run rehearses the npm package.
 - **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
-  the program for a computer without the app. The first Porcelain left npm at 1.8.0, so start at 2.0.0. Before the first
-  tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
+  the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
+  the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
+- **With the first release**: the site takes `porcelain.fabiofiorita.com` from the first Porcelain's page. Only then can
+  the address receive email, because the page's CNAME leaves no room for another record: add the domain to Resend with
+  sending and receiving, and register it with Apple's private email relay, as Tastik's is.
 
 ## Phone app
 

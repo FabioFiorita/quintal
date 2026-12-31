@@ -5,13 +5,7 @@ import { parseArgs, promisify } from "node:util";
 import { productReleases } from "@quintal/desktop/releases";
 import type { DesktopSettings } from "@quintal/desktop/settings";
 import { appContentsProblem } from "./desktop-contents.ts";
-import {
-  buildDesktop,
-  imageOf,
-  refuseSampleData,
-  type DesktopProject,
-  type NamedServer,
-} from "./desktop-build.ts";
+import { buildDesktop, imageOf, refuseSampleData, type DesktopProject } from "./desktop-build.ts";
 import { checkRelease } from "./mac-check.ts";
 import { type Env, withNotarization } from "./mac-signing.ts";
 
@@ -23,18 +17,21 @@ const repository = "FabioFiorita/quintal";
 
 export const githubReleases = `https://api.github.com/repos/${repository}/releases?per_page=100`;
 
-export function releaseFeed(
-  server: NamedServer,
-  releases: string | undefined,
-): DesktopSettings["releases"] {
-  if (releases !== undefined) return { list: releases, platforms: ["darwin", "linux"] };
-  return server === "production" ? { list: githubReleases, platforms: ["darwin"] } : null;
-}
-
 interface ReleaseFlags {
   readonly server: string;
   readonly notarize?: boolean;
   readonly releases?: string;
+}
+
+export function releaseFeed({
+  server,
+  notarize,
+  releases,
+}: ReleaseFlags): DesktopSettings["releases"] {
+  if (releases !== undefined) return { list: releases, platforms: ["darwin", "linux"] };
+  return server === "production" || notarize
+    ? { list: githubReleases, platforms: ["darwin"] }
+    : null;
 }
 
 export function releasesProblem({ server, notarize, releases }: ReleaseFlags) {
@@ -183,7 +180,7 @@ export async function packageDesktop(project: DesktopProject) {
 
   await buildDesktop(project, app, server, {
     version,
-    releases: releaseFeed(server, values.releases),
+    releases: releaseFeed(values),
   });
   await rm(join(packages, macUpdateFile), { force: true });
   await refuseSampleData(app);

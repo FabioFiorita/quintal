@@ -41,16 +41,17 @@ test("writes update files that point each version at the product's own release",
   });
 });
 
-test("updates production Mac builds from GitHub, and Linux only from a named test list", () => {
-  expect(releaseFeed("production", undefined)).toEqual({
-    list: githubReleases,
-    platforms: ["darwin"],
-  });
+test("updates production and notarized Mac builds from GitHub, and Linux only from a named test list", () => {
+  const github = { list: githubReleases, platforms: ["darwin"] };
+  expect(releaseFeed({ server: "production" })).toEqual(github);
+  expect(releaseFeed({ server: "development", notarize: true })).toEqual(github);
   expect(githubReleases).toBe(
     "https://api.github.com/repos/FabioFiorita/quintal/releases?per_page=100",
   );
-  expect(releaseFeed("development", undefined)).toBeNull();
-  expect(releaseFeed("development", "http://127.0.0.1:4000/releases")).toEqual({
+  expect(releaseFeed({ server: "development" })).toBeNull();
+  expect(
+    releaseFeed({ server: "development", releases: "http://127.0.0.1:4000/releases" }),
+  ).toEqual({
     list: "http://127.0.0.1:4000/releases",
     platforms: ["darwin", "linux"],
   });

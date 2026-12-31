@@ -1,6 +1,7 @@
 # Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
 # automatically when a tastik-v* or porcelain-v* release tag is pushed. A Porcelain tag also
-# publishes its npm package. See .agents/skills/release/SKILL.md.
+# publishes its npm package. nightly.yml calls it with the beta it makes and tags. See
+# .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
@@ -15,6 +16,14 @@ on:
         type: choice
         options: [tastik, porcelain]
         default: tastik
+        required: true
+  workflow_call:
+    inputs:
+      product:
+        type: string
+        required: true
+      tag:
+        type: string
         required: true
 
 permissions: {}
@@ -47,9 +56,9 @@ jobs:
           PRODUCT: ${{ inputs.product }}
           TARGET_ENVIRONMENT: production
           MAC_BUILD: "true"
-          EVENT: ${{ github.event_name }}
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
+          EVENT: ${{ inputs.tag && 'workflow_dispatch' || github.event_name }}
+          REF_TYPE: ${{ inputs.tag && 'tag' || github.ref_type }}
+          REF_NAME: ${{ inputs.tag || github.ref_name }}
           REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
@@ -111,7 +120,7 @@ jobs:
         run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
 
   release:
-    if: github.ref_type == 'tag'
+    if: inputs.tag || github.ref_type == 'tag'
     needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -120,7 +129,7 @@ jobs:
     env:
       PRODUCT: ${{ needs.plan.outputs.product }}
       VERSION: ${{ needs.plan.outputs.version }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ inputs.tag || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -141,7 +150,7 @@ jobs:
               echo "::error::$TAG already has a release. Use a new beta number."
               exit 1
             fi
-            gh release create "$TAG" mac-app/* --prerelease --verify-tag --title "$title" --notes "$notes Only beta installations follow prereleases."
+            gh release create "$TAG" mac-app/* --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes Only beta installations follow prereleases."
             exit 0
           fi
           if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft 2>/dev/null); then
@@ -159,7 +168,7 @@ jobs:
           gh release edit "$TAG" --draft=false --title "$title" --notes "$notes"
 
   # npm knows this workflow as the package's trusted publisher, so there is no token to keep. A
-  # manual run packs the package and publishes nothing.
+  # manual run and a nightly pack the package and publish nothing.
   npm:
     if: needs.plan.outputs.product == 'porcelain'
     needs: [plan, build]
