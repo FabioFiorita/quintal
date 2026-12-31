@@ -30,14 +30,18 @@ export function assistantsContext(env: AssistantsDependencies): AssistantsContex
   };
 }
 
-export async function requireAssistantChange(
+export async function changeByAssistant<Result>(
   env: AssistantsDependencies,
   accountId: string,
   listId: string | undefined,
+  make: () => Promise<Result>,
 ) {
   await requireSubscription(subscriptionsContext(env), accountId);
   if (listId !== undefined) await requireListPlan(accountListsContext(env, accountId), listId);
   if (!(await env.allowChange(accountId))) throw new AccountRefused("too_many_changes");
+  const made = await make();
+  if (listId !== undefined) env.rooms.changed(listId);
+  return made;
 }
 
 export async function allowOAuthAttempt(context: Context<AssistantsEnv>) {

@@ -27,7 +27,6 @@ import {
   updateItem,
   type ListsContext,
 } from "../lists/domain.ts";
-import type { ListRooms } from "../live/domain.ts";
 import {
   createUploadLink,
   withoutAttribution,
@@ -40,7 +39,6 @@ export interface ToolContext {
   lists: ListsContext;
   attachments: AttachmentsContext;
   assistants: AssistantsContext;
-  rooms: ListRooms;
 }
 
 export type ToolAccess = "read" | "add" | "overwrite";
@@ -175,7 +173,7 @@ export const tools: Tool[] = [
       "Adds items to the end of a list. In a multi list each item can name its kind; otherwise it takes the list's kind.",
     access: "add",
     input: addItemsToolSchema,
-    run: async ({ lists, rooms }, { listId, items }) => {
+    run: async ({ lists }, { listId, items }) => {
       const tagId = await tagIdsNamed(
         lists,
         listId,
@@ -186,7 +184,6 @@ export const tools: Tool[] = [
         listId,
         items.map((item): NewItem => withoutTagName(item, tagId)),
       );
-      rooms.changed(listId);
       return { items: added.map(withoutAttribution) };
     },
   }),
@@ -197,7 +194,7 @@ export const tools: Tool[] = [
       "Renames an item or changes its notes, link, tag, count, step, amount or kanban stage. Use toggle_item to tick it.",
     access: "overwrite",
     input: updateItemToolSchema,
-    run: async ({ lists, rooms }, { listId, itemId, tag, ...changes }) => {
+    run: async ({ lists }, { listId, itemId, tag, ...changes }) => {
       const { version } = itemIn(await getList(lists, listId), itemId);
       const tagId =
         tag === undefined || tag === null ? tag : (await tagIdsNamed(lists, listId, [tag]))(tag);
@@ -206,7 +203,6 @@ export const tools: Tool[] = [
         ...(tagId === undefined ? {} : { tagId }),
         version,
       });
-      rooms.changed(listId);
       return { item: withoutAttribution(item) };
     },
   }),
@@ -216,13 +212,12 @@ export const tools: Tool[] = [
     description: "Ticks an item, or reopens it. A kanban item moves to done, or back to todo.",
     access: "overwrite",
     input: toggleItemToolSchema,
-    run: async ({ lists, rooms }, { listId, itemId, done }) => {
+    run: async ({ lists }, { listId, itemId, done }) => {
       itemIn(await getList(lists, listId), itemId);
       const detail = await bulkChangeItems(lists, listId, {
         action: done ? "complete" : "reopen",
         itemIds: [itemId],
       });
-      rooms.changed(listId);
       return { item: withoutAttribution(itemIn(detail, itemId)) };
     },
   }),

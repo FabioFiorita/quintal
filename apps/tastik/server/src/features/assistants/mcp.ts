@@ -26,7 +26,7 @@ export interface McpCall {
   assistant: Assistant;
   protocolVersion: string | undefined;
   toolContext(): ToolContext;
-  beforeChange(listId: string | undefined): Promise<void>;
+  change<Result>(listId: string | undefined, make: () => Promise<Result>): Promise<Result>;
 }
 
 const requestSchema = z.object({
@@ -111,10 +111,12 @@ async function callTool(call: McpCall, id: RequestId, params: unknown): Promise<
     );
   }
   try {
-    if (entry.access !== "read") {
-      await call.beforeChange(changeInsideList.safeParse(input.data).data?.listId);
-    }
-    return success(id, toolResult(await entry.run(call.toolContext(), input.data)));
+    const run = () => entry.run(call.toolContext(), input.data);
+    const { listId } = changeInsideList.safeParse(input.data).data ?? {};
+    return success(
+      id,
+      toolResult(await (entry.access === "read" ? run() : call.change(listId, run))),
+    );
   } catch (error) {
     if (
       error instanceof ListsError ||
