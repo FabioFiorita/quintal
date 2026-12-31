@@ -20,9 +20,9 @@ test("a review's link opens the apps, on every server, and any other link stays 
   const answer = await createApp().request(appleAppSiteAssociationPath);
   const association: unknown = await answer.json();
   const review = "/app/topics/0b7e3a52-1c4d-4e8f-9a6b-2d5c8f1e7a90/review";
-  for (const { hosts, answers } of workerEnvironments(fileInServer)) {
-    for (const host of hosts) {
-      expect(answers(host, appleAppSiteAssociationPath), host).toBe(true);
+  for (const worker of workerEnvironments(fileInServer)) {
+    for (const host of worker.hosts) {
+      expect(worker.answers(host, appleAppSiteAssociationPath), host).toBe(true);
       expect(appsOpeningLink(association, `https://${host}${review}`)).toEqual(
         Object.values(appleAppIds),
       );

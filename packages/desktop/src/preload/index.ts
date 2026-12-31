@@ -14,10 +14,9 @@ function hear<Value>(channel: string, listener: (value: Value) => void) {
 }
 export function exposeDesktop(own: Readonly<Record<string, object>> = {}) {
   const { titleBar, version, server } = factsIn(process.argv);
-  // A link can open the app, and arrive before the page listens.
-  let early: string | undefined;
+  let openedBeforeThePageListens: string | undefined;
   let open = (path: string) => {
-    early = path;
+    openedBeforeThePageListens = path;
   };
   hear("app:open", (path: string) => open(path));
   const bridge: DesktopBridge = {
@@ -37,7 +36,7 @@ export function exposeDesktop(own: Readonly<Record<string, object>> = {}) {
     },
     onOpen: (listener) => {
       open = listener;
-      if (early !== undefined) listener(early);
+      if (openedBeforeThePageListens !== undefined) listener(openedBeforeThePageListens);
     },
   };
   for (const [name, given] of Object.entries({ ...own, desktopApp: bridge })) {

@@ -50,8 +50,7 @@ export interface OpenDesktop {
   readonly beforeQuit: (finish: () => Promise<unknown>) => void;
 }
 
-/** Where each product's server keeps its web app, which the window shows without this part. */
-const webApp = "/app";
+const webAppPath = "/app";
 
 async function openInBrowser(url: string) {
   if (app.isPackaged) return shell.openExternal(url);
@@ -222,7 +221,7 @@ export function startDesktop(product: DesktopProduct) {
     const url = webpageURL === undefined ? null : URL.parse(webpageURL);
     if (url?.origin !== server) return;
     event.preventDefault();
-    openPath(`${url.pathname.slice(webApp.length) || "/"}${url.search}`);
+    openPath(`${url.pathname.slice(webAppPath.length) || "/"}${url.search}`);
   });
   app.on("second-instance", (_event, argv) => receive(argv));
   app.on("window-all-closed", () => app.quit());
