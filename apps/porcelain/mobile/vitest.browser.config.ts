@@ -1,6 +1,5 @@
 import { worldOnProcess } from "@porcelain/web/testing/on-process";
 import { phoneScreenTests } from "@quintal/mobile-testing/vitest";
-import babel from "@rolldown/plugin-babel";
 import { mergeConfig, type Plugin, type ViteUserConfig } from "vitest/config";
 import shared from "../../../tooling/vitest.shared.ts";
 
@@ -37,6 +36,6 @@ const realServer: Plugin = {
   },
 };
 
-export default mergeConfig(mergeConfig(shared, phoneScreenTests({ babel })), {
+export default mergeConfig(mergeConfig(shared, phoneScreenTests()), {
   plugins: [realServer],
 });

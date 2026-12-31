@@ -37,7 +37,6 @@
   "devDependencies": {
     "@quintal/mobile-testing": "workspace:*",
     "@react-native-async-storage/async-storage": "catalog:",
-    "@rolldown/plugin-babel": "catalog:",
     "@types/react": "catalog:",
     "@vitest/browser-playwright": "catalog:",
     "expo": "catalog:",

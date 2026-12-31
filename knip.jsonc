@@ -70,8 +70,6 @@
     },
     "packages/*": {
       "includeEntryExports": true,
-      // Expo holds a package to the apps' copy of React Native: without it pnpm links a second one.
-      "ignoreDependencies": ["expo"],
     },
     "packages/mobile-testing": {
       // Vitest aliases each native package to its stand-in by path.
@@ -79,6 +77,8 @@
     },
     "packages/ui": {
       "includeEntryExports": true,
+      // The phone's files end in .ios and .android, which knip looks for when it knows Metro.
+      "metro": true,
       // shadcn's files keep every part it wrote.
       "ignoreIssues": { "src/ui/shadcn/*.tsx": ["exports"] },
     },

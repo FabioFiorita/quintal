@@ -1,6 +1,5 @@
 import { serveSandboxes } from "@quintal/api/sandbox/vite";
-import babel from "@rolldown/plugin-babel";
-import react, { reactCompilerPreset } from "@vitejs/plugin-react";
+import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
 import shared, { webBrowsers } from "../../tooling/vitest.shared.ts";
@@ -10,11 +9,10 @@ export default mergeConfig(
   defineConfig({
     plugins: [
       serveSandboxes(import.meta.resolve("./src/sandbox/open.ts")),
-      react(),
-      babel({
-        include: /\/src\/web\/.*\.[jt]sx?$/,
-        exclude: /\/src\/web\/testing\//,
-        presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
+      react({
+        include: /\/src\/.*\.[jt]sx?$/,
+        exclude: [/\/node_modules\//, /\/src\/ui\/shadcn\//, /\/src\/web\/testing\//],
+        compiler: { panicThreshold: "all_errors" },
       }),
     ],
     test: {
