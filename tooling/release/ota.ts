@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { iosTag, recordIosTag, supportedBuilds, type IosBuild } from "./app-tags.ts";
 import {
   phoneApps,
-  previewEnvProblems,
+  developmentEnvProblems,
   productionEnvProblems,
   readEasJson,
   type EasJson,
@@ -18,7 +18,7 @@ export interface OtaOptions {
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [--owner-approved-production] [eas update options, such as --message]`;
+const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <development|production> [--skip-fingerprint-check] [--owner-approved-production] [eas update options, such as --message]`;
 
 const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 
@@ -80,8 +80,8 @@ export function updateEnv(
     };
   const env = { ...shell, ...profile.env, NODE_ENV: "production" };
   const problems =
-    options.channel === "preview"
-      ? previewEnvProblems(options.app, env)
+    options.channel === "development"
+      ? developmentEnvProblems(options.app, env)
       : options.channel === "production"
         ? productionEnvProblems(options.app, env)
         : [];
@@ -102,7 +102,7 @@ export function fingerprintProblem(
   local: string,
   builds: readonly ListedBuild[],
 ): string | undefined {
-  const rebuild = `Build first with \`gh workflow run preview.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
+  const rebuild = `Build first with \`gh workflow run dev-phone.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
   const [latest] = builds;
   if (!latest) return `Expo has no finished iOS ${options.channel} build. ${rebuild}`;
   const built = latest.runtime?.version ?? latest.fingerprint?.hash;

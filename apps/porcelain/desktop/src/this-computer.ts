@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { localDaemonModes } from "@porcelain/contracts";
+import { portFor } from "@porcelain/daemon/config";
 import { nothing, type OpenDesktop } from "@quintal/desktop/main";
 import { z } from "zod";
 import { daemonPrograms } from "./daemon-program.ts";
@@ -15,7 +16,7 @@ export function startThisComputer(desktop: OpenDesktop) {
     appFolder,
     version,
     chosenFolder: PORCELAIN_DATA_DIR || (isPackaged ? undefined : join(userFolder, "daemon")),
-    port: PORCELAIN_PORT || (isPackaged ? "4920" : "0"),
+    port: PORCELAIN_PORT || (isPackaged ? portFor(server) : "0"),
   });
   const local = localDaemon({
     mode: kept.read(),

@@ -1,6 +1,6 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps (preview builds and updates included), build Porcelain's apps for the owner's devices, verify each surface and recover from failures.
+description: Deploy Tastik or Capshug, build and release their apps, update Dev (the second copy of each product, Porcelain included, with its own server, data and apps), verify each surface and recover from failures.
 ---
 
 # Release
@@ -13,11 +13,41 @@ no further approval. Ask before expanding the scope, destroying data or publishi
 migration outside the agreed release needs its own approval.
 
 - **Server, web app, site**: the scoped production deployment.
-- **Mac app**: pushing the `tastik-v<version>` (or `-beta.N`) tag builds, signs, notarizes and publishes the GitHub Release automatically.
+- **Mac app**: pushing the `tastik-v<version>` tag builds, signs, notarizes and publishes the GitHub Release automatically.
 - **Phone app**: the over-the-air update or the TestFlight upload that follows the server and site in the
   same workflow, under the same yes. Submitting to App Review is the owner's own step.
 
 Run vendor CLIs through the `secret` skill for the product's account.
+
+## Production and Dev
+
+Every product exists twice, and nothing in one reaches the other. "Dev" is the name of the second one
+everywhere, and `development` is its word in the code. What runs on this machine is neither: it has a
+server and data of its own, and looks like the production app.
+
+|              | Production                   | Dev                                   |
+| ------------ | ---------------------------- | ------------------------------------- |
+| Who uses it  | People                       | The owner, before people get a change |
+| Server       | `<product>.fabiofiorita.com` | `dev.<product>.fabiofiorita.com`      |
+| Data, files  | Its own                      | Its own, disposable                   |
+| Email        | Resend                       | Kept on the server, sent to nobody    |
+| Purchases    | The real stores              | RevenueCat's Test Store, free         |
+| Apps         | "Tastik", links `tastik://`  | "Tastik Dev", links `tastik-dev://`   |
+| Changes when | The owner approves a release | Every night, by itself                |
+
+- **Every night** at 05:00 in São Paulo, `dev.yml` updates the products that changed, once `main` passed
+  Check: the server, then the phone app over the air, then the Mac app, which downloads it by itself.
+  `gh workflow run dev.yml --ref main -f product=<product>` does it now.
+- **The phone app**: `gh workflow run dev-phone.yml --ref main -f product=<product>` builds one, and its
+  summary has the install link. Build again when `dev.yml`'s `phone` job is red, which means the native
+  code changed. It builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so
+  never start one on Expo. When no Mac is free, run it again. To send one change without the rest:
+  `secret expo -- pnpm update:development --message "<what changed>"` from `apps/<product>/mobile`.
+  Tastik's still has the store app's bundle ID, so it replaces that app on the phone.
+- **The Mac app** has one release, `<product>-dev`, whose files each build replaces. Its version is the
+  time it was made, such as `2026.1231.805`.
+- **The `<product>-dev` tag** moves to the commit Dev was made from. Release tags never move.
+- **What the owner sees in Dev** is `main`, so a change is there only after its pull request merges.
 
 ## Versions and commits
 
@@ -84,27 +114,20 @@ development during work. Porcelain has only a development server: `@porcelain/se
 - **Public release**: tag the approved green commit with `git tag tastik-v<version> <commit>` and push
   the tag. `mac-app.yml` runs automatically, verifies Gatekeeper and publishes the GitHub Release so
   installed copies get the one-click update button immediately.
-- **Beta**: append `-beta.N` to the tag with a new number each time (`git tag tastik-v<version>-beta.N <commit>`
-  and push). It publishes as a GitHub pre-release. Install the first beta by hand; beta installations
-  see later betas automatically, and return to stable when a final release is published.
 
 An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
 change on `main` and release the next version.
 
 ## Porcelain's apps
 
-Porcelain has no public release yet: its apps go to the owner's own devices, through the nightly. The first Porcelain is
-still on the App Store under the same Expo project, and on npm under the same name, so a production build or update, or a
-`porcelain-v<version>` tag without `-beta.N`, waits for the owner to replace it.
+Porcelain has no public release yet: the owner uses Porcelain Dev. The first Porcelain is still on the App Store
+under the same Expo project, on npm under the same name, and on Macs with the same app ID, so a production build or
+update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
 
-- **Nightly**: `nightly.yml` runs at 05:00 in São Paulo. When Porcelain changed since the last one and `main` passed
-  Check, it deploys the development server, updates the iPhone preview over the air and publishes
-  `porcelain-v<version>-beta.N` for the Mac, which an installed beta downloads by itself.
-  `gh workflow run nightly.yml --ref main` makes one now.
-- **iPhone and iPad**: the preview below. It installs beside the first one, as Porcelain 2. The nightly's `phone` job is
-  red when native code changed: make a new preview and give the owner its link.
-- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain` builds one without publishing it, then
-  `gh run download <run> --name mac-app`. The same run rehearses the npm package.
+- **Site**: it would replace the first Porcelain's page at the same address, so publishing it waits for the owner.
+  `pnpm --filter @porcelain/site run deploy --rehearsal` builds and checks it, once its script has a PostHog key.
+- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain` rehearses the production app and the npm
+  package without publishing either.
 - **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
   the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
   the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
@@ -141,18 +164,6 @@ the fingerprint; native modules and `app.config.ts` are in it.
 - **Roll back** an update with `eas update:rollback` from `apps/<product>/mobile`, or publish the previous
   one again. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
   build with an expedited review.
-
-### Preview
-
-A preview is for testing with data that isn't production's, such as a migration. Make one when it is needed:
-`gh workflow run preview.yml --ref main -f product=<product>`. The run's summary has the install link. It
-builds only on GitHub's Mac, because the owner keeps Expo's builds for releases, so never start a preview
-on Expo. When no Mac is free, run it again. Tastik's has the store app's bundle ID, so it replaces that app
-on the phone. Capshug's and Porcelain's install beside theirs.
-
-When only JavaScript changed since the preview, update it instead of building again:
-`secret expo -- pnpm update:preview --message "<what changed>"` from `apps/<product>/mobile`. It refuses when
-the change needs a new build.
 
 `build:ios` refuses to start when the entitlements differ from
 `tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the

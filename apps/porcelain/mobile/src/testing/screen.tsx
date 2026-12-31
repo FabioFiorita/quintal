@@ -5,7 +5,7 @@ import {
   porcelain,
   porcelainOnboarding,
 } from "@porcelain/client";
-import { phoneOrigins, type PushData } from "@porcelain/contracts";
+import type { PushData } from "@porcelain/contracts";
 import { memorySessionStore } from "@quintal/auth/client";
 import { createLocalAnalytics } from "@quintal/integrations/analytics/local";
 import { createLocalHaptics } from "@quintal/integrations/haptics/local";
@@ -27,7 +27,7 @@ const address = location.origin;
 export const session = memorySessionStore();
 export const client = createPorcelainClient(address, {
   session,
-  appOrigin: phoneOrigins[0],
+  appOrigin: "porcelain://",
   fetch: (...asked) => fetch(...asked),
 });
 const queries = createPorcelainQueryClient(client);

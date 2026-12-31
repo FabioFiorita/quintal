@@ -1,5 +1,6 @@
 import semver from "semver";
 import { macUpdateFile, releasesSchema, type ProductReleases } from "../contracts/releases.ts";
+import type { DesktopSettings } from "../contracts/settings.ts";
 import type { AppUpdateState } from "../contracts/updates.ts";
 
 export function updateFileFor(platform: NodeJS.Platform, arch: string) {
@@ -27,22 +28,22 @@ export interface Updater {
 
 export interface Feed {
   readonly updater: Updater;
-  readonly list: string;
+  readonly from: NonNullable<DesktopSettings["updates"]>["from"];
   readonly updateFile: string;
 }
 
 async function newestRelease(
-  { list, updateFile }: Feed,
+  { from, updateFile }: Feed,
   releases: ProductReleases,
   fetch: Fetch,
-  includeBetas: boolean,
-) {
-  let page: string | undefined = list;
+): Promise<{ feed: string; version?: string } | undefined> {
+  if ("newest" in from) return { feed: from.newest };
+  let page: string | undefined = from.releases;
   for (let count = 0; page !== undefined && count < mostPages; count++) {
     const response = await fetch(page, { headers: { accept: "application/vnd.github+json" } });
     if (!response.ok) throw new Error(`The release list answered ${response.status}.`);
     const listed = releasesSchema.parse(await response.json());
-    const newest = releases.newest(listed, updateFile, includeBetas);
+    const newest = releases.newest(listed, updateFile);
     if (newest !== undefined) {
       return {
         version: newest.version,
@@ -95,26 +96,22 @@ export function appUpdates({
       const { updater } = feed;
       publish({ status: "checking" });
       try {
-        const isBeta = semver.prerelease(running)?.[0] === "beta";
-        const release = await newestRelease(feed, releases, fetch, isBeta);
-        if (release === undefined || !semver.gt(release.version, running)) {
+        const release = await newestRelease(feed, releases, fetch);
+        if (!release || (release.version && !semver.gt(release.version, running))) {
           publish({ status: "current" });
           return;
         }
-        updater.setFeedURL({
-          provider: "generic",
-          url: release.feed,
-          channel: semver.prerelease(release.version) ? "beta" : "latest",
-        });
+        updater.setFeedURL({ provider: "generic", url: release.feed, channel: "latest" });
         const result = await updater.checkForUpdates();
         if (result === null) return publish({ status: "unavailable" });
-        if (result.updateInfo.version !== release.version)
+        const { version } = result.updateInfo;
+        if (release.version && version !== release.version)
           throw new Error("The update metadata does not match the release tag.");
         if (!result.isUpdateAvailable) return publish({ status: "current" });
         downloaded = false;
-        publish({ status: "downloading", version: release.version });
+        publish({ status: "downloading", version });
         await updater.downloadUpdate();
-        if (status() === "downloading") publish({ status: "ready", version: release.version });
+        if (status() === "downloading") publish({ status: "ready", version });
       } catch (error) {
         console.error(error);
         if (status() === "downloading") failInstalling();

@@ -1,15 +1,15 @@
 {
   "appleTeamId": "9QH8M89WF9",
-  "store": {
+  "production": {
     "bundleId": "com.fabiofiorita.meuMedicamento",
     "appGroup": "group.com.fabiofiorita.meumedicamento",
     "scheme": "capshug",
     "name": "Capshug"
   },
-  "preview": {
+  "development": {
     "bundleId": "com.fabiofiorita.capshug.preview",
     "appGroup": "group.com.fabiofiorita.capshug.preview",
-    "scheme": "capshug-preview",
-    "name": "Capshug Preview"
+    "scheme": "capshug-dev",
+    "name": "Capshug Dev"
   }
 }

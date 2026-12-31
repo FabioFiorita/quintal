@@ -3,6 +3,8 @@ import { locales, type Locale } from "@quintal/i18n/locales";
 import en from "./locales/en/translation.ts";
 import ptBR from "./locales/pt-BR/translation.ts";
 
+export type { Locale } from "@quintal/i18n/locales";
+
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: "translation";

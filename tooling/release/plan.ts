@@ -36,15 +36,10 @@ export function releaseTarget(
     throw new Error("Rollback rehearsals run only in development.");
   const version = versionOf(product);
   if (trigger.macBuild && environment !== "production")
-    throw new Error("A signed Mac build is for production.");
+    throw new Error("A Mac release is for production. The Dev app comes from dev.yml.");
   if (trigger.macBuild && trigger.refType === "tag") {
-    const beta = trigger.refName.match(/-beta\.([1-9]\d*)$/)?.[1];
-    const desktopVersion = beta ? `${version}-beta.${beta}` : version;
-    if (trigger.refName !== `${product}-v${desktopVersion}`)
-      throw new Error(
-        `The Mac release tag must match ${product}-v${version} or ${product}-v${version}-beta.N.`,
-      );
-    return { product, version: desktopVersion, environment };
+    if (trigger.refName !== `${product}-v${version}`)
+      throw new Error(`The Mac release tag must match ${product}-v${version}.`);
   } else if (trigger.refType !== "branch" || trigger.refName !== "main") {
     throw new Error("Deploy from main.");
   }

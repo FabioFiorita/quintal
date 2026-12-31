@@ -1,5 +1,6 @@
 import { escapeHtml } from "@quintal/email";
 import { localeFrom, type Locale } from "@quintal/i18n/locales";
+import { schemeOn, type AppSchemes } from "../contracts/app-schemes.ts";
 import type { ServerWording } from "./email.ts";
 import {
   accountPage,
@@ -34,11 +35,11 @@ type Outcome = keyof typeof wordKeys;
 export function emailConfirmedPage({
   wording,
   brand,
-  appLink,
+  schemes,
 }: {
   wording: ServerWording<EmailConfirmedWording>;
   brand: AccountPageBrand;
-  appLink: string;
+  schemes: AppSchemes;
 }): EmailConfirmedPage {
   return (request) => {
     const url = new URL(request.url);
@@ -50,7 +51,7 @@ export function emailConfirmedPage({
     const title = t(wordKeys[outcome].title);
     const open = openAppButton({
       userAgent: request.headers.get("user-agent") ?? "",
-      appLink,
+      appLink: `${schemeOn(schemes, url.href)}://`,
       label: t("accountPage.open"),
     });
     return accountPageResponse(

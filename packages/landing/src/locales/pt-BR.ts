@@ -37,6 +37,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "price.trial": "Como funciona sua semana grátis",
     "price.worksOut": "Sai por {{price}} por mês",
     "price.yearlyPlan": "Anual",
+    "privacy.account.title": `O que o ${name} guarda`,
     "privacy.ai.title": "A IA é opcional",
     "privacy.rights.2":
       "Para pedir uma cópia dos seus dados, corrigir algo ou tirar uma dúvida, escreva para {{email}}.",
@@ -57,7 +58,13 @@ export function ptBR<const Name extends string>(name: Name) {
     "support.description": `Como falar com o ${name}: um endereço de e-mail, respondido pelo Fábio.`,
     "support.intro":
       "Escreva para {{email}}. O Fábio lê todas as mensagens e costuma responder em poucos dias, em português ou inglês.",
+    "support.site.title": "Algo quebrado neste site?",
+    "support.site.1": "Conte qual página, qual navegador e o que aconteceu.",
     "support.title": "Suporte",
+    "terms.account.title": "Sua conta",
+    "terms.description": `Os termos de uso do ${name} e do site dele.`,
+    "terms.intro": `Estes termos valem para o ${name} em qualquer aparelho e para este site.`,
+    "terms.site.title": `O que é o ${name}`,
     "terms.fair.title": "Uso justo",
     "terms.law.1":
       "Estes termos seguem as leis do Brasil, e as proteções ao consumidor do lugar onde você mora continuam valendo. Se tiver qualquer dúvida, escreva para {{email}}.",

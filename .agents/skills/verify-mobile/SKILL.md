@@ -130,7 +130,7 @@ needs the real IDs.
 
 ## Email on the development servers
 
-Preview builds and packaged desktop builds use the development servers. Those servers, and a local
+The Dev phone apps and packaged desktop builds use the development servers. Those servers, and a local
 `wrangler dev`, keep each email in their own database for a week and send nothing. Sign up with any
 `@example.com` address and read the newest email for it:
 

@@ -1,7 +1,8 @@
 import { existsSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { accountServers } from "@porcelain/contracts";
 import { afterEach, expect, test, vi } from "vitest";
-import { openDataDir, tokenIn } from "./config.ts";
+import { dataDirFor, openDataDir, tokenIn } from "./config.ts";
 import { temporaryFolder } from "./testing.ts";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -10,7 +11,8 @@ test("keeps its data and a private token in its own folder, never in the first P
   const home = temporaryFolder();
   vi.stubEnv("HOME", home);
   const dataDir = openDataDir(undefined);
-  expect(dataDir).toBe(join(home, ".porcelain-v2"));
+  expect(dataDir).toBe(join(home, ".porcelain-v2-dev"));
+  expect(dataDirFor(undefined, accountServers.production)).toBe(join(home, ".porcelain-v2"));
   const token = tokenIn(dataDir);
   expect(token).toMatch(/^[\w-]{43}$/);
   expect(tokenIn(dataDir)).toBe(token);

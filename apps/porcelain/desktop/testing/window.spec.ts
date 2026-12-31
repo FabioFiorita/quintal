@@ -7,14 +7,16 @@ import { temporaryFolder } from "@porcelain/daemon/testing";
 import { startWorld } from "@porcelain/web/testing/world";
 import type { Page } from "playwright";
 import { beforeAll, expect, inject, onTestFinished, test } from "vitest";
-import { writeSettings } from "../../../../tooling/release/desktop-build.ts";
+import { appFor, writeSettings } from "../../../../tooling/release/desktop-build.ts";
+import { porcelainDesktop } from "../project.ts";
 import { handOverLink, launchDesktop } from "./launch.ts";
 
 let world: Awaited<ReturnType<typeof startWorld>>;
 beforeAll(async () => {
   const app = inject("desktopApp");
   world = await startWorld({ folder: join(app, "../world"), pages: join(app, "renderer") });
-  await writeSettings(app, { server: world.url, releases: null });
+  const { name, scheme } = appFor(porcelainDesktop, "production");
+  await writeSettings(app, { name, scheme, server: world.url, updates: null });
   return () => world.stop();
 }, 90_000);
 
@@ -53,7 +55,7 @@ test("signs in, reads a review and its explainer, and opens a link to another pa
   expect(await Promise.all(reaches)).toEqual([true, false]);
   expect(await page.evaluate(() => "process" in globalThis || "require" in globalThis)).toBe(false);
 
-  const link = `porcelain-v2:/${pathname.replace("/review", "/explainer")}`;
+  const link = `porcelain:/${pathname.replace("/review", "/explainer")}`;
   await handOverLink(inject("desktopApp"), { profile, link });
   await page.waitForURL(({ search }) => !search.includes("proof=open"));
 });

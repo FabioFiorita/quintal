@@ -100,7 +100,10 @@ export const computerReviewsRoutes = computerRoutes()
     if (kind) {
       const news = { kind, topicId: kept.topic.id };
       env.waitUntil(
-        tellPhones(env, owner.accountId, news, { where: "request", task: requestTask(context) }),
+        tellPhones(env, owner.accountId, kept.topic.title, news, {
+          where: "request",
+          task: requestTask(context),
+        }),
       );
     }
     return body(null, 204);

@@ -12,7 +12,7 @@ import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   phoneApps,
-  previewEnvProblems,
+  developmentEnvProblems,
   productionEnvProblems,
   readEasJson,
   sells,
@@ -121,11 +121,11 @@ function linkedModules(mobile: URL, platform: Platform["name"]) {
 
 function buildProfileProblems(mobile: URL) {
   const app = basename(fileURLToPath(new URL("../", mobile)));
-  const { preview, production } = readEasJson(mobile).build;
+  const { development, production } = readEasJson(mobile).build;
   return [
-    ...(preview
-      ? previewEnvProblems(app, preview.env ?? {})
-      : [`apps/${app}/mobile/eas.json has no preview profile.`]),
+    ...(development
+      ? developmentEnvProblems(app, development.env ?? {})
+      : [`apps/${app}/mobile/eas.json has no development profile.`]),
     ...(production
       ? productionEnvProblems(app, production.env ?? {})
       : [`apps/${app}/mobile/eas.json has no production profile.`]),
@@ -331,7 +331,7 @@ export function checkPhoneRelease(release: PhoneRelease) {
     });
     if (problems.length) throw new Error(problems.join("\n"));
     console.log(
-      `Verified that the iOS and Android release bundles include ${includes.join(", ")}, and no development file; that an app sending PostHog events links expo-application; that the preview and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
+      `Verified that the iOS and Android release bundles include ${includes.join(", ")}, and no development file; that an app sending PostHog events links expo-application; that the development and production profiles are right; that the native fingerprint covers no app code, contracts, wording or version number; and that every iOS build profile declares the entitlements tooling/release/apple-app-ids.ts lists.`,
     );
   } finally {
     rmSync(output, { recursive: true, force: true });

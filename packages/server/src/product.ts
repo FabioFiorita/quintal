@@ -1,3 +1,4 @@
+import { phoneOrigins, schemeOn, windowOrigins, type AppSchemes } from "@quintal/auth/contracts";
 import {
   accountEmails,
   createAuth,
@@ -17,13 +18,17 @@ import {
   type TrialEmailWording,
 } from "@quintal/subscriptions/server";
 
+export const productOrigins = (schemes: AppSchemes) => [
+  ...windowOrigins(schemes),
+  ...phoneOrigins(schemes),
+];
+
 export interface AccountProduct {
   brand: AccountPageBrand;
   emailFrom: string;
-  appLink: string;
   wording: ServerWording<AccountEmailWording | EmailConfirmedWording>;
-  trustedOrigins: readonly string[];
-  desktopSignIn?: { returnTo: string; wording: ServerWording<DesktopSignInWording> };
+  schemes: AppSchemes;
+  desktopSignIn?: { wording: ServerWording<DesktopSignInWording> };
 }
 
 export interface ServerProduct extends AccountProduct {
@@ -33,7 +38,7 @@ export interface ServerProduct extends AccountProduct {
 }
 
 export function productAuth(
-  { brand, wording, appLink, trustedOrigins, desktopSignIn }: AccountProduct,
+  { brand, wording, schemes, desktopSignIn }: AccountProduct,
   {
     origin,
     ...options
@@ -46,10 +51,10 @@ export function productAuth(
     ...options,
     issuer: brand.name,
     baseURL: origin,
-    trustedOrigins: [origin, ...trustedOrigins],
-    emailConfirmedPage: emailConfirmedPage({ wording, brand, appLink }),
+    trustedOrigins: [origin, ...productOrigins(schemes)],
+    emailConfirmedPage: emailConfirmedPage({ wording, brand, schemes }),
     desktopSignIn: desktopSignIn && {
-      returnTo: desktopSignIn.returnTo,
+      returnTo: `${schemeOn(schemes, origin)}://sign-in`,
       page: desktopSignInPage({ wording: desktopSignIn.wording, brand }),
     },
   });

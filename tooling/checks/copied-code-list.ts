@@ -56,9 +56,4 @@ export const copiesWithAReason: readonly AllowedPair[] = [
     lines: 13,
     reason: "Passes each product's facts to @quintal/landing's structured data.",
   },
-  {
-    files: ["apps/capshug/site/src/pages/[page].md.ts", "apps/tastik/site/src/pages/[page].md.ts"],
-    lines: 4,
-    reason: "Astro makes a page only from a file in each site's own pages folder.",
-  },
 ];

@@ -8,7 +8,7 @@ attachments, such as screenshots on a project item, as part of the list.
 - Windows and Linux users install the web app. The Mac app is for Apple silicon only.
 - The site owns the domain. Keep the [server routes](server/wrangler.jsonc) narrow: a catch-all `/app*` would also
   take the site's Apple touch icon.
-- Preview builds use the development server, whose data is disposable. Deploy it with
+- Dev builds use the development server, whose data is disposable. Deploy it with
   `pnpm --filter @tastik/server run deploy:development`.
 - Development analytics and error reports stay local. For a live PostHog check, use a production build and arrange
   the cleanup of test events with the owner. PostHog filters automated browsers, so use a regular user agent and

@@ -23,7 +23,7 @@ export function daemonPrograms({
   chosenFolder: string | undefined;
   port: string;
 }) {
-  const dataDir = dataDirFor(chosenFolder);
+  const dataDir = dataDirFor(chosenFolder, server);
   const home = daemonHome(dataDir);
   const entry = join(appFolder, "daemon.mjs");
   const path = loginPathOnce();
@@ -53,16 +53,20 @@ export function daemonPrograms({
     },
   });
 
-  const always = daemonInBackground(dataDir, async () => {
-    if (notHere.test(process.execPath)) throw new LocalDaemonError("not_installed");
-    const { APPIMAGE, APPIMAGE_EXTRACT_AND_RUN } = process.env;
-    const lasting = await environment();
-    if (!APPIMAGE) return { program: [process.execPath, quietly, entry], environment: lasting };
-    return {
-      program: [APPIMAGE, quietly, "-e", fromAppImage, "--", "--no-sandbox"],
-      environment: APPIMAGE_EXTRACT_AND_RUN ? { ...lasting, APPIMAGE_EXTRACT_AND_RUN } : lasting,
-    };
-  });
+  const always = daemonInBackground(
+    dataDir,
+    async () => {
+      if (notHere.test(process.execPath)) throw new LocalDaemonError("not_installed");
+      const { APPIMAGE, APPIMAGE_EXTRACT_AND_RUN } = process.env;
+      const lasting = await environment();
+      if (!APPIMAGE) return { program: [process.execPath, quietly, entry], environment: lasting };
+      return {
+        program: [APPIMAGE, quietly, "-e", fromAppImage, "--", "--no-sandbox"],
+        environment: APPIMAGE_EXTRACT_AND_RUN ? { ...lasting, APPIMAGE_EXTRACT_AND_RUN } : lasting,
+      };
+    },
+    server,
+  );
 
   return {
     runners: { open, always },

@@ -4,8 +4,8 @@ import { parseOtaArgs, publishUpdate, updateEnv, type Run } from "./ota.ts";
 
 const eas: EasJson = {
   build: {
-    preview: {
-      channel: "preview",
+    development: {
+      channel: "development",
       env: {
         EXPO_PUBLIC_TASTIK_INTEGRATIONS: "development",
         EXPO_PUBLIC_TASTIK_SERVER: "https://dev.tastik.invalid",
@@ -15,18 +15,18 @@ const eas: EasJson = {
   },
 };
 
-const preview = parseOtaArgs(["--app", "tastik", "--channel", "preview"]);
+const development = parseOtaArgs(["--app", "tastik", "--channel", "development"]);
 
 test("refuses an unknown app, a missing channel and a platform or branch the script doesn't own", () => {
-  expect(() => parseOtaArgs(["--app", "hello", "--channel", "preview"])).toThrow(
+  expect(() => parseOtaArgs(["--app", "hello", "--channel", "development"])).toThrow(
     "--app tastik or capshug or porcelain",
   );
   expect(() => parseOtaArgs(["--app", "tastik"])).toThrow("Name the channel");
   expect(() =>
-    parseOtaArgs(["--app", "tastik", "--channel", "preview", "--platform", "android"]),
+    parseOtaArgs(["--app", "tastik", "--channel", "development", "--platform", "android"]),
   ).toThrow("--platform is set by this script");
   expect(() =>
-    parseOtaArgs(["--app", "tastik", "--channel", "preview", "--branch", "main"]),
+    parseOtaArgs(["--app", "tastik", "--channel", "development", "--branch", "main"]),
   ).toThrow("--branch is set by this script");
   expect(() =>
     parseOtaArgs(["--app", "tastik", "--channel", "production", "--skip-fingerprint-check"]),
@@ -34,7 +34,7 @@ test("refuses an unknown app, a missing channel and a platform or branch the scr
 });
 
 test("builds the update from the profile's variables in production mode", () => {
-  expect(updateEnv(preview, eas, { PATH: "/bin", NODE_ENV: "development" })).toEqual({
+  expect(updateEnv(development, eas, { PATH: "/bin", NODE_ENV: "development" })).toEqual({
     env: {
       PATH: "/bin",
       NODE_ENV: "production",
@@ -46,9 +46,9 @@ test("builds the update from the profile's variables in production mode", () => 
   });
 });
 
-test("refuses a preview update that would carry a PostHog key, even one from the shell", () => {
-  expect(updateEnv(preview, eas, { EXPO_PUBLIC_POSTHOG_KEY: "phc_live" }).problems).toEqual([
-    expect.stringContaining("The preview profile carries EXPO_PUBLIC_POSTHOG_KEY."),
+test("refuses a development update that would carry a PostHog key, even one from the shell", () => {
+  expect(updateEnv(development, eas, { EXPO_PUBLIC_POSTHOG_KEY: "phc_live" }).problems).toEqual([
+    expect.stringContaining("The development profile carries EXPO_PUBLIC_POSTHOG_KEY."),
   ]);
 });
 
@@ -133,26 +133,26 @@ const mobile = new URL("../../apps/tastik/mobile/", import.meta.url);
 
 test("publishes an iOS update to the channel when the fingerprint matches the latest build", () => {
   const { calls, run } = recorder("abc");
-  const options = parseOtaArgs(["--app", "tastik", "--channel", "preview", "--message", "Fix"]);
+  const options = parseOtaArgs(["--app", "tastik", "--channel", "development", "--message", "Fix"]);
   expect(publishUpdate(options, { mobile, eas, shell: {}, run })).toBe(0);
   expect(calls.map(({ command, args }) => [command, ...args].join(" "))).toEqual([
     "pnpm exec expo-updates runtimeversion:resolve --platform ios",
     "eas build:list --distribution internal --platform ios --status finished --limit 1 --json --non-interactive",
-    "eas update --channel preview --environment preview --platform ios --non-interactive --message Fix",
+    "eas update --channel development --environment development --platform ios --non-interactive --message Fix",
   ]);
   expect(calls.at(-1)?.env.NODE_ENV).toBe("production");
 });
 
 test("publishes nothing when the fingerprint moved, unless told to skip the check", () => {
   const moved = recorder("old");
-  expect(() => publishUpdate(preview, { mobile, eas, shell: {}, run: moved.run })).toThrow(
+  expect(() => publishUpdate(development, { mobile, eas, shell: {}, run: moved.run })).toThrow(
     "would reach no phone",
   );
   expect(moved.calls.some(({ args }) => args[0] === "update")).toBe(false);
 
   const skipped = recorder("old");
   publishUpdate(
-    { ...preview, skipFingerprintCheck: true },
+    { ...development, skipFingerprintCheck: true },
     { mobile, eas, shell: {}, run: skipped.run },
   );
   expect(skipped.calls.map(({ args }) => args[0])).toEqual(["update"]);

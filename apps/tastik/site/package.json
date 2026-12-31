@@ -8,16 +8,12 @@
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "deploy": "PUBLIC_TASTIK_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_wFhtDnhcsDWnVHa7y9p9VFcBUHoPH75rhXwXqfA4gKUS pnpm build && node ../../../tooling/release/deploy.ts site --app tastik",
     "typecheck": "tsc",
-    "test": "vitest run && PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
+    "test": "PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
   },
   "dependencies": {
     "@astrojs/react": "catalog:",
-    "@octokit/request": "catalog:",
-    "@quintal/desktop": "workspace:*",
-    "@quintal/integrations": "workspace:*",
     "@quintal/landing": "workspace:*",
     "@quintal/ui": "workspace:*",
-    "@tailwindcss/vite": "catalog:",
     "@tastik/contracts": "workspace:*",
     "@tastik/i18n": "workspace:*",
     "@tastik/web": "workspace:*",
@@ -26,7 +22,6 @@
     "astro": "catalog:",
     "cn": "catalog:",
     "lucide-react": "catalog:",
-    "posthog-js": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
@@ -35,8 +30,6 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "vitest": "catalog:",
     "wrangler": "catalog:"
   }
 }

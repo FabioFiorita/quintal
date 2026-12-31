@@ -1,0 +1,40 @@
+---
+import { translator, type Locale } from "@porcelain/i18n";
+import { LaptopIcon, UserRoundIcon } from "../ui/icons.ts";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = translator(Astro.props.locale);
+const places = [
+  {
+    icon: LaptopIcon,
+    title: t("yourCode.computer"),
+    kept: [t("yourCode.computer.code"), t("yourCode.computer.agents"), t("yourCode.computer.git")],
+  },
+  {
+    icon: UserRoundIcon,
+    title: t("yourCode.account"),
+    kept: [
+      t("yourCode.account.claims"),
+      t("yourCode.account.comments"),
+      t("yourCode.account.quotes"),
+    ],
+  },
+];
+---
+
+<div class="grid gap-3 sm:grid-cols-2">
+  {places.map(({ icon: Icon, title, kept }) => (
+    <div class="grid content-start gap-3 rounded-2xl bg-card p-5 ring-1 ring-foreground/10">
+      <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
+      <h3 class="font-medium">{title}</h3>
+      <ul class="grid gap-2 text-muted-foreground">
+        {kept.map((what) => (
+          <li>{what}</li>
+        ))}
+      </ul>
+    </div>
+  ))}
+</div>

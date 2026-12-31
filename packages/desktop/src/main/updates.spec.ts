@@ -5,7 +5,7 @@ import semver from "semver";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { productReleases } from "../contracts/releases.ts";
 import type { AppUpdateState } from "../contracts/updates.ts";
-import { appUpdates, type Updater } from "./updates.ts";
+import { appUpdates, type Feed, type Updater } from "./updates.ts";
 
 const releases = productReleases("example");
 const { tag: releaseTag } = releases;
@@ -53,7 +53,7 @@ beforeEach(async () => {
       );
       return;
     }
-    const download = url.pathname.match(/^\/download\/[a-z]+-v([^/]+)\/(?:latest|beta)-mac\.yml$/);
+    const download = url.pathname.match(/^\/download\/[a-z]+-v([^/]+)\/latest-mac\.yml$/);
     if (download) {
       response.end(`version: ${download[1]}\nfiles:\n  - url: Example-${download[1]}-mac.zip\n`);
       return;
@@ -115,13 +115,17 @@ function genericFeedUpdater(running: string) {
   };
 }
 
-function open(running = "5.0.0", { feed = true }: { feed?: boolean } = {}) {
+function open(
+  running = "5.0.0",
+  {
+    feed = true,
+    from = { releases: `${origin}/releases` },
+  }: { feed?: boolean; from?: Feed["from"] } = {},
+) {
   const states: AppUpdateState[] = [];
   const fake = genericFeedUpdater(running);
   const updates = appUpdates({
-    feed: feed
-      ? { updater: fake.updater, list: `${origin}/releases`, updateFile: "latest-mac.yml" }
-      : undefined,
+    feed: feed ? { updater: fake.updater, from, updateFile: "latest-mac.yml" } : undefined,
     releases,
     running,
     fetch: (url, init) => fetch(url, init),
@@ -250,37 +254,21 @@ test("refuses metadata for a different release", async () => {
   const { updates, calls, updater } = open();
   updater.checkForUpdates = async () => ({
     isUpdateAvailable: true,
-    updateInfo: { version: "6.0.0-beta.1" },
+    updateInfo: { version: "6.0.0" },
   });
   await updates.check();
   expect(updates.read()).toEqual({ status: "failed", step: "check" });
   expect(calls.downloads).toBe(0);
 });
 
-test("only beta builds follow numbered beta releases and they graduate to stable", async () => {
-  const beta = (version: string) => ({
-    ...release(releaseTag(version), ["beta-mac.yml"]),
-    prerelease: true,
-  });
-  pages = [
-    [
-      beta("5.0.0-beta.10"),
-      beta("5.0.0-beta.9"),
-      beta("6.0.0-rc.1"),
-      beta("6.0.0-beta.0"),
-      { ...beta("7.0.0-beta.1"), draft: true },
-    ],
-  ];
-  const stable = open("4.9.0");
-  await stable.updates.check();
-  expect(stable.calls.downloads).toBe(0);
-  const older = open("5.0.0-beta.9");
+test("an app with one address for its newest version updates from there, without the list", async () => {
+  const newest = `${origin}/download/example-v2026.1231.805/`;
+  const older = open("2026.1230.2359", { from: { newest } });
   await older.updates.check();
-  expect(older.updates.read()).toEqual({ status: "ready", version: "5.0.0-beta.10" });
-  const current = open("5.0.0-beta.10");
-  await current.updates.check();
-  expect(current.calls.downloads).toBe(0);
-  pages[0]?.push(release("example-v5.0.0"));
-  await current.updates.check();
-  expect(current.updates.read()).toEqual({ status: "ready", version: "5.0.0" });
+  expect(older.states.at(-1)).toEqual({ status: "ready", version: "2026.1231.805" });
+  expect(older.calls.feeds).toEqual([newest]);
+  const same = open("2026.1231.805", { from: { newest } });
+  await same.updates.check();
+  expect(same.states).toEqual([{ status: "checking" }, { status: "current" }]);
+  expect(listRequests).toBe(0);
 });

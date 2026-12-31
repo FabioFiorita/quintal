@@ -1,12 +1,12 @@
 {
-  "store": {
+  "production": {
     "name": "Porcelain",
     "scheme": "porcelain",
     "bundleId": "com.fabiofiorita.porcelain"
   },
-  "preview": {
-    "name": "Porcelain 2",
-    "scheme": "porcelain-v2",
+  "development": {
+    "name": "Porcelain Dev",
+    "scheme": "porcelain-dev",
     "bundleId": "com.fabiofiorita.porcelain.dev"
   }
 }

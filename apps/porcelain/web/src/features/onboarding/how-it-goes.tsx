@@ -1,10 +1,9 @@
-import { howItGoes, type PorcelainOnboarding } from "@porcelain/client";
-import type { RevealProps } from "@quintal/onboarding/web";
+import { howItGoes, type FirstRunAnswers } from "@porcelain/client";
 import { useBeats } from "@quintal/ui/web";
-import { useLanguage } from "@/language.tsx";
-import { GlyphMark } from "@/ui/glyph-mark.tsx";
+import { useLanguage } from "../../language.tsx";
+import { GlyphMark } from "../../ui/glyph-mark.tsx";
 
-export function HowItGoes({ answers }: RevealProps<PorcelainOnboarding>) {
+export function HowItGoes({ answers }: { answers: FirstRunAnswers }) {
   const { t } = useLanguage();
   const steps = howItGoes(t, answers);
   const shown = useBeats(steps.length, 450);

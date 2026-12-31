@@ -1,5 +1,4 @@
 import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
-import { phoneOrigins } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
@@ -16,7 +15,7 @@ beforeEach(async () => {
 async function session(action: "sign-up" | "sign-in", email = "ana@example.com") {
   const headers = {
     "content-type": "application/json",
-    [appOriginHeader]: phoneOrigins[0]!,
+    [appOriginHeader]: "tastik://",
     [tokenSessionHeader]: "true",
   };
   const response = await server.fetch(`${testOrigin}/api/auth/${action}/email`, {

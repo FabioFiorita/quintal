@@ -12,11 +12,13 @@ the person's own agent.
 - **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
   project, so it never goes in a query string, a log or what `daemon start` prints.
 - **The first Porcelain runs beside this one.** Never touch `~/.porcelain` or `refs/porcelain/`. This one is in use too,
-  in `~/.porcelain-v2` on port 4920: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
+  in `~/.porcelain-v2-dev` on port 4921: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
 - **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
   until somebody reloads.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
+- **The [site](site/src/components/home.astro) isn't published yet.** `released` in [i18n/src/site.ts](i18n/src/site.ts)
+  turns its downloads on, and the first Porcelain's page is still at its address.
 - **A linked computer costs money.** Cloudflare includes 1,000 tunnels and charges US$ 4.50 a month for each one after
   that, connected or not, so the [two for each account](server/src/features/computers/store.ts) are a limit on cost. An
   account's 2 GB of pictures and videos cost less than US$ 0.04 a month.

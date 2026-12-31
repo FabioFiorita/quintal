@@ -1,11 +1,4 @@
-export {
-  appLink,
-  appleAppIds,
-  openToOldVersions,
-  phoneOrigins,
-  phoneSchemes,
-  webCredentialHosts,
-} from "./apps.ts";
+export { appleAppIds, appSchemes, openToOldVersions, webCredentialHosts } from "./apps.ts";
 export {
   addDays,
   daysBetween,

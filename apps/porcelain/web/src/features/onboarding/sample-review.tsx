@@ -6,10 +6,10 @@ import {
   type SampleReviewProps,
 } from "@porcelain/client";
 import { ScenePanel } from "@quintal/onboarding/web";
-import { useLanguage } from "@/language.tsx";
-import { CodePeek } from "@/ui/code/code-peek.tsx";
-import { ChevronRightIcon, FileDiffIcon } from "@/ui/icons.ts";
-import { StatusMark } from "@/ui/status-mark.tsx";
+import { useLanguage } from "../../language.tsx";
+import { CodePeek } from "../../ui/code/code-peek.tsx";
+import { ChevronRightIcon, FileDiffIcon } from "../../ui/icons.ts";
+import { StatusMark } from "../../ui/status-mark.tsx";
 
 const row = "flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left";
 

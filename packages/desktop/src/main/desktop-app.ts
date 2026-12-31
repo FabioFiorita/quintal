@@ -31,12 +31,11 @@ import { appUpdates, checkEverySixHours, updateFileFor, type Feed } from "./upda
 import { openWindow } from "./window.ts";
 
 export interface DesktopProduct {
-  readonly name: string;
   readonly product: string;
-  readonly scheme: string;
   readonly size: { readonly width: number; readonly height: number };
   readonly settingsPath: string;
   readonly translator: (locale: Locale) => Translate;
+  /** The page behind a link, which it gets without the scheme, as in lists/<id>. */
   readonly linkedPath: (link: string) => string | undefined;
   readonly content?: (server: string) => ContentSources;
   readonly start?: (desktop: OpenDesktop) => void;
@@ -57,14 +56,14 @@ async function openInBrowser(url: string) {
   await appendFile(join(app.getPath("userData"), "opened-in-browser.txt"), `${url}\n`);
 }
 
-function feedFrom(releases: DesktopSettings["releases"]): Feed | undefined {
+function feedFrom(updates: DesktopSettings["updates"]): Feed | undefined {
   const updateFile = updateFileFor(process.platform, process.arch);
-  if (!releases?.platforms.includes(process.platform) || updateFile === undefined) return undefined;
+  if (!updates?.platforms.includes(process.platform) || updateFile === undefined) return undefined;
   const updater = electronUpdater.autoUpdater;
   if (!updater.isUpdaterActive()) return undefined;
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
-  return { updater, list: releases.list, updateFile };
+  return { updater, from: updates.from, updateFile };
 }
 
 function allowOnlyCopying({ isPage }: AppPages) {
@@ -79,11 +78,13 @@ function allowOnlyCopying({ isPage }: AppPages) {
 }
 
 export function startDesktop(product: DesktopProduct) {
-  const { name, scheme, linkedPath } = product;
   const folder = app.getAppPath();
-  const { server, releases } = desktopSettingsSchema.parse(
-    JSON.parse(readFileSync(join(folder, settingsFile), "utf8")),
-  );
+  const {
+    name,
+    scheme,
+    server,
+    updates: updatesFrom,
+  } = desktopSettingsSchema.parse(JSON.parse(readFileSync(join(folder, settingsFile), "utf8")));
   const pages = appPages({
     scheme,
     folder: join(folder, "renderer"),
@@ -93,6 +94,9 @@ export function startDesktop(product: DesktopProduct) {
   protocol.registerSchemesAsPrivileged([
     { scheme, privileges: { standard: true, secure: true, supportFetchAPI: true } },
   ]);
+
+  const linkedPath = (link: string) =>
+    link.startsWith(`${scheme}://`) ? product.linkedPath(link.slice(scheme.length + 3)) : undefined;
 
   let window: BrowserWindow | undefined;
   let signIn: ReturnType<typeof desktopSignIn> | undefined;
@@ -140,7 +144,7 @@ export function startDesktop(product: DesktopProduct) {
   }
 
   function answerUpdates(answer: Answers) {
-    const feed = feedFrom(releases);
+    const feed = feedFrom(updatesFrom);
     const updates = appUpdates({
       feed,
       releases: productReleases(product.product),

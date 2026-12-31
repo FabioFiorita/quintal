@@ -49,7 +49,7 @@ async function anaReviews() {
   };
 }
 
-test("each phone hears once that a review is ready, was answered or has a question", async () => {
+test("each phone hears once which review is ready, was answered or has a question", async () => {
   const { ana, topicId, save } = await anaReviews();
   expect(await register(ana, "ana")).toBe(204);
   expect(await register(await signIn("ana@example.com"), "tablet", "pt-BR")).toBe(204);
@@ -60,14 +60,23 @@ test("each phone hears once that a review is ready, was answered or has a questi
     {
       token: tokenOf("ana"),
       title: "A review is ready for you",
+      body: "Heat the oven sooner",
       data: { kind: "ready", topicId },
     },
-    { token: tokenOf("tablet"), title: "Uma revisão está pronta para você" },
+    {
+      token: tokenOf("tablet"),
+      title: "Uma revisão está pronta para você",
+      body: "Heat the oven sooner",
+    },
   ]);
   expect(await save({ draft: false, version: 2 })).toEqual([]);
 
   expect(await save({}, { asked: ["oven"] })).toMatchObject([
-    { title: "The agent asked you a question", data: { kind: "asked", topicId } },
+    {
+      title: "The agent asked you a question",
+      body: "Heat the oven sooner",
+      data: { kind: "asked", topicId },
+    },
     { title: "O agente fez uma pergunta para você" },
   ]);
   expect(await save({}, { asked: ["oven", "salt"] })).toEqual([]);

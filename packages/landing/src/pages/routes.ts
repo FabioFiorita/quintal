@@ -24,3 +24,10 @@ export function markdownPages() {
     props: { locale },
   }));
 }
+
+export function markdownPage(page: (locale: Locale, site: URL | undefined) => string) {
+  return ({ props, site }: { props: { locale: Locale }; site: URL | undefined }) =>
+    new Response(page(props.locale, site), {
+      headers: { "content-type": "text/markdown; charset=utf-8" },
+    });
+}

@@ -1,7 +1,11 @@
-export const appScheme = "porcelain-v2";
-export const desktopOrigin = `${appScheme}://app`;
-export const desktopSignInReturn = `${appScheme}://sign-in`;
+export const appSchemes = { production: "porcelain", development: "porcelain-dev" } as const;
 
-export const phoneSchemes = ["porcelain", appScheme] as const;
+export const appIds = {
+  production: "com.fabiofiorita.porcelain",
+  development: "com.fabiofiorita.porcelain.dev",
+} as const;
 
-export const phoneOrigins = phoneSchemes.map((scheme) => `${scheme}://`);
+export const accountServers = {
+  production: "https://porcelain.fabiofiorita.com",
+  development: "https://dev.porcelain.fabiofiorita.com",
+} as const;

@@ -36,7 +36,76 @@ export default {
   "devices.signOutOneDetail": "It stops seeing your reviews at once.",
   "devices.signOutOthersDetail":
     "This device stays signed in. The others stop seeing your reviews at once.",
+  "download.lead": "Read your reviews on your Mac, and link the code that's on it.",
+  "faq.agents": "Which agents does it work with?",
+  "faq.agents.answer":
+    "Claude Code, Codex and T3 Code get your comments in the chat that built the change. With any other agent, you copy your comments and paste them.",
+  "faq.computerOff": "Does my computer have to be on?",
+  "faq.computerOff.answer":
+    "To see the code and to send comments, yes. With it off, you can still read the review and its proof.",
+  "faq.data": "Who can see my code?",
+  "faq.data.answer":
+    "You. The code comes from your computer when you open it, and Porcelain's server doesn't save it. The server does keep the review, with the pieces of code it quotes. The privacy policy says everything it keeps.",
+  "faq.devices": "Where can I read reviews?",
+  "faq.devices.answer":
+    "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
+  "faq.ownAi": "Do I need to pay for another AI?",
+  "faq.ownAi.answer":
+    "No. The agent you already use writes the review, with your own account in it. Porcelain has no AI of its own.",
+  "final.title": "Read less code. Know more about it.",
   "help.shareMessage": "Porcelain shows me what my agent changed. Try it: {{url}}",
+  "hero.lead":
+    "Porcelain puts everything your agent claims beside the code, test or picture that proves it. What isn't proven, you send back in one tap.",
+  "hero.title": "Your agent says it's done. See if it is.",
+  "howItGoes.lead": "Set it up once. Then a review is waiting for you each time a change is ready.",
+  "landing.mac": "Download for Mac",
+  "landing.note":
+    "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser.",
+  "meta.description":
+    "Review what Claude Code, Codex and other agents changed, claim by claim, with the proof beside the code. On your phone, your Mac or any browser.",
+  "meta.title": "Porcelain: see what your coding agent really changed",
+  "privacy.account.1":
+    "Your email, your name if you share it, and your reviews: what the agent explains and claims, its pictures and videos, your comments and decisions, and the pieces of code they quote. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
+  "privacy.account.2":
+    "For each computer you link, its name. For each project in it, the project's name and folder.",
+  "privacy.code.1":
+    "Your code stays on your computers. When you open it in a review, it comes from the linked computer through an encrypted connection, and Porcelain's server passes it on without saving it.",
+  "privacy.code.2":
+    "The agents that read and change your code, such as Claude Code and Codex, run on your computers with your own accounts, and their privacy policies apply. Porcelain sends nothing to an AI service on its own.",
+  "privacy.code.title": "Your code",
+  "privacy.description":
+    "What Porcelain keeps about you and your code, why, and how to ask about it.",
+  "privacy.rights.1":
+    "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
+  "privacy.services.expo": "app updates and notifications, which say the review's title",
+  soon: "Coming soon",
+  "steps.guest": "Free the table and tell the guest",
+  "steps.guest.about": "The table is free again, and an email confirms it.",
+  "steps.late": "Refuse a late cancellation",
+  "steps.late.about": "Less than two hours before, the page asks the guest to call.",
+  "steps.lead":
+    "The agent that built the change explains it in order, and the quick parts stay folded. What you mark as reviewed stays marked on every device.",
+  "steps.page": "Add a cancel button to the booking",
+  "steps.page.about": "One button, with a question before it cancels.",
+  "steps.quick": "Quick: 6 files with a new name",
+  "steps.quick.about": "Only the name changed, and Git agrees. There's nothing to read here.",
+  "steps.title": "Read it in steps, not in files",
+  "support.computer.1":
+    "Check that it's on, connected to the internet and running Porcelain. In Account, under Computers, you see which ones are online.",
+  "support.computer.title": "A computer isn't answering?",
+  "support.delete.1":
+    "Open Account and choose Delete account. This deletes every review in it. Your code stays on your computers.",
+  "terms.account.1":
+    "Your reviews belong to you. Keep your sign-in safe, because anyone who gets into your account can read them and open the code of the computers you linked.",
+  "terms.computers.1":
+    "Porcelain runs a program on each computer you link. It reads your projects there and passes your comments to your agents, which can change files. Link only computers and code that you're allowed to use this way.",
+  "terms.computers.title": "The computers you link",
+  "terms.fair.1":
+    "Please don't overload Porcelain, try to break it or use it for anything illegal. An account that does may be closed.",
+  "terms.site.1":
+    "Porcelain is a small, independent app for reviewing what coding agents changed. Features and prices can change.",
+  "terms.warranty.1":
+    "Porcelain is provided as it is. It shows what an agent says and what was checked, and both can be wrong, so what you merge is your decision. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
   "update.detail": "This version is too old to open your reviews.",
   "signOut.detail":
     "Your reviews stay in your account. Comments you haven't sent are removed from this device.",
@@ -346,7 +415,7 @@ export default {
   "local.problem.already_running":
     "Another Porcelain already runs here from the same folder. Stop it, then try again.",
   "local.problem.not_installed":
-    "Move Porcelain 2 to the Applications folder, open it from there and try again.",
+    "Move Porcelain to the Applications folder, open it from there and try again.",
   "local.problem.not_started": "Porcelain isn't running on this computer, and it should be.",
   "local.problem.not_stopped": "Porcelain didn't stop on this computer.",
   "local.running": "Running",
@@ -593,4 +662,15 @@ export default {
   "topic.resize": "Width of the page",
   "unreachable.title": "Porcelain isn't answering. Check your internet connection.",
   "whole.title": "About the whole change",
+  "yourCode.account": "In your account",
+  "yourCode.account.claims": "What the agent claims, with its proof",
+  "yourCode.account.comments": "Your comments and decisions",
+  "yourCode.account.quotes": "The pieces of code they quote",
+  "yourCode.computer": "On your computer",
+  "yourCode.computer.agents": "Your agents, with your own accounts",
+  "yourCode.computer.code": "Your code and all its history",
+  "yourCode.computer.git": "Every change to a file",
+  "yourCode.lead":
+    "You link a computer with one command. When you open code in a review, it comes straight from there.",
+  "yourCode.title": "Your code stays where it is",
 };

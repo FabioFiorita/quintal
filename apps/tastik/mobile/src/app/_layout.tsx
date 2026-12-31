@@ -10,7 +10,7 @@ import {
   RecordAiUsed,
   tastik,
 } from "@tastik/client";
-import { appLink } from "@tastik/contracts";
+import { scheme } from "../../identity.json";
 import { translator } from "@tastik/i18n";
 import { Stack } from "expo-router";
 import { appGroup } from "../../identity.json";
@@ -70,7 +70,7 @@ function Navigator({ account }: Pick<EntryGateProps, "account">) {
       {(opens) => (
         <>
           <AskForReview counts={isListWork} />
-          {opens.reads ? <OpenRequestedPages appLink={appLink} /> : null}
+          {opens.reads ? <OpenRequestedPages appLink={`${scheme}://`} /> : null}
           <PhoneStack
             opens={opens}
             home="index"

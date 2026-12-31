@@ -1,8 +1,9 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import type { AppVersionFile } from "@quintal/api/contracts";
 import { apiDocument, serverApp } from "@quintal/server";
+import { windowOrigins } from "@quintal/auth/contracts";
 import type { AuthDependencies } from "@quintal/auth/server";
-import { itemCreatedHeader, appleAppIds, phoneAppWebPaths } from "@tastik/contracts";
+import { appSchemes, itemCreatedHeader, appleAppIds, phoneAppWebPaths } from "@tastik/contracts";
 import tastikAppVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import { approveConsentRoute } from "./features/assistants/routes/approve-consent.ts";
 import { authorizationServerMetadataRoute } from "./features/assistants/routes/authorization-server-metadata.ts";
@@ -61,7 +62,6 @@ import { removeCollaboratorRoute } from "./features/sharing/routes/remove-collab
 import { stopSharingRoute } from "./features/sharing/routes/stop-sharing.ts";
 import { readWidgetListsRoute } from "./features/widgets/routes/read-lists.ts";
 import type { TastikDependencies } from "./http/routes.ts";
-import { desktopOrigin } from "./product.ts";
 
 const listIdSchema = z.uuid();
 const listWrites = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -75,7 +75,7 @@ export function createApp({ appVersion = tastikAppVersion }: { appVersion?: AppV
   const app = serverApp(site, {
     appVersion,
     phoneApp: { appIds: appleAppIds, appLinkPaths: phoneAppWebPaths },
-    origins: [desktopOrigin],
+    origins: windowOrigins(appSchemes),
     exposedHeaders: [itemCreatedHeader],
   });
   app.use("/lists/:listId/*", async (context, next) => {

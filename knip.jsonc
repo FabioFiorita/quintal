@@ -59,8 +59,9 @@
     },
     "apps/*/site": {
       "entry": ["features.ts"],
-      // The deploy and verify tools run wrangler in the site's folder.
-      "ignoreDependencies": ["wrangler"],
+      // The deploy and verify tools run wrangler in the site's folder, Astro looks for its React part
+      // there, and only the stylesheet names the font.
+      "ignoreDependencies": ["wrangler", "@astrojs/react", "@fontsource-variable/*"],
     },
     "apps/*/desktop": {
       // The build bundles these by path.

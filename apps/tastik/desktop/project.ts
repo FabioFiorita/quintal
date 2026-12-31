@@ -1,16 +1,25 @@
+import { appSchemes } from "@tastik/contracts";
 import appVersion from "@tastik/contracts/app-version.json" with { type: "json" };
 import type { DesktopProject } from "../../../tooling/release/desktop-build.ts";
-import { identity } from "./src/identity.ts";
 
 export const tastikDesktop: DesktopProject = {
-  ...identity,
   directory: import.meta.dirname,
-  appId: "com.fabiofiorita.tastik",
+  product: "tastik",
   description: "Lists that tick, count, add up and move along.",
   category: { mac: "public.app-category.productivity", linux: "Utility" },
   version: appVersion.version,
-  servers: {
-    development: "https://dev.tastik.fabiofiorita.com",
-    production: "https://tastik.fabiofiorita.com",
+  apps: {
+    production: {
+      name: "Tastik",
+      scheme: appSchemes.production,
+      appId: "com.fabiofiorita.tastik",
+      server: "https://tastik.fabiofiorita.com",
+    },
+    development: {
+      name: "Tastik Dev",
+      scheme: appSchemes.development,
+      appId: "com.fabiofiorita.tastik.dev",
+      server: "https://dev.tastik.fabiofiorita.com",
+    },
   },
 };

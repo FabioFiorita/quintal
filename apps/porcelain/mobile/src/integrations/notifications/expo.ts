@@ -14,10 +14,10 @@ export function reviewNotifications(): OpeningNotifications<PushData> {
   };
 }
 
-export async function showPretendPush(title: string, data: PushData) {
+export async function showPretendPush(title: string, body: string, data: PushData) {
   await ExpoNotifications.requestPermissionsAsync();
   await ExpoNotifications.scheduleNotificationAsync({
-    content: { title, data: { ...data } },
+    content: { title, body, data: { ...data } },
     trigger: { type: ExpoNotifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 5 },
   });
 }

@@ -3,14 +3,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { parse } from "jsonc-parser";
-import {
-  environments,
-  products,
-  servers,
-  type Environment,
-  type Product,
-  type Server,
-} from "./products.ts";
+import { deployed, environments, type Deployed, type Environment } from "./products.ts";
 
 /**
  * The one way to deploy a product's server (with its web app) or site, used by the release
@@ -24,21 +17,21 @@ import {
 export type DeployOptions =
   | {
       readonly surface: "server";
-      readonly app: Server;
+      readonly app: Deployed;
       readonly env: Environment;
       readonly ownerApprovedEmergency: boolean;
       readonly rehearseRollback: boolean;
     }
   | {
       readonly surface: "site";
-      readonly app: Product;
+      readonly app: Deployed;
       readonly ownerApprovedEmergency: boolean;
       readonly rehearsal: boolean;
     };
 
 const usage = `Usage:
   node tooling/release/deploy.ts server --app <tastik|capshug|porcelain> --env <development|production> [--rehearse-rollback] [--owner-approved-emergency]
-  node tooling/release/deploy.ts site --app <tastik|capshug> [--rehearsal] [--owner-approved-emergency]`;
+  node tooling/release/deploy.ts site --app <tastik|capshug|porcelain> [--rehearsal] [--owner-approved-emergency]`;
 
 export function parseDeployArgs(argv: readonly string[]): DeployOptions {
   const {
@@ -57,9 +50,8 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
   });
   const [surface] = positionals;
   if (positionals.length !== 1) throw new Error(`Name one thing to deploy. ${usage}`);
-  const named: readonly string[] = surface === "server" ? servers : products;
-  if (app === undefined || !named.includes(app))
-    throw new Error(`Name the product with --app ${named.join(" or ")}. ${usage}`);
+  if (!deployed.includes(app as Deployed))
+    throw new Error(`Name the product with --app ${deployed.join(" or ")}. ${usage}`);
   const ownerApprovedEmergency = flags["owner-approved-emergency"];
   if (surface === "server") {
     if (!environments.includes(env as Environment))
@@ -72,7 +64,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       );
     return {
       surface,
-      app: app as Server,
+      app: app as Deployed,
       env: env as Environment,
       ownerApprovedEmergency,
       rehearseRollback: flags["rehearse-rollback"],
@@ -85,7 +77,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       );
     return {
       surface,
-      app: app as Product,
+      app: app as Deployed,
       ownerApprovedEmergency,
       rehearsal: flags.rehearsal,
     };
@@ -147,7 +139,7 @@ const proofs = {
     web: { page: "/sign-in", built: "web/dist/index.html" },
   },
 } as const satisfies Record<
-  Server,
+  Deployed,
   { signedIn: string; web: { page: string; built: string } | undefined }
 >;
 
@@ -206,7 +198,7 @@ async function settle(tools: Tools, check: () => Promise<string | undefined>) {
 
 async function serverSmokeProblem(
   tools: Tools,
-  app: Server,
+  app: Deployed,
   origin: string,
   expected: { version: string; commit: string },
   webIndex: string | undefined,

@@ -21,7 +21,7 @@ export interface World extends SignInSetup {
   readonly samples: (area?: string) => string;
   readonly asks: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
-  readonly notify: (topic: Topic) => Promise<void>;
+  readonly notify: (topic: Topic, title: string) => Promise<void>;
   readonly turnOff: () => Promise<void>;
 }
 
@@ -220,9 +220,9 @@ export const startingPoints = {
   notification: {
     group: home,
     label: "A notification",
-    look: "Leave the app within five seconds. The notification says that a review is ready, and pressing it opens A scale bar on every page, whether the app was open or stopped.",
+    look: "Leave the app within five seconds. The notification says which review is ready, and pressing it opens A scale bar on every page, whether the app was open or stopped.",
     open: async ({ notify }) => {
-      await notify("maps");
+      await notify("maps", "A scale bar on every page");
       return "/";
     },
   },

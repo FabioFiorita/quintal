@@ -5,7 +5,7 @@ import { exampleWording, testOrigin } from "./testing.ts";
 const page = resetPasswordPage({
   wording: exampleWording,
   brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
-  appLink: "example://",
+  schemes: { production: "example", development: "example-dev" },
 });
 
 async function open(query: string, headers: Record<string, string> = {}) {

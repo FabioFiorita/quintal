@@ -1,0 +1,33 @@
+{
+  "name": "@porcelain/site",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "deploy": "PUBLIC_PORCELAIN_INTEGRATIONS=posthog PUBLIC_POSTHOG_KEY=phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4 pnpm build && node ../../../tooling/release/deploy.ts site --app porcelain",
+    "typecheck": "tsc",
+    "test": "PUBLIC_POSTHOG_KEY=phc_build_contract_test pnpm build"
+  },
+  "dependencies": {
+    "@astrojs/react": "catalog:",
+    "@porcelain/i18n": "workspace:*",
+    "@porcelain/web": "workspace:*",
+    "@quintal/landing": "workspace:*",
+    "@quintal/ui": "workspace:*",
+    "@ui-sdk/core": "catalog:",
+    "@ui-sdk/react": "catalog:",
+    "astro": "catalog:",
+    "lucide-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "typescript": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

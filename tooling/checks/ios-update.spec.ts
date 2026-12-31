@@ -35,17 +35,17 @@ test("Capshug's release build is an update of the live app", () => {
   expect(iosUpdateProblems("capshug", build)).toEqual([]);
 });
 
-test("preview and production cannot ship under each other's bundle IDs", () => {
+test("development and production cannot ship under each other's bundle IDs", () => {
   const mobile = new URL("../../apps/capshug/mobile/", import.meta.url);
-  const preview = iosReleaseBuild("capshug", mobile, "preview");
-  expect(preview.bundleIdentifier).toBe("com.fabiofiorita.capshug.preview");
-  expect(iosUpdateProblems("capshug", preview)).toEqual([]);
-  expect(iosUpdateProblems("capshug", { ...preview, profile: "production" })).toContain(
+  const development = iosReleaseBuild("capshug", mobile, "development");
+  expect(development.bundleIdentifier).toBe("com.fabiofiorita.capshug.preview");
+  expect(iosUpdateProblems("capshug", development)).toEqual([]);
+  expect(iosUpdateProblems("capshug", { ...development, profile: "production" })).toContain(
     iosUpdateMessage,
   );
   expect(
     iosUpdateProblems("capshug", {
-      ...preview,
+      ...development,
       bundleIdentifier: "com.fabiofiorita.meuMedicamento",
     }),
   ).toContain(iosUpdateMessage);

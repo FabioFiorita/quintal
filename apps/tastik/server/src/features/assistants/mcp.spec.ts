@@ -1,10 +1,10 @@
 import { appOriginHeader, tokenSessionHeader } from "@quintal/auth/contracts";
 import { codeChallenge, randomToken } from "@quintal/auth/server";
-import { phoneOrigins, type AssistantScope, type SearchResults } from "@tastik/contracts";
+import { type AssistantScope, type SearchResults } from "@tastik/contracts";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { createTestApp, testOrigin } from "../../../testing.ts";
 
-const [phoneOrigin = ""] = phoneOrigins;
+const phoneOrigin = "tastik://";
 const start = "2026-03-01T12:00:00.000Z";
 const callback = "https://assistant.example/callback";
 let server: Awaited<ReturnType<typeof createTestApp>>;

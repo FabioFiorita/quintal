@@ -1,0 +1,78 @@
+# Build, sign and notarize one of Tastik's or Porcelain's two Mac apps, and check that it opens.
+# mac-app.yml publishes the production app and dev-app.yml the Dev app. See
+# .agents/skills/release/SKILL.md.
+name: Mac build
+
+on:
+  workflow_call:
+    inputs:
+      product:
+        type: string
+        required: true
+      environment:
+        description: The app to build, production or development
+        type: string
+        required: true
+      version:
+        type: string
+        required: true
+
+permissions: {}
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    environment: production
+    env:
+      PRODUCT: ${{ inputs.product }}
+      VERSION: ${{ inputs.version }}
+      DESKTOP: apps/${{ inputs.product }}/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          filter: "@${{ inputs.product }}/desktop... @quintal/tooling..."
+      - name: Developer ID certificate into a keychain that lives only for this job
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(openssl rand -hex 24)
+          printf '%s' "$CSC_LINK" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$CSC_KEY_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/certificate.p12"
+      - name: Build, sign and notarize
+        run: pnpm --filter "@$PRODUCT/desktop" "$SCRIPT" --notarize --version "$VERSION"
+        env:
+          SCRIPT: ${{ inputs.environment == 'production' && 'package:production' || 'package' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
+      - name: The app inside the DMG is signed, notarized, accepted by Gatekeeper, and opens
+        working-directory: ${{ env.DESKTOP }}
+        run: pnpm check:release dist/packages/*-"$VERSION"-arm64.dmg
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-app
+          path: |
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64.dmg
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip
+            ${{ env.DESKTOP }}/dist/packages/*-${{ env.VERSION }}-arm64-mac.zip.blockmap
+            ${{ env.DESKTOP }}/dist/packages/latest-mac.yml
+          if-no-files-found: error
+          retention-days: 14
+      - name: Remove the keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true

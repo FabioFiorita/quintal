@@ -4,23 +4,23 @@
     "appVersionSource": "remote"
   },
   "build": {
-    "development": {
+    "local": {
       "node": "24.22.3",
       "pnpm": "12.24.0",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "channel": "development"
+      "channel": "local"
     },
-    "preview": {
+    "development": {
       "node": "24.22.3",
       "pnpm": "12.24.0",
       "distribution": "internal",
-      "environment": "preview",
-      "channel": "preview",
+      "environment": "development",
+      "channel": "development",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_CAPSHUG_VARIANT": "preview",
+        "EXPO_PUBLIC_CAPSHUG_VARIANT": "development",
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "development",
         "EXPO_PUBLIC_CAPSHUG_SERVER": "https://dev.capshug.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_DThlZmQKgAhbaaHBwcPMOqGoxVT",

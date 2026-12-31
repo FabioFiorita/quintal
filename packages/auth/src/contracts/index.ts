@@ -1,3 +1,4 @@
+export { phoneOrigins, schemeOn, windowOrigins, type AppSchemes } from "./app-schemes.ts";
 export {
   desktopSignInPaths,
   type BrowserSignIn,

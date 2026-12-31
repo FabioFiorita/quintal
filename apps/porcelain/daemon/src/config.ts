@@ -3,17 +3,30 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { homedir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { accountServer } from "@porcelain/contracts";
+import { accountServers } from "@porcelain/contracts";
 import { isAbsent } from "./git/paths.ts";
 
 export class SetupError extends Error {
   override name = "SetupError";
 }
 
-const defaultPort = "4920";
+const homes = {
+  production: { folder: ".porcelain-v2", port: "4920" },
+  development: { folder: ".porcelain-v2-dev", port: "4921" },
+} as const;
 
-export function dataDirFor(chosen: string | undefined) {
-  const dataDir = resolve(chosen || join(homedir(), ".porcelain-v2"));
+const builtFor = process.env.APP_ENVIRONMENT === "production" ? "production" : "development";
+
+export const accountOrigin = () =>
+  new URL(process.env.PORCELAIN_ACCOUNT_URL ?? accountServers[builtFor]).origin;
+
+export const environmentOf = (server: string) =>
+  server === accountServers.development ? "development" : "production";
+
+export const portFor = (server: string) => homes[environmentOf(server)].port;
+
+export function dataDirFor(chosen: string | undefined, server = accountOrigin()) {
+  const dataDir = resolve(chosen || join(homedir(), homes[environmentOf(server)].folder));
   if (`${dataDir}${sep}`.startsWith(join(homedir(), ".porcelain", sep))) {
     throw new SetupError("~/.porcelain belongs to the first Porcelain. Choose another folder.");
   }
@@ -62,18 +75,15 @@ export function addressOf(dataDir: string) {
   return (
     process.env.PORCELAIN_URL ??
     addressIn(dataDir) ??
-    `http://127.0.0.1:${process.env.PORCELAIN_PORT ?? defaultPort}`
+    `http://127.0.0.1:${process.env.PORCELAIN_PORT ?? portFor(accountOrigin())}`
   );
 }
 
 export function listenOptions({ host, port }: { host?: string; port?: string }) {
-  const chosen = port ?? process.env.PORCELAIN_PORT ?? defaultPort;
+  const chosen = port ?? process.env.PORCELAIN_PORT ?? portFor(accountOrigin());
   if (!/^\d{1,5}$/.test(chosen)) throw new SetupError(`${chosen} isn't a port.`);
   return { hostname: host ?? process.env.PORCELAIN_HOST ?? "127.0.0.1", port: Number(chosen) };
 }
-
-export const accountOrigin = () =>
-  new URL(process.env.PORCELAIN_ACCOUNT_URL ?? accountServer).origin;
 
 const plain = /^[\w./:=@%+-]+$/;
 const quoted = (word: string) =>

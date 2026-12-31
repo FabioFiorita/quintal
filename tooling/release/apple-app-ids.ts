@@ -156,7 +156,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
         declares: { "com.apple.developer.usernotifications.critical-alerts": true },
         profiles: ["production"],
         reason:
-          "A Critical medicine's reminder sounds through silent mode and Focus only in the build that goes to TestFlight and the App Store, where the owner tests it; eas.json turns it on there with EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS, and the preview and development builds leave it off.",
+          "A Critical medicine's reminder sounds through silent mode and Focus only in the build that goes to TestFlight and the App Store, where the owner tests it; eas.json turns it on there with EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS, and the Dev and local builds leave it off.",
       },
       ICLOUD: {
         identifiers: ["iCloud.Fabiofiorita.meuMedicamentoCloudKit"],
@@ -187,16 +187,16 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   },
 };
 
-// The first Porcelain is on the App Store, so a preview installs beside it.
-const porcelainPreview: AppleAppId = {
+// The first Porcelain is on the App Store, so Porcelain Dev installs beside it.
+const porcelainDev: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.porcelain.dev",
   capabilities: porcelainCapabilities,
   extensions: [],
 };
 
-// Preview needs its own App Group and Time Sensitive Notifications
+// Capshug Dev needs its own App Group and Time Sensitive Notifications
 // enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
-const capshugPreview: AppleAppId = {
+const capshugDev: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.capshug.preview",
   capabilities: {
     ...capshugCapabilities,
@@ -210,15 +210,15 @@ const capshugPreview: AppleAppId = {
     {
       bundleIdentifier: "com.fabiofiorita.capshug.preview.meuMedicamentoWidgets",
       capabilities: ["APP_GROUPS", "IN_APP_PURCHASE"],
-      reason: "Preview widgets share only the preview app's medicines and session.",
+      reason: "Its widgets share only the Dev app's medicines and session.",
     },
   ],
 };
 
 export function appleAppIdFor(app: PhoneApp, profile: string) {
-  const previews: Partial<Record<PhoneApp, AppleAppId>> = {
-    capshug: capshugPreview,
-    porcelain: porcelainPreview,
+  const devApps: Partial<Record<PhoneApp, AppleAppId>> = {
+    capshug: capshugDev,
+    porcelain: porcelainDev,
   };
-  return (profile === "preview" && previews[app]) || appleAppIds[app];
+  return (profile === "development" && devApps[app]) || appleAppIds[app];
 }

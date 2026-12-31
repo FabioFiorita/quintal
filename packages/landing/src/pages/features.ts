@@ -11,7 +11,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
 }: {
   events: SiteEvents<Page, Action, Choice>;
   translator: (locale: Locale) => (key: "hero.title") => string;
-  pricing: (locale: Locale) => { yearly: string; monthly: string };
+  pricing?: (locale: Locale) => { yearly: string; monthly: string };
   language: (locale: Locale) => {
     chips: Readonly<Record<string, unknown>>;
     actions: readonly LandingOffer[];
@@ -33,7 +33,7 @@ export function siteFeatures<Page extends string, Action extends string, Choice 
               actions.map(({ label, href }) => [label, href ?? null]),
             ),
             ...(sections ? { sections } : {}),
-            prices: pricing(locale),
+            ...(pricing ? { prices: pricing(locale) } : {}),
           },
         ];
       }),
