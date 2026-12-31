@@ -1,4 +1,5 @@
-import type { AgentTarget, ClaudeAccount } from "@porcelain/contracts";
+import type { AgentTarget, ProjectAccounts } from "@porcelain/contracts";
+import { environmentOf } from "../../agent-accounts.ts";
 import { run, RunError } from "../../run.ts";
 import { deliverToClaude, type Delivered } from "./claude.ts";
 
@@ -6,14 +7,14 @@ export type Deliver = (
   target: AgentTarget,
   text: string,
   cwd: string,
-  account: ClaudeAccount | null,
+  project: ProjectAccounts,
 ) => Promise<Delivered>;
 
 type Send = (
   threadId: string,
   text: string,
   cwd: string,
-  account: ClaudeAccount | null,
+  project: ProjectAccounts,
 ) => Promise<Delivered>;
 
 const timeout = 30_000;
@@ -24,12 +25,13 @@ const sendToT3: Send = async (threadId, text, cwd) => {
   return { status: "delivered" };
 };
 
-const sendToCodex: Send = async (threadId, text, cwd) => {
-  await run("codex", ["app-server", "daemon", "start"], { cwd, timeout }).catch((error: unknown) =>
+const sendToCodex: Send = async (threadId, text, cwd, { codexAccount }) => {
+  const options = { cwd, timeout, env: await environmentOf("codex", codexAccount) };
+  await run("codex", ["app-server", "daemon", "start"], options).catch((error: unknown) =>
     console.error("Codex's own daemon didn't start", error),
   );
   const args = ["queue", "--thread", threadId, `--message=${text}`, "--resume"];
-  const { stderr } = await run("codex", args, { cwd, timeout });
+  const { stderr } = await run("codex", args, options);
   return { status: stderr.includes("could not resume") ? "queued" : "delivered" };
 };
 
@@ -48,12 +50,12 @@ function senderFor({ kind, runsIn }: AgentTarget): Send | undefined {
   return runsIn === "orca" ? sendToOrca : undefined;
 }
 
-export const deliverToAgent: Deliver = async (target, text, cwd, account) => {
+export const deliverToAgent: Deliver = async (target, text, cwd, project) => {
   const { kind, threadId } = target;
   const send = senderFor(target);
   if (!send || threadId === undefined) return { status: "copy_only" };
   try {
-    return await send(threadId, text, cwd, account);
+    return await send(threadId, text, cwd, project);
   } catch (error) {
     console.error(
       `${target.runsIn ?? kind} didn't take the message`,

@@ -1219,7 +1219,24 @@
                             },
                             "default": null,
                             "required": ["id", "email"],
-                            "description": "The only account that Porcelain's own checks, looks and messages to Claude Code may use here. Null while nobody chose."
+                            "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                          },
+                          "codexAccount": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$",
+                                "description": "Made from who is signed in. Says nothing about where the account is."
+                              },
+                              "email": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "default": null,
+                            "required": ["id", "email"],
+                            "description": "The same for Codex. Null while nobody chose one of Codex's."
                           },
                           "createdAt": {
                             "type": "string",
@@ -1781,7 +1798,24 @@
                     },
                     "default": null,
                     "required": ["id", "email"],
-                    "description": "The only account that Porcelain's own checks, looks and messages to Claude Code may use here. Null while nobody chose."
+                    "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                  },
+                  "codexAccount": {
+                    "type": ["object", "null"],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$",
+                        "description": "Made from who is signed in. Says nothing about where the account is."
+                      },
+                      "email": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "default": null,
+                    "required": ["id", "email"],
+                    "description": "The same for Codex. Null while nobody chose one of Codex's."
                   },
                   "createdAt": {
                     "type": "string",
@@ -3052,7 +3086,24 @@
                             },
                             "default": null,
                             "required": ["id", "email"],
-                            "description": "The only account that Porcelain's own checks, looks and messages to Claude Code may use here. Null while nobody chose."
+                            "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                          },
+                          "codexAccount": {
+                            "type": ["object", "null"],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{64}$",
+                                "description": "Made from who is signed in. Says nothing about where the account is."
+                              },
+                              "email": {
+                                "type": "string",
+                                "minLength": 1
+                              }
+                            },
+                            "default": null,
+                            "required": ["id", "email"],
+                            "description": "The same for Codex. Null while nobody chose one of Codex's."
                           },
                           "createdAt": {
                             "type": "string",
@@ -3680,7 +3731,24 @@
                           },
                           "default": null,
                           "required": ["id", "email"],
-                          "description": "The only account that Porcelain's own checks, looks and messages to Claude Code may use here. Null while nobody chose."
+                          "description": "The Claude account that may read this project's code. With an account chosen, here or in codexAccount, Porcelain's own checks and looks use no other. Null while nobody chose one of Claude's."
+                        },
+                        "codexAccount": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$",
+                              "description": "Made from who is signed in. Says nothing about where the account is."
+                            },
+                            "email": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "default": null,
+                          "required": ["id", "email"],
+                          "description": "The same for Codex. Null while nobody chose one of Codex's."
                         },
                         "createdAt": {
                           "type": "string",

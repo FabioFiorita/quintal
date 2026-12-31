@@ -111,4 +111,4 @@ export function failureWords(error: unknown): { word: TranslationKey; detail?: s
 }
 
 export const silentWords = (t: Translate, email: string | undefined) =>
-  email === undefined ? undefined : t("claude.account.silent", { email });
+  email === undefined ? undefined : t("project.account.silent", { email });

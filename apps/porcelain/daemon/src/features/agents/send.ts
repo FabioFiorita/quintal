@@ -63,7 +63,7 @@ export async function handOver(
   });
   const project = store.project(topic.projectId);
   const { root } = workspaceOf(project, topic);
-  const delivered = await deliver(topic.agentTarget, saved.copyText, root, project.claudeAccount);
+  const delivered = await deliver(topic.agentTarget, saved.copyText, root, project);
   const { status } = delivered;
   const sentAt = now();
   const delivery = {

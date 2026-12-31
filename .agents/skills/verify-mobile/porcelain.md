@@ -18,7 +18,7 @@ The repositories, claims and code stay in English in both languages, because a p
   group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
-  `topic-not-written` does. When Porcelain asks and the project's Claude account stay as they were chosen after a restart.
+  `topic-not-written` does. When Porcelain asks and the project's account stay as they were chosen after a restart.
   With an account chosen, a folder in the project's Code samples fails and names it.
 - **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
   them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.

@@ -193,7 +193,7 @@ export const startingPoints = {
   ask: {
     group: "Ask for a review",
     label: "Changes without a review",
-    look: "When Porcelain asks and which of the computer's two Claude accounts it uses, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
+    look: "When Porcelain asks and which of the computer's three Claude and Codex accounts it uses, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
     open: async ({ asks }) => asks(),
   },
   samples: {

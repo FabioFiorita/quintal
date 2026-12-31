@@ -24,10 +24,11 @@ export {
   createProjectSchema,
   projectSchema,
   projectsSchema,
+  type AgentAccount,
   type ChangeProject,
-  type ClaudeAccount,
   type CreateProject,
   type Project,
+  type ProjectAccounts,
 } from "./projects/schemas.ts";
 export {
   archiveTopicSchema,

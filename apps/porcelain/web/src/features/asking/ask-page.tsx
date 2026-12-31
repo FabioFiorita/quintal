@@ -1,7 +1,7 @@
 import {
   changeWords,
   useAskForReview,
-  useClaudeAccount,
+  useProjectAccount,
   useUnreviewed,
   useWhenToAsk,
 } from "@porcelain/client";
@@ -57,7 +57,7 @@ function WhenToAsk({ projectId }: { projectId: string }) {
 
 function WhichAccount({ projectId }: { projectId: string }) {
   const { t } = useLanguage();
-  const account = useClaudeAccount(t, projectId);
+  const account = useProjectAccount(t, projectId);
   if (!account) return null;
   const { label, value, options, onChange } = account.choice;
   return (

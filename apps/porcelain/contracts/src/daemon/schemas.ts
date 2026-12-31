@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { claudeAccountSchema } from "../projects/schemas.ts";
+import { agentAccountSchema } from "../projects/schemas.ts";
 import { timestampSchema } from "../shared.ts";
 import { daemonErrorCodes, protocolVersion } from "../values.pure.ts";
 
@@ -23,9 +23,10 @@ export const machineStatusSchema = z.object({
   command: z.string().optional().describe("What runs Porcelain in a terminal on this machine."),
   tools: z.object({ claude: toolSchema, codex: toolSchema }),
   claudeAccounts: z
-    .array(claudeAccountSchema)
+    .array(agentAccountSchema)
     .optional()
     .describe("Every Claude account signed in on this machine, for a project to choose from."),
+  codexAccounts: z.array(agentAccountSchema).optional().describe("The same for Codex."),
 });
 
 export const mediaTicketSchema = z.object({
