@@ -10,7 +10,7 @@ export const privacyPolicy: LegalDocument<LegalKey> = {
   updated: "2026-12-27",
   sections: [
     {
-      title: "privacy.server.title",
+      title: "privacy.account.title",
       paragraphs: ["privacy.server.1", "privacy.server.2"],
     },
     { title: "privacy.ai.title", paragraphs: ["privacy.ai.1"] },
@@ -38,7 +38,7 @@ export const termsOfUse: LegalDocument<LegalKey> = {
   updated: "2026-12-19",
   intro: "terms.intro",
   sections: [
-    { title: "terms.what.title", paragraphs: ["terms.what.1"] },
+    { title: "terms.site.title", paragraphs: ["terms.what.1"] },
     { title: "terms.medical.title", paragraphs: ["terms.medical.1", "terms.medical.2"] },
     { title: "terms.account.title", paragraphs: ["terms.account.1"] },
     {

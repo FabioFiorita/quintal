@@ -179,7 +179,7 @@ export const features = () => ({
         },
         privacy: {
           title: t("privacy.title"),
-          server: t("privacy.server.title"),
+          server: t("privacy.account.title"),
           ai: t("privacy.ai.title"),
           services: t("privacy.services.title"),
         },

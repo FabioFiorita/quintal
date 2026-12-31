@@ -1,12 +1,12 @@
 import type { Locale } from "@quintal/i18n/locales";
 import { buttonVariants } from "@quintal/ui/shadcn/button";
 import { Button } from "@quintal/ui/web";
-import type { SiteWordingKey } from "../../locales/index.ts";
+import type { MacWordingKey } from "../../locales/index.ts";
 import { useLoaded } from "../../ui/hooks/use-loaded.ts";
 import type { MacDownload as Found, MacReleases } from "./releases.ts";
 
 type Translate = (
-  key: Extract<SiteWordingKey, `download.${string}`> | "app.retry",
+  key: Extract<MacWordingKey, `download.${string}`> | "app.retry",
   values: { version: string },
 ) => string;
 
