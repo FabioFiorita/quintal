@@ -1,7 +1,7 @@
 # How a review is reached, and how someone could get in
 
 The account server keeps the reviews of private code. The code itself stays on the person's computer, which answers the
-server at an address of its own, `porcelain-computer-<26 random characters>.fabiofiorita.com`, or `porcelain-dev-…` on
+server at an address of its own, `porcelain-computer-<26 random characters>.fabiofiorita.com`, or `porcelain-preview-…` on
 Preview's server.
 
 ```text

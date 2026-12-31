@@ -161,7 +161,7 @@ test("deploys Porcelain's server to preview, and only rehearses its site", async
   };
   const preview = serverOptions(["--app", "porcelain", "--env", "preview"]);
   expect(await deployServer(preview, porcelain, fake.tools)).toBe(0);
-  expect(fake.outputs).toEqual({ url: "https://dev.porcelain.fabiofiorita.com" });
+  expect(fake.outputs).toEqual({ url: "https://preview.porcelain.fabiofiorita.com" });
   const production = serverOptions(["--app", "porcelain", "--env", "production"]);
   expect(deployRefusal(production, {}, false)).toContain("after the owner approves it");
   const rehearsal = siteOptions(["--app", "porcelain", "--rehearsal"]);

@@ -33,16 +33,15 @@ The three are the same for every product, and nothing in one reaches another.
 |              | Development                    | Preview                                     | Production                   |
 | ------------ | ------------------------------ | ------------------------------------------- | ---------------------------- |
 | Who uses it  | Agents                         | The owner, for a risky change               | People, and the owner daily  |
-| Server       | Each run's own, on the machine | `dev.<product>.fabiofiorita.com`            | `<product>.fabiofiorita.com` |
+| Server       | Each run's own, on the machine | `preview.<product>.fabiofiorita.com`        | `<product>.fabiofiorita.com` |
 | Data, files  | Made up, gone after the run    | Its own, disposable                         | Its own                      |
 | Email        | Pretend                        | Kept on the server, sent to nobody          | Resend                       |
 | Purchases    | Pretend                        | RevenueCat's Test Store, free               | The real stores              |
 | Apps         | Simulators, Electron's window  | "Tastik Preview", links `tastik-preview://` | "Tastik", links `tastik://`  |
 | Changes when | An agent runs it               | Every night, by itself                      | A release or an update       |
 
-The code, Cloudflare, Expo and GitHub say `preview` and `production` too, and Expo's build profile for Development is
-`local`. Preview's databases and buckets keep the older `<product>-development`, which Cloudflare can't rename, and
-Porcelain Preview keeps the App ID `com.fabiofiorita.porcelain.dev`.
+The code, Cloudflare, Expo, Apple and GitHub say `preview` and `production` too, and Expo's build profile for
+Development is `local`.
 
 - **Development** is what the verify skills start. A test that needs a public address, such as Apple reading the file that
   links open the app with, gets a temporary one: `cloudflared tunnel --config <empty file> --url http://127.0.0.1:<port>`.
@@ -114,7 +113,7 @@ live and what to do next.
   Only the owner decides it, and never to undo a schema change.
 
 **Rehearse** after changing the workflow or `deploy.ts`, and before a product's first release: the same
-command with `-f environment=preview` deploys `dev.<product>.fabiofiorita.com` and builds the site
+command with `-f environment=preview` deploys `preview.<product>.fabiofiorita.com` and builds the site
 without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:preview` (or `@capshug/server`) deploys

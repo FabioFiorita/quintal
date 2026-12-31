@@ -141,7 +141,7 @@ pnpm --filter "@$app/server" exec wrangler d1 execute DB --env preview --remote 
 ```
 
 For a local server, use `--local` in place of `--env preview --remote`. Without Wrangler's credentials, run
-the same query on the `<product>-development` database through the Cloudflare connector.
+the same query on the `<product>-preview` database through the Cloudflare connector.
 
 ## Forms in both apps
 

@@ -20,7 +20,7 @@ export const tastikDesktop: DesktopProject = {
       name: "Tastik Preview",
       scheme: appSchemes.preview,
       appId: "com.fabiofiorita.tastik.preview",
-      server: "https://dev.tastik.fabiofiorita.com",
+      server: "https://preview.tastik.fabiofiorita.com",
     },
   },
 };

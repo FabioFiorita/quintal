@@ -22,7 +22,7 @@
       "env": {
         "EXPO_PUBLIC_PORCELAIN_VARIANT": "preview",
         "EXPO_PUBLIC_PORCELAIN_INTEGRATIONS": "preview",
-        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://dev.porcelain.fabiofiorita.com",
+        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://preview.porcelain.fabiofiorita.com",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "879447566677-i6sad9rmafe136il326kmm5cbcr3jpi8.apps.googleusercontent.com",
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com"
       }

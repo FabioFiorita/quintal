@@ -7,6 +7,6 @@
   "preview": {
     "name": "Porcelain Preview",
     "scheme": "porcelain-preview",
-    "bundleId": "com.fabiofiorita.porcelain.dev"
+    "bundleId": "com.fabiofiorita.porcelain.preview"
   }
 }

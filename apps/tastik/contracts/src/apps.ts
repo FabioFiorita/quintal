@@ -7,7 +7,7 @@ export const appleAppIds = {
 
 export const webCredentialHosts = [
   "tastik.fabiofiorita.com",
-  "dev.tastik.fabiofiorita.com",
+  "preview.tastik.fabiofiorita.com",
 ] as const;
 
 export const invitedQuery = "invited=1";

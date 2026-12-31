@@ -129,7 +129,7 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
     test("Preview uses its own server and RevenueCat's Test Store", () => {
       expect(build.preview?.env).toMatchObject({
         [`${variables}_VARIANT`]: "preview",
-        [`${variables}_SERVER`]: `https://dev.${app}.fabiofiorita.com`,
+        [`${variables}_SERVER`]: `https://preview.${app}.fabiofiorita.com`,
         EXPO_PUBLIC_REVENUECAT_KEY: expect.stringMatching(/^test_/),
         EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE: "true",
       });

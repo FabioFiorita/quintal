@@ -281,7 +281,7 @@ describe("onboarding", () => {
 
   test.each([
     ["in the page", undefined],
-    ["in the browser, on the desktop", "https://dev.tastik.fabiofiorita.com/app/subscribe"],
+    ["in the browser, on the desktop", "https://preview.tastik.fabiofiorita.com/app/subscribe"],
   ])(
     "at the paywall step, the plans carry the full step bar, and a subscription found by checking again %s finishes the first run and opens the lists",
     async (_, checkout) => {

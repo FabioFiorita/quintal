@@ -58,10 +58,10 @@
   ],
   "env": {
     "preview": {
-      "routes": [{ "pattern": "dev.tastik.fabiofiorita.com", "custom_domain": true }],
+      "routes": [{ "pattern": "preview.tastik.fabiofiorita.com", "custom_domain": true }],
       "vars": {
         "KEEP_EMAILS": "true",
-        "ORIGIN": "https://dev.tastik.fabiofiorita.com",
+        "ORIGIN": "https://preview.tastik.fabiofiorita.com",
         "REVENUECAT_PROJECT_ID": "projad44a2b4",
         "REVENUECAT_ENTITLEMENT_ID": "entld8389c59bb",
         "APPLE_TEAM_ID": "9QH8M89WF9",
@@ -89,7 +89,7 @@
           "simple": { "limit": 10, "period": 60 },
         },
       ],
-      "r2_buckets": [{ "binding": "FILES", "bucket_name": "tastik-development-files" }],
+      "r2_buckets": [{ "binding": "FILES", "bucket_name": "tastik-preview-files" }],
       "images": { "binding": "IMAGES" },
       "triggers": { "crons": ["17 * * * *"] },
       "durable_objects": { "bindings": [{ "name": "LIST_ROOMS", "class_name": "ListRoom" }] },
@@ -97,8 +97,8 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "tastik-development",
-          "database_id": "2f01edb4-6bb4-45c0-983e-63ff13d4577b",
+          "database_name": "tastik-preview",
+          "database_id": "55e66d9c-068c-4bc8-a493-30a62466eac0",
           "migrations_dir": "migrations",
         },
       ],

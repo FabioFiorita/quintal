@@ -29,7 +29,7 @@ test.each(["tastik://app", "tastik-preview://app"])(
   },
 );
 
-const [host, devHost] = webCredentialHosts;
+const [host, previewHost] = webCredentialHosts;
 
 async function tastikAssociation(server: string) {
   return (await createApp().request(`https://${server}${appleAppSiteAssociationPath}`)).json();
@@ -40,7 +40,7 @@ test.each(["/app/", "/app/?invited=1", "/app/lists/0b6f3c2e-list"])(
   async (path) => {
     for (const [server, app] of [
       [host, appleAppIds.production],
-      [devHost, appleAppIds.preview],
+      [previewHost, appleAppIds.preview],
     ] as const) {
       const association = await tastikAssociation(server);
       expect(appsOpeningLink(association, `https://${server}${path}`)).toEqual([app]);

@@ -11,7 +11,7 @@ test("keeps its data and a private token in its own folder, never in the first P
   const home = temporaryFolder();
   vi.stubEnv("HOME", home);
   const dataDir = openDataDir(undefined);
-  expect(dataDir).toBe(join(home, ".porcelain-v2-dev"));
+  expect(dataDir).toBe(join(home, ".porcelain-v2-preview"));
   expect(dataDirFor(undefined, accountServers.production)).toBe(join(home, ".porcelain-v2"));
   const token = tokenIn(dataDir);
   expect(token).toMatch(/^[\w-]{43}$/);

@@ -82,9 +82,9 @@ const tastikCapabilities = {
     declares: {
       "com.apple.developer.associated-domains": [
         "webcredentials:tastik.fabiofiorita.com",
-        "webcredentials:dev.tastik.fabiofiorita.com",
+        "webcredentials:preview.tastik.fabiofiorita.com",
         "applinks:tastik.fabiofiorita.com",
-        "applinks:dev.tastik.fabiofiorita.com",
+        "applinks:preview.tastik.fabiofiorita.com",
       ],
     },
   },
@@ -97,7 +97,7 @@ const capshugCapabilities = {
     declares: {
       "com.apple.developer.associated-domains": [
         "webcredentials:capshug.fabiofiorita.com",
-        "webcredentials:dev.capshug.fabiofiorita.com",
+        "webcredentials:preview.capshug.fabiofiorita.com",
       ],
     },
   },
@@ -114,7 +114,7 @@ const porcelainCapabilities = {
     declares: {
       "com.apple.developer.associated-domains": [
         "applinks:porcelain.fabiofiorita.com",
-        "applinks:dev.porcelain.fabiofiorita.com",
+        "applinks:preview.porcelain.fabiofiorita.com",
       ],
     },
   },
@@ -193,7 +193,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
 
 // The first Porcelain is on the App Store, so Porcelain Preview installs beside it.
 const porcelainPreview: AppleAppId = {
-  bundleIdentifier: "com.fabiofiorita.porcelain.dev",
+  bundleIdentifier: "com.fabiofiorita.porcelain.preview",
   capabilities: porcelainCapabilities,
   extensions: [],
 };

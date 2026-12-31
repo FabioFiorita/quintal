@@ -46,7 +46,7 @@ v posthog
 v stop
 ```
 
-This build talks to `dev.tastik.fabiofiorita.com`, so it signs in to real accounts there. That server keeps
+This build talks to `preview.tastik.fabiofiorita.com`, so it signs in to real accounts there. That server keeps
 its email instead of sending it: use any `@example.com` address and
 [read the link](../verify-mobile/SKILL.md#email-on-previews-servers). The build keeps analytics in
 memory, so `posthog` lists nothing. To check PostHog, package with

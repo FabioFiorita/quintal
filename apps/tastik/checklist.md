@@ -829,7 +829,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-1 One Worker serves `/api` and the web app at `/app`
 
-- Does: Deep links like `/app/lists/<id>` load directly. Each environment has one Worker: local per run, Preview's at `dev.tastik.fabiofiorita.com`, and production at `tastik.fabiofiorita.com`.
+- Does: Deep links like `/app/lists/<id>` load directly. Each environment has one Worker: local per run, Preview's at `preview.tastik.fabiofiorita.com`, and production at `tastik.fabiofiorita.com`.
 - Surfaces: web, server
 - Check: web: load `/app/lists/<id>` directly → the list, or sign-in and then the list.
 
@@ -881,7 +881,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-10 Web links open the apps
 
-- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com opens the app (Universal Links). The same link on dev.tastik.fabiofiorita.com opens Tastik Preview. Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists. Tastik's links open Tastik on a Mac that has it in Applications too, when another app opens them. The browser decides about a link clicked inside it.
+- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com opens the app (Universal Links). The same link on preview.tastik.fabiofiorita.com opens Tastik Preview. Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists. Tastik's links open Tastik on a Mac that has it in Applications too, when another app opens them. The browser decides about a link clicked inside it.
 - Surfaces: ios, desktop, server
 - Check: server: `/.well-known/apple-app-site-association` claims exactly those paths, for Tastik on its server and for Tastik Preview on Preview's, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Preview build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari. Mac, signed build in Applications: click a list link in Notes → that list, with the app open or closed.
 

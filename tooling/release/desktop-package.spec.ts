@@ -34,7 +34,7 @@ const project: DesktopProject = {
       name: "Example App Preview",
       scheme: "example-preview",
       appId: "com.example.app.preview",
-      server: "https://dev.example.com",
+      server: "https://preview.example.com",
     },
   },
 };

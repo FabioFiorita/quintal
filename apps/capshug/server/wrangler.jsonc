@@ -49,11 +49,11 @@
   ],
   "env": {
     "preview": {
-      "routes": [{ "pattern": "dev.capshug.fabiofiorita.com", "custom_domain": true }],
+      "routes": [{ "pattern": "preview.capshug.fabiofiorita.com", "custom_domain": true }],
       "triggers": { "crons": ["* * * * *", "0 6 * * *", "0 7 * * *"] },
       "vars": {
         "KEEP_EMAILS": "true",
-        "ORIGIN": "https://dev.capshug.fabiofiorita.com",
+        "ORIGIN": "https://preview.capshug.fabiofiorita.com",
         "REVENUECAT_PROJECT_ID": "proj76868acc",
         "REVENUECAT_ENTITLEMENT_ID": "entl86deccc671",
         "APPLE_TEAM_ID": "9QH8M89WF9",
@@ -89,8 +89,8 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "capshug-development",
-          "database_id": "1e901311-e84e-4d3c-b683-471d065da672",
+          "database_name": "capshug-preview",
+          "database_id": "4061e6dd-d4f6-41fd-bf05-fa1eab58571c",
           "migrations_dir": "migrations",
         },
       ],

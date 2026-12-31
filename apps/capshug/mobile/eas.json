@@ -22,7 +22,7 @@
       "env": {
         "EXPO_PUBLIC_CAPSHUG_VARIANT": "preview",
         "EXPO_PUBLIC_CAPSHUG_INTEGRATIONS": "preview",
-        "EXPO_PUBLIC_CAPSHUG_SERVER": "https://dev.capshug.fabiofiorita.com",
+        "EXPO_PUBLIC_CAPSHUG_SERVER": "https://preview.capshug.fabiofiorita.com",
         "EXPO_PUBLIC_REVENUECAT_KEY": "test_DThlZmQKgAhbaaHBwcPMOqGoxVT",
         "EXPO_PUBLIC_REVENUECAT_ALLOW_TEST_STORE": "true",
         "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "986081474354-qpq12hgg0j4vo4lrg6nb60ogvuqscutm.apps.googleusercontent.com",

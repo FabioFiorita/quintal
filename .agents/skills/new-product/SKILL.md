@@ -32,7 +32,7 @@ here and matching it later costs more than starting right.
 | What do we want to know about use?          | A PostHog project of its own, and the product's events in its contracts                                                      |
 | Which languages?                            | English and Brazilian Portuguese, unless the owner says otherwise                                                            |
 | Is there an old app, and do its users come? | `packages/import`, the same store IDs, and a minimum version                                                                 |
-| Which address, and what is there today?     | The site at `/`, the app at `/app`, and `dev.<product>` for Preview's server                                                 |
+| Which address, and what is there today?     | The site at `/`, the app at `/app`, and `preview.<product>` for Preview's server                                             |
 
 ## Without asking
 
