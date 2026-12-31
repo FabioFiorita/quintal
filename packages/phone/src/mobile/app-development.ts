@@ -37,7 +37,7 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
 
   return {
     client: () => client,
-    server<Plain>(
+    server: <Plain>(
       session: SessionStore,
       about: { language: Locale; timeZone?: string },
       withControls: (options: {
@@ -46,7 +46,7 @@ export function developmentApp<Schemas extends EventSchemas, Client extends Loca
         session: SessionStore;
         connect: (reach: Reach) => Plain;
       }) => Client & Plain,
-    ): DevelopmentServer<Plain> {
+    ): DevelopmentServer<Plain> => {
       const address = `http://${Constants.expoConfig?.hostUri}`;
       const sandbox = sandboxOnPhone({
         host: address,
