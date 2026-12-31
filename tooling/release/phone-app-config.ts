@@ -26,8 +26,6 @@ interface PhoneAppSettings {
   readonly nativeSignIn?: boolean;
   /** What the app's own site does on an iPhone: offer saved passwords, open links in the app. */
   readonly siteServices?: readonly ("webcredentials" | "applinks")[];
-  /** The hosts of that site. Both of the product's, unless each of its two apps opens only its own. */
-  readonly sites?: readonly string[];
   readonly reasons?: {
     /** Both only for an app that takes and chooses photos. */
     readonly camera?: Reason;
@@ -74,7 +72,6 @@ export function phoneAppConfig({
   appStoreId,
   nativeSignIn = false,
   siteServices,
-  sites = [`${slug}.fabiofiorita.com`, `dev.${slug}.fabiofiorita.com`],
   reasons = {},
   font,
   iconBackground,
@@ -96,6 +93,7 @@ export function phoneAppConfig({
     NSPhotoLibraryUsageDescription: reasons.photos,
     NSCameraUsageDescription: reasons.camera,
   };
+  const sites = [`${slug}.fabiofiorita.com`, `dev.${slug}.fabiofiorita.com`];
   return {
     name,
     slug,

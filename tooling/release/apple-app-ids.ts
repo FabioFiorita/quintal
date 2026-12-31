@@ -110,6 +110,14 @@ const capshugCapabilities = {
 
 const porcelainCapabilities = {
   APPLE_ID_AUTH: { declares: { "com.apple.developer.applesignin": ["Default"] } },
+  ASSOCIATED_DOMAINS: {
+    declares: {
+      "com.apple.developer.associated-domains": [
+        "applinks:porcelain.fabiofiorita.com",
+        "applinks:dev.porcelain.fabiofiorita.com",
+      ],
+    },
+  },
   IN_APP_PURCHASE: inAppPurchase,
   PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
 };
@@ -178,14 +186,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   },
   porcelain: {
     bundleIdentifier: "com.fabiofiorita.porcelain",
-    capabilities: {
-      ...porcelainCapabilities,
-      ASSOCIATED_DOMAINS: {
-        declares: {
-          "com.apple.developer.associated-domains": ["applinks:porcelain.fabiofiorita.com"],
-        },
-      },
-    },
+    capabilities: porcelainCapabilities,
     extensions: [],
   },
 };
@@ -193,14 +194,7 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
 // The first Porcelain is on the App Store, so Porcelain Dev installs beside it.
 const porcelainDev: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.porcelain.dev",
-  capabilities: {
-    ...porcelainCapabilities,
-    ASSOCIATED_DOMAINS: {
-      declares: {
-        "com.apple.developer.associated-domains": ["applinks:dev.porcelain.fabiofiorita.com"],
-      },
-    },
-  },
+  capabilities: porcelainCapabilities,
   extensions: [],
 };
 

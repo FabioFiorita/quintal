@@ -17,9 +17,9 @@ test("the server trusts both phone apps, and the store's one is the app its page
   expect(config.ios?.appStoreUrl).toBe(appStoreUrl);
 });
 
-test("iOS opens each server's review links in the app that uses that server", () => {
+test("iOS asks each server which app opens its review links", () => {
   expect(appleAppIds.production).toBe(`${config.ios?.appleTeamId}.${config.ios?.bundleIdentifier}`);
-  expect(config.ios?.associatedDomains).toEqual([
-    `applinks:${new URL(accountServers.production).host}`,
-  ]);
+  expect(config.ios?.associatedDomains).toEqual(
+    Object.values(accountServers).map((server) => `applinks:${new URL(server).host}`),
+  );
 });
