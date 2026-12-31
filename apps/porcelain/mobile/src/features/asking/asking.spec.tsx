@@ -47,3 +47,12 @@ test("a change without a review is asked for, and the phone is told about its ne
   draw(<NotificationsRoute />);
   await expect.element(page.getByText("On", { exact: true })).toBeVisible();
 });
+
+test("a project's Claude account is chosen by its email", async () => {
+  const change = vi.spyOn(client, "changeProject");
+  await show(<AskRoute />, ({ asks }) => ({ projectId: asks.split("/")[2] ?? "" }));
+  await expect.element(page.getByText(/^Claude Code answers with its usual account/)).toBeVisible();
+  await page.getByRole("button", { name: "ana@harbor-tickets.example" }).click();
+  await expect.element(page.getByText(/^Everything Porcelain runs for this project/)).toBeVisible();
+  await expect.poll(() => change.mock.settledResults).toMatchObject([{ type: "fulfilled" }]);
+});

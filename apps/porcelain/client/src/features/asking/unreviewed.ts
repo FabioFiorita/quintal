@@ -7,6 +7,7 @@ import { refresh, type Refreshing } from "../../refresh.ts";
 import { agentName } from "../../words.ts";
 import { useProjects } from "../account/machines.ts";
 import { workKey } from "../work-done.ts";
+import { useChangeProject } from "./change-project.ts";
 
 const unreviewedKey = (projectId: string) => [prefix, "unreviewed", projectId] as const;
 
@@ -28,20 +29,14 @@ export const useAskForReview = change((client, projectId: string) => ({
   onSettled: refresh(keys.topics),
 }));
 
-const useSetAsks = change((client, projectId: string) => ({
-  scope: { id: [prefix, "asks", projectId].join("-") },
-  mutationFn: (asks: boolean) => client.setAsks(projectId, asks),
-  onSettled: refresh(keys.projects),
-}));
-
 const moments = ["onlyMe", "byItself"] as const;
 
 export function useWhenToAsk(t: Translate, projectId: string) {
   const { data: projects } = useProjects();
-  const { mutate, isPending, variables, error } = useSetAsks(projectId);
+  const { mutate, isPending, variables, error } = useChangeProject(projectId);
   const project = projects?.find(({ id }) => id === projectId);
   if (!project) return undefined;
-  const asks = isPending ? variables : project.asksSince !== null;
+  const asks = isPending ? variables.asks : project.asksSince !== null;
   const value: (typeof moments)[number] = asks ? "byItself" : "onlyMe";
   return {
     body: t(`ask.when.${value}.body`),
@@ -49,7 +44,7 @@ export function useWhenToAsk(t: Translate, projectId: string) {
     choice: {
       label: t("ask.when"),
       value,
-      onChange: (next: typeof value) => mutate(next === "byItself"),
+      onChange: (next: typeof value) => mutate({ asks: next === "byItself" }),
       options: moments.map((moment) => ({ value: moment, label: t(`ask.when.${moment}`) })),
     },
   };

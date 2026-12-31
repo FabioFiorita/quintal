@@ -23,11 +23,13 @@ async function look(context: DaemonContext, topicId: string): Promise<void> {
   if (!made || isDone || made.surprisesAt === headSha) return;
   await requireOwnBranch(topic);
   const files = await changedFiles(range);
-  const surprises = await findSurprises(context, topic, range, files, await editedLines(range));
+  const lines = await editedLines(range);
+  const { surprises, silentAccount } = await findSurprises(context, topic, range, files, lines);
   store.changeTopic(topicId, ({ updatedAt }) => {
     const known = store.madeGroups.find(topicId, onlyOne);
-    if (known && surprises) {
-      store.madeGroups.save(topicId, onlyOne, 0, { ...known, surprises, surprisesAt: headSha });
+    if (known) {
+      const answer = surprises ? { surprises, surprisesAt: headSha } : {};
+      store.madeGroups.save(topicId, onlyOne, 0, { ...known, ...answer, silentAccount });
     }
     return { updatedAt };
   });

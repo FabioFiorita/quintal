@@ -8,7 +8,7 @@ import type { Claims } from "./use-claims.ts";
 export function CheckProblem({ desk: { problem } }: { desk: Claims }) {
   const { t } = useLanguage();
   const { topicId } = usePlace();
-  const unanswered = useCheckProblem(topicId);
+  const unanswered = useCheckProblem(t, topicId);
   if (!problem && !unanswered) return null;
-  return <Notice>{problem ? <Failure error={problem} /> : t("claims.noChecker")}</Notice>;
+  return <Notice>{problem ? <Failure error={problem} /> : unanswered}</Notice>;
 }

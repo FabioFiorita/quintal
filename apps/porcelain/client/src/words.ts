@@ -109,3 +109,6 @@ export function failureWords(error: unknown): { word: TranslationKey; detail?: s
     ...(refused && "detail" in refused && refused.detail ? { detail: refused.detail } : {}),
   };
 }
+
+export const silentWords = (t: Translate, email: string | undefined) =>
+  email === undefined ? undefined : t("claude.account.silent", { email });

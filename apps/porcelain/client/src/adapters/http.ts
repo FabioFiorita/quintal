@@ -79,8 +79,8 @@ export function createPorcelainClient(
     news: async (signal) =>
       read(await cloud.news.$get(undefined, { init: { signal } }), newsSchema),
     projects: async () => (await read(await cloud.projects.$get(), projectsSchema)).projects,
-    setAsks: async (projectId, asks) =>
-      read(await project.$put({ param: { projectId }, json: { asks } }), projectSchema),
+    changeProject: async (projectId, json) =>
+      read(await project.$put({ param: { projectId }, json }), projectSchema),
     unreviewed: async (projectId) =>
       read(await project.unreviewed.$get({ param: { projectId } }), unreviewedSchema),
     askForReview: async (projectId, json) =>

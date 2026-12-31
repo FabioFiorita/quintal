@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { basename, dirname } from "node:path";
-import type { CreateProject, Project } from "@porcelain/contracts";
+import type { ChangeProject, CreateProject, Project } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
+import { DaemonError } from "../../errors.ts";
 import { defaultBranchOf, repositoryAt } from "../../git/workspace.ts";
 
 async function projectIn(projects: readonly Project[], commonDir: string) {
@@ -31,14 +32,34 @@ export async function projectAt(
     defaultBranch,
     machineId: store.machineId,
     asksSince: null,
+    claudeAccount: null,
     createdAt,
     updatedAt: createdAt,
   });
 }
 
-export function setAsks({ store, now }: DaemonContext, projectId: string, asks: boolean) {
+async function accountWith({ findClaudeAccounts }: DaemonContext, id: string) {
+  const account = (await findClaudeAccounts()).find((one) => one.id === id);
+  if (!account) throw new DaemonError("not_found");
+  return account;
+}
+
+export async function changeProject(
+  context: DaemonContext,
+  projectId: string,
+  { asks, claudeAccountId }: ChangeProject,
+) {
+  const { store, now } = context;
+  const chosen =
+    typeof claudeAccountId === "string"
+      ? await accountWith(context, claudeAccountId)
+      : claudeAccountId;
   const project = store.project(projectId);
-  const at = now();
-  const asksSince = asks ? (project.asksSince ?? at) : null;
-  return store.saveProject({ ...project, asksSince, updatedAt: at });
+  const updatedAt = now();
+  return store.saveProject({
+    ...project,
+    ...(asks === undefined ? {} : { asksSince: asks ? (project.asksSince ?? updatedAt) : null }),
+    ...(chosen === undefined ? {} : { claudeAccount: chosen }),
+    updatedAt,
+  });
 }

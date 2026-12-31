@@ -43,7 +43,7 @@ test("the thread that opened the pull request is found, the latest first", async
     thread("helper", "2026-01-04T12:00:00.000Z", { parentThreadId: "latest" }),
     thread("another", "2026-01-05T12:00:00.000Z", { pullRequests: [] }),
   ]);
-  const buildersOf = await findInstalledBuilders([folder], [change]);
+  const buildersOf = await findInstalledBuilders([folder], [change], null);
   expect(buildersOf(change).map(({ agent }) => agent)).toEqual([
     { kind: "t3", threadId: "latest" },
     { kind: "t3", threadId: "earlier" },
@@ -55,7 +55,7 @@ test("a Claude Code session on the branch is found, unless another tool runs it"
   session("on-the-branch", [{ entrypoint: "cli" }, { gitBranch: "seat-hold" }]);
   session("elsewhere", [{ entrypoint: "cli" }, { gitBranch: "seat-hold-2" }]);
   session("inside-t3", [{ entrypoint: "t3-code" }, { gitBranch: "seat-hold" }]);
-  const buildersOf = await findInstalledBuilders([folder], [change]);
+  const buildersOf = await findInstalledBuilders([folder], [change], null);
   expect(buildersOf(change).map(({ agent }) => agent)).toEqual([
     { kind: "cli", runsIn: "claude", threadId: "on-the-branch" },
   ]);

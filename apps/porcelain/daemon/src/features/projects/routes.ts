@@ -7,7 +7,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { answer, daemonRoutes, errors, projectParams } from "../../routes.ts";
-import { projectAt, setAsks } from "./projects.ts";
+import { changeProject, projectAt } from "./projects.ts";
 
 const list = createRoute({
   method: "get",
@@ -28,7 +28,7 @@ const change = createRoute({
   method: "put",
   path: "/projects/{projectId}",
   description:
-    "Says whether Porcelain asks for a review by itself. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it.",
+    "Says whether Porcelain asks for a review by itself, and which Claude account it uses. It then asks once for each pull request of the person that is opened from now on and is ready, and only in a thread that worked on it. With an account chosen, no other one and no other agent checks this project's code.",
   request: { params: projectParams, body: jsonBody(changeProjectSchema) },
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404) },
 });
@@ -38,7 +38,8 @@ export const projectRoutes = daemonRoutes()
   .openapi(create, async (context) =>
     context.json(await projectAt(context.env, context.req.valid("json")), 200),
   )
-  .openapi(change, (context) => {
+  .openapi(change, async (context) => {
     const { projectId } = context.req.valid("param");
-    return context.json(setAsks(context.env, projectId, context.req.valid("json").asks), 200);
+    const wanted = context.req.valid("json");
+    return context.json(await changeProject(context.env, projectId, wanted), 200);
   });

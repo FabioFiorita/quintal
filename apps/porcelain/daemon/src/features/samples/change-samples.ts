@@ -19,12 +19,13 @@ async function look(context: DaemonContext, topicId: string) {
   const code = (await changedFiles(range)).filter(
     ({ supportKind, status, binary }) => supportKind === null && status !== "deleted" && !binary,
   );
-  const { checkedBy, value, problem } = await askChecker({
+  const { checkedBy, value, problem, silentAccount } = await askChecker({
     root: range.workspace.root,
     prompt: promptForChange(topic, code),
     schema: changeAnswerSchema,
+    account: store.project(topic.projectId).claudeAccount,
   });
-  if (!value) return { problem };
+  if (!value) return { problem, silentAccount };
   const paths = code.map(({ path }) => path);
   store.changeSamples.save(topicId, onlyOne, 0, {
     headSha: topic.headSha,

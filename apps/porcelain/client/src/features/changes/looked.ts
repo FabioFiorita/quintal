@@ -4,6 +4,7 @@ import { inNoLine } from "@quintal/api/client";
 import { keys } from "../../keys.ts";
 import { change } from "../../product.ts";
 import { refresh } from "../../refresh.ts";
+import { silentWords } from "../../words.ts";
 
 const useLookAgain = change((client, topicId: string) => ({
   ...inNoLine,
@@ -13,9 +14,11 @@ const useLookAgain = change((client, topicId: string) => ({
 
 function lookWords(t: Translate, { topic, merged }: TopicDetail, { related, headSha }: Changes) {
   if (!related || topic.draft || merged) return undefined;
-  const { reading, surprises, surprisesAt } = related;
+  const { reading, surprises, surprisesAt, silentAccount } = related;
   if (reading) return { words: t("surprises.looking"), reading };
   const action = t(surprises ? "surprises.lookAgain" : "surprises.look");
+  const silent = silentWords(t, silentAccount);
+  if (silent) return { words: silent, reading, action };
   if (!surprises) return { words: t("surprises.unchecked"), reading, action };
   if (surprisesAt !== headSha) return { words: t("surprises.earlier"), reading, action };
   return surprises.length === 0 ? { words: t("surprises.none"), reading } : undefined;
