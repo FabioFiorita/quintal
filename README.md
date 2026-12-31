@@ -54,14 +54,20 @@ Code moves to `packages/` once a second product needs it.
 | `@quintal/api`            | The API foundation: signed-in accounts, rate limits, routes and offline clients.           |
 | `@quintal/apple`          | What the phone apps share with iOS: widgets, alarms and the signed-in session.             |
 | `@quintal/auth`           | Accounts and sign-in, with the shared sign-in and account screens.                         |
+| `@quintal/desktop`        | The Mac apps' window, menus, updates and sign-in in the browser.                           |
 | `@quintal/email`          | Account email, such as password resets. Production sends it through Resend.                |
+| `@quintal/i18n`           | Languages, prices, dates and the way shared wording joins a product's own.                 |
 | `@quintal/import`         | Bringing people's data over from the old Swift apps.                                       |
 | `@quintal/integrations`   | Analytics and error reporting, store review prompts and speech, each with a local version. |
 | `@quintal/landing`        | The parts the marketing sites are built from.                                              |
 | `@quintal/mobile-testing` | Stand-ins that let phone screen tests run in the browser.                                  |
 | `@quintal/onboarding`     | The first-run flow on web and phone.                                                       |
+| `@quintal/phone`          | How a phone app starts, with its developer tools and its reporting.                        |
+| `@quintal/sandbox`        | The real server on this machine, with only the outside services pretend.                   |
+| `@quintal/server`         | How a Worker starts: accounts, email, error reports and scheduled jobs.                    |
 | `@quintal/subscriptions`  | The subscription check against RevenueCat, and the client's subscription query.            |
 | `@quintal/ui`             | shadcn components, phone UI parts, theme tokens and hooks.                                 |
+| `@quintal/web`            | How a web app starts: its session, first run, addresses and shared screens.                |
 
 `tooling/` holds the shared configuration and repository checks (`@quintal/tooling`), and `tooling/studio` makes the videos and pictures for both apps' social posts with Remotion.
 
