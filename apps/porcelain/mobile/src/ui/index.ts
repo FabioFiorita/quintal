@@ -1,6 +1,5 @@
 export * from "@quintal/ui/mobile";
 export { Bar } from "./bar.tsx";
-export { Beside, useSideFits } from "./beside.tsx";
 export { BelowHeader } from "./below-header.tsx";
 export { Capped } from "./capped.tsx";
 export { copyToPhone } from "./clipboard.ts";

@@ -1,25 +1,29 @@
-import { createContext, use, useState, type ReactNode } from "react";
-import { Beside, HeaderActions, useSideFits, useWideScreen, useLanguage } from "../../ui/index.ts";
+import { useAccountAction } from "@quintal/auth/mobile";
+import { createContext, use, type ReactNode } from "react";
+import {
+  Beside,
+  HeaderActions,
+  useLanguage,
+  useRoomyScreen,
+  useSide,
+  useWideScreen,
+} from "../../ui/index.ts";
 import { Sidebar } from "./sidebar.tsx";
 
+const threeColumns = 1100;
 const SidebarToggle = createContext({ open: false, toggle: () => {} });
 
 export function WithSidebar({ shown, children }: { shown: boolean; children: ReactNode }) {
   const { t } = useLanguage();
   const wide = useWideScreen();
-  const fits = useSideFits();
-  const [hidden, setHidden] = useState(false);
-  const [drawn, setDrawn] = useState(false);
-  const open = fits ? !hidden : drawn;
-  const toggle = () => (fits ? setHidden(open) : setDrawn(!open));
+  const { toggle, ...side } = useSide(useRoomyScreen(threeColumns));
   return (
     <Beside
-      side={shown && wide ? <Sidebar onOpened={() => setDrawn(false)} /> : null}
-      open={open}
+      {...side}
+      side={shown && wide ? <Sidebar onOpened={side.putAway} /> : null}
       closeLabel={t("sidebar.hide")}
-      onClose={() => setDrawn(false)}
     >
-      <SidebarToggle value={{ open, toggle }}>{children}</SidebarToggle>
+      <SidebarToggle value={{ open: side.open, toggle }}>{children}</SidebarToggle>
     </Beside>
   );
 }
@@ -28,12 +32,14 @@ export function SidebarButton() {
   const { t } = useLanguage();
   const wide = useWideScreen();
   const { open, toggle } = use(SidebarToggle);
+  const account = useAccountAction();
   if (!wide) return null;
   return (
     <HeaderActions
       side="left"
       actions={[
         { icon: "sidebar", label: t(open ? "sidebar.hide" : "sidebar.open"), onPress: toggle },
+        account,
       ]}
     />
   );
