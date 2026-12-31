@@ -219,6 +219,7 @@ test("a phone opens the briefing and a claim over the review, and comes back to 
   const { page } = await openPage("/start/review");
   await page.setViewportSize({ width: 390, height: 844 });
   const first = page.getByRole("region", { name: "Keep the seat while a payment retries" });
+  await first.waitFor();
   const top = (await first.boundingBox())?.y;
   await page.getByRole("link", { name: "Briefing" }).click();
   await page.frameLocator("iframe").getByRole("slider").waitFor();
