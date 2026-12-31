@@ -3,7 +3,6 @@ import type { CommentTarget, Evidence, TopicDetail } from "@porcelain/contracts"
 import { clock } from "@porcelain/contracts/rules";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   Card,
   Icon,
@@ -13,6 +12,7 @@ import {
   StatusMark,
   StatusText,
   Text,
+  useLanguage,
 } from "../../ui/index.ts";
 
 export function About({

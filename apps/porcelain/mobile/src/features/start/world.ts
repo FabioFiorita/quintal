@@ -1,8 +1,8 @@
+import { porcelain, type PorcelainClient } from "@porcelain/client";
+import type { QueryClient } from "@tanstack/react-query";
 import type { Href } from "expo-router";
 import { fetch } from "expo/fetch";
 import { z } from "zod";
-import { address, porcelain, queries } from "../../porcelain.ts";
-import { session } from "../../kept.ts";
 import type { World } from "../../starting-points.ts";
 import type { Target } from "../topic/place.ts";
 
@@ -33,14 +33,31 @@ const linkTo = (path: string, target: Target | { area: string }) => {
   return words.length > 0 ? `${path}?${words.join("&")}` : path;
 };
 
-export async function openWorld(): Promise<Omit<World, "organize">> {
+export interface Reach {
+  readonly address: string | undefined;
+  readonly client: PorcelainClient;
+  readonly queries: QueryClient;
+}
+
+export async function openWorld({
+  address = "",
+  client,
+  queries,
+}: Reach): Promise<Omit<World, "organize">> {
+  const readSession = () => queries.invalidateQueries({ queryKey: porcelain.sessionKey });
   const answer = await fetch(`${address}/start/world`);
   const { topics, samples, asks, ...person } = worldSchema.parse(await answer.json());
-  if (!(await session.saved())) await porcelain.signIn(person);
+  if (!(await client.session())) {
+    await client.signIn(person);
+    await readSession();
+  }
   void queries.invalidateQueries();
   return {
     topics,
-    forget: () => porcelain.signOut(),
+    forget: async () => {
+      await client.signOut();
+      await readSession();
+    },
     turnOff: async () => {
       await fetch(`${address}/start/computer_off`);
     },

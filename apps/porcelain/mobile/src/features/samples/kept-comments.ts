@@ -3,8 +3,8 @@ import { type KeptSampleComment, sampleComments, useKeptSampleComments } from ".
 
 export function useSampleComments(projectId: string) {
   const comments = (useKeptSampleComments() ?? []).filter((one) => one.projectId === projectId);
-  const keep = (change: (all: readonly KeptSampleComment[]) => readonly KeptSampleComment[]) =>
-    void sampleComments.saved().then((all) => sampleComments.save(change(all)));
+  const keep = (change: (all: readonly KeptSampleComment[]) => KeptSampleComment[]) =>
+    void sampleComments.saved().then((all) => sampleComments.save(change(all ?? [])));
   return {
     comments,
     add: (comment: Omit<SampleComment, "id">) =>

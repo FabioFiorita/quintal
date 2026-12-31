@@ -1,14 +1,7 @@
 import type { AiChoiceOnDevice, AiChoices } from "@quintal/ai/client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { DeviceStorage } from "@quintal/api/client";
 import type { StartingPoints } from "@quintal/api/client/local";
-import { phoneUserAgent, type SessionStore } from "@quintal/auth/client";
-import type { DevelopmentServer, PhoneConnection } from "@quintal/auth/mobile/start-client";
 import type { NativeSignIn } from "@quintal/auth/native-sign-in";
-import {
-  developmentNativeSignIn,
-  type LocalNativeSignInOptions,
-} from "@quintal/auth/native-sign-in/local";
 import type { ImportOnDevice } from "@quintal/import/client";
 import type { OldAppData } from "@quintal/import/device";
 import {
@@ -19,11 +12,7 @@ import {
 import { createImportDevTools } from "@quintal/import/mobile/dev-tools";
 import type { Locale } from "@quintal/i18n/locales";
 import type { EventSchemas } from "@quintal/integrations/analytics";
-import { createLocalHaptics } from "@quintal/integrations/haptics/local";
-import { keepReportingOnDevice } from "@quintal/integrations/mobile/kept-on-device";
 import { createLocalSpeech } from "@quintal/integrations/speech/local";
-import type { Reach } from "@quintal/auth/sandbox/client";
-import { sandboxOnPhone } from "@quintal/api/sandbox/phone";
 import type { ProductClient } from "@quintal/subscriptions/client";
 import {
   createDevTools,
@@ -31,15 +20,9 @@ import {
   type LocalAccount,
 } from "@quintal/subscriptions/mobile/dev-tools";
 import { createLocalPurchases } from "@quintal/subscriptions/mobile/purchases/local";
-import { reloadAppAsync } from "expo";
-import Constants from "expo-constants";
-import { Platform } from "react-native";
-import { createStartingPoints } from "./starting-points.tsx";
+import { developmentApp, type LocalAppClient } from "./app-development.ts";
 
-type LocalClient = ProductClient &
-  Pick<LocalAccount, "subscribe" | "lapse"> & {
-    idToken: NonNullable<LocalNativeSignInOptions["sign"]>;
-  };
+type LocalClient = ProductClient & Pick<LocalAccount, "subscribe" | "lapse"> & LocalAppClient;
 
 interface Product {
   readonly name: string;
@@ -95,17 +78,18 @@ export function developmentPhone<
   forgetFirstRun: (firstRun: FirstRun) => Promise<unknown>;
   startingPoints: StartingPoints<PhoneSetup<Client, FirstRun, OldPhone>>;
 }) {
-  const { name, prefix } = product;
-  const tag = name.toUpperCase();
-  let client: Client | undefined;
+  const app = developmentApp<Schemas, Client, PhoneSetup<Client, FirstRun, OldPhone>>({
+    product,
+    eventSchemas,
+    startingPoints,
+  });
   let store: ReturnType<typeof createLocalPurchases> | undefined;
-  let startOver: (() => Promise<void>) | undefined;
-  const subscribe = () => client?.subscribe();
+  const subscribe = () => app.client()?.subscribe();
 
   async function holdOldPurchase() {
-    if (!(await client?.session())) return;
+    if (!(await app.client()?.session())) return;
     store?.storeHoldsPurchase();
-    await client?.lapse();
+    await app.client()?.lapse();
   }
 
   function useAccountState() {
@@ -117,39 +101,7 @@ export function developmentPhone<
   }
 
   return {
-    server<Plain>(
-      session: SessionStore,
-      about: { language: Locale; timeZone?: string },
-      withControls: (options: {
-        host: string;
-        fetch: PhoneConnection["fetch"];
-        session: SessionStore;
-        connect: (reach: Reach) => Plain;
-      }) => Client & Plain,
-    ): DevelopmentServer<Plain> {
-      const address = `http://${Constants.expoConfig?.hostUri}`;
-      const sandbox = sandboxOnPhone({
-        host: address,
-        about: { ...about, userAgent: phoneUserAgent(name, Platform) },
-        storage: AsyncStorage,
-        session,
-        restart: () => reloadAppAsync("New sample data"),
-      });
-      startOver = sandbox.startOver;
-      return {
-        address,
-        client(connect) {
-          const connected = withControls({
-            host: address,
-            fetch: sandbox.fetch,
-            session: sandbox.session,
-            connect: (reach) => connect({ session: sandbox.session, ...reach }),
-          });
-          client = connected;
-          return connected;
-        },
-      };
-    },
+    server: app.server,
     subscribe,
     purchases(locale: Locale) {
       store = createLocalPurchases({ prices: pricing(locale), onBought: subscribe });
@@ -162,19 +114,16 @@ export function developmentPhone<
         nativeSignIn: NativeSignIn;
         aiChoice: AiChoices;
       },
-      storage: DeviceStorage,
       server: string | undefined,
     ) {
       const oldAppData = createDevelopmentOldAppData({
         phone: phone.oldAppData,
         fixtures: oldPhones,
-        storage,
-        key: `${prefix}.development.old-app`,
+        storage: AsyncStorage,
+        key: `${product.prefix}.development.old-app`,
       });
 
-      async function prepare(refresh: () => Promise<void>) {
-        const local = client;
-        if (!local) throw new Error("Starting points need the local data, not a server.");
+      async function prepare(local: Client, refresh: () => Promise<void>) {
         const accountId = (await local.session())?.account.id;
         const ai = phone.aiChoice(accountId);
         await Promise.all([
@@ -197,44 +146,23 @@ export function developmentPhone<
       }
 
       return {
-        ...keepReportingOnDevice({
-          name,
-          key: undefined,
-          eventSchemas,
-          log: (kind, entry) => console.info(`${tag}_${kind} ${JSON.stringify(entry)}`),
-        }),
-        haptics: createLocalHaptics((event) =>
-          console.info(`${tag}_HAPTICS ${JSON.stringify({ event })}`),
-        ).haptics,
+        ...app.integrations(phone.nativeSignIn, prepare, server),
         speech: createLocalSpeech({ reply: { transcript: dictation } }).speech,
-        nativeSignIn: developmentNativeSignIn(phone.nativeSignIn, {
-          platform: Platform.OS,
-          server: server?.trim(),
-          sign: (...identity) => {
-            if (!client) throw new Error("The sample server isn't ready.");
-            return client.idToken(...identity);
-          },
-        }),
         oldAppData: oldAppData.data,
-        startingPoints: createStartingPoints({
-          points: startingPoints,
-          prepare,
-          startOver: async () => startOver?.(),
-          storage,
-          prefix,
-        }),
         importDevTools: createImportDevTools({
           oldAppData,
           labels: oldPhoneLabels,
-          failNextImport: () =>
-            client && failNextImport(client, new TypeError("Network request failed")),
+          failNextImport: () => {
+            const client = app.client();
+            if (client) failNextImport(client, new TypeError("Network request failed"));
+          },
           device: phone.importDevice,
           useAccountId: () => product.useSession().data?.account.id,
         }),
         devTools: createDevTools({
           useAccountState,
           account: () => {
-            const local = client;
+            const local = app.client();
             return (
               local && {
                 subscribe: local.subscribe,

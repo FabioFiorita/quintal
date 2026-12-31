@@ -1,5 +1,4 @@
-import { useLanguage } from "../../language.ts";
-import { Choice } from "../../ui/index.ts";
+import { Choice, useLanguage } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 
 export type Reaches = "all" | "one";

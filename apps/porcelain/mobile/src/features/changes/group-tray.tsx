@@ -1,7 +1,6 @@
 import { describeGroup, type FileGroup } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Icon, Rows, Text } from "../../ui/index.ts";
+import { Button, Icon, Rows, Text, useLanguage } from "../../ui/index.ts";
 import { Facts } from "../facts.tsx";
 import { GroupMarks } from "./group-marks.tsx";
 import { GroupPart } from "./group-part.tsx";

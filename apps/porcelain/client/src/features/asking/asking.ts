@@ -6,9 +6,11 @@ import { change } from "../../product.ts";
 import { refresh } from "../../refresh.ts";
 import { agentCalled, agentName } from "../../words.ts";
 import { useDeliveries } from "../agents/send.ts";
+import { workKey } from "../work-done.ts";
 
 const useAskAgain = change((client, topicId: string) => ({
   ...inNoLine,
+  mutationKey: workKey("review_asked", topicId),
   mutationFn: () => client.askAgain(topicId),
   onSettled: refresh([...keys.topic(topicId), "deliveries"]),
 }));

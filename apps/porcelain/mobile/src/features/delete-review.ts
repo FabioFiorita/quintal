@@ -1,7 +1,6 @@
 import { failureWords, topicTitle, useRemoveReview } from "@porcelain/client";
 import type { Topic } from "@porcelain/contracts";
-import { useLanguage } from "../language.ts";
-import { tellProblem, useAskFirst } from "../ui/index.ts";
+import { tellProblem, useAskFirst, useLanguage } from "../ui/index.ts";
 
 export function useDeleting(topic: Topic) {
   const { t } = useLanguage();

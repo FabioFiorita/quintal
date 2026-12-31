@@ -1,8 +1,7 @@
 import { themes } from "@porcelain/contracts";
 import { languageChoices, ownLanguageNames } from "@porcelain/i18n";
 import { changeLook, useLook } from "../../kept.ts";
-import { useLanguage } from "../../language.ts";
-import { Choice, FormScreen } from "../../ui/index.ts";
+import { Choice, FormScreen, useLanguage } from "../../ui/index.ts";
 import { Titled } from "./titled.tsx";
 
 export function LookScreen() {

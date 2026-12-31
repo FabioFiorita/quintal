@@ -7,7 +7,6 @@ export {
   deviceIdHeader,
   emailSchema,
   passwordCheckSchema,
-  sessionSchema,
   socialProviders,
   tokenSessionHeader,
   twoFactorCodeSchema,

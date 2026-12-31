@@ -6,14 +6,14 @@ import { reportUncaughtErrors } from "@quintal/integrations/mobile";
 import { refetchWhenAppReturns } from "@quintal/ui/mobile";
 import type { QueryClient, QueryKey } from "@tanstack/react-query";
 import { getLocales } from "expo-localization";
-import type { PhoneEventSchemas } from "./events.ts";
+import type { AppEventSchemas } from "./app-events.ts";
+import type { AppIntegrations, KeptUntilSignOut } from "./app-integrations.tsx";
 import { phoneRoot, type PhoneScreens } from "./phone-root.tsx";
-import type { FirstRunOnPhone, PhoneIntegrations } from "./start-integrations.ts";
 
 export function startPhone<
   Client,
   Translate,
-  Integrations extends PhoneIntegrations<PhoneEventSchemas> & FirstRunOnPhone,
+  Integrations extends AppIntegrations<AppEventSchemas> & KeptUntilSignOut,
 >({
   startIntegrations,
   server: phoneServer,

@@ -5,10 +5,7 @@ import { refresh } from "../../refresh.ts";
 
 export const [, useCanPull] = query(
   (topicId: string, headSha: string) => [...keys.canPull(topicId), headSha] as const,
-  async (client, _signal, topicId, _headSha) => {
-    const { waiting } = await client.canPull(topicId);
-    return waiting;
-  },
+  (client, _signal, topicId, _headSha) => client.canPull(topicId),
 );
 
 export const usePull = change((client, topicId: string) => ({

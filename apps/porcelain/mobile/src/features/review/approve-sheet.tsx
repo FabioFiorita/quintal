@@ -1,7 +1,6 @@
 import { type AskedApproval, askedApproval } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Notice, Sheet, Text } from "../../ui/index.ts";
+import { Button, Notice, Sheet, Text, useLanguage } from "../../ui/index.ts";
 import { useUnfinished } from "../comments/drafts.ts";
 import { Failure } from "../loaded.tsx";
 

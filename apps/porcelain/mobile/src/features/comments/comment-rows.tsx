@@ -1,7 +1,6 @@
 import type { Comment } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { NoteRow, Rows } from "../../ui/index.ts";
+import { NoteRow, Rows, useLanguage } from "../../ui/index.ts";
 import { useNoteWords } from "./note-words.ts";
 
 export function CommentRows({

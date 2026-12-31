@@ -56,5 +56,6 @@ export const computerAccountSchema = z.object({
 export const oneUseCodeSchema = z.object({ code: secretSchema });
 
 export type Computer = z.infer<typeof computerSchema>;
+export type LinkRequest = z.infer<typeof linkRequestSchema>;
 export type LinkedComputer = z.infer<typeof linkedComputerSchema>;
 export type CloudErrorCode = (typeof cloudErrorCodes)[number];

@@ -2,10 +2,7 @@ import { change, query } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { inLine, refresh } from "../../refresh.ts";
 
-export const [, useTopics] = query(keys.topics, async (client) => {
-  const { topics } = await client.topics();
-  return topics;
-});
+export const [, useTopics] = query(keys.topics, (client) => client.topics());
 
 export const [topicQuery, useTopic] = query(keys.detail, (client, _signal, topicId) =>
   client.topic(topicId),

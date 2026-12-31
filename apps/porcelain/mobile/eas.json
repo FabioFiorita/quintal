@@ -20,7 +20,9 @@
       "channel": "preview",
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_PORCELAIN_VARIANT": "preview"
+        "EXPO_PUBLIC_PORCELAIN_VARIANT": "preview",
+        "EXPO_PUBLIC_PORCELAIN_INTEGRATIONS": "development",
+        "EXPO_PUBLIC_PORCELAIN_SERVER": "https://dev.porcelain.fabiofiorita.com"
       }
     },
     "production": {

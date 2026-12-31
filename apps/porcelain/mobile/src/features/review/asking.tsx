@@ -2,8 +2,7 @@ import { useAsking, useLooked } from "@porcelain/client";
 import type { Changes, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, copyToPhone, Notice, Text } from "../../ui/index.ts";
+import { Button, copyToPhone, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 
 export function Asking({ detail, isWritten }: { detail: TopicDetail; isWritten: boolean }) {

@@ -5,6 +5,10 @@
   "type": "module",
   "exports": {
     ".": "./src/mobile/index.ts",
+    "./app": "./src/mobile/app.ts",
+    "./app/development": "./src/mobile/app-development.ts",
+    "./app/events": "./src/mobile/app-events.ts",
+    "./app/start": "./src/mobile/app-start.ts",
     "./development": "./src/mobile/development.ts",
     "./events": "./src/mobile/events.ts",
     "./features": "./src/mobile/features.ts",

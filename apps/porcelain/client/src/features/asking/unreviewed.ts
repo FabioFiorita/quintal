@@ -6,6 +6,7 @@ import { change, prefix, query } from "../../product.ts";
 import { refresh, type Refreshing } from "../../refresh.ts";
 import { agentName } from "../../words.ts";
 import { useProjects } from "../account/machines.ts";
+import { workKey } from "../work-done.ts";
 
 const unreviewedKey = (projectId: string) => [prefix, "unreviewed", projectId] as const;
 
@@ -17,6 +18,7 @@ export const [, useUnreviewed] = query(
 
 export const useAskForReview = change((client, projectId: string) => ({
   ...inNoLine,
+  mutationKey: workKey("review_asked", projectId),
   mutationFn: (asked: AskForReview) => client.askForReview(projectId, asked),
   onSuccess: (_delivery: unknown, { branch }: AskForReview, _made: unknown, context: Refreshing) =>
     changeCachedQuery<Unreviewed>(context.client, unreviewedKey(projectId), (known) => ({

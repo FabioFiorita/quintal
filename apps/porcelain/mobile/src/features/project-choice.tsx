@@ -1,7 +1,6 @@
 import { useProjects } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../language.ts";
-import { Menu, Pill, Text } from "../ui/index.ts";
+import { Menu, Pill, Text, useLanguage } from "../ui/index.ts";
 
 export function ProjectChoice({
   projectId,

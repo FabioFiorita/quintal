@@ -1,5 +1,4 @@
-import { useLanguage } from "../../language.ts";
-import { Pill } from "../../ui/index.ts";
+import { Pill, useLanguage } from "../../ui/index.ts";
 import { useUnfinished } from "./drafts.ts";
 import { useCommentSheet } from "./open-comment.ts";
 

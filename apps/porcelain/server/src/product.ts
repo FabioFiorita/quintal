@@ -1,4 +1,4 @@
-import { desktopOrigin } from "@porcelain/contracts";
+import { desktopOrigin, phoneOrigins } from "@porcelain/contracts";
 import { accountWording } from "@quintal/auth/wording";
 import type { AccountProduct } from "@quintal/server";
 
@@ -18,5 +18,5 @@ export const porcelain = {
       "verifyEmail.intro": "Confirme que este e-mail é seu e sua conta no Porcelain fica pronta.",
     },
   },
-  trustedOrigins: [desktopOrigin],
+  trustedOrigins: [desktopOrigin, ...phoneOrigins],
 } satisfies AccountProduct;

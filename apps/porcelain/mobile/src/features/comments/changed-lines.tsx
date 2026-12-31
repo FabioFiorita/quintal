@@ -1,7 +1,6 @@
 import { patchedFile, placeComments, useChanges, useFileDiff } from "@porcelain/client";
 import type { ChangedFile, Comment } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
-import { StatusText } from "../../ui/index.ts";
+import { StatusText, useLanguage } from "../../ui/index.ts";
 
 export function ChangedLines({ comment }: { comment: Comment }) {
   const { topicId, target } = comment;

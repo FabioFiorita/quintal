@@ -2,8 +2,7 @@ import type { Verdict } from "@porcelain/client";
 import { type Claim, isOutdated, stillStands, waitsForCheck } from "@porcelain/contracts";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Even, Notice, Text } from "../../ui/index.ts";
+import { Button, Even, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
 import { RejectSheet } from "./reject-sheet.tsx";
 

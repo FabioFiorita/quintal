@@ -115,11 +115,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "packages/phone/src/mobile/start-integrations.ts" },
+    unless: { files: "packages/phone/src/mobile/start-app-integrations.ts" },
     mode: "deny",
     modules: /^@quintal\/auth\/native-sign-in\/mobile$/,
     message:
-      "Only packages/phone/src/mobile/start-integrations.ts opens the phone's own Apple and Google sign-in sheets from @quintal/auth/native-sign-in/mobile. Everything else takes the NativeSignIn type from @quintal/auth/native-sign-in, and tests use @quintal/auth/native-sign-in/local.",
+      "Only packages/phone/src/mobile/start-app-integrations.ts opens the phone's own Apple and Google sign-in sheets from @quintal/auth/native-sign-in/mobile. Everything else takes the NativeSignIn type from @quintal/auth/native-sign-in, and tests use @quintal/auth/native-sign-in/local.",
   },
   {
     files: `packages/*/src/error-reporting/**/${source}`,
@@ -164,11 +164,11 @@ export const importBoundaries: readonly Boundary[] = [
   },
   {
     files: "**/*",
-    unless: { files: "packages/phone/src/mobile/start-integrations.ts" },
+    unless: { files: "packages/phone/src/mobile/start-app-integrations.ts" },
     mode: "deny",
     modules: /^@quintal\/integrations\/haptics\/mobile$/,
     message:
-      "Only packages/phone/src/mobile/start-integrations.ts starts the phone's haptics from @quintal/integrations/haptics/mobile. Everything else takes the Haptics type from @quintal/integrations/haptics, and tests use @quintal/integrations/haptics/local.",
+      "Only packages/phone/src/mobile/start-app-integrations.ts starts the phone's haptics from @quintal/integrations/haptics/mobile. Everything else takes the Haptics type from @quintal/integrations/haptics, and tests use @quintal/integrations/haptics/local.",
   },
   {
     files: "**/*",
@@ -235,12 +235,12 @@ export const importBoundaries: readonly Boundary[] = [
     files: "**/*",
     unless: {
       files:
-        "{packages/{api/src/mobile/offline,phone/src/mobile/{start-integrations,development}}{,.spec},apps/*/mobile/src/integrations/startup}.ts",
+        "{packages/{api/src/mobile/offline,phone/src/mobile/{start-integrations,start-app-integrations,development,app-development}}{,.spec},apps/*/mobile/src/{integrations/startup,kept}}.ts",
     },
     mode: "deny",
     modules: /^@react-native-async-storage\/async-storage(?:\/|$)/,
     message:
-      "Only packages/api/src/mobile/offline.ts, packages/phone/src/mobile/start-integrations.ts and a phone app's src/integrations/startup.ts import AsyncStorage. offline.ts keeps the query cache on the device, and the others hand the storage to what remembers something between launches, such as PostHog's anonymous ID, the first run and the ID of the device for reminders. In a development build, packages/phone/src/mobile/development.ts empties it when the sample data starts over. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
+      "Only packages/api/src/mobile/offline.ts, start-integrations.ts and start-app-integrations.ts in packages/phone/src/mobile, and a phone app's src/integrations/startup.ts or src/kept.ts import AsyncStorage. offline.ts keeps the query cache on the device, and the others hand the storage to what remembers something between launches, such as PostHog's anonymous ID, the first run and the ID of the device for reminders. In a development build, packages/phone/src/mobile/app-development.ts empties it when the sample data starts over. A phone app calls restoreOffline from @quintal/api/mobile; screens read useIsOffline from the product client.",
   },
   {
     files: "**/*",
@@ -525,7 +525,7 @@ export const importBoundaries: readonly Boundary[] = [
     files: `{apps/*/mobile,packages/*}/src/**/${source}`,
     unless: {
       files:
-        "{**/*.{ios,android}.{ts,tsx},apps/*/mobile/src/{integrations/**,development.ts,porcelain.ts},apps/capshug/mobile/src/features/reminders/device.ts,packages/apple/src/mobile/{menu-tap-guard,native}.ts,packages/auth/src/mobile/start-client.ts,packages/import/src/device/mobile.ts,packages/phone/src/mobile/{development,start-integrations}.ts}",
+        "{**/*.{ios,android}.{ts,tsx},apps/*/mobile/src/{integrations/**,development.ts},apps/capshug/mobile/src/features/reminders/device.ts,packages/apple/src/mobile/{menu-tap-guard,native}.ts,packages/auth/src/mobile/start-client.ts,packages/import/src/device/mobile.ts,packages/phone/src/mobile/{app-development,start-app-integrations}.ts}",
     },
     mode: "deny",
     modules: /^react-native$/,

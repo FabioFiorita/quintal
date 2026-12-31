@@ -1,92 +1,63 @@
 import { orders } from "@porcelain/client";
 import {
+  type CommentTarget,
   commentTargetSchema,
-  type SampleComment,
   sampleCommentSchema,
   themes,
-  type Theme,
 } from "@porcelain/contracts";
 import { languageChoices } from "@porcelain/i18n";
-import { keptOnDevice, useKeptOnDevice, type DeviceStorage } from "@quintal/api/client";
-import * as SecureStore from "expo-secure-store";
+import { keptOnDevice, useKeptOnDevice } from "@quintal/api/client";
+import { keptForAccount } from "@quintal/auth/client";
+import type { Locale } from "@quintal/i18n/locales";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { z } from "zod";
-
-const keychain: DeviceStorage = {
-  getItem: (key) => SecureStore.getItemAsync(key),
-  setItem: (key, value) => SecureStore.setItemAsync(key, value),
-  removeItem: (key) => SecureStore.deleteItemAsync(key),
-};
-
-export const session = keptOnDevice(keychain, "porcelain.session", {
-  start: null,
-  read: (saved) => z.string().safeParse(saved).data,
-});
 
 const lookSchema = z.object({ theme: z.enum(themes), language: z.enum(languageChoices) });
 export type Look = z.infer<typeof lookSchema>;
-const firstLook: Look = { theme: "system" satisfies Theme, language: "system" };
+const firstLook: Look = { theme: "system", language: "system" };
 
-export const look = keptOnDevice(keychain, "porcelain.look", {
+export const look = keptOnDevice(AsyncStorage, "porcelain.look", {
   start: firstLook,
   read: (saved) => lookSchema.safeParse(saved).data,
 });
 
 const orderSchema = z.enum(orders);
 
-export const changesOrder = keptOnDevice(keychain, "porcelain.changes", {
+export const changesOrder = keptOnDevice(AsyncStorage, "porcelain.changes", {
   start: orders[0],
   read: (saved) => orderSchema.safeParse(saved).data,
 });
 
-function latestOnly(device: DeviceStorage): DeviceStorage {
-  let working = Promise.resolve();
-  let latest: (() => void | Promise<void>) | undefined;
-  const queue = (write: () => void | Promise<void>) => {
-    latest = write;
-    working = working.then(() => {
-      const next = latest;
-      latest = undefined;
-      return next?.();
-    });
-    return working;
-  };
-  return {
-    getItem: (key) => device.getItem(key),
-    setItem: (key, value) => queue(() => device.setItem(key, value)),
-    removeItem: (key) => queue(() => device.removeItem(key)),
-  };
-}
+const isTarget = (saved: unknown) => commentTargetSchema.safeParse(saved).success;
 
 const draftSchema = z.object({
   id: z.string(),
   topicId: z.string(),
-  target: commentTargetSchema.optional(),
+  target: z.custom<CommentTarget>(isTarget).optional(),
   body: z.string(),
 });
 export type Draft = z.infer<typeof draftSchema>;
 
-export const drafts = keptOnDevice<readonly Draft[], readonly Draft[]>(
-  latestOnly(keychain),
-  "porcelain.drafts",
-  { start: [], read: (saved) => z.array(draftSchema).safeParse(saved).data },
-);
-
 const keptSampleCommentSchema = sampleCommentSchema.extend({ projectId: z.string() });
-export type KeptSampleComment = SampleComment & { readonly projectId: string };
+export type KeptSampleComment = z.infer<typeof keptSampleCommentSchema>;
 
-export const sampleComments = keptOnDevice<
-  readonly KeptSampleComment[],
-  readonly KeptSampleComment[]
->(latestOnly(keychain), "porcelain.samples", {
-  start: [],
-  read: (saved) => z.array(keptSampleCommentSchema).safeParse(saved).data,
-});
+export const { drafts, sampleComments, forgetOnSignOut } = keptForAccount(
+  AsyncStorage,
+  (value) => ({
+    drafts: value("porcelain.drafts", z.array(draftSchema)),
+    sampleComments: value("porcelain.samples", z.array(keptSampleCommentSchema)),
+  }),
+);
 
 export const useKeptSampleComments = () => useKeptOnDevice(sampleComments);
 export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
-export const useSavedSession = () => useKeptOnDevice(session);
 export const useLook = () => useKeptOnDevice(look);
+
+export function useChosenLocale(ofPhone: Locale): Locale {
+  const { language } = useLook() ?? firstLook;
+  return language === "system" ? ofPhone : language;
+}
 
 export const changeLook = (changes: Partial<Look>) =>
   look.save({ ...(look.current() ?? firstLook), ...changes });

@@ -1,6 +1,5 @@
 import { agentSteps } from "@porcelain/client";
-import { useLanguage } from "../../language.ts";
-import { FormScreen, InfoRow, Rows } from "../../ui/index.ts";
+import { FormScreen, InfoRow, Rows, useLanguage } from "../../ui/index.ts";
 import { Note } from "./titled.tsx";
 
 export function AgentScreen() {

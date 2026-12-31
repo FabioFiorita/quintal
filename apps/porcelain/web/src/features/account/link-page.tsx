@@ -1,4 +1,4 @@
-import { refusedWith, useApproveLink, useLinkRequest, useSession } from "@porcelain/client";
+import { porcelain, refusedWith, useApproveLink, useLinkRequest } from "@porcelain/client";
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -10,7 +10,7 @@ const route = getRouteApi("/_signedIn/link/$code");
 export function LinkPage() {
   const { t } = useLanguage();
   const { code } = route.useParams();
-  const email = useSession().data?.account.email ?? "";
+  const email = porcelain.useSession().data?.account.email ?? "";
   const router = useRouter();
   const { data: request, error, isFetching, refetch } = useLinkRequest(code);
   const approve = useApproveLink();

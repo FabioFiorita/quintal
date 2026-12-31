@@ -3,7 +3,6 @@ import type { ProjectSamples, Sample } from "@porcelain/contracts";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   BelowHeader,
   type ChosenLines,
@@ -15,6 +14,7 @@ import {
   Text,
   useAskFirst,
   withLine,
+  useLanguage,
 } from "../../ui/index.ts";
 import { LinesBar } from "../comments/lines-bar.tsx";
 import { useCounts } from "../counts.ts";

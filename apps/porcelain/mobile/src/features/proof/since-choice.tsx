@@ -1,7 +1,6 @@
 import { type Since, sinceWords } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Choice, Strip } from "../../ui/index.ts";
+import { Choice, Strip, useLanguage } from "../../ui/index.ts";
 import { useForgetLines } from "../comments/chosen-lines.tsx";
 
 export function SinceChoice({ from, look, onLook }: Since) {

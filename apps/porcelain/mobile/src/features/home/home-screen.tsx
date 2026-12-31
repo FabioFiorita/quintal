@@ -2,7 +2,6 @@ import { failureWords, useComputers, useProjects, useTopics } from "@porcelain/c
 import { useAccountAction } from "@quintal/auth/mobile";
 import { useIsFocused, useRouter } from "expo-router";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
 import {
   EmptyState,
   HeaderActions,
@@ -10,6 +9,7 @@ import {
   Scroll,
   useWhenReady,
   useWideScreen,
+  useLanguage,
 } from "../../ui/index.ts";
 import { LinkFirst } from "../account/link-first.tsx";
 import { LiveNote } from "../live-note.tsx";

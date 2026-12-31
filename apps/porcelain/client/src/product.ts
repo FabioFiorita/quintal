@@ -1,7 +1,5 @@
 import type { cloudErrorSchema, daemonErrorSchema } from "@porcelain/contracts";
-import { clientHooks, productErrors } from "@quintal/api/client";
-import type { AccountFailureCode } from "@quintal/auth/client";
-import { createContext, use } from "react";
+import { appClient, type AccountFailureCode } from "@quintal/auth/client";
 import type { z } from "zod";
 import type { PorcelainClient } from "./client.ts";
 
@@ -10,19 +8,33 @@ type Refusal =
   | z.infer<typeof cloudErrorSchema>
   | { error: AccountFailureCode };
 
-export const { ApiError, ContractError, refusal, refusedWith } =
-  productErrors<Refusal>("Porcelain");
+export const porcelain = appClient<PorcelainClient, Refusal>()({
+  name: "Porcelain",
+  appPath: "",
+  offlineQueries: {
+    asks: null,
+    "can pull": null,
+    commit: null,
+    computers: null,
+    link: null,
+    machine: null,
+    media: null,
+    news: null,
+    projects: null,
+    samples: null,
+    settings: null,
+    topic: null,
+    topics: null,
+    unreviewed: null,
+  },
+});
 
-export const prefix = "porcelain";
-
-const ClientContext = createContext<PorcelainClient | undefined>(undefined);
-
-export const PorcelainClientProvider = ClientContext.Provider;
-
-export function usePorcelainClient() {
-  const client = use(ClientContext);
-  if (!client) throw new Error("Wrap the app in PorcelainClientProvider.");
-  return client;
-}
-
-export const { query, change } = clientHooks(usePorcelainClient);
+export const {
+  change,
+  ClientProvider: PorcelainClientProvider,
+  prefix,
+  query,
+  refusal,
+  refusedWith,
+  useClient: usePorcelainClient,
+} = porcelain;

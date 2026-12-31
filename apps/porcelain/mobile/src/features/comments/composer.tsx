@@ -1,8 +1,7 @@
 import { forEvery, useTopic, useWriting, writeToWords } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import type { ComponentProps } from "react";
-import { useLanguage } from "../../language.ts";
-import { MessageField } from "../../ui/index.ts";
+import { MessageField, useLanguage } from "../../ui/index.ts";
 import { Failure } from "../loaded.tsx";
 import { useDraft } from "./drafts.ts";
 

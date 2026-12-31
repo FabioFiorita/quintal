@@ -1,6 +1,5 @@
 import { createContext, use, useState, type ReactNode } from "react";
-import { useLanguage } from "../../language.ts";
-import { Beside, HeaderActions, useSideFits, useWideScreen } from "../../ui/index.ts";
+import { Beside, HeaderActions, useSideFits, useWideScreen, useLanguage } from "../../ui/index.ts";
 import { Sidebar } from "./sidebar.tsx";
 
 const SidebarToggle = createContext({ open: false, toggle: () => {} });

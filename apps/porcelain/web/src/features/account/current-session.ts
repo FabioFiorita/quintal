@@ -1,4 +1,4 @@
-import { sessionQueryOptions, type PorcelainClient } from "@porcelain/client";
+import { porcelain, type PorcelainClient } from "@porcelain/client";
 import type { QueryClient } from "@tanstack/react-query";
 
 export const currentSession = async ({
@@ -7,4 +7,4 @@ export const currentSession = async ({
 }: {
   client: PorcelainClient;
   queries: QueryClient;
-}) => queries.query({ ...sessionQueryOptions(client), staleTime: "static" });
+}) => queries.query({ ...porcelain.sessionQueryOptions(client), staleTime: "static" });

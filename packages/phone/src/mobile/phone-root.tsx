@@ -7,10 +7,13 @@ import { AppRoot, ErrorState, Loading, UnexpectedErrorScreen } from "@quintal/ui
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { ErrorBoundaryProps } from "expo-router";
 import { Suspense, use, type ComponentType, type ReactNode } from "react";
-import type { PhoneAccount } from "./entry-gate.tsx";
-import type { PhoneEventSchemas } from "./events.ts";
-import { IntegrationsProvider } from "./integrations.tsx";
-import type { PhoneIntegrations } from "./start-integrations.ts";
+import type { AppEventSchemas } from "./app-events.ts";
+import { IntegrationsProvider, type AppIntegrations } from "./app-integrations.tsx";
+
+export interface PhoneAccount {
+  readonly id: string;
+  readonly emailVerified: boolean;
+}
 
 interface Session {
   readonly data?: { readonly account: PhoneAccount } | null | undefined;
@@ -27,6 +30,7 @@ export interface PhoneScreens<Client, Translate> {
     readonly useSession: () => Session;
   };
   readonly UpdateRequiredScreen: ComponentType<{ gate: AppVersionGate | undefined }>;
+  readonly useChosenLocale?: ((ofPhone: Locale) => Locale) | undefined;
 }
 
 interface Started<Client> {
@@ -34,7 +38,7 @@ interface Started<Client> {
   readonly client: Client;
   readonly queryClient: QueryClient;
   readonly integrations: Pick<
-    PhoneIntegrations<PhoneEventSchemas>,
+    AppIntegrations<AppEventSchemas>,
     "reporting" | "errorDetail" | "startingPoints"
   >;
   readonly ready: Promise<unknown>;
@@ -47,20 +51,25 @@ export function phoneRoot<Client, Translate>(
     translator,
     product: { ClientProvider, useSession },
     UpdateRequiredScreen,
+    useChosenLocale,
   }: PhoneScreens<Client, Translate>,
 ) {
   const { LanguageProvider } = createLanguage(translator);
 
+  const ChosenLanguage = ({ children }: { children: ReactNode }) => (
+    <LanguageProvider locale={useChosenLocale?.(locale) ?? locale}>{children}</LanguageProvider>
+  );
+
   function Providers({ children }: { children: ReactNode }) {
     return (
       <AppRoot>
-        <LanguageProvider locale={locale}>
+        <ChosenLanguage>
           <IntegrationsProvider integrations={integrations}>
             <ClientProvider client={client}>
               <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
             </ClientProvider>
           </IntegrationsProvider>
-        </LanguageProvider>
+        </ChosenLanguage>
       </AppRoot>
     );
   }

@@ -7,7 +7,4 @@ export const [, useMachine] = query(
   { retry: false },
 );
 
-export const [, useProjects] = query(keys.projects, async (client) => {
-  const { projects } = await client.projects();
-  return projects;
-});
+export const [, useProjects] = query(keys.projects, (client) => client.projects());

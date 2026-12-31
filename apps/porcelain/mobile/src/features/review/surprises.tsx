@@ -1,8 +1,7 @@
 import { surprisesByKind } from "@porcelain/client";
 import type { Changes, ChangeScope, TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Icon, Row, Rows, StatusText, Text } from "../../ui/index.ts";
+import { Icon, Row, Rows, StatusText, Text, useLanguage } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 
 export function Surprises({

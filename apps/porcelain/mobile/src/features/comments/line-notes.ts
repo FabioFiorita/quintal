@@ -1,6 +1,6 @@
 import { type Patched, placeComments, useChanges, useComments } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
+import { useLanguage } from "../../ui/index.ts";
 import type { CodeNote, CodeRange } from "../../ui/index.ts";
 import { usePlace } from "../topic/place.ts";
 import { useChosenLines } from "./chosen-lines.tsx";

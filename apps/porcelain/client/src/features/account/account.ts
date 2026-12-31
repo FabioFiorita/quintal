@@ -1,23 +1,8 @@
 import { changeOptions, inNoLine } from "@quintal/api/client";
-import { accountHooks } from "@quintal/auth/client";
 import { useQuery } from "@tanstack/react-query";
 import { change, prefix, query, usePorcelainClient } from "../../product.ts";
 import { keys } from "../../keys.ts";
 import { useProjects } from "./machines.ts";
-
-export const account = accountHooks(usePorcelainClient, prefix);
-
-export const {
-  sessionQueryOptions,
-  useSession,
-  useSignIn,
-  useSignUp,
-  useVerifyTwoFactor,
-  useSignOut,
-  useSignOutOtherDevices,
-  useRequestPasswordReset,
-  useResendVerification,
-} = account;
 
 const [computersQuery] = query(keys.computers, (client) => client.computers());
 

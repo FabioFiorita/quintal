@@ -1,7 +1,6 @@
 import { stepsAround } from "@porcelain/client";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { IconButton, Text } from "../../ui/index.ts";
+import { IconButton, Text, useLanguage } from "../../ui/index.ts";
 import { useReview } from "../changes/use-review.ts";
 import { useCounts } from "../counts.ts";
 import { usePlace } from "../topic/place.ts";

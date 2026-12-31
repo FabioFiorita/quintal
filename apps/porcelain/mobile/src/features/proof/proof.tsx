@@ -1,8 +1,15 @@
 import { briefingOf } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { BelowHeader, Scroll, StatusText, Strip, Text, useWhenReady } from "../../ui/index.ts";
+import {
+  BelowHeader,
+  Scroll,
+  StatusText,
+  Strip,
+  Text,
+  useWhenReady,
+  useLanguage,
+} from "../../ui/index.ts";
 import { useReview } from "../changes/use-review.ts";
 import { useDates } from "../counts.ts";
 import { ChoosingLines } from "../comments/chosen-lines.tsx";

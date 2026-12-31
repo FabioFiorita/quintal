@@ -50,7 +50,7 @@ export function PorcelainWeb({
   useDocumentLanguage(locale);
   return (
     <LanguageProvider locale={locale}>
-      <PorcelainClientProvider value={client}>
+      <PorcelainClientProvider client={client}>
         <QueryClientProvider client={queries}>
           <RouterProvider router={router} context={{ client, queries, readAhead }} />
         </QueryClientProvider>

@@ -1,8 +1,7 @@
 import { wholeChange } from "@porcelain/client";
 import { isApproval, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { Button, Text } from "../../ui/index.ts";
+import { Button, Text, useLanguage } from "../../ui/index.ts";
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useCommentSheet } from "../comments/open-comment.ts";
 import { GroupMarks } from "./group-marks.tsx";

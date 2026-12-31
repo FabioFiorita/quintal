@@ -1,6 +1,5 @@
 import type { Claim } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
-import { Card, StatusText, Text } from "../../ui/index.ts";
+import { Card, StatusText, Text, useLanguage } from "../../ui/index.ts";
 
 const tones = { proven: "celadon", doubt: "amber", stale: "amber", unchecked: undefined } as const;
 

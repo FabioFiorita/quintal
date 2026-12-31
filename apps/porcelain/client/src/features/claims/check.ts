@@ -10,10 +10,7 @@ const checking = (topicId: string) => ["check", topicId] as const;
 export const useRecheck = change((client, topicId: string) => ({
   ...inNoLine,
   mutationKey: checking(topicId),
-  mutationFn: async (claimIds: readonly string[]) => {
-    const { results } = await client.recheck(topicId, [...claimIds]);
-    return results;
-  },
+  mutationFn: (claimIds: readonly string[]) => client.recheck(topicId, [...claimIds]),
   onSettled: refresh(keys.topic(topicId), keys.topics),
 }));
 

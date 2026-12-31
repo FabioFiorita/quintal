@@ -1,8 +1,7 @@
 import { filesLike, targetOn, useSampledFile } from "@porcelain/client";
 import { useState } from "react";
 import type { TextInputInstance } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { ChatScreen, MessageField, useFocusOnceOpen } from "../../ui/index.ts";
+import { ChatScreen, MessageField, useFocusOnceOpen, useLanguage } from "../../ui/index.ts";
 import { AboutLines } from "../comments/about.tsx";
 import { useDraft } from "../comments/drafts.ts";
 import { Loaded, NothingHere } from "../loaded.tsx";

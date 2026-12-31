@@ -7,6 +7,7 @@
     "./contracts": "./src/contracts/index.ts",
     "./client": "./src/client/index.ts",
     "./mobile": "./src/mobile/index.ts",
+    "./mobile/phone-session": "./src/mobile/phone-session.ts",
     "./mobile/sign-in": "./src/mobile/sign-in.tsx",
     "./mobile/start-client": "./src/mobile/start-client.ts",
     "./sandbox": "./src/sandbox/index.ts",
@@ -55,6 +56,7 @@
     "expo-crypto": "catalog:",
     "expo-linking": "catalog:",
     "expo-router": "catalog:",
+    "expo-secure-store": "catalog:",
     "playwright": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -69,6 +71,7 @@
     "expo-crypto": "catalog:",
     "expo-linking": "catalog:",
     "expo-router": "catalog:",
+    "expo-secure-store": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-native": "catalog:"
@@ -87,6 +90,9 @@
       "optional": true
     },
     "expo-linking": {
+      "optional": true
+    },
+    "expo-secure-store": {
       "optional": true
     },
     "react-dom": {

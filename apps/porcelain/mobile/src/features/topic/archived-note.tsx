@@ -1,6 +1,5 @@
 import type { Topic } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
-import { Notice, Pill, Text } from "../../ui/index.ts";
+import { Notice, Pill, Text, useLanguage } from "../../ui/index.ts";
 import { useArchiving } from "../archive.ts";
 
 export function ArchivedNote({ topic }: { topic: Topic }) {

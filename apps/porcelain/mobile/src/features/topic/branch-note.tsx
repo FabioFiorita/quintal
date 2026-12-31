@@ -1,6 +1,5 @@
 import { onAnotherBranch, type Topic } from "@porcelain/contracts";
-import { useLanguage } from "../../language.ts";
-import { Notice, Text } from "../../ui/index.ts";
+import { Notice, Text, useLanguage } from "../../ui/index.ts";
 
 export function BranchNote({ topic }: { topic: Topic }) {
   const { t } = useLanguage();

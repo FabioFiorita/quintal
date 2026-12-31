@@ -1,15 +1,8 @@
-import {
-  failureWords,
-  useLiveUpdates,
-  useProjects,
-  useSession,
-  useTopics,
-} from "@porcelain/client";
+import { failureWords, porcelain, useLiveUpdates, useProjects, useTopics } from "@porcelain/client";
 import { useAccountAction } from "@quintal/auth/mobile";
 import { useGlobalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
-import { useLanguage } from "../../language.ts";
-import { IconButton, NotLoaded, Side, StatusText, Text } from "../../ui/index.ts";
+import { IconButton, NotLoaded, Side, StatusText, Text, useLanguage } from "../../ui/index.ts";
 import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 
@@ -19,7 +12,7 @@ export function Sidebar({ onOpened }: { onOpened: () => void }) {
   const { topicId, projectId } = useGlobalSearchParams<{ topicId?: string; projectId?: string }>();
   const projects = useProjects();
   const topics = useTopics();
-  const { name, email } = useSession().data?.account ?? {};
+  const { name, email } = porcelain.useSession().data?.account ?? {};
   const account = useAccountAction();
   const leave = () => {
     onOpened();

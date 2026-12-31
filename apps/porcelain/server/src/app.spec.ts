@@ -1,3 +1,4 @@
+import { tokenSessionHeader } from "@quintal/auth/contracts";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
 import { password, testPeople } from "../testing-people.ts";
 import { expectRefusal } from "../testing-refusal.ts";
@@ -78,6 +79,21 @@ test("another site can't change anything with the person's cookie", async () => 
   ] as const) {
     await expectRefusal(ana(method, path, undefined, evil), 401, "not_signed_in");
   }
+});
+
+test("the phone changes things with its key, and says no site", async () => {
+  const { computerId } = await link(await signUp("ana@example.com"));
+  const signedIn = await server.fetch(`${origin}/api/auth/sign-in/email`, {
+    method: "POST",
+    headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+    body: JSON.stringify({ email: "ana@example.com", password }),
+  });
+  const key = signedIn.headers.get("set-auth-token");
+  const removed = await server.fetch(`${origin}/api/computers/${computerId}`, {
+    method: "DELETE",
+    headers: { authorization: `Bearer ${key}` },
+  });
+  expect(removed.status).toBe(204);
 });
 
 test("an account can't see or remove another's computer", async () => {
