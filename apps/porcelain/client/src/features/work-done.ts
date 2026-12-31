@@ -1,9 +1,9 @@
 import { useSavedChanges } from "@quintal/ui/hooks/use-saved-changes";
 import type { MutationKey } from "@tanstack/react-query";
+import { reviewWorkEventSchemas, type ReviewWork } from "../events.ts";
 import { prefix } from "../product.ts";
 
-const reviewWork = ["review_approved", "comment_sent", "review_asked"] as const;
-export type ReviewWork = (typeof reviewWork)[number];
+const reviewWork = Object.keys(reviewWorkEventSchemas) as ReviewWork[];
 
 export const workKey = (work: ReviewWork, id: string) => [prefix, work, id] as const;
 

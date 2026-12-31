@@ -1,0 +1,42 @@
+{
+  "name": "@quintal/web",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/web/index.ts",
+    "./events": "./src/web/events.ts",
+    "./screens": "./src/web/screens.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run -c vitest.web.config.ts"
+  },
+  "dependencies": {
+    "@quintal/api": "workspace:*",
+    "@quintal/auth": "workspace:*",
+    "@quintal/i18n": "workspace:*",
+    "@quintal/integrations": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@rolldown/plugin-babel": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "@vitest/browser-playwright": "catalog:",
+    "babel-plugin-react-compiler": "catalog:",
+    "playwright": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  }
+}

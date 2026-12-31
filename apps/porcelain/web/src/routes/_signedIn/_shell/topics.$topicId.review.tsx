@@ -17,4 +17,5 @@ export const Route = createFileRoute("/_signedIn/_shell/topics/$topicId/review")
   },
   staleTime: Infinity,
   component: TopicPage,
+  staticData: { screen: "review" },
 });

@@ -42,6 +42,7 @@
     "@quintal/onboarding": "workspace:*",
     "@quintal/subscriptions": "workspace:*",
     "@quintal/ui": "workspace:*",
+    "@quintal/web": "workspace:*",
     "@revenuecat/purchases-js": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",

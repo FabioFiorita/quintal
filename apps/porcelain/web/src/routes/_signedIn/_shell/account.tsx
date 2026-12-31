@@ -6,4 +6,5 @@ import { accountSections } from "@/features/account/sections.ts";
 export const Route = createFileRoute("/_signedIn/_shell/account")({
   validateSearch: z.object({ section: z.enum(accountSections).optional().catch(undefined) }),
   component: AccountPage,
+  staticData: { screen: "account" },
 });

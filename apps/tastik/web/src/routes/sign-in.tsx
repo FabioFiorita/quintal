@@ -2,7 +2,7 @@ import { sessionQueryOptions } from "@tastik/client";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { SignInScreen } from "../features/sign-in/screen.tsx";
-import { returnTo } from "../return-to.ts";
+import { returnTo } from "@quintal/web";
 
 const search = z.object({
   next: returnTo,

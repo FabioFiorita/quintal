@@ -14,7 +14,7 @@ export const packagedAppImage = join(
 export const buildPages = (directory = resolve(desktopDirectory, "../web/dist")) =>
   promisify(execFile)(
     "pnpm",
-    ["--filter", "@porcelain/web", "build", "--outDir", directory, "--emptyOutDir"],
+    ["--filter", "@porcelain/web", "build:local", "--outDir", directory, "--emptyOutDir"],
     { cwd: resolve(desktopDirectory, "../../.."), env: { ...process.env, NODE_ENV: "production" } },
   );
 

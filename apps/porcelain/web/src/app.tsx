@@ -1,58 +1,81 @@
-import { PorcelainClientProvider, readTopicAhead, type PorcelainClient } from "@porcelain/client";
-import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import {
-  createRouter,
-  parseSearchWith,
-  RouterProvider,
-  stringifySearchWith,
-} from "@tanstack/react-router";
+  porcelain,
+  PorcelainClientProvider,
+  readTopicAhead,
+  RecordReviewWork,
+  type PorcelainClient,
+} from "@porcelain/client";
+import { followRouter, routerDefaults } from "@quintal/web";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { keptView } from "./features/changes/use-review.ts";
 import { keptPlace } from "./features/topic/kept-place.ts";
-import { LanguageProvider, useLanguageChoice } from "./language.tsx";
+import type { Integrations } from "./integrations/startup.ts";
+import { chosenLocale, LanguageProvider, useLanguageChoice } from "./language.tsx";
+import { screens, type Screen } from "./screens.ts";
 import { useDocumentLanguage } from "./ui/hooks/use-document-language.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import "./theme.css";
 
-const asWritten = (value: string) => value;
+export interface PorcelainRouterContext {
+  client: PorcelainClient;
+  queries: QueryClient;
+  readAhead: (topicId: string) => void;
+}
 
-const router = createRouter({
-  routeTree,
-  context: {
-    client: undefined as never,
-    queries: undefined as never,
-    readAhead: () => undefined,
-  },
-  defaultPreload: "intent",
-  defaultPreloadStaleTime: 0,
-  parseSearch: parseSearchWith(asWritten),
-  stringifySearch: stringifySearchWith(String),
-});
+type PorcelainRouter = ReturnType<typeof createPorcelainRouter>["router"];
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: PorcelainRouter;
+  }
+  interface StaticDataRouteOption {
+    screen?: Screen;
   }
 }
 
-export function PorcelainWeb({
-  client,
-  queries,
-}: {
-  client: PorcelainClient;
-  queries: QueryClient;
-}) {
-  const { locale } = useLanguageChoice();
+export function createPorcelainRouter(
+  { analytics, reporting }: Integrations,
+  { client, queries }: Pick<PorcelainRouterContext, "client" | "queries">,
+) {
   const readAhead = (topicId: string) =>
     void readTopicAhead(queries, client, topicId, {
       ...keptView(),
       open: keptPlace(topicId).search.path,
     });
+  const context: PorcelainRouterContext = { client, queries, readAhead };
+  const router = createRouter({ ...routerDefaults, routeTree, context });
+  const followed = followRouter({
+    router,
+    screens,
+    locale: chosenLocale,
+    analytics,
+    reporting,
+    queryClient: queries,
+    sessionKey: porcelain.sessionQueryOptions(client).queryKey,
+  });
+  return { router, ...followed };
+}
+
+export function PorcelainWeb({
+  client,
+  queries,
+  integrations,
+  router,
+}: {
+  client: PorcelainClient;
+  queries: QueryClient;
+  integrations: Integrations;
+  router: PorcelainRouter;
+}) {
+  const { locale } = useLanguageChoice();
   useDocumentLanguage(locale);
   return (
     <LanguageProvider locale={locale}>
       <PorcelainClientProvider client={client}>
         <QueryClientProvider client={queries}>
-          <RouterProvider router={router} context={{ client, queries, readAhead }} />
+          <RecordReviewWork analytics={integrations.analytics} />
+          <RouterProvider router={router} />
         </QueryClientProvider>
       </PorcelainClientProvider>
     </LanguageProvider>

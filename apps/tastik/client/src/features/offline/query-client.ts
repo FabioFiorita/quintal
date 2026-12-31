@@ -1,6 +1,5 @@
 import type { OfflineQueryClientOptions } from "@quintal/api/client";
 import { createItemSchema, isEdit, updateItemSchema } from "@tastik/contracts";
-import type { QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import type { TastikClient } from "../../client.ts";
 import { tastik } from "../../product.ts";
@@ -35,10 +34,4 @@ export function createTastikQueryClient(client: TastikClient, options?: OfflineQ
   });
   watchOpenLists(queryClient, client);
   return queryClient;
-}
-
-export function onMutationFailure(queryClient: QueryClient, failed: (error: unknown) => void) {
-  return queryClient.getMutationCache().subscribe((event) => {
-    if (event.type === "updated" && event.action.type === "error") failed(event.action.error);
-  });
 }

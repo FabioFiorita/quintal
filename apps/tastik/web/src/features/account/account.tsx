@@ -5,7 +5,7 @@ import { tastik, useSubscriptionManagement } from "@tastik/client";
 import { siteOrigin, sitePath, supportMail } from "@tastik/i18n/site";
 import { useNavigate, useRouteContext, useSearch } from "@tanstack/react-router";
 import { useLanguage } from "../../language.tsx";
-import { appPath } from "../../return-to.ts";
+import { appPath } from "@quintal/web";
 import { BotIcon, CreditCardIcon } from "../../ui/icons.ts";
 import { AppUpdateSettings } from "../app-update/row.tsx";
 import { ConnectAssistant } from "../assistants/connect-assistant.tsx";

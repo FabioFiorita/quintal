@@ -9,5 +9,10 @@ export const porcelain: WebApp = {
   features: new URL("features.ts", web),
   env: () => ({}),
   server: { script: new URL("testing/serve.ts", web), env: {} },
-  commands: () => ({}),
+  commands: (browser, readRun) => ({
+    integrations: browser.commandFor(readRun)("integrations", 0, () => [
+      "eval",
+      `({ analytics: window.__porcelain?.analytics() ?? null, errors: window.__porcelain?.errors() ?? null })`,
+    ]),
+  }),
 };

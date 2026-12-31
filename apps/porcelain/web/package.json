@@ -11,6 +11,8 @@
     "dev": "vite",
     "start:testing": "node --disable-warning=ExperimentalWarning testing/serve.ts",
     "build": "vite build",
+    "build:local": "VITE_PORCELAIN_INTEGRATIONS=local vite build",
+    "build:development": "VITE_PORCELAIN_INTEGRATIONS=development vite build",
     "typecheck": "tsc",
     "test": "vitest run"
   },
@@ -21,7 +23,9 @@
     "@porcelain/i18n": "workspace:*",
     "@quintal/auth": "workspace:*",
     "@quintal/i18n": "workspace:*",
+    "@quintal/integrations": "workspace:*",
     "@quintal/ui": "workspace:*",
+    "@quintal/web": "workspace:*",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",

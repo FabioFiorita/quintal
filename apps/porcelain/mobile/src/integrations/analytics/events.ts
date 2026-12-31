@@ -1,5 +1,5 @@
+import { reviewWorkEventSchemas } from "@porcelain/client/events";
 import { appEventSchemas } from "@quintal/phone/app/events";
-import { z } from "zod";
 
 export const eventSchemas = {
   ...appEventSchemas([
@@ -12,7 +12,5 @@ export const eventSchemas = {
     "samples",
     "sampled-file",
   ]),
-  review_approved: z.object({}),
-  comment_sent: z.object({}),
-  review_asked: z.object({}),
+  ...reviewWorkEventSchemas,
 };

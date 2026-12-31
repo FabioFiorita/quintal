@@ -37,9 +37,10 @@ function useGoOn() {
 
 export function SignInPage() {
   const { t } = useLanguage();
-  const { next } = route.useSearch();
+  const { next, ended } = route.useSearch();
   return (
     <SignInScreen
+      ended={ended}
       pages={{
         ...accountPages,
         Page: ({ title, children }) => (

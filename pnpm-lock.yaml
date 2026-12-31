@@ -1530,9 +1530,15 @@ importers:
       '@quintal/i18n':
         specifier: workspace:*
         version: link:../../../packages/i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../../../packages/integrations
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@quintal/web':
+        specifier: workspace:*
+        version: link:../../../packages/web
       '@tanstack/react-form':
         specifier: 'catalog:'
         version: 1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2182,6 +2188,9 @@ importers:
       '@quintal/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@quintal/web':
+        specifier: workspace:*
+        version: link:../../../packages/web
       '@revenuecat/purchases-js':
         specifier: 'catalog:'
         version: 1.84.1
@@ -3197,6 +3206,67 @@ importers:
       uniwind:
         specifier: 'catalog:'
         version: 1.14.1(@expo/metro-config@58.0.28(f65dbfc49ebbf6c16c43117c0aaeb968))(metro-cache@0.88.2(supports-color@10.2.2))(metro-transform-worker@0.88.2(supports-color@10.2.2))(metro@0.88.2(supports-color@10.2.2))(react-native@0.88.2(@babel/core@7.29.16(supports-color@10.2.2))(@react-native/metro-config@0.88.1(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2))(@types/react@19.3.4)(react@19.3.1)(supports-color@10.2.2))(react@19.3.1)(tailwindcss@4.3.5)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/web:
+    dependencies:
+      '@quintal/api':
+        specifier: workspace:*
+        version: link:../api
+      '@quintal/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@quintal/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@quintal/integrations':
+        specifier: workspace:*
+        version: link:../integrations
+      '@tanstack/react-query':
+        specifier: 'catalog:'
+        version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
+      '@tanstack/react-router':
+        specifier: 'catalog:'
+        version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@rolldown/plugin-babel':
+        specifier: 'catalog:'
+        version: 0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 6.3.1(@rolldown/plugin-babel@0.3.2(@babel/core@8.1.9)(@babel/runtime@7.29.16)(rolldown@1.5.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)))(babel-plugin-react-compiler@1.0.0)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/browser-playwright':
+        specifier: 'catalog:'
+        version: 5.1.2(patch_hash=ccaff0a050927457d3f41e57af469bb8adc2201c01bac4aebbe1a84f5d00bc78)(@vitest/ui@5.1.2)(playwright@1.66.1)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@5.1.2)
+      babel-plugin-react-compiler:
+        specifier: 'catalog:'
+        version: 1.0.0
+      playwright:
+        specifier: 'catalog:'
+        version: 1.66.1
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.2)(@vitest/ui@5.1.2)(vite@8.4.4(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))

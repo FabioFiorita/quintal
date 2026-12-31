@@ -3,7 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { unconfirmedScreen } from "../features/paywall/entry.ts";
 import { VerifyEmailScreen } from "../features/verify-email/screen.tsx";
-import { returnTo } from "../return-to.ts";
+import { returnTo } from "@quintal/web";
 
 export const Route = createFileRoute("/verify-email")({
   validateSearch: z.object({ next: returnTo }),

@@ -1,6 +1,4 @@
 import {
-  endsSession,
-  onMutationFailure,
   onUnseenRemovalFailure,
   RecordAiUsed,
   sessionQueryOptions,
@@ -11,14 +9,10 @@ import {
 import type { BrowserSignIn } from "@quintal/auth/web";
 import { requiresSubscription } from "@quintal/subscriptions/client";
 import type { Locale } from "@tastik/i18n";
-import { hashKey, QueryClientProvider, type QueryClient } from "@tanstack/react-query";
-import {
-  createRouter,
-  parseSearchWith,
-  RouterProvider,
-  stringifySearchWith,
-  type RouterHistory,
-} from "@tanstack/react-router";
+import { followRouter, routerDefaults } from "@quintal/web";
+import { isSignedOutScreen } from "@quintal/web/screens";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import { createRouter, RouterProvider, type RouterHistory } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 import {
   AlertDialog,
@@ -41,7 +35,7 @@ import {
 import { saveFailure } from "./features/saving.ts";
 import { routeTree } from "./routeTree.gen.ts";
 import { MotionRoot } from "./ui/motion.tsx";
-import { isSignedOutScreen, type Screen } from "./screens.ts";
+import { screens, type Screen } from "./screens.ts";
 import "./theme.css";
 
 declare module "@tanstack/react-router" {
@@ -100,10 +94,6 @@ export function TastikWeb({
   );
 }
 
-function valueAsWritten(value: string) {
-  return value;
-}
-
 function removalFailureStore(queryClient: QueryClient) {
   let state: { open: boolean; error?: unknown } = { open: false };
   const listeners = new Set<() => void>();
@@ -130,62 +120,38 @@ export function createTastikRouter(
 ) {
   let launching = true;
   const router = createRouter({
+    ...routerDefaults,
     routeTree,
     history,
     context: { ...context, isLaunching: () => launching } satisfies TastikRouterContext,
     basepath: import.meta.env.BASE_URL,
-    parseSearch: parseSearchWith(valueAsWritten),
-    stringifySearch: stringifySearchWith(String),
-    defaultPreload: "intent",
-    defaultPreloadStaleTime: 0,
-    defaultOnCatch: (error) => reporting.report(error, { where: "screen", screen: screen() }),
   });
-  function screen(): Screen | "unknown" {
-    const leaf = router.state.matches.at(-1);
-    if (!leaf) return "unknown";
-    if (leaf.status === "notFound" || leaf.routeId === "__root__") return "not_found";
-    return leaf.staticData.screen ?? "unknown";
-  }
-  router.subscribe("onResolved", ({ fromLocation, pathChanged }) => {
+  router.subscribe("onResolved", () => {
     launching = false;
-    const current = screen();
-    if (current !== "unknown" && (!fromLocation || pathChanged)) {
-      analytics.record("screen_viewed", { screen: current, locale });
-    }
   });
-  function sessionEnded() {
-    if (isSignedOutScreen(screen())) return;
+  const sessionKey = sessionQueryOptions(context.client).queryKey;
+  const followed = followRouter({
+    router,
+    screens,
+    locale: () => locale,
+    analytics,
+    reporting,
+    queryClient: context.queryClient,
+    sessionKey,
+    onFailure: askToSubscribe,
+  });
+  function askToSubscribe(error: unknown) {
+    const screen = followed.screen();
+    if (!requiresSubscription(error) || screen === "paywall" || isSignedOutScreen(screen)) return;
     void router.navigate({
-      to: "/sign-in",
-      search: { next: router.state.location.href, ended: true },
+      to: "/subscribe",
+      search: { next: router.state.location.href },
       ignoreBlocker: true,
     });
   }
-  function redirectFor(error: unknown) {
-    if (endsSession(error)) sessionEnded();
-    if (requiresSubscription(error) && screen() !== "paywall" && !isSignedOutScreen(screen())) {
-      void router.navigate({
-        to: "/subscribe",
-        search: { next: router.state.location.href },
-        ignoreBlocker: true,
-      });
-    }
-  }
   forgetLastListOnceGone(context);
-  const session = sessionQueryOptions(context.client).queryKey;
-  context.forgetOnSignOut(context.queryClient, session);
-  let signedIn = context.queryClient.getQueryData(session) != null;
-  context.queryClient.getQueryCache().subscribe((event) => {
-    if (event.type !== "updated") return;
-    if (event.action.type === "error") redirectFor(event.action.error);
-    if (event.query.queryHash !== hashKey(session) || event.action.type !== "success") return;
-    const wasSignedIn = signedIn;
-    signedIn = event.action.data != null;
-    if (!wasSignedIn || signedIn) return;
-    if (!event.action.manual) sessionEnded();
-  });
-  onMutationFailure(context.queryClient, redirectFor);
-  return { router, screen, removalFailure: removalFailureStore(context.queryClient) };
+  context.forgetOnSignOut(context.queryClient, sessionKey);
+  return { router, ...followed, removalFailure: removalFailureStore(context.queryClient) };
 }
 
 function RemovalFailure({ store }: { store: TastikRouter["removalFailure"] }) {

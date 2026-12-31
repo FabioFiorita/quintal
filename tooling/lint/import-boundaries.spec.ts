@@ -77,6 +77,14 @@ const rejected = {
     'import "posthog-js/no-external";',
     "packages/integrations/src/web/posthog.ts",
   ],
+  "web/src/integrations/startup.ts": [
+    'export { createPostHogAnalytics } from "@quintal/integrations/web/posthog";',
+    "Every web app starts the same way",
+  ],
+  "web/src/app.tsx": [
+    'export { parseSearchWith } from "@tanstack/react-router";',
+    "routerDefaults from @quintal/web",
+  ],
   "mobile/src/integrations/startup.ts": [
     'import "posthog-react-native";',
     "startPhoneIntegrations from @quintal/phone",

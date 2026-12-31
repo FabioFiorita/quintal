@@ -530,7 +530,7 @@ export default {
   "sidebar.resize": "Width of the reviews",
   "sidebar.search": "Search",
   "sidebar.title": "Reviews",
-  "signIn.ended": "You were signed out. Sign in again to see your computers.",
+  "signIn.ended": "You were signed out. Sign in again to see your reviews.",
   "story.title": "Why this change exists",
   "support.agents.many": "{{number}} agent files",
   "support.agents.one": "1 agent file",

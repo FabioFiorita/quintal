@@ -1,10 +1,11 @@
 import babel from "@rolldown/plugin-babel";
 import { serveSandboxes } from "@quintal/api/sandbox/vite";
+import { checkWebProductionBuild } from "@quintal/integrations/build/check-web-production";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { checkProductionBuild } from "./vite-check-production.ts";
+import { tastikBuild } from "./vite-check-production.ts";
 import { installableApp } from "./vite-service-worker.ts";
 
 export default defineConfig({
@@ -20,7 +21,7 @@ export default defineConfig({
       presets: [reactCompilerPreset({ panicThreshold: "all_errors" })],
     }),
     tailwindcss(),
-    checkProductionBuild(),
+    checkWebProductionBuild(tastikBuild),
     installableApp(),
     serveSandboxes(import.meta.resolve("@tastik/client/development")),
   ],
