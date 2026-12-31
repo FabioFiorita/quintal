@@ -9,7 +9,6 @@ const criticalAlerts = !isDev && process.env.EXPO_PUBLIC_CAPSHUG_CRITICAL_ALERTS
 const config: ExpoConfig = phoneAppConfig({
   mobile: new URL("./", import.meta.url),
   ...(isDev ? identity.development : identity.production),
-  alternativeAppNames: ["Caps Hug", "Cap Hug"],
   slug: "capshug",
   version: appVersion.version,
   projectId: "ac43764d-27e0-4347-8650-96dba387a95f",

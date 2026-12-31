@@ -4,12 +4,14 @@
     "bundleId": "com.fabiofiorita.meuMedicamento",
     "appGroup": "group.com.fabiofiorita.meumedicamento",
     "scheme": "capshug",
-    "name": "Capshug"
+    "name": "Capshug",
+    "alternativeAppNames": ["Caps Hug", "Cap Hug"]
   },
   "development": {
     "bundleId": "com.fabiofiorita.capshug.preview",
     "appGroup": "group.com.fabiofiorita.capshug.preview",
     "scheme": "capshug-dev",
-    "name": "Capshug Dev"
+    "name": "Capshug Dev",
+    "alternativeAppNames": ["Caps Hug Dev", "Cap Hug Dev"]
   }
 }

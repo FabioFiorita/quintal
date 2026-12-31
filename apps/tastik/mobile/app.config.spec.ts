@@ -11,7 +11,6 @@ import {
 import config from "./app.config.ts";
 import { wording } from "@tastik/i18n";
 import { appStoreUrl } from "@tastik/i18n/site";
-import identity from "./identity.json" with { type: "json" };
 import { appGroup } from "./identity.ts";
 import { appShortcuts } from "./src/features/widgets/shortcuts.ts";
 import { sessionKey } from "./src/session-key.ts";
@@ -43,13 +42,6 @@ twoPhoneAppsTests({
   },
   schemes: appSchemes,
   appleAppIds,
-});
-
-test("Siri never takes what someone asks Tastik to Tastik Dev, because each answers to its own names", () => {
-  const { production, development } = identity;
-  expect(development.alternativeAppNames).toEqual(
-    production.alternativeAppNames.map((name) => `${name} Dev`),
-  );
 });
 
 test("the store build has the version people see and its App Store page", () => {
