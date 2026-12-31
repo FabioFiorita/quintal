@@ -1,4 +1,4 @@
-import { briefingOf } from "@porcelain/client";
+import { briefingOf, onePageWith } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
 import {
@@ -85,7 +85,11 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
       <>
         <StepsAround shows="evidence" />
         <Scroll key={item.id}>
-          <EvidenceView item={item} comments={detail.comments} />
+          <View className="gap-10">
+            {onePageWith(detail.evidence, item).map((one) => (
+              <EvidenceView key={one.id} item={one} comments={detail.comments} />
+            ))}
+          </View>
         </Scroll>
       </>
     );

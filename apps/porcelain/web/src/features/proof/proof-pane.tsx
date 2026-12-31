@@ -3,6 +3,7 @@ import {
   citedAt,
   commentsOnFile,
   fileWords,
+  onePageWith,
   stepsAround,
   surpriseAt,
   useSince,
@@ -25,6 +26,7 @@ import { ClaimAnswer } from "@/features/claims/claim-answer.tsx";
 import { useClaims } from "@/features/claims/use-claims.ts";
 import { useCounts, useDates } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
+import { Measurements } from "@/features/evidence/measurements.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
 import { keepFileTop, wasInChange } from "@/features/topic/kept-place.ts";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
@@ -40,6 +42,7 @@ import { FileText } from "./file-text.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
   const { t } = useLanguage();
+  const counts = useCounts();
   const { place } = usePlace();
   const shows = shownIn(place);
   const briefing = briefingOf(t, detail);
@@ -56,15 +59,23 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
     return <CitedFile why={t("proof.explainer")} title={place.path} path={place.path} />;
   }
   if (item) {
+    const items = onePageWith(detail.evidence, item);
     return (
       <Shell
         banner={
-          <Banner why={t("proof.evidence")} title={item.title}>
+          <Banner
+            why={t("proof.evidence")}
+            title={item.metric ? counts.marks("metric", items.length) : item.title}
+          >
             <StepsAround shows="evidence" />
           </Banner>
         }
       >
-        <EvidenceProof key={item.id} item={item} comments={detail.comments} />
+        {item.metric ? (
+          <Measurements key={item.id} items={items} comments={detail.comments} />
+        ) : (
+          <EvidenceProof key={item.id} item={item} comments={detail.comments} />
+        )}
       </Shell>
     );
   }

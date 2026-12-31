@@ -222,8 +222,14 @@ test("every claim is a few steps away with doubts first, and nothing without a c
   }
   const whole = page.getByRole("region", { name: "About the whole change" });
   await whole.getByRole("button", { name: "1 doubt" }).waitFor();
-  await whole.getByRole("button", { name: "1 measurement" }).click();
-  await proof.getByText("Checkout tests").waitFor();
+  await whole.getByRole("button", { name: "3 measurements" }).click();
+  for (const title of [
+    "Checkout tests",
+    "Payments that keep their seat",
+    "Attempts for one payment",
+  ])
+    await proof.getByRole("region", { name: title }).waitFor();
+  await proof.getByText("3 of 3").waitFor();
 
   await page.goto("/start/settled");
   await page.getByRole("button", { name: "2 claims" }).first().waitFor();

@@ -1,4 +1,11 @@
-import { claimsToRead, describeGroup, groupMarks, reviewOf, stepsAround } from "@porcelain/client";
+import {
+  claimsToRead,
+  describeGroup,
+  groupMarks,
+  onePageWith,
+  reviewOf,
+  stepsAround,
+} from "@porcelain/client";
 import { changesSchema, type Claim, claimSchema, evidenceSchema } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { expect, test } from "vitest";
@@ -116,6 +123,17 @@ test("claims are read doubts first, and the steps between them reach every one",
     previous: "worse",
     next: "new",
   });
+});
+
+test("the measurements share one page, which counts as one step between the pictures", () => {
+  const picture = (id: string) =>
+    evidenceSchema.parse({ id, topicId, kind: "picture", title: id, sortOrder: 0 });
+  const evidence = [picture("old"), clip("speed"), picture("new"), clip("size")];
+  const from = (id: string) => stepsAround({ claims: [], evidence }, { evidence: id }, "evidence");
+  expect(onePageWith(evidence, evidence[3]!).map(({ id }) => id)).toEqual(["size", "speed"]);
+  expect(onePageWith(evidence, evidence[2]!).map(({ id }) => id)).toEqual(["new"]);
+  expect(from("size")).toEqual({ at: 2, total: 3, previous: "old", next: "new" });
+  expect(from("new")).toEqual({ at: 3, total: 3, previous: "speed", next: undefined });
 });
 
 test("progress counts whole changes and only the files with code", () => {

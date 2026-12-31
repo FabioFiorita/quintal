@@ -71,12 +71,28 @@ export function groupMarks(
   ];
 }
 
+const isMetric = ({ kind }: Evidence) => kind === "metric";
+
+export const onePageWith = (evidence: readonly Evidence[], item: Evidence) =>
+  isMetric(item)
+    ? [item, ...evidence.filter((other) => isMetric(other) && other.id !== item.id)]
+    : [item];
+
+function pagesOf(evidence: readonly Evidence[], open: string | undefined) {
+  const metrics = evidence.filter(isMetric);
+  const shown = metrics.find(({ id }) => id === open) ?? metrics[0];
+  return evidence
+    .filter((item) => !isMetric(item) || item === metrics[0])
+    .map((item) => (isMetric(item) ? shown! : item));
+}
+
 export function stepsAround(
   { claims, evidence }: Attached,
   open: { readonly claim?: string | undefined; readonly evidence?: string | undefined },
   shows: "claim" | "evidence",
 ) {
-  const ids = (shows === "claim" ? claimsToRead(claims).claims : evidence).map(({ id }) => id);
+  const pages = shows === "claim" ? claimsToRead(claims).claims : pagesOf(evidence, open.evidence);
+  const ids = pages.map(({ id }) => id);
   const at = ids.indexOf(open[shows] ?? "");
   if (at < 0 || ids.length < 2) return undefined;
   return { at: at + 1, total: ids.length, previous: ids[at - 1], next: ids[at + 1] };
