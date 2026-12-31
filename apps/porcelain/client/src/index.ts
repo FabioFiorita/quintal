@@ -1,6 +1,6 @@
 export type { PorcelainClient } from "./client.ts";
 export { createPorcelainClient } from "./adapters/http.ts";
-export { porcelain, PorcelainClientProvider, refusedWith, usePorcelainClient } from "./product.ts";
+export { porcelain, PorcelainClientProvider, refusedWith } from "./product.ts";
 export * from "./features/account/account.ts";
 export {
   accountFailureWord,

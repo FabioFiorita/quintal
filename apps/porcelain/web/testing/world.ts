@@ -210,12 +210,13 @@ export async function startWorld({
   }
 
   async function startPage(request: Request) {
-    const name = /^\/start\/([a-z_]+)$/.exec(new URL(request.url).pathname)?.[1];
+    const name = /^\/start\/([a-z-]+)$/.exec(new URL(request.url).pathname)?.[1];
     if (name === undefined) return undefined;
     if (request.method === "OPTIONS") return new Response(null, { headers: forTheMacApp });
     await ready.promise;
     away.turn("on");
     if (name === "world") {
+      await away.server.forgetAccount("ana@example.com");
       return Response.json({
         ...person,
         topics: Object.fromEntries(topicIds),

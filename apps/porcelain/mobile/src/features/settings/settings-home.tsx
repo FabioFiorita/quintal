@@ -1,18 +1,21 @@
 import { useComputers } from "@porcelain/client";
 import { permissionWords, useNotificationPermission } from "@quintal/phone/notifications";
 import { useRouter } from "expo-router";
+import { useIntegrations } from "../../integrations/provider.ts";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { SettingsScreen } from "../account/screens.tsx";
 
 export function SettingsHome() {
   const { t } = useLanguage();
   const router = useRouter();
+  const { startingPoints } = useIntegrations();
   return (
     <SettingsScreen
       sections={<ReviewRows />}
       preferences={
         <LinkRow label={t("settings.look")} onPress={() => router.navigate("/account/look")} />
       }
+      developer={startingPoints ? <startingPoints.Section /> : null}
     />
   );
 }

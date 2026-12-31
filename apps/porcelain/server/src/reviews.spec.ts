@@ -1,3 +1,4 @@
+import { sandboxPassword } from "@quintal/api/sandbox/address";
 import {
   computerAccountSchema,
   keptReviewsSchema,
@@ -8,7 +9,7 @@ import {
 } from "@porcelain/contracts";
 import { jwtVerify } from "jose";
 import { afterAll, beforeAll, beforeEach, expect, test } from "vitest";
-import { password, testPeople, type Call } from "../testing-people.ts";
+import { testPeople, type Call } from "../testing-people.ts";
 import { expectRefusal } from "../testing-refusal.ts";
 import { at, headSha, testReviews } from "../testing-reviews.ts";
 import { pretendCloudflare, testApp } from "../testing.ts";
@@ -226,7 +227,7 @@ test("a review of a computer that is gone can be deleted, and the account takes 
   await ana("DELETE", `/computers/${workshop.computerId}`);
   expect((await ana("DELETE", `/topics/${first.id}`)).status).toBe(204);
   expect(await server.storedFiles()).toEqual([expect.stringContaining(second.id)]);
-  expect((await ana("POST", "/auth/delete-user", { password })).status).toBe(200);
+  expect((await ana("POST", "/auth/delete-user", { password: sandboxPassword })).status).toBe(200);
   expect(await server.storedFiles()).toEqual([]);
   expect(await server.rowsIn("topics")).toBe(0);
 });

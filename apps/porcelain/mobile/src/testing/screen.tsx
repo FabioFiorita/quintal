@@ -16,7 +16,7 @@ import { AppEntryGate, IntegrationsProvider } from "@quintal/phone/app";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fetch } from "expo/fetch";
 import type { ReactNode } from "react";
-import { openWorld } from "../features/start/world.ts";
+import { openWorld } from "../sample-world.ts";
 import { eventSchemas } from "../integrations/analytics/events.ts";
 import { onboarding, useChosenLocale } from "../kept.ts";
 import { LanguageProvider } from "../ui/index.ts";
@@ -76,7 +76,11 @@ export function useTestScreen() {
     paramsIn: (world: World) => Record<string, string> = () => ({}),
   ) {
     queries.clear();
-    const world = await openWorld({ address, client, queries });
+    const world = await openWorld({
+      address,
+      client,
+      refresh: () => queries.invalidateQueries(),
+    });
     setRouterHistory({ params: paramsIn(world) });
     draw(screen);
     return world;

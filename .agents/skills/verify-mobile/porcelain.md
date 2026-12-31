@@ -1,18 +1,13 @@
 # Verify Porcelain mobile
 
 Use `--app porcelain` with the [verify-mobile skill](SKILL.md). The app talks to Porcelain's real server,
-which `v start` runs with a linked computer and made-up repositories on this run's own port and folder. Starting again
-brings its data back. Analytics stay on the phone, and `v integrations` prints nothing.
+which `v start` runs with a linked computer and made-up repositories on this run's own port and folder. `v ask` has
+nothing to tell it. A starting point forgets what the phone kept, but what you did to a review stays until `v stop` and
+`v start` again.
 
 ## Starting points
 
-Each one signs in first, so it also works on a fresh install. Add a
-language or a theme to the link:
-
-```sh
-v open "start/topic_review?language=pt-BR&theme=dark"
-```
-
+Each one signs in first as `you@example.com` (password `a-local-password`), so it also works on a fresh install.
 The repositories, claims and code stay in English in both languages, because a person's own agent writes them.
 
 ## Phone
@@ -23,21 +18,21 @@ The repositories, claims and code stay in English in both languages, because a p
   group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
   opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
-  `topic_not_written` does. When Porcelain asks stays as it was chosen after a restart.
-- **Surprises**: `topic_review`. The card above the groups opens each line's code, marked, with the reason above it. One of
-  them is a removed line. `topic_repeats` has a card that says nobody sent what was asked for.
-- **Quick steps**: `topic_moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
+  `topic-not-written` does. When Porcelain asks stays as it was chosen after a restart.
+- **Surprises**: `topic-review`. The card above the groups opens each line's code, marked, with the reason above it. One of
+  them is a removed line. `topic-repeats` has a card that says nobody sent what was asked for.
+- **Quick steps**: `topic-moves` starts with a step that only moves files. Its parts are folded rows, Git's own counts are
   under its title, and the one file whose code changed is open above them. A moved file says Moved, and opens with where
   it came from. The circle on a row marks all its files.
-- **Comments**: `comments_lines` has an answer, a settled one and one that never arrived. Press a line, and
+- **Comments**: `comments-lines` has an answer, a settled one and one that never arrived. Press a line, and
   another to take the ones between, and the bar at the bottom opens the sheet. The button beside the path is about the whole file. Type, stop the
-  app and open it again: the comment is still there, under the review's search. `comments_answers` starts on Home, where
+  app and open it again: the comment is still there, under the review's search. `comments-answers` starts on Home, where
   the badge opens the answer and the row at its top opens the code. To see an answer arrive, reply with the
   linked computer's `porcelain` command, with `PORCELAIN_DATA_DIR` as its folder in the run. The Android emulator's own keyboard shows the field above it.
-- **Approve**: `topic_repeats`. Approve change opens a sheet with what is unread and what goes along. The first try isn't
-  delivered, so the bar offers Try again. `topic_approved` opens the agent's answer from the bar, and
-  `topic_approved_earlier` asks for a new approval after new commits.
-- **Changed again**: `proof_changed_again`. The file opens on Since your review with only what is new, and Whole change is
+- **Approve**: `topic-repeats`. Approve change opens a sheet with what is unread and what goes along. The first try isn't
+  delivered, so the bar offers Try again. `topic-approved` opens the agent's answer from the bar, and
+  `topic-approved-earlier` asks for a new approval after new commits.
+- **Changed again**: `proof-changed-again`. The file opens on Since your review with only what is new, and Whole change is
   beside it. Open the answer, then its file: the first choice says Since your comment.
 - **Archive**: `archive`. Swipe a review to archive it, and Undo stays on its row for eight seconds. The box at the top of
   a review does the same, and an archived review says so with Bring back. The merged one stays a week after
@@ -50,10 +45,10 @@ The repositories, claims and code stay in English in both languages, because a p
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
 - **Code samples**: `samples`. Open the 11 files like the first, press a line in one, and the sheet offers All 12 like it. The
-  comment shows under its line and in the list, and the bar at the bottom copies them all. `samples_start` asks the question first,
-  and any words but The pages in every app fail there. In a review, `change_samples` has them folded above the changes, and
-  `topic_moves` offers Show samples, which fails.
-- **Find a file**: `topic_find_file`, then type crossing. The changed file comes first, and the ones under Other files
+  comment shows under its line and in the list, and the bar at the bottom copies them all. `samples-start` asks the question first,
+  and any words but The pages in every app fail there. In a review, `change-samples` has them folded above the changes, and
+  `topic-moves` offers Show samples, which fails.
+- **Find a file**: `topic-find-file`, then type crossing. The changed file comes first, and the ones under Other files
   open whole in the proof.
 - **Proof**: a banner says why it is open. Long lines continue under themselves, and it opens at the cited lines.
 
@@ -71,12 +66,11 @@ The repositories, claims and code stay in English in both languages, because a p
 
 ## Account
 
-- `signed_out` starts the first run. In Try it, Continue asks for the claim that isn't proven until you send it back.
+- `first-run` starts the first run. In Try it, Continue asks for the claim that isn't proven until you send it back.
   Stop the app on a later step and open it: the same step comes back. It ends at Check your email, and nothing else
   opens until the email is confirmed.
-- I already have an account opens the sign-in. Use `ana@example.com` with the password `correct horse battery`. Stop the
-  app and open it: the reviews come back without a sign-in.
-- `computer_off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
+- I already have an account opens the sign-in. After it, stop the app and open it: the reviews come back without one.
+- `computer-off`: the review, its pictures and its comments open, and a note says what needs the computer. Any other
   starting point turns it on again.
 - `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, merged reviews and how
   reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
