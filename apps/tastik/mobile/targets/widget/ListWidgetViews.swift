@@ -17,7 +17,7 @@ struct ListWidgetView: View {
       message("widget.listGone")
     case let .list(list):
       view(of: list)
-        .widgetURL(URL(string: "tastik://lists/\(list.id)"))
+        .widgetURL(URL(string: "\(Tastik.scheme)://lists/\(list.id)"))
     }
   }
 

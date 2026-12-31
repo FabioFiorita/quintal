@@ -835,9 +835,11 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-2 iPhone and iPad app (site promises this)
 
-- Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`).
+- Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`). Tastik Dev (`com.fabiofiorita.tastik.dev`) installs beside it, with its own server, lists, session, widget, Siri actions and links.
 - Surfaces: ios
 - Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
+  - phone: `app.config.spec.ts`: Production and Dev each have their own name, bundle IDs, App Group and link scheme.
+  - iOS simulator: with both installed and signed in to different accounts, each widget shows its own lists, and `tastik://` and `tastik-dev://` links each open their own app.
 
 ### PLT-4 Mac app (site promises this)
 
@@ -873,15 +875,15 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 ### PLT-9 App deep links
 
-- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps. A bare `tastik://` brings a running phone app forward where it was. A link the phone app has no screen for opens its first screen instead of "Unmatched Route".
+- Does: `tastik://lists/<id>` opens a list in the phone and desktop apps, and `tastik-dev://lists/<id>` in the Dev ones. A bare `tastik://` brings a running phone app forward where it was. A link the phone app has no screen for opens its first screen instead of "Unmatched Route".
 - Surfaces: ios, desktop
 - Check: phone: open `tastik://lists/<id>` → that list. Desktop: the same link → that list. Phone: `tastik://nowhere` → the first screen.
 
 ### PLT-10 Web links open the phone app
 
-- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com or dev.tastik.fabiofiorita.com opens the app (Universal Links). Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists.
+- Does: On an iPhone or iPad with Tastik installed, a tapped link to `/app`, `/app/` or `/app/lists/<id>` on tastik.fabiofiorita.com opens the app (Universal Links). The same link on dev.tastik.fabiofiorita.com opens Tastik Dev. Your lists opens on the first screen and a list opens on that list. Every other address stays in the browser: sign-in and email links under `/api`, Connect an assistant, Subscribe, Account, Reset password, Sign in, Sign up, Check your email and the site. Someone signed out lands on the welcome and, after signing in, on Your lists, not on the list. Someone without access to the list sees that it's gone, with Back to your lists.
 - Surfaces: ios, server
-- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths for Tastik's app ID, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Dev build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari.
+- Check: server: `/.well-known/apple-app-site-association` claims exactly those paths, for Tastik on its server and for Tastik Dev on the development one, and none of the web-only ones (`server/src/app.spec.ts`). Phone: `app.config.spec.ts` lists `applinks:` for both hosts, and `features/web-links/claimed.spec.ts` maps each claimed path to an existing screen. iPhone, production or Dev build: tap a list link in Notes or Messages → the app opens on that list; tap an invitation email's button → the app opens on Your lists with the invitation; tap a reset-password email link → Safari.
 
 ### PLT-11 Analytics and error reporting
 

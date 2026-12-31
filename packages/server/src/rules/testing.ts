@@ -122,6 +122,7 @@ export function testServerRules(
   {
     fileInServer,
     openApiDocument,
+    appleAppIds,
     credentialHosts,
     ownPages,
     jobsRunEvery,
@@ -129,6 +130,7 @@ export function testServerRules(
   }: {
     fileInServer: string;
     openApiDocument: () => unknown;
+    appleAppIds: Readonly<Record<string, string>>;
     credentialHosts: readonly string[];
     ownPages: readonly string[];
     jobsRunEvery: number;
@@ -141,12 +143,13 @@ export function testServerRules(
     createTestApp: () => createTestApp({}),
   });
 
-  test("every deployed Worker runs its jobs and answers its own pages, and production reports its errors", () => {
+  test("every deployed Worker runs its jobs, answers its own pages and signs in its own iPhone app, and production reports its errors", () => {
     const environments = workerEnvironments(fileInServer);
     expect(environments.find(({ env }) => env === "production")?.vars.POSTHOG_KEY).toMatch(/^phc_/);
     for (const worker of environments) {
-      const { env, crons, hosts } = worker;
+      const { env, crons, hosts, vars } = worker;
       expect(crons, env).not.toEqual([]);
+      expect(`${vars.APPLE_TEAM_ID}.${vars.APPLE_APP_BUNDLE_ID}`).toBe(appleAppIds[env]);
       const credentials = hosts.filter((host) => credentialHosts.includes(host));
       expect(credentials, env).not.toEqual([]);
       for (const host of credentials) {
