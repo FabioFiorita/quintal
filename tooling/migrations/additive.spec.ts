@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
 import { deployed } from "../release/products.ts";
@@ -55,13 +56,17 @@ test("says what broke, why, and how to ship it, and lets only this version's lis
 });
 
 test.each(deployed)(
-  "every %s migration so far only added to the schema before it",
+  "every %s migration so far only added to the schema before it, or removed what was agreed",
   async (product) => {
-    const migrations = await readMigrations(
-      pathToFileURL(`${import.meta.dirname}/../../apps/${product}/server/migrations/`),
-    );
+    const folder = pathToFileURL(`${import.meta.dirname}/../../apps/${product}/server/migrations/`);
+    const migrations = await readMigrations(folder);
+    const removals = new URL("removals.json", folder);
+    const agreed = existsSync(removals)
+      ? Object.values(JSON.parse(readFileSync(removals, "utf8")) as Record<string, string[]>).flat()
+      : [];
     for (let count = 1; count < migrations.length; count += 1) {
-      expect(schemaChanges(migrations.slice(0, count), migrations.slice(0, count + 1))).toEqual([]);
+      const found = schemaChanges(migrations.slice(0, count), migrations.slice(0, count + 1));
+      expect(found.filter(({ name }) => !agreed.includes(name))).toEqual([]);
     }
   },
 );

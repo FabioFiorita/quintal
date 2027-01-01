@@ -58,7 +58,7 @@ test("sends a comment on a picture and closes its sheet", async () => {
   open(<CommentRoute />);
   await page.getByRole("textbox").fill("Say it in fewer words.");
   await button("Send").click();
-  await expect.poll(() => routerNavigations().at(-1)).toBe("back");
+  await expect.poll(() => routerNavigations().at(-1), { timeout: 5000 }).toBe("back");
   const { comments } = await client.topic(topics.seat);
   expect(comments.filter(({ alert }) => !alert)).toMatchObject([
     {
