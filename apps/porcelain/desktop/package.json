@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node scripts/build.ts",
     "package": "node scripts/package.ts",
-    "package:production": "node scripts/package.ts",
+    "package:production": "VITE_POSTHOG_KEY=phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4 node scripts/package.ts --server production",
     "check:release": "node scripts/check-release.ts",
     "typecheck": "tsc",
     "test": "vitest run"

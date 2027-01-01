@@ -27,6 +27,7 @@ test("a review's link opens the server's own app, and any other link stays in th
       const association: unknown = await answer.json();
       const app = appleAppIds[server === accountServers.production ? "production" : "preview"];
       expect(appsOpeningLink(association, `${server}${review}`), host).toEqual([app]);
+      expect(appsOpeningLink(association, `${server}/open/abc`), host).toEqual([app]);
       for (const path of elsewhere) {
         expect(appsOpeningLink(association, `${server}${path}`), path).toEqual([]);
       }
