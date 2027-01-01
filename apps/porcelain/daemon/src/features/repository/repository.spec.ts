@@ -95,6 +95,25 @@ describe("reading a change", () => {
     expect(await read("/changes/file?path=docs")).toEqual({ error: "not_found" });
   });
 
+  test("what Git ignores can't be read or quoted, and an untracked file can", async () => {
+    const { read, change, write, commit } = await reviewed();
+    commit("Ignore the secrets", { ".gitignore": ".env\n" });
+    write(".env", "KEY=secret\n");
+    write("src/new.ts", "export {};\n");
+    const quote = async (path: string) => {
+      const target = { on: "lines", path, startLine: 1, endLine: 1 };
+      return (await change("POST", "/comments", { target, body: "Why?" })).json();
+    };
+    expect(await read("/file?path=.env")).toEqual({ error: "not_found" });
+    expect(await read("/changes/file?path=.env")).toEqual({ error: "not_found" });
+    expect(await quote(".env")).toEqual({
+      error: "file_changed",
+      detail: ".env can't be read (not_found).",
+    });
+    expect(await read("/file?path=src/new.ts")).toMatchObject({ content: "export {};\n" });
+    expect(await quote("src/new.ts")).toMatchObject({ target: { excerpt: "export {};" } });
+  });
+
   test("reads the tree and one commit", async () => {
     const { read, topic } = await reviewed();
     expect(treeSchema.parse(await read("/tree")).paths).toEqual(["docs/notes.md", "src/retry.ts"]);
@@ -125,7 +144,7 @@ describe("changing the worktree", () => {
     ];
     for (const path of paths) {
       expect(await read(`/file?path=${encodeURIComponent(path)}`), path).toEqual({
-        error: "forbidden_path",
+        error: "not_found",
       });
     }
     expect(await read("/file?path=link.txt")).toMatchObject({ content: "../secret.txt" });

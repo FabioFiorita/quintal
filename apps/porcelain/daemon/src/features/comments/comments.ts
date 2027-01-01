@@ -20,7 +20,7 @@ import { spaced } from "@quintal/api/contracts/rules";
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { changedFiles } from "../../git/changes.ts";
-import { keepTexts, readText } from "../../git/files.ts";
+import { keepTexts, readListed } from "../../git/files.ts";
 import { commitNamed } from "../../git/log.ts";
 import type { Workspace } from "../../git/workspace.ts";
 import { mediaOf } from "../evidence/evidence.ts";
@@ -32,7 +32,7 @@ type LinesTarget = Extract<CommentTarget, { on: "lines" }>;
 const excerptLimit = 4000;
 
 async function linesAsked(workspace: Workspace, { path, startLine, endLine }: LinesTarget) {
-  const { content } = await readText(workspace, path).catch((error: unknown) => {
+  const { content } = await readListed(workspace, path).catch((error: unknown) => {
     if (!(error instanceof DaemonError)) throw error;
     throw new DaemonError("file_changed", `${path} can't be read (${error.code}).`);
   });
