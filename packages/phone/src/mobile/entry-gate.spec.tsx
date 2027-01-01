@@ -22,6 +22,7 @@ const nothingOld = {
   offer: { screen: null, opens: null, row: null },
   oldDataOnPhone: false,
   seen: false,
+  signedInHere: false,
 };
 const oldPhone = {
   ...nothingOld,

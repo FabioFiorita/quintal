@@ -86,6 +86,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: Ends this device's session. "Your lists stay in your account."
 - Surfaces: web, ios, desktop, server
 - Check: web: Sign out → the welcome (`/app/welcome`), with the device's first-run answers forgotten; opening `/app/lists/<id>` → sign-in.
+  - phone: Sign out → the welcome, also on a phone that still has the old app's data.
 
 ### ACC-8 Devices
 

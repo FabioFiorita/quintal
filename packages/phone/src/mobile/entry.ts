@@ -3,6 +3,7 @@ import { appEntry, type AppEntryFacts } from "./app-entry.ts";
 export interface EntryFacts extends AppEntryFacts {
   readonly importing: boolean;
   readonly returning: boolean;
+  readonly signedInHere: boolean;
   readonly newcomer: boolean;
   readonly returningSkipsWelcome: boolean;
 }
@@ -13,6 +14,7 @@ export function entry({
   reachedAccount,
   importing,
   returning,
+  signedInHere,
   newcomer,
   returningSkipsWelcome,
 }: EntryFacts) {
@@ -28,7 +30,7 @@ export function entry({
     ...app,
     imports,
     newcomer: needsPlan,
-    welcomesBack: !signedIn && returning,
+    welcomesBack: !signedIn && returning && !signedInHere,
     reads: app.reads && !imports && !needsPlan,
     firstScreen:
       app.firstScreen !== "/"

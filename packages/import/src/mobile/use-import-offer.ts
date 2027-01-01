@@ -49,6 +49,27 @@ function useOldData<Payload, Summary>(
   };
 }
 
+function useSignedInHere(signedIn: boolean, device: ImportOnDevice) {
+  const marked = useQuery({
+    queryKey: [...importQueryKey, "markSignedInHere"],
+    queryFn: async () => {
+      await device.markSignedInHere();
+      return true;
+    },
+    enabled: signedIn,
+    networkMode: "always",
+    staleTime: Infinity,
+  });
+  const saved = useQuery({
+    queryKey: [...importQueryKey, "signedInHere"],
+    queryFn: device.signedInHere,
+    networkMode: "always",
+    staleTime: Infinity,
+  });
+  const signedInHere = marked.data ?? saved.data;
+  return { signedInHere: signedInHere === true, reading: !signedIn && saved.isPending };
+}
+
 function useRecordedCheck(
   accountId: string | undefined,
   device: ImportOnDevice,
@@ -94,6 +115,7 @@ export function useImportOffer<
   const [openedAt] = useState(() => new Date());
   const { answer, seen, found, kind, looking } = useOldData(accountId, device, find);
   useRecordedCheck(accountId, device, found, record);
+  const { signedInHere, reading } = useSignedInHere(signedIn, device);
   const firstOpened = useQuery({
     queryKey: [...importQueryKey, "firstOpened"],
     queryFn: () => device.firstOpened(new Date()),
@@ -119,6 +141,7 @@ export function useImportOffer<
   });
   const checking =
     looking ||
+    reading ||
     (signedIn &&
       (firstOpened.isPending ||
         (kind !== undefined && kind !== "none" && firstAnswerPending(server))));
@@ -126,6 +149,7 @@ export function useImportOffer<
   return {
     oldDataOnPhone: onPhone,
     seen,
+    signedInHere,
     found: found.data,
     receipt: server.data,
     offer,

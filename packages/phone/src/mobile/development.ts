@@ -130,6 +130,7 @@ export function developmentPhone<
           forgetFirstRun(phone),
           oldAppData.choose(fromThisPhone),
           accountId && phone.importDevice.forget(accountId),
+          phone.importDevice.forgetSignedInHere(),
           ai.allow(),
         ]);
         return {

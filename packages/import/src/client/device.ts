@@ -27,6 +27,7 @@ export function importOnDevice(storage: DeviceStorage, app: string) {
     );
   }
   const firstOpenedKey = `${app}.import.firstOpenedAt`;
+  const signedInKey = `${app}.import.signedInHere`;
   return {
     firstOpened: async (now: Date) => {
       const saved = await storage.getItem(firstOpenedKey);
@@ -35,6 +36,9 @@ export function importOnDevice(storage: DeviceStorage, app: string) {
       await storage.setItem(firstOpenedKey, opened);
       return opened;
     },
+    signedInHere: async () => (await storage.getItem(signedInKey)) !== null,
+    markSignedInHere: () => storage.setItem(signedInKey, "true"),
+    forgetSignedInHere: () => storage.removeItem(signedInKey),
     answer: async (accountId: string) => (await read(accountId)).answer ?? null,
     remember: (accountId: string, answer: ImportAnswer) => write(accountId, { answer }),
     afterImportRan: async (accountId: string) => (await read(accountId)).afterImport === true,

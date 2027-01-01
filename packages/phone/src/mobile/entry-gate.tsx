@@ -17,6 +17,7 @@ interface OldData {
   readonly offer: { readonly opens: string | null };
   readonly oldDataOnPhone: boolean | undefined;
   readonly seen: boolean;
+  readonly signedInHere: boolean;
 }
 
 const EntryContext = createContext<Entry | undefined>(undefined);
@@ -59,6 +60,7 @@ export function EntryGate({
         reachedAccount: reachedAccount(flow, saved),
         importing: oldData.offer.opens !== null,
         returning: oldData.oldDataOnPhone === true || oldData.seen,
+        signedInHere: oldData.signedInHere,
         newcomer: newcomer === true,
         returningSkipsWelcome,
       });
