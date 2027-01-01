@@ -761,7 +761,8 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   const chosen = "Claude Code · Opus · High · ~/.claude-work · When a PR is ready";
   await settings.getByText(chosen).waitFor();
   await page.reload();
-  await page.getByRole("link", { name: "Code samples" }).click();
+  await page.getByRole("link", { name: "Code" }).click();
+  await page.getByRole("button", { name: "Samples" }).click();
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
   await page.keyboard.press("Enter");
   await page.getByText(/^No answer came from ~\/\.claude-work, and this project uses/).waitFor();
@@ -1035,31 +1036,25 @@ test("a part that couldn't be read says so and can be tried again", async () => 
   await page.getByRole("region", { name: "Page", exact: true }).waitFor();
 });
 
-test("a comment on one of a change's samples can count for every file like it", async () => {
-  const { page } = await openPage("/start/change-samples");
-  const samples = page.getByRole("region", { name: "Code samples" });
-  await samples.getByRole("button", { name: "Code samples Route, Rate limit" }).click();
-  await samples.getByRole("button", { name: "13 more files like this" }).waitFor();
-  await samples.getByRole("button", { name: /^Route/ }).click();
-  await proofOf(page)
-    .getByRole("button", { name: "Comment on line 8", exact: true })
-    .last()
-    .click();
-  await proofOf(page).getByRole("button", { name: "Only here", pressed: true }).waitFor();
-  await proofOf(page).getByRole("button", { name: "All 14 like it" }).click();
-  await page.getByRole("textbox", { name: /Write to/ }).fill("Name the number.");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
-  await proofOf(page).getByText("- src/routes/change-piers.ts").waitFor();
-  await page.reload();
-  await samples.getByRole("region", { name: "Rate limit" }).waitFor();
-});
-
-test("a large change offers its samples, and says when none came back", async () => {
-  const { page } = await openPage("/start/moves");
-  const samples = page.getByRole("region", { name: "Code samples" });
-  await samples.getByRole("button", { name: "Show samples" }).click();
-  await samples.getByText(/^No answer came from ~\/\.claude,/).waitFor();
-  await samples.getByRole("button", { name: "Try again" }).waitFor();
+test("any file of a project opens without a review, and what Git ignores isn't there", async () => {
+  const { page } = await openPage("/start/files");
+  const files = page.getByRole("main");
+  const named = (name: string) => files.getByRole("button", { name, exact: true });
+  for (const folder of ["apps", "crew", "src"]) await named(folder).click();
+  await named("server.ts").click();
+  await proofOf(page).getByText("export { crossingPage }").waitFor();
+  await named(".gitignore").waitFor();
+  expect(await named(".env").count()).toBe(0);
+  const find = files.getByRole("searchbox", { name: "Find a file" });
+  await find.fill("owns crossing");
+  await files.getByRole("button", { name: /^owns-crossing\.ts/ }).click();
+  await proofOf(page).getByText("export function ownsCrossing").waitFor();
+  await find.fill(".env");
+  await files.getByText("No file has that name.").waitFor();
+  await page.goto(page.url().replace(/path=.*/, "path=.env"));
+  await proofOf(page).getByText("It isn't there any more.").waitFor();
+  await page.getByRole("button", { name: "Samples" }).click();
+  await page.getByRole("textbox", { name: "What do you want to see?" }).waitFor();
 });
 
 test("a removed project goes with its reviews, from its letter, after a question", async () => {

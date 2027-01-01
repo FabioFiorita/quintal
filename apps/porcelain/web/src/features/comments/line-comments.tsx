@@ -6,19 +6,17 @@ import {
   targetOn,
   useAlerts,
   useComments,
-  useFilesLike,
 } from "@porcelain/client";
 import type { ChangeScope } from "@porcelain/contracts";
 import type { DiffRow } from "@porcelain/contracts/rules";
 import { useMediaQuery } from "@quintal/ui/web";
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { usePlace } from "@/features/topic/place.ts";
 import { useLanguage } from "@/language.tsx";
 import { useChooseLines } from "@/ui/code/choose-lines.ts";
 import type { LineNotes } from "@/ui/code/diff-view.tsx";
 import { AlertOnLine } from "./alert.tsx";
 import { Composer } from "./composer.tsx";
-import { Reach, type Reaches } from "@/features/samples/reach.tsx";
 import { QuotedLines, useLineWords } from "./quote.tsx";
 import { CommentThread } from "./thread.tsx";
 
@@ -117,18 +115,10 @@ function Writing({
 }) {
   const { t } = useLanguage();
   const touch = useMediaQuery("(pointer: coarse)");
-  const alike = useFilesLike(topicId, path);
-  const [reach, setReach] = useState<Reaches>("one");
   return (
-    <Composer
-      about={{ target }}
-      also={reach === "all" ? alike : []}
-      draft={`${topicId} ${path}`}
-      onClose={onClose}
-    >
+    <Composer about={{ target }} draft={`${topicId} ${path}`} onClose={onClose}>
       <p className="font-medium text-foreground">{lines}</p>
       <p>{t(touch ? "comment.moreLines.touch" : "comment.moreLines")}</p>
-      <Reach alike={alike} value={reach} onChange={setReach} />
     </Composer>
   );
 }

@@ -14,6 +14,7 @@ export const porcelain = appClient<PorcelainClient, Refusal>()({
   offlineQueries: {
     asks: null,
     "can pull": null,
+    code: null,
     commit: null,
     computers: null,
     link: null,

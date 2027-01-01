@@ -76,15 +76,15 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
           {projects.map(({ id, name }) => (
             <CommandItem
               key={id}
-              value={`samples ${id}`}
-              label={`${t("samples.title")} ${name}`}
+              value={`code ${id}`}
+              label={`${t("code.title")} ${name}`}
               onSelect={() => {
                 onClose();
-                void navigate({ to: "/projects/$projectId/samples", params: { projectId: id } });
+                void navigate({ to: "/projects/$projectId/code", params: { projectId: id } });
               }}
             >
               <FileCodeIcon aria-hidden="true" />
-              <span className="flex-1">{t("samples.title")}</span>
+              <span className="flex-1">{t("code.title")}</span>
               <span className="max-w-2/5 shrink-0 truncate text-xs text-muted-foreground">
                 {name}
               </span>

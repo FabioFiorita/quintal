@@ -1,5 +1,5 @@
 import { noSamplesWords } from "@porcelain/client";
-import type { ChangeSamples } from "@porcelain/contracts";
+import type { ProjectSamples } from "@porcelain/contracts";
 import { View } from "react-native";
 import { Button, Notice, Text, useLanguage } from "../../ui/index.ts";
 import { useDates } from "../counts.ts";
@@ -51,7 +51,7 @@ export function ReadAt({
   moved,
   onAgain,
 }: {
-  look: ChangeSamples;
+  look: ProjectSamples;
   moved: string | undefined;
   onAgain: () => void;
 }) {

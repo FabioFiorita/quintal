@@ -17,9 +17,9 @@ import {
   newsSchema,
   projectSchema,
   projectsSchema,
+  projectTreeSchema,
   pullSchema,
   reviewSettingsSchema,
-  samplesOfChangeSchema,
   samplesOfProjectSchema,
   topicDetailSchema,
   topicSchema,
@@ -83,6 +83,10 @@ export function createPorcelainClient(
       read(await project.unreviewed.$get({ param: { projectId } }), unreviewedSchema),
     askForReview: async (projectId, json) =>
       read(await project.ask.$post({ param: { projectId }, json }), deliverySchema),
+    projectPaths: async (projectId) =>
+      (await read(await project.tree.$get({ param: { projectId } }), projectTreeSchema)).paths,
+    projectFile: async (projectId, path) =>
+      read(await project.file.$get({ param: { projectId }, query: { path } }), fileSchema),
     samples: async (projectId) =>
       read(await samples.$get({ param: { projectId } }), samplesOfProjectSchema),
     lookAt: async (projectId, area) =>
@@ -111,9 +115,6 @@ export function createPorcelainClient(
       empty(await topic.changes.reviewed.$put({ ...at(topicId), json })),
     lookAgain: async (topicId) => empty(await topic.changes.read.$post(at(topicId))),
     askAgain: async (topicId) => read(await topic.ask.$post(at(topicId)), deliverySchema),
-    changeSamples: async (topicId) =>
-      read(await topic.samples.$get(at(topicId)), samplesOfChangeSchema),
-    lookAtChange: async (topicId) => read(await topic.samples.$post(at(topicId)), lookedSchema),
     fileDiff: async (topicId, { scope, path, comment }, signal) =>
       read(
         await topic.changes.file.$get(

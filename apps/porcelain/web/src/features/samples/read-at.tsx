@@ -1,4 +1,4 @@
-import type { ChangeSamples } from "@porcelain/contracts";
+import type { ProjectSamples } from "@porcelain/contracts";
 import { useDates } from "@/features/counts.ts";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
@@ -9,7 +9,7 @@ export function ReadAt({
   moved,
   again,
 }: {
-  look: ChangeSamples;
+  look: ProjectSamples;
   moved: string | undefined;
   again: () => void;
 }) {

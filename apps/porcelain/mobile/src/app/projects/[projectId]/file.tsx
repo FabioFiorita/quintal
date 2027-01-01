@@ -1,1 +1,1 @@
-export { SampledFileScreen as default } from "../../../features/samples/sampled-file.tsx";
+export { ProjectFileScreen as default } from "../../../features/code/project-file.tsx";

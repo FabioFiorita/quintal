@@ -18,7 +18,7 @@ export interface World extends SignInSetup {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
-  readonly samples: (area?: string) => string;
+  readonly code: (place?: { tab?: "samples"; area?: string }) => string;
   readonly harbor: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly notify: (topic: Topic, title: string) => Promise<void>;
@@ -29,7 +29,7 @@ const home = "Home";
 const review = "Review";
 const proof = "Proof";
 const comments = "Comments";
-const samples = "Code samples";
+const code = "Code";
 const account = "Account";
 const signingIn = "First run and sign-in";
 
@@ -115,12 +115,6 @@ export const startingPoints = {
     look: "Somebody switched the worktree, so the page says so.",
     open: async ({ topic }) => topic("legend"),
   },
-  "change-samples": {
-    group: review,
-    label: "Code samples of a change",
-    look: "One folded row above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
-    open: async ({ topic }) => topic("limit"),
-  },
   "proof-briefing": {
     group: proof,
     label: "The briefing",
@@ -189,17 +183,23 @@ export const startingPoints = {
     look: "Press Without a review, above the reviews, to see two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
     open: async () => "/",
   },
+  files: {
+    group: code,
+    label: "Every file of a project",
+    look: "Folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one.",
+    open: async ({ code: open }) => open(),
+  },
   samples: {
-    group: samples,
+    group: code,
     label: "Samples of one part",
     look: "Two kinds of parts as cards in the order they work, with the first lines of one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
-    open: async ({ samples: open }) => open("The pages in every app"),
+    open: async ({ code: open }) => open({ tab: "samples", area: "The pages in every app" }),
   },
   "samples-start": {
-    group: samples,
+    group: code,
     label: "Before any sample",
     look: "The question first, then cards for the part seen before and for the largest folders, each with how much code it has. Any other words find no agent here, so they show what a failed reading says.",
-    open: async ({ samples: open }) => open(),
+    open: async ({ code: open }) => open({ tab: "samples" }),
   },
   "computer-off": {
     group: account,

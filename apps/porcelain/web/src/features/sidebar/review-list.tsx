@@ -66,8 +66,8 @@ export function ReviewList({ onLeave }: Leave) {
         <SearchButton onLeave={onLeave} />
         <div className="flex flex-col">
           <ProjectLink
-            to="/projects/$projectId/samples"
-            title={t("samples.title")}
+            to="/projects/$projectId/code"
+            title={t("code.title")}
             icon={FileCodeIcon}
             onLeave={onLeave}
           />
@@ -141,7 +141,7 @@ function ProjectLink({
   icon: Icon,
   onLeave,
 }: Leave & {
-  to: "/projects/$projectId/samples";
+  to: "/projects/$projectId/code";
   title: string;
   icon: typeof FileCodeIcon;
 }) {

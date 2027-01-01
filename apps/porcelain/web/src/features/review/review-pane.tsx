@@ -6,7 +6,6 @@ import { Returned } from "@/features/changes/returned.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { Failure, Loaded } from "@/features/loaded.tsx";
 import { SetupCard } from "@/features/project-setup.tsx";
-import { ReviewSamples } from "@/features/samples/review-samples.tsx";
 import { keepListTop } from "@/features/topic/kept-place.ts";
 import { ReturnToList } from "@/features/topic/kept-scroll.tsx";
 import { shownIn, usePlace } from "@/features/topic/place.ts";
@@ -67,7 +66,6 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                     {find ? null : (
                       <Surprises alerts={review.alerts} asked={Boolean(detail.topic.asked)} />
                     )}
-                    {find ? null : <ReviewSamples detail={detail} files={files} />}
                     {files.length > 0 || find ? (
                       <Groups review={review} />
                     ) : (

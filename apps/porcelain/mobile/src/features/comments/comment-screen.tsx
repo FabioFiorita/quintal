@@ -1,4 +1,4 @@
-import { useComments, useFilesLike, useTopic } from "@porcelain/client";
+import { useComments, useTopic } from "@porcelain/client";
 import type { TopicDetail } from "@porcelain/contracts";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -6,7 +6,6 @@ import type { TextInputInstance } from "react-native";
 import { ChatScreen, HeaderActions, useFocusOnceOpen, useLanguage } from "../../ui/index.ts";
 import { useCounts } from "../counts.ts";
 import { Loaded, NothingHere } from "../loaded.tsx";
-import { Reach, type Reaches } from "../samples/reach.tsx";
 import { About } from "./about.tsx";
 import { Composer } from "./composer.tsx";
 import { useDraft } from "./drafts.ts";
@@ -37,24 +36,18 @@ function NewComment({ id, detail }: { id: string; detail: TopicDetail }) {
   const { target } = useDraft({ id, topicId: topic.id });
   const field = useFocusOnceOpen<TextInputInstance>(true);
   const [about] = useState(target);
-  const alike = useFilesLike(topic.id, about?.on === "lines" ? about.path : "");
-  const [reach, setReach] = useState<Reaches>("one");
   if (!about) return null;
   const place = targetOf(about, undefined);
   return (
     <ChatScreen
       footer={
-        <>
-          <Reach alike={alike} value={reach} onChange={setReach} />
-          <Composer
-            ref={field}
-            draft={id}
-            topicId={topic.id}
-            about={{ target: about }}
-            also={reach === "all" ? alike : []}
-            onKept={() => router.back()}
-          />
-        </>
+        <Composer
+          ref={field}
+          draft={id}
+          topicId={topic.id}
+          about={{ target: about }}
+          onKept={() => router.back()}
+        />
       }
     >
       <About target={about} detail={detail} onShow={place && (() => show(place))} />

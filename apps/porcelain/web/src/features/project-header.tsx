@@ -9,7 +9,7 @@ import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@
 
 interface InProject {
   readonly projectId: string;
-  readonly to: "/projects/$projectId/samples";
+  readonly to: "/projects/$projectId/code";
 }
 
 export function ProjectHeader({ title, ...inProject }: InProject & { title: string }) {
@@ -48,7 +48,9 @@ function ProjectChoice({ projectId, to }: InProject) {
       <MenuContent align="start">
         <MenuRadioGroup
           value={projectId}
-          onValueChange={(next: string) => void navigate({ to, params: { projectId: next } })}
+          onValueChange={(next: string) =>
+            void navigate({ to, params: { projectId: next }, search: ({ tab }) => ({ tab }) })
+          }
         >
           {projects.map((project) => (
             <MenuRadioItem key={project.id} value={project.id}>

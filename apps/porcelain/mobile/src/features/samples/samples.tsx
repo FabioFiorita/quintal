@@ -11,7 +11,6 @@ import type { ProjectSamples, SamplesOfProject } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { View } from "react-native";
 import {
-  BelowHeader,
   Icon,
   IconButton,
   Meter,
@@ -23,11 +22,9 @@ import {
   Tiles,
   useLanguage,
 } from "../../ui/index.ts";
-import { SidebarButton } from "../home/with-sidebar.tsx";
 import { useCounts, useDates } from "../counts.ts";
 import { LiveNote } from "../live-note.tsx";
 import { Loaded, NothingHere } from "../loaded.tsx";
-import { ProjectChoice } from "../project-choice.tsx";
 import { SetupCard } from "../project-setup.tsx";
 import { useSamplesPlace } from "./place.ts";
 import { ReadAt, Reading } from "./reading.tsx";
@@ -35,40 +32,32 @@ import { SampleCard, SampleFlow } from "./sample-card.tsx";
 import { SampledFile } from "./sampled-file.tsx";
 import { CopyComments, YourComments } from "./your-comments.tsx";
 
-export function SamplesScreen() {
+export function Samples() {
   const { projectId, beside } = useSamplesPlace();
   const samples = useSamples(projectId);
   const isAsked = useProjectSetup(useLanguage().t, projectId)?.isAsked;
   if (isAsked) {
     return (
-      <>
-        <SidebarButton />
-        <Scroll>
-          <SetupCard projectId={projectId} />
-        </Scroll>
-      </>
+      <Scroll>
+        <SetupCard projectId={projectId} />
+      </Scroll>
     );
   }
   return (
-    <>
-      <SidebarButton />
-      <Loaded query={samples}>
-        {(found) => {
-          const chooser = <Chooser key={projectId} found={found} refresh={samples.refetch} />;
-          if (!beside) return chooser;
-          return (
-            <BelowHeader>
-              <View className="flex-1 flex-row">
-                <View className="max-w-md flex-[5] border-r border-border">{chooser}</View>
-                <View className="flex-[6]">
-                  <FileBeside found={found} />
-                </View>
-              </View>
-            </BelowHeader>
-          );
-        }}
-      </Loaded>
-    </>
+    <Loaded query={samples}>
+      {(found) => {
+        const chooser = <Chooser key={projectId} found={found} refresh={samples.refetch} />;
+        if (!beside) return chooser;
+        return (
+          <View className="flex-1 flex-row">
+            <View className="max-w-md flex-[5] border-r border-border">{chooser}</View>
+            <View className="flex-[6]">
+              <FileBeside found={found} />
+            </View>
+          </View>
+        );
+      }}
+    </Loaded>
   );
 }
 
@@ -96,7 +85,7 @@ function FileBeside({ found }: { found: SamplesOfProject }) {
 
 function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => Promise<unknown> }) {
   const { t } = useLanguage();
-  const { projectId, area, openArea, openFile, openProject } = useSamplesPlace();
+  const { projectId, area, openArea, openFile } = useSamplesPlace();
   const { headSha } = found;
   const { look, sample: shown, path } = useShown(found);
   const looking = useLooking(projectId, area, found, openArea);
@@ -105,10 +94,7 @@ function Chooser({ found, refresh }: { found: SamplesOfProject; refresh: () => P
     <>
       <Scroll refresh={refresh}>
         <LiveNote />
-        <View className="gap-3">
-          <ProjectChoice projectId={projectId} onChoose={openProject} />
-          <AreaField leads={!area} onChoose={choose} />
-        </View>
+        <AreaField leads={!area} onChoose={choose} />
         {area ? (
           <View className="gap-3">
             <View className="px-3">

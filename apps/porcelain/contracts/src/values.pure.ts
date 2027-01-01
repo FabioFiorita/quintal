@@ -93,6 +93,8 @@ export const askedOfComputer = [
   "PUT /projects/:projectId",
   "GET /projects/:projectId/unreviewed",
   "POST /projects/:projectId/ask",
+  "GET /projects/:projectId/tree",
+  "GET /projects/:projectId/file",
   "GET /projects/:projectId/samples",
   "POST /projects/:projectId/samples",
   "GET /projects/:projectId/samples/file",
@@ -113,6 +115,4 @@ export const askedOfComputer = [
   "PUT /topics/:topicId/changes/reviewed",
   "POST /topics/:topicId/changes/read",
   "POST /topics/:topicId/ask",
-  "GET /topics/:topicId/samples",
-  "POST /topics/:topicId/samples",
 ] as const;

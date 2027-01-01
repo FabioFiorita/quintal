@@ -12,14 +12,14 @@ The repositories, alerts and code stay in English in both languages, because a p
 
 ## Phone
 
-- **One stack**: Home, a topic, its proof, or Code samples and one of its files. Back returns to the review, scrolled where it was.
+- **One stack**: Home, a topic, its proof, or Code and one of its files. Back returns to the review, scrolled where it was.
 - **Review**: one list of groups. A mark on a group opens its recording or picture, the arrows there reach the others,
   and what belongs to no single group is under About the whole change. Filter holds the scope and the order.
 - **Asking for a review**: `ask` opens Home. Press Without a review, above the reviews, to see two pull requests without
   one. Choose the other chat of the first, and Ask T3 Code opens its new review, which says who is writing it. The draft
   has no chat, so its review has a message to copy, as `topic-not-written` does. The row goes away with its last change.
 - **A project's settings**: `settings`, then Projects. There `~/.codex-work` exists and any other folder is refused. The
-  choices stay after a restart, and with a folder, a part in the project's Code samples fails and names it. Remove
+  choices stay after a restart, and with a folder, a part in the Samples of the project's Code fails and names it. Remove
   project asks first, and then the project and its reviews are gone from the web app too, until `v start`.
 - **A project's first review**: `topic-setup`. Nobody chose the agent for Paper Maps, so its review starts with the
   choices, and Start waits for an account. Press it, and the card gives way to what the agent found. Another project's
@@ -52,10 +52,11 @@ The repositories, alerts and code stay in English in both languages, because a p
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
-- **Code samples**: `samples`. Open the 11 files like the first, press a line in one, and the sheet offers All 12 like it. The
+- **Code**: `files`. Folders open in place, and the one in infra goes nine deep to a very long name. `.env` is on the
+  computer and isn't listed or found. Back from a file returns to the list where it was.
+- **Samples**: `samples`. Open the 11 files like the first, press a line in one, and the sheet offers All 12 like it. The
   comment shows under its line and in the list, and the bar at the bottom copies them all. `samples-start` asks the question first,
-  and any words but The pages in every app fail there. In a review, `change-samples` has them folded above the changes, and
-  `topic-moves` offers Show samples, which fails.
+  and any words but The pages in every app fail there.
 - **Find a file**: `topic-find-file`, then type crossing. The changed file comes first, and the ones under Other files
   open whole in the proof.
 - **Proof**: a banner says why it is open. Long lines continue under themselves, and it opens at the cited lines.

@@ -1,9 +1,4 @@
-import { getRouteApi } from "@tanstack/react-router";
-import { z } from "zod";
-
-const text = z.string().trim().min(1).max(1024).optional().catch(undefined);
-
-export const samplesPlaceSchema = z.object({ area: text, part: text, path: text });
+import { codeRoute } from "@/features/code/place.ts";
 
 export interface OpenFile {
   readonly area: string;
@@ -11,19 +6,20 @@ export interface OpenFile {
   readonly path: string;
 }
 
-const route = getRouteApi("/_signedIn/_shell/projects/$projectId/samples");
+const tab = "samples";
 
 export function useSamplesPlace() {
-  const { projectId } = route.useParams();
-  const { area, part, path } = route.useSearch();
-  const navigate = route.useNavigate();
+  const { projectId } = codeRoute.useParams();
+  const { area, part, path } = codeRoute.useSearch();
+  const navigate = codeRoute.useNavigate();
   return {
     projectId,
     area,
     part,
     path,
-    openArea: (next: string) => void navigate({ search: { area: next } }),
-    openFile: (next: OpenFile) => void navigate({ search: next, replace: path !== undefined }),
-    closeFile: () => void navigate({ search: { area }, replace: true }),
+    openArea: (next: string) => void navigate({ search: { tab, area: next } }),
+    openFile: (next: OpenFile) =>
+      void navigate({ search: { tab, ...next }, replace: path !== undefined }),
+    closeFile: () => void navigate({ search: { tab, area }, replace: true }),
   };
 }

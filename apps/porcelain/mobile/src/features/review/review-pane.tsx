@@ -13,7 +13,6 @@ import { ArchivedNote } from "../topic/archived-note.tsx";
 import { ComputerNote } from "../topic/computer-note.tsx";
 import { BranchNote } from "../topic/branch-note.tsx";
 import { SetupCard } from "../project-setup.tsx";
-import { ReviewSamples } from "../samples/review-samples.tsx";
 import { usePlace } from "../topic/place.ts";
 import { ApprovalBar } from "./approval-bar.tsx";
 import { Asking, Looked } from "./asking.tsx";
@@ -72,7 +71,6 @@ export function ReviewPane({ detail }: { detail: TopicDetail }) {
                       {find ? null : (
                         <Surprises detail={detail} alerts={review.alerts} scope={scope} />
                       )}
-                      {find ? null : <ReviewSamples detail={detail} files={files} />}
                       <Groups review={review} />
                     </>
                   )}
