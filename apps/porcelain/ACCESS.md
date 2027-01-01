@@ -12,30 +12,32 @@ daemon ── its own secret ──▶ account server: every change, picture and
 ```
 
 1. A person runs `link` on a computer and approves it in the browser. The server gives the computer a secret and a
-   tunnel, and each of the two learns the key of its [door](daemon/src/features/door/routes.ts).
+   tunnel, and each of the two learns the key of its door.
 2. The person's devices only know the account server. It answers reviews from its own database.
-3. Whatever needs the computer goes through the tunnel with a [signed pass](server/src/keys.ts) for that one computer,
+3. Whatever needs the computer goes through the tunnel with a signed pass for that one computer,
    which lasts a minute. The door checks the pass on every request, and trusts neither the tunnel nor its address.
 4. The daemon's token opens its local address, for the command line and the Mac app. It never leaves the computer.
 
 ## Ways in, and what stops each
 
-| Someone who…                                        | is stopped by                                                                                                                                              | tested in                                                                                                                                                             |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| finds a computer's address                          | The door answers only the server's signed pass, for its own name                                                                                           | [door.spec.ts](daemon/src/features/door/door.spec.ts), "only the account server opens the door"                                                                       |
-| wants more of the computer than the app needs       | The door has a list of routes. Whatever only the command line uses stays on the computer                                                                   | door.spec.ts, "every route of the daemon"                                                                                                                             |
-| signs in with another account                       | Every question names the account, and another's computer or review doesn't exist                                                                           | [app.spec.ts](server/src/app.spec.ts) and [reviews.spec.ts](server/src/reviews.spec.ts), "another account"                                                            |
-| runs another site                                   | `SameSite` cookies, answers across origins only for the Mac app's own pages, and `Origin` on every change                                                  | app.spec.ts, "another site can't change anything"                                                                                                                     |
-| creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                                                                    | app.spec.ts, "only the accounts on the list"                                                                                                                          |
-| approves someone else's link first                  | Approval works once, and the command line prints which account has the computer                                                                            | app.spec.ts, "a link is approved once"                                                                                                                                |
-| puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'` in [`_headers`](web/public/_headers), and a sign-in returns only to Porcelain's pages                                             | [return-to.spec.ts](../../packages/web/src/web/return-to.spec.ts)                                                                                                     |
-| has the address of a picture or a video             | It plays only for that review, and until the person signs out                                                                                              | reviews.spec.ts, "files play by ticket"                                                                                                                               |
-| writes a harmful explainer                          | The page stays in its sandbox. The address it can see opens one review's files                                                                             | [app.spec.ts](web/testing/app.spec.ts) checks the sandbox                                                                                                             |
-| finds a phone, or gets one that somebody else had   | A notification carries the review's title, and no project or code. A phone hears only while its session is signed in, and for whoever signed in on it last | [notifications.spec.ts](server/src/notifications.spec.ts)                                                                                                             |
-| wants the Mac app's window on a page of their own   | The window opens only the pages inside the app, and only they may ask the app for something                                                                | [answers.spec.ts](../../packages/desktop/src/main/answers.spec.ts) and Tastik's [window.spec.ts](../tastik/desktop/testing/window.spec.ts), which has the same window |
-| copies the Mac app's or the phone's files           | The session is encrypted with a key in the Keychain or the Keystore                                                                                        | checked by hand                                                                                                                                                       |
-| wants the person's Claude or Codex account          | The server and the apps get only the name of the folder that the person typed, or `~/.claude` or `~/.codex`. What is in it stays on the computer           | [agent-folders.spec.ts](daemon/src/agent-folders.spec.ts), "a project with its own folder"                                                                            |
-| reads the server's database without its secrets     | It holds hashes of secrets and codes. The reviews in it can be read                                                                                        | app.spec.ts, "the database holds no secret"                                                                                                                           |
+Each has a test, except the copied files, which are checked by hand.
+
+| Someone who…                                        | is stopped by                                                                                                                                              |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| finds a computer's address                          | The door answers only the server's signed pass, for its own name                                                                                           |
+| wants more of the computer than the app needs       | The door has a list of routes. Whatever only the command line uses stays on the computer                                                                   |
+| signs in with another account                       | Every question names the account, and another's computer or review doesn't exist                                                                           |
+| runs another site                                   | `SameSite` cookies, answers across origins only for the Mac app's own pages, and `Origin` on every change                                                  |
+| creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                                                                    |
+| approves someone else's link first                  | Approval works once, and the command line prints which account has the computer                                                                            |
+| puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'`, and a sign-in returns only to Porcelain's pages                                                                                  |
+| has the address of a picture or a video             | It plays only for that review, and until the person signs out                                                                                              |
+| writes a harmful explainer                          | The page stays in its sandbox. The address it can see opens one review's files                                                                             |
+| finds a phone, or gets one that somebody else had   | A notification carries the review's title, and no project or code. A phone hears only while its session is signed in, and for whoever signed in on it last |
+| wants the Mac app's window on a page of their own   | The window opens only the pages inside the app, and only they may ask the app for something                                                                |
+| copies the Mac app's or the phone's files           | The session is encrypted with a key in the Keychain or the Keystore                                                                                        |
+| wants the person's Claude or Codex account          | The server and the apps get only the name of the folder that the person typed, or `~/.claude` or `~/.codex`. What is in it stays on the computer           |
+| reads the server's database without its secrets     | It holds hashes of secrets and codes. The reviews in it can be read                                                                                        |
 
 ## What is left
 
@@ -58,5 +60,5 @@ and `PORCELAIN_ACCOUNT_URL`, with its own `PORCELAIN_DATA_DIR`.
 
 ## When a route is added to the daemon
 
-`door.spec.ts` fails until the route is on one of the lists. Add it to `reachable` in the door only when the app needs
+A test fails until the route is on one of the door's lists. Make it reachable only when the app needs
 it. A route that writes files, runs commands or changes the account stays on the computer.

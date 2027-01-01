@@ -37,7 +37,7 @@ item with `security delete-generic-password -s 'Porcelain Preview Safe Storage'`
 there.
 
 - The Keychain keeps the key to the session, and asks once.
-- **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
+- **Always on** installs a LaunchAgent, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
 - `porcelain-preview://topics/<id>` opens the topic, with the app open or closed.
 - `https://preview.porcelain.fabiofiorita.com/app/topics/<id>/review` opens it too, but only in a [signed

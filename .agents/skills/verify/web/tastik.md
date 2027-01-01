@@ -119,8 +119,7 @@ Changes to a shared list reach the other people's open pages. Open `/app/?start=
 ## RevenueCat's Test Store
 
 `VITE_REVENUECAT_KEY=<test key> v start` shows RevenueCat's own paywall, from the Test Store's current offering. Add
-`VITE_REVENUECAT_PREVIEW_OFFERING` to show another, such as `paywall_a_preview`. `start` refuses any key but a Test
-Store (`test_`) or Web Billing sandbox (`rcb_sb_`) one.
+`VITE_REVENUECAT_PREVIEW_OFFERING` to show another, such as `paywall_a_preview`.
 
 ```sh
 v open '/app/?start=paywall'

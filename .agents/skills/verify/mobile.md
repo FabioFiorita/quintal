@@ -48,7 +48,7 @@ v stop
 doesn't open, they print what is there instead. After `v stop`, release your device.
 
 `v start` stops when CI has no client for these native inputs and says how to get one. `--build` builds it
-here, which takes minutes and 6 GB of memory. An APK stays in `~/.cache/quintal/android` for every worktree.
+here, which takes minutes and 6 GB of memory.
 
 A phone on another machine, or an iOS Simulator: [remote.md](mobile/remote.md).
 

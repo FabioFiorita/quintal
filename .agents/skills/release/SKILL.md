@@ -22,7 +22,7 @@ migration outside the agreed release needs its own approval.
 - **Server, web app, site**: the scoped production deployment.
 - **Mac app**: pushing the `tastik-v<version>` tag builds, signs, notarizes and publishes the GitHub Release automatically.
 - **Phone app**: the over-the-air update or the TestFlight upload that follows the server and site in the
-  same workflow, under the same yes. Submitting to App Review is the owner's own step.
+  same workflow, under the same yes. Submitting to App Review needs a yes that names it.
 
 Run vendor CLIs through the `secret` skill for the product's account.
 
@@ -45,7 +45,6 @@ Development is `local`.
 
 - **Development** is what the verify skill starts. A test that needs a public address, such as Apple reading the file that
   links open the app with, gets a temporary one: `cloudflared tunnel --config <empty file> --url http://127.0.0.1:<port>`.
-- **Preview holds only `main`**, once it passed Check, because the owner may be using it. The tools refuse anything else.
 - **The owner's usual place is TestFlight**, with their own data. Its app is the production one, so an update over the air
   reaches TestFlight and the App Store together.
 - **Every night** at 05:23 in São Paulo, `preview.yml` updates the products that changed: the server, then the phone app
@@ -64,8 +63,7 @@ Development is `local`.
 ## Versions and commits
 
 - A phone version keeps its number until it is on the App Store, however many builds it needs, a
-  rejection included. EAS increments build numbers remotely. Apple takes no new build of a version
-  that is out, so a store build asks App Store Connect first and refuses to start.
+  rejection included.
 - `secret appstore -- node tooling/release/store-version.ts --app <product>` raises the version's last number when it has to, with no question to the owner. Merge
   it before the build. A bigger step, such as 5.1, is the owner's choice.
 - Each iPhone build sent to TestFlight has a tag on its commit, `ios/<product>/<version>-<build>`, whose
@@ -127,7 +125,7 @@ Preview. `@porcelain/server` deploys the same way. [Porcelain's production serve
   installed copies get the one-click update button immediately.
 
 **Web links** open a signed Mac app that is in the Applications folder and was opened once. That takes
-`build/<environment>.provisionprofile` in the app's desktop folder, which isn't secret: every download carries it. It
+a provisioning profile, which isn't secret: every download carries it. It
 names the App ID and the Developer ID certificates, and macOS refuses to start an app signed with another certificate.
 So make both profiles of each product again before a new certificate goes to GitHub:
 `secret appstore -- asc profiles create --name "Tastik for Mac" --profile-type MAC_APP_DIRECT --bundle <the App ID's id> --certificate <every Developer ID certificate's id>`.
@@ -191,8 +189,7 @@ the fingerprint; native modules and the app's Expo settings are in it.
   `apps/<product>/mobile`. `eas update:list --branch production` names the newest group, and the one before it returns. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
   build with an expedited review.
 
-`build:ios` refuses to start when the entitlements differ from
-what we recorded for the App ID; an entitlement the App ID lacks waits for the owner to enable it in the
+An entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
 
 ## Launch day

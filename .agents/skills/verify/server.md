@@ -73,5 +73,3 @@ A wrong answer someone met becomes a case. Tests check, without the model, that 
 
 `v stop`. A rule worth keeping gets a test beside its code; this shows that the rule works through the real API
 before and after you write it.
-
-Something new the server sends, or a new pretend service, joins what this server shows.

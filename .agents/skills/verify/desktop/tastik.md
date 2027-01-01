@@ -61,7 +61,7 @@ well on a Mac. Signing, notarization and Gatekeeper need a Mac.
 ## Updates
 
 Only a production or notarized Mac package updates itself; every other build says updates aren't available. `--releases`
-turns updates on for Linux, and production and notarized packages refuse it. Serve a stand-in for the GitHub
+turns updates on for Linux. Serve a stand-in for the GitHub
 release list (`tag_name`, `draft`, `prerelease`, and `assets` with `name` and `browser_download_url`) and each
 release's files, then package against it:
 
