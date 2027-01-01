@@ -538,13 +538,13 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-12 Low-stock alert
 
-- Does: A daily 10:00 reminder, in the person's time zone, when any medicine has less than 7 days left ("Time to refill X" or "Running low on medication").
+- Does: A daily 10:00 reminder, in the person's time zone, when any medicine has less than 7 days left ("Time to refill X" or "Running low on medication"). Tapping it opens that medicine's page, or Medicines when it names several.
 - Surfaces: ios, server
 - Check: server: 5 days of stock → one push at 10:00 local; with two low medicines → one push that names both.
 
 ### REM-13 The course is ending
 
-- Does: A reminder the day before a course ends.
+- Does: A reminder the day before a course ends. Tapping it opens the medicine's page.
 - Surfaces: ios, server
 - Check: server: a course ending tomorrow → one `course_end` push the day before.
 
@@ -956,9 +956,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 ### ONB-6 Explain blocked reminders
 
-- Does: If reminders are off after saving, a notice says why and opens system settings.
+- Does: If reminders are off after saving, a notice says why and opens system settings. On a phone that was never asked, such as a new one signed in to an account with medicines, the notice on Today turns them on. An account with no active medicine on a schedule sees neither.
 - Surfaces: ios
-- Check: phone: deny notifications, save a medicine → the notice with Open Settings.
+- Check: phone: deny notifications, save a medicine → the notice with Open Settings; sign in on a phone that was never asked, with a medicine on a schedule → the notice with Turn on notifications, which asks and goes away; with no medicines, or only as-needed or archived ones → no notice.
 
 ### ONB-7 Camera and microphone asked on first use
 
