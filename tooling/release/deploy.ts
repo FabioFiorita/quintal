@@ -6,15 +6,6 @@ import { parse } from "jsonc-parser";
 import { requireMainByHand } from "./plan.ts";
 import { deployed, environments, type Deployed, type Environment } from "./products.ts";
 
-/**
- * The one way to deploy a product's server (with its web app) or site, used by the release
- * workflow and, for production only in an emergency, by hand. A server deploy records a D1 restore
- * point and the live version, applies the migrations, deploys with the commit in /api/health, and
- * proves the new code answers. When the proof fails it rolls the Worker back to the version that
- * was live, if that version answered before the migration; the database stays as it is, because a
- * restore erases every write after it.
- */
-
 export type DeployOptions =
   | {
       readonly surface: "server";
@@ -86,7 +77,6 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
   throw new Error(`Name what to deploy: server or site. ${usage}`);
 }
 
-/** Whether this deploy may run here: production deploys come from the release workflow. */
 export function deployRefusal(
   options: DeployOptions,
   shell: Readonly<Record<string, string | undefined>>,
@@ -108,7 +98,6 @@ export interface Result {
 }
 
 export interface Tools {
-  /** Runs a command in `cwd`; output is captured when `capture` is set and shown otherwise. */
   readonly run: (
     command: string,
     args: readonly string[],
@@ -118,7 +107,6 @@ export interface Tools {
   readonly wait: (milliseconds: number) => Promise<void>;
   readonly log: (line: string) => void;
   readonly summary: (markdown: string) => void;
-  /** Sets a step output, such as the URL the GitHub environment links to. */
   readonly output: (name: string, value: string) => void;
 }
 
@@ -127,11 +115,9 @@ export interface Release {
   readonly site: URL;
   readonly version: string;
   readonly commit: string;
-  /** The built index.html of the web app the Worker serves, when it serves one. */
   readonly webIndex?: string;
 }
 
-/** What each server proves after a deploy: an address that needs a sign-in, and its web app's. */
 const proofs = {
   tastik: { signedIn: "/api/subscription", web: { page: "/app/", built: "web/dist/index.html" } },
   capshug: { signedIn: "/api/subscription", web: undefined },
@@ -168,7 +154,6 @@ function wrangler(tools: Tools, cwd: URL, args: readonly string[], capture = fal
   return tools.run("pnpm", ["exec", "wrangler", ...args], { cwd, capture });
 }
 
-/** The version serving all of the Worker's traffic now, or undefined when it has never deployed. */
 export function liveVersion(tools: Tools, cwd: URL, envArgs: readonly string[]) {
   const result = wrangler(tools, cwd, ["deployments", "status", ...envArgs, "--json"], true);
   if (result.status !== 0) {
@@ -184,7 +169,6 @@ export function liveVersion(tools: Tools, cwd: URL, envArgs: readonly string[]) 
   return [...deployment.versions].sort((a, b) => b.percentage - a.percentage)[0]?.version_id;
 }
 
-/** Polls `check` until it passes or two minutes go by, since a deploy takes seconds to reach every location. */
 async function settle(tools: Tools, check: () => Promise<string | undefined>) {
   let problem: string | undefined;
   for (let waited = 0; waited <= pollFor; waited += pollEvery) {
@@ -219,7 +203,6 @@ async function serverSmokeProblem(
     return `${origin}${signedIn} without a session answered ${signedOut.status}, not 401, so the API's routes or sign-in are broken`;
   if (webIndex !== undefined && web !== undefined) {
     const script = /<script[^>]+src="([^"]+)"/.exec(webIndex)?.[1];
-    // The page can reach a location after the API does: Tastik's first production deploy read the previous build's page 2 s after /api/health passed.
     return settle(tools, async () => {
       const answered = await tools.fetch(`${origin}${web.page}`);
       const page = await answered.text();
@@ -242,7 +225,6 @@ export async function siteSmokeProblem(tools: Tools, origin: string) {
   });
 }
 
-/** Where a failed deploy goes back to: the version that was live, when it was known to work. */
 type RollbackTarget = { readonly version: string } | { readonly none: string };
 
 const firstDeploy: RollbackTarget = {
@@ -265,12 +247,6 @@ function rollBack(
     : `The rollback to ${live} didn't take: Cloudflare reports ${now ?? "no version"} live. Wrangler can't roll back across a Durable Object migration, so if this release added one, fix forward; otherwise an API error stopped it (the log above says which), so run \`pnpm exec wrangler rollback ${live} ${envArgs.join(" ")}\` from the product's folder now.`;
 }
 
-/**
- * Handles a deploy that exited non-zero. `wrangler deploy` activates the new version before it
- * attaches routes, custom domains and cron triggers, so the new version may be live anyway: then
- * this returns undefined, and the caller checks and rolls it back like a failed smoke test.
- * Otherwise it returns the summary line.
- */
 function failedDeploy(
   tools: Tools,
   cwd: URL,
@@ -310,13 +286,11 @@ export async function deployServer(
   tools.output("url", origin);
   const envArgs = ["--env", options.env];
   const live = liveVersion(tools, cwd, envArgs);
-  // Check under the deployment lock. Another commit may have shipped during the build.
   let previousCommit: string | undefined;
   if (live !== undefined) {
     const health = await tools.fetch(`${origin}/api/health`);
     const before =
       health.status === 200 ? (JSON.parse(await health.text()) as { commit?: unknown }) : undefined;
-    // Local Preview builds identify the checkout with a -dirty suffix.
     const reported = typeof before?.commit === "string" ? before.commit : "";
     previousCommit = options.env === "preview" ? reported.replace(/-dirty$/, "") : reported;
     if (!/^[a-f0-9]{40}$/.test(previousCommit))

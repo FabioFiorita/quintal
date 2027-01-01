@@ -25,7 +25,6 @@ const repository = "FabioFiorita/quintal";
 
 export const githubReleases = `https://api.github.com/repos/${repository}/releases?per_page=100`;
 
-/** The Preview app's one release, which every night's build replaces. */
 const newestDev = (product: string) =>
   `https://github.com/${repository}/releases/download/${product}-preview/`;
 
@@ -109,7 +108,6 @@ export function builderConfig(
   };
 }
 
-/** The Preview app counts its own versions, so only it can have another one than the product's. */
 export function versionProblem(project: DesktopProject, server: NamedServer, version: string) {
   if (!semver.valid(version) || semver.prerelease(version))
     return `${version} isn't a version, such as ${project.version}.`;
@@ -234,7 +232,6 @@ export async function packageDesktop(project: DesktopProject) {
   console.log(`Packaged ${name} in ${packages}.`);
 }
 
-/** Checks a packaged Mac app, whose file name says which of the product's two apps it is. */
 export function checkMacRelease({ apps }: DesktopProject) {
   const file = process.argv[2];
   const found = [apps.preview, apps.production].find((app) =>

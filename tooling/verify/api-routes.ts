@@ -34,7 +34,6 @@ function resolved(document: ApiDocument, schema: Schema | undefined): Schema | u
   return (document.components?.schemas as Record<string, Schema> | undefined)?.[name];
 }
 
-/** One line for each route: its method and path, then what it takes, with "?" after what may be left out. */
 export function routeLines(document: ApiDocument, words: readonly string[] = []) {
   return operations(document)
     .map(({ name, operation: { parameters = [], requestBody } }) => {
@@ -53,7 +52,6 @@ export function routeLines(document: ApiDocument, words: readonly string[] = [])
     .filter((line) => words.every((word) => line.toLowerCase().includes(word.toLowerCase())));
 }
 
-/** Everything the API document says about one route, with the shared schemas it names. */
 export function routeDetails(document: ApiDocument, name: string) {
   const found = operations(document).find((route) => route.name === name);
   if (!found) throw new Error(`No route "${name}". routes lists them.`);

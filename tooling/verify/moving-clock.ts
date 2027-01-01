@@ -1,7 +1,6 @@
 const day = 86_400_000;
 const units = { m: 60_000, h: 3_600_000, d: day } as const;
 
-/** Reads a new time: an ISO date, "now", or a step such as +3d, -2h or +15m from the time given. */
 function timeAsked(asked: string, from: number, real: number) {
   if (asked === "now") return real;
   const step = /^([+-]\d+)([mhd])$/.exec(asked);
@@ -12,7 +11,6 @@ function timeAsked(asked: string, from: number, real: number) {
   return at;
 }
 
-/** Moves this process's clock and lets it run on from there, so sessions, trials and schedules all agree. */
 export function movingClock() {
   const RealDate = Date;
   let ahead = 0;

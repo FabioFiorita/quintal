@@ -14,7 +14,6 @@ interface Change {
   readonly path?: string;
 }
 
-/** An error code an old app doesn't know gives the general error with "Try again", which is enough. */
 function newErrorCode({ id, text }: Change) {
   return (
     id === "response-property-enum-value-added" &&
@@ -24,7 +23,6 @@ function newErrorCode({ id, text }: Change) {
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
-/** Each side is a file, or `<tag>:<file>` for the file as it was at that tag. */
 export function breakingChanges(before: string, after: string): string[] {
   const changes = JSON.parse(
     execFileSync(

@@ -43,7 +43,7 @@ The three are the same for every product, and nothing in one reaches another.
 The code, Cloudflare, Expo, Apple and GitHub say `preview` and `production` too, and Expo's build profile for
 Development is `local`.
 
-- **Development** is what the verify skills start. A test that needs a public address, such as Apple reading the file that
+- **Development** is what the verify skill starts. A test that needs a public address, such as Apple reading the file that
   links open the app with, gets a temporary one: `cloudflared tunnel --config <empty file> --url http://127.0.0.1:<port>`.
 - **Preview holds only `main`**, once it passed Check, because the owner may be using it. The tools refuse anything else.
 - **The owner's usual place is TestFlight**, with their own data. Its app is the production one, so an update over the air

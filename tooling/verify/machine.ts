@@ -4,12 +4,6 @@ import { setTimeout } from "node:timers/promises";
 import { promisify } from "node:util";
 import { machineLock, releaseLock, waitForLock } from "../checks/machine-lock.ts";
 
-/**
- * What a verify build needs from the machine. On 8 Dec 2026 two agents built at once next to a
- * 13 GB emulator, and one runaway site build filled 26 GB of memory and 29 GB of swap until the
- * kernel killed whole agent sessions. Builds now take turns, start only when memory is free,
- * and the ones known to run away get a hard memory cap.
- */
 export const machineLimits = {
   slotWaitMs: 15 * 60_000,
   slotCheckMs: 2_000,
@@ -22,7 +16,6 @@ export interface Room {
 
 const exec = promisify(execFile);
 
-/** Reads the one-minute load and the memory the kernel can hand out without swapping. */
 async function readRoom(): Promise<Room | undefined> {
   if (process.platform !== "linux") return undefined;
   const [loadavg, meminfo] = await Promise.all([
@@ -38,13 +31,11 @@ async function readRoom(): Promise<Room | undefined> {
 
 const gib = (mib: number) => `${(mib / 1024).toFixed(1)} GB`;
 
-/** What one build needs free: memory always, and for long builds a one-minute load at or under `maxLoad`. */
 export interface Need {
   memoryMiB: number;
   maxLoad?: number;
 }
 
-/** Says why `operation` must not start on a machine in this state, or nothing when it may. */
 export function roomProblem(operation: string, need: Need, room: Room) {
   const needMiB = need.memoryMiB;
   if (room.availableMiB < needMiB) {
@@ -56,7 +47,6 @@ export function roomProblem(operation: string, need: Need, room: Room) {
   return undefined;
 }
 
-/** Runs `work` while holding the machine's one build slot, so builds from every worktree and agent take turns. */
 export async function withBuildSlot<T>(
   slot: string,
   operation: string,
@@ -90,7 +80,6 @@ export async function withBuildSlot<T>(
   }
 }
 
-/** Runs a heavy verify build: it waits for the machine's build slot, then starts only when the machine has what it needs. */
 export function heavyStep<T>(operation: string, need: Need, work: () => Promise<T>) {
   return withBuildSlot(machineLock("verify-build"), operation, async () => {
     const room = await readRoom();
@@ -107,7 +96,6 @@ export function heavyStep<T>(operation: string, need: Need, work: () => Promise<
 
 let scopes: boolean | undefined;
 
-/** Whether this machine can put a command in its own memory-capped scope (Linux with a user systemd). */
 function memoryScopes() {
   scopes ??=
     process.platform === "linux" &&
@@ -115,10 +103,6 @@ function memoryScopes() {
   return scopes;
 }
 
-/**
- * Runs a command that has run away before inside its own memory cap, so when it runs away again
- * the kernel stops it at `capMiB` instead of filling the machine's memory and swap.
- */
 export async function runCapped(
   operation: string,
   file: string,

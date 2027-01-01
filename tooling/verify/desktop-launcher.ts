@@ -27,11 +27,9 @@ export const electronIn = (directory: string) =>
     isMac ? "Electron.app/Contents/MacOS/Electron" : "electron",
   );
 
-/** Linux needs no display. A Mac shows the window, and its real Keychain would ask the person. */
 export const windowFlags = isMac
   ? ["--use-mock-keychain"]
-  : // Without a display the GPU process can restart, and a video that was loading fails.
-    ["--ozone-platform=headless", "--disable-gpu"];
+  : ["--ozone-platform=headless", "--disable-gpu"];
 
 async function newProfile() {
   await mkdir(stateRoot, { recursive: true });

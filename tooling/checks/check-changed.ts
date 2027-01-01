@@ -270,7 +270,6 @@ function runScripts(packages: readonly string[], scripts: readonly string[]) {
   for (const script of scripts) runPnpm("-r", ...filters, "--if-present", "run", script);
 }
 
-/** The tooling's tests read every package, so a change anywhere can break one. */
 function checkRepository() {
   runPnpm("lint");
   runPnpm("format:check");

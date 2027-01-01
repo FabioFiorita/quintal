@@ -2,18 +2,11 @@ import { linkSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } 
 import { dirname, join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
-/**
- * Locks every worktree on this machine shares. They live in /tmp rather than os.tmpdir(), because
- * some runs point TMPDIR into their own checkout and would stop seeing each other's locks.
- */
-const machineLockDirectory = "/tmp/quintal-locks";
+const directoryWhateverTmpdirSays = "/tmp/quintal-locks";
 
 export interface LockHolder {
-  /** The process whose life the lock lasts for. A lock whose process exited is free. */
   pid: number;
-  /** Who took the lock; only this owner can move or release it. */
   owner: string;
-  /** What the holder is doing, shown to whoever has to wait. */
   command: string;
 }
 
@@ -71,7 +64,6 @@ function reclaimStale(path: string, stale: LockHolder) {
 
 export type LockAttempt = { acquired: true } | { acquired: false; holder: LockHolder };
 
-/** Takes the lock unless a live process holds it. A lock left by an exited process is taken over. */
 export function tryLock(path: string, holder: LockHolder): LockAttempt {
   for (;;) {
     try {
@@ -90,14 +82,12 @@ export function tryLock(path: string, holder: LockHolder): LockAttempt {
   }
 }
 
-/** Moves the lock to another process of the same owner, like the server a short-lived command starts. */
 export function moveLock(path: string, owner: string, pid: number) {
   const current = readLock(path);
   if (current?.owner !== owner) return;
   writeAtomically(path, { ...current, pid }, (pending) => renameSync(pending, path));
 }
 
-/** Releases the lock only when this owner holds it, so a refused run never frees someone else's. */
 export function releaseLock(path: string, owner: string) {
   if (readLock(path)?.owner === owner) rmSync(path, { force: true });
 }
@@ -122,6 +112,6 @@ export async function waitForLock(
   }
 }
 
-export function machineLock(name: string, directory = machineLockDirectory) {
+export function machineLock(name: string, directory = directoryWhateverTmpdirSays) {
   return join(directory, `${name}.lock`);
 }

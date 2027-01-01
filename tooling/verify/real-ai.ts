@@ -8,7 +8,6 @@ import type { AiCase, Ask } from "./ai-cases.ts";
 const answersDirectory = fileURLToPath(new URL("../../.verify/real-ai/", import.meta.url));
 const spendingFile = join(homedir(), ".cache/quintal/real-ai-spending.json");
 const dollarsPerMonth = 5;
-/** Claude Haiku 5.5, for prompts up to 100,000 tokens. */
 const dollarsPerToken = { input: 0.1 / 1_000_000, output: 0.5 / 1_000_000 };
 const casesAtOnce = 4;
 
@@ -51,7 +50,6 @@ function costOf(stream: string) {
   return input * dollarsPerToken.input + output * dollarsPerToken.output;
 }
 
-/** Counts what every request costs, and sends none once this month's limit is reached. */
 function countSpending() {
   const network = globalThis.fetch;
   let dollars = 0;
@@ -73,7 +71,6 @@ function countSpending() {
   return () => dollars;
 }
 
-/** Sends the product's own AI requests to the real model and checks each answer. */
 export async function realAi(app: string, all: readonly AiCase[], chosen: readonly string[]) {
   const cases = all.filter(
     ({ id }) => chosen.length === 0 || chosen.some((start) => id.startsWith(start)),

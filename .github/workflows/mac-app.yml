@@ -1,6 +1,3 @@
-# Build a signed Tastik or Porcelain app from main for testing, or publish a GitHub Release
-# automatically when a tastik-v* or porcelain-v* release tag is pushed. A Porcelain tag also
-# publishes its npm package. The Preview app comes from preview.yml. See .agents/skills/release/SKILL.md.
 name: Mac app
 
 on:
@@ -82,9 +79,6 @@ jobs:
         with:
           name: mac-app
           path: mac-app
-      # A published release is already on people's Macs, and an installed copy never moves back a
-      # version, so refuse to overwrite a published tag. Publish new tags (or an existing draft)
-      # immediately so the in-app updater offers the update right away.
       - name: Publish the GitHub Release for the tag
         run: |
           set -euo pipefail
@@ -104,8 +98,6 @@ jobs:
           gh release upload "$TAG" mac-app/* --clobber
           gh release edit "$TAG" --draft=false --title "$title" --notes "$notes"
 
-  # npm knows this workflow as the package's trusted publisher, so there is no token to keep. A
-  # manual run packs the package and publishes nothing.
   npm:
     if: needs.plan.outputs.product == 'porcelain'
     needs: [plan, build]

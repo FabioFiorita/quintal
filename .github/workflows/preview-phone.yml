@@ -1,6 +1,3 @@
-# Build a product's Preview iPhone app from main, and give its install link in the run's summary. preview.yml
-# updates it over the air until its native code changes. It always builds on GitHub's Mac, so Expo's
-# free builds stay for releases. See .agents/skills/release/SKILL.md.
 name: Preview phone app
 run-name: Preview phone app of ${{ inputs.product }}
 
@@ -30,7 +27,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - uses: ./.github/actions/phone-tools
-      # Expo only stores the app and gives its link, which uses none of the month's builds.
       - name: Build and get an install link
         run: |
           node tooling/release/build.ts --app "$PRODUCT" --profile preview --local \

@@ -8,9 +8,7 @@ import type { ServerCommand } from "./run-server.ts";
 import { VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
 export interface ServerApp {
-  /** The product's verify.ts, imported by URL so each app's own tsconfig typechecks it. */
   readonly server: URL;
-  /** The product's real-ai.ts with the cases for the real model, when it uses AI. */
   readonly realAi?: URL;
 }
 
@@ -18,7 +16,6 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const script = fileURLToPath(new URL("./run-server.ts", import.meta.url));
 const signedOut = "nobody";
 
-/** Splits what follows a path: headers as name:value, then JSON or @file for the body. */
 async function requestParts(rest: readonly string[]) {
   const headers: Record<string, string> = {};
   let body: string | Buffer<ArrayBuffer> | undefined;
@@ -144,7 +141,6 @@ export class VerifyServer extends VerifyCli {
           if (!this.#app.realAi) throw new Error(`${this.#name} has no AI.`);
           const { cases } = (await import(this.#app.realAi.href)) as { cases: readonly AiCase[] };
           const { realAi } = await import("./real-ai.ts");
-          // The account's limit on simultaneous requests is shared with the apps.
           return withBuildSlot(machineLock("real-ai"), "the real AI check", () =>
             realAi(this.#name, cases, chosen),
           );

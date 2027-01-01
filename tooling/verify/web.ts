@@ -7,19 +7,12 @@ import { BrowserDriver, type ReadRun } from "./browser.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
 export interface WebApp {
-  /** The app's Vite folder, like apps/tastik/web. */
   readonly directory: string;
-  /** The path that answers once the app is up, like "/app/". */
   readonly home: string;
-  /** The app's features.ts; see `featuresCommand`. */
   readonly features: URL;
-  /** Variables to add for this run, such as its Vite cache. */
   env(run: VerifyRun): NodeJS.ProcessEnv;
-  /** A script that takes --port and serves the built app and the product's server there, instead of Vite. */
   readonly server?: URL;
-  /** True when Vite also runs the product's real server with sample data, which `ask` commands. */
   readonly sampleServer?: true;
-  /** Commands only this app needs, such as reading its local integrations. */
   commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
 }
 

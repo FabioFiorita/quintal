@@ -5,7 +5,6 @@ interface Boundary {
   unless?: { files: string; modules?: RegExp };
   mode: "deny" | "allow-only" | "types-only";
   modules: RegExp;
-  /** For "allow-only": modules the file may also take types from. */
   types?: RegExp;
   workspace?: RegExp;
   names?: readonly string[];

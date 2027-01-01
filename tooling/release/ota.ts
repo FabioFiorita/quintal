@@ -100,7 +100,6 @@ export function fingerprintProblem(
   return `This code's native fingerprint is ${local}, but the latest iOS ${options.channel} build was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
 }
 
-/** Store builds are made on a Mac, so EAS doesn't list them; their tags do. */
 export function storeFingerprintProblem(
   app: string,
   local: string,
@@ -179,11 +178,9 @@ export function publishUpdate(
       const builds = storeBuilds(product);
       const problem = storeFingerprintProblem(product, local, builds);
       if (problem) throw new Error(problem);
-      // Before it's published, so the old app check never misses an update people have.
       for (const build of builds.filter(({ fingerprint }) => fingerprint === local))
         record(iosTag(product, { ...build, update: build.update + 1 }), local);
     } else {
-      // Previews are uploaded from GitHub's Mac, and Expo doesn't record an uploaded build's channel.
       const builds = JSON.parse(
         output(
           run,

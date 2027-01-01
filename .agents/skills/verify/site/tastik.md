@@ -1,0 +1,48 @@
+# Verify the Tastik site
+
+The home page's hero has a
+playable list with five everyday chips, each opening a kind of list; `features` prints each
+chip with its kind and example rows, and where each call to action leads. On a phone width
+the sticky bar with Get started appears once the hero's button scrolls away.
+
+```sh
+v open /
+v click button "A project"
+v board
+v drag "Pick a web address" doing
+v card "Publish"
+v press Space
+v press ArrowRight
+v press Space
+v board
+v call-to-action hero "Get started"
+v call-to-action price "Get started"
+v throw probe
+v integrations
+```
+
+In A trip, a Multi list, Book the cabin has a stage circle where a tick box would be: half
+filled on Doing, ticked on Done, and on Done it isn't a button:
+
+```sh
+v click button "A trip"
+v click button "Book the cabin: Doing. Move to Done"
+```
+
+`drag` moves a card into a column (`todo`, `doing` or `done`) the way a person does, `card` focuses one for
+the keyboard path, and `board` prints each column. `integrations` should show a `hero_choice_chosen` per chip and
+a `call_to_action_clicked` per call to action.
+
+## The Mac download page
+
+`/download` (and `/pt-BR/download`) offers the newest published Tastik release that has
+the Mac file. The local build reads sample releases instead of GitHub: a published 5.1.0
+by default, `?releases=none` for no releases at all, and `?releases=draft` for a draft
+only. Both of the last two show that the Mac app isn't out yet.
+
+```sh
+v open /download
+v wait "Download Tastik 5.1.0"
+v open "/pt-BR/download?releases=none"
+v wait "O app para Mac ainda não saiu"
+```

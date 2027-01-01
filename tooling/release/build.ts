@@ -5,12 +5,6 @@ import { phoneApps, readEasJson, type EasJson, type PhoneApp } from "./eas-profi
 import { products } from "./products.ts";
 import { storeVersionProblems } from "./store-version.ts";
 
-/**
- * The one way to start an iOS build; credentials.ts does the same for iOS credentials. eas-cli
- * reads EXPO_NO_CAPABILITY_SYNC once, when it loads, from the environment of the machine that
- * starts the build; an `env` block in eas.json only reaches the config and the cloud builder, so
- * it can't turn the sync off.
- */
 export const noCapabilitySync = { EXPO_NO_CAPABILITY_SYNC: "1" } as const;
 
 export interface BuildOptions {
@@ -57,7 +51,6 @@ export const runCommand: Run = (command, args, { cwd, env }) => ({
   status: spawnSync(command, args, { cwd, env, stdio: "inherit" }).status,
 });
 
-/** Only a store build carries a version Apple can refuse, and Porcelain has none in a store. */
 function versionProblems({ app, profile }: BuildOptions) {
   const product = products.find((name) => name === app);
   return product && profile === "production" ? storeVersionProblems(product) : [];

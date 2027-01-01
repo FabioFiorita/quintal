@@ -4,18 +4,11 @@ import { appleAppIdFor } from "./apple-app-ids.ts";
 import { iosTag, recordIosTag } from "./app-tags.ts";
 import { products } from "./products.ts";
 
-/**
- * Sends a store build to TestFlight, then records it as a tag on this commit, so later releases
- * know which native code people have. Running it again is safe: App Store Connect keeps one upload
- * of each build number.
- */
-
 const usage = `Usage: node tooling/release/testflight.ts --app <${products.join("|")}> --ipa <file> [--rehearse]`;
 
 const run = (command: string, args: readonly string[], input?: Buffer) =>
   execFileSync(command, args, { input, stdio: ["pipe", "pipe", "inherit"] });
 
-/** Reads both kinds of Info.plist, text and binary, on Linux too. */
 const plistToJson =
   "import json, plistlib, sys; json.dump(plistlib.loads(sys.stdin.buffer.read()), sys.stdout)";
 

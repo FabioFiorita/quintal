@@ -1,8 +1,4 @@
 ALTER TABLE `medicines` ADD `box_size` real;--> statement-breakpoint
--- Each counted medicine keeps the pack size the server derived until now: the highest
--- stock since the latest refill made in Capshug, or since counting began. Movements
--- written by the old app's import don't count, and the stock at the import stands in
--- for them until a refill. Nothing left (0) means the box size is unknown.
 WITH `marked` AS (
 	SELECT
 		`stock_movements`.`medicine_id`,

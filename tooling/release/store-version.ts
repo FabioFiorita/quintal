@@ -5,17 +5,11 @@ import semver from "semver";
 import { appleAppIdFor } from "./apple-app-ids.ts";
 import { products, type Product } from "./products.ts";
 
-/**
- * Apple takes no new build of a version once it is approved, and a version that isn't out yet keeps
- * its number however many builds it needs, a rejection included. So the number to build follows the
- * version's state in App Store Connect, never our own count.
- */
 export interface StoreVersion {
   readonly version: string;
   readonly state: string;
 }
 
-/** The states in which Apple still takes another build of the same version. */
 const open = [
   "PREPARE_FOR_SUBMISSION",
   "READY_FOR_REVIEW",
@@ -29,7 +23,6 @@ const open = [
 
 const live = ["READY_FOR_DISTRIBUTION", "READY_FOR_SALE"];
 
-/** App Store Connect also takes versions of two numbers, such as 3.0. */
 const parsed = (version: string) =>
   semver.coerce(version, { rtl: false }) ?? new semver.SemVer("0.0.0");
 

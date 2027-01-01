@@ -1,8 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { heavyStep, type Need } from "../verify/machine.ts";
 
-// CI typechecks affected packages and their dependents. Keep local pushes out of
-// the parallel TypeScript builds that compete with native builds for memory.
 export const pushChecks = [
   ["pnpm", "lint"],
   ["pnpm", "format:check"],
@@ -16,7 +14,6 @@ function run([command, ...args]: readonly string[]) {
   return result.status ?? 1;
 }
 
-/** Runs each check in order inside the build slot and returns the first failing status, or 0. */
 export function runPushChecks() {
   return heavyStep("the pre-push checks", pushChecksNeed, async () => {
     for (const command of pushChecks) {

@@ -3,7 +3,6 @@ import type { Node, Rule } from "./ast.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 
-/** What each feature of a server or a client may use. A pair goes one way, and none may lead back to its start. */
 export const featureImports: Record<string, Record<string, readonly string[]>> = {
   "apps/capshug/client": {
     history: ["medicines"],
@@ -70,7 +69,6 @@ function placeOf(path: string) {
     : { app, feature, file };
 }
 
-/** The other apps' files are named for what they do, so their features have no domain.ts to go through. */
 const throughDomain = new Set(["apps/capshug/server", "apps/tastik/server"]);
 
 const named = (file: string, name: string) => file.split("/").at(-1) === name;

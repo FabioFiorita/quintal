@@ -6,16 +6,6 @@ import { parseArgs } from "node:util";
 import { deployed, type Deployed } from "../release/products.ts";
 import { readMigrations } from "./read.ts";
 
-/**
- * A release may only add to the database. D1 has no down migrations, and the code that was live
- * before keeps running on the new schema: in the seconds between the migration and the deploy, and
- * for as long as a rollback lasts. So, against the schema of the running server, a release
- * fails when it removes or renames a table or column, adds a NOT NULL column without a default, or
- * adds a unique index on columns that already held data. It compares the schema the migrations
- * build, not their SQL, because Drizzle rebuilds SQLite tables with DROP and RENAME as a matter of
- * course.
- */
-
 interface Table {
   readonly columns: ReadonlyMap<string, { readonly required: boolean }>;
   readonly uniqueIndexes: ReadonlySet<string>;
@@ -71,7 +61,6 @@ function schemaOf(scripts: readonly string[]): Schema {
 }
 
 export interface Change {
-  /** What an allowed removal names: `table` or `table.column`. */
   readonly name: string;
   readonly problem: string;
 }
@@ -121,10 +110,6 @@ export function schemaChanges(
 const decision =
   "A release only adds to the database: D1 has no down migrations, and the previous code keeps running on the new schema between the migration and the deploy, and after any rollback. Keep the table or column (Drizzle can stop using it), give a new NOT NULL column a default, and remove what no deployed code reads in a later release.";
 
-/**
- * The product's allowed removals, keyed by the version that ships them, so an entry can't let a
- * later release through: `{ "5.2.0": ["lists.color"] }` in `apps/<product>/server/migrations/removals.json`.
- */
 export function allowedChanges(removalsFile: string | undefined, version: string): Set<string> {
   if (removalsFile === undefined) return new Set();
   const removals = JSON.parse(removalsFile) as Record<string, readonly string[]>;

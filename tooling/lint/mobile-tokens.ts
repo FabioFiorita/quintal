@@ -43,7 +43,6 @@ function themeFont(source: string): Token | undefined {
     ?.trim()
     .replace(/^["']|["']$/g, "");
   if (!font || !family) return undefined;
-  // React Native calls the device's own font System.
   const value = family === "-apple-system" ? "System" : family.replace(/ Variable$/, "");
   return { value, line: font.line };
 }
@@ -63,7 +62,6 @@ export function mobileTokens(source: string) {
     new Map([...shared, ...declarations(children(root, new RegExp(`^@variant ${theme}$`)))]);
   const light = variant("light");
   const mappings = themeMappings(nodes);
-  // The shared base also maps the list colours, which a product without lists leaves undefined.
   for (const [name, { value }] of mappings) {
     const source = /^var\((--mark-[\w-]+)\)$/.exec(value)?.[1];
     if (source && !light.has(source)) mappings.delete(name);

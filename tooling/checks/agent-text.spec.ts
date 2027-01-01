@@ -35,9 +35,11 @@ beforeEach(() => {
   write("tooling/package.json", JSON.stringify({ name: "@demo/tooling" }));
   write("AGENTS.md", goodAgents);
   write("apps/demo/AGENTS.md", "Verify with `pnpm --filter @demo/web test`.\n");
-  write(".agents/skills/verify-web/SKILL.md", "Start with `apps/demo/web/src/routes/`.\n");
+  write(".agents/skills/verify/SKILL.md", "Start with `apps/demo/web/src/routes/`.\n");
   symlinkSync("AGENTS.md", join(root, "CLAUDE.md"));
   symlinkSync("AGENTS.md", join(root, "apps/demo/CLAUDE.md"));
+  mkdirSync(join(root, ".claude"));
+  symlinkSync("../.agents/skills", join(root, ".claude/skills"));
 });
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
@@ -47,8 +49,15 @@ describe("agentTextProblems", () => {
     rmSync(join(root, "apps/demo/CLAUDE.md"));
     expect(agentTextProblems(root)).toEqual([
       expect.stringMatching(
-        /^apps\/demo\/AGENTS\.md has no apps\/demo\/CLAUDE\.md linking to it\..+ln -s AGENTS\.md/,
+        /^apps\/demo\/AGENTS\.md has no apps\/demo\/CLAUDE\.md linking to it, .+ln -s AGENTS\.md/,
       ),
+    ]);
+  });
+
+  it("fails skills that Claude can't see", () => {
+    rmSync(join(root, ".claude/skills"));
+    expect(agentTextProblems(root)).toEqual([
+      expect.stringContaining("ln -s ../.agents/skills .claude/skills"),
     ]);
   });
 

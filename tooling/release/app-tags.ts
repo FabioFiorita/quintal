@@ -3,16 +3,10 @@ import { readFileSync } from "node:fs";
 import semver from "semver";
 import { macApps, type Product } from "./products.ts";
 
-/**
- * Each iPhone app people can have is a tag on the commit it was made from, whose message is its
- * native fingerprint: `ios/<product>/<version>-<build>` for a build sent to TestFlight, and the same
- * with `-update.<number>` for each update sent over the air to that build.
- */
 export interface IosBuild {
   readonly tag: string;
   readonly version: string;
   readonly build: number;
-  /** Counts the updates sent to this build. 0 is the build itself. */
   readonly update: number;
   readonly fingerprint: string;
 }
@@ -24,7 +18,6 @@ export const iosTag = (
   { version, build, update }: Pick<IosBuild, "version" | "build" | "update">,
 ) => `ios/${product}/${version}-${build}${update ? `-update.${update}` : ""}`;
 
-/** Tags this commit as an app people have, for the releases and checks that come after it. */
 export function recordIosTag(tag: string, fingerprint: string) {
   git("tag", "--annotate", tag, "--message", fingerprint);
   git("push", "--no-verify", "origin", `refs/tags/${tag}`);
@@ -45,10 +38,6 @@ export function parseBuilds(product: Product, tags: string): IosBuild[] {
     });
 }
 
-/**
- * The newest build of each version the server still answers, as its newest update left it. The older
- * ones are covered too, because each was checked against the one before it.
- */
 export function newestOfEachVersion(builds: readonly IosBuild[], minimum: string): IosBuild[] {
   const newest = new Map<string, IosBuild>();
   const oldestFirst = builds.toSorted(
@@ -59,7 +48,6 @@ export function newestOfEachVersion(builds: readonly IosBuild[], minimum: string
   return [...newest.values()].sort((left, right) => semver.compare(right.version, left.version));
 }
 
-/** Tastik's Mac app carries its own copy of the web app. */
 export function macReleases(product: Product, tags: string, minimum: string): string[] {
   return tags.split("\n").filter((tag) => {
     const [, version] = new RegExp(`^${product}-v(\\d+\\.\\d+\\.\\d+)$`).exec(tag) ?? [];

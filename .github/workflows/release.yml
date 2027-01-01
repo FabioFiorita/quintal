@@ -1,7 +1,3 @@
-# Deploy the selected product from a main commit that passed Check, which already ran the
-# server's and site's tests and built the web app. The deploy job builds what it ships, and only it
-# sees the Cloudflare token. The iPhone app follows the server and site: an update over the air, or a
-# build for TestFlight when its native code changed. See .agents/skills/release/SKILL.md.
 name: Release
 run-name: Deploy ${{ inputs.product }} to ${{ inputs.environment }}
 
@@ -63,7 +59,6 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
 
-  # Before the deploy, so a version Apple would refuse stops the release while nothing is live yet.
   phone:
     needs: plan
     if: inputs.phone == 'build' || (inputs.phone == 'auto' && inputs.environment == 'production')
@@ -104,8 +99,6 @@ jobs:
       contents: read
     environment:
       name: ${{ needs.plan.outputs.environment }}
-      # deploy.ts reads the server's origin from wrangler.jsonc, which the plan job can't parse
-      # without installing packages.
       url: ${{ steps.server.outputs.url }}
     concurrency:
       group: release-${{ needs.plan.outputs.product }}-${{ needs.plan.outputs.environment }}
@@ -158,10 +151,6 @@ jobs:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
 
-  # Expo builds while the month has builds left, and this job only waits for it. Running a failed job
-  # again always builds on GitHub's Mac. Only Xcode 27 builds these apps, and GitHub often has no such
-  # Mac free. It then gives up after 15 minutes, with the server and site already live: run this job
-  # again, or build on our own Mac.
   phone-build:
     needs: [plan, phone, deploy]
     if: ${{ !cancelled() && !failure() && needs.phone.outputs.action == 'build' }}
@@ -197,8 +186,7 @@ jobs:
             --non-interactive --output "$RUNNER_TEMP/app.ipa"
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-      # The signed app stays off the run's artifacts, which anyone can download.
-      - name: Send it to TestFlight and tag the commit
+      - name: Send it to TestFlight, never to the public artifacts, and tag the commit
         run: |
           gh auth setup-git
           node tooling/release/testflight.ts --app "$PRODUCT" --ipa "$RUNNER_TEMP/app.ipa" $REHEARSE

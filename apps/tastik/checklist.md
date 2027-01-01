@@ -13,7 +13,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - **Checks** are scripted and use the local adapters unless they say otherwise:
   - **server:** a spec against a local Worker.
   - **web:** an agent-browser flow. The same flow runs in the desktop app, which is reached through `--remote-debugging-port` and `agent-browser connect`.
-  - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify-mobile skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: Apple's native sign-in, store purchases, the widget, Siri and the v4 import. These run on one simulator at a time.
   - **Integration:** the same behavior with a real account (Apple, Google, RevenueCat sandbox, Resend). Run it before release. Only the production server sends email; the others keep it for you to read.
 - An entry checks every surface it lists. A check line that names one surface applies to that surface; the rest run the same flow.
@@ -27,7 +27,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Surfaces: web, ios, desktop, server
 - Check: server: a stubbed Apple ID token creates a session and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
   - phone and web: the Apple button signs in with the local adapter on the phone, and starts Apple's page on the web (`sign-in/screen.spec.tsx` in each app).
-  - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify-desktop `start --server` walks it with agent-browser as the browser (`verify-desktop/tastik.md`).
+  - desktop: the Mac app opens the sign-in in the person's own browser and waits with Cancel; the browser's last page hands back `tastik://sign-in`, and the app trades its one-time code for a session. `packages/auth/src/server/desktop-sign-in.spec.ts`: the round trip with Apple and Google, the browser's own Tastik session and other devices' sessions untouched, a code useless without the app's verifier, used once, dead after a minute. `desktop/testing/sign-in.spec.ts`: a link the app didn't start, a stray state, a replay, a late link, Cancel and trying again. verify desktop `start --server` walks it with agent-browser as the browser (`verify desktop/tastik.md`).
   - iOS simulator: the native button signs in with the local adapter.
   - Integration: a real Apple ID on the web, on an iPhone with the Preview build and in the signed Mac app → the paywall or the lists open.
 
@@ -665,7 +665,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Surfaces: web, ios, desktop, server, site
 - Check: server: an MCP client completes OAuth with read only → reads work and writes are refused; with read and change → writes work.
   - web: the consent screen shows both choices in both languages.
-  - site: verify-site --app tastik: `/assistants` and `/pt-BR/assistants` show the connector address, Copy turns into Copied, and the page ends with a link to `/llms.txt`.
+  - site: verify site --app tastik: `/assistants` and `/pt-BR/assistants` show the connector address, Copy turns into Copied, and the page ends with a link to `/llms.txt`.
 
 ### AI-2 Assistant makes a list from a message (site promises this)
 
@@ -810,7 +810,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
   - phone: `mobile/src/features/onboarding/screen.spec.tsx` and `paywall/entry-gate.spec.tsx` in English and Portuguese: the same walk with the same edits, a new try for a list picked after going back, Check your email as step 10 of 11 (I've confirmed before the link says it isn't confirmed yet), reopening there while unconfirmed, buying, restoring, or restoring after subscribing elsewhere at the paywall step finishing the first run once with no trip to `/subscribe` (even when the lists are still reloading as they open; a loading state covers the paywall while the server is asked, in `packages/subscriptions` `store-paywall.spec.tsx`), resume at the account step, the welcome's I already have an account, and sign out forgetting the answers and the edited list.
   - client: `client/src/features/onboarding/flow.spec.ts`: the first lists' order and kinds, what gets in the way may be left empty, the help lines (at most three, only from what was picked, the store line by who uses it), the setting-up words (the help lines when something was picked, else the kind of list and who it's ready for) and the starter list words in both languages. `starter-list-draft.spec.ts`: the list starts in the person's language with its counts; renaming, removing and adding change what is saved, trimmed and without empty rows; a list with no name or a name over 120 characters isn't saved; a saved list comes back only while the first list answer is the same.
   - shared: `packages/onboarding` specs: the account and tip steps' order rules, resuming, and the account step's events on the phone and the web. `events.spec.ts`, `flow.spec.ts` and `journey.spec.ts`: an answer reaches an event only from `found_us`, as one of its shared codes, a flow can't redefine `found_us`, and a refusal never names the refused value; the web analytics refuse any other answer (`web/src/integrations/analytics/testing.ts`).
-  - verify-web --app tastik and verify-mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
+  - verify web --app tastik and verify mobile --app tastik: walk the welcome to the paywall in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
 ### ONB-6 The starter list is made once, after the purchase
 
@@ -823,7 +823,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: One demo per kind. You can tick, step, edit amounts, add and drag. In the trip, a Multi list, the Kanban item has the app's stage circle: it moves the item on and stops at Done. A ticked cost comes off the total, with the app's own rule (LST-13). "Try it. Nothing here is saved."
 - Surfaces: site
-- Check: verify-site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.50 with Meat ticked, tick Charcoal → Total 18.50; reload → reset.
+- Check: verify site --app tastik: drag a kanban card, step Toilet paper +4 → the progress and total update; in A trip, Book the cabin's half-filled circle → Done, ticked, and pressing again does nothing (`try-a-list/list.spec.ts`); in Splitting a bill, which opens at Total 53.50 with Meat ticked, tick Charcoal → Total 18.50; reload → reset.
 
 ## Platform
 
@@ -837,7 +837,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: The Expo app, with a layout for iPad. It ships as the update of the existing App Store app (`com.fabiofiorita.Tastik`). Tastik Preview (`com.fabiofiorita.tastik.preview`) installs beside it, with its own server, lists, session, widget, Siri actions and links.
 - Surfaces: ios
-- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify-mobile): the same at full width, portrait and landscape.
+- Check: iOS simulator, iPhone and iPad: sign in, open a list, add an item. On iPad, an open list has your lists beside it and choosing another opens it in its place; Back goes to Your lists; in split-screen at a narrow width it is the phone layout. Android tablet (verify mobile): the same at full width, portrait and landscape.
   - phone: `app.config.spec.ts`: Production and Preview each have their own name, bundle IDs, App Group and link scheme.
   - iOS simulator: with both installed and signed in to different accounts, each widget shows its own lists, and `tastik://` and `tastik-preview://` links each open their own app.
 
@@ -845,14 +845,14 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: Electron wraps the web app on macOS. The session is encrypted on disk, and links open in the browser.
 - Surfaces: desktop
-- Check: verify-desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
+- Check: verify desktop --app tastik: sign in; the session survives a restart; an external link opens in the browser.
 
 ### PLT-16 The Mac app updates itself
 
 - Does: The packaged Mac app checks GitHub on launch, every six hours and when opening Account. It downloads newer Tastik releases in the background and installs on quit. Account shows the running version and offers "Restart now" when ready or "Try again" on failure. Tastik Preview, a second app with its own server and data, takes every new Preview build the same way.
 - Surfaces: desktop
 - Check: Exercise PLT-16 with the controlled release list in the desktop verification skill. Check another product, drafts, old versions, a failed download, retry, voluntary restart and normal quit. Reopen to verify the version and no repeat download. Check the signed Mac app separately for installation and session continuity.
-  - verify-desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
+  - verify desktop --app tastik: an AppImage packaged with `--releases` at a served feed finds the newer build, downloads it and restarts into it, still signed in.
   - Integration: a notarized Mac build of the previous version updates to the new release on an Apple silicon Mac, still signed in; opened from a mounted DMG or from Downloads, it says to move Tastik to the Applications folder.
 
 ### PLT-6 Lists on every device (site promises this)
@@ -901,7 +901,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 
 - Does: Home, privacy, terms, support and the Connect an assistant guide in en and pt-BR, `/llms.txt`, and a sitemap with hreflang. The copy matches what ships: sign-in with Apple, Google or a password, no emailed codes.
 - Surfaces: site
-- Check: verify-site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms`, `/support` and `/assistants` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
+- Check: verify site --app tastik: `/`, `/pt-BR`, `/privacy`, `/terms`, `/support` and `/assistants` load in both themes and at both widths; privacy and terms describe password, Apple and Google sign-in.
 
 ### PLT-13 Support by email
 

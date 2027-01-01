@@ -1,14 +1,9 @@
 export interface AllowedPair {
   files: readonly [string, string];
-  /** Lines of the pair's first file, in alphabetical order, that are also in the second. */
   lines: number;
   reason: string;
 }
 
-/**
- * Files that share code on purpose: each one binds its product to shared code,
- * so there is nothing left to move. Keep this short.
- */
 export const copiesWithAReason: readonly AllowedPair[] = [
   {
     files: [

@@ -13,7 +13,6 @@ function entitlementsOf(capability: AppleAppId["capabilities"][string]) {
   return "entitlements" in capability ? capability.entitlements : Object.keys(capability.declares);
 }
 
-/** Compares what a build of `profile` resolves with what tooling/release/apple-app-ids.ts lists for it. */
 export function entitlementProblems(
   where: string,
   actual: Readonly<Record<string, unknown>>,
@@ -46,7 +45,6 @@ export function withDecision(problems: readonly string[]): string[] {
   return problems.length ? [...problems, `${capabilitySyncDecision}\n${fix}`] : [];
 }
 
-/** Compares every build profile in the app's eas.json, or only `profile` when it is given. */
 export function iosEntitlementMismatches(app: PhoneApp, mobile: URL, profile?: string): string[] {
   return Object.entries(readEasJson(mobile).build)
     .filter(([name]) => profile === undefined || name === profile)

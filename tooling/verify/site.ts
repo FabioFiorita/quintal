@@ -8,13 +8,9 @@ import { heavyStep, runCapped } from "./machine.ts";
 import { featuresCommand, VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
 export interface SiteApp {
-  /** The site's Astro folder, like apps/tastik/site. */
   readonly directory: string;
-  /** The site's features.ts; see `featuresCommand`. */
   readonly features: URL;
-  /** Variables the build needs, such as the switch to the local integrations. */
   readonly buildEnv: NodeJS.ProcessEnv;
-  /** Commands only this site needs, such as reading its local integrations. */
   commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
 }
 
@@ -22,14 +18,8 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const exec = promisify(execFile);
 const browser = new BrowserDriver();
 
-/** A site build takes under 2 GB; the cap stops one that runs away, as a copied site once did past 21 GB. */
 const siteBuild = { needMiB: 3072, capMiB: 3072 };
 
-/**
- * Builds the site where it lives, as deploy does, into `outDir` on the same disk. In a copy of the
- * site under .verify/, Tailwind's class scanner walked the copy's node_modules and followed the
- * workspace links in circles, past 21 GB.
- */
 function buildSite(app: SiteApp, outDir: string, operation = "the site build") {
   return heavyStep(operation, { memoryMiB: siteBuild.needMiB }, () =>
     runCapped(

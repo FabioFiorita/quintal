@@ -9,11 +9,8 @@ import { developerIdTeam } from "./mac-signing.ts";
 
 const exec = promisify(execFile);
 export interface MacApp {
-  /** The app's name in Finder, as in Tastik.app. */
   readonly name: string;
-  /** What the disk image's file name starts with. */
   readonly image: string;
-  /** The link scheme the window loads the app from, as in tastik://app/. */
   readonly scheme: string;
 }
 

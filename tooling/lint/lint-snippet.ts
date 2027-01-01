@@ -17,7 +17,7 @@ interface SampleSet {
   result?: Linted;
 }
 
-function lintSets(sets: SampleSet[], args: string[]) {
+function lintSets(sets: SampleSet[]) {
   const directories: string[] = [];
   try {
     const placed = sets.map((set) => {
@@ -33,7 +33,7 @@ function lintSets(sets: SampleSet[], args: string[]) {
     });
     const result = spawnSync(
       process.execPath,
-      [oxlint, "--format", "unix", ...args, ...placed.flatMap(({ paths }) => paths)],
+      [oxlint, "--format", "unix", ...placed.flatMap(({ paths }) => paths)],
       { cwd: root, encoding: "utf8" },
     );
     if (result.error) throw result.error;
@@ -55,9 +55,9 @@ function lintSets(sets: SampleSet[], args: string[]) {
   }
 }
 
-export function lintSamples(args: string[] = []) {
+export function lintSamples() {
   const sets: SampleSet[] = [];
-  beforeAll(() => lintSets(sets, args));
+  beforeAll(() => lintSets(sets));
   const add = (set: SampleSet) => {
     sets.push(set);
     return (): Linted => {

@@ -23,7 +23,6 @@ import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
 export interface PhoneRelease {
   readonly mobile: URL;
-  /** The app's own files that must reach a store build, named by how their paths end. */
   readonly includes: readonly string[];
 }
 
@@ -45,7 +44,6 @@ const inEverySubscriptionRelease = [
   "subscriptions/src/mobile/purchases/revenuecat.ts",
 ];
 
-/** The local adapters, samples and developer pages, and the server's own rules. */
 export const developmentFiles = [
   "development*.ts",
   "dev-tools.tsx",
@@ -229,7 +227,6 @@ function releaseEnv(mobile: URL) {
 
 function checkFingerprint(mobile: URL) {
   const root = fileURLToPath(new URL("../../../", mobile));
-  // Updates ship to iOS only (tooling/release/ota.ts), and both platforms load the same config.
   const output = execFileSync(
     "pnpm",
     ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios", "--debug"],

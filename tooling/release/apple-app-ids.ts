@@ -1,35 +1,19 @@
 import type { PhoneApp } from "./eas-profile.ts";
 
-/**
- * Capabilities relevant to signing each phone app, by App Store Connect's capability type, and
- * which of them the iOS builds declare. Read from App Store Connect on 2026-12-07; read it again
- * with `secret appstore -- asc bundle-ids list --include bundleIdCapabilities`.
- *
- * iOS builds and credentials run with EAS capability sync off (tooling/release/build.ts and
- * credentials.ts), so nothing changes an App ID except the owner, by hand.
- * `tooling/checks/ios-entitlements.ts` fails when the entitlements a build resolves differ from
- * what the declared capabilities list.
- */
 export interface AppleAppId {
   readonly bundleIdentifier: string;
   readonly capabilities: Readonly<Record<string, Capability>>;
-  /** Other App IDs under this one, such as the old app's widget extensions. */
   readonly extensions: readonly AppleExtension[];
 }
 
-/** A capability the builds declare, with its entitlements as `expo config --type introspect` resolves them. */
 export interface DeclaredCapability {
   readonly declares: Readonly<Record<string, unknown>>;
-  /** The eas.json build profiles that declare it, when not every build does; the others must leave it off. */
   readonly profiles?: readonly string[];
-  /** Why the other profiles leave it off. */
   readonly reason?: string;
 }
 
-/** A capability the App ID holds that the builds deliberately don't declare. */
 export interface UndeclaredCapability {
   readonly identifiers?: readonly string[];
-  /** The entitlement keys that would declare it. A build that declares one fails the check. */
   readonly entitlements: readonly string[];
   readonly reason: string;
 }
@@ -49,7 +33,6 @@ function declaresIn(capability: DeclaredCapability, profile: string | undefined)
   );
 }
 
-/** What a build of `profile` declares; with no profile, what every build declares. */
 export function declaredEntitlements(appId: AppleAppId, profile?: string): Record<string, unknown> {
   return Object.assign(
     {},
@@ -191,14 +174,12 @@ export const appleAppIds: Record<PhoneApp, AppleAppId> = {
   },
 };
 
-// The first Porcelain is on the App Store, so Porcelain Preview installs beside it.
 const porcelainPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.porcelain.preview",
   capabilities: porcelainCapabilities,
   extensions: [],
 };
 
-// Tastik Preview shares neither the App Group nor the old iCloud container with the store's app.
 const tastikPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.tastik.preview",
   capabilities: {
@@ -218,8 +199,6 @@ const tastikPreview: AppleAppId = {
   ],
 };
 
-// Capshug Preview needs its own App Group and Time Sensitive Notifications
-// enabled by the owner before signing. It has no legacy iCloud container or Critical Alerts.
 const capshugPreview: AppleAppId = {
   bundleIdentifier: "com.fabiofiorita.capshug.preview",
   capabilities: {

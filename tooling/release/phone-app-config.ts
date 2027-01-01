@@ -1,42 +1,31 @@
 import { readFileSync } from "node:fs";
 import { backgroundColors, mobileTokens } from "../lint/mobile-tokens.ts";
 
-/** Why the app asks for a permission, as iOS shows it. Android takes the English one. */
 interface Reason {
   readonly en: string;
   readonly "pt-BR": string;
 }
 
 interface PhoneAppSettings {
-  /** The app's own folder, whose src/ui/theme.css gives the launch screen its background. */
   readonly mobile: URL;
   readonly name: string;
-  /** What Siri may hear instead of the name. Apple reads up to three. */
   readonly alternativeAppNames?: readonly string[];
   readonly slug: string;
   readonly version: string;
   readonly scheme: string;
   readonly bundleId: string;
-  /** Only for an app with a widget, which reads the group's folder. */
   readonly appGroup?: string;
-  /** Expo's ID for the project, which its builds and updates belong to. */
   readonly projectId?: string;
   readonly appStoreId?: string;
-  /** Only for an app that people sign in to with Apple or Google. */
   readonly nativeSignIn?: boolean;
-  /** What the app's own site does on an iPhone: offer saved passwords, open links in the app. */
   readonly siteServices?: readonly ("webcredentials" | "applinks")[];
   readonly reasons?: {
-    /** Both only for an app that takes and chooses photos. */
     readonly camera?: Reason;
     readonly photos?: Reason;
-    /** Both only for an app that turns speech into text. */
     readonly microphone?: Reason;
     readonly speech?: Reason;
-    /** Only for an app that rings alarms. */
     readonly alarms?: Reason;
   };
-  /** Families of @expo-google-fonts. RevenueCat's paywall draws with its own copies in assets/fonts. */
   readonly font: {
     readonly family: string;
     readonly code?: string;
@@ -44,11 +33,8 @@ interface PhoneAppSettings {
   };
   readonly iconBackground: string;
   readonly darkSplash: string;
-  /** What only this app tells iOS. */
   readonly infoPlist?: Readonly<Record<string, unknown>>;
-  /** What the app is allowed beyond its App Group. */
   readonly entitlements?: Readonly<Record<string, unknown>>;
-  /** What only this app uses. */
   readonly plugins?: (string | [string, unknown])[];
 }
 
@@ -162,7 +148,6 @@ export function phoneAppConfig({
               {
                 photosPermission: reasons.photos.en,
                 cameraPermission: reasons.camera?.en,
-                // `false` here would take the microphone away from dictation on both phones.
                 microphonePermission: reasons.microphone?.en,
               },
             ],

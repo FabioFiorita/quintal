@@ -24,10 +24,6 @@ function requestFrom(incoming: IncomingMessage, origin: string) {
 
 type Answering = (request: Request) => Promise<Response>;
 
-/**
- * Serves what a function answers at http://localhost, for a server that a test runs in its own process.
- * Whoever asks before the function is known gets its answer then.
- */
 export async function localSite(port = 0) {
   const answering = Promise.withResolvers<Answering>();
   const server = createServer((incoming, outgoing) => void respond(incoming, outgoing));

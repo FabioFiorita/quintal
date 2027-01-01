@@ -1,12 +1,8 @@
-# Update Preview, the second copy of each product that its owner tries changes in: its own server and
-# data, its own apps, its own links. It runs at 05:23 in São Paulo for the products that changed
-# since the last time, when main passed Check, or by hand. See .agents/skills/release/SKILL.md.
 name: Preview
 run-name: Preview of ${{ inputs.product || 'what changed' }}
 
 on:
   schedule:
-    # GitHub may drop a run set for the start of an hour, its busiest time.
     - cron: "23 8 * * *"
   workflow_dispatch:
     inputs:

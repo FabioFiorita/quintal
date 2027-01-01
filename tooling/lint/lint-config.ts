@@ -16,7 +16,6 @@ export interface LintConfig {
   overrides: Block[];
 }
 
-/** `a/{b,c}/d` is two globs. Checked apart, one misspelled name can't hide behind the others. */
 export function expandBraces(glob: string): string[] {
   const braces = /\{([^{}]*)\}/.exec(glob);
   if (!braces) return [glob];
@@ -24,7 +23,6 @@ export function expandBraces(glob: string): string[] {
   return choices.split(",").flatMap((choice) => expandBraces(glob.replace(whole, () => choice)));
 }
 
-/** The part of a glob that names something: the folder, or the file when the glob names one. */
 function namedPart(glob: string) {
   const parts = glob.split("/");
   if (!parts.at(-1)!.includes("*")) return glob;
@@ -67,7 +65,6 @@ const covers = ({ files, excludeFiles = [] }: Block, path: string) =>
   files.some((glob) => matchesGlob(path, glob)) &&
   !excludeFiles.some((glob) => matchesGlob(path, glob));
 
-/** Oxlint takes a rule's options from the last block that sets it, so a second list replaces the first. */
 export function replacedLists(config: LintConfig, paths: readonly string[]) {
   const rules = ["no-restricted-globals", "no-restricted-imports", "no-restricted-properties"];
   const problems = new Map<string, string>();

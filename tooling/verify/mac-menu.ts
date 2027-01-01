@@ -8,7 +8,6 @@ interface Node {
   readonly children?: readonly Node[];
 }
 
-/** The name macOS gives a development build, never the installed app's. */
 const app = "Electron";
 
 async function agentDesktop(...args: string[]) {
@@ -36,7 +35,6 @@ const itemsUnder = (node: Node): Node[] =>
     ...itemsUnder(child),
   ]);
 
-/** The app's own menus. Apple's, beside them, has the person's recent files and Shut Down. */
 export const menusIn = (bar: Node) =>
   (bar.children ?? []).slice(1).map((menu) => ({ name: menu.name ?? "", items: itemsUnder(menu) }));
 

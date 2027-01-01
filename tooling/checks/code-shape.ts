@@ -5,7 +5,6 @@ import { walk, withoutTypeWrappers, type Node, type ParsedFile } from "./syntax.
 const smallestFunction = 20;
 const smallestBlock = 40;
 
-/** A piece of code written the same way whatever its formatting, types and local names are. */
 export interface Shape {
   text: string;
   start: number;

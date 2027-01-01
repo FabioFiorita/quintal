@@ -103,7 +103,7 @@ test("a change plans only the shards that own affected packages, plus repository
 
 test.each([
   "tooling/checks/open-questions.ts",
-  ".agents/skills/verify-web/cli.ts",
+  ".agents/skills/verify/cli.ts",
   ".github/workflows/release.yml",
   ".oxlintrc.json",
 ])("a change to %s, which no app uses, runs the tooling tests and repository lint", (path) => {
