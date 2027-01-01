@@ -69,6 +69,16 @@ turns. The key can also come on stdin.
 Answers vary. Run a case that fails a few more times, and compare with `main` before blaming the change.
 A wrong answer someone met becomes a case. Tests check, without the model, that each case tells right from wrong.
 
+### Porcelain's alerts
+
+Porcelain's `v real-ai` needs no key: it uses the Claude account signed in on this machine, so run it only when someone
+asks. It reviews four small made-up changes with the daemon's own prompt, in about 20 seconds, and says which planted
+mistakes were found and which alerts were false. `v real-ai refund` runs only one.
+
+Run it twice before changing the prompt and twice after. Read each false alert before you count it: one that is right
+means the made-up change has a mistake, so fix that change. The real prompt already finds everything, so this shows
+when a prompt gets worse and can't show that it got better.
+
 ## Afterwards
 
 `v stop`. A rule worth keeping gets a test beside its code; this shows that the rule works through the real API

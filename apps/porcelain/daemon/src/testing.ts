@@ -32,8 +32,7 @@ export function temporaryFolder() {
   return folder;
 }
 
-export function testRepository() {
-  const root = join(temporaryFolder(), "repo");
+export function repositoryIn(root: string) {
   mkdirSync(root);
   const git = (...args: string[]) =>
     execFileSync("git", args, {
@@ -55,6 +54,12 @@ export function testRepository() {
   git("init", "--quiet", "--initial-branch=main");
   git("config", "user.name", "Ana");
   git("config", "user.email", "ana@example.com");
+  return { root, git, write, commit };
+}
+
+export function testRepository() {
+  const repository = repositoryIn(join(temporaryFolder(), "repo"));
+  const { git, commit } = repository;
   commit("Add the retry limit", {
     "src/retry.ts": "export const limit = 5;\nexport const wait = 100;\n",
     "docs/notes.md": "Notes\n",
@@ -63,7 +68,7 @@ export function testRepository() {
   commit("Lower the retry limit", {
     "src/retry.ts": "export const limit = 3;\nexport const wait = 100;\n",
   });
-  return { root, git, write, commit };
+  return repository;
 }
 
 const nobody: AskChecker = async () => ({

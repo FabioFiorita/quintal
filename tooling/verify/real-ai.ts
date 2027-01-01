@@ -1,11 +1,9 @@
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClaudeModel } from "@quintal/ai/server/claude";
-import type { AiCase, Ask } from "./ai-cases.ts";
+import { answersFile, chosenCases, type AiCase, type Ask } from "./ai-cases.ts";
 
-const answersDirectory = fileURLToPath(new URL("../../.verify/real-ai/", import.meta.url));
 const spendingFile = join(homedir(), ".cache/quintal/real-ai-spending.json");
 const dollarsPerMonth = 5;
 const dollarsPerToken = { input: 0.1 / 1_000_000, output: 0.5 / 1_000_000 };
@@ -72,18 +70,13 @@ function countSpending() {
 }
 
 export async function realAi(app: string, all: readonly AiCase[], chosen: readonly string[]) {
-  const cases = all.filter(
-    ({ id }) => chosen.length === 0 || chosen.some((start) => id.startsWith(start)),
-  );
-  if (cases.length === 0) throw new Error(`Cases: ${all.map(({ id }) => id).join(", ")}.`);
+  const cases = chosenCases(all, chosen);
   const key = process.env["ANTHROPIC_API_KEY"] ?? readFileSync(0, "utf8").trim();
   if (!key) throw new Error("Put the key in ANTHROPIC_API_KEY, or send it on stdin.");
 
   const dollars = countSpending();
   const model = createClaudeModel(key);
-  mkdirSync(answersDirectory, { recursive: true });
-  const time = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
-  const answers = join(answersDirectory, `${app}-${time}.jsonl`);
+  const answers = answersFile(app);
   const failures: string[] = [];
   let asked = 0;
 

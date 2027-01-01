@@ -39,8 +39,9 @@ Pull, are for the person's own agent.
   person sees a claim only when it's wrong, as one more surprise. Each surprise goes to the builder's chat for its
   opinion, and it changes no code until the person asks. Improve the guide from what the person comments, and keep every
   request to an agent out of the person's repository.
-- **Measure a change to an agent's prompt**, such as the surprises, on a
-  made-up change with planted mistakes and on real merged ones without any. One useless line costs the person's trust.
+- **Measure a change to an agent's prompt.** For the surprises, run Porcelain's
+  [`real-ai`](../../.agents/skills/verify/server.md#porcelains-alerts) twice before and twice after, then look at real
+  merged changes without mistakes. One useless line costs the person's trust.
 - **Other tools surprise.** `codex queue` succeeds even when no thread woke. `cloudflared` reads the person's own
   settings unless it gets a file. A Claude Code session may hold a message until the person allows it
   (`crossSessionInbound`): Porcelain says so and changes no setting.
