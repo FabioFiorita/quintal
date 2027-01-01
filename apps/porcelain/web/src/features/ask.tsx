@@ -28,7 +28,7 @@ export function Ask({
     <Dialog {...dialog}>
       <DialogContent closeLabel={t("app.close")}>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="pr-8 leading-snug">{title}</DialogTitle>
           <DialogDescription>{body}</DialogDescription>
         </DialogHeader>
         {problem}
