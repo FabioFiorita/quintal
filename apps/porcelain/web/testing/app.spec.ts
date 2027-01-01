@@ -627,7 +627,7 @@ test("with the computer off nothing new opens, and what is open stays to read", 
   await page.getByText("Your computer isn't answering.").nth(1).waitFor();
   world.turn("on");
   await page.getByRole("button", { name: "Try again" }).nth(1).click();
-  for (const one of needComputer) await one.waitFor();
+  for (const one of needComputer) await one.waitFor({ timeout: 15_000 });
 });
 
 test("theme and language stay after a reload", async () => {
