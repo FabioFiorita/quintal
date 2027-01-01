@@ -919,7 +919,7 @@ describe("SET-3: the low-stock alert switch", () => {
     expect((await switchLowStock(ana.token, true)).status).toBe(200);
     await runAt(minutesAfter(tenAm, 1440));
     expect(sent().filter(({ kind }) => kind === "low_stock")).toEqual([
-      expect.objectContaining({ title: "Time to refill Losartana" }),
+      expect.objectContaining({ title: "Time to refill Losartana", level: "active" }),
     ]);
   });
 

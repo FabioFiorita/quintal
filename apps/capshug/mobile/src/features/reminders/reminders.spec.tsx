@@ -1,5 +1,6 @@
 import { createLocalOldAppData } from "@quintal/import/device/local";
 import { findOldCapshug } from "../import/find.ts";
+import { useSession } from "@capshug/client";
 import type { CapshugSandbox } from "@capshug/client/sandbox";
 import type { AlertKind, PushData, ScheduleInput, Today } from "@capshug/contracts";
 import { sandboxPassword } from "@quintal/api/sandbox/address";
@@ -14,6 +15,7 @@ import { oldCapshugPhones } from "../import/fixtures.ts";
 import AccountRoute from "../../app/account/index.tsx";
 import RemindersRoute from "../../app/account/reminders.tsx";
 import ManualRoute from "../../app/medicines/add/manual.tsx";
+import SignInRoute from "../../app/sign-in.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { AddMedicineFlow } from "../ai-add/flow.tsx";
 
@@ -22,6 +24,10 @@ const addByHand = (
     <ManualRoute />
   </AddMedicineFlow>
 );
+
+function TabsOrSignIn() {
+  return useSession().data ? <TabsLayout /> : <SignInRoute />;
+}
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const today = "2026-12-04";
@@ -369,6 +375,23 @@ describe("REM-2 and ACC-5: this phone gets reminders while signed in", () => {
     await expect.poll(() => client.session()).toBeNull();
     await client.signIn({ email: "you@example.com", password: sandboxPassword });
     expect(await client.listDevices()).toEqual([]);
+  });
+
+  test("ACC-5: after a password reset, signing in again brings this phone's reminders back", async () => {
+    const email = "you@example.com";
+    const { client } = await show(<TabsOrSignIn />, { notifications: { permission: "granted" } });
+    await expect.poll(() => client.listDevices()).toHaveLength(1);
+
+    await client.requestPasswordReset({ email });
+    const { link } = (await client.lastEmail(email, "reset_password"))!;
+    const token = new URL(link).pathname.split("/").at(-1)!;
+    await client.resetPassword({ token, password: "a brand new password" });
+    appReturns();
+    await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+    await page.getByRole("textbox", { name: "Password", exact: true }).fill("a brand new password");
+    await button("Sign in").click();
+
+    await expect.poll(() => client.listDevices().catch(() => [])).toHaveLength(1);
   });
 });
 

@@ -129,7 +129,7 @@ export function lowStockNotice(
     token: device.pushToken,
     title: lowStockTitle(t, one ? only : null, person),
     body: one ? null : listText(t, all),
-    level: "time-sensitive",
+    level: "active",
     category: null,
     data: { kind: "low_stock", medicineIds: medicines.map(({ id }) => id) },
   };
