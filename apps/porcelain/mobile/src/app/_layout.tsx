@@ -96,11 +96,6 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
                 listeners={{ focus: viewed("labels") }}
               />
               <Stack.Screen
-                name="projects/[projectId]/ask"
-                options={{ ...beside, title: t("ask.title") }}
-                listeners={{ focus: viewed("ask") }}
-              />
-              <Stack.Screen
                 name="projects/[projectId]/samples"
                 options={{ ...beside, title: t("samples.title") }}
                 listeners={{ focus: viewed("samples") }}

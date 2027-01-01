@@ -8,7 +8,6 @@ export const eventSchemas = {
     "proof",
     "comment",
     "labels",
-    "ask",
     "samples",
     "sampled-file",
   ]),

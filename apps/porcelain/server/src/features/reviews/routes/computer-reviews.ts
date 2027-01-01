@@ -48,6 +48,14 @@ const keepProject = createRoute({
   responses: { ...kept, ...errors(400, 401, 404) },
 });
 
+const removeProject = createRoute({
+  method: "delete",
+  path: "/computer/projects/{projectId}",
+  description: "Deletes the project with its samples and its reviews, pictures and videos.",
+  request: { params: projectParams },
+  responses: { 204: { description: "Gone" }, ...errors(400, 401, 404) },
+});
+
 const keepSamples = createRoute({
   method: "put",
   path: "/computer/projects/{projectId}/samples",
@@ -83,6 +91,11 @@ export const computerReviewsRoutes = computerRoutes()
   .openapi(keepProject, async ({ env, var: known, req, body }) => {
     const owner = await ownerWith(env.computers, known.secretHash);
     await env.reviews.keepProject(owner, req.valid("json"), env.now());
+    return body(null, 204);
+  })
+  .openapi(removeProject, async ({ env, var: known, req, body }) => {
+    const owner = await ownerWith(env.computers, known.secretHash);
+    await env.reviews.removeOwnProject(owner, req.valid("param").projectId);
     return body(null, 204);
   })
   .openapi(keepSamples, async ({ env, var: known, req, body }) => {

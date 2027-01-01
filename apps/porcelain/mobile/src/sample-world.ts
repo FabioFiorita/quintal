@@ -9,7 +9,7 @@ const worldSchema = z.object({
   email: z.string(),
   password: z.string(),
   samples: z.string(),
-  asks: z.string(),
+  harbor: z.string(),
   topics: z.object({
     seat: id,
     search: id,
@@ -51,7 +51,7 @@ export async function openWorld({
   refresh,
 }: Reach): Promise<Omit<World, "organize" | "notify"> & { topics: World["topics"] }> {
   const answer = await fetch(`${address}/start/world`);
-  const { topics, samples, asks, ...person } = worldSchema.parse(await answer.json());
+  const { topics, samples, harbor, ...person } = worldSchema.parse(await answer.json());
   if (!(await client.session())) await client.signIn(person);
   await refresh();
   return {
@@ -64,7 +64,7 @@ export async function openWorld({
     turnOff: async () => {
       await fetch(`${address}/start/computer-off`);
     },
-    asks,
+    harbor,
     samples: (area) => linkTo(samples, area ? { area } : {}),
     topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
     proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),

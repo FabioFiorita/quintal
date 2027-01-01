@@ -7,6 +7,7 @@ import {
   projectSchema,
   topicDetailSchema,
   topicSchema,
+  topicsSchema,
 } from "@porcelain/contracts";
 import { person, startAway } from "@porcelain/server/testing/away";
 import { afterAll, afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
@@ -124,6 +125,30 @@ test("a change the server missed gets there with the next one", async () => {
     topic: { labels: ["bread"] },
     claims: [{ id: "limit" }],
   });
+});
+
+test("a removed project is gone from the account and the computer, and comes back empty", async () => {
+  const { call, root, git, at, id, atHome } = await reviewed();
+  const { project } = await atHome();
+  const before = git("status", "--porcelain");
+  const shown = async () => {
+    const answers = [await call("GET", "/topics"), await away.ana("GET", "/topics")];
+    const lists = await Promise.all(
+      answers.map(async (one) => topicsSchema.parse(await one.json())),
+    );
+    return lists.map(({ topics }) => topics.filter((one) => one.id === id).length);
+  };
+  expect(await shown()).toEqual([1, 1]);
+  expect((await away.ana("DELETE", `/projects/${project.id}`)).status).toBe(204);
+  expect(await shown()).toEqual([0, 0]);
+  expect((await call("GET", at)).status).toBe(404);
+  expect((await call("DELETE", `/projects/${project.id}`)).status).toBe(404);
+  expect(git("status", "--porcelain")).toBe(before);
+  const added = await call("POST", "/projects", { repoPath: root, name: "Again" });
+  const again = projectSchema.parse(await added.json());
+  expect(again.id).not.toBe(project.id);
+  const { topics } = topicsSchema.parse(await (await call("GET", "/topics")).json());
+  expect(topics.filter(({ projectId }) => projectId === again.id)).toEqual([]);
 });
 
 test("an account without room says so, and the review stays as it was", async () => {

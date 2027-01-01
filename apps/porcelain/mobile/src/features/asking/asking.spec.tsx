@@ -2,7 +2,7 @@ import { routerNavigations } from "@quintal/mobile-testing/expo-router";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import NotificationsRoute from "../../app/account/notifications.tsx";
-import AskRoute from "../../app/projects/[projectId]/ask.tsx";
+import HomeRoute from "../../app/index.tsx";
 import ReviewRoute from "../../app/topics/[topicId]/index.tsx";
 import { client, phone, useTestScreen } from "../../testing/screen.tsx";
 import { Notifications } from "../notifications/notifications.tsx";
@@ -14,12 +14,12 @@ test("a change without a review is asked for, and the phone is told about its ne
   const { topics } = await show(
     <>
       <Notifications />
-      <AskRoute />
+      <HomeRoute />
     </>,
-    ({ asks }) => ({ projectId: asks.split("/")[2] ?? "" }),
   );
+  await page.getByRole("button", { name: /^Without a review/ }).click();
   await expect.element(page.getByText("Give every ticket desk its own route")).toBeVisible();
-  await page.getByRole("button", { name: "Write the message" }).click();
+  await page.getByRole("button", { name: /^Write the message/ }).click();
   await expect
     .poll(routerNavigations, { timeout: 10_000 })
     .toMatchObject([{ pathname: "/topics/[topicId]" }]);

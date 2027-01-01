@@ -90,6 +90,8 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
       call(topicPartsSchema, "GET", `/computer/topics/${topicId}/parts`, { secret }),
     keepProject: (secret: string, project: Project) =>
       call(none, "PUT", "/computer/projects", json(secret, project)),
+    removeProject: (secret: string, projectId: string) =>
+      call(none, "DELETE", `/computer/projects/${projectId}`, { secret, seconds: 30 }),
     keepSamples: (secret: string, projectId: string, look: ProjectSamples) =>
       call(none, "PUT", `/computer/projects/${projectId}/samples`, json(secret, look)),
     keepTopic: (secret: string, kept: KeepTopic) =>

@@ -38,6 +38,8 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     alike: counted("samples.alike"),
     differ: counted("samples.differ"),
     sampleComments: counted("samples.comments"),
+    removed: (number: number) =>
+      number === 0 ? t("project.remove.none") : counted("project.remove")(number),
     files: counted("count.files"),
     codeFiles: counted("count.codeFiles"),
     changesReviewed: (done: number, total: number) =>

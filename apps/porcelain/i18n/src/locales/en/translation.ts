@@ -89,6 +89,8 @@ export default {
     "What Porcelain keeps about you and your code, why, and how to ask about it.",
   "privacy.rights.1":
     "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
+  "privacy.services.3":
+    "You can turn the statistics and error reports off in each app's settings, under Share usage numbers. They never include your code, file names, reviews or comments.",
   "privacy.services.expo": "app updates and notifications, which say the review's title",
   soon: "Coming soon",
   "steps.guest": "Free the table and tell the guest",
@@ -154,16 +156,12 @@ export default {
   "archive.undo": "Undo",
   "ask.again": "Ask again",
   "ask.agent": "Ask {{agent}}",
-  "ask.body":
-    "These changes have no review yet. The agent that built one knows it best, so it writes the review.",
   "ask.draft": "Draft",
-  "ask.empty": "Every change has a review",
   "ask.empty.body": "Your open pull requests and recent worktrees appear here until they have one.",
   "ask.failed": "{{agent}} didn't get the message. Try again, or paste it in that chat yourself.",
   "ask.message": "Write the message",
   "ask.noGitHub":
     "GitHub's command didn't answer on that computer, so pull requests may be missing. Run gh auth login there.",
-  "ask.nobody": "No chat found for this change",
   "ask.none":
     "The agent that built this hasn't written the review yet. The files are listed by folder.",
   "ask.paste": "Copy this message into the chat that built the change.",
@@ -177,7 +175,8 @@ export default {
   "ask.when.byItself.body":
     "Porcelain asks once for each pull request of yours that you open from now on, as soon as it isn't a draft.",
   "ask.when.onlyMe": "Only when I ask",
-  "ask.when.onlyMe.body": "Nothing is asked until you choose a change in Ask for a review.",
+  "ask.when.onlyMe.body": "Nothing is asked until you choose a change under Without a review.",
+  "ask.without": "Without a review",
   "ask.writing": "{{agent}} is writing the review. It appears here when it's done.",
   "branch.body":
     "This page shows the last commit of {{branch}}. Switch the worktree back to it to group changes or look for surprises.",
@@ -467,6 +466,13 @@ export default {
   "phone.loading": "Loading",
   "phone.system": "System",
   "phone.topic": "Choose a review",
+  "project.remove": "Remove project",
+  "project.remove.many":
+    "Its {{number}} reviews are deleted for good, with their comments, pictures and videos. The repository on the computer isn't touched.",
+  "project.remove.none": "It has no reviews. The repository on the computer isn't touched.",
+  "project.remove.one":
+    "Its one review is deleted for good, with its comments, pictures and videos. The repository on the computer isn't touched.",
+  "project.remove.title": "Remove {{project}}?",
   "proof.change.related": "Part of",
   "proof.commit": "This commit",
   "proof.evidence": "Evidence",
@@ -576,6 +582,7 @@ export default {
   "settings.old.body":
     "The same for every project and every device. Only you archive or delete the others.",
   "settings.project": "Project settings",
+  "settings.privacy": "Privacy",
   "settings.project.change": "Change",
   "settings.project.done": "Done",
   "settings.projects.body": "Each project keeps its own choices.",
@@ -583,6 +590,11 @@ export default {
   "settings.tool.missing": "Not installed",
   "settings.tool.ready": "Signed in",
   "settings.tool.signedOut": "Not signed in",
+  "settings.usage": "Share usage numbers",
+  "settings.usage.body":
+    "Porcelain counts the screens you open, how sign-in and the first run go, how you found it, and when you ask for a review, comment or approve. It also reports errors in the app. Your code, file names, reviews and comments are never sent.",
+  "settings.usage.off": "Off",
+  "settings.usage.on": "On",
   "setup.account": "Account",
   "setup.account.body": "The usual one is the account this computer is signed in to.",
   "setup.account.other": "Another one",

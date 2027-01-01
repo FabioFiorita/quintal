@@ -4,10 +4,7 @@ import { View } from "react-native";
 import { Icon, Row, Rows, Text, useLanguage } from "../../ui/index.ts";
 import { newest } from "./order.ts";
 
-const pages = [
-  { name: "ask", title: "ask.title", icon: "pullRequest" },
-  { name: "samples", title: "samples.title", icon: "file" },
-] as const;
+const pages = [{ name: "samples", title: "samples.title", icon: "file" }] as const;
 
 export function ProjectRows({
   topicId,

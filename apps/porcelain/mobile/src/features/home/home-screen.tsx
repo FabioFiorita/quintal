@@ -1,4 +1,10 @@
-import { failureWords, useComputers, useProjects, useTopics } from "@porcelain/client";
+import {
+  failureWords,
+  useComputers,
+  useProjects,
+  useTopics,
+  useWithoutReview,
+} from "@porcelain/client";
 import { useAccountAction } from "@quintal/auth/mobile";
 import { useIsFocused, useRouter } from "expo-router";
 import { View } from "react-native";
@@ -18,6 +24,7 @@ import { newest } from "./order.ts";
 import { ProjectRows } from "./project-rows.tsx";
 import { TopicList } from "./topic-list.tsx";
 import { SidebarButton } from "./with-sidebar.tsx";
+import { WithoutReview } from "./without-review.tsx";
 
 export function HomeScreen() {
   const wide = useWideScreen();
@@ -44,7 +51,16 @@ function Topics() {
   const computers = useComputers();
   const projects = useProjects();
   const topics = useTopics();
-  const refresh = () => Promise.all([computers.refetch(), projects.refetch(), topics.refetch()]);
+  const withoutReview = useWithoutReview();
+  const refresh = () =>
+    Promise.all([
+      computers.refetch(),
+      projects.refetch(),
+      topics.refetch(),
+      withoutReview.refetch(),
+    ]);
+  const open = (topicId: string) =>
+    router.navigate({ pathname: "/topics/[topicId]", params: { topicId } });
   if (projects.data === undefined || topics.data === undefined) {
     return (
       <NotLoaded
@@ -66,13 +82,8 @@ function Topics() {
     <Scroll refresh={refresh}>
       <LiveNote />
       <ProjectRows />
-      <TopicList
-        projects={projects.data}
-        topics={topics.data}
-        onOpen={(topicId) =>
-          router.navigate({ pathname: "/topics/[topicId]", params: { topicId } })
-        }
-      />
+      <WithoutReview onOpen={open} />
+      <TopicList projects={projects.data} topics={topics.data} onOpen={open} />
     </Scroll>
   );
 }

@@ -1,7 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AskPage } from "@/features/asking/ask-page.tsx";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { showWithoutReview } from "@/features/sidebar/listed.ts";
 
 export const Route = createFileRoute("/_signedIn/_shell/projects/$projectId/ask")({
-  component: AskPage,
-  staticData: { screen: "ask" },
+  beforeLoad: ({ params }) => {
+    showWithoutReview(params.projectId);
+    throw redirect({ to: "/", replace: true });
+  },
 });

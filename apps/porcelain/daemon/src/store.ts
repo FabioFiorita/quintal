@@ -180,6 +180,7 @@ export function openStore({
   const readPart = db.prepare(
     "SELECT position, record FROM topic_parts WHERE topic_id = ? AND part = ? AND id = ?",
   );
+  const deleteProject = db.prepare("DELETE FROM projects WHERE id = ?");
   const deleteTopic = db.prepare("DELETE FROM topics WHERE id = ?");
 
   function part<Value>(name: ReviewPartName, schema: z.ZodType<Value>): Part<Value> {
@@ -277,6 +278,11 @@ export function openStore({
       saveProject(value);
       unsent.change({ of: "project", projectId: value.id });
       return value;
+    },
+    hasProject: (id: string) => projectById(id).length > 0,
+    removeProject(id: string) {
+      if (deleteProject.run(id).changes === 0) throw new DaemonError("not_found");
+      unsent.change({ of: "project", projectId: id });
     },
     touchProject: (projectId: string) => unsent.change({ of: "project", projectId }),
     samples: (projectId: string) => samplesIn(projectId),

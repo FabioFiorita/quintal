@@ -109,6 +109,7 @@ test("another account or computer can't read, change or delete a review", async 
     await expectRefusal(computer("PUT", "/computer/topics", review), 404, "not_found");
     await expectRefusal(computer("GET", `${own}/parts`), 404, "not_found");
     await expectRefusal(computer("DELETE", own), 404, "not_found");
+    await expectRefusal(computer("DELETE", `/computer/projects/${project.id}`), 404, "not_found");
     await expectRefusal(keepFile(secret, topic.id, "clip.mp4", "0"), 404, "not_found");
     const { project: theirs } = await keepReview(other);
     const taken = { ...review, topic: { ...topic, projectId: theirs.id } };
@@ -234,6 +235,33 @@ test("a review of a computer that is gone can be deleted, and the account takes 
   expect((await ana("POST", "/auth/delete-user", { password: sandboxPassword })).status).toBe(200);
   expect(await server.storedFiles()).toEqual([]);
   expect(await server.rowsIn("topics")).toBe(0);
+});
+
+test("a project goes with its reviews and their files, and nothing else does", async () => {
+  const [ana, bia] = [await signUp("ana@example.com"), await signUp("bia@example.com")];
+  const workshop = await linkMachine(ana);
+  const [first, second, third] = [
+    await keepReview(workshop),
+    await keepReview(workshop),
+    await keepReview(workshop),
+  ];
+  for (const { topic } of [first, second, third]) {
+    await keepFile(workshop.secret, topic.id, "clip.mp4", "01");
+  }
+  const left = async () => {
+    const { topics } = topicsSchema.parse(await (await ana("GET", "/topics")).json());
+    return topics.map(({ id }) => id);
+  };
+  await bia("DELETE", `/projects/${first.project.id}`);
+  await expectRefusal(ana("DELETE", `/projects/${first.project.id}`), 503, "computer_off");
+  expect(await left()).toHaveLength(3);
+  const own = `/computer/projects/${first.project.id}`;
+  expect((await workshop.computer("DELETE", own)).status).toBe(204);
+  await ana("DELETE", `/computers/${workshop.computerId}`);
+  expect((await ana("DELETE", `/projects/${second.project.id}`)).status).toBe(204);
+  expect(await left()).toEqual([third.topic.id]);
+  expect(await server.storedFiles()).toEqual([expect.stringContaining(third.topic.id)]);
+  expect(await server.rowsIn("projects")).toBe(1);
 });
 
 test("the person's choices about old reviews reach the computer", async () => {

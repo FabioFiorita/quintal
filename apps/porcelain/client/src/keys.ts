@@ -8,6 +8,8 @@ export const keys = {
   computers: [prefix, "computers"],
   projects: [prefix, "projects"],
   samples: (projectId: string) => [prefix, "samples", projectId] as const,
+  everyUnreviewed: [prefix, "unreviewed"],
+  unreviewed: (projectId: string) => [prefix, "unreviewed", projectId] as const,
   topics: [prefix, "topics"],
   everyCanPull: [prefix, "can pull"],
   canPull: (topicId: string) => [prefix, "can pull", topicId] as const,

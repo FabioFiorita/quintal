@@ -692,8 +692,9 @@ async function writeReview(page: Page, renamed: Readonly<Record<string, string>>
 
 test("a change without a review is asked for in the chat that built it, and the review appears", async () => {
   const { page } = await openPage("/start/ask");
+  const waiting = page.getByRole("button", { name: /^Without a review/ });
   const change = page
-    .getByRole("main")
+    .getByRole("list", { name: "Without a review" })
     .getByRole("listitem")
     .filter({ hasText: "Give every ticket desk its own route" });
   await change
@@ -706,9 +707,10 @@ test("a change without a review is asked for in the chat that built it, and the 
   await page.getByText("T3 Code is writing the review.").waitFor();
   await writeReview(page);
   await page.getByText("T3 Code is writing the review.").waitFor({ state: "detached" });
-  await page.getByRole("link", { name: "Ask for a review" }).click();
+  await change.waitFor({ state: "detached" });
   await page.getByText("Keep every screen in one folder").waitFor();
-  expect(await change.count()).toBe(0);
+  await waiting.click();
+  await page.getByText("Keep every screen in one folder").waitFor({ state: "detached" });
 });
 
 test("a project's first review waits for its agent, and Start sends that agent to look", async () => {
@@ -739,7 +741,13 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   const settings = page.getByRole("dialog").getByRole("region", { name: "Harbor Tickets" });
   const claude = settings.getByLabel("Claude Code folder");
   const save = settings.getByRole("button", { name: "Save" });
-  const openSettings = () => page.getByRole("button", { name: "Project settings" }).click();
+  const letter = page
+    .getByRole("navigation", { name: "Projects" })
+    .getByRole("button", { name: /^Harbor/ });
+  const openSettings = async () => {
+    await letter.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Project settings" }).click();
+  };
   await openSettings();
   await settings.getByText("Claude Code · Opus · High · Only when I ask").waitFor();
   await settings.getByRole("button", { name: "When a PR is ready" }).click();
@@ -757,12 +765,20 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
   await page.keyboard.press("Enter");
   await page.getByText(/^No answer came from ~\/\.claude-work, and this project uses/).waitFor();
-  await page.getByRole("link", { name: "Ask for a review" }).click();
   await openSettings();
   expect(await claude.inputValue()).toBe("~/.claude-work");
   await settings.getByRole("button", { name: "The usual one" }).click();
   await save.click();
   await settings.getByText("Claude Code · Opus · High · When a PR is ready").waitFor();
+});
+
+test("usage numbers stay off once they are turned off", async () => {
+  const { page } = await openPage("/start/preferences");
+  const usage = page.getByRole("switch", { name: "Share usage numbers" });
+  await expect.poll(() => usage.isChecked()).toBe(true);
+  await usage.click();
+  await page.reload();
+  await expect.poll(() => usage.isChecked()).toBe(false);
 });
 
 test("files are listed by folder until the review is written, and repeats stay folded", async () => {
@@ -1044,4 +1060,22 @@ test("a large change offers its samples, and says when none came back", async ()
   await samples.getByRole("button", { name: "Show samples" }).click();
   await samples.getByText(/^No answer came from ~\/\.claude,/).waitFor();
   await samples.getByRole("button", { name: "Try again" }).waitFor();
+});
+
+test("a removed project goes with its reviews, from its letter, after a question", async () => {
+  const { page } = await openPage("/start/setup");
+  const letter = page
+    .getByRole("navigation", { name: "Projects" })
+    .getByRole("button", { name: /^Paper Maps/ });
+  await letter.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Remove project" }).click();
+  const question = page.getByRole("dialog", { name: "Remove Paper Maps?" });
+  await question
+    .getByText(/^Its .*deleted for good.*The repository on the computer isn't/)
+    .waitFor();
+  await question.getByRole("button", { name: "Remove project" }).click();
+  await question.waitFor({ state: "detached" });
+  await letter.waitFor({ state: "detached" });
+  await page.getByText("A scale bar on every page").waitFor({ state: "detached" });
+  expect(pathIn(page)).not.toBe("/start/setup");
 });

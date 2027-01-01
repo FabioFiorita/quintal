@@ -47,14 +47,17 @@ const day = 24 * 60 * 60 * 1000;
 const isOlder = (at: string, days: number | null, now: string) =>
   days !== null && Date.parse(now) - Date.parse(at) >= days * day;
 
+export const letGo = (repoPath: string, topicId: string) =>
+  releaseCommit(repoPath, topicId).catch((error: unknown) =>
+    console.error("Its commits stay in Git", error),
+  );
+
 export async function removeReview(context: DaemonContext, topicId: string) {
   const { store, heads } = context;
   const { repoPath } = store.project(store.topic(topicId).projectId);
   await heads.follow(topicId, null);
   store.removeTopic(topicId);
-  await releaseCommit(repoPath, topicId).catch((error: unknown) =>
-    console.error("Its commits stay in Git", error),
-  );
+  await letGo(repoPath, topicId);
 }
 
 export async function tidyReview(

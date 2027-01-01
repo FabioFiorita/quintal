@@ -96,10 +96,20 @@ export function keepWithAccount({
     for (const some of inRequests(saved)) await cloud.keepTopic(secret, { ...base, saved: some });
   }
 
+  async function gone(removed: Promise<void>) {
+    try {
+      await removed;
+    } catch (error) {
+      if (!isRefused(error, "not_found")) throw error;
+    }
+  }
+
   async function send(cloud: Cloud, secret: string, one: Unsent): Promise<void> {
     switch (one.of) {
       case "project":
-        return cloud.keepProject(secret, store.project(one.projectId));
+        return store.hasProject(one.projectId)
+          ? cloud.keepProject(secret, store.project(one.projectId))
+          : gone(cloud.removeProject(secret, one.projectId));
       case "samples": {
         const look = store.samples(one.projectId).find(({ area }) => area === one.area);
         return look ? cloud.keepSamples(secret, one.projectId, look) : undefined;
@@ -107,11 +117,7 @@ export function keepWithAccount({
       case "topic":
         return store.hasTopic(one.topicId) ? sendTopic(cloud, secret, one) : undefined;
       case "gone":
-        try {
-          return await cloud.removeTopic(secret, one.topicId);
-        } catch (error) {
-          if (!isRefused(error, "not_found")) throw error;
-        }
+        return gone(cloud.removeTopic(secret, one.topicId));
     }
   }
 

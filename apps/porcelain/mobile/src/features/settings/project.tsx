@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActionScreen, useLanguage } from "../../ui/index.ts";
 import { ProjectChoice } from "../project-choice.tsx";
 import { SetupForm } from "../project-setup.tsx";
+import { RemoveProject } from "./remove-project.tsx";
 
 export function ProjectScreen() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export function ProjectScreen() {
         onChoose={(next) => router.setParams({ projectId: next })}
       />
       {setup ? <SetupForm key={`${projectId} ${setup.key}`} setup={setup} /> : null}
+      <RemoveProject projectId={projectId} />
     </ActionScreen>
   );
 }

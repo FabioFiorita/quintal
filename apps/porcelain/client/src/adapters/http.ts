@@ -78,6 +78,7 @@ export function createPorcelainClient(
     projects: async () => (await read(await cloud.projects.$get(), projectsSchema)).projects,
     changeProject: async (projectId, json) =>
       read(await project.$put({ param: { projectId }, json }), projectSchema),
+    removeProject: async (projectId) => empty(await project.$delete({ param: { projectId } })),
     unreviewed: async (projectId) =>
       read(await project.unreviewed.$get({ param: { projectId } }), unreviewedSchema),
     askForReview: async (projectId, json) =>

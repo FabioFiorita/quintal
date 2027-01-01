@@ -15,11 +15,12 @@ The repositories, alerts and code stay in English in both languages, because a p
 - **One stack**: Home, a topic, its proof, or Code samples and one of its files. Back returns to the review, scrolled where it was.
 - **Review**: one list of groups. A mark on a group opens its recording or picture, the arrows there reach the others,
   and what belongs to no single group is under About the whole change. Filter holds the scope and the order.
-- **Asking for a review**: `ask` lists two pull requests without one. Choose the other chat of the first, and Ask T3 Code
-  opens its new review, which says who is writing it. The draft has no chat, so its review has a message to copy, as
-  `topic-not-written` does. Project settings opens over it. There `~/.codex-work` exists and any other
-  folder is refused. The choices stay after a restart, and with a folder, a part in the project's Code samples fails and
-  names it.
+- **Asking for a review**: `ask` opens Home. Press Without a review, above the reviews, to see two pull requests without
+  one. Choose the other chat of the first, and Ask T3 Code opens its new review, which says who is writing it. The draft
+  has no chat, so its review has a message to copy, as `topic-not-written` does. The row goes away with its last change.
+- **A project's settings**: `settings`, then Projects. There `~/.codex-work` exists and any other folder is refused. The
+  choices stay after a restart, and with a folder, a part in the project's Code samples fails and names it. Remove
+  project asks first, and then the project and its reviews are gone from the web app too, until `v start`.
 - **A project's first review**: `topic-setup`. Nobody chose the agent for Paper Maps, so its review starts with the
   choices, and Start waits for an account. Press it, and the card gives way to what the agent found. Another project's
   choices, except the account, are where these begin.
@@ -80,8 +81,10 @@ The repositories, alerts and code stay in English in both languages, because a p
 - `computer-off`: a note says what needs the computer. The story, the alerts, the pictures and the comments open, and
   nothing on the page approves, checks, sends or finds a file. A comment you send is kept as Unfinished comment. Any
   other starting point turns the computer on again, and an open review then shows its code within ten seconds.
-- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews
-  and how reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews,
+  usage numbers and how reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- **Usage numbers**: in `settings`, turn Share usage numbers off. From then on, `v integrations` shows no new event and no
+  error, also after a restart.
 - **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,
   also when the app was stopped. Asking for a review, or sending comments, asks for permission once. In Settings,
   Notifications says On or Off, and offers the device's settings once they were refused. `v ask` can't show what the server

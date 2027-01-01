@@ -12,14 +12,15 @@ export function keptIn<Value extends string>(key: string, values: readonly [Valu
   return values.find((value) => value === kept) ?? values[0];
 }
 
+export function keepIn(key: string, value: string) {
+  window.localStorage.setItem(key, value);
+  for (const listener of listeners) listener();
+}
+
 export function useKept<Value extends string>(
   key: string,
   values: readonly [Value, ...Value[]],
 ): readonly [Value, (value: Value) => void] {
   const kept = useSyncExternalStore(subscribe, () => keptIn(key, values));
-  const keep = (value: Value) => {
-    window.localStorage.setItem(key, value);
-    for (const listener of listeners) listener();
-  };
-  return [kept, keep];
+  return [kept, (value) => keepIn(key, value)];
 }

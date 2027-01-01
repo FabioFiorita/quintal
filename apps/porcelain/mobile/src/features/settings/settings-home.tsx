@@ -2,6 +2,7 @@ import { useComputers } from "@porcelain/client";
 import { permissionWords, useNotificationPermission } from "@quintal/phone/notifications";
 import { useRouter } from "expo-router";
 import { useIntegrations } from "../../integrations/provider.ts";
+import { useSharesUsage } from "../../kept.ts";
 import { LinkRow, Rows, useLanguage } from "../../ui/index.ts";
 import { SettingsScreen } from "../account/screens.tsx";
 
@@ -39,6 +40,11 @@ function ReviewRows() {
       />
       <LinkRow label={t("sidebar.projects")} onPress={() => router.navigate("/account/projects")} />
       <LinkRow label={t("settings.old")} onPress={() => router.navigate("/account/merged")} />
+      <LinkRow
+        label={t("settings.usage")}
+        value={t(useSharesUsage() ? "settings.usage.on" : "settings.usage.off")}
+        onPress={() => router.navigate("/account/usage")}
+      />
       <LinkRow label={t("settings.agent")} onPress={() => router.navigate("/account/agent")} />
     </Rows>
   );

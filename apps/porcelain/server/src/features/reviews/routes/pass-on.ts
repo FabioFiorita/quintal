@@ -63,3 +63,13 @@ passOnRoutes.delete("/topics/:topicId", requirePerson, async (context) => {
   await reviews.remove(accountId, topicId);
   return context.body(null, 204);
 });
+
+passOnRoutes.delete("/projects/:projectId", requirePerson, async (context) => {
+  const { reviews } = context.env;
+  const { accountId } = context.var;
+  const projectId = context.req.param("projectId");
+  const computer = await reviews.computerWith(accountId, { projectId });
+  if (computer) return askComputer(context, computer, inner(context));
+  await reviews.removeProject(accountId, projectId);
+  return context.body(null, 204);
+});

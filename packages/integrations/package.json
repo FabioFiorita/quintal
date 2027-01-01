@@ -6,6 +6,7 @@
   "exports": {
     "./analytics": "./src/analytics/events.ts",
     "./analytics/local": "./src/analytics/local.ts",
+    "./analytics/usage-switch": "./src/analytics/usage-switch.ts",
     "./error-reporting": "./src/error-reporting/reports.ts",
     "./error-reporting/local": "./src/error-reporting/local.ts",
     "./haptics": "./src/haptics/haptics.ts",
