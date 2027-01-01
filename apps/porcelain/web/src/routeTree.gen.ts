@@ -21,7 +21,7 @@ import { Route as SignedInShellIndexRouteImport } from './routes/_signedIn/_shel
 import { Route as SignedInShellAccountRouteImport } from './routes/_signedIn/_shell/account'
 import { Route as SignedInLinkCodeRouteImport } from './routes/_signedIn/link.$code'
 import { Route as SignedInShellProjectsProjectIdAskRouteImport } from './routes/_signedIn/_shell/projects.$projectId.ask'
-import { Route as SignedInShellProjectsProjectIdSamplesRouteImport } from './routes/_signedIn/_shell/projects.$projectId.samples'
+import { Route as SignedInShellProjectsProjectIdCodeRouteImport } from './routes/_signedIn/_shell/projects.$projectId.code'
 import { Route as SignedInShellTopicsTopicIdViewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.$view'
 import { Route as SignedInShellTopicsTopicIdReviewRouteImport } from './routes/_signedIn/_shell/topics.$topicId.review'
 
@@ -83,10 +83,10 @@ const SignedInShellProjectsProjectIdAskRoute =
     path: '/projects/$projectId/ask',
     getParentRoute: () => SignedInShellRoute,
   } as any)
-const SignedInShellProjectsProjectIdSamplesRoute =
-  SignedInShellProjectsProjectIdSamplesRouteImport.update({
-    id: '/projects/$projectId/samples',
-    path: '/projects/$projectId/samples',
+const SignedInShellProjectsProjectIdCodeRoute =
+  SignedInShellProjectsProjectIdCodeRouteImport.update({
+    id: '/projects/$projectId/code',
+    path: '/projects/$projectId/code',
     getParentRoute: () => SignedInShellRoute,
   } as any)
 const SignedInShellTopicsTopicIdViewRoute =
@@ -112,7 +112,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof SignedInShellAccountRoute
   '/link/$code': typeof SignedInLinkCodeRoute
   '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
-  '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/projects/$projectId/code': typeof SignedInShellProjectsProjectIdCodeRoute
   '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
@@ -126,7 +126,7 @@ export interface FileRoutesByTo {
   '/account': typeof SignedInShellAccountRoute
   '/link/$code': typeof SignedInLinkCodeRoute
   '/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
-  '/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/projects/$projectId/code': typeof SignedInShellProjectsProjectIdCodeRoute
   '/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
@@ -144,7 +144,7 @@ export interface FileRoutesById {
   '/_signedIn/link/$code': typeof SignedInLinkCodeRoute
   '/_signedIn/_shell/': typeof SignedInShellIndexRoute
   '/_signedIn/_shell/projects/$projectId/ask': typeof SignedInShellProjectsProjectIdAskRoute
-  '/_signedIn/_shell/projects/$projectId/samples': typeof SignedInShellProjectsProjectIdSamplesRoute
+  '/_signedIn/_shell/projects/$projectId/code': typeof SignedInShellProjectsProjectIdCodeRoute
   '/_signedIn/_shell/topics/$topicId/$view': typeof SignedInShellTopicsTopicIdViewRoute
   '/_signedIn/_shell/topics/$topicId/review': typeof SignedInShellTopicsTopicIdReviewRoute
 }
@@ -160,7 +160,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/link/$code'
     | '/projects/$projectId/ask'
-    | '/projects/$projectId/samples'
+    | '/projects/$projectId/code'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
   fileRoutesByTo: FileRoutesByTo
@@ -174,7 +174,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/link/$code'
     | '/projects/$projectId/ask'
-    | '/projects/$projectId/samples'
+    | '/projects/$projectId/code'
     | '/topics/$topicId/$view'
     | '/topics/$topicId/review'
   id:
@@ -191,7 +191,7 @@ export interface FileRouteTypes {
     | '/_signedIn/link/$code'
     | '/_signedIn/_shell/'
     | '/_signedIn/_shell/projects/$projectId/ask'
-    | '/_signedIn/_shell/projects/$projectId/samples'
+    | '/_signedIn/_shell/projects/$projectId/code'
     | '/_signedIn/_shell/topics/$topicId/$view'
     | '/_signedIn/_shell/topics/$topicId/review'
   fileRoutesById: FileRoutesById
@@ -289,11 +289,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignedInShellProjectsProjectIdAskRouteImport
       parentRoute: typeof SignedInShellRoute
     }
-    '/_signedIn/_shell/projects/$projectId/samples': {
-      id: '/_signedIn/_shell/projects/$projectId/samples'
-      path: '/projects/$projectId/samples'
-      fullPath: '/projects/$projectId/samples'
-      preLoaderRoute: typeof SignedInShellProjectsProjectIdSamplesRouteImport
+    '/_signedIn/_shell/projects/$projectId/code': {
+      id: '/_signedIn/_shell/projects/$projectId/code'
+      path: '/projects/$projectId/code'
+      fullPath: '/projects/$projectId/code'
+      preLoaderRoute: typeof SignedInShellProjectsProjectIdCodeRouteImport
       parentRoute: typeof SignedInShellRoute
     }
     '/_signedIn/_shell/topics/$topicId/$view': {
@@ -317,7 +317,7 @@ interface SignedInShellRouteChildren {
   SignedInShellAccountRoute: typeof SignedInShellAccountRoute
   SignedInShellIndexRoute: typeof SignedInShellIndexRoute
   SignedInShellProjectsProjectIdAskRoute: typeof SignedInShellProjectsProjectIdAskRoute
-  SignedInShellProjectsProjectIdSamplesRoute: typeof SignedInShellProjectsProjectIdSamplesRoute
+  SignedInShellProjectsProjectIdCodeRoute: typeof SignedInShellProjectsProjectIdCodeRoute
   SignedInShellTopicsTopicIdViewRoute: typeof SignedInShellTopicsTopicIdViewRoute
   SignedInShellTopicsTopicIdReviewRoute: typeof SignedInShellTopicsTopicIdReviewRoute
 }
@@ -327,8 +327,8 @@ const SignedInShellRouteChildren: SignedInShellRouteChildren = {
   SignedInShellIndexRoute: SignedInShellIndexRoute,
   SignedInShellProjectsProjectIdAskRoute:
     SignedInShellProjectsProjectIdAskRoute,
-  SignedInShellProjectsProjectIdSamplesRoute:
-    SignedInShellProjectsProjectIdSamplesRoute,
+  SignedInShellProjectsProjectIdCodeRoute:
+    SignedInShellProjectsProjectIdCodeRoute,
   SignedInShellTopicsTopicIdViewRoute: SignedInShellTopicsTopicIdViewRoute,
   SignedInShellTopicsTopicIdReviewRoute: SignedInShellTopicsTopicIdReviewRoute,
 }

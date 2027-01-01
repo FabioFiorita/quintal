@@ -15,7 +15,7 @@ type Topic =
 export interface Ready {
   readonly at: (topic: Topic, page: string) => string;
   readonly page: (path: string) => string;
-  readonly samples: (search: string) => string;
+  readonly code: (search: string) => string;
   readonly asks: () => string;
   readonly turnOff: () => void;
   readonly linkAnother: () => Promise<string>;
@@ -142,12 +142,6 @@ export const startingPoints = {
     look: "Two changes. The shared limit comes first, 14 desks that call it are folded, and each change keeps its tests, guide, workflow or one-line export in one folded row, which says that a test was removed.",
     open: async ({ at }) => at("limit", "review?path=src/common/limit.ts"),
   },
-  "change-samples": {
-    group: review,
-    label: "Code samples of a change",
-    look: "One folded line above the changes names two kinds of parts. Open it to see one real file of each, with the 13 desks like the first. A comment on one can count for all of them. Large changes nobody read yet offer Show samples.",
-    open: async ({ at }) => at("limit", "review"),
-  },
   moves: {
     group: review,
     label: "Quick steps first",
@@ -184,17 +178,23 @@ export const startingPoints = {
     look: "Above the reviews, Without a review is open with two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
     open: async ({ asks }) => asks(),
   },
+  files: {
+    group: "Code",
+    label: "Every file of a project",
+    look: "Folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one beside the list.",
+    open: async ({ code }) => code(""),
+  },
   samples: {
-    group: "Code samples",
+    group: "Code",
     label: "Samples of one part",
     look: "Two kinds of parts from three apps, as cards in the order they work. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
-    open: async ({ samples }) => samples("?area=The+pages+in+every+app"),
+    open: async ({ code }) => code("?tab=samples&area=The+pages+in+every+app"),
   },
   "samples-start": {
-    group: "Code samples",
+    group: "Code",
     label: "Choosing what to see",
     look: "A question, and cards for what was seen before and the largest folders, each with how much code it has. A part that nobody read yet fails here, with Try again.",
-    open: async ({ samples }) => samples(""),
+    open: async ({ code }) => code("?tab=samples"),
   },
   "computer-off": {
     group: "Account",

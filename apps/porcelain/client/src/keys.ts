@@ -7,6 +7,7 @@ export const keys = {
   phone: (language: string) => [prefix, "phone", language] as const,
   computers: [prefix, "computers"],
   projects: [prefix, "projects"],
+  code: (projectId: string) => [prefix, "code", projectId] as const,
   samples: (projectId: string) => [prefix, "samples", projectId] as const,
   everyUnreviewed: [prefix, "unreviewed"],
   unreviewed: (projectId: string) => [prefix, "unreviewed", projectId] as const,

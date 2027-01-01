@@ -37,10 +37,7 @@ export {
   type SizedFolder,
   type ShownSample,
   useLooking,
-  useSamplesInReview,
   useSampleCard,
-  useFilesLike,
-  forEvery,
   noSamplesWords,
 } from "./features/samples/samples.ts";
 export { orders, shownFiles, type FileGroup } from "./features/changes/arrange.ts";
@@ -121,6 +118,8 @@ export {
   type WithoutReview,
 } from "./features/asking/unreviewed.ts";
 export { useUnfolded } from "./features/changes/unfolded.ts";
+export { fileRows, filesFound, isNotThere, type FileRow } from "./features/code/files.ts";
+export { useProjectFile, useProjectPaths } from "./features/code/reading.ts";
 export { useTokens } from "./features/code/use-tokens.ts";
 export {
   archiveChoices,

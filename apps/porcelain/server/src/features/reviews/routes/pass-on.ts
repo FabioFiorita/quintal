@@ -20,6 +20,7 @@ async function askComputer(
   try {
     const init = { method, headers, body, signal, redirect: "manual" } as const;
     const answered = await env.askComputer(address, init);
+    if (answered.status === 404) throw new CloudError("not_found");
     const { status, body: said } = passedOnSchema.parse(await answered.json());
     const isEmpty = status === 204;
     return new Response(isEmpty ? null : JSON.stringify(said), {
@@ -29,8 +30,8 @@ async function askComputer(
         ...(isEmpty ? {} : { "content-type": "application/json" }),
       },
     });
-  } catch {
-    throw new CloudError("computer_off");
+  } catch (error) {
+    throw error instanceof CloudError ? error : new CloudError("computer_off");
   }
 }
 

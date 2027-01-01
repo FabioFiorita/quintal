@@ -1,30 +1,21 @@
 import {
   folderOf,
   nameOf,
-  type ChangedFile,
-  type ChangeSamples,
   type Looked,
   type ProjectSamples,
   type Sample,
   type SampleComment,
   type SamplesOfProject,
-  type TopicDetail,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
 import { type MutationState, useMutationState } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  looking,
-  lookingAtChange,
-  useLookAt,
-  useLookAtChange,
-  useChangeSamples,
-} from "./reading.ts";
+import { looking, useLookAt } from "./reading.ts";
 import { silentWords } from "../../words.ts";
 import { useTokens } from "../code/use-tokens.ts";
 
 function lookingNow(
-  look: ChangeSamples | null | undefined,
+  look: ProjectSamples | undefined,
   last: MutationState<Looked, unknown, unknown> | undefined,
   reading: boolean,
 ) {
@@ -69,42 +60,6 @@ export function useLooking(
       reading.some((one) => one === area),
     ),
   };
-}
-
-const enoughToSample = 6;
-
-export function useSamplesInReview(
-  { topic: { id: topicId, headSha }, project }: Pick<TopicDetail, "topic" | "project">,
-  files: readonly ChangedFile[],
-) {
-  const { mutate } = useLookAtChange(topicId);
-  const last = useRuns(lookingAtChange(topicId)).at(-1);
-  const { data } = useChangeSamples(topicId);
-  if (!data) return undefined;
-  const { look, reading } = data;
-  const toRead = files.filter(
-    ({ supporting, status, binary }) => !supporting && status !== "deleted" && !binary,
-  );
-  if (!look && (!project.checker || toRead.length < enoughToSample)) return undefined;
-  const isCurrent = look?.headSha === headSha;
-  return {
-    found: look,
-    isCurrent,
-    parts: look?.samples.map(({ part }) => part).join(", "),
-    placeOf: ({ path, startLine, endLine }: Sample, wanted: string) => ({
-      path: wanted,
-      ...(wanted === path && isCurrent ? { from: startLine, to: endLine } : {}),
-    }),
-    look: () => mutate(),
-    ...lookingNow(look, last, reading),
-  };
-}
-
-export function useFilesLike(topicId: string, path: string) {
-  const sample = useChangeSamples(topicId).data?.look?.samples.find(
-    (one) => one.path === path || one.alike.some((other) => other.path === path),
-  );
-  return sample ? filesLike(sample, path) : [];
 }
 
 export function foldersBySize({ folders, sizes }: SamplesOfProject) {
@@ -158,9 +113,6 @@ export const linesAt = ({
 
 const forAll = (t: Translate, alike: readonly string[]) =>
   [t("samples.request.all"), ...alike.map((path) => `- ${path}`)].join("\n");
-
-export const forEvery = (t: Translate, body: string, alike: readonly string[]) =>
-  alike.length > 0 ? `${body}\n\n${forAll(t, alike)}` : body;
 
 export function requestFor(
   t: Translate,

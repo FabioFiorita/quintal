@@ -1,13 +1,9 @@
-import { type FileChange, folderOf, type Topic } from "@porcelain/contracts";
+import { folderOf } from "@porcelain/contracts";
 import { z } from "zod";
-import { storyLine } from "../../story.ts";
 
 const roomForFolders = 60_000;
-const roomForFiles = 60_000;
 
-type SampledChange = Pick<FileChange, "path" | "status" | "additions" | "deletions">;
-
-export const changeAnswerSchema = z.object({
+export const answerSchema = z.object({
   samples: z.array(
     z.object({
       part: z.string(),
@@ -21,11 +17,10 @@ export const changeAnswerSchema = z.object({
       different: z.array(z.object({ path: z.string(), how: z.string() })),
     }),
   ),
+  areas: z.array(z.string()),
 });
 
-export const answerSchema = changeAnswerSchema.extend({ areas: z.array(z.string()) });
-
-export type Answered = z.infer<typeof changeAnswerSchema>["samples"][number];
+export type Answered = z.infer<typeof answerSchema>["samples"][number];
 
 function listFolders(paths: readonly string[], depth = 12): string {
   const cut = (path: string) => folderOf(path).split("/").slice(0, depth).join("/") || ".";
@@ -73,32 +68,3 @@ ${listFolders(code)}
 ${howToChoose}
 
 Then name three to eight areas: parts of this part, or close to it, that the person could ask to see next, in two to five words each, the way they would say it, such as "The checkout in the web app". Empty when it is too small to divide. Write everything in the language of their words.`;
-
-const statusWords = { added: "new", untracked: "new", renamed: "moved", modified: "changed" };
-
-function listFiles(files: readonly SampledChange[]) {
-  const lines = files.map(({ path, status, additions, deletions }) =>
-    status === "deleted" ? "" : `${path} ${statusWords[status]} +${additions} -${deletions}`,
-  );
-  return lines.join("\n").slice(0, roomForFiles);
-}
-
-export const promptForChange = (
-  topic: Pick<Topic, "title" | "story">,
-  files: readonly SampledChange[],
-) =>
-  `Show a person how one code change is built, with a few real pieces of it. You can only read.
-
-The change: ${topic.title}
-${storyLine(topic)}
-
-${people}
-
-The code files it added or changed, with their added and removed lines. Tests, docs and settings aren't listed:
-${listFiles(files)}
-
-Stay inside these files: every sample, and every file you call like it or different, is one of them. Open other files only to understand one of these. A sample shows what the change wrote, so choose lines it added or rewrote. Leave out a file that was only moved, or that only got a small follow-on edit, unless the change is made of those.
-
-${howToChoose}
-
-Write everything in the language of the change's title.`;

@@ -25,14 +25,12 @@ export function useSamplesPlace() {
     projectId,
     ...open,
     beside,
-    openProject: (next: string) =>
-      router.setParams({ projectId: next, area: undefined, ...closed }),
     openArea: (area: string) => router.setParams({ area, ...closed }),
     openFile: (next: OpenFile) => {
       if (beside) router.setParams({ ...closed, ...next });
       else
         router.navigate({
-          pathname: "/projects/[projectId]/file",
+          pathname: "/projects/[projectId]/sampled-file",
           params: { projectId, ...next },
         });
     },

@@ -7,7 +7,6 @@ import {
   explainerSchema,
   madeGroupsSchema,
   projectSamplesSchema,
-  changeSamplesSchema,
   projectSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
@@ -21,7 +20,6 @@ import {
   type MadeGroups,
   type Project,
   type ProjectSamples,
-  type ChangeSamples,
   type ReviewedRange,
   type ReviewMark,
   type ReviewPart,
@@ -317,7 +315,6 @@ export function openStore({
     evidence: part<Evidence>("evidence", evidenceSchema),
     deliveries: part<Delivery>("delivery", deliverySchema),
     madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
-    changeSamples: part<ChangeSamples>("samples", changeSamplesSchema),
     ranges: part<ReviewedRange>("range", reviewedRangeSchema),
     reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
   };

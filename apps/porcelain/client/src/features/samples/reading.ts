@@ -17,11 +17,6 @@ export const [, useSampledFile] = query(
   (client, _signal, projectId, area, path) => client.sampledFile(projectId, area, path),
 );
 
-export const [, useChangeSamples] = query(
-  (topicId: string) => [...keys.topic(topicId), "samples"] as const,
-  (client, _signal, topicId) => client.changeSamples(topicId),
-);
-
 export const looking = (projectId: string) => ["look", projectId] as const;
 
 export const useLookAt = change((client, projectId: string) => ({
@@ -29,13 +24,4 @@ export const useLookAt = change((client, projectId: string) => ({
   mutationKey: looking(projectId),
   mutationFn: (area: string) => client.lookAt(projectId, area),
   onSettled: refresh(keys.samples(projectId)),
-}));
-
-export const lookingAtChange = (topicId: string) => ["look at change", topicId] as const;
-
-export const useLookAtChange = change((client, topicId: string) => ({
-  ...inNoLine,
-  mutationKey: lookingAtChange(topicId),
-  mutationFn: () => client.lookAtChange(topicId),
-  onSettled: refresh([...keys.topic(topicId), "samples"]),
 }));

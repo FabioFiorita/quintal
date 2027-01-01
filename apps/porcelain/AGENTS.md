@@ -25,10 +25,11 @@ Pull, are for the person's own agent.
 - **Only Git's word counts** for what changed, moved or was merged, whatever an agent answers. Git can't show a rebase
   merge, so that review stays complete only while nobody adds commits to its branch. GitHub's answer, which the daemon
   asks of the person's own `gh`, only colours the pull request's number.
-- **Code samples aren't a file explorer.** They show the main checkout's last
-  commit, and open only files that a sample names. Their comments stay on the device until the person copies them,
-  because no agent is waiting for them. In a review they stay inside the change, comments go to its agent, and they are
-  read only when the person asks, because the surprises already use the person's agent.
+- **Code opens any file of a project**, as it is in the main checkout now. What Git ignores isn't listed and doesn't
+  open, `.env` included, and nothing says so. A file that Git tracks shows normally.
+- **Samples are the project's, never a change's**, because the steps of a review already say what to read first. They show
+  the main checkout's last commit, and open only files that a sample names. Their comments stay on the device until the
+  person copies them, because no agent is waiting for them.
 - **Only the agent and account chosen for a project may read its code**, because another account could be the wrong
   company's. Until the person chooses, in the project's first review, no agent of ours runs there. Whatever runs one takes
   the agent, its model, effort and account folder from the project, and says so instead of trying another. A message still goes to the

@@ -110,20 +110,16 @@ async function reviewed(agentTarget: AgentTarget) {
 
   async function everything() {
     commit("Write today down", { "docs/today.md": `${commits++}\n` });
-    const looks = [
-      await call("POST", `/projects/${projectId}/samples`, { area: "retries" }),
-      await call("POST", `${at}/samples`),
-    ];
+    const look = await call("POST", `/projects/${projectId}/samples`, { area: "retries" });
     const groups = [{ title: "Limit", core: ["src/retry.ts"] }];
     await call("PUT", `${at}/changes/groups`, { groups });
     await vi.waitFor(async () => expect((await read()).related?.reading).toBe(false));
     const sent = await (await call("POST", `${at}/ask`)).json();
     const found = await (await call("GET", `/projects/${projectId}/unreviewed`)).json();
     return {
-      silent: [
-        ...(await Promise.all(looks.map(async (one) => lookedSchema.parse(await one.json())))),
-        (await read()).related,
-      ].map((answer) => answer?.silentFolder),
+      silent: [lookedSchema.parse(await look.json()), (await read()).related].map(
+        (answer) => answer?.silentFolder,
+      ),
       sent: deliverySchema.parse(sent).status,
       chats: unreviewedSchema
         .parse(found)
@@ -156,14 +152,14 @@ test.each([
     expect(chosen[`${agent}Folder`]).toBe(folder);
     const fromWork = new Set(runs.map((what) => `${agent} ${what} in ${work(agent)} as signed in`));
     expect(await everything()).toEqual({
-      silent: Array.from({ length: 3 }),
+      silent: Array.from({ length: 2 }),
       sent: "delivered",
       chats: found,
       ran: fromWork,
     });
 
     writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-    const silent = Array.from({ length: 3 }, () => folder);
+    const silent = Array.from({ length: 2 }, () => folder);
     expect(await everything()).toMatchObject({ silent, ran: fromWork });
   },
 );
@@ -175,10 +171,10 @@ test("a project runs only the agent it was given, with its model and effort", as
   const claude = ["agents", "--bg"].map(
     (what) => `claude ${what} in ${own("claude")} somebody-elses-key`,
   );
-  const ranIt = { silent: Array.from({ length: 3 }), ran: new Set([codex, ...claude]) };
+  const ranIt = { silent: Array.from({ length: 2 }), ran: new Set([codex, ...claude]) };
   expect(await everything()).toMatchObject(ranIt);
   writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-  const silent = Array.from({ length: 3 }, () => "~/.codex");
+  const silent = Array.from({ length: 2 }, () => "~/.codex");
   expect(await everything()).toMatchObject({ ...ranIt, silent });
 });
 

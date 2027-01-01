@@ -8,7 +8,7 @@ const id = z.uuid();
 const worldSchema = z.object({
   email: z.string(),
   password: z.string(),
-  samples: z.string(),
+  code: z.string(),
   harbor: z.string(),
   topics: z.object({
     seat: id,
@@ -24,7 +24,7 @@ const worldSchema = z.object({
   }),
 });
 
-const linkTo = (path: string, target: Target | { area: string }) => {
+const linkTo = (path: string, target: Target | { tab?: string; area?: string }) => {
   const words = Object.entries(target).flatMap(([key, value]) =>
     value === undefined ? [] : [`${key}=${encodeURIComponent(String(value))}`],
   );
@@ -51,7 +51,7 @@ export async function openWorld({
   refresh,
 }: Reach): Promise<Omit<World, "organize" | "notify"> & { topics: World["topics"] }> {
   const answer = await fetch(`${address}/start/world`);
-  const { topics, samples, harbor, ...person } = worldSchema.parse(await answer.json());
+  const { topics, code, harbor, ...person } = worldSchema.parse(await answer.json());
   if (!(await client.session())) await client.signIn(person);
   await refresh();
   return {
@@ -65,7 +65,7 @@ export async function openWorld({
       await fetch(`${address}/start/computer-off`);
     },
     harbor,
-    samples: (area) => linkTo(samples, area ? { area } : {}),
+    code: (place = {}) => linkTo(code, place),
     topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
     proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),
   };

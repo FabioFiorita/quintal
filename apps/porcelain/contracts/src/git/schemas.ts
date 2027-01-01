@@ -210,6 +210,8 @@ export const fileDiffSchema = z.object({
 
 export const treeSchema = z.object({ headSha: commitShaSchema, paths: z.array(repoFileSchema) });
 
+export const projectTreeSchema = treeSchema.pick({ paths: true });
+
 export const fileSchema = z.object({ path: repoFileSchema, content: z.string() });
 
 const commitSchema = z.object({

@@ -21,7 +21,6 @@ import type {
   RepoFile,
   ReviewFiles,
   ReviewSettings,
-  SamplesOfChange,
   SamplesOfProject,
   SendToAgent,
   Topic,
@@ -52,6 +51,8 @@ export interface PorcelainClient extends AccountClient {
   removeProject(projectId: string): Promise<void>;
   unreviewed(projectId: string): Promise<Unreviewed>;
   askForReview(projectId: string, change: AskForReview): Promise<Delivery>;
+  projectPaths(projectId: string): Promise<string[]>;
+  projectFile(projectId: string, path: string): Promise<RepoFile>;
   samples(projectId: string): Promise<SamplesOfProject>;
   lookAt(projectId: string, area: string): Promise<Looked>;
   sampledFile(projectId: string, area: string, path: string): Promise<RepoFile>;
@@ -67,8 +68,6 @@ export interface PorcelainClient extends AccountClient {
   reviewFiles(topicId: string, files: ReviewFiles): Promise<void>;
   lookAgain(topicId: string): Promise<void>;
   askAgain(topicId: string): Promise<Delivery>;
-  changeSamples(topicId: string): Promise<SamplesOfChange>;
-  lookAtChange(topicId: string): Promise<Looked>;
   fileDiff(topicId: string, asked: DiffAsked, signal?: AbortSignal): Promise<FileDiff>;
   tree(topicId: string): Promise<Tree>;
   file(topicId: string, path: string): Promise<RepoFile>;

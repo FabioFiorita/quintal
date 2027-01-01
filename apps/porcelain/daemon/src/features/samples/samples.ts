@@ -66,7 +66,7 @@ async function confirmed(
   };
 }
 
-export async function confirmedIn(
+async function confirmedIn(
   workspace: Workspace,
   code: readonly string[],
   answered: readonly Answered[],

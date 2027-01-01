@@ -192,7 +192,7 @@ export async function startWorld({
   name?: string;
 }) {
   const topicIds = new Map<string, string>();
-  let samplesPath = "";
+  let codePath = "";
   let harborId = "";
   const page = pagesIn(pages);
   const ready = Promise.withResolvers<void>();
@@ -238,7 +238,7 @@ export async function startWorld({
       return Response.json({
         ...person,
         topics: Object.fromEntries(topicIds),
-        samples: samplesPath,
+        code: codePath,
         harbor: harborId,
       });
     }
@@ -254,7 +254,7 @@ export async function startWorld({
       at: (topic, page) => `/topics/${topicIds.get(topic)}/${page}`,
       page: (path) => path,
       asks: () => `/projects/${harborId}/ask`,
-      samples: (search) => `${samplesPath}${search}`,
+      code: (search) => `${codePath}${search}`,
     });
     if (request.headers.get("accept") === "application/json") {
       return Response.json(
@@ -396,7 +396,6 @@ export async function startWorld({
     agentTarget: { kind: "t3", threadId: "harbor-limits", label: "Harbor Tickets" },
   });
   await writeSteps(limit);
-  await call("POST", `${limit}/samples`);
   const answerLines = (side: string, line: number) => ({
     on: "lines",
     path: "src/answer.ts",
@@ -474,9 +473,10 @@ export async function startWorld({
 
   const works = repository(join(folder, "ferry-works"));
   works.commit(works.root, worksMain);
+  writeFileSync(join(works.root, ".env"), "HARBOR_KEY=made-up\n");
   const worksId = await startedProject("Ferry Works", works.root);
-  samplesPath = `/projects/${worksId}/samples`;
-  await call("POST", samplesPath, { area: sampledArea });
+  codePath = `/projects/${worksId}/code`;
+  await call("POST", `/projects/${worksId}/samples`, { area: sampledArea });
   const crossing = await topic("crossing", {
     projectId: worksId,
     title: "Show a crossing only to its own crew",

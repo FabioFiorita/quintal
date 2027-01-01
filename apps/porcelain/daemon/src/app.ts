@@ -6,6 +6,7 @@ import { accountRoutes } from "./features/account/routes.ts";
 import { agentRoutes } from "./features/agents/routes.ts";
 import { askingRoutes } from "./features/asking/routes.ts";
 import { claimRoutes } from "./features/claims/routes.ts";
+import { codeRoutes } from "./features/code/routes.ts";
 import { commentRoutes } from "./features/comments/routes.ts";
 import { evidenceRoutes } from "./features/evidence/routes.ts";
 import { healthRoutes, machineRoutes } from "./features/machine/routes.ts";
@@ -24,6 +25,7 @@ export function createDaemonApp() {
   app.use(requireReviews);
   return app
     .route("/", projectRoutes)
+    .route("/", codeRoutes)
     .route("/", samplesRoutes)
     .route("/", topicRoutes)
     .route("/", claimRoutes)

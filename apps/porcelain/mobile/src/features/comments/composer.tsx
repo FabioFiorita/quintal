@@ -1,4 +1,4 @@
-import { forEvery, useTopic, useWriting, writeToWords } from "@porcelain/client";
+import { useTopic, useWriting, writeToWords } from "@porcelain/client";
 import type { WrittenComment } from "@porcelain/client";
 import type { ComponentProps } from "react";
 import { MessageField, useLanguage } from "../../ui/index.ts";
@@ -10,7 +10,6 @@ export function Composer({
   draft: id,
   topicId,
   about,
-  also,
   start,
   onKept,
 }: {
@@ -18,7 +17,6 @@ export function Composer({
   draft: string;
   topicId: string;
   about: Omit<WrittenComment, "body">;
-  also?: readonly string[];
   start?: string | undefined;
   onKept?: () => void;
 }) {
@@ -41,7 +39,7 @@ export function Composer({
         sending={saving}
         onChange={draft.write}
         onSend={() =>
-          send({ ...about, body: forEvery(t, draft.text.trim(), also ?? []) }, () => {
+          send({ ...about, body: draft.text.trim() }, () => {
             draft.remove();
             onKept?.();
           })

@@ -629,6 +629,9 @@ export const worksMain: readonly Commit[] = [
       "apps/office/src/shifts.ts": shifts,
       "apps/office/src/overtime.ts": overtimeBefore,
       "infra/deploy.yml": "steps: []\n",
+      "infra/regions/azores/islands/faial/harbors/horta/gates/opening-hours-for-the-summer-season-with-every-holiday-and-exception.yml":
+        "opens: 06:00\ncloses: 22:00\n",
+      ".gitignore": "node_modules\ndist\n.env\n",
     },
   },
 ];
