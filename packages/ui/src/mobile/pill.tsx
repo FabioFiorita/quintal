@@ -2,7 +2,7 @@ import { Pressable, Text, View } from "react-native";
 import { ButtonSpinner, pressState } from "./button.tsx";
 import { Icon, type IconName, type IconTone } from "./icon.tsx";
 
-const box = "min-h-9 flex-row items-center rounded-4xl border border-border bg-input/30 px-3.5";
+const box = "min-h-9 flex-row items-center rounded-4xl border border-border bg-input/30 px-3.5 py-1.5";
 
 export function Pill({
   label,

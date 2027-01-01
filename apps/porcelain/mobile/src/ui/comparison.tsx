@@ -19,9 +19,11 @@ export function Comparison({
     <View className="gap-4">
       {rows.map(({ name, value, unit, current }) => (
         <View key={name} className="gap-1.5">
-          <View className="flex-row justify-between">
+          <View className="flex-row justify-between gap-3">
             <Text variant="label">{name}</Text>
-            <Text variant="label">{`${value} ${unit}`}</Text>
+            <View className="shrink">
+              <Text variant="label">{`${value} ${unit}`}</Text>
+            </View>
           </View>
           <ScopedVariables variables={{ "--share": `${(amount(value) / largest) * 100}%` }}>
             <View

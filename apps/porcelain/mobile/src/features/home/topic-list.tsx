@@ -196,11 +196,9 @@ function TopicRow({
                   </View>
                 ) : null}
                 {reference ? (
-                  <View className="shrink">
+                  <View className={tone ? "" : "shrink"}>
                     {tone ? (
-                      <StatusText tone={tone} lines={1}>
-                        {reference}
-                      </StatusText>
+                      <StatusText tone={tone}>{reference}</StatusText>
                     ) : (
                       <Text variant="code" lines={1} cut="middle">
                         {reference}
