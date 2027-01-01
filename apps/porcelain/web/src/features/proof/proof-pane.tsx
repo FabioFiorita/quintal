@@ -13,7 +13,7 @@ import { type ReactNode, useState } from "react";
 import { ReviewBar } from "@/features/changes/review-bar.tsx";
 import { type Review, useReview } from "@/features/changes/use-review.ts";
 import { ProofDiscussion } from "@/features/comments/proof-discussion.tsx";
-import { useCounts, useDates } from "@/features/counts.ts";
+import { useCounts } from "@/features/counts.ts";
 import { EvidenceProof } from "@/features/evidence/evidence-proof.tsx";
 import { Measurements } from "@/features/evidence/measurements.tsx";
 import { BriefingPage } from "@/features/explainer/briefing-page.tsx";
@@ -27,13 +27,15 @@ import { Banner, LineCounts, PathLine } from "./banner.tsx";
 import { CommitProof } from "./commit-proof.tsx";
 import { FileDiff, LayoutChoice, SinceChoice } from "./file-diff.tsx";
 import { FileText } from "./file-text.tsx";
+import { MadeAt } from "./made-at.tsx";
 
 export function ProofPane({ detail }: { detail: TopicDetail }) {
-  const { t } = useLanguage();
+  const language = useLanguage();
+  const { t } = language;
   const counts = useCounts();
   const { place } = usePlace();
   const shows = shownIn(place);
-  const briefing = briefingOf(t, detail);
+  const briefing = briefingOf(language, detail);
   const item = shows === "evidence" && detail.evidence.find(({ id }) => id === place.evidence);
   if (shows === "commit" && place.commit) {
     return (
@@ -59,9 +61,9 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
         }
       >
         {item.metric ? (
-          <Measurements key={item.id} items={items} comments={detail.comments} />
+          <Measurements key={item.id} items={items} detail={detail} />
         ) : (
-          <EvidenceProof key={item.id} item={item} comments={detail.comments} />
+          <EvidenceProof key={item.id} item={item} detail={detail} />
         )}
       </Shell>
     );
@@ -70,28 +72,12 @@ export function ProofPane({ detail }: { detail: TopicDetail }) {
   return (
     <Shell banner={<Banner why={t("briefing.title")} title={briefing.writer} />}>
       <div className="flex h-full flex-col">
-        <BriefingAge briefing={briefing} />
+        <MadeAt made={briefing.made} />
         <div className="min-h-0 flex-1">
           <BriefingPage page={briefing.page} detail={detail} />
         </div>
       </div>
     </Shell>
-  );
-}
-
-function BriefingAge({
-  briefing: { page, revision, earlier },
-}: {
-  briefing: NonNullable<ReturnType<typeof briefingOf>>;
-}) {
-  const { t } = useLanguage();
-  const dates = useDates();
-  return (
-    <p className="flex shrink-0 flex-wrap gap-x-4 gap-y-0.5 border-b bg-sunk px-4 py-1.5 text-xs text-muted-foreground">
-      {revision ? <span>{revision}</span> : null}
-      <span>{t("briefing.updated", { when: dates.day(page.updatedAt) })}</span>
-      {earlier ? <span className="text-amber-ink">{t("briefing.earlier")}</span> : null}
-    </p>
   );
 }
 

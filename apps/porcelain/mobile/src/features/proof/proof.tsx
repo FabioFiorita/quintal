@@ -1,17 +1,8 @@
 import { briefingOf, onePageWith } from "@porcelain/client";
 import { nameOf, type TopicDetail } from "@porcelain/contracts";
 import { View } from "react-native";
-import {
-  BelowHeader,
-  Scroll,
-  StatusText,
-  Strip,
-  Text,
-  useWhenReady,
-  useLanguage,
-} from "../../ui/index.ts";
+import { BelowHeader, Scroll, Strip, useWhenReady, useLanguage } from "../../ui/index.ts";
 import { useReview } from "../changes/use-review.ts";
-import { useDates } from "../counts.ts";
 import { ChoosingLines } from "../comments/chosen-lines.tsx";
 import { EvidenceView } from "../evidence/evidence-view.tsx";
 import { BriefingPage } from "../explainer/briefing-page.tsx";
@@ -22,6 +13,7 @@ import { Banner } from "./banner.tsx";
 import { ChangeProof } from "./change-proof.tsx";
 import { CitedFile } from "./cited-code.tsx";
 import { CommitProof } from "./commit-proof.tsx";
+import { MadeAt } from "./made-at.tsx";
 import { StepsAround } from "./steps-around.tsx";
 import { proofBeside } from "./target.ts";
 
@@ -37,16 +29,19 @@ export function Proof(shown: { detail: TopicDetail; beside: boolean }) {
 }
 
 function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
-  const { t } = useLanguage();
+  const language = useLanguage();
+  const { t } = language;
   const { topicId, target: asked } = usePlace();
   const target = beside ? proofBeside(asked, detail) : asked;
   const why = t(target.briefing ? "proof.explainer" : "proof.file");
-  const briefing = briefingOf(t, detail);
+  const briefing = briefingOf(language, detail);
   if (briefing && target.briefing === "open") {
     return (
       <>
         <Banner why={t("briefing.title")} title={briefing.writer} />
-        <BriefingAge briefing={briefing} />
+        <Strip>
+          <MadeAt made={briefing.made} />
+        </Strip>
         <BriefingPage page={briefing.page} detail={detail} />
       </>
     );
@@ -80,7 +75,7 @@ function Shown({ detail, beside }: { detail: TopicDetail; beside: boolean }) {
         <Scroll key={item.id}>
           <View className="gap-10">
             {onePageWith(detail.evidence, item).map((one) => (
-              <EvidenceView key={one.id} item={one} comments={detail.comments} />
+              <EvidenceView key={one.id} item={one} detail={detail} />
             ))}
           </View>
         </Scroll>
@@ -97,24 +92,4 @@ function FirstFile() {
   const first = files[0] ?? groups[0]?.files[0];
   useWhenReady(first?.path, (path) => choose({ scope: "topic", path }));
   return query.data && !first ? <NothingHere title={t("changes.none")} /> : null;
-}
-
-function BriefingAge({
-  briefing: { page, revision, earlier },
-}: {
-  briefing: NonNullable<ReturnType<typeof briefingOf>>;
-}) {
-  const { t } = useLanguage();
-  const dates = useDates();
-  return (
-    <Strip>
-      <View className="flex-1">
-        <View className="flex-row flex-wrap items-center gap-3">
-          {revision ? <Text variant="quiet">{revision}</Text> : null}
-          <Text variant="quiet">{t("briefing.updated", { when: dates.day(page.updatedAt) })}</Text>
-        </View>
-        {earlier ? <StatusText tone="amber">{t("briefing.earlier")}</StatusText> : null}
-      </View>
-    </Strip>
-  );
 }

@@ -442,7 +442,7 @@ export const commands: Readonly<Record<string, Command>> = {
   },
   "explainer set": {
     usage:
-      "--topic <id|slug> --file <index.html, preferably styled like the product it explains> [--asset-dir <dir with its styles, fonts and images>] [--title <title>] [--kind explainer|walkthrough] [--by builder|reader]",
+      "--topic <id|slug> --file <index.html, plain, because Porcelain brings the look> [--asset-dir <dir with its images and scripts>] [--title <title>] [--kind explainer|walkthrough] [--by builder|reader]",
     run: setExplainer,
   },
   "claim add": {

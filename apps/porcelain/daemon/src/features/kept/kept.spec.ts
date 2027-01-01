@@ -81,7 +81,7 @@ test("a review is whole on the server, and on the computer after it starts again
   expect(before).toMatchObject({
     claims: [{ id: "limit" }],
     comments: [{ id: commentId }],
-    evidence: [{ id: "clip" }],
+    evidence: [{ id: "clip", headSha: before.topic.headSha, addedAt: expect.any(String) }],
   });
   expect(await atHome()).toEqual(before);
   await daemon.stop();
@@ -93,7 +93,9 @@ test("a review is whole on the server, and on the computer after it starts again
   const read = async (file: string) => (await fetch(away.origin + shown + file)).text();
   expect(await read("/evidence/clip/media/after")).toBe("0123456789");
   expect(await read("/evidence/clip/media/after/poster")).toBe("a picture");
-  expect(await read("/explainer/explainer/index.html")).toContain("<h1>Retries</h1>");
+  expect(await read("/explainer/explainer/index.html")).toMatch(
+    /@layer porcelain[^]*<h1>Retries<\/h1>/,
+  );
   expect(await read("/explainer/explainer/css/style.css")).toContain("red");
 
   await again.call("DELETE", `${at}/evidence/clip`);

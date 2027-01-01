@@ -325,6 +325,7 @@ export default {
   "diff.unified": "Unified",
   "error.body": "Your reviews are safe. Try again in a moment.",
   "error.title": "Something went wrong",
+  "evidence.added": "Added {{when}}",
   "evidence.after": "After",
   "evidence.before": "Before",
   "evidence.beside": "Side by side",

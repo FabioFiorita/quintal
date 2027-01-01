@@ -6,6 +6,7 @@ import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { nextPosition } from "../../store.ts";
+import { lastKnownHead } from "../heads/head.ts";
 import { dropFiles, keepEvidence } from "../../media/keep.ts";
 import { mediaTypeOf } from "../../media/types.ts";
 
@@ -42,16 +43,25 @@ export async function addEvidence(
   topicId: string,
   added: readonly NewEvidence[],
 ) {
-  const { store } = context;
+  const { store, now } = context;
   store.topic(topicId);
   for (const path of added.flatMap(pathsOf)) await checkMedia(path);
   const kept: NewEvidence[] = [];
   for (const item of added) kept.push(await keepEvidence(context, topicId, item));
+  const { headSha } = await lastKnownHead(context, topicId);
+  const addedAt = now();
   await changeEvidence(context, topicId, () => {
     let position = nextPosition(store.evidence.list(topicId));
     for (const { id = randomUUID(), sortOrder, ...evidence } of kept) {
       const order = sortOrder ?? store.evidence.find(topicId, id)?.sortOrder ?? position++;
-      store.evidence.save(topicId, id, order, { ...evidence, id, topicId, sortOrder: order });
+      store.evidence.save(topicId, id, order, {
+        ...evidence,
+        id,
+        topicId,
+        sortOrder: order,
+        headSha,
+        addedAt,
+      });
     }
   });
   return store.evidence.list(topicId);

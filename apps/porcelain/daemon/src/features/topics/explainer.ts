@@ -55,6 +55,7 @@ export async function saveExplainer(
     entry: place.entry,
     assetDir: place.assetDir && (await keepFolder(context, topicId, place.assetDir)),
     html: html ?? null,
+    plain: true,
     writtenBy,
     headSha: topic.headSha,
     updatedAt: now(),

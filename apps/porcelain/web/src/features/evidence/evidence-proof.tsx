@@ -1,18 +1,21 @@
-import { useMedia } from "@porcelain/client";
-import type { Comment, Evidence } from "@porcelain/contracts";
+import { proofMade, useMedia } from "@porcelain/client";
+import type { Evidence, TopicDetail } from "@porcelain/contracts";
 import { Loaded } from "@/features/loaded.tsx";
+import { MadeAt } from "@/features/proof/made-at.tsx";
 import { usePlace } from "@/features/topic/place.ts";
+import { useLanguage } from "@/language.tsx";
 import { PictureProof } from "./picture-proof.tsx";
 import { VideoProof } from "./video-proof.tsx";
 
 export function EvidenceProof({
   item,
-  comments: every,
+  detail: { topic, comments: every },
 }: {
   item: Evidence;
-  comments: readonly Comment[];
+  detail: TopicDetail;
 }) {
   const { topicId } = usePlace();
+  const made = proofMade(useLanguage(), item, topic);
   const ticket = useMedia(topicId);
   const comments = every.filter(
     ({ target }) => target.on === "evidence" && target.evidenceId === item.id,
@@ -20,6 +23,7 @@ export function EvidenceProof({
   const text = [item.caption, item.note].filter(Boolean);
   return (
     <div className="flex h-full flex-col">
+      {made ? <MadeAt made={made} /> : null}
       {text.length > 0 ? (
         <div className="max-h-1/3 shrink-0 overflow-y-auto px-4 pt-3.5 pb-1">
           {text.map((paragraph) => (

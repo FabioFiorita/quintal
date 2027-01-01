@@ -128,6 +128,10 @@ export const explainerSchema = z.object({
   entry: z.string().describe("Path of the page inside its folder."),
   assetDir: z.string().nullable().describe("The folder of its files, among the review's."),
   html: z.string().nullable().describe("The page itself when it has no file."),
+  plain: z
+    .boolean()
+    .default(false)
+    .describe("Porcelain gives the page its look. False when it was saved with one of its own."),
   writtenBy: z
     .enum(explainerWriters)
     .nullable()

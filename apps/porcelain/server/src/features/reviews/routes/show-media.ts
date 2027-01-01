@@ -5,6 +5,7 @@ import { Hono, type Context } from "hono";
 import { sendFile } from "../../../bucket.ts";
 import { CloudError } from "../../../errors.ts";
 import type { CloudEnv } from "../../../http/routes.ts";
+import { briefingLook } from "../briefing-look.ts";
 
 const inFrame = { "access-control-allow-origin": "*", "cache-control": "private, max-age=3600" };
 const evidenceHeaders = {
@@ -48,19 +49,21 @@ export const showMediaRoutes = new Hono<CloudEnv>()
     const { env, req } = context;
     const { accountId, topicId } = await shown(context);
     const { kind, asset } = req.param();
-    const { entry, assetDir, html } = await env.reviews.explainer(topicId, named(kindSchema, kind));
+    const page = await env.reviews.explainer(topicId, named(kindSchema, kind));
+    const { entry, assetDir, html } = page;
+    const look = page.plain ? briefingLook : undefined;
     if (asset === "") {
       return new Response(null, {
         status: 302,
         headers: { ...pageHeaders, location: `./${entry}` },
       });
     }
-    if (html !== null && asset === entry) return explainerPage(html);
+    if (html !== null && asset === entry) return explainerPage(html, look);
     if (assetDir === null) throw new CloudError("not_found");
     const read = (asked: Headers) =>
       env.reviews.file(accountId, topicId, `${assetDir}/${asset}`, asked);
     if (asset === entry) {
-      return explainerPage(await new Response((await read(new Headers())).body).text());
+      return explainerPage(await new Response((await read(new Headers())).body).text(), look);
     }
     return sendFile(req.raw.headers, await read(req.raw.headers), pageHeaders);
   });

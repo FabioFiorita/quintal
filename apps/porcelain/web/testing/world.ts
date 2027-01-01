@@ -551,10 +551,11 @@ export async function startWorld({
     htmlPath: file("explainer/index.html"),
     writtenBy: "builder",
   });
-  await call("POST", `${seat}/evidence`, { evidence });
+  await call("POST", `${seat}/evidence`, { evidence: evidence.slice(0, 1) });
   await call("POST", `${seat}/claims`, claims("seat", seatClaims));
   await topic("search", { projectId: harborId, after: topicIds.get("seat") });
   harbor.commit(seatFolder, [seatReword]);
+  await call("POST", `${seat}/evidence`, { evidence: evidence.slice(1) });
   await writeSteps(seat);
   harbor.write(seatFolder, seatUncommitted);
   await call("GET", seat);

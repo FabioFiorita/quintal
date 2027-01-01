@@ -48,7 +48,7 @@ export { wholeChange } from "./features/comments/whole-change.ts";
 export * from "./features/evidence/marks.ts";
 export { reviewOf } from "./features/changes/review.ts";
 export { otherFiles } from "./features/changes/other-files.ts";
-export { briefingOf } from "./features/topics/briefing.ts";
+export { briefingOf, proofMade, type Made } from "./features/topics/briefing.ts";
 export { type Alert, placeAlerts, useAlerts, waitingInFiles } from "./features/comments/alerts.ts";
 export { agentCalled, agentSteps, countWords, dateWords, failureWords } from "./words.ts";
 export {

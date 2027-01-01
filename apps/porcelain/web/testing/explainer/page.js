@@ -13,11 +13,11 @@ function draw(id, title, limit, outcome) {
   const tried = Math.min(limit, failures + 1);
   const attempts = Array.from({ length: tried }, (_, index) => {
     const paid = index === failures;
-    return `<span class="${paid ? "paid" : "failed"}">${index + 1}</span>`;
+    return `<span class="${paid ? "good" : "bad"}">${index + 1}</span>`;
   });
   document.querySelector(id).innerHTML =
-    `<strong>${title}</strong><div class="attempts">${attempts.join("")}</div>` +
-    `<div class="result">${outcome(failures < limit, failures)}</div>`;
+    `<h3>${title}</h3><div class="attempts">${attempts.join("")}</div>` +
+    `<p class="result">${outcome(failures < limit, failures)}</p>`;
 }
 
 function show() {

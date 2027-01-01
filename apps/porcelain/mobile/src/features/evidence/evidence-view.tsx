@@ -1,7 +1,8 @@
-import { evidenceMedia, useMedia } from "@porcelain/client";
+import { evidenceMedia, proofMade, useMedia } from "@porcelain/client";
 import {
   type Comment,
   type Evidence,
+  type TopicDetail,
   isSettled,
   type ChangeSide,
   changeSides,
@@ -20,16 +21,19 @@ import {
 import { CommentRows } from "../comments/comment-rows.tsx";
 import { useProofComments } from "../comments/open-comment.ts";
 import { Loaded } from "../loaded.tsx";
+import { MadeAt } from "../proof/made-at.tsx";
 import { usePlace } from "../topic/place.ts";
 
 export function EvidenceView({
   item,
-  comments: every,
+  detail: { topic, comments: every },
 }: {
   item: Evidence;
-  comments: readonly Comment[];
+  detail: TopicDetail;
 }) {
-  const { t } = useLanguage();
+  const language = useLanguage();
+  const { t } = language;
+  const made = proofMade(language, item, topic);
   const { topicId, read, write } = useProofComments();
   const { id, title, caption, note, metric } = item;
   const comments = every.filter(
@@ -41,6 +45,7 @@ export function EvidenceView({
         <Text variant="heading">{title}</Text>
         {caption ? <Text variant="quiet">{caption}</Text> : null}
         {note ? <Text>{note}</Text> : null}
+        {made ? <MadeAt made={made} /> : null}
       </View>
       {metric ? <Numbers metric={metric} /> : <Media item={item} comments={comments} />}
       {item.kind === "video" ? null : (
