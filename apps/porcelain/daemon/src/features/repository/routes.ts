@@ -100,6 +100,7 @@ const tree = createRoute({
 const file = createRoute({
   method: "get",
   path: "/topics/{topicId}/file",
+  description: "A file that Git ignores isn't there.",
   request: { params: topicParams, query: z.object({ path: repoFileSchema }) },
   responses: { ...answer("The file as it is now", fileSchema), ...readingFile },
 });

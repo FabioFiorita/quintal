@@ -26,7 +26,7 @@ Pull, are for the person's own agent.
   merge, so that review stays complete only while nobody adds commits to its branch. GitHub's answer, which the daemon
   asks of the person's own `gh`, only colours the pull request's number.
 - **Code opens any file of a project**, as it is in the main checkout now. What Git ignores isn't listed and doesn't
-  open, `.env` included, and nothing says so. A file that Git tracks shows normally.
+  open, in a review either, `.env` included, and nothing says so. A file that Git tracks shows normally.
 - **Samples are the project's, never a change's**, because the steps of a review already say what to read first. They show
   the main checkout's last commit, and open only files that a sample names. Their comments stay on the device until the
   person copies them, because no agent is waiting for them.

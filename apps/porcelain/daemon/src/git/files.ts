@@ -99,3 +99,8 @@ export async function treePaths({ root, commit }: Workspace) {
   const gone = new Set(nulSeparated(deleted));
   return [...new Set(nulSeparated(present))].filter((path) => !gone.has(path)).sort();
 }
+
+export async function readListed(workspace: Workspace, path: string) {
+  if (!(await treePaths(workspace)).includes(path)) throw new DaemonError("not_found");
+  return readText(workspace, path);
+}

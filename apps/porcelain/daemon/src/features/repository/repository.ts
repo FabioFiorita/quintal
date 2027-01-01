@@ -1,7 +1,7 @@
 import type { Changes, ChangeScope, FileChange, ReviewFiles } from "@porcelain/contracts";
 import type { DaemonContext } from "../../context.ts";
 import { changedFiles, fileDiff } from "../../git/changes.ts";
-import { keepTexts, readText, treePaths } from "../../git/files.ts";
+import { keepTexts, readListed, treePaths } from "../../git/files.ts";
 import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
@@ -98,7 +98,7 @@ export async function treeOf(context: DaemonContext, topicId: string) {
 }
 
 export async function fileOf(context: DaemonContext, topicId: string, path: string) {
-  return readText((await placeOf(context, topicId)).workspace, path);
+  return readListed((await placeOf(context, topicId)).workspace, path);
 }
 
 export async function commitOfTopic(context: DaemonContext, topicId: string, sha: string) {

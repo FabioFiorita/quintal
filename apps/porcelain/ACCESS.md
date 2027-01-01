@@ -26,7 +26,7 @@ Each has a test, except the copied files, which are checked by hand.
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | finds a computer's address                          | The door answers only the server's signed pass, for its own name                                                                                           |
 | wants more of the computer than the app needs       | The door has a list of routes. Whatever only the command line uses stays on the computer                                                                   |
-| wants a secret from a project's files, in Code      | Code lists and opens only what Git doesn't ignore, so an ignored `.env` isn't there                                                                        |
+| wants a secret from a project's files               | Code and reviews open only what Git doesn't ignore, so an ignored `.env` isn't there                                                                       |
 | signs in with another account                       | Every question names the account, and another's computer or review doesn't exist                                                                           |
 | runs another site                                   | `SameSite` cookies, answers across origins only for the Mac app's own pages, and `Origin` on every change                                                  |
 | creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                                                                    |
