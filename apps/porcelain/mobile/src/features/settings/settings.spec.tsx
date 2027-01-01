@@ -61,6 +61,7 @@ test("a project is given its agent and its own account, and goes back to the usu
   await page.getByPlaceholder("~/.codex-work").fill("~/.codex-work");
   await save.click();
   await expect.poll(chosen, { timeout: 10_000 }).toEqual(["codex", null, "~/.codex-work"]);
+  await expect.element(save).not.toHaveAttribute("aria-busy", "true");
   await page.getByRole("button", { name: "The usual one" }).first().click();
   await save.click();
   await expect.poll(chosen, { timeout: 10_000 }).toEqual(["codex", null, null]);

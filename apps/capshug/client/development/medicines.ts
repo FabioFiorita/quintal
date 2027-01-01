@@ -5,7 +5,7 @@ import {
   type CreateMedicine,
   type ScheduleInput,
 } from "@capshug/contracts";
-import { localDateOf, localDueOf, wallTimeOn } from "@capshug/contracts/rules";
+import { localDateOf, localDueOf, monthBefore, wallTimeOn } from "@capshug/contracts/rules";
 import { permissionGiven } from "@quintal/ai/client";
 import type { Locale } from "@quintal/i18n/locales";
 
@@ -285,7 +285,7 @@ export async function writeSampleRhythm(
       facts.map((fact) => sampleSentence(language, fact)),
     );
   const { localDay } = calendarIn(client.timeZone());
-  const lastMonth = localDay(-Number(localDay(0).slice(8))).slice(0, 7);
+  const lastMonth = monthBefore(localDay(-1).slice(0, 7));
   const { facts } = await client.rhythmMonth(lastMonth);
   answer(facts);
   const permission = permissionGiven({ enabled: true, consented: true });
