@@ -16,7 +16,6 @@ export {
   type Theme,
   surpriseKinds,
   surprisesShown,
-  type ReviewPartName,
 } from "./values.pure.ts";
 export { accountServers, appIds, appleAppIds, appSchemes, appWebPaths } from "./apps.ts";
 export { commitShaSchema, keySchema, repoFileSchema } from "./shared.ts";
@@ -37,7 +36,6 @@ export {
   explainerSchema,
   explainerSummarySchema,
   labelTopicSchema,
-  listedSchema,
   saveExplainerSchema,
   saveTopicSchema,
   topicDetailSchema,
@@ -52,8 +50,6 @@ export {
   type Topic,
   type TopicDetail,
 } from "./topics/schemas.ts";
-export { commentsThatCount, topicDetailOf, withApproval } from "./topics/detail.ts";
-export { explainerPage, explainerSandbox } from "./topics/explainer-page.pure.ts";
 export { onAnotherBranch } from "./topics/branch.pure.ts";
 export {
   explainerMessageSchema,
@@ -97,7 +93,12 @@ export {
   type CommentTarget,
   type ReplyToComment,
 } from "./comments/schemas.ts";
-export { hasArrived, isApproval, waitsForPermission } from "./comments/approval.pure.ts";
+export {
+  hasArrived,
+  isApproval,
+  isApproved,
+  waitsForPermission,
+} from "./comments/approval.pure.ts";
 export {
   asksPerson,
   commentWaitsForAgent,
@@ -195,19 +196,14 @@ export {
   type LinkRequest,
 } from "./cloud/schemas.ts";
 export {
+  computerNewsSchema,
   fileNameSchema,
-  introduceComputerSchema,
-  keepTopicSchema,
-  keptReviewsSchema,
+  lendFileSchema,
   newsSchema,
   passedOnSchema,
-  removeFilesSchema,
   reviewSettingsSchema,
-  topicPartsSchema,
-  type KeepTopic,
-  type KeptReviews,
+  type ComputerNews,
   type News,
-  type ReviewPart,
   type ReviewSettings,
 } from "./cloud/reviews.ts";
 export {

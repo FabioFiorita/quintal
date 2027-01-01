@@ -126,8 +126,7 @@ export const explainerSchema = z.object({
   kind: z.enum(explainerKinds),
   title: nameSchema,
   entry: z.string().describe("Path of the page inside its folder."),
-  assetDir: z.string().nullable().describe("The folder of its files, among the review's."),
-  html: z.string().nullable().describe("The page itself when it has no file."),
+  assetDir: z.string().describe("The folder of the page and its files, among the review's."),
   plain: z
     .boolean()
     .default(false)
@@ -162,6 +161,7 @@ export const explainerSummarySchema = explainerSchema.pick({
   kind: true,
   title: true,
   entry: true,
+  assetDir: true,
   writtenBy: true,
   headSha: true,
   updatedAt: true,
@@ -173,7 +173,7 @@ const commentNewsSchema = z.object({
   asked: z.array(keySchema).default([]).describe("Questions the person hasn't answered."),
 });
 
-export const listedSchema = z.object({
+const listedSchema = z.object({
   status: z.enum(topicStatuses).describe("approved while the person's approval counts."),
   alerts: z.int().min(0).default(0).describe("How many of its alerts the person hasn't answered."),
   news: commentNewsSchema.default({ answered: [], failed: [], asked: [] }),

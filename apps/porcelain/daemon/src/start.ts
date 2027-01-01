@@ -1,4 +1,5 @@
 import { hostname as machineName } from "node:os";
+import { join } from "node:path";
 import { createDaemonApp } from "./app.ts";
 import {
   listenOptions,
@@ -16,13 +17,13 @@ import { findInstalledBuilders } from "./features/asking/builders.ts";
 import { listOnGitHub } from "./features/asking/pull-requests.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
 import { askInstalledChecker } from "./checker.ts";
-import { keepWithAccount } from "./features/kept/kept.ts";
+import { tellNews } from "./actions/tell-news.ts";
+import { openFiles } from "./media/files.ts";
 import { followCommits } from "./actions/look.ts";
 import { keepTidy } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/heads/head-watcher.ts";
 import { lastKnownHead } from "./features/heads/head.ts";
 import { askGitHub, followPullRequests } from "./features/topics/pull-request.ts";
-import { listedTopic } from "./features/topics/topics.ts";
 import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
@@ -46,9 +47,10 @@ export async function startDaemon(
   const token = tokenIn(dataDir);
   const now = () => new Date().toISOString();
   const store = openStore({
+    file: join(dataDir, "reviews.db"),
     machineId: machineIdIn(dataDir),
     now,
-    onChange: () => kept.sendSoon(),
+    onChange: () => news.changed(),
   });
   const heads = createHeadWatcher((topicId) => followCommits(context, topicId));
   const machine = replaced.machine ?? { name: machineName() };
@@ -60,23 +62,20 @@ export async function startDaemon(
     tunnels,
     token,
     inside: answer,
-    onLinked: () => kept.start(),
-    onUnlinked: () => {
-      heads.close();
-      kept.forget();
+    onLinked() {
+      news.changed();
+      void followHeads().catch((error: unknown) => console.error("Couldn't read the heads", error));
     },
+    onUnlinked: () => heads.close(),
   });
-  const kept = keepWithAccount({
-    store,
-    account,
-    listed: (topicId) => listedTopic(context, topicId),
-    async onLoaded() {
-      for (const { id, status } of store.topics()) {
-        const { worktreePath } = await lastKnownHead(context, id);
-        if (status !== "closed") await heads.follow(id, worktreePath);
-      }
-    },
-  });
+  const news = tellNews({ store, account });
+  const files = openFiles({ folder: join(dataDir, "files"), store, account });
+  async function followHeads() {
+    for (const { id, status } of store.topics()) {
+      const { worktreePath } = await lastKnownHead(context, id);
+      if (status !== "closed") await heads.follow(id, worktreePath);
+    }
+  }
   const context: DaemonContext = {
     store,
     heads,
@@ -91,7 +90,8 @@ export async function startDaemon(
     ...replaced,
     machine,
     account,
-    kept,
+    files,
+    news,
   };
   const server = await listen(answer, hostname, port);
   const url = `http://${everyAddress.has(hostname) ? "127.0.0.1" : hostname}:${server.port}`;
@@ -111,10 +111,11 @@ export async function startDaemon(
     stopAskingGitHub();
     stopAsking();
     heads.close();
-    await kept.send();
+    await news.tell();
     account.close();
-    kept.close();
+    news.close();
     server.close();
+    store.close();
   }
   process.once("SIGINT", onSignal);
   process.once("SIGTERM", onSignal);

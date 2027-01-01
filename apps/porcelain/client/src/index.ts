@@ -83,7 +83,7 @@ export {
 export { citedAt, citedLookChoice, citedLooks, useCitedFile } from "./features/changes/cited.ts";
 export { type Patched, patchedFile, sinceWords, useDiffTokens } from "./features/changes/diff.ts";
 export { type Since, useSince } from "./features/changes/since.ts";
-export { evidenceMedia, useMedia } from "./features/evidence/media.ts";
+export { evidenceMedia, pageFolder, useMedia } from "./features/evidence/media.ts";
 export { useJustArchived } from "./features/topics/just-archived.ts";
 export { topicTitle } from "./features/topics/titles.ts";
 export {

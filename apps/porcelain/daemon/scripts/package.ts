@@ -1,5 +1,6 @@
-import { execFile } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { execFile, spawn } from "node:child_process";
+import { once } from "node:events";
+import { copyFile, cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs, promisify } from "node:util";
@@ -23,6 +24,7 @@ await bundle({ directory }, contents, {
   environment: "production",
 });
 await Promise.all([
+  cp(join(directory, "src/migrations"), join(contents, "migrations"), { recursive: true }),
   copyFile(join(directory, "../../../LICENSE"), join(contents, "LICENSE")),
   writeFile(join(contents, "README.md"), readme),
   writeFile(
@@ -62,6 +64,14 @@ try {
   await exec("npm", ["install", "--global", "--prefix", home, ...offline, tarball], { env });
   const porcelain = join(home, "bin", "porcelain");
   await exec(porcelain, ["guide"], { env, cwd: home });
+  const daemon = spawn(porcelain, ["daemon", "start", "--port", "0"], {
+    env: { ...env, PORCELAIN_DATA_DIR: join(home, "data") },
+    stdio: ["ignore", "pipe", "inherit"],
+  });
+  const started = once(daemon.stdout, "data").then(() => true);
+  const isRunning = await Promise.race([started, once(daemon, "exit").then(() => false)]);
+  daemon.kill();
+  if (!isRunning) throw new Error("The packed daemon didn't start.");
 } finally {
   await rm(home, { recursive: true, force: true });
 }

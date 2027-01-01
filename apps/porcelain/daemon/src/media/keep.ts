@@ -10,7 +10,7 @@ import { isAbsent, realFileInside } from "../git/paths.ts";
 import { sixAtATime } from "../six-at-a-time.ts";
 import { mediaTypeOf } from "./types.ts";
 
-type Keeper = Pick<DaemonContext, "kept">;
+type Keeper = Pick<DaemonContext, "files">;
 type Media = NonNullable<NewEvidence["before"]>;
 
 async function hashOf(path: string) {
@@ -24,11 +24,10 @@ async function hashOf(path: string) {
   return hash.digest("hex");
 }
 
-async function keepFile({ kept }: Keeper, topicId: string, path: string) {
-  const type = mediaTypeOf(path);
-  if (type === undefined) throw new DaemonError("missing_media", path);
+async function keepFile({ files }: Keeper, topicId: string, path: string) {
+  if (mediaTypeOf(path) === undefined) throw new DaemonError("missing_media", path);
   const name = `${await hashOf(path)}${extname(path).toLowerCase()}`;
-  await kept.keepFile(topicId, { name, type, path });
+  await files.keep(topicId, name, path);
   return name;
 }
 
@@ -60,7 +59,7 @@ const isRefused = (error: unknown) =>
   error instanceof Error && "code" in error && error.code === "EACCES";
 
 async function filesUnder(folder: string) {
-  const files: { path: string; type: string }[] = [];
+  const files: string[] = [];
   const waiting = [""];
   let seen = 0;
   for (let inside = waiting.pop(); inside !== undefined; inside = waiting.pop()) {
@@ -71,40 +70,43 @@ async function filesUnder(folder: string) {
     for (const entry of entries) {
       if (++seen > entryLimit) throw needsOwnFolder(folder);
       const path = inside === "" ? entry.name : `${inside}/${entry.name}`;
-      const type = mediaTypeOf(path);
       if (skipped.has(entry.name)) continue;
       if (entry.isDirectory()) waiting.push(path);
-      else if (type !== undefined) files.push({ path, type });
+      else if (mediaTypeOf(path) !== undefined) files.push(path);
     }
   }
   return files;
 }
 
-export async function dropFiles({ kept }: Keeper, topicId: string, names: readonly string[]) {
-  if (names.length === 0) return;
-  await kept
-    .removeFiles(topicId, names)
-    .catch((error: unknown) => console.error("Files nobody shows any more stay kept", error));
+async function keepAssets({ files }: Keeper, topicId: string, folder: string, from: string) {
+  const names: string[] = [];
+  await sixAtATime(await filesUnder(from), async (path) => {
+    const real = await realFileInside(from, path).catch((error: unknown) => {
+      if (error instanceof DaemonError) return undefined;
+      throw error;
+    });
+    if (real === undefined) return;
+    await files.keep(topicId, `${folder}/${path}`, real);
+    names.push(`${folder}/${path}`);
+  });
+  return names;
 }
 
-export const dropFolder = (context: Keeper, topicId: string, folder: string) =>
-  dropFiles(context, topicId, [`${folder}/`]);
-
-export async function keepFolder(context: Keeper, topicId: string, folder: string) {
-  const files = await filesUnder(folder);
-  const name = randomUUID();
+export async function keepPage(
+  context: Keeper,
+  topicId: string,
+  { entry, html, from }: { entry: string; html: string | undefined; from: string | null },
+) {
+  const { files } = context;
+  const folder = randomUUID();
   try {
-    await sixAtATime(files, async ({ path, type }) => {
-      const real = await realFileInside(folder, path).catch((error: unknown) => {
-        if (error instanceof DaemonError) return undefined;
-        throw error;
-      });
-      if (real === undefined) return;
-      await context.kept.keepFile(topicId, { name: `${name}/${path}`, type, path: real });
-    });
+    const names = from === null ? [] : await keepAssets(context, topicId, folder, from);
+    if (html === undefined) return { folder, names };
+    const page = `${folder}/${entry}`;
+    await files.write(topicId, page, html);
+    return { folder, names: [page, ...names] };
   } catch (error) {
-    await dropFolder(context, topicId, name);
+    await files.remove(topicId, folder);
     throw error;
   }
-  return name;
 }

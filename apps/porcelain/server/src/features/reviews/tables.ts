@@ -1,4 +1,3 @@
-import { reviewParts } from "@porcelain/contracts/rules";
 import { user } from "@quintal/auth/server";
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
@@ -58,7 +57,7 @@ export const topicParts = sqliteTable(
     topicId: text("topic_id")
       .notNull()
       .references(() => topics.id, { onDelete: "cascade" }),
-    part: text({ enum: reviewParts }).notNull(),
+    part: text().notNull(),
     id: text().notNull(),
     position: integer().notNull(),
     record: text().notNull(),

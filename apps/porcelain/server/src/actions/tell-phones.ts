@@ -1,5 +1,4 @@
-import { pushKinds, waitsForReview } from "@porcelain/contracts/rules";
-import type { ListedTopic, PushData } from "@porcelain/contracts";
+import type { PushData } from "@porcelain/contracts";
 import { translator } from "@porcelain/i18n";
 import { reportPushProblems, type PushSender } from "@quintal/integrations/server/push";
 import type { ServerErrorContext, ServerErrorReporting } from "@quintal/integrations/server";
@@ -12,22 +11,11 @@ export interface TellContext {
   now: () => string;
 }
 
-const waitsOn = {
-  ready: waitsForReview,
-  asked: ({ news }: ListedTopic) => news.asked.length > 0,
-  answered: ({ news }: ListedTopic) => news.answered.length > 0,
-};
-
 const words = {
   ready: "push.ready",
   asked: "push.asked",
   answered: "push.answered",
 } as const;
-
-export function newlyWaits(before: ListedTopic | undefined, now: ListedTopic) {
-  if (now.archivedAt !== null) return undefined;
-  return pushKinds.find((kind) => waitsOn[kind](now) && !(before && waitsOn[kind](before)));
-}
 
 export async function tellPhones(
   { phones, push, reporting, now }: TellContext,

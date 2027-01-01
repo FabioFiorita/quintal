@@ -18,8 +18,9 @@ export default {
   "account.computers.how":
     "Rode isto no computador com o seu código e abra o endereço que aparecer.",
   "account.computers.short": "Computadores",
-  "account.deleteDetail": "Apaga sua conta e todas as revisões dela para sempre.",
-  "account.everything": "Sua conta e suas revisões",
+  "account.deleteDetail":
+    "Apaga sua conta e desvincula seus computadores. Suas revisões continuam neles.",
+  "account.everything": "Sua conta",
   "account.failure.closed": "Esta conta ainda não pode vincular computadores.",
   "account.failure.gone": "Ele não está mais na sua conta.",
   "account.failure.tooMany": "Você já tem dois computadores. Remova um primeiro.",
@@ -27,8 +28,7 @@ export default {
   "account.offline": "Desconectado",
   "account.online": "Conectado",
   "account.remove": "Remover",
-  "account.remove.body":
-    "As revisões dele continuam na sua conta, só para ler. Para comentar ou aprovar, vincule de novo.",
+  "account.remove.body": "As revisões dele continuam nele. Para ler aqui de novo, vincule de novo.",
   "account.remove.title": "Remover {{name}}?",
   "account.removeNamed": "Remover {{name}}",
   "account.signedInAs": "Você entrou como {{email}}",
@@ -47,9 +47,9 @@ export default {
   "count.alerts.many": "{{number}} alertas",
   "count.alerts.one": "1 alerta",
   "deleteAccount.detail":
-    "O Porcelain apaga a conta {{email}} e todas as revisões dela. Seu código continua nos seus computadores. Não dá para desfazer.",
+    "O Porcelain apaga a conta {{email}} e desvincula seus computadores. Suas revisões e seu código continuam neles. Não dá para desfazer.",
   "deleteAccount.finalDetail":
-    "Todas as revisões, comentários e provas de {{email}} vão sumir. O Porcelain não consegue recuperar.",
+    "A conta {{email}} vai sumir, com os ajustes dela. O Porcelain não consegue recuperar.",
   "devices.signOutOneDetail": "Ele deixa de ver suas revisões na mesma hora.",
   "devices.signOutOthersDetail":
     "Este aparelho continua conectado. Os outros deixam de ver suas revisões na mesma hora.",
@@ -59,10 +59,10 @@ export default {
     "Claude Code, Codex e T3 Code recebem seus comentários na conversa que fez a mudança. Com qualquer outro agente, você copia os comentários e cola.",
   "faq.computerOff": "Meu computador precisa ficar ligado?",
   "faq.computerOff.answer":
-    "Para ver o código e mandar comentários, sim. Com ele desligado, você ainda lê a revisão e as provas.",
+    "Sim. Suas revisões e seu código estão nele, então eles abrem enquanto ele estiver ligado e com o Porcelain rodando.",
   "faq.data": "Quem vê meu código?",
   "faq.data.answer":
-    "Você. O código vem do seu computador quando você abre, e o servidor do Porcelain não o salva. O servidor guarda a revisão, com os trechos de código que ela cita. A política de privacidade diz tudo o que ele guarda.",
+    "Você. Seu código e suas revisões ficam no seu computador, e o servidor do Porcelain repassa quando você abre. Ele guarda uma cópia das imagens, dos vídeos e da explicação de uma revisão por até dois dias, para abrirem rápido. A política de privacidade diz tudo o que ele guarda.",
   "faq.devices": "Onde posso ler as revisões?",
   "faq.devices.answer":
     "No iPhone ou iPad, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
@@ -85,18 +85,20 @@ export default {
   "onboarding.sample.alert": "A mesa é liberada antes de conferir o horário.",
   "onboarding.sample.fixed": "Agora o horário é conferido primeiro.",
   "privacy.account.1":
-    "Seu e-mail, seu nome, se você informar, e suas revisões: o que o agente explica e afirma, as imagens e os vídeos dele, seus comentários e decisões, e os trechos de código que eles citam. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
+    "Seu e-mail, e seu nome, se você informar. Para proteger sua conta, também o endereço IP e o navegador ou aparelho de cada acesso. Na web, um cookie mantém você conectado.",
   "privacy.account.2":
-    "De cada computador que você vincula, o nome. De cada projeto nele, o nome, a pasta dele e a do Claude Code ou do Codex que você escolher.",
+    "De cada computador que você vincula, o nome e um código para cada projeto e revisão nele, sem títulos nem textos. Também o que você escolhe para as revisões mescladas e, se você permitir notificações, para onde mandar.",
   "privacy.code.1":
-    "Seu código fica nos seus computadores. Quando você o abre em uma revisão, ele vem do computador vinculado por uma conexão criptografada, e o servidor do Porcelain repassa sem salvar.",
+    "Seu código e suas revisões ficam nos seus computadores. Quando você abre um deles, ele vem do computador vinculado por uma conexão criptografada, e o servidor do Porcelain repassa sem salvar.",
   "privacy.code.2":
-    "Os agentes que leem e mudam seu código, como Claude Code e Codex, rodam nos seus computadores com as suas próprias contas, e valem as políticas de privacidade deles. O Porcelain não manda nada para um serviço de IA por conta própria.",
+    "Os agentes que leem e mudam seu código, como Claude Code e Codex, rodam nos seus computadores com as suas próprias contas, e valem as políticas de privacidade deles. O Porcelain inicia o que você escolher para um projeto, para conferir uma mudança ou mostrar amostras, e a empresa desse agente recebe o que ele lê. Nenhum outro serviço de IA recebe seu código pelo Porcelain.",
+  "privacy.code.copies":
+    "As imagens, os vídeos e as explicações são copiados para o servidor para abrirem rápido. Cada cópia é apagada em até dois dias. Quando você abre de novo depois disso, o computador manda outra.",
   "privacy.code.title": "Seu código",
   "privacy.description":
     "O que o Porcelain guarda sobre você e seu código, por quê, e como perguntar sobre isso.",
   "privacy.rights.1":
-    "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
+    "Para apagar sua conta e o que o servidor do Porcelain guarda sobre você, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado, nem suas revisões.",
   "privacy.services.3":
     "Você pode desligar as estatísticas e os avisos de erro nos ajustes de cada app, em Enviar números de uso. Eles nunca incluem seu código, nomes de arquivos, revisões ou comentários.",
   "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
@@ -116,7 +118,7 @@ export default {
     "Veja se ele está ligado, com internet e rodando o Porcelain. Em Conta, na parte Computadores, você vê quais estão online.",
   "support.computer.title": "Um computador não responde?",
   "support.delete.1":
-    "Abra Conta e escolha Apagar conta. Isso apaga todas as revisões dela. Seu código continua nos seus computadores.",
+    "Abra Conta e escolha Apagar conta. Suas revisões e seu código continuam nos seus computadores.",
   "terms.account.1":
     "As revisões são suas. Proteja seu acesso, porque quem entrar na sua conta consegue lê-las e abrir o código dos computadores que você vinculou.",
   "terms.computers.1":
@@ -130,7 +132,7 @@ export default {
     "O Porcelain é oferecido como está. Ele mostra o que um agente diz e o que foi conferido, e os dois podem estar errados, então a decisão do que juntar ao projeto é sua. Fábio Fiorita não responde por perdas causadas pelo uso, exceto quando a lei não permitir esse limite.",
   "update.detail": "Esta versão é antiga demais para abrir as suas revisões.",
   "signOut.detail":
-    "Suas revisões continuam na sua conta. O que você escreveu e não enviou some deste aparelho.",
+    "Suas revisões continuam nos seus computadores. O que você escreveu e não enviou some deste aparelho.",
   "alert.asked": "{{agent}} está avaliando isto.",
   "alert.fix": "Corrigir",
   "alert.fix.said": "Corrija isto.",
@@ -290,7 +292,7 @@ export default {
   "commit.files": "Arquivos deste commit",
   "computer.off": "{{name}} está desligado.",
   "computer.off.body":
-    "Você ainda pode ler esta revisão. O código, seus comentários e sua aprovação precisam desse computador ligado e com o Porcelain rodando.",
+    "O que você já abriu talvez ainda esteja aqui para ler. O resto precisa desse computador ligado e com o Porcelain rodando.",
   "connection.lost": "Reconectando",
   "count.codeFiles.many": "{{number}} arquivos de código",
   "count.codeFiles.one": "1 arquivo de código",
@@ -356,7 +358,7 @@ export default {
   "failure.changeMoved":
     "Há commits novos, então sua aprovação não foi enviada. Veja o que mudou e aprove de novo.",
   "failure.computerOff":
-    "O computador com este código não responde. Veja se ele está ligado e com o Porcelain rodando.",
+    "Seu computador não responde. Veja se ele está ligado e com o Porcelain rodando.",
   "failure.fileChanged": "O arquivo mudou depois que você abriu. Abra de novo.",
   "failure.forbiddenPath": "Este arquivo está fora do repositório.",
   "failure.git": "O Git recusou.",
@@ -367,7 +369,6 @@ export default {
   "error.notSignedIn": "Você saiu da conta. Entre de novo.",
   "failure.notLinked": "Este computador não está mais na sua conta.",
   "failure.nothingToSend": "Não há nada para enviar.",
-  "failure.storageFull": "Não há mais espaço para arquivos. Apague algumas revisões primeiro.",
   "failure.tooLarge": "Este arquivo é grande demais para aparecer aqui.",
   "failure.tooManyChanges": "Foram mudanças demais de uma vez. Espere um minuto e tente de novo.",
   "failure.unknown": "Não deu certo.",
@@ -580,7 +581,7 @@ export default {
   "settings.archiveAfter": "Arquivar automaticamente",
   "settings.archiveAfter.body":
     "Uma revisão com merge vai para o arquivo depois deste tempo sem mudanças, a menos que espere por você.",
-  "settings.computers.body": "Onde está o seu código. Cada um manda as revisões para a sua conta.",
+  "settings.computers.body": "Onde estão seu código e suas revisões.",
   "settings.deleteAfter": "Apagar automaticamente",
   "settings.deleteAfter.body":
     "Uma revisão com merge é apagada depois deste tempo no arquivo, com os comentários, as imagens e os vídeos.",
@@ -674,15 +675,15 @@ export default {
   "topic.resize": "Largura da página",
   "unreachable.title": "O Porcelain não responde. Veja se você está com internet.",
   "whole.title": "Sobre a mudança inteira",
-  "yourCode.account": "Na sua conta",
-  "yourCode.account.comments": "Seus comentários e decisões",
-  "yourCode.account.explains": "O que o agente explica, com as imagens e os vídeos dele",
-  "yourCode.account.quotes": "Os trechos de código que eles citam",
+  "yourCode.account": "No servidor do Porcelain",
+  "yourCode.account.copies": "Cópias de imagens e vídeos, por até dois dias",
+  "yourCode.account.email": "Seu e-mail e seus ajustes",
+  "yourCode.account.names": "Os nomes dos seus computadores",
   "yourCode.computer": "No seu computador",
   "yourCode.computer.agents": "Seus agentes, com as suas próprias contas",
   "yourCode.computer.code": "Seu código e todo o histórico dele",
-  "yourCode.computer.git": "Toda mudança em um arquivo",
+  "yourCode.computer.reviews": "Suas revisões, com seus comentários e decisões",
   "yourCode.lead":
-    "Você vincula um computador com um comando. Quando abre código em uma revisão, ele vem direto de lá.",
+    "Você vincula um computador com um comando. Quando você abre uma revisão ou o código dela, ela vem de lá.",
   "yourCode.title": "Seu código fica onde está",
 } satisfies Record<keyof typeof en, string>;

@@ -49,7 +49,7 @@ export function createPorcelainClient(
   const cloud = hc<PorcelainApp>(baseUrl, { fetch: send }).api;
   const computer = cloud.computers[":computerId"];
   const link = cloud.links[":code"];
-  const review = cloud.topics[":topicId"];
+  const ticket = cloud.topics[":topicId"]["media-ticket"];
   const { api } = hc<PorcelainDaemon>(baseUrl, { fetch: send });
   const project = api.projects[":projectId"];
   const { samples } = project;
@@ -94,10 +94,10 @@ export function createPorcelainClient(
     sampledFile: async (projectId, area, path) =>
       read(await samples.file.$get({ param: { projectId }, query: { area, path } }), fileSchema),
     topics: async () => (await read(await cloud.topics.$get(), topicsSchema)).topics,
-    topic: async (topicId) => read(await review.$get(at(topicId)), topicDetailSchema),
+    topic: async (topicId) => read(await topic.$get(at(topicId)), topicDetailSchema),
     media: async (topicId) => {
-      const ticket = await read(await review["media-ticket"].$post(at(topicId)), mediaTicketSchema);
-      return `${baseUrl}${ticket.path}`;
+      const { path } = await read(await ticket.$post(at(topicId)), mediaTicketSchema);
+      return `${baseUrl}${path}`;
     },
     addComment: async (topicId, json) =>
       read(await topic.comments.$post({ ...at(topicId), json }), commentSchema),

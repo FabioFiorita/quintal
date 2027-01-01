@@ -5,7 +5,7 @@ import { createLocalPush } from "@quintal/integrations/server/push/local";
 import { testAccountServer, testSecret } from "@quintal/server/testing";
 import { createApp } from "./src/app.ts";
 import { CloudError } from "./src/errors.ts";
-import type { Bucket } from "./src/bucket.ts";
+import { emptyFolder, type Bucket } from "./src/bucket.ts";
 import type { AccountDatabase, Hosting } from "./src/features/computers/store.ts";
 import { porcelain } from "./src/product.ts";
 import { cloudServices } from "./src/services.ts";
@@ -71,6 +71,7 @@ export async function testApp(origin: string, hosting: Hosting, askComputer: typ
       const { objects } = await media.list({ prefix: "" });
       return objects.map(({ key }) => key);
     },
+    forgetFiles: () => emptyFolder(media, ""),
     async dispose() {
       await Promise.all([server.dispose(), worker.dispose()]);
     },

@@ -53,10 +53,11 @@ export const letGo = (repoPath: string, topicId: string) =>
   );
 
 export async function removeReview(context: DaemonContext, topicId: string) {
-  const { store, heads } = context;
+  const { store, heads, files } = context;
   const { repoPath } = store.project(store.topic(topicId).projectId);
   await heads.follow(topicId, null);
   store.removeTopic(topicId);
+  await files.remove(topicId);
   await letGo(repoPath, topicId);
 }
 

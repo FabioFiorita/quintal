@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
   asksPerson,
-  commentsThatCount,
   commentWaitsToBeSent,
+  hasArrived,
+  isApproval,
   linesOf,
   notReceived,
   type AddComment,
@@ -89,7 +90,11 @@ async function checkedTarget(context: DaemonContext, topic: Topic, target: Comme
 
 export function standingComments({ store }: Pick<DaemonContext, "store">, topicId: string) {
   const { headSha } = store.topic(topicId);
-  return commentsThatCount(store.comments.list(topicId), headSha);
+  return store.comments
+    .list(topicId)
+    .filter(
+      (comment) => !isApproval(comment) || comment.approves === headSha || hasArrived(comment),
+    );
 }
 
 export function keepComment(
@@ -229,7 +234,7 @@ export function replyToComment(
 }
 
 export function commentNews(
-  { store }: DaemonContext,
+  { store }: Pick<DaemonContext, "store">,
   topicId: string,
   comments: readonly Comment[],
 ): ListedTopic["news"] {

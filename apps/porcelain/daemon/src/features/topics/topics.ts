@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import {
+  explainerSummarySchema,
+  isApproved,
   isUndecidedAlert,
-  topicDetailOf,
-  withApproval,
+  type Comment,
   type ListedTopic,
   type SaveTopic,
   type Topic,
@@ -17,7 +18,14 @@ import { backToList, lastKnownHead } from "../heads/head.ts";
 import { forgetOtherAnswer } from "./pull-request.ts";
 import { knownRange, reopened } from "../heads/range.ts";
 
-export function listedTopic(context: DaemonContext, topicId: string): ListedTopic {
+type Kept = Pick<DaemonContext, "store">;
+
+const withApproval = (topic: Topic, comments: readonly Comment[]): Topic =>
+  topic.status === "open" && isApproved(comments, topic.headSha)
+    ? { ...topic, status: "approved" }
+    : topic;
+
+function listedTopic(context: Kept, topicId: string): ListedTopic {
   const { store } = context;
   const comments = standingComments(context, topicId);
   return {
@@ -29,7 +37,7 @@ export function listedTopic(context: DaemonContext, topicId: string): ListedTopi
   };
 }
 
-export const listedTopics = (context: DaemonContext) =>
+export const listedTopics = (context: Kept) =>
   context.store.topics().map(({ id }) => listedTopic(context, id));
 
 export async function saveTopic(
@@ -96,13 +104,16 @@ export async function saveTopic(
 export async function topicDetail(context: DaemonContext, topicId: string): Promise<TopicDetail> {
   const { store } = context;
   const topic = await lastKnownHead(context, topicId);
-  return topicDetailOf({
-    topic,
+  const comments = standingComments(context, topicId);
+  return {
+    topic: withApproval(topic, comments),
     project: store.project(topic.projectId),
-    explainers: store.explainers.list(topicId),
+    explainers: store.explainers
+      .list(topicId)
+      .map((explainer) => explainerSummarySchema.parse(explainer)),
     claims: store.claims.list(topicId),
     evidence: store.evidence.list(topicId),
-    comments: store.comments.list(topicId),
+    comments,
     merged: wasMerged(context, topicId),
-  });
+  };
 }

@@ -10,8 +10,9 @@ import type { Answer } from "../../listen.ts";
 
 export const reachable = [
   "GET /machine",
-  "DELETE /projects/:projectId",
-  "DELETE /topics/:topicId",
+  "GET /projects",
+  "GET /topics",
+  "POST /topics/:topicId/files/lend",
   ...askedOfComputer,
 ];
 

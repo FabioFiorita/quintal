@@ -9,18 +9,17 @@ import {
 } from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
 import type { CloudEnv } from "./http/routes.ts";
-import { introduceSelfRoute } from "./features/computers/routes/introduce-self.ts";
 import { listComputersRoute } from "./features/computers/routes/list-computers.ts";
 import { readOwnAccountRoute } from "./features/computers/routes/read-own-account.ts";
 import { removeComputerRoute } from "./features/computers/routes/remove-computer.ts";
+import { tellNewsRoute } from "./features/computers/routes/tell-news.ts";
 import { unlinkSelfRoute } from "./features/computers/routes/unlink-self.ts";
 import { approveLinkRoute } from "./features/links/routes/approve-link.ts";
 import { collectLinkRoute } from "./features/links/routes/collect-link.ts";
 import { readLinkRoute } from "./features/links/routes/read-link.ts";
 import { startLinkRoute } from "./features/links/routes/start-link.ts";
 import { registerPhoneRoute } from "./features/notifications/routes/register-phone.ts";
-import { computerFilesRoutes } from "./features/reviews/routes/computer-files.ts";
-import { computerReviewsRoutes } from "./features/reviews/routes/computer-reviews.ts";
+import { computerFilesRoute } from "./features/reviews/routes/computer-files.ts";
 import { passOnRoutes } from "./features/reviews/routes/pass-on.ts";
 import { readReviewsRoutes } from "./features/reviews/routes/read-reviews.ts";
 import { showMediaRoutes } from "./features/reviews/routes/show-media.ts";
@@ -47,10 +46,9 @@ export function createApp() {
     .route("/", listComputersRoute)
     .route("/", removeComputerRoute)
     .route("/", readOwnAccountRoute)
-    .route("/", introduceSelfRoute)
+    .route("/", tellNewsRoute)
     .route("/", unlinkSelfRoute)
-    .route("/", computerReviewsRoutes)
-    .route("/", computerFilesRoutes)
+    .route("/", computerFilesRoute)
     .route("/", readReviewsRoutes)
     .route("/", showMediaRoutes)
     .route("/", passOnRoutes)

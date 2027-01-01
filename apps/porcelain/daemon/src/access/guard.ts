@@ -17,7 +17,7 @@ export const requireToken = defineMiddleware<DaemonEnv>(async (context, next) =>
 });
 
 export const requireReviews = defineMiddleware<DaemonEnv>(async ({ env }, next) => {
-  await env.kept.ready();
+  if (!env.account.current()) throw new DaemonError("not_linked");
   await next();
-  await env.kept.send();
+  await env.news.tell();
 });

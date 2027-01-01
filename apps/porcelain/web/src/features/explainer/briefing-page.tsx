@@ -1,4 +1,4 @@
-import { commentsOnBrief, useMedia } from "@porcelain/client";
+import { commentsOnBrief, pageFolder, useMedia } from "@porcelain/client";
 import {
   explainerMessageSchema,
   explainerSelectionSchema,
@@ -50,7 +50,7 @@ export function BriefingPage({
           {(path) => (
             <SandboxedPage
               key={`${kind} ${page.updatedAt}`}
-              src={`${path}/explainer/${kind}/${page.entry}?theme=${firstTheme}`}
+              src={`${pageFolder(path, page)}${page.entry}?theme=${firstTheme}`}
               title={page.title}
               message={theme}
               onMessage={hear}

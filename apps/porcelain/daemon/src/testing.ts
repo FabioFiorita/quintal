@@ -11,6 +11,7 @@ import type { DaemonContext } from "./context.ts";
 import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./checker.ts";
 import { DaemonError } from "./errors.ts";
+import { openFiles } from "./media/files.ts";
 import { openStore } from "./store.ts";
 
 const author = {
@@ -77,13 +78,20 @@ const nobody: AskChecker = async () => ({
   problem: "checker_unavailable",
 });
 
-export const noAccount: Account = {
-  current: () => undefined,
+const linkedAccount: Account = {
+  current: () => ({
+    computerId: "5b0c1e0a-7a55-4c0e-9d0e-0a4f3a1c2b3d",
+    secret: "a-made-up-secret",
+    host: "porcelain-made-up.example.com",
+    tunnelToken: "a-made-up-token",
+    email: "ana@example.com",
+    origin: "https://porcelain.test",
+  }),
   state: async () => ({ status: "off" }),
   link: async () => ({ status: "off" }),
   unlink: async () => {},
   ask: async () => {
-    throw new DaemonError("not_linked");
+    throw new DaemonError("account_unreachable");
   },
   settings: async () => undefined,
   doorKey: async () => undefined,
@@ -91,19 +99,13 @@ export const noAccount: Account = {
   close() {},
 };
 
-const keepsNothing: DaemonContext["kept"] = {
-  ready: async () => {},
-  send: async () => {},
-  keepFile: async () => {},
-  removeFiles: async () => {},
-};
-
 const started = Date.parse("2026-01-05T12:00:00.000Z");
 
 export function testDaemon(changes: Partial<DaemonContext> = {}) {
   let seconds = 0;
   const now = () => new Date(started + seconds++ * 1000).toISOString();
-  const store = openStore({ machineId: randomUUID(), now });
+  const store = openStore({ file: ":memory:", machineId: randomUUID(), now });
+  const account = linkedAccount;
   const context: DaemonContext = {
     store,
     heads: { follow: async () => {}, close() {} },
@@ -115,8 +117,9 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     command: "porcelain",
     token: "a-test-token",
     machine: { name: "Studio" },
-    account: noAccount,
-    kept: keepsNothing,
+    account,
+    files: openFiles({ folder: temporaryFolder(), store, account }),
+    news: { tell: async () => {} },
     now,
     ...changes,
   };

@@ -14,3 +14,6 @@ export type SitePage = (typeof sitePages)[number];
 export function sitePath(locale: Locale, page: SitePage): string {
   return pagePath(locale, page);
 }
+
+export const onSite = (locale: Locale, page: SitePage) =>
+  new URL(sitePath(locale, page), siteOrigin).href;
