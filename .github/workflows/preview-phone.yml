@@ -18,7 +18,6 @@ permissions:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 90
     environment: production

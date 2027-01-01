@@ -45,7 +45,7 @@ Development is `local`.
 
 - **Development** is what the verify skills start. A test that needs a public address, such as Apple reading the file that
   links open the app with, gets a temporary one: `cloudflared tunnel --config <empty file> --url http://127.0.0.1:<port>`.
-- **Preview holds only `main`**, once it passed Check, because the owner may be using it. The tools refuse anything else.
+- **Preview holds only `main`**, once it passed Check. Never put a branch there: the owner may be using it.
 - **The owner's usual place is TestFlight**, with their own data. Its app is the production one, so an update over the air
   reaches TestFlight and the App Store together.
 - **Every night** at 05:00 in São Paulo, `preview.yml` updates the products that changed: the server, then the phone app

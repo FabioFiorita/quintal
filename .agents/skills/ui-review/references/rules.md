@@ -10,20 +10,23 @@ rest here.
 - **U2 Decorative numbering.** "01 02 03" on cards goes, unless people follow the steps in order.
 - **U3 Subtitle reflex.** A line under every heading, or a reassurance under a button, goes unless it states a
   fact the screen doesn't already show.
-- **U4, U5 Botsplaining.** Text that narrates what the element visibly does, or how the screen was built, goes.
-  Empty states, errors and destructive confirmations stay, in one or two plain sentences.
+- **U4 Botsplaining.** Text that narrates what the element visibly does goes. Empty states, errors and
+  destructive confirmations stay, in one or two plain sentences: what happened and what to do next.
+- **U5 Design notes.** "(updates in real time)" and other text about how the screen was built goes.
 - **U6 Status strings.** Give each fact its own place (a second line, a trailing value, a quieter weight), or
   keep the one people act on. The browser tab title is the exception ("Privacy · Tastik").
 - **U7 Labelling everything.** A placeholder stays only when it shows a format, and helper text only for a
   constraint nobody could guess ("At least 8 characters").
+- **U8 Slogans.** One sentence that names the thing and what it does, or nothing.
 - **U26 Repeated context.** A button doesn't repeat its heading or row: `Subscribe` beside `$19.99 a year`,
   `Add` beside `New tag`, `+` beside `Files`.
 - **Length.** A section heading, card title or caption in an app screen has five words or fewer. Hero headings,
   empty states, errors and form constraints are exempt.
 
-Write each language by its own intent, in plain words that say what the thing does, not how it feels. One name per
-thing: if the product says "list", never "board" or "space" for it. Sentence case, except terms the product
-capitalizes.
+For every sentence, in each language by its own intent: plain words, "is" and "has", active voice, one idea,
+no filler, no metaphors, no "not just X, but Y", no forced groups of three. Say what it does, not how it feels.
+One name per thing: if the product says "list", never "board" or "space" for it. Sentence case, except terms the
+product capitalizes.
 
 ## Decoration
 
@@ -40,25 +43,36 @@ Markup that always renders with fixed text is decoration; real state renders fro
 
 ## Craft
 
-- **One thing wins the first glance**, with at most one primary action. When in doubt, remove.
-- **Nothing changes size** when it loads, swaps its label (Copy → Copied), is selected or swaps content. Reserve the
-  size, and give repeated rows fixed-width slots, even when one is empty.
-- **One strong colour moment**, kept for status and the primary action.
-- **Titles** fit in three lines on a phone, with no one-word last line.
-- **The same piece looks the same** on every screen and surface.
-- **Reduced motion** needs a check by hand on the phone.
+- **Hierarchy.** One thing wins the first glance, with at most one primary action. When in doubt, remove.
+- **Space.** No dead areas or cramped groups. Repeated rows align in fixed-width slots, even when one is empty.
+- **Stability.** Nothing changes size when it loads, swaps its label (Copy → Copied), is selected or swaps
+  content. Reserve the size.
+- **Interaction.** Hover is quieter than selected, press feedback is instant, and focus rings show from the
+  keyboard only.
+- **Colour.** Small text stays readable on tinted grounds. One strong colour moment, kept for status and the
+  primary action.
+- **Text.** No one-word last line in a title. Titles fit in three lines on a phone.
+- **Consistency.** The same piece looks the same on every screen and surface. Actions in rows are real buttons.
+- **Motion.** Closing is faster than opening. Check reduced motion by hand on the phone.
 
 ## Phone navigation
 
-- Push for a step in the same task. Use a sheet for a separate task that ends by returning, and push its steps in the
-  sheet's own stack, never a second sheet.
-- No tab opens another tab's screen.
+- Push for a step in the same task. Use a sheet for a separate task that ends by returning. Replace only when the
+  previous screen must not come back, such as after signing in.
+- Keep the platform's back button and swipe back. A flow pushes one screen per step, so both work.
+- Each tab keeps its own stack, and no tab opens another tab's screen.
+- No modal on a modal: a step inside a sheet pushes in the sheet's own stack.
 
 ## States
 
-Check the ones that apply, and the ones people forget: filtered to nothing, one item, very long text (a name like
-"Maria Fernanda de Albuquerque Santos", big amounts), refresh while visible, partly failed, changed elsewhere while
-viewing, expired links and sessions, and without a subscription.
+Say which apply:
+
+- **Data.** First-time empty, filtered to nothing, one, a few, many, very long text (a name like "Maria Fernanda
+  de Albuquerque Santos", big amounts), missing optional fields.
+- **System.** First load, refresh while visible, couldn't load, offline, partly failed, slow, changed elsewhere
+  while viewing, expired links and sessions.
+- **Activity and people.** In progress, just finished (with undo where it exists), paused versus failed, signed
+  out, without a subscription.
 
 Every state has a way out that names who does it. A failure is worded as a failure ("Your lists didn't load"),
 never as a pause or a choice. The product has one empty-state piece. A banner is for a whole-app problem such as

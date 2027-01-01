@@ -17,6 +17,6 @@ replace them or use another tool when that makes a better post.
 - **How names are said** is in `src/voice.ts`. The voice gets both product names wrong when they are sent as
   written, so transcribe a narration with a new name in it before using it. Put the audio back on the flow with
   `creative_attach_reference_file` and transcribe that: transcribing the speech node only repeats the text sent.
-- **Render with `pnpm --filter @quintal/studio render <composition> <output>`**, which takes its turn with the
+- **Render a video with `pnpm --filter @quintal/studio render <composition> <output>`**, which takes its turn with the
   machine's other heavy builds.
 - **Only the owner publishes.**

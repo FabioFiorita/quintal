@@ -1,7 +1,8 @@
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { openQuestions, questionsStatus } from "./open-questions.ts";
+import { openQuestions } from "./open-questions.ts";
 
 const template = readFileSync(
   fileURLToPath(new URL("../../.github/pull_request_template.md", import.meta.url)),
@@ -40,13 +41,18 @@ describe("openQuestions", () => {
   });
 });
 
-it("waits for the owner while a question is open, and lets the merge go once there is none", () => {
-  const status = (...questions: string[]) =>
-    questionsStatus(`## Open questions\n\n${questions.map((one) => `- ${one}\n`).join("")}`);
-  expect(status("Which vendor?")).toMatchObject({
-    state: "pending",
-    description: expect.stringContaining("1 question waits for the owner."),
+describe("open questions command", () => {
+  const script = fileURLToPath(new URL("./open-questions.ts", import.meta.url));
+  const run = (description: string) =>
+    spawnSync(process.execPath, [script], {
+      encoding: "utf8",
+      env: { ...process.env, PR_DESCRIPTION: description },
+    });
+
+  it("fails while a question is open and names it", () => {
+    const result = run("## Open questions\n\n- Which vendor?\n");
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("- Which vendor?");
+    expect(result.stderr).toContain("quote their words in the description");
   });
-  expect(status("Which vendor?", "Which color?").description).toContain("2 questions wait");
-  expect(status("None.")).toMatchObject({ state: "success" });
 });
