@@ -10,7 +10,6 @@ export function metroEnvironment(environment: NodeJS.ProcessEnv): NodeJS.Process
 }
 
 export const androidLimits = {
-  /** Expo prebuild, Gradle with its workers and the native compilers need about this much free. */
   buildMemoryMiB: 6144,
   buildLoad: 10,
   niceness: 19,
@@ -23,7 +22,6 @@ export function androidTool(name: "adb" | "emulator") {
   return join(sdk, name === "adb" ? "platform-tools" : "emulator", name);
 }
 
-/** What a native build on this machine needs. */
 export async function buildDependencies() {
   for (const command of ["java", "nice"]) {
     const result = spawnSync(command, [command === "java" ? "-version" : "--version"]);

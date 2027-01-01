@@ -1,5 +1,5 @@
 function chooseApp<App>(
-  skill: string,
+  surface: string,
   argv: readonly string[],
   apps: Readonly<Record<string, App>>,
 ) {
@@ -19,18 +19,19 @@ function chooseApp<App>(
   }
   if (name === undefined) throw new Error(`Choose the app to verify with ${choices}.`);
   if (!Object.hasOwn(apps, name)) {
-    throw new Error(`${skill} has no app "${name}". Use ${choices}.`);
+    throw new Error(`No ${surface} for "${name}". Use ${choices}.`);
   }
   return { name, app: apps[name]!, args };
 }
 
 export async function runForApp<App>(
-  skill: string,
+  surface: string,
+  argv: readonly string[],
   apps: Readonly<Record<string, App>>,
   run: (app: App, args: string[], name: string) => Promise<number>,
 ) {
   try {
-    const { name, app, args } = chooseApp(skill, process.argv.slice(2), apps);
+    const { name, app, args } = chooseApp(surface, argv, apps);
     return await run(app, args, name);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));

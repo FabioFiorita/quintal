@@ -46,14 +46,12 @@ export function releaseTarget(
   return { product, version, environment };
 }
 
-/** Whether the Check workflow passed on a commit of main. */
 export function passedCheck(commit: string, repository = "{owner}/{repo}") {
   const runs = `repos/${repository}/actions/workflows/check.yml/runs?head_sha=${commit}&event=push&status=success`;
   const count = execFileSync("gh", ["api", runs, "--jq", ".total_count"], { encoding: "utf8" });
   return count.trim() !== "0";
 }
 
-/** The checked out commit, once it is on main and the Check workflow passed on it. */
 export function requireMain(root: URL, repository?: string, checked = passedCheck) {
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
   const commit = git("rev-parse", "HEAD").trim();
@@ -71,7 +69,6 @@ export function requireMain(root: URL, repository?: string, checked = passedChec
   return commit;
 }
 
-/** Preview has only main in it, because its owner may be using it. Its workflows start from main. */
 export function requireMainByHand(
   root: URL,
   shell: Readonly<Record<string, string | undefined>>,

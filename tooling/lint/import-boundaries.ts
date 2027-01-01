@@ -57,9 +57,7 @@ function productOf(path: string) {
 const imports = {
   create(context) {
     const workspaceFilename = relative(root, context.filename).replaceAll("\\", "/");
-    const filename = workspaceFilename
-      // Node's glob walker skips hidden paths. Oxlint can lint files in those paths.
-      .replace(/(^|\/)(?=\.[^./])/g, "$1_");
+    const filename = workspaceFilename.replace(/(^|\/)(?=\.[^./])/g, "$1_");
     const importerDirectory = workspacePath.exec(workspaceFilename)?.[1];
     const importerProduct = productOf(workspaceFilename);
     const boundaries = importBoundaries.filter((boundary) => matchesGlob(filename, boundary.files));

@@ -22,7 +22,6 @@ export function openQuestions(description: string) {
   return questions;
 }
 
-/** What GitHub shows beside the pull request. It can't merge until this says success. */
 export function questionsStatus(description: string) {
   const { length } = openQuestions(description);
   if (length === 0) return { state: "success", description: "No open questions" };

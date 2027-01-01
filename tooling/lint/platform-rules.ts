@@ -12,7 +12,6 @@ function half(path: string, system: keyof typeof other) {
 
 const flat = (text: string) => text.replace(/\s+/g, " ").trim();
 
-/** The name and the parameters' types of each export, which is all a screen sees of the file. */
 function exportedShape(source: string) {
   const functions = source.matchAll(
     /^export (?:async )?function (?<name>\w+)(?<generics><[^(]*>)?\((?<parameters>[\s\S]*?)\)(?:: [^{]+)? \{$/gm,

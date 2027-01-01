@@ -52,9 +52,6 @@ export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
   return problems.length ? [...problems, iosUpdateMessage] : [];
 }
 
-// Both values are written in app.config.ts and no config plugin changes them, so the check
-// evaluates that file under the profile's variables instead of starting Expo's CLI, which loads
-// every plugin and took over 5 s on a busy CI runner.
 function iosConfig(mobile: URL, env: Readonly<Record<string, string>>) {
   const config = new URL("app.config.ts", mobile).href;
   const output = execFileSync(

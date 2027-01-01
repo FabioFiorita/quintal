@@ -43,7 +43,6 @@ interface Copy {
 
 interface SharedCode {
   files: readonly [string, string];
-  /** How many lines of the first file are also in the second. */
   lines: number;
   largest: Copy;
 }

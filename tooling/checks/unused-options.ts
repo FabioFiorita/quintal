@@ -11,12 +11,10 @@ export const messages = {
     `Nothing gives \`${name}\` its \`${option}\`. Remove it with the code only it reaches, and add it the day a caller needs it.`,
 };
 
-/** The names an object fills, or nothing when they can't be read from the call. */
 type Filled = ReadonlySet<string> | undefined;
 
 interface Calls {
   filled: Filled[][];
-  /** Handed over or spread, so someone else decides what it gets. */
   outOfSight: boolean;
 }
 

@@ -1,9 +1,5 @@
 const { createRequire } = require("node:module");
 
-/**
- * Metro's settings for a phone app, from the packages installed in its own folder. Metro also serves
- * the product's server to a development build, from the sandboxes `loadServer` imports.
- */
 module.exports = function phoneMetro(mobile, loadServer) {
   const fromApp = createRequire(`${mobile}/package.json`);
   const { getDefaultConfig } = fromApp("expo/metro-config");

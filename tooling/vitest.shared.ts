@@ -9,7 +9,6 @@ export default defineConfig({
   },
 });
 
-/** WebKit doesn't start on every Linux computer, so only CI, whose image brings it, runs it. */
 export const webBrowsers = [
   { browser: "chromium" as const },
   ...(inCi ? [{ browser: "webkit" as const }] : []),

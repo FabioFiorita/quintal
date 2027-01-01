@@ -6,10 +6,6 @@ import { lineAt, parsed, walk, withoutTypeWrappers, type Node, type ParsedFile }
 
 const shortestPattern = 12;
 
-/**
- * Places that hold a different thing with the same values today. Keep this short:
- * an entry stands for one place, and the check asks for its removal once it's gone.
- */
 export const sameValuesForAReason: readonly { file: string; name: string; reason: string }[] = [
   {
     file: "packages/auth/src/native-sign-in/local.ts",

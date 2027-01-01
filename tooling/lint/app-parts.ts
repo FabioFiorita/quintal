@@ -19,7 +19,6 @@ export const frontendParts = ["web", "site", "mobile"] as const satisfies readon
 export const browserParts = ["web", "site"] as const satisfies readonly AppPart[];
 export const webUiParts = ["web", "site", "desktop"] as const satisfies readonly AppPart[];
 
-/** The shared package each part starts from, so every product is built the same way. */
 const startsFrom: Partial<Record<AppPart, string>> = {
   server: "@quintal/server",
   i18n: "@quintal/i18n",

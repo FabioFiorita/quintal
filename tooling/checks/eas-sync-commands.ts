@@ -1,15 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { resolve } from "node:path";
 
-/**
- * Fails when a script, doc, skill or message in the repository runs `eas build` or
- * `eas credentials` itself instead of `pnpm build:ios` or `pnpm credentials:ios`, which turn EAS
- * capability sync off. Agents copy commands they find, so one bare command teaches the run that
- * strips the App IDs' capabilities.
- */
-
 const command = /(?<![\w./-])eas(?:-cli(?:@[\w.^~-]+)?)?\s+(build(?![\w:-])|credentials(?![\w-]))/;
-/** git grep's extended regex for a line that may hold `command`; `bareEasSyncCommands` decides. */
 const candidate = "eas(-cli[^[:space:]]*)?[[:space:]]+(build|credentials)";
 const exempt = new Set([
   "tooling/checks/eas-sync-commands.ts",

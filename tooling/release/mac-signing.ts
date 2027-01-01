@@ -30,10 +30,6 @@ function decodePrivateKey(base64: string) {
   return key;
 }
 
-/**
- * What lets macOS open the server's web links in the app. macOS refuses to start an app that has it
- * without the App ID's provisioning profile, so one signed only for this machine goes without.
- */
 export function withWebLinks(
   entitlements: string,
   { webLinksAppId, server }: Pick<DesktopApp, "webLinksAppId" | "server">,
@@ -72,7 +68,6 @@ export function notarizedBuild(env: Env, keyPath: string) {
   };
 }
 
-/** Runs a build with what electron-builder needs to sign and notarize, and removes the key after it. */
 export async function withNotarization<Result>(
   product: string,
   build: (signing: { args: string[]; env: Env }) => Promise<Result>,

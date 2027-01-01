@@ -5,10 +5,6 @@ import { nativeFingerprint } from "./ota.ts";
 import { products } from "./products.ts";
 import { storeVersionProblems } from "./store-version.ts";
 
-/**
- * Decides what the release does with the iPhone app, before anything is deployed: an update when a
- * build people have holds the same native code, otherwise a new build for TestFlight.
- */
 export function phoneAction(
   requested: string,
   fingerprint: string,

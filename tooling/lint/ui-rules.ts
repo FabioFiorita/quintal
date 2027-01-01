@@ -104,8 +104,6 @@ function insideElement(node: Node, names: readonly string[]) {
   return false;
 }
 
-// The browser tab title keeps "Privacy · Tastik" (the owner, 9 Dec), so the
-// dot passes where the document title is set and fails everywhere it renders.
 function pageText(node: Node, text: string) {
   if (insideElement(node, ["title"])) return "";
   const parent = (node as { parent?: Node }).parent;

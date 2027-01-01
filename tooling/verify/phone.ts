@@ -13,25 +13,15 @@ import { findPhone, isReady, screenIn, type Phone } from "./phone-screen.ts";
 import { featuresCommand, reservePort, VerifyCli, type VerifyRun } from "./verify-cli.ts";
 
 export interface PhoneApp {
-  /** The product name people see, like "Tastik". */
   readonly name: string;
-  /** The app's folder, like apps/tastik/mobile. */
   readonly mobileDirectory: string;
-  /** The development build's Android package. */
   readonly packageName: string;
-  /** The development build's link scheme. */
   readonly scheme: string;
-  /** The app's features.ts; see `featuresCommand`. */
   readonly features: URL;
-  /** Log line prefixes the local integrations write, by the name `integrations` prints. */
   readonly logs: Readonly<Record<string, string>>;
-  /** True when Metro also runs the product's real server with sample data, which `ask` commands. */
   readonly sampleServer?: true;
-  /** The test server the app talks to, which starts and stops with the run. */
   readonly server?: {
-    /** A script that takes --port and, after "--", the command it runs once the server answers. */
     readonly script: URL;
-    /** The variable that tells the app the server's address, which is the same on the phone and here. */
     readonly addressIn: string;
   };
 }
@@ -55,11 +45,6 @@ async function drive({ command: [file, ...prefix] }: Phone, ...args: string[]) {
   return (await exec(file, [...prefix, ...args], options)).stdout.trim();
 }
 
-/**
- * agent-device's arguments that open the app on Metro, or one of its screens by link. Both name the
- * app: a link alone needs a cloud connection the Device panel's command lacks. The launch link also
- * turns off what Expo puts over the app: the tips, the menu at launch and the floating tools button.
- */
 export function openArguments(
   app: Pick<PhoneApp, "packageName" | "scheme">,
   metroPort: number,
@@ -68,24 +53,18 @@ export function openArguments(
   if (path) return ["open", app.packageName, `${app.scheme}://${path.replace(/^\//, "")}`];
   const metro = `http://localhost:${metroPort}`;
   const launch = `${app.scheme}://expo-development-client/?url=${encodeURIComponent(metro)}&disableOnboarding=1&disableAutoLaunch=1&disableFab=1`;
-  // A cold start: the development client crashes when a running app receives its launch link.
   return ["open", app.packageName, launch, "--relaunch"];
 }
 
-// Other Android launchers use this per-user path and the same pid, owner and command.
-const emulatorLocks = join(homedir(), ".cache", "android-emulator-locks");
-export function emulatorLock(serial: string, directory = emulatorLocks) {
+const locksSharedWithOtherLaunchers = join(homedir(), ".cache", "android-emulator-locks");
+export function emulatorLock(serial: string, directory = locksSharedWithOtherLaunchers) {
   return machineLock(`android-${serial}`, directory);
 }
 
-/**
- * Claims the emulator for one run on this machine, so two worktrees never drive the same emulator.
- * The claim lasts while its process lives: `start`, then the Metro server it leaves running.
- */
 export function claimEmulator(
   serial: string,
   run: { directory: string; command: string },
-  lockDirectory = emulatorLocks,
+  lockDirectory = locksSharedWithOtherLaunchers,
 ) {
   const attempt = tryLock(emulatorLock(serial, lockDirectory), {
     pid: process.pid,
@@ -103,14 +82,13 @@ export function claimEmulator(
 export function releaseEmulator(
   serial: string,
   runDirectory: string,
-  lockDirectory = emulatorLocks,
+  lockDirectory = locksSharedWithOtherLaunchers,
 ) {
   releaseLock(emulatorLock(serial, lockDirectory), runDirectory);
 }
 
 const firstOpenWithin = 90_000;
 const linkOpensWithin = 45_000;
-/** A link sent while the app restarts, as after an edit, never arrives, so it's sent again. */
 const linkLostAfter = 15_000;
 
 export class VerifyPhone extends VerifyCli {
@@ -133,7 +111,6 @@ export class VerifyPhone extends VerifyCli {
     return "start --device <agent-device command> [--build]";
   }
 
-  /** Metro waits for the product's test server, which can take a while. */
   protected override get healthyWithin() {
     return 60_000;
   }
@@ -200,13 +177,11 @@ export class VerifyPhone extends VerifyCli {
     return { emulator: serial, adbPort, packageName: this.#app.packageName };
   }
 
-  /** What JavaScript logged on the phone, narrowed by logcat's own options. */
   async #lines(phone: Phone, ...only: string[]) {
     const logs = await adb(phone, "logcat", "-d", "-v", "raw", ...only, "-s", "ReactNativeJS:I");
     return logs.split("\n");
   }
 
-  /** The line the app logs once it's at the starting point a link asks for. Other links have none. */
   async #startingPointSignal(path: string) {
     const name = /^\/?start\/([^?]+)/.exec(path)?.[1];
     if (name === undefined) return undefined;
@@ -218,7 +193,6 @@ export class VerifyPhone extends VerifyCli {
     return `STARTING_POINT ${name}`;
   }
 
-  /** Opens the app or a link into it, and answers only when the new screen shows its content. */
   async #open(run: VerifyRun, path?: string) {
     const phone = await phoneOf(run.directory);
     const signal = path === undefined ? 'Running "main"' : await this.#startingPointSignal(path);
@@ -330,7 +304,6 @@ interface PhoneOptions {
   readonly build: boolean;
 }
 
-/** Takes `start`'s own options out of the arguments every verify command shares. */
 export function phoneOptions(argv: readonly string[]) {
   const args: string[] = [];
   let device: string | undefined;

@@ -9,11 +9,6 @@ export const similarityLimit = 0.9;
 export const copyMessage =
   "Code both products need lives once in packages/<name> (one way to do each thing), so a fix reaches both apps and agents don't copy a second pattern. Move the shared code to packages/<name> and pass each product's wording, settings and hooks in as options, as packages/auth does. Only a file that binds the product to shared code, with nothing left to move, goes on the allowlist in tooling/checks/cross-app-copies.ts, with its reason.";
 
-/**
- * Files at the same path in two products that stay alike on purpose, relative
- * to apps/<product>/. Each one binds the product's own client, hooks, wording
- * or types to shared code, so there is nothing left to move. Keep this short.
- */
 export const allowedCopies: readonly { path: string; reason: string }[] = [
   {
     path: "i18n/src/index.ts",
@@ -48,7 +43,6 @@ function commonLines(a: readonly string[], b: readonly string[]) {
   return previous[b.length]!;
 }
 
-/** Share of lines the two files have in common, in order (0 to 1). */
 export function similarity(a: readonly string[], b: readonly string[]) {
   if (a.length + b.length === 0) return 1;
   return (2 * commonLines(a, b)) / (a.length + b.length);
@@ -60,7 +54,6 @@ export interface Copy {
   similarity: number;
 }
 
-/** Same-path .ts and .tsx files in two products that are nearly the same code. */
 export function crossAppCopies(files: ReadonlyMap<string, string>): Copy[] {
   const byPath = new Map<string, Map<string, string[]>>();
   const products = [

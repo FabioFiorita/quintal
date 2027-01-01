@@ -50,12 +50,10 @@ export function hasMiddleDot(text: string): boolean {
 
 const titleElement = /<title\b[^>]*>[\s\S]*?(?:<\/title>|$)/gi;
 
-/** The text with every <title> element removed, an unclosed one up to the end. */
 export function withoutTitles(text: string): string {
   return text.replace(titleElement, "");
 }
 
-/** True when the text leaves a <title> element open, so what follows is the title. */
 export function opensTitle(text: string): boolean {
   const lower = text.toLowerCase();
   return lower.lastIndexOf("<title") > lower.lastIndexOf("</title");

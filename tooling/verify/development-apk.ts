@@ -21,7 +21,6 @@ const repository = "FabioFiorita/quintal";
 const tag = "android-development";
 const apps = join(import.meta.dirname, "../../apps");
 
-/** Every product with a phone app. It reads the folders, so a new product's app is built without joining a list. */
 export function phoneApps(folder = apps) {
   return globSync("*/mobile/app.config.ts", { cwd: folder })
     .map((path) => path.split(sep)[0]!)
@@ -81,7 +80,6 @@ export async function verifyApk(
   return digest;
 }
 
-/** Names an app's APK after its native inputs, so an APK fits every commit that didn't change them. */
 function buildName(mobile: string) {
   const fingerprint = nativeFingerprint(mobile);
   if (!/^[a-f0-9]{40}$/.test(fingerprint)) throw new Error("Invalid Expo native fingerprint.");
@@ -101,7 +99,6 @@ async function download(name: string, destination: string) {
   }
 }
 
-/** The APK of a branch whose native inputs aren't on main yet, which only its own workflow run holds for a day. */
 async function downloadFromRun(name: string, destination: string) {
   const dir = await mkdtemp(join(tmpdir(), "android-build-"));
   try {
@@ -115,7 +112,6 @@ async function downloadFromRun(name: string, destination: string) {
 
 const keptFor = 14 * 24 * 60 * 60_000;
 
-/** CI's APK for the app as it is in this checkout, kept once for every worktree on this machine. */
 export async function readyApk(mobileDirectory: string) {
   const folder = join(homedir(), ".cache/quintal/android");
   const name = buildName(resolve(mobileDirectory));

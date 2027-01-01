@@ -26,8 +26,6 @@ jobs:
         env:
           COMMIT_MESSAGE: ${{ github.event.pull_request.title }}
 
-  # It sets the "questions" status that main requires. An unanswered question leaves the status
-  # pending, which stops the merge as a failed job would, without emailing the owner at every push.
   open-questions:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,7 +39,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
-      - run: node tooling/checks/open-questions.ts
+      - name: Leave the questions status pending while one is open
+        run: node tooling/checks/open-questions.ts
         env:
           PR_DESCRIPTION: ${{ github.event.pull_request.body }}
           REPOSITORY: ${{ github.repository }}

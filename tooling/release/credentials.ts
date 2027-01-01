@@ -1,10 +1,6 @@
 import { noCapabilitySync, runCommand, type Run } from "./build.ts";
 import { phoneApps, type PhoneApp } from "./eas-profile.ts";
 
-/**
- * The one way to set up iOS credentials. Setting up build credentials syncs capabilities the same
- * way a build does, so it runs with EXPO_NO_CAPABILITY_SYNC=1 for the same reason (build.ts).
- */
 export interface CredentialsOptions {
   readonly app: PhoneApp;
   readonly easArgs: readonly string[];

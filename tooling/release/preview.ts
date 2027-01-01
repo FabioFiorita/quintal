@@ -3,13 +3,10 @@ import { appendFileSync } from "node:fs";
 import { passedCheck } from "./plan.ts";
 import { deployed, type Deployed } from "./products.ts";
 
-/** The tag on the commit a product's Preview apps were last made from. Its Mac app's release has it too. */
 const previewTag = (product: Deployed) => `${product}-preview`;
 
-/** What a product's apps are made of. Preview stays as it is while nothing here changes. */
 const madeOf = (product: Deployed) => [`apps/${product}`, "packages", "pnpm-lock.yaml"];
 
-/** The Preview Mac app's version says when it was made, so the newest is always the highest. */
 export const previewVersion = (made: Date) =>
   [
     made.getUTCFullYear(),

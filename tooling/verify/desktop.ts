@@ -23,22 +23,13 @@ import { heavyStep } from "./machine.ts";
 import { offlinePostHog } from "./offline-posthog.ts";
 
 export interface DesktopApp {
-  /** The app's desktop/project.ts, which its builds and packages also use. */
   readonly project: DesktopProject;
-  /** The features.ts of the web app inside the window; see `featuresCommand`. */
   readonly features: URL;
   ensureElectron(): Promise<void>;
-  /** A script that takes --port, serves the product there, and runs the command after `--`. */
   readonly server?: URL;
-  /**
-   * The module with the product's real server and its sample data, which `ask` commands. A development
-   * build always talks to one of the two.
-   */
   readonly samples?: string;
   sandboxMode(app: string): Promise<{ mode: "sandboxed" | "unsandboxed" }>;
-  /** Launches the app a second time with a link, the way the operating system hands one over. */
   handOverLink(app: string, options: { profile: string; link: string }): Promise<void>;
-  /** Commands only this app needs, such as reading its local integrations. */
   commands(browser: BrowserDriver, readRun: ReadRun): Record<string, VerifyCommand>;
 }
 
@@ -49,11 +40,7 @@ function profileOf(directory: string) {
   return join(dirname(directory), "profiles", basename(directory));
 }
 
-/**
- * A short name for the run's folder. Chromium puts a socket in TMPDIR, and refuses a path over 107
- * characters, which a run in a deep worktree passes.
- */
-function shortNameOf(directory: string) {
+function shortEnoughForChromiumsSocket(directory: string) {
   return `/tmp/quintal-${createHash("sha256").update(directory).digest("hex").slice(0, 16)}`;
 }
 
@@ -65,7 +52,6 @@ async function freePort() {
 
 type DesktopBuild = "development" | "packaged";
 
-/** A development build of the web app plus Electron's main and preload bundles. */
 const desktopBuildMemoryMiB = 3072;
 
 export class VerifyDesktop extends VerifyCli {
@@ -126,7 +112,7 @@ export class VerifyDesktop extends VerifyCli {
     ];
     if (this.#build === "packaged") {
       await writeFile(join(run.directory, "desktop.json"), JSON.stringify({ build: "packaged" }));
-      const shortName = shortNameOf(run.directory);
+      const shortName = shortEnoughForChromiumsSocket(run.directory);
       await rm(shortName, { force: true });
       await symlink(run.directory, shortName);
       return {
@@ -181,7 +167,7 @@ export class VerifyDesktop extends VerifyCli {
 
   protected override async cleanup(directory: string) {
     await browser.close(directory);
-    await rm(shortNameOf(directory), { force: true });
+    await rm(shortEnoughForChromiumsSocket(directory), { force: true });
   }
 
   protected override targetCommands() {

@@ -1,9 +1,3 @@
-/**
- * Lines of test each package may have per line of code: what the cleanup of
- * December 2026 left, with room for a feature. A package not listed gets 0.5.
- * They only go down, except in a PR that moves code to another package, which
- * sets both again from what they hold after the move.
- */
 export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "apps/capshug/client": 0.94,
   "apps/capshug/contracts": 0.2,

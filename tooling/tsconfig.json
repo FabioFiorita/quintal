@@ -10,6 +10,6 @@
     "migrations/**/*.ts",
     "release/**/*.ts",
     "verify/**/*.ts",
-    "../.agents/skills/*/cli.ts"
+    "../.agents/skills/verify/cli.ts"
   ]
 }

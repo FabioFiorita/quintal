@@ -1,35 +1,6 @@
 import { isUnshadowed, memberName, nodeName, type Node, type Rule } from "./ast.ts";
 import { noHooklessUseFunction, noManualMemo } from "./react-rules.ts";
 
-const typeReference = /^\/\s*<reference\s+(?:types|lib|path)=["'][^"']+["']\s*\/\s*>\s*$/;
-const jsdocTypeTag = /^@(?:(?:param|typedef)\s+\{.+\}\s+\S+|(?:returns|satisfies|type)\s+\{.+\})$/;
-
-const noSourceComments = {
-  create(context) {
-    const javascript = /\.[cm]?jsx?$/.test(context.filename);
-    return {
-      Program() {
-        for (const comment of context.sourceCode.getAllComments()) {
-          if (comment.type === "Shebang") continue;
-          if (comment.type === "Line" && !javascript && typeReference.test(comment.value)) continue;
-          if (javascript && comment.type === "Block" && comment.value.startsWith("*")) {
-            const tags = comment.value
-              .split("\n")
-              .map((line) => line.trim().replace(/^\*\s*/, ""))
-              .filter(Boolean);
-            if (tags.length > 0 && tags.every((tag) => jsdocTypeTag.test(tag))) continue;
-          }
-          context.report({
-            loc: comment.loc,
-            message:
-              "Express intent with names and code structure. Keep prose out of code comments.",
-          });
-        }
-      },
-    };
-  },
-} satisfies Rule;
-
 const timers = new Set<string | undefined>([
   "setTimeout",
   "setInterval",
@@ -603,7 +574,6 @@ const noLinkVariant = {
 export default {
   meta: { name: "product-rules" },
   rules: {
-    "no-source-comments": noSourceComments,
     "no-ad-hoc-timers": noAdHocTimers,
     "scroll-insets": scrollInsets,
     "scroll-root": scrollRoot,

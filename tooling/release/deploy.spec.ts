@@ -36,17 +36,13 @@ const production = serverOptions(["--app", "tastik", "--env", "production"]);
 const site = siteOptions(["--app", "tastik"]);
 
 interface Fake {
-  /** Commits /api/health answers after the deploy, one per request; the last one repeats. */
   health?: string[];
-  /** The status /api/health answers before the deploy, from the version that was live. */
   healthBefore?: number;
   commitBefore?: string;
   live?: string | undefined;
   failing?: string;
-  /** `wrangler deploy` activates the new version, then fails attaching routes or triggers. */
   deployFailsAfterActivating?: boolean;
   siteStatus?: number;
-  /** How many times /app/ still answers the previous build's page after the deploy. */
   staleWebApp?: number;
 }
 
@@ -58,7 +54,6 @@ function fakeTools(fake: Fake) {
     siteStatus = 200,
     staleWebApp = 0,
   } = fake;
-  // An explicit `live: undefined` is a Worker that never deployed.
   const live = "live" in fake ? fake.live : "version-before";
   const commands: string[] = [];
   const summary: string[] = [];

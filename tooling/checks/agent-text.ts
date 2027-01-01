@@ -2,10 +2,15 @@ import { existsSync, globSync, lstatSync, readFileSync, readlinkSync } from "nod
 import { dirname, join } from "node:path";
 import GithubSlugger from "github-slugger";
 
-const claudeLinkGlobs = ["AGENTS.md", "apps/*/AGENTS.md", "tooling/*/AGENTS.md"];
+const claudeLinkGlobs = [
+  "AGENTS.md",
+  "apps/*/AGENTS.md",
+  "packages/*/AGENTS.md",
+  "tooling/*/AGENTS.md",
+];
 export const agentTextGlobs = [...claudeLinkGlobs, ".agents/skills/**/*.md"];
 const linkedGlobs = [...agentTextGlobs, "README.md", "apps/*/*.md"];
-export const rootAgentsBudget = 6_656;
+export const rootAgentsBudget = 4_608;
 export const tableRowBudget = 300;
 
 const repoPathPrefixes = ["apps/", "packages/", "tooling/", ".agents/"];
@@ -70,7 +75,6 @@ function readWorkspace(root: string): Workspace {
   };
 }
 
-/** The lines outside code blocks, each with its number. */
 function proseLines(markdown: string): { line: number; text: string }[] {
   let fenced = false;
   return markdown.split("\n").flatMap((text, index) => {
@@ -98,7 +102,6 @@ function headingAnchors(markdown: string): Set<string> {
   );
 }
 
-/** A link to a file or a heading of this repository that isn't there. */
 function deadLinkProblems(root: string, file: string, markdown: string): string[] {
   return matchesIn(file, markdown, /\]\(([^)\s]+)\)/g).flatMap(({ line, text }) => {
     if (/^[a-z][a-z+.-]*:/i.test(text)) return [];
@@ -170,12 +173,21 @@ function scriptProblem(span: CodeSpan, workspace: Workspace): string | undefined
   return `${span.file}:${span.line} runs \`${span.text}\`, but ${where} has no "${script}" script. Agents run the commands these docs give them, so a missing script fails mid-task. Use a script that exists, run a tool's binary with \`pnpm exec\`, or add the script.`;
 }
 
+function isLinkTo(path: string, target: string) {
+  const linked = lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+  return linked && readlinkSync(path) === target;
+}
+
 function claudeLinkProblem(root: string, file: string): string | undefined {
   const link = join(dirname(file), "CLAUDE.md");
-  const path = join(root, link);
-  const linked = lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
-  if (linked && readlinkSync(path) === "AGENTS.md") return undefined;
-  return `${file} has no ${link} linking to it. Claude Code loads CLAUDE.md and skips AGENTS.md, so without the link Claude never sees this file. Run \`ln -s AGENTS.md ${link}\`.`;
+  if (isLinkTo(join(root, link), "AGENTS.md")) return undefined;
+  return `${file} has no ${link} linking to it, so Claude Code may never read it. Run \`ln -s AGENTS.md ${link}\`.`;
+}
+
+function claudeSkillsProblem(root: string): string | undefined {
+  if (!existsSync(join(root, ".agents/skills"))) return undefined;
+  if (isLinkTo(join(root, ".claude/skills"), "../.agents/skills")) return undefined;
+  return "Claude Code reads skills only from .claude/skills, which has to link to .agents/skills. Run `ln -s ../.agents/skills .claude/skills`.";
 }
 
 function wideTableProblem(file: string, markdown: string): string | undefined {
@@ -193,6 +205,8 @@ export function agentTextProblems(root: string): string[] {
     .flatMap((pattern) => globSync(pattern, { cwd: root }))
     .sort()
     .flatMap((file) => claudeLinkProblem(root, file) ?? []);
+  const skillsProblem = claudeSkillsProblem(root);
+  if (skillsProblem) problems.push(skillsProblem);
   const linked = linkedGlobs
     .flatMap((pattern) => globSync(pattern, { cwd: root }))
     .filter((file) => !file.endsWith("CLAUDE.md"));

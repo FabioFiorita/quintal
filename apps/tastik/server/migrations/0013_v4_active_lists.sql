@@ -9,7 +9,6 @@ CREATE TABLE `v4_active_lists` (
 CREATE UNIQUE INDEX `v4_active_lists_list_id_unique` ON `v4_active_lists` (`list_id`);--> statement-breakpoint
 CREATE INDEX `v4_active_lists_account` ON `v4_active_lists` (`account_id`);
 --> statement-breakpoint
--- Older receipts did not keep the archive flag. Use the original insertion order.
 INSERT INTO v4_active_lists (account_id, list_id)
 SELECT owner_id, id FROM (
   SELECT lists.owner_id, lists.id, lists.sequence,

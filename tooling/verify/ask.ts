@@ -1,6 +1,5 @@
 import { sandboxPath } from "@quintal/api/sandbox/address";
 
-/** What someone typed as a value: JSON where it is, and text where it isn't, such as an email. */
 function valueOf(typed: string): unknown {
   try {
     return JSON.parse(typed);
@@ -19,7 +18,6 @@ async function askServer(url: string, command: string, args: unknown[]) {
   return result ?? "done";
 }
 
-/** Commands the sample data's server of a run, such as `ask lastEmail you@example.com reset_password`. */
 export function askCommand(serverOf: (run: string) => Promise<string | undefined>) {
   return {
     usage: "ask <command> [value…]",

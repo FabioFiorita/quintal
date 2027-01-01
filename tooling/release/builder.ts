@@ -1,11 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 
-/**
- * Picks where an iPhone build runs. Expo's free plan makes 15 a month for every app together, faster
- * than GitHub's Mac, and refuses the next one. After that GitHub's Mac builds, with no such limit.
- */
-
 export interface ExpoUsage {
   readonly builds: { readonly ios: { readonly plan: { used: number; limit: number } } };
 }

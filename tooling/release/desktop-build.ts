@@ -13,38 +13,29 @@ export type NamedServer = "preview" | "production";
 export type DesktopServer = NamedServer | LocalServer;
 
 export interface DesktopApp {
-  /** What Finder calls it. */
   readonly name: string;
   readonly scheme: string;
   readonly appId: string;
-  /** The App ID as Apple has it, once it may open the server's web links. Its provisioning profile
-   * is in the app's build folder. Without one, those links open the browser. */
   readonly webLinksAppId?: string;
   readonly server: string;
 }
 
 export interface DesktopProject {
-  /** The app's folder, like apps/tastik/desktop. */
   readonly directory: string;
-  /** The workspace name and what the release tags start with, as in tastik. */
   readonly product: string;
   readonly description: string;
   readonly category: { readonly mac: string; readonly linux: string };
   readonly version: string;
-  /** The production app and the Preview app, which can be on one computer at the same time. */
   readonly apps: Readonly<Record<NamedServer, DesktopApp>>;
-  /** Programs in src/ that the app starts beside its main process. */
   readonly programs?: readonly string[];
 }
 
 const environmentOf = (server: DesktopServer): NamedServer =>
   server === "preview" ? "preview" : "production";
 
-/** A build for a server on this machine is the production app, which that server expects. */
 export const appFor = ({ apps }: DesktopProject, server: DesktopServer) =>
   apps[environmentOf(server)];
 
-/** What the downloads' file names start with: names on GitHub can't have a space. */
 export const imageOf = ({ name }: DesktopApp) => name.replaceAll(" ", "-");
 
 export const packagedAppImage = (project: DesktopProject) =>
@@ -63,7 +54,6 @@ function serverOrigin({ apps }: DesktopProject, server: DesktopServer) {
   return server;
 }
 
-/** Bundles a product's programs with everything they import, so they run without node_modules. */
 export function bundle(
   project: Pick<DesktopProject, "directory">,
   directory: string,
@@ -99,7 +89,6 @@ export function bundle(
   });
 }
 
-/** Builds the web app that the window shows, for a server or for this machine's own checks. */
 function buildPages(
   { product }: Pick<DesktopProject, "product">,
   directory: string,

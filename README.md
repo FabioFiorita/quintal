@@ -89,14 +89,11 @@ Each package exposes `typecheck` and `test` where they apply; run one with `pnpm
 
 ## Verifying changes
 
-Coding agents verify changes with the skills in `.agents/skills/`. The verify skills name the product with `--app`:
+Coding agents use the two skills in `.agents/skills/`, which Claude Code finds through `.claude/skills`:
 
-- [verify-web](.agents/skills/verify-web/SKILL.md): the web apps on a local server.
-- [verify-mobile](.agents/skills/verify-mobile/SKILL.md): the phone app on an Android emulator.
-- [verify-server](.agents/skills/verify-server/SKILL.md): the API, as made-up people, with a clock that moves.
-- [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.
-- [verify-site](.agents/skills/verify-site/SKILL.md): the marketing site on a local Worker.
-- [new-product](.agents/skills/new-product/SKILL.md): the questions to answer before a product is built here or brought in.
+- [verify](.agents/skills/verify/SKILL.md): uses any product as a person would, on the web, the marketing site, the desktop,
+  the phone or the server.
+- [release](.agents/skills/release/SKILL.md): deploys, app builds, store releases and Preview.
 
 The web, phone and site passes cover English and Brazilian Portuguese, light and dark.
 

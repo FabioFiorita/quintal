@@ -253,8 +253,6 @@ const paletteColor = new RegExp(
 const colorAttribute =
   /\s(?:fill|stroke|color|stop-color|flood-color|lighting-color)=["'](?:#|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color-mix)\()/;
 
-// The browser tab title keeps "Privacy · Tastik" (the owner, 9 Dec): a site page
-// sets it through its Layout's title, which the layout puts only in <head>.
 const layoutTitle = /(<Layout\b[^>]*?\stitle=)(?:\{`[^`]*`\}|\{[^}]*\}|"[^"]*")/g;
 
 export function templateProblems(path: string, source: string): Problem[] {

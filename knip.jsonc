@@ -1,19 +1,13 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // Types describe contracts, so one may be exported before a second file names it.
   "rules": { "types": "off", "nsTypes": "off" },
   "workspaces": {
     ".": {
-      // The skills run these by path.
-      "entry": [".agents/skills/*/cli.ts"],
+      "entry": [".agents/skills/verify/cli.ts"],
     },
     "tooling": {
-      // server.ts spawns run-server.ts by path.
       "entry": ["verify/run-server.ts"],
-      // verify/browser.ts and checks/old-apps.ts run these from node_modules/.bin.
       "ignoreDependencies": ["@oasdiff/oasdiff", "agent-browser"],
-      // pnpm exec runs these in the app or package that installs them, and Linux supplies systemd-run.
-      // asc (App Store Connect) and eas (Expo) are installed on the machine like the other vendor CLIs.
       "ignoreBinaries": [
         "asc",
         "drizzle-kit",
@@ -26,7 +20,6 @@
       ],
     },
     "tooling/studio": {
-      // voice.ts finds the pauses in a narration with the machine's own ffmpeg.
       "ignoreBinaries": ["ffmpeg"],
     },
     "apps/*/{client,contracts}": {
@@ -34,53 +27,39 @@
     },
     "apps/*/i18n": {
       "includeEntryExports": true,
-      // i18next-cli loads its configuration by filename.
       "entry": ["i18next.config.ts"],
       "ignoreIssues": { "i18next.config.ts": ["exports"] },
-      // `declare module "i18next"` types the product's keys, and knip doesn't read it as a use.
       "ignoreDependencies": ["i18next"],
     },
     "apps/*/server": {
       "includeEntryExports": true,
-      // Tastik's room test starts a Worker from its own configuration.
       "wrangler": { "config": ["wrangler.jsonc", "src/features/live/testing-wrangler.jsonc"] },
     },
     "apps/*/mobile": {
-      // The verify skills import features.ts and Expo reads the fingerprint configuration, both by path.
       "entry": ["features.ts", "fingerprint.config.cjs"],
-      // app.config.ts names font files by path.
       "ignoreDependencies": ["@expo-google-fonts/*"],
-      // Development builds require() this file, and knip can't follow its typeof import.
       "ignoreIssues": { "src/development.ts": ["exports"] },
     },
     "apps/*/web": {
-      // The verify skills import features.ts by path, and the explainer in Porcelain's tests is a page on its own.
       "entry": ["features.ts", "testing/explainer/*.{css,js}"],
     },
     "apps/*/site": {
       "entry": ["features.ts"],
-      // The deploy and verify tools run wrangler in the site's folder, Astro looks for its React part
-      // there, and only the stylesheet names the font.
       "ignoreDependencies": ["wrangler", "@astrojs/react", "@fontsource-variable/*"],
     },
     "apps/*/desktop": {
-      // The build bundles these by path.
       "entry": ["src/main.ts", "src/daemon.ts", "src/cli.ts", "src/preload.ts"],
-      // The build runs both by name, outside the package scripts.
       "ignoreDependencies": ["@tastik/web", "electron-builder"],
     },
     "packages/*": {
       "includeEntryExports": true,
     },
     "packages/mobile-testing": {
-      // Vitest aliases each native package to its stand-in by path.
       "entry": ["src/native/*.{ts,tsx}"],
     },
     "packages/ui": {
       "includeEntryExports": true,
-      // The phone's files end in .ios and .android, which knip looks for when it knows Metro.
       "metro": true,
-      // shadcn's files keep every part it wrote.
       "ignoreIssues": { "src/ui/shadcn/*.tsx": ["exports"] },
     },
   },

@@ -23,12 +23,10 @@ interface TestedPhone {
 
 interface TestedWidget extends TestedPhone {
   readonly app: PhoneApp;
-  /** What the widget folder's string catalogs should hold, written from the app's wording. */
   readonly strings: {
     readonly "Localizable.xcstrings": string;
     readonly "AppShortcuts.xcstrings": string;
   };
-  /** The Objective-C name @quintal/apple asks to have Siri read the app's shortcuts again. */
   readonly shortcuts: string;
 }
 
@@ -48,7 +46,6 @@ function phrasesInSwift(swift: string) {
     .sort();
 }
 
-/** What Production and Preview each have of their own, so nothing in one reaches the other. */
 interface PhoneIdentity {
   readonly name: string;
   readonly appGroup: string;
@@ -59,7 +56,6 @@ interface TwoPhoneApps {
   readonly mobile: URL;
   readonly production: PhoneIdentity;
   readonly preview: PhoneIdentity;
-  /** The links and the Apple names the product's servers know its two apps by. */
   readonly schemes: Readonly<Record<"production" | "preview", string>>;
   readonly appleAppIds: Readonly<Record<"production" | "preview", string>>;
 }
@@ -75,7 +71,6 @@ type SiriNames = Readonly<
   Record<"production" | "preview", { readonly alternativeAppNames: readonly string[] }>
 >;
 
-/** The tests of a product whose Preview app installs beside the one people use. */
 export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
   const load = (file: string) => import(new URL(file, mobile).href) as Promise<unknown>;
   const { build } = readEasJson(mobile);
@@ -139,14 +134,12 @@ export function twoPhoneAppsTests({ app, mobile, ...product }: TwoPhoneApps) {
 
 const onlyInTheApp = /^#if canImport\(ExpoModulesCore\)$.*?^#endif$/gms;
 
-/** The actions a Swift file gives the widget that open the app or that Siri offers. */
 export function actionsInWidget(swift: string, siri: readonly string[]) {
   return [...swift.replace(onlyInTheApp, "").matchAll(/struct (\w+): ([\w, ]+)/g)]
     .filter(([, name = "", kinds = ""]) => /\bOpenIntent\b/.test(kinds) || siri.includes(name))
     .map(([, name]) => name);
 }
 
-/** The test every phone app's own app.config.spec.ts runs. */
 export function phonePermissionTests(mobile: URL) {
   test("an iPhone in Brazilian Portuguese asks for every permission in Portuguese, and one in English asks in English", () => {
     const introspected = introspectExpoConfig(mobile);
@@ -159,7 +152,6 @@ export function phonePermissionTests(mobile: URL) {
   });
 }
 
-/** The tests of a phone app in the stores. What only one app sets up stays in its own spec. */
 export function phoneConfigTests({
   mobile,
   config,
@@ -182,7 +174,6 @@ export function phoneConfigTests({
   });
 }
 
-/** The tests of a phone app that has a widget. */
 export function phoneWidgetTests({ app, mobile, config, strings, shortcuts }: TestedWidget) {
   const widget = new URL("targets/widget/", mobile);
   const read = (path: string) => readFileSync(new URL(path, widget), "utf8");

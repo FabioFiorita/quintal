@@ -4,23 +4,6 @@ import { lintSamples } from "./lint-snippet.ts";
 const lint = lintSamples();
 
 const rejected = {
-  "web/src/line.ts": [
-    "// Work around startup ordering.\nexport const ready = true;",
-    "code comments",
-  ],
-  "web/src/view.tsx": [
-    "export const view = <div>{/* Render after startup. */}</div>;",
-    "code comments",
-  ],
-  "desktop/src/prose.mjs": [
-    "/** Describes what the code does. */\nexport const ready = true;",
-    "code comments",
-  ],
-  "desktop/src/typed-prose.mjs": [
-    "/** @param {URL} url - Work around the caller. */\nexport const location = (url) => url.href;",
-    "code comments",
-  ],
-  "site/src/comment.astro": ["---\n// Explain the setup.\n---\n<div />", "code comments"],
   "web/src/later.ts": ["export const later = setTimeout;", "scheduler"],
   "mobile/src/frame.ts": ["export const nextFrame = window['requestAnimationFrame'];", "scheduler"],
   "desktop/src/sleep.mjs": [

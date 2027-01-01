@@ -86,9 +86,9 @@ test("the repository lint ignores an app folder's own config that turns rules of
     for (const packages of ["node_modules", "tooling/node_modules"])
       symlinkSync(join(root, packages), join(fixture, packages));
     mkdirSync(join(site, "src"), { recursive: true });
-    const rules = { "product-rules/no-source-comments": "off" };
+    const rules = { "product-rules/no-ad-hoc-timers": "off" };
     writeFileSync(join(site, ".oxlintrc.json"), JSON.stringify({ rules }));
-    writeFileSync(join(site, "src/ready.ts"), "// Explain the setup.\nexport const ready = true;");
+    writeFileSync(join(site, "src/ready.ts"), "export const later = setTimeout;");
     const oxlint = fileURLToPath(
       new URL("./bin/oxlint", import.meta.resolve("oxlint/package.json")),
     );
@@ -97,7 +97,7 @@ test("the repository lint ignores an app folder's own config that turns rules of
       cwd: fixture,
       encoding: "utf8",
     });
-    expect(stdout).toMatch(/src\/ready\.ts:1:.*\(no-source-comments\)/);
+    expect(stdout).toMatch(/src\/ready\.ts:1:.*\(no-ad-hoc-timers\)/);
   } finally {
     rmSync(fixture, { recursive: true, force: true });
   }

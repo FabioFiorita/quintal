@@ -15,7 +15,6 @@ interface ProductWords {
 const withoutName = (text: string | undefined, product: string) =>
   text?.replaceAll(new RegExp(product, "gi"), "{{name}}");
 
-/** The keys an app types although another app shows the same words in every language. */
 export function wordsTypedAgain(products: readonly ProductWords[]) {
   return products.flatMap(({ product, typed, wording }) =>
     typed.flatMap((key) => {

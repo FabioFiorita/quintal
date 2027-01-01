@@ -28,11 +28,6 @@ export interface VerifyCommand {
   run(args: string[], runId: string): Promise<unknown>;
 }
 
-/**
- * Runs `features()` from an app's features.ts, which returns what its code defines: screens,
- * each language's titles, events. It's imported by URL when `features` runs, so each app's own
- * tsconfig typechecks it and two products' translation types never meet in one program.
- */
 export function featuresCommand(features: URL): VerifyCommand {
   return {
     usage: "features",
@@ -97,7 +92,6 @@ export abstract class VerifyCli {
     return "start";
   }
 
-  /** How long a target may take to pass its health check. */
   protected get healthyWithin() {
     return 15_000;
   }

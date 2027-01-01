@@ -150,15 +150,6 @@
     },
     {
       "files": [
-        "apps/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
-        "packages/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
-      ],
-      "rules": {
-        "product-rules/no-source-comments": "error"
-      }
-    },
-    {
-      "files": [
         "apps/*/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}",
         "packages/*/src/**/*.{ts,tsx,js,jsx,mts,cts,mjs,cjs,astro}"
       ],
@@ -727,7 +718,6 @@
         "jsx-a11y/no-noninteractive-element-interactions": "off",
         "jsx-a11y/no-noninteractive-tabindex": "off",
         "product-rules/no-ad-hoc-timers": "off",
-        "product-rules/no-source-comments": "off",
         "typescript/no-duplicate-type-constituents": "off",
         "shadcn/no-arbitrary-values": "off",
         "shadcn/no-inline-styles": "off",

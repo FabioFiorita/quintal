@@ -21,7 +21,6 @@ function integrationsVariable(app: string) {
   return `EXPO_PUBLIC_${app.toUpperCase()}_INTEGRATIONS`;
 }
 
-/** Porcelain reports as the others do, but sells nothing and has no production server yet. */
 export const sells = (app: string) => products.some((product) => product === app);
 
 function requiredVariables(app: string) {
