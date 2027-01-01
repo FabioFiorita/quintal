@@ -242,7 +242,9 @@ describe("sign-in on the phone", () => {
           "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
         );
       expect(signedIn).toEqual([]);
-      expect(failed).toEqual([{ method: "apple", code: "unexpected" }]);
+      expect(failed).toEqual([
+        { method: "apple", code: "unexpected", reason: "ERR_REQUEST_UNKNOWN" },
+      ]);
     });
 
     test("says when the sign-in doesn't go through", async () => {

@@ -3,7 +3,7 @@ import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
 import { useState } from "react";
-import { signInFailureCode } from "../client/account-failure.ts";
+import { signInFailure } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { BrowserSignIn } from "../contracts/desktop-sign-in.ts";
 import type { SignInFailed, SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
@@ -47,7 +47,7 @@ export function useProviderSignIn(
   function fail(method: SocialProvider, message: string, error?: unknown) {
     setWorking(undefined);
     setProblem(message);
-    onFailed?.({ method, code: signInFailureCode(error) });
+    onFailed?.({ method, ...signInFailure(error) });
   }
 
   function continueInBrowser(
