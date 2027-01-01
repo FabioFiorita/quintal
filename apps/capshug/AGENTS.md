@@ -8,6 +8,6 @@ an update to the existing App Store listing, so keep the old app's files: people
   medicine names and doses. This identity takes precedence over generic UI guidance. Design for long names and
   many medicines from the start.
 - How medicine data is processed must match the privacy policy. When changing providers, check the
-  [reading tests](client/src/features/drafts/draft-medicines.spec.ts) and [legal copy](i18n/src/legal.ts) together.
+  tests of what the app sends and the legal copy together.
 - Capshug Preview disables critical alerts, so verify those through TestFlight on an iPhone. The checklist marks
   which checks need iOS or a real device.

@@ -66,8 +66,7 @@ Development is `local`.
 - A phone version keeps its number until it is on the App Store, however many builds it needs, a
   rejection included. EAS increments build numbers remotely. Apple takes no new build of a version
   that is out, so a store build asks App Store Connect first and refuses to start.
-- `secret appstore -- node tooling/release/store-version.ts --app <product>` raises the last number in
-  `apps/<product>/contracts/src/app-version.json` when it has to, with no question to the owner. Merge
+- `secret appstore -- node tooling/release/store-version.ts --app <product>` raises the version's last number when it has to, with no question to the owner. Merge
   it before the build. A bigger step, such as 5.1, is the owner's choice.
 - Each iPhone build sent to TestFlight has a tag on its commit, `ios/<product>/<version>-<build>`, whose
   message is the build's native fingerprint. Each production update adds one to the build it reaches,
@@ -93,26 +92,26 @@ Skip a surface the release doesn't change, and say so in the report. Stop at the
 For an approved production deployment:
 `gh workflow run release.yml --ref main -f product=<product> -f environment=production`. Dispatching
 deploys, with no second approval on GitHub. It releases the phone app too: add `-f phone=none` to leave
-that out. `tooling/release/deploy.ts` checks the migrations, records a
+that out. It checks the migrations, records a
 D1 restore point, deploys, smoke-tests and rolls back a version that fails. Its run summary says what is
 live and what to do next.
 
 - **Migrations only add**, because the previous code runs on the new schema before the deploy and after a
   rollback. Remove something only once no deployed code reads it: list it under that version in
-  `removals.json` beside the product's migrations and name it in the release PR.
+  the product's removals and name it in the release PR.
 - **The API only adds** too. `pnpm lint:old-apps` compares it with the newest iPhone build of each version
   from `minimum` up, as its last update left it, and with the public Mac releases, and says what to do
   about a break. It can't see the sign-in addresses, which are Better Auth's: when that library is
   updated, sign in with an older app on the new server.
 - **A Durable Object migration ships alone.** `wrangler rollback` can't go back past one, so fix forward.
-- **A Worker's first deploy** needs every name in that environment's `secrets.required` in
-  `apps/<product>/server/wrangler.jsonc` set first, and has nothing to roll back to.
+- **A Worker's first deploy** needs every name in that environment's `secrets.required`
+  set first, and has nothing to roll back to.
 - **A failed migration** leaves the earlier files applied. Fix it with a new migration in a new commit.
 - **A failed rollback** is a Durable Object migration or an API error. Tell the owner.
 - **Wrong data**: the summary prints the D1 restore command, which erases every write after the bookmark.
   Only the owner decides it, and never to undo a schema change.
 
-**Rehearse** after changing the workflow or `deploy.ts`, and before a product's first release: the same
+**Rehearse** after changing how a deploy works, and before a product's first release: the same
 command with `-f environment=preview` deploys `preview.<product>.fabiofiorita.com` and builds the site
 without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
@@ -151,23 +150,23 @@ update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
   the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
   the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
 - **The server, until the launch**: only the emails in `COMPUTER_OWNERS` can link a computer, and it answers only on the
-  routes in its `wrangler.jsonc`, in front of the first Porcelain's page. `release.yml` leaves Porcelain out, because it would
+  routes in its Wrangler settings, in front of the first Porcelain's page. `release.yml` leaves Porcelain out, because it would
   publish the site and the phone app too. With the owner's yes, from a clean checkout of a `main` commit that passed
   Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`. The
   first deploy, by hand, needs `--define 'QUINTAL_RELEASE_COMMIT:"<commit>"'`, or this command refuses the next one.
 - **Email**: Porcelain writes from `porcelain@fabiofiorita.com` and receives there too, because the first page's CNAME
   leaves its own address no room for email records. `fabiofiorita.com` is already in Resend with sending and
   receiving. Register the address with Apple's private email relay.
-- **With the first release**: `COMPUTER_OWNERS` becomes `everyone`, `products.ts` lets `release.yml` deploy Porcelain,
+- **With the first release**: `COMPUTER_OWNERS` becomes `everyone`, `release.yml` deploys Porcelain,
   and the site takes `porcelain.fabiofiorita.com` from the first Porcelain's page. Once the new phone app replaces the
-  first one, remove its `/open/*` from `server/src/app.ts`.
+  first one, remove its `/open/*` from the server.
 
 ## Phone app
 
 Before it deploys anything, the release workflow compares the commit's native fingerprint with the newest
 iPhone build of each version from `minimum` up. The same fingerprint gets an over-the-air update, and
 another one gets a build for TestFlight. Contracts, wording, the version number and app code stay out of
-the fingerprint; native modules and `app.config.ts` are in it.
+the fingerprint; native modules and the app's Expo settings are in it.
 
 - **After a rejection** that needs a new build, add `-f phone=build`: an update would leave Apple with the
   same build. A rejected text or picture needs no build.
@@ -193,12 +192,12 @@ the fingerprint; native modules and `app.config.ts` are in it.
   build with an expedited review.
 
 `build:ios` refuses to start when the entitlements differ from
-`tooling/release/apple-app-ids.ts`; an entitlement the App ID lacks waits for the owner to enable it in the
+what we recorded for the App ID; an entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
 
 ## Launch day
 
-A site says its iPhone app is coming soon until `onAppStore` is `true` in `apps/<product>/site/src/site.ts`.
+A site says its iPhone app is coming soon until `onAppStore` is `true`.
 Once the new version is live on the App Store, set it for that product, merge and release its site.
 
 ## Report

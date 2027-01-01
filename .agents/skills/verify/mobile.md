@@ -87,9 +87,7 @@ works signed out. Each one takes five to ten seconds. On an emulator with little
 starting point brings new sample data and forgets the first run and the old app choice. The data then stays when
 the app restarts. A build pointed at another server has no starting points.
 
-They are in `mobile/src/starting-points.ts` for Capshug and Porcelain, and for Tastik in
-`apps/tastik/client/src/starting-points.ts`, with the phone's own in `apps/tastik/mobile/src/starting-points.ts`.
-A change that adds a flow, or a state that takes steps to reach, adds its starting point there. Keep steps
+A change that adds a flow, or a state that takes steps to reach, adds its starting point. Keep steps
 and checks out of them: those belong in tests.
 
 ## Developer section

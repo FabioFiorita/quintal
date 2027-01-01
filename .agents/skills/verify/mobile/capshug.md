@@ -6,8 +6,8 @@ pickers, sheets, the keyboard, swipes, notifications and the two languages in li
 
 ## Sample data
 
-The app starts signed in as `you@example.com` (password `a-local-password`) with the medicines in
-`apps/capshug/client/development/medicines.ts`, one per state. Whatever time the check runs:
+The app starts signed in as `you@example.com` (password `a-local-password`) with one medicine per
+state. Whatever time the check runs:
 
 - **Atenolol** is due 3 hours ago (missed), 1 hour ago (late) and in 2 hours (early).
 - **Paracetamol**, every 8 hours, has a dose about 7 h 30 min late.
@@ -79,7 +79,7 @@ Verbs follow the medicine's form, so a cream says Use and an injection says Inje
 - **+** opens three ways, Photo first, with Continue pinned at the bottom. Each way is its own screen
   with swipe back.
 - **Describe or dictate** is a chat. Say it fills in "Losartana 50 mg, 1 comprimido às 8h e às 20h".
-  The pretend answers in `apps/capshug/client/development/drafts.ts` know Losartana, Metformina and Vitamina D, times like
+  The pretend answers know Losartana, Metformina and Vitamina D, times like
   "8h" and amounts like "1 comprimido" or "1 de cada". Leave the times or the amount out to be asked for
   them. With a medicine on its card, "às 9h" changes the first one, "tira a metformina" removes one, and
   any message ending in "?" is answered as a question about health.
