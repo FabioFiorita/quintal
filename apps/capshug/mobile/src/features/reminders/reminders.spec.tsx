@@ -241,6 +241,69 @@ describe("ONB-6: Today explains blocked reminders", () => {
     await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
   });
 
+  test("a phone that was never asked turns reminders on from Today, and says nothing about settings", async () => {
+    const { notifications, client } = await show(
+      <>
+        <TabsLayout />
+        <TodayRoute />
+      </>,
+      { timeZone: () => timeZone, before: (local) => add(local, "Losartana") },
+    );
+    await expect.element(page.getByText("Reminders are off")).toBeVisible();
+    await expect.element(page.getByText("device's settings")).not.toBeInTheDocument();
+    expect(notifications.permissionRequests()).toBe(0);
+    await button("Turn on notifications").click();
+    await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
+    expect(notifications.permissionRequests()).toBe(1);
+    await expect.poll(() => client.listDevices()).toHaveLength(1);
+  });
+
+  test("turning them on from Today asks for alarms too when a medicine uses them", async () => {
+    const { alarms, notifications } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      alarms: { access: "not_asked" },
+      before: (local) => add(local, "Varfarina", undefined, "alarm"),
+    });
+    await button("Turn on notifications").click();
+    await expect.poll(() => notifications.permissionRequests()).toBe(1);
+    expect(alarms.requests()).toBe(1);
+  });
+
+  test("turning them on from Today asks for critical alerts too when a medicine uses them", async () => {
+    const { notifications } = await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      notifications: { criticalAlerts: "not_asked" },
+      before: (local) => add(local, "Insulina", undefined, "critical"),
+    });
+    await button("Turn on notifications").click();
+    await expect.poll(() => notifications.criticalRequests()).toBe(1);
+  });
+
+  test.for(["undetermined", "denied"] as const)(
+    "an account with no medicines sees no notice when the phone's answer is %s",
+    async (permission) => {
+      await show(<TodayRoute />, { timeZone: () => timeZone, notifications: { permission } });
+      await expect.element(page.getByText("No medicines yet")).toBeVisible();
+      await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
+      await expect.element(button("Turn on notifications")).not.toBeInTheDocument();
+    },
+  );
+
+  test("an account whose medicines are as needed or archived sees no notice", async () => {
+    await show(<TodayRoute />, {
+      timeZone: () => timeZone,
+      before: async (client) => {
+        const asNeeded = { id: client.newId(), kind: "as_needed", startsOn: today } as const;
+        await add(client, "Dipirona", [asNeeded]);
+        const { id } = await add(client, "Losartana");
+        await client.archiveMedicine(id);
+      },
+    });
+    await expect.element(page.getByText("Dipirona")).toBeVisible();
+    await expect.element(page.getByText("Reminders are off")).not.toBeInTheDocument();
+    await expect.element(button("Turn on notifications")).not.toBeInTheDocument();
+  });
+
   test("SUB-12: still shows after the subscription ended, since reminders keep coming for 30 days", async () => {
     await show(<TodayRoute />, {
       timeZone: () => timeZone,
