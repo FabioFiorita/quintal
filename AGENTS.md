@@ -3,7 +3,6 @@
 Quintal builds Tastik, Capshug and Porcelain. This file holds only what the code, checks and skills can't tell you. Each product's identity and traps are in its own `apps/<product>/AGENTS.md`.
 
 - **The code is public**, under the PolyForm Strict License. Secrets, credentials and private notes stay out of it.
-- **No comments, in any language.** The next agent copies them, and they excuse workarounds. Use a name, a type or a test, and tell the story of a change in its pull request.
 - **The owner approves** each production release once, store publication, domain changes and anything destructive. A phone
   update over the air [needs no approval](.agents/skills/release/SKILL.md#approval): prove it yourself and send it.
 - **Any change to a phone app's native code, Swift included, stops updates over the air** until people have a new App Store build. Say so before you start, and keep it in its own pull request.
