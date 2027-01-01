@@ -22,6 +22,7 @@ const signedIn = {
   reachedAccount: false,
   importing: false,
   returning: false,
+  signedInHere: false,
   newcomer: false,
   returningSkipsWelcome: false,
 };
@@ -37,6 +38,11 @@ test.each([
     "signed out with old data on the phone, the welcome back",
     { ...signedOut, returning: true },
     { ...opensWelcome, welcomesBack: true },
+  ],
+  [
+    "signed out with old data on a phone that has signed in before, the first run",
+    { ...signedOut, returning: true, signedInHere: true },
+    opensWelcome,
   ],
   [
     "an unconfirmed email, Check your email",

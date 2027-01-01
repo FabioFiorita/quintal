@@ -1,6 +1,7 @@
 import { sandboxPassword } from "@quintal/api/sandbox/address";
-import { useSession } from "@tastik/client";
-import { Text } from "react-native";
+import { useSession, useSignOut } from "@tastik/client";
+import { Text, View } from "react-native";
+import { MainAction } from "../../ui/index.ts";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import WelcomeRoute from "../../app/welcome.tsx";
@@ -14,10 +15,18 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 
 function TastikEntry() {
   const session = useSession();
+  const signOut = useSignOut();
   return (
     <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
-        welcomes ? <WelcomeRoute /> : <Text>{`Opened ${firstScreen}`}</Text>
+        welcomes ? (
+          <WelcomeRoute />
+        ) : (
+          <View>
+            <Text>{`Opened ${firstScreen}`}</Text>
+            <MainAction label="Sign out" onPress={() => signOut.mutate()} />
+          </View>
+        )
       }
     </EntryGate>
   );
@@ -71,5 +80,16 @@ describe("Tastik welcome back for returning users", () => {
     await button("Sign in").click();
 
     await expect.element(page.getByText("Opened /import")).toBeVisible();
+  });
+
+  test("signing out shows the first run, not Welcome back, while the old data is still on the phone", async () => {
+    await show(<TastikEntry />, { oldApp: oldTastikPhones.everyday });
+    await expect.element(page.getByText("Opened /import")).toBeVisible();
+
+    await button("Sign out").click();
+
+    await expect.element(button("Get started")).toBeVisible();
+    await expect.element(button("I already have an account")).toBeVisible();
+    await expect.element(title("Welcome back to Tastik")).not.toBeInTheDocument();
   });
 });

@@ -1,12 +1,14 @@
 import { useSession } from "@capshug/client";
 import { sandboxPassword } from "@quintal/api/sandbox/address";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
+import { MainAction } from "../../ui/index.ts";
 import { describe, expect, test } from "vitest";
 import { page } from "vitest/browser";
 import OnboardingRoute from "../../app/welcome.tsx";
 import { useTestScreen } from "../../testing/screen.tsx";
 import { oldCapshugPhones } from "../import/fixtures.ts";
 import { EntryGate } from "../paywall/entry-gate.tsx";
+import { useSignOutHere } from "../reminders/device.ts";
 
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 const textbox = (name: string) => page.getByRole("textbox", { name, exact: true });
@@ -14,10 +16,18 @@ const title = (name: string) => page.getByRole("heading", { name, exact: true })
 
 function CapshugEntry() {
   const session = useSession();
+  const signOut = useSignOutHere();
   return (
     <EntryGate account={session.data?.account}>
       {({ welcomes, firstScreen }) =>
-        welcomes ? <OnboardingRoute /> : <Text>{`Opened ${firstScreen}`}</Text>
+        welcomes ? (
+          <OnboardingRoute />
+        ) : (
+          <View>
+            <Text>{`Opened ${firstScreen}`}</Text>
+            <MainAction label="Sign out" onPress={() => signOut.mutate()} />
+          </View>
+        )
       }
     </EntryGate>
   );
@@ -77,5 +87,16 @@ describe("Capshug welcome back for returning users", () => {
     await button("Sign in").click();
 
     await expect.element(page.getByText("Opened /import")).toBeVisible();
+  });
+
+  test("signing out shows the first run, not Welcome back, while the old data is still on the phone", async () => {
+    await show(<CapshugEntry />, { oldApp: oldCapshugPhones.everyday });
+    await expect.element(page.getByText("Opened /import")).toBeVisible();
+
+    await button("Sign out").click();
+
+    await expect.element(button("Get started")).toBeVisible();
+    await expect.element(button("I already have an account")).toBeVisible();
+    await expect.element(title("Welcome back to Capshug")).not.toBeInTheDocument();
   });
 });
