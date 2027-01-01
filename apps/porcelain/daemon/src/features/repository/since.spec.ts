@@ -1,6 +1,11 @@
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { changesSchema, commentSchema, fileDiffSchema } from "@porcelain/contracts";
+import {
+  changesSchema,
+  commentSchema,
+  fileDiffSchema,
+  topicDetailSchema,
+} from "@porcelain/contracts";
 import { expect, test } from "vitest";
 import { testDaemon, testRepository } from "../../testing.ts";
 
@@ -110,6 +115,17 @@ test("a rebase shows only the fix, and the whole change when the base edited the
   const { patch } = await diff();
   expect(edits(patch)).toHaveLength(6);
   expect(patch).not.toContain("+const theirs");
+});
+
+test("an open page hears that part of the change was merged", async () => {
+  const { at, call, file, git } = await read();
+  const version = async () =>
+    topicDetailSchema.parse(await (await call("GET", at)).json()).topic.version;
+  await file();
+  const before = await version();
+  git("branch", "--force", "main", "feature~1");
+  await file();
+  expect(await version()).toBeGreaterThan(before);
 });
 
 test("text that Git no longer has shows the whole change", async () => {

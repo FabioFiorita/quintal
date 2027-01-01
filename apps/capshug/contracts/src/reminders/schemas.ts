@@ -143,5 +143,6 @@ export type Devices = z.infer<typeof devicesSchema>;
 export type AlarmCoverage = z.input<typeof alarmCoverageSchema>;
 export type SnoozeDoses = z.input<typeof snoozeDosesSchema>;
 export type PushData = z.infer<typeof pushDataSchema>;
+export type DoseReminder = Extract<PushData, { kind: "doses_due" | "doses_follow_up" }>;
 export type ReminderPreferences = z.infer<typeof reminderPreferencesSchema>;
 export type UpdateReminderPreferences = z.input<typeof updateReminderPreferencesSchema>;

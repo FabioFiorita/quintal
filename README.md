@@ -34,17 +34,17 @@ A workspace for reviewing what coding agents write: each claim about a change is
 
 Each product has one folder under `apps/`, with one package per part, named `@<product>/<part>`. Inside a part, code is grouped by feature.
 
-| Part        | What it is                                                                                      |
-| ----------- | ----------------------------------------------------------------------------------------------- |
-| `mobile`    | The iPhone and iPad app, built with Expo.                                                       |
-| `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router.                        |
-| `desktop`   | Tastik's and Porcelain's Mac apps: Electron with the web app inside.                            |
-| `site`      | Tastik's and Capshug's marketing sites, built with Astro.                                       |
-| `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                                          |
-| `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.                           |
-| `client`    | API calls, response validation and the queries screens share, with an HTTP and a local adapter. |
-| `contracts` | The Zod schemas for data crossing an app boundary.                                              |
-| `i18n`      | The wording in English and Brazilian Portuguese.                                                |
+| Part        | What it is                                                               |
+| ----------- | ------------------------------------------------------------------------ |
+| `mobile`    | The iPhone and iPad app, built with Expo.                                |
+| `web`       | Tastik's and Porcelain's web apps, built with React and TanStack Router. |
+| `desktop`   | Tastik's and Porcelain's Mac apps: Electron with the web app inside.     |
+| `site`      | The marketing sites, built with Astro.                                   |
+| `server`    | The API on a Cloudflare Worker, with Hono, Zod and D1.                   |
+| `daemon`    | Porcelain's program on your own computer: Node, Hono, SQLite and Git.    |
+| `client`    | API calls, response validation and the queries screens share, over HTTP. |
+| `contracts` | The Zod schemas for data crossing an app boundary.                       |
+| `i18n`      | The wording in English and Brazilian Portuguese.                         |
 
 Code moves to `packages/` once a second product needs it.
 
@@ -91,7 +91,7 @@ Each package exposes `typecheck` and `test` where they apply; run one with `pnpm
 
 Coding agents verify changes with the skills in `.agents/skills/`. The verify skills name the product with `--app`:
 
-- [verify-web](.agents/skills/verify-web/SKILL.md): the web app on a local Vite server.
+- [verify-web](.agents/skills/verify-web/SKILL.md): the web apps on a local server.
 - [verify-mobile](.agents/skills/verify-mobile/SKILL.md): the phone app on an Android emulator.
 - [verify-server](.agents/skills/verify-server/SKILL.md): the API, as made-up people, with a clock that moves.
 - [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.

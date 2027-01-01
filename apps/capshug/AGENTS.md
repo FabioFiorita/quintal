@@ -11,5 +11,3 @@ an update to the existing App Store listing, so keep the old app's files: people
   [reading tests](client/src/features/drafts/draft-medicines.spec.ts) and [legal copy](i18n/src/legal.ts) together.
 - Capshug Preview disables critical alerts, so verify those through TestFlight on an iPhone. The checklist marks
   which checks need iOS or a real device.
-- The site owns the domain and hosts the legal pages the App Store links to. Set the server's secrets, deploy
-  the server, then the site, as the [release skill](../../.agents/skills/release/SKILL.md) says.

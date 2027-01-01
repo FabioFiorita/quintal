@@ -22,14 +22,11 @@ v integrations
 ```
 
 In A trip, a Multi list, Book the cabin has a stage circle where a tick box would be: half
-filled on Doing, ticked on Done, and on Done it isn't a button. The circle widens its touch
-area, so `click` refuses it; focus it from the field below and press Space:
+filled on Doing, ticked on Done, and on Done it isn't a button:
 
 ```sh
 v click button "A trip"
-v fill textbox "New item" ""
-v press Shift+Tab
-v press Space
+v click button "Book the cabin: Doing. Move to Done"
 ```
 
 `drag` moves a card into a column (`todo`, `doing` or `done`) the way a person does, `card` focuses one for

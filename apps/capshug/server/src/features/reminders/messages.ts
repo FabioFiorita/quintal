@@ -5,19 +5,19 @@ import {
   doseVerb,
   localDueOf,
   takeWindow,
+  type DoseReminder,
   type DoseVerb,
-  type PushData,
 } from "@capshug/contracts";
 import type { Translate } from "@capshug/i18n";
 import { writeTime } from "@capshug/i18n/dates";
 import { amountWords, listText } from "@capshug/i18n/medicine-words";
-import type { PushMessage } from "@quintal/integrations/server/push";
 import {
   interruptionLevel,
   type DueNotice,
   type NoticeGroup,
   type ReminderDevice,
 } from "./notices.pure.ts";
+import type { CapshugPush } from "./push.ts";
 
 function names(notices: readonly { name: string }[]) {
   return [...new Set(notices.map(({ name }) => name))].sort(compareNames);
@@ -50,7 +50,7 @@ export function doseNotice(
   notices: readonly DueNotice[],
   device: ReminderDevice,
   stopsOn: string | null,
-): PushMessage<PushData> {
+): CapshugPush {
   const [only] = notices;
   const oneMedicine = only && notices.every(({ medicineId }) => medicineId === only.medicineId);
   const followUp = group.kind === "follow_up";
@@ -80,7 +80,7 @@ export function doseNotice(
         takeWindow(notice, notice.nextDoseAt, notice.scheduleKind ?? undefined).until ?? Infinity,
     ),
   );
-  const data: PushData = {
+  const data: DoseReminder = {
     ...(Number.isFinite(reviewAt) ? { reviewAt: new Date(reviewAt).toISOString() } : {}),
     kind: followUp ? "doses_follow_up" : "doses_due",
     dueAt: group.dueAt,
@@ -120,7 +120,7 @@ export function lowStockNotice(
   medicines: readonly { id: string; name: string }[],
   person: string | null,
   device: ReminderDevice,
-): PushMessage<PushData> {
+): CapshugPush {
   const all = names(medicines);
   const [only] = all;
   const one = all.length === 1 && only !== undefined;
@@ -129,7 +129,6 @@ export function lowStockNotice(
     token: device.pushToken,
     title: lowStockTitle(t, one ? only : null, person),
     body: one ? null : listText(t, all),
-    level: "active",
     category: null,
     data: { kind: "low_stock", medicineIds: medicines.map(({ id }) => id) },
   };
@@ -140,7 +139,7 @@ export function courseEndNotice(
   medicine: { id: string; name: string },
   person: string | null,
   device: ReminderDevice,
-): PushMessage<PushData> {
+): CapshugPush {
   return {
     kind: "alert",
     token: device.pushToken,
@@ -149,7 +148,6 @@ export function courseEndNotice(
         ? t("reminders.courseEnd", { name: medicine.name })
         : t("reminders.courseEndFor", { person, name: medicine.name }),
     body: t("reminders.courseEndBody"),
-    level: "active",
     category: null,
     data: { kind: "course_end", medicineId: medicine.id },
   };

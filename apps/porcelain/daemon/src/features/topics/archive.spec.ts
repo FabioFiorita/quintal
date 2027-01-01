@@ -52,7 +52,8 @@ test("archiving changes nothing else, and new commits bring the review back", as
   const before = await review.read();
   await review.archive(true);
   const archived = await review.read();
-  expect(archived).toEqual({ ...before, archivedAt: expect.any(String), version: 2 });
+  const { version } = before;
+  expect(archived).toEqual({ ...before, archivedAt: expect.any(String), version: version + 1 });
   review.git("switch", "--quiet", "--detach");
   expect((await review.read()).archivedAt).not.toBeNull();
   review.git("switch", "--quiet", "feature");

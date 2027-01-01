@@ -7,6 +7,6 @@ export const apps = { porcelain, tastik };
 
 if (import.meta.main) {
   process.exitCode = await runForApp("verify-web", apps, (app, args, name) =>
-    VerifyWeb.cli(name, app, args),
+    new VerifyWeb(name, app).run(args),
   );
 }

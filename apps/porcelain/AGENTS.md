@@ -8,14 +8,12 @@ Pull, are for the person's own agent.
   serves the web app, which the Mac app carries inside it. Browsers, phones and the Mac app talk only to it. The [daemon](daemon/src/start.ts) runs where
   the code is. It holds its reviews in memory, and [sends every change](daemon/src/features/kept/kept.ts). It is the only
   one that writes them: the server passes each change on to it, so with the computer off a review can only be read.
-- **Nothing of a review goes in a log**, and never the daemon's token.
-- **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
-  project, so it never goes in a query string, a log or what `daemon start` prints.
-- **The first Porcelain runs beside this one.** Never touch `~/.porcelain` or `refs/porcelain/`. This one is in use too,
+- **Nothing of a review goes in a log.**
+- **The daemon's token opens every file of every project**, so it never goes in a query string, a log or what
+  `daemon start` prints. [ACCESS.md](ACCESS.md) has every way in and what stops each.
+- **The first Porcelain runs beside this one**, in `~/.porcelain` and `refs/porcelain/`: leave both alone. This one is in use too,
   in `~/.porcelain-v2-preview` on port 4921: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
-- **Write to a topic only through `changeTopic`** in the [store](daemon/src/store.ts). Any other write stays invisible
-  until somebody reloads.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
 - **The [site](site/src/components/home.astro) isn't published yet.** `released` in [i18n/src/site.ts](i18n/src/site.ts)
   turns its downloads on, and the first Porcelain's page is still at its address.

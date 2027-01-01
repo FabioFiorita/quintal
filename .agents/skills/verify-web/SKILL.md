@@ -1,6 +1,6 @@
 ---
 name: verify-web
-description: Verify a product's web app (Tastik or Porcelain, chosen with --app) on a disposable local Vite server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
+description: Verify a product's web app (Tastik or Porcelain, chosen with --app) on a disposable local server with agent-browser, in both languages, light and dark, at desktop and phone widths, with the local analytics and error reporting.
 ---
 
 # Verify web
@@ -42,8 +42,7 @@ before `stop`, which removes the run's state. `status` and `logs` diagnose a fai
 
 - `click <role> <name>`, `fill <role> <name> <value>` and `wait <text>` use accessible roles and names. A
   password field has no textbox role, so use `fill-label <label> <value>`.
-- agent-browser refuses to click controls whose touch area is widened with `::after` (radios, checkboxes,
-  steppers). `choose <label>` picks a radio; focus the others and press Enter or Space.
+- `choose <label>` clicks a label, such as an answer in the first run.
 - `offline on` / `offline off` cuts the page's connection, `record <path>` / `record stop` captures a video,
   and `throw` raises an uncaught error.
 - `upload <label> <path>` takes a file of any size. `paste-file <path> <type>` and `drop-file <path> <type>`
@@ -52,8 +51,7 @@ before `stop`, which removes the run's state. `status` and `logs` diagnose a fai
 
 The browser here is Chromium. In CI the browser tests also run in WebKit, Safari's engine.
 
-For Porcelain, start with `v start --server`. That builds the app and runs it on the real server with a linked computer
-with made-up repositories, and removes both when it stops. Start again to see a change.
-`v open /start/<name>` opens a starting point already signed in.
+Porcelain's `start` builds the app and runs it on the real server with a linked computer with made-up repositories, so
+start again to see a change. `v open /start/<name>` opens a starting point already signed in.
 
 [Tastik's page](tastik.md) covers its server, the first run, boards, AI and dictation, and the Test Store.

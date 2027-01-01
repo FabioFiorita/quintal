@@ -860,7 +860,6 @@ test("REM-13: a course ending tomorrow sends one course_end push the day before"
       to: expect.any(String),
       title: "Amoxicilina ends tomorrow",
       body: "Tomorrow is the last day of this course.",
-      level: "active",
       kind: "course_end",
     },
   ]);
@@ -919,7 +918,7 @@ describe("SET-3: the low-stock alert switch", () => {
     expect((await switchLowStock(ana.token, true)).status).toBe(200);
     await runAt(minutesAfter(tenAm, 1440));
     expect(sent().filter(({ kind }) => kind === "low_stock")).toEqual([
-      expect.objectContaining({ title: "Time to refill Losartana", level: "active" }),
+      expect.objectContaining({ title: "Time to refill Losartana" }),
     ]);
   });
 

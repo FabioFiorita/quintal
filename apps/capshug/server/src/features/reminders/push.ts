@@ -1,4 +1,4 @@
-import type { PushData } from "@capshug/contracts";
+import type { DoseReminder, PushData } from "@capshug/contracts";
 import type { ServerErrorContext, ServerErrorReporting } from "@quintal/integrations/server";
 import {
   reportPushProblems,
@@ -7,6 +7,8 @@ import {
   type PushSender,
 } from "@quintal/integrations/server/push";
 import type { ReminderStore } from "./domain.ts";
+
+export type CapshugPush = PushMessage<PushData, DoseReminder>;
 
 export interface PushContext {
   reminders: Pick<ReminderStore, "activeDevices" | "disable">;
@@ -24,7 +26,7 @@ const receiptsPerRun = 1000;
 
 export async function sendPushes(
   context: PushContext,
-  messages: readonly { deviceId: string; message: PushMessage<PushData> }[],
+  messages: readonly { deviceId: string; message: CapshugPush }[],
   now: string,
   place: ServerErrorContext,
 ): Promise<PushOutcome[]> {

@@ -3,6 +3,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { parse } from "jsonc-parser";
+import { requireMainByHand } from "./plan.ts";
 import { deployed, environments, type Deployed, type Environment } from "./products.ts";
 
 /**
@@ -462,6 +463,8 @@ if (import.meta.main) {
     const dirty = git("status", "--porcelain").length > 0;
     const refusal = deployRefusal(options, process.env, dirty);
     if (refusal) throw new Error(refusal);
+    if (options.surface === "server" && options.env === "preview")
+      requireMainByHand(root, process.env);
     const app = new URL(`apps/${options.app}/`, root);
     const commit = `${git("rev-parse", "HEAD")}${dirty ? "-dirty" : ""}`;
     const summaryFile = process.env.GITHUB_STEP_SUMMARY;

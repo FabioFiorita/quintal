@@ -8,7 +8,7 @@ export const porcelain: WebApp = {
   home: "/",
   features: new URL("features.ts", web),
   env: () => ({}),
-  server: { script: new URL("testing/serve.ts", web), env: {} },
+  server: new URL("testing/serve.ts", web),
   commands: (browser, readRun) => ({
     integrations: browser.commandFor(readRun)("integrations", 0, () => [
       "eval",

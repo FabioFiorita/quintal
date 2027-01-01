@@ -2,6 +2,7 @@ import {
   doseCategories,
   pushDataSchema,
   snoozeMinutes,
+  type DoseReminder,
   type DoseVerb,
   type PushData,
   type SnoozeMinutes,
@@ -11,8 +12,6 @@ import type { OpeningNotifications } from "@quintal/integrations/notifications";
 export type CriticalAlerts = "unsupported" | "not_asked" | "off" | "on";
 
 export type ReminderAction = { kind: "take" } | { kind: "snooze"; minutes: SnoozeMinutes };
-
-export type DoseReminder = Extract<PushData, { kind: "doses_due" | "doses_follow_up" }>;
 
 export interface ActionResponse {
   action: ReminderAction;

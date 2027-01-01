@@ -1,15 +1,15 @@
-import { limits, type PushData } from "@capshug/contracts";
+import { limits } from "@capshug/contracts";
 import { translator } from "@capshug/i18n";
 import { monthName } from "@capshug/i18n/dates";
 import { reportJobError } from "@quintal/integrations/server";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
-import type { PushMessage } from "@quintal/integrations/server/push";
 import type { AchievementStore } from "../features/achievements/domain.ts";
 import { createDosesContext, type DoseStore } from "../features/medicines/doses/domain.ts";
 import type { MedicineStore } from "../features/medicines/domain.ts";
 import type { PersonForMonthSummary, ReminderStore } from "../features/reminders/domain.ts";
 import { claimAndSend, type DeliveryContext, type Outgoing } from "../features/reminders/job.ts";
 import type { ReminderDevice } from "../features/reminders/notices.pure.ts";
+import type { CapshugPush } from "../features/reminders/push.ts";
 import { summarizeMonth, type RhythmStore } from "../features/rhythm/domain.ts";
 import { monthToSummarize, nextMonthSummaryAt } from "../features/rhythm/months.pure.ts";
 
@@ -26,7 +26,7 @@ export interface MonthJobContext extends DeliveryContext {
   subscriptions: SubscriptionsContext;
 }
 
-function monthNotice(month: string, device: ReminderDevice): PushMessage<PushData> {
+function monthNotice(month: string, device: ReminderDevice): CapshugPush {
   return {
     kind: "alert",
     token: device.pushToken,
@@ -34,7 +34,6 @@ function monthNotice(month: string, device: ReminderDevice): PushMessage<PushDat
       month: monthName(device.language, month),
     }),
     body: null,
-    level: "active",
     category: null,
     data: { kind: "rhythm_month", month },
   };

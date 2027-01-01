@@ -80,5 +80,4 @@ The updater starts the new AppImage without the run's arguments, so without the 
 switch or the run's profile. To see it, set `DISPLAY` to an Xvfb display, and set `XDG_CONFIG_HOME` to
 `.verify/tastik-desktop/profiles` with `--run Tastik`, so its default profile is the run's. To keep the session
 across the restart, start a private D-Bus session with an unlocked `gnome-keyring-daemon` and set
-`XDG_CURRENT_DESKTOP=GNOME`. Chromium refuses a run folder whose path is too long for its socket, so use a
-worktree at a short path. On a Mac, Squirrel installs the update, which only a signed build can check.
+`XDG_CURRENT_DESKTOP=GNOME`. On a Mac, Squirrel installs the update, which only a signed build can check.

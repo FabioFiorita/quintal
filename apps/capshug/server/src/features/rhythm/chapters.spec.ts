@@ -190,19 +190,17 @@ test("RHY-3: the 50th dose taken from two sessions at once opens one chapter and
   });
   expect(
     chapterPushes().map((message) =>
-      message.kind === "alert" ? [message.token, message.title, message.level, message.data] : [],
+      message.kind === "alert" ? [message.token, message.title, message.data] : [],
     ),
   ).toEqual([
     [
       "ExponentPushToken[phone]",
       "50 doses logged. Your rhythm is ready.",
-      "active",
       { kind: "rhythm_chapter", milestone: 50 },
     ],
     [
       "ExponentPushToken[tablet]",
       "50 doses registradas. Seu ritmo está pronto.",
-      "active",
       { kind: "rhythm_chapter", milestone: 50 },
     ],
   ]);

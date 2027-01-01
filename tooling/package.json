@@ -15,6 +15,7 @@
     "@types/node": "catalog:",
     "@types/semver": "catalog:",
     "agent-browser": "catalog:",
+    "github-slugger": "catalog:",
     "jsonc-parser": "catalog:",
     "oxc-parser": "catalog:",
     "playwright": "catalog:",

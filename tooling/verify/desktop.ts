@@ -1,4 +1,5 @@
-import { access, readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { access, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -46,6 +47,14 @@ const browser = new BrowserDriver({ connectOverCdp: true });
 
 function profileOf(directory: string) {
   return join(dirname(directory), "profiles", basename(directory));
+}
+
+/**
+ * A short name for the run's folder. Chromium puts a socket in TMPDIR, and refuses a path over 107
+ * characters, which a run in a deep worktree passes.
+ */
+function shortNameOf(directory: string) {
+  return `/tmp/quintal-${createHash("sha256").update(directory).digest("hex").slice(0, 16)}`;
 }
 
 async function freePort() {
@@ -117,11 +126,14 @@ export class VerifyDesktop extends VerifyCli {
     ];
     if (this.#build === "packaged") {
       await writeFile(join(run.directory, "desktop.json"), JSON.stringify({ build: "packaged" }));
+      const shortName = shortNameOf(run.directory);
+      await rm(shortName, { force: true });
+      await symlink(run.directory, shortName);
       return {
         file: packagedAppImage(this.#app.project),
         args: [...debugging, offlinePostHog],
         cwd: run.directory,
-        env: { ...process.env, APPIMAGE_EXTRACT_AND_RUN: "1", TMPDIR: run.directory },
+        env: { ...process.env, APPIMAGE_EXTRACT_AND_RUN: "1", TMPDIR: shortName },
       };
     }
     const app = join(run.directory, "app");
@@ -167,8 +179,9 @@ export class VerifyDesktop extends VerifyCli {
     }
   }
 
-  protected override cleanup(directory: string) {
-    return browser.close(directory);
+  protected override async cleanup(directory: string) {
+    await browser.close(directory);
+    await rm(shortNameOf(directory), { force: true });
   }
 
   protected override targetCommands() {

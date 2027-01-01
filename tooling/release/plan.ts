@@ -47,10 +47,42 @@ export function releaseTarget(
 }
 
 /** Whether the Check workflow passed on a commit of main. */
-export function passedCheck(commit: string, repository: string | undefined) {
+export function passedCheck(commit: string, repository = "{owner}/{repo}") {
   const runs = `repos/${repository}/actions/workflows/check.yml/runs?head_sha=${commit}&event=push&status=success`;
   const count = execFileSync("gh", ["api", runs, "--jq", ".total_count"], { encoding: "utf8" });
   return count.trim() !== "0";
+}
+
+/** The checked out commit, once it is on main and the Check workflow passed on it. */
+export function requireMain(root: URL, repository?: string, checked = passedCheck) {
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+  const commit = git("rev-parse", "HEAD").trim();
+  try {
+    git("merge-base", "--is-ancestor", commit, "origin/main");
+  } catch {
+    throw new Error(
+      `${commit} isn't on main. Release only commits that reached main through a pull request.`,
+    );
+  }
+  if (!checked(commit, repository))
+    throw new Error(
+      `The Check workflow hasn't passed on ${commit} on main yet. Wait for it, then run this again.`,
+    );
+  return commit;
+}
+
+/** Preview has only main in it, because its owner may be using it. Its workflows start from main. */
+export function requireMainByHand(
+  root: URL,
+  shell: Readonly<Record<string, string | undefined>>,
+  checked = passedCheck,
+) {
+  if (shell.CI === "true") return;
+  if (execFileSync("git", ["status", "--porcelain"], { cwd: root, encoding: "utf8" }) !== "")
+    throw new Error(
+      "Preview takes only what is on main, and this checkout has uncommitted changes.",
+    );
+  requireMain(root, undefined, checked);
 }
 
 if (import.meta.main) {
@@ -74,19 +106,7 @@ if (import.meta.main) {
           ) as { version: string }
         ).version,
     );
-    const git = (...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
-    const commit = git("rev-parse", "HEAD").trim();
-    try {
-      git("merge-base", "--is-ancestor", commit, "origin/main");
-    } catch {
-      throw new Error(
-        `${commit} isn't on main. Release only commits that reached main through a pull request.`,
-      );
-    }
-    if (!passedCheck(commit, env.REPOSITORY))
-      throw new Error(
-        `The Check workflow hasn't passed on ${commit} on main yet. Wait for it, then re-run this workflow.`,
-      );
+    const commit = requireMain(root, env.REPOSITORY);
     if (env.GITHUB_OUTPUT)
       appendFileSync(
         env.GITHUB_OUTPUT,

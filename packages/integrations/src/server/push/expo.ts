@@ -40,7 +40,7 @@ function expoMessage(message: PushMessage) {
     ...(message.body === null ? {} : { body: message.body }),
     data: message.data,
     priority: "high",
-    interruptionLevel: message.level,
+    interruptionLevel: message.level ?? "active",
     sound:
       message.level === "critical" ? { critical: true, name: "default", volume: 1 } : "default",
     ...(message.category === null ? {} : { categoryId: message.category }),
