@@ -11,7 +11,6 @@ public struct ActionClient: Sendable {
   public let server: URL
   public let token: String
   public let appVersion: String?
-  /// How long to wait for the server, in seconds.
   public var timeout: TimeInterval = 20
   private let session: URLSession
 

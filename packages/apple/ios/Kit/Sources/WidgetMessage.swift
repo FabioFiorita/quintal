@@ -2,7 +2,6 @@
 import SwiftUI
 import WidgetKit
 
-/// The one sentence a widget shows when it has nothing else to show, such as signed out.
 public struct WidgetMessage: View {
   @Environment(\.widgetFamily) private var family
   private let key: LocalizedStringKey

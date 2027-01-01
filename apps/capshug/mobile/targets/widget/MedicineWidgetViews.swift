@@ -35,12 +35,10 @@ struct MedicineView: View {
   }
 }
 
-/// "Mãe · Losartana" where there is one line, with the person first so a long name can't hide them.
 private func titleText(_ medicine: WidgetMedicine) -> String {
   [medicine.person, medicine.name].compactMap { $0 }.joined(separator: " · ")
 }
 
-/// Who takes it, under the medicine's name; nothing for the account holder.
 private struct PersonName: View {
   let medicine: WidgetMedicine
 
@@ -54,14 +52,11 @@ private struct PersonName: View {
   }
 }
 
-/// stockUnits in the contracts: each has a widget.unit wording.
 private let stockUnits: Set<String> = [
   "capsule", "pill", "injection", "patch", "suppository", "unit", "ml", "g", "puff", "drop", "spray",
   "iu",
 ]
 
-/// What the widget says about a medicine's stock: what's left, then when it runs out once it runs
-/// low. Nothing when the medicine isn't counted.
 private struct StockLines: View {
   let medicine: WidgetMedicine
   var lines = 2
@@ -87,7 +82,6 @@ private struct StockLines: View {
       .minimumScaleFactor(0.8)
   }
 
-  /// "30 pills left": the amount with what it's counted in, or only the amount from an older snapshot.
   private func leftText(_ stock: Double) -> String {
     let amount = max(stock, 0)
     guard let unit = medicine.stockUnit, stockUnits.contains(unit) else {
@@ -109,7 +103,6 @@ private struct StockLines: View {
   }
 }
 
-/// The Lock Screen's rectangle: the medicine, its next dose and its stock, as text only.
 private struct MedicineRectangular: View {
   let medicine: WidgetMedicine
   let open: OpenDoses?

@@ -10,7 +10,6 @@ enum ItemAction: String {
 
   private static let mostCounted = 1_000_000.0
 
-  /// The item's new values, or nothing when the item doesn't take this action.
   func change(of item: WidgetItem) -> ItemChange? {
     switch self {
     case .tick, .untick:
@@ -26,13 +25,11 @@ enum ItemAction: String {
     }
   }
 
-  /// Counts keep three decimals, as the app's do.
   private static func counted(_ count: Double) -> Double {
     min(max((count * 1000).rounded() / 1000, 0), mostCounted)
   }
 }
 
-/// A tap on an item in the widget. Siri and Shortcuts have their own actions.
 struct ChangeItemIntent: AppIntent {
   static let title: LocalizedStringResource = "widget.changeItem"
   static let isDiscoverable = false

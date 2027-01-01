@@ -1,7 +1,6 @@
 import Foundation
 import QuintalAppleKit
 
-/// What an item should be, never "one more", so sending a change twice leaves the item the same.
 struct ItemChange: Codable, Hashable, Sendable {
   var done: Bool?
   var count: Double?
@@ -19,8 +18,6 @@ struct WaitingChange: Codable, Hashable, Sendable {
   var change: ItemChange
 }
 
-/// The changes made on the widget that the server hasn't taken yet, one for each item. Only the
-/// widget's own process writes this file.
 enum WaitingChanges {
   private static let file = AppGroupFile("widget-waiting.json", appGroup: Tastik.appGroup)
 
@@ -74,16 +71,12 @@ extension WidgetList {
   }
 }
 
-/// Makes the widget's changes one at a time: saved first, so the widget shows them without a
-/// connection, then sent. iOS draws the widget again only once this is over, so on a weak
-/// connection a change is left waiting instead of holding the widget back.
 actor ListChanges {
   static let shared = ListChanges()
   private static let patience: TimeInterval = 3
   private var sending = false
   private var gaveUpAt: Date?
 
-  /// The saved lists with the waiting changes on top. Nothing when nobody is signed in.
   static func shown() -> ListSnapshot? {
     TastikLists.store.saved()?.snapshot.applying(WaitingChanges.read())
   }
@@ -102,13 +95,11 @@ actor ListChanges {
     if await sendWaiting(with: client) { await TastikLists.store.refresh(with: client) }
   }
 
-  /// Sends what is waiting, then reads the lists again if that changed them or they are old.
   func refreshIfOld(now: Date) async {
     guard let saved = TastikLists.store.saved() else {
       WaitingChanges.write([])
       return
     }
-    // The redraw right after a tap that couldn't be sent shows it without trying again.
     if let gaveUpAt, now.timeIntervalSince(gaveUpAt) < Self.patience { return }
     guard let client = TastikLists.store.client(for: saved) else { return }
     let sent = await sendWaiting(with: client)
@@ -117,8 +108,6 @@ actor ListChanges {
     }
   }
 
-  /// True when the server answered for at least one change. A change the server refuses, such as
-  /// one for an item that was deleted, is dropped; one it couldn't take now stays waiting.
   private func sendWaiting(with client: ActionClient) async -> Bool {
     guard !sending else { return false }
     sending = true
@@ -142,7 +131,6 @@ actor ListChanges {
         break
       }
       answered = true
-      // A tap that came while this one was being sent changed the entry, so it stays to go next.
       WaitingChanges.write(WaitingChanges.read().filter { $0 != next })
     }
     return answered

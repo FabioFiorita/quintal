@@ -2,7 +2,6 @@ import QuintalAppleKit
 import SwiftUI
 import WidgetKit
 
-/// The lilac paper behind every Home Screen widget. iOS leaves it out of tinted and clear widgets.
 struct WidgetSurface: View {
   var body: some View {
     LinearGradient(
@@ -11,7 +10,6 @@ struct WidgetSurface: View {
   }
 }
 
-/// A symbol on a round tint: coral once there is a dose to take now, violet otherwise.
 struct Badge: View {
   let symbol: String
   var ready = false
@@ -29,8 +27,6 @@ struct Badge: View {
   }
 }
 
-/// The closest SF Symbol to each form the app draws. A capsule stands for a form this version
-/// doesn't know, and for a snapshot an older app wrote.
 func formSymbol(_ form: String?) -> String {
   switch form {
   case "pill": "pills.fill"
@@ -46,7 +42,6 @@ func formSymbol(_ form: String?) -> String {
   }
 }
 
-/// The day or the time of a dose, small, in a tinted capsule.
 struct Chip: View {
   let text: String
 
@@ -63,8 +58,6 @@ struct Chip: View {
   }
 }
 
-/// One medicine and its next dose, or why there is none, laid out for the small or medium widget.
-/// The details say what each widget adds, such as the stock, and give way to a problem with Take.
 struct MedicineCard<Details: View>: View {
   @Environment(\.widgetFamily) private var family
   let name: String
@@ -167,7 +160,6 @@ struct MedicineCard<Details: View>: View {
   }
 }
 
-/// The one thing a widget says when it has no medicine to show, such as signed out.
 struct CapshugMessage: View {
   @Environment(\.widgetFamily) private var family
   let key: LocalizedStringKey

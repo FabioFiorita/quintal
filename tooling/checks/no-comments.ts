@@ -33,6 +33,9 @@ const json = textThenComment(/"(?:\\.|[^"\\\n])*"|(?<comment>\/\/.*|\/\*[\s\S]*?
 const css = textThenComment(
   /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|url\([^)]*\)|(?<comment>\/\*[\s\S]*?\*\/)/g,
 );
+const swift = textThenComment(
+  /^\/\/ swift-tools-version:.*$|#+"[\s\S]*?"#+|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|(?<comment>\/\/.*|\/\*[\s\S]*?\*\/)/gm,
+);
 const markup = textThenComment(/(?<comment><!--[\s\S]*?-->)/g);
 const sql = textThenComment(
   /--> statement-breakpoint|'(?:''|[^'])*'|"[^"]*"|`[^`]*`|(?<comment>--.*|\/\*[\s\S]*?\*\/)/g,
@@ -72,6 +75,7 @@ const readers: Readonly<Record<string, Reader>> = {
   ".astro": astro,
   ".css": css,
   ".sql": sql,
+  ".swift": swift,
 };
 
 const holdsNoCode = new Set(
@@ -80,16 +84,13 @@ const holdsNoCode = new Set(
   ),
 );
 
-const changesWithTheNextStoreBuild = new Set([".swift"]);
-
 const writtenByATool =
   /(?:^|\/)(?:routeTree\.gen\.ts|pnpm-lock\.yaml)$|^packages\/ui\/src\/ui\/shadcn\//;
 
 export function commentsIn(path: string, source: string): Comment[] {
   const name = path.slice(path.lastIndexOf("/") + 1);
   const type = extname(name) || name;
-  if (writtenByATool.test(path) || holdsNoCode.has(type) || changesWithTheNextStoreBuild.has(type))
-    return [];
+  if (writtenByATool.test(path) || holdsNoCode.has(type)) return [];
   const read = readers[type];
   if (!read)
     throw new Error(

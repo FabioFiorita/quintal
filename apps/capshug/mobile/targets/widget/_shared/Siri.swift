@@ -1,5 +1,3 @@
-// Only in the app. iOS runs an action that the widget also has inside the widget while the app is
-// closed, and there it finds no App Shortcuts and refuses.
 #if canImport(ExpoModulesCore)
 import AppIntents
 import Foundation
@@ -7,7 +5,6 @@ import QuintalAppleKit
 import WidgetKit
 
 extension Siri {
-  /// A snapshot read again from the server, so Siri answers from now.
   static func freshSnapshot() async throws -> WidgetSnapshot {
     await NextMedicine.store.refresh(with: try NextMedicine.store.signedIn())
     guard let fresh = NextMedicine.store.saved() else { throw SiriReply("widget.signIn") }
@@ -21,8 +18,6 @@ extension Siri {
     return medicine
   }
 
-  /// The medicine's earliest dose still to take that is due by the end of today on the person's
-  /// wall clock, so "I took it" late at night doesn't take tomorrow morning's dose.
   static func doseToday(of medicineId: String, in snapshot: WidgetSnapshot, now: Date = .now)
     -> WidgetDose?
   {
@@ -36,8 +31,6 @@ extension Siri {
   }
 }
 
-/// What Spotlight runs when someone taps a medicine: Capshug opens on its page. iOS opens the app
-/// first, then runs this inside it, so the page goes to the app's router through @quintal/apple.
 struct OpenMedicineIntent: OpenIntent {
   static let title: LocalizedStringResource = "siri.openMedicine"
 
@@ -52,8 +45,6 @@ struct OpenMedicineIntent: OpenIntent {
   }
 }
 
-/// "I took my Losartana in Capshug": records the medicine's dose for today through the same Take
-/// the widget uses, or, for an as-needed medicine with nothing scheduled, asks how much.
 struct LogDoseIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.logDose"
 
@@ -95,7 +86,6 @@ struct LogDoseIntent: AppIntent {
   }
 }
 
-/// "Refill Losartana in Capshug": adds a refill with its quantity and, if given, price and date.
 struct RefillIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.refill"
 
@@ -158,7 +148,6 @@ private struct RefilledMedicine: Decodable {
   let stock: Double?
 }
 
-/// "What's running low in Capshug": names the medicines whose stock is running low.
 struct RunningLowIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.runningLow"
 
@@ -178,8 +167,6 @@ struct RunningLowIntent: AppIntent {
   }
 }
 
-/// "Pause Losartana in Capshug": asks first, then pauses until the person resumes it. iPhone search
-/// shows this action under the medicine's name, where a tap looks like it opens the medicine.
 struct PauseMedicineIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.pause"
 
@@ -198,7 +185,6 @@ struct PauseMedicineIntent: AppIntent {
   }
 }
 
-/// "Resume Losartana in Capshug": ends the pause now.
 struct ResumeMedicineIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.resume"
 
@@ -216,9 +202,6 @@ struct ResumeMedicineIntent: AppIntent {
 }
 
 struct CapshugShortcuts: AppShortcutsProvider {
-  /// Opening the medicine comes first: Spotlight shows one row per medicine name and its icon is
-  /// the only hint of what a tap does, so searching "Losartana" should open its page rather than
-  /// log, refill, pause or resume it.
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
       intent: OpenMedicineIntent(),
@@ -273,8 +256,6 @@ struct CapshugShortcuts: AppShortcutsProvider {
   static let shortcutTileColor: ShortcutTileColor = .purple
 }
 
-/// Has Siri read the medicines again after the app saves a new snapshot, so "Pause Losartana"
-/// knows a medicine added since, and puts the same medicines in Spotlight.
 @objc(CapshugShortcutsRefresh)
 final class CapshugShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {

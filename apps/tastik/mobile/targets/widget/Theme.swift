@@ -1,7 +1,6 @@
 import QuintalAppleKit
 import SwiftUI
 
-/// The app's colours and typeface, from src/ui/theme.css.
 enum Theme {
   static let card = Color(light: 0xffffff, dark: 0x1d1816)
   static let foreground = Color(light: 0x0c0a09, dark: 0xfbfaf9)
@@ -21,7 +20,6 @@ enum Theme {
     "pink": Color(light: 0xc74c8e, dark: 0xee8dbd),
   ]
 
-  /// The closest SF Symbol to each icon a list can have.
   static let symbols = [
     "list": "list.bullet",
     "cart": "cart",

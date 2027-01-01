@@ -1,7 +1,6 @@
 import ExpoModulesCore
 import QuintalAppleKit
 
-/// Opens the page of a result tapped in iPhone search, with the app closed or already open.
 public class SearchResultOpener: ExpoAppDelegateSubscriber {
   public func application(
     _ application: UIApplication,
