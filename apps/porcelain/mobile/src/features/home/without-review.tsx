@@ -78,7 +78,7 @@ function Change({
               </Text>
             </View>
           ) : null}
-          <View className="shrink">
+          <View className={prNumber ? "" : "shrink"}>
             <Text variant="code" lines={1} cut="middle">
               {prNumber ? `#${prNumber}` : branch}
             </Text>

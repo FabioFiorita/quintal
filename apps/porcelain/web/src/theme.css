@@ -185,6 +185,9 @@
   * {
     @apply outline-ring [scrollbar-color:var(--edge)_transparent];
   }
+  body {
+    @apply wrap-anywhere;
+  }
   code,
   pre,
   kbd {

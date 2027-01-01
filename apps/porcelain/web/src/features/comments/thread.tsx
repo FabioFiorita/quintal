@@ -286,7 +286,8 @@ function Choices({ comment, onWrite }: { comment: Comment; onWrite: () => void }
               setPressed(body);
               send({ commentId: id, target, body }, () => {});
             }}
-            className="h-auto min-h-8 py-1.5 text-left whitespace-normal"
+            wraps
+            className="flex-col items-start gap-0"
           >
             {body}
             {body === recommended ? (

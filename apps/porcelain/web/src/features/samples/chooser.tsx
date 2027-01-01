@@ -180,7 +180,9 @@ function Next({ areas, onChoose }: ShownAreas<string>) {
       <ul className="flex flex-wrap gap-2">
         {areas.map((area) => (
           <li key={area}>
-            <Button onClick={() => onChoose(area)}>{area}</Button>
+            <Button wraps onClick={() => onChoose(area)}>
+              {area}
+            </Button>
           </li>
         ))}
       </ul>

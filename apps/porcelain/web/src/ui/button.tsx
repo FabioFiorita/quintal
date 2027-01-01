@@ -4,10 +4,11 @@ import type { ComponentProps } from "react";
 
 export function Button({
   compact,
+  wraps,
   variant: asked,
   className,
   ...props
-}: Omit<ComponentProps<typeof SharedButton>, "size"> & { compact?: boolean }) {
+}: Omit<ComponentProps<typeof SharedButton>, "size"> & { compact?: boolean; wraps?: boolean }) {
   const variant = asked ?? "outline";
   return (
     <SharedButton
@@ -16,6 +17,7 @@ export function Button({
       variant={variant}
       className={cn(
         compact && "h-7 px-2.5",
+        wraps && "h-auto min-h-8 max-w-full shrink py-1.5 text-left whitespace-normal",
         variant === "default" &&
           "not-data-loading:not-data-pending:data-disabled:bg-pick not-data-loading:not-data-pending:data-disabled:text-muted-foreground not-data-loading:not-data-pending:data-disabled:opacity-100",
         variant === "outline" && "border-edge bg-raised hover:bg-sunk dark:hover:bg-accent",
