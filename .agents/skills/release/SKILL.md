@@ -48,7 +48,7 @@ Development is `local`.
 - **Preview holds only `main`**, once it passed Check, because the owner may be using it. The tools refuse anything else.
 - **The owner's usual place is TestFlight**, with their own data. Its app is the production one, so an update over the air
   reaches TestFlight and the App Store together.
-- **Every night** at 05:00 in São Paulo, `preview.yml` updates the products that changed: the server, then the phone app
+- **Every night** at 05:23 in São Paulo, `preview.yml` updates the products that changed: the server, then the phone app
   over the air, then the Mac app, which downloads it by itself.
   `gh workflow run preview.yml --ref main -f product=<product>` does it now.
 - **The phone app** is built when the owner has something to try on it, and they may delete it afterwards.
