@@ -12,6 +12,10 @@ export interface ServerApp {
   readonly realAi?: URL;
 }
 
+type RealAi =
+  | { readonly cases: readonly AiCase[] }
+  | { readonly realAi: (chosen: readonly string[]) => Promise<string> };
+
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const script = fileURLToPath(new URL("./run-server.ts", import.meta.url));
 const signedOut = "nobody";
@@ -139,11 +143,12 @@ export class VerifyServer extends VerifyCli {
         usage: "real-ai [the start of a case's name]...",
         run: async (chosen: string[]) => {
           if (!this.#app.realAi) throw new Error(`${this.#name} has no AI.`);
-          const { cases } = (await import(this.#app.realAi.href)) as { cases: readonly AiCase[] };
-          const { realAi } = await import("./real-ai.ts");
-          return withBuildSlot(machineLock("real-ai"), "the real AI check", () =>
-            realAi(this.#name, cases, chosen),
-          );
+          const checked = (await import(this.#app.realAi.href)) as RealAi;
+          return withBuildSlot(machineLock("real-ai"), "the real AI check", async () => {
+            if ("realAi" in checked) return checked.realAi(chosen);
+            const { realAi } = await import("./real-ai.ts");
+            return realAi(this.#name, checked.cases, chosen);
+          });
         },
       },
     };

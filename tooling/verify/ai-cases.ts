@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AiRequest } from "@quintal/ai/server/claude";
 
@@ -16,6 +16,25 @@ export interface AiCase {
   readonly id: string;
   readonly times?: number;
   readonly run: (ask: Ask) => Promise<unknown>;
+}
+
+export function chosenCases<Case extends { readonly id: string }>(
+  all: readonly Case[],
+  chosen: readonly string[],
+) {
+  const cases = all.filter(
+    ({ id }) => chosen.length === 0 || chosen.some((start) => id.startsWith(start)),
+  );
+  if (cases.length === 0) throw new Error(`Cases: ${all.map(({ id }) => id).join(", ")}.`);
+  return cases;
+}
+
+const answersDirectory = join(import.meta.dirname, "../../.verify/real-ai");
+
+export function answersFile(app: string) {
+  mkdirSync(answersDirectory, { recursive: true });
+  const time = new Date().toISOString().slice(0, 19).replaceAll(":", "-");
+  return join(answersDirectory, `${app}-${time}.jsonl`);
 }
 
 export const askNobody: Ask = async ({ says, problems, right, wrong }) => {
