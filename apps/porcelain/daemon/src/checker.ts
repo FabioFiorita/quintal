@@ -100,7 +100,7 @@ export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, pr
     const answer = await programs[agent]({ root, prompt, jsonSchema, folder, ...choice });
     return { checkedBy: agent, value: schema.parse(answer), problem: null };
   } catch (error) {
-    const silentFolder = folder ?? undefined;
+    const silentFolder = folder ?? `~/.${agent}`;
     if (error instanceof RunError && error.timedOut) {
       return { ...nobody, silentFolder, problem: "checker_timed_out" };
     }

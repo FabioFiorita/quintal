@@ -11,12 +11,12 @@ import { ApproveSheet } from "./approve-sheet.tsx";
 export function ApprovalBar({ detail, approval }: { detail: TopicDetail; approval: Approval }) {
   const { t } = useLanguage();
   const [asking, setAsking] = useState<string>();
-  const { state, words = "", comment, canApprove, unread } = approval;
+  const { state, words = "", comment, canApprove, isReady } = approval;
   const { topic } = detail;
   if (!comment && !canApprove) return null;
   const approve = canApprove ? (
     <Button
-      kind={unread.length === 0 ? "primary" : "secondary"}
+      kind={isReady ? "primary" : "secondary"}
       size="compact"
       label={t(state === "moved" ? "approve.again" : "approve.approve")}
       onPress={() => setAsking(topic.headSha)}

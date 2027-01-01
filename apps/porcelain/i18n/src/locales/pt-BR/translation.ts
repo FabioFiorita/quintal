@@ -34,6 +34,10 @@ export default {
   "account.signedInAs": "Você entrou como {{email}}",
   "approve.alerts.many": "{{number}} alertas sem a sua resposta",
   "approve.alerts.one": "1 alerta sem a sua resposta",
+  "approve.uncommitted.many":
+    "{{number}} arquivos ainda não estão em um commit, então não entram na sua aprovação.",
+  "approve.uncommitted.one":
+    "1 arquivo ainda não está em um commit, então não entra na sua aprovação.",
   "approve.with.many": "{{number}} comentários que você não enviou",
   "approve.with.one": "1 comentário que você não enviou",
   "comment.start": "Comentar",
@@ -608,7 +612,7 @@ export default {
   "setup.none": "Ainda não configurado",
   "setup.save": "Salvar",
   "setup.silent":
-    "Não veio resposta de {{folder}}, e este projeto não usa outra conta. Veja se você está conectado nela e tente de novo.",
+    "Não veio resposta de {{folder}}, e este projeto não usa outra conta. Veja se o agente está instalado e conectado nela e o modelo nas configurações do projeto. Depois, tente de novo.",
   "setup.start": "Começar",
   "setup.title": "Configurar {{project}}",
   "setup.usual": "O de sempre",

@@ -1,4 +1,4 @@
-import { type AskedApproval, askedApproval } from "@porcelain/client";
+import { type AskedApproval, useAskedApproval } from "@porcelain/client";
 import { View } from "react-native";
 import { Button, Notice, Sheet, Text, useLanguage } from "../../ui/index.ts";
 import { useUnfinished } from "../comments/drafts.ts";
@@ -6,8 +6,8 @@ import { Failure } from "../loaded.tsx";
 
 export function ApproveSheet(asked: AskedApproval) {
   const { t } = useLanguage();
-  const approval = askedApproval(t, asked);
-  const { open, unread, goesWithIt, hasMoved, error } = approval;
+  const approval = useAskedApproval(useLanguage(), asked);
+  const { open, unread, goesWithIt, uncommitted, hasMoved, error } = approval;
   const drafts = useUnfinished(asked.topic.id);
   return (
     <Sheet open={open} title={t("approve.title")} onClose={asked.onClose}>
@@ -15,6 +15,11 @@ export function ApproveSheet(asked: AskedApproval) {
         <Text variant="quiet">{approval.body}</Text>
         <Listed title={t("approve.unread")} items={unread} />
         <Listed title={t("approve.goesWithIt")} items={goesWithIt ? [goesWithIt] : []} />
+        {uncommitted ? (
+          <Notice>
+            <Text>{uncommitted}</Text>
+          </Notice>
+        ) : null}
         {drafts.length > 0 ? (
           <Notice>
             <Text>{t("approve.draft")}</Text>

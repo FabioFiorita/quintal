@@ -1,4 +1,4 @@
-import { type AskedApproval, askedApproval } from "@porcelain/client";
+import { type AskedApproval, useAskedApproval } from "@porcelain/client";
 import type { ReactNode } from "react";
 import { draftsOf } from "@/features/comments/drafts.ts";
 import { Failure } from "@/features/loaded.tsx";
@@ -16,8 +16,8 @@ import { Notice } from "@/ui/notice.tsx";
 
 export function ApproveDialog(asked: AskedApproval) {
   const { t } = useLanguage();
-  const approval = askedApproval(t, asked);
-  const { open, unread, goesWithIt, hasMoved, error } = approval;
+  const approval = useAskedApproval(useLanguage(), asked);
+  const { open, unread, goesWithIt, uncommitted, hasMoved, error } = approval;
   const drafts = open ? draftsOf(asked.topic.id) : [];
   return (
     <Dialog open={open} onOpenChange={(opened) => (opened ? undefined : asked.onClose())}>
@@ -28,6 +28,7 @@ export function ApproveDialog(asked: AskedApproval) {
         </DialogHeader>
         {unread.length > 0 ? <Listed title={t("approve.unread")} items={unread} /> : null}
         {goesWithIt ? <Listed title={t("approve.goesWithIt")} items={[goesWithIt]} /> : null}
+        {uncommitted ? <Notice>{uncommitted}</Notice> : null}
         {drafts.length > 0 ? (
           <Notice>
             {t("approve.draft")}

@@ -18,6 +18,9 @@ import { agentCalled, countWords } from "../../words.ts";
 
 type ApprovalState = "open" | "undelivered" | "approved" | "moved";
 
+const some = (number: number, words: (number: number) => string) =>
+  number > 0 ? [words(number)] : [];
+
 export function useApproval(
   language: Parameters<typeof countWords>[0],
   { topic, comments, merged }: TopicDetail,
@@ -38,12 +41,25 @@ export function useApproval(
       : given.approves === headSha
         ? "approved"
         : "moved";
-  const left = changes ? reviewSet(changes.files).left : 0;
+  const files = changes?.files ?? [];
+  const { left, isAll } = reviewSet(files);
+  const supporting = isAll ? 0 : files.filter((one) => one.supporting && !one.reviewed).length;
   const answers = comments.filter(({ unseen }) => unseen).length;
   const asked = comments.filter(asksPerson).length;
   const alerts = comments.filter(isUndecidedAlert).length;
   const unsent = comments.filter((one) => !isApproval(one) && commentWaitsToBeSent(one)).length;
-  const reviewed = changes && (left > 0 ? counts.left(left) : t("changes.allReviewed"));
+  const reviewed =
+    left > 0
+      ? counts.left(left)
+      : supporting > 0
+        ? `${t("approve.unread")}: ${counts.supporting(supporting)}`
+        : changes && t("changes.allReviewed");
+  const waits = [
+    ...some(left, counts.left),
+    ...some(alerts, counts.alertsWithoutAnswer),
+    ...some(asked, (number) => counts.comments("asked", number)),
+    ...some(answers, (number) => counts.comments("new", number)),
+  ];
   const said = { undelivered: "undelivered", approved: "approved", moved: "changed" } as const;
   return {
     state,
@@ -52,12 +68,8 @@ export function useApproval(
     sha: given?.approves?.slice(0, 9),
     canApprove:
       !isOff && !merged && changes?.files.length !== 0 && (state === "open" || state === "moved"),
-    unread: [
-      ...(left > 0 ? [counts.left(left)] : []),
-      ...(alerts > 0 ? [counts.alertsWithoutAnswer(alerts)] : []),
-      ...(asked > 0 ? [counts.comments("asked", asked)] : []),
-      ...(answers > 0 ? [counts.comments("new", answers)] : []),
-    ],
+    isReady: waits.length === 0,
+    unread: [...waits, ...some(supporting, counts.supporting)],
     goesWithIt: unsent > 0 ? counts.goesWithApproval(unsent) : undefined,
     hasMoved: (seenSha: string) =>
       seenSha !== headSha || refusedWith(approve.error, "change_moved"),
@@ -80,13 +92,20 @@ export interface AskedApproval {
   readonly onClose: () => void;
 }
 
-export function askedApproval(t: Translate, { approval, topic, seenSha, onClose }: AskedApproval) {
+export function useAskedApproval(
+  language: Parameters<typeof countWords>[0],
+  { approval, topic, seenSha, onClose }: AskedApproval,
+) {
+  const { t } = language;
+  const open = seenSha !== undefined;
+  const uncommitted = useChanges(topic.id, "working", open).data?.files.length ?? 0;
   const sha = seenSha ?? topic.headSha;
   return {
     ...approval,
-    open: seenSha !== undefined,
+    open,
     body: t("approve.body", { agent: agentCalled(t, topic), sha: sha.slice(0, 9) }),
-    hasMoved: seenSha !== undefined && approval.hasMoved(seenSha),
+    uncommitted: uncommitted > 0 ? countWords(language).uncommitted(uncommitted) : undefined,
+    hasMoved: open && approval.hasMoved(seenSha),
     approve: () => approval.approve(sha, { onSuccess: onClose }),
   };
 }

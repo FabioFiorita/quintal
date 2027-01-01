@@ -14,7 +14,7 @@ export function ApprovalBar({ detail, finished }: { detail: TopicDetail; finishe
   const approval = useApproval(useLanguage(), detail);
   const [asking, setAsking] = useState<string>();
   const [writing, setWriting] = useState(false);
-  const { state, comment, canApprove, unread } = approval;
+  const { state, comment, canApprove, isReady } = approval;
   const { headSha } = detail.topic;
   if (!comment && !canApprove) return null;
   return (
@@ -30,10 +30,7 @@ export function ApprovalBar({ detail, finished }: { detail: TopicDetail; finishe
           ) : null}
           {finished || state === "approved" ? <NextReview leads={!canApprove} /> : null}
           {canApprove ? (
-            <Button
-              variant={unread.length === 0 ? "default" : "outline"}
-              onClick={() => setAsking(headSha)}
-            >
+            <Button variant={isReady ? "default" : "outline"} onClick={() => setAsking(headSha)}>
               <CheckIcon aria-hidden="true" />
               {t(state === "moved" ? "approve.again" : "approve.approve")}
             </Button>

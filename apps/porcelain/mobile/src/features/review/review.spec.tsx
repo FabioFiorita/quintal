@@ -79,6 +79,23 @@ test("approves the commit on the screen after saying what is unread", async () =
   expect(comments.flatMap(({ approves }) => approves ?? [])).toEqual([approved.headSha]);
 });
 
+test("supporting files nobody opened and files without a commit are named, and block nothing", async () => {
+  const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.seat }));
+  const { files } = await client.changes(topics.seat, "topic");
+  const code = files.filter(({ supporting }) => !supporting);
+  const mark = (reviewed: boolean) =>
+    client.reviewFiles(topics.seat, { scope: "topic", reviewed, files: code });
+  await mark(true);
+  await expect.element(page.getByText("Still unread: 2 supporting files")).toBeVisible();
+  await expect.element(page.getByText("Every file is reviewed")).not.toBeInTheDocument();
+  await button("Approve change").click();
+  const asked = page.getByRole("dialog");
+  await expect.element(asked.getByText("2 supporting files")).toBeVisible();
+  await expect.element(asked.getByText(/^1 file isn't committed yet/)).toBeVisible();
+  await expect.element(asked.getByRole("button", { name: "Approve change" })).toBeEnabled();
+  await mark(false);
+});
+
 test("a lost connection says so, keeps the alert open, and carries on when it is back", async () => {
   const { topics } = await show(<ReviewRoute />, (world) => ({ topicId: world.topics.seat }));
   const leave = () => button("Leave it").first();

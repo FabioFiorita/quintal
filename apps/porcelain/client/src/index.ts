@@ -74,8 +74,8 @@ export {
   type Approval,
   approvalWords,
   type AskedApproval,
-  askedApproval,
   useApproval,
+  useAskedApproval,
 } from "./features/approval/approval.ts";
 export {
   useCommentMarks,
