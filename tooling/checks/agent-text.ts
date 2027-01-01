@@ -8,7 +8,11 @@ const claudeLinkGlobs = [
   "packages/*/AGENTS.md",
   "tooling/*/AGENTS.md",
 ];
-export const agentTextGlobs = [...claudeLinkGlobs, "apps/*/ACCESS.md", ".agents/skills/**/*.md"];
+export const agentTextGlobs = [
+  ...claudeLinkGlobs,
+  "apps/*/{ACCESS,checklist}.md",
+  ".agents/skills/**/*.md",
+];
 const linkedGlobs = [...agentTextGlobs, "README.md", "apps/*/*.md"];
 export const rootAgentsBudget = 4_608;
 export const tableRowBudget = 300;

@@ -9,7 +9,7 @@ This file is temporary. Each entry is one feature of the first release, with the
   - **server:** the API under `/api`, on a Cloudflare Worker.
 - **Checks** are scripted and use the local adapters unless they say otherwise:
   - **server:** a spec against a local Worker.
-  - **phone:** a screen spec in the browser (`mobile/src/**/*.spec.tsx`), plus a walk on the Android emulator with the verify skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
+  - **phone:** a screen spec in the browser, plus a walk on the Android emulator with the verify skill. Android doesn't ship; the emulator is the everyday check for what the phone app shares across platforms.
   - **iOS simulator:** for what only iOS has: AlarmKit, widgets, Siri, Spotlight, Apple's native sign-in and the import of the old app's data on the phone. These run on one simulator at a time.
   - **Device:** a real iPhone, for critical alerts and push delivery.
   - **Integration:** the same behavior with a real vendor account (Apple, Google, RevenueCat sandbox, Resend). Run it before release. Only the production server sends email; the others keep it for you to read.
@@ -22,7 +22,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 - Does: One tap creates the account or opens it. Hide-my-email addresses work.
 - Surfaces: ios, server
 - Check: server: POST a stubbed Apple ID token → session, and `GET /api/auth/get-session` returns the account; a second sign-in returns the same account.
-  - phone: the Apple button signs in with the local adapter, and a closed sheet stays on sign-in (`sign-in/screen.spec.tsx`).
+  - phone: the Apple button signs in with the local adapter, and a closed sheet stays on sign-in.
   - Integration: a real Apple ID on Capshug Preview → Today opens.
 
 ### ACC-2 Sign in with Google
@@ -37,7 +37,7 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Create an account with an email and a password at the first run's account step, then sign in with them. Sign in only signs in. A wrong password says so without revealing whether the email exists.
 - Surfaces: ios, server
-- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches the paywall or Today; it waits on Check your email, inside the first run when this device reached its account step (ONB-1) (`packages/phone` `entry.spec.ts`, `verify-email/screen.spec.tsx`, `onboarding/screen.spec.tsx`, server `accounts/accounts.spec.ts`).
+- Check: phone: sign up with a fresh email → Check your email; open the emailed link → Email confirmed (an old or broken link → This link has expired), back in the app I've confirmed → the paywall (the first run comes before the account, ONB-1); sign out; a wrong password → error; the right password → Today. An unconfirmed email never reaches the paywall or Today; it waits on Check your email, inside the first run when this device reached its account step (ONB-1).
 
 ### ACC-4 Reset a forgotten password
 
@@ -49,21 +49,21 @@ This file is temporary. Each entry is one feature of the first release, with the
 
 - Does: Settings → Sign-in and security lists the ways the account signs in (Apple and Google as cards with Connected or Connect, and the password row) and adds a missing one. The account's email stays the same, even when the added Apple or Google account uses another address. An Apple or Google account that already has its own Capshug account is refused with a sentence that says to keep using the current sign-in method; nothing is merged. "Create a password" sends the reset link (ACC-4) to the account's email; for a Hide My Email account it says the link goes to the address the person uses with Apple. An account with a password changes it in Sign-in and security by typing the current password and a new one; every device stays signed in.
 - Surfaces: ios, server
-- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account (`packages/auth/src/server/sign-in-methods.spec.ts`).
-  - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages (`packages/auth/src/mobile/sign-in-methods.spec.tsx`).
+- Check: server: signed-out sign-in keeps matching by email exactly as before, and adding needs a session, refuses an identity another account holds, is rate limited, and revokes an added Apple identity on Delete account.
+  - phone: add Google, the refusal sentence, the password through the reset email, a password for Hide My Email worded around Apple, in both languages.
   - Integration: Connect Apple on Capshug Preview opens the native sheet and the Apple card turns to Connected; with a password, Change password opens its own view.
 
 ### ACC-5 Sign out
 
 - Does: Ends this device's session and stops this device's reminders. Signing out another device from Settings → name → Devices, or all the others, stops their reminders too. Resetting a forgotten password signs every device out and stops all of their reminders.
 - Surfaces: ios, server
-- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device. Server: after Sign out of other devices, `GET /api/devices` lists only this phone; after a password reset, a fresh sign-in's `GET /api/devices` lists none of the old devices (`apps/capshug/server/src/features/reminders/signed-out-devices.spec.ts`).
+- Check: phone: Sign out → the welcome, with the device's first-run answers forgotten; server: `GET /api/devices` no longer lists the device. Server: after Sign out of other devices, `GET /api/devices` lists only this phone; after a password reset, a fresh sign-in's `GET /api/devices` lists none of the old devices.
 
 ### ACC-6 Delete account
 
 - Does: Confirmed twice. It deletes every medicine, dose, refill and device, ends all sessions and revokes Sign in with Apple tokens. Apple requires it in apps that create accounts.
 - Surfaces: ios, server
-- Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple (`packages/auth/src/server/social-sign-in.spec.ts`).
+- Check: server: DELETE the account → `GET /api/auth/get-session` returns no session and the account's rows are gone from the local D1. An Apple-signed account's refresh token is revoked at the stubbed Apple.
   - phone: Settings → Sign-in and security → Delete account → the welcome.
 
 ## Subscription and paywall
@@ -140,8 +140,8 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 - Does: Outside the import and Pro exceptions in SUB-1 and SUB-5, a lapsed subscriber keeps reading Today, Medicines, History and Reports. Taking, adding, editing, pausing and deleting medicines open the paywall; deleting the account stays free. Dose reminders keep coming for 30 days after the plan's last known end (30 days after sign-up for an account that never had a plan), without Take or Snooze, each with the date they stop, and Today names the same date. Low-stock and course-end pushes get no such 30 days: they stop as soon as the plan isn't active, and an account that never had a plan gets none. After that nothing is sent and nothing is deleted; subscribing again resumes reminders. A reminder that came while the plan was active and is acted on after it ended saves nothing, and a notification says the dose wasn't recorded (or the reminder wasn't snoozed) because it needs a subscription. Apple's billing grace period is on and still counts as active.
 - Surfaces: ios, server
-- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; low-stock and course-end pushes stop at once while dose reminders go on; a store check that finds the plan inactive keeps the last known end. A plan RevenueCat still lists after its end date (Apple's billing grace period) keeps access, and the server asks RevenueCat again within the hour (`packages/subscriptions/src/server/domain.spec.ts`).
-  - phone: Mark as taken or Snooze on an older reminder after the plan ended leaves the dose as it was and shows the "Dose not recorded" or "Reminder not snoozed" notification, in both languages (`apps/capshug/mobile/src/features/reminders/reminders.spec.tsx`).
+- Check: server: an expired entitlement → reads succeed, changes return 402, dose reminders carry "Reminders stop on <date>." with no actions until 30 days after the stored end, then none are sent, and resubscribing brings back the actions; a never-paid account stops 30 days after it was created; low-stock and course-end pushes stop at once while dose reminders go on; a store check that finds the plan inactive keeps the last known end. A plan RevenueCat still lists after its end date (Apple's billing grace period) keeps access, and the server asks RevenueCat again within the hour.
+  - phone: Mark as taken or Snooze on an older reminder after the plan ended leaves the dose as it was and shows the "Dose not recorded" or "Reminder not snoozed" notification, in both languages.
 
 ### SUB-13 A reminder before the free week ends
 
@@ -197,7 +197,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Does: Name, form, strength, notes, color, stock, schedules, alert type and treatment end in one form. One block holds all of a day's times, and the end date sits in the form.
 - Surfaces: ios, server
 - Check: phone: fill the form with three daily times and a 7-day course → Save → Today shows three times, and the pack shows the end date.
-  - phone: type a name, then swipe down, press Close or go back → Discard changes?; Keep editing keeps it, Discard leaves. An empty form and Add don't ask. The chat asks with a message or a medicine in it that isn't added, and the screen after a photo asks until its medicines are: `mobile/src/features/medicine-form/leaving.spec.tsx`.
+  - phone: type a name, then swipe down, press Close or go back → Discard changes?; Keep editing keeps it, Discard leaves. An empty form and Add don't ask. The chat asks with a message or a medicine in it that isn't added, and the screen after a photo asks until its medicines are.
 
 ### ADD-8 Forms and units
 
@@ -220,7 +220,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: ios, server
 - Check: server: create a medicine, take a dose, move 08:00 to 09:00 → the past dose still says 08:00 and tomorrow's says 09:00.
 - Check: phone: after 18:30, move an untaken 18:30 dose to 12:30 → Today shows it late at 12:30; move it to 22:00 → it waits for 22:00.
-- Check: phone: change a field, then swipe down, press Close or go back → Discard changes?; Save and an unchanged medicine don't ask: `mobile/src/features/medicine-form/leaving.spec.tsx`.
+- Check: phone: change a field, then swipe down, press Close or go back → Discard changes?; Save and an unchanged medicine don't ask.
 
 ### ADD-11 Delete a medicine
 
@@ -234,7 +234,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: ios, server
 - Check: server: a draft for "Losartana Potássica 50 mg" → `active_ingredient: "losartana"` and the fixture catalog code.
   - server: `GET /api/catalog/medicines?name=lo` → one suggestion per name, written as on a box, from an index range; one letter → none, without a query.
-  - server: the same search works before signing in, so the first run can use it; each connection gets 120 searches a minute, then `too_many_searches` (429), which the app shows as no suggestions while the name can still be typed (`medicine-info.spec.ts`, `catalog-medicines.spec.ts`).
+  - server: the same search works before signing in, so the first run can use it; each connection gets 120 searches a minute, then `too_many_searches` (429), which the app shows as no suggestions while the name can still be typed.
   - phone: in the US, type "Tyle" and pick Tylenol (Oral Pill) → acetaminophen with a prefixed RxTerms code and no leaflet. In Canada, Australia and New Zealand the name saves as typed without a catalog request.
   - phone: in Brazil, type "Losa" in Enter by hand → tap Losartana Potássica → saved with its ingredient and catalog code; a name Anvisa doesn't know saves as typed.
   - phone: describe "Losartana Potássica 50 mg" in the chat → Confirm → its medicine page links to the leaflet; renaming the draft before Confirm saves it without the match.
@@ -246,7 +246,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Does: Each medicine is a blister pack the size of its box, and each dose taken pops a bubble, so you see what's left. Packs are rows of 10 with a gap after the fifth, so a pack is wide and short. With more than one box, the pack is the open box with "+1 box" beside it. Medicines added before the box size was asked keep the pack they showed. Under the pack, the amount left is written out with its unit, so nobody has to count bubbles: "24 of 30 pills left", "95 of 100 mL left", or the whole stock ("75 pills left") when there are more boxes or no box size.
 - Surfaces: ios, server
 - Check: phone: a medicine with 10 in stock → 1 row of 5 and 5 full bubbles; Take on Today → 9 full and 1 popped. 7 → 1 row of 5 and 2; 15 → 1 row of 5 and 5 and 1 of 5; 21 → 2 rows of 5 and 5 and 1 bubble; 30 → 3 rows of 5 and 5; 14 from a box of 30 → 30 bubbles with 16 popped; 44 with boxes of 30 → the open box of 14 of 30 with "+1 box" ("+1 caixa" in Portuguese). Under each pack: "24 of 30 pills left" ("24 de 30 comprimidos"), and "44 pills left" with the extra box.
-  - server: the box size migration stores the pack each medicine showed as its box size, imported ones included (`server/src/features/medicines/box-size-migration.spec.ts`).
+  - server: the box size migration stores the pack each medicine showed as its box size, imported ones included.
 
 ### MED-2 Running low turns the stock text amber, with Refill
 
@@ -526,7 +526,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: ios, server
 - Check: iOS simulator: an alarm medicine due in 2 minutes → the alarm rings with Mark as taken and Stop. Second run: take it through the server first → the silent push cancels the alarm and nothing rings.
   - server: an alarm dose no device reported → a regular push; pausing, archiving, deleting or rescheduling an Alarm medicine → one silent push to each phone naming the alarms it ended, and none when no alarm ended.
-  - phone: the next three days of Alarm doses, taken or paused ones left out, are scheduled and reported as covered; refused or turned-off access moves Alarm medicines to Notification once, explains it in English and Portuguese, and clears the coverage; signing out removes them (`alarms/keep-current.spec.ts`, `alarms/plan.spec.ts`). Settings shows the Alarms row only with an Alarm medicine on a phone that has AlarmKit (`reminders.spec.tsx`).
+  - phone: the next three days of Alarm doses, taken or paused ones left out, are scheduled and reported as covered; refused or turned-off access moves Alarm medicines to Notification once, explains it in English and Portuguese, and clears the coverage; signing out removes them. Settings shows the Alarms row only with an Alarm medicine on a phone that has AlarmKit.
 
 ### REM-10 Take from the alarm
 
@@ -534,7 +534,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 - Surfaces: ios, server
 - Check: iOS simulator: let the alarm ring → Mark as taken (in the Dynamic Island; simulator screenshots don't show it, the accessibility tree does) → the alarm stops and the server has the dose taken.
   - Keep a grouped alarm until one dose needs timing review. Mark as taken stops it without recording either dose. Check that Today opens when allowed.
-  - phone: the alarm hands Swift its doses in the shape the Take intent reads (`packages/apple/src/mobile/native.spec.ts`).
+  - phone: the alarm hands Swift its doses in the shape the Take intent reads.
 
 ### REM-12 Low-stock alert
 
@@ -794,37 +794,37 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: The top of Reports shows the current and the longest on-time streak, the share of doses taken on time, the total doses taken and a calendar of the last 12 weeks with each day shaded by how complete it was: all taken, some, none, or nothing due. The streak is the one achievements count (ACH-2): a day counts only when every dose due that day was taken on time, and one definition serves both. The numbers come from the server, with no AI, and cover every medicine since the first dose.
 - Surfaces: ios, server
-- Check: server: seed 5 days fully on time, a day with one missed dose, then 3 days fully on time → current streak 3, longest 5, and the current streak equals achievements' `onTimeStreak`; the missed day is "some", a day with every dose missed is "none" and a day with nothing due is "nothing due"; the on-time share and the total taken match the seeded doses (server `rhythm/rhythm.spec.ts`).
-  - phone: Reports → the four numbers and the calendar match the server's, in English and Portuguese, light and dark (`reports/screen.spec.tsx`).
+- Check: server: seed 5 days fully on time, a day with one missed dose, then 3 days fully on time → current streak 3, longest 5, and the current streak equals achievements' `onTimeStreak`; the missed day is "some", a day with every dose missed is "none" and a day with nothing due is "nothing due"; the on-time share and the total taken match the seeded doses.
+  - phone: Reports → the four numbers and the calendar match the server's, in English and Portuguese, light and dark.
 
 ### RHY-2 This month against last month
 
 - Does: Each medicine shows its share of doses on time this month and the difference from the same days of last month ("+8%"). The difference is hidden when those days of last month had fewer than 10 doses of that medicine.
 - Surfaces: ios, server
-- Check: server: on the 20th, 10 doses on time out of 20 from the 1st to the 20th of last month and 18 out of 20 this month → 90% and +40; 9 doses last month → no difference (`rhythm/rhythm.spec.ts`).
-  - phone: the seeded medicines → each one's on-time share, with no difference when last month had too few doses (`reports/screen.spec.tsx`); with history behind it, "+7% from last month".
+- Check: server: on the 20th, 10 doses on time out of 20 from the 1st to the 20th of last month and 18 out of 20 this month → 90% and +40; 9 doses last month → no difference.
+  - phone: the seeded medicines → each one's on-time share, with no difference when last month had too few doses; with history behind it, "+7% from last month".
 
 ### RHY-3 A profile that opens with milestones
 
 - Does: Doses taken unlock chapters at 50, 200, 500 and 1,000, on the same scale as the doses-taken badges (ACH-3). Each milestone opens a new chapter and sends a push: "50 doses logged. Your rhythm is ready." ("50 doses registradas. Seu ritmo está pronto."). A chapter has 3 to 5 short sentences about habits, such as the best time of day, the hardest day of the week, the longest streak and the medicine missed most, and tapping a sentence opens the days behind it. Earlier chapters stay visible. Before 50, Reports shows the progress ("32 of 50 doses").
 - Surfaces: ios, server
-- Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50 (server `rhythm/chapters.spec.ts`, the facts in `rhythm/chapters.pure.spec.ts`).
-  - phone: 32 doses → "32 of 50 doses to your first chapter"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter as Capshug's own link through `+native-intent`, like Spotlight (`rhythm-chapter/screen.spec.tsx`, and `integrations/notifications` for a tap that starts the app).
+- Check: server: the 50th dose taken → one chapter with its facts and one milestone push; the 50th dose taken from two sessions at once → still one chapter and one push; 49 doses → no chapter, and the progress reads 49 of 50.
+  - phone: 32 doses → "32 of 50 doses to your first chapter"; a chapter → its sentences, and tapping one opens its days; the milestone push opens the chapter as Capshug's own link through `+native-intent`, like Spotlight, also when the tap starts the app.
 
 ### RHY-4 How the AI writes
 
 - Does: The server picks the facts (numbers, days, times) and the AI only turns them into sentences, each from one fact, with no health advice, diagnosis or guidance about medicines. The AI writes the sentences on the server. A response with a number that isn't in the facts is refused. Without AI permission the app shows the facts locally. With permission each chapter is written once in each language and stored on the server, so every device in that language shows the same text. Writing doesn't count against the monthly AI limit (ADD-6). When the model fails, the chapter shows its facts as plain lines the screen writes, and writing is tried again the next time it opens.
 - Surfaces: ios, server
-- Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; the AI's writing leaves the AI allowance unchanged; the local model failing → the chapter has no sentences and its facts come back (server `rhythm/chapters.spec.ts`).
-  - phone: the local model failing → the facts as plain lines, in both languages (`rhythm-chapter/screen.spec.tsx`).
+- Check: server: sentences with a number not in the facts → refused and not stored; valid sentences → stored, and a second write of the same chapter keeps the first; the AI's writing leaves the AI allowance unchanged; the local model failing → the chapter has no sentences and its facts come back.
+  - phone: the local model failing → the facts as plain lines, in both languages.
 
 ### RHY-5 The month in a summary
 
 - Does: On the 1st at 9:00 in the person's time zone, a push ("Your November in doses" / "Seu novembro em doses") opens a summary of the month: doses on time, the best streak, the difference from the month before, the badges earned and two sentences written as in RHY-4. Push only, no email. A month with fewer than 10 doses due gets none, and nothing is sent once the plan has ended. Settings gets a "Progress notifications" switch that turns off the milestone pushes (RHY-3) and the summary.
 - Surfaces: ios, server
-- Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; a run late on the 1st still sends it; 9 doses due last month, an ended plan, or Progress notifications off → none; the month before with 10 doses due gives the difference; the sentences are written once per language (server `rhythm/months.spec.ts`); with the switch off the 50th dose opens the chapter without a push (`rhythm/chapters.spec.ts`).
-  - client: the switch keeps its value apart from low-stock alerts (client `reminders/adapters/testing.ts`).
-  - phone: the summary push opens the summary through `+native-intent` with the seeded numbers, its badges and its sentences, or the facts as plain lines without consent or when the model fails, in English and Portuguese, light and dark (`rhythm-month/screen.spec.tsx`, the push in `rhythm-chapter/screen.spec.tsx`); Settings → Progress notifications switches off and stays off after reopening (`reminders/reminders.spec.tsx`).
+- Check: server: the minute schedule on the 1st at 9:00 local → one summary push for last month, and none again on a later run; a run late on the 1st still sends it; 9 doses due last month, an ended plan, or Progress notifications off → none; the month before with 10 doses due gives the difference; the sentences are written once per language; with the switch off the 50th dose opens the chapter without a push.
+  - client: the switch keeps its value apart from low-stock alerts.
+  - phone: the summary push opens the summary through `+native-intent` with the seeded numbers, its badges and its sentences, or the facts as plain lines without consent or when the model fails, in English and Portuguese, light and dark; Settings → Progress notifications switches off and stays off after reopening.
 
 ## Widgets, Siri, Shortcuts and Spotlight
 
@@ -932,14 +932,14 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: Someone signed out opens on the first run (account step approved by the owner on 2026-12-07), with the product working above each title: the promise with Get started and an "I already have an account" button under Get started, over a Today that fills itself; who the medicines are for, me or someone I look after, whose name is asked for there and used in the next questions and the reminder shown; the medicine's name, with suggestions for the device region as it's typed, and its form under it, which sets the dose unit, the stock wording and the verb on the later steps (Take, Use, Apply, Inject); how often (every day, some weekdays, every few hours, only when needed); the times and amount, or the first dose and hours between doses, left out for only when needed; how many are left, which can be left empty, with a heads-up before it runs out promised only for a medicine on a schedule; Take, their own medicine as a Today card, held until they tap Take once; what gets in the way (several, each answered back with what Capshug does for this medicine: a heads-up before it runs out only when it repeats and is counted, "count what's left" when nothing is, and no reminder or set times for only when needed; the reveal repeats the same words); how they found Capshug; their routine shown back with its reminder, its stock when counted (the count alone for only when needed), and replies to their answers; then "Create your account to save your medicines": Apple, then Google, then email, opening on creating an account. A new email account goes on to Check your email, a step of the first run's bar whose Back uses a different email; Apple and Google go straight on to the plans, the bar's last step. Then the paywall, bought signed in. The medicine uses the same form rules as Add medicine. Suggestions come from the catalog search that works before signing in (ADD-12). The step, the answers, the sign-in method and the medicine stay on the device and never reach the server before the purchase, apart from the name search. Each step sends its funnel event to PostHog, never the email or anything about the medicine; the only answer it carries is how the person found Capshug, as one of the codes of the shared `foundUsQuestion`: the event schema in `@quintal/onboarding` accepts an answer only from `found_us` and only with those codes, and a flow can't change that question; the account step reports `onboarding_account_completed` with the method as a code once the account exists, before its email is confirmed, and Check your email reports `onboarding_step_viewed` with kind `confirm`. A device that quit at the account step reopens there; one that reached the paywall reopens on it; one with no medicine kept goes back to who it's for, then the medicine. Signing in through the welcome's I already have an account skips the questions: subscribed → Today, unsubscribed → the paywall. Signing out forgets the device's answers and medicine and returns to the welcome, except for an account that was never confirmed: Back ("Use a different email") on Check your email returns to the account step with them kept, so a mistyped email costs nothing. An unconfirmed account whose first run reached the account step reopens on Check your email inside the first run. It asks for no permissions; each is asked when it's needed (ONB-4, ONB-5, ONB-7).
 - Surfaces: ios
-- Check: phone: `onboarding/screen.spec.tsx`: walk the welcome to the account step with every day, a stock and Take, create an account with email and buy → the events arrive in order, only `found_us` carries its answer, as a code, none carries another answer, the medicine or the email, the purchase belongs to the new account and the medicine is kept on the device. Some weekdays keeps the days, every few hours keeps the hours, only when needed leaves out the times and the reveal says so; signed in or out, catalog suggestions fill the name and its ingredient; the form picked under the name sets the dose unit, the stock wording and the verb (drops say Use and Used); only when needed with a count shows the count alone and promises no heads-up, and its answers to what gets in the way promise no reminder, set times or heads-up; running out is answered for each of on a schedule or when needed, counted or not, with the same words on its step and on the reveal. Quit at the account step → reopens there; signed in at the paywall → the paywall; no medicine kept → who it's for, then the medicine; the welcome's I already have an account → sign-in. `packages/phone` `entry.spec.ts`: signed out → the welcome; a new account whose device reached the account step → the first run, else the paywall. Signing out over the first run's paywall → the welcome; Use a different email on Check your email → the account step, answers and medicine kept. In English and Portuguese, the found-us question sends its code and nothing else.
+- Check: phone: walk the welcome to the account step with every day, a stock and Take, create an account with email and buy → the events arrive in order, only `found_us` carries its answer, as a code, none carries another answer, the medicine or the email, the purchase belongs to the new account and the medicine is kept on the device. Some weekdays keeps the days, every few hours keeps the hours, only when needed leaves out the times and the reveal says so; signed in or out, catalog suggestions fill the name and its ingredient; the form picked under the name sets the dose unit, the stock wording and the verb (drops say Use and Used); only when needed with a count shows the count alone and promises no heads-up, and its answers to what gets in the way promise no reminder, set times or heads-up; running out is answered for each of on a schedule or when needed, counted or not, with the same words on its step and on the reveal. Quit at the account step → reopens there; signed in at the paywall → the paywall; no medicine kept → who it's for, then the medicine; the welcome's I already have an account → sign-in. Opening the app signed out → the welcome; a new account whose device reached the account step → the first run, else the paywall. Signing out over the first run's paywall → the welcome; Use a different email on Check your email → the account step, answers and medicine kept. In English and Portuguese, the found-us question sends its code and nothing else.
   - verify mobile --app capshug: walk the welcome to the paywall with each way of repeating, in both languages, light and dark. Apple and Google can't finish on the emulator; the local adapter covers them.
 
 ### ONB-3 Start with the first medicine
 
 - Does: The medicine set up in the first run is made right after the first plan is bought. It shows on Medicines, and on Today from its next dose time. Its reminders are asked for, and `medicine_added` is reported without its name. With no medicine kept, Today opens Add medicine once. For someone else, that person is added first, or matched by name when the account already has them. An account where that person already has a medicine with the same name (ignoring case and spaces), and hasn't archived it, keeps just that one, so walking the first run again on a new phone adds no duplicate. A medicine that can never be made is forgotten; one already made is not made twice; without a connection it stays on the device for the next try.
 - Surfaces: ios
-- Check: phone: `paywall/first-medicine.spec.tsx`: buy with a medicine kept → Today with it, never Add medicine; buy with none → Today, then Add medicine once. `@capshug/client` `first-medicine.spec.ts`: made once, not again when the account has one by that name, made beside an archived one by that name, forgotten on a code that can never succeed, made for the person named and that person added once, kept on a network failure, starting today.
+- Check: phone: buy with a medicine kept → Today with it, never Add medicine; buy with none → Today, then Add medicine once. Client: the kept medicine is made once, not again when the account has one by that name, made beside an archived one by that name, forgotten on a code that can never succeed, made for the person named and that person added once, kept on a network failure, starting today.
 
 ### ONB-4 Ask for notifications when they're needed
 
@@ -984,8 +984,8 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: Reads the old app's SQLite database on the phone and uploads medicines, schedules, doses, refills and badges to the account. A medicine paused in the old app arrives paused from the day of the import; pauses that had already ended stay behind. A weekly plan keeps its start's weekday, named in the schedule. Data that lived only in iCloud isn't imported. The first run offers it, and Settings → Preferences keeps offering it for 30 days after the phone first opens this version. After the import, Settings says the medicines were brought in, for 30 days. Badges and Your rhythm chapters the imported doses already passed unlock at once, without a notification (owner, 12 Dec 2026). The old app never saved missed doses, so on-time shares, streaks, the calendar, the charts and the doctor's PDF count only from the local day of the import (owner, 19 Dec 2026). Imported doses stay in History, in the total of doses taken, and in the badges and chapters they earned. While a period starts before the import, Reports, Your rhythm, the medicine page and the PDF say from which day the doses count.
 - Surfaces: ios, server
-- Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses, and Reports shows the chapters and badges its doses passed. Server: an import of 120 taken doses opens the 50 chapter and the badges up to 100 taken, and sends no push; after an import of 30 days with only taken doses and then three missed ones, Reports, Your rhythm and the PDF all read 0% and a streak of 0, with the total of doses taken and the earned badges kept (server `imports/imports.spec.ts`).
-  - phone: the same import → the sentence with the day in Reports and Your rhythm, in English and Portuguese (`reports/screen.spec.tsx`).
+- Check: iOS simulator: the IMP-1 install → Import → the server has the seeded medicine and its doses, and Reports shows the chapters and badges its doses passed. Server: an import of 120 taken doses opens the 50 chapter and the badges up to 100 taken, and sends no push; after an import of 30 days with only taken doses and then three missed ones, Reports, Your rhythm and the PDF all read 0% and a streak of 0, with the total of doses taken and the earned badges kept.
+  - phone: the same import → the sentence with the day in Reports and Your rhythm, in English and Portuguese.
 
 ## Caregiving and people
 
@@ -999,9 +999,9 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 
 - Does: One account keeps medicines for up to five people, the account holder included (owner, 22 Dec 2026). Each has a name, their own time zone, doses, stock, history, streak and doctor's PDF, which carries their name. A medicine can move to another person with its doses, stock and refills. Only the account holder's times follow the phone when it travels. A treatment keeps its last day when its person or the phone changes time zone. Badges, Your rhythm chapters and the monthly summary count only the account holder's doses. One subscription covers everyone, and an old user's two free medicines are counted across the account. Deleting a person deletes their medicines and history. Every phone signed in gets one reminder and one alarm per person, starting with the name: "Mãe: hora de tomar Losartana". When two people have an alarm at the same minute they share one, because iOS shows only one: "Hora dos remédios: Eu e Mãe", with only Stop. Tapping a dose reminder opens Today on everyone. Marking or snoozing from it touches only that person's doses, and another person's near dose never drops a follow-up. Low-stock and course-end reminders are per person too, under the account holder's switch. The widgets show who a dose is for, and Siri lists "Losartana (Mãe)". Settings → People adds, renames and deletes people and picks each one's time zone. Today opens on everyone, with one Due now card per person whose Snooze and Took all act only on that person's doses, and the name beside each later time. Tapping a name shows only that person, and a dot marks the others who have a dose now. Medicines, History and Progress show one person at a time: the last one picked, or at first the first person with medicines, starting with the account holder. Adding a medicine by photo, chat or form asks who it's for, and so does the first run. The privacy policy says what is kept about them, and the site says it in a question. With one person, nothing changes.
 - Surfaces: ios, server
-- Check: server: a holder and a second person with a medicine each at 08:00 → Today, History, reports, Your rhythm and the PDF show one person's doses when asked for them and both when not; taking one leaves the other's dose and stock alone; another account gets 404 for that person (`people/people.spec.ts`, `imports/imports.spec.ts`, and `people/adapters/testing.ts` in the client, against memory and the server).
-- Check: server and phone: the holder and a second person each with Losartana at 08:00 → two reminders, one per person, each with only that person's dose; with both on Alarm → one alarm naming both, without Mark as taken (`alarms/plan.spec.ts`); the 08:30 follow-up names only who is still due (`reminders/reminders.spec.ts`, `widgets/widgets.spec.ts`, `alarms/plan.spec.ts`, `alarms/keep-current.spec.ts`). iPhone: the Next medicine and Medicine widgets show "Mãe", and Siri tells the two apart.
-- Check: phone: the holder and Mãe each with Losartana at 08:00 → two Due now cards, and Took all on Mãe's leaves the holder's doses and stock alone → tap Mãe → only her doses → Medicines, History and Progress open on her (`people/tabs.spec.tsx`). Add a person, add a medicine for them by form and by chat, move a medicine, rename and delete the person (`people/screen.spec.tsx`). With one person, no names, chips or question show.
+- Check: server: a holder and a second person with a medicine each at 08:00 → Today, History, reports, Your rhythm and the PDF show one person's doses when asked for them and both when not; taking one leaves the other's dose and stock alone; another account gets 404 for that person.
+- Check: server and phone: the holder and a second person each with Losartana at 08:00 → two reminders, one per person, each with only that person's dose; with both on Alarm → one alarm naming both, without Mark as taken; the 08:30 follow-up names only who is still due. iPhone: the Next medicine and Medicine widgets show "Mãe", and Siri tells the two apart.
+- Check: phone: the holder and Mãe each with Losartana at 08:00 → two Due now cards, and Took all on Mãe's leaves the holder's doses and stock alone → tap Mãe → only her doses → Medicines, History and Progress open on her. Add a person, add a medicine for them by form and by chat, move a medicine, rename and delete the person. With one person, no names, chips or question show.
 - Check: phone: five people with long names → the name chosen stays on the screen in every tab. Someone with no doses yet → Your rhythm says so.
 
 ## Platform
@@ -1036,7 +1036,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Surfaces: ios, server
 - Check: phone: add a medicine → the local analytics adapter records `medicine_added` with `created_via`.
 - Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`) and `via` (`app`, `notification`, `app`). An as-needed dose has no timing and records none.
-- Check: iPhone: take one dose each from the widget, an alarm and Siri, then open the app → three `dose_taken` events with `via` `widget`, `alarm` and `siri`. They wait on the phone until the app opens (`packages/apple`, `native.spec.ts` and `KitTests.swift`).
+- Check: iPhone: take one dose each from the widget, an alarm and Siri, then open the app → three `dose_taken` events with `via` `widget`, `alarm` and `siri`. They wait on the phone until the app opens.
 - Check: phone: save the first medicine with reminders and allow notifications → one `notifications_answered` event with `allowed: true`; Don't allow → `false`.
 - Check: phone: a purchase that fails → one `purchase_failed` event with nothing in it. A sign-in or a new account that fails → one `sign_in_failed` event carrying only `method` (`apple`, `google`, `email`) and `code`, our own error code. Cancelling either records nothing.
 
