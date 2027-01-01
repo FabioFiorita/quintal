@@ -96,10 +96,9 @@ Coding agents verify changes with the skills in `.agents/skills/`. The verify sk
 - [verify-server](.agents/skills/verify-server/SKILL.md): the API, as made-up people, with a clock that moves.
 - [verify-desktop](.agents/skills/verify-desktop/SKILL.md): the desktop apps on Linux.
 - [verify-site](.agents/skills/verify-site/SKILL.md): the marketing site on a local Worker.
-- [ui-review](.agents/skills/ui-review/SKILL.md): the final pass on each changed screen before a UI pull request.
 - [new-product](.agents/skills/new-product/SKILL.md): the questions to answer before a product is built here or brought in.
 
-The web, phone, site and UI review passes cover English and Brazilian Portuguese, light and dark.
+The web, phone and site passes cover English and Brazilian Portuguese, light and dark.
 
 ## License
 

@@ -7,7 +7,7 @@ test("a verify skill for one product fails and says where its setup goes", () =>
       ".agents/skills/verify-web/SKILL.md",
       ".agents/skills/verify-web/demo.ts",
       ".agents/skills/verify-demo-web/SKILL.md",
-      ".agents/skills/ui-review/SKILL.md",
+      ".agents/skills/release/SKILL.md",
       "apps/demo/web/package.json",
     ]),
   ).toEqual([

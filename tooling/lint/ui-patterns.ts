@@ -1,30 +1,30 @@
 export const uiMessages = {
   dashes:
-    "Interface copy has no em dashes and no spaced hyphens or en dashes used as dashes (ui-review, unslop 13): they read as machine-written. End the sentence or use a comma. A lone — for an empty value and an unspaced range such as 1–3 are fine.",
+    "Interface copy has no em dashes and no spaced hyphens or en dashes used as dashes: they read as machine-written. End the sentence or use a comma. A lone — for an empty value and an unspaced range such as 1–3 are fine.",
   middleDots:
-    'Interface copy never chains facts with a middle dot "·" (ui-review, U6): the owner said rows like "08:00 · 1 pill · Losartana" feel machine-written, and a designed app gives each fact a place of its own. The browser tab title is the one exception the owner kept ("Privacy · Tastik"), so text inside <title> or the title a site page hands its Layout passes. Put each fact in its own slot of the row (a second line, a trailing value, a quieter weight or colour), separate links with spacing, or, where the facts read as a sentence, write the sentence with a plain word or a comma. Another glyph in the same role (•, |, –, /) is the same problem.',
+    'Interface copy never chains facts with a middle dot "·": the owner said rows like "08:00 · 1 pill · Losartana" feel machine-written, and a designed app gives each fact a place of its own. The browser tab title is the one exception the owner kept ("Privacy · Tastik"), so text inside <title> or the title a site page hands its Layout passes. Put each fact in its own slot of the row (a second line, a trailing value, a quieter weight or colour), separate links with spacing, or, where the facts read as a sentence, write the sentence with a plain word or a comma. Another glyph in the same role (•, |, –, /) is the same problem.',
   semicolons:
-    "Interface copy keeps one idea per sentence (ui-review, unslop 28): a semicolon joins two sentences into one that people have to untangle. End the first sentence with a period and start the second on its own.",
+    "Interface copy keeps one idea per sentence: a semicolon joins two sentences into one that people have to untangle. End the first sentence with a period and start the second on its own.",
   curlyApostrophes:
     "Interface copy writes an apostrophe as ', like the rest of the wording. A page that mixes ' and ’ looks careless, and a search for a sentence misses half of them.",
   genericLabels:
-    'A link or button says where it goes or what it does (ui-review, U22): "Learn more", "Submit" and "OK" make people read around them, and a screen reader lists links by their names alone. Name the destination or the result, such as "Read the privacy policy" or "Save password".',
+    'A link or button says where it goes or what it does: "Learn more", "Submit" and "OK" make people read around them, and a screen reader lists links by their names alone. Name the destination or the result, such as "Read the privacy policy" or "Save password".',
   aiVocabulary:
-    'Interface copy uses plain words (ui-review, unslop 7): words like "seamless", "elevate" and "unlock" read as machine-written and say nothing a person can check. Use the plain word, or say what the thing does.',
+    'Interface copy uses plain words: words like "seamless", "elevate" and "unlock" read as machine-written and say nothing a person can check. Use the plain word, or say what the thing does.',
   labelArrows:
-    "A link or button label has no trailing arrow (ui-review, U21): the words already say where it goes, and a screen reader reads the glyph aloud. Delete the arrow. Use ↗ only for a link that leaves the site.",
+    "A link or button label has no trailing arrow: the words already say where it goes, and a screen reader reads the glyph aloud. Delete the arrow. Use ↗ only for a link that leaves the site.",
   eyebrows:
-    "No eyebrow labels in product UI (ui-review, U1): small uppercase letter-spaced text above a heading repeats what the heading already says. Delete it and let the heading name the section.",
+    "No eyebrow labels in product UI: small uppercase letter-spaced text above a heading repeats what the heading already says. Delete it and let the heading name the section.",
   pulse:
-    "animate-pulse is for loading skeletons only (ui-review, U10): a pulsing dot or badge claims live state, and people watch it for a change that never comes. Use the shadcn Skeleton while something loads, or show the state as text bound to real data.",
+    "animate-pulse is for loading skeletons only: a pulsing dot or badge claims live state, and people watch it for a change that never comes. Use the shadcn Skeleton while something loads, or show the state as text bound to real data.",
   reducedMotion:
-    "An app that defines its own animations turns them off for people who ask their system to reduce motion (ui-review, motion): motion can make them feel sick. Keep the base rule that applies motion-reduce:animate-none! and motion-reduce:transition-none! to every element in the Tailwind entry.",
+    "An app that defines its own animations turns them off for people who ask their system to reduce motion: motion can make them feel sick. Keep the base rule that applies motion-reduce:animate-none! and motion-reduce:transition-none! to every element in the Tailwind entry.",
   edgeStripes:
-    "No accent stripe on one side of a card, row or panel (ui-review, U24): it looks like it means something and encodes nothing, and its straight edge fights the preset's rounded corners. Use the container's own border, a neutral background, or an alert component when it marks a real state.",
+    "No accent stripe on one side of a card, row or panel: it looks like it means something and encodes nothing, and its straight edge fights the preset's rounded corners. Use the container's own border, a neutral background, or an alert component when it marks a real state.",
   iconButtons:
     "Make an icon-only button with IconButton from @quintal/ui/web, the one way web screens label icon buttons: it names the button for screen readers and shows the same words in a tooltip that never catches the click in WebKit. A Button sized as an icon with a title or an sr-only span, or shadcn's SidebarTrigger with its English name, labels it a second way. Write <IconButton label={...}>, and inside a menu or dialog trigger pass render={<IconButton label={...} />}.",
   dialogCancel:
-    "A dialog or side panel footer, or a phone Sheet, has no Cancel button (ui-review, consistency): the × in its header, Esc, a click outside or the system back gesture already close it without saving, so Cancel is a second control for the same thing. Delete the Cancel button and keep the button that saves. Inline forms and confirmations without a × keep their Cancel outside DialogFooter and Sheet, and native alerts keep theirs.",
+    "A dialog or side panel footer, or a phone Sheet, has no Cancel button: the × in its header, Esc, a click outside or the system back gesture already close it without saving, so Cancel is a second control for the same thing. Delete the Cancel button and keep the button that saves. Inline forms and confirmations without a × keep their Cancel outside DialogFooter and Sheet, and native alerts keep theirs.",
   pillControls:
     "A phone control takes its corners from the product's theme: write rounded-4xl, which Tastik maps to its crisp --radius and Capshug keeps as a capsule, so one shared component fits both products as the owner asked. rounded-full makes every product a pill. A dot, tick circle or avatar inside the control keeps rounded-full on its own View.",
   formAutoFocus:
