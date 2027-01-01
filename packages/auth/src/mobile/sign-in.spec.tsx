@@ -78,7 +78,7 @@ describe("sign-in on the phone", () => {
   });
 
   test("shows an email that already has an account under the email field", async () => {
-    await showSignIn({ startIn: "signUp" });
+    const { failed } = await showSignIn({ startIn: "signUp" });
     await page.getByRole("textbox", { name: "Email" }).fill("you@example.com");
     await page.getByLabelText("Password").fill("long enough");
     await page.getByRole("button", { name: "Create account" }).click();
@@ -87,6 +87,7 @@ describe("sign-in on the phone", () => {
       .element(problem)
       .toHaveTextContent("There's already an account with that email. Sign in instead.");
     expect(above(problem, page.getByLabelText("Password").element())).toBeTruthy();
+    expect(failed).toEqual([{ method: "email", code: "email_taken" }]);
   });
 
   test("opens the reset screen with the email already typed", async () => {
@@ -217,20 +218,21 @@ describe("sign-in on the phone", () => {
 
     test("stays quiet when the person cancels, and lets them try again", async () => {
       let answer: SocialCredential | null = null;
-      const { asked, signedIn, signedInAs } = await showSheets(async () => answer);
+      const { asked, signedIn, failed, signedInAs } = await showSheets(async () => answer);
       const apple = page.getByRole("button", { name: "Continue with Apple" });
       await apple.click();
       await expect.poll(() => asked).toEqual(["apple"]);
       await expect.element(apple).toBeEnabled();
       expect(page.getByRole("alert").elements()).toHaveLength(0);
       expect(signedIn).toEqual([]);
+      expect(failed).toEqual([]);
       answer = await signedInAs("apple");
       await apple.click();
       await expect.poll(() => signedIn).toEqual(["signed_in"]);
     });
 
     test("says to check the Apple Account when Apple's sign-in doesn't finish", async () => {
-      const { signedIn } = await showSheets(async () => {
+      const { signedIn, failed } = await showSheets(async () => {
         throw new AppleSignInUnfinished();
       });
       await page.getByRole("button", { name: "Continue with Apple" }).click();
@@ -240,15 +242,19 @@ describe("sign-in on the phone", () => {
           "Sign in with Apple didn't finish. Check that this device is signed in to an Apple Account in Settings, then try again.",
         );
       expect(signedIn).toEqual([]);
+      expect(failed).toEqual([{ method: "apple", code: "unexpected" }]);
     });
 
     test("says when the sign-in doesn't go through", async () => {
-      const { client, signedIn } = await showSheets(async () => ({ idToken: "not-a-token" }));
+      const { client, signedIn, failed } = await showSheets(async () => ({
+        idToken: "not-a-token",
+      }));
       await page.getByRole("button", { name: "Continue with Google" }).click();
       await expect
         .element(page.getByRole("alert"))
         .toHaveTextContent("That took too long. Sign in again.");
       expect(signedIn).toEqual([]);
+      expect(failed).toEqual([{ method: "google", code: "sign_in_expired" }]);
       expect(await client.session()).toBeNull();
       await expect
         .element(page.getByRole("button", { name: "Continue with Google" }))

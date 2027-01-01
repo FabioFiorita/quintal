@@ -3,9 +3,10 @@ import { Button } from "@quintal/ui/web";
 import { Google } from "@quintal/ui/shadcn/google";
 import { Separator } from "@quintal/ui/shadcn/separator";
 import { useState } from "react";
+import { signInFailureCode } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { BrowserSignIn } from "../contracts/desktop-sign-in.ts";
-import type { SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
+import type { SignInFailed, SocialProvider, SocialSignInLink } from "../contracts/schemas.ts";
 import { useOnPageRestored } from "../ui/hooks/use-on-page-restored.ts";
 import { FormProblem } from "@quintal/ui/web";
 import { useWebAccountLanguage } from "./account-language.ts";
@@ -35,6 +36,7 @@ export interface ProviderSignIn {
 export function useProviderSignIn(
   social: SocialSignIn | undefined,
   onStart?: (provider: SocialProvider) => void,
+  onFailed?: (failure: SignInFailed) => void,
 ): ProviderSignIn {
   const { t, problemText } = useWebAccountLanguage();
   const [problem, setProblem] = useState<string>();
@@ -42,9 +44,10 @@ export function useProviderSignIn(
   const [inBrowser, setInBrowser] = useState(false);
   useOnPageRestored(() => setWorking(undefined));
 
-  function fail(message: string) {
+  function fail(method: SocialProvider, message: string, error?: unknown) {
     setWorking(undefined);
     setProblem(message);
+    onFailed?.({ method, code: signInFailureCode(error) });
   }
 
   function continueInBrowser(
@@ -57,12 +60,12 @@ export function useProviderSignIn(
       (outcome) => {
         setInBrowser(false);
         if (outcome === "signed_in") social.open(social.returnTo);
-        else if (outcome === "failed") fail(t("signIn.inBrowserFailed"));
+        else if (outcome === "failed") fail(provider, t("signIn.inBrowserFailed"));
         else setWorking(undefined);
       },
       () => {
         setInBrowser(false);
-        fail(t("signIn.inBrowserFailed"));
+        fail(provider, t("signIn.inBrowserFailed"));
       },
     );
   }
@@ -80,7 +83,7 @@ export function useProviderSignIn(
       { provider, returnTo: social.returnTo, returnOnFailure: social.returnOnFailure },
       {
         onSuccess: (url) => social.open(url),
-        onError: (error) => fail(problemText(error)),
+        onError: (error) => fail(provider, problemText(error), error),
       },
     );
   }

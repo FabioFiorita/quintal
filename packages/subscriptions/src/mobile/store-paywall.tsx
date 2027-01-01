@@ -112,6 +112,7 @@ function AccountPaywall({
           onPurchaseFailed={() => {
             setStoreBusy(false);
             subscription.say("purchaseFailed");
+            analytics.record("purchase_failed", {});
           }}
           onPurchaseCancelled={() => setStoreBusy(false)}
           onRestoreStarted={() => {

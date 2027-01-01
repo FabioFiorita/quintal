@@ -1,10 +1,18 @@
 import { isOfflineError, refusedWith } from "@quintal/api/client";
-import { accountErrorCodes, type AccountErrorCode } from "../contracts/schemas.ts";
+import {
+  accountErrorCodes,
+  type AccountErrorCode,
+  type SignInFailed,
+} from "../contracts/schemas.ts";
 
 const emailErrorCodes: readonly AccountErrorCode[] = ["invalid_email", "email_taken"];
 
 export function accountFailure(error: unknown) {
   return accountErrorCodes.find((code) => refusedWith(error, code));
+}
+
+export function signInFailureCode(error: unknown): SignInFailed["code"] {
+  return accountFailure(error) ?? (isOfflineError(error) ? "offline" : "unexpected");
 }
 
 export function accountProblem(error: unknown) {

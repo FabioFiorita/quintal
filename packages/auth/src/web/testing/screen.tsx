@@ -12,7 +12,7 @@ import {
   socialSignInLinkMutationOptions,
   verifyTwoFactorMutationOptions,
 } from "../../client/index.ts";
-import type { SocialProvider } from "../../contracts/schemas.ts";
+import type { SignInFailed, SocialProvider } from "../../contracts/schemas.ts";
 import type { SandboxPerson } from "../../sandbox/client.ts";
 import type { ExampleLocale } from "../../testing/example-product.ts";
 import {
@@ -55,6 +55,7 @@ interface Recorded {
   places: ExamplePlace[];
   opened: string[];
   started: string[];
+  failed: SignInFailed[];
 }
 
 function ExampleAccountPages({
@@ -99,6 +100,7 @@ function ExampleAccountPages({
     recorded.places.push("signedIn");
     setPlace("signedIn");
   };
+  const onFailed = (failure: SignInFailed) => void recorded.failed.push(failure);
   const link = useMutation(socialSignInLinkMutationOptions(client));
   const open = (url: string) => void recorded.opened.push(url);
   const social =
@@ -146,6 +148,7 @@ function ExampleAccountPages({
         onSignedIn={signedIn}
         social={social}
         onStart={(method) => recorded.started.push(method)}
+        onFailed={onFailed}
       />
     );
   }
@@ -171,6 +174,7 @@ function ExampleAccountPages({
       onSignedIn={signedIn}
       ended={options.ended}
       social={social}
+      onFailed={onFailed}
     />
   );
 }
@@ -202,7 +206,7 @@ export function useAccountPagesTest() {
     await before?.(client, account);
     if (start !== "verifyEmail") await client.signOut();
     const emailedToken = await token?.(account);
-    const recorded: Recorded = { places: [], opened: [], started: [] };
+    const recorded: Recorded = { places: [], opened: [], started: [], failed: [] };
     render(
       <ExampleAccountPages
         client={client}

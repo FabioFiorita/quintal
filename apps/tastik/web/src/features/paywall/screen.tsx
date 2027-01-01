@@ -98,7 +98,10 @@ function PaywallHere({
                 subscription.clear();
                 analytics.record("purchase_started", { period: plan.period });
               },
-              onPurchaseFailed: () => subscription.say("purchaseFailed"),
+              onPurchaseFailed: () => {
+                subscription.say("purchaseFailed");
+                analytics.record("purchase_failed", {});
+              },
             })
             .then(
               (plan) => {

@@ -29,6 +29,15 @@ describe("signing in", () => {
     expect(state.router.router.state.location.pathname).toBe("/lists/kitchen");
   });
 
+  test("a refused password is recorded with the way in and our code, and nothing that was typed", async () => {
+    await open("/sign-in", { signedOut: true });
+    await signInAs("you@example.com", "not the password");
+    await expect.element(page.getByRole("alert")).toBeVisible();
+    expect(state.analytics.read().filter(({ event }) => event === "sign_in_failed")).toEqual([
+      { event: "sign_in_failed", properties: { method: "email", code: "wrong_email_or_password" } },
+    ]);
+  });
+
   test("only signs in, so new accounts start in the first run, and leads to resetting the password", async () => {
     await open("/sign-in?next=%2Flists%2Fkitchen", { signedOut: true });
     await expect.element(signIn()).toBeVisible();

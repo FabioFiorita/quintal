@@ -231,6 +231,7 @@ test("a failed purchase says so without asking the server, and a restore asks it
   await expect.element(page.getByRole("alert")).toHaveTextContent(notYet);
   expect(screen.recorded).toEqual([
     ["purchase_started", { period: "monthly" }],
+    ["purchase_failed", {}],
     ["purchases_restored", {}],
   ]);
 });

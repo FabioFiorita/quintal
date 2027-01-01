@@ -1182,7 +1182,7 @@ export default {
   "shortcut.resume.any": "Retomar um remédio no {{applicationName}}",
   "import.offerTitle": "Seus remédios de antes da atualização",
   "import.offerBody":
-    "O Capshug encontrou os remédios que você guardava neste aparelho antes da atualização. Traga para a sua conta com o histórico, as reposições e as conquistas. Você também pode fazer isso depois em Ajustes.",
+    "O Capshug encontrou os remédios que você guardava neste aparelho antes da atualização. Traga para a sua conta com o histórico, as reposições e as conquistas.",
   "import.bringIn": "Trazer os remédios",
   "import.bringing": "Trazendo seus remédios",
   "import.doneTitle": "Seus remédios chegaram",

@@ -7,7 +7,7 @@ import {
   type SocialSignInEnv,
 } from "@quintal/auth/server";
 import { emailFromEnv, type EmailEnv } from "@quintal/email";
-import { keepValuesOutOfLogs } from "@quintal/integrations/server";
+import { keepValuesOutOfLogs, runReportedJob } from "@quintal/integrations/server";
 import { startServerErrorReporting } from "@quintal/integrations/server/posthog";
 import { createRevenueCat, subscriptionStore } from "@quintal/subscriptions/server";
 import type { AccountAppDependencies, ServerAppDependencies } from "./app.ts";
@@ -74,11 +74,13 @@ function accountDependencies<Services extends AccountServices>(
   services: Services,
   { deleteAccountData, onDevicesSignedOut }: AccountData,
 ) {
+  const sendAccountEmail = productAccountEmails(product, services.sendEmail);
   const auth = productAuth(product, {
     database: accountStore(env.DB),
     secret: env.BETTER_AUTH_SECRET,
     origin: env.ORIGIN,
-    sendAccountEmail: productAccountEmails(product, services.sendEmail),
+    sendAccountEmail: (message) =>
+      runReportedJob(services.reporting, message.kind, () => sendAccountEmail(message)),
     deleteAccountData,
     onDevicesSignedOut,
     socialSignIn: socialSignInFromEnv(env),

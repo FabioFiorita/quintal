@@ -125,7 +125,10 @@ export function ImportScreen({
 
   return (
     <ActionScreen>
-      <ScreenMessage title={t("import.offerTitle")} body={t("import.offerBody")} />
+      <ScreenMessage
+        title={t("import.offerTitle")}
+        body={`${t("import.offerBody")} ${t("import.offerLater")}`}
+      />
       <Counts counts={summary} />
       <Notes report={report} note={note} older={older} />
       <MainAction label={t("import.bringIn")} onPress={bringIn} />

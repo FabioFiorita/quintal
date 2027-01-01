@@ -668,7 +668,7 @@ export default {
   "organize.result": "Itens organizados",
   "ai.limitReached": "Você chegou ao limite deste mês. Ele renova em {{date}}.",
   "onboarding.invited.lead":
-    "Uma lista compartilhada está esperando por você. Use o e-mail que recebeu o convite.",
+    "Uma lista compartilhada está esperando por você. Use o e-mail que recebeu o convite. Se você ocultar seu e-mail na Apple, este convite pode não chegar à sua conta.",
   "onboarding.saveList.title": "Salve sua lista",
   "onboarding.saveList.lead": "Crie sua conta para ter a lista no iPhone, iPad, Mac e na web.",
   "onboarding.saveList.signInTitle": "Entre para ver suas listas",

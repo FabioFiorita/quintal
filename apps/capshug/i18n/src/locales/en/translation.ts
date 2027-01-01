@@ -1166,7 +1166,7 @@ export default {
   "shortcut.resume.any": "Resume a medicine in {{applicationName}}",
   "import.offerTitle": "Your medicines from before the update",
   "import.offerBody":
-    "Capshug found the medicines you kept on this device before the update. Bring them into your account with their history, refills and badges. You can also do this later in Settings.",
+    "Capshug found the medicines you kept on this device before the update. Bring them into your account with their history, refills and badges.",
   "import.bringIn": "Bring them in",
   "import.bringing": "Bringing your medicines in",
   "import.doneTitle": "Your medicines are in",

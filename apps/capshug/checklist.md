@@ -1038,6 +1038,7 @@ What the doses taken say about a person's habits, in numbers and in a few short 
 - Check: phone: take a dose on time, one late from a reminder and one early → the local analytics adapter records three `dose_taken` events carrying only `timing` (`on_time`, `late`, `on_time`) and `via` (`app`, `notification`, `app`). An as-needed dose has no timing and records none.
 - Check: iPhone: take one dose each from the widget, an alarm and Siri, then open the app → three `dose_taken` events with `via` `widget`, `alarm` and `siri`. They wait on the phone until the app opens (`packages/apple`, `native.spec.ts` and `KitTests.swift`).
 - Check: phone: save the first medicine with reminders and allow notifications → one `notifications_answered` event with `allowed: true`; Don't allow → `false`.
+- Check: phone: a purchase that fails → one `purchase_failed` event with nothing in it. A sign-in or a new account that fails → one `sign_in_failed` event carrying only `method` (`apple`, `google`, `email`) and `code`, our own error code. Cancelling either records nothing.
 
 ### PLT-9 Error reporting
 

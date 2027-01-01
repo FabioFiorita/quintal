@@ -658,7 +658,7 @@ export default {
   "organize.result": "Organized items",
   "ai.limitReached": "You've reached this month's limit. It resets on {{date}}.",
   "onboarding.invited.lead":
-    "A shared list is waiting for you. Use the email address that got the invitation.",
+    "A shared list is waiting for you. Use the email address that got the invitation. If you hide your email with Apple, this invitation may not reach your account.",
   "onboarding.saveList.title": "Save your list",
   "onboarding.saveList.lead":
     "Create your account to keep it on your iPhone, iPad, Mac and the web.",
