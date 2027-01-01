@@ -2,7 +2,6 @@ import AppIntents
 import Foundation
 import WidgetKit
 
-/// What Siri says when an action can't be done, spoken in place of a result.
 public struct SiriReply: Error, CustomLocalizedStringResourceConvertible {
   public let text: String
 
@@ -23,10 +22,7 @@ public enum Siri {
   }
 }
 
-/// What Siri and Shortcuts do with the server. Each refusal is a sentence of the app's catalog:
-/// `widget.signIn`, `widget.offline`, `siri.subscribe`, `siri.gone` or `siri.failed`.
 extension WidgetStore {
-  /// The signed-in client, or what Siri should say instead.
   public func signedIn() throws -> ActionClient {
     guard let saved = saved(), let client = client(for: saved) else {
       throw SiriReply("widget.signIn")
@@ -34,7 +30,6 @@ extension WidgetStore {
     return client
   }
 
-  /// Returns the server's answer, or throws what Siri should say instead.
   public func send(_ method: String, _ path: String, _ body: (any Encodable)? = nil)
     async throws -> Data
   {
@@ -61,7 +56,6 @@ extension WidgetStore {
     }
   }
 
-  /// Sends a change and has the widgets show it.
   public func change(_ method: String, _ path: String, _ body: (any Encodable)? = nil)
     async throws -> Data
   {

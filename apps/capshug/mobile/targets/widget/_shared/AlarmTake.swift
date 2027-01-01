@@ -28,8 +28,6 @@ struct TakeAlarmDosesIntent: LiveActivityIntent {
     }
     let group = AlarmDose.decode(doses)
     if AlarmDose.needsReview(group, at: .now) {
-      // The alarm intent can report background even when the app is already on screen.
-      // Queue Today first so a cancelled foreground request can't swallow the route.
       RequestedPages.open("/(tabs)/(today)")
       if systemContext.currentMode == .background && systemContext.currentMode.canContinueInForeground {
         try await continueInForeground()

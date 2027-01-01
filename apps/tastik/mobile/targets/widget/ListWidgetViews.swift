@@ -59,8 +59,6 @@ private func progress(of list: WidgetList, in locale: Locale) -> String {
     "widget.progress", [list.doneCount.formatted(), list.itemCount.formatted()], in: locale)
 }
 
-/// Amounts as the app writes them: always with cents in Portuguese, and only when there are any
-/// in English.
 private func amount(_ value: Double, in locale: Locale) -> String {
   let text = value.formatted(.number.precision(.fractionLength(2)).locale(locale))
   let noCents = (locale.decimalSeparator ?? ".") + "00"
@@ -68,13 +66,11 @@ private func amount(_ value: Double, in locale: Locale) -> String {
   return String(text.dropLast(noCents.count))
 }
 
-/// The Home Screen sizes: the list's name, then as many items as fit.
 private struct ListRows: View {
   @Environment(\.locale) private var locale
   let list: WidgetList
   let rows: Int
   var columns = 1
-  /// The small size, where a row has room for a name and one number.
   var compact = false
 
   var body: some View {
@@ -110,7 +106,6 @@ private struct ListRows: View {
     max(1, rows - (list.readOnly ? 1 : 0) - (compact && list.total != nil ? 1 : 0))
   }
 
-  /// A column keeps room for all its rows, so a short list has rows of the same height.
   private func column(_ index: Int) -> some View {
     let items = Array(list.items.dropFirst(index * rowsPerColumn).prefix(rowsPerColumn))
     return VStack(spacing: 0) {
@@ -271,8 +266,6 @@ private struct TickStyle: ToggleStyle {
   }
 }
 
-/// Where a Kanban card is. Tapping it moves the card to the next stage; a card that is done has
-/// nowhere left to go.
 private struct StageMark: View {
   @Environment(\.locale) private var locale
   let list: WidgetList
@@ -374,7 +367,6 @@ private struct ListCircular: View {
   }
 }
 
-/// The Lock Screen's rectangle: the list, how far along it is, and what comes next.
 private struct ListRectangular: View {
   @Environment(\.locale) private var locale
   let list: WidgetList

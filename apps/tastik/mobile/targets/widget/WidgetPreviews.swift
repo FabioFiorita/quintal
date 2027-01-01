@@ -2,7 +2,6 @@
 import SwiftUI
 import WidgetKit
 
-/// Each size shows one list of every kind, then the widget's other states.
 private enum Sample {
   static let english = entries(
     names: ["Groceries", "Pantry", "Barbecue", "Bakery website", "Beach weekend"],

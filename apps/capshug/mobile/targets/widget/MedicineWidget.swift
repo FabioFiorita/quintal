@@ -2,7 +2,6 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
-/// The widget's setting: which medicine it follows.
 struct ChooseMedicineIntent: WidgetConfigurationIntent {
   static let title: LocalizedStringResource = "widget.medicineName"
   static let description = IntentDescription("widget.medicineDescription")
@@ -26,7 +25,6 @@ struct MedicineEntry: TimelineEntry {
 }
 
 struct MedicineWidget: Widget {
-  /// The old app's chosen-medication widget's kind, so one already on a Home Screen stays there.
   static let kind = "ItsMedTimeSelectedMedication"
 
   var body: some WidgetConfiguration {

@@ -34,7 +34,6 @@ private func inlineText(_ open: OpenDoses) -> String {
     .joined(separator: " · ")
 }
 
-/// "Tomorrow, Mãe", whichever of the two apply. The day comes first so a long name can't cut it.
 private func detailText(_ dose: WidgetDose, in open: OpenDoses) -> String? {
   let details = [open.isTomorrow(dose) ? String(localized: "widget.tomorrow") : nil, dose.person]
     .compactMap { $0 }
@@ -45,7 +44,6 @@ private func moreText(_ more: Int) -> String {
   words("widget.more", [String(more)])
 }
 
-/// The small widget, and the medium one with a single dose left: the next dose with its Take button.
 private struct NextDoseCard: View {
   let open: OpenDoses
 
@@ -63,8 +61,6 @@ private struct NextDoseCard: View {
   }
 }
 
-/// Medium, large and extra large: the doses still to take, one row each, earliest first. The
-/// rows due at the next time carry Take; the later ones are there to look ahead.
 private struct DoseAgenda: View {
   let open: OpenDoses
   let rows: Int
@@ -88,7 +84,6 @@ private struct DoseAgenda: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 
-  /// Every column keeps room for its full count of rows, so a short list keeps the rows' height.
   private func column(_ doses: [WidgetDose]) -> some View {
     VStack(spacing: 0) {
       ForEach(0..<rowsPerColumn, id: \.self) { index in
@@ -143,7 +138,6 @@ private struct DoseRow: View {
   }
 }
 
-/// The Lock Screen's rectangle: monochrome behind the system's tint, so text only and no button.
 private struct NextDoseRectangular: View {
   let open: OpenDoses
 

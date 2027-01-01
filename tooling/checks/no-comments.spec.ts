@@ -15,6 +15,7 @@ test.each([
   ["server/migrations/1.sql", "SELECT '--'; -- Keeps the order."],
   [".github/workflows/check.yml", "steps:\n  - run: |\n      # Install first.\n      pnpm i"],
   ["pnpm-workspace.yaml", 'name: "a # b" # Why.'],
+  ["Kit/Sources/Siri.swift", 'let url = "https://a.b" /// Where Siri asks.'],
   ["pods.rb", 'pod "Kit" # The kit.'],
 ])("refuses a comment in %s", (path, source) => {
   expect(commentProblems(path, source)).toHaveLength(1);
@@ -30,6 +31,7 @@ test.each([
     ".github/workflows/check.yml",
     `      - uses: actions/checkout@${"3d".repeat(20)} # v7.0.1\n      - run: echo "\${name#v}" "# no"`,
   ],
+  ["Kit/Package.swift", '// swift-tools-version: 6.0\nlet url = "https://a.b"'],
   ["web/src/routeTree.gen.ts", "/* eslint-disable */"],
 ])("leaves what isn't a comment in %s", (path, source) => {
   expect(commentProblems(path, source)).toEqual([]);

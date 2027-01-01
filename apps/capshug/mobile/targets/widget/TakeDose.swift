@@ -5,7 +5,6 @@ func shortTime(_ timeZone: TimeZone) -> Date.FormatStyle {
   Date.FormatStyle(date: .omitted, time: .shortened, timeZone: timeZone)
 }
 
-/// Why Take didn't work or can't be offered.
 struct ProblemText: View {
   let problem: TakeProblem
 
@@ -28,7 +27,6 @@ struct ProblemText: View {
 
 struct TakeButton: View {
   let dose: WidgetDose
-  /// As wide as its place, or only as wide as its word at the end of a row.
   var wide = true
 
   var body: some View {

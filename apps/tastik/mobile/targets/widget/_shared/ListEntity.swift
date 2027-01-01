@@ -1,7 +1,6 @@
 import AppIntents
 import QuintalAppleKit
 
-/// A list as the widget's setting, Siri and iPhone search know it. The old app's widget used this name too.
 struct TastikListEntity: IndexedEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "widget.list")
   static let defaultQuery = TastikListQuery()
@@ -24,8 +23,6 @@ struct TastikListEntity: IndexedEntity {
 }
 
 struct TastikListQuery: EntityStringQuery {
-  /// A list that isn't there anymore, or one chosen in the old app, stays chosen under "List not
-  /// found", so the widget asks for another instead of quietly showing a different list.
   func entities(for identifiers: [String]) async throws -> [TastikListEntity] {
     let lists = TastikLists.store.saved()?.snapshot.lists ?? []
     return identifiers.map { id in
@@ -44,8 +41,6 @@ struct TastikListQuery: EntityStringQuery {
   }
 }
 
-/// The widget's "+": opens the list in the app, ready to type. iOS opens the app first and runs
-/// this inside it, so it belongs to the app as well as the widget.
 struct OpenQuickAddIntent: AppIntent {
   static let title: LocalizedStringResource = "widget.quickAdd"
   static let isDiscoverable = false

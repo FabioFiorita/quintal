@@ -26,7 +26,6 @@ struct TakeDoseIntent: AppIntent {
     {
       await NextMedicine.take(doses: [AlarmDose(id: doseId, version: version)], via: .widget)
     }
-    // iOS reloads only the widget that was tapped, and another one may show the same dose.
     WidgetCenter.shared.reloadAllTimelines()
     return .result()
   }

@@ -1,12 +1,9 @@
-// Only in the app. iOS runs an action that the widget also has inside the widget while the app is
-// closed, and there it finds no App Shortcuts and refuses.
 #if canImport(ExpoModulesCore)
 import AppIntents
 import Foundation
 import QuintalAppleKit
 
 extension Siri {
-  /// Every item on the list, not only the ones widgets keep.
   static func items(of list: TastikListEntity) async throws -> [WidgetItem] {
     let answer = try await TastikLists.store.send("GET", "api/lists/\(list.id)")
     guard let detail = try? JSONDecoder().decode(ListItems.self, from: answer) else {
@@ -15,8 +12,6 @@ extension Siri {
     return detail.items
   }
 
-  /// The item the person named. Of two with the same name it takes the one still to do, and when
-  /// several names contain the words it asks which one.
   static func item(_ spoken: IntentParameter<String>, on list: TastikListEntity)
     async throws -> WidgetItem
   {
@@ -54,7 +49,6 @@ private struct ListItems: Decodable {
 
 struct ItemEdit: Encodable {
   var name: String?
-  /// The server takes a new name only for the version of the item it was made on.
   var version: Int?
   var done: Bool?
   var count: Double?
@@ -102,7 +96,6 @@ extension Stage: AppEnum {
   ]
 }
 
-/// "Open Groceries in Tastik".
 struct OpenListIntent: OpenIntent {
   static let title: LocalizedStringResource = "siri.openList"
 
@@ -118,7 +111,6 @@ struct OpenListIntent: OpenIntent {
   }
 }
 
-/// "Add to Tastik": asks which list and what item.
 struct AddItemIntent: AppIntent {
   static let title: LocalizedStringResource = "siri.addItem"
 
@@ -330,7 +322,6 @@ struct RenameListIntent: AppIntent {
   }
 }
 
-/// What Siri understands without setting anything up. Every action above is also in Shortcuts.
 struct TastikShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
@@ -353,8 +344,6 @@ struct TastikShortcuts: AppShortcutsProvider {
   }
 }
 
-/// Has Siri read the lists again after the app saves a new snapshot, so "Open Groceries" knows a
-/// list made since, and puts the same lists in iPhone search.
 @objc(TastikShortcutsRefresh)
 final class TastikShortcutsRefresh: NSObject, AppShortcutsRefresh {
   static func refresh() {

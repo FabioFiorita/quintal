@@ -2,8 +2,6 @@ import AppIntents
 import Foundation
 import QuintalAppleKit
 
-/// A medicine as widgets, Siri and Spotlight know it: the ones the saved snapshot lists, never
-/// archived ones.
 struct MedicineEntity: IndexedEntity {
   static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "widget.medicine")
   static let defaultQuery = MedicineQuery()

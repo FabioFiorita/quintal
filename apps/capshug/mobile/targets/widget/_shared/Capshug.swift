@@ -9,7 +9,6 @@ enum Capshug {
     : "group.com.fabiofiorita.meumedicamento"
   static let sessionKey = "capshug.session"
 
-  /// The app's colours, from src/ui/theme.css.
   static let violet = Color(light: 0x6d3be6, dark: 0x6d3be6)
   static let selected = Color(light: 0x6d3be6, dark: 0xbba4ff)
   static let coral = Color(light: 0xff6f61, dark: 0xff8e80)
