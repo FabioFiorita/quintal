@@ -544,7 +544,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-13 The course is ending
 
-- Does: A reminder the day before a course ends. Tapping it opens the medicine's page.
+- Does: A reminder the day before a course ends. Tapping it opens the medicine's page. It's a normal notification, so a Focus can hold it back.
 - Surfaces: ios, server
 - Check: server: a course ending tomorrow → one `course_end` push the day before.
 

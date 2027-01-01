@@ -149,7 +149,7 @@ export function courseEndNotice(
         ? t("reminders.courseEnd", { name: medicine.name })
         : t("reminders.courseEndFor", { person, name: medicine.name }),
     body: t("reminders.courseEndBody"),
-    level: "time-sensitive",
+    level: "active",
     category: null,
     data: { kind: "course_end", medicineId: medicine.id },
   };

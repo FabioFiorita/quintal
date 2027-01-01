@@ -860,7 +860,7 @@ test("REM-13: a course ending tomorrow sends one course_end push the day before"
       to: expect.any(String),
       title: "Amoxicilina ends tomorrow",
       body: "Tomorrow is the last day of this course.",
-      level: "time-sensitive",
+      level: "active",
       kind: "course_end",
     },
   ]);
