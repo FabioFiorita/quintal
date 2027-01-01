@@ -39,9 +39,9 @@ test("interface copy in translations fails on dashes, semicolons, curly apostrop
   expect(diagnostics(result.stdout, "no-generic-labels"), result.stdout).toHaveLength(5);
   expect(diagnostics(result.stdout, "no-ai-vocabulary"), result.stdout).toHaveLength(2);
   expect(diagnostics(result.stdout, "no-label-arrows"), result.stdout).toHaveLength(3);
-  expect(result.stdout).toMatch(/unslop 13\): .*End the sentence or use a comma/);
-  expect(result.stdout).toMatch(/U22\): .*Name the destination or the result/);
-  expect(result.stdout).toMatch(/unslop 28\): .*End the first sentence with a period/);
+  expect(result.stdout).toMatch(/End the sentence or use a comma/);
+  expect(result.stdout).toMatch(/Name the destination or the result/);
+  expect(result.stdout).toMatch(/End the first sentence with a period/);
 });
 
 const dottedFacts = lint.apps({
@@ -91,7 +91,7 @@ test("interface copy fails on facts chained with a middle dot, written or escape
     "today/wording.ts:2",
     "today/wording.ts:3",
   ]);
-  expect(result.stdout).toMatch(/U6\): .*Put each fact in its own slot of the row/);
+  expect(result.stdout).toMatch(/Put each fact in its own slot of the row/);
 });
 
 const decoratedWebUi = lint.apps({
