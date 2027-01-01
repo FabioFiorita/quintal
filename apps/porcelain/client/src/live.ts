@@ -12,6 +12,9 @@ export type Connection = "live" | "lost";
 function readMovedReviews(queries: QueryClient, { topics }: News) {
   const listed = queries.getQueryData<ListedTopic[]>(keys.topics);
   const versions = new Map(listed?.map(({ id, version }) => [id, version]));
+  if (listed && listed.length !== topics.length) {
+    void queries.invalidateQueries({ queryKey: keys.everyUnreviewed });
+  }
   const isListed = ({ topicId, version }: News["topics"][number]) =>
     versions.get(topicId) === version;
   if (listed && (listed.length !== topics.length || !topics.every(isListed))) {

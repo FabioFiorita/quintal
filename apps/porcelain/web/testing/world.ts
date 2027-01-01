@@ -239,7 +239,7 @@ export async function startWorld({
         ...person,
         topics: Object.fromEntries(topicIds),
         samples: samplesPath,
-        asks: `/projects/${harborId}/ask`,
+        harbor: harborId,
       });
     }
     const point = new Map<string, StartingPoint<Ready>>(Object.entries(startingPoints)).get(name);

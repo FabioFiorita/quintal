@@ -34,13 +34,13 @@ export const startingPoints = {
   preferences: {
     group: "Account",
     label: "Preferences",
-    look: "The look and the language.",
+    look: "The look, the language, and the switch for usage numbers.",
     open: async ({ page }) => page("/account?section=preferences"),
   },
   projects: {
     group: "Account",
     label: "Projects",
-    look: "Each project with the agent that checks its changes, its account, model and effort, and when Porcelain asks. Paper Maps waits for its choices. ~/.claude-work and ~/.codex-work exist here, and any other folder is refused. Then what happens to merged reviews, and how reviews work with an agent.",
+    look: "Each project with the agent that checks its changes, its account, model and effort, and when Porcelain asks. Paper Maps waits for its choices. ~/.claude-work and ~/.codex-work exist here, and any other folder is refused. Under its choices, a project can be removed. Then what happens to merged reviews, and how reviews work with an agent.",
     open: async ({ page }) => page("/account?section=projects"),
   },
   review: {
@@ -179,9 +179,9 @@ export const startingPoints = {
     open: async ({ at }) => at("legend", "review"),
   },
   ask: {
-    group: "Ask for a review",
+    group: review,
     label: "Changes without a review",
-    look: "The way to the project's settings, then two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
+    look: "Above the reviews, Without a review is open with two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to paste. Asking opens the new review.",
     open: async ({ asks }) => asks(),
   },
   samples: {

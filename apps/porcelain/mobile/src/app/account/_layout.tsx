@@ -16,6 +16,7 @@ export default function SettingsLayout() {
         { name: "projects", title: t("sidebar.projects") },
         { name: "project", title: t("settings.project") },
         { name: "merged", title: t("settings.old") },
+        { name: "usage", title: t("settings.usage") },
         { name: "agent", title: t("settings.agent") },
         { name: "look", title: t("settings.look") },
       ]}

@@ -4,7 +4,7 @@ import { ReviewList } from "./review-list.tsx";
 export function Sidebar({ onLeave }: { onLeave?: () => void }) {
   return (
     <div className="flex h-full">
-      <Rail />
+      <Rail onLeave={onLeave} />
       <div className="min-w-0 flex-1">
         <ReviewList onLeave={onLeave} />
       </div>

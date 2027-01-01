@@ -7,6 +7,7 @@ import {
 } from "@porcelain/contracts";
 import { jsonBody } from "@quintal/api/server";
 import { lookAtProjectChanges } from "../../actions/look.ts";
+import { removeProject } from "../../actions/remove-project.ts";
 import { answer, daemonRoutes, errors, projectParams } from "../../routes.ts";
 import { changeProject, projectAt } from "./projects.ts";
 
@@ -34,6 +35,15 @@ const change = createRoute({
   responses: { ...answer("The project", projectSchema), ...errors(400, 401, 404) },
 });
 
+const remove = createRoute({
+  method: "delete",
+  path: "/projects/{projectId}",
+  description:
+    "Forgets the project, with its choices, samples and reviews. The repository stays as it is, and adding it again starts an empty project.",
+  request: { params: projectParams },
+  responses: { 204: { description: "Gone" }, ...errors(400, 401, 404) },
+});
+
 export const projectRoutes = daemonRoutes()
   .openapi(list, (context) => context.json({ projects: context.env.store.projects() }, 200))
   .openapi(create, async (context) =>
@@ -46,4 +56,8 @@ export const projectRoutes = daemonRoutes()
     const project = await changeProject(context.env, projectId, wanted);
     if (isFirstChoice && project.checker) lookAtProjectChanges(context.env, projectId);
     return context.json(project, 200);
+  })
+  .openapi(remove, async (context) => {
+    await removeProject(context.env, context.req.valid("param").projectId);
+    return context.body(null, 204);
   });

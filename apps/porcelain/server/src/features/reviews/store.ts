@@ -100,6 +100,17 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
     await db.delete(topics).where(and(eq(topics.id, topicId), eq(topics.accountId, accountId)));
   }
 
+  async function removeProject(accountId: string, projectId: string) {
+    const own = await db
+      .select({ id: topics.id })
+      .from(topics)
+      .where(and(eq(topics.projectId, projectId), eq(topics.accountId, accountId)));
+    await Promise.all(own.map(({ id }) => emptyFolder(bucket, folderOf(accountId, id))));
+    await db
+      .delete(projects)
+      .where(and(eq(projects.id, projectId), eq(projects.accountId, accountId)));
+  }
+
   return {
     async load({ accountId, machineId }: Owner) {
       const ownRows = and(eq(projects.accountId, accountId), eq(projects.machineId, machineId));
@@ -200,6 +211,10 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
           }),
       ]);
       return known && keptAsListed(known);
+    },
+    async removeOwnProject(owner: Owner, projectId: string) {
+      await requireProject(owner, projectId);
+      await removeProject(owner.accountId, projectId);
     },
     async removeOwn(owner: Owner, topicId: string) {
       await requireTopic(owner, topicId);
@@ -331,6 +346,7 @@ export function reviewService(binding: AnyD1Database, bucket: Bucket) {
       return id === null || host === null ? undefined : { id, host };
     },
     remove,
+    removeProject,
     async shownTo(sessionId: string, topicId: string, now: string) {
       const [found] = await db
         .select({ accountId: topics.accountId })

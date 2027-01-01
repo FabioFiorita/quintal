@@ -19,7 +19,7 @@ export interface World extends SignInSetup {
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
   readonly samples: (area?: string) => string;
-  readonly asks: string;
+  readonly harbor: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly notify: (topic: Topic, title: string) => Promise<void>;
   readonly turnOff: () => Promise<void>;
@@ -186,8 +186,8 @@ export const startingPoints = {
   ask: {
     group: home,
     label: "Ask for a review",
-    look: "The way to the project's settings, then two pull requests without a review. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
-    open: async ({ asks }) => asks,
+    look: "Press Without a review, above the reviews, to see two pull requests. One has two chats to choose from. The draft has none, so its button writes a message to copy. Asking opens the new review.",
+    open: async () => "/",
   },
   samples: {
     group: samples,
@@ -229,7 +229,7 @@ export const startingPoints = {
   settings: {
     group: account,
     label: "Settings",
-    look: "A sheet with the name and email, the computers with what is installed on them, each project, merged reviews, how reviews work, appearance and language, and help. Each row opens its own page in the sheet.",
+    look: "A sheet with the name and email, the computers with what is installed on them, each project, merged reviews, how reviews work, appearance and language, usage numbers, and help. Each row opens its own page in the sheet.",
     open: async () => "/account",
   },
 } as const satisfies StartingPoints<World>;

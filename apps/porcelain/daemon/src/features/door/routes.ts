@@ -8,7 +8,12 @@ import { DaemonError } from "../../errors.ts";
 import { createScheduler } from "../../scheduler.ts";
 import type { Answer } from "../../listen.ts";
 
-export const reachable = ["GET /machine", "DELETE /topics/:topicId", ...askedOfComputer];
+export const reachable = [
+  "GET /machine",
+  "DELETE /projects/:projectId",
+  "DELETE /topics/:topicId",
+  ...askedOfComputer,
+];
 
 export interface Doorway {
   host: string;

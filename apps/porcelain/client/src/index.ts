@@ -114,7 +114,12 @@ export {
   projectWords,
   useProjectSetup,
 } from "./features/asking/project-setup.ts";
-export { changeWords, useAskForReview, useUnreviewed } from "./features/asking/unreviewed.ts";
+export {
+  changeWords,
+  useAskForReview,
+  useWithoutReview,
+  type WithoutReview,
+} from "./features/asking/unreviewed.ts";
 export { useUnfolded } from "./features/changes/unfolded.ts";
 export { useTokens } from "./features/code/use-tokens.ts";
 export {
@@ -133,7 +138,7 @@ export {
 } from "./live.ts";
 export { useChanges, useCommit, useFile, useFileDiff, useTree } from "./features/changes/files.ts";
 export { useDeliveries } from "./features/agents/send.ts";
-export { useMachine, useProjects } from "./features/account/machines.ts";
+export { useMachine, useProjects, useRemoveProject } from "./features/account/machines.ts";
 export { howItGoes, onboardingCopy } from "./features/onboarding/copy.ts";
 export {
   porcelainOnboarding,

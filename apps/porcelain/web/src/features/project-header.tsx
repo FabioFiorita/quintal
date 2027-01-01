@@ -9,7 +9,7 @@ import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@
 
 interface InProject {
   readonly projectId: string;
-  readonly to: "/projects/$projectId/ask" | "/projects/$projectId/samples";
+  readonly to: "/projects/$projectId/samples";
 }
 
 export function ProjectHeader({ title, ...inProject }: InProject & { title: string }) {

@@ -49,6 +49,7 @@ export interface PorcelainClient extends AccountClient {
   news(signal: AbortSignal): Promise<News>;
   projects(): Promise<Project[]>;
   changeProject(projectId: string, changes: ChangeProject): Promise<Project>;
+  removeProject(projectId: string): Promise<void>;
   unreviewed(projectId: string): Promise<Unreviewed>;
   askForReview(projectId: string, change: AskForReview): Promise<Delivery>;
   samples(projectId: string): Promise<SamplesOfProject>;

@@ -5,8 +5,9 @@ import LookRoute from "../../app/account/look.tsx";
 import MergedReviewsRoute from "../../app/account/merged.tsx";
 import ProjectRoute from "../../app/account/project.tsx";
 import SettingsRoute from "../../app/account/index.tsx";
+import UsageRoute from "../../app/account/usage.tsx";
 import SignInRoute from "../../app/sign-in.tsx";
-import { look } from "../../kept.ts";
+import { look, usage } from "../../kept.ts";
 import { client, session, useTestScreen } from "../../testing/screen.tsx";
 
 const { show, draw } = useTestScreen();
@@ -48,7 +49,7 @@ test("what happens to merged reviews is saved for every device", async () => {
 });
 
 test("a project is given its agent and its own account, and goes back to the usual one", async () => {
-  await show(<ProjectRoute />, ({ asks }) => ({ projectId: asks.split("/")[2] ?? "" }));
+  await show(<ProjectRoute />, ({ harbor }) => ({ projectId: harbor }));
   const save = page.getByRole("button", { name: "Save" });
   const chosen = async () => {
     const projects = await client.projects();
@@ -65,4 +66,23 @@ test("a project is given its agent and its own account, and goes back to the usu
   await page.getByRole("button", { name: "The usual one" }).first().click();
   await save.click();
   await expect.poll(chosen, { timeout: 10_000 }).toEqual(["codex", null, null]);
+});
+
+test("removing a project says what goes with it before it does", async () => {
+  await show(<ProjectRoute />, ({ harbor }) => ({ projectId: harbor }));
+  await page.getByRole("button", { name: "Remove project" }).click();
+  const question = page.getByRole("alertdialog", { name: "Remove Harbor Tickets?" });
+  await expect.element(question.getByText(/^Its \d+ reviews are deleted for good/)).toBeVisible();
+  await question.getByRole("button", { name: "Cancel" }).click();
+  expect((await client.projects()).map(({ name }) => name)).toContain("Harbor Tickets");
+});
+
+test("usage numbers stay off once they are turned off", async () => {
+  await show(<UsageRoute />);
+  await page.getByRole("switch", { name: "Share usage numbers" }).click();
+  await expect.poll(() => usage.saved()).toBe(false);
+  draw(<SettingsRoute />);
+  const row = page.getByRole("button", { name: "Share usage numbers" });
+  await expect.element(row.getByText("Off")).toBeVisible();
+  await usage.forget();
 });

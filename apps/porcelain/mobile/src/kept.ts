@@ -28,6 +28,11 @@ export const changesOrder = keptOnDevice(AsyncStorage, "porcelain.changes", {
   read: (saved) => orderSchema.safeParse(saved).data,
 });
 
+export const usage = keptOnDevice(AsyncStorage, "porcelain.usage", {
+  start: true,
+  read: (saved) => z.boolean().safeParse(saved).data,
+});
+
 const isTarget = (saved: unknown) => commentTargetSchema.safeParse(saved).success;
 
 const draftSchema = z.object({
@@ -53,6 +58,7 @@ export const { onboarding, drafts, sampleComments, forgetOnSignOut } = keptUntil
 export const useKeptSampleComments = () => useKeptOnDevice(sampleComments);
 export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
+export const useSharesUsage = () => useKeptOnDevice(usage) ?? true;
 export const useLook = () => useKeptOnDevice(look);
 
 export function useChosenLocale(ofPhone: Locale): Locale {

@@ -1939,6 +1939,114 @@
         }
       }
     },
+    "/api/computer/projects/{projectId}": {
+      "delete": {
+        "description": "Deletes the project with its samples and its reviews, pictures and videos.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "projectId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Gone"
+          },
+          "400": {
+            "description": "The input is invalid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in, or not from this site, or the computer isn't linked any more",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "It doesn't exist, belongs to another account, was used or expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_input",
+                        "not_signed_in",
+                        "not_linked",
+                        "not_found",
+                        "linking_closed",
+                        "too_many_computers",
+                        "too_many_changes",
+                        "tunnel_failed",
+                        "computer_off",
+                        "file_too_large",
+                        "storage_full"
+                      ]
+                    }
+                  },
+                  "required": ["error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/computer/projects/{projectId}/samples": {
       "put": {
         "parameters": [

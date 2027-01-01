@@ -32,7 +32,6 @@ import {
   ArchiveIcon,
   ChevronRightIcon,
   FileCodeIcon,
-  GitPullRequestIcon,
   MonitorIcon,
   PanelLeftIcon,
   PreferencesIcon,
@@ -45,6 +44,7 @@ import { useDock, useSidebarFits } from "./dock.ts";
 import { useOpenSearch, useSearchKeys } from "./jump.tsx";
 import { useChosenProject, useHasRail, useProjectInView } from "./listed.ts";
 import { ReviewRow } from "./review-row.tsx";
+import { WithoutReview } from "./without-review.tsx";
 
 type Leave = { onLeave?: (() => void) | undefined };
 
@@ -65,12 +65,6 @@ export function ReviewList({ onLeave }: Leave) {
       <div className="flex shrink-0 flex-col gap-2 border-b px-3 pb-3">
         <SearchButton onLeave={onLeave} />
         <div className="flex flex-col">
-          <ProjectLink
-            to="/projects/$projectId/ask"
-            title={t("ask.title")}
-            icon={GitPullRequestIcon}
-            onLeave={onLeave}
-          />
           <ProjectLink
             to="/projects/$projectId/samples"
             title={t("samples.title")}
@@ -147,7 +141,7 @@ function ProjectLink({
   icon: Icon,
   onLeave,
 }: Leave & {
-  to: "/projects/$projectId/ask" | "/projects/$projectId/samples";
+  to: "/projects/$projectId/samples";
   title: string;
   icon: typeof FileCodeIcon;
 }) {
@@ -193,9 +187,10 @@ function Reviews({ topics, onLeave }: Leave & { topics: readonly ListedTopic[] }
         {topics.length === 0 ? (
           <div className="flex flex-col gap-2 p-4">
             <p className={fits ? "text-muted-foreground" : "font-semibold"}>{t("home.none")}</p>
-            {fits ? null : <HandOver onLeave={onLeave} />}
+            {fits ? null : <HandOver />}
           </div>
         ) : null}
+        <WithoutReview onLeave={onLeave} />
         {open.length > 0 ? rows(open) : null}
         {merged.length > 0 ? <Merged topics={merged}>{rows(merged)}</Merged> : null}
         {archived.length > 0 ? <Archived topics={archived} rows={rows} /> : null}

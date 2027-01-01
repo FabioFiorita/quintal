@@ -94,6 +94,8 @@ export default {
     "O que o Porcelain guarda sobre você e seu código, por quê, e como perguntar sobre isso.",
   "privacy.rights.1":
     "Para apagar sua conta e todas as revisões dela, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado.",
+  "privacy.services.3":
+    "Você pode desligar as estatísticas e os avisos de erro nos ajustes de cada app, em Enviar números de uso. Eles nunca incluem seu código, nomes de arquivos, revisões ou comentários.",
   "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
   soon: "Em breve",
   "steps.guest": "Liberar a mesa e avisar o cliente",
@@ -159,17 +161,13 @@ export default {
   "archive.undo": "Desfazer",
   "ask.again": "Pedir de novo",
   "ask.agent": "Pedir ao {{agent}}",
-  "ask.body":
-    "Estas mudanças ainda não têm revisão. O agente que fez cada uma a conhece melhor, então ele escreve a revisão.",
   "ask.draft": "Rascunho",
-  "ask.empty": "Todas as mudanças têm revisão",
   "ask.empty.body": "Seus pull requests abertos e worktrees recentes aparecem aqui até terem uma.",
   "ask.failed":
     "{{agent}} não recebeu a mensagem. Tente de novo, ou cole você mesmo naquela conversa.",
   "ask.message": "Escrever a mensagem",
   "ask.noGitHub":
     "O comando do GitHub não respondeu naquele computador, então podem faltar pull requests. Rode gh auth login nele.",
-  "ask.nobody": "Nenhuma conversa encontrada para esta mudança",
   "ask.none": "O agente que fez isto ainda não escreveu a revisão. Os arquivos estão por pasta.",
   "ask.paste": "Copie esta mensagem para a conversa que fez a mudança.",
   "ask.queued": "{{agent}} começa a revisão quando terminar o que está fazendo.",
@@ -182,7 +180,8 @@ export default {
   "ask.when.byItself.body":
     "O Porcelain pede uma vez para cada pull request seu aberto de agora em diante, assim que ele deixa de ser rascunho.",
   "ask.when.onlyMe": "Só se eu pedir",
-  "ask.when.onlyMe.body": "Nada é pedido até você escolher uma mudança em Pedir uma revisão.",
+  "ask.when.onlyMe.body": "Nada é pedido até você escolher uma mudança em Sem revisão.",
+  "ask.without": "Sem revisão",
   "ask.writing": "{{agent}} está escrevendo a revisão. Ela aparece aqui quando estiver pronta.",
   "branch.body":
     "Esta página mostra o último commit de {{branch}}. Volte a worktree para ela para agrupar mudanças ou procurar surpresas.",
@@ -475,6 +474,13 @@ export default {
   "phone.loading": "Carregando",
   "phone.system": "Sistema",
   "phone.topic": "Escolha uma revisão",
+  "project.remove": "Remover projeto",
+  "project.remove.many":
+    "As {{number}} revisões dele são apagadas para sempre, com os comentários, as imagens e os vídeos. O repositório no computador não é alterado.",
+  "project.remove.none": "Ele não tem revisões. O repositório no computador não é alterado.",
+  "project.remove.one":
+    "A única revisão dele é apagada para sempre, com os comentários, as imagens e os vídeos. O repositório no computador não é alterado.",
+  "project.remove.title": "Remover {{project}}?",
   "proof.change.related": "Parte de",
   "proof.commit": "Este commit",
   "proof.evidence": "Evidência",
@@ -586,6 +592,7 @@ export default {
   "settings.old.body":
     "Vale para todos os projetos e aparelhos. As outras, só você arquiva ou apaga.",
   "settings.project": "Ajustes do projeto",
+  "settings.privacy": "Privacidade",
   "settings.project.change": "Mudar",
   "settings.project.done": "Pronto",
   "settings.projects.body": "Cada projeto guarda as próprias escolhas.",
@@ -593,6 +600,11 @@ export default {
   "settings.tool.missing": "Não instalado",
   "settings.tool.ready": "Conectado",
   "settings.tool.signedOut": "Sem conta",
+  "settings.usage": "Enviar números de uso",
+  "settings.usage.body":
+    "O Porcelain conta as telas que você abre, como vão o acesso e o primeiro uso, como você o conheceu, e quando você pede uma revisão, comenta ou aprova. Ele também avisa sobre erros no app. Seu código, nomes de arquivos, revisões e comentários nunca são enviados.",
+  "settings.usage.off": "Desligado",
+  "settings.usage.on": "Ligado",
   "setup.account": "Conta",
   "setup.account.body": "A de sempre é a conta que este computador já usa.",
   "setup.account.other": "Outra",

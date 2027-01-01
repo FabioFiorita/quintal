@@ -3,14 +3,17 @@ import type { Project } from "@porcelain/contracts";
 import { SettingsBlock, SettingsRow, SettingsSection } from "@quintal/ui/web";
 import { useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAskedProject } from "@/features/account/account-window.tsx";
 import { Loaded } from "@/features/loaded.tsx";
 import { SetupForm } from "@/features/project-setup.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
+import { RemoveProjectDialog } from "./remove-project.tsx";
 
 export function Projects() {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(useParams({ strict: false }).projectId);
+  const inView = useParams({ strict: false }).projectId;
+  const [open, setOpen] = useState(useAskedProject() ?? inView);
   return (
     <SettingsSection title={t("sidebar.projects")} note={t("settings.projects.body")}>
       <Loaded query={useProjects()}>
@@ -65,11 +68,25 @@ function OneProject({
         }
       />
       {isOpen ? (
-        <div className="border-t bg-muted/40">
+        <div className="divide-y border-t bg-muted/40">
           <Setup projectId={id} />
+          <Remove project={project} />
         </div>
       ) : null}
     </section>
+  );
+}
+
+function Remove({ project }: { project: Project }) {
+  const { t } = useLanguage();
+  const [asking, setAsking] = useState(false);
+  return (
+    <SettingsBlock>
+      <Button variant="destructive" onClick={() => setAsking(true)}>
+        {t("project.remove")}
+      </Button>
+      <RemoveProjectDialog project={project} open={asking} onOpen={setAsking} />
+    </SettingsBlock>
   );
 }
 
