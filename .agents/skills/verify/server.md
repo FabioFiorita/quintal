@@ -62,7 +62,7 @@ real model:
 ANTHROPIC_API_KEY=… v real-ai      # every case; or name some: v real-ai photo- say-puran
 ```
 
-It takes about 20 seconds and 2 cents, prints each wrong answer, and saves them all under `.verify/real-ai/`. Read those
+It takes about 20 seconds and 2 cents, prints each wrong answer, and says where it saved them all. Read those
 too: a check only finds what it looks for. It stops at $5 a month on one machine, and two runs take
 turns. The key can also come on stdin.
 
