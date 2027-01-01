@@ -3958,6 +3958,17 @@
                           "topicId": {
                             "type": "string",
                             "format": "uuid"
+                          },
+                          "headSha": {
+                            "type": ["string", "null"],
+                            "pattern": "^[0-9a-f]{7,64}$",
+                            "default": null,
+                            "description": "The topic's head when it was added, so older proof can say so."
+                          },
+                          "addedAt": {
+                            "type": ["string", "null"],
+                            "format": "date-time",
+                            "default": null
                           }
                         },
                         "required": ["id", "kind", "title", "sortOrder", "topicId"]

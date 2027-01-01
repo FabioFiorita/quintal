@@ -331,6 +331,7 @@ export default {
   "diff.unified": "Unificado",
   "error.body": "Suas revisões estão salvas. Tente de novo em instantes.",
   "error.title": "Algo deu errado",
+  "evidence.added": "Adicionada em {{when}}",
   "evidence.after": "Depois",
   "evidence.before": "Antes",
   "evidence.beside": "Lado a lado",

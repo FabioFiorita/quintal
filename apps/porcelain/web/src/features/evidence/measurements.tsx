@@ -1,26 +1,33 @@
-import type { Comment, Evidence } from "@porcelain/contracts";
+import { proofMade } from "@porcelain/client";
+import type { Comment, Evidence, TopicDetail } from "@porcelain/contracts";
 import { useState } from "react";
 import { Discussion } from "@/features/comments/discussion.tsx";
+import { MadeAt } from "@/features/proof/made-at.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Comparison } from "@/ui/comparison.tsx";
 
 export function Measurements({
   items,
-  comments,
+  detail: { topic, comments },
 }: {
   items: readonly Evidence[];
-  comments: readonly Comment[];
+  detail: TopicDetail;
 }) {
+  const language = useLanguage();
+  const all = items.map((item) => ({ item, made: proofMade(language, item, topic) }));
+  const sameCommit = new Set(items.map(({ headSha }) => headSha)).size === 1;
   return (
     <div className="h-full divide-y overflow-y-auto overscroll-contain">
-      {items.map((item) => (
-        <Measurement
-          key={item.id}
-          item={item}
-          comments={comments.filter(
-            ({ target }) => target.on === "evidence" && target.evidenceId === item.id,
-          )}
-        />
+      {all.map(({ item, made }, index) => (
+        <div key={item.id}>
+          {made && (index === 0 || !sameCommit) ? <MadeAt made={made} /> : null}
+          <Measurement
+            item={item}
+            comments={comments.filter(
+              ({ target }) => target.on === "evidence" && target.evidenceId === item.id,
+            )}
+          />
+        </div>
       ))}
     </div>
   );

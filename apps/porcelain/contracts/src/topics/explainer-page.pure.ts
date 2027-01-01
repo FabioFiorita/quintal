@@ -26,8 +26,15 @@ const pageScript = `
 </script>
 `;
 
-export const explainerPage = (html: string) =>
-  new Response(html + pageScript, {
+const doctype = /^\s*<!doctype[^>]*>/i;
+
+const dressed = (html: string, look: string) => `<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>${look}</style>${pageScript}${html.replace(doctype, "")}`;
+
+export const explainerPage = (html: string, look?: string) =>
+  new Response(look === undefined ? html + pageScript : dressed(html, look), {
     headers: {
       ...explainerSandbox,
       "cache-control": "private, no-cache",

@@ -170,7 +170,13 @@ test("files play by ticket until the person signs out, and go with the review", 
   expect(await part.text()).toBe("456789");
   const page = await show("explainer/explainer/index.html");
   expect(page.headers.get("content-security-policy")).toContain("sandbox");
-  expect(await page.text()).toContain("<p>Oven</p>");
+  const old = await page.text();
+  expect(old).toMatch(/^<p>Oven<\/p>/);
+  expect(old).not.toContain("@layer porcelain");
+  const plain = { ...explainer, record: { ...explainer.record, plain: true } };
+  await computer("PUT", "/computer/topics", { ...review, saved: [plain] });
+  const dressed = await (await show("explainer/explainer/index.html")).text();
+  expect(dressed).toMatch(/^<!doctype html>[^]*@layer porcelain[^]*<p>Oven<\/p>$/);
   const names = { names: ["pages/explainer/"] };
   await computer("POST", `/computer/topics/${topic.id}/files/remove`, names);
   await expectRefusal(show("explainer/explainer/index.html"), 404, "not_found");

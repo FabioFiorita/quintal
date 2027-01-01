@@ -1,71 +1,67 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Keep the seat while a payment retries</title>
     <link rel="stylesheet" href="page.css" />
     <script src="page.js" defer></script>
   </head>
   <body>
-    <main>
-      <h1>A slow bank no longer costs you your seat</h1>
-      <p class="lead">
-        Somebody picks seat 14A and pays. The bank takes too long. Before, a failed payment gave the
-        seat away. Now it stays theirs for two more minutes, and they can try again.
-      </p>
+    <h1>A slow bank no longer costs you your seat</h1>
+    <p>
+      Somebody picks seat 14A and pays. The bank takes too long. Before, a failed payment gave the
+      seat away. Now it stays theirs for two more minutes, and they can try again.
+    </p>
 
-      <section class="stage" aria-label="Try it">
-        <div class="controls">
-          <label for="failures">Times the bank fails</label>
-          <input id="failures" type="range" min="0" max="5" value="1" />
-          <output id="count" for="failures">1</output>
-        </div>
-        <div class="lanes">
-          <div class="lane" id="before"></div>
-          <div class="lane" id="after"></div>
-        </div>
-      </section>
+    <section class="card" aria-label="Try it">
+      <div class="controls">
+        <label for="failures">Times the bank fails</label>
+        <input id="failures" type="range" min="0" max="5" value="1" />
+        <output id="count" for="failures">1</output>
+      </div>
+      <div class="sides">
+        <div id="before"></div>
+        <div id="after"></div>
+      </div>
+    </section>
 
-      <h2>What changed</h2>
-      <ol class="steps">
-        <li>
-          <h3>The seat is held again before the card is charged</h3>
-          <p>
-            Checkout asks for two more minutes first. If somebody else already has the seat, it says
-            so and charges nothing.
-          </p>
-          <button type="button" data-path="src/checkout/checkout.ts" data-start="13" data-end="15">
-            Read the check
-          </button>
-        </li>
-        <li>
-          <h3>Three attempts, and only when they can help</h3>
-          <p>
-            A bank that is slow or offline gets another attempt. A declined card stays declined,
-            because asking again made some banks block it.
-          </p>
-          <button type="button" data-path="src/payments/retry.ts" data-start="7" data-end="13">
-            Read the loop
-          </button>
-        </li>
-        <li>
-          <h3>One order, one charge</h3>
-          <p>Every attempt carries the order's id, so the bank knows it already took the money.</p>
-          <button type="button" data-path="src/payments/retry.ts" data-start="9" data-end="9">
-            See the key
-          </button>
-        </li>
-      </ol>
+    <h2>What changed</h2>
+    <ol>
+      <li>
+        <h3>The seat is held again before the card is charged</h3>
+        <p>
+          Checkout asks for two more minutes first. If somebody else already has the seat, it says
+          so and charges nothing.
+        </p>
+        <button type="button" data-path="src/checkout/checkout.ts" data-start="13" data-end="15">
+          Read the check
+        </button>
+      </li>
+      <li>
+        <h3>Three attempts, and only when they can help</h3>
+        <p>
+          A bank that is slow or offline gets another attempt. A declined card stays declined,
+          because asking again made some banks block it.
+        </p>
+        <button type="button" data-path="src/payments/retry.ts" data-start="7" data-end="13">
+          Read the loop
+        </button>
+      </li>
+      <li>
+        <h3>One order, one charge</h3>
+        <p>Every attempt carries the order's id, so the bank knows it already took the money.</p>
+        <button type="button" data-path="src/payments/retry.ts" data-start="9" data-end="9">
+          See the key
+        </button>
+      </li>
+    </ol>
 
-      <h2>What isn't covered</h2>
-      <p>
-        The two minutes start once, before the first attempt. If all three attempts are slow, the
-        hold can run out while the bank is still thinking.
-      </p>
-      <button type="button" data-path="src/seats/hold.ts" data-start="4" data-end="4">
-        See the two minutes
-      </button>
-    </main>
+    <h2>What isn't covered</h2>
+    <p>
+      The two minutes start once, before the first attempt. If all three attempts are slow, the hold
+      can run out while the bank is still thinking.
+    </p>
+    <button type="button" data-path="src/seats/hold.ts" data-start="4" data-end="4">
+      See the two minutes
+    </button>
   </body>
 </html>

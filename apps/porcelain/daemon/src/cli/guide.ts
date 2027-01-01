@@ -114,8 +114,21 @@ ${start}
 
    \`${command} explainer set --topic ${id} --file index.html --asset-dir <folder>\`
 
-   Dress it like the product the change is in. Its styles, fonts and pictures go in that folder, because the page can't
-   reach the internet. Style light and dark with \`:root[data-theme="dark"]\`, and make it work from 360 px wide.
+   Write a whole HTML document, with no colors, fonts or text sizes of your own: Porcelain brings the look, in light and
+   dark, from a phone to a wide screen. Headings, paragraphs, lists, tables, \`figure\`, \`details\`, \`pre\`, buttons and form
+   fields are already dressed. It also has these:
+
+   - \`<div class="sides">\` puts what is inside side by side, and one under the other on a phone.
+   - \`<div class="card">\` frames one thing, such as a case or something to press.
+   - \`class="good"\` and \`class="bad"\` color a card, a table cell or a \`span\`.
+   - A button with \`aria-pressed="true"\` is the chosen one.
+   - A drawing in SVG uses \`currentColor\`, \`var(--soft)\`, \`var(--line)\`, \`var(--raised)\`, \`var(--good)\` and \`var(--bad)\`, so
+     it follows light and dark. Give it a \`viewBox\` about 320 wide, \`font-size="13"\` and a \`max-width\`, so its words
+     read well on a phone and don't grow on a wide screen.
+
+   Write your own CSS only for the layout of something those don't cover. How the product itself looks belongs in pictures
+   of it. Pictures and scripts go in that folder, with relative addresses, because
+   the page can't reach the internet.
 
 7. **Hand it over.** Without \`--draft\`, the review is ready and waits for the person. It prints \`reviewUrl\`, the address
    to give them.

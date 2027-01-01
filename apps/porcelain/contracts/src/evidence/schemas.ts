@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { keySchema, longTextSchema, nameSchema } from "../shared.ts";
+import {
+  commitShaSchema,
+  keySchema,
+  longTextSchema,
+  nameSchema,
+  timestampSchema,
+} from "../shared.ts";
 import { evidenceKinds } from "../values.pure.ts";
 
 const evidenceMediaSchema = z.object({
@@ -50,9 +56,14 @@ export const addEvidenceSchema = z.object({
     .max(200),
 });
 
-export const evidenceSchema = newEvidenceSchema
-  .required({ id: true, sortOrder: true })
-  .extend({ topicId: z.uuid() });
+export const evidenceSchema = newEvidenceSchema.required({ id: true, sortOrder: true }).extend({
+  topicId: z.uuid(),
+  headSha: commitShaSchema
+    .nullable()
+    .default(null)
+    .describe("The topic's head when it was added, so older proof can say so."),
+  addedAt: timestampSchema.nullable().default(null),
+});
 
 export const evidenceListSchema = z.object({ evidence: z.array(evidenceSchema) });
 
