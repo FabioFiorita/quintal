@@ -1,6 +1,6 @@
 # Studio
 
-Videos and pictures for Tastik's and Capshug's social posts, made with Remotion. `src/example.tsx` renders
+Videos and pictures for Tastik's and Capshug's social posts, made with Remotion. The example renders
 as it is and shows the brands, the phone and the voice together. These are starting points: change them,
 replace them or use another tool when that makes a better post.
 
@@ -14,7 +14,7 @@ replace them or use another tool when that makes a better post.
   `creative_get_flow_run_status` on standard input to `node src/voice.ts <script.txt> <name>`, which writes
   the times of each sentence. It needs `ffmpeg`. The plan has a fixed number of credits a month, shared by both
   products, so settle the text first.
-- **How names are said** is in `src/voice.ts`. The voice gets both product names wrong when they are sent as
+- **How names are said** is in the script above. The voice gets both product names wrong when they are sent as
   written, so transcribe a narration with a new name in it before using it. Put the audio back on the flow with
   `creative_attach_reference_file` and transcribe that: transcribing the speech node only repeats the text sent.
 - **Render a video with `pnpm --filter @quintal/studio render <composition> <output>`**, which takes its turn with the

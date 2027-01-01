@@ -8,7 +8,7 @@ const claudeLinkGlobs = [
   "packages/*/AGENTS.md",
   "tooling/*/AGENTS.md",
 ];
-export const agentTextGlobs = [...claudeLinkGlobs, ".agents/skills/**/*.md"];
+export const agentTextGlobs = [...claudeLinkGlobs, "apps/*/ACCESS.md", ".agents/skills/**/*.md"];
 const linkedGlobs = [...agentTextGlobs, "README.md", "apps/*/*.md"];
 export const rootAgentsBudget = 4_608;
 export const tableRowBudget = 300;
@@ -135,7 +135,22 @@ function pathExists(root: string, path: string): boolean {
 
 function deadPathProblem({ file, line, text }: CodeSpan, path: string): string {
   const shown = path === text ? `\`${path}\`` : `\`${path}\` (in \`${text}\`)`;
-  return `${file}:${line} names ${shown}, which doesn't exist. Agents copy what these docs point at, so a dead path teaches a pattern the repo dropped. Point it at the file that carries the pattern now, or delete the line.`;
+  return `${file}:${line} names ${shown}, which doesn't exist. Correct it, or delete the line.`;
+}
+
+const sourceFile = /^[^\s]+\.(?:tsx?|astro|swift|css|sql|jsonc?)$/;
+
+function sourcePointers(file: string, markdown: string): string[] {
+  return [
+    ...codeSpans(file, markdown),
+    ...matchesIn(file, markdown, /\]\((?![a-z]+:)([^)\s#]+)/g),
+  ].flatMap(({ line, text }) =>
+    sourceFile.test(text)
+      ? [
+          `${file}:${line} says where ${text} is. An agent finds a file faster than we keep its address right. Name the thing and delete the path. Commands and links to other documents are fine.`,
+        ]
+      : [],
+  );
 }
 
 function scriptProblem(span: CodeSpan, workspace: Workspace): string | undefined {
@@ -225,6 +240,7 @@ export function agentTextProblems(root: string): string[] {
     }
     const wideTable = wideTableProblem(file, markdown);
     if (wideTable) problems.push(wideTable);
+    problems.push(...sourcePointers(file, markdown));
     for (const span of codeSpans(file, markdown)) {
       for (const path of repoPaths(span.text)) {
         if (!pathExists(root, path)) problems.push(deadPathProblem(span, path));

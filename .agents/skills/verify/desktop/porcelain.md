@@ -18,8 +18,7 @@ v screenshot "$e/computers.png"
 ## This computer's daemon
 
 The account's computers have three modes for this one. In a development run the daemon's folder is inside the run's own profile and it
-takes any free port, so it never meets a Porcelain that someone uses here. `~/.porcelain` belongs to the
-first Porcelain, and the app refuses it.
+takes any free port, so it never meets a Porcelain that someone uses here.
 
 - **While the app is open**: after `stop`, nothing answers at the address in the folder's `daemon.url`.
 - **Link this computer** needs `cloudflared`, and opens the page that approves the link.
@@ -27,7 +26,7 @@ first Porcelain, and the app refuses it.
   suffix for each folder. Choose **Off** before `stop`, or it keeps running. Check with
   `systemctl --user list-units 'com.fabiofiorita.porcelain.*'`.
 
-A packaged build is Porcelain Preview, with `~/.porcelain-v2-preview` and port 4921, like the one the owner uses. Set `PORCELAIN_DATA_DIR` and
+A packaged build takes the same folder and port as the one the owner uses. Set `PORCELAIN_DATA_DIR` and
 `PORCELAIN_PORT` before `start --packaged` when you turn a mode on.
 
 ## Only a Mac can check
@@ -38,7 +37,7 @@ item with `security delete-generic-password -s 'Porcelain Preview Safe Storage'`
 there.
 
 - The Keychain keeps the key to the session, and asks once.
-- **Always on** installs a LaunchAgent in `~/Library/LaunchAgents`, which starts again after a restart and is
+- **Always on** installs a LaunchAgent, which starts again after a restart and is
   gone after **Off**. Move the app to Applications first.
 - `porcelain-preview://topics/<id>` opens the topic, with the app open or closed.
 - `https://preview.porcelain.fabiofiorita.com/app/topics/<id>/review` opens it too, but only in a [signed

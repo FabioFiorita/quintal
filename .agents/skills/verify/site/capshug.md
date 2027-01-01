@@ -3,9 +3,9 @@
 The hero has a playable Today card with a chip per
 way of taking a medicine. Take pops a bubble from the pack, which turns amber with Refill when less than a week
 is left. On a phone width the sticky bar appears once the hero's button scrolls away. The privacy policy and
-terms are the phone app's documents from `@capshug/i18n/legal`.
+terms are the phone app's documents.
 
-Until `onAppStore` in `apps/capshug/site/src/site.ts` is true, the site says the app is coming soon, `app-store`
+Until `onAppStore` is true, the site says the app is coming soon, `app-store`
 prints an empty list and there is no sticky bar. Once it's true, also run:
 
 ```sh

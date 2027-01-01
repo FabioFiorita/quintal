@@ -20,8 +20,7 @@ v ask limitAiTo 0                            # the AI requests are used up
 
 After editing server code, `v stop` and `v start` again.
 
-The starting points are in `apps/tastik/client/src/starting-points.ts`, shared with the phone. A change that
-adds a flow adds its own there. On the web, New list, Search, an item and sharing have no address, so those
+The starting points are shared with the phone, and a change that adds a flow adds its own. On the web, New list, Search, an item and sharing have no address, so those
 points open the page that leads to them.
 
 ## First run and sign-in
@@ -120,8 +119,7 @@ Changes to a shared list reach the other people's open pages. Open `/app/?start=
 ## RevenueCat's Test Store
 
 `VITE_REVENUECAT_KEY=<test key> v start` shows RevenueCat's own paywall, from the Test Store's current offering. Add
-`VITE_REVENUECAT_PREVIEW_OFFERING` to show another, such as `paywall_a_preview`. `start` refuses any key but a Test
-Store (`test_`) or Web Billing sandbox (`rcb_sb_`) one.
+`VITE_REVENUECAT_PREVIEW_OFFERING` to show another, such as `paywall_a_preview`.
 
 ```sh
 v open '/app/?start=paywall'

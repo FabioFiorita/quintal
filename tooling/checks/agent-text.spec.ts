@@ -14,7 +14,7 @@ function write(path: string, text: string) {
 const goodAgents = [
   "# Demo",
   "",
-  "- Thin routes: `apps/demo/web/src/routes/index.tsx` in `apps/<product>/<part>`.",
+  "- Thin routes, in `apps/<product>/<part>`. Run `node apps/demo/web/src/routes/index.tsx`.",
   "- Run `pnpm lint`, `pnpm install --frozen-lockfile` and `pnpm --filter @demo/web run test`.",
   "",
   "```sh",
@@ -72,12 +72,22 @@ describe("agentTextProblems", () => {
     ]);
   });
 
-  it("fails a dead path and says where the pattern should point", () => {
-    write("AGENTS.md", `${goodAgents}- Thin routes: \`apps/hello/web/src/routes/index.tsx\`.\n`);
+  it("fails a dead path in a folder or a command", () => {
+    write("AGENTS.md", `${goodAgents}- Run \`node apps/hello/index.ts\`, in \`apps/hello\`.\n`);
     expect(agentTextProblems(root)).toEqual([
-      expect.stringMatching(
-        /^AGENTS\.md:\d+ names `apps\/hello\/web\/src\/routes\/index\.tsx`, which doesn't exist\..+delete the line\.$/,
-      ),
+      expect.stringMatching(/^AGENTS\.md:\d+ names `apps\/hello\/index\.ts` \(in .+doesn't exist/),
+      expect.stringMatching(/^AGENTS\.md:\d+ names `apps\/hello`, which doesn't exist/),
+    ]);
+  });
+
+  it("fails a line that says where a source file is", () => {
+    write(
+      "apps/demo/AGENTS.md",
+      "[Routes](web/src/routes/index.tsx), `index.tsx`, [all](../../AGENTS.md)\n",
+    );
+    expect(agentTextProblems(root)).toEqual([
+      expect.stringMatching(/^apps\/demo\/AGENTS\.md:1 says where index\.tsx is/),
+      expect.stringMatching(/^apps\/demo\/AGENTS\.md:1 says where web\/src\/routes\/index\.tsx is/),
     ]);
   });
 

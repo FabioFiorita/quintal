@@ -3,7 +3,7 @@
 The hero is the first run's own small review: open the
 step that's wrong, send it back, and the agent answers after two seconds. A chip per agent starts it again.
 
-Until `released` in `apps/porcelain/i18n/src/site.ts` is true, the site says "Coming soon", and there is no sticky bar
+Until `released` is true, the site says "Coming soon", and there is no sticky bar
 and no link to a download.
 
 ```sh

@@ -1,7 +1,7 @@
 # Verify Tastik mobile
 
 The app opens on Lists, subscribed, with
-the sample lists in `apps/tastik/client/src/starting-points.ts`. `integrations` also prints haptic taps.
+sample lists. `integrations` also prints haptic taps.
 
 - **Lapsed**: Lists says they are read-only, with Subscribe. Adding or checking off an item opens the
   paywall instead of saving, while sorting and Show completed still work.

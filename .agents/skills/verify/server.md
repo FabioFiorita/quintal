@@ -62,18 +62,14 @@ real model:
 ANTHROPIC_API_KEY=… v real-ai      # every case; or name some: v real-ai photo- say-puran
 ```
 
-It takes about 20 seconds and 2 cents, prints each wrong answer, and saves them all under `.verify/real-ai/`. Read those
+It takes about 20 seconds and 2 cents, prints each wrong answer, and says where it saved them all. Read those
 too: a check only finds what it looks for. It stops at $5 a month on one machine, and two runs take
 turns. The key can also come on stdin.
 
-Answers vary. Run a case that fails a few more times, and compare with `main` before blaming the change. The cases are in
-[Tastik's](../../../apps/tastik/server/real-ai.ts) and [Capshug's](../../../apps/capshug/mobile/real-ai.ts) `real-ai.ts`.
-A wrong answer someone met becomes a case there. Tests check, without the model, that each case tells right from wrong.
+Answers vary. Run a case that fails a few more times, and compare with `main` before blaming the change.
+A wrong answer someone met becomes a case. Tests check, without the model, that each case tells right from wrong.
 
 ## Afterwards
 
 `v stop`. A rule worth keeping gets a test beside its code; this shows that the rule works through the real API
 before and after you write it.
-
-The products' parts are in `apps/<product>/server/verify.ts`. Something new the server sends or a new pretend
-service joins there.
