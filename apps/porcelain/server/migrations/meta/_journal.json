@@ -22,6 +22,13 @@
       "when": 1798693151735,
       "tag": "0002_phones",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798837346321,
+      "tag": "0003_computer_news",
+      "breakpoints": true
     }
   ]
 }

@@ -31,7 +31,6 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
     claims: ["heads", "repository"],
     comments: ["claims", "evidence", "heads"],
     evidence: ["heads"],
-    kept: ["account"],
     repository: ["heads"],
     samples: ["heads"],
     topics: ["comments", "heads", "repository"],

@@ -419,7 +419,7 @@ async function linkComputer() {
 
 async function unlinkComputer() {
   await connect().call(z.undefined(), "DELETE", "/account");
-  return "Unlinked. Its reviews stay in the account, and nobody reaches this computer now.";
+  return "Unlinked. Its reviews stay here, and nobody reaches this computer now. Link it again to read them.";
 }
 
 const showLink = () => connect().call(accountLinkSchema, "GET", "/account");

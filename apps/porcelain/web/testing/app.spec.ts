@@ -1,6 +1,7 @@
 import { linkComputerCommand } from "@porcelain/client";
 import { changesSchema, topicDetailSchema } from "@porcelain/contracts";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -275,7 +276,8 @@ test("both videos load through the ticket and move together, and both pictures l
 
 test("one video that fails leaves the other playing, and loads again on request", async () => {
   const { page } = await openPage("/start/diff");
-  const broken = "**/evidence/slow-bank/media/before";
+  const before = readFileSync(new URL("media/before.webm", import.meta.url));
+  const broken = `**/${createHash("sha256").update(before).digest("hex")}.webm`;
   await page.route(broken, (route) => route.abort());
   await page.goto("/start/videos");
   await page.getByText("This video didn't load.").waitFor();
@@ -607,26 +609,25 @@ test("what happens to merged reviews is chosen once and stays", async () => {
   await after.getByRole("button", { name: "1 month", pressed: true }).waitFor();
 });
 
-test("with the computer off a review can be read, and what needs it says so", async () => {
-  const { page } = await openPage("/start/computer-off");
+test("with the computer off nothing new opens, and what is open stays to read", async () => {
+  const { page } = await openPage("/start/review");
   const needComputer = [
     page.getByLabel("Find a file"),
     page.getByRole("button", { name: "Approve change" }),
   ];
-  await page.getByText("workshop is off.").waitFor();
+  for (const one of needComputer) await one.waitFor();
+  world.turn("off");
+  await page.getByText("workshop is off.").waitFor({ timeout: 15_000 });
   await page.getByText("The seat stays theirs for two more minutes").first().waitFor();
-  for (const one of needComputer) expect(await one.count()).toBe(0);
-  await page.getByRole("button", { name: "1 video" }).click();
-  await page.waitForFunction(() => {
-    const videos = [...document.querySelectorAll("video")];
-    return videos.length > 0 && videos.every(({ readyState }) => readyState >= 3);
-  });
   await page.getByText("I was wrong about this one.").waitFor();
   expect(await page.getByRole("button", { name: "Fix it" }).count()).toBe(0);
+  expect(await page.getByRole("button", { name: "Approve change" }).count()).toBe(0);
+
+  await page.reload();
+  await page.getByText("Your computer isn't answering.").nth(1).waitFor();
   world.turn("on");
-  await page.getByText("workshop is off.").waitFor({ state: "detached", timeout: 15_000 });
+  await page.getByRole("button", { name: "Try again" }).nth(1).click();
   for (const one of needComputer) await one.waitFor();
-  await page.getByText("0 of 4 changes reviewed").waitFor();
 });
 
 test("theme and language stay after a reload", async () => {

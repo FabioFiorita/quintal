@@ -4,10 +4,16 @@ Porcelain is where a person reviews a change that a coding agent wrote, with its
 what looks wrong. Answers and comments go back to that agent. Questions about the code, and every Git action except
 Pull, are for the person's own agent.
 
-- **The server keeps each review whole**, except what Git has, with its pictures and videos, and
-  serves the web app, which the Mac app carries inside it. Browsers, phones and the Mac app talk only to it. The daemon runs where
-  the code is. It holds its reviews in memory, and sends every change. It is the only
-  one that writes them: the server passes each change on to it, so with the computer off a review can only be read.
+- **A review lives only on the person's computer**, in the daemon's SQLite file, with its pictures and videos beside it.
+  The server knows each review's id and version, joins the lists of the account's computers and passes every question on,
+  so with the computer off nothing new opens. It serves the web app, which the Mac app carries inside it. Browsers,
+  phones and the Mac app talk only to it. The daemon runs where the code is, and is the only one that writes a review.
+- **Pictures, videos and briefings are shown from copies in the server's bucket**, because Cloudflare's free plan doesn't
+  let video through its tunnel. A rule on each bucket deletes a copy after a day, and the computer sends
+  it again when somebody opens it. Nothing on the computer depends on a copy.
+- **The daemon uses Drizzle's release candidate**, from its own catalog, because only that one drives Node's SQLite. The
+  servers stay on the stable version. Write each change to its tables as a migration, with
+  `pnpm --filter @porcelain/daemon db:generate`: people's reviews are in that file, and there is no other copy.
 - **Nothing of a review goes in a log.**
 - **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
   project, so it never goes in a query string, a log or what `daemon start` prints.
@@ -17,8 +23,7 @@ Pull, are for the person's own agent.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
 - **The site isn't published yet.** `released` turns its downloads on, and the first Porcelain's page is still at its address.
 - **A linked computer costs money.** Cloudflare includes 1,000 tunnels and charges US$ 4.50 a month for each one after
-  that, connected or not, so the two for each account are a limit on cost. An
-  account's 2 GB of pictures and videos cost less than US$ 0.04 a month.
+  that, connected or not, so the two for each account are a limit on cost.
 - **There is one way in: the account.** Don't offer Tailscale or another network to the person.
 - **We draw code and diffs ourselves.** shadcn's Code Block can't open a comment under a
   line, mark words or split the view, and another viewer would bring its own styles.

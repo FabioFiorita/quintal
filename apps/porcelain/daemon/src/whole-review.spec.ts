@@ -1,9 +1,11 @@
+import { readdirSync, truncateSync } from "node:fs";
 import { join } from "node:path";
 import {
   commentSchema,
   computersSchema,
   daemonErrorSchema,
   mediaTicketSchema,
+  newsSchema,
   projectSchema,
   topicDetailSchema,
   topicSchema,
@@ -11,8 +13,8 @@ import {
 } from "@porcelain/contracts";
 import { person, startAway } from "@porcelain/server/testing/away";
 import { afterAll, afterEach, beforeAll, expect, onTestFinished, test, vi } from "vitest";
-import { startDaemon } from "../../start.ts";
-import { limitClaim, temporaryFolder, testRepository } from "../../testing.ts";
+import { startDaemon } from "./start.ts";
+import { limitClaim, temporaryFolder, testRepository } from "./testing.ts";
 
 let away: Awaited<ReturnType<typeof startAway>>;
 beforeAll(async () => {
@@ -31,6 +33,11 @@ const linked = async () => {
 afterEach(async () => {
   for (const { id } of await linked()) await away.ana("DELETE", `/computers/${id}`);
 });
+
+const filesIn = (dataDir: string) =>
+  readdirSync(join(dataDir, "files"), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map(({ name }) => name);
 
 async function start(dataDir: string) {
   const daemon = await startDaemon({ port: "0", dataDir }, { tunnels: away.tunnels });
@@ -59,12 +66,12 @@ async function reviewed() {
   const at = `/topics/${id}`;
   const atHome = async (from = call) =>
     topicDetailSchema.parse(await (await from("GET", at)).json());
-  const onServer = async () => topicDetailSchema.parse(await (await away.ana("GET", at)).json());
-  return { ...repository, daemon, dataDir, call, id, at, atHome, onServer };
+  const fromAway = async () => topicDetailSchema.parse(await (await away.ana("GET", at)).json());
+  return { ...repository, daemon, dataDir, call, id, at, atHome, fromAway };
 }
 
-test("a review is whole on the server, and on the computer after it starts again", async () => {
-  const { write, root, daemon, dataDir, call, at, atHome, onServer } = await reviewed();
+test("a review stays on the computer, and the person reads it with its files from anywhere", async () => {
+  const { write, root, daemon, dataDir, call, at, atHome, fromAway } = await reviewed();
   const path = (name: string) => join(root, "..", name);
   write("../clip.mp4", "0123456789");
   write("../clip.png", "a picture");
@@ -78,56 +85,106 @@ test("a review is whole on the server, and on the computer after it starts again
   const said = await away.ana("POST", `${at}/comments`, { target: { on: "topic" }, body: "Why?" });
   const { id: commentId } = commentSchema.parse(await said.json());
 
-  const before = await onServer();
+  const before = await fromAway();
   expect(before).toMatchObject({
     claims: [{ id: "limit" }],
     comments: [{ id: commentId }],
     evidence: [{ id: "clip", headSha: before.topic.headSha, addedAt: expect.any(String) }],
   });
-  expect(await atHome()).toEqual(before);
   await daemon.stop();
   const again = await start(dataDir);
   expect(await atHome(again.call)).toEqual(before);
 
+  const [evidence] = before.evidence;
+  const [page] = before.explainers;
+  const files = [
+    `/evidence/${evidence?.after?.path}`,
+    `/evidence/${evidence?.after?.posterPath}`,
+    `/pages/${page?.assetDir}/${page?.entry}`,
+    `/pages/${page?.assetDir}/css/style.css`,
+  ];
+  await expect.poll(async () => (await away.server.storedFiles()).length).toBe(4);
+  await away.server.forgetFiles();
   const answered = await away.ana("POST", `${at}/media-ticket`);
   const { path: shown } = mediaTicketSchema.parse(await answered.json());
   const read = async (file: string) => (await fetch(away.origin + shown + file)).text();
-  expect(await read("/evidence/clip/media/after")).toBe("0123456789");
-  expect(await read("/evidence/clip/media/after/poster")).toBe("a picture");
-  expect(await read("/explainer/explainer/index.html")).toMatch(
-    /@layer porcelain[^]*<h1>Retries<\/h1>/,
-  );
-  expect(await read("/explainer/explainer/css/style.css")).toContain("red");
+  const [video, poster, html, style] = await Promise.all(files.map(read));
+  expect([video, poster, style]).toEqual(["0123456789", "a picture", "h1 { color: red }"]);
+  expect(html).toMatch(/^<!doctype html>[^]*@layer porcelain[^]*<h1>Retries<\/h1>$/);
+  expect(await away.server.storedFiles()).toHaveLength(4);
 
   await again.call("DELETE", `${at}/evidence/clip`);
   await again.call("PUT", `${at}/explainer/explainer`, { html: "<h1>Shorter</h1>" });
-  expect(await away.server.storedFiles()).toEqual([]);
+  const [shorter] = (await atHome(again.call)).explainers;
+  expect(await read(`/pages/${shorter?.assetDir}/index.html`)).toContain("<h1>Shorter</h1>");
+  expect(filesIn(dataDir)).toEqual([expect.stringContaining("index.html")]);
   expect((await away.ana("DELETE", at)).status).toBe(204);
   expect((await away.ana("GET", at)).status).toBe(404);
   expect((await again.call("GET", at)).status).toBe(404);
+  expect(filesIn(dataDir)).toEqual([]);
 });
 
-test("a change the server missed gets there with the next one", async () => {
-  const { call, at, onServer } = await reviewed();
+test("a picture or video that is too big is refused, and the review stays as it was", async () => {
+  const { call, at, root, write, atHome } = await reviewed();
+  write("../clip.mp4", "0");
+  truncateSync(join(root, "../clip.mp4"), 96 * 1024 * 1024);
+  const clip = {
+    id: "clip",
+    kind: "video",
+    title: "Clip",
+    after: { path: join(root, "../clip.mp4") },
+  };
+  const refused = await call("POST", `${at}/evidence`, { evidence: [clip] });
+  expect(daemonErrorSchema.parse(await refused.json()).error).toBe("file_too_large");
+  expect((await atHome()).evidence).toEqual([]);
+});
+
+test("news the server missed gets there with the next change", async () => {
+  const { call, at, id, atHome } = await reviewed();
   const real = fetch;
   const missed = vi.spyOn(console, "error").mockImplementation(() => {});
   const broken = vi.spyOn(globalThis, "fetch").mockImplementation((address, init) => {
-    const isKeeping = new Request(address).url.endsWith("/api/computer/topics");
-    return isKeeping ? Promise.reject(new TypeError("fetch failed")) : real(address, init);
+    const { method, url } = new Request(address, init);
+    const isTelling = method === "PUT" && url.endsWith("/api/computer");
+    return isTelling ? Promise.reject(new TypeError("fetch failed")) : real(address, init);
   });
   onTestFinished(() => void vi.restoreAllMocks());
+  const known = async () => {
+    const { topics } = newsSchema.parse(await (await away.ana("GET", "/news")).json());
+    return topics.find(({ topicId }) => topicId === id)?.version;
+  };
+  const before = await known();
   expect((await call("POST", `${at}/claims`, { claims: [limitClaim] })).status).toBe(200);
   expect(missed).toHaveBeenCalled();
-  expect(await onServer()).toMatchObject({ topic: { labels: [] }, claims: [] });
+  expect(await known()).toBe(before);
   broken.mockRestore();
   await call("PUT", `${at}/labels`, { labels: ["bread"] });
-  expect(await onServer()).toMatchObject({
-    topic: { labels: ["bread"] },
-    claims: [{ id: "limit" }],
-  });
+  expect(await known()).toBe((await atHome()).topic.version);
 });
 
-test("a removed project is gone from the account and the computer, and comes back empty", async () => {
+test("a phone hears once that a review is ready", async () => {
+  const { call, at, root } = await reviewed();
+  await away.ana("PUT", "/notifications/phone", {
+    pushToken: "ExponentPushToken[ana]",
+    language: "en",
+  });
+  const heard = async () => {
+    await away.server.flushBackground();
+    return away.server.pushes.sent.splice(0).map(({ data }) => data.kind);
+  };
+  await heard();
+  const { topics } = topicsSchema.parse(await (await call("GET", "/topics")).json());
+  const save = (details: object) =>
+    call("POST", "/topics", { projectId: topics[0]?.projectId, slug: "second", ...details });
+  await save({ title: "Second", draft: true, worktreePath: root });
+  expect(await heard()).toEqual([]);
+  await save({ draft: false });
+  expect(await heard()).toEqual(["ready"]);
+  await call("PUT", `${at}/labels`, { labels: ["bread"] });
+  expect(await heard()).toEqual([]);
+});
+
+test("a removed project is gone from the computer, and comes back empty", async () => {
   const { call, root, git, at, id, atHome } = await reviewed();
   const { project } = await atHome();
   const before = git("status", "--porcelain");
@@ -151,28 +208,13 @@ test("a removed project is gone from the account and the computer, and comes bac
   expect(topics.filter(({ projectId }) => projectId === again.id)).toEqual([]);
 });
 
-test("an account without room says so, and the review stays as it was", async () => {
-  const { call, at, root, write, atHome } = await reviewed();
-  write("../clip.mp4", "0123456789");
-  const after = { path: join(root, "../clip.mp4") };
-  const add = (id: string) =>
-    call("POST", `${at}/evidence`, { evidence: [{ id, kind: "video", title: "Clip", after }] });
-  expect((await add("one")).status).toBe(200);
-  await away.server.db.prepare("update topic_files set size = 2147483647, name = 'big.mp4'").run();
-  const refused = await add("two");
-  expect(refused.status).toBe(409);
-  expect(daemonErrorSchema.parse(await refused.json()).error).toBe("storage_full");
-  expect((await atHome()).evidence.map(({ id }) => id)).toEqual(["one"]);
-});
-
-test("a computer whose link was removed stops, and gets its reviews back when linked again", async () => {
+test("a computer whose link was removed stops, and has its reviews when linked again", async () => {
   const { call, daemon, at, atHome } = await reviewed();
   const before = await atHome();
   const [own] = await linked();
   expect(own).toMatchObject({ machineId: before.project.machineId, online: true });
   expect((await away.ana("DELETE", `/computers/${own?.id}`)).status).toBe(204);
-  expect((await away.ana("GET", at)).status).toBe(200);
-  expect((await away.ana("PUT", `${at}/labels`, { labels: [] })).status).toBe(503);
+  expect((await away.ana("GET", at)).status).toBe(404);
   const state = await call("GET", "/account");
   expect(await state.json()).toEqual({ status: "off" });
   expect((await call("GET", at)).status).toBe(409);

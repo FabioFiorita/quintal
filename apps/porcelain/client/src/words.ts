@@ -94,7 +94,6 @@ const refusals: Partial<Record<Code, TranslationKey>> = {
   not_found: "failure.notFound",
   not_linked: "failure.notLinked",
   nothing_to_send: "failure.nothingToSend",
-  storage_full: "failure.storageFull",
   too_many_changes: "failure.tooManyChanges",
   wrong_branch: "failure.wrongBranch",
 };

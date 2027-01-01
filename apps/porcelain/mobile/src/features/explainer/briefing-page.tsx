@@ -1,4 +1,4 @@
-import { commentsOnBrief, useMedia } from "@porcelain/client";
+import { commentsOnBrief, pageFolder, useMedia } from "@porcelain/client";
 import {
   explainerMessageSchema,
   explainerSelectionSchema,
@@ -51,7 +51,7 @@ export function BriefingPage({
         {(path) => (
           <LivePage
             key={`${page.kind} ${page.updatedAt}`}
-            folder={`${path}/explainer/${page.kind}/`}
+            folder={pageFolder(path, page)}
             page={`${page.entry}?theme=${firstTheme}`}
             title={page.title}
             loading={t("phone.loading")}

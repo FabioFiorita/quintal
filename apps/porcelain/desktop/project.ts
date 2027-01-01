@@ -25,4 +25,5 @@ export const porcelainDesktop: DesktopProject = {
     },
   },
   programs: ["cli", "daemon"],
+  folders: { migrations: "../daemon/src/migrations" },
 };

@@ -1,6 +1,6 @@
-import type { Computer } from "@porcelain/contracts";
-import { user } from "@quintal/auth/server";
-import { and, asc, count, eq } from "drizzle-orm";
+import type { Computer, News } from "@porcelain/contracts";
+import { session, user } from "@quintal/auth/server";
+import { and, asc, count, eq, gt, isNotNull } from "drizzle-orm";
 import { drizzle, type AnyD1Database } from "drizzle-orm/d1";
 import { CloudError } from "../../errors.ts";
 import { newSecret, randomLabel } from "../../secrets.ts";
@@ -19,7 +19,23 @@ const computersPerAccount = 2;
 
 export type ComputerService = ReturnType<typeof computerService>;
 
-export function computerService(binding: AnyD1Database, { tunnels, hostFor, owners }: Hosting) {
+type Row = typeof computers.$inferSelect;
+
+const holds = ({ news }: Pick<Row, "news">, { topicId, projectId }: Held) =>
+  topicId === undefined
+    ? news?.projects.some((one) => one.projectId === projectId)
+    : news?.topics.some((one) => one.topicId === topicId);
+
+interface Held {
+  topicId?: string | undefined;
+  projectId?: string | undefined;
+}
+
+export function computerService(
+  binding: AnyD1Database,
+  files: { removeAll: (computerId: string) => Promise<unknown> },
+  { tunnels, hostFor, owners }: Hosting,
+) {
   const db = drizzle(binding);
 
   async function own(accountId: string, computerId: string) {
@@ -31,14 +47,50 @@ export function computerService(binding: AnyD1Database, { tunnels, hostFor, owne
     return found;
   }
 
-  async function remove(computer: typeof computers.$inferSelect) {
+  const linked = (accountId: string) =>
+    db
+      .select()
+      .from(computers)
+      .where(and(eq(computers.accountId, accountId), isNotNull(computers.secretHash)));
+
+  async function remove(computer: Row) {
     await db.update(computers).set({ secretHash: null }).where(eq(computers.id, computer.id));
     await tunnels.close(computer);
+    await files.removeAll(computer.id);
     await db.delete(computers).where(eq(computers.id, computer.id));
   }
 
   return {
     own,
+    linked,
+    async holding(accountId: string, held: Held) {
+      const found = (await linked(accountId)).find((one) => holds(one, held));
+      if (!found) throw new CloudError("not_found");
+      return found;
+    },
+    async shownTo(sessionId: string, topicId: string, now: string) {
+      const rows = await db
+        .select({ id: computers.id, host: computers.host, news: computers.news })
+        .from(computers)
+        .innerJoin(session, eq(session.userId, computers.accountId))
+        .where(
+          and(
+            eq(session.id, sessionId),
+            gt(session.expiresAt, new Date(now)),
+            isNotNull(computers.secretHash),
+          ),
+        );
+      const found = rows.find((one) => holds(one, { topicId }));
+      if (!found) throw new CloudError("not_found");
+      return found;
+    },
+    async news(accountId: string): Promise<News> {
+      const all = (await linked(accountId)).flatMap(({ news }) => news ?? []);
+      return {
+        projects: all.flatMap(({ projects }) => projects),
+        topics: all.flatMap(({ topics }) => topics),
+      };
+    },
     async list(accountId: string): Promise<Computer[]> {
       const rows = await db
         .select()
@@ -104,11 +156,11 @@ export function computerService(binding: AnyD1Database, { tunnels, hostFor, owne
       if (!found) throw new CloudError("not_linked");
       return found;
     },
-    async introduce({ id, accountId }: typeof computers.$inferSelect, machineId: string) {
+    async keepNews({ id, accountId }: Row, machineId: string, news: News) {
       const same = and(eq(computers.accountId, accountId), eq(computers.machineId, machineId));
       await db.batch([
-        db.update(computers).set({ machineId: null }).where(same),
-        db.update(computers).set({ machineId }).where(eq(computers.id, id)),
+        db.update(computers).set({ machineId: null, news: null }).where(same),
+        db.update(computers).set({ machineId, news }).where(eq(computers.id, id)),
       ]);
     },
     remove,

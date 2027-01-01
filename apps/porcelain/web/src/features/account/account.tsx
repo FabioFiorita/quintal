@@ -1,5 +1,5 @@
 import { porcelain } from "@porcelain/client";
-import { supportEmail } from "@porcelain/i18n/site";
+import { onSite, supportEmail } from "@porcelain/i18n/site";
 import { webAccount } from "@quintal/auth/web";
 import { AppUpdateSettings } from "@quintal/desktop/web";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
@@ -20,12 +20,16 @@ export const { AccountDialog, AccountOnPage, AccountRow, UpdateRequiredScreen } 
       return () => navigate({ to: "/sign-in", replace: true });
     },
     useAccountApp: () => {
-      const { t } = useLanguage();
+      const { t, locale } = useLanguage();
       const { appUpdates } = useRouteContext({ from: "__root__" });
       return {
         addSocial: useAddSocial(),
         profile: appUpdates && <AppUpdateSettings updates={appUpdates} />,
-        links: { support: `mailto:${supportEmail}` },
+        links: {
+          privacy: onSite(locale, "privacy"),
+          terms: onSite(locale, "terms"),
+          support: `mailto:${supportEmail}`,
+        },
         sections: [
           {
             id: "computers",

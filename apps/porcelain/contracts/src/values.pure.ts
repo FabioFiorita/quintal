@@ -1,4 +1,4 @@
-export const protocolVersion = 1;
+export const protocolVersion = 2;
 
 export const topicStatuses = ["open", "approved", "changes_requested", "closed"] as const;
 export const pullRequestStates = ["open", "failing", "merged", "closed"] as const;
@@ -6,18 +6,6 @@ export const agentKinds = ["t3", "codex", "cli", "copy"] as const;
 export const cliAgents = ["claude", "orca"] as const;
 export const explainerKinds = ["explainer", "walkthrough"] as const;
 export const explainerWriters = ["builder", "reader"] as const;
-export const reviewParts = [
-  "explainer",
-  "claim",
-  "comment",
-  "evidence",
-  "delivery",
-  "groups",
-  "samples",
-  "range",
-  "reviewed",
-] as const;
-export type ReviewPartName = (typeof reviewParts)[number];
 export const evidenceKinds = ["video", "picture", "metric"] as const;
 export const changeSides = ["before", "after"] as const;
 export type ChangeSide = (typeof changeSides)[number];
@@ -63,7 +51,6 @@ export const daemonErrorCodes = [
   "no_cloudflared",
   "account_unreachable",
   "not_linked",
-  "storage_full",
 ] as const;
 
 export const cloudErrorCodes = [
@@ -77,7 +64,6 @@ export const cloudErrorCodes = [
   "tunnel_failed",
   "computer_off",
   "file_too_large",
-  "storage_full",
 ] as const;
 
 export const localDaemonModes = ["off", "open", "always"] as const;
@@ -91,6 +77,7 @@ export const localDaemonProblems = [
 
 export const askedOfComputer = [
   "PUT /projects/:projectId",
+  "DELETE /projects/:projectId",
   "GET /projects/:projectId/unreviewed",
   "POST /projects/:projectId/ask",
   "GET /projects/:projectId/tree",
@@ -98,6 +85,8 @@ export const askedOfComputer = [
   "GET /projects/:projectId/samples",
   "POST /projects/:projectId/samples",
   "GET /projects/:projectId/samples/file",
+  "GET /topics/:topicId",
+  "DELETE /topics/:topicId",
   "GET /topics/:topicId/deliveries",
   "GET /topics/:topicId/changes",
   "GET /topics/:topicId/changes/file",

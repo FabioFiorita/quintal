@@ -2,13 +2,9 @@ import {
   claimedLinkSchema,
   cloudErrorSchema,
   computerAccountSchema,
-  keptReviewsSchema,
   linkStartedSchema,
-  topicPartsSchema,
   type CloudErrorCode,
-  type KeepTopic,
-  type Project,
-  type ProjectSamples,
+  type ComputerNews,
 } from "@porcelain/contracts";
 import { z } from "zod";
 import { DaemonError } from "../../errors.ts";
@@ -25,7 +21,7 @@ class CloudRefusal extends Error {
 export const isRefused = (error: unknown, reason: CloudErrorCode) =>
   error instanceof CloudRefusal && error.reason === reason;
 
-export interface KeptFile {
+export interface LentFile {
   name: string;
   type: string;
   file: Blob;
@@ -71,11 +67,6 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
   }
 
   const none = z.undefined();
-  const json = (secret: string, value: unknown) => ({
-    secret,
-    body: JSON.stringify(value),
-    seconds: 30,
-  });
 
   return {
     startLink: (name: string) =>
@@ -83,29 +74,17 @@ export function cloudAt(origin: string, request: typeof fetch = fetch) {
     collectLink: (secret: string) => call(claimedLinkSchema, "POST", "/links/collect", { secret }),
     account: (secret: string) => call(computerAccountSchema, "GET", "/computer", { secret }),
     unlink: (secret: string) => call(none, "DELETE", "/computer", { secret }),
-    introduce: (secret: string, machineId: string) =>
-      call(none, "PUT", "/computer", json(secret, { machineId })),
-    reviews: (secret: string) => call(keptReviewsSchema, "GET", "/computer/reviews", { secret }),
-    parts: (secret: string, topicId: string) =>
-      call(topicPartsSchema, "GET", `/computer/topics/${topicId}/parts`, { secret }),
-    keepProject: (secret: string, project: Project) =>
-      call(none, "PUT", "/computer/projects", json(secret, project)),
-    removeProject: (secret: string, projectId: string) =>
-      call(none, "DELETE", `/computer/projects/${projectId}`, { secret, seconds: 30 }),
-    keepSamples: (secret: string, projectId: string, look: ProjectSamples) =>
-      call(none, "PUT", `/computer/projects/${projectId}/samples`, json(secret, look)),
-    keepTopic: (secret: string, kept: KeepTopic) =>
-      call(none, "PUT", "/computer/topics", json(secret, kept)),
-    removeTopic: (secret: string, topicId: string) =>
-      call(none, "DELETE", `/computer/topics/${topicId}`, { secret }),
-    keepFile: (secret: string, topicId: string, { name, type, file }: KeptFile) =>
+    tell: (secret: string, news: ComputerNews) =>
+      call(none, "PUT", "/computer", {
+        secret,
+        body: JSON.stringify(news),
+      }),
+    lendFile: (secret: string, topicId: string, { name, type, file }: LentFile) =>
       call(none, "PUT", `/computer/topics/${topicId}/files?${new URLSearchParams({ name })}`, {
         secret,
         body: file,
         headers: { "content-type": type },
         seconds: 10 * 60,
       }),
-    removeFiles: (secret: string, topicId: string, names: readonly string[]) =>
-      call(none, "POST", `/computer/topics/${topicId}/files/remove`, json(secret, { names })),
   };
 }

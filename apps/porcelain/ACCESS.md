@@ -1,20 +1,19 @@
 # How a review is reached, and how someone could get in
 
-The account server keeps the reviews of private code. The code itself stays on the person's computer, which answers the
-server at an address of its own, `porcelain-computer-<26 random characters>.fabiofiorita.com`, or `porcelain-preview-…` on
-Preview's server.
+Private code and its reviews stay on the person's computer. It answers the account server at an address of its own,
+`porcelain-computer-<26 random characters>.fabiofiorita.com`, or `porcelain-preview-…` on Preview's server.
 
 ```text
-browser, phone, Mac app ── signed in ──▶ account server ── what only needs reading ──▶ its database and bucket
+browser, phone, Mac app ── signed in ──▶ account server ── reviews, code, changes ──▶ Cloudflare Tunnel ──▶ door ──▶ daemon
                                               │
-                                              └── what needs Git, an agent or a change ──▶ Cloudflare Tunnel ──▶ door ──▶ daemon
-daemon ── its own secret ──▶ account server: every change, picture and video
+                                              └── pictures, videos, briefings ──▶ copies in its bucket, for up to two days
+daemon ── its own secret ──▶ account server: which reviews there are, what waits for the person, and the copies
 ```
 
 1. A person runs `link` on a computer and approves it in the browser. The server gives the computer a secret and a
    tunnel, and each of the two learns the key of its door.
-2. The person's devices only know the account server. It answers reviews from its own database.
-3. Whatever needs the computer goes through the tunnel with a signed pass for that one computer,
+2. The person's devices only know the account server. It knows which computer has which review, by id and version.
+3. A question goes through the tunnel with a signed pass for that one computer,
    which lasts a minute. The door checks the pass on every request, and trusts neither the tunnel nor its address.
 4. The daemon's token opens its local address, for the command line and the Mac app. It never leaves the computer.
 
@@ -38,19 +37,21 @@ Each has a test, except the copied files, which are checked by hand.
 | wants the Mac app's window on a page of their own   | The window opens only the pages inside the app, and only they may ask the app for something                                                                |
 | copies the Mac app's or the phone's files           | The session is encrypted with a key in the Keychain or the Keystore                                                                                        |
 | wants the person's Claude or Codex account          | The server and the apps get only the name of the folder that the person typed, or `~/.claude` or `~/.codex`. What is in it stays on the computer           |
-| reads the server's database without its secrets     | It holds hashes of secrets and codes. The reviews in it can be read                                                                                        |
+| reads the server's database without its secrets     | It holds hashes of secrets and codes, and no title or text of a review                                                                                     |
 
 ## What is left
 
-- **The server can read every review**, and so can whoever controls that Worker, its database, its bucket or the
-  Cloudflare account. With its keys they can also ask a linked computer for the code of its projects.
+- **The server sees what it passes on**, and the copies in its bucket. Whoever controls that Worker or the Cloudflare
+  account can also ask a linked computer for its reviews and for the code of its projects.
+- **A notification carries the review's title** through Expo, Apple and Google.
+- **Whoever reads the computer's disk reads its reviews.** They are in the daemon's folder, which only that user opens.
 - **A signed-in browser, Mac app or phone is the key.** Somebody with the person's unlocked phone, or their password,
   reads the reviews. "Sign out other devices" ends it.
 - **The Worker's Cloudflare token can change the domain's DNS.** It is limited to that domain and to tunnels.
 - **Another site under the same domain could replace the sign-in cookie**, because the shared sign-in uses `__Secure-`,
   not `__Host-`. The person would then be in somebody else's account, with none of their own reviews. The approval page
   and the command line both name the account.
-- **Approving a stranger's link** puts the stranger's reviews in the owner's account. The approval page says to continue
+- **Approving a stranger's link** shows the stranger's reviews in the owner's account. The approval page says to continue
   only after running the command.
 
 ## Seeing it work

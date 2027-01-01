@@ -6,6 +6,7 @@ export const testLinesPerCodeLine: Readonly<Record<string, number>> = {
   "apps/capshug/server": 0.97,
   "apps/capshug/site": 0.1,
   "apps/porcelain/desktop": 0.66,
+  "apps/porcelain/server": 0.58,
   "apps/tastik/client": 1.13,
   "apps/tastik/contracts": 0.2,
   "apps/tastik/desktop": 3.81,

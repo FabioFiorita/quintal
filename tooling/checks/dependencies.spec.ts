@@ -20,14 +20,14 @@ function manifest(fields: Omit<Manifest, "path">): Manifest {
   return { path: "apps/demo/server/package.json", ...fields };
 }
 
-function repositoryCatalog(): Record<string, string> {
+function repositoryCatalog(heading = /^catalog:\n((?: {2}.+\n)+)/m): Record<string, string> {
   const yaml = readFileSync(join(root, "pnpm-workspace.yaml"), "utf8");
-  const block = /^catalog:\n((?: {2}.+\n)+)/m.exec(yaml)?.[1] ?? "";
+  const block = heading.exec(yaml)?.[1] ?? "";
   return Object.fromEntries(
     block
       .trimEnd()
       .split("\n")
-      .map((line) => /^ {2}"?([^":]+)"?: (\S+)$/.exec(line)?.slice(1, 3) ?? [line, ""]),
+      .map((line) => /^ +"?([^":]+)"?: (\S+)$/.exec(line)?.slice(1, 3) ?? [line, ""]),
   );
 }
 
@@ -67,6 +67,18 @@ test("a version written in a package instead of the catalog fails", () => {
     dependencyProblems([manifest({ devDependencies: { "left-pad": "^1.3.0" } })], catalog),
   ).toEqual([
     expect.stringContaining("asks for left-pad@^1.3.0. Dependencies come from the catalog"),
+  ]);
+});
+
+test("a package may take one library from a catalog with a name, which pins it exactly too", () => {
+  const asks = (specifier: string) => [manifest({ dependencies: { "left-pad": specifier } })];
+  const next = { "left-pad": "2.0.0-rc.1" };
+  expect(dependencyProblems(asks("catalog:next"), catalog, { next })).toEqual([]);
+  expect(dependencyProblems(asks("catalog:other"), catalog, { next })).toEqual([
+    expect.stringContaining("asks for left-pad@catalog:other"),
+  ]);
+  expect(dependencyProblems([], catalog, { next: { "left-pad": "next" } })).toEqual([
+    expect.stringContaining('pins left-pad to "next"'),
   ]);
 });
 
@@ -174,7 +186,9 @@ test("Quintal's own packages and catalog pass", () => {
   ];
   expect(manifests.map(({ path }) => path)).toContain("tooling/package.json");
   expect(Object.keys(repositoryCatalog())).toContain("zod");
-  expect(dependencyProblems(manifests, repositoryCatalog())).toEqual([]);
+  const nodeSqlite = repositoryCatalog(/^ {2}node-sqlite:\n((?: {4}.+\n)+)/m);
+  const named = { "node-sqlite": nodeSqlite };
+  expect(dependencyProblems(manifests, repositoryCatalog(), named)).toEqual([]);
   expect(
     browserImageProblems(readFileSync(join(root, checkWorkflowFile), "utf8"), repositoryCatalog()),
   ).toEqual([]);

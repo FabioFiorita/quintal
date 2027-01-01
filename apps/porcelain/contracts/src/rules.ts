@@ -18,12 +18,4 @@ export {
 export { cutTokens, type Token, type TokenKind } from "./git/tokens.pure.ts";
 export { matcher } from "./matcher.pure.ts";
 export { settledStatuses, waitsForReview } from "./topics/waiting.pure.ts";
-export {
-  askedOfComputer,
-  changeSides,
-  explainerKinds,
-  pushKinds,
-  reviewParts,
-  type ChangeSide,
-  type ReviewPartName,
-} from "./values.pure.ts";
+export { askedOfComputer, changeSides, pushKinds, type ChangeSide } from "./values.pure.ts";

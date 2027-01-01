@@ -1,38 +1,7 @@
 import { z } from "zod";
-import { projectSchema } from "../projects/schemas.ts";
-import { projectSamplesSchema } from "../samples/schemas.ts";
-import { timestampSchema } from "../shared.ts";
-import { listedSchema, topicSchema, topicVersionSchema } from "../topics/schemas.ts";
-import { reviewParts } from "../values.pure.ts";
-
-const partNameSchema = z.object({
-  part: z.enum(reviewParts),
-  id: z.string().min(1).max(1200),
-});
-
-const partSchema = partNameSchema.extend({
-  position: z.int(),
-  record: z.record(z.string(), z.unknown()),
-});
-
-export const keepTopicSchema = z.object({
-  topic: topicSchema,
-  listed: listedSchema.describe("What the list says about it, counted by the computer."),
-  saved: z.array(partSchema).describe("Only the parts that changed."),
-  removed: z.array(partNameSchema),
-});
-
-export const topicPartsSchema = z.object({ parts: z.array(partSchema) });
-
-export const keptReviewsSchema = z.object({
-  projects: z.array(projectSchema),
-  samples: z.array(projectSamplesSchema.extend({ projectId: z.uuid() })).describe("Newest first."),
-  topics: z.array(topicSchema).describe("Newest first."),
-});
-
-export const introduceComputerSchema = z.object({
-  machineId: z.uuid().describe("Stays the same when the computer is linked again."),
-});
+import { pushDataSchema } from "../notifications/schemas.ts";
+import { nameSchema, timestampSchema } from "../shared.ts";
+import { topicVersionSchema } from "../topics/schemas.ts";
 
 export const fileNameSchema = z
   .string()
@@ -40,13 +9,7 @@ export const fileNameSchema = z
   .max(700)
   .describe("Its place in the review, such as a page's folder and the file in it.");
 
-export const removeFilesSchema = z.object({
-  names: z
-    .array(fileNameSchema)
-    .min(1)
-    .max(1000)
-    .describe("One that ends with a slash is a folder, and goes with everything in it."),
-});
+export const lendFileSchema = z.object({ name: fileNameSchema });
 
 export const passedOnSchema = z.object({
   status: z.int().min(200).max(599),
@@ -69,8 +32,13 @@ export const newsSchema = z.object({
   topics: z.array(topicVersionSchema),
 });
 
-export type ReviewPart = z.infer<typeof partSchema>;
-export type KeepTopic = z.infer<typeof keepTopicSchema>;
-export type KeptReviews = z.infer<typeof keptReviewsSchema>;
+export const computerNewsSchema = newsSchema.extend({
+  machineId: z.uuid().describe("Stays the same when the computer is linked again."),
+  waiting: z
+    .array(pushDataSchema.extend({ title: nameSchema }))
+    .describe("What waits for the person since the last time. Told to their phones and not kept."),
+});
+
 export type ReviewSettings = z.infer<typeof reviewSettingsSchema>;
 export type News = z.infer<typeof newsSchema>;
+export type ComputerNews = z.infer<typeof computerNewsSchema>;

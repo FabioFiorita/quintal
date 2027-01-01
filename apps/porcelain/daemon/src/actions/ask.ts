@@ -97,6 +97,7 @@ const between = 2 * 60 * 1000;
 export function keepAsking(context: DaemonContext) {
   const scheduler = createScheduler();
   async function askAll() {
+    if (!context.account.current()) return void scheduler.later(between, askAll);
     await askByItself(context).catch((error: unknown) =>
       console.error("Nobody was asked for a review", error),
     );

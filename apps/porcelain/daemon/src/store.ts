@@ -1,4 +1,5 @@
-import { DatabaseSync, type SQLInputValue } from "node:sqlite";
+import { DatabaseSync } from "node:sqlite";
+import { fileURLToPath } from "node:url";
 import {
   claimSchema,
   commentSchema,
@@ -11,295 +12,206 @@ import {
   reviewedRangeSchema,
   reviewMarkSchema,
   topicSchema,
-  type Claim,
-  type Comment,
-  type Delivery,
-  type Evidence,
-  type Explainer,
-  type KeptReviews,
-  type MadeGroups,
+  type News,
   type Project,
   type ProjectSamples,
-  type ReviewedRange,
-  type ReviewMark,
-  type ReviewPart,
   type Topic,
 } from "@porcelain/contracts";
-import type { ReviewPartName } from "@porcelain/contracts/rules";
+import { and, asc, desc, eq, ne, or, sql, type SQL } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/node-sqlite";
+import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import type { z } from "zod";
 import { DaemonError } from "./errors.ts";
+import { projects, samples, topicParts, topics, type PartRecords } from "./tables.ts";
 
-const tables = `
-  CREATE TABLE projects (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL UNIQUE,
-    record TEXT NOT NULL
-  ) STRICT;
-  CREATE TABLE topics (
-    id TEXT PRIMARY KEY,
-    project_id TEXT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
-    slug TEXT NOT NULL,
-    record TEXT NOT NULL,
-    UNIQUE (project_id, slug)
-  ) STRICT;
-  CREATE TABLE topic_parts (
-    topic_id TEXT NOT NULL REFERENCES topics (id) ON DELETE CASCADE,
-    part TEXT NOT NULL,
-    id TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    record TEXT NOT NULL,
-    PRIMARY KEY (topic_id, part, id)
-  ) STRICT;
-  CREATE TABLE samples (
-    project_id TEXT NOT NULL REFERENCES projects (id) ON DELETE CASCADE,
-    area TEXT NOT NULL,
-    record TEXT NOT NULL,
-    PRIMARY KEY (project_id, area)
-  ) STRICT;`;
+const migrationsFolder = fileURLToPath(new URL("migrations", import.meta.url));
 
 export function nextPosition(items: readonly { sortOrder: number }[]) {
   return Math.max(-1, ...items.map(({ sortOrder }) => sortOrder)) + 1;
 }
 
-export interface Part<Value> {
-  list(topicId: string): Value[];
-  find(topicId: string, id: string): Value | undefined;
-  save(topicId: string, id: string, position: number, value: Value): void;
-  remove(topicId: string, id: string): boolean;
-}
-
-type PartName = Pick<ReviewPart, "part" | "id">;
-
-export type Unsent =
-  | { of: "project"; projectId: string }
-  | { of: "samples"; projectId: string; area: string }
-  | { of: "topic"; topicId: string; parts: Map<string, PartName> }
-  | { of: "gone"; topicId: string };
-
-const nameOf = (one: Unsent) =>
-  one.of === "samples"
-    ? `samples ${one.projectId} ${one.area}`
-    : `${one.of} ${one.of === "project" ? one.projectId : one.topicId}`;
-
-function createUnsent(onChange: () => void) {
-  const waiting = new Map<string, Unsent>();
-  function add(one: Unsent) {
-    const known = waiting.get(nameOf(one));
-    if (one.of !== "topic" || known?.of !== "topic") waiting.set(nameOf(one), one);
-    else for (const [name, part] of one.parts) known.parts.set(name, part);
-  }
-  function change(one: Unsent) {
-    add(one);
-    onChange();
-  }
-  return {
-    add,
-    change,
-    touch: (topicId: string, ...parts: PartName[]) =>
-      change({
-        of: "topic",
-        topicId,
-        parts: new Map(parts.map((part) => [`${part.part} ${part.id}`, part])),
-      }),
-    take() {
-      const taken = [...waiting.values()];
-      waiting.clear();
-      return taken;
-    },
-    clear: () => waiting.clear(),
-  };
-}
-
 export function openStore({
+  file,
   machineId,
   now,
   onChange = () => {},
 }: {
+  file: string;
   machineId: string;
   now: () => string;
   onChange?: () => void;
 }) {
-  const db = new DatabaseSync(":memory:", { enableForeignKeyConstraints: true });
-  db.exec(tables);
-  const unsent = createUnsent(onChange);
-
-  function records<Schema extends z.ZodType>(schema: Schema, sql: string) {
-    const statement = db.prepare(sql);
-    return (...values: SQLInputValue[]): z.output<Schema>[] =>
-      statement.all(...values).map(({ record }) => schema.parse(JSON.parse(String(record))));
-  }
-
-  function transaction<Result>(work: () => Result): Result {
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      const result = work();
-      db.exec("COMMIT");
-      return result;
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
-    }
-  }
-
-  const allProjects = records(projectSchema, "SELECT record FROM projects ORDER BY name");
-  const projectById = records(projectSchema, "SELECT record FROM projects WHERE id = ?");
-  const nameTaken = db.prepare("SELECT 1 FROM projects WHERE name = ? AND id <> ?");
-  const writeProject = db.prepare(
-    `INSERT INTO projects (id, name, record) VALUES (?, ?, ?)
-     ON CONFLICT (id) DO UPDATE SET name = excluded.name, record = excluded.record`,
-  );
-  const allTopics = records(topicSchema, "SELECT record FROM topics ORDER BY rowid DESC");
-  const topicById = records(topicSchema, "SELECT record FROM topics WHERE id = ?");
-  const topicBySlug = records(
-    topicSchema,
-    "SELECT record FROM topics WHERE project_id = ? AND slug = ?",
-  );
-  const writeTopic = db.prepare(
-    `INSERT INTO topics (id, project_id, slug, record) VALUES (?, ?, ?, ?)
-     ON CONFLICT (id) DO UPDATE SET record = excluded.record`,
-  );
-  const samplesIn = records(
-    projectSamplesSchema,
-    "SELECT record FROM samples WHERE project_id = ? ORDER BY rowid DESC",
-  );
-  const writeSamples = db.prepare(
-    "INSERT OR REPLACE INTO samples (project_id, area, record) VALUES (?, ?, ?)",
-  );
-  const writePart = db.prepare(
-    `INSERT INTO topic_parts (topic_id, part, id, position, record) VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT (topic_id, part, id)
-     DO UPDATE SET position = excluded.position, record = excluded.record
-     WHERE position <> excluded.position OR record <> excluded.record`,
-  );
-  const removePart = db.prepare(
-    "DELETE FROM topic_parts WHERE topic_id = ? AND part = ? AND id = ?",
-  );
-
-  const readPart = db.prepare(
-    "SELECT position, record FROM topic_parts WHERE topic_id = ? AND part = ? AND id = ?",
-  );
-  const deleteProject = db.prepare("DELETE FROM projects WHERE id = ?");
-  const deleteTopic = db.prepare("DELETE FROM topics WHERE id = ?");
-
-  function part<Value>(name: ReviewPartName, schema: z.ZodType<Value>): Part<Value> {
-    function changed(topicId: string, id: string) {
-      unsent.touch(topicId, { part: name, id });
-      if (changing !== topicId) saveVersion(topic(topicId));
-    }
-    const where = `FROM topic_parts WHERE topic_id = ? AND part = '${name}'`;
-    const list = records(schema, `SELECT record ${where} ORDER BY position, rowid`);
-    const find = records(schema, `SELECT record ${where} AND id = ?`);
-    return {
-      list: (topicId) => list(topicId),
-      find: (topicId, id) => find(topicId, id)[0],
-      save(topicId, id, position, value) {
-        const record = JSON.stringify(schema.parse(value));
-        const { changes } = writePart.run(topicId, name, id, position, record);
-        if (changes > 0) changed(topicId, id);
-      },
-      remove(topicId, id) {
-        const { changes } = removePart.run(topicId, name, id);
-        if (changes > 0) changed(topicId, id);
-        return changes > 0;
-      },
-    };
-  }
+  const client = new DatabaseSync(file, { enableForeignKeyConstraints: true });
+  client.exec("PRAGMA journal_mode = WAL");
+  const db = drizzle({ client });
+  migrate(db, { migrationsFolder });
+  let changing: string | undefined;
 
   function project(id: string): Project {
-    const [found] = projectById(id);
+    const found = db.select().from(projects).where(eq(projects.id, id)).get();
     if (!found) throw new DaemonError("not_found");
-    return found;
+    return projectSchema.parse(found.record);
+  }
+
+  function findTopic(where: SQL | undefined) {
+    const found = db.select().from(topics).where(where).get();
+    return found && topicSchema.parse(found.record);
   }
 
   function topic(id: string): Topic {
-    const [found] = topicById(id);
+    const found = findTopic(eq(topics.id, id));
     if (!found) throw new DaemonError("not_found");
     return found;
   }
 
   function saveTopic(value: Topic) {
-    const checked = topicSchema.parse(value);
-    writeTopic.run(checked.id, checked.projectId, checked.slug, JSON.stringify(checked));
-    unsent.touch(checked.id);
-    return checked;
+    const record = topicSchema.parse(value);
+    const { id, projectId, slug, createdAt } = record;
+    db.insert(topics)
+      .values({ id, projectId, slug, createdAt, record })
+      .onConflictDoUpdate({ target: topics.id, set: { record } })
+      .run();
+    onChange();
+    return record;
   }
 
   const saveVersion = (value: Topic) => saveTopic({ ...value, version: value.version + 1 });
 
-  let changing: string | undefined;
+  function touchProject(id: string) {
+    db.update(projects).set({ changedAt: now() }).where(eq(projects.id, id)).run();
+    onChange();
+  }
 
-  const saveProject = (value: Project) =>
-    writeProject.run(value.id, value.name, JSON.stringify(projectSchema.parse(value)));
+  function part<Name extends keyof PartRecords>(name: Name, schema: z.ZodType<PartRecords[Name]>) {
+    const all = (topicId: string) =>
+      and(eq(topicParts.topicId, topicId), eq(topicParts.part, name));
+    const one = (topicId: string, id: string) => and(all(topicId), eq(topicParts.id, id));
 
-  const saveSamples = (projectId: string, look: ProjectSamples) =>
-    writeSamples.run(projectId, look.area, JSON.stringify(projectSamplesSchema.parse(look)));
+    function changed(topicId: string) {
+      if (changing !== topicId) saveVersion(topic(topicId));
+    }
 
-  const clear = () => {
-    db.exec("DELETE FROM projects");
-    unsent.clear();
-  };
+    return {
+      list: (topicId: string) =>
+        db
+          .select({ record: topicParts.record })
+          .from(topicParts)
+          .where(all(topicId))
+          .orderBy(asc(topicParts.position), asc(sql`rowid`))
+          .all()
+          .map(({ record }) => schema.parse(record)),
+      find(topicId: string, id: string) {
+        const found = db
+          .select({ record: topicParts.record })
+          .from(topicParts)
+          .where(one(topicId, id))
+          .get();
+        return found && schema.parse(found.record);
+      },
+      save(topicId: string, id: string, position: number, value: PartRecords[Name]) {
+        const kept = { position, record: schema.parse(value) };
+        const { changes } = db
+          .insert(topicParts)
+          .values({ topicId, part: name, id, ...kept })
+          .onConflictDoUpdate({
+            target: [topicParts.topicId, topicParts.part, topicParts.id],
+            set: kept,
+            setWhere: or(
+              ne(topicParts.position, sql`excluded.position`),
+              ne(topicParts.record, sql`excluded.record`),
+            ),
+          })
+          .run();
+        if (changes > 0) changed(topicId);
+      },
+      remove(topicId: string, id: string) {
+        const { changes } = db.delete(topicParts).where(one(topicId, id)).run();
+        if (changes > 0) changed(topicId);
+        return changes > 0;
+      },
+    };
+  }
 
   return {
     machineId,
-    load({ projects, samples, topics }: KeptReviews, partsOf: ReadonlyMap<string, ReviewPart[]>) {
-      transaction(() => {
-        clear();
-        for (const one of projects) saveProject(one);
-        for (const { projectId, ...look } of samples.toReversed()) saveSamples(projectId, look);
-        for (const one of topics.toReversed()) {
-          saveTopic(one);
-          for (const { part: name, id, position, record } of partsOf.get(one.id) ?? []) {
-            writePart.run(one.id, name, id, position, JSON.stringify(record));
-          }
-        }
-      });
-      unsent.clear();
-    },
-    clear,
-    unsent: () => unsent.take(),
-    putBack: (all: readonly Unsent[]) => {
-      for (const one of all) unsent.add(one);
-    },
-    partNamed({ part: name, id }: PartName, topicId: string): ReviewPart | undefined {
-      const found = readPart.get(topicId, name, id);
-      if (!found) return undefined;
-      const record = JSON.parse(String(found.record)) as ReviewPart["record"];
-      return { part: name, id, position: Number(found.position), record };
-    },
-    projects: () => allProjects(),
+    news: (): News => ({
+      projects: db
+        .select({ projectId: projects.id, changedAt: projects.changedAt })
+        .from(projects)
+        .all(),
+      topics: db
+        .select({ record: topics.record })
+        .from(topics)
+        .all()
+        .map(({ record: { id, version, headSha } }) => ({ topicId: id, version, headSha })),
+    }),
+    projects: () =>
+      db
+        .select({ record: projects.record })
+        .from(projects)
+        .orderBy(asc(projects.name))
+        .all()
+        .map(({ record }) => projectSchema.parse(record)),
     project,
     saveProject(value: Project) {
-      if (nameTaken.get(value.name, value.id)) {
-        const detail = `Another repository is called ${value.name}. Name this one with --project.`;
+      const { id, name } = value;
+      const sameName = and(eq(projects.name, name), ne(projects.id, id));
+      if (db.select().from(projects).where(sameName).get()) {
+        const detail = `Another repository is called ${name}. Name this one with --project.`;
         throw new DaemonError("already_exists", detail);
       }
-      saveProject(value);
-      unsent.change({ of: "project", projectId: value.id });
+      const kept = { name, changedAt: now(), record: projectSchema.parse(value) };
+      db.insert(projects)
+        .values({ id, ...kept })
+        .onConflictDoUpdate({ target: projects.id, set: kept })
+        .run();
+      onChange();
       return value;
     },
-    hasProject: (id: string) => projectById(id).length > 0,
     removeProject(id: string) {
-      if (deleteProject.run(id).changes === 0) throw new DaemonError("not_found");
-      unsent.change({ of: "project", projectId: id });
+      const { changes } = db.delete(projects).where(eq(projects.id, id)).run();
+      if (changes === 0) throw new DaemonError("not_found");
+      onChange();
     },
-    touchProject: (projectId: string) => unsent.change({ of: "project", projectId }),
-    samples: (projectId: string) => samplesIn(projectId),
+    touchProject,
+    samples: (projectId: string) =>
+      db
+        .select({ record: samples.record })
+        .from(samples)
+        .where(eq(samples.projectId, projectId))
+        .orderBy(desc(samples.lookedAt))
+        .all()
+        .map(({ record }) => projectSamplesSchema.parse(record)),
     saveSamples(projectId: string, value: ProjectSamples) {
-      saveSamples(projectId, value);
-      unsent.change({ of: "samples", projectId, area: value.area });
+      const record = projectSamplesSchema.parse(value);
+      const { area, lookedAt } = record;
+      db.insert(samples)
+        .values({ projectId, area, lookedAt, record })
+        .onConflictDoUpdate({
+          target: [samples.projectId, samples.area],
+          set: { lookedAt, record },
+        })
+        .run();
+      touchProject(projectId);
     },
-    topics: () => allTopics(),
+    topics: () =>
+      db
+        .select({ record: topics.record })
+        .from(topics)
+        .orderBy(desc(topics.createdAt))
+        .all()
+        .map(({ record }) => topicSchema.parse(record)),
     topic,
-    topicWithSlug: (projectId: string, slug: string): Topic | undefined =>
-      topicBySlug(projectId, slug)[0],
-    hasTopic: (id: string) => topicById(id).length > 0,
+    topicWithSlug: (projectId: string, slug: string) =>
+      findTopic(and(eq(topics.projectId, projectId), eq(topics.slug, slug))),
     addTopic: (value: Topic) => saveTopic(value),
     removeTopic(id: string) {
-      if (deleteTopic.run(id).changes === 0) throw new DaemonError("not_found");
-      unsent.change({ of: "gone", topicId: id });
+      const { changes } = db.delete(topics).where(eq(topics.id, id)).run();
+      if (changes === 0) throw new DaemonError("not_found");
+      onChange();
     },
-    changeTopic(id: string, change: (topic: Topic) => Partial<Topic> | void) {
-      return transaction(() => {
+    changeTopic: (id: string, change: (topic: Topic) => Partial<Topic> | void) =>
+      db.transaction(() => {
         const before = topic(id);
         changing = id;
         try {
@@ -307,16 +219,16 @@ export function openStore({
         } finally {
           changing = undefined;
         }
-      });
-    },
-    explainers: part<Explainer>("explainer", explainerSchema),
-    claims: part<Claim>("claim", claimSchema),
-    comments: part<Comment>("comment", commentSchema),
-    evidence: part<Evidence>("evidence", evidenceSchema),
-    deliveries: part<Delivery>("delivery", deliverySchema),
-    madeGroups: part<MadeGroups>("groups", madeGroupsSchema),
-    ranges: part<ReviewedRange>("range", reviewedRangeSchema),
-    reviewed: part<ReviewMark>("reviewed", reviewMarkSchema),
+      }),
+    explainers: part("explainer", explainerSchema),
+    claims: part("claim", claimSchema),
+    comments: part("comment", commentSchema),
+    evidence: part("evidence", evidenceSchema),
+    deliveries: part("delivery", deliverySchema),
+    madeGroups: part("groups", madeGroupsSchema),
+    ranges: part("range", reviewedRangeSchema),
+    reviewed: part("reviewed", reviewMarkSchema),
+    close: () => client.close(),
   };
 }
 

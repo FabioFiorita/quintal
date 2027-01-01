@@ -4,7 +4,7 @@ import { explainerKinds, type Explainer, type SaveExplainer } from "@porcelain/c
 import type { DaemonContext } from "../../context.ts";
 import { DaemonError } from "../../errors.ts";
 import { isAbsent, realFileInside } from "../../git/paths.ts";
-import { dropFolder, keepFolder } from "../../media/keep.ts";
+import { keepPage } from "../../media/keep.ts";
 import { mediaTypeOf } from "../../media/types.ts";
 import { lastKnownHead } from "../heads/head.ts";
 
@@ -34,7 +34,7 @@ async function pageAt(htmlPath: string, assetDir: string) {
   if (!mediaTypeOf(page)?.startsWith("text/html")) {
     throw new DaemonError("missing_media", htmlPath);
   }
-  return { entry: page, assetDir: folder };
+  return { entry: page, from: folder };
 }
 
 export async function saveExplainer(
@@ -43,18 +43,18 @@ export async function saveExplainer(
   kind: Kind,
   { title, html, htmlPath, assetDir, writtenBy }: SaveExplainer,
 ): Promise<Explainer> {
-  const { store, now } = context;
+  const { store, files, now } = context;
   const topic = await lastKnownHead(context, topicId);
   const place =
     htmlPath === undefined
-      ? { entry: inlineEntry, assetDir: assetDir === undefined ? null : await folderOf(assetDir) }
+      ? { entry: inlineEntry, from: assetDir === undefined ? null : await folderOf(assetDir) }
       : await pageAt(htmlPath, assetDir ?? dirname(htmlPath));
+  const { folder, names } = await keepPage(context, topicId, { ...place, html });
   const explainer: Explainer = {
     kind,
     title: title ?? topic.title,
     entry: place.entry,
-    assetDir: place.assetDir && (await keepFolder(context, topicId, place.assetDir)),
-    html: html ?? null,
+    assetDir: folder,
     plain: true,
     writtenBy,
     headSha: topic.headSha,
@@ -64,6 +64,7 @@ export async function saveExplainer(
   store.changeTopic(topicId, () =>
     store.explainers.save(topicId, kind, explainerKinds.indexOf(kind), explainer),
   );
-  if (replaced) await dropFolder(context, topicId, replaced);
+  files.lendSoon(topicId, names);
+  if (replaced) await files.remove(topicId, replaced);
   return explainer;
 }

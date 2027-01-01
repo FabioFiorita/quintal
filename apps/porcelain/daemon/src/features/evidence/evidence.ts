@@ -7,7 +7,7 @@ import { DaemonError } from "../../errors.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { nextPosition } from "../../store.ts";
 import { lastKnownHead } from "../heads/head.ts";
-import { dropFiles, keepEvidence } from "../../media/keep.ts";
+import { keepEvidence } from "../../media/keep.ts";
 import { mediaTypeOf } from "../../media/types.ts";
 
 const played = /^(?:image|video)\//;
@@ -30,12 +30,16 @@ const pathsOf = ({ before, after }: NewEvidence) =>
     .filter((path) => path !== undefined);
 
 async function changeEvidence(context: DaemonContext, topicId: string, change: () => void) {
-  const { store } = context;
-  const before = store.evidence.list(topicId).flatMap(pathsOf);
+  const { store, files } = context;
+  const names = () => [...new Set(store.evidence.list(topicId).flatMap(pathsOf))];
+  const before = names();
   store.changeTopic(topicId, change);
-  const shown = new Set(store.evidence.list(topicId).flatMap(pathsOf));
-  const unused = [...new Set(before)].filter((name) => !shown.has(name));
-  await dropFiles(context, topicId, unused);
+  const shown = names();
+  files.lendSoon(
+    topicId,
+    shown.filter((name) => !before.includes(name)),
+  );
+  for (const name of before) if (!shown.includes(name)) await files.remove(topicId, name);
 }
 
 export async function addEvidence(

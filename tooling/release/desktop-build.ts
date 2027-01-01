@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { settingsFile, type DesktopSettings } from "@quintal/desktop/settings";
@@ -28,6 +28,7 @@ export interface DesktopProject {
   readonly version: string;
   readonly apps: Readonly<Record<NamedServer, DesktopApp>>;
   readonly programs?: readonly string[];
+  readonly folders?: Readonly<Record<string, string>>;
 }
 
 const environmentOf = (server: DesktopServer): NamedServer =>
@@ -123,7 +124,7 @@ export async function buildDesktop(
     version = project.version,
   }: { updates?: DesktopSettings["updates"]; version?: string } = {},
 ) {
-  const { description, programs = [] } = project;
+  const { description, programs = [], folders = {} } = project;
   const { name, scheme } = appFor(project, server);
   const environment = environmentOf(server);
   const settings = { name, scheme, server: serverOrigin(project, server), updates };
@@ -134,6 +135,9 @@ export async function buildDesktop(
     bundle(project, directory, { files: ["main", ...programs], format: "es", environment }),
     bundle(project, directory, { files: ["preload"], format: "cjs", environment }),
     writeSettings(directory, settings),
+    ...Object.entries(folders).map(([name, from]) =>
+      cp(join(project.directory, from), join(directory, name), { recursive: true }),
+    ),
     writeFile(
       join(directory, "package.json"),
       JSON.stringify({

@@ -15,8 +15,9 @@ export default {
   "account.computers.how":
     "Run this on the computer with your code, then open the address it shows.",
   "account.computers.short": "Computers",
-  "account.deleteDetail": "Deletes your account and every review in it for good.",
-  "account.everything": "Your account and reviews",
+  "account.deleteDetail":
+    "Deletes your account and unlinks your computers. Your reviews stay on them.",
+  "account.everything": "Your account",
   "account.failure.closed": "This account can't link computers yet.",
   "account.failure.gone": "It isn't in your account any more.",
   "account.failure.tooMany": "You already have two computers. Remove one first.",
@@ -24,8 +25,7 @@ export default {
   "account.offline": "Offline",
   "account.online": "Online",
   "account.remove": "Remove",
-  "account.remove.body":
-    "Its reviews stay in your account, only to read. To comment or approve, link it again.",
+  "account.remove.body": "Its reviews stay on it. To read them here again, link it again.",
   "account.remove.title": "Remove {{name}}?",
   "account.removeNamed": "Remove {{name}}",
   "account.signedInAs": "Signed in as {{email}}",
@@ -43,9 +43,9 @@ export default {
   "count.alerts.many": "{{number}} alerts",
   "count.alerts.one": "1 alert",
   "deleteAccount.detail":
-    "Porcelain deletes {{email}} and every review in it. Your code stays on your computers. This can't be undone.",
+    "Porcelain deletes {{email}} and unlinks your computers. Your reviews and your code stay on them. This can't be undone.",
   "deleteAccount.finalDetail":
-    "Every review, comment and proof in {{email}} will be gone. Porcelain can't bring them back.",
+    "{{email}} will be gone, with its settings. Porcelain can't bring it back.",
   "devices.signOutOneDetail": "It stops seeing your reviews at once.",
   "devices.signOutOthersDetail":
     "This device stays signed in. The others stop seeing your reviews at once.",
@@ -55,10 +55,10 @@ export default {
     "Claude Code, Codex and T3 Code get your comments in the chat that built the change. With any other agent, you copy your comments and paste them.",
   "faq.computerOff": "Does my computer have to be on?",
   "faq.computerOff.answer":
-    "To see the code and to send comments, yes. With it off, you can still read the review and its proof.",
+    "Yes. Your reviews and your code are on it, so they open while it's on and running Porcelain.",
   "faq.data": "Who can see my code?",
   "faq.data.answer":
-    "You. The code comes from your computer when you open it, and Porcelain's server doesn't save it. The server does keep the review, with the pieces of code it quotes. The privacy policy says everything it keeps.",
+    "You. Your code and your reviews stay on your computer, and Porcelain's server passes them on when you open them. It keeps a copy of a review's pictures, videos and briefing for up to two days, so they open quickly. The privacy policy says everything it keeps.",
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
     "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
@@ -80,18 +80,20 @@ export default {
   "onboarding.sample.alert": "The table is freed before the time is checked.",
   "onboarding.sample.fixed": "The time is checked first now.",
   "privacy.account.1":
-    "Your email, your name if you share it, and your reviews: what the agent explains and claims, its pictures and videos, your comments and decisions, and the pieces of code they quote. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
+    "Your email, and your name if you share it. To protect your account, also the IP address and browser or device of each sign-in. On the web, one cookie keeps you signed in.",
   "privacy.account.2":
-    "For each computer you link, its name. For each project in it, the project's name and folder, and the Claude Code or Codex folder you choose for it.",
+    "For each computer you link, its name and a code for each project and review on it, without titles or text. Also what you choose for merged reviews and, if you allow notifications, where to send them.",
   "privacy.code.1":
-    "Your code stays on your computers. When you open it in a review, it comes from the linked computer through an encrypted connection, and Porcelain's server passes it on without saving it.",
+    "Your code and your reviews stay on your computers. When you open one, it comes from the linked computer through an encrypted connection, and Porcelain's server passes it on without saving it.",
   "privacy.code.2":
-    "The agents that read and change your code, such as Claude Code and Codex, run on your computers with your own accounts, and their privacy policies apply. Porcelain sends nothing to an AI service on its own.",
+    "The agents that read and change your code, such as Claude Code and Codex, run on your computers with your own accounts, and their privacy policies apply. Porcelain starts the one you choose for a project, to check a change or to show samples, and that agent's company gets what it reads. No other AI service gets your code from Porcelain.",
+  "privacy.code.copies":
+    "Pictures, videos and briefings are copied to the server so they open quickly. Each copy is deleted within two days. When you open one later, the computer sends it again.",
   "privacy.code.title": "Your code",
   "privacy.description":
     "What Porcelain keeps about you and your code, why, and how to ask about it.",
   "privacy.rights.1":
-    "To delete your account and every review in it, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted.",
+    "To delete your account and what Porcelain's server keeps about you, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted, your reviews included.",
   "privacy.services.3":
     "You can turn the statistics and error reports off in each app's settings, under Share usage numbers. They never include your code, file names, reviews or comments.",
   "privacy.services.expo": "app updates and notifications, which say the review's title",
@@ -111,7 +113,7 @@ export default {
     "Check that it's on, connected to the internet and running Porcelain. In Account, under Computers, you see which ones are online.",
   "support.computer.title": "A computer isn't answering?",
   "support.delete.1":
-    "Open Account and choose Delete account. This deletes every review in it. Your code stays on your computers.",
+    "Open Account and choose Delete account. Your reviews and your code stay on your computers.",
   "terms.account.1":
     "Your reviews belong to you. Keep your sign-in safe, because anyone who gets into your account can read them and open the code of the computers you linked.",
   "terms.computers.1":
@@ -125,7 +127,7 @@ export default {
     "Porcelain is provided as it is. It shows what an agent says and what was checked, and both can be wrong, so what you merge is your decision. Fábio Fiorita isn't liable for losses from using it, except where the law doesn't allow that limit.",
   "update.detail": "This version is too old to open your reviews.",
   "signOut.detail":
-    "Your reviews stay in your account. Comments you haven't sent are removed from this device.",
+    "Your reviews stay on your computers. Comments you haven't sent are removed from this device.",
   "alert.asked": "{{agent}} is looking into this.",
   "alert.fix": "Fix it",
   "alert.fix.said": "Fix it.",
@@ -285,7 +287,7 @@ export default {
   "commit.files": "Files in this commit",
   "computer.off": "{{name}} is off.",
   "computer.off.body":
-    "You can still read this review. Its code, your comments and your approval need that computer on and running Porcelain.",
+    "What you already opened may still be here to read. The rest needs that computer on and running Porcelain.",
   "connection.lost": "Reconnecting",
   "count.codeFiles.many": "{{number}} code files",
   "count.codeFiles.one": "1 code file",
@@ -348,8 +350,7 @@ export default {
   "failure.binary": "This file isn't text, so it can't be shown here.",
   "failure.changeMoved":
     "There are new commits, so your approval wasn't sent. Look at them, then approve again.",
-  "failure.computerOff":
-    "The computer with this code isn't answering. Check that it's on and running Porcelain.",
+  "failure.computerOff": "Your computer isn't answering. Check that it's on and running Porcelain.",
   "failure.fileChanged": "The file changed since you opened it. Open it again.",
   "failure.forbiddenPath": "This file is outside the repository.",
   "failure.git": "Git refused.",
@@ -360,7 +361,6 @@ export default {
   "error.notSignedIn": "You're signed out. Sign in again.",
   "failure.notLinked": "This computer isn't in your account any more.",
   "failure.nothingToSend": "There is nothing to send.",
-  "failure.storageFull": "There's no room for more files. Delete some reviews first.",
   "failure.tooLarge": "This file is too large to show here.",
   "failure.tooManyChanges": "That was too many changes at once. Wait a minute and try again.",
   "failure.unknown": "That didn't work.",
@@ -570,7 +570,7 @@ export default {
   "settings.archiveAfter": "Archive automatically",
   "settings.archiveAfter.body":
     "A merged review goes to the archive after this long without a change, unless it waits for you.",
-  "settings.computers.body": "Where your code is. Each one sends its reviews to your account.",
+  "settings.computers.body": "Where your code and your reviews are.",
   "settings.deleteAfter": "Delete automatically",
   "settings.deleteAfter.body":
     "A merged review is deleted after this long in the archive, with its comments, pictures and videos.",
@@ -664,15 +664,15 @@ export default {
   "topic.resize": "Width of the page",
   "unreachable.title": "Porcelain isn't answering. Check your internet connection.",
   "whole.title": "About the whole change",
-  "yourCode.account": "In your account",
-  "yourCode.account.comments": "Your comments and decisions",
-  "yourCode.account.explains": "What the agent explains, with its pictures and videos",
-  "yourCode.account.quotes": "The pieces of code they quote",
+  "yourCode.account": "On Porcelain's server",
+  "yourCode.account.copies": "Copies of pictures and videos, for up to two days",
+  "yourCode.account.email": "Your email and your settings",
+  "yourCode.account.names": "The names of your computers",
   "yourCode.computer": "On your computer",
   "yourCode.computer.agents": "Your agents, with your own accounts",
   "yourCode.computer.code": "Your code and all its history",
-  "yourCode.computer.git": "Every change to a file",
+  "yourCode.computer.reviews": "Your reviews, with your comments and decisions",
   "yourCode.lead":
-    "You link a computer with one command. When you open code in a review, it comes straight from there.",
+    "You link a computer with one command. When you open a review or its code, it comes from there.",
   "yourCode.title": "Your code stays where it is",
 };

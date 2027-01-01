@@ -26,9 +26,7 @@ export const machineStatusSchema = z.object({
 export const mediaTicketSchema = z.object({
   path: z
     .string()
-    .describe(
-      "Add /explainer/<kind>/<entry> or /evidence/<id>/media/<side> for a player or frame.",
-    ),
+    .describe("Add /evidence/<file> or /pages/<folder>/<file> for a player or frame."),
   expiresAt: timestampSchema,
 });
 

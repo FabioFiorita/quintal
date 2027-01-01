@@ -284,13 +284,20 @@ function exportTargets(value: unknown): string[] {
   return Object.values(value).flatMap(exportTargets);
 }
 
+type Catalog = Readonly<Record<string, string>>;
+
 export function dependencyProblems(
   manifests: readonly Manifest[],
-  catalog: Readonly<Record<string, string>>,
+  catalog: Catalog,
+  named: Readonly<Record<string, Catalog>> = {},
 ): string[] {
   const problems: string[] = [];
+  const catalogs = new Map([
+    ["catalog:", catalog],
+    ...Object.entries(named).map(([name, own]) => [`catalog:${name}`, own] as const),
+  ]);
 
-  for (const [name, version] of Object.entries(catalog)) {
+  for (const [name, version] of [...catalogs.values()].flatMap((own) => Object.entries(own))) {
     const choice = rejectedBy(name);
     if (choice) problems.push(rejection(name, choice, `The catalog in ${catalogFile}`));
     const limit = versionLimits.find(({ names }) => names.includes(name));
@@ -320,11 +327,12 @@ export function dependencyProblems(
         continue;
       }
       if (specifier.startsWith("workspace:")) continue;
-      if (specifier !== "catalog:") {
+      const own = catalogs.get(specifier);
+      if (!own) {
         problems.push(
           `${manifest.path} asks for ${name}@${specifier}. Dependencies come from the catalog in ${catalogFile}. Write "catalog:" and, if ${name} isn't there yet, pin its exact version in the catalog. ${addingATool}`,
         );
-      } else if (!(name in catalog)) {
+      } else if (!(name in own)) {
         problems.push(
           `${manifest.path} asks for ${name} from the catalog, but ${catalogFile} doesn't list it. Pin its exact version in the catalog. ${addingATool}`,
         );
@@ -389,10 +397,10 @@ export function checkInstall(config: InstallConfig): void {
     ...readWorkspace(config.workspaceDir, ["."]),
     ...readWorkspace(config.workspaceDir, config.workspacePackagePatterns ?? []),
   ];
-  const catalog = config.catalogs?.default ?? {};
+  const { default: catalog = {}, ...named } = config.catalogs ?? {};
   const workflow = join(config.workspaceDir, checkWorkflowFile);
   const problems = [
-    ...dependencyProblems(manifests, catalog),
+    ...dependencyProblems(manifests, catalog, named),
     ...(existsSync(workflow) ? browserImageProblems(readFileSync(workflow, "utf8"), catalog) : []),
   ];
   if (problems.length > 0) {

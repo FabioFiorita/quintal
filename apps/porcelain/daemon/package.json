@@ -17,6 +17,7 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning src/cli.ts daemon start",
+    "db:generate": "drizzle-kit generate",
     "package": "node scripts/package.ts",
     "typecheck": "tsc",
     "test": "vitest run && pnpm package"
@@ -26,6 +27,7 @@
     "@hono/zod-openapi": "catalog:",
     "@porcelain/contracts": "workspace:*",
     "@quintal/api": "workspace:*",
+    "drizzle-orm": "catalog:node-sqlite",
     "hono": "catalog:",
     "jose": "catalog:",
     "qrcode": "catalog:",
@@ -35,6 +37,7 @@
     "@porcelain/server": "workspace:*",
     "@types/node": "catalog:",
     "@types/qrcode": "catalog:",
+    "drizzle-kit": "catalog:node-sqlite",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

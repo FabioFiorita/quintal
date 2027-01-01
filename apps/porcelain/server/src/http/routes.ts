@@ -8,7 +8,7 @@ import { CloudError } from "../errors.ts";
 import type { ComputerService } from "../features/computers/store.ts";
 import type { LinkService } from "../features/links/store.ts";
 import type { PhoneService } from "../features/notifications/store.ts";
-import type { ReviewService } from "../features/reviews/store.ts";
+import type { FileService } from "../features/reviews/files.ts";
 import type { SettingsService } from "../features/settings/store.ts";
 import type { ServerKeys } from "../keys.ts";
 import { hashOf } from "../secrets.ts";
@@ -16,7 +16,7 @@ import { hashOf } from "../secrets.ts";
 export interface CloudDependencies extends AccountAppDependencies {
   computers: ComputerService;
   links: LinkService;
-  reviews: ReviewService;
+  files: FileService;
   settings: SettingsService;
   phones: PhoneService;
   push: PushSender;
@@ -74,7 +74,7 @@ export const errors = errorAnswers(cloudErrorSchema, {
   401: "Not signed in, or not from this site, or the computer isn't linked any more",
   403: "This account can't link computers",
   404: "It doesn't exist, belongs to another account, was used or expired",
-  409: "The account has as many computers or files as it can",
+  409: "The account has as many computers as it can",
   413: "The file is too big to keep",
   429: "Too many changes; wait a moment",
   503: "The computer is off, or Cloudflare didn't make, find or remove the tunnel; try again",

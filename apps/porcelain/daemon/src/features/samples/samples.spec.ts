@@ -100,10 +100,11 @@ test("a part says it is being read until it fails, and keeps the samples that we
   await look("forms");
   const failing = look("boats");
   await expect.poll(async () => (await read()).reading).toEqual(["boats"]);
-  store.unsent();
+  const before = store.news().projects;
   letItFail();
   expect(await failing).toEqual({ problem: "checker_timed_out" });
-  expect(store.unsent()).toEqual([{ of: "project", projectId }]);
+  expect(store.news().projects).toEqual([{ projectId, changedAt: expect.any(String) }]);
+  expect(store.news().projects).not.toEqual(before);
   const { looks, reading } = await read();
   expect(looks.map(({ area }) => area)).toEqual(["forms"]);
   expect(reading).toEqual([]);

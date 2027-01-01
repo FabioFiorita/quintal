@@ -140,6 +140,11 @@ catalog:
   "@types/semver": 7.8.0
   shiki: 4.8.2
 
+catalogs:
+  node-sqlite:
+    drizzle-kit: 1.0.0-rc.6
+    drizzle-orm: 1.0.0-rc.6
+
 minimumReleaseAge: 1440
 
 engineStrict: true
