@@ -45,7 +45,6 @@ export async function tellPhones(
         token: pushToken,
         title: translator(language)(words[data.kind]),
         body: review,
-        level: "active",
         category: null,
         data,
       })),

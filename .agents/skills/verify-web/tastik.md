@@ -89,8 +89,6 @@ v integrations
 ```
 
 - `drag-row <item> <onto>` drags a row by its handle when the list is in My order.
-- The stepper's − and + and a kanban item's stage circle widen their touch area, so focus them and press Enter or
-  Space.
 - In a Multi list a kanban item has a stage circle where a tick box would be, named Move to Doing, then Move to
   Done. On Done it isn't a button, and the item editor's Stage moves it back.
 - Attachments: `upload 'Add files' <path>` and `download 'Download notes.txt' <path>`.

@@ -52,6 +52,17 @@ describe("agentTextProblems", () => {
     ]);
   });
 
+  it("fails a link to a file or a heading that isn't there", () => {
+    const readme = "# Demo\n\n[A](apps/demo/AGENTS.md) [B](#demo) [C](https://x.test/a) ";
+    write("README.md", `${readme}\n\n\`\`\`md\n[D](gone.md)\n\`\`\`\n`);
+    expect(agentTextProblems(root)).toEqual([]);
+    write("README.md", `${readme}[D](apps/demo/gone.ts) [E](AGENTS.md#gone)\n`);
+    expect(agentTextProblems(root)).toEqual([
+      expect.stringMatching(/^README\.md:3 links to apps\/demo\/gone\.ts, which doesn't exist/),
+      expect.stringMatching(/^README\.md:3 links to AGENTS\.md#gone, .*no such heading/),
+    ]);
+  });
+
   it("fails a dead path and says where the pattern should point", () => {
     write("AGENTS.md", `${goodAgents}- Thin routes: \`apps/hello/web/src/routes/index.tsx\`.\n`);
     expect(agentTextProblems(root)).toEqual([

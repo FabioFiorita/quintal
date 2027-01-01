@@ -1,8 +1,10 @@
 import { existsSync, globSync, lstatSync, readFileSync, readlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
+import GithubSlugger from "github-slugger";
 
-export const agentTextGlobs = ["AGENTS.md", "apps/*/AGENTS.md", ".agents/skills/**/*.md"];
 const claudeLinkGlobs = ["AGENTS.md", "apps/*/AGENTS.md", "tooling/*/AGENTS.md"];
+export const agentTextGlobs = [...claudeLinkGlobs, ".agents/skills/**/*.md"];
+const linkedGlobs = [...agentTextGlobs, "README.md", "apps/*/*.md"];
 export const rootAgentsBudget = 6_656;
 export const tableRowBudget = 300;
 
@@ -68,20 +70,51 @@ function readWorkspace(root: string): Workspace {
   };
 }
 
-function codeSpans(file: string, markdown: string): CodeSpan[] {
-  const spans: CodeSpan[] = [];
+/** The lines outside code blocks, each with its number. */
+function proseLines(markdown: string): { line: number; text: string }[] {
   let fenced = false;
-  markdown.split("\n").forEach((line, index) => {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fenced = !fenced;
-      return;
-    }
-    if (fenced) return;
-    for (const match of line.matchAll(/`([^`]+)`/g)) {
-      spans.push({ file, line: index + 1, text: match[1] ?? "" });
-    }
+  return markdown.split("\n").flatMap((text, index) => {
+    const fence = /^\s*(```|~~~)/.test(text);
+    if (fence) fenced = !fenced;
+    return fence || fenced ? [] : [{ line: index + 1, text }];
   });
-  return spans;
+}
+
+function matchesIn(file: string, markdown: string, pattern: RegExp): CodeSpan[] {
+  return proseLines(markdown).flatMap(({ line, text }) =>
+    Array.from(text.matchAll(pattern), (match) => ({ file, line, text: match[1] ?? "" })),
+  );
+}
+
+const codeSpans = (file: string, markdown: string) => matchesIn(file, markdown, /`([^`]+)`/g);
+
+function headingAnchors(markdown: string): Set<string> {
+  const slugger = new GithubSlugger();
+  return new Set(
+    proseLines(markdown).flatMap(({ text }) => {
+      const heading = /^#{1,6}\s+(.+?)\s*$/.exec(text)?.[1];
+      return heading === undefined ? [] : [slugger.slug(heading.replace(/[`*]/g, ""))];
+    }),
+  );
+}
+
+/** A link to a file or a heading of this repository that isn't there. */
+function deadLinkProblems(root: string, file: string, markdown: string): string[] {
+  return matchesIn(file, markdown, /\]\(([^)\s]+)\)/g).flatMap(({ line, text }) => {
+    if (/^[a-z][a-z+.-]*:/i.test(text)) return [];
+    const [path = "", anchor] = decodeURI(text).split("#");
+    const target = join(root, path === "" ? file : join(dirname(file), path));
+    if (!existsSync(target))
+      return [
+        `${file}:${line} links to ${text}, which doesn't exist. Point it at where the file is now, or delete the link.`,
+      ];
+    if (!anchor || !target.endsWith(".md")) return [];
+    return headingAnchors(readFileSync(target, "utf8")).has(anchor)
+      ? []
+      : [
+          `${file}:${line} links to ${text}, and that file has no such heading. Use the heading's own anchor, or delete it from the link.`,
+        ];
+  });
 }
 
 function repoPaths(span: string): string[] {
@@ -160,6 +193,12 @@ export function agentTextProblems(root: string): string[] {
     .flatMap((pattern) => globSync(pattern, { cwd: root }))
     .sort()
     .flatMap((file) => claudeLinkProblem(root, file) ?? []);
+  const linked = linkedGlobs
+    .flatMap((pattern) => globSync(pattern, { cwd: root }))
+    .filter((file) => !file.endsWith("CLAUDE.md"));
+  for (const file of [...new Set(linked)].sort()) {
+    problems.push(...deadLinkProblems(root, file, readFileSync(join(root, file), "utf8")));
+  }
   for (const file of files) {
     const markdown = readFileSync(join(root, file), "utf8");
     if (file === "AGENTS.md") {

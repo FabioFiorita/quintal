@@ -220,6 +220,7 @@ export {
   type Device,
   type DevicePlatform,
   type Devices,
+  type DoseReminder,
   type PushData,
   type PushKind,
   type RegisterDevice,

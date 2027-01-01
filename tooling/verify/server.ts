@@ -1,7 +1,9 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { machineLock } from "../checks/machine-lock.ts";
 import type { AiCase } from "./ai-cases.ts";
+import { withBuildSlot } from "./machine.ts";
 import type { ServerCommand } from "./run-server.ts";
 import { VerifyCli, type VerifyCommand, type VerifyRun } from "./verify-cli.ts";
 
@@ -142,7 +144,10 @@ export class VerifyServer extends VerifyCli {
           if (!this.#app.realAi) throw new Error(`${this.#name} has no AI.`);
           const { cases } = (await import(this.#app.realAi.href)) as { cases: readonly AiCase[] };
           const { realAi } = await import("./real-ai.ts");
-          return realAi(this.#name, cases, chosen);
+          // The account's limit on simultaneous requests is shared with the apps.
+          return withBuildSlot(machineLock("real-ai"), "the real AI check", () =>
+            realAi(this.#name, cases, chosen),
+          );
         },
       },
     };

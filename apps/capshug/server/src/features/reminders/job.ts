@@ -1,14 +1,13 @@
-import { doseReminderAt, isRunningLow, type PushData } from "@capshug/contracts";
+import { doseReminderAt, isRunningLow } from "@capshug/contracts";
 import { localDateOf } from "@capshug/contracts/rules";
 import { translator } from "@capshug/i18n";
 import { confirmedLapsed, type SubscriptionsContext } from "@quintal/subscriptions/server";
-import type { PushMessage } from "@quintal/integrations/server/push";
 import { followUpAt, type DoseStore } from "../medicines/doses/domain.ts";
 import { dosesSince, medicineOf, type MedicineStore } from "../medicines/domain.ts";
 import type { PersonForDailyNotice, ReminderStore } from "./domain.ts";
 import { courseEndNotice, doseNotice, lowStockNotice } from "./messages.ts";
 import { remindersStop, type RemindersStop } from "./plan-ended.ts";
-import { readReceipts, sendPushes, type PushContext } from "./push.ts";
+import { readReceipts, sendPushes, type CapshugPush, type PushContext } from "./push.ts";
 import {
   deliveryId,
   endsTomorrow,
@@ -41,7 +40,7 @@ export interface ReminderJobContext extends PushContext {
 }
 
 export interface Outgoing extends Delivery {
-  message: PushMessage<PushData>;
+  message: CapshugPush;
 }
 
 export type DeliveryContext = PushContext & {

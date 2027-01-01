@@ -8,6 +8,7 @@ import {
   type EasJson,
   type PhoneApp,
 } from "./eas-profile.ts";
+import { requireMainByHand } from "./plan.ts";
 import { products } from "./products.ts";
 
 export interface OtaOptions {
@@ -230,7 +231,9 @@ export function publishUpdate(
 if (import.meta.main) {
   try {
     const options = parseOtaArgs(process.argv.slice(2));
-    const mobile = new URL(`../../apps/${options.app}/mobile/`, import.meta.url);
+    const root = new URL("../../", import.meta.url);
+    if (options.channel === "preview") requireMainByHand(root, process.env);
+    const mobile = new URL(`apps/${options.app}/mobile/`, root);
     process.exitCode = publishUpdate(options, {
       mobile,
       eas: readEasJson(mobile),

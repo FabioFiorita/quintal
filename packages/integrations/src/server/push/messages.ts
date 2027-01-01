@@ -1,17 +1,17 @@
 import type { ServerErrorContext, ServerErrorReporting } from "../error-reporting.ts";
 
-export type InterruptionLevel = "active" | "time-sensitive" | "critical";
+interface Alert<Data> {
+  readonly kind: "alert";
+  readonly token: string;
+  readonly title: string;
+  readonly body: string | null;
+  readonly category: string | null;
+  readonly data: Data;
+}
 
-export type PushMessage<Data = unknown> =
-  | {
-      readonly kind: "alert";
-      readonly token: string;
-      readonly title: string;
-      readonly body: string | null;
-      readonly level: InterruptionLevel;
-      readonly category: string | null;
-      readonly data: Data;
-    }
+export type PushMessage<Data = unknown, Urgent extends Data = Data> =
+  | (Alert<Data> & { readonly level?: undefined })
+  | (Alert<Urgent> & { readonly level: "time-sensitive" | "critical" })
   | { readonly kind: "silent"; readonly token: string; readonly data: Data };
 
 export interface PushProblem {

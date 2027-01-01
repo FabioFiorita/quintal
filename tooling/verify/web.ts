@@ -13,14 +13,10 @@ export interface WebApp {
   readonly home: string;
   /** The app's features.ts; see `featuresCommand`. */
   readonly features: URL;
-  /** Variables both ways of starting add for this run, such as its Vite cache. */
+  /** Variables to add for this run, such as its Vite cache. */
   env(run: VerifyRun): NodeJS.ProcessEnv;
-  /** How `start --server` serves the app with the product's test server, when it has one. */
-  readonly server?: {
-    /** A script that takes --port and serves the app and the server on that port. */
-    readonly script: URL;
-    readonly env: NodeJS.ProcessEnv;
-  };
+  /** A script that takes --port and serves the built app and the product's server there, instead of Vite. */
+  readonly server?: URL;
   /** True when Vite also runs the product's real server with sample data, which `ask` commands. */
   readonly sampleServer?: true;
   /** Commands only this app needs, such as reading its local integrations. */
@@ -35,29 +31,14 @@ const browser = new BrowserDriver({
 
 export class VerifyWeb extends VerifyCli {
   readonly #app: WebApp;
-  readonly #withServer: boolean;
 
-  constructor(name: string, app: WebApp, withServer: boolean) {
+  constructor(name: string, app: WebApp) {
     super(join(root, ".verify", `${name}-web`));
     this.#app = app;
-    this.#withServer = withServer;
-  }
-
-  static async cli(name: string, app: WebApp, args: string[]) {
-    const withServer = args.includes("--server");
-    if (withServer && (args[0] !== "start" || !app.server)) {
-      console.error(app.server ? "Use --server only with start." : `${name} has no --server.`);
-      return 1;
-    }
-    return new VerifyWeb(name, app, withServer).run(args.filter((arg) => arg !== "--server"));
   }
 
   get #vite() {
     return join(this.#app.directory, "node_modules/.bin/vite");
-  }
-
-  protected override get startUsage() {
-    return this.#app.server ? "start [--server]" : "start";
   }
 
   protected async checkDependencies() {
@@ -74,12 +55,12 @@ export class VerifyWeb extends VerifyCli {
   protected async launch(run: VerifyRun) {
     const { directory, server } = this.#app;
     const env = { ...process.env, ...this.#app.env(run) };
-    if (this.#withServer && server) {
+    if (server) {
       return {
         file: process.execPath,
-        args: [fileURLToPath(server.script), "--port", String(run.port)],
+        args: [fileURLToPath(server), "--port", String(run.port)],
         cwd: directory,
-        env: { ...env, ...server.env },
+        env,
       };
     }
     return {

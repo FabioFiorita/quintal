@@ -183,6 +183,10 @@ export function openStore({
   const deleteTopic = db.prepare("DELETE FROM topics WHERE id = ?");
 
   function part<Value>(name: ReviewPartName, schema: z.ZodType<Value>): Part<Value> {
+    function changed(topicId: string, id: string) {
+      unsent.touch(topicId, { part: name, id });
+      if (changing !== topicId) saveVersion(topic(topicId));
+    }
     const where = `FROM topic_parts WHERE topic_id = ? AND part = '${name}'`;
     const list = records(schema, `SELECT record ${where} ORDER BY position, rowid`);
     const find = records(schema, `SELECT record ${where} AND id = ?`);
@@ -192,11 +196,11 @@ export function openStore({
       save(topicId, id, position, value) {
         const record = JSON.stringify(schema.parse(value));
         const { changes } = writePart.run(topicId, name, id, position, record);
-        if (changes > 0) unsent.touch(topicId, { part: name, id });
+        if (changes > 0) changed(topicId, id);
       },
       remove(topicId, id) {
         const { changes } = removePart.run(topicId, name, id);
-        if (changes > 0) unsent.touch(topicId, { part: name, id });
+        if (changes > 0) changed(topicId, id);
         return changes > 0;
       },
     };
@@ -220,6 +224,10 @@ export function openStore({
     unsent.touch(checked.id);
     return checked;
   }
+
+  const saveVersion = (value: Topic) => saveTopic({ ...value, version: value.version + 1 });
+
+  let changing: string | undefined;
 
   const saveProject = (value: Project) =>
     writeProject.run(value.id, value.name, JSON.stringify(projectSchema.parse(value)));
@@ -289,13 +297,12 @@ export function openStore({
     changeTopic(id: string, change: (topic: Topic) => Partial<Topic> | void) {
       return transaction(() => {
         const before = topic(id);
-        const changes = change(before);
-        return saveTopic({
-          ...before,
-          updatedAt: now(),
-          ...changes,
-          version: before.version + 1,
-        });
+        changing = id;
+        try {
+          return saveVersion({ ...before, updatedAt: now(), ...change(before) });
+        } finally {
+          changing = undefined;
+        }
       });
     },
     explainers: part<Explainer>("explainer", explainerSchema),

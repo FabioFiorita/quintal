@@ -1,5 +1,10 @@
-import { expect, test } from "vitest";
-import { releaseTarget, type Trigger } from "./plan.ts";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { expect, onTestFinished, test } from "vitest";
+import { releaseTarget, requireMainByHand, type Trigger } from "./plan.ts";
 
 const versions = { tastik: "5.0.1", capshug: "6.0.0", porcelain: "2.0.0" };
 const target = (trigger: Partial<Trigger>) =>
@@ -65,4 +70,27 @@ test("a pushed tag names its product, and a Mac app isn't a server to deploy", (
   });
   expect(() => target({ ...pushed, refName: "porcelain-v5.0.1" })).toThrow("must match");
   expect(() => target({ ...mac, macBuild: false })).toThrow("Choose tastik or capshug");
+});
+
+test("by hand, Preview takes only a clean commit of main that passed Check", () => {
+  const folder = mkdtempSync(join(tmpdir(), "quintal-main-"));
+  onTestFinished(() => rmSync(folder, { recursive: true, force: true }));
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=Ana", "-c", "user.email=ana@example.com", ...args], {
+      cwd: folder,
+    });
+  const commit = () => git("commit", "--quiet", "--allow-empty", "--message=Change");
+  const update = (shell = {}, passed = true) =>
+    requireMainByHand(pathToFileURL(`${folder}/`), shell, () => passed);
+  git("init", "--quiet");
+  commit();
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  expect(() => update()).not.toThrow();
+  expect(() => update({}, false)).toThrow("hasn't passed");
+  commit();
+  expect(() => update()).toThrow("isn't on main");
+  expect(() => update({ CI: "true" })).not.toThrow();
+  git("reset", "--quiet", "--hard", "origin/main");
+  writeFileSync(join(folder, "draft.ts"), "");
+  expect(() => update()).toThrow("uncommitted changes");
 });

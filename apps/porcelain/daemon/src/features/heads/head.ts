@@ -25,7 +25,7 @@ export async function refreshHead(context: DaemonContext, topicId: string): Prom
     known.checkedOutBranch === standing.checkedOutBranch
   ) {
     if (range) saveRange(context, topicId, range);
-    return known;
+    return store.topic(topicId);
   }
   return store.changeTopic(topicId, ({ headSha }) => {
     if (range) saveRange(context, topicId, range);

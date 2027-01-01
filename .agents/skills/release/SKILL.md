@@ -117,7 +117,7 @@ command with `-f environment=preview` deploys `preview.<product>.fabiofiorita.co
 without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:preview` (or `@capshug/server`) deploys
-Preview, from a `main` that passed Check. `@porcelain/server` deploys the same way. [Porcelain's production server](#porcelains-apps) is deployed by hand until its launch. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
+Preview. `@porcelain/server` deploys the same way. [Porcelain's production server](#porcelains-apps) is deployed by hand until its launch. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)

@@ -30,9 +30,6 @@ first Porcelain, and the app refuses it.
 A packaged build is Porcelain Preview, with `~/.porcelain-v2-preview` and port 4921, like the one the owner uses. Set `PORCELAIN_DATA_DIR` and
 `PORCELAIN_PORT` before `start --packaged` when you turn a mode on.
 
-In a deep folder, such as a T3 worktree, `start --packaged` stops with "Socket path too long". Run the AppImage
-from a checkout with a shorter path.
-
 ## Only a Mac can check
 
 `pnpm --filter @porcelain/desktop package --mac` makes the app and its `.dmg`. Their signature is local and

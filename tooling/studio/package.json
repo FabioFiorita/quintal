@@ -6,7 +6,8 @@
   "scripts": {
     "typecheck": "tsc",
     "test": "vitest run",
-    "studio": "remotion studio"
+    "studio": "remotion studio",
+    "render": "node src/render.ts"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "catalog:",
