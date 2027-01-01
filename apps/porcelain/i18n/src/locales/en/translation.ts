@@ -31,6 +31,9 @@ export default {
   "account.signedInAs": "Signed in as {{email}}",
   "approve.alerts.many": "{{number}} alerts without your answer",
   "approve.alerts.one": "1 alert without your answer",
+  "approve.uncommitted.many":
+    "{{number}} files aren't committed yet, so they aren't part of your approval.",
+  "approve.uncommitted.one": "1 file isn't committed yet, so it isn't part of your approval.",
   "approve.with.many": "{{number}} comments you haven't sent",
   "approve.with.one": "1 comment you haven't sent",
   "comment.start": "Comment",
@@ -599,7 +602,7 @@ export default {
   "setup.none": "Not set up yet",
   "setup.save": "Save",
   "setup.silent":
-    "No answer came from {{folder}}, and this project uses no other account. Check that you're signed in there, then try again.",
+    "No answer came from {{folder}}, and this project uses no other account. Check that the agent is installed and signed in there, and the model in the project's settings. Then try again.",
   "setup.start": "Start",
   "setup.title": "Set up {{project}}",
   "setup.usual": "The usual one",

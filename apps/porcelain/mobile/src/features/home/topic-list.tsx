@@ -1,4 +1,11 @@
-import { inbox, newsMarks, topicTitle, useArchiveAll, useJustArchived } from "@porcelain/client";
+import {
+  inbox,
+  isArchived,
+  newsMarks,
+  topicTitle,
+  useArchiveAll,
+  useJustArchived,
+} from "@porcelain/client";
 import type { ListedTopic, Project } from "@porcelain/contracts";
 import { useState, type ReactNode } from "react";
 import { useRouter } from "expo-router";
@@ -116,6 +123,8 @@ function Archived({
   );
 }
 
+const isBeingPrepared = (topic: ListedTopic) => topic.draft && !topic.merged && !isArchived(topic);
+
 function TopicRow({
   topic,
   project,
@@ -147,6 +156,7 @@ function TopicRow({
     if (!archived) onArchive();
     archiving.change();
   };
+  const draft = isBeingPrepared(topic) ? t("sidebar.draft") : undefined;
   const asks = working || failed || (archived && justArchived);
   const reference = prNumber ? `#${prNumber}` : branch;
   return (
@@ -168,7 +178,7 @@ function TopicRow({
         <View className={selected ? "bg-selected/10 dark:bg-selected/15" : ""}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={[title, project, says, alerts, ...labels]
+            accessibilityLabel={[title, project, says, alerts, draft, ...labels]
               .filter(Boolean)
               .join(", ")}
             accessibilityState={{ selected }}
@@ -201,6 +211,7 @@ function TopicRow({
               </View>
               <Text lines={3}>{topicTitle(topic)}</Text>
               {alerts ? <StatusText tone="amber">{alerts}</StatusText> : null}
+              {draft ? <Text variant="quiet">{draft}</Text> : null}
               <Labels labels={labels} />
             </View>
           </Pressable>

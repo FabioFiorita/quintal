@@ -19,7 +19,7 @@ const checkerChoiceSchema = z.object({
 export const silentFolderSchema = z
   .string()
   .optional()
-  .describe("The project's own Claude Code or Codex folder, when nothing answered from it.");
+  .describe("The Claude Code or Codex folder the project uses, when nothing answered from it.");
 
 export const projectSchema = z.object({
   id: z.uuid(),

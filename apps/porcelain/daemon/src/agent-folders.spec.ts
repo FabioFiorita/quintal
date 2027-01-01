@@ -178,7 +178,8 @@ test("a project runs only the agent it was given, with its model and effort", as
   const ranIt = { silent: Array.from({ length: 3 }), ran: new Set([codex, ...claude]) };
   expect(await everything()).toMatchObject(ranIt);
   writeFileSync(join(home, "answer.json"), '{"is_error":true}');
-  expect(await everything()).toMatchObject(ranIt);
+  const silent = Array.from({ length: 3 }, () => "~/.codex");
+  expect(await everything()).toMatchObject({ ...ranIt, silent });
 });
 
 test("the usual account answers with the computer's own settings", async () => {

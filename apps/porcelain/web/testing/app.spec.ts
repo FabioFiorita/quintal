@@ -346,8 +346,10 @@ test("approving says what is unread, sends what waits with it, and tries again w
   await bar.getByRole("button", { name: "Approve change" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByText(/files left to review$/).waitFor();
+  await dialog.getByText(/supporting files$/).waitFor();
   await dialog.getByText("1 comment you haven't sent").waitFor();
   await dialog.getByText("One more thing").waitFor();
+  expect(await dialog.getByText(/committed yet/).count()).toBe(0);
   await dialog.getByRole("button", { name: "Approve change" }).click();
   await dialog.waitFor({ state: "detached" });
   await bar.getByText("Approval not delivered").waitFor();
@@ -1011,7 +1013,7 @@ test("a part that couldn't be read says so and can be tried again", async () => 
   const { page } = await openPage("/start/samples-start");
   await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The lighthouse");
   await page.keyboard.press("Enter");
-  await page.getByText("No samples came back.").waitFor();
+  await page.getByText(/^No answer came from ~\/\.claude,/).waitFor();
   await page.getByRole("button", { name: "Try again" }).waitFor();
   await page.getByRole("button", { name: /^The pages in every app/ }).click();
   await page.getByRole("region", { name: "Page", exact: true }).waitFor();
@@ -1040,6 +1042,6 @@ test("a large change offers its samples, and says when none came back", async ()
   const { page } = await openPage("/start/moves");
   const samples = page.getByRole("region", { name: "Code samples" });
   await samples.getByRole("button", { name: "Show samples" }).click();
-  await samples.getByText("No samples came back.").waitFor();
+  await samples.getByText(/^No answer came from ~\/\.claude,/).waitFor();
   await samples.getByRole("button", { name: "Try again" }).waitFor();
 });

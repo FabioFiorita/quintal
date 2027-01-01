@@ -12,10 +12,10 @@ export const [changesQuery] = query(
   always,
 );
 
-export const useChanges = (topicId: string, scope: ChangeScope) =>
+export const useChanges = (topicId: string, scope: ChangeScope, wanted = true) =>
   useQuery({
     ...changesQuery(usePorcelainClient(), topicId, scope),
-    enabled: !useIsComputerOff(topicId),
+    enabled: !useIsComputerOff(topicId) && wanted,
   });
 
 export const [fileDiffQuery, useFileDiff] = query(

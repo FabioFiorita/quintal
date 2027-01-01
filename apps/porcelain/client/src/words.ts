@@ -34,6 +34,7 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
       counted(`count.comments.${kind}`)(number),
     alertsWithoutAnswer: counted("approve.alerts"),
     goesWithApproval: counted("approve.with"),
+    uncommitted: counted("approve.uncommitted"),
     alike: counted("samples.alike"),
     differ: counted("samples.differ"),
     sampleComments: counted("samples.comments"),

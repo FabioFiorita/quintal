@@ -451,7 +451,7 @@ export const agents = {
           checkedBy: null,
           value: null,
           problem: "checker_unavailable",
-          silentFolder: project.claudeFolder ?? project.codexFolder ?? undefined,
+          silentFolder: project.claudeFolder ?? project.codexFolder ?? "~/.claude",
         };
   },
   listPullRequests: async (root, state) =>

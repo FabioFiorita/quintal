@@ -17,6 +17,12 @@ test("lists every review in one order, and opens the one pressed", async () => {
   await expect.element(page.getByText("Approved", { exact: true })).toBeVisible();
 });
 
+test("a review that its agent is still writing says so", async () => {
+  await show(<HomeRoute />);
+  const row = page.getByRole("button", { name: /^Remind people .* Being prepared/ });
+  await expect.element(row.getByText("Being prepared")).toBeVisible();
+});
+
 test("archives every merged review at once", async () => {
   const { topics } = await show(<HomeRoute />);
   const storm = page.getByRole("button", { name: /^Warn before a storm tide/ });
