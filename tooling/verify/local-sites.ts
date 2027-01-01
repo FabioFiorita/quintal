@@ -26,7 +26,12 @@ type Answering = (request: Request) => Promise<Response>;
 
 export async function localSite(port = 0) {
   const answering = Promise.withResolvers<Answering>();
-  const server = createServer((incoming, outgoing) => void respond(incoming, outgoing));
+  const server = createServer((incoming, outgoing) => {
+    respond(incoming, outgoing).catch((error: unknown) => {
+      const callerLeft = outgoing.destroyed;
+      if (!callerLeft) throw error;
+    });
+  });
   const origin = `http://localhost:${await listen(server, port)}`;
 
   async function respond(incoming: IncomingMessage, outgoing: ServerResponse) {

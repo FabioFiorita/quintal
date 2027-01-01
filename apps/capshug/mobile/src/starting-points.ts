@@ -1,6 +1,6 @@
 import { CapshugApiError, type FirstMedicine, type FirstRunOnDevice } from "@capshug/client";
 import type { ConnectedCapshugSandbox } from "@capshug/client/sandbox";
-import { localDateOf, type CreateMedicine } from "@capshug/contracts";
+import { localDateOf, monthBefore, type CreateMedicine } from "@capshug/contracts";
 import type { StartingPoints } from "@quintal/api/client/local";
 import type { PhoneSetup } from "@quintal/phone/development";
 import { accountStartingPoints } from "@quintal/subscriptions/client/starting-points";
@@ -429,7 +429,7 @@ export const startingPoints: StartingPoints<Setup> = {
     label: "Last month's summary",
     look: "The numbers and the written sentences agree.",
     async open({ client }) {
-      const lastMonth = dateOf(client, -new Date().getDate() * day).slice(0, 7);
+      const lastMonth = monthBefore(dateOf(client, -day).slice(0, 7));
       return `/(tabs)/(reports)/rhythm/months/${lastMonth}`;
     },
   },
