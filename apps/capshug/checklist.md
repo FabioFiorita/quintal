@@ -538,7 +538,7 @@ New customers need a subscription. The yearly plan offers a free week to eligibl
 
 ### REM-12 Low-stock alert
 
-- Does: A daily 10:00 reminder, in the person's time zone, when any medicine has less than 7 days left ("Time to refill X" or "Running low on medication"). Tapping it opens that medicine's page, or Medicines when it names several.
+- Does: A daily 10:00 reminder, in the person's time zone, when any medicine has less than 7 days left ("Time to refill X" or "Running low on medication"). Tapping it opens that medicine's page, or Medicines when it names several. It's a normal notification, so a Focus can hold it back.
 - Surfaces: ios, server
 - Check: server: 5 days of stock → one push at 10:00 local; with two low medicines → one push that names both.
 

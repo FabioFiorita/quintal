@@ -16,7 +16,6 @@ import { useOldReminders } from "./old-reminders.ts";
 import { useCriticalAlerts, useNotificationPermission } from "./permission.ts";
 
 const signingOut = ["capshug", "sign-out-here"] as const;
-const registeredAs = new WeakMap<CapshugClient, string>();
 
 export function useRegistration() {
   const queryClient = useQueryClient();
@@ -44,8 +43,6 @@ export function useRegistration() {
     if (!ready || !current()) return false;
     const pushToken = await notifications.getPushToken();
     if (pushToken === null || !current()) return false;
-    const registration = `${ready}:${pushToken}`;
-    if (registeredAs.get(client) === registration) return true;
     const id = await notifications.deviceId();
     if ((await notifications.permission()) !== "granted" || !current()) return false;
     await registerDevice.mutateAsync({
@@ -56,9 +53,7 @@ export function useRegistration() {
       criticalAlertsEnabled: critical === "on",
       reminderVerbs: [...doseVerbs],
     });
-    if (!current()) return false;
-    registeredAs.set(client, registration);
-    return true;
+    return current();
   }
 
   return { ready, register, current };
@@ -77,7 +72,6 @@ function useStopRemindersHere() {
   const client = useCapshugClient();
   const { notifications, reporting } = useIntegrations();
   return async (signOut: (client: CapshugClient) => Promise<void>) => {
-    registeredAs.delete(client);
     try {
       await client.removeDevice(await notifications.deviceId());
     } catch (error) {
