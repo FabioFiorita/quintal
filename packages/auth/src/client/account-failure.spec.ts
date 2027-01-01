@@ -1,7 +1,12 @@
 import { productErrors } from "@quintal/api/client";
 import { expect, test } from "vitest";
 import { exampleAccount } from "../testing/example-product.ts";
-import { accountFailure, accountProblem, refusedForEmail } from "./account-failure.ts";
+import {
+  accountFailure,
+  accountProblem,
+  refusedForEmail,
+  signInFailure,
+} from "./account-failure.ts";
 
 const { failures } = exampleAccount;
 
@@ -32,4 +37,15 @@ test("picks the sentence for what went wrong, and the general one for anything i
     "error.notSignedIn",
   );
   expect(accountProblem(new TypeError("Network request failed"))).toBe("app.unexpectedError");
+});
+
+test("reports the short code behind an unexpected failure, and never its words", () => {
+  const withCode = (code: unknown) => Object.assign(new Error("for ana@example.com"), { code });
+  expect(signInFailure(withCode("-2"))).toEqual({ code: "unexpected", reason: "-2" });
+  for (const code of ["ana@example.com", "The request failed", "x".repeat(41), 7, undefined]) {
+    expect(signInFailure(withCode(code))).toEqual({ code: "unexpected" });
+  }
+  expect(signInFailure(failures.refused(422, { error: "email_taken" }))).toEqual({
+    code: "email_taken",
+  });
 });

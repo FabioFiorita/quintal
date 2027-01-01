@@ -891,7 +891,7 @@ All AI goes through one integration built on TanStack AI, with Anthropic as the 
 - Surfaces: web, ios, desktop, site
 - Check: a production build with the local adapter fails; create a list → a `list_created` event is sent with its `kind` and `created_via` (`manual`, `describe`, or `siri` on the iPhone); send an invitation → `invitation_sent`, without the email address.
 - Check: phone and web: each answer from Smart Add, Organize or the list chat → one `ai_used` event carrying only `feature` (`smart_add`, `organize`, `list_chat`).
-- Check: phone and web: a purchase that fails → one `purchase_failed` event with nothing in it. A sign-in or a new account that fails → one `sign_in_failed` event carrying only `method` (`apple`, `google`, `email`) and `code`, our own error code. Cancelling either records nothing.
+- Check: phone and web: a purchase that fails → one `purchase_failed` event with nothing in it. A sign-in or a new account that fails → one `sign_in_failed` event carrying only `method` (`apple`, `google`, `email`) and `code`, our own error code, with Apple's or Google's short code as `reason` when ours is `unexpected`. Cancelling either records nothing.
 - Check: server: an account email that can't be sent → one error report naming its kind, without the address.
 - Check: iPhone: tick an item in the widget and run an action with Siri or Shortcuts, then open the app → two `shortcut_used` events, `via` `widget` and `siri`, without the list or the item. They wait on the phone until the app opens.
 - Check: web: reopen the app → its events keep the same anonymous ID from browser storage, with no cookie and no person profile; the site keeps nothing.

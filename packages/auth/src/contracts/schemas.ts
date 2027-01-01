@@ -26,9 +26,12 @@ export const accountErrorCodes = [
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];
 
+export const failureReasonSchema = z.string().regex(/^[\w-]{1,40}$/);
+
 export const signInFailedSchema = z.object({
   method: z.enum(["apple", "google", "email"]),
   code: z.enum([...accountErrorCodes, "offline", "unexpected"]),
+  reason: failureReasonSchema.optional(),
 });
 
 export type SignInFailed = z.infer<typeof signInFailedSchema>;

@@ -1,7 +1,7 @@
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import type { ReactNode } from "react";
-import { refusedForEmail, signInFailureCode } from "../client/account-failure.ts";
+import { refusedForEmail, signInFailure } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
 import {
   credentialsSchema,
@@ -45,7 +45,7 @@ export function CredentialsForm<Result>({
       onStart?.("email");
       send.mutate(value, {
         onSuccess: onSent,
-        onError: (error) => onFailed?.({ method: "email", code: signInFailureCode(error) }),
+        onError: (error) => onFailed?.({ method: "email", ...signInFailure(error) }),
       });
     },
   });

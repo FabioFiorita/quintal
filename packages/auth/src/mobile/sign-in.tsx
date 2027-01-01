@@ -25,7 +25,7 @@ import {
   type SocialProvider,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
-import { refusedForEmail, signInFailureCode } from "../client/account-failure.ts";
+import { refusedForEmail, signInFailure } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import { useNativeSignInProblem } from "./native-problem.ts";
@@ -143,7 +143,7 @@ function useProviderSignIn(
     if (!social) return;
     function fail(error: unknown, message: string) {
       stop(message);
-      onFailed({ method: provider, code: signInFailureCode(error) });
+      onFailed({ method: provider, ...signInFailure(error) });
     }
     setWorking(provider);
     try {
@@ -317,7 +317,7 @@ function EmailSignIn({
     }
     const onError = (error: unknown) => {
       showProblem(problemText(error), refusedForEmail(error));
-      onFailed({ method: "email", code: signInFailureCode(error) });
+      onFailed({ method: "email", ...signInFailure(error) });
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
       showProblem(t("signIn.error.invalid_password"));
