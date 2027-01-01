@@ -18,8 +18,7 @@ v screenshot "$e/computers.png"
 ## This computer's daemon
 
 The account's computers have three modes for this one. In a development run the daemon's folder is inside the run's own profile and it
-takes any free port, so it never meets a Porcelain that someone uses here. `~/.porcelain` belongs to the
-first Porcelain, and the app refuses it.
+takes any free port, so it never meets a Porcelain that someone uses here.
 
 - **While the app is open**: after `stop`, nothing answers at the address in the folder's `daemon.url`.
 - **Link this computer** needs `cloudflared`, and opens the page that approves the link.
@@ -27,7 +26,7 @@ first Porcelain, and the app refuses it.
   suffix for each folder. Choose **Off** before `stop`, or it keeps running. Check with
   `systemctl --user list-units 'com.fabiofiorita.porcelain.*'`.
 
-A packaged build is Porcelain Preview, with `~/.porcelain-v2-preview` and port 4921, like the one the owner uses. Set `PORCELAIN_DATA_DIR` and
+A packaged build takes the same folder and port as the one the owner uses. Set `PORCELAIN_DATA_DIR` and
 `PORCELAIN_PORT` before `start --packaged` when you turn a mode on.
 
 ## Only a Mac can check

@@ -11,8 +11,8 @@ Pull, are for the person's own agent.
 - **Nothing of a review goes in a log.**
 - **Read [ACCESS.md](ACCESS.md) before you add a route or touch the door.** The daemon's token opens every file of every
   project, so it never goes in a query string, a log or what `daemon start` prints.
-- **The first Porcelain runs beside this one**, in `~/.porcelain` and `refs/porcelain/`: leave both alone. This one is in use too,
-  in `~/.porcelain-v2-preview` on port 4921: give each run its own `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
+- **The owner uses Porcelain on this machine**, and one run by hand takes the same folder and port. Give each run its own
+  `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
 - **The site isn't published yet.** `released` turns its downloads on, and the first Porcelain's page is still at its address.
