@@ -36,7 +36,7 @@ export function OtherFiles({ find, groups }: { find: string } & Pick<Review, "gr
                       aria-hidden="true"
                       className="size-4 shrink-0 text-muted-foreground"
                     />
-                    <span className="shrink-0">{nameOf(path)}</span>
+                    <span className="truncate">{nameOf(path)}</span>
                     <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                       {folderOf(path)}
                     </span>

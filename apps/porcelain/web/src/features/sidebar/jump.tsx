@@ -57,7 +57,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
               <span className="shrink-0 font-mono text-xs text-muted-foreground">
                 {pullRequest}
               </span>
-              <span className="shrink-0 text-xs text-muted-foreground">{project}</span>
+              <span className="max-w-2/5 shrink-0 truncate text-xs text-muted-foreground">{project}</span>
             </CommandItem>
           );
         })}
@@ -83,7 +83,7 @@ function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
             >
               <FileCodeIcon aria-hidden="true" />
               <span className="flex-1">{t("samples.title")}</span>
-              <span className="shrink-0 text-xs text-muted-foreground">{name}</span>
+              <span className="max-w-2/5 shrink-0 truncate text-xs text-muted-foreground">{name}</span>
             </CommandItem>
           ))}
           <CommandItem

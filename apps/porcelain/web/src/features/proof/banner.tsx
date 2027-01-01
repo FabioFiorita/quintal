@@ -34,7 +34,7 @@ export function Banner({
           <ChevronLeftIcon />
         </IconButton>
       ) : null}
-      <p className="flex flex-1 items-baseline gap-2">
+      <p className="flex min-w-0 flex-1 items-baseline gap-2">
         <span className="shrink-0 text-muted-foreground">{why}</span>
         <span className="truncate font-semibold" title={title}>
           {title}
@@ -49,9 +49,9 @@ export function PathLine({ path, children }: { path: string; children?: ReactNod
   const cut = path.lastIndexOf("/") + 1;
   return (
     <div className="flex h-10 shrink-0 items-center gap-3 border-b bg-sunk pr-2 pl-4 text-xs">
-      <p className="flex flex-1 font-mono" title={path}>
-        <span className="truncate text-muted-foreground">{path.slice(0, cut)}</span>
-        <span className="shrink-0">{path.slice(cut)}</span>
+      <p className="flex min-w-0 flex-1 font-mono" title={path}>
+        <span className="shrink-9999 truncate text-muted-foreground">{path.slice(0, cut)}</span>
+        <span className="truncate">{path.slice(cut)}</span>
       </p>
       {children}
     </div>

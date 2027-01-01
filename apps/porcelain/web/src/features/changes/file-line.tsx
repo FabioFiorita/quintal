@@ -42,7 +42,7 @@ export function FileLine({
         onClick={() => onOpen(file)}
         className="h-full items-center gap-2.5 py-0 pl-10"
       >
-        <span className={reviewed ? "shrink-0 text-muted-foreground" : "shrink-0"}>
+        <span className={reviewed ? "truncate text-muted-foreground" : "truncate"}>
           {nameOf(path)}
         </span>
         <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{folder}</span>

@@ -39,7 +39,7 @@ export function SampledFile({ look, sample, path }: Shown) {
           </IconButton>
         )}
         <p className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="shrink-0 font-semibold">{sample.part}</span>
+          <span className="max-w-full shrink-0 truncate font-semibold">{sample.part}</span>
           <span
             className={`truncate ${differs ? "text-amber-ink" : "text-muted-foreground"}`}
             title={differs ?? sample.text}

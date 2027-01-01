@@ -18,7 +18,7 @@ export function ProjectHeader({ title, ...inProject }: InProject & { title: stri
       <SidebarButton />
       <ProjectChoice {...inProject} />
       <ChevronRightIcon aria-hidden="true" className="size-4 shrink-0 text-edge" />
-      <h1 className="flex-1 truncate pl-1 text-base font-semibold">{title}</h1>
+      <h1 className="grow shrink-0 pl-1 text-base font-semibold">{title}</h1>
       <LiveNote />
     </header>
   );
@@ -38,7 +38,7 @@ function ProjectChoice({ projectId, to }: InProject) {
           <Button
             variant="ghost"
             aria-label={`${t("samples.project")}: ${name}`}
-            className="-ml-2 min-w-0 px-2 text-base font-normal text-muted-foreground"
+            className="-ml-2 min-w-0 shrink px-2 text-base font-normal text-muted-foreground"
           />
         }
       >
