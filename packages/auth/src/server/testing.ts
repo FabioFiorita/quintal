@@ -62,12 +62,14 @@ export async function createAuthTestServer({
   onDevicesSignedOut,
   waitUntil,
   origin = testOrigin,
+  hasWebApp = true,
 }: {
   onAccountEmail?: (message: AccountEmail) => void;
   socialSignIn?: SocialSignInOptions;
   onDevicesSignedOut?: OnDevicesSignedOut;
   waitUntil?: (work: Promise<unknown>) => void;
   origin?: string;
+  hasWebApp?: boolean;
 } = {}) {
   const database = emptyTestDatabase<Parameters<typeof accountStore>[0]>();
   tables ??= authTables();
@@ -90,13 +92,15 @@ export async function createAuthTestServer({
     socialSignIn,
     onDevicesSignedOut,
     waitUntil,
-    desktopSignIn: {
-      returnTo: testDesktopReturn,
-      page: desktopSignInPage({
-        wording: exampleWording,
-        brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
-      }),
-    },
+    desktopSignIn: hasWebApp
+      ? {
+          returnTo: testDesktopReturn,
+          page: desktopSignInPage({
+            wording: exampleWording,
+            brand: { name: "Example", accent: "#0f766e", onAccent: "#ffffff" },
+          }),
+        }
+      : undefined,
   });
   const app = authTestApp();
   const dependencies: AuthDependencies = { auth, allowAuthAttempt: rateLimits.allowAuthAttempt };

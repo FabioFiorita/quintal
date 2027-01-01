@@ -36,6 +36,7 @@ export const {
     return {
       nativeSignIn,
       onSignedIn: () => analytics.record("signed_in", {}),
+      onSignInFailed: (failure) => analytics.record("sign_in_failed", failure),
       nameDetail: t("displayName.detail"),
       privacy: () => openSitePage("privacy"),
       terms: () => openSitePage("terms"),

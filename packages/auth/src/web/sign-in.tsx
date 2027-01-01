@@ -8,6 +8,7 @@ import {
   twoFactorCodeSchema,
   type Credentials,
   type Session,
+  type SignInFailed,
   type SignInResult,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
@@ -23,6 +24,7 @@ export interface SignInScreenProps {
   onSignedIn: () => void;
   ended?: boolean;
   social?: SocialSignIn;
+  onFailed?: (failure: SignInFailed) => void;
 }
 
 export function SignInScreen({
@@ -32,6 +34,7 @@ export function SignInScreen({
   onSignedIn,
   ended,
   social,
+  onFailed,
 }: SignInScreenProps) {
   const { Page } = pages;
   const { t } = useWebAccountLanguage();
@@ -64,6 +67,7 @@ export function SignInScreen({
             social={social}
             onSignedIn={onSignedIn}
             onCodeNeeded={() => setAskingForCode(true)}
+            onFailed={onFailed}
           />
         </CardContent>
       </Card>
@@ -78,6 +82,7 @@ export interface SignInFormProps {
   onCodeNeeded: () => void;
   social?: SocialSignIn;
   onStart?: (method: SignInStart) => void;
+  onFailed?: (failure: SignInFailed) => void;
 }
 
 export function SignInForm({
@@ -87,6 +92,7 @@ export function SignInForm({
   onCodeNeeded,
   social,
   onStart,
+  onFailed,
 }: SignInFormProps) {
   const { t } = useWebAccountLanguage();
   return (
@@ -101,6 +107,7 @@ export function SignInForm({
       }}
       social={social}
       onStart={onStart}
+      onFailed={onFailed}
     >
       <Link
         to="forgotPassword"

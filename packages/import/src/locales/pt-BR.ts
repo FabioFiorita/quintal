@@ -5,6 +5,7 @@ export function ptBR<const Name extends string>(name: Name) {
     "import.bringingBody": `Leva alguns segundos. Deixe o ${name} aberto até terminar.`,
     "import.continue": "Continuar",
     "import.notNow": "Agora não",
+    "import.offerLater": "Você também pode fazer isso depois em Ajustes.",
     "import.tryAgain": "Tentar de novo",
     "welcomeBack.accountSignInTitle": "Entre na sua conta",
     "welcomeBack.accountTitle": "Crie sua conta",

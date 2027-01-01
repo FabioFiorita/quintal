@@ -20,11 +20,12 @@ import {
   type IdTokenSignIn,
   type RequestPasswordReset,
   type Session,
+  type SignInFailed,
   type SignInResult,
   type SocialProvider,
   type TwoFactorCode,
 } from "../contracts/schemas.ts";
-import { refusedForEmail } from "../client/account-failure.ts";
+import { refusedForEmail, signInFailureCode } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { NativeSignIn } from "../native-sign-in/native-sign-in.ts";
 import { useNativeSignInProblem } from "./native-problem.ts";
@@ -52,6 +53,7 @@ interface EmailSignInProps {
   onCodeNeeded: () => void;
   social?: SocialSignIn;
   onStart?: (method: SignInStart) => void;
+  onFailed: (failure: SignInFailed) => void;
 }
 
 export interface SignUpAgreement {
@@ -122,7 +124,11 @@ function Agreement({
   );
 }
 
-function useProviderSignIn(social: SocialSignIn | undefined, onSignedIn: () => void) {
+function useProviderSignIn(
+  social: SocialSignIn | undefined,
+  onSignedIn: () => void,
+  onFailed: EmailSignInProps["onFailed"],
+) {
   const { problemText } = useSignInLanguage();
   const nativeProblem = useNativeSignInProblem();
   const [working, setWorking] = useState<SocialProvider>();
@@ -135,6 +141,10 @@ function useProviderSignIn(social: SocialSignIn | undefined, onSignedIn: () => v
 
   async function start(provider: SocialProvider) {
     if (!social) return;
+    function fail(error: unknown, message: string) {
+      stop(message);
+      onFailed({ method: provider, code: signInFailureCode(error) });
+    }
     setWorking(provider);
     try {
       const credential = await social.credential(provider);
@@ -146,11 +156,11 @@ function useProviderSignIn(social: SocialSignIn | undefined, onSignedIn: () => v
         { provider, ...credential },
         {
           onSuccess: () => onSignedIn(),
-          onError: (error) => stop(problemText(error)),
+          onError: (error) => fail(error, problemText(error)),
         },
       );
     } catch (error) {
-      stop(nativeProblem(error));
+      fail(error, nativeProblem(error));
     }
   }
 
@@ -254,6 +264,7 @@ function EmailSignIn({
   mode,
   onModeChange,
   onStart,
+  onFailed,
   agreement,
 }: EmailSignInProps & { mode: SignInMode } & Partial<
     Pick<SignInFormProps, "signUp" | "onModeChange" | "agreement">
@@ -268,7 +279,7 @@ function EmailSignIn({
   const [emailTapped, setEmailTapped] = useState(false);
   const signingUp = signUp !== undefined && mode === "signUp";
   const agreeing = useAgreement(signingUp ? agreement : undefined);
-  const withProvider = useProviderSignIn(social, onSignedIn);
+  const withProvider = useProviderSignIn(social, onSignedIn, onFailed);
   const sending = signIn.isPending || signUp?.isPending === true;
   const busy = sending || withProvider.working !== undefined;
 
@@ -306,6 +317,7 @@ function EmailSignIn({
     }
     const onError = (error: unknown) => {
       showProblem(problemText(error), refusedForEmail(error));
+      onFailed({ method: "email", code: signInFailureCode(error) });
     };
     if (mode === "signUp" && password.length < passwordLength.min) {
       showProblem(t("signIn.error.invalid_password"));

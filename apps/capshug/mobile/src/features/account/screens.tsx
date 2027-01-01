@@ -38,6 +38,7 @@ export const {
     return {
       nativeSignIn,
       onSignedIn: () => analytics.record("signed_in", {}),
+      onSignInFailed: (failure) => analytics.record("sign_in_failed", failure),
       signOutDetail: () =>
         queries.isMutating({ mutationKey: doseChange.mutationKey }) > 0
           ? t("signOut.unsynced")

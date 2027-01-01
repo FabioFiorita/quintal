@@ -26,6 +26,13 @@ export const accountErrorCodes = [
 
 export type AccountErrorCode = (typeof accountErrorCodes)[number];
 
+export const signInFailedSchema = z.object({
+  method: z.enum(["apple", "google", "email"]),
+  code: z.enum([...accountErrorCodes, "offline", "unexpected"]),
+});
+
+export type SignInFailed = z.infer<typeof signInFailedSchema>;
+
 export const emailSchema = z.email().max(254);
 const passwordSchema = z.string().min(passwordLength.min).max(passwordLength.max);
 

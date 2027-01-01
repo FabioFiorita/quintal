@@ -1,9 +1,14 @@
 import { Button, hasError, TextField } from "@quintal/ui/web";
 import { useForm } from "@tanstack/react-form";
 import type { ReactNode } from "react";
-import { refusedForEmail } from "../client/account-failure.ts";
+import { refusedForEmail, signInFailureCode } from "../client/account-failure.ts";
 import type { AccountMutation } from "../client/account-mutation.ts";
-import { credentialsSchema, type Credentials, type SocialProvider } from "../contracts/schemas.ts";
+import {
+  credentialsSchema,
+  type Credentials,
+  type SignInFailed,
+  type SocialProvider,
+} from "../contracts/schemas.ts";
 import { useWebAccountLanguage } from "./account-language.ts";
 import { SocialButtons, useProviderSignIn, type SocialSignIn } from "./social.tsx";
 
@@ -17,6 +22,7 @@ export function CredentialsForm<Result>({
   onSent,
   social,
   onStart,
+  onFailed,
   children,
 }: {
   title: string;
@@ -26,17 +32,21 @@ export function CredentialsForm<Result>({
   onSent: (result: Result) => void;
   social: SocialSignIn | undefined;
   onStart: ((method: SignInStart) => void) | undefined;
+  onFailed: ((failure: SignInFailed) => void) | undefined;
   children?: ReactNode;
 }) {
   const { t, problemText } = useWebAccountLanguage();
-  const providerSignIn = useProviderSignIn(social, onStart);
+  const providerSignIn = useProviderSignIn(social, onStart, onFailed);
   const busy = send.isPending || providerSignIn.working !== undefined;
   const form = useForm({
     defaultValues: { email: "", password: "" },
     validators: { onSubmit: credentialsSchema },
     onSubmit: ({ value }) => {
       onStart?.("email");
-      send.mutate(value, { onSuccess: onSent });
+      send.mutate(value, {
+        onSuccess: onSent,
+        onError: (error) => onFailed?.({ method: "email", code: signInFailureCode(error) }),
+      });
     },
   });
   const failure = send.isError ? problemText(send.error) : undefined;

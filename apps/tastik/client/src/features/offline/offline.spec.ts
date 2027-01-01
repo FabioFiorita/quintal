@@ -1,6 +1,6 @@
 import { memoryOfflineStorage } from "@quintal/api/client/testing";
 import { onlineManager, type QueryClient } from "@tanstack/react-query";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { tastik, TastikOfflineError } from "../../product.ts";
 import type { TastikSandbox } from "../../sandbox.ts";
 import { testTastik } from "../../testing.ts";
@@ -103,4 +103,88 @@ test("keeps an add and a tick made offline across a restart and sends them in or
   reopened.unmount();
   reopened.clear();
   expect((await client.getList(listId)).items[1]).toMatchObject({ ...visa, done: true });
+});
+
+describe("reopening while the server takes long to say who is signed in", () => {
+  function holdSession() {
+    const answer = Promise.withResolvers<void>();
+    const session = client.session.bind(client);
+    vi.spyOn(client, "session").mockImplementationOnce(async (signal) => {
+      await answer.promise;
+      return session(signal);
+    });
+    return answer.resolve;
+  }
+
+  test("shows the saved lists after two seconds, and sends what was queued only once it answers", async () => {
+    const storage = memoryOfflineStorage("tastik");
+    const { queryKey } = listQueryOptions(client, listId);
+    await queryClient.query(tastik.sessionQueryOptions(client));
+    const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+    onlineManager.setOnline(false);
+    void run(updateItemMutationOptions(client), { listId, itemId, changes: { done: true } }).catch(
+      () => undefined,
+    );
+    await vi.waitFor(() => expect(storage.saved()?.clientState.mutations).toHaveLength(1));
+    stop();
+    queryClient.clear();
+    onlineManager.setOnline(true);
+
+    const answer = holdSession();
+    const reopened = createTastikQueryClient(client);
+    const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+    expect(reopened.getQueryData(queryKey)?.items[0]).toMatchObject({ id: itemId, done: true });
+    expect((await client.getList(listId)).items[0]).toMatchObject({ done: false });
+    answer();
+    await vi.waitFor(() => expect(reopened.isMutating()).toBe(0));
+    expect((await client.getList(listId)).items[0]).toMatchObject({ done: true });
+    stopReopened();
+    reopened.clear();
+  });
+
+  test("keeps nothing of someone whose session turns out to be over", async () => {
+    const storage = memoryOfflineStorage("tastik");
+    const { queryKey } = listQueryOptions(client, listId);
+    await queryClient.query(tastik.sessionQueryOptions(client));
+    const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+    await vi.waitFor(() => expect(storage.saved()?.clientState.queries).toHaveLength(2));
+    stop();
+    queryClient.clear();
+    await client.signOut();
+
+    const answer = holdSession();
+    const reopened = createTastikQueryClient(client);
+    const stopReopened = await keepOffline(reopened, storage, { throttleTime: 0 });
+    expect(reopened.getQueryData(queryKey)).toBeDefined();
+    answer();
+    await vi.waitFor(() => expect(reopened.getQueryData(queryKey)).toBeUndefined());
+    expect(reopened.getQueryData(tastik.sessionQueryOptions(client).queryKey)).toBeNull();
+    stopReopened();
+    reopened.clear();
+  });
+
+  test("waits for the answer when nobody was signed in, as after Apple or Google sends the browser back", async () => {
+    const storage = memoryOfflineStorage("tastik");
+    const { queryKey } = tastik.sessionQueryOptions(client);
+    queryClient.setQueryData(queryKey, null);
+    const stop = await keepOffline(queryClient, storage, { throttleTime: 0 });
+    await vi.waitFor(() => expect(storage.saved()?.clientState.queries).toHaveLength(1));
+    stop();
+    queryClient.clear();
+
+    const answer = holdSession();
+    const reopened = createTastikQueryClient(client);
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    const opened = vi.fn();
+    const opening = keepOffline(reopened, storage, { throttleTime: 0 });
+    void opening.then(opened);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(opened).not.toHaveBeenCalled();
+    vi.useRealTimers();
+    answer();
+    const stopReopened = await opening;
+    expect(reopened.getQueryData(queryKey)?.account.email).toBe("you@example.com");
+    stopReopened();
+    reopened.clear();
+  });
 });

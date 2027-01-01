@@ -19,9 +19,11 @@ import {
   rememberSessionCheck,
   rememberStoredCopy,
 } from "./stored-copy.ts";
+import { wait } from "./wait.ts";
 
 const keptOfflineFor = 7 * 24 * 60 * 60 * 1000;
 const quietRetries = 2;
+const longestSessionCheck = 2000;
 
 export interface KeptQueries {
   readonly all?: z.ZodType;
@@ -244,9 +246,12 @@ async function keepProductOffline<Client>(
   for (const mutation of queryClient.getMutationCache().getAll()) {
     if (mutation.state.isPaused) keptOnThePhone.add(mutation);
   }
-  if (onlineManager.isOnline() && queryClient.getQueryData(product.sessionKey) !== undefined) {
-    await checkSession(queryClient)?.catch(() => undefined);
-  }
-  void queryClient.resumePausedMutations();
+  const session = queryClient.getQueryData(product.sessionKey);
+  const checked =
+    onlineManager.isOnline() && session !== undefined
+      ? checkSession(queryClient)?.catch(() => undefined)
+      : undefined;
+  void Promise.resolve(checked).then(() => queryClient.resumePausedMutations());
+  await (session === null ? checked : Promise.race([checked, wait(longestSessionCheck)]));
   return stop;
 }

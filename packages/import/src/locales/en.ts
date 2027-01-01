@@ -3,6 +3,7 @@ export function en<const Name extends string>(name: Name) {
     "import.bringingBody": `This takes a few seconds. Keep ${name} open until it finishes.`,
     "import.continue": "Continue",
     "import.notNow": "Not now",
+    "import.offerLater": "You can also do this later in Settings.",
     "import.tryAgain": "Try again",
     "welcomeBack.accountSignInTitle": "Sign in to your account",
     "welcomeBack.accountTitle": "Create your account",

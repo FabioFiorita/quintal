@@ -1,5 +1,5 @@
 import type { AccountMutation } from "../client/account-mutation.ts";
-import type { Credentials, Session } from "../contracts/schemas.ts";
+import type { Credentials, Session, SignInFailed } from "../contracts/schemas.ts";
 import { useWebAccountLanguage } from "./account-language.ts";
 import { CredentialsForm, type SignInStart } from "./credentials-form.tsx";
 import type { SocialSignIn } from "./social.tsx";
@@ -9,9 +9,10 @@ export interface SignUpFormProps {
   onSignedIn: () => void;
   social?: SocialSignIn;
   onStart?: (method: SignInStart) => void;
+  onFailed?: (failure: SignInFailed) => void;
 }
 
-export function SignUpForm({ signUp, onSignedIn, social, onStart }: SignUpFormProps) {
+export function SignUpForm({ signUp, onSignedIn, social, onStart, onFailed }: SignUpFormProps) {
   const { t } = useWebAccountLanguage();
   return (
     <CredentialsForm
@@ -22,6 +23,7 @@ export function SignUpForm({ signUp, onSignedIn, social, onStart }: SignUpFormPr
       onSent={() => onSignedIn()}
       social={social}
       onStart={onStart}
+      onFailed={onFailed}
     />
   );
 }

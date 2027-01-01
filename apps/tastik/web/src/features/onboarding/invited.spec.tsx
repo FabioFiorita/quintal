@@ -13,7 +13,7 @@ describe("someone invited to a list", () => {
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const waiting = () =>
     page.getByText(
-      "A shared list is waiting for you. Use the email address that got the invitation.",
+      "A shared list is waiting for you. Use the email address that got the invitation. If you hide your email with Apple, this invitation may not reach your account.",
     );
 
   async function groceriesFor(email: string) {

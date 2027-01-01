@@ -9,6 +9,7 @@ import { createLocalNativeSignIn } from "../../native-sign-in/local.ts";
 import type { SandboxPerson } from "../../sandbox/client.ts";
 import { exampleWording, type ExampleLocale } from "../../testing/example-product.ts";
 import { exampleSandbox, type PrepareExample } from "../../testing/example-sandbox.ts";
+import type { SignInFailed } from "../../contracts/schemas.ts";
 import type { DeleteChoices } from "../account-exit.tsx";
 import { accountScreens, type AccountApp } from "../account-screens.tsx";
 import type { SignInMode, SignInStart } from "../sign-in.tsx";
@@ -54,6 +55,7 @@ export function useAccountTestScreen() {
     const phoneSignIn =
       nativeSignIn ?? createLocalNativeSignIn({ sign: account.idToken }).nativeSignIn;
     const signedIn: string[] = [];
+    const failed: SignInFailed[] = [];
     const opened: string[] = [];
     const hooks = accountHooks(() => client, "example");
     const screens = accountScreens({
@@ -63,6 +65,7 @@ export function useAccountTestScreen() {
       useAccountApp: () => ({
         nativeSignIn: phoneSignIn,
         onSignedIn: () => signedIn.push("signed_in"),
+        onSignInFailed: (failure) => failed.push(failure),
         privacy: () => opened.push("privacy"),
         terms: () => opened.push("terms"),
         agreement,
@@ -76,7 +79,7 @@ export function useAccountTestScreen() {
     if (!signedOut) await queryClient.query(hooks.sessionQueryOptions(client));
     const show = (screen: ReactNode) =>
       render(<QueryClientProvider client={queryClient}>{screen}</QueryClientProvider>, locale);
-    return { account, client, hooks, screens, show, signedIn, opened };
+    return { account, client, hooks, screens, show, signedIn, failed, opened };
   }
 
   async function showSignIn({
@@ -84,7 +87,7 @@ export function useAccountTestScreen() {
     nativeSignIn = createLocalNativeSignIn({ providers: [] }).nativeSignIn,
     ...options
   }: ShowOptions & { startIn?: SignInMode } = {}) {
-    const { account, client, screens, show, signedIn } = await start({
+    const { account, client, screens, show, signedIn, failed } = await start({
       ...options,
       nativeSignIn,
       signedOut: true,
@@ -107,6 +110,7 @@ export function useAccountTestScreen() {
       account,
       client,
       signedIn,
+      failed,
       started,
       showForgotPassword: () => show(<screens.ForgotPasswordScreen />),
       showTwoStepCode: () => show(<screens.TwoStepCodeScreen />),

@@ -68,6 +68,12 @@ describe("following the confirmation link", () => {
     return verified.headers.get("location") ?? "";
   }
 
+  const cookiesOf = (response: Response) =>
+    response.headers
+      .getSetCookie()
+      .map((cookie) => cookie.split(";")[0])
+      .join("; ");
+
   async function emailVerified() {
     const signIn = await server.fetch(`${testOrigin}/api/auth/sign-in/email`, {
       method: "POST",
@@ -104,6 +110,37 @@ describe("following the confirmation link", () => {
     expect(signedUp.status).toBe(200);
     expect(await follow(server.lastEmail(ana.email, "verify_email")?.link ?? "")).toBe("/app/");
     expect(await emailVerified()).toBe(true);
+  });
+
+  test("a browser that opens the link is signed in, even one that didn't sign up", async () => {
+    await signUp({ origin: testOrigin }, "/app/");
+    const verified = await server.fetch(server.lastEmail(ana.email, "verify_email")?.link ?? "", {
+      redirect: "manual",
+    });
+    const session = await server.fetch(`${testOrigin}/api/auth/get-session`, {
+      headers: { cookie: cookiesOf(verified) },
+    });
+    expect(await session.json()).toMatchObject({
+      user: { email: ana.email, emailVerified: true },
+    });
+  });
+
+  test("a product with no web app to open confirms the address and signs no browser in", async () => {
+    const phoneOnly = await createAuthTestServer({ hasWebApp: false });
+    await phoneOnly.fetch(`${testOrigin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", [tokenSessionHeader]: "true" },
+      body: JSON.stringify({ ...ana, callbackURL: "/" }),
+    });
+    const verified = await phoneOnly.fetch(
+      phoneOnly.lastEmail(ana.email, "verify_email")?.link ?? "",
+      { redirect: "manual" },
+    );
+    const sessions = await phoneOnly.rowsIn("session");
+    await phoneOnly.dispose();
+    expect(verified.status).toBe(302);
+    expect(cookiesOf(verified)).toBe("");
+    expect(sessions).toBe(1);
   });
 
   test("a broken link from an app sign-up lands on the expired page and confirms nothing", async () => {

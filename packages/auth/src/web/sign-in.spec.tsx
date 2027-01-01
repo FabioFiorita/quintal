@@ -108,7 +108,7 @@ describe("signing in on the web", () => {
     });
 
     test("says when the provider's page can't be opened, and lets the person try again", async () => {
-      const { account, opened } = await show("signIn", { social: ["apple"] });
+      const { account, opened, failed } = await show("signIn", { social: ["apple"] });
       account.failNext(
         "socialSignInLink",
         exampleAccount.failures.refused(429, { error: "too_many_requests" }),
@@ -119,6 +119,7 @@ describe("signing in on the web", () => {
         .element(page.getByRole("alert"))
         .toHaveTextContent("Too many tries at once. Wait a minute and try again.");
       expect(opened).toEqual([]);
+      expect(failed).toEqual([{ method: "apple", code: "too_many_requests" }]);
       await apple.click();
       await expect.poll(() => opened).toHaveLength(1);
       expect(page.getByRole("alert").elements()).toHaveLength(0);
@@ -173,12 +174,16 @@ describe("signing in on the web", () => {
 
     test("Cancel brings the buttons back, and trying again starts a new sign-in", async () => {
       const browser = desktopBrowser();
-      const { opened } = await show("signIn", { social: ["google"], inBrowser: browser.inBrowser });
+      const { opened, failed } = await show("signIn", {
+        social: ["google"],
+        inBrowser: browser.inBrowser,
+      });
       await google().click();
       await page.getByRole("button", { name: "Cancel" }).click();
       await expect.element(google()).toBeEnabled();
       expect(page.getByRole("status").elements()).toHaveLength(0);
       expect(page.getByRole("alert").elements()).toHaveLength(0);
+      expect(failed).toEqual([]);
       await google().click();
       expect(browser.started).toEqual(["google", "google"]);
       browser.finish("signed_in");
@@ -187,7 +192,7 @@ describe("signing in on the web", () => {
 
     test("says when signing in didn't finish, in both languages, and lets the person try again", async () => {
       const browser = desktopBrowser();
-      const { opened } = await show("signIn", {
+      const { opened, failed } = await show("signIn", {
         social: ["apple"],
         inBrowser: browser.inBrowser,
         locale: "pt-BR",
@@ -205,6 +210,7 @@ describe("signing in on the web", () => {
         .element(page.getByRole("button", { name: "Continuar com a Apple" }))
         .toBeEnabled();
       expect(opened).toEqual([]);
+      expect(failed).toEqual([{ method: "apple", code: "unexpected" }]);
     });
 
     test("says it didn't finish when the app can't start the sign-in, and lets the person try again", async () => {

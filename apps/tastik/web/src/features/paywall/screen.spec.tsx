@@ -75,6 +75,7 @@ describe("the paywall", () => {
       .element(page.getByRole("alert"))
       .toHaveTextContent("The purchase didn't go through. Try again.");
     expect(state.purchases.read()).toEqual([]);
+    expect(state.analytics.read()).toContainEqual({ event: "purchase_failed", properties: {} });
     expect(state.analytics.read()).not.toContainEqual(
       expect.objectContaining({ event: "purchase_completed" }),
     );

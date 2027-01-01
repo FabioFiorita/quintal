@@ -165,6 +165,7 @@
       "excludeFiles": [
         "**/*.spec.{ts,tsx}",
         "packages/api/src/client/unreliable-network.ts",
+        "packages/api/src/client/wait.ts",
         "packages/ui/src/ui/hooks/use-render-again-at.ts",
         "apps/porcelain/daemon/src/scheduler.ts",
         "packages/desktop/src/main/updates.ts"

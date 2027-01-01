@@ -40,6 +40,7 @@ export interface AccountScreensOptions extends Pick<HelpLinks, "appStoreUrl" | "
 export interface AccountApp extends Pick<HelpLinks, "privacy" | "terms" | "systemSettings"> {
   nativeSignIn: NativeSignIn;
   onSignedIn: () => void;
+  onSignInFailed: SignInFormProps["onFailed"];
   agreement?: SignUpAgreement;
   nameDetail?: string;
   signOutDetail?: () => string;
@@ -57,12 +58,13 @@ export function accountScreens({
   useSignOut = account.useSignOut,
 }: AccountScreensOptions) {
   function useSignInForm() {
-    const { nativeSignIn, onSignedIn } = useAccountApp();
+    const { nativeSignIn, onSignedIn, onSignInFailed } = useAccountApp();
     const router = useRouter();
     const signInWithIdToken = account.useSignInWithIdToken();
     return {
       signIn: account.useSignIn(),
       onSignedIn,
+      onFailed: onSignInFailed,
       onForgotPassword: (email: string) =>
         router.navigate({ pathname: "/forgot-password", params: { email } }),
       onCodeNeeded: () => router.navigate("/two-step-code"),

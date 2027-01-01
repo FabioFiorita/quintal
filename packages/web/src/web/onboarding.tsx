@@ -1,5 +1,6 @@
 import { useKeptOnDevice } from "@quintal/api/client";
 import type { AccountHooks } from "@quintal/auth/client";
+import type { SignInFailed } from "@quintal/auth/contracts";
 import {
   SignInForm,
   SignUpForm,
@@ -42,10 +43,12 @@ export function webOnboarding({
   account,
   pages,
   useSocialSignIn,
+  useSignInFailed = () => undefined,
 }: {
   account: AccountHooks;
   pages: AccountPages;
   useSocialSignIn: (returnTo: string) => SocialSignIn | undefined;
+  useSignInFailed?: () => ((failure: SignInFailed) => void) | undefined;
 }) {
   function AccountForms({
     mode,
@@ -61,6 +64,7 @@ export function webOnboarding({
     const { t } = useAppLanguage<AccountWords>();
     const router = useRouter();
     const social = useSocialSignIn(returnTo);
+    const onFailed = useSignInFailed();
     const signIn = account.useSignIn();
     const signUp = account.useSignUp();
     const verifyTwoFactor = account.useVerifyTwoFactor();
@@ -78,11 +82,18 @@ export function webOnboarding({
             signIn={signIn}
             social={social}
             onStart={onStart}
+            onFailed={onFailed}
             onSignedIn={onSignedIn}
             onCodeNeeded={() => setAskingForCode(true)}
           />
         ) : (
-          <SignUpForm signUp={signUp} onSignedIn={onSignedIn} social={social} onStart={onStart} />
+          <SignUpForm
+            signUp={signUp}
+            onSignedIn={onSignedIn}
+            social={social}
+            onStart={onStart}
+            onFailed={onFailed}
+          />
         )}
         <Button
           type="button"

@@ -169,6 +169,7 @@ export function createAuth({
   onDevicesSignedOut,
   waitUntil,
 }: AuthOptions) {
+  const hasWebApp = desktop !== undefined;
   const locale = (request: Request | undefined) =>
     localeFrom(request?.headers.get("accept-language"));
   const appleAccount = async (userId: string) => {
@@ -265,6 +266,7 @@ export function createAuth({
     },
     emailVerification: {
       sendOnSignUp: true,
+      autoSignInAfterVerification: hasWebApp,
       sendVerificationEmail: async ({ user, url }, request) =>
         sendAccountEmail({
           kind: "verify_email",
