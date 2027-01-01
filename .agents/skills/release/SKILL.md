@@ -117,7 +117,7 @@ command with `-f environment=preview` deploys `preview.<product>.fabiofiorita.co
 without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:preview` (or `@capshug/server`) deploys
-Preview, from a `main` that passed Check. `@porcelain/server` deploys the same way. Porcelain's production has its database and bucket and answers nowhere yet, until the owner approves its first release. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
+Preview, from a `main` that passed Check. `@porcelain/server` deploys the same way. [Porcelain's production server](#porcelains-apps) is deployed by hand until its launch. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)
@@ -150,11 +150,17 @@ update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
 - **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
   the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
   the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
-- **With the first release**: production gets its secrets, its first deploy by hand and its routes under `/app` and
-  `/api`, and `products.ts` lets `release.yml` deploy it. The site takes `porcelain.fabiofiorita.com` from the first
-  Porcelain's page. Only then can the address receive email, because the page's CNAME leaves no room for another
-  record: add the domain to Resend with sending and receiving, and register it with Apple's private email relay, as
-  Tastik's is.
+- **The server, until the launch**: only the emails in `COMPUTER_OWNERS` can link a computer, and it answers only on the
+  routes in its `wrangler.jsonc`, in front of the first Porcelain's page. `release.yml` leaves Porcelain out, because it would
+  publish the site and the phone app too. With the owner's yes, from a clean checkout of a `main` commit that passed
+  Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`. The
+  first deploy, by hand, needs `--define 'QUINTAL_RELEASE_COMMIT:"<commit>"'`, or this command refuses the next one.
+- **Email**: Porcelain writes from `porcelain@fabiofiorita.com` and receives there too, because the first page's CNAME
+  leaves its own address no room for email records. `fabiofiorita.com` is already in Resend with sending and
+  receiving. Register the address with Apple's private email relay.
+- **With the first release**: `COMPUTER_OWNERS` becomes `everyone`, `products.ts` lets `release.yml` deploy Porcelain,
+  and the site takes `porcelain.fabiofiorita.com` from the first Porcelain's page. Once the new phone app replaces the
+  first one, remove its `/open/*` from `server/src/app.ts`.
 
 ## Phone app
 

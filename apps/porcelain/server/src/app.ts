@@ -27,10 +27,18 @@ import { showMediaRoutes } from "./features/reviews/routes/show-media.ts";
 import { settingsRoutes } from "./features/settings/routes/choose-settings.ts";
 import { porcelain } from "./product.ts";
 
+const firstPorcelainOnAppStoreLinks = "/open/*";
+
 export function createApp() {
   const site = new OpenAPIHono<CloudEnv>()
     .route("/", resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"))
-    .route("/", appleAppSiteAssociationRoute({ appIds: appleAppIds, appLinkPaths: appWebPaths }));
+    .route(
+      "/",
+      appleAppSiteAssociationRoute({
+        appIds: appleAppIds,
+        appLinkPaths: [...appWebPaths, firstPorcelainOnAppStoreLinks],
+      }),
+    );
   return accountApp(site, { appVersion, origins: windowOrigins(appSchemes) })
     .route("/", startLinkRoute)
     .route("/", collectLinkRoute)

@@ -5,7 +5,7 @@ export const released: boolean = false;
 
 export const siteOrigin = "https://porcelain.fabiofiorita.com";
 export const appStoreUrl = "https://apps.apple.com/app/id6796720233";
-export const supportEmail = "support@porcelain.fabiofiorita.com";
+export const supportEmail = "porcelain@fabiofiorita.com";
 export const downloadUrl = `${siteOrigin}/download`;
 
 export const sitePages = ["home", ...legalPages, "download"] as const;

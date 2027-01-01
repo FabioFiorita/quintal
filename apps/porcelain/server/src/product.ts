@@ -17,7 +17,7 @@ const wording = {
 
 export const porcelain = {
   brand: { name: "Porcelain", accent: "#161b1d", onAccent: "#f9fbfb", darkAccent: "#e3e7e8" },
-  emailFrom: "Porcelain <account@porcelain.fabiofiorita.com>",
+  emailFrom: "Porcelain <porcelain@fabiofiorita.com>",
   schemes: appSchemes,
   wording,
   desktopSignIn: { wording },
