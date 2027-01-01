@@ -25,7 +25,7 @@ A workspace for reviewing what coding agents write: each claim about a change is
 ## Where to start reading
 
 - **A bad connection.** [This test](apps/tastik/client/src/features/lists/unreliable-network.spec.ts) plays random stories against the real server code: requests that never arrive, answers that get lost, an app closed halfway and a friend changing the same list. In the end, the phone must show what the server saved. Capshug has [its own](apps/capshug/client/src/features/doses/unreliable-network.spec.ts) for doses and stock.
-- **Business rules apart from everything else.** Files ending in `.pure.ts` have no database, network or clock, like the one that [plans every dose](apps/capshug/server/src/features/doses/plan.pure.ts). A [route](apps/capshug/server/src/features/doses/routes/take-doses.ts) only connects them to the outside.
+- **Business rules apart from everything else.** Files ending in `.pure.ts` have no database, network or clock, like the one that [plans every dose](apps/capshug/server/src/features/medicines/doses/plan.pure.ts). A [route](apps/capshug/server/src/features/medicines/routes/take-doses.ts) only connects them to the outside.
 - **Boundaries a check enforces.** [One table](tooling/lint/import-boundary-table.ts) says what each part may import, and the linter fails on anything else.
 - **Releases that undo themselves.** [The deploy script](tooling/release/deploy.ts) records a restore point, applies migrations that [may only add](tooling/migrations/additive.ts), checks the live server and goes back to the previous version when the check fails.
 - **Native where it matters.** Widgets and Siri are written in Swift, for [Tastik](apps/tastik/mobile/targets/widget) and [Capshug](apps/capshug/mobile/targets/widget).
