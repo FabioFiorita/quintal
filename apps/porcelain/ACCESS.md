@@ -28,7 +28,7 @@ Each has a test, except the copied files, which are checked by hand.
 | wants a secret from a project's files               | Code and reviews open only what Git doesn't ignore, so an ignored `.env` isn't there                                                                       |
 | signs in with another account                       | Every question names the account, and another's computer or review doesn't exist                                                                           |
 | runs another site                                   | `SameSite` cookies, answers across origins only for the Mac app's own pages, and `Origin` on every change                                                  |
-| creates an account to link a computer               | Only a confirmed email in `COMPUTER_OWNERS` can approve                                                                                                    |
+| creates an account to link a computer               | A confirmed email and two computers for each account. Before the launch, `COMPUTER_OWNERS` also lists who can approve                                      |
 | approves someone else's link first                  | Approval works once, and the command line prints which account has the computer                                                                            |
 | puts the pages in a frame, or a link that goes away | `frame-ancestors 'none'`, and a sign-in returns only to Porcelain's pages                                                                                  |
 | has the address of a picture or a video             | It plays only for that review, and until the person signs out                                                                                              |
@@ -62,6 +62,9 @@ Each has a test, except the copied files, which are checked by hand.
 `pnpm --filter @porcelain/web start:testing` runs the server, a linked computer and made-up projects on this machine. `pnpm --filter @porcelain/server dev` runs the server alone, with a local
 database. A computer linked to that one also needs a Cloudflare token in `TUNNEL_API_TOKEN`, `COMPUTER_OWNERS=everyone`
 and `PORCELAIN_ACCOUNT_URL`, with its own `PORCELAIN_DATA_DIR`.
+
+The link command that the apps show installs the npm program, which links to production. To link a computer to Preview,
+run `node apps/porcelain/daemon/src/cli.ts link` in this repository.
 
 ## When a route is added to the daemon
 

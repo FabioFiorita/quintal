@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { passedCheck } from "./plan.ts";
-import { deployed, type Deployed } from "./products.ts";
+import { products, type Product } from "./products.ts";
 
-const previewTag = (product: Deployed) => `${product}-preview`;
+const previewTag = (product: Product) => `${product}-preview`;
 
-const madeOf = (product: Deployed) => [`apps/${product}`, "packages", "pnpm-lock.yaml"];
+const madeOf = (product: Product) => [`apps/${product}`, "packages", "pnpm-lock.yaml"];
 
 export const previewVersion = (made: Date) =>
   [
@@ -16,11 +16,11 @@ export const previewVersion = (made: Date) =>
 
 export function previewProducts(
   asked: string | undefined,
-  hasChanged: (product: Deployed) => boolean,
-): readonly Deployed[] {
-  if (!asked || asked === "all") return deployed.filter(hasChanged);
-  const product = deployed.find((name) => name === asked);
-  if (!product) throw new Error(`Choose all, ${deployed.join(", ")}.`);
+  hasChanged: (product: Product) => boolean,
+): readonly Product[] {
+  if (!asked || asked === "all") return products.filter(hasChanged);
+  const product = products.find((name) => name === asked);
+  if (!product) throw new Error(`Choose all, ${products.join(", ")}.`);
   return [product];
 }
 
@@ -29,7 +29,7 @@ if (import.meta.main) {
   const { PRODUCT, REPOSITORY, GITHUB_OUTPUT } = process.env;
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
   const commit = git("rev-parse", "HEAD");
-  const hasChanged = (product: Deployed) =>
+  const hasChanged = (product: Product) =>
     git("tag", "--list", previewTag(product)) === "" ||
     git("diff", "--name-only", previewTag(product), commit, "--", ...madeOf(product)) !== "";
 

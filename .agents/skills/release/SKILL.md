@@ -1,6 +1,6 @@
 ---
 name: release
-description: Deploy Tastik or Capshug, build and release their apps, update Preview (the second copy of each product, Porcelain included, with its own server, data and apps), verify each surface and recover from failures.
+description: Deploy Tastik, Capshug or Porcelain, build and release their apps, update Preview (the second copy of each product, with its own server, data and apps), verify each surface and recover from failures.
 ---
 
 # Release
@@ -78,10 +78,10 @@ Development is `local`.
 
 Skip a surface the release doesn't change, and say so in the report. Stop at the first step that fails.
 
-1. **Server**, with Tastik's web app inside. It keeps serving every app build people still run, so it
+1. **Server**, with the web app of Tastik or Porcelain inside. It keeps serving every app build people still run, so it
    goes first and changes only by adding.
 2. **Site**, in the same workflow. Capshug's server claims its routes on the site's domain first.
-3. **Mac app** (Tastik). It may use what the new server added, so push its tag after the release
+3. **Mac app** (Tastik and Porcelain). It may use what the new server added, so push its tag after the release
    workflow passes. The download page and in-app updater read the newest published release automatically.
 4. **Phone app**, in the same workflow, after the site.
 
@@ -114,7 +114,7 @@ command with `-f environment=preview` deploys `preview.<product>.fabiofiorita.co
 without deploying it. Add `-f rehearse_rollback=true` to watch Preview roll back.
 
 **By hand**, `pnpm --filter @tastik/server run deploy:preview` (or `@capshug/server`) deploys
-Preview. `@porcelain/server` deploys the same way. [Porcelain's production server](#porcelains-apps) is deployed by hand until its launch. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
+Preview. `@porcelain/server` deploys the same way. The first deploy to a new environment is `wrangler d1 migrations apply` and `wrangler deploy` by hand, because `secret put` already makes a version that answers nowhere. In an emergency the owner approved, a production or site deploy runs with
 `--owner-approved-emergency` through the `secret` skill, from a clean checkout of the released commit.
 
 ## Mac app (Tastik)
@@ -134,30 +134,37 @@ Its answer holds the file in base64, as `profileContent`.
 An installed copy never moves back a version. To stop a bad release, turn it back into a draft, revert the
 change on `main` and release the next version.
 
-## Porcelain's apps
+## Porcelain's first release
 
 Porcelain has no public release yet: the owner uses Porcelain Preview. The first Porcelain is still on the App Store
-under the same Expo project, on npm under the same name, and on Macs with the same app ID, so a production build or
-update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
+under the same Expo project, on npm under the same name, on Macs with the same app ID, and its page is at the site's
+address. `release.yml` with `-f product=porcelain -f environment=production`, or a `porcelain-v<version>` tag, starts
+replacing it, so either waits for the owner's yes to the launch.
 
-- **Site**: it would replace the first Porcelain's page at the same address, so publishing it waits for the owner.
-  `pnpm --filter @porcelain/site run deploy --rehearsal` builds and checks it, once its script has a PostHog key.
-- **Mac**: `gh workflow run mac-app.yml --ref main -f product=porcelain` rehearses the production app and the npm
-  package without publishing either.
-- **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
-  the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
-  the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
-- **The server**: only the emails in `COMPUTER_OWNERS` can link a computer, after the launch too. Until the launch it
-  answers only on the routes in its Wrangler settings, in front of the first Porcelain's page, and `release.yml` leaves
-  Porcelain out, because it would publish the site and the phone app too. With the owner's yes, from a clean checkout of a `main` commit that passed
-  Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`. The
-  first deploy, by hand, needs `--define 'QUINTAL_RELEASE_COMMIT:"<commit>"'`, or this command refuses the next one.
+The launch goes in this order:
+
+1. **Rehearse**: `release.yml` with `-f environment=preview -f phone=build`, and
+   `gh workflow run mac-app.yml --ref main -f product=porcelain`, which builds the production Mac app and the npm package
+   without publishing either.
+2. **Server, site and TestFlight**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
+   first Porcelain's page, and nothing rolls that back. It says "Coming soon" while `released` is `false`, and App Review
+   needs its privacy policy. Then set production's `COMPUTER_OWNERS` secret to `everyone`, and check that a new account
+   with a confirmed email links a computer.
+3. **App Review**: a reviewer has no computer to link, so give them an account whose linked computer stays on, with a
+   made-up project.
+4. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain`,
+   the program for a computer without the app. Before the first tag the owner names `FabioFiorita/quintal` and
+   `mac-app.yml` as the package's trusted publisher on npmjs.com. The first Porcelain left npm at 1.8.0.
+5. **Once the new version is live on the App Store**, set `released` to `true`, drop the exception for an app with no
+   build in the old apps check, and release the site with `-f phone=none`. The first app's `/open/*` leaves the server
+   once the new app replaced it.
+
+- **Who can link a computer**: everyone, free, up to two computers for each account. Nobody keeps a list of emails.
+- **The server alone**, before the launch, with the owner's yes, from a clean checkout of a `main` commit that passed
+  Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`.
 - **Email**: Porcelain writes from `porcelain@fabiofiorita.com` and receives there too, because the first page's CNAME
   leaves its own address no room for email records. `fabiofiorita.com` is already in Resend with sending and
   receiving. Register the address with Apple's private email relay.
-- **With the first release**: `release.yml` deploys Porcelain, and the site takes `porcelain.fabiofiorita.com` from the
-  first Porcelain's page. `COMPUTER_OWNERS` keeps its list of emails: 2.0.0 launches for them alone, and only the owner
-  decides to change it. Once the new phone app replaces the first one, remove its `/open/*` from the server.
 
 ## Phone app
 

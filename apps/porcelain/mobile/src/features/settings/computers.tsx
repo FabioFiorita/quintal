@@ -45,7 +45,7 @@ export function ComputersScreen() {
             ) : null}
             <Note text={t(computers.length > 0 ? "account.link.lead" : "account.computers.how")} />
             <QuotedCode code={linkComputerCommand} />
-            <Note text={t("pair.run.where")} />
+            <Note text={t("account.link.needs")} />
           </>
         )}
       </Loaded>

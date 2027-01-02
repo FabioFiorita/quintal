@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { appleAppIdFor, declaredEntitlements, type AppleAppId } from "../release/apple-app-ids.ts";
-import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
+import { readEasJson } from "../release/eas-profile.ts";
+import type { Product } from "../release/products.ts";
 import { introspectExpoConfig } from "./expo-config.ts";
 
 const list = "tooling/release/apple-app-ids.ts";
@@ -45,7 +46,7 @@ export function withDecision(problems: readonly string[]): string[] {
   return problems.length ? [...problems, `${capabilitySyncDecision}\n${fix}`] : [];
 }
 
-export function iosEntitlementMismatches(app: PhoneApp, mobile: URL, profile?: string): string[] {
+export function iosEntitlementMismatches(app: Product, mobile: URL, profile?: string): string[] {
   return Object.entries(readEasJson(mobile).build)
     .filter(([name]) => profile === undefined || name === profile)
     .flatMap(([name, { env }]) => {
@@ -61,6 +62,6 @@ export function iosEntitlementMismatches(app: PhoneApp, mobile: URL, profile?: s
     });
 }
 
-export function iosEntitlementProblems(app: PhoneApp, mobile: URL): string[] {
+export function iosEntitlementProblems(app: Product, mobile: URL): string[] {
   return withDecision(iosEntitlementMismatches(app, mobile));
 }

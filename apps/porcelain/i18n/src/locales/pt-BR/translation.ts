@@ -7,6 +7,8 @@ export default {
     "Depois disso, as revisões do seu computador abrem em qualquer aparelho em que você entrar.",
   "account.link.lead":
     "Para adicionar outro computador, rode isto nele e abra o endereço que aparecer.",
+  "account.link.needs":
+    "Precisa do Node.js 24 ou mais novo e do cloudflared. Em um Mac, dá para vincular pelo app do Porcelain.",
   "account.approve": "Vincular este computador",
   "account.approve.body":
     "Ele vai abrir em todo aparelho em que você entrar como {{email}}. Continue só se você acabou de rodar o comando link nele.",
@@ -66,6 +68,8 @@ export default {
   "faq.devices": "Onde posso ler as revisões?",
   "faq.devices.answer":
     "No iPhone ou iPad, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
+  "faq.price": "Quanto custa?",
+  "faq.price.answer": "É grátis. Crie uma conta e vincule até dois computadores.",
   "faq.ownAi": "Preciso pagar por outra IA?",
   "faq.ownAi.answer":
     "Não. O agente que você já usa escreve a revisão, com a sua própria conta. O Porcelain não tem IA própria.",
@@ -554,7 +558,6 @@ export default {
   "onboarding.try.lead": "Uma destas está errada. Abra e mande de volta.",
   "onboarding.try.nudge": "Abra a que está errada e mande de volta para continuar.",
   "onboarding.try.title": "Teste em uma mudança pequena",
-  "pair.run.where": "Rode na pasta quintal, onde fica o código do Porcelain.",
   "phone.loading": "Carregando",
   "phone.system": "Sistema",
   "phone.topic": "Escolha uma revisão",

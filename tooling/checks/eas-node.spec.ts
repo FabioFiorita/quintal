@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { satisfies } from "semver";
 import { expect, test } from "vitest";
-import { phoneApps, readEasJson } from "../release/eas-profile.ts";
+import { readEasJson } from "../release/eas-profile.ts";
+import { products } from "../release/products.ts";
 
 interface Engine {
   readonly name: string;
@@ -49,7 +50,7 @@ function refusedEngines(node: string, engines: readonly Engine[]): string[] {
 
 const root = join(import.meta.dirname, "../..");
 const engines = enginesFromLockfile(readFileSync(join(root, "pnpm-lock.yaml"), "utf8"));
-const profiles = phoneApps.flatMap((app) =>
+const profiles = products.flatMap((app) =>
   Object.entries(readEasJson(pathToFileURL(join(root, "apps", app, "mobile/"))).build).map(
     ([profile, { node }]) => ({ app, profile, node }),
   ),

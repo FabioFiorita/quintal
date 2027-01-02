@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { expect, onTestFinished, test } from "vitest";
 import { releaseTarget, requireMainByHand, type Trigger } from "./plan.ts";
+import { products } from "./products.ts";
 
 const versions = { tastik: "5.0.1", capshug: "6.0.0", porcelain: "2.0.0" };
 const target = (trigger: Partial<Trigger>) =>
@@ -22,12 +23,12 @@ const target = (trigger: Partial<Trigger>) =>
     (product) => versions[product],
   );
 
-test("deploys tastik from main without a version bump", () => {
+test.each(products)("deploys %s from main without a version bump", (product) => {
   for (const environment of ["preview", "production"])
-    expect(target({ product: "tastik", environment })).toEqual({
-      product: "tastik",
+    expect(target({ product, environment })).toEqual({
+      product,
       environment,
-      version: versions["tastik"],
+      version: versions[product],
     });
 });
 
@@ -60,7 +61,7 @@ test("builds Tastik on demand from main or on its exact Mac release tag", () => 
   expect(() => target({ ...mac, product: "capshug" })).toThrow("Choose tastik or porcelain");
 });
 
-test("a pushed tag names its product, and a Mac app isn't a server to deploy", () => {
+test("a pushed tag names its product", () => {
   const mac = { macBuild: true, environment: "production", product: "porcelain" };
   expect(target(mac)).toMatchObject({ product: "porcelain", version: "2.0.0" });
   const pushed = { ...mac, product: "", event: "push", refType: "tag" };
@@ -69,7 +70,6 @@ test("a pushed tag names its product, and a Mac app isn't a server to deploy", (
     version: "2.0.0",
   });
   expect(() => target({ ...pushed, refName: "porcelain-v5.0.1" })).toThrow("must match");
-  expect(() => target({ ...mac, macBuild: false })).toThrow("Choose tastik or capshug");
 });
 
 test("by hand, Preview takes only a clean commit of main that passed Check", () => {

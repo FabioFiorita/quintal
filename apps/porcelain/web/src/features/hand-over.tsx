@@ -22,7 +22,12 @@ export function HandOver() {
       <p className="text-muted-foreground">
         {t(linksFirst ? "account.computers.how" : "home.none.body")}
       </p>
-      {linksFirst ? <FromTheRepository command={linkComputerCommand} /> : null}
+      {linksFirst ? (
+        <>
+          <Copied command={linkComputerCommand} />
+          <p className="text-muted-foreground">{t("account.link.needs")}</p>
+        </>
+      ) : null}
       {computers?.[0] ? <AddProject computerId={computers[0].id} /> : null}
     </div>
   );
@@ -51,18 +56,7 @@ function AskForOne() {
 function AddProject({ computerId }: { computerId: string }) {
   const { data: machine, isPending } = useMachine(computerId);
   if (isPending) return null;
-  const command = addProjectCommand(machine?.command);
-  return machine?.command ? <Copied command={command} /> : <FromTheRepository command={command} />;
-}
-
-function FromTheRepository({ command }: { command: string }) {
-  const { t } = useLanguage();
-  return (
-    <>
-      <Copied command={command} />
-      <p className="text-muted-foreground">{t("pair.run.where")}</p>
-    </>
-  );
+  return <Copied command={addProjectCommand(machine?.command)} />;
 }
 
 function Copied({ command }: { command: string }) {

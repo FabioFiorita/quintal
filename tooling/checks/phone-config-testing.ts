@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { appleAppIdFor, appleAppIds } from "../release/apple-app-ids.ts";
-import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
+import { readEasJson } from "../release/eas-profile.ts";
+import type { Product } from "../release/products.ts";
 import { introspectExpoConfig } from "./expo-config.ts";
 import { permissionReasons, untranslatedPermissionReasons } from "./ios-permission-reasons.ts";
 
@@ -22,7 +23,7 @@ interface TestedPhone {
 }
 
 interface TestedWidget extends TestedPhone {
-  readonly app: PhoneApp;
+  readonly app: Product;
   readonly strings: {
     readonly "Localizable.xcstrings": string;
     readonly "AppShortcuts.xcstrings": string;
@@ -52,7 +53,7 @@ interface PhoneIdentity {
 }
 
 interface TwoPhoneApps {
-  readonly app: PhoneApp;
+  readonly app: Product;
   readonly mobile: URL;
   readonly production: PhoneIdentity;
   readonly preview: PhoneIdentity;

@@ -4,6 +4,8 @@ export default {
   ...sharedWording.en,
   "account.lead": "Then your computer's reviews open on any device where you sign in.",
   "account.link.lead": "To add another computer, run this on it and open the address it shows.",
+  "account.link.needs":
+    "It needs Node.js 24 or newer, and cloudflared. On a Mac, the Porcelain app can link it instead.",
   "account.approve": "Link this computer",
   "account.approve.body":
     "It will open on every device where you sign in as {{email}}. Continue only if you ran the link command on it just now.",
@@ -62,6 +64,8 @@ export default {
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
     "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
+  "faq.price": "How much does it cost?",
+  "faq.price.answer": "It's free. Create an account and link up to two computers.",
   "faq.ownAi": "Do I need to pay for another AI?",
   "faq.ownAi.answer":
     "No. The agent you already use writes the review, with your own account in it. Porcelain has no AI of its own.",
@@ -546,7 +550,6 @@ export default {
   "onboarding.try.lead": "One of these is wrong. Open it and send it back.",
   "onboarding.try.nudge": "Open the one that's wrong and send it back to go on.",
   "onboarding.try.title": "Try it on a small change",
-  "pair.run.where": "Run it from the quintal folder, where Porcelain's code is.",
   "phone.loading": "Loading",
   "phone.system": "System",
   "phone.topic": "Choose a review",

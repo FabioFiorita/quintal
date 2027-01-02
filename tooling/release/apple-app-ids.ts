@@ -1,4 +1,4 @@
-import type { PhoneApp } from "./eas-profile.ts";
+import type { Product } from "./products.ts";
 
 export interface AppleAppId {
   readonly bundleIdentifier: string;
@@ -105,7 +105,7 @@ const porcelainCapabilities = {
   PUSH_NOTIFICATIONS: { declares: { "aps-environment": "development" } },
 };
 
-export const appleAppIds: Record<PhoneApp, AppleAppId> = {
+export const appleAppIds: Record<Product, AppleAppId> = {
   tastik: {
     bundleIdentifier: "com.fabiofiorita.Tastik",
     capabilities: {
@@ -218,12 +218,12 @@ const capshugPreview: AppleAppId = {
   ],
 };
 
-const previewAppIds: Record<PhoneApp, AppleAppId> = {
+const previewAppIds: Record<Product, AppleAppId> = {
   tastik: tastikPreview,
   capshug: capshugPreview,
   porcelain: porcelainPreview,
 };
 
-export function appleAppIdFor(app: PhoneApp, profile: string) {
+export function appleAppIdFor(app: Product, profile: string) {
   return (profile === "preview" ? previewAppIds : appleAppIds)[app];
 }

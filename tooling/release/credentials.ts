@@ -1,12 +1,12 @@
 import { noCapabilitySync, runCommand, type Run } from "./build.ts";
-import { phoneApps, type PhoneApp } from "./eas-profile.ts";
+import { products, type Product } from "./products.ts";
 
 export interface CredentialsOptions {
-  readonly app: PhoneApp;
+  readonly app: Product;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/credentials.ts --app <${phoneApps.join("|")}> [options for EAS credentials]`;
+const usage = `Usage: node tooling/release/credentials.ts --app <${products.join("|")}> [options for EAS credentials]`;
 
 export function parseCredentialsArgs(argv: readonly string[]): CredentialsOptions {
   let app: string | undefined;
@@ -21,9 +21,9 @@ export function parseCredentialsArgs(argv: readonly string[]): CredentialsOption
       );
     else easArgs.push(argument);
   }
-  if (!phoneApps.includes(app as PhoneApp))
-    throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
-  return { app: app as PhoneApp, easArgs };
+  if (!products.includes(app as Product))
+    throw new Error(`Name the app with --app ${products.join(" or ")}. ${usage}`);
+  return { app: app as Product, easArgs };
 }
 
 export function manageCredentials(

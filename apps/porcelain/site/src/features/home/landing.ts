@@ -12,6 +12,10 @@ export function landing(locale: Locale) {
     ? [{ label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }]
     : [];
   const questions: Question[] = [
+    {
+      question: t("faq.price"),
+      answer: t("faq.price.answer"),
+    },
     { question: t("faq.agents"), answer: t("faq.agents.answer") },
     { question: t("faq.devices"), answer: t("faq.devices.answer") },
     { question: t("faq.computerOff"), answer: t("faq.computerOff.answer") },

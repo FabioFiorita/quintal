@@ -3,12 +3,13 @@ import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { appleAppIdFor } from "../release/apple-app-ids.ts";
-import { readEasJson, type PhoneApp } from "../release/eas-profile.ts";
+import { readEasJson } from "../release/eas-profile.ts";
+import type { Product } from "../release/products.ts";
 
 export const iosUpdateMessage =
   "Each phone app ships as an update of the app already on the App Store (Capshug's checklist PLT-1), so people keep their listing, ratings and data. That holds only while the release build keeps the live App ID's bundle id, which tooling/release/apple-app-ids.ts records, and the lowest iOS the owner decided for it, which minimumIos in tooling/checks/ios-update.ts records: Capshug and Tastik need iOS 27, the version the owner chose for both apps; people still on iOS 26 keep the old app's last version, which the App Store offers them. Put the bundle id and ios.deploymentTarget in app.config.ts (and deploymentTarget in each targets/*/expo-target.config.json) back to those values. Changing either is the owner's decision; record it in both places in the same change.";
 
-const minimumIos: Record<PhoneApp, string> = {
+const minimumIos: Record<Product, string> = {
   capshug: "27.0",
   porcelain: "27.0",
   tastik: "27.0",
@@ -33,7 +34,7 @@ function lower(version: string, than: string) {
   return false;
 }
 
-export function iosUpdateProblems(app: PhoneApp, build: IosBuild) {
+export function iosUpdateProblems(app: Product, build: IosBuild) {
   const { profile } = build;
   const expected = appleAppIdFor(app, profile).bundleIdentifier;
   const minimum = minimumIos[app];
@@ -68,7 +69,7 @@ process.stdout.write(JSON.stringify(config.ios ?? {}));`,
   return JSON.parse(output) as { bundleIdentifier?: string; deploymentTarget?: string };
 }
 
-export function iosReleaseBuild(app: PhoneApp, mobile: URL, profile = "production"): IosBuild {
+export function iosReleaseBuild(app: Product, mobile: URL, profile = "production"): IosBuild {
   const ios = iosConfig(mobile, readEasJson(mobile).build[profile]?.env ?? {});
   const root = fileURLToPath(mobile);
   const targets = globSync("targets/*/expo-target.config.json", { cwd: root }).map((file) => {
