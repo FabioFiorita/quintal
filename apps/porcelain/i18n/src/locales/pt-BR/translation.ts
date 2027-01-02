@@ -71,8 +71,7 @@ export default {
   "faq.price": "Quanto custa?",
   "faq.price.answer": "É grátis. Crie uma conta e vincule até dois computadores.",
   "faq.ownAi": "Preciso pagar por outra IA?",
-  "faq.ownAi.answer":
-    "Não. O agente que você já usa escreve a revisão, com a sua própria conta. Conferir mudanças e encontrar padrões usa um pouco da sua assinatura do Claude ou do Codex. O Porcelain não tem IA própria.",
+  "faq.ownAi.answer": "Não. O Porcelain usa só a assinatura do Claude ou do Codex que você já tem.",
   "final.title": "Leia menos código. Saiba mais sobre ele.",
   "help.shareMessage": "O Porcelain me mostra o que o meu agente mudou. Experimente: {{url}}",
   "hero.lead":

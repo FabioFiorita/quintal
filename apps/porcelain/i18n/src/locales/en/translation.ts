@@ -68,7 +68,7 @@ export default {
   "faq.price.answer": "It's free. Create an account and link up to two computers.",
   "faq.ownAi": "Do I need to pay for another AI?",
   "faq.ownAi.answer":
-    "No. The agent you already use writes the review, with your own account in it. Checks and patterns use a bit of your Claude or Codex subscription. Porcelain has no AI of its own.",
+    "No. Porcelain runs entirely on the Claude or Codex subscription you already have.",
   "final.title": "Read less code. Know more about it.",
   "help.shareMessage": "Porcelain shows me what my agent changed. Try it: {{url}}",
   "hero.lead":
