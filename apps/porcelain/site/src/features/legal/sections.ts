@@ -8,7 +8,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
   privacy: {
     title: "privacy.title",
     description: "privacy.description",
-    updated: "2027-01-01",
+    updated: "2027-01-02",
     sections: [
       { title: "privacy.account.title", paragraphs: ["privacy.account.1", "privacy.account.2"] },
       {

@@ -1,5 +1,6 @@
 import { readdirSync, truncateSync } from "node:fs";
 import { join } from "node:path";
+import { inspect } from "node:util";
 import {
   commentSchema,
   computersSchema,
@@ -229,4 +230,72 @@ test("a computer whose link was removed stops, and has its reviews when linked a
   await away.link(daemon);
   expect(await atHome()).toEqual(before);
   expect(await (await call("GET", "/account")).json()).toMatchObject({ email: person.email });
+});
+
+async function rowsOnServer() {
+  const { db } = away.server;
+  const { results } = await db.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all();
+  const tables = results.map(async ({ name }: { name: string }) => {
+    const rows = await db.prepare(`SELECT * FROM "${name}"`).all();
+    return [name, rows.results];
+  });
+  return JSON.stringify(await Promise.all(tables));
+}
+
+test("a secret in the code, the review or a comment never stays in the server's database, logs or error reports", async () => {
+  const secret = "sk-made-up-4f9a7c21";
+  const logs = (["debug", "info", "log", "warn", "error"] as const).map((level) =>
+    vi.spyOn(console, level).mockImplementation(() => {}),
+  );
+  onTestFinished(() => void vi.restoreAllMocks());
+  const { commit, write, call, id, at, atHome, fromAway } = await reviewed();
+  const code = `export const key = "${secret}";\n`;
+  commit("Add the bank's key", { ".gitignore": ".env\n", [`src/${secret}.ts`]: code });
+  write(".env", `KEY=${secret}\n`);
+  const { project } = await atHome();
+  const story = { why: secret, now: secret };
+  const review = { projectId: project.id, slug: "limit", title: secret, story };
+  expect((await call("POST", "/topics", review)).status).toBe(200);
+  const claims = [{ ...limitClaim, statement: secret }];
+  expect((await call("POST", `${at}/claims`, { claims })).status).toBe(200);
+  const briefing = { html: `<p>${secret}</p>` };
+  expect((await call("PUT", `${at}/explainer/explainer`, briefing)).status).toBe(200);
+  const comment = { target: { on: "topic" }, body: secret };
+  const say = () => away.ana("POST", `${at}/comments`, comment);
+  expect((await say()).status).toBe(200);
+
+  const file = (path: string) =>
+    away.ana("GET", `/projects/${project.id}/file?${new URLSearchParams({ path })}`);
+  expect(await (await file(`src/${secret}.ts`)).json()).toMatchObject({ content: code });
+  expect((await file(".env")).status).toBe(404);
+  expect(await fromAway()).toMatchObject({
+    topic: { title: secret, story },
+    claims: [{ statement: secret }],
+    comments: [{ messages: [{ body: secret }] }],
+  });
+
+  const { db } = away.server;
+  const prepare = db.prepare.bind(db);
+  const broken = vi.spyOn(db, "prepare").mockImplementation((sql: string) => {
+    if (sql.includes('"computers"')) throw new Error(`The database failed on ${secret}`);
+    return prepare(sql);
+  });
+  await expect(say()).rejects.toThrow("The database failed");
+  await expect(file(`src/${secret}.ts`)).rejects.toThrow("The database failed");
+  broken.mockRestore();
+  await away.server.flushBackground();
+
+  const reports = away.server.errorReports();
+  expect(reports.map(({ task }) => task)).toEqual(
+    expect.arrayContaining([
+      expect.stringContaining("/comments"),
+      expect.stringContaining("/file"),
+    ]),
+  );
+  const rows = await rowsOnServer();
+  expect(rows).toContain(id);
+  expect(rows).not.toContain(secret);
+  expect(JSON.stringify(reports)).not.toContain(secret);
+  const logged = logs.map(({ mock }) => mock.calls);
+  expect(inspect(logged, { depth: null })).not.toContain(secret);
 });

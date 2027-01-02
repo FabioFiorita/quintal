@@ -179,7 +179,8 @@ export default {
   "privacy.rights.1":
     "Para apagar sua conta e o que o servidor do Porcelain guarda sobre você, abra Conta e escolha Apagar conta. As cópias automáticas somem em até 30 dias. Nada nos seus computadores é apagado, nem suas revisões.",
   "privacy.services.3":
-    "Você pode desligar as estatísticas e os avisos de erro nos ajustes de cada app, em Enviar números de uso. Eles nunca incluem seu código, nomes de arquivos, revisões ou comentários.",
+    "Desligar Enviar números de uso nos ajustes de um app interrompe as estatísticas e os avisos de erro dele. O servidor do Porcelain continua avisando sobre os próprios erros, sem seus dados pessoais. Nada disso inclui seu código, nomes de arquivos, revisões ou comentários.",
+  "privacy.services.apple": "login",
   "privacy.services.expo": "atualizações do app e notificações, que dizem o título da revisão",
   soon: "Em breve",
   "steps.guest": "Liberar a mesa e avisar o cliente",
