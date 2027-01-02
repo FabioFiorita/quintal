@@ -6,6 +6,7 @@ export default mergeConfig(
   defineConfig({
     test: {
       env: { VITE_PORCELAIN_INTEGRATIONS: "local" },
+      globalSetup: "./testing/setup.ts",
       include: ["src/**/*.spec.ts", "testing/*.spec.ts"],
       testTimeout: 60_000,
       hookTimeout: 60_000,
