@@ -32,6 +32,8 @@ Pull, are for the person's own agent.
   asks of the person's own `gh`, only colours the pull request's number.
 - **Code opens any file of a project**, as it is in the main checkout now. What Git ignores isn't listed and doesn't
   open, in a review either, `.env` included, and nothing says so. A file that Git tracks shows normally.
+- **Files starts with the code in open reviews.** Git's changed files say which apps and libraries those are, never an
+  agent. Archiving a review takes its folders away, and a project that is a single app has none.
 - **Patterns are the project's, never a change's**, because the steps of a review already say what to read first. An agent
   sorts one part's files by how each does the same job, and the daemon counts them itself and drops what the code
   doesn't show. They show the main checkout's last commit, and open only files that a pattern names.

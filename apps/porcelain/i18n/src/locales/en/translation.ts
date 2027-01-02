@@ -442,10 +442,12 @@ export default {
   "failure.unknown": "That didn't work.",
   "failure.wrongBranch":
     "The worktree has another branch checked out, so nothing was done. Switch it back to this topic's branch first.",
+  "files.all": "All files",
   "files.notFound": "No file has that name.",
   "files.others": "Other files",
   "files.pick": "Choose a file to read it here.",
   "files.resize": "Width of the files",
+  "files.reviewed": "In your reviews",
   "files.search": "Find a file",
   "files.update": "Update Porcelain on the computer with this project to see its files.",
   "git.pull": "Pull",

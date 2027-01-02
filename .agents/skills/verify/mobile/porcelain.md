@@ -52,7 +52,7 @@ The repositories, alerts and code stay in English in both languages, because a p
 - **Reset progress**: the last button in Filter, once a file is marked. It asks first, and brings the count back to 0.
 - **Marking**: Mark group reviewed and Mark file reviewed on a diff go to the next file that waits. The circle on a
   row marks one file.
-- **Code**: `files`. Folders open in place, and the one in infra goes nine deep to a very long name. `.env` is on the
+- **Code**: `files`. The apps in open reviews come first, without settings or tests. All files opens the rest: folders open in place, and the one in infra goes nine deep to a very long name. `.env` is on the
   computer and isn't listed or found. Back from a file returns to the list where it was.
 - **Patterns**: `patterns`. Open Forms: two ways of the same job stand one above the other, and the second one's name and
   each file count open a menu. Copy prompt copies a question about them, and Start thread opens a sheet with the same

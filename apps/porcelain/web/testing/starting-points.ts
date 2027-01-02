@@ -181,7 +181,7 @@ export const startingPoints = {
   files: {
     group: "Code",
     label: "Every file of a project",
-    look: "Folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one beside the list.",
+    look: "The apps that open reviews change come first, with only the code beside each change. All files opens the whole project: folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one beside the list.",
     open: async ({ code }) => code(""),
   },
   patterns: {

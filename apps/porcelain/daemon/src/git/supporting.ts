@@ -22,7 +22,7 @@ const docsName =
 const setupFolder =
   /^(?:infra|infrastructure|terraform|k8s|kubernetes|helm|ansible|docker|deploy|deployment|ci|scripts|tooling)$/i;
 const setupName =
-  /^(?:package|tsconfig[\w.-]*|jsconfig|deno|turbo|nx|lerna|project|vercel|renovate|components)\.jsonc?$|^(?:pnpm-workspace|(?:docker-)?compose[\w.-]*)\.ya?ml$|^(?:[\w.-]*Dockerfile[\w.-]*|Makefile|Jenkinsfile|Procfile|Justfile|Gemfile|Rakefile|Podfile|go\.mod|pom\.xml|Cargo\.toml|pyproject\.toml|setup\.py|requirements[\w.-]*\.txt)$|\.(?:tf|tfvars|hcl|gradle|gradle\.kts)$/;
+  /^(?:package|tsconfig[\w.-]*|jsconfig|deno|turbo|nx|lerna|project|vercel|renovate|components|biome|knip|nest-cli)\.jsonc?$|^(?:pnpm-workspace|(?:docker-)?compose[\w.-]*)\.ya?ml$|^(?:[\w.-]*Dockerfile[\w.-]*|Makefile|Jenkinsfile|Procfile|Justfile|Gemfile|Rakefile|Podfile|go\.mod|pom\.xml|Cargo\.toml|pyproject\.toml|setup\.py|requirements[\w.-]*\.txt)$|\.(?:tf|tfvars|hcl|gradle|gradle\.kts|grit)$/;
 const setupOutsideSource = /\.config\.\w+$|\.(?:ya?ml|toml|ini|cfg|properties)$/;
 
 export function supportKind(path: string): SupportKind | null {

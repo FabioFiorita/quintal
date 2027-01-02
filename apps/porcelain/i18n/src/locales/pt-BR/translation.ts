@@ -449,10 +449,12 @@ export default {
   "failure.unknown": "Não deu certo.",
   "failure.wrongBranch":
     "A worktree está com outra branch aberta, então nada foi feito. Volte para a branch deste tópico primeiro.",
+  "files.all": "Todos os arquivos",
   "files.notFound": "Nenhum arquivo tem esse nome.",
   "files.others": "Outros arquivos",
   "files.pick": "Escolha um arquivo para ler aqui.",
   "files.resize": "Largura dos arquivos",
+  "files.reviewed": "Nas suas revisões",
   "files.search": "Buscar arquivo",
   "files.update": "Atualize o Porcelain no computador deste projeto para ver os arquivos.",
   "git.pull": "Puxar (pull)",

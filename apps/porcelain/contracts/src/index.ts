@@ -168,6 +168,7 @@ export {
   type Surprise,
   type Tree,
   type NewGroup,
+  type ProjectTree,
   type RepoFile,
   type ReviewFiles,
   type ReviewedRange,

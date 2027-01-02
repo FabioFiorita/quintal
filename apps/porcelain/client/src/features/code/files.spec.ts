@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fileRows, filesFound } from "./files.ts";
+import { fileRows, filesFound, reviewedRows } from "./files.ts";
 
 const paths = [
   "README.md",
@@ -28,6 +28,28 @@ test("a folder comes before the files beside it and shows what it has once opene
     "0 src",
     "0 README.md",
   ]);
+});
+
+test("a reviewed folder opens with its path to the code joined in one row", () => {
+  const folder = "packages/apps/crew";
+  const code = ["web/src/pages/one.ts", "web/src/pages/two.ts", "shared/rules.ts"];
+  const tree = {
+    paths: [],
+    reviewed: [{ folder, paths: code.map((path) => `${folder}/${path}`) }],
+  };
+  const shown = (...opened: string[]) =>
+    reviewedRows("one", tree, new Set(opened.map((path) => `reviewed one ${path}`))).map(
+      ({ name, depth }) => `${depth} ${name}`,
+    );
+  expect(shown()).toEqual(["0 crew"]);
+  expect(shown(folder, `${folder}/web/src/pages`)).toEqual([
+    "0 crew",
+    "1 shared",
+    "1 web/src/pages",
+    "2 one.ts",
+    "2 two.ts",
+  ]);
+  expect(reviewedRows("one", { paths: [] }, new Set())).toEqual([]);
 });
 
 test("a search finds the files with that name before the ones in a folder with it", () => {

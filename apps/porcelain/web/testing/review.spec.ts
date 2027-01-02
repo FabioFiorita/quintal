@@ -85,7 +85,9 @@ test("both videos load through the ticket and move together, and both pictures l
   await page.waitForFunction(() =>
     [...document.querySelectorAll("video")].every(({ readyState }) => readyState >= 3),
   );
-  await page.getByRole("slider", { name: "Position" }).fill("4");
+  const position = page.getByRole("slider", { name: "Position" });
+  await expect.poll(async () => Number(await position.getAttribute("max"))).toBeGreaterThan(4);
+  await position.fill("4");
   await page.waitForFunction(() =>
     [...document.querySelectorAll("video")].every(({ currentTime }) => currentTime === 4),
   );
@@ -142,6 +144,12 @@ test("Find a file also finds what the change doesn't touch, and opens it beside 
 
 test("a review comes back where somebody left it, and never where they left another", async () => {
   const { page } = await openPage("/start/diff");
+  await page.addInitScript(() => {
+    const still = new CSSStyleSheet();
+    still.replaceSync("* { overflow-anchor: none }");
+    document.adoptedStyleSheets = [still];
+  });
+  await page.reload();
   await page.setViewportSize({ width: 1440, height: 600 });
   const headers = { authorization: `Bearer ${world.daemon.token}` };
   const { topic } = await (

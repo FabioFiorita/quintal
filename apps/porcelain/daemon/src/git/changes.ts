@@ -162,6 +162,16 @@ async function blobNow(range: ChangeRange, path: string, { after }: Blobs) {
   return notStored.test(after) ? fingerprintOnDisk(range.workspace.root, path) : after;
 }
 
+export async function changedPaths({ workspace, baseSha }: ChangeRange) {
+  const { root, commit } = workspace;
+  const ends = commit === null ? [baseSha] : [baseSha, commit];
+  const [changed, untracked] = await Promise.all([
+    git(root, ["diff", "--name-only", "-z", "--no-renames", "--no-ext-diff", ...ends, "--"]),
+    commit === null ? git(root, ["ls-files", "-z", "--others", "--exclude-standard"]) : "",
+  ]);
+  return [...nulSeparated(changed), ...nulSeparated(untracked)];
+}
+
 const fingerprintOf = (before: string, now: string) => `${before.slice(0, 16)}-${now.slice(0, 32)}`;
 
 export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {

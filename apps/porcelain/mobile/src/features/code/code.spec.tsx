@@ -8,8 +8,21 @@ import { useTestScreen } from "../../testing/screen.tsx";
 const { show, open } = useTestScreen();
 const button = (name: string) => page.getByRole("button", { name, exact: true });
 
+const showCode = () =>
+  show(<CodeRoute />, ({ code }) => ({ projectId: code().split("/")[2] ?? "" }));
+
+test("the code in open reviews comes first, without its settings", async () => {
+  await showCode();
+  await button("apps/office").click();
+  await button("apps/office/src").click();
+  await expect.element(button("apps/office/src/overtime.ts")).toBeVisible();
+  await expect.element(button("apps/office/package.json")).not.toBeInTheDocument();
+  await expect.element(button("apps/kiosk")).not.toBeInTheDocument();
+});
+
 test("a file opens from its folder or by its name, and what Git ignores isn't there", async () => {
-  await show(<CodeRoute />, ({ code }) => ({ projectId: code().split("/")[2] ?? "" }));
+  await showCode();
+  await button("All files").click();
   await button("packages").click();
   await button("packages/access").click();
   await button("packages/access/src").click();

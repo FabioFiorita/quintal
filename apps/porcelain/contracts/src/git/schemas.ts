@@ -210,7 +210,12 @@ export const fileDiffSchema = z.object({
 
 export const treeSchema = z.object({ headSha: commitShaSchema, paths: z.array(repoFileSchema) });
 
-export const projectTreeSchema = treeSchema.pick({ paths: true });
+export const projectTreeSchema = treeSchema.pick({ paths: true }).extend({
+  reviewed: z
+    .array(z.object({ folder: z.string(), paths: z.array(z.string()) }))
+    .optional()
+    .describe("The apps and libraries that open reviews change, with the code beside each change."),
+});
 
 export const fileSchema = z.object({ path: repoFileSchema, content: z.string() });
 
@@ -249,6 +254,8 @@ export type ReviewFiles = z.infer<typeof reviewFilesSchema>;
 export type ReviewMark = z.infer<typeof reviewMarkSchema>;
 export type FileDiff = z.infer<typeof fileDiffSchema>;
 export type Tree = z.infer<typeof treeSchema>;
+export type ProjectTree = z.infer<typeof projectTreeSchema>;
+
 export type RepoFile = z.infer<typeof fileSchema>;
 export type Commit = z.infer<typeof commitSchema>;
 export type CommitDetail = z.infer<typeof commitDetailSchema>;

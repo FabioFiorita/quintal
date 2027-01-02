@@ -1,12 +1,13 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { fileSchema, projectTreeSchema, repoFileSchema } from "@porcelain/contracts";
 import { answer, daemonRoutes, errors, projectParams } from "../../routes.ts";
-import { projectFile, projectPaths } from "./files.ts";
+import { projectFile, projectTree } from "./files.ts";
 
 const tree = createRoute({
   method: "get",
   path: "/projects/{projectId}/tree",
-  description: "The files of the main checkout, without what Git ignores.",
+  description:
+    "The files of the main checkout, without what Git ignores, and where its open reviews are.",
   request: { params: projectParams },
   responses: { ...answer("Their paths", projectTreeSchema), ...errors(400, 401, 404, 409) },
 });
@@ -21,7 +22,7 @@ const file = createRoute({
 
 export const codeRoutes = daemonRoutes()
   .openapi(tree, async ({ env, req, json }) =>
-    json({ paths: await projectPaths(env, req.valid("param").projectId) }, 200),
+    json(await projectTree(env, req.valid("param").projectId), 200),
   )
   .openapi(file, async ({ env, req, json }) =>
     json(await projectFile(env, req.valid("param").projectId, req.valid("query").path), 200),

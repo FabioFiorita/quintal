@@ -553,6 +553,8 @@ const list = (name: string) => `import { rows } from "@ferry/db";
 export const list = () => rows("${name.replace(".ts", "")}", { newest: "first", most: 50 });
 `;
 
+const named = (path: string) => `{ "name": "@ferry/${path.split("/")[0]}" }\n`;
+
 const ownsCrossing = `import type { Crossing, Person } from "@ferry/db";
 
 export function ownsCrossing(person: Person, crossing: Crossing) {
@@ -666,6 +668,8 @@ export const worksMain: readonly Commit[] = [
     files: {
       "README.md": "# Ferry Works\n\nEvery app the ferries run on.\n",
       "package.json": '{ "name": "ferry-works", "private": true }\n',
+      ...many("apps", ["crew/package.json", "kiosk/package.json", "office/package.json"], named),
+      ...many("packages", ["access/package.json", "db/package.json", "ui/package.json"], named),
       ...many("apps/crew/src/pages", screens, screen),
       "apps/crew/src/pages/crossing.ts": crossingPage,
       "apps/crew/src/server.ts": 'export { crossingPage } from "./pages/crossing.ts";\n',

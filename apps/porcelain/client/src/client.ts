@@ -19,6 +19,7 @@ import type {
   PatternsOfProject,
   Project,
   RegisterPhone,
+  ProjectTree,
   RepoFile,
   ReviewFiles,
   ReviewSettings,
@@ -53,7 +54,7 @@ export interface PorcelainClient extends AccountClient {
   removeProject(projectId: string): Promise<void>;
   unreviewed(projectId: string): Promise<Unreviewed>;
   askForReview(projectId: string, change: AskForReview): Promise<Delivery>;
-  projectPaths(projectId: string): Promise<string[]>;
+  projectTree(projectId: string): Promise<ProjectTree>;
   projectFile(projectId: string, path: string): Promise<RepoFile>;
   patterns(projectId: string): Promise<PatternsOfProject>;
   findPatterns(projectId: string, asked: FindPatterns): Promise<void>;
