@@ -5,6 +5,7 @@ export const released: boolean = false;
 export const androidReleased: boolean = false;
 
 export const siteOrigin = "https://porcelain.fabiofiorita.com";
+export const signInPath = "/app/sign-in";
 export const appStoreUrl = "https://apps.apple.com/app/id6796720233";
 export const playStoreUrl =
   "https://play.google.com/store/apps/details?id=com.fabiofiorita.porcelain";
