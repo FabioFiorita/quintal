@@ -284,6 +284,6 @@ test("a removed project goes with its reviews, from its letter, after a question
   await question.getByRole("button", { name: "Remove project" }).click();
   await question.waitFor({ state: "detached" });
   await letter.waitFor({ state: "detached" });
-  await page.getByText("A scale bar on every page").waitFor({ state: "detached" });
+  await page.getByText("A scale bar on every page").first().waitFor({ state: "detached" });
   expect(pathIn(page)).not.toBe("/start/setup");
 });
