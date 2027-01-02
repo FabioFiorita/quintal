@@ -1,5 +1,8 @@
 import { softwareData } from "@quintal/landing/pages";
 import { translator, type Locale } from "@porcelain/i18n";
+import { androidReleased } from "@porcelain/i18n/site";
+
+const systems = androidReleased ? "macOS, iOS, Android, Linux, Web" : "macOS, iOS, Linux, Web";
 
 export function structuredData(locale: Locale, origin: URL): string {
   return softwareData({
@@ -9,7 +12,7 @@ export function structuredData(locale: Locale, origin: URL): string {
     name: "Porcelain",
     description: translator(locale)("meta.description"),
     category: "DeveloperApplication",
-    systems: "macOS, iOS, Android, Linux, Web",
+    systems,
     image: "/porcelain-icon.png",
   });
 }

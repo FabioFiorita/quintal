@@ -234,12 +234,15 @@ jobs:
           node tooling/release/ota.ts --app "$PRODUCT" --platform android --channel production \
             --message "$(git log -1 --format=%s)"
       - name: Build on Expo, send it to Google Play's internal testing and tag the commit
-        if: steps.plan.outputs.action == 'build'
+        if: steps.plan.outputs.action == 'build' && inputs.environment == 'production'
         run: |
           gh auth setup-git
           node tooling/release/build.ts --app "$PRODUCT" --platform android --profile production \
             --non-interactive --json > "$RUNNER_TEMP/build.json"
           node tooling/release/google-play.ts --app "$PRODUCT" \
-            --id "$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")" $REHEARSE
-        env:
-          REHEARSE: ${{ needs.plan.outputs.environment == 'preview' && '--rehearse' || '' }}
+            --id "$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")"
+      - name: Rehearse the build on this machine and send it nowhere
+        if: steps.plan.outputs.action == 'build' && inputs.environment == 'preview'
+        run: |
+          node tooling/release/build.ts --app "$PRODUCT" --platform android --profile production \
+            --local --non-interactive --output "$RUNNER_TEMP/app.aab"

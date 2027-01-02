@@ -21,7 +21,7 @@ Pull, are for the person's own agent.
   `PORCELAIN_DATA_DIR` and `PORCELAIN_PORT`.
 - **Porcelain shows private code, and this repository is public.** Use made-up projects in tests and screenshots.
 - **Apps and daemons update apart.** Add optional fields, and change `protocolVersion` only for a break.
-- **The site isn't published yet.** `released` turns its downloads on, and the first Porcelain's page is still at its address.
+- **The site isn't published yet.** `released` turns its downloads on, `androidReleased` adds Google Play, and the first Porcelain's page is still at its address.
 - **A linked computer costs money.** Cloudflare includes 1,000 tunnels and charges US$ 4.50 a month for each one after
   that, connected or not, so the two for each account are a limit on cost.
 - **There is one way in: the account.** Don't offer Tailscale or another network to the person.

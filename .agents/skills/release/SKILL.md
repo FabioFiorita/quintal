@@ -146,7 +146,7 @@ The launch goes in this order:
 1. **Rehearse**: `release.yml` with `-f environment=preview -f phone=build`,
    `gh workflow run mac-app.yml --ref main -f product=porcelain` for the production Mac app, and
    `gh workflow run npm-publish.yml --ref main` for the npm package. The last two publish nothing.
-2. **Server, site and TestFlight**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
+2. **Server, site, TestFlight and Google Play's internal testing**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
    first Porcelain's page, and nothing rolls that back. It says "Coming soon" while `released` is `false`, and App Review
    needs its privacy policy.
 3. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, and starts `npm-publish.yml`,
@@ -161,6 +161,9 @@ The launch goes in this order:
 6. **Once the new version is live on the App Store**, set `released` to `true`, drop the exception for an app with no
    build in the old apps check, and release the site with `-f phone=none`. The first app's `/open/*` leaves the server
    once the new app replaced it.
+7. **Google Play**, whenever it's ready, since nothing above waits for it: the owner moves the build from internal
+   testing to production in Play Console, where it replaces the first Porcelain, 1.1.0, for everyone. Once it's live, set
+   `androidReleased` to `true` and release the site with `-f phone=none`.
 
 - **Who can link a computer**: everyone, free, up to two computers for each account. Nobody keeps a list of emails.
 - **The server alone**, before the launch, with the owner's yes, from a clean checkout of a `main` commit that passed
@@ -203,9 +206,13 @@ the fingerprint; native modules and the app's Expo settings are in it.
 ### Android
 
 Only Porcelain ships on Android. The `android` job of `release.yml` runs beside the iPhone's, with the same choice of
-update or build: it builds on Expo, which signs with the upload key it holds, sends the build to Google Play's internal
-testing and tags the commit. Moving a build to production in Play Console is a store publication.
+update or build. Expo holds the upload key that signs every build. Moving a build to production in Play Console is a
+store publication.
 
+- **Where it builds**: a production release builds on Expo, sends the build to Google Play's internal testing and tags
+  the commit. A rehearsal always builds on GitHub and sends nothing. A build started by hand spends one of Expo's, unless
+  it has `--local`.
+- **Submission**: Expo sends the build as the Google Play service account `agents`, already selected for the app there.
 - **Firebase**: Expo keeps its file as the variable `GOOGLE_SERVICES_JSON`. The fingerprint covers it,
   so an update from a terminal needs it too: run `secret expo -- eas env:pull production` in `apps/porcelain/mobile`, then
   set `GOOGLE_SERVICES_JSON` to the full path of `.eas/.env/GOOGLE_SERVICES_JSON`.

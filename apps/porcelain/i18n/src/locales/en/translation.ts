@@ -63,6 +63,8 @@ export default {
     "You. Your code and your reviews stay on your computer, and Porcelain's server passes them on when you open them. It keeps a copy of a review's pictures, videos and briefing for up to two days, so they open quickly. The privacy policy says everything it keeps.",
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
+    "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
+  "faq.devices.answerWithAndroid":
     "On your iPhone, iPad or Android phone, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
   "faq.price": "How much does it cost?",
   "faq.price.answer": "It's free. Create an account and link up to two computers.",

@@ -3,7 +3,7 @@ import { parseArgs } from "node:util";
 import { phoneTag, recordPhoneTag } from "./app-tags.ts";
 import { androidApps } from "./products.ts";
 
-const usage = `Usage: node tooling/release/google-play.ts --app <${androidApps.join("|")}> --id <Expo build> [--rehearse]`;
+const usage = `Usage: node tooling/release/google-play.ts --app <${androidApps.join("|")}> --id <Expo build>`;
 
 interface ExpoBuild {
   readonly platform: string;
@@ -15,11 +15,7 @@ interface ExpoBuild {
 
 try {
   const { values } = parseArgs({
-    options: {
-      app: { type: "string" },
-      id: { type: "string" },
-      rehearse: { type: "boolean", default: false },
-    },
+    options: { app: { type: "string" }, id: { type: "string" } },
   });
   const product = androidApps.find((name) => name === values.app);
   if (!product || !values.id) throw new Error(usage);
@@ -35,17 +31,13 @@ try {
     build: Number(built.appBuildVersion),
     update: 0,
   });
-  if (values.rehearse) {
-    console.log(`Rehearsal: ${tag} with fingerprint ${fingerprint} wasn't sent.`);
-  } else {
-    const submit = ["--platform", "android", "--profile", "production", "--id", values.id];
-    execFileSync("eas", ["submit", ...submit, "--wait", "--non-interactive"], {
-      cwd,
-      stdio: "inherit",
-    });
-    recordPhoneTag(tag, fingerprint);
-    console.log(`Sent to Google Play's internal testing and recorded as ${tag}.`);
-  }
+  const submit = ["--platform", "android", "--profile", "production", "--id", values.id];
+  execFileSync("eas", ["submit", ...submit, "--wait", "--non-interactive"], {
+    cwd,
+    stdio: "inherit",
+  });
+  recordPhoneTag(tag, fingerprint);
+  console.log(`Sent to Google Play's internal testing and recorded as ${tag}.`);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
