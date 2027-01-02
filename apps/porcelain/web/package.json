@@ -18,8 +18,7 @@
     "build:preview": "VITE_PORCELAIN_INTEGRATIONS=preview pnpm build:served",
     "build:production": "VITE_POSTHOG_KEY=phc_uxPQmhLnrFKDg9QbXJ9qjcX5tzCNzDpqptTZhGvgzFq4 pnpm build:served",
     "typecheck": "tsc",
-    "test": "vitest run",
-    "test:webkit": "PORCELAIN_BROWSER=webkit vitest run testing"
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "catalog:",
