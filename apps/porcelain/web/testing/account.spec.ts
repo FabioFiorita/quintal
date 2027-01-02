@@ -123,8 +123,8 @@ test("with the computer off nothing new opens, and what is open stays to read", 
   await page.getByText("workshop is off.").waitFor({ timeout: 15_000 });
   await page.getByText("The seat stays theirs for two more minutes").first().waitFor();
   await page.getByText("I was wrong about this one.").waitFor();
-  expect(await page.getByRole("button", { name: "Fix it" }).count()).toBe(0);
-  expect(await page.getByRole("button", { name: "Approve change" }).count()).toBe(0);
+  await expect.poll(() => page.getByRole("button", { name: "Fix it" }).count()).toBe(0);
+  await expect.poll(() => page.getByRole("button", { name: "Approve change" }).count()).toBe(0);
 
   await page.reload();
   await page.getByText("Your computer isn't answering.").nth(1).waitFor();
@@ -136,14 +136,14 @@ test("with the computer off nothing new opens, and what is open stays to read", 
 test("theme and language stay after a reload", async () => {
   const { page } = await openPage("/start/preferences");
   const isDark = () => page.evaluate(() => document.documentElement.classList.contains("dark"));
-  expect(await isDark()).toBe(false);
+  await expect.poll(isDark).toBe(false);
   await page.getByRole("radio", { name: "Dark" }).click();
   await page.getByRole("button", { name: "Português (Brasil)" }).click();
   await page.getByRole("heading", { name: "Conta", level: 1 }).waitFor();
   await page.reload();
   await page.getByRole("heading", { name: "Conta", level: 1 }).waitFor();
-  expect(await isDark()).toBe(true);
-  expect(await page.locator("html").getAttribute("lang")).toBe("pt-BR");
+  await expect.poll(isDark).toBe(true);
+  await expect.poll(() => page.locator("html").getAttribute("lang")).toBe("pt-BR");
 });
 
 test("usage numbers stay off once they are turned off", async () => {

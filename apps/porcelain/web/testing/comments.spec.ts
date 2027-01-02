@@ -45,7 +45,7 @@ test("a comment stays under its lines, and the agent's answer appears without a 
   await box.fill("Is two minutes enough?");
   await line(18).click({ modifiers: ["Shift"] });
   await page.getByText("Lines 13–18").waitFor();
-  expect(await box.inputValue()).toBe("Is two minutes enough?");
+  await expect.poll(() => box.inputValue()).toBe("Is two minutes enough?");
   await page.getByRole("button", { name: "Send", exact: true }).click();
   const thread = page.getByRole("region", { name: "Comment: Is two minutes enough?" });
   await thread.getByText("T3 Code got it.").waitFor();
@@ -68,7 +68,7 @@ test("a comment the agent didn't get says so, and can be edited and sent again",
   await thread.getByText("T3 Code didn't get this.").waitFor();
   await thread.getByRole("button", { name: "Edit" }).click();
   const box = thread.getByRole("textbox");
-  expect(await box.inputValue()).toBe("Can this log how long the answer took?");
+  await expect.poll(() => box.inputValue()).toBe("Can this log how long the answer took?");
   await thread.getByRole("button", { name: "Cancel" }).click();
   await thread.getByRole("button", { name: "Try again" }).click();
   await thread.getByText("T3 Code got it.").waitFor();
@@ -89,7 +89,7 @@ test("approving says what is unread, sends what waits with it, and tries again w
   await dialog.getByText(/supporting files$/).waitFor();
   await dialog.getByText("1 comment you haven't sent").waitFor();
   await dialog.getByText("One more thing").waitFor();
-  expect(await dialog.getByText(/committed yet/).count()).toBe(0);
+  await expect.poll(() => dialog.getByText(/committed yet/).count()).toBe(0);
   await dialog.getByRole("button", { name: "Approve change" }).click();
   await dialog.waitFor({ state: "detached" });
   await bar.getByText("Approval not delivered").waitFor();
@@ -97,7 +97,7 @@ test("approving says what is unread, sends what waits with it, and tries again w
   await bar.getByRole("button", { name: "Try again" }).click();
   await bar.getByText("Approved", { exact: false }).getByText("Commit").waitFor();
   await bar.getByText("T3 Code got it.").waitFor();
-  expect(await bar.getByRole("button", { name: "Approve change" }).count()).toBe(0);
+  await expect.poll(() => bar.getByRole("button", { name: "Approve change" }).count()).toBe(0);
 });
 
 test("commits after an approval ask for a new one, and an older page can't give it", async () => {
@@ -231,7 +231,7 @@ test("words selected in the briefing become a comment", async () => {
   const thread = proof.getByRole("region", { name: "Comment: For how long?" });
   await thread.getByText("“A slow bank no longer costs you your seat”").waitFor();
   await thread.getByText("T3 Code got it.").waitFor();
-  expect(await page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
+  await expect.poll(() => page.locator("iframe").getAttribute("sandbox")).toBe("allow-scripts");
 });
 
 test("a file the change doesn't touch and a commit can both be commented on", async () => {
@@ -280,11 +280,11 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
   const extra = proof.getByText("return isNight(shift) ? extra * nightRate : extra;");
   await page.getByRole("button", { name: /^overtime\.ts .*Changed again/ }).waitFor();
   await proof.getByText("const nightEnds = 6;").waitFor();
-  expect(await extra.count()).toBe(0);
+  await expect.poll(() => extra.count()).toBe(0);
   await page.getByRole("button", { name: "1 answer" }).click();
   await proof.getByText("It counts as night now, until 6 in the morning.").waitFor();
   await proof.getByRole("button", { name: "Since your comment", pressed: true }).waitFor();
-  expect(await extra.count()).toBe(0);
+  await expect.poll(() => extra.count()).toBe(0);
 
   await proof.getByRole("button", { name: "Comment on line 7", exact: true }).last().click();
   await proof.getByText("Removed line 7").waitFor();
@@ -297,7 +297,7 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
   await thread.getByText("You commented on these lines of an earlier version:").waitFor();
   await page.getByRole("button", { name: /^clock\.ts/ }).click();
   await proof.getByText("Atlantic/Azores").waitFor();
-  expect(await whole.count()).toBe(0);
+  await expect.poll(() => whole.count()).toBe(0);
 
   const cameBack = page.getByText("1 file changed after you reviewed it");
   await cameBack.getByRole("button", { name: "overtime.ts" }).click();

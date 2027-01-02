@@ -70,6 +70,14 @@ async function reviewed() {
   return { ...repository, daemon, dataDir, call, id, at, atHome, fromAway };
 }
 
+test("a daemon that stops first finishes what it was already asked", async () => {
+  const { daemon, at } = await reviewed();
+  const headers = { authorization: `Bearer ${daemon.token}` };
+  const asked = daemon.answer(new Request(`${daemon.url}/api${at}`, { headers }));
+  await daemon.stop();
+  expect((await asked).status).toBe(200);
+});
+
 test("a review stays on the computer, and the person reads it with its files from anywhere", async () => {
   const { write, root, daemon, dataDir, call, at, atHome, fromAway } = await reviewed();
   const path = (name: string) => join(root, "..", name);

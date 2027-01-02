@@ -26,6 +26,7 @@ import { keepTidy } from "./features/topics/archive.ts";
 import { createHeadWatcher } from "./features/heads/head-watcher.ts";
 import { lastKnownHead } from "./features/heads/head.ts";
 import { askGitHub, followPullRequests } from "./features/topics/pull-request.ts";
+import { finishTracked, tracked } from "./joined.ts";
 import { listen } from "./listen.ts";
 import { openStore } from "./store.ts";
 
@@ -60,10 +61,10 @@ export async function startDaemon(
     now,
     onChange: () => news.changed(),
   });
-  const heads = createHeadWatcher((topicId) => followCommits(context, topicId));
+  const heads = createHeadWatcher((topicId) => tracked(store, followCommits(context, topicId)));
   const machine = replaced.machine ?? { name: machineName() };
   const app = createDaemonApp();
-  const answer = async (request: Request) => app.fetch(request, context);
+  const answer = (request: Request) => tracked(store, Promise.resolve(app.fetch(request, context)));
   const account = thisAccount(dataDir, {
     machine,
     now,
@@ -72,7 +73,10 @@ export async function startDaemon(
     inside: answer,
     onLinked() {
       news.changed();
-      void followHeads().catch((error: unknown) => console.error("Couldn't read the heads", error));
+      const following = followHeads().catch((error: unknown) =>
+        console.error("Couldn't read the heads", error),
+      );
+      void tracked(store, following);
     },
     onUnlinked: () => heads.close(),
   });
@@ -117,15 +121,14 @@ export async function startDaemon(
   async function close() {
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
-    stopTidying();
-    stopAskingGitHub();
-    stopAsking();
-    stopFindingPlaces();
+    const stopping = [stopTidying(), stopAskingGitHub(), stopAsking(), stopFindingPlaces()];
+    server.close();
+    account.close();
+    await Promise.all(stopping);
+    await finishTracked(store);
     heads.close();
     await news.tell();
-    account.close();
-    news.close();
-    server.close();
+    await news.close();
     store.close();
   }
   process.once("SIGINT", onSignal);

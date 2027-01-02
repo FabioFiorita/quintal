@@ -36,14 +36,14 @@ test("a project's first review waits for its agent, and Start sends that agent t
   const start = setup.getByRole("button", { name: "Start" });
   await page.getByRole("region", { name: /^(Print|Draw) .*scale bar/ }).waitFor();
   await setup.getByRole("button", { name: "Claude Code", pressed: true }).waitFor();
-  expect(await start.isDisabled()).toBe(true);
+  await expect.poll(() => start.isDisabled()).toBe(true);
   await setup.getByRole("button", { name: "The usual one" }).click();
   await setup.getByRole("combobox", { name: "Model" }).click();
   await page.getByRole("option", { name: "Sonnet" }).click();
   await start.click();
   const alerts = page.getByRole("region", { name: "What may surprise you" });
   await alerts.getByRole("button", { name: /never 2 km/ }).waitFor();
-  expect(await setup.count()).toBe(0);
+  await expect.poll(() => setup.count()).toBe(0);
   await page.goto("/start/projects");
   const settings = page.getByRole("region", { name: "Paper Maps" });
   await settings.getByText("Claude Code · Sonnet · High · Only when I ask").waitFor();
@@ -69,7 +69,7 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   await settings.getByText("Claude Code · Opus · High · Only when I ask").waitFor();
   await settings.getByRole("button", { name: "When a PR is ready" }).click();
   await settings.getByRole("button", { name: "Another one" }).click();
-  expect(await save.isDisabled()).toBe(true);
+  await expect.poll(() => save.isDisabled()).toBe(true);
   await claude.fill("~/.claude-wrok");
   await save.click();
   await settings.getByText("That folder isn't on the computer with this project.").waitFor();
@@ -85,7 +85,7 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   await page.getByRole("button", { name: "Find patterns" }).click();
   await page.getByText(/^No answer came from ~\/\.claude-work, and this project uses/).waitFor();
   await openSettings();
-  expect(await claude.inputValue()).toBe("~/.claude-work");
+  await expect.poll(() => claude.inputValue()).toBe("~/.claude-work");
   await settings.getByRole("button", { name: "The usual one" }).click();
   await save.click();
   await settings.getByText("Claude Code · Opus · High · When a PR is ready").waitFor();
@@ -103,17 +103,17 @@ test("the list is one order with the merged apart, and a project shows only its 
   expect(all.slice(-1)).toEqual(await titles(merged));
   expect(new Set(all).size).toBe(all.length);
   const pullRequest = list.getByRole("link", { name: /^Open pull request/ }).first();
-  expect(await pullRequest.getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
+  await expect.poll(() => pullRequest.getAttribute("href")).toMatch(/harbor-tickets\/pull\/128$/);
 
   const projects = page.getByRole("navigation", { name: "Projects" });
   const own = ["A scale bar on every page", "A legend that explains every symbol"];
   await projects.getByRole("button", { name: "Harbor Tickets, Needs you" }).waitFor();
   await projects.getByRole("button", { name: "Paper Maps", exact: true }).click();
   await page.getByRole("heading", { name: "Paper Maps" }).waitFor();
-  expect(await titles(list)).toEqual(own);
+  await expect.poll(() => titles(list)).toEqual(own);
   await page.reload();
   await page.getByRole("heading", { name: "Paper Maps" }).waitFor();
-  expect(await titles(list)).toEqual(own);
+  await expect.poll(() => titles(list)).toEqual(own);
 
   await page.keyboard.press("ControlOrMeta+b");
   await page.getByRole("button", { name: "Show reviews" }).waitFor();
@@ -121,7 +121,7 @@ test("the list is one order with the merged apart, and a project shows only its 
   await page.getByRole("button", { name: "Show reviews, Needs you" }).click();
   await projects.getByRole("button", { name: "Reviews, Needs you" }).click();
   await merged.waitFor();
-  expect(await titles(list)).toEqual(all);
+  await expect.poll(() => titles(list)).toEqual(all);
 });
 
 test("every merged review is archived at once, and says so when it can't be", async () => {
@@ -162,7 +162,7 @@ test("a review is archived and undone in its row, and opens and comes back from 
   await topics.getByRole("button", { name: "Archived 2" }).waitFor();
   await page.goto("/start/review");
   await topics.getByRole("button", { name: "Archived 2" }).waitFor();
-  expect(await row.count()).toBe(0);
+  await expect.poll(() => row.count()).toBe(0);
   await page.keyboard.press("ControlOrMeta+k");
   await page.getByRole("combobox").fill("evening");
   await page.getByRole("option", { name: title }).click();
@@ -176,7 +176,7 @@ test("an archived review is deleted for good only after a question", async () =>
   const topics = page.getByRole("navigation", { name: "Reviews" });
   const row = topics.getByRole("link", { name: "A legend that explains every symbol" });
   await row.click({ button: "right" });
-  expect(await page.getByRole("menuitem", { name: "Delete" }).count()).toBe(0);
+  await expect.poll(() => page.getByRole("menuitem", { name: "Delete" }).count()).toBe(0);
   await page.getByRole("menuitem", { name: "Archive" }).click();
   await page.goto("/start/review");
   await topics.getByRole("button", { name: /^Archived/ }).click();
@@ -262,7 +262,7 @@ test("any file of a project opens without a review, and what Git ignores isn't t
   await named("server.ts").click();
   await proofOf(page).getByText("export { crossingPage }").waitFor();
   await named(".gitignore").waitFor();
-  expect(await named(".env").count()).toBe(0);
+  await expect.poll(() => named(".env").count()).toBe(0);
   const find = files.getByRole("searchbox", { name: "Find a file" });
   await find.fill("owns crossing");
   await files.getByRole("button", { name: /^owns-crossing\.ts/ }).click();

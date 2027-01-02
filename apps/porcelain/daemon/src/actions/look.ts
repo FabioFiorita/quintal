@@ -1,7 +1,7 @@
 import type { DaemonContext } from "../context.ts";
 import { changedFiles, editedLines } from "../git/changes.ts";
 import { requireOwnBranch } from "../git/workspace.ts";
-import { joined } from "../joined.ts";
+import { joined, tracked } from "../joined.ts";
 import { sixAtATime } from "../six-at-a-time.ts";
 import { lastKnownHead } from "../features/heads/head.ts";
 import { knownRange, topicRange } from "../features/heads/range.ts";
@@ -42,13 +42,16 @@ const lookOnce = (context: DaemonContext, topicId: string) =>
   );
 
 export const lookInBackground = (context: DaemonContext, topicId: string) =>
-  void lookOnce(context, topicId);
+  void tracked(context.store, lookOnce(context, topicId));
 
 export function lookAtProjectChanges(context: DaemonContext, projectId: string) {
   const waiting = context.store
     .topics()
     .filter((topic) => topic.projectId === projectId && topic.archivedAt === null);
-  void sixAtATime(waiting, ({ id }) => lookOnce(context, id));
+  void tracked(
+    context.store,
+    sixAtATime(waiting, ({ id }) => lookOnce(context, id)),
+  );
 }
 
 export async function followCommits(context: DaemonContext, topicId: string) {

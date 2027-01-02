@@ -1,5 +1,11 @@
 export function createScheduler() {
   const planned = new Set<() => void>();
+  const working = new Set<Promise<void>>();
+
+  function begin(work: () => Promise<void> | void) {
+    const run = Promise.resolve(work()).finally(() => working.delete(run));
+    working.add(run);
+  }
 
   function plan(start: (work: () => void) => NodeJS.Timeout, work: () => void) {
     const timer = start(work);
@@ -15,21 +21,22 @@ export function createScheduler() {
   return {
     later(milliseconds: number, work: () => Promise<void> | void) {
       const cancel = plan(
-        (begin) => setTimeout(begin, milliseconds),
+        (start) => setTimeout(start, milliseconds),
         () => {
           cancel();
-          void work();
+          begin(work);
         },
       );
       return cancel;
     },
     every: (milliseconds: number, work: () => Promise<void> | void) =>
       plan(
-        (begin) => setInterval(begin, milliseconds),
-        () => void work(),
+        (start) => setInterval(start, milliseconds),
+        () => begin(work),
       ),
-    stop() {
+    async stop() {
       for (const cancel of planned) cancel();
+      await Promise.all(working);
     },
   };
 }
