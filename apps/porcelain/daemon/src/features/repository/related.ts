@@ -29,6 +29,7 @@ export async function sortedChanges(
   context: DaemonContext,
   topic: Topic,
   range: ChangeRange,
+  whole: () => Promise<ChangeRange>,
   files: ChangedFile[],
 ) {
   const made = context.store.madeGroups.find(topic.id, onlyOne);
@@ -40,7 +41,7 @@ export async function sortedChanges(
   const ungrouped = new Set(other);
   const supports = ({ path, supporting }: ChangedFile) =>
     ungrouped.has(path) ? supporting : quick.has(path) ? !edited.has(path) : support.has(path);
-  const { baseSha, headSha } = await topicRange(context, topic);
+  const { baseSha, headSha } = await whole();
   return {
     files: files.map((file) => ({ ...file, supporting: supports(file) })),
     related: {

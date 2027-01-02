@@ -9,6 +9,7 @@ export class RunError extends Error {
   readonly exitCode: number | undefined;
   readonly missing: boolean;
   readonly timedOut: boolean;
+  readonly tooLong: boolean;
   readonly stdout: Buffer;
   readonly stderr: string;
 
@@ -20,7 +21,8 @@ export class RunError extends Error {
     super(`${command} failed`);
     this.exitCode = typeof error.code === "number" ? error.code : undefined;
     this.missing = error.code === "ENOENT";
-    this.timedOut = error.killed === true && error.code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER";
+    this.tooLong = error.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER";
+    this.timedOut = error.killed === true && !this.tooLong;
     this.stdout = stdout;
     this.stderr = stderr;
   }

@@ -13,7 +13,7 @@ import { checkedPath } from "./paths.ts";
 import { supportKind } from "./supporting.ts";
 import { mergeBase, resolveRef, type Workspace } from "./workspace.ts";
 
-export const diffOptions = [
+const diffOptions = [
   "-M",
   "--no-ext-diff",
   "--no-textconv",
@@ -35,10 +35,9 @@ interface Blobs {
   after: string;
 }
 
-function parseStatuses(output: string) {
-  const fields = nulSeparated(output);
+function takeStatuses(fields: string[]) {
   const files: (Pick<FileChange, "path" | "oldPath" | "status"> & Blobs)[] = [];
-  while (fields.length > 0) {
+  while (fields[0]?.startsWith(":")) {
     const [letters = "", after = "", before = ""] = fields.shift()!.split(" ").toReversed();
     const letter = letters.charAt(0);
     const first = fields.shift() ?? "";
@@ -55,13 +54,11 @@ function parseStatuses(output: string) {
   return files;
 }
 
-function parseCounts(output: string) {
+function takeCounts(fields: string[]) {
   const counts = new Map<string, Pick<FileChange, "additions" | "deletions" | "binary">>();
-  const fields = output.split("\0");
   while (fields.length > 0) {
-    const [additions = "", deletions = "", path] = fields.shift()!.split("\t");
-    if (path === undefined) continue;
-    const name = path === "" ? (fields.splice(0, 2)[1] ?? "") : path;
+    const [additions = "", deletions = "", ...path] = fields.shift()!.split("\t");
+    const name = path.join("\t") || (fields.splice(0, 2)[1] ?? "");
     counts.set(name, {
       additions: Number(additions) || 0,
       deletions: Number(deletions) || 0,
@@ -73,14 +70,20 @@ function parseCounts(output: string) {
 
 const noLines = { additions: 0, deletions: 0, binary: false };
 
-export function joinChanges(statuses: string, counts: string): FileChange[] {
-  const countsOf = parseCounts(counts);
-  return parseStatuses(statuses).map(({ path, oldPath, status }) => ({
-    path,
-    oldPath,
-    status,
-    ...(countsOf.get(path) ?? noLines),
-  }));
+export const changesFormat = ["--raw", "--numstat", "--no-abbrev", "-z", ...diffOptions];
+
+export function parseChanges(output: string) {
+  const patchStart = output.indexOf("\0\0");
+  const fields = nulSeparated(patchStart < 0 ? output : output.slice(0, patchStart));
+  const statuses = takeStatuses(fields);
+  const counts = takeCounts(fields);
+  return {
+    changes: statuses.map(({ path, oldPath, status, before, after }) => ({
+      file: { path, oldPath, status, ...(counts.get(path) ?? noLines) },
+      blobs: { before, after },
+    })),
+    patch: patchStart < 0 ? "" : output.slice(patchStart + 2),
+  };
 }
 
 const unstored: Blobs = { before: "0".repeat(40), after: "0".repeat(40) };
@@ -144,21 +147,16 @@ export async function rangeOf(
 const endsOf = ({ workspace, baseSha }: ChangeRange) =>
   workspace.commit === null ? [baseSha] : [baseSha, workspace.commit];
 
-const summaryOf = (
-  range: ChangeRange,
-  format: "--name-status" | "--numstat" | "--raw",
-  paths: readonly string[] = [],
-) =>
-  git(range.workspace.root, [
-    "diff",
-    format,
-    "-z",
-    ...diffOptions,
-    ...(format === "--raw" ? ["--no-abbrev"] : []),
-    ...endsOf(range),
-    "--",
-    ...paths,
-  ]);
+const everyChange = async (range: ChangeRange) =>
+  parseChanges(await git(range.workspace.root, ["diff", ...changesFormat, ...endsOf(range), "--"]))
+    .changes;
+
+async function changeIn(range: ChangeRange, paths: readonly string[], path: string) {
+  const args = ["diff", ...changesFormat, "--patch", ...endsOf(range), "--", ...paths];
+  const { changes, patch } = parseChanges(await git(range.workspace.root, args));
+  const change = changes.find(({ file }) => file.path === path);
+  return change && { ...change, patch };
+}
 
 async function blobNow(range: ChangeRange, path: string, { after }: Blobs) {
   return notStored.test(after) ? fingerprintOnDisk(range.workspace.root, path) : after;
@@ -167,27 +165,26 @@ async function blobNow(range: ChangeRange, path: string, { after }: Blobs) {
 const fingerprintOf = (before: string, now: string) => `${before.slice(0, 16)}-${now.slice(0, 32)}`;
 
 export async function changedFiles(range: ChangeRange): Promise<ChangedFile[]> {
-  const [raw, counts, untracked] = await Promise.all([
-    summaryOf(range, "--raw"),
-    summaryOf(range, "--numstat"),
+  const [tracked, untracked] = await Promise.all([
+    everyChange(range),
     untrackedFiles(range.workspace),
   ]);
-  const blobs = new Map(parseStatuses(raw).map((file) => [file.path, file]));
   const files = await Promise.all(
-    [...joinChanges(raw, counts), ...untracked].map(async (file) => {
-      const { path } = file;
-      const found = blobs.get(path) ?? unstored;
-      const now = await blobNow(range, path, found);
-      const kind = supportKind(path);
-      return {
-        ...file,
-        reviewed: false,
-        returned: false,
-        supportKind: kind,
-        supporting: kind !== null,
-        fingerprint: fingerprintOf(found.before, now),
-      };
-    }),
+    [...tracked, ...untracked.map((file) => ({ file, blobs: unstored }))].map(
+      async ({ file, blobs }) => {
+        const { path } = file;
+        const now = await blobNow(range, path, blobs);
+        const kind = supportKind(path);
+        return {
+          ...file,
+          reviewed: false,
+          returned: false,
+          supportKind: kind,
+          supporting: kind !== null,
+          fingerprint: fingerprintOf(blobs.before, now),
+        };
+      },
+    ),
   );
   return files.sort((a, b) => (a.path < b.path ? -1 : 1));
 }
@@ -197,33 +194,27 @@ interface Fingerprinted {
   fingerprint: string;
 }
 
-async function changedFile(range: ChangeRange, path: string): Promise<Fingerprinted | undefined> {
-  const named = async (file: FileChange, blobs: Blobs) => ({
-    file,
-    fingerprint: fingerprintOf(blobs.before, await blobNow(range, path, blobs)),
-  });
-  const statusIn = async (paths: readonly string[]) =>
-    parseStatuses(await summaryOf(range, "--raw", paths)).find((file) => file.path === path);
-  const alone = await statusIn([checkedPath(path)]);
-  if (!alone) {
-    const [untracked] = await untrackedFiles(range.workspace, path);
-    return untracked && named(untracked, unstored);
-  }
-  const found = (alone.status === "added" && (await statusIn([]))) || alone;
-  const { oldPath, status } = found;
-  const paths = oldPath === null ? [path] : [oldPath, path];
-  const counts = parseCounts(await summaryOf(range, "--numstat", paths)).get(path);
-  return named({ path, oldPath, status, ...(counts ?? noLines) }, found);
+async function untrackedChange({ workspace }: ChangeRange, path: string) {
+  const [file] = await untrackedFiles(workspace, path);
+  if (!file) return undefined;
+  const args = ["diff", "--no-index", ...diffOptions, "--", "/dev/null", path];
+  return { file, blobs: unstored, patch: await git(workspace.root, args, { differs: true }) };
 }
 
-function patchOf(range: ChangeRange, { path, oldPath, status }: FileChange) {
-  const { root } = range.workspace;
-  if (status === "untracked") {
-    const args = ["diff", "--no-index", ...diffOptions, "--", "/dev/null", path];
-    return git(root, args, { differs: true });
-  }
-  const paths = oldPath === null ? [path] : [oldPath, path];
-  return git(root, ["diff", ...diffOptions, ...endsOf(range), "--", ...paths]);
+async function trackedChange(range: ChangeRange, path: string) {
+  const alone = await changeIn(range, [checkedPath(path)], path);
+  if (alone?.file.status !== "added") return alone;
+  const among = (await everyChange(range)).find(({ file }) => file.path === path);
+  const oldPath = among?.file.oldPath;
+  return oldPath ? changeIn(range, [oldPath, path], path) : alone;
+}
+
+async function changedFile(range: ChangeRange, path: string) {
+  const change = (await trackedChange(range, path)) ?? (await untrackedChange(range, path));
+  if (!change) return undefined;
+  const { file, blobs, patch } = change;
+  const fingerprint = fingerprintOf(blobs.before, await blobNow(range, path, blobs));
+  return { file, fingerprint, patch };
 }
 
 export interface ReadBefore {
@@ -258,14 +249,13 @@ export async function fileDiff(
 ): Promise<FileDiff> {
   const found = await changedFile(range, path);
   if (!found) throw new DaemonError("not_found");
-  const { file } = found;
+  const { file, patch } = found;
   const { workspace, baseSha } = range;
   const isNew = file.status === "added" || file.status === "untracked";
   const nothing = { file, patch: "", before: null, after: null, since: null };
   if (file.binary) return { ...nothing, tooLarge: false };
   try {
-    const [patch, before, after, since] = await Promise.all([
-      patchOf(range, file),
+    const [before, after, since] = await Promise.all([
       isNew ? null : bytesAt(workspace.root, baseSha, file.oldPath ?? path),
       file.status === "deleted" ? null : bytesIn(workspace, path),
       changedSince(range, found, readBefore(found)),
