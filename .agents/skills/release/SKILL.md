@@ -148,15 +148,17 @@ The launch goes in this order:
    `gh workflow run npm-publish.yml --ref main` for the npm package. The last two publish nothing.
 2. **Server, site and TestFlight**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
    first Porcelain's page, and nothing rolls that back. It says "Coming soon" while `released` is `false`, and App Review
-   needs its privacy policy. Then set production's `COMPUTER_OWNERS` secret to `everyone`, and check that a new account
-   with a confirmed email links a computer.
-3. **App Review**: a reviewer has no computer to link, so give them an account whose linked computer stays on, with a
-   made-up project.
-4. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, and starts `npm-publish.yml`,
+   needs its privacy policy.
+3. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, and starts `npm-publish.yml`,
    which publishes `@fabiofiorita/porcelain`, the program for a computer without the app. Neither waits for the other.
    Before the first tag the owner names `FabioFiorita/quintal` and `npm-publish.yml` as the package's trusted publisher
-   on npmjs.com. The first Porcelain left npm at 1.8.0.
-5. **Once the new version is live on the App Store**, set `released` to `true`, drop the exception for an app with no
+   on npmjs.com. Check that `npm view @fabiofiorita/porcelain version` answers the new version: the first Porcelain left
+   npm at 1.8.0, which can't link a computer.
+4. **Linking**: set production's `COMPUTER_OWNERS` secret to `everyone`, and check that a new account with a confirmed
+   email links a computer with the command the app shows.
+5. **App Review**: a reviewer has no computer to link, so give them an account whose linked computer stays on, with a
+   made-up project.
+6. **Once the new version is live on the App Store**, set `released` to `true`, drop the exception for an app with no
    build in the old apps check, and release the site with `-f phone=none`. The first app's `/open/*` leaves the server
    once the new app replaced it.
 

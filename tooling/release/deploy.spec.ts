@@ -289,8 +289,19 @@ test("a site rehearsal builds and checks the live site without deploying", async
   };
   const rehearsal = siteOptions(["--app", "capshug", "--rehearsal"]);
   expect(await deploySite(rehearsal, capshug, fake.tools)).toBe(0);
-  expect(fake.commands).toEqual(["deploy --dry-run"]);
+  expect(fake.commands).toEqual(["deploy --dry-run", "deployments status --json"]);
   expect(fake.summary()).toContain("the live https://capshug.fabiofiorita.com passes");
+  const broken = fakeTools({ siteStatus: 308 });
+  expect(await deploySite(rehearsal, capshug, broken.tools)).toBe(1);
+});
+
+test("a site rehearsal before the first deploy doesn't judge what the address serves today", async () => {
+  const rehearsal = siteOptions(["--app", "tastik", "--rehearsal"]);
+  const fake = fakeTools({ live: undefined, siteStatus: 308 });
+  expect(await deploySite(rehearsal, tastik, fake.tools)).toBe(0);
+  expect(fake.summary()).toContain("wasn't checked");
+  const unbuildable = fakeTools({ live: undefined, failing: "deploy --dry-run" });
+  expect(await deploySite(rehearsal, tastik, unbuildable.tools)).toBe(1);
 });
 
 test("production deploys come from the release workflow, or by hand only with the owner's emergency approval", () => {
