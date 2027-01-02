@@ -85,7 +85,9 @@ test("both videos load through the ticket and move together, and both pictures l
   await page.waitForFunction(() =>
     [...document.querySelectorAll("video")].every(({ readyState }) => readyState >= 3),
   );
-  await page.getByRole("slider", { name: "Position" }).fill("4");
+  const position = page.getByRole("slider", { name: "Position" });
+  await expect.poll(async () => Number(await position.getAttribute("max"))).toBeGreaterThan(4);
+  await position.fill("4");
   await page.waitForFunction(() =>
     [...document.querySelectorAll("video")].every(({ currentTime }) => currentTime === 4),
   );
