@@ -120,3 +120,46 @@ test("gives up on a push service that doesn't answer, so what sent it never hang
     { status: "failed", problem: { code: "PushServiceUnreachable", provider: null } },
   ]);
 });
+
+const silent: PushMessage = {
+  kind: "silent",
+  token: "ExponentPushToken[a]",
+  data: { kind: "doses_resolved", doseIds: [doseId] },
+};
+const unreachable = {
+  status: "failed",
+  problem: { code: "PushServiceUnreachable", provider: null },
+};
+
+function answering(...first: (number | Error)[]) {
+  const api = fakeExpoApi();
+  const bodies: unknown[] = [];
+  const request: typeof fetch = async (input, init) => {
+    bodies.push(init?.body);
+    const answer = first.shift();
+    if (answer instanceof Error) throw answer;
+    return answer === undefined ? api.request(input, init) : new Response("{}", { status: answer });
+  };
+  return { api, bodies, push: expoPush({ request }) };
+}
+
+test.each([429, 500, 503])("sends a batch again once when Expo answers %i", async (status) => {
+  const { api, bodies, push } = answering(status);
+  expect(await push.send([silent])).toMatchObject([{ status: "sent" }]);
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1]).toBe(bodies[0]);
+  expect(api.delivered).toEqual([silent.token]);
+});
+
+test.each([
+  ["a second refusal", 2, [503, 429]],
+  ["a request Expo calls wrong", 1, [400]],
+  ["a dropped connection", 1, [new TypeError("fetch failed")]],
+  ["a timeout", 1, [new DOMException("The operation timed out", "TimeoutError")]],
+  ["a dropped connection on the second try", 2, [503, new TypeError("fetch failed")]],
+])("gives up after %s, having asked Expo %i time(s)", async (_name, asked, answers) => {
+  const { api, bodies, push } = answering(...answers);
+  expect(await push.send([silent])).toEqual([unreachable]);
+  expect(bodies).toHaveLength(asked);
+  expect(api.delivered).toEqual([]);
+});
