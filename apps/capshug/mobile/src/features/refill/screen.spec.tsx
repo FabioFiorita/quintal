@@ -138,6 +138,7 @@ describe("Capshug's Refill screen", () => {
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 55, lastPrice: { priceCents: 2490, currency: "BRL" } });
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect(record).toHaveBeenCalledExactlyOnceWith(
       medicineId,
       expect.objectContaining({ quantity: 20, priceCents: 2490, currency: "BRL" }),
