@@ -4,7 +4,7 @@ import { DaemonError } from "../../errors.ts";
 import { changedPaths } from "../../git/changes.ts";
 import { supportKind } from "../../git/supporting.ts";
 import { sixAtATime } from "../../six-at-a-time.ts";
-import { lastKnownHead } from "../heads/head.ts";
+import { lastSettledHead } from "../heads/head.ts";
 import { topicRange } from "../heads/range.ts";
 
 const mostFolders = 5;
@@ -54,8 +54,8 @@ export async function openReviews(context: DaemonContext, projectId: string) {
   const changed = new Map<string, string[]>();
   await sixAtATime(open, async ({ id }) => {
     try {
-      const range = await topicRange(context, await lastKnownHead(context, id));
-      changed.set(id, await changedPaths(range));
+      const { topic, baseSha } = await lastSettledHead(context, id);
+      changed.set(id, await changedPaths(await topicRange(context, topic, baseSha)));
     } catch (error) {
       if (!(error instanceof DaemonError)) throw error;
     }
