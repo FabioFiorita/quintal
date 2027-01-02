@@ -72,6 +72,11 @@ export function howItGoes(t: Translate, answers: FirstRunAnswers) {
       body: t("onboarding.howItGoes.write.body"),
     },
     {
+      glyph: "proof",
+      title: t("onboarding.howItGoes.check"),
+      body: t("onboarding.howItGoes.check.body"),
+    },
+    {
       glyph: "phone",
       title: t("onboarding.howItGoes.read"),
       body: t("onboarding.howItGoes.read.body"),
