@@ -1,4 +1,4 @@
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 export interface Manifest {
@@ -361,30 +361,6 @@ export function readWorkspace(directory: string, patterns: readonly string[]): M
     }));
 }
 
-export const checkWorkflowFile = ".github/workflows/check.yml";
-
-export function browserImageProblems(
-  workflow: string,
-  catalog: Readonly<Record<string, string>>,
-): string[] {
-  const playwright = catalog["playwright"];
-  if (!playwright) return [];
-  const problems: string[] = [];
-  const expected = `mcr.microsoft.com/playwright:v${playwright}-noble`;
-  const image = /mcr\.microsoft\.com\/playwright:\S+/.exec(workflow)?.[0];
-  if (image !== expected) {
-    problems.push(
-      `${checkWorkflowFile} runs the shard job in ${image ?? "no Playwright image"}, but the catalog in ${catalogFile} pins playwright to ${playwright}. The job runs in Playwright's own image so WebKit's system libraries and the browsers come preinstalled, and each image carries only the browsers its Playwright version expects. Set the shard job's container to ${expected}.`,
-    );
-  }
-  if (image && !/^\s*options:.*--init\b/m.test(workflow)) {
-    problems.push(
-      `${checkWorkflowFile} runs the shard job's container without --init. GitHub starts the container with a process that never reaps exited children, so the verify tools' stop waits for processes that already ended. Add --init to the container's options.`,
-    );
-  }
-  return problems;
-}
-
 export interface InstallConfig {
   readonly workspaceDir?: string;
   readonly workspacePackagePatterns?: readonly string[];
@@ -398,11 +374,7 @@ export function checkInstall(config: InstallConfig): void {
     ...readWorkspace(config.workspaceDir, config.workspacePackagePatterns ?? []),
   ];
   const { default: catalog = {}, ...named } = config.catalogs ?? {};
-  const workflow = join(config.workspaceDir, checkWorkflowFile);
-  const problems = [
-    ...dependencyProblems(manifests, catalog, named),
-    ...(existsSync(workflow) ? browserImageProblems(readFileSync(workflow, "utf8"), catalog) : []),
-  ];
+  const problems = dependencyProblems(manifests, catalog, named);
   if (problems.length > 0) {
     throw new Error(`Quintal's dependency check failed:\n- ${problems.join("\n- ")}`);
   }

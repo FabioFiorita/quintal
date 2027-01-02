@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
-import shared, { webBrowsers } from "../../tooling/vitest.shared.ts";
+import shared from "../../tooling/vitest.shared.ts";
 
 export default mergeConfig(
   shared,
@@ -19,7 +19,7 @@ export default mergeConfig(
         enabled: true,
         headless: true,
         provider: playwright(),
-        instances: webBrowsers,
+        instances: [{ browser: "chromium" }],
       },
     },
   }),

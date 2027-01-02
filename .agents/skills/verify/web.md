@@ -32,7 +32,7 @@ diagnose a failed start.
   take up to 48 KiB, into the focused field or the middle of the open dialog. `download <label> <path>`
   saves what the control downloads, to compare with `sha256sum`.
 
-The browser here is Chromium, and so is CI's for every web app. Only the shared packages' browser tests also run in WebKit, Safari's engine, in CI.
+The browser here is Chromium, and so is CI's.
 
 ## A web app
 

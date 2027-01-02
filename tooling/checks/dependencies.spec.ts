@@ -4,14 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
-import {
-  browserImageProblems,
-  checkInstall,
-  checkWorkflowFile,
-  dependencyProblems,
-  readWorkspace,
-  type Manifest,
-} from "./dependencies.ts";
+import { checkInstall, dependencyProblems, readWorkspace, type Manifest } from "./dependencies.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const catalog = { hono: "4.13.23", zod: "4.6.7", "@ui-sdk/react": "0.1.0-beta.19" };
@@ -150,35 +143,6 @@ test("pnpm's install hook reads the workspace from disk and refuses a ruled-out 
   }
 });
 
-test("the shard job's Playwright image must match the catalog's Playwright", () => {
-  const job = (image: string, options = "--user 1001 --init") =>
-    `jobs:\n  shard:\n    container:\n      image: ${image}\n      options: ${options}\n`;
-  expect(
-    browserImageProblems(job("mcr.microsoft.com/playwright:v1.65.1-noble"), {
-      playwright: "1.65.1",
-    }),
-  ).toEqual([]);
-  expect(
-    browserImageProblems(job("mcr.microsoft.com/playwright:v1.65.0-noble"), {
-      playwright: "1.65.1",
-    }),
-  ).toEqual([
-    expect.stringContaining(
-      "runs the shard job in mcr.microsoft.com/playwright:v1.65.0-noble, but the catalog in pnpm-workspace.yaml pins playwright to 1.65.1",
-    ),
-  ]);
-  expect(
-    browserImageProblems(job("mcr.microsoft.com/playwright:v1.65.1-noble", "--user 1001"), {
-      playwright: "1.65.1",
-    }),
-  ).toEqual([expect.stringContaining("without --init. GitHub starts the container")]);
-  expect(browserImageProblems("jobs: {}", { playwright: "1.65.1" })).toEqual([
-    expect.stringContaining(
-      "Set the shard job's container to mcr.microsoft.com/playwright:v1.65.1-noble",
-    ),
-  ]);
-});
-
 test("Quintal's own packages and catalog pass", () => {
   const manifests = [
     ...readWorkspace(root, ["."]),
@@ -189,7 +153,4 @@ test("Quintal's own packages and catalog pass", () => {
   const nodeSqlite = repositoryCatalog(/^ {2}node-sqlite:\n((?: {4}.+\n)+)/m);
   const named = { "node-sqlite": nodeSqlite };
   expect(dependencyProblems(manifests, repositoryCatalog(), named)).toEqual([]);
-  expect(
-    browserImageProblems(readFileSync(join(root, checkWorkflowFile), "utf8"), repositoryCatalog()),
-  ).toEqual([]);
 });

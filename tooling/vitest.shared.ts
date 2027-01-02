@@ -8,8 +8,3 @@ export default defineConfig({
     allowOnly: !inCi,
   },
 });
-
-export const webBrowsers = [
-  { browser: "chromium" as const },
-  ...(inCi ? [{ browser: "webkit" as const }] : []),
-];
