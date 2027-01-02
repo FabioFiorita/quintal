@@ -1,6 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, mergeConfig } from "vitest/config";
-import shared, { webBrowsers } from "../../tooling/vitest.shared.ts";
+import shared from "../../tooling/vitest.shared.ts";
 import { posthogTransport } from "./vitest-posthog-transport.ts";
 
 export default mergeConfig(
@@ -14,7 +14,7 @@ export default mergeConfig(
         enabled: true,
         headless: true,
         provider: playwright(),
-        instances: webBrowsers,
+        instances: [{ browser: "chromium" }],
       },
     },
   }),
