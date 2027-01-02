@@ -37,7 +37,7 @@ function ProjectChoice({ projectId, to }: InProject) {
         render={
           <Button
             variant="ghost"
-            aria-label={`${t("samples.project")}: ${name}`}
+            aria-label={`${t("project.choose")}: ${name}`}
             className="-ml-2 min-w-0 shrink px-2 text-base font-normal text-muted-foreground"
           />
         }

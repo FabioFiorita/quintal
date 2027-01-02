@@ -14,7 +14,12 @@ export {
   useSettleComment,
   type WrittenComment,
 } from "./features/comments/change-comments.ts";
-export { useSampledFile, useSamples } from "./features/samples/reading.ts";
+export {
+  usePatternFile,
+  usePatterns,
+  useStartThread,
+  useThreadStarter,
+} from "./features/patterns/reading.ts";
 export { useRegisteredPhone } from "./features/settings/this-phone.ts";
 export { useSaveSettings, useReviewSettings } from "./features/settings/settings.ts";
 export { usePull, useCanPull } from "./features/topics/pull.ts";
@@ -28,18 +33,27 @@ export {
 } from "./features/topics/topics.ts";
 export { useIsComputerOff } from "./features/changes/computer.ts";
 export {
-  filesLike,
-  linesAt,
-  requestFor,
+  areaName,
+  canFollow,
+  type ComparedWay,
+  comparisonOf,
+  differencesIn,
+  sizeOf,
+  type FinderState,
+  type FindingShown,
+  firstWay,
+  foldedWays,
   foldersBySize,
-  sampleShowing,
-  type ShownAreas,
-  type SizedFolder,
-  type ShownSample,
-  useLooking,
-  useSampleCard,
-  noSamplesWords,
-} from "./features/samples/samples.ts";
+  type Goal,
+  patternGroups,
+  placeIn,
+  starterWords,
+  threadFor,
+  usePatternFinder,
+  waysInShort,
+} from "./features/patterns/patterns.ts";
+export { usePlaces } from "./features/patterns/places.ts";
+export { useComparison } from "./features/patterns/comparison.ts";
 export { orders, shownFiles, type FileGroup } from "./features/changes/arrange.ts";
 export { wholeChange } from "./features/comments/whole-change.ts";
 export * from "./features/evidence/marks.ts";

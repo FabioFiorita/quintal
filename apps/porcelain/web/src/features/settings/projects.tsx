@@ -91,7 +91,7 @@ function Remove({ project }: { project: Project }) {
 }
 
 function Setup({ projectId }: { projectId: string }) {
-  const setup = useProjectSetup(useLanguage().t, projectId);
+  const setup = useProjectSetup(useLanguage(), projectId);
   if (!setup) return null;
   return (
     <SettingsBlock>

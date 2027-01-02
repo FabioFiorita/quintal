@@ -9,8 +9,9 @@ import { View } from "react-native";
 import { Card, Choice, MainAction, Text, TextField, useLanguage } from "../ui/index.ts";
 
 export function SetupCard({ projectId }: { projectId: string }) {
-  const { t } = useLanguage();
-  const setup = useProjectSetup(t, projectId);
+  const language = useLanguage();
+  const { t } = language;
+  const setup = useProjectSetup(language, projectId);
   if (!setup?.isAsked) return null;
   return (
     <Card>
@@ -30,7 +31,7 @@ export function SetupForm({ setup }: { setup: ProjectSetupForm }) {
   const { t } = useLanguage();
   const [chosen, setChosen] = useState(setup.initial);
   const { choices, error } = setup;
-  const { agent, account, folder, model, effort, asks } = chosen;
+  const { agent, account, folder, model, effort, finds, asks } = chosen;
   const change = (changes: Partial<ProjectSetup>) => setChosen({ ...chosen, ...changes });
   const { word, detail = "" } = failureWords(error);
   return (
@@ -74,6 +75,9 @@ export function SetupForm({ setup }: { setup: ProjectSetupForm }) {
       )}
       <Part title={choices.effort.label}>
         <Choice {...choices.effort} value={effort} onChange={(next) => change({ effort: next })} />
+      </Part>
+      <Part title={choices.finds.label} note={t(`patterns.when.${finds}.body`)}>
+        <Choice {...choices.finds} value={finds} onChange={(next) => change({ finds: next })} />
       </Part>
       <Part title={choices.asks.label} note={t(`ask.when.${asks}.body`)}>
         <Choice {...choices.asks} value={asks} onChange={(next) => change({ asks: next })} />

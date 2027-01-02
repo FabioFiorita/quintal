@@ -35,7 +35,7 @@ function readMovedProjects(queries: QueryClient, before: News, { projects }: New
   void queries.invalidateQueries({ queryKey: keys.projects });
   void queries.invalidateQueries({ queryKey: keys.everyTopic });
   for (const { projectId } of moved) {
-    void queries.invalidateQueries({ queryKey: keys.samples(projectId) });
+    void queries.invalidateQueries({ queryKey: keys.patterns(projectId) });
   }
 }
 

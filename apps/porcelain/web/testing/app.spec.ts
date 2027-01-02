@@ -58,6 +58,9 @@ async function openPage(path: string, { url } = world, viewport = { width: 1440,
   return { page, context, problems };
 }
 
+const partField = (page: Page) =>
+  page.getByRole("textbox", { name: "Which part do you want to compare?" });
+
 const pathIn = (page: Page) => new URL(page.url()).pathname.replace("/app", "");
 
 async function signIn(page: Page, { person } = world) {
@@ -763,9 +766,10 @@ test("a project's settings keep its agent, its account and when Porcelain asks, 
   await settings.getByText(chosen).waitFor();
   await page.reload();
   await page.getByRole("link", { name: "Code" }).click();
-  await page.getByRole("button", { name: "Samples" }).click();
-  await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The harbor bell");
+  await page.getByRole("button", { name: "Patterns" }).click();
+  await partField(page).fill("The harbor bell");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Find patterns" }).click();
   await page.getByText(/^No answer came from ~\/\.claude-work, and this project uses/).waitFor();
   await openSettings();
   expect(await claude.inputValue()).toBe("~/.claude-work");
@@ -999,42 +1003,47 @@ test("a file that changed again opens on the fix, and a comment lands on its lin
   await cameBack.waitFor({ state: "detached" });
 });
 
-test("a comment on a sample goes to every file like it, in words to paste", async () => {
-  const { page } = await openPage("/start/samples");
-  const samples = page.getByRole("main");
-  await samples.getByRole("button", { name: "11 more files like this" }).click();
-  await samples.getByRole("button", { name: /^settings\.ts .*office.*Answers with fixed/ }).click();
-  await proofOf(page).getByText('export const title = "settings"').waitFor();
-  await samples.getByRole("button", { name: /^Page/ }).click();
-  await proofOf(page).getByRole("button", { name: "Comment on line 6", exact: true }).click();
-  await proofOf(page).getByRole("button", { name: "All 12 like it", pressed: true }).waitFor();
-  await page.getByRole("textbox", { name: "What should change?" }).fill("Ask who owns it first.");
-  await page.getByRole("button", { name: "Add comment" }).click();
+test("two ways of the same job open side by side, and a thread starts about them", async () => {
+  const { page } = await openPage("/start/patterns");
+  const patterns = page.getByRole("navigation", { name: "Patterns" });
+  await patterns.getByText("6 are the same. 4 are different, in 2 ways.").waitFor();
+  const forms = page.getByRole("region", { name: "Forms" });
+  await forms.getByText("apps/kiosk/src/forms/refund.ts").waitFor();
+  await forms.getByText("apps/office/src/forms/pay-overtime.ts").waitFor();
+  await patterns.getByRole("button", { name: "Empties the form first 1" }).click();
+  await forms
+    .getByRole("heading", { name: "Empties the form first, beside “Says it failed”" })
+    .waitFor();
   await page.reload();
-  const kept = page.getByRole("region", { name: "Your comments" });
-  await kept.getByText("Ask who owns it first.").waitFor();
-  let words = "";
-  await page.exposeFunction("keepCopied", (text: string) => {
-    words = text;
-  });
-  await page.evaluate("navigator.clipboard.writeText = window.keepCopied");
-  await kept.getByRole("button", { name: "Copy for your agent" }).click();
-  await kept.getByRole("button", { name: "Copied" }).waitFor();
-  expect(words).toContain("1. apps/crew/src/pages/crossing.ts:6 (");
-  expect(words).toContain("Ask who owns it first.");
-  expect(words.match(/^- apps\//gm)).toHaveLength(11);
-  await kept.getByRole("button", { name: "Remove all" }).click();
-  await kept.waitFor({ state: "detached" });
+  await forms.getByText("form.reset();").waitFor();
+  await forms.getByRole("button", { name: "4 of 6" }).click();
+  await page.getByRole("menuitemradio", { name: "close-pier.ts" }).click();
+  await forms.getByText("apps/office/src/forms/close-pier.ts").waitFor();
+  await forms.getByRole("button", { name: "Start thread" }).click();
+  const thread = page.getByRole("dialog", { name: "Start a thread" });
+  await thread.getByText("It runs in T3 Code with Claude Code, claude-opus-5-6").waitFor();
+  await thread.getByRole("button", { name: "Make them alike" }).click();
+  const message = await thread.getByRole("textbox", { name: "Message" }).inputValue();
+  expect(message).toContain("Make these work like “Says it failed”");
+  expect(message).toContain("- apps/kiosk/src/forms/lost-item.ts:6\n");
+  expect(message).toContain("Says it failed, 6 of 10: Nothing closes until it's saved.");
+  await thread.getByRole("button", { name: "Start thread" }).click();
+  await thread.getByText("The thread started. You can follow it in T3 Code.").waitFor();
 });
 
-test("a part that couldn't be read says so and can be tried again", async () => {
-  const { page } = await openPage("/start/samples-start");
-  await page.getByRole("textbox", { name: "What do you want to see?" }).fill("The lighthouse");
+test("a part is read only when asked, and says so when nothing comes back", async () => {
+  const { page } = await openPage("/start/patterns-start");
+  await page.getByRole("button", { name: /^Crew app/ }).click();
+  await page.getByText(/^One agent reads this part/).waitFor();
+  await page.getByRole("button", { name: "All places" }).click();
+  await partField(page).fill("The lighthouse");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Find patterns" }).click();
   await page.getByText(/^No answer came from ~\/\.claude,/).waitFor();
   await page.getByRole("button", { name: "Try again" }).waitFor();
-  await page.getByRole("button", { name: /^The pages in every app/ }).click();
-  await page.getByRole("region", { name: "Page", exact: true }).waitFor();
+  await page.getByRole("button", { name: "All places" }).click();
+  await page.getByRole("button", { name: /^The forms and pages in every app/ }).click();
+  await page.getByRole("heading", { name: /^Three forms say “Saved”/ }).waitFor();
 });
 
 test("any file of a project opens without a review, and what Git ignores isn't there", async () => {
@@ -1054,8 +1063,8 @@ test("any file of a project opens without a review, and what Git ignores isn't t
   await files.getByText("No file has that name.").waitFor();
   await page.goto(page.url().replace(/path=.*/, "path=.env"));
   await proofOf(page).getByText("It isn't there any more.").waitFor();
-  await page.getByRole("button", { name: "Samples" }).click();
-  await page.getByRole("textbox", { name: "What do you want to see?" }).waitFor();
+  await page.getByRole("button", { name: "Patterns" }).click();
+  await partField(page).waitFor();
 });
 
 test("a removed project goes with its reviews, from its letter, after a question", async () => {

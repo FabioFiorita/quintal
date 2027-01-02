@@ -11,9 +11,9 @@ import { commentRoutes } from "./features/comments/routes.ts";
 import { evidenceRoutes } from "./features/evidence/routes.ts";
 import { fileRoutes } from "./features/files/routes.ts";
 import { healthRoutes, machineRoutes } from "./features/machine/routes.ts";
+import { patternsRoutes } from "./features/patterns/routes.ts";
 import { projectRoutes } from "./features/projects/routes.ts";
 import { repositoryRoutes } from "./features/repository/routes.ts";
-import { samplesRoutes } from "./features/samples/routes.ts";
 import { topicRoutes } from "./features/topics/routes.ts";
 
 export function createDaemonApp() {
@@ -27,7 +27,7 @@ export function createDaemonApp() {
   return app
     .route("/", projectRoutes)
     .route("/", codeRoutes)
-    .route("/", samplesRoutes)
+    .route("/", patternsRoutes)
     .route("/", topicRoutes)
     .route("/", claimRoutes)
     .route("/", commentRoutes)

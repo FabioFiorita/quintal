@@ -13,11 +13,11 @@ export function ProjectChoice({
   const projects = useProjects().data ?? [];
   const name = projects.find(({ id }) => id === projectId)?.name ?? "";
   if (projects.length < 2) return <Text variant="quiet">{name}</Text>;
-  const label = `${t("samples.project")}: ${name}`;
+  const label = `${t("project.choose")}: ${name}`;
   return (
     <Menu
       label={label}
-      title={t("samples.project")}
+      title={t("project.choose")}
       sections={[
         {
           key: "projects",

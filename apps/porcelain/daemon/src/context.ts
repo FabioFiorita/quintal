@@ -1,6 +1,7 @@
 import type { Account } from "./features/account/account.ts";
 import type { AskChecker } from "./checker.ts";
 import type { Deliver } from "./features/agents/deliver.ts";
+import type { Threads } from "./features/agents/threads.ts";
 import type { FindBuilders } from "./features/asking/builders.ts";
 import type { ListPullRequests } from "./features/asking/pull-requests.ts";
 import type { NewsTeller } from "./actions/tell-news.ts";
@@ -17,6 +18,7 @@ export interface DaemonContext {
   listPullRequests: ListPullRequests;
   findBuilders: FindBuilders;
   deliver: Deliver;
+  threads: Threads;
   command: string;
   token: string;
   machine: { name: string };

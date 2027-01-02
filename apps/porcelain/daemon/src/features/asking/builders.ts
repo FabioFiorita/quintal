@@ -5,6 +5,7 @@ import { z } from "zod";
 import { environmentOf, folderIn } from "../../agent-folders.ts";
 import { isAbsent } from "../../git/paths.ts";
 import { outputOf } from "../../run.ts";
+import { threadsListed, timeout } from "../../t3.ts";
 
 export type ChangeToFind = Pick<UnreviewedChange, "branch" | "prUrl">;
 
@@ -14,24 +15,18 @@ export type FindBuilders = (
   project: ProjectFolders,
 ) => Promise<(change: ChangeToFind) => Builder[]>;
 
-const timeout = 30_000;
+const threadSchema = z.object({
+  threadId: z.string(),
+  title: z.string(),
+  updatedAt: z.iso.datetime(),
+  parentThreadId: z.string().nullable(),
+  pullRequests: z.array(z.object({ url: z.string() })),
+});
 
-const threadsSchema = z.array(
-  z.object({
-    threadId: z.string(),
-    title: z.string(),
-    updatedAt: z.iso.datetime(),
-    parentThreadId: z.string().nullable(),
-    pullRequests: z.array(z.object({ url: z.string() })),
-  }),
-);
-
-async function threadsInT3(folder: string) {
-  const list = ["thread", "list", "--project", folder, "--json"];
-  const listed = await outputOf("t3", list, { cwd: folder, timeout });
-  const { data = [] } = threadsSchema.safeParse(JSON.parse(listed || "[]"));
-  return data.filter(({ parentThreadId }) => parentThreadId === null);
-}
+const threadsInT3 = async (folder: string) =>
+  (await threadsListed(folder, threadSchema)).filter(
+    ({ parentThreadId }) => parentThreadId === null,
+  );
 
 const recent = 30 * 24 * 60 * 60 * 1000;
 const beginning = 64 * 1024;

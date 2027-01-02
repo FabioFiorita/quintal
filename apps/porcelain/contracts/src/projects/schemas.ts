@@ -1,3 +1,4 @@
+import { locales } from "@quintal/i18n/locales";
 import { z } from "zod";
 import { nameSchema, refSchema, timestampSchema } from "../shared.ts";
 import { checkers, efforts } from "../values.pure.ts";
@@ -33,6 +34,13 @@ export const projectSchema = z.object({
     .describe(
       "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks.",
     ),
+  findsPlacesIn: z
+    .enum(locales)
+    .nullable()
+    .default(null)
+    .describe(
+      "The language in which Porcelain lists, by itself, the places with patterns to look for. Null while only the person asks.",
+    ),
   checker: checkerChoiceSchema
     .nullable()
     .default(null)
@@ -65,6 +73,7 @@ export const createProjectSchema = z.object({
 
 export const changeProjectSchema = z.object({
   asks: z.boolean().optional(),
+  findsPlacesIn: z.enum(locales).nullable().optional(),
   checker: checkerChoiceSchema.optional(),
   claudeFolder: agentFolderSchema.nullable().optional(),
   codexFolder: agentFolderSchema.nullable().optional(),

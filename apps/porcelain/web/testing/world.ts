@@ -7,6 +7,7 @@ import {
   commentSchema,
   linkStartedSchema,
   newsSchema,
+  patternsOfProjectSchema,
   projectSchema,
   topicDetailSchema,
   topicSchema,
@@ -18,9 +19,9 @@ import type { StartingPoint } from "@quintal/api/client/local";
 import {
   agents,
   comments,
+  comparedArea,
   mapsClaims,
   opinions,
-  sampledArea,
   searchClaims,
   seatClaims,
   stepsFor,
@@ -476,7 +477,12 @@ export async function startWorld({
   writeFileSync(join(works.root, ".env"), "HARBOR_KEY=made-up\n");
   const worksId = await startedProject("Ferry Works", works.root);
   codePath = `/projects/${worksId}/code`;
-  await call("POST", `/projects/${worksId}/samples`, { area: sampledArea });
+  const patterns = `/projects/${worksId}/patterns`;
+  await call("POST", patterns, { language: "en" });
+  await call("POST", patterns, { language: "en", area: comparedArea });
+  while (patternsOfProjectSchema.parse(await call("GET", patterns)).working.length > 0) {
+    await wait(50);
+  }
   const crossing = await topic("crossing", {
     projectId: worksId,
     title: "Show a crossing only to its own crew",

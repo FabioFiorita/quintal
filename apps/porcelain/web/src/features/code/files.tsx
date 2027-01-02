@@ -42,7 +42,7 @@ export function Files() {
         left={<main className="h-full">{list}</main>}
         right={
           <aside aria-label={t("proof.title")} className="h-full overflow-hidden">
-            {file ?? <Quiet title={t("samples.pick")} />}
+            {file ?? <Quiet title={t("files.pick")} />}
           </aside>
         }
       />

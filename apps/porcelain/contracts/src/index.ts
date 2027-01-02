@@ -122,17 +122,24 @@ export {
   type UnreviewedChange,
 } from "./agents/schemas.ts";
 export {
-  lookedSchema,
-  lookSchema,
-  projectSamplesSchema,
-  samplesOfProjectSchema,
-  sampleCommentSchema,
-  type Looked,
-  type ProjectSamples,
-  type Sample,
-  type SampleComment,
-  type SamplesOfProject,
-} from "./samples/schemas.ts";
+  findPatternsSchema,
+  patternFileSchema,
+  patternsOfProjectSchema,
+  placesSchema,
+  readingSchema,
+  startThreadSchema,
+  threadStartedSchema,
+  threadStarterSchema,
+  type FindPatterns,
+  type Pattern,
+  type PatternsOfProject,
+  type PlaceInCode,
+  type Places,
+  type Reading,
+  type StartThread,
+  type ThreadStarter,
+  type Way,
+} from "./patterns/schemas.ts";
 export {
   changeScopeSchema,
   changesSchema,
@@ -213,3 +220,4 @@ export {
   type RegisterPhone,
 } from "./notifications/schemas.ts";
 export type { LinkStart, LocalDaemon, LocalDaemonProblem, ThisComputerBridge } from "./desktop.ts";
+export { languageNames } from "@quintal/i18n/locales";

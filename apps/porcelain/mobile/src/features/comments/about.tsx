@@ -86,7 +86,7 @@ function Place({
   );
 }
 
-export function AboutLines({
+function AboutLines({
   target,
   changed,
   onShow,

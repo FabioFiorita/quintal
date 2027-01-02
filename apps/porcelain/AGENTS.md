@@ -32,9 +32,13 @@ Pull, are for the person's own agent.
   asks of the person's own `gh`, only colours the pull request's number.
 - **Code opens any file of a project**, as it is in the main checkout now. What Git ignores isn't listed and doesn't
   open, in a review either, `.env` included, and nothing says so. A file that Git tracks shows normally.
-- **Samples are the project's, never a change's**, because the steps of a review already say what to read first. They show
-  the main checkout's last commit, and open only files that a sample names. Their comments stay on the device until the
-  person copies them, because no agent is waiting for them.
+- **Patterns are the project's, never a change's**, because the steps of a review already say what to read first. An agent
+  sorts one part's files by how each does the same job, and the daemon counts them itself and drops what the code
+  doesn't show. They show the main checkout's last commit, and open only files that a pattern names.
+- **Patterns run only when the person asks**, because one part takes minutes and is paid for. Listing the places to look is
+  cheap, so a project's settings can let it run by itself, at most once a month.
+- **Start thread uses T3 Code's own command line**, with the project's agent and account, and the button isn't there when
+  T3 Code has no thread of that account to copy the settings from. A thread that changes code gets its own worktree.
 - **Only the agent and account chosen for a project may read its code**, because another account could be the wrong
   company's. Until the person chooses, in the project's first review, no agent of ours runs there. Whatever runs one takes
   the agent, its model, effort and account folder from the project, and says so instead of trying another. A message still goes to the

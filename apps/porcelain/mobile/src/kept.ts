@@ -1,10 +1,5 @@
 import { orders, porcelainOnboarding } from "@porcelain/client";
-import {
-  type CommentTarget,
-  commentTargetSchema,
-  sampleCommentSchema,
-  themes,
-} from "@porcelain/contracts";
+import { type CommentTarget, commentTargetSchema, themes } from "@porcelain/contracts";
 import { languageChoices } from "@porcelain/i18n";
 import { keptOnDevice, useKeptOnDevice } from "@quintal/api/client";
 import type { Locale } from "@quintal/i18n/locales";
@@ -43,19 +38,14 @@ const draftSchema = z.object({
 });
 export type Draft = z.infer<typeof draftSchema>;
 
-const keptSampleCommentSchema = sampleCommentSchema.extend({ projectId: z.string() });
-export type KeptSampleComment = z.infer<typeof keptSampleCommentSchema>;
-
-export const { onboarding, drafts, sampleComments, forgetOnSignOut } = keptUntilSignOut(
+export const { onboarding, drafts, forgetOnSignOut } = keptUntilSignOut(
   AsyncStorage,
   ({ journey, value }) => ({
     onboarding: journey(porcelainOnboarding),
     drafts: value("porcelain.drafts", z.array(draftSchema)),
-    sampleComments: value("porcelain.samples", z.array(keptSampleCommentSchema)),
   }),
 );
 
-export const useKeptSampleComments = () => useKeptOnDevice(sampleComments);
 export const useDrafts = () => useKeptOnDevice(drafts);
 export const useChangesOrder = () => useKeptOnDevice(changesOrder);
 export const useSharesUsage = () => useKeptOnDevice(usage) ?? true;

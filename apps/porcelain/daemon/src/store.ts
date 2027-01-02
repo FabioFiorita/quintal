@@ -7,14 +7,16 @@ import {
   evidenceSchema,
   explainerSchema,
   madeGroupsSchema,
-  projectSamplesSchema,
+  placesSchema,
   projectSchema,
+  readingSchema,
   reviewedRangeSchema,
   reviewMarkSchema,
   topicSchema,
   type News,
+  type Places,
   type Project,
-  type ProjectSamples,
+  type Reading,
   type Topic,
 } from "@porcelain/contracts";
 import { and, asc, desc, eq, ne, or, sql, type SQL } from "drizzle-orm";
@@ -22,7 +24,7 @@ import { drizzle } from "drizzle-orm/node-sqlite";
 import { migrate } from "drizzle-orm/node-sqlite/migrator";
 import type { z } from "zod";
 import { DaemonError } from "./errors.ts";
-import { projects, samples, topicParts, topics, type PartRecords } from "./tables.ts";
+import { places, projects, readings, topicParts, topics, type PartRecords } from "./tables.ts";
 
 const migrationsFolder = fileURLToPath(new URL("migrations", import.meta.url));
 
@@ -174,25 +176,35 @@ export function openStore({
       onChange();
     },
     touchProject,
-    samples: (projectId: string) =>
+    readings: (projectId: string) =>
       db
-        .select({ record: samples.record })
-        .from(samples)
-        .where(eq(samples.projectId, projectId))
-        .orderBy(desc(samples.lookedAt))
+        .select({ record: readings.record })
+        .from(readings)
+        .where(eq(readings.projectId, projectId))
+        .orderBy(desc(readings.readAt))
         .all()
-        .map(({ record }) => projectSamplesSchema.parse(record)),
-    saveSamples(projectId: string, value: ProjectSamples) {
-      const record = projectSamplesSchema.parse(value);
-      const { area, lookedAt } = record;
-      db.insert(samples)
-        .values({ projectId, area, lookedAt, record })
+        .map(({ record }) => readingSchema.parse(record)),
+    saveReading(projectId: string, value: Reading) {
+      const record = readingSchema.parse(value);
+      const { area, readAt } = record;
+      db.insert(readings)
+        .values({ projectId, area, readAt, record })
         .onConflictDoUpdate({
-          target: [samples.projectId, samples.area],
-          set: { lookedAt, record },
+          target: [readings.projectId, readings.area],
+          set: { readAt, record },
         })
         .run();
-      touchProject(projectId);
+    },
+    places(projectId: string) {
+      const found = db.select().from(places).where(eq(places.projectId, projectId)).get();
+      return found ? placesSchema.parse(found.record) : null;
+    },
+    savePlaces(projectId: string, value: Places) {
+      const record = placesSchema.parse(value);
+      db.insert(places)
+        .values({ projectId, record })
+        .onConflictDoUpdate({ target: places.projectId, set: { record } })
+        .run();
     },
     topics: () =>
       db

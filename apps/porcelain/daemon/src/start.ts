@@ -13,9 +13,11 @@ import type { DaemonContext } from "./context.ts";
 import type { Tunnels } from "./features/account/cloudflared.ts";
 import { thisAccount } from "./this-account.ts";
 import { keepAsking } from "./actions/ask.ts";
+import { keepFindingPlaces } from "./actions/find-places.ts";
 import { findInstalledBuilders } from "./features/asking/builders.ts";
 import { listOnGitHub } from "./features/asking/pull-requests.ts";
 import { deliverToAgent } from "./features/agents/deliver.ts";
+import { threadsInT3 } from "./features/agents/threads.ts";
 import { askInstalledChecker } from "./checker.ts";
 import { tellNews } from "./actions/tell-news.ts";
 import { openFiles } from "./media/files.ts";
@@ -30,7 +32,13 @@ import { openStore } from "./store.ts";
 export interface Replacements extends Partial<
   Pick<
     DaemonContext,
-    "askChecker" | "askPullRequest" | "deliver" | "findBuilders" | "listPullRequests" | "machine"
+    | "askChecker"
+    | "askPullRequest"
+    | "deliver"
+    | "findBuilders"
+    | "listPullRequests"
+    | "machine"
+    | "threads"
   >
 > {
   tunnels?: Tunnels;
@@ -84,6 +92,7 @@ export async function startDaemon(
     listPullRequests: listOnGitHub,
     findBuilders: findInstalledBuilders,
     deliver: deliverToAgent,
+    threads: threadsInT3,
     command: writeLauncher(dataDir),
     token,
     now,
@@ -99,6 +108,7 @@ export async function startDaemon(
   const stopTidying = keepTidy(context);
   const stopAskingGitHub = followPullRequests(context);
   const stopAsking = keepAsking(context);
+  const stopFindingPlaces = keepFindingPlaces(context);
   await account.resume();
 
   let stopped: Promise<void> | undefined;
@@ -110,6 +120,7 @@ export async function startDaemon(
     stopTidying();
     stopAskingGitHub();
     stopAsking();
+    stopFindingPlaces();
     heads.close();
     await news.tell();
     account.close();

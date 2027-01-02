@@ -82,7 +82,7 @@ export { IconButton } from "./icon-button.tsx";
 export { useChanged, useDiscardChanges } from "./discard-changes.ts";
 export { Pill } from "./pill.tsx";
 export { ProviderButton, type SignInProvider } from "./provider-button.tsx";
-export { Loading, LoadingWhile } from "./loading.tsx";
+export { Loading, LoadingNote, LoadingWhile } from "./loading.tsx";
 export { OfflineNote } from "./offline-note.tsx";
 export { usePullToRefresh } from "./pull-to-refresh.tsx";
 export { ActionRow, InfoRow, LinkRow, Row, Rows } from "./rows.tsx";

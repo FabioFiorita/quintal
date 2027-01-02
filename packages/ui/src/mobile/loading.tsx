@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
+import { Text } from "./text.tsx";
 import { useThemeColors } from "./theme-colors.ts";
 
 export function Loading({ label }: { label: string }) {
@@ -24,4 +25,17 @@ export function LoadingWhile({
   children: ReactNode;
 }) {
   return waiting ? <Loading label={label} /> : children;
+}
+
+export function LoadingNote({ children }: { children: string }) {
+  return (
+    <View className="flex-row items-center gap-3">
+      <ActivityIndicator size="small" colorClassName="accent-muted-foreground" />
+      <View className="flex-1">
+        <Text variant="quiet" live>
+          {children}
+        </Text>
+      </View>
+    </View>
+  );
 }

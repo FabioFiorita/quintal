@@ -16,6 +16,8 @@ export type AskChecker = <Value>(request: {
   prompt: string;
   schema: z.ZodType<Value>;
   project: ProjectChecker;
+  timeout?: number;
+  opensFiles?: boolean;
 }) => Promise<Checked<Value>>;
 
 const checkTimeout = 5 * 60_000;
@@ -27,6 +29,8 @@ interface Asked extends Pick<CheckerChoice, "model" | "effort"> {
   prompt: string;
   jsonSchema: string;
   folder: string | null;
+  timeout: number;
+  opensFiles: boolean;
 }
 
 type Ask = (asked: Asked) => Promise<unknown>;
@@ -37,7 +41,7 @@ const chosenOptions = ({ model, effort }: Asked) => [
 ];
 
 const askClaude: Ask = async (asked) => {
-  const { root, prompt, jsonSchema, folder } = asked;
+  const { root, prompt, jsonSchema, folder, timeout, opensFiles } = asked;
   const env = { ...environmentOf("claude", folder), CLAUDECODE: undefined };
   const { stdout } = await run(
     "claude",
@@ -48,18 +52,18 @@ const askClaude: Ask = async (asked) => {
       "--disable-slash-commands",
       "--no-session-persistence",
       "--permission-mode=dontAsk",
-      "--tools=Read,Grep,Glob",
+      `--tools=${opensFiles ? "Read,Grep,Glob" : ""}`,
       "--output-format=json",
       `--json-schema=${jsonSchema}`,
       ...chosenOptions(asked),
     ],
-    { cwd: root, timeout: checkTimeout, input: prompt, env },
+    { cwd: root, timeout, input: prompt, env },
   );
   return claudeAnswerSchema.parse(JSON.parse(stdout.toString("utf8"))).structured_output;
 };
 
 const askCodex: Ask = async (asked) => {
-  const { root, prompt, jsonSchema, folder: chosen } = asked;
+  const { root, prompt, jsonSchema, folder: chosen, timeout } = asked;
   const env = { ...environmentOf("codex", chosen), CLAUDECODE: undefined };
   const folder = await mkdtemp(join(tmpdir(), "porcelain-check-"));
   try {
@@ -80,7 +84,7 @@ const askCodex: Ask = async (asked) => {
         ...chosenOptions(asked),
         "-",
       ],
-      { cwd: root, timeout: checkTimeout, input: prompt, env },
+      { cwd: root, timeout, input: prompt, env },
     );
     return JSON.parse(await readFile(answerFile, "utf8")) as unknown;
   } finally {
@@ -90,14 +94,29 @@ const askCodex: Ask = async (asked) => {
 
 const programs = { claude: askClaude, codex: askCodex };
 
-export const askInstalledChecker: AskChecker = async ({ root, prompt, schema, project }) => {
+export const askInstalledChecker: AskChecker = async ({
+  root,
+  prompt,
+  schema,
+  project,
+  timeout = checkTimeout,
+  opensFiles = true,
+}) => {
   const nobody = { checkedBy: null, value: null, problem: "checker_unavailable" } as const;
   if (project.checker === null) return nobody;
   const { agent, ...choice } = project.checker;
   const folder = project[`${agent}Folder`];
   const jsonSchema = JSON.stringify(z.toJSONSchema(schema, { target: "draft-7" }));
   try {
-    const answer = await programs[agent]({ root, prompt, jsonSchema, folder, ...choice });
+    const answer = await programs[agent]({
+      root,
+      prompt,
+      jsonSchema,
+      folder,
+      timeout,
+      opensFiles,
+      ...choice,
+    });
     return { checkedBy: agent, value: schema.parse(answer), problem: null };
   } catch (error) {
     const silentFolder = folder ?? `~/.${agent}`;

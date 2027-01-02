@@ -1,19 +1,20 @@
-import type { AgentTarget, Evidence, SupportKind, Topic } from "@porcelain/contracts";
+import type { AgentTarget, Checker, Evidence, SupportKind, Topic } from "@porcelain/contracts";
 import type { Translate, TranslationKey } from "@porcelain/i18n";
 import type { Locale } from "@quintal/i18n/locales";
 import { refusal } from "./product.ts";
 
-const agentNames: Record<AgentTarget["kind"], string | undefined> = {
+const targetNames: Record<AgentTarget["kind"], string | undefined> = {
   t3: "T3 Code",
   codex: "Codex",
   cli: "Porcelain CLI",
   copy: undefined,
 };
 
-const cliAgentNames = { claude: "Claude Code", orca: "Orca" } as const;
+export const agentNames: Record<Checker, string> = { claude: "Claude Code", codex: "Codex" };
+const cliAgentNames = { claude: agentNames.claude, orca: "Orca" };
 
 export const agentName = ({ kind, runsIn }: AgentTarget) =>
-  runsIn ? cliAgentNames[runsIn] : agentNames[kind];
+  runsIn ? cliAgentNames[runsIn] : targetNames[kind];
 
 export const agentCalled = (t: Translate, { agentTarget }: Topic) =>
   agentName(agentTarget) ?? t("send.agent");
@@ -35,9 +36,6 @@ export function countWords({ t, locale }: { t: Translate; locale: Locale }) {
     alertsWithoutAnswer: counted("approve.alerts"),
     goesWithApproval: counted("approve.with"),
     uncommitted: counted("approve.uncommitted"),
-    alike: counted("samples.alike"),
-    differ: counted("samples.differ"),
-    sampleComments: counted("samples.comments"),
     removed: (number: number) =>
       number === 0 ? t("project.remove.none") : counted("project.remove")(number),
     files: counted("count.files"),

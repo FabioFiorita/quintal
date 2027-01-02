@@ -24,7 +24,6 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
     asking: ["account", "agents"],
     changes: ["account", "code", "topics"],
     comments: ["agents", "approval", "changes", "topics"],
-    samples: ["code"],
   },
   "apps/porcelain/daemon": {
     agents: ["comments", "heads"],
@@ -32,7 +31,6 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
     comments: ["claims", "evidence", "heads"],
     evidence: ["heads"],
     repository: ["heads"],
-    samples: ["heads"],
     topics: ["comments", "heads", "repository"],
   },
   "apps/porcelain/server": {
