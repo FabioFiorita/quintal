@@ -5,37 +5,21 @@ import {
   ContextMenuItem as ShadcnContextItem,
   ContextMenuTrigger as ShadcnContextTrigger,
 } from "@quintal/ui/shadcn/context-menu";
-import {
-  DropdownMenuCheckboxItem as ShadcnCheckboxItem,
-  DropdownMenuRadioItem as ShadcnRadioItem,
-} from "@quintal/ui/shadcn/dropdown-menu";
 
 export {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
   DropdownMenuGroup,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@quintal/ui/shadcn/dropdown-menu";
-
-export { DropdownMenuContent, DropdownMenuItem } from "@quintal/ui/web";
+} from "@quintal/ui/web";
 
 export { ContextMenu, ContextMenuSeparator } from "@quintal/ui/shadcn/context-menu";
-
-export function DropdownMenuCheckboxItem({
-  className,
-  ...props
-}: ComponentProps<typeof ShadcnCheckboxItem>) {
-  return <ShadcnCheckboxItem className={cn("rounded-sm", className)} {...props} />;
-}
-
-export function DropdownMenuRadioItem({
-  className,
-  ...props
-}: ComponentProps<typeof ShadcnRadioItem>) {
-  return <ShadcnRadioItem className={cn("rounded-sm", className)} {...props} />;
-}
 
 const keepsBrowserMenu = "input, textarea, select, a[href], [contenteditable='true']";
 

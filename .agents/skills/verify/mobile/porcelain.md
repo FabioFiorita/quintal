@@ -83,8 +83,9 @@ The repositories, alerts and code stay in English in both languages, because a p
 - `computer-off`: the review says that the computer isn't answering, with Try again. Any other starting point turns the
   computer on again. A review that was open before stays to read, with a note, and nothing on it approves, checks, sends
   or finds a file. A comment you send then is kept as Unfinished comment.
-- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews,
-  usage numbers and how reviews work, Preferences, Help and Sign out. Each row opens its page inside the sheet. Removing a computer asks first.
+- `settings` opens the same sheet as Tastik and Capshug: the account first, then the computers, projects, merged reviews
+  and how reviews work, Preferences with the appearance and usage numbers, Help and Sign out. Each row opens its
+  page inside the sheet. Removing a computer asks first.
 - **Usage numbers**: in `settings`, turn Share usage numbers off. From then on, `v integrations` shows no new event and no
   error, also after a restart.
 - **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,

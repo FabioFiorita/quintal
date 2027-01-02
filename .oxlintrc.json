@@ -339,7 +339,7 @@
     },
     {
       "files": ["apps/*/web/src/**/*.tsx"],
-      "excludeFiles": ["**/*.spec.tsx", "apps/*/web/src/ui/menu.tsx"],
+      "excludeFiles": ["**/*.spec.tsx"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -352,7 +352,7 @@
               },
               {
                 "group": ["@quintal/ui/shadcn/dropdown-menu"],
-                "message": "Import menus from src/ui/menu.tsx. It gives every menu the workspace's crisp panel and row corners, while the preset's rounded-2xl menus look puffy next to the sidebar and list rows."
+                "message": "Import menus from @quintal/ui/web. It gives every menu the workspace's crisp panel and row corners, while the preset's rounded-2xl menus look puffy next to the sidebar and list rows."
               }
             ],
             "paths": [

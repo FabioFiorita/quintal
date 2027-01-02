@@ -1,11 +1,17 @@
 import { useProjects } from "@porcelain/client";
 import { useNavigate } from "@tanstack/react-router";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@quintal/ui/web";
 import { LiveNote } from "@/features/live-note.tsx";
 import { SidebarButton } from "@/features/sidebar/sidebar-button.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChevronRightIcon, ChevronsUpDownIcon } from "@/ui/icons.ts";
-import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
 
 interface InProject {
   readonly projectId: string;
@@ -32,8 +38,8 @@ function ProjectChoice({ projectId, to }: InProject) {
   if (projects.length < 2)
     return <p className="truncate text-base text-muted-foreground">{name}</p>;
   return (
-    <Menu>
-      <MenuTrigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         render={
           <Button
             variant="ghost"
@@ -44,21 +50,21 @@ function ProjectChoice({ projectId, to }: InProject) {
       >
         <span className="truncate">{name}</span>
         <ChevronsUpDownIcon aria-hidden="true" className="size-3.5" />
-      </MenuTrigger>
-      <MenuContent align="start">
-        <MenuRadioGroup
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuRadioGroup
           value={projectId}
           onValueChange={(next: string) =>
             void navigate({ to, params: { projectId: next }, search: ({ tab }) => ({ tab }) })
           }
         >
           {projects.map((project) => (
-            <MenuRadioItem key={project.id} value={project.id}>
+            <DropdownMenuRadioItem key={project.id} value={project.id}>
               {project.name}
-            </MenuRadioItem>
+            </DropdownMenuRadioItem>
           ))}
-        </MenuRadioGroup>
-      </MenuContent>
-    </Menu>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

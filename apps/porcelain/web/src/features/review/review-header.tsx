@@ -1,4 +1,15 @@
 import type { TopicDetail } from "@porcelain/contracts";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@quintal/ui/web";
 import { useState } from "react";
 import { ResetDialog } from "@/features/changes/reset-dialog.tsx";
 import type { Review } from "@/features/changes/use-review.ts";
@@ -7,17 +18,6 @@ import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { SearchField } from "@/ui/fields.tsx";
 import { ListFilterIcon, RotateCcwIcon } from "@/ui/icons.ts";
-import {
-  Menu,
-  MenuContent,
-  MenuGroup,
-  MenuItem,
-  MenuLabel,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuTrigger,
-} from "@/ui/menu.tsx";
 import { Meter } from "@/ui/meter.tsx";
 import { BriefingLink } from "./briefing-link.tsx";
 
@@ -88,8 +88,8 @@ function Filter({ review }: { review: Review }) {
   ].join(", ");
   return (
     <>
-      <Menu>
-        <MenuTrigger
+      <DropdownMenu>
+        <DropdownMenuTrigger
           render={<Button aria-label={[t("review.filter"), chosen].filter(Boolean).join(": ")} />}
         >
           <ListFilterIcon
@@ -97,8 +97,8 @@ function Filter({ review }: { review: Review }) {
             className={chosen ? "text-celadon-ink" : "text-muted-foreground"}
           />
           <span className="max-w-56 truncate max-wide:sr-only">{chosen || t("review.filter")}</span>
-        </MenuTrigger>
-        <MenuContent align="end" className="w-56">
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
           <Choice
             label={t("changes.scope")}
             value={scope}
@@ -128,15 +128,15 @@ function Filter({ review }: { review: Review }) {
           />
           {review.marked.length > 0 ? (
             <>
-              <MenuSeparator />
-              <MenuItem onClick={() => setResetting(true)}>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setResetting(true)}>
                 <RotateCcwIcon aria-hidden="true" />
                 {t("changes.reset")}
-              </MenuItem>
+              </DropdownMenuItem>
             </>
           ) : null}
-        </MenuContent>
-      </Menu>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <ResetDialog review={review} open={resetting} onOpen={setResetting} />
     </>
   );
@@ -154,9 +154,9 @@ function Choice<Value extends string>({
   onChange: (value: Value) => void;
 }) {
   return (
-    <MenuGroup>
-      <MenuLabel className="pt-2 pb-1">{label}</MenuLabel>
-      <MenuRadioGroup
+    <DropdownMenuGroup>
+      <DropdownMenuLabel className="pt-2 pb-1">{label}</DropdownMenuLabel>
+      <DropdownMenuRadioGroup
         value={value}
         onValueChange={(next) => {
           const [chosen] = options.find(([option]) => option === next) ?? [];
@@ -164,11 +164,11 @@ function Choice<Value extends string>({
         }}
       >
         {options.map(([option, words]) => (
-          <MenuRadioItem key={option} value={option}>
+          <DropdownMenuRadioItem key={option} value={option}>
             {words}
-          </MenuRadioItem>
+          </DropdownMenuRadioItem>
         ))}
-      </MenuRadioGroup>
-    </MenuGroup>
+      </DropdownMenuRadioGroup>
+    </DropdownMenuGroup>
   );
 }

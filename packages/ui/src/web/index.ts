@@ -9,7 +9,18 @@ export { DialogContent } from "./dialog.tsx";
 export { fieldErrors, hasError } from "./form.ts";
 export { FormProblem } from "./form-problem.tsx";
 export { IconButton } from "./icon-button.tsx";
-export { DropdownMenuContent, DropdownMenuItem } from "./menu.tsx";
+export {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "./menu.tsx";
 export { SettingsBlock, SettingsGroup, SettingsRow, SettingsSection } from "./settings.tsx";
 export { BackButton, StepHeading, StepRow } from "./step.tsx";
 export { TextField } from "./text-field.tsx";

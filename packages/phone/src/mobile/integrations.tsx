@@ -4,5 +4,6 @@ import type { PhoneIntegrations } from "./start-integrations.ts";
 
 export { integrationHooks, IntegrationsProvider } from "./app-integrations.tsx";
 
-export const { useIntegrations: useSharedIntegrations, useScreenViewed: useSharedScreenViewed } =
-  integrationHooks<PhoneIntegrations<PhoneEventSchemas> & KeptUntilSignOut>();
+export const { useScreenViewed: useSharedScreenViewed } = integrationHooks<
+  PhoneIntegrations<PhoneEventSchemas> & KeptUntilSignOut
+>();

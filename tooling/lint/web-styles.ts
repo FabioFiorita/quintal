@@ -307,15 +307,48 @@ export function webStyleProblems(
   return problems;
 }
 
+const webTheme = /^apps\/[^/]+\/web\/src\/theme\.css$/;
+const sharedWebPart = /^packages\/[^/]+\/src\/(?:web|ui\/shadcn)\/.*\.tsx$/;
+const colorClass =
+  /(?<![\w-])(?:bg|text|border(?:-[xytrblse])?|outline|ring(?:-offset)?|fill|stroke|accent|caret|decoration|divide|placeholder|shadow|from|via|to)-([a-z][\w-]*)/g;
+
+export function missingTokenMessage(name: string, part: string) {
+  return `This theme has no --color-${name}, which ${part} uses, so Tailwind writes no class for it and the part shows without that colour. Add --color-${name} to @theme inline, with one of this product's own colours.`;
+}
+
+export function missingTokenProblems(
+  files: readonly { path: string; source: string }[],
+): Problem[] {
+  const themes = files
+    .filter(({ path }) => webTheme.test(path))
+    .map(({ path, source }) => ({
+      path,
+      colors: new Set([...source.matchAll(/--color-([\w-]+)\s*:/g)].map(([, name = ""]) => name)),
+    }));
+  const known = new Set(themes.flatMap(({ colors }) => [...colors]));
+  const used = new Map<string, string>();
+  for (const { path, source } of files) {
+    if (!sharedWebPart.test(path) || path.endsWith(".spec.tsx")) continue;
+    for (const [, name = ""] of source.matchAll(colorClass))
+      if (known.has(name) && !used.has(name)) used.set(name, path);
+  }
+  return themes.flatMap(({ path, colors }) =>
+    [...used]
+      .filter(([name]) => !colors.has(name))
+      .map(([name, part]) => ({ path, line: 1, message: missingTokenMessage(name, part) })),
+  );
+}
+
 if (import.meta.main) {
-  const paths = execFileSync(
+  const tracked = execFileSync(
     "git",
     ["ls-files", "--cached", "--others", "--exclude-standard", "--", "apps", "packages"],
     { encoding: "utf8" },
   )
     .split("\n")
-    .filter((path) => isWebStylePath(path) && existsSync(path))
+    .filter((path) => existsSync(path))
     .sort();
+  const paths = tracked.filter(isWebStylePath);
   const problems = webStyleProblems(
     paths.map((path) => {
       const source = readFileSync(path, "utf8");
@@ -323,6 +356,13 @@ if (import.meta.main) {
         ? { path, source, imported: importedKeyframes(path, source) }
         : { path, source };
     }),
+  );
+  problems.push(
+    ...missingTokenProblems(
+      tracked
+        .filter((path) => webTheme.test(path) || sharedWebPart.test(path))
+        .map((path) => ({ path, source: readFileSync(path, "utf8") })),
+    ),
   );
   for (const problem of problems)
     console.error(`${problem.path}:${problem.line}: ${problem.message}`);
