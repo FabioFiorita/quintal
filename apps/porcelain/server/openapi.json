@@ -1374,6 +1374,12 @@
                             "default": null,
                             "description": "Porcelain asks for a review by itself once a pull request opened after this is ready. Null while only the person asks."
                           },
+                          "findsPlacesIn": {
+                            "type": ["string", "null"],
+                            "enum": ["en", "pt-BR", null],
+                            "default": null,
+                            "description": "The language in which Porcelain lists, by itself, the places with patterns to look for. Null while only the person asks."
+                          },
                           "checker": {
                             "type": ["object", "null"],
                             "properties": {
