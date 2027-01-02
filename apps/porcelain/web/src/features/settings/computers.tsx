@@ -44,7 +44,9 @@ export function Computers() {
                     copied={t("send.copied")}
                   />
                 </div>
-                <p className="text-sm text-pretty text-muted-foreground">{t("pair.run.where")}</p>
+                <p className="text-sm text-pretty text-muted-foreground">
+                  {t("account.link.needs")}
+                </p>
               </SettingsBlock>
             </>
           )}

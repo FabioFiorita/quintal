@@ -4,10 +4,9 @@ import { accountFailure } from "@quintal/auth/client";
 import { refusedWith } from "../../product.ts";
 import { failureWords } from "../../words.ts";
 
-const cli = "node apps/porcelain/daemon/src/cli.ts";
-
-export const linkComputerCommand = `${cli} link`;
-export const addProjectCommand = (command = cli) => `${command} project add ~/code/my-app`;
+export const linkComputerCommand =
+  "npm install --global @fabiofiorita/porcelain && porcelain daemon install && porcelain link";
+export const addProjectCommand = (command = "porcelain") => `${command} project add ~/code/my-app`;
 
 const refusals = {
   linking_closed: "account.failure.closed",

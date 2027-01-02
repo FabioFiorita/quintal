@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
-import { deployed } from "../release/products.ts";
+import { products } from "../release/products.ts";
 import { additiveProblems, allowedChanges, schemaChanges } from "./additive.ts";
 import { readMigrations } from "./read.ts";
 
@@ -55,7 +55,7 @@ test("says what broke, why, and how to ship it, and lets only this version's lis
   ).toHaveLength(3);
 });
 
-test.each(deployed)(
+test.each(products)(
   "every %s migration so far only added to the schema before it, or removed what was agreed",
   async (product) => {
     const folder = pathToFileURL(`${import.meta.dirname}/../../apps/${product}/server/migrations/`);

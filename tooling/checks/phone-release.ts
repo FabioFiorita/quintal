@@ -11,13 +11,12 @@ import {
 import { basename, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  phoneApps,
   previewEnvProblems,
   productionEnvProblems,
   readEasJson,
   sells,
-  type PhoneApp,
 } from "../release/eas-profile.ts";
+import { products, type Product } from "../release/products.ts";
 import { iosEntitlementProblems } from "./ios-entitlements.ts";
 import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
@@ -263,11 +262,11 @@ function checkFeaturesLoadInNode(mobile: URL) {
   }
 }
 
-function phoneApp(mobile: URL): PhoneApp {
+function phoneApp(mobile: URL): Product {
   const app = basename(fileURLToPath(new URL("../", mobile)));
-  if (!phoneApps.includes(app as PhoneApp))
-    throw new Error(`${app} isn't in phoneApps in tooling/release/products.ts.`);
-  return app as PhoneApp;
+  if (!products.includes(app as Product))
+    throw new Error(`${app} isn't in products in tooling/release/products.ts.`);
+  return app as Product;
 }
 
 export function checkPhoneRelease(release: PhoneRelease) {

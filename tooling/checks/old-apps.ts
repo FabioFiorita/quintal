@@ -40,7 +40,8 @@ if (import.meta.main) {
   const problems = products.flatMap((product) => {
     const file = `apps/${product}/server/openapi.json`;
     const builds = supportedBuilds(product);
-    if (!builds.length)
+    const hasNoBuildYet = product === "porcelain";
+    if (!builds.length && !hasNoBuildYet)
       return [`No tag records an iPhone build of ${product} people can still use.`];
     return [...builds.map(({ tag }) => tag), ...supportedMacReleases(product)].flatMap((tag) =>
       breakingChanges(`${tag}:${file}`, file).map((change) => `${tag} would break: ${change}`),

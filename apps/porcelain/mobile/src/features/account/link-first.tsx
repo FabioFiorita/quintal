@@ -8,7 +8,7 @@ export function LinkFirst() {
     <View className="gap-4">
       <EmptyState title={t("account.computers.empty")} hint={t("account.computers.how")} />
       <QuotedCode code={linkComputerCommand} />
-      <Text variant="quiet">{t("pair.run.where")}</Text>
+      <Text variant="quiet">{t("account.link.needs")}</Text>
     </View>
   );
 }

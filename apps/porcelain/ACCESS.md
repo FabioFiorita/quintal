@@ -63,6 +63,9 @@ Each has a test, except the copied files, which are checked by hand.
 database. A computer linked to that one also needs a Cloudflare token in `TUNNEL_API_TOKEN`, `COMPUTER_OWNERS=everyone`
 and `PORCELAIN_ACCOUNT_URL`, with its own `PORCELAIN_DATA_DIR`.
 
+The link command that the apps show installs the npm program, which links to production. To link a computer to Preview,
+run `node apps/porcelain/daemon/src/cli.ts link` in this repository.
+
 ## When a route is added to the daemon
 
 A test fails until the route is on one of the door's lists. Make it reachable only when the app needs

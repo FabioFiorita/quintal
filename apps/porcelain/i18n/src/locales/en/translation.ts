@@ -4,6 +4,8 @@ export default {
   ...sharedWording.en,
   "account.lead": "Then your computer's reviews open on any device where you sign in.",
   "account.link.lead": "To add another computer, run this on it and open the address it shows.",
+  "account.link.needs":
+    "It needs Node.js 24 or newer, and cloudflared. On a Mac, the Porcelain app can link it instead.",
   "account.approve": "Link this computer",
   "account.approve.body":
     "It will open on every device where you sign in as {{email}}. Continue only if you ran the link command on it just now.",
@@ -13,12 +15,13 @@ export default {
   "account.computers": "Your computers",
   "account.computers.empty": "No computer yet",
   "account.computers.how":
-    "Run this on the computer with your code, then open the address it shows.",
+    "Run this on the computer with your code, then open the address it shows. For now, linking is by invitation.",
   "account.computers.short": "Computers",
   "account.deleteDetail":
     "Deletes your account and unlinks your computers. Your reviews stay on them.",
   "account.everything": "Your account",
-  "account.failure.closed": "This account can't link computers yet.",
+  "account.failure.closed":
+    "Linking a computer is by invitation for now, and this account doesn't have one.",
   "account.failure.gone": "It isn't in your account any more.",
   "account.failure.tooMany": "You already have two computers. Remove one first.",
   "account.failure.tunnel": "The connection couldn't be changed. Try again.",
@@ -62,6 +65,9 @@ export default {
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
     "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
+  "faq.invitation": "Can I use it today?",
+  "faq.invitation.answer":
+    "Anyone can create an account, and it's free. To read reviews of your own code you link a computer, and for now that's by invitation. To ask for one, write to {{email}}.",
   "faq.ownAi": "Do I need to pay for another AI?",
   "faq.ownAi.answer":
     "No. The agent you already use writes the review, with your own account in it. Porcelain has no AI of its own.",
@@ -73,7 +79,7 @@ export default {
   "howItGoes.lead": "Set it up once. Then a review is waiting for you each time a change is ready.",
   "landing.mac": "Download for Mac",
   "landing.note":
-    "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser.",
+    "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser. For now, linking a computer is by invitation.",
   "meta.description":
     "Review what Claude Code, Codex and other agents changed, step by step, with what's wrong first and the proof beside the code. On your phone, your Mac or any browser.",
   "meta.title": "Porcelain: see what your coding agent really changed",
@@ -193,7 +199,7 @@ export default {
   "terms.account.1":
     "Your reviews belong to you. Keep your sign-in safe, because anyone who gets into your account can read them and open the code of the computers you linked.",
   "terms.computers.1":
-    "Porcelain runs a program on each computer you link. It reads your projects there and passes your comments to your agents, which can change files. Link only computers and code that you're allowed to use this way.",
+    "For now, linking a computer is by invitation. Porcelain runs a program on each computer you link. It reads your projects there and passes your comments to your agents, which can change files. Link only computers and code that you're allowed to use this way.",
   "terms.computers.title": "The computers you link",
   "terms.fair.1":
     "Please don't overload Porcelain, try to break it or use it for anything illegal. An account that does may be closed.",
@@ -546,7 +552,6 @@ export default {
   "onboarding.try.lead": "One of these is wrong. Open it and send it back.",
   "onboarding.try.nudge": "Open the one that's wrong and send it back to go on.",
   "onboarding.try.title": "Try it on a small change",
-  "pair.run.where": "Run it from the quintal folder, where Porcelain's code is.",
   "phone.loading": "Loading",
   "phone.system": "System",
   "phone.topic": "Choose a review",

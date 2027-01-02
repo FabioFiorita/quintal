@@ -1,19 +1,19 @@
 import { spawnSync } from "node:child_process";
 import { iosEntitlementMismatches, withDecision } from "../checks/ios-entitlements.ts";
 import { iosReleaseBuild, iosUpdateProblems } from "../checks/ios-update.ts";
-import { phoneApps, readEasJson, type EasJson, type PhoneApp } from "./eas-profile.ts";
-import { products } from "./products.ts";
+import { readEasJson, type EasJson } from "./eas-profile.ts";
+import { products, type Product } from "./products.ts";
 import { storeVersionProblems } from "./store-version.ts";
 
 export const noCapabilitySync = { EXPO_NO_CAPABILITY_SYNC: "1" } as const;
 
 export interface BuildOptions {
-  readonly app: PhoneApp;
+  readonly app: Product;
   readonly profile: string;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/build.ts --app <${phoneApps.join("|")}> --profile <local|preview|production> [options for EAS Build, such as --no-wait]`;
+const usage = `Usage: node tooling/release/build.ts --app <${products.join("|")}> --profile <local|preview|production> [options for EAS Build, such as --no-wait]`;
 
 const ownedByScript = ["--platform", "-p", "--profile", "-e"];
 
@@ -33,10 +33,10 @@ export function parseBuildArgs(argv: readonly string[]): BuildOptions {
       );
     else easArgs.push(argument);
   }
-  if (!phoneApps.includes(app as PhoneApp))
-    throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
+  if (!products.includes(app as Product))
+    throw new Error(`Name the app with --app ${products.join(" or ")}. ${usage}`);
   if (!profile) throw new Error(`Name the build profile with --profile. ${usage}`);
-  return { app: app as PhoneApp, profile, easArgs };
+  return { app: app as Product, profile, easArgs };
 }
 
 export interface Run {
@@ -52,8 +52,7 @@ export const runCommand: Run = (command, args, { cwd, env }) => ({
 });
 
 function versionProblems({ app, profile }: BuildOptions) {
-  const product = products.find((name) => name === app);
-  return product && profile === "production" ? storeVersionProblems(product) : [];
+  return profile === "production" ? storeVersionProblems(app) : [];
 }
 
 export function startBuild(

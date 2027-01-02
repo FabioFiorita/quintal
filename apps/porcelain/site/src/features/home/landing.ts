@@ -1,5 +1,5 @@
 import { translator, type Locale } from "@porcelain/i18n";
-import { appStoreUrl, released, sitePath } from "@porcelain/i18n/site";
+import { appStoreUrl, released, sitePath, supportEmail } from "@porcelain/i18n/site";
 import type { LandingOffer, Question } from "@quintal/landing/contracts";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
 
@@ -12,6 +12,10 @@ export function landing(locale: Locale) {
     ? [{ label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }]
     : [];
   const questions: Question[] = [
+    {
+      question: t("faq.invitation"),
+      answer: t("faq.invitation.answer", { email: supportEmail }),
+    },
     { question: t("faq.agents"), answer: t("faq.agents.answer") },
     { question: t("faq.devices"), answer: t("faq.devices.answer") },
     { question: t("faq.computerOff"), answer: t("faq.computerOff.answer") },

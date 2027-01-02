@@ -1,24 +1,22 @@
 import { spawnSync } from "node:child_process";
 import { iosTag, recordIosTag, supportedBuilds, type IosBuild } from "./app-tags.ts";
 import {
-  phoneApps,
   previewEnvProblems,
   productionEnvProblems,
   readEasJson,
   type EasJson,
-  type PhoneApp,
 } from "./eas-profile.ts";
 import { requireMainByHand } from "./plan.ts";
-import { products } from "./products.ts";
+import { products, type Product } from "./products.ts";
 
 export interface OtaOptions {
-  readonly app: PhoneApp;
+  readonly app: Product;
   readonly channel: string;
   readonly skipFingerprintCheck: boolean;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/ota.ts --app <${phoneApps.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [eas update options, such as --message]`;
+const usage = `Usage: node tooling/release/ota.ts --app <${products.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [eas update options, such as --message]`;
 
 const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
 
@@ -40,15 +38,15 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
       );
     else easArgs.push(argument);
   }
-  if (!phoneApps.includes(app as PhoneApp))
-    throw new Error(`Name the app with --app ${phoneApps.join(" or ")}. ${usage}`);
+  if (!products.includes(app as Product))
+    throw new Error(`Name the app with --app ${products.join(" or ")}. ${usage}`);
   if (!channel) throw new Error(`Name the channel with --channel. ${usage}`);
   if (skipFingerprintCheck && channel === "production")
     throw new Error(
       "A production update is recorded on the build it reaches, so the check stays on.",
     );
   return {
-    app: app as PhoneApp,
+    app: app as Product,
     channel,
     skipFingerprintCheck,
     easArgs,
@@ -173,13 +171,12 @@ export function publishUpdate(
   if (problems.length) throw new Error(problems.join("\n"));
   if (!options.skipFingerprintCheck) {
     const local = nativeFingerprint(mobile, env, run);
-    const product = products.find((name) => name === options.app);
-    if (product && options.channel === "production") {
-      const builds = storeBuilds(product);
-      const problem = storeFingerprintProblem(product, local, builds);
+    if (options.channel === "production") {
+      const builds = storeBuilds(options.app);
+      const problem = storeFingerprintProblem(options.app, local, builds);
       if (problem) throw new Error(problem);
       for (const build of builds.filter(({ fingerprint }) => fingerprint === local))
-        record(iosTag(product, { ...build, update: build.update + 1 }), local);
+        record(iosTag(options.app, { ...build, update: build.update + 1 }), local);
     } else {
       const builds = JSON.parse(
         output(

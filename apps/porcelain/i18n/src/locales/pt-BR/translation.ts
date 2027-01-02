@@ -7,6 +7,8 @@ export default {
     "Depois disso, as revisões do seu computador abrem em qualquer aparelho em que você entrar.",
   "account.link.lead":
     "Para adicionar outro computador, rode isto nele e abra o endereço que aparecer.",
+  "account.link.needs":
+    "Precisa do Node.js 24 ou mais novo e do cloudflared. Em um Mac, dá para vincular pelo app do Porcelain.",
   "account.approve": "Vincular este computador",
   "account.approve.body":
     "Ele vai abrir em todo aparelho em que você entrar como {{email}}. Continue só se você acabou de rodar o comando link nele.",
@@ -16,12 +18,13 @@ export default {
   "account.computers": "Seus computadores",
   "account.computers.empty": "Nenhum computador ainda",
   "account.computers.how":
-    "Rode isto no computador com o seu código e abra o endereço que aparecer.",
+    "Rode isto no computador com o seu código e abra o endereço que aparecer. Por enquanto, só dá para vincular com convite.",
   "account.computers.short": "Computadores",
   "account.deleteDetail":
     "Apaga sua conta e desvincula seus computadores. Suas revisões continuam neles.",
   "account.everything": "Sua conta",
-  "account.failure.closed": "Esta conta ainda não pode vincular computadores.",
+  "account.failure.closed":
+    "Por enquanto, só dá para vincular um computador com convite, e esta conta não tem um.",
   "account.failure.gone": "Ele não está mais na sua conta.",
   "account.failure.tooMany": "Você já tem dois computadores. Remova um primeiro.",
   "account.failure.tunnel": "Não deu para mudar a conexão. Tente de novo.",
@@ -66,6 +69,9 @@ export default {
   "faq.devices": "Onde posso ler as revisões?",
   "faq.devices.answer":
     "No iPhone ou iPad, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
+  "faq.invitation": "Já posso usar?",
+  "faq.invitation.answer":
+    "Qualquer pessoa pode criar uma conta, e é grátis. Para ler revisões do seu próprio código, você vincula um computador, e por enquanto isso é só com convite. Para pedir um, escreva para {{email}}.",
   "faq.ownAi": "Preciso pagar por outra IA?",
   "faq.ownAi.answer":
     "Não. O agente que você já usa escreve a revisão, com a sua própria conta. O Porcelain não tem IA própria.",
@@ -78,7 +84,7 @@ export default {
     "Configure uma vez. Depois, há uma revisão esperando por você sempre que uma mudança fica pronta.",
   "landing.mac": "Baixar para Mac",
   "landing.note":
-    "O código pode estar em um Mac ou no Linux. Você lê no celular, no Mac ou em qualquer navegador.",
+    "O código pode estar em um Mac ou no Linux. Você lê no celular, no Mac ou em qualquer navegador. Por enquanto, só dá para vincular um computador com convite.",
   "meta.description":
     "Revise o que Claude Code, Codex e outros agentes mudaram, passo a passo, com o que está errado primeiro e a prova ao lado do código. No celular, no Mac ou em qualquer navegador.",
   "meta.title": "Porcelain: veja o que seu agente de código mudou de verdade",
@@ -197,7 +203,7 @@ export default {
   "terms.account.1":
     "As revisões são suas. Proteja seu acesso, porque quem entrar na sua conta consegue lê-las e abrir o código dos computadores que você vinculou.",
   "terms.computers.1":
-    "O Porcelain roda um programa em cada computador que você vincula. Ele lê seus projetos ali e repassa seus comentários aos seus agentes, que podem mudar arquivos. Vincule só computadores e código que você pode usar assim.",
+    "Por enquanto, só dá para vincular um computador com convite. O Porcelain roda um programa em cada computador que você vincula. Ele lê seus projetos ali e repassa seus comentários aos seus agentes, que podem mudar arquivos. Vincule só computadores e código que você pode usar assim.",
   "terms.computers.title": "Os computadores que você vincula",
   "terms.fair.1":
     "Não sobrecarregue o Porcelain, não tente quebrá-lo nem o use para nada ilegal. Uma conta que fizer isso pode ser encerrada.",
@@ -554,7 +560,6 @@ export default {
   "onboarding.try.lead": "Uma destas está errada. Abra e mande de volta.",
   "onboarding.try.nudge": "Abra a que está errada e mande de volta para continuar.",
   "onboarding.try.title": "Teste em uma mudança pequena",
-  "pair.run.where": "Rode na pasta quintal, onde fica o código do Porcelain.",
   "phone.loading": "Carregando",
   "phone.system": "Sistema",
   "phone.topic": "Escolha uma revisão",

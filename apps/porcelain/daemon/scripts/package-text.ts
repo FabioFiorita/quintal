@@ -15,6 +15,7 @@ porcelain link
 
 \`daemon install\` keeps Porcelain running in the background, and starts it again when you sign in to this computer.
 \`link\` connects this computer to your account, through Cloudflare's \`cloudflared\`, which you install first.
+For now, linking a computer is by invitation.
 \`porcelain guide\` tells an agent how to write a review. After an update, run \`daemon install\` again.
 
 It needs Node.js ${nodeVersion} or newer. On a Mac, the Porcelain app does all of this for you.

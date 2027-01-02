@@ -4,19 +4,19 @@ import { setTimeout } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { parse } from "jsonc-parser";
 import { requireMainByHand } from "./plan.ts";
-import { deployed, environments, type Deployed, type Environment } from "./products.ts";
+import { environments, products, type Environment, type Product } from "./products.ts";
 
 export type DeployOptions =
   | {
       readonly surface: "server";
-      readonly app: Deployed;
+      readonly app: Product;
       readonly env: Environment;
       readonly ownerApprovedEmergency: boolean;
       readonly rehearseRollback: boolean;
     }
   | {
       readonly surface: "site";
-      readonly app: Deployed;
+      readonly app: Product;
       readonly ownerApprovedEmergency: boolean;
       readonly rehearsal: boolean;
     };
@@ -42,8 +42,8 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
   });
   const [surface] = positionals;
   if (positionals.length !== 1) throw new Error(`Name one thing to deploy. ${usage}`);
-  if (!deployed.includes(app as Deployed))
-    throw new Error(`Name the product with --app ${deployed.join(" or ")}. ${usage}`);
+  if (!products.includes(app as Product))
+    throw new Error(`Name the product with --app ${products.join(" or ")}. ${usage}`);
   const ownerApprovedEmergency = flags["owner-approved-emergency"];
   if (surface === "server") {
     if (!environments.includes(env as Environment))
@@ -56,7 +56,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       );
     return {
       surface,
-      app: app as Deployed,
+      app: app as Product,
       env: env as Environment,
       ownerApprovedEmergency,
       rehearseRollback: flags["rehearse-rollback"],
@@ -69,7 +69,7 @@ export function parseDeployArgs(argv: readonly string[]): DeployOptions {
       );
     return {
       surface,
-      app: app as Deployed,
+      app: app as Product,
       ownerApprovedEmergency,
       rehearsal: flags.rehearsal,
     };
@@ -126,7 +126,7 @@ const proofs = {
     web: { page: "/app/", built: "web/dist/index.html" },
   },
 } as const satisfies Record<
-  Deployed,
+  Product,
   { signedIn: string; web: { page: string; built: string } | undefined }
 >;
 
@@ -183,7 +183,7 @@ async function settle(tools: Tools, check: () => Promise<string | undefined>) {
 
 async function serverSmokeProblem(
   tools: Tools,
-  app: Deployed,
+  app: Product,
   origin: string,
   expected: { version: string; commit: string },
   webIndex: string | undefined,
