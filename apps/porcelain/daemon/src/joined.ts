@@ -10,3 +10,32 @@ export function joined<Result>(owner: object, key: string, work: () => Promise<R
   runs.set(key, run);
   return run;
 }
+
+interface Turn {
+  now: Promise<unknown>;
+  next?: Promise<unknown> | undefined;
+}
+
+const turns = new WeakMap<object, Map<string, Turn>>();
+
+export function inTurn<Result>(
+  owner: object,
+  key: string,
+  work: () => Promise<Result>,
+): Promise<Result> {
+  const all = turns.get(owner) ?? new Map<string, Turn>();
+  turns.set(owner, all);
+  const turn = all.get(key);
+  if (turn?.next) return turn.next as Promise<Result>;
+  const begin = (): Promise<Result> => {
+    const run = work().finally(() => {
+      if (!all.get(key)?.next) all.delete(key);
+    });
+    all.set(key, { now: run });
+    return run;
+  };
+  if (!turn) return begin();
+  const next = turn.now.then(begin, begin);
+  turn.next = next;
+  return next;
+}

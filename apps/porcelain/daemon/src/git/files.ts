@@ -71,11 +71,13 @@ export async function textStored(root: string, id: string) {
 }
 
 export async function bytesAt(root: string, commit: string, path: string) {
-  const entry = await git(root, ["ls-tree", "-l", "-z", commit, "--", checkedPath(path)]);
-  const [, kind, blob = "", size] = /^\d+ (\w+) (\w+) +(\d+|-)\t/.exec(entry) ?? [];
-  if (kind !== "blob") throw new DaemonError("not_found");
+  if (checkedPath(path).includes("\n")) throw new DaemonError("not_found");
+  const answer = await gitBytes(root, ["cat-file", "--batch"], { input: `${commit}:${path}\n` });
+  const start = answer.indexOf("\n") + 1;
+  const [, size] = /^\w+ blob (\d+)\n$/.exec(answer.toString("utf8", 0, start)) ?? [];
+  if (size === undefined) throw new DaemonError("not_found");
   if (Number(size) > textLimit) throw new DaemonError("file_too_large");
-  return gitBytes(root, ["cat-file", "blob", blob]);
+  return answer.subarray(start, start + Number(size));
 }
 
 export function bytesIn({ root, commit }: Workspace, path: string) {
