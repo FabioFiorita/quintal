@@ -72,7 +72,7 @@ export default {
   "faq.price.answer": "É grátis. Crie uma conta e vincule até dois computadores.",
   "faq.ownAi": "Preciso pagar por outra IA?",
   "faq.ownAi.answer":
-    "Não. O agente que você já usa escreve a revisão, com a sua própria conta. O Porcelain não tem IA própria.",
+    "Não. O agente que você já usa escreve a revisão, com a sua própria conta. Conferir mudanças e encontrar padrões usa um pouco da sua assinatura do Claude ou do Codex. O Porcelain não tem IA própria.",
   "final.title": "Leia menos código. Saiba mais sobre ele.",
   "help.shareMessage": "O Porcelain me mostra o que o meu agente mudou. Experimente: {{url}}",
   "hero.lead":
@@ -113,7 +113,7 @@ export default {
   "patterns.copied": "Copiado",
   "patterns.copy": "Copiar prompt",
   "patterns.cost":
-    "Um agente lê esta parte e outro confere o que ele encontrou. Leva de 5 a 10 minutos e usa cerca de US$ 3 a 6 do seu plano. Você pode sair desta página.",
+    "Um agente lê esta parte e outro confere o que ele encontrou. Leva de 5 a 10 minutos e usa um pouco da sua assinatura do Claude ou do Codex. Você pode sair desta página.",
   "patterns.differ.each": "{{same}} são iguais. {{number}} são diferentes, cada um do seu jeito.",
   "patterns.differ.one": "{{same}} são iguais. 1 é diferente.",
   "patterns.differ.same": "{{same}} são iguais. {{number}} são diferentes, todos do mesmo jeito.",
@@ -137,7 +137,7 @@ export default {
   "patterns.places": "Onde olhar",
   "patterns.places.again": "Listar de novo",
   "patterns.places.body":
-    "Um agente pode listar o que cada app repete, só pelos nomes dos arquivos. Leva cerca de um minuto e usa até US$ 1 do seu plano.",
+    "Um agente pode listar o que cada app repete, só pelos nomes dos arquivos. Leva cerca de um minuto e usa um pouco da sua assinatura do Claude ou do Codex.",
   "patterns.places.list": "Listar os lugares",
   "patterns.places.none":
     "Os nomes dos arquivos não mostram nada que se repete. Escreva uma parte acima.",
@@ -158,7 +158,7 @@ export default {
   "patterns.when": "Quando o Porcelain lista os lugares com padrões",
   "patterns.when.byItself": "Por conta própria",
   "patterns.when.byItself.body":
-    "O Porcelain lista agora e, quando há commits novos, de novo no máximo uma vez por mês. Ele lê só os nomes dos arquivos e usa até US$ 1 do seu plano por vez. Ler um lugar ainda espera por você.",
+    "O Porcelain lista agora e, quando há commits novos, de novo no máximo uma vez por mês. Ele lê só os nomes dos arquivos e usa um pouco da sua assinatura do Claude ou do Codex a cada vez. Ler um lugar ainda espera por você.",
   "patterns.when.onlyMe.body": "Nada é listado até você pedir em Código, na aba Padrões.",
   "patterns.working":
     "Um agente lê esta parte e outro confere o que ele encontrou. Leva de 5 a 10 minutos, e você pode sair desta página.",
@@ -534,6 +534,9 @@ export default {
     "O agente explica passo a passo, e as partes rápidas ficam dobradas.",
   "onboarding.howItGoes.answer": "Seus comentários voltam",
   "onboarding.howItGoes.answer.body": "{{agent}} recebe na conversa que fez a mudança.",
+  "onboarding.howItGoes.check": "Outro agente confere",
+  "onboarding.howItGoes.check.body":
+    "Conferir mudanças e encontrar padrões usa um pouco da sua assinatura do Claude ou do Codex. Você escolhe o agente e o modelo nas configurações de cada projeto.",
   "onboarding.howItGoes.link": "Vincule seu computador",
   "onboarding.howItGoes.link.body": "Um comando, no computador que tem o seu código.",
   "onboarding.howItGoes.read": "Você lê onde estiver",
@@ -656,7 +659,7 @@ export default {
   "setup.account.usual": "A de sempre",
   "setup.agent": "Agente",
   "setup.body":
-    "Escolha o agente que confere as mudanças deste projeto. Nenhum roda até você apertar Começar.",
+    "Escolha o agente e o modelo que conferem as mudanças deste projeto. Eles usam um pouco da sua assinatura do Claude ou do Codex, e nada roda até você apertar Começar.",
   "setup.effort": "Esforço",
   "setup.effort.high": "Alto",
   "setup.effort.low": "Baixo",

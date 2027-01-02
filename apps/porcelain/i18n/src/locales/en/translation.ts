@@ -68,7 +68,7 @@ export default {
   "faq.price.answer": "It's free. Create an account and link up to two computers.",
   "faq.ownAi": "Do I need to pay for another AI?",
   "faq.ownAi.answer":
-    "No. The agent you already use writes the review, with your own account in it. Porcelain has no AI of its own.",
+    "No. The agent you already use writes the review, with your own account in it. Checks and patterns use a bit of your Claude or Codex subscription. Porcelain has no AI of its own.",
   "final.title": "Read less code. Know more about it.",
   "help.shareMessage": "Porcelain shows me what my agent changed. Try it: {{url}}",
   "hero.lead":
@@ -107,7 +107,7 @@ export default {
   "patterns.copied": "Copied",
   "patterns.copy": "Copy prompt",
   "patterns.cost":
-    "One agent reads this part and a second one checks what it found. It takes 5 to 10 minutes and uses about US$ 3 to 6 of your plan. You can leave this page.",
+    "One agent reads this part and a second one checks what it found. It takes 5 to 10 minutes and uses a bit of your Claude or Codex subscription. You can leave this page.",
   "patterns.differ.each": "{{same}} are the same. {{number}} are different, each in its own way.",
   "patterns.differ.one": "{{same}} are the same. 1 is different.",
   "patterns.differ.same": "{{same}} are the same. {{number}} are different, all in the same way.",
@@ -131,7 +131,7 @@ export default {
   "patterns.places": "Places to look",
   "patterns.places.again": "List again",
   "patterns.places.body":
-    "An agent can list what each app repeats, from the names of the files alone. It takes about a minute and uses up to US$ 1 of your plan.",
+    "An agent can list what each app repeats, from the names of the files alone. It takes about a minute and uses a bit of your Claude or Codex subscription.",
   "patterns.places.list": "List the places",
   "patterns.places.none":
     "The names of the files show nothing that repeats. Write a part above instead.",
@@ -154,7 +154,7 @@ export default {
   "patterns.when": "When Porcelain lists the places with patterns",
   "patterns.when.byItself": "By itself",
   "patterns.when.byItself.body":
-    "Porcelain lists them now, and again at most once a month when there are new commits. It reads only the names of the files and uses up to US$ 1 of your plan each time. Reading a place still waits for you.",
+    "Porcelain lists them now, and again at most once a month when there are new commits. It reads only the names of the files and uses a bit of your Claude or Codex subscription each time. Reading a place still waits for you.",
   "patterns.when.onlyMe.body": "Nothing is listed until you ask for it in Code, under Patterns.",
   "patterns.working":
     "One agent reads this part and a second one checks what it found. It takes 5 to 10 minutes, and you can leave this page.",
@@ -526,6 +526,9 @@ export default {
     "The agent explains it step by step, and the quick parts stay folded.",
   "onboarding.howItGoes.answer": "Your comments go back",
   "onboarding.howItGoes.answer.body": "{{agent}} gets them in the chat that built the change.",
+  "onboarding.howItGoes.check": "Another agent checks it",
+  "onboarding.howItGoes.check.body":
+    "Checks and patterns use a bit of your Claude or Codex subscription. You choose the agent and model in each project's settings.",
   "onboarding.howItGoes.link": "Link your computer",
   "onboarding.howItGoes.link.body": "One command, on the computer with your code.",
   "onboarding.howItGoes.read": "You read it anywhere",
@@ -647,7 +650,7 @@ export default {
   "setup.account.usual": "The usual one",
   "setup.agent": "Agent",
   "setup.body":
-    "Choose the agent that checks this project's changes. None runs until you press Start.",
+    "Choose the agent and model that check this project's changes. They use a bit of your Claude or Codex subscription, and nothing runs until you press Start.",
   "setup.effort": "Effort",
   "setup.effort.high": "High",
   "setup.effort.low": "Low",
