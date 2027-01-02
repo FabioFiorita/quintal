@@ -2,7 +2,7 @@ import { realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { onAnotherBranch, type Project, type Topic } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
-import { commitOf, git } from "./git.ts";
+import { commitOf, commitsOf, git } from "./git.ts";
 import { isAbsent } from "./paths.ts";
 
 export interface Workspace {
@@ -77,10 +77,8 @@ export async function findWorkspace(
 }
 
 export async function resolveRef(root: string, ref: string, otherwise?: string) {
-  const commit =
-    (await commitOf(root, ref)) ??
-    (await commitOf(root, `refs/remotes/origin/${ref}`)) ??
-    otherwise;
+  const [own, onOrigin] = await commitsOf(root, [ref, `refs/remotes/origin/${ref}`]);
+  const commit = own ?? onOrigin ?? otherwise;
   if (commit === undefined) throw new DaemonError("missing_ref", ref);
   return commit;
 }
@@ -109,12 +107,13 @@ export async function standingOf(
         : await resolveRef(project.repoPath, branch ?? "HEAD", lastHead);
     return { worktreePath: null, checkedOutBranch: null, headSha };
   }
-  const checkedOutBranch = await branchAt(worktreePath);
-  if (checkedOutBranch === branch) {
-    return { worktreePath, checkedOutBranch, headSha: await resolveRef(worktreePath, "HEAD") };
-  }
-  const own = branch === null ? undefined : await commitOf(worktreePath, `refs/heads/${branch}`);
-  const headSha = own ?? lastHead ?? (await resolveRef(worktreePath, "HEAD"));
+  const [checkedOutBranch, [head, own]] = await Promise.all([
+    branchAt(worktreePath),
+    commitsOf(worktreePath, ["HEAD", ...(branch === null ? [] : [`refs/heads/${branch}`])]),
+  ]);
+  const last = checkedOutBranch === branch ? undefined : lastHead;
+  const headSha = own ?? last ?? head;
+  if (headSha === undefined) throw new DaemonError("missing_ref", "HEAD");
   return { worktreePath, checkedOutBranch, headSha };
 }
 

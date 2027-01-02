@@ -5,19 +5,21 @@ import { keepTexts, readListed, treePaths } from "../../git/files.ts";
 import { commitDetail } from "../../git/log.ts";
 import { pull, waitsOnOrigin } from "../../git/pull.ts";
 import { editableRoot, workspaceOf } from "../../git/workspace.ts";
-import { lastKnownHead, refreshHead } from "../heads/head.ts";
+import { lastSettledHead, refreshHead } from "../heads/head.ts";
 import { topicRange } from "../heads/range.ts";
 import { sortedChanges } from "./related.ts";
 
 async function rangeIn(context: DaemonContext, topicId: string, scope: ChangeScope) {
-  const { topic, workspace } = await placeOf(context, topicId);
-  if (scope === "topic") return { topic, range: await topicRange(context, topic) };
-  return { topic, range: { workspace, baseSha: topic.headSha, headSha: topic.headSha } };
+  const { topic, workspace, baseSha } = await placeOf(context, topicId);
+  const whole = () => topicRange(context, topic, baseSha);
+  const { headSha } = topic;
+  const range = scope === "topic" ? await whole() : { workspace, baseSha: headSha, headSha };
+  return { topic, range, whole };
 }
 
 async function placeOf(context: DaemonContext, topicId: string) {
-  const topic = await lastKnownHead(context, topicId);
-  return { topic, workspace: workspaceOf(context.store.project(topic.projectId), topic) };
+  const { topic, baseSha } = await lastSettledHead(context, topicId);
+  return { topic, baseSha, workspace: workspaceOf(context.store.project(topic.projectId), topic) };
 }
 
 function marksOf({ store }: DaemonContext, topicId: string, scope: ChangeScope) {
@@ -41,13 +43,13 @@ export async function changesOf(
   topicId: string,
   scope: ChangeScope,
 ): Promise<Changes> {
-  const { topic, range } = await rangeIn(context, topicId, scope);
+  const { topic, range, whole } = await rangeIn(context, topicId, scope);
   const markOf = marksOf(context, topicId, scope);
   const changed = (await changedFiles(range)).map((file) => {
     const { reviewed, readBefore } = markOf(file, file.fingerprint);
     return { ...file, reviewed, returned: readBefore !== undefined };
   });
-  const { files, related } = await sortedChanges(context, topic, range, changed);
+  const { files, related } = await sortedChanges(context, topic, range, whole, changed);
   return {
     scope,
     baseSha: range.baseSha,

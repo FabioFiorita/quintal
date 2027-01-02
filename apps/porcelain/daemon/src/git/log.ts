@@ -1,6 +1,6 @@
 import type { Commit, CommitDetail } from "@porcelain/contracts";
 import { DaemonError } from "../errors.ts";
-import { diffOptions, joinChanges, patchLimit } from "./changes.ts";
+import { changesFormat, parseChanges, patchLimit } from "./changes.ts";
 import { commitOf, git } from "./git.ts";
 
 const format = "--format=%H%x00%an%x00%aI%x00%s%x00%b%x00%x1e";
@@ -30,21 +30,10 @@ export async function commitNamed(root: string, sha: string) {
 
 export async function commitDetail(root: string, sha: string): Promise<CommitDetail> {
   const commit = await commitNamed(root, sha);
-  const show = (...options: string[]) =>
-    git(root, [
-      "show",
-      "--format=",
-      "--diff-merges=first-parent",
-      ...diffOptions,
-      ...options,
-      commit.sha,
-      "--",
-    ]);
-  const [statuses, counts, patch] = await Promise.all([
-    show("--name-status", "-z"),
-    show("--numstat", "-z"),
-    show("--patch"),
-  ]);
+  const options = ["--format=", "--diff-merges=first-parent", ...changesFormat, "--patch"];
+  const shown = await git(root, ["show", ...options, commit.sha, "--"]);
+  const { changes, patch } = parseChanges(shown);
+  const files = changes.map(({ file }) => file);
   const tooLarge = patch.length > patchLimit;
-  return { commit, files: joinChanges(statuses, counts), patch: tooLarge ? "" : patch, tooLarge };
+  return { commit, files, patch: tooLarge ? "" : patch, tooLarge };
 }
