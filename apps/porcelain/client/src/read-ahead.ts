@@ -2,6 +2,7 @@ import type { ChangeScope } from "@porcelain/contracts";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import type { PorcelainClient } from "./client.ts";
 import { usePorcelainClient } from "./product.ts";
+import { deliveriesQuery } from "./features/agents/send.ts";
 import { changesQuery, fileDiffQuery } from "./features/changes/files.ts";
 import { topicQuery } from "./features/topics/topics.ts";
 import { firstDrawn, type Order, type ShownFiles } from "./features/changes/arrange.ts";
@@ -36,6 +37,7 @@ export async function readTopicAhead(
 ) {
   const read = queries.query({ ...changesQuery(client, topicId, "topic"), ...justRead });
   void queries.query({ ...topicQuery(client, topicId), ...justRead }).catch(nothing);
+  void queries.query({ ...deliveriesQuery(client, topicId), ...justRead }).catch(nothing);
   const changes = await read.catch(nothing);
   const path = open ?? (changes && firstDrawn(changes, view)?.path);
   if (path) await readDiff({ queries, client, topicId, scope: "topic" }, path);
