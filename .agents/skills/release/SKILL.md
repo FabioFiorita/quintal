@@ -206,13 +206,13 @@ Only Porcelain ships on Android. The `android` job of `release.yml` runs beside 
 update or build: it builds on Expo, which signs with the upload key it holds, sends the build to Google Play's internal
 testing and tags the commit. Moving a build to production in Play Console is a store publication.
 
-- **Firebase**: Expo keeps `google-services.json` as the file variable `GOOGLE_SERVICES_JSON`. The fingerprint covers it,
+- **Firebase**: Expo keeps its file as the variable `GOOGLE_SERVICES_JSON`. The fingerprint covers it,
   so an update from a terminal needs it too: run `secret expo -- eas env:pull production` in `apps/porcelain/mobile`, then
   set `GOOGLE_SERVICES_JSON` to the full path of `.eas/.env/GOOGLE_SERVICES_JSON`.
 - **An update alone**: the iPhone's command with `--platform android`.
 - **The build is ready but Google Play refused it**: fix the cause, then send the same build with
   `secret expo -- node tooling/release/google-play.ts --app porcelain --id <Expo build>`. Rerunning the job builds again.
-- **Links**: Android opens review links in the app only while `/.well-known/assetlinks.json` names the key Google Play
+- **Links**: Android opens review links in the app only while the server's asset links name the key Google Play
   signs with, which isn't the upload key. `gplay generated-apks list` prints it.
 
 An entitlement the App ID lacks waits for the owner to enable it in the
