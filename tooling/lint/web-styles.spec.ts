@@ -5,6 +5,8 @@ import { describe, expect, test } from "vitest";
 import {
   importedKeyframes,
   keyframesCollisionMessage,
+  missingTokenMessage,
+  missingTokenProblems,
   stylesheetProblems,
   templateProblems,
   webStyleMessage,
@@ -222,5 +224,27 @@ const color = "#0f5f43";
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  test("reject a web theme without a colour that a shared part uses and another theme has", () => {
+    const part = {
+      path: "packages/auth/src/web/account-menu.tsx",
+      source: '<b className="rounded-sm bg-sidebar-primary hover:text-sidebar/60" />',
+    };
+    const theme = (app: string, ...names: string[]) => ({
+      path: `apps/${app}/web/src/theme.css`,
+      source: `@theme inline {\n${names.map((name) => `  --color-${name}: red;\n`).join("")}}\n`,
+    });
+    const full = theme("tastik", "sidebar", "sidebar-primary", "coral");
+    expect(missingTokenProblems([part, full, theme("porcelain", "sidebar")])).toEqual([
+      {
+        path: "apps/porcelain/web/src/theme.css",
+        line: 1,
+        message: missingTokenMessage("sidebar-primary", part.path),
+      },
+    ]);
+    expect(
+      missingTokenProblems([part, full, theme("porcelain", "sidebar", "sidebar-primary")]),
+    ).toEqual([]);
   });
 });

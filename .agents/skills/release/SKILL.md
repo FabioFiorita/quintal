@@ -147,17 +147,17 @@ update, or a `porcelain-v<version>` tag, waits for the owner to replace it.
 - **Release**: a `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain` on npm,
   the program for a computer without the app. The first Porcelain left npm at 1.8.0, so this one starts at 2.0.0. Before
   the first tag the owner names `FabioFiorita/quintal` and `mac-app.yml` as the package's trusted publisher on npmjs.com.
-- **The server, until the launch**: only the emails in `COMPUTER_OWNERS` can link a computer, and it answers only on the
-  routes in its Wrangler settings, in front of the first Porcelain's page. `release.yml` leaves Porcelain out, because it would
-  publish the site and the phone app too. With the owner's yes, from a clean checkout of a `main` commit that passed
+- **The server**: only the emails in `COMPUTER_OWNERS` can link a computer, after the launch too. Until the launch it
+  answers only on the routes in its Wrangler settings, in front of the first Porcelain's page, and `release.yml` leaves
+  Porcelain out, because it would publish the site and the phone app too. With the owner's yes, from a clean checkout of a `main` commit that passed
   Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`. The
   first deploy, by hand, needs `--define 'QUINTAL_RELEASE_COMMIT:"<commit>"'`, or this command refuses the next one.
 - **Email**: Porcelain writes from `porcelain@fabiofiorita.com` and receives there too, because the first page's CNAME
   leaves its own address no room for email records. `fabiofiorita.com` is already in Resend with sending and
   receiving. Register the address with Apple's private email relay.
-- **With the first release**: `COMPUTER_OWNERS` becomes `everyone`, `release.yml` deploys Porcelain,
-  and the site takes `porcelain.fabiofiorita.com` from the first Porcelain's page. Once the new phone app replaces the
-  first one, remove its `/open/*` from the server.
+- **With the first release**: `release.yml` deploys Porcelain, and the site takes `porcelain.fabiofiorita.com` from the
+  first Porcelain's page. `COMPUTER_OWNERS` keeps its list of emails: 2.0.0 launches for them alone, and only the owner
+  decides to change it. Once the new phone app replaces the first one, remove its `/open/*` from the server.
 
 ## Phone app
 

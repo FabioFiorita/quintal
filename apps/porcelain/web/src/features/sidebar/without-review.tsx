@@ -10,6 +10,13 @@ import {
   CollapsibleTrigger,
 } from "@quintal/ui/shadcn/collapsible";
 import { useNavigate } from "@tanstack/react-router";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@quintal/ui/web";
 import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Failure } from "@/features/loaded.tsx";
@@ -17,7 +24,6 @@ import { PullRequestLink } from "@/features/pull-request-link.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Button } from "@/ui/button.tsx";
 import { ChevronRightIcon, ChevronsUpDownIcon, GitPullRequestIcon } from "@/ui/icons.ts";
-import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
 import { Notice } from "@/ui/notice.tsx";
 import { useChosenProject, useHasRail, useWithoutReviewRow } from "./listed.ts";
 
@@ -104,8 +110,8 @@ function Change({
         {title}
       </p>
       {choices.length > 1 ? (
-        <Menu>
-          <MenuTrigger
+        <DropdownMenu>
+          <DropdownMenuTrigger
             render={
               <Button
                 compact
@@ -117,17 +123,17 @@ function Change({
           >
             <span className="truncate">{builtBy}</span>
             <ChevronsUpDownIcon aria-hidden="true" className="size-3.5" />
-          </MenuTrigger>
-          <MenuContent align="start" className="max-w-96">
-            <MenuRadioGroup value={threadId} onValueChange={(next: string) => choose(next)}>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-w-96">
+            <DropdownMenuRadioGroup value={threadId} onValueChange={(next: string) => choose(next)}>
               {choices.map(({ id, name }) => (
-                <MenuRadioItem key={id} value={id} closeOnSelect>
+                <DropdownMenuRadioItem key={id} value={id} closeOnSelect>
                   {name}
-                </MenuRadioItem>
+                </DropdownMenuRadioItem>
               ))}
-            </MenuRadioGroup>
-          </MenuContent>
-        </Menu>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : null}
       <div className="pt-1 pl-6">
         <Button compact loading={isPending} aria-label={`${action}: ${title}`} onClick={ask}>

@@ -14,6 +14,13 @@ import {
   type PlaceInCode,
   type Reading,
 } from "@porcelain/contracts";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@quintal/ui/web";
 import { useState } from "react";
 import { useCounts } from "@/features/counts.ts";
 import { Loaded } from "@/features/loaded.tsx";
@@ -24,7 +31,6 @@ import { Button, IconButton } from "@/ui/button.tsx";
 import { CodeView } from "@/ui/code/code-view.tsx";
 import { CopyButton } from "@/ui/copy-button.tsx";
 import { ChevronDownIcon, ChevronLeftIcon, MessagesIcon } from "@/ui/icons.ts";
-import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "@/ui/menu.tsx";
 import { usePatternsPlace } from "./place.ts";
 import { StartThread } from "./start-thread.tsx";
 
@@ -165,8 +171,8 @@ function WayName({
   return (
     <>
       {chooses ? (
-        <Menu>
-          <MenuTrigger
+        <DropdownMenu>
+          <DropdownMenuTrigger
             render={
               <button
                 type="button"
@@ -177,23 +183,28 @@ function WayName({
           >
             {words}
             <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          </MenuTrigger>
-          <MenuContent align="start" className="max-h-96 w-[min(360px,92vw)]">
-            <MenuRadioGroup
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="max-h-96 w-[min(360px,92vw)]">
+            <DropdownMenuRadioGroup
               value={String(way)}
               onValueChange={(next: string) => openPattern(index, Number(next))}
             >
               {pattern.ways.map((one, at) => (
-                <MenuRadioItem key={one.name} value={String(at)} closeOnSelect className="min-h-11">
+                <DropdownMenuRadioItem
+                  key={one.name}
+                  value={String(at)}
+                  closeOnSelect
+                  className="min-h-11"
+                >
                   <span className="flex-1">{one.name}</span>
                   <span className="text-muted-foreground tabular-nums">
                     {format(one.files.length)}
                   </span>
-                </MenuRadioItem>
+                </DropdownMenuRadioItem>
               ))}
-            </MenuRadioGroup>
-          </MenuContent>
-        </Menu>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
       ) : (
         <h3 className={`${row} pr-10`}>{words}</h3>
       )}
@@ -217,8 +228,8 @@ function FileChoice({
   if (files.length === 1 && at === 0) return null;
   const isShared = (name: string) => files.filter((file) => nameOf(file.path) === name).length > 1;
   return (
-    <Menu>
-      <MenuTrigger
+    <DropdownMenu>
+      <DropdownMenuTrigger
         render={<Button compact variant="ghost" className="shrink-0 text-muted-foreground" />}
       >
         {at < 0
@@ -228,11 +239,11 @@ function FileChoice({
               total: counts.format(files.length),
             })}
         <ChevronDownIcon aria-hidden="true" />
-      </MenuTrigger>
-      <MenuContent align="end" className="max-h-80 w-auto max-w-[min(420px,90vw)]">
-        <MenuRadioGroup value={path} onValueChange={onFile}>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-h-80 w-auto max-w-[min(420px,90vw)]">
+        <DropdownMenuRadioGroup value={path} onValueChange={onFile}>
           {files.map((file) => (
-            <MenuRadioItem
+            <DropdownMenuRadioItem
               key={file.path}
               value={file.path}
               closeOnSelect
@@ -242,10 +253,10 @@ function FileChoice({
               {isShared(nameOf(file.path))
                 ? `${nameOf(folderOf(file.path))}/${nameOf(file.path)}`
                 : nameOf(file.path)}
-            </MenuRadioItem>
+            </DropdownMenuRadioItem>
           ))}
-        </MenuRadioGroup>
-      </MenuContent>
-    </Menu>
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
