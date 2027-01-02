@@ -8,7 +8,7 @@ const { showSettings, showUpdateRequired } = useAccountTestScreen();
 const googlePlay = "https://play.google.com/store/apps/details?id=com.example";
 
 test("an Android phone rates and updates the app on Google Play", async () => {
-  const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue(true);
+  const openURL = vi.spyOn(Linking, "openURL").mockResolvedValue();
   await showSettings("help");
   await page.getByText("Rate Example").click();
   expect(openURL).toHaveBeenLastCalledWith(googlePlay);
