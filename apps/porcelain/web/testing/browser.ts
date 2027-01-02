@@ -14,7 +14,7 @@ export let world: Awaited<ReturnType<typeof startWorld>>;
 
 beforeAll(async () => {
   [browser, world] = await Promise.all([
-    playwright[process.env.PORCELAIN_BROWSER === "webkit" ? "webkit" : "chromium"].launch(),
+    playwright.chromium.launch(),
     startWorld({ folder: join(folder, "world"), pages }),
   ]);
 });
