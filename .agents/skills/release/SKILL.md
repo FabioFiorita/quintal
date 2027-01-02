@@ -178,8 +178,9 @@ the fingerprint; native modules and the app's Expo settings are in it.
 
 - **After a rejection** that needs a new build, add `-f phone=build`: an update would leave Apple with the
   same build. A rejected text or picture needs no build.
-- **Where it builds**: on Expo while the free plan has iPhone builds left, 15 a month for all the apps
-  together, then on GitHub's `xcode-27` Mac. `secret expo -- node tooling/release/builder.ts` says which.
+- **Where it builds**: a production release builds on Expo while the free plan has iPhone builds left, 15 a month for
+  all the apps together, then on GitHub's `xcode-27` Mac. `secret expo -- node tooling/release/builder.ts` says which.
+  A rehearsal always builds on GitHub's Mac. A build started by hand spends one of Expo's, unless it has `--local`.
 - **`phone-build` failed**, with the server and site already live: an Expo build broke or waited too
   long, or GitHub had no Mac free, which it says after about 15 minutes. `gh run rerun <run> --failed`
   always builds on GitHub's Mac. If that finds none either, build on the owner's Mac, from a clean

@@ -85,7 +85,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_PRIVATE_KEY_B64: ${{ secrets.ASC_PRIVATE_KEY_B64 }}
       - id: builder
-        if: steps.plan.outputs.action == 'build'
+        if: steps.plan.outputs.action == 'build' && inputs.environment == 'production'
         run: node tooling/release/builder.ts
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
