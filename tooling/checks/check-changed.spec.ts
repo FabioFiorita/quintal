@@ -75,8 +75,6 @@ test("the full check plans every shard with every package except the root", () =
     { shard: "shared", packages: ["@quintal/tooling", "@quintal/ui"] },
     { shard: "tastik-web-chromium-1", packages: ["@tastik/web"] },
     { shard: "tastik-web-chromium-2", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
     {
       shard: "tastik",
       packages: ["@tastik/contracts", "@tastik/desktop", "@tastik/server"],
@@ -95,8 +93,6 @@ test("a change plans only the shards that own affected packages, plus repository
     { shard: "repo", packages: [] },
     { shard: "tastik-web-chromium-1", packages: ["@tastik/web"] },
     { shard: "tastik-web-chromium-2", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
-    { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
     { shard: "tastik", packages: ["@tastik/desktop"] },
   ]);
 });
@@ -167,9 +163,7 @@ test.each(workspacePackages.map((pkg) => [pkg.name, pkg] as const))(
     };
     const scripts = shardsOf(pkg).flatMap(({ scripts }) => scripts);
     expect(scripts.filter((script) => script === "typecheck")).toEqual(["typecheck"]);
-    const testSteps = scripts.filter(
-      (script) => script !== "typecheck" && !script.startsWith("test:webkit"),
-    );
+    const testSteps = scripts.filter((script) => script !== "typecheck");
     if (testSteps.join() === "test") return;
     expect(manifest.scripts?.test).toBe(
       testSteps.map((script) => `pnpm run ${script}`).join(" && "),
@@ -184,8 +178,6 @@ test("the real web app is checked in all browser shards whenever a dependency ch
       expect.arrayContaining([
         { shard: "tastik-web-chromium-1", packages: ["@tastik/web"] },
         { shard: "tastik-web-chromium-2", packages: ["@tastik/web"] },
-        { shard: "tastik-web-webkit-1", packages: ["@tastik/web"] },
-        { shard: "tastik-web-webkit-2", packages: ["@tastik/web"] },
       ]),
     );
   }
