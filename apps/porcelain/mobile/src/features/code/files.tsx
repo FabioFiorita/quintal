@@ -2,11 +2,12 @@ import {
   type FileRow,
   fileRows,
   filesFound,
+  reviewedRows,
   isNotThere,
-  useProjectPaths,
+  useProjectTree,
   useUnfolded,
 } from "@porcelain/client";
-import { folderOf, nameOf } from "@porcelain/contracts";
+import { folderOf, nameOf, type ProjectTree } from "@porcelain/contracts";
 import { type ReactNode, useState } from "react";
 import { FlatList, View } from "react-native";
 import {
@@ -29,12 +30,12 @@ import { ProjectFile } from "./project-file.tsx";
 export function Files() {
   const { t } = useLanguage();
   const { projectId, path, beside } = useCodePlace();
-  const query = useProjectPaths(projectId);
+  const query = useProjectTree(projectId);
   if (query.data === undefined && isNotThere(query.error)) {
     return <NothingHere title={t("files.update")} />;
   }
   const list = (
-    <Loaded query={query}>{(paths) => <FileList paths={paths} refresh={query.refetch} />}</Loaded>
+    <Loaded query={query}>{(tree) => <FileList tree={tree} refresh={query.refetch} />}</Loaded>
   );
   if (!beside) return list;
   return (
@@ -47,32 +48,31 @@ export function Files() {
   );
 }
 
-function FileList({
-  paths,
-  refresh,
-}: {
-  paths: readonly string[];
-  refresh: () => Promise<unknown>;
-}) {
+function FileList({ tree, refresh }: { tree: ProjectTree; refresh: () => Promise<unknown> }) {
   const { t } = useLanguage();
   const { projectId } = useCodePlace();
-  const { unfolded } = useUnfolded();
+  const { unfolded, fold } = useUnfolded();
   const [find, setFind] = useState("");
   const isSearch = find.trim() !== "";
+  const reviewed = isSearch ? [] : reviewedRows(projectId, tree, unfolded);
+  const hasReviewed = reviewed.length > 0;
+  const everything = `everything ${projectId}`;
+  const isOpen = !hasReviewed || unfolded.has(everything);
+  const listed = isOpen ? fileRows(projectId, tree.paths, unfolded) : [];
   const rows = isSearch
-    ? filesFound(paths, find).map((path) => ({ path, name: nameOf(path), depth: 0 }))
-    : fileRows(projectId, paths, unfolded);
+    ? filesFound(tree.paths, find).map((path) => ({ path, name: nameOf(path), depth: 0 }))
+    : listed;
   return (
     <FlatList
       data={rows}
       keyExtractor={({ path }) => path}
       renderItem={({ item, index }) => (
-        <InCard isFirst={index === 0} isLast={index === rows.length - 1}>
+        <InCard isFirst={index === 0 && !hasReviewed} isLast={index === rows.length - 1}>
           <ListedRow row={item} inFolder={isSearch ? folderOf(item.path) : ""} />
         </InCard>
       )}
       ListHeaderComponent={
-        <View className="gap-3 pb-3">
+        <View className={hasReviewed ? "gap-3" : "gap-3 pb-3"}>
           <LiveNote />
           <TextField
             label={t("files.search")}
@@ -81,6 +81,29 @@ function FileList({
             value={find}
             onChange={setFind}
           />
+          {hasReviewed ? (
+            <>
+              <Text variant="section">{t("files.reviewed")}</Text>
+              <View>
+                {reviewed.map((row, index) => (
+                  <InCard
+                    key={row.path}
+                    isFirst={index === 0}
+                    isLast={index === reviewed.length - 1}
+                  >
+                    <ListedRow row={row} inFolder={row.depth === 0 ? folderOf(row.path) : ""} />
+                  </InCard>
+                ))}
+              </View>
+              <InCard isFirst isLast={!isOpen}>
+                <FoldRow label={t("files.all")} open={isOpen} onPress={() => fold(everything)}>
+                  <View className="flex-1">
+                    <Text variant="label">{t("files.all")}</Text>
+                  </View>
+                </FoldRow>
+              </InCard>
+            </>
+          ) : null}
         </View>
       }
       ListEmptyComponent={isSearch ? <EmptyState title={t("files.notFound")} /> : undefined}

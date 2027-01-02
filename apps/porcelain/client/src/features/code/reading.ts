@@ -3,9 +3,9 @@ import { query } from "../../product.ts";
 
 const always = { staleTime: 0 } as const;
 
-export const [, useProjectPaths] = query(
-  (projectId: string) => [...keys.code(projectId), "paths"] as const,
-  (client, _signal, projectId) => client.projectPaths(projectId),
+export const [, useProjectTree] = query(
+  (projectId: string) => [...keys.code(projectId), "tree"] as const,
+  (client, _signal, projectId) => client.projectTree(projectId),
   always,
 );
 

@@ -132,8 +132,14 @@ export {
   type WithoutReview,
 } from "./features/asking/unreviewed.ts";
 export { useUnfolded } from "./features/changes/unfolded.ts";
-export { fileRows, filesFound, isNotThere, type FileRow } from "./features/code/files.ts";
-export { useProjectFile, useProjectPaths } from "./features/code/reading.ts";
+export {
+  fileRows,
+  filesFound,
+  isNotThere,
+  reviewedRows,
+  type FileRow,
+} from "./features/code/files.ts";
+export { useProjectFile, useProjectTree } from "./features/code/reading.ts";
 export { useTokens } from "./features/code/use-tokens.ts";
 export {
   archiveChoices,

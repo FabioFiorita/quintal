@@ -253,6 +253,11 @@ test("any file of a project opens without a review, and what Git ignores isn't t
   const { page } = await openPage("/start/files");
   const files = page.getByRole("main");
   const named = (name: string) => files.getByRole("button", { name, exact: true });
+  await named("office apps").click();
+  await named("src").click();
+  await named("overtime.ts").waitFor();
+  await named("office apps").click();
+  await named("All files").click();
   for (const folder of ["apps", "crew", "src"]) await named(folder).click();
   await named("server.ts").click();
   await proofOf(page).getByText("export { crossingPage }").waitFor();

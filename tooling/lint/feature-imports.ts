@@ -28,6 +28,7 @@ export const featureImports: Record<string, Record<string, readonly string[]>> =
   "apps/porcelain/daemon": {
     agents: ["comments", "heads"],
     claims: ["heads", "repository"],
+    code: ["heads"],
     comments: ["claims", "evidence", "heads"],
     evidence: ["heads"],
     repository: ["heads"],

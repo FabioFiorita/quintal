@@ -84,8 +84,8 @@ export function createPorcelainClient(
       read(await project.unreviewed.$get({ param: { projectId } }), unreviewedSchema),
     askForReview: async (projectId, json) =>
       read(await project.ask.$post({ param: { projectId }, json }), deliverySchema),
-    projectPaths: async (projectId) =>
-      (await read(await project.tree.$get({ param: { projectId } }), projectTreeSchema)).paths,
+    projectTree: async (projectId) =>
+      read(await project.tree.$get({ param: { projectId } }), projectTreeSchema),
     projectFile: async (projectId, path) =>
       read(await project.file.$get({ param: { projectId }, query: { path } }), fileSchema),
     patterns: async (projectId) =>
