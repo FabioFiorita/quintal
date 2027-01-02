@@ -143,18 +143,19 @@ replacing it, so either waits for the owner's yes to the launch.
 
 The launch goes in this order:
 
-1. **Rehearse**: `release.yml` with `-f environment=preview -f phone=build`, and
-   `gh workflow run mac-app.yml --ref main -f product=porcelain`, which builds the production Mac app and the npm package
-   without publishing either.
+1. **Rehearse**: `release.yml` with `-f environment=preview -f phone=build`,
+   `gh workflow run mac-app.yml --ref main -f product=porcelain` for the production Mac app, and
+   `gh workflow run npm-publish.yml --ref main` for the npm package. The last two publish nothing.
 2. **Server, site and TestFlight**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
    first Porcelain's page, and nothing rolls that back. It says "Coming soon" while `released` is `false`, and App Review
    needs its privacy policy. Then set production's `COMPUTER_OWNERS` secret to `everyone`, and check that a new account
    with a confirmed email links a computer.
 3. **App Review**: a reviewer has no computer to link, so give them an account whose linked computer stays on, with a
    made-up project.
-4. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain`,
-   the program for a computer without the app. Before the first tag the owner names `FabioFiorita/quintal` and
-   `mac-app.yml` as the package's trusted publisher on npmjs.com. The first Porcelain left npm at 1.8.0.
+4. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, and starts `npm-publish.yml`,
+   which publishes `@fabiofiorita/porcelain`, the program for a computer without the app. Neither waits for the other.
+   Before the first tag the owner names `FabioFiorita/quintal` and `npm-publish.yml` as the package's trusted publisher
+   on npmjs.com. The first Porcelain left npm at 1.8.0.
 5. **Once the new version is live on the App Store**, set `released` to `true`, drop the exception for an app with no
    build in the old apps check, and release the site with `-f phone=none`. The first app's `/open/*` leaves the server
    once the new app replaced it.
