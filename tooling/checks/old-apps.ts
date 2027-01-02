@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { supportedBuilds, supportedMacReleases } from "../release/app-tags.ts";
-import { products } from "../release/products.ts";
+import { products, shipsOnAndroid } from "../release/products.ts";
 
 const oldAppsMessage =
   "People keep an app for weeks after a newer one is out, and the server answers all of them, so it changes only by adding. Take the first of these that works: make the change optional; keep the old address and add a new version of that one address, as Tastik's chat-v1 does; or, with the owner's yes, raise `minimum` in the product's app-version.json, which stops the older apps until people update.";
@@ -43,7 +43,9 @@ if (import.meta.main) {
     const hasNoBuildYet = product === "porcelain";
     if (!builds.length && !hasNoBuildYet)
       return [`No tag records an iPhone build of ${product} people can still use.`];
-    return [...builds.map(({ tag }) => tag), ...supportedMacReleases(product)].flatMap((tag) =>
+    const android = shipsOnAndroid(product) ? supportedBuilds(product, "android") : [];
+    const phones = [...builds, ...android].map(({ tag }) => tag);
+    return [...phones, ...supportedMacReleases(product)].flatMap((tag) =>
       breakingChanges(`${tag}:${file}`, file).map((change) => `${tag} would break: ${change}`),
     );
   });

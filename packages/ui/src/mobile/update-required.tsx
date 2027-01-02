@@ -9,7 +9,7 @@ export function UpdateRequired({
   title,
   detail,
   actionLabel,
-  appStoreUrl,
+  storeUrl,
   cannotOpen,
   actions,
 }: {
@@ -17,7 +17,7 @@ export function UpdateRequired({
   title: string;
   detail: string;
   actionLabel: string;
-  appStoreUrl: string;
+  storeUrl: string;
   cannotOpen: string;
   actions?: ReactNode;
 }) {
@@ -35,7 +35,7 @@ export function UpdateRequired({
           detail={detail}
           action={{
             label: actionLabel,
-            onPress: () => void Linking.openURL(appStoreUrl).catch(() => Alert.alert(cannotOpen)),
+            onPress: () => void Linking.openURL(storeUrl).catch(() => Alert.alert(cannotOpen)),
           }}
         >
           {actions}

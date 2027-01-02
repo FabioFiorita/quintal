@@ -16,7 +16,7 @@ import {
   readEasJson,
   sells,
 } from "../release/eas-profile.ts";
-import { products, type Product } from "../release/products.ts";
+import { products, shipsOnAndroid, type Product } from "../release/products.ts";
 import { iosEntitlementProblems } from "./ios-entitlements.ts";
 import { iosReleaseBuild, iosUpdateProblems } from "./ios-update.ts";
 
@@ -224,11 +224,11 @@ function releaseEnv(mobile: URL) {
   };
 }
 
-function checkFingerprint(mobile: URL) {
+function checkFingerprint(mobile: URL, platform: Platform["name"]) {
   const root = fileURLToPath(new URL("../../../", mobile));
   const output = execFileSync(
     "pnpm",
-    ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios", "--debug"],
+    ["exec", "expo-updates", "runtimeversion:resolve", "--platform", platform, "--debug"],
     {
       cwd: mobile,
       encoding: "utf8",
@@ -242,7 +242,9 @@ function checkFingerprint(mobile: URL) {
   const app = relative(root, fileURLToPath(mobile)).replace(/\/+$/, "");
   return [
     ...fingerprintProblems(fingerprintSources ?? [], app),
-    ...unhashedNativeSources(fingerprintSources ?? [], appleTargetSources(mobile), app),
+    ...(platform === "ios"
+      ? unhashedNativeSources(fingerprintSources ?? [], appleTargetSources(mobile), app)
+      : []),
   ];
 }
 
@@ -278,7 +280,10 @@ export function checkPhoneRelease(release: PhoneRelease) {
       phoneApp(release.mobile),
       iosReleaseBuild(phoneApp(release.mobile), release.mobile),
     ),
-    ...checkFingerprint(release.mobile),
+    ...checkFingerprint(release.mobile, "ios"),
+    ...(shipsOnAndroid(phoneApp(release.mobile))
+      ? checkFingerprint(release.mobile, "android")
+      : []),
     ...podsInsideTargets(targetFiles(release.mobile)),
   ];
   if (before.length) throw new Error(before.join("\n"));

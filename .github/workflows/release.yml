@@ -16,7 +16,7 @@ on:
         options: [tastik, capshug, porcelain]
         required: true
       phone:
-        description: "iPhone app: auto updates it, or builds for TestFlight when native code changed. In Preview, build makes one and sends it nowhere"
+        description: "Phone apps: auto updates them, or builds for TestFlight and Google Play when native code changed. In Preview, build makes them and sends them nowhere"
         type: choice
         options: [auto, build, none]
         default: auto
@@ -195,3 +195,54 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+  android:
+    needs: [plan, deploy]
+    if: ${{ !cancelled() && !failure() && needs.plan.outputs.product == 'porcelain' && (inputs.phone == 'build' || (inputs.phone == 'auto' && inputs.environment == 'production')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    environment: production
+    env:
+      PRODUCT: ${{ needs.plan.outputs.product }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/phone-tools
+      - name: Get the Firebase file, which the native fingerprint covers
+        run: |
+          cd "apps/$PRODUCT/mobile"
+          eas env:pull production --non-interactive --path "$RUNNER_TEMP/eas.env"
+          test -s .eas/.env/GOOGLE_SERVICES_JSON
+          echo "GOOGLE_SERVICES_JSON=$PWD/.eas/.env/GOOGLE_SERVICES_JSON" >> "$GITHUB_ENV"
+      - id: plan
+        run: node tooling/release/phone-plan.ts
+        env:
+          PLATFORM: android
+          PHONE: ${{ inputs.phone }}
+      - name: Tag the commit and publish the update
+        if: steps.plan.outputs.action == 'update'
+        run: |
+          gh auth setup-git
+          node tooling/release/ota.ts --app "$PRODUCT" --platform android --channel production \
+            --message "$(git log -1 --format=%s)"
+      - name: Build on Expo, send it to Google Play's internal testing and tag the commit
+        if: steps.plan.outputs.action == 'build' && inputs.environment == 'production'
+        run: |
+          gh auth setup-git
+          node tooling/release/build.ts --app "$PRODUCT" --platform android --profile production \
+            --non-interactive --json > "$RUNNER_TEMP/build.json"
+          node tooling/release/google-play.ts --app "$PRODUCT" \
+            --id "$(jq -er '.[0].id' "$RUNNER_TEMP/build.json")"
+      - name: Rehearse the build on this machine and send it nowhere
+        if: steps.plan.outputs.action == 'build' && inputs.environment == 'preview'
+        run: |
+          node tooling/release/build.ts --app "$PRODUCT" --platform android --profile production \
+            --local --non-interactive --output "$RUNNER_TEMP/app.aab"

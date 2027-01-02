@@ -163,6 +163,8 @@ export function ptBR<const Name extends string>(name: Name) {
     "twoStep.turnOff": "Desativar a verificação em duas etapas",
     "twoStep.turnOn": "Ativar a verificação em duas etapas",
     "update.appStore": "Abrir a App Store",
+    "update.googlePlay": "Abrir o Google Play",
+    "update.googlePlay.cannotOpen": `Abra o app do Google Play e procure por ${name}.`,
     "update.cannotOpen": `Abra o app da App Store e procure por ${name}.`,
     "update.download": "Baixar a nova versão",
     "update.title": `Atualize o ${name}`,

@@ -61,6 +61,7 @@ export function useAccountTestScreen() {
     const screens = accountScreens({
       account: hooks,
       appStoreUrl: "https://apps.apple.com/app/example",
+      playStoreUrl: "https://play.google.com/store/apps/details?id=com.example",
       supportEmail: "help@example.com",
       useAccountApp: () => ({
         nativeSignIn: phoneSignIn,

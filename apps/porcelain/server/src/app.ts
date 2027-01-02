@@ -8,6 +8,7 @@ import {
   resetPasswordRoute,
 } from "@quintal/auth/server";
 import { accountApp, apiDocument } from "@quintal/server";
+import { assetLinksRoute } from "./http/asset-links.ts";
 import type { CloudEnv } from "./http/routes.ts";
 import { listComputersRoute } from "./features/computers/routes/list-computers.ts";
 import { readOwnAccountRoute } from "./features/computers/routes/read-own-account.ts";
@@ -31,6 +32,7 @@ const firstPorcelainOnAppStoreLinks = "/open/*";
 export function createApp() {
   const site = new OpenAPIHono<CloudEnv>()
     .route("/", resetPasswordRoute(resetPasswordPage(porcelain), "/app/reset-password"))
+    .route("/", assetLinksRoute)
     .route(
       "/",
       appleAppSiteAssociationRoute({

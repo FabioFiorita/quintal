@@ -1,5 +1,5 @@
 import { porcelain } from "@porcelain/client";
-import { appStoreUrl, onSite, supportEmail } from "@porcelain/i18n/site";
+import { appStoreUrl, onSite, playStoreUrl, supportEmail } from "@porcelain/i18n/site";
 import { accountScreens } from "@quintal/auth/mobile";
 import { useAppEntry } from "@quintal/phone/app";
 import { Linking } from "react-native";
@@ -23,6 +23,7 @@ export const {
 } = accountScreens({
   account: porcelain,
   appStoreUrl,
+  playStoreUrl,
   supportEmail,
   useAccountReady: () => useAppEntry().ready,
   useDeleteChoices: () => ({}),

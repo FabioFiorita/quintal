@@ -5,6 +5,7 @@ import { Alert, Linking, Share } from "react-native";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
+import type { PhoneStore } from "./store.types.ts";
 import { TwoStepScreen } from "./two-step.tsx";
 import { useAccountLanguage } from "./language.ts";
 
@@ -115,7 +116,7 @@ export function SettingsTwoStepScreen({ app }: { app: SettingsApp }) {
 
 export function HelpScreen({ app }: { app: SettingsApp }) {
   const { t } = useAccountLanguage();
-  const { appStoreUrl, supportEmail, privacy, terms, systemSettings } = app.help;
+  const { store, supportEmail, privacy, terms, systemSettings } = app.help;
   return (
     <FormScreen>
       <Rows>
@@ -127,7 +128,7 @@ export function HelpScreen({ app }: { app: SettingsApp }) {
             )
           }
         />
-        {appStoreUrl ? <StoreRows url={appStoreUrl} /> : null}
+        {store ? <StoreRows store={store} /> : null}
       </Rows>
       {privacy || terms || systemSettings ? (
         <Rows>
@@ -142,14 +143,11 @@ export function HelpScreen({ app }: { app: SettingsApp }) {
   );
 }
 
-function StoreRows({ url }: { url: string }) {
+function StoreRows({ store: { url, rateUrl } }: { store: PhoneStore }) {
   const { t } = useAccountLanguage();
   return (
     <>
-      <LinkRow
-        label={t("help.rate")}
-        onPress={() => void Linking.openURL(`${url}?action=write-review`)}
-      />
+      <LinkRow label={t("help.rate")} onPress={() => void Linking.openURL(rateUrl)} />
       <LinkRow
         label={t("help.share")}
         onPress={() => void Share.share({ message: t("help.shareMessage", { url }) })}

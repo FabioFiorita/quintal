@@ -4,7 +4,7 @@ import { agents } from "../../features/try-a-review/agents.ts";
 
 export const siteEvents = defineSiteEvents({
   pages: sitePages,
-  actions: ["download", "app_store"],
+  actions: ["download", "app_store", "google_play"],
   choices: agents,
 });
 

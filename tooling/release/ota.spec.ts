@@ -17,14 +17,14 @@ const eas: EasJson = {
 
 const preview = parseOtaArgs(["--app", "tastik", "--channel", "preview"]);
 
-test("refuses an unknown app, a missing channel and a platform or branch the script doesn't own", () => {
+test("refuses an unknown app, a missing channel and Android for an app that isn't there or a branch the script doesn't own", () => {
   expect(() => parseOtaArgs(["--app", "hello", "--channel", "preview"])).toThrow(
     "--app tastik or capshug or porcelain",
   );
   expect(() => parseOtaArgs(["--app", "tastik"])).toThrow("Name the channel");
   expect(() =>
     parseOtaArgs(["--app", "tastik", "--channel", "preview", "--platform", "android"]),
-  ).toThrow("--platform is set by this script");
+  ).toThrow("which alone ships there");
   expect(() =>
     parseOtaArgs(["--app", "tastik", "--channel", "preview", "--branch", "main"]),
   ).toThrow("--branch is set by this script");
@@ -185,4 +185,37 @@ test("publishes to production only for a store build with the same fingerprint, 
   const same = publish("old", "abc");
   same.publish();
   expect(same.steps).toEqual(["exec", "ios/tastik/5.0.0-25-update.2 abc", "update"]);
+});
+
+test("updates Porcelain on Android from its own fingerprint, builds and tags", () => {
+  const { calls, run } = recorder("unused");
+  const recorded: string[] = [];
+  const args = ["--app", "porcelain", "--platform", "android", "--channel", "production"];
+  publishUpdate(parseOtaArgs(args), {
+    mobile,
+    eas: withProduction({
+      EXPO_PUBLIC_PORCELAIN_INTEGRATIONS: "posthog",
+      EXPO_PUBLIC_PORCELAIN_SERVER: "https://porcelain.invalid",
+      EXPO_PUBLIC_POSTHOG_KEY: "phc_live",
+    }),
+    shell: {},
+    run,
+    storeBuilds: (app, platform) => [
+      {
+        tag: `${platform}/${app}/2.0.0-8`,
+        version: "2.0.0",
+        build: 8,
+        update: 0,
+        fingerprint: "abc",
+      },
+    ],
+    record: (tag) => recorded.push(tag),
+  });
+  expect(recorded).toEqual(["android/porcelain/2.0.0-8-update.1"]);
+  expect(
+    calls.map(({ args: [name], args }) => [name, args[args.indexOf("--platform") + 1]]),
+  ).toEqual([
+    ["exec", "android"],
+    ["update", "android"],
+  ]);
 });

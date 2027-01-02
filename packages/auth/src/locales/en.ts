@@ -161,6 +161,8 @@ export function en<const Name extends string>(name: Name) {
     "twoStep.turnOff": "Turn off two-step sign-in",
     "twoStep.turnOn": "Turn on two-step sign-in",
     "update.appStore": "Open the App Store",
+    "update.googlePlay": "Open Google Play",
+    "update.googlePlay.cannotOpen": `Open the Google Play app and search for ${name}.`,
     "update.cannotOpen": `Open the App Store app and search for ${name}.`,
     "update.download": "Download the new version",
     "update.title": `Update ${name}`,

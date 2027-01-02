@@ -9,6 +9,7 @@ import type {
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { AccountExitOptions } from "./account-exit.tsx";
 import type { AccountSignInMethods } from "./sign-in-methods.tsx";
+import type { PhoneStore } from "./store.types.ts";
 import type { TwoStepScreenProps } from "./two-step.tsx";
 
 export type DevicesMutation<Input> = AccountMutation<Input> & {
@@ -33,7 +34,7 @@ export interface SettingsApp extends AccountExitOptions {
 }
 
 export interface HelpLinks {
-  appStoreUrl?: string | undefined;
+  store?: PhoneStore | undefined;
   supportEmail: string;
   privacy?: (() => void) | undefined;
   terms?: (() => void) | undefined;

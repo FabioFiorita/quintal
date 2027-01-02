@@ -26,10 +26,12 @@ import {
   type SignInFormProps,
   type SignUpAgreement,
 } from "./sign-in.tsx";
+import { phoneStore } from "./store";
+import type { StoreLinks } from "./store.types.ts";
 import { UpdateRequiredScreen } from "./update-required.tsx";
 import { VerifyEmailScreen } from "./verify-email.tsx";
 
-export interface AccountScreensOptions extends Pick<HelpLinks, "appStoreUrl" | "supportEmail"> {
+export interface AccountScreensOptions extends StoreLinks, Pick<HelpLinks, "supportEmail"> {
   account: AccountHooks;
   useAccountApp: () => AccountApp;
   useAccountReady: () => boolean;
@@ -51,12 +53,15 @@ type CreateAccountProps = Pick<SignInFormProps, "mode" | "onModeChange" | "onSta
 export function accountScreens({
   account,
   appStoreUrl,
+  playStoreUrl,
   supportEmail,
   useAccountApp,
   useAccountReady,
   useDeleteChoices,
   useSignOut = account.useSignOut,
 }: AccountScreensOptions) {
+  const store = phoneStore({ appStoreUrl, playStoreUrl });
+
   function useSignInForm() {
     const { nativeSignIn, onSignedIn, onSignInFailed } = useAccountApp();
     const router = useRouter();
@@ -108,7 +113,7 @@ export function accountScreens({
         signOutOthers: account.useSignOutOtherDevices(),
       },
       nameDetail,
-      help: { appStoreUrl, supportEmail, privacy, terms, systemSettings },
+      help: { store, supportEmail, privacy, terms, systemSettings },
     };
   }
 
@@ -195,8 +200,8 @@ export function accountScreens({
 
   function UpdateRequiredView({ gate }: { gate?: AppVersionGate }) {
     const exit = useAccountExitOptions();
-    if (appStoreUrl === undefined) return null;
-    return <UpdateRequiredScreen gate={gate} appStoreUrl={appStoreUrl} {...exit} />;
+    if (store === undefined) return null;
+    return <UpdateRequiredScreen gate={gate} store={store} {...exit} />;
   }
 
   function NameView(props: { submit: string; onSaved: () => void }) {

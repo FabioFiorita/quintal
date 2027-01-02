@@ -1,4 +1,4 @@
-import { accountServers, appleAppIds } from "@porcelain/contracts";
+import { accountServers, appIds, appleAppIds } from "@porcelain/contracts";
 import { workerEnvironments } from "@quintal/api/testing";
 import { appleAppSiteAssociationPath } from "@quintal/auth/server";
 import { appsOpeningLink } from "@quintal/auth/testing";
@@ -6,6 +6,7 @@ import { testAccountServerRules } from "@quintal/server/rules/testing";
 import { expect, test } from "vitest";
 import { pretendCloudflare, testApp } from "../testing.ts";
 import { createApp, openApiDocument } from "./app.ts";
+import { assetLinksPath } from "./http/asset-links.ts";
 import { porcelain } from "./product.ts";
 
 const fileInServer = new URL("../testing.ts", import.meta.url).href;
@@ -32,5 +33,21 @@ test("a review's link opens the server's own app, and any other link stays in th
         expect(appsOpeningLink(association, `${server}${path}`), path).toEqual([]);
       }
     }
+  }
+});
+
+test("Android learns from every server that the app on Google Play opens its links", async () => {
+  const places = workerEnvironments(fileInServer).flatMap((worker) =>
+    worker.hosts.map((host) => ({ worker, host })),
+  );
+  for (const { worker, host } of places) {
+    expect(worker.answers(host, assetLinksPath), host).toBe(true);
+    const answer = await createApp().request(`https://${host}${assetLinksPath}`);
+    expect(answer.headers.get("content-type")).toContain("application/json");
+    expect(await answer.json()).toEqual([
+      expect.objectContaining({
+        target: expect.objectContaining({ package_name: appIds.production }),
+      }),
+    ]);
   }
 });

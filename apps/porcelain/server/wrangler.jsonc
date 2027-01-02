@@ -16,6 +16,7 @@
       "/api/*",
       "/app/reset-password",
       "/.well-known/apple-app-site-association",
+      "/.well-known/assetlinks.json",
     ],
   },
   "vars": {
@@ -103,6 +104,10 @@
         { "pattern": "porcelain.fabiofiorita.com/app/*", "zone_name": "fabiofiorita.com" },
         {
           "pattern": "porcelain.fabiofiorita.com/.well-known/apple-app-site-association",
+          "zone_name": "fabiofiorita.com",
+        },
+        {
+          "pattern": "porcelain.fabiofiorita.com/.well-known/assetlinks.json",
           "zone_name": "fabiofiorita.com",
         },
       ],

@@ -91,7 +91,7 @@ The repositories, alerts and code stay in English in both languages, because a p
 - **Notifications**: `notification`, then leave the app within five seconds. Press the notification: the review opens,
   also when the app was stopped. Asking for a review, or sending comments, asks for permission once. In Settings,
   Notifications says On or Off, and offers the device's settings once they were refused. `v ask` can't show what the server
-  sent: use the server's `sent` for that. Only an iPhone with Porcelain Preview gets a real one.
+  sent: use the server's `sent` for that. Only an iPhone with Porcelain Preview, or a build with the Firebase file, gets a real one.
 - Swipe an archived review to delete it. It asks first, and the review is gone from the web app too.
 - Pause the server with `kill -STOP` on the process `v status` shows, to see Reconnecting on a topic, and "Porcelain
   isn't answering" after a restart.

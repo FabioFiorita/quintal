@@ -45,7 +45,7 @@ export function startIntegrations(locale: Locale): Integrations {
   return {
     forgetOnSignOut,
     onboarding,
-    notifications: reviewNotifications(),
+    notifications: reviewNotifications(locale),
     ...started,
     ...reportWhile(() => usage.current() ?? usage.saved(), started),
   };
