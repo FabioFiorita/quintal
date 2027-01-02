@@ -175,7 +175,8 @@ export default {
   "privacy.rights.1":
     "To delete your account and what Porcelain's server keeps about you, open Account and choose Delete account. Automatic backups are gone within 30 days. Nothing on your computers is deleted, your reviews included.",
   "privacy.services.3":
-    "You can turn the statistics and error reports off in each app's settings, under Share usage numbers. They never include your code, file names, reviews or comments.",
+    "Turning off Share usage numbers in an app's settings stops its statistics and error reports. Porcelain's server still reports its own errors, without your personal details. None of this includes your code, file names, reviews or comments.",
+  "privacy.services.apple": "sign-in",
   "privacy.services.expo": "app updates and notifications, which say the review's title",
   soon: "Coming soon",
   "steps.guest": "Free the table and tell the guest",
