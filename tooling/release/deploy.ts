@@ -389,6 +389,12 @@ export async function deploySite(
   const origin = `https://${domain}`;
   if (options.rehearsal) {
     const dryRun = wrangler(tools, cwd, ["deploy", "--dry-run"]);
+    if (dryRun.status === 0 && liveVersion(tools, cwd, []) === undefined) {
+      tools.summary(
+        `### ${options.app} site, rehearsal\n- Built without deploying. ${origin} wasn't checked, because this site has never been deployed there.`,
+      );
+      return 0;
+    }
     const problem = dryRun.status === 0 ? await siteSmokeProblem(tools, origin) : "dry run failed";
     tools.summary(
       `### ${options.app} site, rehearsal\n- Built and checked without deploying; ${problem === undefined ? `the live ${origin} passes the smoke test` : `failed: ${problem}`}.`,
