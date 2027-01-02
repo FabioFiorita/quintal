@@ -15,13 +15,12 @@ export default {
   "account.computers": "Your computers",
   "account.computers.empty": "No computer yet",
   "account.computers.how":
-    "Run this on the computer with your code, then open the address it shows. For now, linking is by invitation.",
+    "Run this on the computer with your code, then open the address it shows.",
   "account.computers.short": "Computers",
   "account.deleteDetail":
     "Deletes your account and unlinks your computers. Your reviews stay on them.",
   "account.everything": "Your account",
-  "account.failure.closed":
-    "Linking a computer is by invitation for now, and this account doesn't have one.",
+  "account.failure.closed": "This account can't link computers yet.",
   "account.failure.gone": "It isn't in your account any more.",
   "account.failure.tooMany": "You already have two computers. Remove one first.",
   "account.failure.tunnel": "The connection couldn't be changed. Try again.",
@@ -65,9 +64,8 @@ export default {
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
     "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
-  "faq.invitation": "Can I use it today?",
-  "faq.invitation.answer":
-    "Anyone can create an account, and it's free. To read reviews of your own code you link a computer, and for now that's by invitation. To ask for one, write to {{email}}.",
+  "faq.price": "How much does it cost?",
+  "faq.price.answer": "It's free. Create an account and link up to two computers.",
   "faq.ownAi": "Do I need to pay for another AI?",
   "faq.ownAi.answer":
     "No. The agent you already use writes the review, with your own account in it. Porcelain has no AI of its own.",
@@ -79,7 +77,7 @@ export default {
   "howItGoes.lead": "Set it up once. Then a review is waiting for you each time a change is ready.",
   "landing.mac": "Download for Mac",
   "landing.note":
-    "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser. For now, linking a computer is by invitation.",
+    "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser.",
   "meta.description":
     "Review what Claude Code, Codex and other agents changed, step by step, with what's wrong first and the proof beside the code. On your phone, your Mac or any browser.",
   "meta.title": "Porcelain: see what your coding agent really changed",
@@ -199,7 +197,7 @@ export default {
   "terms.account.1":
     "Your reviews belong to you. Keep your sign-in safe, because anyone who gets into your account can read them and open the code of the computers you linked.",
   "terms.computers.1":
-    "For now, linking a computer is by invitation. Porcelain runs a program on each computer you link. It reads your projects there and passes your comments to your agents, which can change files. Link only computers and code that you're allowed to use this way.",
+    "Porcelain runs a program on each computer you link. It reads your projects there and passes your comments to your agents, which can change files. Link only computers and code that you're allowed to use this way.",
   "terms.computers.title": "The computers you link",
   "terms.fair.1":
     "Please don't overload Porcelain, try to break it or use it for anything illegal. An account that does may be closed.",

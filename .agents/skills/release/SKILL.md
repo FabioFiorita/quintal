@@ -148,8 +148,9 @@ The launch goes in this order:
    without publishing either.
 2. **Server, site and TestFlight**: `release.yml` in production. The site takes `porcelain.fabiofiorita.com` from the
    first Porcelain's page, and nothing rolls that back. It says "Coming soon" while `released` is `false`, and App Review
-   needs its privacy policy.
-3. **App Review**: a reviewer can't link a computer, so give them an account whose linked computer stays on, with a
+   needs its privacy policy. Then set production's `COMPUTER_OWNERS` secret to `everyone`, and check that a new account
+   with a confirmed email links a computer.
+3. **App Review**: a reviewer has no computer to link, so give them an account whose linked computer stays on, with a
    made-up project.
 4. **Mac and npm**: the `porcelain-v<version>` tag publishes the Mac app like Tastik's, then `@fabiofiorita/porcelain`,
    the program for a computer without the app. Before the first tag the owner names `FabioFiorita/quintal` and
@@ -158,8 +159,7 @@ The launch goes in this order:
    build in the old apps check, and release the site with `-f phone=none`. The first app's `/open/*` leaves the server
    once the new app replaced it.
 
-- **Who can link a computer**: only the emails in `COMPUTER_OWNERS`, after the launch too, and the site and the apps say
-  it's by invitation. Only the owner changes that list.
+- **Who can link a computer**: everyone, free, up to two computers for each account. Nobody keeps a list of emails.
 - **The server alone**, before the launch, with the owner's yes, from a clean checkout of a `main` commit that passed
   Check: `secret cloudflare -- pnpm --filter @porcelain/server run deploy:production --owner-approved-emergency`.
 - **Email**: Porcelain writes from `porcelain@fabiofiorita.com` and receives there too, because the first page's CNAME

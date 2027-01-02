@@ -35,7 +35,7 @@ export const legalDocuments: Record<LegalPage, LegalDocument<LegalKey>> = {
     title: "terms.title",
     description: "terms.description",
     intro: "terms.intro",
-    updated: "2027-01-02",
+    updated: "2026-12-31",
     sections: [
       { title: "terms.site.title", paragraphs: ["terms.site.1"] },
       { title: "terms.account.title", paragraphs: ["terms.account.1"] },
