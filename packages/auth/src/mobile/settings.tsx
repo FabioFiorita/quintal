@@ -5,7 +5,7 @@ import { Alert, Linking, Share } from "react-native";
 import { useAccountExit } from "./account-exit.tsx";
 import { settingsRoutes, type SettingsApp } from "./settings-app.ts";
 import { SignInMethodsSection } from "./sign-in-methods.tsx";
-import type { PhoneStore } from "./store.ts";
+import type { PhoneStore } from "./store.types.ts";
 import { TwoStepScreen } from "./two-step.tsx";
 import { useAccountLanguage } from "./language.ts";
 

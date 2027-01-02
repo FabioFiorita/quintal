@@ -9,7 +9,7 @@ import type {
 import type { AccountMutation } from "../client/account-mutation.ts";
 import type { AccountExitOptions } from "./account-exit.tsx";
 import type { AccountSignInMethods } from "./sign-in-methods.tsx";
-import type { PhoneStore } from "./store.ts";
+import type { PhoneStore } from "./store.types.ts";
 import type { TwoStepScreenProps } from "./two-step.tsx";
 
 export type DevicesMutation<Input> = AccountMutation<Input> & {

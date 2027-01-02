@@ -2,7 +2,7 @@ import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
 import { UpdateRequired } from "@quintal/ui/mobile";
 import { AccountExitActions, useAccountExit, type AccountExitOptions } from "./account-exit.tsx";
 import { useAccountLanguage } from "./language.ts";
-import type { PhoneStore } from "./store.ts";
+import type { PhoneStore } from "./store.types.ts";
 
 export interface UpdateRequiredScreenProps extends AccountExitOptions {
   gate?: AppVersionGate | undefined;

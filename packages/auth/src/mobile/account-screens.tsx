@@ -26,7 +26,8 @@ import {
   type SignInFormProps,
   type SignUpAgreement,
 } from "./sign-in.tsx";
-import { phoneStore, type StoreLinks } from "./store.ts";
+import { phoneStore } from "./store";
+import type { StoreLinks } from "./store.types.ts";
 import { UpdateRequiredScreen } from "./update-required.tsx";
 import { VerifyEmailScreen } from "./verify-email.tsx";
 
