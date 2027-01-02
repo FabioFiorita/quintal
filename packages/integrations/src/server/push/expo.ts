@@ -61,10 +61,17 @@ function receiptOf(receipt: ExpoResult): PushReceipt {
   return { status: "failed", problem: problemOf(receipt) };
 }
 
+async function postRetryingRefusal(post: Post, body: unknown) {
+  const response = await post(expoPushUrl, body);
+  if (response.status !== 429 && response.status < 500) return response;
+  await response.body?.cancel();
+  return post(expoPushUrl, body);
+}
+
 async function sendBatch(post: Post, batch: readonly PushMessage[]): Promise<PushOutcome[]> {
   const failed = batch.map(unreachable);
   try {
-    const response = await post(expoPushUrl, batch.map(expoMessage));
+    const response = await postRetryingRefusal(post, batch.map(expoMessage));
     if (!response.ok) {
       const { errors } = (await response.json().catch(() => ({}))) as {
         errors?: { code?: unknown }[];
