@@ -43,8 +43,20 @@ describe("pausing a medicine until a date", () => {
       .toBeVisible();
     await pick(pickerField("At"), "14:30");
     await save.click();
-    expect(routerNavigations()).toEqual(["back"]);
+    await expect.poll(routerNavigations).toEqual(["back"]);
     await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "paused" }]);
+  });
+
+  test("a pause that fails stays open with the chosen time", async () => {
+    const { client } = await show(<PauseUntilScreen medicineId={medicineId} />, {
+      before: addClonazepam,
+    });
+    await pick(pickerField("At"), "21:30");
+    client.failNext("pauseMedicine", new Error("connection reset"));
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    await expect.element(page.getByText("Something went wrong.")).toBeVisible();
+    await expect.element(pickerField("At")).toHaveValue("21:30");
+    expect(routerNavigations()).toEqual([]);
   });
 
   test("LIF-1: pauses until tomorrow at 08:00 to begin with, then closes", async () => {
@@ -56,8 +68,9 @@ describe("pausing a medicine until a date", () => {
     await pick(pickerField("At"), "21:30");
     const answer = client.holdNext("pauseMedicine");
     await page.getByRole("button", { name: "Pause", exact: true }).click();
-    expect(routerNavigations().at(-1)).toBe("back");
+    expect(routerNavigations()).toEqual([]);
     answer();
+    await expect.poll(routerNavigations).toEqual(["back"]);
     await expect.poll(() => client.listMedicines()).toMatchObject([{ status: "paused" }]);
     const [paused] = await client.listMedicines();
     expect(paused?.pause?.endsAt).toBe(new Date(2026, 11, 5, 21, 30).toISOString());
