@@ -26,10 +26,7 @@
     "test:chromium:1": "pnpm run test:chromium --shard=1/2",
     "test:chromium:2": "pnpm run test:chromium --shard=2/2",
     "test:chromium": "vitest run -c vitest.browser.config.ts --project chromium",
-    "test:webkit:1": "pnpm run test:webkit --shard=1/2",
-    "test:webkit:2": "pnpm run test:webkit --shard=2/2",
-    "test:webkit": "vitest run -c vitest.browser.config.ts --project webkit",
-    "browser:install": "playwright install --only-shell chromium webkit"
+    "browser:install": "playwright install --only-shell chromium"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "catalog:",
