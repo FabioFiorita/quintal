@@ -454,6 +454,13 @@
       }
     },
     {
+      "files": ["apps/*/web/testing/*.spec.ts"],
+      "jsPlugins": ["./tooling/lint/test-rules.ts"],
+      "rules": {
+        "test-rules/no-one-time-page-checks": "error"
+      }
+    },
+    {
       "files": ["**/*.spec.tsx"],
       "jsPlugins": ["./tooling/lint/test-rules.ts"],
       "rules": {

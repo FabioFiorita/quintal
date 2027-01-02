@@ -1,7 +1,7 @@
 import type { PullRequestState, Topic } from "@porcelain/contracts";
 import { z } from "zod";
 import type { DaemonContext } from "../../context.ts";
-import { joined } from "../../joined.ts";
+import { joined, tracked } from "../../joined.ts";
 import { run, RunError } from "../../run.ts";
 import { createScheduler } from "../../scheduler.ts";
 
@@ -74,8 +74,11 @@ export async function refreshPullRequest(context: DaemonContext, topicId: string
 }
 
 export const refreshInBackground = (context: DaemonContext, topicId: string) =>
-  void refreshPullRequest(context, topicId).catch((error: unknown) =>
-    console.error("GitHub wasn't asked about the pull request", error),
+  void tracked(
+    context.store,
+    refreshPullRequest(context, topicId).catch((error: unknown) =>
+      console.error("GitHub wasn't asked about the pull request", error),
+    ),
   );
 
 const between = 2 * 60 * 1000;

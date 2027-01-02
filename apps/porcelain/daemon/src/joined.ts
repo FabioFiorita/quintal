@@ -11,6 +11,22 @@ export function joined<Result>(owner: object, key: string, work: () => Promise<R
   return run;
 }
 
+const unfinished = new WeakMap<object, Set<Promise<unknown>>>();
+
+export function tracked<Result>(owner: object, work: Promise<Result>) {
+  const all = unfinished.get(owner) ?? new Set<Promise<unknown>>();
+  unfinished.set(owner, all);
+  all.add(work);
+  const forget = () => void all.delete(work);
+  work.then(forget, forget);
+  return work;
+}
+
+export async function finishTracked(owner: object) {
+  const all = unfinished.get(owner);
+  while (all?.size) await Promise.allSettled(all);
+}
+
 interface Turn {
   now: Promise<unknown>;
   next?: Promise<unknown> | undefined;

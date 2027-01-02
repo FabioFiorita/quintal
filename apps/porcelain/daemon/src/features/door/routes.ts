@@ -73,7 +73,7 @@ export function createDoor() {
           }));
           await written.write(`{"status":${status},"body":${body}}`);
         } finally {
-          scheduler.stop();
+          void scheduler.stop();
         }
       });
     });

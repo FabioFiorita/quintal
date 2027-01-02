@@ -11,7 +11,7 @@ import { DaemonError } from "../../errors.ts";
 import { readText, treePaths } from "../../git/files.ts";
 import { supportKind } from "../../git/supporting.ts";
 import { resolveRef, type Workspace } from "../../git/workspace.ts";
-import { joined, runningNow } from "../../joined.ts";
+import { joined, runningNow, tracked } from "../../joined.ts";
 import { confirmPatterns, matching } from "./confirm.ts";
 import { mainFolders } from "./folders.ts";
 import {
@@ -130,7 +130,7 @@ export function findPatterns(context: DaemonContext, projectId: string, asked: F
   const key = workIn(projectId) + (area ?? "");
   const failed = failuresIn(store);
   if (runningNow(store).includes(key)) return;
-  void joined(store, key, async () => {
+  const reading = joined(store, key, async () => {
     failed.delete(key);
     const problem = await (
       area === undefined
@@ -142,6 +142,7 @@ export function findPatterns(context: DaemonContext, projectId: string, asked: F
     });
     if (problem) failed.set(key, problem);
   }).finally(() => store.touchProject(projectId));
+  void tracked(store, reading);
   store.touchProject(projectId);
 }
 

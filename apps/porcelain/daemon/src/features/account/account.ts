@@ -42,7 +42,7 @@ export function createAccount({
   const open = new Set<() => void>();
 
   function close() {
-    scheduler.stop();
+    void scheduler.stop();
     for (const stop of open) stop();
     open.clear();
   }
