@@ -3,11 +3,17 @@ import type { Medicine } from "@capshug/contracts";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useIntegrations } from "../../integrations/provider.ts";
-import { ActionScreen, Button, MainAction, useLanguage, useToday } from "../../ui/index.ts";
+import {
+  ActionScreen,
+  Button,
+  MainAction,
+  useLanguage,
+  useSaveForm,
+  useToday,
+} from "../../ui/index.ts";
 import { writeNumber } from "../../ui/numbers.ts";
 import { formatPrice, priceField } from "../medicines/amounts.ts";
 import { WithMedicine } from "../medicines/with-medicine.tsx";
-import { changeAlert } from "../medicines/change-alert.ts";
 import { problemMessage } from "../medicines/problems.ts";
 import { deviceCurrency } from "./currency.ts";
 import { RefillFields, useRefillDraft } from "./fields.tsx";
@@ -29,23 +35,22 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
   const recordStock = useRecordStock();
   const [refillId] = useState(newId);
   const today = useToday();
-  const form = useRefillDraft(() => ({
+  const fields = useRefillDraft(() => ({
     quantity: medicine.boxSize === null ? "" : writeNumber(medicine.boxSize, locale),
     boughtOn: today,
     price: "",
   }));
-  const [submitted, setSubmitted] = useState(false);
   const { lastPrice } = medicine;
   const currency = lastPrice?.currency ?? deviceCurrency();
-  const { typed } = form;
+  const { typed } = fields;
+  const form = useSaveForm({ problemText: (error) => problemMessage(t, error) });
 
   function save() {
-    setSubmitted(true);
-    if (typed === null) return;
-    haptics.tap("success");
+    if (typed === null) return form.invalid();
     const { quantity, priceCents, occurredAt } = typed;
-    void recordStock
-      .mutateAsync({
+    form.save(
+      recordStock,
+      {
         medicineId: medicine.id,
         movement: {
           id: refillId,
@@ -54,17 +59,30 @@ function RefillForm({ medicine }: { medicine: Medicine }) {
           ...(priceCents === undefined || currency === null ? {} : { priceCents, currency }),
           ...(occurredAt === undefined ? {} : { occurredAt }),
         },
-      })
-      .catch(changeAlert(t, problemMessage));
-    router.back();
+      },
+      () => {
+        haptics.tap("success");
+        router.back();
+      },
+    );
   }
 
   return (
-    <ActionScreen>
-      <RefillFields medicine={medicine} currency={currency} form={form} checked={submitted}>
-        {lastPrice ? <SamePrice lastPrice={lastPrice} form={form} /> : null}
+    <ActionScreen failedSaves={form.failedSaves}>
+      <RefillFields
+        medicine={medicine}
+        currency={currency}
+        form={fields}
+        checked={form.failedSaves > 0}
+      >
+        {lastPrice ? <SamePrice lastPrice={lastPrice} form={fields} /> : null}
       </RefillFields>
-      <MainAction label={t("refill.save")} onPress={save} />
+      <MainAction
+        label={t("refill.save")}
+        loading={recordStock.isPending}
+        problem={form.problem}
+        onPress={save}
+      />
     </ActionScreen>
   );
 }

@@ -29,11 +29,31 @@ describe("Capshug's Correct stock screen", () => {
     await count.fill("12");
     const answer = client.holdNext("recordStock");
     await page.getByRole("button", { name: "Save" }).click();
-    expect(routerNavigations().at(-1)).toBe("back");
+    expect(routerNavigations()).toEqual([]);
     answer();
+    await expect.poll(routerNavigations).toEqual(["back"]);
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 12, boxSize: 15 });
+  });
+
+  test("a count that changed elsewhere shows the newer one, and saving again works", async () => {
+    const { client } = await show(<CorrectStockScreen medicineId={medicineId} />, {
+      before: (client) => add(client, 15),
+    });
+    const count = page.getByRole("textbox", { name: "How many are left?" });
+    await count.fill("12");
+    await client.recordStock(medicineId, { id: client.newId(), kind: "refill", quantity: 30 });
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect
+      .element(page.getByText("This medicine changed on another device. Review it and save again."))
+      .toBeVisible();
+    await expect.element(count).toHaveValue("45");
+    expect(routerNavigations()).toEqual([]);
+    await count.fill("42");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(await client.listMedicines()).toMatchObject([{ stock: 42 }]);
   });
 
   test("starts counting a medicine that wasn't, in Portuguese", async () => {

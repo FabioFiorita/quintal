@@ -35,11 +35,31 @@ describe("Capshug's Refill screen", () => {
     await page.getByRole("textbox", { name: "Price in USD (optional)" }).fill("12.5");
     const answer = client.holdNext("recordStock");
     await page.getByRole("button", { name: "Add to stock" }).click();
-    expect(routerNavigations().at(-1)).toBe("back");
+    expect(routerNavigations()).toEqual([]);
     answer();
+    await expect.poll(routerNavigations).toEqual(["back"]);
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 35, lastPrice: { priceCents: 1250, currency: "USD" } });
+  });
+
+  test("a refill that fails stays open with what was typed, and trying again saves it once", async () => {
+    const { client, haptics } = await show(<RefillScreen medicineId={medicineId} />, {
+      before: (client) => addMetformina(client, medicineId),
+    });
+    const quantity = page.getByRole("textbox", { name: "How many did you buy?" });
+    const save = page.getByRole("button", { name: "Add to stock" });
+    await quantity.fill("30");
+    client.failNext("recordStock", new Error("connection reset"));
+    await save.click();
+    await expect.element(page.getByText("Something went wrong.")).toBeVisible();
+    await expect.element(quantity).toHaveValue("30");
+    expect(routerNavigations()).toEqual([]);
+    expect(haptics()).toEqual([]);
+    await save.click();
+    await expect.poll(routerNavigations).toEqual(["back"]);
+    expect(haptics()).toEqual(["success"]);
+    expect(await client.listMedicines()).toMatchObject([{ stock: 35 }]);
   });
 
   test("STK-4: asks which number 1,000 is, and adds a thousand when that is the answer", async () => {
@@ -118,6 +138,7 @@ describe("Capshug's Refill screen", () => {
     await expect
       .poll(async () => (await client.listMedicines())[0])
       .toMatchObject({ stock: 55, lastPrice: { priceCents: 2490, currency: "BRL" } });
+    await expect.poll(routerNavigations).toEqual(["back"]);
     expect(record).toHaveBeenCalledExactlyOnceWith(
       medicineId,
       expect.objectContaining({ quantity: 20, priceCents: 2490, currency: "BRL" }),
