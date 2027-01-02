@@ -319,45 +319,146 @@ export function stepsFor(files: readonly string[]) {
     );
 }
 
-export const sampledArea = "The pages in every app";
+export const comparedArea = "The forms and pages in every app";
+const neverRead = "The harbor gates";
 
-const samplesAnswer = {
-  samples: [
-    {
-      part: "Page",
-      text: "Finds what the address names and answers with it. The browser draws the rest.",
-      path: "apps/crew/src/pages/crossing.ts",
-      first: 4,
-      last: 7,
-      opening: "export async function crossingPage(person: Person, crossingId: string) {",
-      like: ["apps/*/src/pages/*.ts"],
-      except: ["apps/kiosk/src/pages/settings.ts"],
-      different: [
-        {
-          path: "apps/office/src/pages/settings.ts",
-          how: "Answers with fixed text instead of asking the database",
-        },
-      ],
-    },
-    {
-      part: "Rule",
-      text: "Says whether a person may see something, for every page that asks.",
-      path: "packages/access/src/owns-crossing.ts",
-      first: 3,
-      last: 6,
-      opening: "export function ownsCrossing(person: Person, crossing: Crossing) {",
-      like: [],
+const placesAnswer = {
+  places: ["crew", "kiosk", "office"].flatMap((app) =>
+    ["pages", "forms", "lists"].map((kind) => ({
+      part: `${app[0]?.toUpperCase()}${app.slice(1)} app`,
+      folder: `apps/${app}`,
+      name: `${kind[0]?.toUpperCase()}${kind.slice(1)}`,
+      like: [`apps/${app}/src/${kind}/*.ts`],
       except: [],
-      different: [],
-    },
-  ],
-  areas: ["The tables in the database", "Overtime in the office app"],
+    })),
+  ),
 };
 
+const pieceIn = (path: string, first: number, last: number, opening: string, key: number[]) => ({
+  path,
+  first,
+  last,
+  opening,
+  key: { first: key[0], last: key.at(-1) },
+});
+const wayOf = (name: string, how: string, sign: string, piece: object) => ({
+  name,
+  how,
+  sign,
+  piece,
+  reason: null as string | null,
+  files: [],
+});
+
+const told = pieceIn("apps/kiosk/src/forms/refund.ts", 6, 13, "  try {", [10, 12]);
+const silent = pieceIn(
+  "apps/office/src/forms/pay-overtime.ts",
+  6,
+  8,
+  '  await save("pay-overtime", typed).catch(() => undefined);',
+  [6, 8],
+);
+const cleared = pieceIn("apps/kiosk/src/forms/lost-item.ts", 6, 13, "  form.reset();", [6]);
+const fixed = pieceIn("apps/crew/src/pages/home.ts", 1, 1, 'export const title = "home";', [1]);
+const asked = pieceIn(
+  "apps/crew/src/pages/crossing.ts",
+  4,
+  7,
+  "export async function crossingPage(person: Person, crossingId: string) {",
+  [5, 6],
+);
+const newest = pieceIn(
+  "apps/office/src/lists/payslips.ts",
+  3,
+  3,
+  'export const list = () => rows("payslips", { newest: "first", most: 50 });',
+  [3],
+);
+
+const patternsAnswer = {
+  kinds: [
+    {
+      name: "Forms",
+      job: "Save what the person typed and say how it went.",
+      like: ["apps/*/src/forms/*.ts"],
+      except: [],
+      ways: [
+        wayOf(
+          "Says it failed",
+          "Nothing closes until it's saved. A failure keeps what was typed and says so.",
+          "What you typed is still here",
+          told,
+        ),
+        wayOf(
+          "Says it saved anyway",
+          "The form closes and says Saved, even when saving failed.",
+          ".catch(() => undefined)",
+          silent,
+        ),
+        wayOf(
+          "Empties the form first",
+          "What was typed is gone before it's saved, so a failure loses it.",
+          "form.reset()",
+          cleared,
+        ),
+      ],
+      finding: "Three forms say “Saved” when nothing was saved. Overtime is one of them.",
+      keep: 1,
+      proof: [
+        { way: 1, piece: told },
+        { way: 2, piece: silent },
+      ],
+      worth: true,
+    },
+    {
+      name: "Pages",
+      job: "Answer with what the address names.",
+      like: ["apps/*/src/pages/*.ts"],
+      except: [],
+      ways: [
+        wayOf("Fixed text", "Shows only its own title.", "export const title", fixed),
+        {
+          ...wayOf(
+            "Asks the database",
+            "Finds one crossing and answers with it.",
+            "crossings.find",
+            asked,
+          ),
+          reason: "It's the only page about one crossing.",
+        },
+      ],
+      finding: "Only the crossing page asks the database. The other 12 answer with fixed text.",
+      keep: null,
+      proof: [
+        { way: 1, piece: fixed },
+        { way: 2, piece: asked },
+      ],
+      worth: false,
+    },
+    {
+      name: "Lists",
+      job: "Show the newest rows of one table.",
+      like: ["apps/*/src/lists/*.ts"],
+      except: [],
+      ways: [
+        wayOf("Newest 50 first", "Shows the 50 newest rows, and no more.", "most: 50", newest),
+      ],
+      finding: "Every list stops at 50 rows, and nothing says that there are more.",
+      keep: null,
+      proof: [{ way: 1, piece: newest }],
+      worth: false,
+    },
+  ],
+};
+
+async function patternsFor(prompt: string) {
+  if (prompt.includes(`<part>${neverRead}</part>`)) return new Promise<never>(() => undefined);
+  return prompt.includes(`<part>${comparedArea}</part>`) ? patternsAnswer : undefined;
+}
+
 function answerFor(prompt: string) {
-  if (prompt.startsWith("Show a person how the code")) {
-    return prompt.includes(`<part>${sampledArea}</part>`) ? samplesAnswer : undefined;
-  }
+  if (prompt.startsWith("List where a project repeats")) return placesAnswer;
+  if (prompt.includes("<part>")) return patternsFor(prompt);
   if (prompt.startsWith("A coding agent made")) {
     return { lines: surprisesOf[titleIn(prompt)] ?? [] };
   }
@@ -414,7 +515,7 @@ const failedOnce = new Set<string>();
 
 export const agents = {
   askChecker: async ({ prompt, schema, project }) => {
-    const answer = answerFor(prompt);
+    const answer = await answerFor(prompt);
     return answer
       ? { checkedBy: "claude", value: schema.parse(answer), problem: null }
       : {
@@ -423,6 +524,13 @@ export const agents = {
           problem: "checker_unavailable",
           silentFolder: project.claudeFolder ?? project.codexFolder ?? "~/.claude",
         };
+  },
+  threads: {
+    starter: async ({ repoPath, claudeFolder }) =>
+      repoPath.endsWith("ferry-works")
+        ? { agent: "claude", model: "claude-opus-5-6", folder: claudeFolder }
+        : null,
+    start: async () => true,
   },
   listPullRequests: async (root, state) =>
     state === "open" && root.endsWith("harbor-tickets") ? unreviewed : [],

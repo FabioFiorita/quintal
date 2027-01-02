@@ -106,14 +106,19 @@ function Navigator({ account }: { account: PhoneAccount | undefined }) {
                 listeners={{ focus: viewed("file") }}
               />
               <Stack.Screen
-                name="projects/[projectId]/sampled-file"
+                name="projects/[projectId]/patterns"
                 options={{ ...above, title: "" }}
-                listeners={{ focus: viewed("sampled-file") }}
+                listeners={{ focus: viewed("patterns") }}
               />
               <Stack.Screen
-                name="projects/[projectId]/comment"
-                options={sheet(t("comment.start"))}
-                listeners={{ focus: viewed("comment") }}
+                name="projects/[projectId]/pattern"
+                options={{ ...above, title: "" }}
+                listeners={{ focus: viewed("pattern") }}
+              />
+              <Stack.Screen
+                name="projects/[projectId]/thread"
+                options={sheet(t("patterns.thread.title"))}
+                listeners={{ focus: viewed("thread") }}
               />
             </AppStack>
           </WithSidebar>

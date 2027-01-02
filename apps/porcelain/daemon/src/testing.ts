@@ -114,6 +114,7 @@ export function testDaemon(changes: Partial<DaemonContext> = {}) {
     listPullRequests: async () => [],
     findBuilders: async () => () => [],
     deliver: async () => ({ status: "copy_only" }),
+    threads: { starter: async () => null, start: async () => false },
     command: "porcelain",
     token: "a-test-token",
     machine: { name: "Studio" },

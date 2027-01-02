@@ -24,7 +24,7 @@ const worldSchema = z.object({
   }),
 });
 
-const linkTo = (path: string, target: Target | { tab?: string; area?: string }) => {
+const linkTo = (path: string, target: Target | { tab?: string } | { area: string }) => {
   const words = Object.entries(target).flatMap(([key, value]) =>
     value === undefined ? [] : [`${key}=${encodeURIComponent(String(value))}`],
   );
@@ -66,6 +66,7 @@ export async function openWorld({
     },
     harbor,
     code: (place = {}) => linkTo(code, place),
+    patterns: (area) => linkTo(code.replace(/code$/, "patterns"), { area }),
     topic: (topic, target = {}) => linkTo(`/topics/${topics[topic]}`, target),
     proof: (topic, target) => linkTo(`/topics/${topics[topic]}/proof`, target),
   };

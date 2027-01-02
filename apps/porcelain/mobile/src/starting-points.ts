@@ -18,7 +18,8 @@ export interface World extends SignInSetup {
   readonly topics: Readonly<Record<Topic, string>>;
   readonly topic: (topic: Topic, target?: Target) => string;
   readonly proof: (topic: Topic, target: Target) => string;
-  readonly code: (place?: { tab?: "samples"; area?: string }) => string;
+  readonly code: (place?: { tab?: "patterns" }) => string;
+  readonly patterns: (area: string) => string;
   readonly harbor: string;
   readonly organize: (order: "related" | "folders") => Promise<unknown>;
   readonly notify: (topic: Topic, title: string) => Promise<void>;
@@ -189,17 +190,17 @@ export const startingPoints = {
     look: "Folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one.",
     open: async ({ code: open }) => open(),
   },
-  samples: {
+  patterns: {
     group: code,
-    label: "Samples of one part",
-    look: "Two kinds of parts as cards in the order they work, with the first lines of one real file each. Open the 11 files like the first: one is built another way. Press a line to comment on it for every file like it, then copy the comments at the bottom.",
-    open: async ({ code: open }) => open({ tab: "samples", area: "The pages in every app" }),
+    label: "Patterns of one part",
+    look: "Three kinds of files from three apps, each with its ways and how many files each way has. Open Forms to see two ways one above the other, with the lines that differ marked. Start thread opens a message you can change, and nothing leaves this machine.",
+    open: async ({ patterns }) => patterns("The forms and pages in every app"),
   },
-  "samples-start": {
+  "patterns-start": {
     group: code,
-    label: "Before any sample",
-    look: "The question first, then cards for the part seen before and for the largest folders, each with how much code it has. Any other words find no agent here, so they show what a failed reading says.",
-    open: async ({ code: open }) => open({ tab: "samples" }),
+    label: "Choosing what to compare",
+    look: "A question, what was read before, and the places an agent listed in each app. A part that nobody read says what it takes before it starts. Any other words fail here, with Try again. The harbor gates is read forever.",
+    open: async ({ code: open }) => open({ tab: "patterns" }),
   },
   "computer-off": {
     group: account,

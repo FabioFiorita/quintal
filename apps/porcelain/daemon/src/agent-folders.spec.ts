@@ -2,8 +2,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync }
 import { join } from "node:path";
 import {
   changesSchema,
-  lookedSchema,
   deliverySchema,
+  patternsOfProjectSchema,
   projectSchema,
   unreviewedSchema,
   type AgentTarget,
@@ -20,7 +20,7 @@ let home = "";
 const own = (agent: Checker) => join(home, `.${agent}`);
 const work = (agent: Checker) => join(home, `.${agent}-work`);
 
-const answer = { samples: [], areas: [], lines: [] };
+const answer = { places: [], lines: [] };
 const everyAnswer = { ...answer, is_error: false, structured_output: answer };
 
 function command(name: string, script: string) {
@@ -110,14 +110,18 @@ async function reviewed(agentTarget: AgentTarget) {
 
   async function everything() {
     commit("Write today down", { "docs/today.md": `${commits++}\n` });
-    const look = await call("POST", `/projects/${projectId}/samples`, { area: "retries" });
+    const patterns = `/projects/${projectId}/patterns`;
+    await call("POST", patterns, { language: "en" });
     const groups = [{ title: "Limit", core: ["src/retry.ts"] }];
     await call("PUT", `${at}/changes/groups`, { groups });
     await vi.waitFor(async () => expect((await read()).related?.reading).toBe(false));
+    const places = async () =>
+      patternsOfProjectSchema.parse(await (await call("GET", patterns)).json());
+    await vi.waitFor(async () => expect((await places()).working).toEqual([]));
     const sent = await (await call("POST", `${at}/ask`)).json();
     const found = await (await call("GET", `/projects/${projectId}/unreviewed`)).json();
     return {
-      silent: [lookedSchema.parse(await look.json()), (await read()).related].map(
+      silent: [(await places()).problems[0], (await read()).related].map(
         (answer) => answer?.silentFolder,
       ),
       sent: deliverySchema.parse(sent).status,

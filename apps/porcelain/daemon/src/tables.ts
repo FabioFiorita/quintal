@@ -5,8 +5,9 @@ import type {
   Evidence,
   Explainer,
   MadeGroups,
+  Places,
   Project,
-  ProjectSamples,
+  Reading,
   ReviewedRange,
   ReviewMark,
   Topic,
@@ -36,13 +37,18 @@ const ofProject = () =>
     .notNull()
     .references(() => projects.id, { onDelete: "cascade" });
 
-export const samples = sqliteTable(
-  "samples",
+export const places = sqliteTable("places", {
+  projectId: ofProject().primaryKey(),
+  record: text({ mode: "json" }).$type<Places>().notNull(),
+});
+
+export const readings = sqliteTable(
+  "readings",
   {
     projectId: ofProject(),
     area: text().notNull(),
-    lookedAt: text("looked_at").notNull(),
-    record: text({ mode: "json" }).$type<ProjectSamples>().notNull(),
+    readAt: text("read_at").notNull(),
+    record: text({ mode: "json" }).$type<Reading>().notNull(),
   },
   (table) => [primaryKey({ columns: [table.projectId, table.area] })],
 );

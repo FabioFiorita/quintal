@@ -502,6 +502,57 @@ const many = (folder: string, names: readonly string[], text: (name: string) => 
 const screens = ["home.ts", "crossings.ts", "people.ts", "settings.ts"];
 const screen = (name: string) => `export const title = "${name.replace(".ts", "")}";\n`;
 
+const formOf = (name: string, lines: string) =>
+  `import { save } from "@ferry/db";
+import { button, tell } from "@ferry/ui";
+
+export async function ${name.replace(".ts", "").replaceAll("-", "_")}(typed: FormData, form: HTMLFormElement) {
+  button.wait();
+${lines}}
+`;
+
+const toldForm = (name: string) =>
+  formOf(
+    name,
+    `  try {
+    await save("${name.replace(".ts", "")}", typed);
+    form.close();
+    tell("Saved");
+  } catch {
+    button.ready();
+    tell("Not saved. What you typed is still here.");
+  }
+`,
+  );
+
+const silentForm = (name: string) =>
+  formOf(
+    name,
+    `  await save("${name.replace(".ts", "")}", typed).catch(() => undefined);
+  form.close();
+  tell("Saved");
+`,
+  );
+
+const clearedForm = (name: string) =>
+  formOf(
+    name,
+    `  form.reset();
+  try {
+    await save("${name.replace(".ts", "")}", typed);
+    tell("Saved");
+  } catch {
+    button.ready();
+    tell("Not saved. Try again.");
+  }
+`,
+  );
+
+const list = (name: string) => `import { rows } from "@ferry/db";
+
+export const list = () => rows("${name.replace(".ts", "")}", { newest: "first", most: 50 });
+`;
+
 const ownsCrossing = `import type { Crossing, Person } from "@ferry/db";
 
 export function ownsCrossing(person: Person, crossing: Crossing) {
@@ -620,8 +671,17 @@ export const worksMain: readonly Commit[] = [
       "apps/crew/src/server.ts": 'export { crossingPage } from "./pages/crossing.ts";\n',
       "apps/crew/test/crossing.test.ts":
         'import { test } from "vitest";\n\ntest.todo("asks who owns it");\n',
+      ...many("apps/crew/src/forms", ["report-fault.ts", "swap-shift.ts"], toldForm),
+      ...many("apps/crew/src/forms", ["sick-day.ts"], silentForm),
+      ...many("apps/crew/src/lists", ["crossings.ts", "people.ts"], list),
       ...many("apps/kiosk/src/pages", screens, screen),
+      ...many("apps/kiosk/src/forms", ["buy-ticket.ts", "refund.ts"], toldForm),
+      ...many("apps/kiosk/src/forms", ["lost-item.ts"], clearedForm),
+      ...many("apps/kiosk/src/lists", ["crossings.ts", "tickets.ts"], list),
       ...many("apps/office/src/pages", screens, screen),
+      ...many("apps/office/src/forms", ["change-rota.ts", "close-pier.ts"], toldForm),
+      ...many("apps/office/src/forms", ["add-person.ts", "pay-overtime.ts"], silentForm),
+      ...many("apps/office/src/lists", ["crossings.ts", "people.ts", "payslips.ts"], list),
       "packages/access/src/owns-crossing.ts": ownsCrossing,
       "packages/access/src/index.ts": 'export { ownsCrossing } from "./owns-crossing.ts";\n',
       ...many("packages/db/src", ["crossings.ts", "people.ts", "index.ts"], screen),

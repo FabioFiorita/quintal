@@ -11,16 +11,17 @@ import {
   fileSchema,
   gitActionSchema,
   linkRequestSchema,
-  lookedSchema,
   machineStatusSchema,
   mediaTicketSchema,
   newsSchema,
+  patternsOfProjectSchema,
   projectSchema,
   projectsSchema,
   projectTreeSchema,
   pullSchema,
   reviewSettingsSchema,
-  samplesOfProjectSchema,
+  threadStartedSchema,
+  threadStarterSchema,
   topicDetailSchema,
   topicSchema,
   topicsSchema,
@@ -52,7 +53,7 @@ export function createPorcelainClient(
   const ticket = cloud.topics[":topicId"]["media-ticket"];
   const { api } = hc<PorcelainDaemon>(baseUrl, { fetch: send });
   const project = api.projects[":projectId"];
-  const { samples } = project;
+  const { patterns, threads } = project;
   const topic = api.topics[":topicId"];
   const comment = topic.comments[":commentId"];
   const at = (topicId: string) => ({ param: { topicId } });
@@ -87,12 +88,17 @@ export function createPorcelainClient(
       (await read(await project.tree.$get({ param: { projectId } }), projectTreeSchema)).paths,
     projectFile: async (projectId, path) =>
       read(await project.file.$get({ param: { projectId }, query: { path } }), fileSchema),
-    samples: async (projectId) =>
-      read(await samples.$get({ param: { projectId } }), samplesOfProjectSchema),
-    lookAt: async (projectId, area) =>
-      read(await samples.$post({ param: { projectId }, json: { area } }), lookedSchema),
-    sampledFile: async (projectId, area, path) =>
-      read(await samples.file.$get({ param: { projectId }, query: { area, path } }), fileSchema),
+    patterns: async (projectId) =>
+      read(await patterns.$get({ param: { projectId } }), patternsOfProjectSchema),
+    findPatterns: async (projectId, json) =>
+      empty(await patterns.$post({ param: { projectId }, json })),
+    patternFile: async (projectId, area, path) =>
+      read(await patterns.file.$get({ param: { projectId }, query: { area, path } }), fileSchema),
+    threadStarter: async (projectId) =>
+      (await read(await threads.$get({ param: { projectId } }), threadStarterSchema)).starter,
+    startThread: async (projectId, json) =>
+      (await read(await threads.$post({ param: { projectId }, json }), threadStartedSchema))
+        .started,
     topics: async () => (await read(await cloud.topics.$get(), topicsSchema)).topics,
     topic: async (topicId) => read(await topic.$get(at(topicId)), topicDetailSchema),
     media: async (topicId) => {

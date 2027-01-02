@@ -16,8 +16,9 @@ import { Segments } from "@/ui/segments.tsx";
 import { Failure } from "./loaded.tsx";
 
 export function SetupCard({ projectId }: { projectId: string }) {
-  const { t } = useLanguage();
-  const setup = useProjectSetup(t, projectId);
+  const language = useLanguage();
+  const { t } = language;
+  const setup = useProjectSetup(language, projectId);
   if (!setup?.isAsked) return null;
   return (
     <section
@@ -126,6 +127,18 @@ export function SetupForm({ setup, note }: { setup: ProjectSetupForm; note?: str
           )}
         </form.Field>
       </div>
+      <form.Field name="finds">
+        {(field) => (
+          <Part title={choices.finds.label} note={t(`patterns.when.${field.state.value}.body`)}>
+            <Segments
+              {...choices.finds}
+              value={field.state.value}
+              onChange={field.handleChange}
+              className="max-w-full"
+            />
+          </Part>
+        )}
+      </form.Field>
       <form.Field name="asks">
         {(field) => (
           <Part title={choices.asks.label} note={t(`ask.when.${field.state.value}.body`)}>

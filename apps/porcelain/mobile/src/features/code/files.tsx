@@ -41,7 +41,7 @@ export function Files() {
     <View className="flex-1 flex-row">
       <View className="max-w-md flex-[5] border-r border-border">{list}</View>
       <View className="flex-[6]">
-        {path ? <ProjectFile key={path} path={path} /> : <NothingHere title={t("samples.pick")} />}
+        {path ? <ProjectFile key={path} path={path} /> : <NothingHere title={t("files.pick")} />}
       </View>
     </View>
   );

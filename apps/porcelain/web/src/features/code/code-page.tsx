@@ -1,5 +1,5 @@
+import { Patterns } from "@/features/patterns/patterns.tsx";
 import { ProjectHeader } from "@/features/project-header.tsx";
-import { Samples } from "@/features/samples/samples.tsx";
 import { useLanguage } from "@/language.tsx";
 import { Segments } from "@/ui/segments.tsx";
 import { Files } from "./files.tsx";
@@ -17,13 +17,13 @@ export function CodePage() {
           value={tab}
           options={[
             { value: "files", label: t("code.files") },
-            { value: "samples", label: t("code.samples") },
+            { value: "patterns", label: t("code.patterns") },
           ]}
           onChange={openTab}
         />
       </div>
       <div key={projectId} className="min-h-0 flex-1">
-        {tab === "files" ? <Files /> : <Samples projectId={projectId} />}
+        {tab === "files" ? <Files /> : <Patterns />}
       </div>
     </div>
   );

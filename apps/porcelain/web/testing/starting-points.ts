@@ -184,17 +184,17 @@ export const startingPoints = {
     look: "Folders first, each opened in place, then the files beside them. .env is on the computer and isn't here, because Git ignores it. Find a file searches names and folders, and a press opens one beside the list.",
     open: async ({ code }) => code(""),
   },
-  samples: {
+  patterns: {
     group: "Code",
-    label: "Samples of one part",
-    look: "Two kinds of parts from three apps, as cards in the order they work. The first opens beside them, with its lines marked. Its other files are folded, and the ones built another way come first and say how. Press a line number to comment on every file like it.",
-    open: async ({ code }) => code("?tab=samples&area=The+pages+in+every+app"),
+    label: "Patterns of one part",
+    look: "Three kinds of files from three apps, each with its ways and how many files each way has. The forms come first, and their two ways are side by side with the lines that differ marked. Start thread opens a message you can change, and nothing leaves this machine.",
+    open: async ({ code }) => code("?tab=patterns&area=The+forms+and+pages+in+every+app"),
   },
-  "samples-start": {
+  "patterns-start": {
     group: "Code",
-    label: "Choosing what to see",
-    look: "A question, and cards for what was seen before and the largest folders, each with how much code it has. A part that nobody read yet fails here, with Try again.",
-    open: async ({ code }) => code("?tab=samples"),
+    label: "Choosing what to compare",
+    look: "A question, what was read before, and the places an agent listed in each app. A part that nobody read says what it takes before it starts. Any other words fail here, with Try again. The harbor gates is read forever.",
+    open: async ({ code }) => code("?tab=patterns"),
   },
   "computer-off": {
     group: "Account",

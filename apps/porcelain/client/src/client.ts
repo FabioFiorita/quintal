@@ -11,18 +11,20 @@ import type {
   Computer,
   Delivery,
   FileDiff,
+  FindPatterns,
   LinkRequest,
   ListedTopic,
-  Looked,
   MachineStatus,
   News,
+  PatternsOfProject,
   Project,
   RegisterPhone,
   RepoFile,
   ReviewFiles,
   ReviewSettings,
-  SamplesOfProject,
   SendToAgent,
+  StartThread,
+  ThreadStarter,
   Topic,
   TopicDetail,
   Tree,
@@ -53,9 +55,11 @@ export interface PorcelainClient extends AccountClient {
   askForReview(projectId: string, change: AskForReview): Promise<Delivery>;
   projectPaths(projectId: string): Promise<string[]>;
   projectFile(projectId: string, path: string): Promise<RepoFile>;
-  samples(projectId: string): Promise<SamplesOfProject>;
-  lookAt(projectId: string, area: string): Promise<Looked>;
-  sampledFile(projectId: string, area: string, path: string): Promise<RepoFile>;
+  patterns(projectId: string): Promise<PatternsOfProject>;
+  findPatterns(projectId: string, asked: FindPatterns): Promise<void>;
+  patternFile(projectId: string, area: string, path: string): Promise<RepoFile>;
+  threadStarter(projectId: string): Promise<ThreadStarter>;
+  startThread(projectId: string, thread: StartThread): Promise<boolean>;
   topics(): Promise<ListedTopic[]>;
   topic(topicId: string): Promise<TopicDetail>;
   media(topicId: string): Promise<string>;

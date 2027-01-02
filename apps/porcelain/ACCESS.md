@@ -43,6 +43,9 @@ Each has a test, except the copied files, which are checked by hand.
 
 - **The server sees what it passes on**, and the copies in its bucket. Whoever controls that Worker or the Cloudflare
   account can also ask a linked computer for its reviews and for the code of its projects.
+- **A signed-in app can put an agent to work.** Start thread sends the text that the person wrote to a new thread in T3
+  Code on the computer, as a comment already goes to the chat that wrote a review. The agent and account are always the
+  project's, and the app can't name others, a folder or a command.
 - **A notification carries the review's title** through Expo, Apple and Google.
 - **Whoever reads the computer's disk reads its reviews.** They are in the daemon's folder, which only that user opens.
 - **A signed-in browser, Mac app or phone is the key.** Somebody with the person's unlocked phone, or their password,

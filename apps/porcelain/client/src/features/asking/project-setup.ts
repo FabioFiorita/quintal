@@ -7,11 +7,12 @@ import {
   type Project,
 } from "@porcelain/contracts";
 import type { Translate } from "@porcelain/i18n";
+import type { Locale } from "@quintal/i18n/locales";
 import { useComputerWith } from "../account/account.ts";
 import { useProjects } from "../account/machines.ts";
 import { useChangeProject } from "./change-project.ts";
+import { agentNames } from "../../words.ts";
 
-const agentNames: Record<Checker, string> = { claude: "Claude Code", codex: "Codex" };
 const modelNames: ReadonlyMap<string, string> = new Map([
   ["opus", "Opus"],
   ["sonnet", "Sonnet"],
@@ -32,6 +33,7 @@ export interface ProjectSetup {
   readonly folder: string;
   readonly model: string;
   readonly effort: Effort | typeof usual;
+  readonly finds: "onlyMe" | "byItself";
   readonly asks: "onlyMe" | "byItself";
 }
 
@@ -73,11 +75,15 @@ function setupOf(project: Project, others: readonly Project[]): ProjectSetup {
     folder: (given && folderOf(project, given)) ?? "",
     model: model ?? usual,
     effort: effort ?? usual,
+    finds: project.findsPlacesIn ? "byItself" : "onlyMe",
     asks: asks ? "byItself" : "onlyMe",
   };
 }
 
-function changesFor({ agent, account, folder, model, effort, asks }: ProjectSetup) {
+function changesFor(
+  { agent, account, folder, model, effort, finds, asks }: ProjectSetup,
+  locale: Locale,
+) {
   const own = account === "other" ? folder.trim() : null;
   const typed = model.trim();
   if (agent === "" || account === "" || own === "") return undefined;
@@ -89,6 +95,7 @@ function changesFor({ agent, account, folder, model, effort, asks }: ProjectSetu
     },
     claudeFolder: agent === "claude" ? own : null,
     codexFolder: agent === "codex" ? own : null,
+    findsPlacesIn: finds === "byItself" ? locale : null,
     asks: asks === "byItself",
   };
 }
@@ -120,6 +127,13 @@ function choicesIn(t: Translate) {
         ...efforts.map((value) => ({ value, label: t(`setup.effort.${value}`) })),
       ],
     },
+    finds: {
+      label: t("patterns.when"),
+      options: [
+        { value: "onlyMe", label: t("ask.when.onlyMe") },
+        { value: "byItself", label: t("patterns.when.byItself") },
+      ],
+    },
     asks: {
       label: t("ask.when"),
       options: [
@@ -130,7 +144,10 @@ function choicesIn(t: Translate) {
   } as const;
 }
 
-export function useProjectSetup(t: Translate, projectId: string) {
+export function useProjectSetup(
+  { t, locale }: { t: Translate; locale: Locale },
+  projectId: string,
+) {
   const { data: projects } = useProjects();
   const { mutate, isPending, error } = useChangeProject(projectId);
   const isOff = useComputerWith(projectId)?.online === false;
@@ -154,9 +171,9 @@ export function useProjectSetup(t: Translate, projectId: string) {
       placeholder: folderExamples[agent],
     }),
     canSave: (setup: ProjectSetup) =>
-      changesFor(setup) !== undefined && (isNew || JSON.stringify(setup) !== key),
+      changesFor(setup, locale) !== undefined && (isNew || JSON.stringify(setup) !== key),
     onSave: (setup: ProjectSetup) => {
-      const changes = changesFor(setup);
+      const changes = changesFor(setup, locale);
       if (changes) mutate(changes);
     },
     isSaving: isPending,

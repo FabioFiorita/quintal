@@ -19,7 +19,7 @@ The repositories, alerts and code stay in English in both languages, because a p
   one. Choose the other chat of the first, and Ask T3 Code opens its new review, which says who is writing it. The draft
   has no chat, so its review has a message to copy, as `topic-not-written` does. The row goes away with its last change.
 - **A project's settings**: `settings`, then Projects. There `~/.codex-work` exists and any other folder is refused. The
-  choices stay after a restart, and with a folder, a part in the Samples of the project's Code fails and names it. Remove
+  choices stay after a restart, and with a folder, a part in the Patterns of the project's Code fails and names it. Remove
   project asks first, and then the project and its reviews are gone from the web app too, until `v start`.
 - **A project's first review**: `topic-setup`. Nobody chose the agent for Paper Maps, so its review starts with the
   choices, and Start waits for an account. Press it, and the card gives way to what the agent found. Another project's
@@ -54,9 +54,10 @@ The repositories, alerts and code stay in English in both languages, because a p
   row marks one file.
 - **Code**: `files`. Folders open in place, and the one in infra goes nine deep to a very long name. `.env` is on the
   computer and isn't listed or found. Back from a file returns to the list where it was.
-- **Samples**: `samples`. Open the 11 files like the first, press a line in one, and the sheet offers All 12 like it. The
-  comment shows under its line and in the list, and the bar at the bottom copies them all. `samples-start` asks the question first,
-  and any words but The pages in every app fail there.
+- **Patterns**: `patterns`. Open Forms: two ways of the same job stand one above the other, and the second one's name and
+  each file count open a menu. Copy prompt copies a question about them, and Start thread opens a sheet with the same
+  words to change first. Nothing starts in the real T3 Code. `patterns-start` asks which part to compare, lists the
+  places, and any words but The forms and pages in every app fail there. The harbor gates never finishes.
 - **Find a file**: `topic-find-file`, then type crossing. The changed file comes first, and the ones under Other files
   open whole in the proof.
 - **Proof**: a banner says why it is open. Long lines continue under themselves, and it opens at the cited lines.

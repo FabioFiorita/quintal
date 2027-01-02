@@ -1,9 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useWideScreen } from "../../ui/index.ts";
 
-type Tab = "files" | "samples";
-
-const nothingOpen = { area: undefined, part: undefined, path: undefined, comment: undefined };
+type Tab = "files" | "patterns";
 
 export function useCodePlace() {
   const router = useRouter();
@@ -18,8 +16,8 @@ export function useCodePlace() {
     tab: tab ?? "files",
     path,
     beside,
-    openTab: (next: Tab) => router.setParams({ ...nothingOpen, tab: next }),
-    openProject: (next: string) => router.setParams({ ...nothingOpen, projectId: next }),
+    openTab: (next: Tab) => router.setParams({ path: undefined, tab: next }),
+    openProject: (next: string) => router.setParams({ path: undefined, projectId: next }),
     openFile: (next: string) => {
       if (beside) router.setParams({ path: next });
       else
