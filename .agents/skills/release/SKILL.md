@@ -177,7 +177,8 @@ The launch goes in this order:
 Before it deploys anything, the release workflow compares the commit's native fingerprint with the newest
 iPhone build of each version from `minimum` up. The same fingerprint gets an over-the-air update, and
 another one gets a build for TestFlight. Contracts, wording, the version number and app code stay out of
-the fingerprint; native modules and the app's Expo settings are in it.
+the fingerprint; native modules and the app's Expo settings are in it. Porcelain's
+`fingerprint.config.cjs` leaves its Android settings out of the iPhone's.
 
 - **After a rejection** that needs a new build, add `-f phone=build`: an update would leave Apple with the
   same build. A rejected text or picture needs no build.
