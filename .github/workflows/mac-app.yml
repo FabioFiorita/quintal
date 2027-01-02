@@ -97,26 +97,3 @@ jobs:
           done
           gh release upload "$TAG" mac-app/* --clobber
           gh release edit "$TAG" --draft=false --title "$title" --notes "$notes"
-
-  npm:
-    if: needs.plan.outputs.product == 'porcelain'
-    needs: [plan, build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
-      id-token: write
-    env:
-      VERSION: ${{ needs.plan.outputs.version }}
-      DRY_RUN: ${{ github.ref_type != 'tag' }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          filter: "@porcelain/daemon... @quintal/tooling..."
-      - name: Pack the program and run the packed copy
-        run: pnpm --filter @porcelain/daemon package --version "$VERSION"
-      - name: Publish it to npm
-        run: npm publish ./apps/porcelain/daemon/dist/*.tgz --dry-run="$DRY_RUN"
