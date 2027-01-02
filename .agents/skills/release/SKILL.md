@@ -212,8 +212,9 @@ testing and tags the commit. Moving a build to production in Play Console is a s
 - **An update alone**: the iPhone's command with `--platform android`.
 - **The build is ready but Google Play refused it**: fix the cause, then send the same build with
   `secret expo -- node tooling/release/google-play.ts --app porcelain --id <Expo build>`. Rerunning the job builds again.
-- **Links**: Android opens review links in the app only while the server's asset links name the key Google Play
-  signs with, which isn't the upload key. `gplay generated-apks list` prints it.
+- **Links and Google sign-in**: both trust the three keys Google Play signs with, one up to Android 16 and two from
+  Android 17, never the upload key. The server's asset links list their SHA-256. To read them, download an APK with
+  `gplay generated-apks download` and run `apksigner verify --print-certs` on it.
 
 An entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.
