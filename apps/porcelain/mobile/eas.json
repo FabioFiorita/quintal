@@ -42,5 +42,10 @@
         "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "879447566677-jrg5pr3j9f06ldi4im3bdj1618c793e7.apps.googleusercontent.com"
       }
     }
+  },
+  "submit": {
+    "production": {
+      "android": { "track": "internal" }
+    }
   }
 }

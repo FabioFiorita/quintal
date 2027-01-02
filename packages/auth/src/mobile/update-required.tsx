@@ -2,13 +2,14 @@ import { useUpdateRequired, type AppVersionGate } from "@quintal/api/client";
 import { UpdateRequired } from "@quintal/ui/mobile";
 import { AccountExitActions, useAccountExit, type AccountExitOptions } from "./account-exit.tsx";
 import { useAccountLanguage } from "./language.ts";
+import type { PhoneStore } from "./store.ts";
 
 export interface UpdateRequiredScreenProps extends AccountExitOptions {
   gate?: AppVersionGate | undefined;
-  appStoreUrl: string;
+  store: PhoneStore;
 }
 
-export function UpdateRequiredScreen({ gate, appStoreUrl, ...account }: UpdateRequiredScreenProps) {
+export function UpdateRequiredScreen({ gate, store, ...account }: UpdateRequiredScreenProps) {
   const { t } = useAccountLanguage();
   const exit = useAccountExit(account);
   return (
@@ -16,9 +17,9 @@ export function UpdateRequiredScreen({ gate, appStoreUrl, ...account }: UpdateRe
       visible={useUpdateRequired(gate)}
       title={t("update.title")}
       detail={t("update.detail")}
-      actionLabel={t("update.appStore")}
-      appStoreUrl={appStoreUrl}
-      cannotOpen={t("update.cannotOpen")}
+      actionLabel={t(store.open)}
+      storeUrl={store.url}
+      cannotOpen={t(store.cannotOpen)}
       actions={account.session ? <AccountExitActions exit={exit} /> : null}
     />
   );

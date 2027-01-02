@@ -67,7 +67,7 @@ export default {
     "Você. Seu código e suas revisões ficam no seu computador, e o servidor do Porcelain repassa quando você abre. Ele guarda uma cópia das imagens, dos vídeos e da explicação de uma revisão por até dois dias, para abrirem rápido. A política de privacidade diz tudo o que ele guarda.",
   "faq.devices": "Onde posso ler as revisões?",
   "faq.devices.answer":
-    "No iPhone ou iPad, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
+    "No iPhone, iPad ou celular Android, no Mac e em qualquer navegador. O que você lê, comenta ou aprova em um aparece nos outros.",
   "faq.price": "Quanto custa?",
   "faq.price.answer": "É grátis. Crie uma conta e vincule até dois computadores.",
   "faq.ownAi": "Preciso pagar por outra IA?",
@@ -79,6 +79,7 @@ export default {
   "hero.title": "Seu agente diz que terminou. Veja se é verdade.",
   "howItGoes.lead":
     "Configure uma vez. Depois, há uma revisão esperando por você sempre que uma mudança fica pronta.",
+  "landing.googlePlay": "Disponível no Google Play",
   "landing.mac": "Baixar para Mac",
   "landing.note":
     "O código pode estar em um Mac ou no Linux. Você lê no celular, no Mac ou em qualquer navegador.",

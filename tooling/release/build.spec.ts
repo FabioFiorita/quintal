@@ -14,7 +14,7 @@ function recorder() {
   return { calls, run };
 }
 
-test("refuses an unknown app, a missing profile, a second profile and a platform", () => {
+test("refuses an unknown app, a missing profile, a second profile and Android for an app that isn't there", () => {
   expect(() => parseBuildArgs(["--app", "hello", "--profile", "preview"])).toThrow(
     "Name the app with --app tastik or capshug or porcelain",
   );
@@ -24,7 +24,7 @@ test("refuses an unknown app, a missing profile, a second profile and a platform
   ).toThrow("--profile is set by this script");
   expect(() =>
     parseBuildArgs(["--app", "tastik", "--profile", "preview", "--platform", "android"]),
-  ).toThrow("--platform is set by this script");
+  ).toThrow("which alone ships there");
   expect(() => parseBuildArgs(["--app", "tastik", "--profile", "preview", "-e", "x"])).toThrow(
     "-e is set by this script",
   );
@@ -49,6 +49,24 @@ test("starts an iOS build with capability sync off, whatever the shell says", ()
       args: ["build", "--platform", "ios", "--profile", "preview", "--no-wait"],
       env: { EXPO_NO_CAPABILITY_SYNC: "1", EXPO_TOKEN: "token" },
     },
+  ]);
+});
+
+test("starts an Android build of Porcelain without asking Apple anything", () => {
+  const { calls, run } = recorder();
+  const args = ["--app", "porcelain", "--platform", "android", "--profile", "production"];
+  const apple = () => ["Apple was asked."];
+  startBuild(parseBuildArgs(args), {
+    mobile,
+    eas: { build: { production: { channel: "production" } } },
+    shell: {},
+    entitlementMismatches: apple,
+    updateProblems: apple,
+    storeProblems: apple,
+    run,
+  });
+  expect(calls.map((call) => call.args)).toEqual([
+    ["build", "--platform", "android", "--profile", "production"],
   ]);
 });
 

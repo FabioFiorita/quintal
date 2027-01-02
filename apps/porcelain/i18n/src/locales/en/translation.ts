@@ -63,7 +63,7 @@ export default {
     "You. Your code and your reviews stay on your computer, and Porcelain's server passes them on when you open them. It keeps a copy of a review's pictures, videos and briefing for up to two days, so they open quickly. The privacy policy says everything it keeps.",
   "faq.devices": "Where can I read reviews?",
   "faq.devices.answer":
-    "On your iPhone or iPad, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
+    "On your iPhone, iPad or Android phone, on your Mac and in any browser. What you read, comment or approve on one shows up on the others.",
   "faq.price": "How much does it cost?",
   "faq.price.answer": "It's free. Create an account and link up to two computers.",
   "faq.ownAi": "Do I need to pay for another AI?",
@@ -75,6 +75,7 @@ export default {
     "Another agent checks what yours did in the code. You see what's wrong first, beside the lines that show it, and send it back in one tap.",
   "hero.title": "Your agent says it's done. See if it is.",
   "howItGoes.lead": "Set it up once. Then a review is waiting for you each time a change is ready.",
+  "landing.googlePlay": "Get it on Google Play",
   "landing.mac": "Download for Mac",
   "landing.note":
     "The code can be on a Mac or on Linux. You read on your phone, your Mac or any browser.",

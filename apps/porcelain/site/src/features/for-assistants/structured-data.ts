@@ -9,7 +9,7 @@ export function structuredData(locale: Locale, origin: URL): string {
     name: "Porcelain",
     description: translator(locale)("meta.description"),
     category: "DeveloperApplication",
-    systems: "macOS, iOS, Linux, Web",
+    systems: "macOS, iOS, Android, Linux, Web",
     image: "/porcelain-icon.png",
   });
 }

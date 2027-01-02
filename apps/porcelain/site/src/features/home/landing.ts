@@ -1,5 +1,5 @@
 import { translator, type Locale } from "@porcelain/i18n";
-import { appStoreUrl, released, sitePath } from "@porcelain/i18n/site";
+import { appStoreUrl, playStoreUrl, released, sitePath } from "@porcelain/i18n/site";
 import type { LandingOffer, Question } from "@quintal/landing/contracts";
 import type { CallToAction } from "../../integrations/analytics/events.ts";
 
@@ -9,7 +9,10 @@ export function landing(locale: Locale) {
     ? { label: t("landing.mac"), href: sitePath(locale, "download"), action: "download" }
     : { label: t("soon") };
   const elsewhere: LandingOffer<CallToAction>[] = released
-    ? [{ label: t("landing.appStore"), href: appStoreUrl, action: "app_store" }]
+    ? [
+        { label: t("landing.appStore"), href: appStoreUrl, action: "app_store" },
+        { label: t("landing.googlePlay"), href: playStoreUrl, action: "google_play" },
+      ]
     : [];
   const questions: Question[] = [
     {

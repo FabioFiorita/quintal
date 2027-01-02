@@ -21,7 +21,7 @@ migration outside the agreed release needs its own approval.
 
 - **Server, web app, site**: the scoped production deployment.
 - **Mac app**: pushing the `tastik-v<version>` tag builds, signs, notarizes and publishes the GitHub Release automatically.
-- **Phone app**: the over-the-air update or the TestFlight upload that follows the server and site in the
+- **Phone app**: the over-the-air update, or the upload to TestFlight and Google Play's internal testing, that follows the server and site in the
   same workflow, under the same yes. Submitting to App Review needs a yes that names it.
 
 Run vendor CLIs through the `secret` skill for the product's account.
@@ -67,7 +67,7 @@ Development is `local`.
 - `secret appstore -- node tooling/release/store-version.ts --app <product>` raises the version's last number when it has to, with no question to the owner. Merge
   it before the build. A bigger step, such as 5.1, is the owner's choice.
 - Each iPhone build sent to TestFlight has a tag on its commit, `ios/<product>/<version>-<build>`, whose
-  message is the build's native fingerprint. Each production update adds one to the build it reaches,
+  message is the build's native fingerprint. Porcelain's Android builds have `android/porcelain/<version>-<build>`. Each production update adds one to the build it reaches,
   ending in `-update.<number>`. The tools push both.
 - Before dispatch, check that the tip of `main` contains only the agreed changes for the product.
   Identify a deployment by its commit, since the version often doesn't change.
@@ -199,6 +199,21 @@ the fingerprint; native modules and the app's Expo settings are in it.
 - **Roll back** an update with `secret expo -- eas update:rollback <group> --non-interactive` from
   `apps/<product>/mobile`. `eas update:list --branch production` names the newest group, and the one before it returns. A store binary has no rollback: fix it with an update when the fingerprint allows, or a new
   build with an expedited review.
+
+### Android
+
+Only Porcelain ships on Android. The `android` job of `release.yml` runs beside the iPhone's, with the same choice of
+update or build: it builds on Expo, which signs with the upload key it holds, sends the build to Google Play's internal
+testing and tags the commit. Moving a build to production in Play Console is a store publication.
+
+- **Firebase**: Expo keeps `google-services.json` as the file variable `GOOGLE_SERVICES_JSON`. The fingerprint covers it,
+  so an update from a terminal needs it too: run `secret expo -- eas env:pull production` in `apps/porcelain/mobile`, then
+  set `GOOGLE_SERVICES_JSON` to the full path of `.eas/.env/GOOGLE_SERVICES_JSON`.
+- **An update alone**: the iPhone's command with `--platform android`.
+- **The build is ready but Google Play refused it**: fix the cause, then send the same build with
+  `secret expo -- node tooling/release/google-play.ts --app porcelain --id <Expo build>`. Rerunning the job builds again.
+- **Links**: Android opens review links in the app only while `/.well-known/assetlinks.json` names the key Google Play
+  signs with, which isn't the upload key. `gplay generated-apks list` prints it.
 
 An entitlement the App ID lacks waits for the owner to enable it in the
 Apple Developer portal. Set up iOS credentials with `secret expo -- pnpm credentials:ios`.

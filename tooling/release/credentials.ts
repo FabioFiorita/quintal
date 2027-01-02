@@ -17,7 +17,7 @@ export function parseCredentialsArgs(argv: readonly string[]): CredentialsOption
     if (flag === "--app") app = inline ?? argv[++index];
     else if (flag === "--platform" || flag === "-p")
       throw new Error(
-        `${flag} is set by this script: it sets up iOS credentials only, since Android doesn't ship. ${usage}`,
+        `${flag} is set by this script: it sets up iOS credentials only, since Expo already holds Android's. ${usage}`,
       );
     else easArgs.push(argument);
   }

@@ -2,23 +2,25 @@ import { spawnSync } from "node:child_process";
 import { iosEntitlementMismatches, withDecision } from "../checks/ios-entitlements.ts";
 import { iosReleaseBuild, iosUpdateProblems } from "../checks/ios-update.ts";
 import { readEasJson, type EasJson } from "./eas-profile.ts";
-import { products, type Product } from "./products.ts";
+import { phonePlatform, products, type PhonePlatform, type Product } from "./products.ts";
 import { storeVersionProblems } from "./store-version.ts";
 
 export const noCapabilitySync = { EXPO_NO_CAPABILITY_SYNC: "1" } as const;
 
 export interface BuildOptions {
   readonly app: Product;
+  readonly platform: PhonePlatform;
   readonly profile: string;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/build.ts --app <${products.join("|")}> --profile <local|preview|production> [options for EAS Build, such as --no-wait]`;
+const usage = `Usage: node tooling/release/build.ts --app <${products.join("|")}> --profile <local|preview|production> [--platform android] [options for EAS Build, such as --no-wait]`;
 
-const ownedByScript = ["--platform", "-p", "--profile", "-e"];
+const ownedByScript = ["-p", "--profile", "-e"];
 
 export function parseBuildArgs(argv: readonly string[]): BuildOptions {
   let app: string | undefined;
+  let platform: string | undefined;
   let profile: string | undefined;
   const easArgs: string[] = [];
   for (let index = 0; index < argv.length; index += 1) {
@@ -26,17 +28,23 @@ export function parseBuildArgs(argv: readonly string[]): BuildOptions {
     const [flag = "", inline] = argument.split(/=(.*)/s);
     const value = () => inline ?? argv[++index];
     if (flag === "--app") app = value();
+    else if (flag === "--platform") platform = value();
     else if (flag === "--profile" && profile === undefined) profile = value();
     else if (ownedByScript.includes(flag))
       throw new Error(
-        `${flag} is set by this script: it builds iOS only, since Android doesn't ship, with the profile named once by --profile. ${usage}`,
+        `${flag} is set by this script: it builds the phone named by --platform, with the profile named once by --profile. ${usage}`,
       );
     else easArgs.push(argument);
   }
   if (!products.includes(app as Product))
     throw new Error(`Name the app with --app ${products.join(" or ")}. ${usage}`);
   if (!profile) throw new Error(`Name the build profile with --profile. ${usage}`);
-  return { app: app as Product, profile, easArgs };
+  return {
+    app: app as Product,
+    platform: phonePlatform(app as Product, platform),
+    profile,
+    easArgs,
+  };
 }
 
 export interface Run {
@@ -80,17 +88,17 @@ export function startBuild(
     throw new Error(
       `apps/${options.app}/mobile/eas.json has no ${options.profile} build profile. ${usage}`,
     );
-  const problems = [
-    ...withDecision(entitlementMismatches()),
-    ...updateProblems(),
-    ...storeProblems(),
-  ];
+  const problems =
+    options.platform === "ios"
+      ? [...withDecision(entitlementMismatches()), ...updateProblems(), ...storeProblems()]
+      : [];
   if (problems.length) throw new Error(problems.join("\n"));
   return (
-    run("eas", ["build", "--platform", "ios", "--profile", options.profile, ...options.easArgs], {
-      cwd: mobile,
-      env: { ...shell, ...noCapabilitySync },
-    }).status ?? 1
+    run(
+      "eas",
+      ["build", "--platform", options.platform, "--profile", options.profile, ...options.easArgs],
+      { cwd: mobile, env: { ...shell, ...noCapabilitySync } },
+    ).status ?? 1
   );
 }
 

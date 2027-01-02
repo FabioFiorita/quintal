@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { iosTag, recordIosTag, supportedBuilds, type IosBuild } from "./app-tags.ts";
+import { phoneTag, recordPhoneTag, supportedBuilds, type PhoneBuild } from "./app-tags.ts";
 import {
   previewEnvProblems,
   productionEnvProblems,
@@ -7,21 +7,23 @@ import {
   type EasJson,
 } from "./eas-profile.ts";
 import { requireMainByHand } from "./plan.ts";
-import { products, type Product } from "./products.ts";
+import { phonePlatform, products, type PhonePlatform, type Product } from "./products.ts";
 
 export interface OtaOptions {
   readonly app: Product;
+  readonly platform: PhonePlatform;
   readonly channel: string;
   readonly skipFingerprintCheck: boolean;
   readonly easArgs: readonly string[];
 }
 
-const usage = `Usage: node tooling/release/ota.ts --app <${products.join("|")}> --channel <preview|production> [--skip-fingerprint-check] [eas update options, such as --message]`;
+const usage = `Usage: node tooling/release/ota.ts --app <${products.join("|")}> --channel <preview|production> [--platform android] [--skip-fingerprint-check] [eas update options, such as --message]`;
 
-const ownedByScript = ["--branch", "--environment", "--platform", "-p"];
+const ownedByScript = ["--branch", "--environment", "-p"];
 
 export function parseOtaArgs(argv: readonly string[]): OtaOptions {
   let app: string | undefined;
+  let platform: string | undefined;
   let channel: string | undefined;
   let skipFingerprintCheck = false;
   const easArgs: string[] = [];
@@ -30,11 +32,12 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     const [flag = "", inline] = argument.split(/=(.*)/s);
     const value = () => inline ?? argv[++index];
     if (flag === "--app") app = value();
+    else if (flag === "--platform") platform = value();
     else if (flag === "--channel") channel = value();
     else if (argument === "--skip-fingerprint-check") skipFingerprintCheck = true;
     else if (ownedByScript.includes(flag))
       throw new Error(
-        `${flag} is set by this script from --app and --channel, so the update reaches the builds it was checked against. ${usage}`,
+        `${flag} is set by this script from --app, --platform and --channel, so the update reaches the builds it was checked against. ${usage}`,
       );
     else easArgs.push(argument);
   }
@@ -47,6 +50,7 @@ export function parseOtaArgs(argv: readonly string[]): OtaOptions {
     );
   return {
     app: app as Product,
+    platform: phonePlatform(app as Product, platform),
     channel,
     skipFingerprintCheck,
     easArgs,
@@ -86,22 +90,23 @@ interface ListedBuild {
 }
 
 export function fingerprintProblem(
-  options: Pick<OtaOptions, "app" | "channel">,
+  options: Pick<OtaOptions, "app" | "platform" | "channel">,
   local: string,
   builds: readonly ListedBuild[],
 ): string | undefined {
   const rebuild = `Build first with \`gh workflow run preview-phone.yml --ref main -f product=${options.app}\`, or pass --skip-fingerprint-check if you mean to publish for a build that hasn't been made yet.`;
   const [latest] = builds;
-  if (!latest) return `Expo has no finished iOS ${options.channel} build. ${rebuild}`;
+  if (!latest)
+    return `Expo has no finished ${options.platform} ${options.channel} build. ${rebuild}`;
   const built = latest.runtime?.version ?? latest.fingerprint?.hash;
   if (built === local) return undefined;
-  return `This code's native fingerprint is ${local}, but the latest iOS ${options.channel} build was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
+  return `This code's native fingerprint is ${local}, but the latest ${options.platform} ${options.channel} build was made from ${built ?? "an unknown fingerprint"}. An update only reaches builds with the same fingerprint, so this one would reach no phone. ${rebuild}`;
 }
 
 export function storeFingerprintProblem(
   app: string,
   local: string,
-  builds: readonly IosBuild[],
+  builds: readonly PhoneBuild[],
 ): string | undefined {
   if (builds.some(({ fingerprint }) => fingerprint === local)) return undefined;
   const made = builds.map(({ tag, fingerprint }) => `${tag} (${fingerprint})`).join(", ");
@@ -140,11 +145,12 @@ function output(
 }
 
 export function nativeFingerprint(
+  platform: PhonePlatform,
   mobile: URL,
   env: Record<string, string | undefined>,
   run: Run = runCommand,
 ): string {
-  const resolve = ["exec", "expo-updates", "runtimeversion:resolve", "--platform", "ios"];
+  const resolve = ["exec", "expo-updates", "runtimeversion:resolve", "--platform", platform];
   return (JSON.parse(output(run, "pnpm", resolve, mobile, env)) as { runtimeVersion: string })
     .runtimeVersion;
 }
@@ -157,26 +163,29 @@ export function publishUpdate(
     shell,
     run = runCommand,
     storeBuilds = supportedBuilds,
-    record = recordIosTag,
+    record = recordPhoneTag,
   }: {
     mobile: URL;
     eas: EasJson;
     shell: Readonly<Record<string, string | undefined>>;
     run?: Run;
     storeBuilds?: typeof supportedBuilds;
-    record?: typeof recordIosTag;
+    record?: typeof recordPhoneTag;
   },
 ): number {
   const { env, problems } = updateEnv(options, eas, shell);
   if (problems.length) throw new Error(problems.join("\n"));
   if (!options.skipFingerprintCheck) {
-    const local = nativeFingerprint(mobile, env, run);
+    const local = nativeFingerprint(options.platform, mobile, env, run);
     if (options.channel === "production") {
-      const builds = storeBuilds(options.app);
+      const builds = storeBuilds(options.app, options.platform);
       const problem = storeFingerprintProblem(options.app, local, builds);
       if (problem) throw new Error(problem);
       for (const build of builds.filter(({ fingerprint }) => fingerprint === local))
-        record(iosTag(options.app, { ...build, update: build.update + 1 }), local);
+        record(
+          phoneTag(options.platform, options.app, { ...build, update: build.update + 1 }),
+          local,
+        );
     } else {
       const builds = JSON.parse(
         output(
@@ -187,7 +196,7 @@ export function publishUpdate(
             "--distribution",
             "internal",
             "--platform",
-            "ios",
+            options.platform,
             "--status",
             "finished",
             "--limit",
@@ -213,7 +222,7 @@ export function publishUpdate(
         "--environment",
         options.channel,
         "--platform",
-        "ios",
+        options.platform,
         "--non-interactive",
         ...options.easArgs,
       ],
